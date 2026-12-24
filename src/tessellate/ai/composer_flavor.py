@@ -53,7 +53,6 @@ _LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "compare_lead": ("Side by side, ", "Putting them next to each other, ", "Lined up together, "),
         "across_found": ("Across the notes found, ", "Taking a wide look at the notes found, ", "Looking over the notes found, "),
         "of_found": ("Of the notes found, ", "Among the notes found, ", "Out of the notes found, "),
-        "side_none": ("Nothing found is about this one on its own.", "This one does not stand alone in what I found.", "Nothing here is only about this one."),
     },
     "plain": {
         "notes_have": ("Your notes say: ", "This is in your notes: ", "Your notes say this: "),
@@ -87,7 +86,6 @@ _LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "compare_lead": ("Side by side, ", "Next to each other, ", "Together, "),
         "across_found": ("Across the notes found, ", "In all the notes found, ", "Over all the notes found, "),
         "of_found": ("Of the notes found, ", "Among the notes found, ", "Of these notes, "),
-        "side_none": ("Nothing found is only about this.", "Nothing found is about this by itself.", "Nothing here is only about this."),
     },
 }
 

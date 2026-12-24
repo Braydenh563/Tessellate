@@ -17,11 +17,13 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.composer_plan_tense import MONTH_NAMED
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import when
+from tessellate.core.calendar_words import day_said, month_said
 
 #: What each comparison word ranks by (`by`), which end wins (`low`: the least
 #: is first), and the template key that says it. "age" ranks by the day a note
@@ -151,7 +153,6 @@ def figure_of(view, shared: str | None = None):  # noqa: ANN001, ANN202
     return amount, text, money, at
 
 
-_DAY_AND_MONTH = lazy_compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 #: A day that comes round every year: only these roll forward from today (L-chat-472).
 _YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+|every year|annual(?:ly)?|yearly)\b", re.I)
 
@@ -164,7 +165,7 @@ def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa:
     November" read as last year's). Only a yearly day ("Mum turns 60 on 3
     December", a birthday) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if not _DAY_AND_MONTH.search(phrase) or re.search(r"\d{4}", phrase):
+    if not MONTH_NAMED.search(phrase) or re.search(r"\d{4}", phrase):
         return fact.when[0]
     if _yearly(content, fact.start):
         again = when.span(phrase, today, tense)
@@ -203,13 +204,12 @@ def _sentence(content: str, at: int) -> str:
     return content[start: min(stops) if stops else len(content)]
 
 
-_MONTHS = "January February March April May June July August September October November December".split()
 
 
 def _said_day(day: date, grain: str, today: date) -> str:
     if grain == "month":
-        return f"{_MONTHS[day.month - 1]} {day.year}" if day.year != today.year else _MONTHS[day.month - 1]
-    return f"{day.day} {_MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
+        return month_said(day, today)
+    return day_said(day, today)
 
 
 def written_of(view, today: date):  # noqa: ANN001, ANN202
@@ -260,9 +260,23 @@ def _ranked(kind: str, notes: list, today: date, low: bool) -> list[Row]:  # noq
     return sorted(rows, key=lambda r: (r.key, r.view.rank), reverse=not low)
 
 
+#: "£12 a month", "£90/yr", "$15 per week": the span a price is for, written straight after it.
+_SPAN = lazy_compile(r"^\s*(?:/|an?\b|per\b|each\b|every\b)?\s*(day|week|month|year|dai|mo\b|yr|wk|annual)", re.I)
+_SPANS = {"mo": "month", "yr": "year", "annual": "year", "wk": "week", "dai": "day"}
+
+
+def _span(row: Row) -> str:
+    """The span a row's price is for, "" for a price in all."""
+    if not row.money or row.at is None:
+        return ""
+    found = _SPAN.match(str(row.view.note.get("content") or "")[row.at + len(row.shown):])
+    return _SPANS.get(found.group(1).lower(), found.group(1).lower()) if found else ""
+
+
 def _versus(key: str, rows: list[Row]) -> Versus | None:
-    """None when fewer than two notes are ranked or the first two tie."""
-    if len(rows) < 2 or rows[0].key == rows[1].key:
+    """None when fewer than two notes are ranked, the first two tie, or their prices are for two
+    spans: £12 a month is not cheaper than £90 a year, nor than a bare £90."""
+    if len(rows) < 2 or rows[0].key == rows[1].key or _span(rows[0]) != _span(rows[1]):
         return None
     return Versus(_SUPERLATIVE.get(key, key) if len(rows) > 2 else key, rows)
 
@@ -289,6 +303,27 @@ def two(question: str, sides: list[list], today: date) -> Versus | None:
         rows.append(got[0])
     rows.sort(key=lambda r: (r.key, r.view.rank), reverse=not low)
     return _versus(key, rows)
+
+
+#: A compare of prices: the notes speak of what a thing costs, per period or in all.
+_PRICED = lazy_compile(r"\b(?:costs?|price[sd]?|subscriptions?|fees?|a (?:month|year|week)|per (?:month|year|week)|monthly|yearly)\b", re.I)
+_COMPARE_ASK = lazy_compile(r"^\s*(?:compare|contrast)\b|\bvs\.?\s|\bversus\b|\bdifference between\b", re.I)
+
+
+def priced_compare(out, question: str, own: list[list], names: tuple[str, ...], views: list) -> bool:  # noqa: ANN001
+    """"Compare Netflix and Spotify" over two prices says which is cheaper (audit 1221 C-08): the compare
+    is asked with no comparative, so the cheaper one is read as the one asked for. False unless the
+    question is a plain compare, the notes speak of cost, and both sides hold a figure in one money."""
+    if _asked_word(question) or not _COMPARE_ASK.search(question or "") or len(names) != 2:
+        return False
+    if not any(_PRICED.search(str(v.note.get("content") or "")) for v in views):
+        return False
+    asked = f"{question} cheaper"
+    versus = two(asked, own, out.today)
+    if versus:
+        write(out, versus)
+        return True
+    return named_two(out, asked, names, list(out.views.values()))
 
 
 def named_two(out, question: str, names: tuple[str, ...], views: list) -> bool:  # noqa: ANN001

@@ -11,7 +11,7 @@
   const Kit = window.ReplyKit;
   if (!Kit) return;
 
-  const ICON = { table: "ph:table", image: "ph:image", file: "ph:file", figure: "ph:flow-arrow", checklist: "ph:check-square" };
+  const ICON = { table: "ph:table", image: thingIcon("image"), file: thingIcon("file"), figure: "ph:flow-arrow", checklist: "ph:check-square" };
   //: The server's own-store rule (`composer_items._OWN`), read again here: a card never loads a remote address.
   const OWN = /^\/(?:media|files)\/[^\s"'<>()\\]{1,500}$/;
 
@@ -92,8 +92,8 @@
     }
     //: A found picture (L-chat-655) has no note: it opens on its Library card, as the Open button it replaces did.
     if (Number.isInteger(item.library_id)) return ensureModule("libraryList").catch(() => {}).then(() => flashLibraryItem("file", item.library_id));
-    //: Both live in capture-ask-more.js (lazy); a picture or a figure has no words to mark, so its note is flashed.
-    return ensureModule("captureAskMore").then(() => (item.passage ? openNoteAtPassage(item.note_id, item.passage) : flashEntry(item.note_id)));
+    //: A picture or a figure has no passage to mark.
+    return openBeside("note", item.note_id, item.passage);
   }
 
   function itemsCard(item) {

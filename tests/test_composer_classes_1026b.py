@@ -73,21 +73,22 @@ P_SOURCE_RANK = [
 #: Class Q, a count narrowed by any filter says the filtered number, and a
 #: filter value the notebook lacks says so (work list 3). (question, must)
 Q_COUNTS = [
-    ("how many notes are not linked", r"\b7 unlinked notes"),
-    ("how many notes are unlinked", r"\b7 unlinked notes"),
-    ("how many notes have no links", r"\b7 unlinked notes"),
-    ("how many orphan notes do I have", r"\b7 unlinked notes"),
-    ("how many notes aren't linked to anything", r"\b7 unlinked notes"),
+    #: The words are the Statistics page's since 2026-12-22 (one count, one sentence); the figures are as they were.
+    ("how many notes are not linked", r"\b7 (?:unlinked notes|notes with no link)"),
+    ("how many notes are unlinked", r"\b7 (?:unlinked notes|notes with no link)"),
+    ("how many notes have no links", r"\b7 (?:unlinked notes|notes with no link)"),
+    ("how many orphan notes do I have", r"\b7 (?:unlinked notes|notes with no link)"),
+    ("how many notes aren't linked to anything", r"\b7 (?:unlinked notes|notes with no link)"),
     ("how many notes are tagged work", r"no tag called work"),
     ("how many notes have the tag work", r"no tag called work"),
     ("how many notes tagged work", r"no tag called work"),
     ("how many notes are in Work", r"no category called Work.*Hobbies"),
     ("how many notes are in Hobbies", r"\b2 notes in Hobbies"),
-    ("how many uni notes are not linked", r"\b3 unlinked notes in Uni"),
+    ("how many uni notes are not linked", r"\b3 (?:unlinked notes in Uni|notes with no link in Uni)"),
     ("how many notes have a tag", r"no notes with a tag"),
     #: L-chat-636 (2026-12-13) made "boards" every board, whiteboards and mind maps ("Three boards",
     #: tests/test_lane_k_paraphrases_l636.py); the narrowed count is now asked as whiteboards.
-    ("how many whiteboards do I have", r"\b(?:1|one) whiteboard\b"),
+    ("how many whiteboards do I have", r"\b(?:1|one) (?:white)?board\b"),
     ("how many maps do I have", r"\b1 mind map"),
     ("how many notes did I write in the last 3 days", r"\b2 notes"),
     ("how many notes did I write in October", r"\b5 notes"),

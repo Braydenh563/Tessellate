@@ -19,13 +19,13 @@
 // keep/drop), not those.
 let extractProposal = null;
 
-async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null } = {}) {
+async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null, from_desk } = {}) {
   const trimmed = (text || "").trim();
   if (!trimmed) {
     toast("Select some text to extract notes from first.");
     return;
   }
-  extractProposal = { source_document_id: sourceDocumentId };
+  extractProposal = { source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds };
   const panel = $("extract-panel");
   panel.classList.remove("hidden");
   //: A dialog takes focus as it opens: from the document's menu it fell to `<body>` (L-documents-195).
@@ -39,9 +39,9 @@ async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId 
   try {
     const body = await apiJson("/entries/extract/preview", {
       method: "POST",
-      body: JSON.stringify({ text: trimmed, source_entry_ids: sourceEntryIds }),
+      body: JSON.stringify({ text: trimmed, source_entry_ids: sourceEntryIds, from_desk }),
     });
-    extractProposal = { ...body, source_document_id: sourceDocumentId };
+    extractProposal = { ...body, source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds, from_desk };
     await lazyScript("/js/extract-preview.js");
     renderExtractPreview(body);
   } catch (error) {
@@ -65,8 +65,6 @@ function closeExtractPreview() {
 // per keystroke, and it works the moment it's opened.
 
 let attachedNoteIds = [];
-// The set sent with the most recent message, so regenerate can reuse it.
-let lastChatAttachments = [];
 
 // --- attaching images to a chat message (vision-capable models) ----------------
 // Same shape as note attachments just above, uploaded through the existing
@@ -75,15 +73,14 @@ let lastChatAttachments = [];
 // {id, url}: the id is what the server needs, the url is what renders the
 // thumbnail without a second round trip.
 let attachedImages = [];
-let lastChatImageAttachments = [];
 
 
 function renderImageAttachments() {
+  heldFilesKeep("chat", [...attachedImages, ...attachedDocuments]); // the ones not sent yet, through a reload (held-files.js)
   const box = $("chat-image-attachments");
   if (!box) return;
   box.replaceChildren();
   box.classList.toggle("hidden", attachedImages.length === 0);
-  $("attach-image")?.classList.toggle("has-attachments", attachedImages.length > 0);
   for (const image of attachedImages) {
     // A staged image has no server url yet, its bytes are local, so the
     // object URL is what draws it. `mediaSrc` is still right for one already
@@ -117,6 +114,8 @@ async function attachImageFiles(files) {
   // wrong type: the same "drop what's wrong, keep what's fine" the note
   // picker already does with unresolved wiki-links.
   const room = 4 - attachedImages.length;
+  const over = Array.from(files).slice(Math.max(0, room)).map((file) => `“${file.name}”`);
+  if (over.length) toast(`One message takes 4 pictures. Left out: ${over.join(", ")}.`, "info");
   for (const file of Array.from(files).slice(0, Math.max(0, room))) {
     // **Staged, not uploaded.** REDESIGN.md R7.2, asked for directly: "files
     // should only be staged and not permanently saved while uploaded to a
@@ -181,7 +180,6 @@ async function attachChatFiles(files) {
 //: sent (`commitStagedDocuments`, chat-docs.js); one attached from the
 //: Documents tab already exists, and removing its chip never deletes it.
 let attachedDocuments = [];
-let lastChatDocumentAttachments = [];
 
 //: Four, matching the ceiling the import path already enforced inline. A
 //: local model's context is the scarce thing here, and four whole documents
@@ -199,7 +197,6 @@ const MAX_CHAT_DOCUMENTS = 4;
 //: deletes the file -- it was in the Library before this message and stays
 //: there after it, the same promise `attachedDocuments` makes.
 let attachedFiles = [];
-let lastChatFileAttachments = [];
 
 //: Four, matching `MAX_CHAT_DOCUMENTS` and the server's own `max_length=4`.
 //: A file's text is capped at 12k characters server-side, so four of them is
@@ -245,21 +242,22 @@ function renderFileAttachments() {
 //: request carries `board_ids` separately (routes_chat.py) so the server can
 //: send the map's *outline* instead.
 let attachedBoards = [];
-let lastChatBoardAttachments = [];
 
 //: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
 //: four maps is ~12k, the same ceiling one attached file already has.
-function attachBoardToChat(id, name) {
+//: A goal, a reminder, a bookmark, a recording or a contact (`kind`) is held here too, its id "goal:3" as the server
+//: takes it (`thing_refs`, split from the maps in `streamChatEvents.heldBody`).
+function attachBoardToChat(id, name, kind = "map") {
   if (!id) return false;
   if (attachedBoards.some((b) => b.id === id)) {
     renderBoardAttachments();
     return true;
   }
   if (attachedBoards.length >= 4) return false;
-  attachedBoards.push({ id, name: name || "Mind map" });
+  attachedBoards.push({ id, kind, name: name || (kind === "map" ? "Mind map" : thingKind(kind).one) });
   renderBoardAttachments();
-  announce(`Attached “${name || "mind map"}”. ${attachedBoards.length} map(s) attached.`);
+  announce(`Attached “${name || thingKind(kind).one}”.`);
   return true;
 }
 
@@ -270,12 +268,12 @@ function renderBoardAttachments() {
   box.classList.toggle("hidden", attachedBoards.length === 0);
   for (const board of attachedBoards) {
     box.appendChild(
-      notebookCard({ kind: "map", id: board.id, name: board.name }, {
+      notebookCard({ kind: board.kind, id: board.kind === "map" ? board.id : Number(board.id.split(":")[1]), name: board.name }, {
         removeTitle: `Don't send “${board.name}” with this message`,
         onRemove: () => {
           attachedBoards = attachedBoards.filter((b) => b.id !== board.id);
           renderBoardAttachments();
-          announce(`Removed attachment. ${attachedBoards.length} map(s) attached.`);
+          announce(`Removed “${board.name}”.`);
         },
       }),
     );
@@ -310,6 +308,7 @@ function attachDocumentToChat(id, name, kind) {
 }
 
 function renderDocumentAttachments() {
+  heldFilesKeep("chat", [...attachedImages, ...attachedDocuments]);
   const box = $("chat-doc-attachments");
   if (!box) return;
   box.replaceChildren();
@@ -326,11 +325,16 @@ function renderDocumentAttachments() {
     };
     box.appendChild(
       document_.file
-        ? attachmentChip({ name: document_.name, size: document_.file.size, title: `${document_.name}: held here until you send, nothing is saved before that`, ...remove })
+        ? attachmentChip({ name: document_.name, size: document_.file.size, title: "Held until you send", ...remove })
         : notebookCard({ kind: document_.kind || "document", id: document_.id, name: document_.name }, remove),
     );
   }
 }
+
+//: **Writing guides on the chat** (L-chat-842): by name, at most three, kept from turn
+//: to turn until removed. Only the list stays here (a send reads it); `render` and
+//: `offer` live in the lazy chat-nudge.js, which loads on the first draft typed.
+const chatGuides = { attached: [] };
 
 //: **The passage the user is looking at**, carried from an editing surface to
 //: the chat composer. REDESIGN.md §R7.1 item 1, and the request behind it:
@@ -343,34 +347,6 @@ function renderDocumentAttachments() {
 //: changed your mind about the first, and a stack of them would send the
 //: model four regions of four documents to reconcile.
 let attachedSelection = null;
-
-//: What `askAboutSelection` (editor.js) calls. Attaching switches to the chat
-//: and puts the caret in the box, because the whole gesture is "select, ask", 
-//: leaving the user on the note with a chip they cannot see would be the same
-//: number of clicks as before with an extra step of confusion.
-function attachSelectionContext(context) {
-  attachedSelection = context;
-  renderSelectionAttachment();
-  switchTab("chat");
-  //: **Asking about a passage turns Agent on when it can run** (the owner,
-  //: 2026-10-10: "it put it in the chat but I was on "ask" mode, shouldnt it
-  //: have been auto put on "agent"??"). A passage is usually something to act
-  //: on (rewrite it, file it, link it), which only Agent can do. With no model
-  //: and no Needle, Ask answers about the attached passage from the notes, so
-  //: the mode is left alone rather than set to one that cannot run.
-  const switched = agentModeAvailable() && !$("tools-toggle").checked;
-  if (switched) setChatMode("agent");
-  const input = $("chat-input");
-  if (input) {
-    input.focus();
-    autoGrow(input);
-  }
-  announce(`${context.kind === "reading" ? "Text read from" : "Selection from"} ${context.title} attached to your next message.`);
-  //: One toast, not two: a caller that says its own sentence (the OCR
-  //: workspace) gets `switched` back and adds the mode to it.
-  if (switched && !context.quiet) toast("Agent mode is on, so Atlas can act on what you attached.");
-  return switched;
-}
 
 function clearSelectionAttachment() {
   attachedSelection = null;
@@ -408,6 +384,7 @@ function attachedNotes() {
 }
 
 function noteLabel(entry, length = 40) {
+  if (entry.is_private) return "Private note"; //: every caller is outside its own row and editor (L-general-464)
   const text = notePreviewText(entry.content).replace(/\s+/g, " ").trim();
   return text.length > length ? `${text.slice(0, length - 1)}…` : text || "(empty note)";
 }
@@ -434,10 +411,13 @@ function flattenNoteMarkdown(md) {
   //: Front matter is the note's settings, not its words (INBOX 1323). A table is
   //: its cells, each row's joined by " · ", and never its rule row: read before
   //: the lines are joined, "Item · Cost · --- · ---" was a card's preview (the owner, 2026-12-13).
-  return previewBlocks(stripFrontmatter(md))
-    .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "")
+  const words = previewBlocks(stripFrontmatter(md)).replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "");
+  //: A picture or a file shown in place (`![[file]]`) says its name only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
+  const unpictured = words.replace(/!\[(?:\[[^\]]{0,300}\]\]|[^\]]{0,300}\]\([^)]{0,500}\)?)/g, "");
+  return (/\S/.test(unpictured) ? unpictured : wikiLinks.unpictured(words))
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
-    .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    .replace(/!(?=\[\[)/g, "")
+    .replace(wikiLinks.shown, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -452,9 +432,7 @@ function plainText(md) {
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the
-//: `.active` fill and `aria-pressed` move together (uisweep-1011: the
-//: reminders' List and Calendar, Open, All and Done, and Select had the fill
-//: only).
+//: `.active` fill and `aria-pressed` move together (uisweep-1011).
 function setActiveChoice(button, on) {
   button.classList.toggle("active", on);
   button.setAttribute("aria-pressed", on);
@@ -480,7 +458,6 @@ function renderAttachments() {
   box.replaceChildren();
   const notes = attachedNotes();
   box.classList.toggle("hidden", notes.length === 0);
-  $("attach-note").classList.toggle("has-attachments", notes.length > 0);
   for (const entry of notes) {
     box.appendChild(
       notebookCard({ kind: "note", id: entry.id, name: entry.content }, {
@@ -498,16 +475,9 @@ function renderAttachments() {
 
 //: **Which store the picker is showing.** Asked for directly: "I want to be
 //: able to attach not just existing notes to a chat for context, but also
-//: already uploaded files, documents, and images." The paperclip beside this
-//: button uploads something new; this picker is for what the notebook holds.
+//: already uploaded files, documents, and images." Its first row uploads
+//: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
-
-//: Fetched once per opening (`openNotePicker` empties it) and per source, not
-//: all up front: a notebook can hold thousands of files, and a session that
-//: only wanted a note never looks at the other lists. It used to be emptied
-//: never, so a document written after the first opening was not offered
-//: until a reload.
-const notePickerCache = { documents: null, files: null, images: null, maps: null };
 
 //: "In Weekly review", or "In Weekly review and 2 more": where a file or a
 //: picture is used, which places it better than a generated filename does.
@@ -521,154 +491,6 @@ function notePickerUsedIn(row) {
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
-}
-
-//: One row's identity, label, icon, meta line and "is it attached" test, per
-//: source. A table rather than five branches in the renderer: the renderer is
-//: the same row for every source, and five copies of it is how they drift.
-//: `meta` returns the nodes of the row's second line; `thumb` (images only)
-//: puts the picture where the others have an icon; `nouns` names the source
-//: in the loading, empty and truncation lines.
-function notePickerShape(source) {
-  if (source === "documents") {
-    return {
-      nouns: "documents",
-      label: (row) => row.title || "Untitled document",
-      //: A document has no rendered page anywhere in the app, so its tile
-      //: says its kind: prose, a table or code (`file_type`, op4-1005).
-      icon: (row) => {
-        const type = row.file_type || "md";
-        if (type === "md" || type === "txt") return "ph:file-text";
-        return type === "csv" ? "ph:table" : "ph:file-code";
-      },
-      meta: (row) => {
-        const when = relativeTime(row.updated_at);
-        return [notePickerFacts(when && `Edited ${when}`, row.words && row.file_type !== "mmd" ? nounCount(row.words, "word") : "")];
-      },
-      search: (row) => `${row.title || ""} ${row.preview || ""}`,
-      isOn: (row) => attachedDocuments.some((d) => d.id === row.id),
-      add: (row) => attachDocumentToChat(row.id, row.title || "Document", row.file_type === "mmd" ? "diagram" : undefined),
-      remove: (row) => {
-        attachedDocuments = attachedDocuments.filter((d) => d.id !== row.id);
-        renderDocumentAttachments();
-      },
-      empty: "No documents yet.",
-    };
-  }
-  if (source === "maps") {
-    return {
-      nouns: "mind maps",
-      label: (row) => row.title || "Untitled map",
-      icon: () => "ph:tree-structure",
-      //: The map's own shape, the Library's row-sized `mapPreview` (an empty
-      //: map draws the shared ghost), so two maps are told apart by layout.
-      face: (row) => mapPreview(row, { size: "row" }),
-      //: The count is what the row adds over its title, and the reason this
-      //: list comes from `/whiteboard/boards` rather than `allEntries`.
-      meta: (row) => [notePickerFacts(mapCountLabel(row), relativeTime(row.updated_at))],
-      search: (row) => row.title || "",
-      isOn: (row) => attachedBoards.some((b) => b.id === row.id),
-      add: (row) => attachBoardToChat(row.id, row.title || "Mind map"),
-      remove: (row) => {
-        attachedBoards = attachedBoards.filter((b) => b.id !== row.id);
-        renderBoardAttachments();
-      },
-      empty: "No mind maps yet.",
-    };
-  }
-  if (source === "files") {
-    return {
-      nouns: "files",
-      label: (row) => row.original_name || "File",
-      //: The file's own glyph, by its extension, from the table every other
-      //: file surface reads (`attachmentIconClass`, notes-list.js).
-      icon: (row) => `ph:${(attachmentIconClass(row.url || "", row.original_name || "file") || "ph-file").replace(/^ph-/, "")}`,
-      //: A PDF shows its first page where the server can draw one
-      //: (`has_pages`, the Library Files row's own test and URL); the row
-      //: puts the glyph back if the page fails to load.
-      face: (row) => (row.has_pages ? notePickerPage(row.page || `/files/${row.id}/pdf-page/0`) : null),
-      meta: (row) => [notePickerFacts(
-        ((row.original_name || "").includes(".") ? row.original_name.split(".").pop().toUpperCase() : (row.mime || "").split("/").pop()),
-        row.size_bytes ? formatFileSize(row.size_bytes) : "",
-        notePickerUsedIn(row),
-      )],
-      search: (row) => `${row.original_name || ""} ${row.caption || ""}`,
-      isOn: (row) => attachedFiles.some((f) => f.id === row.id),
-      add: (row) => attachLibraryFile(row.id, row.original_name || "File"),
-      remove: (row) => {
-        attachedFiles = attachedFiles.filter((f) => f.id !== row.id);
-        renderFileAttachments();
-      },
-      empty: "No files yet.",
-      upload: true,
-    };
-  }
-  if (source === "images") {
-    const name = (row) => row.original_name || row.filename || "Image";
-    return {
-      nouns: "images",
-      grid: true,
-      label: name,
-      //: The picture itself, token-gated through `mediaSrc` (an `<img src>`
-      //: cannot send the auth header). An Attachment's url is `/files/{id}`.
-      thumb: (row) => mediaSrc(row.url || `/media/${row.filename}`),
-      //: A caption is a sentence about the picture, which a camera's filename
-      //: is not; failing one, where it is used; failing both, the name.
-      meta: (row) => [row.caption || notePickerUsedIn(row) || name(row)],
-      search: (row) => `${name(row)} ${row.caption || ""} ${notePickerUsedIn(row)}`,
-      isOn: (row) =>
-        row.store === "file"
-          ? attachedFiles.some((f) => f.id === row.id)
-          : attachedImages.some((i) => i.id === row.id),
-      //: A library picture is attached by id, with no staging and no object
-      //: URL: the bytes are already on the server.
-      add: (row) => {
-        if (row.store === "file") return attachLibraryFile(row.id, name(row));
-        if (attachedImages.length >= 4) return false;
-        attachedImages.push({ id: row.id, url: row.url || `/media/${row.filename}`, name: name(row) });
-        renderImageAttachments();
-        return true;
-      },
-      remove: (row) => {
-        if (row.store === "file") {
-          attachedFiles = attachedFiles.filter((f) => f.id !== row.id);
-          renderFileAttachments();
-          return;
-        }
-        attachedImages = attachedImages.filter((i) => i.id !== row.id);
-        renderImageAttachments();
-      },
-      empty: "No images yet.",
-      upload: true,
-    };
-  }
-  return {
-    nouns: "notes",
-    label: (entry) => noteLabel(entry, 70),
-    icon: () => "ph:note",
-    //: The category is a dot in its own colour and quiet text (the Library
-    //: card's shape, INBOX 467), never a filled badge; `paintCategoryDot` is
-    //: the one place a category's colour is read.
-    meta: (entry) => {
-      const cat = document.createElement("span");
-      cat.className = "note-picker-category";
-      cat.textContent = entry.category || "Unfiled";
-      paintCategoryDot(cat, entry.category);
-      const when = relativeTime(entry.updated_at || entry.created_at);
-      return when ? [cat, ` · ${when}`] : [cat];
-    },
-    search: (entry) => `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`,
-    isOn: (entry) => attachedNoteIds.includes(entry.id),
-    add: (entry) => {
-      if (!attachedNoteIds.includes(entry.id)) attachedNoteIds.push(entry.id);
-      renderAttachments();
-    },
-    remove: (entry) => {
-      attachedNoteIds = attachedNoteIds.filter((id) => id !== entry.id);
-      renderAttachments();
-    },
-    empty: "No notes yet.",
-  };
 }
 
 //: The empty state recipe (`.empty-state`): one sentence and, where there is
@@ -690,164 +512,8 @@ function notePickerEmpty(list, text, action) {
   list.appendChild(li);
 }
 
-function notePickerPage(url) {
-  const img = document.createElement("img");
-  img.alt = "";
-  img.loading = "lazy";
-  img.src = mediaSrc(url);
-  return img;
-}
-
-//: The list is one tab stop: the row at `index` takes it, the rest are -1.
-function notePickerRoving(list, index) {
-  const boxes = [...list.querySelectorAll(".note-picker-box")];
-  boxes.forEach((box, i) => {
-    box.tabIndex = i === index ? 0 : -1;
-  });
-  return boxes;
-}
-
-//: How many cells one row of the image grid holds, read from the layout
-//: rather than assumed, since the column count follows the panel's width.
-function notePickerColumns(list) {
-  if (!list.classList.contains("is-grid")) return 1;
-  const cells = [...list.querySelectorAll(".note-picker-cell")];
-  if (!cells.length) return 1;
-  const top = cells[0].getBoundingClientRect().top;
-  const n = cells.filter((cell) => Math.abs(cell.getBoundingClientRect().top - top) < 2).length;
-  return Math.max(1, n);
-}
-
-//: **The keys** (INBOX 485): ↑ ↓ walk the rows (← → as well in the image
-//: grid, and between the source tabs), Space or Enter ticks the row, Enter in the search field is Done,
-//: Escape closes, Home and End jump, and a letter typed on a row goes to the
-//: search field. ↓ from the field enters the list; ↑ from its first row
-//: returns.
-function notePickerKeydown(event) {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const list = $("note-picker-list");
-  const search = $("note-picker-search");
-  const target = event.target;
-  const tab = target.closest?.("#note-picker-sources [data-picker-source]");
-  if (tab && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-    const tabs = [...document.querySelectorAll("#note-picker-sources [data-picker-source]")];
-    const step = event.key === "ArrowRight" ? 1 : -1;
-    const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
-    event.preventDefault();
-    setNotePickerSource(next.dataset.pickerSource, { focus: "tab" });
-    return;
-  }
-  const boxes = [...list.querySelectorAll(".note-picker-box")];
-  const at = boxes.indexOf(target);
-  if (target === search) {
-    if (event.key === "ArrowDown" && boxes.length) {
-      event.preventDefault();
-      notePickerRoving(list, 0);
-      boxes[0].focus();
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      $("note-picker-done").click();
-    }
-    return;
-  }
-  if (at < 0) return;
-  const cols = notePickerColumns(list);
-  const grid = cols > 1 || list.classList.contains("is-grid");
-  let to = null;
-  if (event.key === "ArrowDown") to = Math.min(boxes.length - 1, at + cols);
-  else if (event.key === "ArrowUp") to = at - cols;
-  else if (grid && event.key === "ArrowRight") to = Math.min(boxes.length - 1, at + 1);
-  else if (grid && event.key === "ArrowLeft") to = Math.max(0, at - 1);
-  else if (event.key === "Home") to = 0;
-  else if (event.key === "End") to = boxes.length - 1;
-  else if (event.key === "Enter") {
-    //: C09: ticks the row; Done is Enter in the search field.
-    event.preventDefault();
-    target.click();
-    return;
-  } else if (event.key.length === 1 && event.key !== " ") {
-    search.focus();
-    return;
-  }
-  if (to === null) return;
-  event.preventDefault();
-  if (to < 0) {
-    search.focus();
-    return;
-  }
-  notePickerRoving(list, to);
-  boxes[to].focus();
-  boxes[to].closest("li")?.scrollIntoView({ block: "nearest" });
-}
-
-//: Switching source: the tab, the field's hint, and the list. The search is
-//: cleared, since "cover" typed against notes means nothing against a list of
-//: filenames, and a picker that opens on Files with a stale query and no rows
-//: reads as an empty library.
-function setNotePickerSource(source, { focus = "search" } = {}) {
-  notePickerSource = source;
-  for (const button of document.querySelectorAll("#note-picker-sources [data-picker-source]")) {
-    const on = button.dataset.pickerSource === source;
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-selected", on);
-    button.tabIndex = on ? 0 : -1;
-    if (on && focus === "tab") button.focus();
-  }
-  const search = $("note-picker-search");
-  search.value = "";
-  search.placeholder = `Search your ${notePickerShape(source).nouns}`;
-  renderNotePickerList();
-  if (focus === "search") search.focus();
-}
-
-// **On a phone the panel is a sheet**, the same fix `openChatDockMore`
-// already uses for the same shape of problem. Measured (INBOX 431, the
-// chat attach redesign): the popover hangs above the composer with
-// `bottom: calc(100% + 0.5rem)`, and at 390 the composer wraps into several
-// rows, tall enough that the popover's own top half lands above where
-// `#tab-chat` (the scrolling ancestor) actually paints -- present in the
-// DOM, `getBoundingClientRect()` reporting a real box, and invisible on
-// screen the whole time, with the chat's own empty state showing through
-// where it should have been.
+//: The phone sheet's own close while the panel is in one (`openNotePicker`, chat-picker.js), else null.
 let notePickerSheetClose = null;
-
-function openNotePicker() {
-  const panel = $("note-picker-panel");
-  for (const key of Object.keys(notePickerCache)) notePickerCache[key] = null;
-  panel.classList.remove("hidden");
-  $("attach-note").setAttribute("aria-expanded", "true");
-  renderNotePickerList();
-  if (window.matchMedia(PHONE_TABS).matches) {
-    const home = { parent: panel.parentElement, next: panel.nextSibling };
-    //: The sheet's own head already carries a title and a Close; this
-    //: panel's `.dialog-head` (built for the floating popover) would only
-    //: duplicate both.
-    const head = panel.querySelector(".dialog-head");
-    head?.classList.add("hidden");
-    notePickerSheetClose = openSheet({
-      label: "Attach",
-      name: "attach",
-      returnFocus: $("attach-note"),
-      build: (card) => {
-        card.classList.add("attach-card");
-        card.appendChild(panel);
-      },
-      onClose: () => {
-        notePickerSheetClose = null;
-        head?.classList.remove("hidden");
-        home.parent.insertBefore(panel, home.next);
-        panel.classList.add("hidden");
-        $("attach-note").setAttribute("aria-expanded", "false");
-      },
-    });
-    $("note-picker-search").focus();
-    return;
-  }
-  //: The floating popover hides the messages' action rows behind it (a class
-  //: the sheet's CSS reads; not a `:has()` on the tab, AI9).
-  $("tab-chat").classList.add("note-picker-open");
-  $("note-picker-search").focus();
-}
 
 function closeNotePicker() {
   if (notePickerSheetClose) {
@@ -874,8 +540,8 @@ function chatDockMoreOpen() {
 // the keyboard under it and the transcript over it; the sheet recipe is the
 // phone's dialog. The panel itself moves into the sheet and back on close,
 // never a copy, so its selects, its persona peek and every handler on them
-// are the ones the desktop uses. `dockChatTools` has already moved the model
-// picker and the tool toggles into it at that width.
+// are the ones the desktop uses. `dockChatTools` has already moved the persona
+// pill and the tool toggles into it at that width.
 let chatDockMoreSheetClose = null;
 
 function openChatDockMore() {
@@ -951,9 +617,10 @@ async function sendChatMessage(preset, opts = {}) {
     if (resume) return;
     //: The turn itself is lazy (chat-turn.js, warmed when the box takes focus).
     if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+    opts.finishing = {};
     return await chatSendTurn(preset, opts);
   } finally {
-    chatQueue.finishing.delete(opts.finishing);
+    chatQueue.finishing.delete(opts.finishing?.conv);
     chatQueue.next();
   }
 }
@@ -980,6 +647,8 @@ let chatTimerBox = null;
 function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
+  releaseChatComposer.opening = null; // a new chat too is newer than one still being fetched
+  chatQueue.leave?.();
   //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
   //: switching chats with one staged must discard it and leave no document). It was carried to the
   //: new chat and became a document on that chat's first send. It never reached the server, so
@@ -988,15 +657,17 @@ function releaseChatComposer({ announce = true } = {}) {
     attachedDocuments = attachedDocuments.filter((d) => !d.file);
     renderDocumentAttachments();
   }
+  //: So is what a typed "yes" would answer, and what the status line says (a failure stood red under the next chat).
+  if (window.chatHistoryToSend) Object.assign(chatHistoryToSend, { heldOffer: "", ran: null });
+  const status = $("chat-status");
+  status.textContent = "";
+  status.classList.remove("error");
   if (!chatController || !chatStreaming) return;
   $("chat-messages").removeAttribute("aria-busy"); // this transcript is no longer the one streaming
   const input = $("chat-input");
   input.disabled = false;
   show("chat-send");
   hide("chat-stop");
-  const status = $("chat-status");
-  status.textContent = "";
-  status.classList.remove("error");
   // The timer belongs to the composer, which has just been handed back to a
   // different conversation: leaving it ticking would time this chat's turn
   // against the next chat's empty box.
@@ -1013,12 +684,17 @@ function releaseChatComposer({ announce = true } = {}) {
       `Still answering in “${chatStreaming.title}”: the reply will appear there.`
     );
   }
+  //: What is on screen now is not being answered (`chatQueue.live` keeps the turn): its messages can be edited, deleted
+  //: and asked again, the pill does not say "Still writing", and only coming back takes hold of that turn again.
+  chatStreaming = null;
+  chatController = null;
 }
 
-//: A private chat with messages asks before it is left (chat-private.js).
+//: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
 function chatLeaveHeld(retry) {
-  if (!chatConv.private || !(chatConv.turns.length || chatStreaming?.conv === chatConv)) return false;
-  chatPrivateLeave(retry);
+  const full = chatConv.turns.length || chatStreaming?.conv === chatConv;
+  if (!chatConv.private || !(full || retry === newChatConversation)) return false;
+  chatPrivateLeave(retry, full);
   return true;
 }
 
@@ -1075,55 +751,14 @@ function newChatConversation() {
   syncChatPrivate();
 }
 
-// Delete the conversation open in the main pane, saved or not.
-//
-// Saved chats already had a delete (sidebar kebab menu) and deleting a
-// conversation's last turn deletes the conversation with it (deleteChatTurn
-// above). What was missing was the chat you're actually looking at: a
-// brand-new, never-sent pane had no affordance but "+ New", which resets it
-// without saying so. So: nothing saved yet (no id, no turns) just resets
-// silently, there is nothing to lose and nothing to confirm, and anything
-// that made it to the server asks first, the same confirm the sidebar uses.
-async function deleteCurrentChat() {
-  if (chatConv.private || (chatConv.id === null && !chatConv.turns.length)) {
-    newChatConversation();
-    return;
-  }
-  if (!(await confirmDialog("Delete this chat?"))) return;
-  let gone = null;
-  if (chatConv.id !== null) {
-    try {
-      gone = await apiJson(`/conversations/${chatConv.id}`, { method: "DELETE" });
-    } catch {
-      toast(voiceLine("failed", "delete this chat"), true, { action: ["Try again", deleteCurrentChat] });
-      return;
-    }
-  }
-  newChatConversation();
-  loadConversationList();
-  // Document delete already confirms this way; chat delete silently reset
-  // the pane instead, the same success-feedback gap in miniature.
-  if (gone) chatDeleteUndo(gone);
-}
-
 //: A deleted chat comes back with Undo (undo-1005), from all three of its
 //: Deletes: the DELETE answers with the whole row (a chat is one row), and
 //: `POST /conversations/restore` makes it again under its own id, pinned,
 //: archived and dated as it was. `after` repaints the list it was deleted from.
 function chatDeleteUndo(gone, after = () => {}) {
   if (!gone?.restore) return;
-  const row = gone.restore;
-  const remake = async () => {
-    await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
-    loadConversationList();
-    after();
-  };
-  offerUndo(`Deleted the chat “${row.title}”`, "Chat deleted.", remake, async () => {
-    await apiJson(`/conversations/${row.id}`, { method: "DELETE" });
-    if (chatConv.id === row.id) newChatConversation();
-    loadConversationList();
-    after();
-  });
+  chatQueue.end?.(gone.restore.id);
+  chatWriteRecord("chatDeletedUndo", gone.restore, chatConv.id === gone.restore.id, after);
 }
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers
@@ -1154,50 +789,9 @@ async function exportChatMarkdown() {
   for (const turn of chatConv.turns) {
     md += `**You:** ${turn.question}\n\n${turn.answer}\n\n---\n\n`;
   }
-  const slug =
-    title.toLowerCase().replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) ||
-    "chat";
-  await saveFile(`${slug}.md`, new Blob([md], { type: "text/markdown" }));
+  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", exportChatMarkdown] });
+  await saveFile(saveFile.picture.name(title, "md", "Chat"), new Blob([md], { type: "text/markdown" }));
 }
 
-//: **Typing on Chat goes to the message box** (owner report 2026-12-13: "if I start typing on the chat tab I want it to
-//: automatically select and start writing in the chat bar unless I'm selected in a text box or something already").
-//: A printable key with no Ctrl, Alt or Meta, pressed on the Chat tab while focus is not in a field, a select, an editable host
-//: or anything open over the page (dialog, sheet, menu, popover, palette, the shortcuts list), moves focus to `#chat-input`
-//: inside the keydown, so the same key's text lands in it (nothing is inserted by hand, so the first character is kept and an
-//: IME that starts after the key composes there). Left alone: Space on a button, link or switch (it presses that); a Space
-//: with nothing typed yet; "/" and "?", which are shortcuts (settings-wiring.js); a key while the "m" or "t" chord waits for
-//: its second key; a key already used (`defaultPrevented`); a key during composition. This listener runs in the capture phase, before
-//: settings-wiring.js's, so once the box has the focus that handler sees a person typing and leaves the key (the "m" and "t"
-//: chord keys are the box's on Chat, and still work on every other page). Bound once Chat's template is built: before
-//: that there is no box to type into, and a capture listener still runs ahead of settings-wiring.js's bubble one.
-onSurface("chat", () => {
-  function chatTypeTarget(event) {
-    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return null;
-    if (!event.key || [...event.key].length !== 1 || event.key === "/" || event.key === "?") return null;
-    const page = document.getElementById("tab-chat");
-    const box = document.getElementById("chat-input");
-    if (!page || !box || page.classList.contains("hidden") || box.disabled || box.readOnly || box.closest(".hidden")) return null;
-    const el = document.activeElement;
-    if (el?.tagName === "SELECT" || inEditable(el) || inEditable(event.target) || mapEditorShown()) return null;
-    if (notebookLocked() || tabJumpArmedAt) return null;
-    //: Space presses a focused control; and a Space before any text is a scroll key, not a message.
-    if (event.key === " " && (!box.value || el?.closest("button, a[href], summary, [role='button'], [role='menuitem'], [role='switch'], [role='tab'], [role='option'], input"))) return null;
-    if (activeOverlay() || document.querySelector("dialog[open], .modal-overlay:not(.hidden), .sheet-overlay:not(.hidden), .action-menu:not(.hidden), details[open].dock-menu, details[open].menu-wrap, .help-popover:not(.hidden), button[aria-haspopup][aria-expanded='true'], summary[aria-expanded='true']")) return null;
-    //: A menu or list is hidden by a parent's class as often as by its own, so these are asked whether they are drawn.
-    for (const menu of document.querySelectorAll("[role='menu'], [role='listbox']")) if (menu.checkVisibility?.()) return null;
-    try {
-      if (document.querySelector(":popover-open")) return null;
-    } catch {
-      /* an engine without :popover-open has no popover to find */
-    }
-    return box;
-  }
-  document.addEventListener("keydown", (event) => {
-    const box = chatTypeTarget(event);
-    if (!box) return;
-    box.focus({ preventScroll: true });
-    //: The caret goes after what is there, where the next character belongs (a focus by script keeps no caret).
-    if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
-  }, true);
-});
+//: Typing on Chat or Ask goes to the message box (type-focus.js): fetched when either page is first built.
+["chat", "notes"].forEach((page) => onSurface(page, () => ensureModule("typeFocus")));

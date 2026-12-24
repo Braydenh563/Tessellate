@@ -74,7 +74,7 @@ def test_a_different_past_time_is_still_refused_with_the_reason(client):
 
 def _form() -> str:
     source = (JS_DIR / "reminder-edit.js").read_text(encoding="utf-8")
-    match = re.search(r"^  function reminderEditForm\(reminder\) \{.*?^  \}", source, re.S | re.M)
+    match = re.search(r"^  function reminderEditForm\(reminder, leave = null\) \{.*?^  \}", source, re.S | re.M)
     assert match, "reminderEditForm is gone"
     return match.group(0)
 
@@ -94,8 +94,12 @@ def test_a_refused_save_says_why_and_keeps_the_form_open():
 
 
 def test_the_action_row_sits_one_gap_under_the_fields():
+    #: The form is a grid and Save and Cancel are its last row, so the gap is the grid's (2026-12-22).
     form = _form()
-    assert 'row.style.marginTop = "var(--space-2)"' in form
+    assert 'row.style' not in form and "      row\n    );" in form
+    css = (JS_DIR.parent / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    grid = css[css.index(".reminder-form,\n.reminder-edit {") :]
+    assert "gap: var(--space-4) var(--space-3);" in grid[: grid.index("}")]
 
 
 def test_saving_an_edit_shows_an_undo_toast_like_delete_and_snooze():

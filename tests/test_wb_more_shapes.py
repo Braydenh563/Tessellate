@@ -80,4 +80,5 @@ def test_the_shapes_caret_opens_the_list():
     start = WB.index("function wbToggleCaretHit(")
     hit = WB[start : WB.index("\n  }\n", start)]
     assert 'closest(".wb-shape-caret")' in hit and "right - 14" in hit and "e.detail > 0" in hit
-    assert "if (wbToggleCaretHit(toggle, e)) {" in WB
+    #: The first click with no tool picked opens the list too (L-whiteboard-1586), so the caret test sits first in an `||`.
+    assert "if (wbToggleCaretHit(toggle, e) || !getLastTool()) {" in WB

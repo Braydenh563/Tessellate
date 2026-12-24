@@ -144,7 +144,7 @@
   function patch(S, key, was, text) {
     const id = diagramModel.ops.split(key)[1];
     const svg = S.fig.querySelector(":scope > img.md-mermaid-img")?.mermaidSvg;
-    const at = svg && new RegExp('<g\\b[^>]*\\bid="(?:[^"]*?-)?flowchart-' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '-\\d+"').exec(svg);
+    const at = svg && new RegExp('<g\\b[^>]*\\bid="(?:[^"]*?-)?flowchart-' + escapeForFind(id) + '-\\d+"').exec(svg);
     if (!at) return;
     const rest = svg.slice(at.index + at[0].length);
     const next = rest.search(/\bid="[^"]*flowchart-/);

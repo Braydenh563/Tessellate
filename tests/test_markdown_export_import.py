@@ -119,9 +119,11 @@ def test_markdown_roundtrip(client):
     name = archive.namelist()[0]
 
     response = _upload(client, [(name.split("/")[-1], archive.read(name).decode())])
-    assert response.json()["imported"] == 1
+    #: Intent moved (L-general-660): your own export into the same notebook is
+    #: the same notes (same date and words), so it adds none and says so.
+    assert {k: response.json()[k] for k in ("imported", "already")} == {"imported": 0, "already": 1}
     contents = [e["content"] for e in client.get("/entries").json()]
-    assert contents.count("roundtrip me") == 2  # original + reimport
+    assert contents.count("roundtrip me") == 1
 
 
 def test_the_cli_export_writes_the_same_archive_as_the_route(client, tmp_path, monkeypatch):

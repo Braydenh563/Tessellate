@@ -26,13 +26,14 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
+from tessellate.core import egress, netbind
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
 # "localhost:8000" and a desktop shell that loaded "127.0.0.1:8000" are the
 # same user on the same notebook, and neither should be told they are
 # cross-origin.
-LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+LOOPBACK_HOSTS = netbind.LOOPBACK_NAMES
 
 # Methods a browser will send cross-origin without a preflight, and which
 # therefore reach the app before CORS has any say. GET and HEAD are here too
@@ -79,8 +80,6 @@ def _is_same_site(candidate: str, host_header: str | None, scheme: str) -> bool:
     #: TESSELLATE_ALLOWED_HOSTS, on a standard port, is this app's own page.
     #: Only a name the operator chose, and never an odd port.
     if mine is not None and host == mine[1] and port in (80, 443):
-        from tessellate.core import netbind
-
         return host in netbind.extra_allowed_hosts()
     return False
 
@@ -127,8 +126,6 @@ class HostCheckMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        from tessellate.core import netbind
-
         if scope.get("type") != "http":
             await self.app(scope, receive, send)
             return
@@ -328,19 +325,19 @@ def _notebook_has_password() -> bool:
         return False
 
 
-#: The Python run sandbox's runtime (`api/run_sandbox.py`, `PYODIDE_PATH`): the page is
+#: The Python run sandbox's runtime (`api/run_sandbox.py`): the page is
 #: `sandbox allow-scripts`, so its fetches of these files say `Origin: null`. They are the
 #: installed extra's own files, open without the unlock already, and hold nothing of the notebook.
-_SANDBOX_RUNTIME_PREFIX = "/documents/pyodide/"
+PYODIDE_PATH = "/documents/pyodide/"
 
 
 def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
     """A GET or HEAD of one file directly under the sandbox runtime's folder."""
     path = scope.get("path", "")
-    name = path[len(_SANDBOX_RUNTIME_PREFIX):]
+    name = path[len(PYODIDE_PATH):]
     return (
         scope["method"].upper() in {"GET", "HEAD"}
-        and path.startswith(_SANDBOX_RUNTIME_PREFIX)
+        and path.startswith(PYODIDE_PATH)
         and bool(name)
         and "/" not in name
         and ".." not in name
@@ -618,7 +615,7 @@ class SecurityHeadersMiddleware:
                 # policy allows only 'self', data: and blob:), so requiring
                 # CORP costs no load; `same-origin` is the default resource
                 # policy, and the sandbox's runtime files say `cross-origin`.
-                headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+                headers.setdefault("Cross-Origin-Opener-Policy", "unsafe-none" if scope.get("path") == "/clip.html" else "same-origin")  # clip.html keeps window.opener (L-general-2212)
                 headers.setdefault("Cross-Origin-Embedder-Policy", "require-corp")
                 # Only the network port speaks https (core/lanserve.py), and
                 # it speaks nothing else, so a phone that has seen it once
@@ -901,20 +898,6 @@ class UnsafeUrl(ValueError):
     """A URL that must not be fetched, with a sentence fit to show a person."""
 
 
-#: The NAT64 well-known prefix (RFC 6052): its last 32 bits are an IPv4 address the
-#: gateway reaches for us, so 64:ff9b::7f00:1 is 127.0.0.1. Python 3.11 and 3.12
-#: report the whole prefix as global, which let NAT64 forms of loopback and the
-#: cloud metadata address through.
-_NAT64_WELL_KNOWN = ipaddress.ip_network("64:ff9b::/96")
-
-
-def _nat64_embedded(address):  # noqa: ANN001, ANN202  # ipaddress objects
-    """The IPv4 address a NAT64 address stands for, or None for any other address."""
-    if address.version == 6 and address in _NAT64_WELL_KNOWN:
-        return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
-    return None
-
-
 def is_internal_address(address) -> bool:  # noqa: ANN001  # an ipaddress object
     """True for anything on this machine or the local network.
 
@@ -959,7 +942,7 @@ def public_addresses(url: str) -> list:
     if parsed.scheme not in _ALLOWED_BACKEND_SCHEMES or not parsed.hostname:
         raise UnsafeUrl(_ONLY_WEB_LINKS)
     if parsed.username or parsed.password:
-        raise UnsafeUrl(_ONLY_WEB_LINKS)
+        raise UnsafeUrl("A web address with a user name or password in it can't be opened. Remove that part and try again.")
     found = []
     for raw in _resolve(parsed.hostname):
         try:
@@ -967,9 +950,8 @@ def public_addresses(url: str) -> list:
         except ValueError:  # a non-IP sockaddr; nothing to check against
             continue
     if not found:
-        # A lookup that fails is a failed check, never a pass: the one rule
-        # that keeps a resolver outage from opening the hole this closes.
-        raise UnsafeUrl("Couldn't look up that web address.")
+        # A failed lookup is a failed check, never a pass (a resolver outage must not open the hole).
+        raise UnsafeUrl(egress.lock_words() or "Couldn't look up that web address.")  # L-general-2214
     if any(is_internal_address(address) for address in found):
         raise UnsafeUrl("That link points at a local address, so it wasn't opened.")
     return found

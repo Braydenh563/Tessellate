@@ -52,7 +52,7 @@ def test_label_optics_waits_for_the_first_frame():
     # settings.js's eval (75 of 99 ms at 4x CPU); after the first frame that layout is done.
     src = read("settings.js")
     body = src.split("function measureLabelOptics(", 1)[1].split("\n}\n", 1)[0]
-    assert "if (!labelOptics.booted) return;" in body
+    assert "if (!labelOptics.booted || labelOptics.due) return;" in body
     assert not re.search(r"^measureLabelOptics\(\);", src, re.M), "a bare boot call forces layout mid-parse"
     assert "afterFrames(() => setTimeout(function labelOpticsFirst()" in src
 

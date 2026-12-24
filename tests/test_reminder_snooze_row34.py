@@ -18,8 +18,9 @@ JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "shell-reminders
 
 def test_a_reminder_snoozes_ten_minutes_an_hour_and_to_tomorrow():
     row = JS[JS.index("function reminderItem(") : JS.index("function reminderTarget(")]
-    assert "Snooze 10 minutes" in row and "10 * 60 * 1000" in row
-    assert '"Snooze one hour"' in row and 'presetDate("tomorrow")' in row
+    assert "Snooze ${presetDate.snooze()} minutes" in row and "inMinutes(presetDate.snooze())" in row
+    #: All three are in the ⋯ too, the way a phone and a keyboard reach them (2026-12-22).
+    assert '"Snooze one hour"' in row and "Snooze 1 hour" in row and "Snooze to tomorrow" in row and 'presetDate("tomorrow")' in row
 
 
 def test_the_reminder_row_is_the_notes_row_recipe():

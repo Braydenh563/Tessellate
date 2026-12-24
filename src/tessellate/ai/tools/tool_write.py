@@ -17,7 +17,9 @@ from sqlalchemy import func, select
 from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
-from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
+from tessellate.ai import reminder_detail
+from tessellate.ai.recognise_repeats import rule_words
+from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
 
 def _create_note(session: Session, args: dict) -> dict:
@@ -59,16 +61,16 @@ def _create_note(session: Session, args: dict) -> dict:
     return result
 
 
-def _refuse_stale(entry: Entry, args: dict) -> None:
-    """The edit-conflict lock for a card that appends to a note's text it read
-    earlier (`base_hash`, CHAT_PLAN X10): if the note changed in between, the
-    append would overwrite that change, so it is refused, not merged."""
+def _refuse_stale(entry, args: dict, noun: str = "note") -> None:  # noqa: ANN001  # an Entry or a Document
+    """The edit-conflict lock for a card that rewrites a text it read earlier
+    (`base_hash`, CHAT_PLAN X10): if the text changed in between, the write
+    would overwrite that change, so it is refused, not merged."""
     base = args.get("base_hash")
     if base:
         from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
 
         if content_hash(entry.content) != str(base):
-            raise ToolError("That note changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
+            raise ToolError(f"That {noun} changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
 
 
 def _edit_note(session: Session, args: dict) -> dict:
@@ -166,7 +168,7 @@ def _tag_note(session: Session, args: dict) -> dict:
     #: note while the label said it was gone (caught by the B5 postcondition).
     remove_tags = {str(r).casefold() for r in args.get("remove") or []}
 
-    results = []
+    changed: list[int] = []
     undos = []
     tagged: list[int] = []
 
@@ -183,19 +185,22 @@ def _tag_note(session: Session, args: dict) -> dict:
         if entry.is_deleted:
             continue
 
-        undos.append(_undo_edit(session, entry))
-        tags = tagnames.retagged(manager.entry_tags(entry), add_tags, remove_tags)
+        held = manager.entry_tags(entry)
+        #: The tags alone: a whole-note undo wrote the text of this moment back over anything written since.
+        undos.append({"tool": "edit_note", "arguments": {"note_id": entry.id, "tags": held}})
+        tags = tagnames.retagged(held, add_tags, remove_tags)
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
-        results.append(entry.id)
+        if tags != held:
+            changed.append(entry.id)
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
 
     result: dict = {
         "tagged": tagged,
-        "label": f"ph:tag {_tagged_said(len(results), add_tags, remove_tags)}",
+        "label": f"ph:tag {_tagged_said(len(changed or tagged), add_tags, remove_tags)}",
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.
@@ -420,7 +425,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
     if not text:
         raise ToolError("The reminder text is empty")
     now = user_now(deps.get_config())
-    due_at = reminder_time(args, now)
+    due_at, repeat = when_and_repeat(args, now)
     entry_id = args.get("note_id")
     if entry_id is not None:
         _require_note(session, {"note_id": entry_id})  # validates it exists
@@ -432,8 +437,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
     held = held_reminder(session, text, due_at)
     if held:
         return held
-    repeat = next(iter({str(args.get("recurring")).lower()} & {"daily", "weekly", "monthly"}), "none")
-    reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat)
+    reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat, **reminder_detail.stored(args))
     session.add(reminder)
     session.flush()
     manager.log_action(session, "created", "reminder", reminder.id, text[:80])
@@ -444,7 +448,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
         #: Said back in words, so the answer repeats the app's reading of the
         #: time rather than the model's own arithmetic.
         "due": due_at.strftime("%A %d %B %Y, %H:%M"),
-        "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", repeating {repeat}" if repeat != "none" else ""),
+        "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", then {rule_words(repeat)}" if repeat != "none" else ""),
         "recurring": repeat,
     }
 
@@ -463,6 +467,14 @@ def private_note_ids(session: Session, ids: list) -> set[int]:
     if not wanted:
         return set()
     return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
+
+
+def reminder_texts(session: Session, rows: list) -> dict[int, str]:
+    """`{reminder id: the words a lister may show}`: `PRIVATE_REMINDER` for one on a private note, its
+    text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
+    cannot forget the guard."""
+    private = private_note_ids(session, [r.entry_id for r in rows])
+    return {r.id: PRIVATE_REMINDER if r.entry_id in private else (r.text or "") for r in rows}
 
 
 def _list_reminders(session: Session, args: dict) -> dict:
@@ -487,11 +499,11 @@ def _list_reminders(session: Session, args: dict) -> dict:
     rows = session.scalars(
         select(Reminder).where(*filters).order_by(Reminder.due_at).limit(limit).offset(offset)
     ).all()
-    private = private_note_ids(session, [r.entry_id for r in rows])
+    texts = reminder_texts(session, rows)
     reminders = [
         {
             "id": r.id,
-            "text": PRIVATE_REMINDER if r.entry_id in private else r.text,
+            "text": texts[r.id],
             "due_at": r.due_at.isoformat(),
             "done": r.done,
             "note_id": r.entry_id,
@@ -508,19 +520,44 @@ def _list_reminders(session: Session, args: dict) -> dict:
     }
 
 
+def _roll_on(session: Session, reminder: Reminder) -> dict:
+    """Done on a repeating reminder is its next time, as the app's Done has it
+    (L-general-3401). Undo moves it back: there is no tick to take off."""
+    from tessellate.core.clock import aware_utc
+    from tessellate.core.config import loaded_users_clock, user_now
+    from tessellate.repo import reminders as reminder_repo
+
+    was = aware_utc(reminder.due_at).isoformat()
+    offset = user_now(deps.get_config()).utcoffset()
+    reminder_repo.complete(session, reminder, int(offset.total_seconds() // 60) if offset else 0)
+    session.commit()
+    due = aware_utc(reminder.due_at).isoformat()
+    return {
+        "id": reminder.id,
+        "done": False,
+        "due_at": loaded_users_clock(reminder.due_at).isoformat(),
+        "label": f"ph:check-circle Ticked off “{reminder.text}”; it comes round again",
+        "undo": {"tool": "snooze_reminder", "arguments": {"reminder_id": reminder.id, "due_at": was, "was": due, "moved": True}},
+    }
+
+
 def _complete_reminder(session: Session, args: dict) -> dict:
     reminder = session.get(Reminder, int(args["reminder_id"]))
     if reminder is None:
         raise ToolError(f"No reminder with id {args.get('reminder_id')}")
     done = bool(args.get("done", True))
+    if done and not reminder.done and reminder.recurring not in (None, "none"):
+        return _roll_on(session, reminder)
     if reminder.done != done:
         reminder.done = done
         manager.log_action(
             session, "edited", "reminder", reminder.id, "done" if done else "reopened"
         )
         session.commit()
+        from tessellate.api.routes_note_tasks import task_of_reminder
+        task_of_reminder(session, reminder)  # the task on its note follows, as in the app
     return {
         "id": reminder.id,
         "done": done,
-        "label": f"ph:check-circle Marked reminder #{reminder.id} {'done' if done else 'not done'}",
+        "label": f"ph:check-circle Marked “{reminder.text}” {'done' if done else 'not done'}",
     }

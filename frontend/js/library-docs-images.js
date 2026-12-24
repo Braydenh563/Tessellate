@@ -39,7 +39,7 @@ libraryDocsScroll.item = function (doc) {
     const top = mk("div", "doc-list-top");
     const tick = Object.assign(mk("input", "doc-list-tick"), { type: "checkbox" });
     tick.checked = libraryDocsSelection.has(doc.id);
-    tick.setAttribute("aria-label", `Select "${doc.title || "Untitled"}"`);
+    tick.setAttribute("aria-label", `Select “${doc.title || "Untitled"}”`);
     tick.addEventListener("click", (event) => event.stopPropagation());
     tick.addEventListener("change", () => {
       libraryDocsSelection[tick.checked ? "add" : "delete"](doc.id);
@@ -59,10 +59,15 @@ libraryDocsScroll.item = function (doc) {
     //: A code file is its lines and its type ("6 lines · JavaScript"), not
     //: its words (1031 CE8; `docSizeText` is the one rule).
     const words = docSizeText(doc, true);
-    meta.textContent = [words, doc.updated_at ? relativeTime(doc.updated_at) : ""].filter(Boolean).join(" · ");
+    //: Two spans, so Rows can stand each in a column of its own; the dot between them is the stylesheet's.
+    const when = doc.updated_at ? relativeTime(doc.updated_at) : "";
+    meta.append(...[words && mk("span", "doc-list-size", words), when && mk("span", "doc-list-when", when)].filter(Boolean));
     //: Named for what the row shows (kind, size, when), as the Library cards are.
-    cardOpener(title, openDoc, `${doc.title || "Untitled"}, ${meta.textContent}`);
+    cardOpener(title, openDoc, `${doc.title || "Untitled"}${words ? `, ${words}` : ""}${when ? `, ${when}` : ""}`);
+    const filed = filedLine.words(doc);
+    if (filed) meta.append(mk("span", "doc-list-filed", filed));
     body.append(title, meta);
+    if (!doc.preview) open.classList.add("doc-list-bare");
 
     // The document's own opening, which is the thing that actually tells four
     // similarly-named drafts apart: a title, a word count and a date do not.
@@ -119,37 +124,11 @@ libraryDocsScroll.item = function (doc) {
             getUrl: () => `/documents/${full.id}/export.md`,
           }], 0);
         }),
-        makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-          const next = await promptDialog("Rename this document", doc.title || "", { required: true });
-          if (!next) return;
-          await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
-          renderLibraryDocuments();
-        }),
-        ...(window.docSubpagesPiece?.menuItems(doc) || []),
-        makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
-          downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
-        }),
-        makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-          //: The fourth and last door onto the same delete. All four now go
-          //: through `deleteDocumentWithUndo`, a delete that is recoverable
-          //: from one menu and permanent from another is worse than one that
-          //: is permanent everywhere, because it teaches a rule that is false.
-          if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
-          libraryDocsSelection.delete(doc.id);
-          renderLibraryDocuments();
-        }),
+        ...libraryNewDocument.actions(doc, () => { libraryDocsSelection.delete(doc.id); return renderLibraryDocuments(); }),
     ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
-    // **Reported: "the documents popup menu in the library subtab gets cut
-    // off."** `.library-view-section` (07-whiteboard-misc.css) is
-    // `overflow-y: auto`, and `.action-menu`, the shared kebab menu
-    // `kebabMenu()` builds: is `position: absolute`, so it is clipped by
-    // The escape-to-<body> fix this list needed (it is clipped by
-    // `#library-view-media`/`#tab-library` the same way
-    // `.library-image-menu-list` was) now lives inside `kebabMenu()` itself,
-    // so there is no call here: wiring it twice installs two
-    // MutationObservers on one menu, which do the same reparent twice.
+    // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.
 
     open.append(top, page, body, menu);
     libraryDocsScroll.tree?.decorate(item, open, doc, renderLibraryDocuments);
@@ -163,11 +142,10 @@ libraryDocsScroll.thumb = (doc, docPreview, code = false) => {
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");
   const leaf = mk("span", "doc-list-page-leaf");
-  const leafHead = mk("span", "doc-list-page-head");
-  leafHead.textContent = doc.title || "Untitled";
   const leafLines = mk("span", code ? "doc-list-page-lines doc-list-page-lines-code" : "doc-list-page-lines");
-  leafLines.textContent = docPreview;
-  leaf.append(leafHead, leafLines);
+  //: The title is on the card already, so the page is the words alone; a page with none says so.
+  leafLines.textContent = docPreview || "Nothing written yet";
+  leaf.append(leafLines);
   page.append(leaf);
   //: The document's first picture is the page's cover (L-documents-80): the summary names it, the image loads lazily, and a broken one leaves the text page.
   if (doc.cover) {
@@ -194,57 +172,30 @@ async function renderLibraryDocuments() {
     .trim()
     .toLowerCase();
 
-  let docs = [];
-  let scrolled = false;
+  const gen = ++libraryDocsScroll.gen;
   list.nextElementSibling?.classList.contains("library-docs-more") && list.nextElementSibling.remove();
-  showSkeletons(list, 4, "li");
   renderLibraryView();
+  showSkeletons(list, 4, "li");
   //: The type table names a code card's kind; the library can open before
   //: the Documents tab has asked for it.
   await loadDocTypeTable();
   await lazyScript("/js/documents-subpages.js");
   libraryDocsNewMount();
-  try {
-    // `q` searches title *and* content server-side (routes_documents.py): 
-    // client-side filtering alone could only ever match a title, since a
-    // document's body is never sent to the browser in the list view.
-    //
-    //: Read to the end rather than one page (`apiPagedList`, documents.js).
-    //: `GET /documents` returns a page now (INBOX 117), and this list sorts
-    //: and pages *client-side* below: on one page of the server's rows,
-    //: sorting oldest-first would show the oldest of the newest two hundred
-    //: and call it the oldest, and the pager would offer pages that do not
-    //: exist. With `q` given the server counts the matches, not the table,
-    //: so the loop ends on the size of the search.
-    //: With nothing narrowing it (no search, no property, newest first, no page
-    //: size), one page and the rest on scroll; any narrowing reads it all.
-    libraryDocsScroll.gen++;
-    scrolled = !needle && !libraryDocsProperty && libraryDocSort() === "newest" && libraryDocsPageSize === "all" && !libraryDocsScroll.all;
-    if (scrolled) {
-      const first = await api(`/documents?limit=${libraryDocsScroll.page}`);
-      docs = await first.json();
-      Object.assign(libraryDocsScroll, { cursor: first.headers.get("X-Next-Cursor"), total: Number(first.headers.get("X-Total-Count")) || docs.length });
-      //: A tree needs the whole list (a closed parent hides its children), so a page with a sub-page reads the rest.
-      if (docs.some((d) => d.parent_id != null)) {
-        scrolled = false;
-        libraryDocsScroll.cursor = null;
-        docs = await apiPagedList("/documents", DOCUMENTS_PAGE_SIZE);
-      }
-    } else {
-      libraryDocsScroll.cursor = null;
-      docs = await apiPagedList(needle ? `/documents?q=${encodeURIComponent(needle)}` : "/documents", DOCUMENTS_PAGE_SIZE);
-    }
-  } catch {
+  const read = await libraryDocsScroll.read(needle).catch(() => null);
+  if (gen !== libraryDocsScroll.gen) return; // a newer render has the list
+  clearSkeletons(list);
+  if (!read) {
     list.replaceChildren();
     return surfaceFailed(empty, "your documents", renderLibraryDocuments);
-  } finally {
-    clearSkeletons(list);
   }
+  const { scrolled } = read;
+  let { docs } = read;
+  Object.assign(libraryDocsScroll, { cursor: read.cursor, total: read.total });
   surfaceRecovered(empty);
   //: Every document, before any filter or page: the first reorder stores this (obj-reorder.js).
   if (!needle) {
     libraryDocsAll = docs;
-    nounCount.dock("library-docs", scrolled ? libraryDocsScroll.total : docs.length, "document");
+    if (!scrolled) libraryDocsScroll.total = docs.length;
   } else if (!libraryDocsAll.length) seedLibraryDocsAll();
 
   //: The property filter's options come from what the *search* left, so the
@@ -255,6 +206,7 @@ async function renderLibraryDocuments() {
   renderLibraryDocsPropertyFilter(docs);
   const propertyFiltered = Boolean(libraryDocsProperty);
   if (propertyFiltered) docs = docs.filter(libraryDocsMatchesProperty);
+  renderLibraryDocuments.count(scrolled ? libraryDocsScroll.total : docs.length, needle);
 
   // A reload can drop a document that was ticked (deleted, or filtered out
   // by a new search) - drop it from the selection too, or the bar's count
@@ -272,16 +224,7 @@ async function renderLibraryDocuments() {
   document.getElementById("library-docs-new")?.closest(".split-button")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   $("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-  if (noMatch && isFilteredEmpty) {
-    //: Which of the two narrowings came up empty, said by name: "no documents
-    //: match" over a list the reader narrowed twice is an answer that does not
-    //: say which half to undo.
-    const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
-    const parts = [];
-    if (needle) parts.push(`match \u201C${needle}\u201D`);
-    if (propertyFiltered) parts.push(`have ${key} set to \u201C${value}\u201D`);
-    noMatch.textContent = `No documents ${parts.join(" and ")}.`;
-  }
+  if (isFilteredEmpty) renderLibraryDocuments.noMatch(noMatch, needle);
 
   // Sliced after the selection-cleanup above (which has to see every live
   // id, not just the current page) and before the render loop below.
@@ -313,6 +256,26 @@ async function renderLibraryDocuments() {
   syncLibraryDocsSelectbar();
 }
 
+//: "0 of 12" on no match, as every tab (L-ui-modernisation-3248).
+renderLibraryDocuments.count = (found, needle) => {
+  if (!needle) libraryDocsScroll.whole = found;
+  nounCount.dock("library-docs", found, "document", undefined, Math.max(found, libraryDocsScroll.whole || libraryDocsAll.length));
+};
+
+renderLibraryDocuments.noMatch = function (host, needle) {
+  //: Which of the two narrowings came up empty, by name: over a list narrowed
+  //: twice, "no documents match" does not say which half to undo.
+  const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
+  const parts = [];
+  if (needle) parts.push(`match \u201C${needle}\u201D`);
+  if (libraryDocsProperty) parts.push(`have ${key} set to \u201C${value}\u201D`);
+  nounCount.noMatch(host, `No documents ${parts.join(" and ")}`, "library-docs-search", libraryDocsProperty ? {
+    line: "Nothing fits the search and the property together.",
+    action: "Clear search and property",
+    reset: () => { libraryDocsProperty = ""; },
+  } : {});
+};
+
 function syncLibraryDocsSelectbar() {
   const bar = document.getElementById("library-docs-selectbar");
   const count = document.getElementById("library-docs-selected-count");
@@ -337,10 +300,6 @@ onSurface("library", () => {
   $("library-docs-bulk-delete")?.addEventListener("click", async () => {
     const ids = [...libraryDocsSelection];
     if (!ids.length) return;
-    const ok = await confirmDialog(
-      `Delete ${nounCount(ids.length, "document")}? This cannot be undone.`
-    );
-    if (!ok) return;
     let deleted = 0;
     const gone = [];
     for (const id of ids) {
@@ -354,16 +313,17 @@ onSurface("library", () => {
     }
     if (gone.length) {
       pushRoutePairUndo(
-        `Deleted ${nounCount(gone.length, "document")}`,
+        `Deleted ${nounCount(deleted, "document")}`,
         gone.map((id) => [`/documents/${id}/restore`, "POST"]),
         gone.map((id) => [`/documents/${id}`, "DELETE"]),
-        () => renderLibraryDocuments()
+        () => renderLibraryDocuments(),
+        `Moved ${nounCount(deleted, "document")} to the bin.`,
+        { also: GO_TO_BIN }
       );
     }
     libraryDocsSelection.clear();
-    if (deleted) toast(`Deleted ${nounCount(deleted, "document")}.`);
     const failed = ids.length - deleted;
-    if (failed) toast(`${nounCount(failed, "document")} couldn't be deleted.`, true, { action: ["Reload the list", renderLibraryDocuments] });
+    if (failed) toast(`${nounCount(failed, "document")} couldn't be moved to the bin.`, true, { action: ["Reload the list", renderLibraryDocuments] });
     renderLibraryDocuments();
   });
 });
@@ -405,11 +365,11 @@ function libraryImagesFingerprint(rows) {
   return JSON.stringify(
     (rows || []).map((row) => [
       row.url,
-      row.name,
+      row.original_name,
       row.caption || "",
       row.ocr_text || "",
       row.vision_ocr_text || "",
-      row.usage_count ?? null,
+      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged), filedLine.words(row)],
     ]),
   );
 }
@@ -453,32 +413,11 @@ function stopLibraryImagesPoll() {
 //: the *url* rather than a stored mime: `MediaUpload` has never carried one
 //: (it stores a filename and nothing about content type), and the extension
 //: is what the allowlist that let the file in already validated.
-//: **What counts as an image**, in one place. The gallery tile code already
-//: had this test inline (a PDF rendered as an `<img>` decodes to nothing and
-//: the tile deletes itself, see `filterLibraryImagesGallery`), and the
-//: Images/Files split needs exactly the same answer. Two copies of it would
-//: be two chances for a `.heic` to be an image in one and a file in the other.
+//: Whether an address is a picture's (`isPictureName`, att-chip.js). Read up to each `?` or `#`: an
+//: Attachment's url can carry a cache-busting query, and a file's own name can hold a `#`. A HEIC or a TIFF counts even where the browser
+//: cannot draw one: the gallery drops a tile whose `<img>` decodes to nothing (`filterLibraryImagesGallery`).
 function isImageUrl(url) {
-  //: Asked for directly: "make sure all image file types are sorted into the
-  //: image gallery". The list was the eight this app's own upload input
-  //: happened to accept, so anything arriving by another route, dragged from
-  //: a phone export, attached to a note, restored from a backup, was an
-  //: image the Files tab held. `.heic`/`.heif` are what a phone actually
-  //: writes, `.tif`/`.tiff` what a scanner does, and `.jfif` is what some
-  //: Windows tools still save a JPEG as. Widening the test is safe in the
-  //: direction that matters: the gallery already deletes a tile whose `<img>`
-  //: decodes to nothing (`filterLibraryImagesGallery`), so a browser that
-  //: cannot render a HEIC drops it rather than showing a broken frame, while
-  //: one that can shows it where it belongs.
-  //:
-  //: The extension is read up to a `?` or `#` rather than to the end of the
-  //: string, because an Attachment's url can carry a cache-busting query and
-  //: an anchored test called that a non-image. Written as a fixed alternation
-  //: with a single optional group, not a `[…]+$` run, which is the
-  //: polynomial-backtracking shape CodeQL has already caught in this repo.
-  return /\.(png|jpe?g|jfif|gif|webp|avif|bmp|ico|svg|heic|heif|tiff?|apng)(?:[?#]|$)/i.test(
-    url || "",
-  );
+  return (url || "").split(/[?#]/).some(isPictureName);
 }
 
 //: **Preview art or type icon, the viewer's choice.** Asked for: "make it
@@ -496,6 +435,18 @@ function isImageUrl(url) {
 const LIBRARY_MEDIA_VIEW_KEY = "library-media-view";
 let libraryMediaView = prefs.get(LIBRARY_MEDIA_VIEW_KEY, null) === "type" ? "type" : "preview";
 
+//: The pane's own column, bare until its code and the list were in, was half an empty page on a busy start (owner,
+//: 2026-12-23): it has its outline from the first paint, and file-preview.js takes that down as it draws.
+applyLibraryMediaView.pane = (grid, files) => {
+  if (files) setTimeout(() => ensureModule("filePreview"), 0);
+  const coming = grid?.parentElement.querySelector(":scope > .file-pane-coming");
+  if (!files || applyLibraryMediaView.pane.drawn) return void coming?.remove();
+  if (!grid || coming) return;
+  const outline = document.createElement("div");
+  outline.className = "skeleton file-pane-coming";
+  outline.setAttribute("aria-hidden", "true");
+  grid.after(outline);
+};
 function applyLibraryMediaView() {
   const grid = document.getElementById("library-images-grid");
   if (grid) grid.classList.toggle("show-file-types", libraryMediaView === "type");
@@ -508,7 +459,11 @@ function applyLibraryMediaView() {
   //: all of that or grows to a different height than its neighbours. The
   //: grid keeps one class and the CSS does the rest, so both sub-tabs keep
   //: rendering through the one builder.
-  if (grid) grid.classList.toggle("library-file-rows", libraryMediaKind === "files");
+  const files = libraryMediaKind === "files";
+  if (grid) grid.classList.toggle("library-file-rows", files);
+  //: The list leaves the room its preview pane takes from the first paint, so nothing moves when the pane arrives.
+  grid?.parentElement.classList.toggle("has-file-pane", files);
+  applyLibraryMediaView.pane(grid, files);
   //: **Hidden on Images, where it would do nothing.** Reported: "the one in
   //: the image subtab doesnt do anything", correct, and it never could. The
   //: toggle chooses between a file's rendered first page and its type glyph,
@@ -549,22 +504,22 @@ let libraryMediaKind = "images";
 const LIBRARY_MEDIA_COPY = {
   images: {
     title: "Images",
+    what: "your images",
     icon: "ph ph-images-square ph-lead",
     emptyTitle: "No images yet",
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
-    search: "Search filenames, captions and text found in images…",
+    search: "Search images and their text",
     searchName: "Search the images",
-    noMatch: "No images match your search.",
   },
   files: {
     title: "Files",
+    what: "your files",
     icon: "ph ph-file-text ph-lead",
     emptyTitle: "No files yet",
     emptyBody:
-      "Drop a PDF or a document into a note, or use Upload above, and it shows up here.",
-    search: "Search filenames and text found in files…",
+      "Drop a PDF or a document into a note, or upload one here, and it shows up.",
+    search: "Search files and their text",
     searchName: "Search the files",
-    noMatch: "No files match your search.",
   },
 };
 
@@ -589,8 +544,6 @@ function setLibraryMediaKind(kind) {
     search.placeholder = copy.search;
     search.setAttribute("aria-label", copy.searchName);
   }
-  const noMatch = $("library-images-no-match");
-  if (noMatch) noMatch.textContent = copy.noMatch;
   // The upload button offers what this sub-tab is *for*. It still accepts
   // both: a person who picks a PDF on the Images tab gets the PDF, it just
   // appears under Files: because refusing a file the app can store would be
@@ -600,22 +553,17 @@ function setLibraryMediaKind(kind) {
   //: them would be a control that answers a question nobody asked.
   const readFilter = $("library-media-read");
   if (readFilter) {
-    readFilter.classList.toggle("hidden", libraryMediaKind !== "files");
+    $("library-media-read-section").classList.toggle("hidden", libraryMediaKind !== "files");
     if (libraryMediaKind !== "files") readFilter.value = "all";
   }
   //: And the kind-of-picture filter is an Images idea: a PDF is neither a
   //: sketch nor an uploaded image in the sense that menu means.
-  const originMenu = $("library-media-origin-menu");
-  if (originMenu) {
-    originMenu.classList.toggle("hidden", libraryMediaKind === "files");
-    if (libraryMediaKind === "files") originMenu.open = false;
-  }
   const input = $("library-images-upload-input");
   if (input) {
     input.accept =
       libraryMediaKind === "files"
-        ? "application/pdf,text/plain,text/markdown,text/csv,application/json"
-        : "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon,image/heic,image/heif,image/tiff,image/apng";
+        ? "" // any file is kept (L-general-4610)
+        : "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon";
   }
 }
 
@@ -683,16 +631,13 @@ function metaLine(parts, extraClass = "") {
   return line;
 }
 
-function fileMetaLine(image) {
+function fileMetaLine(image, usage) {
   const parts = [];
   parts.push(mediaFileKind(image.original_name || image.url || ""));
   const size = formatFileSize(image.size_bytes);
   if (size) parts.push(size);
   if (image.page_count) parts.push(nounCount(image.page_count, "page"));
-  if (image.created_at) {
-    const when = new Date(image.created_at);
-    if (!Number.isNaN(when.getTime())) parts.push(`added ${when.toLocaleDateString()}`);
-  }
+  parts.push(filedLine.words(image), usage);
   return metaLine(parts);
 }
 
@@ -731,52 +676,8 @@ function mediaFileKind(url) {
   return (ext || "file").toUpperCase();
 }
 
-//: One call for "read this file with the models", whichever table the row
-//: came from. A `MediaUpload` has three endpoints (`/media/{id}/caption`,
-//: `/ocr`, `/vision-ocr`); an `Attachment` has one that takes the kind
-//: (`/files/{id}/analyse`), because that side was built after it was clear
-//: the three differ only in which column they write. The tile does not care:
-//: it asks for a kind and gets the updated row back either way.
-//:
-//: Asked for directly: "the files tab needs vision model and ocr model
-//: caption and text extraction… the text and analysis needs to be accessible
-//: to the ai models and modifyable by the user."
-// --- The OCR workspace (three panes) -------------------------------------
-//
-// Asked for with three screenshots of Baidu's Unlimited-OCR: "for the
-// document ocr I want smth like this". The reading this app already did was
-// a paragraph under a thumbnail, you could read it, but not *check* it:
-// nothing said which part of the page a line came from, and a wrong line was
-// a wall of text to re-type rather than a row to fix.
-//
-// The two halves that make it checkable are the overlay and the list, and
-// they are one selection: clicking a box scrolls to its text, clicking a row
-// highlights its box. Boxes are fractions of the image (core/ocr.py), so the
-// overlay is a percentage-positioned layer over the `<img>` and stays right
-// at any panel width, which is why nothing here reads `naturalWidth`.
-//: **The tool row's own state** (INBOX 717), in one object rather than eight
-//: top-level names (tests/test_global_scope_ratchet.py): the section last
-//: selected, whether the remembered reader was applied, the reading menu's
-//: last arguments, the row's fit frame and observer, the two menus' rebuild
-//: keys, the last page range asked for, and whether Tesseract is installing.
-const ocrUi = {
-  activeRegion: null,
-  readerPicked: false,
-  more: { canEdit: false, canAdd: false },
-  dockFrame: 0,
-  dockObserver: null,
-  //: The step the dock last fitted at, and for which width and content: an
-  //: open at the same size starts there (WORLD_CLASS_PLAN 28.4 row 9).
-  dockFit: { key: "", step: 0 },
-  toolsMenuKey: "",
-  lastRange: "",
-  readMenuKey: "",
-  installing: false,
-  //: Which file `ocrWorkspacePages` was counted for (`ocrBuildPageRail`).
-  pagesFor: "",
-  //: A PDF's own bookmarks by file (`pdf-info`'s `outline`), the rail's Contents.
-  outlines: new Map(),
-};
+//: What the picture-reading workspace has open, kept here because a read outlives it (`trackOcrRead`); its other
+//: state is `ocrUi` (library-ocr-live.js), fetched with it.
 let ocrWorkspaceImages = [], ocrWorkspaceCurrent = null, ocrWorkspaceRegions = [];
 //: Which page of a multi-page document is on the stage, and how many there
 //: are. 0/1 for an image, which is a one-page document with no rail.

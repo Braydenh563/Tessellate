@@ -168,7 +168,7 @@
     if (!reset) return toast("Nothing selected has a style of its own to reset.");
     wbAnnounce(reset === 1 ? "Style reset." : `Style reset on ${reset} items.`);
   }
-  const WB_CONTEXT_MENU_SECTIONS = ["more-style", "more-card", "more-guides", "more-notes", "more-mindmap", "more-tidy", "more-shape", "more-link"];
+  const WB_CONTEXT_MENU_SECTIONS = ["more-style", "more-card", "more-guides", "more-notes", "more-mindmap", "more-tidy", "more-shape", "more-link", "more-order"];
 
   //: Which row of the table a selection reads. Returns null when the bar has
   //: nothing to say, which is what closes it.
@@ -194,18 +194,47 @@
       return WB_FILLABLE_SHAPES.has(parsed.shape) ? "shape" : "line";
     }
     if (sel.kind === "node") return "note";
-    //: A frame has no style to set and no order to change: it stays below
-    //: what it holds (decision 14), so the bar has nothing to offer it.
-    if (sel.kind === "object" && item.kind === "frame") return null;
-    if (sel.kind === "object") return item.kind === "text" ? "text" : "image";
+    //: A frame has no order to change: it stays below what it holds (decision 14).
+    if (sel.kind === "object" && (item.kind === "frame" || item.kind === "table" || item.kind === "text")) return item.kind;
+    if (sel.kind === "object") return WB_MAP_REFERENCE_KINDS.has(item.kind) ? "reference" : "image";
     return null;
+  }
+
+  //: What the selected kind is there for, in words (Open, Crop, Add row): the
+  //: row's `acts`, each a command, so the key, the palette and the bar do one thing.
+  function wbFillActs(ids) {
+    const group = document.querySelector('#wb-context [data-wb-ctx="acts"]');
+    if (!group || group.dataset.acts === ids.join(" ")) return;
+    group.dataset.acts = ids.join(" ");
+    group.replaceChildren(...ids.map((id) => {
+      const [label, , run, bar] = wbCommandMenuRow(id) || [];
+      if (!run) return "";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost small";
+      button.title = label;
+      setLabel(button, bar || label);
+      button.addEventListener("click", (e) => {
+        e.stopPropagation();
+        run();
+      });
+      return button;
+    }));
+  }
+
+  //: A line's two ends and their sizes; `data-ends` hides the bar's word for its width.
+  function wbShowCapGroups(bar, on) {
+    bar.toggleAttribute("data-ends", on);
+    for (const name of ["caps", "capsize"]) bar.querySelector(`[data-wb-ctx="${name}"]`)?.classList.toggle("hidden", !on);
   }
 
   //: Shows exactly the groups a row names and hides the rest, in one pass, so
   //: a control can never be left over from the last selection.
   function wbApplyContextRow(row) {
+    if (row?.acts) wbFillActs(row.acts);
     const bar = new Set(row?.bar || []);
     const more = new Set(row?.more || []);
+    document.getElementById("wb-context")?.toggleAttribute("data-ends", bar.has("caps"));
     for (const name of WB_CONTEXT_GROUPS) {
       for (const el of document.querySelectorAll(`#wb-context [data-wb-ctx="${name}"]`)) {
         el.classList.toggle("hidden", !bar.has(name));
@@ -233,12 +262,31 @@
   const WB_SELECTION_ONLY_CONTROLS = ["wb-selbar-duplicate", "wb-selbar-delete", "wb-copy-style-row"];
 
   function wbContextMoreWrap() {
-    return document.querySelector("#wb-context [data-wb-menu-toggle]")?.closest(".wb-board-menu-wrap") || null;
+    return document.querySelector('#wb-context [aria-controls="wb-context-menu"]')?.closest(".wb-board-menu-wrap") || null;
   }
 
   function wbHideSelectionActions(keepMore) {
     for (const id of WB_SELECTION_ONLY_CONTROLS) document.getElementById(id)?.classList.add("hidden");
     wbContextMoreWrap()?.classList.toggle("hidden", !keepMore);
+  }
+
+  //: Where a strip `el` stands over the dock, in the view's own pixels: centred on
+  //: the dock it belongs to, not on the board (at 1024 the dock is left of centre,
+  //: clear of the zoom buttons, and the pen's options hung off its end). A side dock
+  //: is a column, so there the board's middle is the centre.
+  function wbOverDock(el) {
+    const host = document.getElementById("library-view-whiteboard").getBoundingClientRect();
+    const rail = document.getElementById("wb-tools-panel")?.getBoundingClientRect();
+    const w = el.offsetWidth;
+    const row = rail && rail.width > rail.height;
+    const middle = row ? rail.left - host.left + rail.width / 2 : host.width / 2;
+    const left = Math.max(8, Math.min(Math.max(8, host.width - w - 8), middle - w / 2));
+    // Ten pixels over the rail, and never off the top: on a short window the
+    // rail's own top edge can be less than the bar's height from the top bar.
+    const railTop = rail && rail.height ? rail.top - host.top : host.height - 72;
+    const topBar = document.getElementById("wb-topbar")?.getBoundingClientRect();
+    const floor = topBar ? topBar.bottom - host.top + 8 : 56;
+    return { left, top: Math.max(floor, railTop - el.offsetHeight - 10) };
   }
 
   //: **The bar with nothing selected sits over the rail.** Placed here rather
@@ -260,18 +308,10 @@
     bar.classList.remove("hidden");
     // One bar over this canvas, never two (the map strip's own rule).
     document.getElementById("wb-map-strip")?.classList.add("hidden");
-    const hostRect = host.getBoundingClientRect();
-    const rail = document.getElementById("wb-tools-panel")?.getBoundingClientRect();
-    const w = bar.offsetWidth;
-    const h = bar.offsetHeight;
-    const left = Math.max(8, Math.min(Math.max(8, hostRect.width - w - 8), hostRect.width / 2 - w / 2));
-    // Ten pixels over the rail, and never off the top: on a short window the
-    // rail's own top edge can be less than the bar's height from the top bar.
-    const railTop = rail && rail.height ? rail.top - hostRect.top : hostRect.height - 72;
-    const topBar = document.getElementById("wb-topbar")?.getBoundingClientRect();
-    const floor = topBar ? topBar.bottom - hostRect.top + 8 : 56;
+    const { left, top } = wbOverDock(bar);
     bar.style.left = `${Math.round(left)}px`;
-    bar.style.top = `${Math.round(Math.max(floor, railTop - h - 10))}px`;
+    bar.style.top = `${Math.round(top)}px`;
+    wbFmtState.hints?.placeToolHint(); // it stands over these options
   }
 
   //: Filled first, placed second, never the other way round: the bar is centred
@@ -364,7 +404,7 @@
     document.getElementById("wb-prop-color")?.setAttribute("aria-label", `${inkWord || "Line"} colour`);
     if (which === "link") {
       const parsed = JSON.parse(item.data);
-      document.getElementById("wb-prop-color").value = parsed.color || "#ffffff";
+      document.getElementById("wb-prop-color").value = wbDefaultInk(parsed.color || "#ffffff"); // as drawn: black is white on a dark board
       document.getElementById("wb-prop-width").value = parsed.width || 3;
       const caps = wbLinkCaps(parsed);
       document.getElementById("wb-prop-startcap").value = caps.startCap;
@@ -384,7 +424,7 @@
 
     if (which === "line" || which === "shape") {
       const parsed = wbSketchParsedData(item);
-      document.getElementById("wb-prop-color").value = parsed.color || "#000000";
+      document.getElementById("wb-prop-color").value = wbDefaultInk(parsed.color || "#000000");
       document.getElementById("wb-prop-width").value = parsed.width || 3;
       document.getElementById("wb-prop-dash").value = parsed.dash || "solid";
       show("wb-prop-nostroke-row");
@@ -394,7 +434,7 @@
       // reported "Arrow" at both ends because the control was showing
       // `window.currentArrowStyle` rather than what was on the shape.
       const isArrow = wbSketchTakesCaps(parsed);
-      document.querySelector('#wb-context [data-wb-ctx="caps"]')?.classList.toggle("hidden", !isArrow);
+      wbShowCapGroups(bar, isArrow);
       if (isArrow) {
         const caps = wbSketchCaps(parsed);
         document.getElementById("wb-prop-startcap").value = caps.startCap;
@@ -455,5 +495,5 @@
   //: The file's surface: what other files call (L634).
   //: For the sweeps: which context-bar kind a selection reads as (maptwokinds, wb1005-library).
   wbUpdateContextBar.sweep = { wbContextKindOf };
-  Object.assign(window, { wbSelectedSketchOrNull, wbSelectedTextObjectOrNull, wbPickStyle, wbStickerSize, wbCopySelectedStyle, wbPasteCopiedStyle, wbResetSelectedStyle, wbContextMoreWrap, wbUpdateContextBar });
+  Object.assign(window, { wbSelectedSketchOrNull, wbSelectedTextObjectOrNull, wbPickStyle, wbStickerSize, wbCopySelectedStyle, wbPasteCopiedStyle, wbResetSelectedStyle, wbContextMoreWrap, wbUpdateContextBar, wbOverDock });
 })();

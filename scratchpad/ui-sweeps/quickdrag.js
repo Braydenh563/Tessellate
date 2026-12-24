@@ -4,7 +4,7 @@ const { boot } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
   const added = () => page.$$eval('ul[aria-label="On your dashboard"] .quick-manage-item', (els) => els.map((e) => e.dataset.id));
   await page.evaluate(() => switchTab('dashboard')); await page.waitForTimeout(800);
-  await page.evaluate(() => { quickEditing = true; renderQuickLinks(); });
+  await page.evaluate(() => { if (!dashEditMode) $('dash-edit').click(); });
   await page.waitForTimeout(500);
   await page.click('.quick-edit-add'); await page.waitForTimeout(400);
   console.log('before', JSON.stringify(await added()));

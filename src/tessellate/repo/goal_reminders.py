@@ -24,6 +24,13 @@ def open_step(session: Session, text: str) -> tuple[Goal, GoalItem] | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def has_reminder(session: Session, item_id: int) -> bool:
+    """Whether a step has a reminder that is not in the bin."""
+    row = session.get(GoalItem, item_id)
+    held = session.get(Reminder, row.reminder_id) if row and row.reminder_id else None
+    return held is not None and held.deleted_at is None
+
+
 @event.listens_for(Reminder.done, "set")
 def _tick_the_step(target: Reminder, value: bool, old: object, initiator: object) -> None:  # noqa: ARG001
     session = object_session(target)

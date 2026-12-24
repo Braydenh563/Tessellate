@@ -3,10 +3,9 @@
 Asked for directly (2026-09-23): a way to show only the sketches, or only the
 uploaded images, keeping the sort. A sketch is not a separate table: the
 sketch pad saves its PNG through `/media/upload` under the name
-`sketch-<stamp>.png` (`saveSketch` in app.js) and files it as a note in
+`sketch-<stamp>.png` (`saveSketch` in sketch-host.js) and files it as a note in
 "Sketches", so the name is the one thing the gallery row carries that says
-which it is. `libraryImageOrigin` is where that rule lives, run here in node
-against its own source; the markup half is the Timeline's "Kinds" dock menu
+which it is. `pictureName.origin` (library.js, on the function that names a picture) is where that rule lives, run here in node; the markup half is the Timeline's "Kinds" dock menu
 recipe (DESIGN.md's index), checked the way that one is.
 """
 
@@ -32,7 +31,8 @@ def _origin(row: dict) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = _function("libraryImageOrigin") + f"\nconsole.log(JSON.stringify(libraryImageOrigin({json.dumps(row)})));"
+    rule = LIBRARY[LIBRARY.index("pictureName.origin = ") :].split("\n", 1)[0]
+    script = f"const pictureName = {{}};\n{rule}\nconsole.log(JSON.stringify(pictureName.origin({json.dumps(row)})));"
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
@@ -53,11 +53,9 @@ def test_a_photo_that_mentions_sketch_later_in_its_name_is_an_upload():
     assert _origin({"original_name": "my-sketchbook-cover.jpg", "_isImage": True}) == "upload"
 
 
-def test_the_filter_is_the_kinds_dock_menu_recipe():
-    start = PAGE.index('id="library-media-origin-menu"')
-    block = PAGE[PAGE.rindex("<details", 0, start) : PAGE.index("</details>", start)]
-    assert "dock-menu" in block and "doc-dock-menu-btn" in block, block[:200]
-    assert 'id="library-media-origin-label"' in block, "the closed button says what the filter is set to"
+def test_the_kinds_are_rows_of_the_filter_menu():
+    start = PAGE.index('id="library-media-filter-menu"')
+    assert 'id="library-media-origins"' in PAGE[start : PAGE.index("</details>", start)]
     body = _function("renderLibraryImageOrigins")
     assert 'type = "checkbox"' in body and "doc-dock-menu-check" in body, (
         "each kind is a checkbox row that keeps the menu open, as the Timeline's are"

@@ -7,6 +7,7 @@ the transaction (the history restore adds and deletes rows, never commits).
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from sqlalchemy import func, or_, select
@@ -97,6 +98,32 @@ def items_logged_on(db: Session, entity_types: list[str], board_id: int | None) 
             )
         )
     )
+
+
+def logged_rows_on(db: Session, entity_types: list[str], board_id: int | None) -> list[AuditLog]:
+    """Every event row whose before or after names this board, filtered in SQL."""
+    return list(
+        db.scalars(
+            select(AuditLog).where(
+                AuditLog.entity_type.in_(entity_types),
+                or_(_names_board("after", board_id), _names_board("before", board_id)),
+            )
+        )
+    )
+
+
+#: What the log calls each kind of thing on a board, and its table.
+ITEMS = {"whiteboard_node": WhiteboardNode, "whiteboard_sketch": WhiteboardSketch, "whiteboard_object": WhiteboardObject}
+#: The board a line about one names in words, which outlive its payload (`events.compact`): the last, a title may hold one.
+_ON_BOARD = re.compile(r".*\b(?:on|off) board (\d+)\b", re.DOTALL)
+
+
+def item_events(db: Session, board_id: int) -> list[AuditLog]:
+    """Every line about a card, drawing or object that names this board, in its payload or its words."""
+    worded = db.scalars(select(AuditLog).where(
+        AuditLog.entity_type.in_(ITEMS), AuditLog.detail.contains(f" board {int(board_id)}", autoescape=True)))
+    named = [row for row in worded if (found := _ON_BOARD.match(row.detail or "")) and int(found[1]) == board_id]
+    return list({row.id: row for row in (*logged_rows_on(db, list(ITEMS), board_id), *named)}.values())
 
 
 def events_of(db: Session, entity_type: str, ids: list[int]) -> list[AuditLog]:

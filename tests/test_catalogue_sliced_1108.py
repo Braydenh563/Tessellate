@@ -7,6 +7,9 @@ import json
 from tests._cat_node import AVATARS, CATALOGUE, run
 
 TEXT = f"const text = require('fs').readFileSync({json.dumps(str(CATALOGUE))}, 'utf8');"
+#: Counted from the file, so a new or retired entry is not a red here.
+ENTRIES = len(json.loads(CATALOGUE.read_text(encoding="utf-8"))["entries"])
+SLICE = 40
 
 
 def test_the_sliced_parse_gives_the_same_document_as_one_parse() -> None:
@@ -15,7 +18,7 @@ def test_the_sliced_parse_gives_the_same_document_as_one_parse() -> None:
         + "const doc = await new Promise((done, fail) => nmb.cat.slice(text, done, fail));"
         "console.log(JSON.stringify({same: JSON.stringify(doc) === JSON.stringify(JSON.parse(text)), n: doc.entries.length}));"
     )
-    assert out == {"same": True, "n": 324}  # intent moved: E3, E5, I21 (int.catch_midair), L-chat-7 (react.writing_stretch) and L173 (lower.float) added entries
+    assert out == {"same": True, "n": ENTRIES}
 
 
 def test_the_parse_is_cut_into_slices_of_forty_entries() -> None:
@@ -25,7 +28,7 @@ def test_the_parse_is_cut_into_slices_of_forty_entries() -> None:
         "const doc = await new Promise((done, fail) => nmb.cat.slice(text, done, fail));"
         "console.log(JSON.stringify({ticks, n: doc.entries.length}));"
     )
-    assert out == {"ticks": 8, "n": 324}  # intent moved: E3, E5, I21 (int.catch_midair), L-chat-7 (react.writing_stretch) and L173 (lower.float) added entries
+    assert out == {"ticks": (ENTRIES - 1) // SLICE, "n": ENTRIES}
 
 
 def test_a_text_that_is_not_cut_by_lines_is_parsed_whole() -> None:

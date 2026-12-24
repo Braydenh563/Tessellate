@@ -34,8 +34,8 @@ READS = (
     ("notebook_structure", {}, ("four notes",)),
     ("list_categories", {}, ("one category", "Life")),
     ("list_tags", {}, ("one tag", "golf")),
-    ("search_help", {"query": "reminder"}, ("on reminders", "Reminders tab")),
-    ("search_help", {"query": "how do I add a reminder"}, ("Magic add",)),
+    ("search_help", {"query": "reminder"}, ("on reminders", "Overdue, Today, Tomorrow")),
+    ("search_help", {"query": "how do I add a reminder"}, ("Add a reminder",)),
     ("search_help", {"query": "how do I export my notes"}, ("Export notes only",)),  # the button's name since L-ui-modernisation-418
     ("get_current_time", {}, ("It is",)),
     #: O10 (BACKLOG "A tool to list the tools"): the model can look itself up.

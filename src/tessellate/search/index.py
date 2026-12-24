@@ -50,14 +50,15 @@ that has never had this table.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 
 from sqlalchemy import event, select, text
 from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
-from tessellate.core import clock
-from tessellate.search import title_rank
+from tessellate.core import clock, txguard
+from tessellate.search import document_rows, filed_rows, index_store, title_rank  # noqa: F401  (document_rows: its flush hook)
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
     _SOURCES,
@@ -71,36 +72,15 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     _written,
     logger,
     register,
+    sealed_sql,
 )
 from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
-
-#: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
-#: and the link graph know, so the only ones cosine and graph distance can
-#: score. One name for it, because the engine asked "note or board" in five
-#: places and a sixth that forgot the map would score maps at zero silently.
-ENTRY_KINDS = ("note", "board", "map")
 
 #: The whiteboard object kinds whose `data.content` is words someone wrote:
 #: a board's text box and a map's topic. Images carry a url and reference
 #: nodes carry an id of something indexed in its own right.
 _WORDED_OBJECT_KINDS = ("text", "topic")
-
-#: The FTS5 table's columns, in order. The first three are indexed (they are
-#: what a query matches against); the rest are UNINDEXED, which in FTS5 means
-#: "stored and readable, but not searchable": they are filters and payload, and
-#: indexing them would let a note about "the file" match `has:file`.
-_COLUMNS = (
-    "title",
-    "body",
-    "tags",
-    "kind",
-    "ref_id",
-    "source",
-    "space",
-    "flags",
-    "written",
-)
 
 #: bm25 weights for the indexed columns, in column order. A title match is
 #: worth four body matches and a tag match two: the same shape, and for the
@@ -141,20 +121,11 @@ def ensure_table(connection) -> bool:  # noqa: ANN001  # a SQLAlchemy Connection
 
     Called from `DatabaseManager.__init__` beside `_ensure_fts5`, the same
     additive convention every other schema change here follows.
+    An index of the shape before L-general-1564 is converted on the spot (the
+    Alembic migration does the same; this covers a start where it did not run).
     """
-    existed = connection.exec_driver_sql(
-        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='search_index'"
-    ).scalar()
-    if existed:
-        return False
-    columns = ", ".join(
-        column if column in ("title", "body", "tags") else f"{column} UNINDEXED"
-        for column in _COLUMNS
-    )
-    connection.exec_driver_sql(
-        f"CREATE VIRTUAL TABLE search_index USING fts5({columns}, tokenize='porter unicode61')"
-    )
-    return True
+    index_store.convert(connection)
+    return index_store.create(connection)
 
 
 def _rowid(source: Source, ref_id: int) -> int:
@@ -169,24 +140,38 @@ def _write(connection, source: Source, ref_id: int, row: Row | None) -> None:  #
     private" without branching.
     """
     rowid = _rowid(source, ref_id)
-    connection.exec_driver_sql("DELETE FROM search_index WHERE rowid = ?", (rowid,))
-    if row is None:
-        return
-    connection.exec_driver_sql(
-        f"INSERT INTO search_index(rowid, {', '.join(_COLUMNS)}) "
-        f"VALUES ({', '.join('?' * (len(_COLUMNS) + 1))})",
-        (
-            rowid,
-            row.title,
-            row.body,
-            row.tags,
-            source.kind,
-            int(ref_id),
-            source.name,
-            row.space,
-            row.flags,
-            row.written,
-        ),
+    index_store.delete(connection, [rowid])
+    if row is not None:
+        _insert(connection, source, ref_id, row)
+
+
+def _write_many(connection, work: list[tuple[Source, int, Row | None]]) -> None:  # noqa: ANN001
+    """`_write` for several rows at once: one delete for them all (two
+    statements however many rows, `index_store.delete`), then the inserts.
+    A note's flush touches three sources, and a delete each, two statements
+    apiece since L-general-1564, cost a filing job six more than one row's
+    (tests/test_background_filing_cost.py)."""
+    index_store.delete(connection, [_rowid(source, ref_id) for source, ref_id, _row in work])
+    for source, ref_id, row in work:
+        if row is not None:
+            _insert(connection, source, ref_id, row)
+
+
+def _insert(connection, source: Source, ref_id: int, row: Row) -> None:  # noqa: ANN001
+    index_store.insert(
+        connection,
+        _rowid(source, ref_id),
+        title=row.title,
+        body=row.body,
+        tags=row.tags,
+        kind=source.kind,
+        ref_id=int(ref_id),
+        source=source.name,
+        space=row.space,
+        flags=row.flags,
+        written=row.written,
+        entry_text=row.entry_text,
+        sealed=sealed_sql(source.model),
     )
 
 
@@ -259,11 +244,47 @@ def _index_on_flush(session: Session, flush_context) -> None:  # noqa: ANN001
     if not work:
         return
     connection = session.connection()
-    for source, ref_id, row in work:
-        try:
-            _write(connection, source, ref_id, row)
-        except Exception:  # noqa: BLE001  # see the docstring
-            logger.warning("could not write index row for %s %s", source.name, ref_id, exc_info=True)
+    if _whole(connection, lambda: _write_many(connection, work)):
+        return
+    for source, ref_id, row in work:  # then row by row, to name the one that failed
+        if not _whole(connection, lambda: _write(connection, source, ref_id, row)):  # noqa: B023  # called at once
+            logger.warning("could not write index row for %s %s", source.name, ref_id)
+
+
+def _whole(connection, write: Callable[[], None]) -> bool:  # noqa: ANN001
+    """Run one index write as a unit: True when it was made, else nothing of it stays.
+
+    A removal is two statements, the words and then the row they are read back
+    from. Tried again with only the first one done, FTS5 takes the same words
+    out twice, and that loses other notes from the index (w-soak-1222).
+
+    With no transaction open (a flush that wrote no row) it is one of its own, begun as a write (`txguard`) and committed
+    here, so the file's writer is not held for whatever the session does next.
+    """
+    try:
+        own = txguard.begin_write(connection)
+    except OperationalError:  # the writer never came free
+        logger.warning("an index write was undone", exc_info=True)
+        return False
+    connection.exec_driver_sql("SAVEPOINT index_write")
+    made = _kept_or_undone(connection, write)
+    if own:
+        connection.exec_driver_sql("COMMIT")
+    return made
+
+
+def _kept_or_undone(connection, write: Callable[[], None]) -> bool:  # noqa: ANN001
+    try:
+        write()
+    except Exception:  # noqa: BLE001  # see `_index_on_flush`
+        logger.warning("an index write was undone", exc_info=True)
+        # No savepoint to go back to means SQLite ended the transaction itself (a
+        # full disk): this raises, and the save is refused instead of half made.
+        connection.exec_driver_sql("ROLLBACK TO index_write")
+        connection.exec_driver_sql("RELEASE index_write")
+        return False
+    connection.exec_driver_sql("RELEASE index_write")
+    return True
 
 
 def _touched_board_ids(session: Session) -> set[int]:
@@ -376,7 +397,7 @@ def reconcile_boards(session: Session) -> bool:
         existing = {
             int(ref_id): (title, body, tags, space, flags, written)
             for ref_id, title, body, tags, space, flags, written in connection.exec_driver_sql(
-                "SELECT ref_id, title, body, tags, space, flags, written FROM search_index "
+                "SELECT ref_id, title, body, tags, space, flags, written FROM search_rows "
                 "WHERE rowid >= ? AND rowid < ?",
                 (low, high),
             ).all()
@@ -406,8 +427,7 @@ def touch(session: Session, source_name: str, ref_id: int) -> None:
     source = source_for(source_name)
     obj = session.get(source.model, ref_id)
     #: Every source of the model: a file and a picture are one table, each reading None for the other's.
-    for each in _BY_MODEL.get(source.model, (source,)):
-        _write(session.connection(), each, ref_id, each.read(obj) if obj is not None else None)
+    _write_many(session.connection(), [(each, ref_id, each.read(obj) if obj is not None else None) for each in _BY_MODEL.get(source.model, (source,))])
     if source_name == "attachments" and obj is not None:
         # The note carries its files' words (L564): refresh it with them.
         touch(session, "notes", int(obj.entry_id))
@@ -430,18 +450,9 @@ def forget(session: Session, model: type, ids: Iterable[int]) -> int:
     if not wanted or _table_missing(session):
         return 0
     rowids = [_rowid(source, ref_id) for source in _BY_MODEL.get(model, ()) for ref_id in wanted]
-    removed = 0
-    connection = session.connection()
-    # In chunks: SQLite's default bound-parameter ceiling is 999 on older
-    # builds, and a bin can hold more notes than that.
-    for start in range(0, len(rowids), 500):
-        chunk = rowids[start : start + 500]
-        result = connection.exec_driver_sql(
-            f"DELETE FROM search_index WHERE rowid IN ({', '.join('?' * len(chunk))})",
-            tuple(chunk),
-        )
-        removed += max(result.rowcount or 0, 0)
-    return removed
+    # In chunks inside: SQLite's default bound-parameter ceiling is 999 on
+    # older builds, and a bin can hold more notes than that.
+    return index_store.delete(session.connection(), rowids)
 
 
 #: When the index was last rebuilt from scratch in this process, and with how
@@ -474,10 +485,7 @@ def rebuild(session: Session, only: str | None = None) -> dict[str, int]:
     for source in _SOURCES.values():
         if only and source.name != only:
             continue
-        connection.exec_driver_sql(
-            "DELETE FROM search_index WHERE rowid >= ? AND rowid < ?",
-            (source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE),
-        )
+        index_store.delete_range(connection, source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE)
         for ref_id, row in source.scan(session):
             _write(connection, source, ref_id, row)
             written[source.kind] += 1
@@ -493,7 +501,7 @@ def counts(session: Session) -> dict[str, int]:
     tally = {kind: 0 for kind in KINDS}
     if _table_missing(session):
         return tally
-    rows = session.execute(text("SELECT kind, count(*) FROM search_index GROUP BY kind")).all()
+    rows = session.execute(text("SELECT kind, count(*) FROM search_docs GROUP BY kind")).all()
     for kind, count in rows:
         if kind in tally:
             tally[kind] = int(count)
@@ -530,13 +538,9 @@ def _entry_kind(entry) -> str:  # noqa: ANN001
     """
     if not bool(getattr(entry, "is_board", False)):
         return "note"
-    try:
-        parsed = json.loads(getattr(entry, "board_settings", None) or "{}")
-    except (TypeError, ValueError):
-        return "board"
-    if isinstance(parsed, dict) and parsed.get("type") == "map":
-        return "map"
-    return "board"
+    from tessellate.entry import private_board  # lazily: the index sits under the entry layer
+
+    return "map" if private_board.settings_of(entry).get("type") == "map" else "board"
 
 
 def _board_words(entry) -> str:  # noqa: ANN001
@@ -624,6 +628,7 @@ def _entry_row(entry, *, want: str) -> Row | None:  # noqa: ANN001
     return Row(
         title=_first_line(content),
         body=body,
+        entry_text=content,
         tags=_tagstext(getattr(entry, "tags", "[]")),
         space=getattr(entry, "workspace_id", "default") or "default",
         flags=" ".join(flags),
@@ -791,7 +796,7 @@ def _register_all() -> None:
 
 
 def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
-    if mark is None or _in_private_space(mark):
+    if mark is None or getattr(mark, "deleted_at", None) is not None or _in_private_space(mark):
         return None
     flags = ["pinned"] if getattr(mark, "pinned", False) else []
     return Row(
@@ -804,8 +809,18 @@ def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
     )
 
 
+def _on_private_note(rem) -> bool:  # noqa: ANN001
+    """A reminder on a private note is not indexed: its words are the note's, in the clear (L-general-638)."""
+    from tessellate.core.database import Entry
+
+    entry_id = getattr(rem, "entry_id", None)
+    session = object_session(rem) if entry_id else None
+    entry = session.get(Entry, entry_id) if session is not None else None
+    return bool(entry is not None and entry.is_private)
+
+
 def _reminder_row(rem) -> Row | None:  # noqa: ANN001
-    if rem is None or getattr(rem, "deleted_at", None) is not None or _in_private_space(rem):
+    if rem is None or getattr(rem, "deleted_at", None) is not None or _in_private_space(rem) or _on_private_note(rem):
         return None
     flags = ["done"] if getattr(rem, "done", False) else ["open"]
     if getattr(rem, "priority", "") == "high":
@@ -880,8 +895,8 @@ def _recording_row(rec) -> Row | None:  # noqa: ANN001
     marked = " ".join(mark["note"].strip() for mark in transcript.marks_of(rec) if mark["note"].strip())
     return Row(
         title=rec.title or "Recording",
-        body=" ".join(part for part in (spoken.strip(), marked) if part),
-        tags=rec.derived or "",
+        body="\n".join(filter(None, (" ".join(filter(None, (spoken.strip(), marked))), filed_rows.property_lines(rec)))),
+        tags=filed_rows.words(rec.derived or "", rec),
         space=getattr(rec, "workspace_id", "default") or "default",
         written=_written(getattr(rec, "created_at", None)),
     )
@@ -908,7 +923,7 @@ def reconcile_sources(session: Session) -> bool:
         source = _SOURCES[name]
         low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
         held = connection.exec_driver_sql(
-            "SELECT 1 FROM search_index WHERE rowid >= ? AND rowid < ? LIMIT 1", (low, high)
+            "SELECT 1 FROM search_docs WHERE rowid >= ? AND rowid < ? LIMIT 1", (low, high)
         ).first()
         if held is not None or session.scalars(select(source.model.id).limit(1)).first() is None:
             continue
@@ -918,12 +933,51 @@ def reconcile_sources(session: Session) -> bool:
     return changed
 
 
+def _files_without_their_words(session: Session) -> list[tuple[str, int]]:
+    """Files whose text was read and whose index row holds none: the background readers stored it with a bulk
+    `UPDATE`, which the flush hook never sees, until 2026-12-22."""
+    connection = session.connection()
+    return [
+        (name, int(ref_id))
+        for name, pictures in (("attachments", "attachment_images"), ("media", "media_images"))
+        for table in [_SOURCES[name].model.__tablename__]
+        for (ref_id,) in connection.exec_driver_sql(
+            f"SELECT f.id FROM {table} f JOIN search_docs d ON d.rowid IN (f.id + ?, f.id + ?) "  # noqa: S608
+            "WHERE d.extra = '' AND trim(coalesce(f.caption, '') || coalesce(f.ocr_text, '') || coalesce(f.vision_ocr_text, '')) != ''",
+            (_SOURCES[name].slot * SLOT_STRIDE, _SOURCES[pictures].slot * SLOT_STRIDE),
+        ).all()
+    ]
+
+
+def reconcile_filed(session: Session) -> bool:
+    """Write the rows of things tagged, or given a property, before the index held either (L-general-4609).
+    A diff over the ones that have any, so a second startup writes nothing."""
+    from tessellate.core.filed import Filed
+
+    if _table_missing(session):
+        return False
+    connection, stale = session.connection(), []
+    for model in Filed.__subclasses__():
+        for obj in session.scalars(select(model).where(model.tags.not_in(("", "[]")) | model.properties.not_in(("", "{}")))):
+            for source in _BY_MODEL.get(model, ()):
+                row = source.read(obj)
+                held = connection.exec_driver_sql("SELECT tags, body FROM search_rows WHERE rowid = ?", (_rowid(source, obj.id),)).first()
+                if row is not None and (held is None or tuple(held) != (row.tags, row.body)):
+                    stale.append((source, obj.id, row))
+    _write_many(connection, stale)
+    return bool(stale)
+
+
 def reconcile_note_files(session: Session) -> bool:
     """Put the files' words into the rows of notes that hold files read before
     this existed (L564). A diff over the notes that hold a file with a reading:
-    a second startup writes nothing."""
+    a second startup writes nothing. A file's own row left without its words is
+    written again first, and its note's with it (`touch`)."""
     if _table_missing(session):
         return False
+    bare = _files_without_their_words(session)
+    for name, ref_id in bare:
+        touch(session, name, ref_id)
     from tessellate.core.database import Entry
 
     connection = session.connection()
@@ -932,11 +986,11 @@ def reconcile_note_files(session: Session) -> bool:
         "OR coalesce(vision_ocr_text, '') != '' OR id IN (SELECT source_id FROM page_reads WHERE kind = 'attachment')"
     ).all()]
     source = _SOURCES["notes"]
-    changed = False
+    changed = bool(bare)
     for owner in owners:
         entry = session.get(Entry, owner)
         row = source.read(entry) if entry is not None else None
-        held = connection.exec_driver_sql("SELECT body FROM search_index WHERE rowid = ?", (_rowid(source, owner),)).first()
+        held = connection.exec_driver_sql("SELECT body FROM search_rows WHERE rowid = ?", (_rowid(source, owner),)).first()
         if row is not None and held is not None and held[0] != row.body:
             _write(connection, source, owner, row)
             changed = True
@@ -969,7 +1023,7 @@ def reconcile_private_files(session: Session) -> bool:
         held = {
             int(ref_id)
             for (ref_id,) in connection.exec_driver_sql(
-                "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
+                "SELECT ref_id FROM search_docs WHERE rowid >= ? AND rowid < ?", (low, high)
             ).all()
         }
         for ref_id in held & private:

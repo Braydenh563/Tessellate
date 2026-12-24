@@ -526,14 +526,14 @@ def test_a_pass_run_through_the_pool_is_one_row_not_two(client, monkeypatch):
         passes.reset_for_tests()
 
 
-def test_a_backup_names_its_three_steps_and_checks_the_copy(client):
+def test_a_backup_names_its_steps_and_checks_the_copy(client):
     from tessellate.core import backup
 
     config = deps.get_config()
     with jobruns.job_run("backup") as run:
         backup.backup_now(config.db_path, config.data_dir, 5, run)
         shot = run.snapshot()
-    assert [s["label"] for s in shot["steps"]] == ["Copy the database", "Check the copy", "Remove old backups"]
+    assert [s["label"] for s in shot["steps"]] == ["Copy the database", "Check the copy", "Keep the pictures and files", "Remove old backups"]
     assert {s["outcome"] for s in shot["steps"]} == {"completed"}
     assert any("Checking the copy" in line for line in shot["log"])
 
@@ -659,3 +659,16 @@ def test_the_overview_reads_the_runs_in_flight_once_not_a_snapshot_per_kind(clie
         assert out["maintenance"]["running"] is False
     assert snapshots == []
     assert _runs(client)["backup"]["ran"] is True
+
+
+def test_a_call_from_the_dashboard_on_open_is_started_by_the_app():
+    from tessellate.core import jobruns_calls
+
+    token = jobruns_calls._request_scope.set({"path": "/insights/greeting"})
+    try:
+        assert jobruns_calls._origin_of(jobruns_calls._request_scope.get()) == "app"
+        assert jobruns_calls._why_of(jobruns_calls._request_scope.get()) == ""
+        jobruns_calls._request_scope.set({"path": "/improve"})
+        assert jobruns_calls._origin_of(jobruns_calls._request_scope.get()) == "you"
+    finally:
+        jobruns_calls._request_scope.reset(token)

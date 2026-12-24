@@ -94,6 +94,15 @@ the map's node graph, so the three cannot disagree.
   detection stays in `/graph/structure` and is cached per notebook
   version; a `?since=` cursor makes the payload incremental for big
   notebooks.
+- **Skins (decision 4.5, L-graph-117, 118, 2026-12-21).** A skin is a
+  Display choice, not a layout: Plain, Night sky, Sea chart (`#graph-skin`).
+  Each is a rule in the colour file (`05-sidebars-themes.css`, keyed on the root's
+  `data-graph-skin`) that sets the canvas's own `--card`, `--ink`, `--muted`, `--accent`, so no
+  second palette lives in the script and both maps (tab and pane) follow.
+  Category colours stay (a star is its colour two thirds to white with a
+  wider glow; a sea mark a third toward the ink), so the legend still reads.
+  Night sky sets Size to Views (`access_count`, log scale) once when picked;
+  the person can change it after. Same in both themes.
 
 ## 5. Phases
 
@@ -466,7 +475,7 @@ map's notes, each caller keeping the pairs inside its own set.
 no longer builds an index at all, and reads its notes and links as column
 rows instead of 15,000 ORM objects (the space is in the fingerprint now too).
 
-**Measured at 5,000 notes** (`scratchpad/kg1005_graph_bench.sh`, in process,
+**Measured at 5,000 notes** (in process,
 10,000 links, two tags a note, the box shared with seven other agents, so the
 numbers are relative; before and after alternated twice on one notebook):
 warm `/graph` p50 3,273 to 4,127 ms before, 720 to 1,017 ms after; cold 6.9 to
@@ -586,6 +595,8 @@ The owner: "make sure all the vendored repositories are made full use of. I want
 
 Built 2026-11-10 (q31-1110): the Tessellation layout with Cells and Hexes, and the Map's link-weighted tiles and uncut names; see HISTORY.md, "Moved from the plans, 2026-11-10 (q31-1110)". Left: `q31-1110.md` (git history).
 
+Brief, 2026-12-20 (L-graph-131, built in the same commit; the owner: one dot in each section "looks weird"): the cell is the note. No dot is drawn in this view; each tile is filled with its category colour mixed opaquely into the ground, deeper for more links (`tessShade`, eased until ink on it holds 4.5:1), and carries its name inside its own polygon on up to three centred lines of whole words (`tessTitle`; nothing under six characters, so a small tile is plain and the hover card names it). Hover, the keyboard's ring, a match and a selection are strokes on the tile's edge; a hovered note's links are thin edges on the linked tiles. A drag anywhere pans (no invisible dot refuses it). Measured at 1440 by 900 (`tessnote.js`): 60 notes 58 named at the fit, 500 notes 479 named at 5x, 2,000 notes 610 named at 5x, no name corner outside its own cell in any read, a whole repaint 1.6, 4.2 and 11.7 ms.
+
 ## Decisions made, 2026-11-12 (graph-plan session)
 
 1. **No balance pass riding the layer paint** (the owner, 2026-11-12: no).
@@ -614,6 +625,39 @@ Built 2026-11-10 (q31-1110): the Tessellation layout with Cells and Hexes, and t
 
 INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git history)). The 430 rule shaped portrait only, so a 1440x900 map came out 0.49 of the canvas wide and 0.80 tall. Now the y pull rises and the x pull falls by one root (`landscapePull`, graph-worker.js, capped at 3), so the cloud keeps its size and takes the canvas's shape. A hub (`gcHubSpokeMin`: three times the mean degree, at least 8) draws its lines straight, and a line from it to another category at 0.55 of the quiet bridge until pointed at. The node panel's foot is worded at every width (Open, Focus, Pin, Link, then the ⋯), replacing Phase 6's nine bare icons.
 
+## Decision made, 2026-12-22: the map at rest is quiet, and a bare dot is not a fault
+
+The owner, on 42 notes: "my graph looks really busy again". The 0.3.31 rule and INBOX 693 (hubs by default, no name over
+a dot or a line) were undone by commit 73885544, which named every dot on a map of 100 notes or fewer after an audit read
+bare dots as a fault. Decided: at rest at most two notes in five are named, each beside its own dot and clear of every line
+and dot; **no leader lines**; no boxes (Label backgrounds stays as a switch, and over a phone's crowd or a tree's lines the
+plate stays); the settled cloud is drawn out to the free canvas's shape; the key is one row. Zoom, hover, focus, search and
+Text fade name the rest. An audit that reports a bare dot is answered here. Held by `tests/test_graph_calm_1222.py` and
+`scratchpad/ui-sweeps/graphcalm.js`.
+
+## Decision made, 2026-12-22: the bar, the panel and the lines, old and new
+
+Old: bar = count, layout chip (words only), search, Mind maps, Options, help, more, New note. Layout, Shape, Colour, Size,
+Legend, five folds, Suggest links and Reset sat in Options; seven help marks in it. Every link was drawn (1.35 lines a note).
+
+New, by the main jobs in the order they are done:
+1. Find a note (search), 2. change what the map is (Layout), 3. change how it looks (Options), 4. add a note: all in the bar.
+2. Layout is a select in the bar at every width: two presses, was three. The chip that only named it is gone.
+3. Options holds what you set (Shape, Colour, Size, Lines, Legend, then the folds, then Reset).
+4. The more menu holds what you do now and then: saved views, Trace, Suggest links, Mind maps, reload, unpin, export.
+5. Lines (L-general-718, the owner: a picture to read first): **Main lines** draws every link that carries words, a type or a
+   reply, and of the rest only the strongest that keep linked notes joined, category first. Counts, dot size, search and Ask
+   use every link; pointing at a note draws all of its own; Options, Lines, All lines draws the rest. 60 links or fewer: all.
+6. Zoomed out past reading a dot, one bubble per category; press it to go in.
+7. An empty notebook shows no search, Layout or Options: there is nothing to use them on.
+8. A note's menu: open, link, arrange, select, then the bin last. No card stands beside an open menu.
+9. Tried by an auditor who did not build it: Fit asked for is the whole map at every width (a phone still opens on its densest
+   part); the map zooms out to 0.6 of the fit, under the 0.72 its bubbles start at; the Menu key and Shift+Space do what the
+   right button and a Shift-click do; a phone's selection bar keeps Tag, Link together and Mind map, the rest worded in its menu.
+10. Then by someone who had never seen it: the selected notes' bar stands on the key's line at the map's foot (a box each fit
+   clears), so showing it moves nothing; on a phone a tap picks the next note once one is picked; Link on the map only waits
+   for the map. A double-click still pins (the owner's choice), said on the hover card.
+
 ## Placed from INBOX, 2026-10-31
 
 - INBOX 1306, closed 2026-11-14: toasts fixed (graph1306), hub crossings built (W34), ring tuning closed (decision 3), label fades built (`gcDrawLabels.frame`). Moved to HISTORY.md ("Moved from the plans, 2026-11-14 (graph-counts)").
@@ -628,3 +672,14 @@ INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git hist
 - Hub crossings: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
 - Balance pass riding the layer paint: the owner said no 2026-11-12; parked in BACKLOG.md §9.
 - Incremental crossing count: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
+
+## Design brief: the Subway layout (L-graph-116, 2026-12-20)
+
+- **What it is:** a picker entry `subway` (graph-subway.js, `gcLayouts.subway`, the hooks Matrix and Timeline already use). Hidden from the picker until it works.
+- **Lines:** the eight biggest categories are lines, the rest one grey "Other" line. Each line's notes are ordered by a greedy chain (start at the best-linked, then the best-linked unvisited neighbour, else the next best-linked), so linked notes are neighbours on their line.
+- **Stations on a grid:** a line fills a block of grid cells (22 px) as a snake, row by row, turning at the ends, so the coloured line is horizontal and vertical runs with rounded corners; blocks are shelf-packed biggest first, two cells apart. Every note has its own cell: no overlap by construction.
+- **Edges:** each link is one horizontal run, one 45 degree run and one horizontal (or vertical) run, corners rounded (radius 8 px); `tree.path`, `box`, `dist` as the Matrix hooks.
+- **Interchanges:** a station whose links reach two or more other lines gets a ring.
+- **Deterministic:** all ties by id; the same notebook is the same map.
+- **Routes (L-graph-1510):** a link steps half a cell at 45 degrees into the channels on the cell edges and runs along them, so it never crosses a station; line names sit in a band over their block that routes keep out of; up to 1,200 links a channel search keeps them in the gutters between blocks. Subway sits under the picker's More: clear at 40 notes, crowded at 500.
+- **Check:** pure tests (cells unique, on the grid, a line's order, routes only horizontal, vertical or 45 degrees), then a sweep at 40, 500 and 2,000 notes (no task over 200 ms beyond the shared edge-layer draw).

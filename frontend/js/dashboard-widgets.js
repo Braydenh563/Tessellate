@@ -19,11 +19,25 @@ renderDashboard.fresh = () => {
     && last.seen === renderDashboard.seen(dashGridShape(dashLayout())) && Date.now() - last.at < 60_000;
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
+//: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
+//: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
+//: 1440 kept five. The grid's box is on the sizing job with the cards; a new width lets the cards' placements go for
+//: the read (the write places them all again), and a report of the grid's height alone, the sizing's own doing, asks
+//: for nothing. The layout's saved `columns` are only read.
+sizeDashWidgets.letGo = (grid, cards) => {
+  if (grid.clientWidth !== sizeDashWidgets.width) for (const card of cards) card.style.gridArea = "";
+  sizeDashWidgets.width = grid.clientWidth;
+  return cards;
+};
+sizeDashWidgets.held = (entries, grid) =>
+  Boolean(entries?.length) && entries.every((entry) => entry.target === grid) && grid.clientWidth === sizeDashWidgets.width;
 
 //: A dashboard nobody is looking at asks for nothing (L-general-520: five reads, stats, reminders, patterns,
 //: today-line and goals, landed after a press on another tab, from a render still in its widget loop). `render`
 //: stops before it starts and between two slices; the grid stays `dash-filling`, so the return (`switchTab`
 //: asks for a refresh) draws it whole.
+//: Home adapts (dash-home.js): the learned order, asked for before the first draw.
+renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -36,8 +50,10 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
+  await renderDashboard.home();
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
+  if (dashEditMode) await lazyScript("/js/dash-edit.js");
   const dashYield = mountWidgetBody.yield;
   renderDashboardGreeting();
   //: Three tasks, not one (L-world-class-354): the greeting, the menus and
@@ -60,6 +76,7 @@ async function renderDashboard({ refresh = false } = {}) {
   const shape = dashGridShape(layout);
   //: Not while a full draw is still filling: its settle is what shows the grid.
   renderDashboard.drawn = { seen: renderDashboard.seen(shape), at: Date.now() };
+  renderDashboard.load = _entriesLoadGeneration;
   if (refresh && grid.dataset.shape === shape && grid.querySelector(".dash-widget") && !grid.classList.contains("dash-filling")) {
     refreshDashWidgets(grid);
     return;
@@ -85,13 +102,13 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The one widget that needs no notes stays (unslop 1103, 20): the first screen was
   //: 349px of nothing under the steps, and Quick capture is the first thing to do.
   const bare = entriesEverLoaded && !allEntries.length && !dashEditMode;
+  const offPage = renderDashboard.putAway(layout, bare);
 
   //: A task boundary every DASH_SLICE_MS of widgets (L-world-class-363: the loop was one 85 ms task at 4x CPU).
   const DASH_SLICE_MS = 12;
   let sliceStart = performance.now();
   for (const name of layout.order) {
-    const hidden = layout.hidden.includes(name);
-    if (hidden && !dashEditMode) continue;
+    if (offPage.includes(name)) continue;
     if (bare && name !== "capture") continue;
     if (performance.now() - sliceStart > DASH_SLICE_MS) {
       await dashYield();
@@ -101,26 +118,25 @@ async function renderDashboard({ refresh = false } = {}) {
     }
 
     const widget = DASH_WIDGETS[name];
-    const isWide = layout.wide.includes(name);
     const card = document.createElement("section");
     card.className =
-      "card dash-widget" + (hidden ? " dash-hidden" : "") + (isWide ? " wide" : "");
+      "card dash-widget" + (layout.wide.includes(name) ? " wide" : "");
     card.dataset.widget = name;
 
-    renderDashboard.head(card, widget, { name, hidden, layout, isWide });
+    renderDashboard.head(card, widget, name);
 
     const body = document.createElement("div");
     body.className = "dash-body";
     card.appendChild(body);
-    if (!hidden) {
-      // Promise.resolve() so a synchronous renderer can't break the whole
-      // dashboard loop, and a throwing one only spoils its own card.
-      drawing.push(mountWidgetBody(widget, body));
-    }
+    // Promise.resolve() so a synchronous renderer can't break the whole
+    // dashboard loop, and a throwing one only spoils its own card.
+    drawing.push(mountWidgetBody(widget, body));
 
     if (dashEditMode) renderDashboard.draggable(card, name, grid);
     grid.appendChild(card);
   }
+  //: Every widget put away: the page says so, with the way to put one back.
+  if (!bare && !drawing.length) dashEmpty(grid, "No widgets on your dashboard.", { label: "ph:squares-four Widgets", run: "widgets" });
   grid.ondragover = dashEditMode ? renderDashboard.dragOverGrid : null;
   // Pack them once the cards exist; the observer keeps it right as the
   // async widget bodies fill in.
@@ -133,7 +149,8 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The opening curtain waits for this (`curtainShell`), 1.2s at most.
   //: Every visit, not only the first: a switch back to the dashboard redrew
   //: the widgets the same way, in view (0.26 on 300 notes, measured).
-  const settled = (window.dashSettled = Promise.race([Promise.allSettled(drawing), new Promise((resolve) => setTimeout(function dashSettleTimeout() { resolve(); }, 1200))]));
+  const late = new Promise((resolve) => setTimeout(function dashSettleTimeout() { resolve(); }, PAGE_LATE_MS));
+  const settled = (window.dashSettled = Promise.race([Promise.allSettled(drawing), late]));
   //: Placed a frame on (INBOX 1591): it reads the grid's box, and read here it laid the whole
   //: page out inside the script that delivered the notes (46ms at 4x); in the frame callback
   //: that layout is the one the frame was going to do anyway. Two frames on, the settle takes
@@ -142,14 +159,18 @@ async function renderDashboard({ refresh = false } = {}) {
   //: What the opening curtain waits for (`curtainShell`): the widgets, and
   //: the hero line and first steps above the grid, which landed after the
   //: curtain lifted in 1 of 16 boots and moved the page 0.053 in view
-  //: (L-world-class-879). Each has its own end: `settled` its 1.2 s, the
-  //: curtain its cap.
-  window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);
-  afterFrames(() => {
-    if (window.dashSettled === settled && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
-  }, 1);
+  //: (L-world-class-879). The same end for all of them: what is later still
+  //: fills in its own place.
+  window.dashShown = Promise.race([Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]), late]);
+  //: Not before the page's own outline goes, and then at once: that one can end first (it waits its own while, from an
+  //: earlier start), and under the greeting there was nothing until the widgets came (owner, 2026-12-23).
+  const mine = () => window.dashSettled === settled && gen === renderDashboard.gen;
+  afterFrames(() => pageArrives.with(grid, () => {
+    if (mine() && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
+  }), 1);
   settled.then(() => afterFrames(() => {
-    if (window.dashSettled !== settled) return;
+    //: A newer draw that emptied the grid shows it itself; one that stopped part way leaves it for the return.
+    if (!mine()) return void dashFillingSkeletonDone(outline);
     sizeDashWidgets();
     grid.classList.remove("dash-filling");
     dashFillingSkeletonDone(outline);
@@ -215,9 +236,12 @@ renderDashboard.draggable = (card, name, grid) => {
     card.classList.remove("dragging");
     dragWidget = null;
     const order = [...grid.querySelectorAll(".dash-widget")].map((el) => el.dataset.widget);
-    await saveDashLayout({ ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) });
+    await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) }));
   });
 };
+//: What stays off the page. On a bare notebook only what the person hid: Quick
+//: capture is off in the default set, and there it is the one card to draw.
+renderDashboard.putAway = (layout, bare) => (bare ? prefsCache?.dashboard_layout?.hidden || [] : layout.hidden);
 //: One handler on the grid (a property, so a redraw does not add a second): a drop below a short column lands too.
 renderDashboard.dragOverGrid = (e) => {
   e.preventDefault();
@@ -225,101 +249,40 @@ renderDashboard.dragOverGrid = (e) => {
   const dragged = dragWidget && grid.querySelector(`[data-widget="${dragWidget}"]`);
   if (dragged) renderDashboard.dragOver(e, dragged, grid);
 };
-//: One widget card's head: the title and, while editing, the layout controls (kebab, remove, drag handle); split from `renderDashboard`.
-renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
+//: A redraw that gives the focus back to the card's own control: the grid is `visibility: hidden` until its widgets
+//: settle, where nothing takes the focus, so it waits for that and not for a fixed time.
+renderDashboard.andFocus = async (name, control = ".kebab-opener") => {
+  await renderDashboard();
+  await window.dashSettled;
+  afterFrames(() => {
+    const held = document.activeElement;
+    if (held && held !== document.body && !held.matches(".pointer-menu-anchor")) return;
+    const card = $("dash-grid").querySelector(name ? `[data-widget="${name}"]` : ".empty-state");
+    (card?.querySelector(`.dash-edit-actions ${control}`) || renderDashboard.firstControl(card))?.focus({ preventScroll: true });
+  }, 2);
+};
+renderDashboard.firstControl = (card) => card?.querySelector('button:not(:disabled), a[href], input, [tabindex="0"]') || null;
+//: One widget card's head: the title and, while editing, the layout controls (`renderDashboard.tools`, dash-edit.js).
+renderDashboard.head = (card, widget, name) => {
   const header = document.createElement("div");
   header.className = "row space-between";
   const title = document.createElement("h2");
   setLabel(title, widget.title);
   header.appendChild(title);
-  if (dashEditMode) {
-    const controls = document.createElement("span");
-    //: **One line, whatever the zoom** (owner, 2026-11-11: "make sure the
-    //: wrapping and ui issues arent an issue anywhere else from zoom or
-    //: resolution"). Remove, Wide, Move earlier, Move later and Drag sat
-    //: side by side at 293px, so 34 of 35 heads wrapped at 1366 (32px head
-    //: became 66) and the row ran 5px past the card. The row-actions
-    //: recipe (DESIGN.md): the first action stays, the rest fold into the
-    //: head's ⋯, and Remove and the grip are their glyphs (with the words
-    //: "Remove", 10 of 35 titles were cut at 1366), so the title gives way
-    //: with an ellipsis only when long (`.dash-edit-actions`,
-    //: 01-forms-settings.css).
-    controls.className = "entry-actions dash-edit-actions";
-    title.title = title.textContent.trim();
-    // There used to be two width buttons here, side by side: one writing
-    // to `wide` and one to the legacy `sizes` map. dashLayout() only falls
-    // back to `sizes` when `wide` is empty, so the legacy button appeared to
-    // work exactly once and then silently stopped. One control, one place
-    // it's stored.
-    controls.appendChild(
-      smallButton(hidden ? "ph:plus" : "ph:x", hidden ? "Add this widget to the dashboard" : "Remove this widget from the dashboard", async () => {
-        await toggleDashWidgetHidden(name);
-        renderDashboard();
-      })
-    );
-    //: **Reordering without a mouse.** HTML5 drag-and-drop is unreachable
-    //: by keyboard, unusable with a screen reader and awkward on a
-    //: trackpad, so Move earlier and Move later do the same job from the
-    //: head's ⋯, and are the faster way to move one widget three places up.
-    if (!hidden) {
-      const at = layout.order.indexOf(name);
-      const move = (delta) => async () => {
-        const order = [...layout.order];
-        const to = at + delta;
-        if (to < 0 || to >= order.length) return;
-        order.splice(to, 0, ...order.splice(at, 1));
-        await saveDashLayout({ ...dashLayout(), order });
-        renderDashboard();
-        //: Focus follows the widget, so a second press moves the same card
-        //: again rather than whatever landed under the pointer.
-        setTimeout(() => {
-          document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
-        }, 60);
-      };
-      const items = [
-        {
-          label: isWide ? "ph:rows Narrow" : "ph:arrows-out-line-horizontal Wide",
-          title: isWide ? "Show in one column" : "Span two columns",
-          run: async () => {
-            await toggleDashWidgetWide(name);
-            renderDashboard();
-          },
-        },
-      ];
-      //: Across columns without a mouse (owner 2026-12-13): the card's column as placed, one either way, saved with
-      //: every other card's so nothing else moves. At an edge or in one column it stays, and says so.
-      const across = (delta) => async () => {
-        const grid = $("dash-grid");
-        const columns = renderDashboard.columnsNow(grid);
-        const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
-        const to = (columns[name] ?? 0) + delta;
-        if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
-        await saveDashLayout({ ...dashLayout(), columns: { ...columns, [name]: to } });
-        renderDashboard();
-        setTimeout(() => {
-          document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
-        }, 60);
-      };
-      items.push(
-        { label: "ph:arrow-left Move left", title: "Move this widget to the column on its left", run: across(-1) },
-        { label: "ph:arrow-right Move right", title: "Move this widget to the column on its right", run: across(1) },
-      );
-      if (at > 0) items.push({ label: "ph:arrow-up Move earlier", title: "Move this widget earlier", run: move(-1) });
-      if (at < layout.order.length - 1) items.push({ label: "ph:arrow-down Move later", title: "Move this widget later", run: move(1) });
-      controls.appendChild(kebabMenu(items, "Widget layout options"));
-    }
-    const handle = document.createElement("span");
-    handle.className = "drag-handle";
-    handle.title = "Drag to move";
-    const grip = document.createElement("i");
-    grip.className = "ph ph-dots-six-vertical";
-    grip.setAttribute("aria-hidden", "true");
-    handle.append(grip);
-    controls.appendChild(handle);
-    header.appendChild(controls);
-  }
+  if (dashEditMode) renderDashboard.tools(header, title, name);
   card.appendChild(header);
 };
+//: A right-click or a hold on a widget opens its menu (dash-edit.js, fetched by the first). Where the browser's own
+//: menu is the right one it stays: a field, a link, a picture, words selected to copy.
+renderDashboard.point = (event, x, y) => {
+  const name = event.target.closest?.(".dash-widget")?.dataset.widget;
+  if (!name || event.defaultPrevented || String(getSelection()).trim()) return;
+  if (event.target.closest("input, textarea, select, a[href], .wiki-link, img, canvas, .action-menu")) return;
+  event.preventDefault();
+  lazyScript("/js/dash-edit.js").then((ok) => ok && renderDashboard.menu(name, x, y));
+};
+$("dash-grid").addEventListener("contextmenu", (event) => renderDashboard.point(event, event.clientX, event.clientY));
+wireLongPress($("dash-grid"), (event, at) => renderDashboard.point(event, at.x, at.y));
 
 //: **While the grid fills unseen, its outline shows** (INBOX 596, the owner:
 //: "some skeleton loaders are missing like on the dashboard"). The grid is
@@ -334,7 +297,7 @@ function dashFillingSkeleton(grid, count) {
   //: the host the outline stayed put while the page scrolled (L-ui-modernisation-402). No outline beats one
   //: left behind, so another host draws none.
   const host = grid.offsetParent;
-  if (!count || !host || host !== grid.parentElement) return null;
+  if (!count || !host || host !== grid.parentElement || pageArrives.over(grid)) return null; //: the page's own outline is up
   const cs = getComputedStyle(grid);
   const outline = document.createElement("div");
   outline.className = "dash-grid-skeleton";
@@ -427,26 +390,7 @@ function dashWidgetToggle(label, title, pressed, onClick) {
   return button;
 }
 
-async function moveDashWidget(name, delta) {
-  const layout = dashLayout();
-  //: Reordered against the *visible* row order, not the full list: moving a
-  //: widget "up" past three hidden ones looks like nothing happening.
-  const visible = layout.order.filter((n) => !layout.hidden.includes(n));
-  const from = visible.indexOf(name);
-  const to = from + delta;
-  if (from < 0 || to < 0 || to >= visible.length) return;
-  visible.splice(to, 0, ...visible.splice(from, 1));
-  //: Hidden widgets keep their relative places by being appended after: they
-  //: are not on the dashboard, so their order is not something the user is
-  //: looking at, and preserving it means un-hiding one puts it back where it
-  //: was rather than at the end.
-  layout.order = [...visible, ...layout.order.filter((n) => layout.hidden.includes(n))];
-  await saveDashLayout(layout);
-  renderDashboard();
-  renderDashWidgetsList($("dash-widgets-search").value);
-}
-
-function dashWidgetRow(name, layout, position = null) {
+function dashWidgetRow(name, layout) {
   const widget = DASH_WIDGETS[name];
   const hidden = layout.hidden.includes(name);
   const isWide = layout.wide.includes(name);
@@ -477,43 +421,35 @@ function dashWidgetRow(name, layout, position = null) {
   //: That is the "everything is a button" complaint in one surface.
   //:
   //: The shape now: "Wide" stays a labelled toggle, because it is a property
-  //: of the widget and its state has to be readable without hovering, and the
-  //: three verbs (up, down, add/remove) become one icon cluster at the row's
-  //: end. Add/remove loses its word and keeps its name: `smallButton` puts the
-  //: title on `aria-label`, so it is still announced, and the icon already
-  //: carries the meaning (plus against x) that the word repeated.
+  //: of the widget and its state has to be readable without hovering, and
+  //: add/remove is a glyph at the row's end, named with its widget: 35
+  //: buttons said "Add this widget to the dashboard" to a screen reader.
+  //: **No Move up and Move down here**: the page has columns, so "down" sent
+  //: a card sideways. Edit layout and a right-click move a card where it
+  //: stands (dash-edit.js).
   const controls = document.createElement("div");
   controls.className = "dash-widget-row-controls entry-actions";
-  if (!hidden) {
-    controls.appendChild(
-      dashWidgetToggle(
-        "ph:arrows-out-line-horizontal Wide",
-        isWide ? "Spanning two columns: press to narrow" : "Span two columns",
-        isWide,
-        async () => {
-          await toggleDashWidgetWide(name);
-          renderDashboard();
-          renderDashWidgetsList($("dash-widgets-search").value);
-        },
-      ),
+  const named = widget.title.replace(PH_LABEL, "").trim();
+  //: In one column (a phone) wide is no wider, so it is not offered, as in the card's own menu.
+  if (!hidden && getComputedStyle($("dash-grid")).gridTemplateColumns.trim().includes(" ")) {
+    const wide = dashWidgetToggle(
+      "ph:arrows-out-line-horizontal Wide",
+      isWide ? `Wide: ${named} spans two columns, press to narrow` : `Wide: show ${named} across two columns`,
+      isWide,
+      async () => {
+        await toggleDashWidgetWide(name);
+        renderDashboard();
+        renderDashWidgetsList($("dash-widgets-search").value);
+      },
     );
+    wide.setAttribute("aria-label", `Wide, ${named}`);
+    controls.appendChild(wide);
   }
   const cluster = document.createElement("div");
   cluster.className = "dash-widget-row-cluster";
-  if (!hidden && position) {
-    //: Only where they can do something: the first row's "up" and the last
-    //: row's "down" are disabled rather than absent, so the control cluster
-    //: keeps one width and the rows stay aligned down the list.
-    const up = smallButton("ph:arrow-up", "Move up", () => moveDashWidget(name, -1));
-    up.disabled = position.index === 0;
-    const down = smallButton("ph:arrow-down", "Move down", () => moveDashWidget(name, 1));
-    down.disabled = position.index === position.total - 1;
-    for (const button of [up, down]) button.classList.add("icon-button");
-    cluster.append(up, down);
-  }
   const onOff = smallButton(
     hidden ? "ph:plus" : "ph:x",
-    hidden ? "Add this widget to the dashboard" : "Remove this widget from the dashboard",
+    hidden ? `Add ${named}` : `Remove ${named}`,
     async () => {
       await toggleDashWidgetHidden(name);
       renderDashboard();
@@ -538,36 +474,32 @@ function dashWidgetRow(name, layout, position = null) {
 //: widget's *group* is a fact about this list rather than about the widget.
 //: Anything unlisted falls into "other", so a widget added later still appears
 //:, silently vanishing from the picker is the one failure this must not have.
+//: Every widget has a named shelf (tests/test_dash_edit_mode_1222.py): seventeen of the 39 stood under "Everything else".
 const DASH_WIDGET_GROUPS = {
   stats: "overview", streak: "overview", heatmap: "overview", pace: "overview", week: "overview",
-  digest: "overview", art: "overview",
-  pinned: "notes", random: "notes", categories: "notes", mix: "notes", "on-this-day": "notes",
-  unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
-  documents: "notes",
-  capture: "doing", reminders: "doing", focus: "doing", questions: "doing",
+  digest: "overview", art: "overview", activity: "overview", night: "overview", backups: "overview",
+  "recent-notes": "notes", pinned: "notes", random: "notes", "on-this-day": "notes", "most-opened": "notes",
+  "most-linked": "notes", unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
+  documents: "notes", bookmarks: "notes",
+  categories: "sorted", mix: "sorted", "top-tags": "sorted", "tag-cloud": "sorted",
+  capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing", today: "doing",
+  "most-used": "doing",
+  focus: "tools", clock: "tools", stopwatch: "tools", alarm: "tools", convert: "tools", calculator: "tools",
 };
 
 const DASH_WIDGET_GROUP_LABELS = {
   overview: "How the notebook is going",
-  notes: "Your notes and what is in them",
-  doing: "Things to do here",
+  notes: "Notes, documents and boards",
+  sorted: "Categories and tags",
+  doing: "Things to do",
+  tools: "Clocks and calculators",
   other: "Everything else",
 };
 
-//: What the dashboard currently is, in one line, and the way back to the
-//: default. A list of twenty-five toggles with no statement of the result is a
-//: list you edit blind, and "reset" is the answer to the fear that stops
-//: people trying any of them.
-function dashWidgetsSummary(layout) {
-  const row = document.createElement("div");
-  row.className = "row space-between dash-widgets-summary";
-  const count = layout.order.filter((name) => !layout.hidden.includes(name)).length;
-  const total = Object.keys(DASH_WIDGETS).length;
-  const line = document.createElement("span");
-  line.className = "muted";
-  line.textContent = `${count} of ${total} on your dashboard`;
-  row.appendChild(line);
-  const reset = smallButton(
+//: The way back to the default, on the line of the group it resets: "reset" is the answer to the fear that stops
+//: people trying any of a list of toggles. The count beside it is the group's own.
+function dashWidgetsReset() {
+  return smallButton(
     "ph:arrow-counter-clockwise Reset layout",
     "Put every widget back to the order and visibility it started with",
     async () => {
@@ -583,15 +515,36 @@ function dashWidgetsSummary(layout) {
       renderDashWidgetsList($("dash-widgets-search")?.value || "");
     },
   );
-  row.appendChild(reset);
-  return row;
 }
+
+//: A press rebuilds the list and took its button away, so the focus fell to the page. It goes back to the same control of the
+//: same widget; one added or removed has changed shelf, so the focus stays in place, on the row that follows.
+renderDashboard.keepRow = (container) => {
+  const pressed = document.activeElement;
+  const row = container.contains(pressed) ? pressed.closest(".dash-widget-row") : null;
+  if (!row) return container.contains(pressed) ? () => container.querySelector("button")?.focus() : () => {};
+  const rows = [...container.querySelectorAll(".dash-widget-row")];
+  const at = rows.indexOf(row);
+  const near = [row, ...rows.slice(at + 1), ...rows.slice(0, at).reverse()].map((el) => el.dataset.widget);
+  const verb = [...row.querySelectorAll("button")].indexOf(pressed);
+  const wasOn = row.querySelectorAll("button").length;
+  return () => {
+    const now = new Map([...container.querySelectorAll(".dash-widget-row")].map((el) => [el.dataset.widget, el]));
+    const same = now.get(near[0]);
+    if (same?.querySelectorAll("button").length === wasOn) {
+      const buttons = [...same.querySelectorAll("button")];
+      return void (buttons[verb].disabled ? buttons.find((b, i) => i > 0 && !b.disabled) : buttons[verb]).focus();
+    }
+    const next = near.slice(1).find((name) => now.has(name));
+    (now.get(next)?.querySelector(".dash-widget-row-cluster button:last-child") || $("dash-widgets-search")).focus({ preventScroll: true });
+  };
+};
 
 function renderDashWidgetsList(filterText = "") {
   const container = $("dash-widgets-list");
+  const back = renderDashboard.keepRow(container);
   container.replaceChildren();
   const layout = dashLayout();
-  container.appendChild(dashWidgetsSummary(layout));
   const q = filterText.trim().toLowerCase();
   const names = Object.keys(DASH_WIDGETS).filter((name) => {
     if (!q) return true;
@@ -606,30 +559,33 @@ function renderDashWidgetsList(filterText = "") {
     return haystack.toLowerCase().includes(q);
   });
 
-  const addGroup = (label, list, ordered) => {
-    if (!list.length) return;
+  const addGroup = (label, list, shown) => {
+    if (!list.length && !shown) return;
     const heading = document.createElement("h4");
     heading.className = "dash-widgets-group-label";
     heading.textContent = `${label} (${list.length})`;
-    container.appendChild(heading);
-    list.forEach((name, index) => {
-      //: Position is the *unfiltered* one: with a search term typed, "up"
-      //: still means one place up the dashboard, not one place up the four
-      //: rows that happen to match.
-      const position = ordered
-        ? { index: ordered.indexOf(name), total: ordered.length }
-        : null;
-      container.appendChild(dashWidgetRow(name, layout, position));
-    });
+    if (shown) {
+      const line = document.createElement("div");
+      line.className = "row space-between";
+      line.append(heading, dashWidgetsReset());
+      container.appendChild(line);
+      //: A notebook with no notes shows only the first steps and Quick capture, whatever is listed here.
+      if (entriesEverLoaded && !allEntries.length && list.length) {
+        const wait = document.createElement("p");
+        wait.className = "muted dash-widget-row-desc";
+        wait.textContent = "They appear once you have a note.";
+        container.appendChild(wait);
+      }
+    } else container.appendChild(heading);
+    container.append(...list.map((name) => dashWidgetRow(name, layout)));
   };
   //: The dashboard's own order, so the list reads top-to-bottom the way the
-  //: page does: a picker that lists widgets in a different order from the
-  //: thing it is editing makes "move up" unreadable.
+  //: page does.
   const onDashboard = layout.order.filter((n) => !layout.hidden.includes(n));
   addGroup(
     "On your dashboard",
     onDashboard.filter((n) => names.includes(n)),
-    onDashboard,
+    !onDashboard.length || onDashboard.some((n) => names.includes(n)),
   );
   //: **The rest, grouped by what they are for.** Thirteen hidden widgets in one
   //: flat list called "Available" is a wall: you scroll it once, take nothing
@@ -639,32 +595,58 @@ function renderDashWidgetsList(filterText = "") {
     addGroup(
       label,
       available.filter((n) => (DASH_WIDGET_GROUPS[n] || "other") === group),
-      null,
+      false,
     );
   }
 
   if (!names.length) {
-    const empty = document.createElement("p");
-    empty.className = "muted empty-line";
-    empty.textContent = "No widgets match that search.";
-    container.appendChild(empty);
+    dashEmpty(container, `No widgets match “${filterText.trim()}”.`, null);
+    container.lastChild.append(smallButton("Clear", "Clear the filter", () => {
+      $("dash-widgets-search").value = "";
+      renderDashWidgetsList();
+      $("dash-widgets-search").focus();
+    }));
   }
+  back();
 }
 
 // --- Wave J: the notebook constellation ----------------------------------------------
 //: **Its code is dash-art.js, fetched with the widget** (INBOX 1530 d, audit 1031
-//: row 21): the sketch, its draw and p5's loader were boot bytes for one card.
-//: `renderArtWidget` is a stand-in (lazy-entries.js); these two do nothing
-//: until it has drawn, because nothing is on screen to stop or recolour.
-function stopArt() {
-  window.dashArtStop?.();
-}
+//: row 21): the sketch and its draw were boot bytes for one card.
+//: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
+//: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
-  window.dashArtRefresh?.();
   //: The graph's canvas reads the theme's tokens once, so it is told here too.
   window.gcThemeChanged?.();
+  //: Once a frame: a look is several settings, and each of them built the sky (twice for a font or the picture's strength).
+  if (refreshArtForTheme.due) return;
+  refreshArtForTheme.due = true;
+  afterFrames(() => {
+    refreshArtForTheme.due = false;
+    window.dashArtRefresh?.();
+  }, 1);
 }
-//: A colour chosen while the dashboard is showing redraws it, after the frames
+//: **The app's face** (L-general-4817). Those that do not come with the page are in a sheet fetched when one is chosen
+//: (css/fonts-lazy.css). One changed, or arrived after a canvas had measured in the face before it: what draws its own
+//: words (the graph, the constellation) or keeps their widths (map cards, a board's shapes) measures again.
+refreshArtForTheme.faces = {
+  changes: 0,
+  chosen({ font, noteFont }) {
+    if (/lexend|literata|opendyslexic/.test(font + noteFont)) lazyScript("/css/fonts-lazy.css");
+    if (this.was && this.was !== font) this.changed();
+    this.was = font;
+  },
+  changed() {
+    this.changes += 1;
+    refreshArtForTheme();
+    document.dispatchEvent(new CustomEvent("appearance-changed", { detail: "face" }));
+  },
+};
+document.fonts?.addEventListener?.("loadingdone", ({ fontfaces = [] }) => {
+  const app = getComputedStyle(document.body).fontFamily;
+  if (fontfaces.some(({ family }) => /Atkinson|Lexend|Literata|OpenDyslexic/.test(family) && app.includes(family.replace(/["']/g, "")))) refreshArtForTheme.faces.changed();
+});
+//: A colour chosen while the dashboard is showing repaints it, after the frames
 //: (INBOX 1516: asked by its class, not by `checkVisibility`, a layout flush
 //: that was billed to the list's `loadCategories` continuation).
 //: Not before the first draw (L603): categories load while the opening render is still
@@ -672,7 +654,7 @@ function refreshArtForTheme() {
 //: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
 document.addEventListener("categorycolours", () => {
   if (!window.dashSettled) return;
-  if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard);
+  if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard.recolour);
 });
 
 
@@ -736,4 +718,44 @@ async function renderStreakWidget(body) {
     sub.textContent = "Save a note today to start one.";
   }
   body.append(sub, dashStatsButton("streak-statistics"));
+}
+
+// A preview slice that never cuts through a markdown marker (longest first,
+// `**` before `*`), prefers a sentence end inside the budget, and never
+// returns nothing: a marker as the first character once made the row a bare
+// "…"; the fallback is a plain slice with the markers stripped.
+function safeMdSlice(text, maxChars) {
+  if (text.length <= maxChars) return { text, truncated: false };
+
+  // Look for a sentence end in the back half of the budget, so a very long
+  // first sentence still gets cut at the budget rather than swallowing it.
+  const window = text.slice(0, maxChars);
+  const sentence = window.search(/[.!?…](?=\s|$)(?![^\s]*[.!?])/);
+  let cut =
+    sentence >= Math.floor(maxChars * 0.4) ? window.slice(0, sentence + 1) : window;
+
+  for (const marker of ["**", "~~", "`", "*"]) {
+    if ((cut.split(marker).length - 1) % 2 !== 1) continue;
+    const balanced = cut.slice(0, cut.lastIndexOf(marker));
+    // Only if it leaves something to show. Otherwise drop the markers and
+    // keep the words.
+    if (balanced.trim()) cut = balanced;
+    else cut = cut.replace(/[*~`]/g, "");
+    break;
+  }
+  if (!cut.trim()) cut = window.replace(/[*~`]/g, "");
+  return { text: cut, truncated: cut.length < text.length };
+}
+
+//: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
+function dashDueWords(iso, now = new Date(), end = null) {
+  const due = parseServerTime(iso);
+  if (!due) return "";
+  const days = Math.round((new Date(due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+  //: A whole day's midnight is not a time it happens at (L-timeline-3166).
+  const whole = end && reminderDueText.whole(due, parseServerTime(end));
+  const time = whole ? "all day" : due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
+  const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
+  return day ? `${day}, ${time}` : whole ? reminderDueText.span(due, parseServerTime(end)) : reminderDueText(due);
 }

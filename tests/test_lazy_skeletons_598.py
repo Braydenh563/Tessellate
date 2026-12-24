@@ -37,13 +37,22 @@ def test_every_lazy_surface_has_a_skeleton_and_a_name():
         assert entry, f"the lazy tab {tab!r} has no page-shaped outline in TAB_SKELETONS"
 
 
-def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
+def test_a_slow_surface_names_itself_with_the_ring_in_the_outlines_first_frame():
     nav = frontend_text("navigation.js")
-    late = int(re.search(r"const TAB_SKELETON_NAME_MS = (\d+);", nav).group(1))
-    assert late <= 400
     body = _block(nav, "function tabPlaceholder(page, on) {")
-    assert 'setLabel(status, `ph:spin Opening ${spec.name}…`)' in body
-    assert 'setAttribute("role", "status")' in body
+    # The ring, the words and role=status come from the loading family's `loadingLine` (2026-12-21). It came
+    # 400 ms after the outline until 2026-12-22, when a page became one appearance: PAGE_HOLD_MS is the wait before both.
+    assert "loadingLine(`Opening ${spec.name}…`)" in body
+    assert 'animationDelay: "-80ms"' in body and "TAB_SKELETON_NAME_MS" not in nav
+
+
+def test_the_opening_status_is_centred_in_the_lists_area_not_the_dock_row():
+    # L-ui-modernisation-1368: "Opening the library..." sat in the dock row under the top bar
+    # (top 52, left 8, 545px wide at 1440). It is the last grid row, centred both ways.
+    body = _block(frontend_text("navigation.js"), "function tabPlaceholder(page, on) {")
+    assert 'gridRow: "-2 / -1"' in body and 'gridColumn: "1 / -1"' in body
+    assert 'justifySelf: "center"' in body and 'alignSelf: "center"' in body
+    assert 'top: "0"' not in body and "insetInline" not in body
 
 
 def test_the_placeholder_is_stretched_over_the_page_not_centred():
@@ -69,7 +78,7 @@ def test_a_return_to_the_dashboard_refreshes_in_place():
     dash = frontend_text("dashboard.js")
     render = dash.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert "refreshDashWidgets(grid)" in render
-    refresh = _block(dash, "function refreshDashWidgets(grid) {")
+    refresh = _block(dash, "function refreshDashWidgets(grid, only = () => true) {")
     # Drawn beside the old body, unseen, and swapped in only once it is done.
     assert 'visibility: "hidden"' in refresh and "old.replaceWith(next)" in refresh
 
@@ -78,7 +87,7 @@ def test_two_refreshes_in_flight_leave_one_body_per_card():
     """L-general-441: a second refresh that began before the first landed picked the same
     `old`, so both drawn bodies stayed in the card and every widget showed twice. A new refresh
     drops a pending body first, and a body whose `old` is gone drops itself."""
-    refresh = _block(frontend_text("dashboard.js"), "function refreshDashWidgets(grid) {")
+    refresh = _block(frontend_text("dashboard.js"), "function refreshDashWidgets(grid, only = () => true) {")
     assert 'querySelectorAll(":scope > .dash-body-next")' in refresh
     assert "!old.isConnected" in refresh and "next.remove()" in refresh
 

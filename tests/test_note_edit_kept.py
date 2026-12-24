@@ -18,7 +18,7 @@ import pytest
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-PANELS = JS / "note-edit-panels.js"
+PANELS = JS / "note-edit-kept.js"
 
 
 def _function(source: str, head: str) -> str:
@@ -33,7 +33,9 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     keep = keep[: keep.index("\n  };")]
     assert "keepNoteEditLocally(noteFormDraft)" in keep
     save = source[source.index('toast("Note saved.");') - 300 : source.index('toast("Note saved.");')]
-    assert "forgetNoteEditLocally()" in save
+    #: Save closes through the one way out (`renderEditForm.saved`, `closeNoteForm`), which forgets it.
+    assert "renderEditForm.saved(entry.id, answer)" in save
+    assert "return closeNoteForm();" in _function(source, "renderEditForm.saved = (id, answer) => {")
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
     opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
@@ -45,7 +47,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
 def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -> dict:
     source = frontend_text("note-edit-panels.js")
     parts = [
-        _function(source, "function keepNoteEditLocally(draft) {"),
+        _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
@@ -62,7 +64,7 @@ const prefs = {
 let editingId = null; const appState = { get: () => editingId }; const setEditingNote = (id) => { editingId = id; };
 const toasts = [];
 function toastAction(message, label) { toasts.push([message, label]); }
-const keptEdit = { awaitsUnlock: false };
+const keptEdit = { awaitsUnlock: false, timer: 0 };
 async function apiJson() {
   if (API_ERROR) throw Object.assign(new Error("x"), JSON.parse(API_ERROR));
   return { id: 4, content: NOTE_CONTENT };
@@ -126,9 +128,68 @@ def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     # Only a form that was open (and confirmed away) drops the kept copy.
     assert "formWasOpen && typeof forgetNoteEditLocally" in opener
     form = frontend_text("note-edit-panels.js")
-    form = form[form.index("function restoreKeptNoteEdit(entry) {") :]
-    form = form[: form.index("\n  }\n")]
+    form = form[form.index("function restoreKeptNoteEdit(entry, discard) {") :]
+    form = form[: form.index("\n}\n")]
     assert "prefs.json(NOTE_EDIT_KEPT" in form
     assert "kept.id !== entry.id" in form
     assert "noteFormDraft = { id: kept.id" in form
     assert "Discard them" in form
+
+
+def _send(kept: dict, answer: str = "", on_screen: int | None = None, undo: bool = False) -> dict:
+    source = frontend_text("note-edit-panels.js")
+    parts = [_function(source, head) for head in ("async function sendKeptDocuments() {", "async function sendKeptDocument(kept) {")]
+    script = (
+        f"const store = {json.dumps({str(one['id']): one for one in [kept]})}, ANSWER = {json.dumps(answer)}, UNDO = {json.dumps(undo)};\n"
+        f"const currentDoc = {json.dumps({'id': on_screen} if on_screen else None)}, SPACE_ALL = 'all', said = [], sent = [];\n"
+        """
+const prefs = { json: () => store, setJSON: () => {}, remove: () => {} };
+const toast = (text) => said.push(text), toastAction = (text, label) => said.push(text + " " + label), clipText = (t) => t;
+const apiJson = async (route, init) => {
+  if (!init.body) return { title: "Was", content: "before" };
+  sent.push([route, JSON.parse(init.body)]);
+  if (ANSWER) throw Object.assign(new Error("x"), JSON.parse(ANSWER));
+  return { content_hash: `h${sent.length}` };
+};
+let step = null;
+const offerUndo = (label, text, undo, redo) => { said.push(text); step = [undo, redo]; };
+"""
+        + "\n".join(parts)
+        + "\nsendKeptDocuments().then(async () => { if (UNDO) for (const run of step) await run(); }).then(() => console.log(JSON.stringify({ said, sent, kept: Object.keys(store) })));"
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+KEPT = {"id": 7, "title": "Plan", "content": "one\ntwo", "base": "abc", "at": 5, "private": False, "eol": "\r\n"}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_documents_kept_words_go_in_when_the_server_is_back():
+    """Typed while the server was away, they waited unsaid until that document was opened, then were dropped after two weeks."""
+    out = _send(KEPT)
+    assert out["sent"] == [["/documents/7", {"title": "Plan", "content": "one\r\ntwo", "base_hash": "abc"}]]
+    assert out["said"] == ["Your unsaved changes to “Plan” are in your notebook now."] and out["kept"] == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_kept_words_that_went_in_can_be_taken_back_and_put_in_again():
+    sent = [body for _, body in _send(KEPT, undo=True)["sent"]]
+    assert sent[1:] == [{"title": "Was", "content": "before", "base_hash": "h1"}, {"title": "Plan", "content": "one\r\ntwo", "base_hash": "h2"}]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("answer, said", [
+    ('{"status": 409}', ["Your unsaved changes to “Plan” were kept. Open them"]),
+    ('{"status": 401, "isLockout": true}', []),
+    ("{}", []),
+])
+def test_a_documents_kept_words_stay_when_they_cannot_go_in(answer, said):
+    out = _send(KEPT, answer)
+    assert out["said"] == said and out["kept"] == ["7"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_document_on_screen_saves_itself():
+    assert _send(KEPT, on_screen=7)["sent"] == []

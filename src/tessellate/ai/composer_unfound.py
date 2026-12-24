@@ -16,6 +16,7 @@ from tessellate.ai import composer_frame, composer_tables, recognise as rec
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _alternatives, _holds, _stem, _stem_plain
 from tessellate.ai.composer_read import NoteView
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -63,7 +64,7 @@ _INSTRUCTION_STEMS = frozenset(
     for w in """main two three four five six seven eight nine ten both sentence paragraph line point bullet tag category categories
     improve improvement related similar recur recurring older newer oldest newest favourite favorite best worst everything
     summary list top first second third biggest largest smallest cheapest priciest
-    gist overview story stuff style preferred prefer relationship give quick rough general overall kind sort type
+    gist overview story stuff style preferred prefer relationship give quick rough general overall kind sort type common
     recorded outgoing mean meaning refer referring exact
     number figure amount value count tally mark fit archive finish show tell pin flag
     find display fetch dig pull out bring grab locate retrieve""".split()
@@ -115,22 +116,30 @@ def _said_by_shape(term: str, quoted_text: str) -> bool:
 #: no note would hold (audit 1030 Z16: "turn", "seen", "total", "him").
 _FRAME_SHAPES = lazy_compile(
     r"\bhow (?!to\b)(\w+)"
+    #: "key points of Harbor": no note is missing a "key" (L-chat-2232).
+    r"|\b(key|main|big|core) (?:points?|ideas?|takeaways?) (?:of|from|about|on|in)\b"
     r"|\b(?:do|does|did|can|could|should|would|will|have|has|had|am|is|are|was|were) (?:i|we|you) (?:\w+ly )?(?!a\b|an\b|the\b)(\w+)"
     r"|\b(?:i|we)(?:'ve|'d|'ll| have| had| will)? (?!have\b|had\b|am\b|was\b)(\w+)"
     r"|\bwhat (\w+s) (?:in|into|inside|with|on)\b"
     #: An order's verb ("mark what I spent", "give me my", "tell me the") and the
     #: verb of "what tag fits my budget" (audit 1028 E22).
     r"|^\s*(?:please\s+|(?:can|could) you\s+)?(\w+)\s+(?:me\s+|us\s+)?(?:what|how|all|every|everything|my|the)\b"
-    r"|\b(?:what|which)\s+\w+\s+(\w+s)\s+(?:my|the|a|an|your|our)\b",
+    r"|\b(?:what|which)\s+\w+\s+(\w+s)\s+(?:my|the|a|an|your|our)\b"
+    #: The verb the question asks about is the relation, not a thing a note holds (L-chat-1657: "who teaches piano"
+    #: answered by "Piano lessons ... with Mrs Chen" said "I can't find anything about “teaches”"): the word after
+    #: "who", and the verb that ends "what does Ana teach".
+    r"|\bwhom? (\w+s)\b"
+    r"|\b(?:does|did) (?!the\b|a\b|an\b|my\b|your\b|our\b|his\b|her\b|their\b|this\b|that\b|any\b)\w+ (\w+)\s*\??\s*$",
     re.I,
 )
 
 
+#: "item" is the ordinal follow-on's own frame ("what is the second item in Garden"), never a topic (L-chat-621).
 _FRAME_WORDS = frozenset(
     _stem_plain(w)
     for w in """total sum plus overall whole altogether notebook theme themes him her them myself yourself ourselves
     more less sooner later further farther right now ingredient ingredients contents details information
-    new brief valid name schedule appointment""".split()
+    new brief valid name schedule appointment item items""".split()
 )
 
 
@@ -151,7 +160,7 @@ _ORDER_SHAPE = lazy_compile(
 )
 
 
-@functools.lru_cache(maxsize=256)
+@text_memo.lru(256)
 def _frame_stems(question: str) -> frozenset[str]:
     said = {w for m in _FRAME_SHAPES.finditer(question or "") for w in m.groups() if w}
     said |= {w for m in _SHAPE_ASKED.finditer(question or "") for w in m.groups() if w}
@@ -175,14 +184,14 @@ _SMALL_WORDS = frozenset(
 _VERB_SYNONYMS = frozenset({"stay", "staying", "stayed"})
 
 
-def _is_unfound(out: _Answer, term: str, found: set[str], quoted: set[str], quoted_text: str = "") -> bool:
+def _is_unfound(out: _Answer, term: str, found: set[str], quoted: set[str], quoted_text: str = "", *, framed: bool = True) -> bool:
     if term.lower() in _SMALL_WORDS or _NOT_A_NOUN.search(term) or re.fullmatch(r"(?=.*[.,$%£€])[\d.,$%£€]+", term):
         return False
     if len(term) < _MISSING_MIN or _stem(term) in _INSTRUCTION_STEMS or _MANNER.search(term) or _seen(term, found):
         return False
     if term.lower() in _FOREIGN:
         return False
-    if _stem(term) in _frame_stems(out.question or ""):
+    if framed and _stem(term) in _frame_stems(out.question or ""):
         return False
     if (_alternatives(_stem(term)) - _VERB_SYNONYMS) & quoted or _said_by_shape(term, quoted_text):
         return False

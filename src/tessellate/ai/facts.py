@@ -64,9 +64,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import facts_kinds, line_kind, question_cues
 from tessellate.ai import presets
-from tessellate.core import jobruns, model_gate, undo_bin
+from tessellate.ai.question_cues import LEAD_MARKS, YOU
+from tessellate.core import first_line, jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
 from tessellate.core.logbuffer import safe_value
+from tessellate.core.sentence_end import ends_at
+from tessellate.core.listing import numbered
 
 logger = logging.getLogger("tessellate.ai.facts")
 
@@ -95,6 +98,9 @@ SWITCHES: dict[str, bool] = {
 #: this now" and has to be readable without knowing what the seven are.
 MASTER = "paused"
 
+#: A switch the master does not hold: its row is on the Models page, beside the test it allows.
+NOT_LEARNING = frozenset({"model_bench"})
+
 #: Where a switch is stored. One preference per switch rather than one JSON
 #: blob, so a switch added later cannot be lost by a writer that read the blob
 #: before it existed.
@@ -112,6 +118,8 @@ def _pref_key(name: str) -> str:
 JUDGED_KINDS = ("claim", "question", "tension", "answered")
 KINDS = JUDGED_KINDS + ("date", "entity", "duplicate")
 PAIR_KINDS = ("tension", "answered")
+#: The kinds that are a sentence of the note, so a person can say it is right or wrong.
+VERDICT_KINDS = ("claim", "date")
 
 #: A sentence, and everything that is not one. Deliberately not
 #: `grounding.split_sentences`: that one splits an *answer* into strings and
@@ -135,7 +143,7 @@ def _sentence_spans(content: str):  # noqa: ANN202
             at += 1
             continue
         end = at
-        while end < size and content[end] not in _BREAKS:
+        while end < size and content[end] != "\n" and not (content[end] in _ENDS and not content[end + 1 : end + 2].isalnum() and ends_at(content, end + 1)):
             end += 1
         while end < size and content[end] in _ENDS:
             end += 1
@@ -213,7 +221,8 @@ def switches(config) -> dict[str, bool]:  # noqa: ANN001  # config is duck-typed
     paused = bool(config.get_preference(_pref_key(MASTER), False))
     values = stored_switches(config)
     if paused:
-        values = dict.fromkeys(values, False)
+        #: The model bench learns nothing about the person (it compares models), so stopping learning leaves it.
+        values = {name: on and name in NOT_LEARNING for name, on in values.items()}
     return {**values, MASTER: paused}
 
 
@@ -258,16 +267,13 @@ def sentences(content: str) -> list[tuple[str, int, int]]:
     return out
 
 
-#: What opens a line that is not the person's own words: a list marker and
-#: emphasis (stripped before a question is judged), quote marks, a speaker's
-#: label in capitals ("KNIGHT:"), a script's act or scene, a markdown heading.
-_LEAD_MARKS = re.compile(r"^(?:\s*(?:[-*+]|\d+[.)])\s+)?(?:\*\*|__|\*|_)?")
+#: What else opens a line that is not the person's own words, beside a list marker and emphasis (`LEAD_MARKS`): quote
+#: marks, a speaker's label in capitals ("KNIGHT:"), a script's act or scene, a markdown heading.
 _QUOTES = "\"\u201c\u201d"
 _OPEN_QUOTES = "\"'\u201c\u2018\u00ab"
 _SPEAKER = re.compile(r"^\s*[A-Z][A-Z .'-]{1,30}:\s")
-_SCRIPT = re.compile(r"^\s*(?:ACT|SCENE|Act|Scene)\b", re.M)
-_HEADING = re.compile(r"^\s*#{1,6}\s", re.M)
-_YOU = re.compile(r"\byou(?:r|rs)?\b", re.I)
+_SCRIPT = re.compile(r"^[^\S\n]*(?:ACT|SCENE|Act|Scene)\b", re.M)
+_HEADING = re.compile(r"^[^\S\n]*#{1,6}\s", re.M)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 
 
@@ -310,7 +316,7 @@ def own_question(content: str, start: int, end: int) -> bool:
       speaks to "you".
     """
     text = content[start:end]
-    core = text[_LEAD_MARKS.match(text).end():]
+    core = text[LEAD_MARKS.match(text).end():]
     if not core or core[0] in _OPEN_QUOTES:
         return False
     line, before, line_end = _line_around(content, start, end)
@@ -325,7 +331,7 @@ def _pasted_text(content: str, line: str, core: str) -> bool:
     """A line of a script or dialogue, or guide text that speaks to "you"."""
     if _SCRIPT.search(content) or _SPEAKER.match(line):
         return True
-    return len(_HEADING.findall(content)) >= 2 and bool(_YOU.search(core))
+    return len(_HEADING.findall(content)) >= 2 and bool(YOU.search(core))
 
 
 def _answered_like_a_joke(content: str, end: int, line_end: int) -> bool:
@@ -656,11 +662,6 @@ def _halt_reason(spent: int, budget: int) -> str:
     return "budget" if spent + TOKENS_PER_NOTE > budget else ""
 
 
-def _counted(n: int, noun: str) -> str:
-    """`1 note`, `2 notes`."""
-    return f"{n} {noun}{'' if n == 1 else 's'}"
-
-
 def _known_fingerprints(session: Session) -> dict[int, set[str]]:
     """The fingerprint of every fact already held, by note (tombstones included)."""
     known: dict[int, set[str]] = {}
@@ -751,7 +752,7 @@ def run(
         reachable = min(len(to_read), max(budget // TOKENS_PER_NOTE, 0))
         progress.within(0.0, 0.7)
         progress.step(0, reachable, "Reading notes")
-        progress.say(f"{_counted(len(to_read), 'note')} to read.")
+        progress.say(f"{numbered(len(to_read), 'note')} to read.")
         for entry in to_read:
             #: Stop (Background jobs) is honoured between notes; the pair passes are skipped.
             if halt := _halt_reason(spent, budget):
@@ -764,7 +765,7 @@ def run(
             boards += int(bool(entry.is_board))
             progress.step(scanned, reachable)
             if scanned % 25 == 0:
-                progress.say(f"Read {scanned} of {reachable} notes, {_counted(derived, 'fact')} found so far.")
+                progress.say(f"Read {scanned} of {reachable} notes, {numbered(derived, 'fact')} found so far.")
             proposed = _read_note(found, entry, content, questions_on, templates)
             if not proposed:
                 continue
@@ -780,7 +781,7 @@ def run(
             finally:
                 spent = spent_box[0]
         if stopped == "done":
-            progress.say(f"Read {_counted(scanned, 'note')}, found {_counted(derived, 'fact')}.")
+            progress.say(f"Read {numbered(scanned, 'note')}, found {numbered(derived, 'fact')}.")
             # Passes 4 and 5 read the rows pass 3 just added, by id.
             session.flush()
             spent, paired, stopped = _pair_passes(
@@ -1339,7 +1340,7 @@ def _answered_ids(session: Session) -> set[int]:
 def _heading(content: str, question: str) -> str:
     """A note's first sentence, its title in effect, unless it is the
     question itself."""
-    first = sentences(content.lstrip().split("\n", 1)[0].lstrip("# ")) if content.strip() else []
+    first = sentences(first_line.unmarked(content))
     return first[0][0] if first and first[0][0] != question else ""
 
 

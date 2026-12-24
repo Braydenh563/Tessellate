@@ -28,7 +28,7 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
     assert "captureStagedImages.length || captureStagedFiles.length ||" not in block
     assert "noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles })" in block
     # the staged copies are let go only once the bytes are held, then the form resets
-    assert block.index("noteOutboxAdd(") < block.index("clearStagedImages()") < block.index("resetCaptureForm(")
+    assert block.index("noteOutboxAdd(") < block.index("clearStagedImages(") < block.index("resetCaptureForm(")
     assert "captureStagedFiles = []" in block
     # a failed hold (no IndexedDB, quota) keeps the words and says so, as before
     assert "The server is not answering. Your note is kept here; save again when it is back." in block
@@ -36,14 +36,15 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
 
 def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     text = _src("quick-note.js")
-    assert 'indexedDB.open("noteOutboxFiles", 1)' in text
+    files = _src("quick-note-files.js")
+    assert 'indexedDB.open("noteOutboxFiles", 1)' in files and "commitCaptureImages.send(" in files and '"/media/upload"' in _src("capture-upload.js")
     add = text[text.index("function noteOutboxAdd"):]
     add = add[: add.index("\n  }\n")]
-    assert "held" in add and "noteFilesPut(key, held)" in add
+    assert "held" in add and "quickNoteFiles.put(key, held)" in add
     flush = text[text.index("function flushNoteOutbox"):]
     flush = flush[: flush.index("function returnNoteToCapture")]
     # pictures first (rewriting the staged urls), then the note, then the bytes are dropped and the files attach from memory (a failure toasts per file, as online)
-    order = [flush.index(s) for s in ('"/media/upload"', "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "noteFilesDrop(", "/files`")]
+    order = [flush.index(s) for s in ("quickNoteFiles.upload(", "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "quickNoteFiles.drop(", "uploadStagedFiles(")]
     assert order == sorted(order)
     # a network failure mid-way keeps both the item and the bytes for the next try
     assert "noteServerGone(error)" in flush
@@ -55,3 +56,22 @@ def test_the_item_sent_never_carries_the_blob_marker():
     flush = _src("quick-note.js")
     flush = flush[flush.index("function flushNoteOutbox"):]
     assert re.search(r"queued_at: _queuedAt, [^}]*blobs: hasFiles, [^}]*\.\.\.payload", flush)
+
+
+def test_every_save_of_typed_words_is_on_the_page_before_the_server_can_go():
+    """Source text: the save scripts load late, and one first asked for offline cannot be fetched: Capture's Save did
+    nothing and kept nothing (L-ui-modernisation-3062, driven with the network off)."""
+    app = _src("app.js")
+    warmed = re.search(r'setTimeout\(\(\) => \[([^\]]*)\]\.forEach\(ensureModule\)', app)
+    assert warmed and {"quickNote", "captureSave", "writingDesk", "reminders"} <= set(re.findall(r'"(\w+)"', warmed[1]))
+
+
+def test_a_held_save_is_said_once_by_the_notice_that_can_retry():
+    """L-general-4800: the line under the box repeated the notice above it, so
+    one failed save read as two."""
+    text = _src("capture-save.js")
+    block = text[text.index("async function heldOffline"):]
+    block = block[: block.index("\n//: What the form holds")]
+    assert "Saved on this device" not in block
+    notes = (JS.parent / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    assert 'id="note-outbox-retry">Try again</button>' in notes

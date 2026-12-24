@@ -5,6 +5,22 @@
 // and boot code reaches it through LAZY_ENTRY_POINTS. The words and the actor
 // label it uses stay in menus.js, which the dashboard's feed shares.
 
+//: What a version's row says. The text as it is now is already on the sheet, under "Now" (c1#15), so its row says
+//: that rather than standing empty; one whose words match and whose properties do not says which part differs.
+openEntryHistory.says = (then, now) => {
+  if (then === now) return "This is the note as it is now.";
+  const words = notePreviewText(then);
+  return words === notePreviewText(now) ? "The same words, with other properties." : words;
+};
+
+//: The focus goes back to the note's button when the dialog shuts (Escape and Back press Close too).
+openEntryHistory.giveBack = (id) => {
+  const opener = document.activeElement;
+  $("history-overlay").giveBack = () => {
+    (opener?.isConnected && opener !== document.body ? opener : noteRowFor(id))?.focus({ preventScroll: true });
+  };
+};
+
 async function openEntryHistory(entry) {
   const overlay = $("history-overlay");
   const list = $("history-list");
@@ -12,6 +28,7 @@ async function openEntryHistory(entry) {
   $("history-status").classList.remove("error");
   list.replaceChildren();
   overlay.classList.remove("hidden");
+  openEntryHistory.giveBack(entry.id);
   $("history-close").focus();
   //: Put-this-back writes the whole text, so the sheet holds the whole note, not a list preview (INBOX 1525).
   if (entry.content_truncated) {
@@ -133,25 +150,24 @@ async function openEntryHistory(entry) {
       row.appendChild(gone);
     } else if (item.content) {
       const body = document.createElement("p");
-      body.textContent = notePreviewText(item.content);
+      body.textContent = openEntryHistory.says(item.content, entry.content);
       row.appendChild(body);
+      if (item.content === entry.content) return row;
       // Only a version that differs from what is on screen is worth putting
       // back: offering "restore" on the state the note is already in reads as
       // a broken button rather than a safe one.
-      if (item.content !== entry.content) {
-        const putBack = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
-          restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
-        );
-        putBack.setAttribute("aria-label", `Put back version ${item.id}, from ${whenText(item.created_at)}`); // L-general-489: one name per row
-        row.appendChild(putBack);
-        //: Then and now (WORLD_CLASS_PLAN I5, row 23): what this note
-        //: claimed at the end of that day against what it claims today.
-        row.appendChild(
-          smallButton("ph:arrows-left-right Then and now", "Compare what this note said then with what it says now", (event) =>
-            toggleThenAndNow(entry, item.content, row, event.currentTarget)
-          )
-        );
-      }
+      const putBack = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
+        restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
+      );
+      putBack.setAttribute("aria-label", `Put back version ${item.id}, from ${whenText(item.created_at)}`); // L-general-489: one name per row
+      row.appendChild(putBack);
+      //: Then and now (WORLD_CLASS_PLAN I5, row 23): what this note
+      //: claimed at the end of that day against what it claims today.
+      row.appendChild(
+        smallButton("ph:arrows-left-right Then and now", "Compare what this note said then with what it says now", (event) =>
+          toggleThenAndNow(entry, item.content, row, event.currentTarget)
+        )
+      );
     }
     return row;
   };
@@ -225,10 +241,7 @@ async function openEntryHistory(entry) {
         smallButton("ph:clock-counter-clockwise Load older changes", "Load the next page of this note's history", loadOlder)
       );
     } else if (loading) {
-      const wait = document.createElement("p");
-      wait.className = "muted";
-      wait.textContent = "Loading older changes.";
-      more.appendChild(wait);
+      more.appendChild(loadingLine("Loading older changes…"));
     }
   };
 
@@ -394,9 +407,79 @@ async function undoSkillRun(span, button, onDone) {
     toast(`Put back ${nounCount(done.undone, "note")}.`);
     button?.remove();
     onDone?.();
-    await loadEntries().catch(() => {});
+    await refreshEntries(ids).catch(() => {});
   } catch (error) {
     toast(error.message || voiceLine("failed", "undo that run"), true);
   }
 }
 
+//: The Dashboard's "Undo what Atlas did", out of dashboard-activity.js (the boot gzip total): its button is there, and only
+//: a press on it reaches these.
+function activityPlanText(plan, byId, name) {
+  const undo = plan.items.filter((item) => item.status === "undo");
+  const titled = undo.slice(0, 3).map((item) => {
+    const entry = byId.get(item.entity_id);
+    const first = entry ? noteNamePlain(entry.content, 40) : "";
+    return first ? `“${first}”` : `note ${item.entity_id}`;
+  });
+  const more = undo.length > titled.length ? ` and ${undo.length - titled.length} more` : "";
+  const lines = [
+    `${undo.length} note${undo.length === 1 ? " goes" : "s go"} back to how ${undo.length === 1 ? "it was" : "they were"} before ${name} changed ${undo.length === 1 ? "it" : "them"}: ${titled.join(", ")}${more}.`,
+  ];
+  const since = plan.items.filter((item) => item.status === "changed since").length;
+  if (since) lines.push(`${since} you changed since stay${since === 1 ? "s" : ""} as ${since === 1 ? "it is" : "they are"}.`);
+  const cannot = plan.items.filter((item) => ["too old", "not undoable", "gone"].includes(item.status)).length;
+  if (cannot) lines.push(`${cannot} can't be undone (a board item, or a change too old to have kept its values).`);
+  return lines.join(" ");
+}
+
+async function undoActorFrom(actor, since, byId, rerender) {
+  const name = activityActorName(actor);
+  let plan;
+  try {
+    plan = await apiJson("/events/undo", { method: "POST", body: JSON.stringify({ actor, since }) });
+  } catch (error) {
+    toast(error.message || voiceLine("failed", "read what would be undone"), true);
+    return;
+  }
+  const undoable = plan.items.filter((item) => item.status === "undo").length;
+  if (!undoable) {
+    const already = plan.items.every((item) => item.status === "already undone");
+    toast(already ? `Already undone: nothing ${name} changed is left to put back.` : `Nothing ${name} changed can be put back from here.`);
+    return;
+  }
+  const ok = await confirmDialog(
+    `Undo what ${name} changed?\n\n${activityPlanText(plan, byId, name)}`,
+    { confirmLabel: "Undo", danger: false }
+  );
+  if (!ok) return;
+  try {
+    const body = JSON.stringify({ actor, since, dry_run: false });
+    const done = await apiJson("/events/undo", { method: "POST", body });
+    //: The server's redo (L805): Redo re-applies the reversed events, and the
+    //: next Undo reverses them again, so this joins the normal stack.
+    //: Only the notes the undo touched are re-read (test_refresh_entries).
+    const ids = (done.items || []).filter((item) => item.entity_type === "entry").map((item) => item.entity_id);
+    const settle = async () => {
+      await refreshEntries(ids).catch(() => {});
+      rerender();
+    };
+    if (done.restored?.length) {
+      pushUndo(
+        `Undid what ${name} changed`,
+        async () => {
+          await apiJson("/events/redo", { method: "POST", body: JSON.stringify({ restored: done.restored }) });
+          await settle();
+        },
+        async () => {
+          done.restored = (await apiJson("/events/undo", { method: "POST", body })).restored;
+          await settle();
+        }
+      );
+    }
+    toast(`Put back ${nounCount(done.undone, "note")}.`);
+    await settle();
+  } catch (error) {
+    toast(error.message || voiceLine("failed", `undo what ${name} changed`), true);
+  }
+}

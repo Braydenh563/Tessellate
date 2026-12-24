@@ -19,11 +19,14 @@ API = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "api"
 #: Each moved resource and the models only its repository may name.
 MOVED = {
     "bookmarks": {"Bookmark", "EntryBookmark", "DocumentBookmark"},
+    "contacts": {"Contact", "ContactInteraction", "ContactNote"},
     "relation_types": {"RelationType"},
     "reminders": {"Reminder"},
     "properties": {"EntryProperty"},
     "relations": {"EntryLink"},
-    "documents": {"Document", "DocumentLink", "DocumentRevision", "DocumentAiEdit"},
+    "documents": {"Document", "DocumentLink", "DocumentRevision", "DocumentAiEdit", "DocumentAskTurn"},
+    "review": {"ReviewCard"},
+    "promises": {"PromiseMark"},
 }
 
 #: A route that deletes every row of a space walks every model at once; the

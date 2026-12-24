@@ -26,11 +26,17 @@ function libraryLightboxItems(images) {
     // the lightbox…can the captions and ocr accompany it somehow??"
     // The tile is the one place these are too small to read.
     caption: i.caption || "",
+    usedBy: i.used_by,
+    usageIncomplete: Boolean(i.usage_incomplete),
     //: Both readings, from app.js's one reader of a media row: a picture that
     //: has been read twice shows the second reading under the first, the way
     //: this file's own card fold already does. See `lightboxReadingsFor`.
     ...lightboxReadingsFor(i),
     addedAt: i.created_at || "",
+    busy: MediaBusy.keyOf(i),
+    takenAt: i.date_taken || "",
+    lat: i.gps_lat,
+    lon: i.gps_lon,
   }));
 }
 
@@ -108,7 +114,8 @@ function buildFileReadingSummary(image, summary, images) {
   //: say how: this opens the *document* with its reading under it (the
   //: lightbox), that opens the workspace where a page is read, corrected and
   //: re-read. Both were asked for; neither replaces the other.
-  open.title = "Open the file with its reading, page by page";
+  open.title = "Open the file with its reading";
+  open.setAttribute("aria-description", "Open the file with its reading, page by page");
   open.addEventListener("click", (event) => {
     event.stopPropagation();
     //: The same items the tile's own click builds, so both doors open the same
@@ -154,9 +161,11 @@ function buildFileReadingSummary(image, summary, images) {
   fullText.className = "library-file-reading-text";
   fullText.tabIndex = 0;
   fullText.setAttribute("role", "region");
-  fullText.setAttribute("aria-label", `Text read from ${image.original_name || "this file"}`);
-  const pages = mediaReading(image).split("\f").map((part) => part.trim()).filter(Boolean);
+  fullText.setAttribute("aria-label", `Text read from ${pictureName(image)}`);
+  //: Untrimmed: a page nobody has read is an empty part, so the marks after it keep their numbers.
+  const pages = (image.vision_ocr_text || image.ocr_text || "").split("\f").map((part) => part.trim());
   pages.forEach((pageText, index) => {
+    if (!pageText) return;
     if (pages.length > 1) {
       const mark = document.createElement("p");
       mark.className = "library-file-page-mark";
@@ -199,19 +208,6 @@ function mediaRowKey(image) {
   return `${kind}:${image.id}`;
 }
 
-//: The one place that knows where each kind of row is deleted, so the tile's
-//: own Delete and the bulk bar cannot drift apart.
-function mediaRowDeleteEndpoint(image) {
-  if (image._isAttachment) return `/files/${image.id}`;
-  return `/media/${image.id}`;
-}
-
-//: A deleted Library file in the undo kit's shape (INBOX 898): the server kept
-//: its row and bytes under `gone.undo_token`.
-function libraryMediaBinItem(image, endpoint, gone) {
-  return { del: [endpoint, "DELETE"], restore: `${image._isAttachment ? "/files" : "/media"}/restore`, token: gone.undo_token };
-}
-
 //: What shows the Library's files, drawn again after a delete's Undo or Redo.
 const libraryMediaRepaint = (notesToo) => async () => {
   await renderLibraryImagesGallery();
@@ -244,11 +240,12 @@ async function bulkDeleteLibraryMedia() {
   if (!rows.length) return;
   const answer = await confirmDialog(
     `Delete ${rows.length} selected item${rows.length === 1 ? "" : "s"}?\n\n` +
-      'Any note or board still showing one will show a "deleted" placeholder instead.',
+      `${GO_TO_BIN.promise(rows.length)} Until then, any note or board still showing one has a "deleted" placeholder instead.`,
     {
       checkbox: {
         label: "Also remove them from the notes that show them",
-        title: "Takes the ![image](…) out of every note that embeds these files. Links to them are left alone.",
+        title: "Take the images out of the notes",
+        description: "Takes the ![image](…) out of every note that embeds these files. Links to them are left alone.",
         checked: true,
       },
     },
@@ -256,16 +253,18 @@ async function bulkDeleteLibraryMedia() {
   if (!answer.ok) return;
   const kept = [];
   for (const image of rows) {
-    const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
+    const endpoint = `${mediaActs.endpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
     const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
       toast(err.message, true)
     );
-    if (gone) kept.push(libraryMediaBinItem(image, endpoint, gone));
-    const idx = libraryImagesCache.indexOf(image);
+    if (!gone) continue; // refused, and said so: the tile and its tick stay
+    kept.push(mediaActs.binItem(image, endpoint, gone));
+    libraryMediaSelection.delete(mediaRowKey(image));
+    const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
     if (idx !== -1) libraryImagesCache.splice(idx, 1);
   }
-  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${rows.length} files`, kept, libraryMediaRepaint(answer.checked));
-  libraryMediaSelection.clear();
+  const named = rows.length === 1 ? `“${pictureName(rows[0])}”` : nounCount(kept.length, "file");
+  pushTokenUndo(`Deleted ${named}`, kept, libraryMediaRepaint(answer.checked), `Moved ${named} to the bin.`, { also: GO_TO_BIN });
   syncLibraryMediaSelectbar();
   filterLibraryImagesGallery();
   if (answer.checked) loadEntries().catch(() => {});

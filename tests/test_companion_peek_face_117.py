@@ -71,5 +71,7 @@ def test_a_seated_face_is_still_counted_by_the_whole_box():
 
 def test_the_chooser_path_counts_the_controls_the_look_found():
     body = _fn(VIEWS, "nameMarkBuddyNextSpot")
-    assert "return nameMarkBuddyChoose(tab, [...obstacles, ...extra], near);" in body
-    assert body.index("const extra") < body.index("if (!restored)")
+    # The list is named once (L-general-1786) so the kept tab pick is tested against the same controls.
+    assert "const all = [...obstacles, ...extra];" in body
+    assert "nameMarkBuddyChoose(tab, all, near)" in body and "nameMarkBuddyTabPick(tab, all)" in body
+    assert body.index("const all") < body.index("if (!restored)")

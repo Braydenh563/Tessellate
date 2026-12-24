@@ -39,6 +39,8 @@ import threading
 import time
 from dataclasses import dataclass
 
+from tessellate.core import clock
+
 logger = logging.getLogger("tessellate.embedswitch")
 
 #: Notes embedded per batch; a stop is honoured between batches.
@@ -300,6 +302,10 @@ def _swap(db, live, target, target_id: str, backend: str, model: str) -> None:  
         staged, live_ids = _install_staged(session, target_id, backend, model)
         live.adopt(target)
         _refresh_paragraphs(session, live, staged, live_ids)
+        from tessellate.search import document_rows
+
+        #: The documents' sections are the old model's: their own job reads them again (L-chat-837).
+        document_rows.start_again(session)
     finally:
         session.close()
 
@@ -354,7 +360,7 @@ def _refresh_paragraphs(session, live, staged: dict, live_ids: set[int]) -> None
     later = live_ids - set(staged)
     for entry_id, row in staged.items():
         entry = session.get(Entry, entry_id)
-        if entry is not None and entry.updated_at and row.created_at and _naive(entry.updated_at) > _naive(row.created_at):
+        if entry is not None and entry.updated_at and row.created_at and clock.naive_utc(entry.updated_at) > clock.naive_utc(row.created_at):
             later.add(entry_id)
     long_notes = [
         entry
@@ -379,10 +385,6 @@ def _refresh_paragraphs(session, live, staged: dict, live_ids: set[int]) -> None
                 session.rollback()
                 logger.warning("couldn't store paragraph vectors for entry %s", entry.id, exc_info=True)
         _state.done += 1
-
-
-def _naive(value):  # noqa: ANN001, ANN202
-    return value.replace(tzinfo=None) if getattr(value, "tzinfo", None) else value
 
 
 def _drop_staged(db) -> None:  # noqa: ANN001

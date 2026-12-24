@@ -18,12 +18,6 @@
 //: The '?' holds four short lines (INBOX 718: "massive"); what each review
 //: finds and changes is in that review's own description, not here.
 (() => {
-  const TIDY_HELP = [
-    "Tidy finds clean-up jobs by rule, with no AI.",
-    "Open a review, tick rows, press its button.",
-    "One Undo reverses a batch; the cross hides a row.",
-    "Confirm keeps a pattern; Not right hides it.",
-  ];
 
   //: The open sheet's state, and the count's last fetch and its pending
   //: redraw timer: one host object, not three top-level lets (the global-scope
@@ -42,9 +36,16 @@
     const now = Date.now();
     if (!force && now - TIDY.badgeAt < 20000) return;
     TIDY.badgeAt = now;
-    const body = await apiJson("/tidy", { silent: true }).catch(() => null);
+    let body = await apiJson("/tidy", { silent: true }).catch(() => null);
     if (!body) return;
     if (TIDY.state) tidyCounts(body);
+    //: The Notes tab's offer to sort the pile (tidy-shelves.js).
+    //: Kept too: this can answer before that file has run.
+    //: A quiet hour offers nothing (L-general-2321), so no count reaches the offer.
+    openTidySheet.unfiled = body.quiet ? 0 : body.reviews.find((r) => r.key === "uncategorised")?.count || 0;
+    openTidySheet.offer?.(openTidySheet.unfiled);
+    //: No count in a quiet hour (L-general-2321); the sheet still lists everything.
+    if (body.quiet) body = { ...body, total: 0 };
     const count = document.getElementById("notes-tidy-count");
     const button = document.getElementById("notes-tidy");
     if (!count || !button) return;
@@ -53,8 +54,8 @@
     const words = body.total ? `Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at` : "Tidy";
     button.setAttribute("aria-label", words);
     button.title = body.total
-      ? `Tidy: ${body.total} things to look at (weak links, stray tags, uncategorised and duplicate notes, old reminders)`
-      : "Tidy: weak links, stray tags, uncategorised and duplicate notes, old reminders";
+      ? `Tidy: ${body.total} to look at`
+      : "Tidy";
   }
 
   function tidyWatchList() {
@@ -83,6 +84,8 @@
   };
 
   async function openTidySheet(review = "") {
+    //: "Sort into categories" is its own sheet (tidy-shelves.js).
+    if (review === "shelves") return openTidySheet.shelves();
     if (TIDY.state) {
       if (review) tidyShow(review);
       return;
@@ -236,6 +239,7 @@
         const done = insightVerdictItems(pattern).map((item) => ({
           label: item.label,
           title: item.title,
+          description: item.description,
           run: () =>
             insightSend(pattern, item.verdict)
               .then(redraw)
@@ -274,16 +278,11 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "tidy-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About Tidy");
-    for (const line of TIDY_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("tidy-help", "About Tidy", "Finds small clean-up jobs in your notes, with no AI.", [
+      ["Do it", "Open a job, tick what you agree with, press its button."],
+      ["Undo", "One press puts the whole batch back."],
+      ["A bad idea", "Not right hides it, and Undo brings it back."],
+    ], "tidy#Run a review");
     head.after(helpBody);
   }
 
@@ -440,7 +439,8 @@
       box.checked = !!review.auto;
       const words = document.createElement("span");
       words.textContent = "Apply automatically";
-      label.title = "Run this review after each note is filed; every run is listed below with its Undo";
+      label.title = "Run this review after each note is filed";
+      label.setAttribute("aria-description", "Run this review after each note is filed; every run is listed below with its Undo");
       box.addEventListener("change", async () => {
         const result = await apiJson("/tidy/auto", { method: "PUT", body: JSON.stringify({ key: review.key, on: box.checked }) }).catch((e) => {
           toast(e.message, true);
@@ -465,6 +465,14 @@
       }],
       "weak-links": ["ph:lightbulb Suggestions", "Links to add, decided one by one", () => openSuggestionsInbox("links")],
     };
+    //: Grouped before one by one: with no categories yet, no row here can
+    //: offer a move (tidy-shelves.js).
+    if (review.key === "uncategorised" && review.count > 1) {
+      state.tools.appendChild(smallButton("ph:folders Sort into categories", "See the categories these notes would make, before anything changes", () => {
+        state.close();
+        openTidySheet("shelves");
+      }));
+    }
     const door = doors[review.key];
     if (door) {
       const button = smallButton(door[0], door[1], door[2]);
@@ -740,4 +748,6 @@
   Object.assign(window, { openTidySheet });
   //: Read by scratchpad/ui-sweeps/tidyflows.js PART=691 and tidyflows.js PART=718; a property, not a name in the shared scope.
   openTidySheet.sweep = { TIDY, tidyBadge, tidyShow };
+  //: tidy-shelves.js redraws through this after filing or undoing.
+  openTidySheet.after = tidyAfterChange;
 })();

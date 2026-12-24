@@ -14,6 +14,7 @@ import calendar
 import re
 from datetime import date, timedelta
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import realise, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
@@ -41,7 +42,7 @@ _THAT_UNIT = lazy_compile(r"\b(?:(?:during|in|on|over|for|across|throughout) )?(
 
 
 def _said(day: date, today: date) -> str:
-    return realise.localised_days(f"{day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}"))
+    return realise.localised_days(day_said(day, today))
 
 
 def _months(day: date, count: int) -> date:
@@ -99,6 +100,13 @@ def _week_day(frame: dict, today: date) -> date | None:
         return None
 
 
+def week_of(frame: dict, today: date) -> tuple[date, date] | None:
+    """The Monday and Sunday of the week "what else is on that week?" asks after an answer with `frame`, None without a day."""
+    day = _week_day(frame or {}, today)
+    monday = day - timedelta(days=day.weekday()) if day else None
+    return (monday, monday + timedelta(days=6)) if monday else None
+
+
 def _that_week(text: str, last: dict, today: date) -> str | None:
     found = _THAT.match(text)
     day = _week_day((last or {}).get("frame") or {}, today) if found else None
@@ -106,8 +114,7 @@ def _that_week(text: str, last: dict, today: date) -> str | None:
         return None
     if found.group("unit").lower() != "week":
         return f"what's on {_said(day, today)}?"
-    monday = day - timedelta(days=day.weekday())
-    sunday = monday + timedelta(days=6)
+    monday, sunday = week_of((last or {}).get("frame") or {}, today) or (day, day)
     #: The year on the second end only: it belongs to both (`recognise_windows._shared_year`); on both ends the window misses.
     first = _said(monday, today).removesuffix(f" {monday.year}")
     return f"what is due between {first} and {_said(sunday, today)}?"

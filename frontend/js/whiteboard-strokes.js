@@ -1,6 +1,49 @@
 (() => {
   // Pen strokes: the pointer handlers that draw, finish and abandon a stroke, carved from initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
+  //: **Palm rejection by pointerType** (L-whiteboard-153): while a pen is in use (seen in the last 4 s, or in range
+  //: over the board) a finger or palm landing on the board draws nothing, and a touch with a contact wider than
+  //: 30px is a palm whatever else is true. A finger alone, with no pen about, still draws.
+  const penSeen = { at: 0 };
+  const WB_PALM_MS = 4000;
+  const WB_PALM_PX = 30;
+  function wbIsPalm(e) {
+    if (e.pointerType === "pen") penSeen.at = performance.now();
+    if (e.pointerType !== "touch" || !WB_BRUSH_TOOLS.has(window.currentTool)) return false;
+    const palm = Math.max(e.width || 0, e.height || 0) > WB_PALM_PX || performance.now() - penSeen.at < WB_PALM_MS;
+    if (palm) { e.stopPropagation(); e.preventDefault(); }
+    return palm;
+  }
+  //: A solid pen or marker stroke is smoothed ink (whiteboard-ink-more.js, the `boardInk` bundle): filled, its width following pressure.
+  //: Not in yet, the stroke runs plain with the bundle asked for, and `wbInkSettle` smooths it at its end (L-whiteboard-145).
+  function wbInkAdopt(wbPen) {
+    if (!wbFmtState.inkMore?.takesInk(window.currentDashStyle) || !wbPen.path) return;
+    wbPen.path.__ink = { pointer: wbPen.inkPointer };
+    wbFmtState.inkMore.liveStyle(wbPen.path, window.currentStrokeNone ? "none" : window.currentStrokeColor, window.currentTool === "highlighter" ? WB_HIGHLIGHTER_ALPHA : null);
+  }
+  function wbInkBegin(wbPen, e) {
+    wbPen.inkPointer = e.pointerType;
+    wbPen.inkLate = false;
+    if (window.currentTool !== "draw" && window.currentTool !== "highlighter") return;
+    if (wbFmtState.inkMore) wbInkAdopt(wbPen);
+    else (wbPen.inkLate = true, wbInkWarm());
+  }
+  //: False when the stroke was abandoned while the bundle came.
+  async function wbInkSettle(wbPen) {
+    wbPen.inkLate = false;
+    if (await wbInkWarm()) wbInkAdopt(wbPen);
+    return Boolean(wbPen.path);
+  }
+  //: A freehand stroke's end: the first stroke after the bundle was asked for waits for it, then is smoothed whole
+  //: (neither lost nor left plain); a stationary click keeps a dot. False when the stroke was abandoned.
+  //: `liveD` is the pen scope's wbInkLiveD: the outline reads names only that scope holds.
+  async function wbInkFinish(wbPen, sx, sy, liveD) {
+    if (wbPen.inkLate && !(await wbInkSettle(wbPen))) return false;
+    const settled = liveD(true);
+    if (wbPen.data.length < 2) wbPen.path.setAttribute("d", settled || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
+    else if (settled) wbPen.path.setAttribute("d", settled);
+    return true;
+  }
   function wbInitStrokes({ wbPen, getLogicalMouse, zoomK }) {
     // On the container, not `svgCanvas`, the same reasoning the eraser
     // listener above already follows. `svgCanvas` only ever sees a
@@ -12,7 +55,7 @@
     // and, with the card/object drags above now filtered out while a brush
     // tool is active, nothing else claims the gesture first.
     wbInstances.on("pointerdown", (e) => {
-      if (!WB_BRUSH_TOOLS.has(window.currentTool)) return;
+      if (wbIsPalm(e) || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
       e.stopPropagation();
       wbPen.drawing = true;
       const [x, y] = getLogicalMouse(e);
@@ -53,11 +96,7 @@
       const dashArray = wbDashArray(window.currentDashStyle, wbPen.width);
       if (dashArray) wbPen.path.setAttribute("stroke-dasharray", dashArray);
       wbPen.path.setAttribute("d", `M ${x} ${y}`);
-      //: A solid pen or marker stroke is smoothed ink (whiteboard-ink-more.js): filled, its width following pressure.
-      if ((window.currentTool === "draw" || window.currentTool === "highlighter") && wbFmtState.inkMore?.takesInk(window.currentDashStyle)) {
-        wbPen.path.__ink = { pointer: e.pointerType };
-        wbFmtState.inkMore.liveStyle(wbPen.path, window.currentStrokeNone ? "none" : window.currentStrokeColor, window.currentTool === "highlighter" ? WB_HIGHLIGHTER_ALPHA : null);
-      }
+      wbInkBegin(wbPen, e);
       //: Over the cards while it is drawn: it lands on top (decision 43).
       wbInstances.layer("wb-overlay-zoom-group").appendChild(wbPen.path);
     });
@@ -71,11 +110,11 @@
       return wbFmtState.inkMore.outline(wbPen.data, tool, width, ink.pointer, last);
     }
     wbInstances.on("pointermove", (e) => {
-      if (!wbPen.drawing || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
+      if (wbIsPalm(e) || !wbPen.drawing || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
       e.stopPropagation();
       let [x, y] = getLogicalMouse(e);
       const tool = window.currentTool;
-      if (tool !== "draw" && tool !== "highlighter" && tool !== "line" && tool !== "arrow") {
+      if (!["draw", "highlighter", "line", "arrow"].includes(tool)) {
         [x, y] = wbDrawOutSnap(wbPen.data[0][0], wbPen.data[0][1], x, y, e);
       }
       
@@ -170,12 +209,8 @@
       // segment, round linecaps turn that into a visible dot, rather than
       // being discarded as "no shape to save".
       const isFreehand = window.currentTool === "draw" || window.currentTool === "highlighter";
-      if (isFreehand && wbPen.data.length < 2) {
-        wbPen.path.setAttribute("d", wbInkLiveD(true) || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
-      } else if (isFreehand) {
-        const settled = wbInkLiveD(true);
-        if (settled) wbPen.path.setAttribute("d", settled);
-      } else if (!isFreehand && Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2) {
+      if (isFreehand && !(await wbInkFinish(wbPen, sx, sy, wbInkLiveD))) return;
+      if (!isFreehand && Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2) {
         // Shape tools (line/arrow/rect/circle) need an actual drag to have a
         // size: a zero-size shape isn't a reasonable click-to-draw default
         // the way a pen dot is, so these are still discarded.
@@ -231,6 +266,7 @@
         board_id: window.currentBoardId
       };
 
+      const label = wbHoldLabel(sketchData);
       try {
         //: Offline, kept drawn and sent when the server is back; the create pushes its Undo (L-whiteboard-109).
         const res = await wbInstances.outbox.createSketch(sketchData);
@@ -248,10 +284,12 @@
           renderWhiteboardNow();
           wbSelectToolRef?.("select");
           selectWbItem("sketch", res.id);
+          label(res);
         } else {
           wbScheduleRender();
         }
       } catch (err) {
+        label();
         //: Said on screen, not only in a console nobody has open (audit 1028 B22).
         toast(voiceLine("failed", "save that drawing", err.message), true);
         if (wbPen.path) wbPen.path.remove();

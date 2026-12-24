@@ -33,14 +33,18 @@ def test_the_card_offers_discard_changes_or_keep_editing():
 
 
 def test_the_guard_only_counts_a_loaded_dirty_popup():
-    assert "Loading…" in _fn("graphPopupIsDirty")
+    #: The field waits empty under a "Loading the note…" placeholder (DESIGN.md, "Loading, one family"),
+    #: not with the words as its text, so the guard reads the loading flag the opener sets.
+    assert "graphPopupClean.loading" in _fn("graphPopupIsDirty")
+    assert "loading: true" in GRAPH and '"Loading…"' not in GRAPH
 
 
 def test_nothing_saves_on_the_way_out():
     assert "keepGraphPopupEdit" not in GRAPH
     assert "leaving" not in _fn("saveGraphPopup", "async function")
-    # The only callers of the write are the Save button and its chord (Ctrl+S or Ctrl+Enter, L-graph-62): a press, never a close.
-    assert GRAPH.count("saveGraphPopup(") == 3  # the definition, the click and the chord
+    # The only callers of the write are the Save button, its chord (Ctrl+S or Ctrl+Enter, L-graph-62) and Enter in the
+    # empty tag field (audit a3; its own caller since the tags are chips, 2026-12-22): a press, never a close.
+    assert GRAPH.count("saveGraphPopup(") == 4  # the definition, the click, the chord and the field
     assert "saveGraphPopup();\n  });\n});" in GRAPH  # the chord's call is the popup's keydown handler's last line
 
 

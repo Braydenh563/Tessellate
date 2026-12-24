@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from tessellate.core.overlay import behaviour as bh
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine as eng, engine_consts
 from tessellate.core.overlay import sprites
 from tests.test_overlay_ride_1670 import make
 
@@ -220,7 +220,7 @@ def test_the_engine_redraws_at_rest_so_the_streams_never_stop(state):
     # streams' own tick (review: one 300 ms bound for all would let the rest tick slow unseen).
     assert any(spells) or state is not None, "the seeded run reaches a spell, so the spell bound is exercised"
     for o, spell in zip(out, spells):
-        bound = eng.FLOW_SLEEP_MS if state == "sleep" else eng.FLOW_SPELL_MS if spell else eng.FLOW_TICK_MS
+        bound = engine_consts.FLOW_SLEEP_MS if state == "sleep" else eng.FLOW_SPELL_MS if spell else engine_consts.FLOW_TICK_MS
         assert o.wake_ms is not None and o.wake_ms <= bound, ("a wake is never later than the streams' tick", o.wake_ms, spell)
     # Intent moved (deskframes-1108): a warp's picture is an effect (`Output.fx`) that takes no flow by design (the seeded
     # run now reaches one at 7.4 s), so the streams are asked of every other picture.

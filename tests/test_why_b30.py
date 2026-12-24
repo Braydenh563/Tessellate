@@ -30,7 +30,7 @@ def test_a_composed_answer_says_each_stage_with_its_time():
         "Searched your notes by meaning and keywords: 6 notes matched.",
         "The composer wrote it from your notes, with no model: every line comes from a note it cites.",
         "Shaped as an overview, grouped by when you wrote each note.",
-        "Cited 4 of the 6; the rest are in the column beside it.",
+        "Cited 4 of the 6; the rest are listed with the sources.",
         "Done in 0.05 s of work here; the time under the answer is the whole wait.",
     ]
     assert [row["at"] for row in rows] == sorted(row["at"] for row in rows)
@@ -50,7 +50,7 @@ def test_a_worked_out_answer_says_no_model_and_a_scope_says_so():
     assert "Atlas worked it out itself, with no model." in worked
     scoped = _texts(why.lines(intent="notes", mode="category", matched=1, used=1, scoped=True, composed=True, marks={}))
     assert scoped[1] == "Read only the notes you pointed it at: 1 note matched."
-    assert scoped[-2] == "Cited 1 of the 1."
+    assert scoped[-2] == "Cited the one note found."
 
 
 def test_every_line_is_house_copy():
@@ -106,3 +106,20 @@ def test_chat_and_the_popup_agent_draw_the_same_fold_from_the_same_event():
     assert "function drawWhyTrail(parent, lines, before = null)" in lazy and "renderAskWhy(lines, holder)" in lazy
     for text in (chat, palette):
         assert "why-fold" not in text and "why-lines" not in text
+
+
+def test_the_trail_reads_the_lane_the_answer_was_built_from():
+    """L-chat-789: a dated lane says what it read; a newest-first fallback the model was told matched nothing says so."""
+    dated = _texts(why.lines(intent="notes", mode="dated", matched=3, used=0, when="this week", composed=True, marks={}))
+    assert dated[1] == "Read your notes and reminders dated this week: 3 found."
+    fell = _texts(why.lines(intent="notes", mode="recent", matched=11, used=0, composed=False, model="m", told_none=True, marks={}))
+    assert fell[1] == "No note matched the words; showed the newest 11."
+    plain = _texts(why.lines(intent="notes", mode="recent", matched=11, used=0, composed=False, model="m", marks={}))
+    assert plain[1] == "Searched your notes newest first: 11 notes matched."
+
+
+def test_one_note_answer_says_it_once():
+    """L-chat-785: no "1 of the 1" and no grouping line for a single note."""
+    rows = _texts(why.lines(intent="notes", mode="hybrid", matched=1, used=1, composed=True, shape="digest:overview", marks={}))
+    assert "Cited the one note found." in rows
+    assert not any(t.startswith("Shaped as an overview") for t in rows)

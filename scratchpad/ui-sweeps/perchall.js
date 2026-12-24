@@ -229,7 +229,10 @@ function verdict(r, label = "") {
     if (only && !only.includes(s.label)) continue;
     await s.go(page);
     await page.waitForTimeout(WAIT);
+    const before = fails;
     row(s.label, await measure(page));
+    //: A failing step prints the guards the companion's beat last answered with (L-general-1560).
+    if (fails > before) console.log(`     beat guards: ${await page.evaluate(() => JSON.stringify(nmb.beatLog || []))}`);
     if (process.env.SHOT) await page.screenshot({ path: `${require("./lib.js").OUT}/perchall-${W}-${s.label.replace(/[^a-z]+/gi, "_")}.png` });
   }
   // The re-perch: a sub-tab switch inside the Library, a resize, and the
@@ -242,6 +245,10 @@ function verdict(r, label = "") {
     await page.waitForTimeout(900);
     row(`${label} (900ms)`, await measure(page), true);
     await page.waitForTimeout(BEAT - 900);
+    //: The beat is due five seconds after its **last move**, and what made it move (a resize) moves it up to a second
+    //: later: read before that, a window bar it stepped onto looked like where it stayed (CI, 2026-12-23). The beat
+    //: clears its timer, then waits for a clean frame (`beatFrame`) and may walk: it is over when all three are.
+    await page.waitForFunction(() => !nmb.placeTimer && !nmb.beatFrame && !document.querySelector('#nm-buddy.nmb-walking'), null, { timeout: 12000 }).catch(() => {});
     row(`${label} (beat)`, await measure(page));
   };
   if (!only) {

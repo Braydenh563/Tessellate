@@ -22,27 +22,36 @@ def logged_now() -> datetime:
     return config.loaded_user_now().replace(tzinfo=None)
 
 
-def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, keep_days: int = KEEP_DAYS) -> None:  # noqa: ANN001
+def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, keep_days: int = KEEP_DAYS, quotes: bool = False) -> None:  # noqa: ANN001
     """Write one finished run to `job_run_log` and prune it. `replaced` is the
-    run id a merged row stands in for. Never raises: the ring still has it."""
+    run id a merged row stands in for. Never raises: the ring still has it.
+    `quotes`: the title quotes the person's question (a chat run), so it is
+    stored as a question is (`question_seal.seal`, L-general-960)."""
     if db is None:
         return
     try:
         from sqlalchemy import delete, func, select
 
+        from tessellate.core import question_seal
         from tessellate.core.database import JobRunLog
 
         now = logged_now()
         with db.session() as session:
+            words = {part: clip(entry[part]) for part in ("title", "label", "detail")}
+            lines = entry["lines"]
+            if quotes:
+                hidden = {"title": question_seal.TURN_HIDDEN, "label": question_seal.TURN_HIDDEN, "detail": ""}
+                words = {part: question_seal.seal(session, said, hidden[part]) for part, said in words.items()}
+                lines = question_seal.seal_rows(session, lines)
             if replaced:
                 session.execute(delete(JobRunLog).where(JobRunLog.run_id == replaced))
             session.merge(
                 JobRunLog(
-                    run_id=entry["run_id"], kind=entry["kind"], title=clip(entry["title"]),
-                    label=clip(entry["label"]), origin=entry["origin"], why=clip(entry["why"]),
-                    outcome=entry["outcome"], detail=clip(entry["detail"]), started=entry["started"],
+                    run_id=entry["run_id"], kind=entry["kind"], title=words["title"],
+                    label=words["label"], origin=entry["origin"], why=clip(entry["why"]),
+                    outcome=entry["outcome"], detail=words["detail"], started=entry["started"],
                     ended=entry["ended"], duration_ms=entry["duration_ms"], count=entry["count"],
-                    lines=entry["lines"], logged_at=now,
+                    lines=lines, about=entry["about"], logged_at=now,
                 )
             )
             session.flush()
@@ -53,6 +62,22 @@ def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, ke
             session.commit()
     except Exception:  # noqa: BLE001  # the history is a convenience, never a reason to fail a run
         logger.debug("could not keep the run history", exc_info=True)
+
+
+def link(run_id: str, about: list, db) -> None:  # noqa: ANN001
+    """Store what a finished run turned out to be about (`run_chat.saved`)."""
+    if db is None:
+        return
+    try:
+        from tessellate.core.database import JobRunLog
+
+        with db.session() as session:
+            row = session.get(JobRunLog, run_id)
+            if row is not None:
+                row.about = about
+                session.commit()
+    except Exception:  # noqa: BLE001
+        logger.debug("could not link a run", exc_info=True)
 
 
 def forget(db) -> None:  # noqa: ANN001
@@ -77,20 +102,25 @@ def stored(limit: int, db, seen: set) -> list[dict]:  # noqa: ANN001
         try:
             from sqlalchemy import select
 
+            from tessellate.core import question_seal
             from tessellate.core.database import JobRunLog
 
             with db.session() as session:
+                hiding = question_seal.hiding(session)
                 rows = session.scalars(select(JobRunLog).order_by(JobRunLog.ended.desc()).limit(limit))
                 for row in rows:
                     if row.run_id in seen:
                         continue
+                    #: A plain quote an older version kept reads as hidden until the sweep seals it.
+                    hide = hiding and row.kind == question_seal.CHAT_RUN_KIND and " '" in (row.title or "")
                     found.append(
                         {
-                            "run_id": row.run_id, "kind": row.kind, "name": "", "label": row.label,
-                            "title": row.title, "origin": row.origin, "why": row.why,
-                            "outcome": row.outcome, "detail": row.detail, "started": row.started,
+                            "run_id": row.run_id, "kind": row.kind, "name": "",
+                            "label": question_seal.TURN_HIDDEN if hide else row.label,
+                            "title": question_seal.TURN_HIDDEN if hide else row.title, "origin": row.origin, "why": row.why,
+                            "outcome": row.outcome, "detail": "" if hide else row.detail, "started": row.started,
                             "ended": row.ended, "duration_ms": row.duration_ms,
-                            "lines": list(row.lines or []), "count": row.count,
+                            "lines": [] if hide else list(row.lines or []), "count": row.count, "about": list(row.about or []),
                         }
                     )
         except Exception:  # noqa: BLE001

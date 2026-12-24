@@ -18,6 +18,8 @@
   //: tags to, and take tags off, every selected note in one action.
 
   const tagNotesWord = (n) => nounCount(n, "note");
+  //: How many things a tag is on: "3 notes" when all of them are, else "3 things" (documents, files, links too).
+  const tagThingsWord = (n, elsewhere) => nounCount(n, elsewhere ? "thing" : "note");
 
   //: “a”, “b” and “c”; past three, “a”, “b”, “c” and 4 more.
   function tagNamesWords(names) {
@@ -28,9 +30,13 @@
 
   let tagManagerRedraw = null;
 
-  async function fetchTagCounts() {
-    return apiJson("/tags?limit=5000").catch(() => ({}));
-  }
+  const fetchTagCounts = async () => (await fetchTags()).counts;
+  //: `counts`, `elsewhere` (how many of them are not notes) and `families` (a tag with others nested under it, which
+  //: counts them: its rename carries them and its filter finds them, L-general-4621).
+  const fetchTags = async () => {
+    const read = await apiJson("/tags/overview").catch(() => null);
+    return read || { counts: {}, elsewhere: {}, families: {}, failed: true };
+  };
 
   //: After any change: the notes redrawn, and the open manager with fresh counts.
   async function refreshAfterTagEdit() {
@@ -71,24 +77,33 @@
       toast(error.message, true);
       return null;
     }
-    if (!result.changed) {
-      toast("Nothing needed changing.");
+    //: Private items are left as they are while private notes are locked, and said (`skipped`).
+    const left = result.skipped ? ` ${nounCount(result.skipped, "private item")} skipped while locked.` : "";
+    if (!result.changed && !result.also) {
+      toast(`Nothing needed changing.${left}`);
       return result;
     }
-    let before = result.before;
-    await refreshAfterTagEdit();
-    if (moves) retargetTagFilter(moves);
+    let { before, library, queries } = result;
+    await lazyScript("/js/saved-words.js");
+    if (queries) await savedWords.read();
     const undo = async () => {
-      await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before }) });
+      await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before, library }) });
+      if (queries) await apiJson("/tags/queries/restore", { method: "POST", body: JSON.stringify(queries) });
+      if (queries) await savedWords.read();
       await refreshAfterTagEdit();
     };
     const redo = async () => {
       const again = await apiJson(path, { method: "POST", body: JSON.stringify(body) });
-      before = again.before;
+      ({ before, library, queries } = again);
+      if (queries) await savedWords.read();
       await refreshAfterTagEdit();
     };
     const action = pushUndo(message, undo, redo);
-    toastAction(`${message} (${tagNotesWord(result.changed)}).`, "Undo", async () => {
+    await refreshAfterTagEdit();
+    if (moves) retargetTagFilter(moves);
+    //: Documents, files and saved links wear the same tags and follow (`also`).
+    const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
+    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).${savedWords.line(queries)}${left}`, "Undo", async () => {
       settleUndoFromToast(action);
       await undo();
     });
@@ -161,7 +176,7 @@
     const existing = Object.keys(counts).find((name) => name !== tag && name.toLowerCase() === next.toLowerCase());
     if (existing) {
       const ok = await confirmDialog(
-        `“${existing}” already exists. Merge “${tag}” into it?\n\nThe ${tagNotesWord(counts[tag] || 0)} tagged “${tag}” will carry “${existing}” instead. Nothing is deleted.`,
+        `“${existing}” already exists. Merge “${tag}” into it?\n\nEverything tagged “${tag}” will carry “${existing}” instead, and the tags nested under it move with it. Nothing is deleted.`,
         { confirmLabel: "Merge", danger: false }
       );
       if (!ok) return;
@@ -178,7 +193,7 @@
     const counts = await fetchTagCounts();
     const target = await chooseTagSheet({
       label: names.length === 1 ? `Merge ${names[0]} into` : `Merge ${names.length} tags into`,
-      sub: "Every note with these tags gets the one you choose, once. Nothing is deleted.",
+      sub: "Everything with these tags gets the one you choose, once. Nothing is deleted.",
       exclude: names,
       counts,
     });
@@ -188,16 +203,16 @@
   }
 
   async function removeTagsEverywhere(names) {
-    const counts = await fetchTagCounts();
-    const total = names.length === 1 ? counts[names[0]] || 0 : null;
+    const { counts, elsewhere } = await fetchTags();
+    const one = names[0];
     const ok = await confirmDialog(
       names.length === 1
-        ? `Remove the tag “${names[0]}” from the ${tagNotesWord(total)} that carry it?\n\nThe notes are untouched.`
-        : `Remove ${nounCount(names.length, "tag")} (${tagNamesWords(names)}) from every note that carries them?\n\nThe notes are untouched.`,
+        ? `Remove the tag “${one}” from the ${tagThingsWord(counts[one] || 0, elsewhere[one])} that carry it?\n\nOnly the tag goes. Tags nested under it stay.`
+        : `Remove ${nounCount(names.length, "tag")} (${tagNamesWords(names)}) from every note, document, file and saved link that carries them?\n\nOnly the tags go.`,
       { confirmLabel: "Remove" }
     );
     if (!ok) return;
-    await runTagEdit(`Removed ${tagNamesWords(names)} from every note`, "/tags/delete", { names },
+    await runTagEdit(`Removed ${tagNamesWords(names)} everywhere`, "/tags/delete", { names },
       Object.fromEntries(names.map((name) => [name, null])));
   }
 
@@ -207,18 +222,24 @@
     await runTagEdit(`Removed “${tag}” from this note`, "/tags/bulk", { ids: [entry.id], remove: [tag] });
   }
 
+  //: Everything with the tag: its notes in the Notes list, or the finder, which has every kind, when some are not notes.
+  let tagsElsewhere = {};
   function showTagNotes(name) {
     //: The notes are behind the manager, so it gets out of their way.
     document.querySelector('.sheet-overlay[data-sheet="tags"] .sheet-close')?.click();
-    filterNotesByTag(name);
+    if (Object.keys(tagsElsewhere).some((tag) => tag === name || tag.startsWith(`${name}/`))) openFinder(`tag:${/\s/.test(name) ? `"${name}"` : name}`);
+    else filterNotesByTag(name);
   }
 
   function tagMenuItems(name) {
+    const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter((e) => noteListed(e) && (e.tags || []).includes(name))));
     return [
-      { label: "ph:eye Show notes", title: `Show every note tagged ${name}`, run: () => showTagNotes(name) },
-      { label: "ph:pencil-simple Rename…", title: `Rename ${name} on every note that has it`, run: () => renameTagEverywhere(name) },
+      { label: "ph:eye Show what has it", title: `Show everything tagged ${name}`, run: () => showTagNotes(name) },
+      { label: "ph:pencil-simple Rename…", title: `Rename ${name} everywhere it is used`, run: () => renameTagEverywhere(name) },
       { label: "ph:arrows-merge Merge into…", title: `Fold ${name} into another tag`, run: () => mergeTagsInto([name]) },
-      { label: "ph:trash Remove from all notes…", title: `Take ${name} off every note; the notes are kept`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
+      { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
+      { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
+      { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
     ];
   }
 
@@ -420,7 +441,7 @@
 
   async function openTagsSheet(focusName = null) {
     const state = {
-      counts: await fetchTagCounts(),
+      ...tagState(await fetchTags()),
       selected: new Set(),
       active: focusName,
       filter: "",
@@ -437,36 +458,23 @@
         tagManagerHead(card);
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
-        sub.textContent = "Rename, merge or remove tags across every note. Your notes are always kept.";
-        const helpBody = document.createElement("div");
-        helpBody.className = "help-body hidden";
-        helpBody.id = "manage-tags-help";
-        helpBody.setAttribute("role", "dialog");
-        helpBody.setAttribute("aria-label", "About managing tags");
-        for (const line of [
-          "Rename changes a tag on every note that has it. Renaming onto a tag that exists merges the two.",
-          "Merge into folds one or more tags into another. Select several with Space to merge or remove them together. Tags that look like one (Idea and ideas, to-do and todo) are offered as one merge above the list.",
-          "Sort by name, by how many notes carry a tag, or by the one used most recently. Used once shows the tags only one note carries, the usual place for a typo. The count after a tag shows its notes.",
-          "Remove from all notes takes the tag off every note. The notes themselves are never deleted, and every change can be undone.",
-          "To add or remove tags on particular notes, choose Select in the Notes list, tick them and press Tags. To change one note's tags, right-click a tag on its card.",
-          "A suggested tag you turn down on three notes or more is offered less on every note. Turned down, under the list, lists them; Offer again puts one back.",
-          "Keys: arrows move, Space selects, Enter shows the notes, F2 renames, Delete removes.",
-        ]) {
-          const p = document.createElement("p");
-          p.textContent = line;
-          helpBody.appendChild(p);
-        }
+        sub.textContent = "Rename, merge or remove a tag everywhere it is used. What it was on is always kept.";
+        const helpBody = helpCard("manage-tags-help", "About managing tags", "Change a tag everywhere it is used, in one go.", [
+          ["Rename", "To a tag you already have, and the two become one."],
+          ["Several at once", "Select them, then merge or remove."],
+          ["Remove", "Takes off the tag. Your notes are kept."],
+        ], "tag-manager#Rename, merge, remove");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "manage-cat-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter tags";
         filter.setAttribute("aria-label", "Filter tags");
         const search = document.createElement("span");
-        search.className = "manage-cat-search";
+        search.className = "search-field manage-cat-search";
         const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass manage-cat-search-icon";
+        glass.className = "ph ph-magnifying-glass search-field-icon";
         glass.setAttribute("aria-hidden", "true");
         const clear = smallButton("ph:x", "Clear the filter", () => {
           filter.value = "";
@@ -479,7 +487,7 @@
           sortKey: "manage-tags-sort",
           state,
           rareLabel: "Used once",
-          rareTitle: "Show only the tags one note carries",
+          rareTitle: "Show only the tags on one thing",
           redraw,
         }));
         const suggest = document.createElement("div");
@@ -508,7 +516,7 @@
           drawTagRows(list, footer, state);
         }
         tagManagerRedraw = async () => {
-          state.counts = await fetchTagCounts();
+          Object.assign(state, tagState(await fetchTags()));
           redraw();
         };
         filter.addEventListener("input", () => {
@@ -565,6 +573,12 @@
     }
   }
 
+  //: What the manager holds: a tag nothing has itself is still a row while others are nested under it.
+  function tagState({ counts, elsewhere, families, failed = false }) {
+    tagsElsewhere = elsewhere;
+    return { counts: { ...counts, ...families }, elsewhere, families, failed };
+  }
+
   function drawTagRows(list, footer, state) {
     const hadFocus = list.contains(document.activeElement) ? document.activeElement.closest("[data-tag]")?.dataset.tag || null : null;
     list.replaceChildren();
@@ -572,7 +586,7 @@
     const recent = state.sort === "recent" ? manageRecent((entry) => entry.tags || []) : null;
     const names = manageSorted(
       Object.keys(state.counts).filter(
-        (name) => (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || countOf(name) === 1)
+        (name) => (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || (countOf(name) === 1 && !(name in state.families)))
       ),
       state.sort,
       countOf,
@@ -595,11 +609,13 @@
       none.setAttribute("role", "row");
       const cell = document.createElement("span");
       cell.setAttribute("role", "gridcell");
-      cell.textContent = state.filter
-        ? "No tag matches that."
-        : state.rare
-          ? "Every tag is on more than one note."
-          : `No tags yet. Add some to a note, or let ${aiNameNow()} suggest them as you write.`;
+      cell.textContent = state.failed
+        ? voiceLine("failed", "read your tags")
+        : state.filter
+          ? "No tag matches that."
+          : state.rare
+            ? "Every tag is on more than one thing."
+            : `No tags yet. Add some to a note, or let ${aiNameNow()} suggest them as you write.`;
       none.appendChild(cell);
       list.appendChild(none);
     }
@@ -615,7 +631,7 @@
       main.className = "manage-cat-main";
       main.setAttribute("role", "gridcell");
       main.tabIndex = name === current ? 0 : -1;
-      main.setAttribute("aria-label", `${name}, ${tagNotesWord(count)}`);
+      main.setAttribute("aria-label", `${name}, ${tagThingsWord(count, state.elsewhere[name])}${name in state.families ? ", with the tags under it" : ""}`);
       const glyph = document.createElement("i");
       glyph.className = "ph ph-hash manage-tag-glyph";
       glyph.setAttribute("aria-hidden", "true");
@@ -702,7 +718,7 @@
       state.selected.clear();
       redraw();
     });
-    const remove = smallButton("ph:trash Remove…", "Take the selected tags off every note; the notes are kept", async () => {
+    const remove = smallButton("ph:trash Remove…", "Take the selected tags off everything", async () => {
       await removeTagsEverywhere(names);
       state.selected.clear();
       redraw();

@@ -10,13 +10,14 @@
     if (action === "menu") return libraryMetaMenu(bar, kind, ids, after);
     ids = ids.map(Number).filter(Boolean);
     if (!ids.length) return;
-    const noun = kind === "media" ? "file" : "document";
+    const noun = { document: "document", recording: "recording" }[kind] || "file";
     const write = async (body, label) => {
       let out;
       try {
         out = await apiJson("/library/meta/bulk", { method: "POST", body: JSON.stringify({ kind, ids, ...body }) });
       } catch (err) {
-        return toast(err.message || "That did not save.", true);
+        toast(err.message || "That did not save.", true);
+        return false;
       }
       const undo = async () => {
         await apiJson("/library/meta/restore", { method: "POST", body: JSON.stringify({ kind, items: out.before }) });
@@ -27,12 +28,14 @@
         await after?.();
       };
       await after?.();
-      const text = `${label} on ${nounCount(out.changed, noun)}`;
+      const left = out.skipped ? `, ${nounCount(out.skipped, "private item")} skipped while locked` : "";
+      const text = `${label} on ${nounCount(out.changed, noun)}${left}`;
       const entry = pushUndo(text, undo, redo);
       toastAction(`${text}.`, "Undo", async () => {
         settleUndoFromToast(entry);
         await undo();
       });
+      return true;
     };
     if (action === "tags") return libraryMetaTags(kind, ids, noun, write);
     if (action === "category") return libraryMetaCategory(write);
@@ -120,9 +123,10 @@
           const parts = [];
           if (added.length) parts.push(`Added ${tagNamesWords(added)}`);
           if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
-          await write({ add: added, remove: removed }, parts.join("; "));
+          const saved = await write({ add: added, remove: removed }, parts.join("; "));
           setBusy(apply, false);
-          close();
+          //: Refused: the sheet stays with what was typed and ticked in it.
+          if (saved) close();
         });
         card.appendChild(form);
         setTimeout(() => add.focus(), 0);
@@ -142,15 +146,15 @@
         const list = document.createElement("div");
         list.className = "sheet-list";
         for (const name of names) {
-          list.appendChild(sheetRow("ph ph-folder", name, async () => {
+          list.appendChild(sheetRow(categoryMark(name), name, async () => {
             close();
             await write({ category: name }, `Filed under ${name}`);
           }));
         }
         list.appendChild(sheetRow("ph ph-plus", "New category…", async () => {
           close();
-          const name = await promptDialog("Name the new category", "", { confirmLabel: "Move" });
-          if (name && name.trim()) await write({ category: name.trim() }, `Filed under ${name.trim()}`);
+          const name = await openCategoryLook();
+          if (name) await write({ category: name }, `Filed under ${name}`);
         }));
         list.appendChild(sheetRow("ph ph-x", "No category", async () => {
           close();
@@ -162,12 +166,18 @@
   }
 
   async function libraryMetaProperty(write) {
-    const typed = await promptDialog("name: value (no value removes it)", "", { confirmLabel: "Set" });
-    if (!typed) return;
-    const [name, value] = String(typed).split(/:(.*)/s).map((s) => (s || "").trim());
-    if (!typed.includes(":") || !name) return toast("Write it as name: value.", "info");
-    await write({ property_name: name, property_value: value }, `${value ? "Set" : "Cleared"} ${name}`);
+    //: Asked again, with the words still there, until it saves or is left (L-general-3230).
+    for (let typed = ""; ;) {
+      typed = await promptDialog("name: value (no value removes it)", typed, {
+        confirmLabel: "Set",
+        check: (text) => (!text || /^\s*[^:\s][^:]*:/.test(text) ? "" : "Write it as name: value."),
+      });
+      if (!typed) return;
+      const [name, value] = String(typed).split(/:(.*)/s).map((s) => (s || "").trim());
+      if (await write({ property_name: name, property_value: value }, `${value ? "Set" : "Cleared"} ${name}`)) return;
+    }
   }
+
 
   //: The ⋯ menu of a Documents or Media selection bar, built once, before Delete.
   function libraryMetaMenu(bar, kind, ids, after) {
@@ -178,6 +188,7 @@
       { label: "ph:tag Tags…", run: run("tags"), group: "edit" },
       { label: "ph:folder-simple Move to category…", run: run("category"), group: "edit" },
       { label: "ph:list-dashes Set a property…", run: run("property"), group: "edit" },
+      { label: "ph:stack Move to space…", run: () => moveThingsToSpace(kind, ids().map(Number).filter(Boolean), after), group: "edit" },
     ], `More for the selected ${kind === "media" ? "files" : "documents"}`));
   }
 

@@ -60,12 +60,10 @@
         size(w, h);
         holder.appendChild(canvas);
       },
-      resizeCanvas(w, h) {
-        size(w, h);
-        p.draw?.();
-      },
-      saveCanvas(name, ext) {
-        canvas.toBlob((blob) => {
+      //: Empties the picture; whoever asked arranges the sky for the new size and paints it.
+      resizeCanvas: (w, h) => size(w, h),
+      saveCanvas(name, ext, from = canvas) {
+        from.toBlob((blob) => {
           const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.${ext}` });
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -80,5 +78,17 @@
     p.setup();
     if (looping) p.loop();
     return p;
+  };
+  //: **A sky on a page nobody is looking at waits for that page** (L-general-4818): it was built twice for each look tried
+  //: in Settings over Notes, a restyle read at once and 100 to 200ms of drawing at 4x.
+  let seen = null;
+  window.dashArtStill.whenSeen = (holder, run) => {
+    seen ||= new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || holder.closest(".tab-page.hidden")) return;
+      seen.disconnect();
+      seen = null;
+      run();
+    });
+    seen.observe(holder);
   };
 })();

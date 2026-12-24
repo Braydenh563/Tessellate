@@ -17,7 +17,7 @@ from tessellate.ai.provider import set_write_tools
 # safety net and the skill list (which skills act) read this one list, so they can't disagree.
 WRITE_TOOLS = {
     "audit_link_reasons", "restore_link_reasons",
-    "check_learned", "edit_chats", "edit_goals",
+    "check_learned", "edit_chats", "edit_contacts", "edit_goals",
     "create_note", "edit_note", "tag_note",
     "pin_note", "archive_note", "link_notes", "unlink_notes",
     # `find_similar_notes` is NOT here, though it was added to this set once.
@@ -28,8 +28,8 @@ WRITE_TOOLS = {
     # a single call to it re-opens every already-answered read for repetition.
     "delete_note",
     "restore_note",
-    "set_reminder",
-    "complete_reminder",
+    "set_reminder", "add_event",
+    "complete_reminder", "delete_reminder",
     "rename_tag",
     "delete_tag",
     "save_skill",
@@ -79,10 +79,9 @@ CHANGE_TOOLS = frozenset({
     "unlink_notes",
     "rename_tag",
     "rename_category",
-    "save_skill",
-    "audit_link_reasons",
+    "save_skill", "audit_link_reasons",
     #: They rename, tick, move or remove things already there (undoable), so they ask first as an edit does.
-    "edit_chats", "edit_goals",
+    "edit_chats", "edit_contacts", "edit_goals",
 }) | _nb.CHANGE
 ADD_TOOLS = frozenset({
     "create_note",
@@ -90,7 +89,7 @@ ADD_TOOLS = frozenset({
     "pin_note", "archive_note",
     "link_notes",
     "restore_note",
-    "set_reminder",
+    "set_reminder", "add_event",
     "complete_reminder",
     "create_document",
     "add_whiteboard_card",
@@ -177,9 +176,9 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ),
     ),
     (
-        ("set_reminder", "list_reminders", "complete_reminder", "propose_act"),
+        ("set_reminder", "list_reminders", "complete_reminder", "delete_reminder", "add_event", "list_events", "propose_act"),
         (
-            "remind", "reminder", "forget", "due", "deadline", "tomorrow",
+            "event", "meeting", "met with", "called", "remind", "reminder", "forget", "due", "deadline", "tomorrow",
             "tonight", "later", "schedule", "chase", "follow up", "o'clock",
             "next week", "on monday", "on tuesday", "on wednesday",
             "on thursday", "on friday", "on saturday", "on sunday", "alarm",
@@ -275,6 +274,7 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
             "pin chat", "pin this chat", "pin the chat", "rename the chat", "chat folder",
         ),
     ),
+    (("edit_contacts",), ("contact", "address book", "phone number", "log a call", "log a meeting", "add a contact", "nickname", "also called")),
     (("list_goals", "edit_goals"), ("goal", "my lists", "the list", "a list", "checklist", "shopping list", "packing list", "progress")),
     (
         ("list_skills", "run_skill", "save_skill", "delete_skill"),

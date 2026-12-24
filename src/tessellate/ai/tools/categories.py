@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager
 from tessellate.entry import manager_categories
+from tessellate.repo import categories as categories_repo
 
 from ._common import ToolError
 
@@ -154,7 +155,7 @@ def _merge_categories(session: Session, args: dict) -> dict:
             f"“{source.name}” and “{target.name}” are in different spaces, so they can't be merged."
         )
     source_name, target_name = source.name, target.name
-    ids = _live_ids(session, source.id)
+    ids, library = _live_ids(session, source.id), categories_repo.library_ids_in(session, source.id)
     description = source.description or ""
     try:
         result = manager_categories.rename_category(session, source.id, target_name)
@@ -164,7 +165,8 @@ def _merge_categories(session: Session, args: dict) -> dict:
         "from": source_name,
         "into": target_name,
         "notes_moved": result["moved"],
-        "undo": _filed_back(source_name, ids, description),
+        "queries": result.get("queries"),
+        "undo": _filed_back(source_name, ids, description, library, result.get("queries")),
         "label": (
             f"ph:folder Merged “{source_name}” into “{target_name}” "
             f"({result['moved']} notes moved)"
@@ -178,9 +180,15 @@ def _live_ids(session: Session, category_id: int) -> list[int]:
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id).order_by(Entry.id)))
 
 
-def _filed_back(name: str, ids: list[int], description: str = "") -> dict:
+def _filed_back(name: str, ids: list[int], description: str = "", library: dict[str, list[int]] | None = None, queries: dict | None = None) -> dict:
     """The Undo of a category that went away: file the same notes under its name (made when new, with its
-    description), or just make it."""
+    description), or just make it; then its documents and files, and the saved searches that followed a merge."""
+    if queries:
+        again = {"tool": "move_notes", "arguments": {"restore_queries": queries}}
+        return {"tool": "batch", "steps": [_filed_back(name, ids, description, library), again]}
+    if library:
+        again = {"tool": "move_notes", "arguments": {"category": name, "restore_library": library}}
+        return {"tool": "batch", "steps": [_filed_back(name, ids, description), again]}
     if ids:
         arguments: dict = {"ids": ids, "category": name, "include_binned": True}
         if description:
@@ -202,7 +210,7 @@ def _delete_category(session: Session, args: dict) -> dict:
     """
     category = _find_category(session, str(args.get("name") or ""))
     name = category.name
-    ids = _live_ids(session, category.id)
+    ids, library = _live_ids(session, category.id), categories_repo.library_ids_in(session, category.id)
     description = category.description or ""
     try:
         result = manager_categories.delete_category(session, category.id)
@@ -216,7 +224,7 @@ def _delete_category(session: Session, args: dict) -> dict:
             f"note{'' if result['moved'] == 1 else 's'} kept, now Uncategorised"
         ),
         #: The notes it held are named before they move, so Undo files them back, with the description.
-        "undo": _filed_back(name, ids, description),
+        "undo": _filed_back(name, ids, description, library),
     }
 
 

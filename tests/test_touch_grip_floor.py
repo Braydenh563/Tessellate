@@ -28,7 +28,7 @@ def test_phone_tab_badge_anchors_on_the_glyph_corner():
     browser run and is recorded on L426."""
     css = (CSS.parent / "10-responsive.css").read_text(encoding="utf-8")
     assert re.search(
-        r"@media \(max-width: 599\.98px\) \{\s*#tab-bar \.tab-badge \{\s*right: auto;\s*left: calc\(50% \+ var\(--space-1\)\);",
+        r"@media \(max-width: 599\.98px\) \{\s*#tab-bar \.tab-badge \{\s*position: absolute;\s*top: var\(--space-1\);\s*left: calc\(50% \+ var\(--space-1\)\);",
         css,
     )
 

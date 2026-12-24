@@ -33,7 +33,7 @@
     if (docFileType().previewable) tab = "snippets";
     //: Before the panel shows, so the Assistant tab is never seen for a frame in prose.
     docKitSyncLabels();
-    const side = $("doc-code-side");
+    const side = trackSeparatorValue.codeSide();
     const phone = window.matchMedia(PHONE_TABS).matches;
     if (phone && auto) return;
     for (const button of document.querySelectorAll("#doc-code-side-tabs [data-side]")) {
@@ -62,7 +62,7 @@
     const home = side.parentElement;
     const next = side.nextSibling;
     docKit.sheetClose = openSheet({
-      label: "Code panel",
+      label: docFileType().previewable ? "Sections" : "Code panel",
       name: "code-side",
       build: (card) => {
         side.classList.remove("hidden");
@@ -374,26 +374,28 @@
     const shown = docKitEntries(current).filter(
       (e) => (prose ? e.language === "md" : wide || e.language === current) && docKitMatches(e, words)
     );
+    //: The person's own under one head, first, so the rest need no "Built-in" on every row.
     const groups = new Map();
     for (const entry of shown) {
-      if (!groups.has(entry.language)) groups.set(entry.language, []);
-      groups.get(entry.language).push(entry);
+      const key = entry.builtin ? entry.language : "yours";
+      groups.set(key, [...(groups.get(key) || []), entry]);
     }
-    const order = [...groups.keys()].sort((a, b) =>
-      a === current ? -1 : b === current ? 1 : docKitLanguageName(a).localeCompare(docKitLanguageName(b))
-    );
+    const rank = (key) => (key === "yours" ? 0 : key === current ? 1 : 2);
+    const order = [...groups.keys()].sort((a, b) => rank(a) - rank(b) || docKitLanguageName(a).localeCompare(docKitLanguageName(b)));
     list.replaceChildren();
     for (const ext of order) {
       const head = document.createElement("li");
       head.className = "doc-snippet-group muted text-xs";
       head.setAttribute("role", "presentation");
-      head.textContent = ext === "md" ? "Text sections" : ext === current ? `${docKitLanguageName(ext)}, this file` : docKitLanguageName(ext);
+      head.textContent = ext === "yours" ? "Yours" : ext === "md" ? "Text sections" : ext === current ? `${docKitLanguageName(ext)}, this file` : docKitLanguageName(ext);
       list.appendChild(head);
       for (const entry of groups.get(ext)) list.appendChild(docSnippetRow(entry));
     }
     //: Every language is a code file's question; a prose document's list is the
     //: sections, with nothing more to show.
     if (!wide && !prose) list.appendChild(docSnippetMoreRow());
+    //: Nothing here is said first, and the way on comes under it.
+    list.classList.toggle("is-empty", !shown.length);
     empty.classList.toggle("hidden", shown.length > 0);
     empty.textContent = words.length
       ? prose ? "No section matches that. Try a word or a #tag." : "No snippet matches that. Try a language, a name or a #tag."
@@ -427,17 +429,13 @@
     const name = document.createElement("span");
     name.className = "doc-snippet-name";
     name.textContent = entry.name;
+    //: One line each: a built-in's facts are the word that types it, at the row's end; a saved one has no such word, so its tags or its first line.
     const facts = document.createElement("span");
-    facts.className = "doc-snippet-facts muted text-xs";
-    const first = (entry.code || entry.template || "").split("\n")[0].replace(/\$\{(\w*)\}/g, "$1");
-    facts.textContent = [entry.keyword, ...entry.tags.map((t) => `#${t}`)].filter(Boolean).join(" ") || first;
+    facts.className = `doc-snippet-facts muted text-xs${entry.keyword ? " is-keyword" : ""}`;
+    const tags = entry.tags.map((t) => `#${t}`).join(" ");
+    facts.textContent = entry.keyword || tags || (entry.code || entry.template || "").split("\n")[0].replace(/\$\{(\w*)\}/g, "$1");
+    if (entry.keyword) facts.title = `Type ${entry.keyword} for this one${tags ? `. Tags: ${tags}` : ""}`;
     row.append(name, facts);
-    if (entry.builtin) {
-      const label = document.createElement("span");
-      label.className = "chip item-label";
-      chipWords(label, "Built-in");
-      row.appendChild(label);
-    }
     row.addEventListener("click", () => docSnippetInsert(entry));
     row.draggable = true;
     row.addEventListener("dragstart", (event) => docSnippetDragStart(event, entry));
@@ -642,9 +640,9 @@
     if (!name) return toast(`A ${noun} needs a name.`, "info");
     //: Saving under a name this language already has asks first (L-documents-219); Replace changes the old one's code.
     const twin = (await docKitFetch()).find((e) => e.payload?.language === docKitCurrent() && e.name.toLowerCase() === name.toLowerCase());
-    if (twin && (await confirmDialog(`You already have a ${noun} called "${twin.name}". Replace its code, or keep both?`, { confirmLabel: "Replace it", cancelLabel: "Keep both", danger: false }))) {
+    if (twin && (await confirmDialog(`You already have a ${noun} called “${twin.name}”. Replace its code, or keep both?`, { confirmLabel: "Replace it", cancelLabel: "Keep both", danger: false }))) {
       const swapped = await apiJson(`/code-snippets/${twin.id}`, { method: "PUT", body: JSON.stringify({ code, tags }) }).catch((error) => toast(error.message, true));
-      if (swapped) (await docKitFetch(true), docSnippetsRender(), toast(`Replaced "${twin.name}".`));
+      if (swapped) (await docKitFetch(true), docSnippetsRender(), toast(voiceLine("done", `Replaced “${twin.name}”`)));
       return;
     }
     const made = await apiJson("/code-snippets", {
@@ -741,14 +739,14 @@
     const state = docCmView.state;
     const sel = state.selection.main;
     if (sel.empty) {
-      //: The route takes 200,000 characters (`CodeAssistBody.code`), a document 500,000: past it the first whole lines go (L-documents-229).
+      //: The route takes 200,000 characters (`CodeAssistBody.code`), a document 500,000 (2,000,000 for code): past it the first whole lines go (L-documents-229).
       const all = docStr(state.doc);
       if (all.length <= DOC_ASSIST_MAX) return { from: 0, to: state.doc.length, text: all, whole: true };
       const to = state.doc.lineAt(DOC_ASSIST_MAX).from || DOC_ASSIST_MAX;
       return { from: 0, to, text: state.sliceDoc(0, to), whole: false, clipped: true };
     }
     const from = state.doc.lineAt(sel.from).from;
-    const to = state.doc.lineAt(sel.to).to;
+    const to = state.doc.lineAt(Math.max(sel.from, sel.to - 1)).to; // a selection that ends at a line's start leaves it out
     return { from, to, text: state.sliceDoc(from, to), whole: false };
   }
 
@@ -884,7 +882,8 @@
       return docAssistTool(body.tool, body.args || {}, { keep: true });
     }
     const area = docAssistAnswerArea();
-    if (body.kind === "needs_model") return docAssistSay(body.text);
+    //: The panel's notice above already says which need one.
+    if (body.kind === "needs_model") return docAssistSay($("doc-assist-model-line").classList.contains("hidden") ? body.text : "That question needs a model.");
     if (body.text) {
       const prose = document.createElement("div");
       prose.className = "md doc-assist-prose";
@@ -956,27 +955,27 @@
 
   //: The deterministic tools: the editor's own commands, no model.
   const DOC_ASSIST_TOOL_NAMES = {
-    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find usages",
+    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find uses",
     quick_fix: "Quick fix", symbols: "the symbols in this file",
   };
 
   function docAssistTool(tool, args = {}, { keep = false } = {}) {
     if (!docCmView) return;
     if (!keep) docAssistAnswerArea();
-    //: On a phone the sheet covers the editor, where each tool shows its
-    //: result (a menu at the caret, the run panel): it goes first.
-    if (docKit.sheetClose) docKit.sheetClose();
+    //: On a phone the sheet covers the editor, where each tool shows its result: it goes first.
     if (tool === "find_usages" && args.name) docAssistCaretTo(String(args.name));
+    if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the caret on a name first.");
+    if (docKit.sheetClose) docKit.sheetClose();
     const run = {
       quick_fix: () => docOpenCodeFixes() || docAssistSay("No quick fix here: put the caret on an underline."),
       format_code: () => docFormatCode("auto"),
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),
-      find_usages: () => docShowReferences() || docAssistSay("Put the caret on a name first."),
+      find_usages: () => docShowReferences(),
+      rename_symbol: () => docShowReferences.rename(),
       symbols: () => docOpenSymbols(),
     }[tool];
-    //: After the press that asked has finished: the quick fixes and the uses
-    //: open as a menu at the caret, which that same click would close.
+    //: After the press that asked: the quick fixes and the uses open as a menu, which that same click would close.
     if (run) setTimeout(run, 0);
   }
 
@@ -997,7 +996,8 @@
     event.preventDefault();
     docAssistAsk("ask");
   });
-  $("doc-code-assist").addEventListener("pointerenter", docAssistSyncScope);
+  //: The line that says what an ask is about follows the selection, made by keys too (it waited for the pointer).
+  document.addEventListener("selectionchange", () => $("doc-code-assist").getBoundingClientRect().height && setTimeout(docAssistSyncScope, 0));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { docCodeSideClose, docCodeSideOpen, docCodeSideToggle, docKit });

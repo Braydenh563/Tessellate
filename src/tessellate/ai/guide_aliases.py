@@ -48,6 +48,7 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("meaning-search", r"\bsearch (?:by|with) meaning\b|\bmeaning search\b|\bsemantic search\b", ("search-index",)),
     ("companion-quiet", r"\bcompanion\b.{0,20}\b(?:quiet|silent|mute|shush)\b|\b(?:quiet|mute|silence)\b.{0,15}\bcompanion\b", ("companion-remarks",)),
     ("pdf-out", r"\b(?:export|save|download|print|turn|convert|make|get|send)\b.{0,40}\bpdf\b(?!.{0,20}\b(?:scan|scanned|ocr|read|text)\b)|\bpdf\b.{0,12}\b(?:export|output)\b", ("documents", "import-export", "board-library")),
+    ("print-lists", r"\bprint(?:ing|out)?\b(?: (?:a|my|the|this|out|off|all|your)){0,3} (?:calendar|month|week|day|planner|tasks?|to-?\s?dos?|reminders?)\b", ("print-lists", "document-print")),
     ("print", r"\bprint(?:ing|out)?\b|\bhard copy\b", ("documents", "import-export")),
     ("edit-question", r"\b(?:edit|change|fix|correct|redo|reword|rephrase|amend)\b.{0,25}\b(?:my |a |the |that |last )?(?:question|message|prompt|query|reply|text i sent)\b|\bsent (?:it|that|a message) (?:wrong|by mistake)\b|\btypo in (?:my|a) (?:question|message)\b", ("chat-controls", "ask-chat")),
     ("regenerate", r"\b(?:regenerate|redo|retry|try again|ask again|another answer|different answer|answer again)\b.{0,25}\b(?:answer|reply|response|that|it)\b|\bregenerate\b", ("chat-controls", "ask-chat")),
@@ -78,10 +79,13 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("copy-answer", r"\b(?:copy|save|keep|store|turn)\b.{0,25}\b(?:an |the |this |that )?(?:answer|reply|response|chat|conversation)\b.{0,25}\b(?:note|clipboard|text|markdown|file)?\b", ("chat-controls", "ask-chat")),
     ("export-chat", r"\b(?:export|download|save|back ?up)\b.{0,20}\b(?:my |the |this )?(?:chat|chats|conversation|conversations|chat history)\b", ("chat-controls", "import-export")),
     ("clear-chat", r"\b(?:clear|delete|remove|erase|reset|wipe|start (?:a )?new|new)\b.{0,15}\b(?:the |my |this |a )?(?:chat|chats|conversation|conversations|chat history|thread)\b", ("chat-controls", "ask-chat")),
+    #: The tree of a chat's forks and the branch mark on a sidebar row (L-chat-1654) live in the chat list's topic.
+    ("fork-tree", r"\bforks?\b.{0,25}\b(?:tree|of (?:a|the|this|my|one) (?:chat|conversation))\b|\b(?:fork|forks|branch) (?:tree|icon|mark)\b|\b(?:forked|copied) (?:from|chats?)\b", ("chat-list", "chat-controls")),
     ("fork-chat", r"\b(?:branch|fork|split|copy)\b.{0,15}\b(?:chat|conversation|thread)\b", ("chat-controls",)),
     ("backup", r"\b(?:back ?up|backup|backing up|save a copy|copy (?:everything|all)|keep a copy)\b", ("import-export", "storage")),
     ("restore", r"\b(?:restore|recover|get back|bring back|undelete|retrieve|undo)\b.{0,25}\b(?:backup|deleted|lost|note|notes|everything|data|file|files)\b|\b(?:deleted|lost|disappeared|vanished|missing)\b.{0,20}\b(?:note|notes|my stuff|file|files)\b|\b(?:notes?|my stuff|files?|everything|my (?:work|writing))\b.{0,25}\b(?:gone|missing|lost|disappeared|vanished|erased|wiped|deleted)\b|\bwhere (?:did|have) (?:my|all my) (?:notes?|stuff|files?)\b", ("undo-bin", "import-export", "archive")),
     ("export-notes", r"\b(?:export|download|get)\b.{0,25}\b(?:all )?(?:my )?(?:notes|data|notebook|everything)\b|\bexport\b.{0,15}\b(?:to|as|into)\b.{0,10}\b(?:markdown|json|csv|word|docx|html|zip|obsidian)\b", ("import-export", "storage")),
+    ("import-tasks", r"\b(?:import|bring in|bring|move|migrate|transfer|load|switch)\b.{0,30}\b(?:tasks?|task list|to-?dos?|to-?do list|todoist|ticktick|asana)\b|\btodoist\b", ("import-tasks", "note-tasks")),
     ("import-notes", r"\b(?:import|bring in|move|migrate|transfer|load)\b.{0,25}\b(?:notes|files|folder|documents|data|obsidian|notion|evernote|word|markdown|pdf|apple notes|onenote|google keep|keep)\b", ("import-export", "import-apps")),
     ("move-computers", r"\b(?:move|transfer|copy|sync|share|use)\b.{0,25}\b(?:another|new|second|other|my) (?:computer|laptop|pc|machine|mac|device|phone)\b|\b(?:new|another) (?:computer|laptop|pc)\b|\bsync\b.{0,15}\b(?:devices|computers|phone|laptop)\b", ("two-computers", "phone", "import-export")),
     ("phone-use", r"\b(?:on|from|with|using)\b.{0,6}\b(?:my )?(?:phone|iphone|android|tablet|ipad|mobile)\b|\b(?:phone|iphone|android|tablet|ipad|mobile)\b.{0,15}\b(?:app|use|access|open)\b", ("phone", "lan-networks", "install-app")),
@@ -129,7 +133,7 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     #: The misses of the 97-question hand check (composer audit 2, G5): each has a topic that answers it.
     ("see-week", r"\bsee\b.{0,12}\b(?:my |the |this )?week\b|\bweek ahead\b", ("timeline", "reminders")),
     ("do-first", r"\bwhat (?:should|do) i do first\b|\bwhat now\b", ("first-steps", "tour")),
-    ("whats-new", r"\bwhat'?s new\b|\bwhat is new\b|\bchangelog\b|\brelease notes\b", ("manual", "updates")),
+    ("whats-new", r"\bwhat'?s new\b|\bwhat is new\b|\bchangelog\b|\brelease notes\b", ("whats-new", "updates")),
     ("who-made", r"\bwho (?:made|built|created|wrote|developed|makes)\b.{0,15}\b(?:this|it|the app|tessellate)\b", ("credits", "name")),
     ("get-started", r"\b(?:get started|getting started|where (?:do|should) i (?:start|begin)|first steps?|new here|how to begin|beginner|first time|just (?:installed|started)|walk me through)\b", ("first-steps", "tour", "tabs-overview")),
 )
@@ -141,8 +145,8 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: an answer the question bank already gets right.
 HARD = frozenset(
     {
-        "checklist", "ai-edits-tags", "nothing-happens", "pdf-out", "edit-question", "regenerate", "attach-chat", "stop-ai", "delete-all", "model-for-laptop",
-        "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-chat",
+        "checklist", "print-lists", "ai-edits-tags", "nothing-happens", "pdf-out", "edit-question", "regenerate", "attach-chat", "stop-ai", "delete-all", "model-for-laptop",
+        "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-tree", "fork-chat",
         "delete-account", "delete-note", "connect-model", "switch-model", "desktop-companion",
         "spell-how", "find-a-note", "empty-bin", "cant-undo", "bin-restore", "own-order", "move-note", "retitle-note", "rename-board",
         "composer", "plan-mode", "confirm-act", "undo-act", "rename-chat", "find-old-chat", "delete-message", "delete-chat", "compress-chat", "cited-note", "why-answer", "meaning-search", "companion-quiet", "rename-atlas", "thinking-words", "sort-notes", "file-to-note",

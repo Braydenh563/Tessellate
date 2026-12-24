@@ -27,8 +27,6 @@ from typing import Any
 logger = logging.getLogger(__name__)
 c = ctypes
 
-# event types and masks (X.h)
-KEY_PRESS_MASK_NONE = 0
 BUTTON_PRESS_MASK = 1 << 2
 BUTTON_RELEASE_MASK = 1 << 3
 POINTER_MOTION_MASK = 1 << 6
@@ -44,10 +42,6 @@ PROP_MODE_REPLACE = 0
 XA_ATOM, XA_CARDINAL, XA_STRING, XA_WINDOW = 4, 6, 31, 33
 #: Alpha under this is clear (the same floor the Windows overlay uses).
 ALPHA_FLOOR = 8
-
-
-class _Visual(c.Structure):
-    pass
 
 
 class XVisualInfo(c.Structure):
@@ -187,6 +181,7 @@ class XConn:
         self._rr_event_base: int | None = None
         self._shape_cache: dict[bytes, int] = {}
         self._last: dict[int, tuple[bytes, int, int]] = {}
+        self._cursors: dict[int, int] = {}
         self.compositor = False
 
     @property
@@ -255,6 +250,10 @@ class XConn:
         _sig(x.XPutImage, i, v, u, v, v, i, i, i, i, c.c_uint, c.c_uint)
         _sig(x.XGrabPointer, i, v, u, i, c.c_uint, i, i, u, u, u)
         _sig(x.XUngrabPointer, i, v, u)
+        _sig(x.XCreateFontCursor, u, v, c.c_uint)
+        _sig(x.XFreeCursor, i, v, u)
+        _sig(x.XDefineCursor, i, v, u, u)
+        _sig(x.XUndefineCursor, i, v, u)
         _sig(x.XQueryPointer, i, v, u, c.POINTER(u), c.POINTER(u), c.POINTER(i), c.POINTER(i), c.POINTER(i), c.POINTER(i), c.POINTER(c.c_uint))
         _sig(x.XGetWindowAttributes, i, v, u, c.POINTER(XWindowAttributes))
         _sig(x.XTranslateCoordinates, i, v, u, u, i, i, c.POINTER(i), c.POINTER(i), c.POINTER(u))
@@ -548,10 +547,24 @@ class XConn:
             for pix in self._shape_cache.values():
                 self.x.XFreePixmap(self.dpy, pix)
             self._shape_cache.clear()
+            for cursor in self._cursors.values():
+                self.x.XFreeCursor(self.dpy, cursor)
+            self._cursors.clear()
             gc = self._gc.pop(win, None)
             if gc:
                 self.x.XFreeGC(self.dpy, gc)
             self.x.XDestroyWindow(self.dpy, win)
+            self.x.XFlush(self.dpy)
+
+    def set_cursor(self, win: int, shape: int | None) -> None:
+        """The pointer over the window: a glyph of X's cursor font (the desktop's theme draws it), None for the parent's."""
+        with self.lock:
+            if shape is None:
+                self.x.XUndefineCursor(self.dpy, win)
+            else:
+                if shape not in self._cursors:
+                    self._cursors[shape] = int(self.x.XCreateFontCursor(self.dpy, shape))
+                self.x.XDefineCursor(self.dpy, win, self._cursors[shape])
             self.x.XFlush(self.dpy)
 
     def grab_pointer(self, win: int) -> None:

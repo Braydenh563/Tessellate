@@ -20,7 +20,8 @@ const KIND = process.env.KIND || 'atlas';
     const buddy = document.getElementById('nm-buddy');
     const bar = document.getElementById('top-bar').getBoundingClientRect();
     nameMarkBuddyAct('');
-    nameMarkBuddyMoveTo(buddy, { x: innerWidth - 260, y: Math.round(bar.bottom) - NMB_GRIP, pose: 'hang', kind: 'hang' }, true);
+    nameMarkBuddyMoveTo(buddy, { x: Math.round(innerWidth / 2), y: Math.round(bar.bottom) - NMB_GRIP, pose: 'hang', kind: 'hang', legs: '', edge: { el: document.getElementById('top-bar'), type: 'under', kind: 'hang', y: bar.bottom } }, true);
+    // The edge is the perch's own: without it the placement check found no ledge under the figure and dropped it to the floor after the peek (L-world-class-1039).
     await new Promise((r) => setTimeout(r, 1500));
     const char = buddy.querySelector('.nm-buddy-char');
     const face = buddy.querySelector('.nm-buddy-face');

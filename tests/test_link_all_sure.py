@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests import _js_scope
+from tessellate.ai.help_chat import HELP_TOPICS
 
 INBOX = _js_scope.unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "suggestions-inbox.js").read_text(encoding="utf-8"))
 
@@ -39,6 +40,8 @@ def test_a_failed_link_does_not_mark_its_row_done():
     assert row.index("return false") < row.index('inboxDone("links", row)')
 
 
-def test_the_links_help_line_names_it():
-    line = next(h for h in INBOX.split("const INBOX_HELP = [", 1)[1].split("];", 1)[0].splitlines() if h.strip().startswith('"Links:'))
-    assert "Link all above 70%" in line
+def test_the_guide_names_it_where_the_card_leads():
+    """The card is four short rows; its Guide link holds the detail."""
+    assert '"links#Suggested links"' in INBOX
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "links")
+    assert "Link N above 70%" in body  # the button carries its count now (audit b3)

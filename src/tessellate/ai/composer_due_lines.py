@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from datetime import date, timedelta
 
-from tessellate.ai import study
+from tessellate.ai import realise, study
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -69,4 +70,57 @@ def merge(reminders: list, notes: list) -> list:
             continue
         seen.add(key)
         kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
+    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.minute, e.text.lower()))
+
+
+def usually_lines(habits: list) -> list[str]:
+    """A day's routines under their own heading: a habit is what usually happens, never that date's item (L-chat-942)."""
+    return ["", "Usually:", *(h.line() for h in habits)] if habits else []
+
+
+def only_usually(span: str, habits: list) -> str:
+    """A day with only routines on it: nothing is dated, and the routines follow."""
+    return "\n".join([f"Nothing is dated {span}.", *usually_lines(habits)])
+
+
+#: a bare "what is due" (no window named) also wants the due days past the default two weeks (L-chat-1663).
+DUE_ONLY = lazy_compile(r"^(?:and )?(?:what|which)(?:'s|’s| is| are)? due\W*$", re.I)
+#: What makes a dated line a due one: the word itself, or a day it must be done by.
+_DUE_WORDED = lazy_compile(r"\b(?:due|deadline|submit\w*|hand(?:ed)? in|expires?|renew\w*|overdue|by (?:\d|mon|tue|wed|thu|fri|sat|sun))", re.I)
+
+
+def about_head(found: list) -> str:
+    """"Two dated items about that:", over what a due question's own subject is in."""
+    said = realise.counted(len(found), "dated item")
+    return f"{said[:1].upper()}{said[1:]} about that:"
+
+
+def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001
+    """The first three due-worded lines dated after the window, not already listed: "Due later: ..." (L-chat-1663)."""
+    shown = {e.text for e in found}
+    more = [e for e in later if e.text not in shown and (e.kind in ("reminder", "goal") or _DUE_WORDED.search(e.text))][:3]
+    return ["", "**Due later**", *[f"- {e.text} ({short(e.day)})" for e in more]] if more else []
+
+
+def item_chips(found: list, today: date, limit: int) -> list[str]:
+    """The Next chips an answer's own items give (audit 1028 E67): open the
+    first note listed, and set a reminder for the first dated note line. Each
+    is a sentence the app acts on; a reminder item already is one."""
+    named = next((e for e in found[:limit] if e.kind in ("note", "reminder") and e.note_id is not None and chip_title(e.title)), None)
+    if named is None:
+        return []
+    title = chip_title(named.title)
+    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
+    return [f"Open the {title} note", *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
+
+
+def chip_title(title: str) -> str:
+    """A note's name as a chip says it, or "" when it is cut short or holds a
+    mark the ask would trip on."""
+    title = " ".join((title or "").split())
+    return "" if not title or title.endswith("…") or len(title) > 40 or re.search(r"[\"“”‘’\[\]#]", title) else title
+
+
+def cites(found: list) -> list[dict]:
+    """The notes a due answer's items come from, as the turn's citations (notes and reminders made from one)."""
+    return [{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")]

@@ -25,7 +25,7 @@ onDomReady(() => onSurface("library", () => {
     const sections = [
       "library-view-documents", "library-view-docs", "library-view-skills",
       "library-view-whiteboard", "library-view-media", "library-view-links",
-      "library-view-contents", "library-view-recordings",
+      "library-view-contents", "library-view-recordings", "library-view-contacts",
     ];
 
     buttons.forEach(btn => {
@@ -47,21 +47,18 @@ onDomReady(() => onSurface("library", () => {
         //: that target) and the address could not tell the two apart.
         const kind = btn.dataset.mediaKind;
         if (typeof recordTabVisit === "function") recordTabVisit("library", kind ? `${targetId}:${kind}` : targetId);
-        sections.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) {
-            if (id === targetId) {
-              el.classList.remove("hidden");
-            } else {
-              el.classList.add("hidden");
-            }
-          }
-        });
+        //: A sub-tab arrives as a page does, the first time (`pageArrives`): its loader is waited for, below.
+        const target = document.getElementById(targetId), arrival = pageArrives.part(target, sections);
+        let drawing = null;
+        for (const id of sections) document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
 
         //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
         //: its section, and presses faster than a fetch stacked two rebuilds. Within a few seconds the
         //: section is shown as it was; after that, or from any path that changes its data, it renders.
+        //: All shows what the other sub-tabs changed, the bin's count too (L-general-4624, 4626): asked every
+        //: time, and answered from the read cache until something is written.
+        if (targetId === "library-view-documents") loadLibrary();
         const now = Date.now();
         const fresh = now - (librarySectionShownAt[targetId] || 0) < (LIBRARY_SECTION_KEEP[targetId] || LIBRARY_SECTION_FRESH_MS);
         //: The minute-long keeps do not slide, so a list visited often is still asked within a minute.
@@ -76,7 +73,7 @@ onDomReady(() => onSurface("library", () => {
             filterLibraryImagesGallery();
             renderLibraryImagesGallery({ ifUnchanged: "skip" });
           } else {
-            renderLibraryImagesGallery();
+            drawing = renderLibraryImagesGallery();
           }
           startLibraryImagesPoll();
         } else if (fresh) {
@@ -91,7 +88,8 @@ onDomReady(() => onSurface("library", () => {
             //: arrives: until then the sub-tab was blank (qa-1005). Drawn
             //: every time, not behind a probe for the bundle: the gallery
             //: replaces them with its own on its first paint either way.
-            showSkeletons($("library-boards-grid"), 4);
+            //: Not over the empty state: a space known to have no boards has nothing on its way.
+            if ($("library-boards-empty")?.classList.contains("hidden") !== false) showSkeletons($("library-boards-grid"), 4);
             //: The list and the miniature drawer are asked for now, beside the
             //: bundle, not after it: the gallery's own fetch used to leave only
             //: once every board file had run, and the drawer once the list was
@@ -103,23 +101,25 @@ onDomReady(() => onSurface("library", () => {
             ensureModule("mapPreview");
             //: The cards are drawn by the small gallery file, not by the board code, so they
             //: do not wait for 2.3 MB to be fetched and run (INBOX 1772); `show` says the rest.
-            ensureModule("boardsGallery").then((ok) => ok ? renderLibraryBoardsGallery.show() : lazyLoadFailed());
+            drawing = ensureModule("boardsGallery").then((ok) => ok ? renderLibraryBoardsGallery.show() : lazyLoadFailed());
           } else if (targetId === "library-view-docs") {
-            renderLibraryDocuments();
+            drawing = renderLibraryDocuments();
           } else if (targetId === "library-view-skills") {
             // Here rather than in a `switchTab` wrapper: these are two
             // network-backed renders and they belong to *this* sub-tab, not
             // to every visit to the Library.
-            renderSkillsDashboard();
-            renderSkillLogs();
+            drawing = Promise.all([renderSkillsDashboard(), renderSkillLogs()]);
           } else if (targetId === "library-view-links") {
-            renderBookmarks();
+            drawing = renderBookmarks();
           } else if (targetId === "library-view-contents") {
-            renderContents();
+            drawing = renderContents();
           } else if (targetId === "library-view-recordings") {
-            ensureModule("meetings").then(() => renderRecordings());
+            //: The list's shape is on screen with the bar (L-chat-723): the request and the lazy module come after it,
+            //: and `renderRecordings` swaps the skeleton for the rows or the empty card.
+            showSkeletons($("recordings-list"), 3, "li", (drawing = ensureModule("meetings").then(() => renderRecordings())));
           }
         }
+        arrival?.ready(drawing, target);
       });
     });
   }
@@ -201,35 +201,7 @@ onDomReady(() => onSurface("library", () => {
     const input = event.target;
     const files = [...input.files];
     input.value = ""; // so picking the same file twice still fires "change"
-    if (!files.length) return;
-    let uploaded = 0;
-    for (const file of files) {
-      const form = new FormData();
-      form.append("file", file);
-      // Asked for directly: OCR/captioning/vision-OCR must not run on a
-      // staged upload that never gets saved into a note, document or sent
-      // chat message: but the Library's own "Upload images" button has no
-      // separate staging step at all, so this upload IS the commit
-      // (routes_files.py's upload_media, and core/media_process.py's own
-      // docstring, name this exact case).
-      form.append("direct", "true");
-      try {
-        //: `api.upload` (F5): a FormData body keeps the browser's multipart
-        //: type, and the request carries `X-Workspace-ID`, which is not
-        //: decoration: a new row takes its space from it, and this upload,
-        //: hand-rolled without it, once landed in "default" rather than the
-        //: space being worked in. A refusal throws the server's sentence.
-        const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
-        pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
-        uploaded++;
-      } catch (error) {
-        toast(`${file.name}: ${error.message}`, true);
-      }
-    }
-    if (uploaded > 0) {
-      toast(uploaded === 1 ? "Uploaded." : `Uploaded ${uploaded} files.`);
-      renderLibraryImagesGallery();
-    }
+    if (files.length) await addLibraryFiles(files);
   });
   $("bookmark-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -259,20 +231,7 @@ onDomReady(() => onSurface("library", () => {
       if ($("bookmark-note-input")) $("bookmark-note-input").value = "";
       urlInput.focus();
       if (!created.duplicate_of && created.id != null) {
-        let liveId = created.id;
-        const body = { url, title: created.title || "", group_name: created.group_name || "", tags: created.tags || [], note: created.note || "" };
-        pushUndo(
-          `Added the bookmark “${clipText(created.title || url, 40)}”`,
-          async () => {
-            await apiJson(`/bookmarks/${liveId}`, { method: "DELETE" });
-            await renderBookmarks();
-          },
-          async () => {
-            const again = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) });
-            liveId = again.id ?? liveId;
-            await renderBookmarks();
-          }
-        );
+        LinkShelf.pushAddedUndo(created);
       }
       if (created.duplicate_of) {
         toast(voiceLine("done", `Saved: you already had this bookmark (${created.title || created.url})`));
@@ -382,51 +341,53 @@ function syncSelectbarCount(idPrefix, n) {
   document.getElementById(`${idPrefix}-grid`)?.classList.toggle("is-choosing", n > 0);
 }
 
+//: **One "Select all" for every Library selection bar** (owner: "no select
+//: all option??"). A bar names the list it governs (`data-select-all-for`),
+//: and the button works through that list's own tick boxes, dispatching the `change` each
+//: tick already listens for, so no list needs its own selection code. It reads "Select none"
+//: when everything shown is ticked, and ticks only what is rendered (on a paged list, this page).
+(() => {
+  const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
+  let selectingAll = false; // the bulk loop syncs the labels once, at its end
+
+  function shownTicksIn(list) {
+    return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
+  }
+
+  function syncSelectAllLabels() {
+    for (const button of document.querySelectorAll("button[data-select-all-for]")) {
+      const list = document.getElementById(button.dataset.selectAllFor);
+      const ticks = list ? shownTicksIn(list) : [];
+      const all = ticks.length > 0 && ticks.every((t) => t.checked);
+      setLabel(button, all ? "ph:x-square Select none" : "ph:checks Select all");
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("button[data-select-all-for]");
+    if (!button) return;
+    const list = document.getElementById(button.dataset.selectAllFor);
+    if (!list) return;
+    const ticks = shownTicksIn(list);
+    const want = ticks.some((t) => !t.checked);
+    selectingAll = true;
+    for (const tick of ticks) {
+      if (tick.checked === want) continue;
+      tick.checked = want;
+      tick.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    selectingAll = false;
+    syncSelectAllLabels();
+  });
+  document.addEventListener("change", (event) => {
+    if (!selectingAll && event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
+  });
+})();
+
 //: Builds one `.library-contextbar`, the same element `#library-docs-selectbar`
 //: and `#library-media-selectbar` already are in index.html, so a sub-tab
 //: that never had one gets the identical bar rather than a fourth visual
 //: treatment for "items are selected".
-//: **One "Select all" for every Library selection bar** (owner: "no select
-//: all option??"). A bar names the list it governs (`data-select-all-for`),
-//: and the button works through that list's own tick boxes, dispatching the
-//: `change` each tick already listens for, so every list's own selection set
-//: and count stay the single source of truth and no list needs its own
-//: select-all code. It toggles: when everything shown is ticked it reads
-//: "Select none". Only what is rendered is ticked, which on a paged list is
-//: this page, the same thing a person can see and check before a delete.
-const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
-
-function shownTicksIn(list) {
-  return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
-}
-
-function syncSelectAllLabels() {
-  for (const button of document.querySelectorAll("button[data-select-all-for]")) {
-    const list = document.getElementById(button.dataset.selectAllFor);
-    const ticks = list ? shownTicksIn(list) : [];
-    const all = ticks.length > 0 && ticks.every((t) => t.checked);
-    setLabel(button, all ? "ph:x-square Select none" : "ph:checks Select all");
-  }
-}
-
-document.addEventListener("click", (event) => {
-  const button = event.target.closest?.("button[data-select-all-for]");
-  if (!button) return;
-  const list = document.getElementById(button.dataset.selectAllFor);
-  if (!list) return;
-  const ticks = shownTicksIn(list);
-  const want = ticks.some((t) => !t.checked);
-  for (const tick of ticks) {
-    if (tick.checked === want) continue;
-    tick.checked = want;
-    tick.dispatchEvent(new Event("change"));
-  }
-  syncSelectAllLabels();
-});
-document.addEventListener("change", (event) => {
-  if (event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
-});
-
 function createLibrarySelectbar(idPrefix, ariaLabel, listId = null) {
   const bar = document.createElement("div");
   bar.id = `${idPrefix}-selectbar`;
@@ -513,7 +474,7 @@ function attachBoardTick(card, board) {
   tick.type = "checkbox";
   tick.className = "library-card-tick";
   tick.checked = libraryBoardsSelection.has(board.id);
-  tick.setAttribute("aria-label", `Select "${board.title}"`);
+  tick.setAttribute("aria-label", `Select “${board.title}”`);
   tick.addEventListener("click", (event) => event.stopPropagation());
   tick.addEventListener("change", () => {
     if (tick.checked) libraryBoardsSelection.set(board.id, board);
@@ -545,11 +506,12 @@ async function bulkDeleteLibraryBoards() {
   ) {
     return;
   }
-  let deleted = 0;
+  //: The ones that went, not the first few ticked: a refused one stays out of Undo.
+  const binned = [];
   for (const board of boards) {
     try {
       await apiJson(`/entries/${board.id}`, { method: "DELETE" });
-      deleted++;
+      binned.push(board.id);
     } catch (err) {
       toast(err.message, true);
     }
@@ -557,17 +519,17 @@ async function bulkDeleteLibraryBoards() {
   libraryBoardsSelection.clear();
   //: A board is a note, so this was always the bin; now it says so and has
   //: Undo (INBOX 537).
-  const binned = boards.slice(0, deleted).map((board) => board.id);
+  const deleted = binned.length;
   const move = (bin) => async () => {
     for (const id of binned) await apiJson(bin ? `/entries/${id}` : `/entries/${id}/restore`, { method: bin ? "DELETE" : "POST" });
     if (typeof renderLibraryBoardsGallery === "function") renderLibraryBoardsGallery();
   };
   if (deleted) {
-    const action = pushUndo(`Deleted ${deleted} boards`, move(false), move(true));
+    const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
     toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
-    });
+    }, { also: GO_TO_BIN });
   }
   const failed = boards.length - deleted;
   if (failed) toast(`${nounCount(failed, "board")} couldn't be deleted.`, true, { action: ["Reload the list", loadLibrary] });
@@ -670,22 +632,15 @@ async function renderBookmarks() {
     clearSkeletons(list);
   }
   surfaceRecovered(empty);
-  // A reload can drop a link that was ticked (deleted from its own ⋯, or by
-  // the bulk action just below), same prune renderLibraryDocuments does for
-  // libraryDocsSelection, and for the same reason: otherwise the bar's count
-  // goes on including a row that no longer exists.
-  const liveLinkIds = new Set(bookmarksCache.map((b) => b.id));
-  for (const id of [...libraryLinksSelection.keys()]) {
-    if (!liveLinkIds.has(id)) libraryLinksSelection.delete(id);
-  }
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
-  nounCount.dock("library-links", bookmarksCache.length, "bookmark");
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
+  //: With nothing saved the empty state has the whole width; otherwise the page beside the list keeps its room.
+  list.closest(".beside")?.classList.toggle("is-bare", !bookmarksCache.length);
   LinkShelf.applyView();
   renderBookmarkGroupChips();
   filterBookmarks();
-  syncSelectbarCount("library-links", libraryLinksSelection.size);
+  setTimeout(() => ensureModule("bookmarkPage"), 0);
 }
 
 function clearLibraryLinksSelection() {
@@ -706,15 +661,14 @@ renderBookmarks.file = {
   async load(file) {
     if (!file) return;
     const html = await file.text();
-    const run = () => apiJson("/bookmarks/import", { method: "POST", body: JSON.stringify({ html }) });
     let done;
     try {
-      done = await run();
+      done = await apiJson("/bookmarks/import", { method: "POST", body: JSON.stringify({ html }) });
     } catch (err) {
       return toast(err.message, true);
     }
     if (!done.found) return toast("No links found in that file. Choose the bookmarks file your browser exported.", "info");
-    let ids = done.ids;
+    const ids = done.ids;
     await renderBookmarks();
     if (!ids.length) return toast("Every link in that file is already saved.");
     const drop = async () => {
@@ -722,7 +676,7 @@ renderBookmarks.file = {
       await renderBookmarks();
     };
     const action = pushUndo(`Imported ${nounCount(ids.length, "bookmark")}`, drop, async () => {
-      ids = (await run()).ids;
+      for (const id of ids) await apiJson(`/bin/bookmark/${id}/restore`, { method: "POST" }).catch((e) => toast(e.message, true));
       await renderBookmarks();
     });
     const notes = [done.duplicates && `${done.duplicates} already saved`, done.skipped && `${done.skipped} not web links`].filter(Boolean);
@@ -744,44 +698,34 @@ renderBookmarks.file = {
 };
 
 async function deleteBookmarksWithUndo(links) {
-  const kept = links.map((b) => ({
-    url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
-    pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
-  }));
-  let deleted = 0;
-  for (const bookmark of links) {
+  const gone = [];
+  for (const { id } of links) {
     try {
-      await apiJson(`/bookmarks/${bookmark.id}`, { method: "DELETE" });
-      deleted++;
+      await apiJson(`/bookmarks/${id}`, { method: "DELETE" });
+      gone.push(id);
     } catch (err) {
       toast(err.message, true);
     }
   }
   libraryLinksSelection.clear();
-  const failed = links.length - deleted;
+  const failed = links.length - gone.length;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
   await renderBookmarks();
-  if (!deleted) return;
-  const restore = async () => {
-    for (const body of kept) {
-      await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
-    }
+  if (!gone.length) return;
+  //: Out of the bin and back into it: the same rows, still on their notes (L-general-3330).
+  const each = async (path, method) => {
+    for (const id of gone) await apiJson(path(id), { method }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   };
-  const noun = deleted === 1 ? "bookmark" : "bookmarks";
-  const action = pushUndo(`Deleted ${deleted} ${noun}`, restore, async () => {
-    // Redo finds the links again by address: their ids changed on restore.
-    const urls = new Set(kept.map((b) => b.url));
-    for (const live of bookmarksCache.filter((b) => urls.has(b.url))) {
-      await apiJson(`/bookmarks/${live.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-    }
-    await renderBookmarks();
-  });
-  toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await restore();
-    toast(deleted === 1 ? "Bookmark restored." : `${deleted} bookmarks restored.`);
-  });
+  const one = links.find((b) => b.id === gone[0]);
+  const words = nounCount(gone.length, "bookmark");
+  offerUndo(
+    `Deleted ${words}`,
+    `Moved ${gone.length === 1 ? toastName(one.title || one.url, "the bookmark") : words} to the bin.`,
+    () => each((id) => `/bin/bookmark/${id}/restore`, "POST"),
+    () => each((id) => `/bookmarks/${id}`, "DELETE"),
+    { also: GO_TO_BIN }
+  );
 }
 
 async function bulkDeleteLibraryLinks() {
@@ -789,3 +733,51 @@ async function bulkDeleteLibraryLinks() {
   if (!links.length) return;
   await deleteBookmarksWithUndo(links);
 }
+
+//: Contacts (L-general-747): the list's shape shows with the press, then `renderContacts` (a stand-in until its bundle is here).
+//: On the page being built, never as the bundle arrives: a `$` here built all of it in the warm-up task (94 ms at 4x).
+onDomReady(() => onSurface("library", () => {
+  $("library-subtab-contacts")?.addEventListener("click", () => showSkeletons($("contacts-list"), 3, "li", renderContacts()));
+  $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
+}));
+
+//: **One Filter button on every Library list, in one place, saying how many of its filters are on** (a menu that hides
+//: "Include the bin" must not hide that the bin is being shown). The menu's own controls are the state: a select off its
+//: first choice, a ticked switch, or a group of kinds with one left out.
+const libraryFilter = {
+  set: (menu) => [
+    ...[...menu.querySelectorAll("select")].filter((s) => !s.closest(".dock-menu-section.hidden") && s.selectedIndex > 0),
+    ...menu.querySelectorAll(".dock-menu-check > input:checked"),
+    ...[...menu.querySelectorAll("[data-image-origin]:not(:checked)")].filter((box) => !box.closest(".hidden")).slice(0, 1),
+  ],
+  sync(menu) {
+    const on = libraryFilter.set(menu).length;
+    const summary = menu.firstElementChild;
+    summary.classList.toggle("is-on", on > 0);
+    summary.setAttribute("aria-label", on ? `Filter, ${on} on` : "Filter");
+    const count = summary.querySelector(".dock-filter-count");
+    count.textContent = on || "";
+    count.classList.toggle("hidden", !on);
+    menu.querySelector(".dock-filter-clear").classList.toggle("hidden", !on);
+    return on;
+  },
+  //: One `change` each, so every filter is undone by the code that does it. A kind's rows are redrawn by the first.
+  clear(menu) {
+    for (const control of libraryFilter.set(menu)) {
+      if (control.tagName === "SELECT") control.selectedIndex = 0;
+      else control.checked = !control.checked;
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  },
+};
+onSurface("library", () => {
+  for (const id of ["library-filter-menu", "library-docs-filter-menu", "library-media-filter-menu"]) {
+    const menu = $(id);
+    menu.addEventListener("change", () => libraryFilter.sync(menu));
+    menu.querySelector(".dock-filter-clear").addEventListener("click", () => {
+      libraryFilter.clear(menu);
+      menu.open = false;
+      menu.firstElementChild.focus();
+    });
+  }
+});

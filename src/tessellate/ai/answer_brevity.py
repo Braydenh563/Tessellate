@@ -16,6 +16,9 @@ import json
 import re
 from collections.abc import Iterable, Iterator
 
+from tessellate.core.listing import listed
+from tessellate.core.sentence_end import SENTENCE_END
+
 COUNT, LINE, SHORT = "count", "line", "short"
 
 #: (pattern, replacement, the shape it asks for); each applied once, in turn, to the whole question.
@@ -64,13 +67,9 @@ def _again(question: str, text: str, history: Iterable[dict]) -> tuple[str, froz
     return (before, frozenset({shape})) if before else (question, frozenset())
 
 
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[*“\"])")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+(?=[A-Z\[*“\"])")
 _ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(\[[^\]]+\]\([^)]*\)|\*\*[^*]+\*\*|[^:–]+?)(?=[:–,]|$)")
 _NUMBER = re.compile(r"\b(?:\d[\d,.]*|no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty(?:-\w+)?)\b", re.I)
-
-
-def _say_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def _one_line(paragraphs: list[str]) -> str:
@@ -81,7 +80,7 @@ def _one_line(paragraphs: list[str]) -> str:
         return lead
     #: "Here are your 4 matching notes, one short paragraph each:" says paragraphs that one line does not keep.
     lead = re.sub(r",? one (?:short )?(?:paragraph|line|sentence) each", "", lead)
-    return f"{lead.rstrip('.:')}: {_say_list(items)}."
+    return f"{lead.rstrip('.:')}: {listed(items)}."
 
 
 def bare(shapes: frozenset[str]) -> str:

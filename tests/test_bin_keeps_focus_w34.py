@@ -41,8 +41,10 @@ const document = {
   getElementById: (id) => (id === 'entry-list' ? list : id === 'capture-bar-input' ? field : null),
 };
 const entryListItems = () => rows;
-// Reduced motion's 0s: the leaving row's fade (L462) plays nothing here.
-const getComputedStyle = () => ({ getPropertyValue: () => '0s' });
+// Reduced motion's 0s: the leaving row's fade (L462) plays nothing here (`uiTiming` is theme-boot.js's,
+// whose duration is 0 under reduced motion); the windowed list (L-world-class-873) opens no row in this stand-in.
+const uiTiming = () => ({ duration: 0, easing: 'linear' });
+const noteWindow = { fill: (li) => li };
 const api = async () => {};
 const pushUndo = () => ({});
 const settleUndoFromToast = () => {};

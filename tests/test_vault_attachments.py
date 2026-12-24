@@ -97,10 +97,21 @@ def test_a_locked_private_notes_picture_is_not_served(client, session):
     assert reply.json()["detail"] == "Unlock first."
 
 
-def test_a_picture_a_readable_note_also_uses_stays_served(client, session):
+def test_a_picture_a_readable_note_also_uses_is_sealed_until_unlock(client, session):
+    """Intent moved with L-general-784: a picture any private note embeds has
+    its bytes sealed, so a readable note sharing it shows it only while the
+    key is loaded (it was served plain while locked, which left the private
+    note's picture in clear on disk)."""
+    from tessellate.core import vault
+
     url = _sealed_image(client, session, also_plain=True)
     reply = client.get(url)
-    assert reply.status_code == 200
+    assert reply.status_code in (409, 423)
+    assert PNG not in reply.content
+    vault.open_with(session, PASSPHRASE)
+    reply = client.get(url)
+    assert reply.content == PNG
+    vault.close()
 
 
 def test_the_picture_comes_back_once_unlocked(client, session):

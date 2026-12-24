@@ -5,13 +5,11 @@ plan heading lives, as `name | file:line` rows.
 The map exists because the cheapest way to find code in this repository is a
 grep of a table, not a read of a 5,000-line file. The orient skill sends every
 session and agent here first, so a stale map sends them to the wrong line.
-That is why tests/test_codemap_fresh.py regenerates the map and compares it
-with the committed copy: a change that moves a function fails until the map is
-regenerated with `python scripts/codemap.py`.
+So it is built, never committed (docs/CODEMAP.md is ignored by git): the
+session hook, scripts/gate.sh and `python scripts/codemap.py` each write it.
 
 Deterministic on purpose: the only non-repository input is the generation
-date, which the lint reads back from the committed file, so a map generated on
-one day still matches on the next. Stdlib only; every file is read through a
+date. Stdlib only; every file is read through a
 `with` block or `read_text`, and nothing is run in a shell.
 """
 
@@ -19,6 +17,7 @@ from __future__ import annotations
 
 import ast
 import datetime
+import os
 import re
 import sys
 from pathlib import Path
@@ -31,6 +30,7 @@ HTTP_METHODS = frozenset(
 )
 ROUTER_NAMES = frozenset({"router", "app"})
 SCRIPT_SRC = re.compile(r'<script src="/js/([^"?]+)', re.IGNORECASE)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 ID_ATTRIBUTE = re.compile(r'(?<![\w-])id="([^"]*)"')
 FUNCTION_DECLARATION = re.compile(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
 ARROW_CONSTANT = re.compile(r"^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?\(")
@@ -135,7 +135,11 @@ def _frontend_ids(root: Path) -> list[tuple[str, str, int]]:
     pages = [root / "frontend" / "index.html", *sorted((root / "frontend" / "surfaces").glob("*.html"))]
     for path in pages:
         rel = _rel(root, path)
-        for number, line in enumerate(_lines(path.read_bytes().decode("utf-8", errors="replace")), 1):
+        text = path.read_bytes().decode("utf-8", errors="replace")
+        # An id written inside an HTML comment is prose, not an element (index.html:3466 names persona-prompt):
+        # blank the comment's characters but keep its newlines, so the line numbers still match the file.
+        text = HTML_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+        for number, line in enumerate(_lines(text), 1):
             found.extend((match, rel, number) for match in ID_ATTRIBUTE.findall(line))
     return sorted(found)
 
@@ -396,8 +400,11 @@ def build(root: Path, date: str) -> str:
 def main() -> int:
     date = datetime.date.today().isoformat()
     text = build(ROOT, date)
-    with OUT.open("w", encoding="utf-8", newline="\n") as handle:
+    # Written beside and moved into place: the session hook builds it in the background while a reader may be grepping.
+    part = OUT.with_suffix(f".{os.getpid()}.part")
+    with part.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
+    part.replace(OUT)
     print(f"wrote {_rel(ROOT, OUT)} ({len(text.encode('utf-8'))} bytes)")
     return 0
 

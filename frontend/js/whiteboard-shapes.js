@@ -477,23 +477,19 @@ const WB_ZOOM_KEYS = {
   Numpad1: () => wbZoomTo100(),
 };
 
-//: A fit tighter than this is a map you cannot read: the nodes are there, the
-//: words in them are not. Below it, framing the root at 1:1 beats fitting the
-//: whole tree, which is what every map tool does on open.
-const WB_MAP_OPEN_MIN_SCALE = 0.45;
-
-//: **On a phone the floor is the text, not the tree** (blind test 1031, 390px:
-//: a 7-topic template framed at 0.24, so a 17px topic read at 4px, a pill was
-//: 44x11 and the 24px add handle covered it). The owner, 2026-11-09: fit the
-//: whole map down to a minimum readable zoom, and when it is still too big,
-//: centre the root at that zoom. A topic's own text is 17px, so 0.65 reads at
-//: 11px (the floor; 0.72 read at 12px but left a 5-topic map 1 of 5 in view),
-//: and the fit's margin is 16px rather than 64 (the canvas is 372px wide). The
-//: canvas width is the test rather than the pointer: a narrow desktop window
-//: has the same problem.
+//: **A narrow canvas centres the map's root** (blind test 1031, 390px: a fit
+//: framed a 7-topic template at 0.24, so a 17px topic read at 4px). A map now
+//: opens at 1:1 everywhere (owner, 2026-12-21); on a canvas this narrow or less
+//: the root is centred and the margin is 16px rather than 64. The canvas width
+//: is the test rather than the pointer: a narrow desktop window has the same
+//: problem.
 const WB_MAP_PHONE_MAX_WIDTH = 600;
 
-const WB_MAP_PHONE_SCALE = 0.65;
+//: **A phone opens a board at a readable zoom** (L-whiteboard-147: a 390px
+//: screen fitted a 1500px board at 21%, sticky text about 3px). Fit still
+//: wins when it reads; under this floor the board opens at the floor, from
+//: its own top left, and the Fit control stays in the zoom field.
+const WB_BOARD_PHONE_MIN_SCALE = 0.5;
 
 //: **Each board keeps its own view for the session.** Boards and maps share
 //: one d3 camera, so opening a second board used to inherit the first one's
@@ -583,9 +579,7 @@ const WB_OBJECT_RESET_KEYS = ["color", "bg", "border_color", "font_size", "bold"
 //: **The kind to controls table** (WHITEBOARD_PLAN.md decision 2). One row
 //: per thing that can be selected, saying which of the context bar's groups
 //: it shows and which sections of the "..." menu it opens. A new kind of
-//: object gets its controls by adding a row here, not by adding a panel; and
-//: "the bar shows only what applies" is then a property of this table rather
-//: than of forty `classList.toggle` calls spread through a function.
+//: object gets its controls by adding a row here, not by adding a panel.
 //:
 //: The keys are the selection's shape, not the storage kind: a `sketch` is a
 //: drawn line, an arrow or a closed shape and those take different controls,
@@ -594,23 +588,25 @@ const WB_OBJECT_RESET_KEYS = ["color", "bg", "border_color", "font_size", "bold"
 const WB_CONTEXT_CONTROLS = {
   // Nothing selected, a drawing tool held: what the next stroke will use.
   tool: { bar: ["tool"], more: ["more-style"] },
-  line: { bar: ["ink", "caps", "stroke", "order"], more: ["more-link", "more-style"] },
-  shape: { bar: ["ink", "stroke", "fill", "order"], more: ["more-link", "more-shape", "more-style"] },
-  link: { bar: ["ink", "route", "caps", "stroke"], more: ["more-style"] },
-  text: { bar: ["ink", "text", "order"], more: ["more-link", "more-style", "more-card"] },
-  image: { bar: ["order"], more: ["more-link", "more-style"] },
-  // A note card: its look comes from the note, so what it offers is where it
-  // sits and what it can become.
-  note: { bar: ["order"], more: ["more-mindmap", "more-notes"] },
-  multi: { bar: ["arrange", "order"], more: ["more-tidy", "more-notes"] },
+  line: { bar: ["ink", "caps", "capsize", "stroke"], more: ["more-link", "more-order", "more-style"] },
+  shape: { bar: ["ink", "stroke", "fill"], more: ["more-link", "more-order", "more-shape", "more-style"] },
+  link: { bar: ["ink", "route", "caps", "capsize", "stroke"], more: ["more-style"] },
+  text: { bar: ["ink", "text"], more: ["more-link", "more-order", "more-style", "more-card"] },
+  // `acts`: what the item is selected for, in words (command ids; `wbFillActs`).
+  image: { bar: ["acts"], acts: ["image-crop", "image-replace"], more: ["more-link", "more-order", "more-style"] },
+  table: { bar: ["acts"], acts: ["table-add-row", "table-add-column"], more: ["more-link", "more-order", "more-style"] },
+  frame: { bar: ["acts"], acts: ["frame-rename", "fit-frame", "export-frame"], more: [] },
+  reference: { bar: ["acts"], acts: ["open-source"], more: ["more-link", "more-order"] },
+  // A note card's look comes from the note.
+  note: { bar: ["acts"], acts: ["open-source"], more: ["more-order", "more-mindmap", "more-notes"] },
+  multi: { bar: ["arrange"], more: ["more-order", "more-tidy", "more-notes"] },
   //: Several topics on a map (INBOX 617, `wbMapMultiTopics`): the map's own
   //: verbs, never the board's arrange and order, which fight the layout.
   mapmulti: { bar: ["mapmulti"], more: [] },
 };
 
-//: Every group and menu section the table can name, so hiding "everything
-//: else" never has to list them.
-const WB_CONTEXT_GROUPS = ["tool", "ink", "route", "caps", "stroke", "fill", "paper", "text", "arrange", "order", "mapmulti"];
+//: Every group the table can name, so hiding "everything else" lists none.
+const WB_CONTEXT_GROUPS = ["acts", "tool", "ink", "route", "caps", "capsize", "stroke", "fill", "paper", "text", "arrange", "mapmulti"];
 
 //: **After Enter names a card, letters name it again** (audit 2026-10-05,
 //: UX-06). The editor's Enter left the card selected and the next word typed
@@ -621,7 +617,7 @@ const WB_CONTEXT_GROUPS = ["tool", "ink", "route", "caps", "stroke", "fill", "pa
 //: still a tool key. The focus is left where it was, not moved to the
 //: canvas as a map's is (decision 27): a focused board canvas reads Tab as
 //: "walk the items" (`wbWalkItems`), which would take the branch key away.
-const wbAddGate = { cardRetypeId: null, renderHold: null, barDeferred: false, barDeferredQueued: false, panBarHold: null, panBarTimer: 0 };
+const wbAddGate = { cardRetypeId: null, picking: false, renderHold: null, barDeferred: false, barDeferredQueued: false, panBarHold: null, panBarTimer: 0 };
 
 //: **A finger carries nothing until it has travelled, and a second finger
 //: carries nothing at all** (INBOX 888, the owner: "I tried pinching to zoom
@@ -741,3 +737,64 @@ const WB_KIND_INFO = {
 
 // whiteboard-frames.js: whiteboard-frames.js: frames: create, fit, turn, title, draw (decision 14). (moved out, L286).
 const WB_PLACE_MIN = { text: { w: 60, h: 32 }, sticky: { w: 80, h: 60 }, frame: { w: 120, h: 80 } };
+//: A path as straight pieces with cubics and arcs sampled, for where a link meets an outline (L-whiteboard-1906); it hangs off `wbRoundedPathD`, the path reader this file already exports, so it adds no global.
+wbRoundedPathD.flat = function (d) {
+  const tokens = (d || "").match(/[MLCHVAZmlchvaz]|-?\d*\.?\d+(?:[eE]-?\d+)?/g);
+  if (!tokens) return [];
+  const segs = [];
+  let i = 0, px = 0, py = 0, sx = 0, sy = 0, cmd = "";
+  const num = () => parseFloat(tokens[i++]);
+  const lineTo = (x, y) => { segs.push([px, py, x, y]); px = x; py = y; };
+  const cubic = (x1, y1, x2, y2, x, y) => {
+    const x0 = px, y0 = py;
+    for (let k = 1; k <= 12; k++) {
+      const t = k / 12, u = 1 - t;
+      lineTo(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y);
+    }
+  };
+  const arc = (rx, ry, rot, large, sweep, x, y) => { // SVG endpoint arc (F.6.5) turned into a centre, sampled
+    rx = Math.abs(rx); ry = Math.abs(ry);
+    if (!rx || !ry || (x === px && y === py)) { lineTo(x, y); return; }
+    const phi = (rot * Math.PI) / 180, cp = Math.cos(phi), sp = Math.sin(phi);
+    const dx = (px - x) / 2, dy = (py - y) / 2;
+    const x1 = cp * dx + sp * dy, y1 = -sp * dx + cp * dy;
+    const lam = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry);
+    if (lam > 1) { rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
+    const sq = Math.max(0, (rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1));
+    const k0 = (large === sweep ? -1 : 1) * Math.sqrt(sq);
+    const cx1 = (k0 * rx * y1) / ry, cy1 = (-k0 * ry * x1) / rx;
+    const cx = cp * cx1 - sp * cy1 + (px + x) / 2, cy = sp * cx1 + cp * cy1 + (py + y) / 2;
+    const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    const t1 = ang(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
+    let dt = ang((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
+    if (!sweep && dt > 0) dt -= 2 * Math.PI;
+    if (sweep && dt < 0) dt += 2 * Math.PI;
+    const n = Math.max(6, Math.ceil(Math.abs(dt) / (Math.PI / 12)));
+    for (let k = 1; k <= n; k++) {
+      const t = t1 + (dt * k) / n;
+      lineTo(cp * rx * Math.cos(t) - sp * ry * Math.sin(t) + cx, sp * rx * Math.cos(t) + cp * ry * Math.sin(t) + cy);
+    }
+    px = x; py = y;
+  };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    if (i >= tokens.length && cmd !== "Z" && cmd !== "z") break;
+    switch (cmd) {
+      case "M": px = num(); py = num(); sx = px; sy = py; cmd = "L"; break;
+      case "m": px += num(); py += num(); sx = px; sy = py; cmd = "l"; break;
+      case "L": lineTo(num(), num()); break;
+      case "l": { const x = px + num(); lineTo(x, py + num()); break; }
+      case "H": lineTo(num(), py); break;
+      case "h": lineTo(px + num(), py); break;
+      case "V": lineTo(px, num()); break;
+      case "v": lineTo(px, py + num()); break;
+      case "C": { const a = num(), b = num(), c = num(), e = num(), x = num(); cubic(a, b, c, e, x, num()); break; }
+      case "c": { const a = px + num(), b = py + num(), c = px + num(), e = py + num(), x = px + num(); cubic(a, b, c, e, x, py + num()); break; }
+      case "A": { const rx = num(), ry = num(), rot = num(), lg = num(), sw = num(), x = num(); arc(rx, ry, rot, lg, sw, x, num()); break; }
+      case "a": { const rx = num(), ry = num(), rot = num(), lg = num(), sw = num(), x = px + num(); arc(rx, ry, rot, lg, sw, x, py + num()); break; }
+      case "Z": case "z": lineTo(sx, sy); cmd = ""; break;
+      default: i += 1;
+    }
+  }
+  return segs;
+};

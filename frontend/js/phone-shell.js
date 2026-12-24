@@ -34,12 +34,7 @@ const EMBLEM_COLOURS = { stops: ["#5b7cff", "#4f6df5", "#a927d8"], pearl: "#c9b8
 
 //: A colour's [hue, saturation, lightness]; #rgb or #rrggbb, else indigo's.
 function emblemHsl(colour) {
-  const c = String(colour || "").trim();
-  const short = /^#([0-9a-f]{3})$/i.exec(c);
-  const long = /^#([0-9a-f]{6})/i.exec(c);
-  if (!short && !long) return emblemHsl("#4664f0");
-  const hex = short ? short[1].replace(/./g, (d) => d + d) : long[1];
-  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const [r, g, b] = (hexRgb(String(colour || "").trim().slice(0, 7)) || hexRgb("#4664f0")).map((v) => v / 255);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const d = max - min;
@@ -73,6 +68,8 @@ const emblemState = {
   lazyObserver: null,
   pearlIds: 0,
   busy: false,
+  //: One object per named slot, so `emblemArrived` outlives a rebuilt holder.
+  places: {},
 };
 const emblemArrived = new WeakSet();
 
@@ -83,10 +80,10 @@ const emblemArrived = new WeakSet();
 //: script (`scratchpad/ui-sweeps/emblemcost.js`). `arrive` plays the
 //: landing, `still` draws the final frame, `head` (a reply head) skips the
 //: lift.
-function emblemArt(size, { arrive = false, still = false, head = false } = {}) {
+function emblemArt(size, { arrive = false, still = false, head = false, brand = false } = {}) {
   //: The accent worn, which a look's palette sets too; `--accent` before
   //: settings.js runs (test_emblem_boot.py).
-  const accentHex = typeof currentAccentHex === "function"
+  const accentHex = brand ? "#4664f0" : typeof currentAccentHex === "function"
     ? currentAccentHex()
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
@@ -120,7 +117,7 @@ function emblemArt(size, { arrive = false, still = false, head = false } = {}) {
 //: Called where either changes.
 
 function syncEmblemBusy() {
-  const busy = Boolean(chatController) || (typeof agentRuns !== "undefined" && agentRuns.some((run) => run.state === "running"));
+  const busy = Boolean(chatController) || chatQueue.live.size > 0 || (typeof agentRuns !== "undefined" && agentRuns.some((run) => run.state === "running"));
   if (busy === emblemState.busy) return;
   emblemState.busy = busy;
   for (const art of document.querySelectorAll(".emblem-art:not(.is-head)")) emblemSetBusy(art, busy);
@@ -175,13 +172,17 @@ function renderEmblem(holder, size = 34, { animate = false } = {}) {
   if (!holder) return;
   releaseDetachedEmblems();
   releaseEmblem(holder);
-  //: **It settles in once per holder, when first shown**: a colour change
-  //: redraws every emblem and must not replay it.
-  const arrive = animate && !emblemArrived.has(holder);
-  const art = emblemArt(size, { arrive, still: !animate });
+  //: **It settles in once per place, when first shown**: a colour change
+  //: redraws every emblem and must not replay it, and a new chat builds its
+  //: welcome again, so the place is the holder's id where it has one.
+  const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
+  //: The lock screen's is the mark the opening has shown since the splash: its own colours, no second entrance.
+  const opening = holder.id === "lock-emblem";
+  const arrive = animate && !opening && !emblemArrived.has(place);
+  const art = emblemArt(size, { arrive, still: !animate, brand: opening });
   holder.appendChild(art);
   if (arrive) {
-    emblemArrived.add(holder);
+    emblemArrived.add(place);
     //: Off once landed: a CSS animation restarts on every reshow.
     art.addEventListener("animationend", (event) => {
       if (event.animationName === "emblem-arrive") art.classList.remove("is-arriving");
@@ -202,20 +203,11 @@ const EMBLEM_SLOTS = [
   // emblem is the dashboard's hero, and a small animated marker on the tabs
   // where the AI is doing something, asked for as "kinda like an ai symbol".
   ["ai-mark", 24, true],
-  ["lock-emblem", 76, true],
-  ["onboarding-emblem", 64, true],
+  ["lock-emblem", 64, true],
   ["chat-empty-emblem", 52, true],
   ["graph-empty-emblem", 52, true],
-  ["about-emblem", 96, true],
+  ["about-emblem", 64, true],
 ];
-
-//: The About page's emblem is in its own pane (L675), built on first open and parked on close, which
-//: releases its art: drawn at each open of About (`OPEN_REFRESH`) when the holder has none. On the
-//: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
-function drawAboutEmblem() {
-  const holder = document.getElementById("about-emblem");
-  if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
-}
 
 function renderBrandLogo() {
   //: Until the page has loaded the calls become one, after it: drawing needs
@@ -410,7 +402,7 @@ function tabPageScroller(tab) {
   if (!page?.getClientRects().length) return null;
   //: The size test first: a hidden or short box fails it without a style lookup.
   const scrolls = (el) => el.scrollHeight > el.clientHeight + 1 &&
-    /(auto|scroll)/.test(getComputedStyle(el).overflowY);
+    nearestScrollParent.scrolls(el);
   let target = page;
   if (!scrolls(page)) {
     //: The page's biggest scrolling region: a tab whose own box does not
@@ -507,22 +499,29 @@ new MutationObserver((_, seen) => {
   tabFromTop();
 }).observe(document.body, { childList: true });
 new MutationObserver(() => {
+  document.dispatchEvent(new Event("lockscreen")); // shown or gone, for whoever would watch it too (held-files.js)
   if ($("lock-overlay").classList.contains("hidden")) tabFromTop();
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
 $("skip-link").addEventListener("click", (e) => {
   e.preventDefault();
-  $(`tab-${prefs.get("activeTab", null) || "notes"}`).focus();
+  // A surface opened from a menu (Settings, boards) has no tab panel of its own.
+  ($(`tab-${prefs.get("activeTab", null) || "notes"}`) || $("tab-notes")).focus();
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
-onSurface("notes", () => {
-  $("skip-to-list").addEventListener("click", (e) => {
-    e.preventDefault();
-    const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
-    const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
-    const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
-    (first || page?.querySelector("[role=tabpanel], h1, h2") || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
-  });
+function focusPageList(how) {
+  const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
+  const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  //: An open dialog holds the page still, so the focus stays in it.
+  const dialog = how && [...document.querySelectorAll('[aria-modal="true"]:not(.hidden, .hidden *)')].findLast((el) => el.checkVisibility());
+  if (dialog) return void dialog.querySelector("button, input, [tabindex]")?.focus(how);
+  const first = [...rows].find((el) => el.tabIndex >= 0 && !el.closest("#sidebar") && el.checkVisibility?.() !== false);
+  //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.(how);
+}
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  focusPageList();
 });
 initSelectionPopup();
 onSurface("notes", initEntryListKeyboardNav);
@@ -763,9 +762,11 @@ function initPhoneHeaderMore() {
       },
       { label: "ph:gear Settings", title: "Settings", run: () => openSettingsModal(), group: "app" },
       { label: "ph:lock Lock", title: "Lock the app", run: () => lockNow(), group: "app" },
+      { label: "ph:moon-stars Start screensaver", title: "Start the screensaver", run: () => screensaverDo("start"), group: "app" },
       {
         label: "ph:power Quit Tessellate",
-        title: "Quit Tessellate: stops the app and its server",
+        title: "Quit Tessellate and its server",
+        description: "Quit Tessellate: stops the app and its server",
         run: () => quitApp(),
         danger: true,
         group: "app",
@@ -828,7 +829,7 @@ watchStatusBarIdle();
 // the space switcher, where a phone keeps its back chevron (the HIG's
 // navigation-bar order); the AI dot sits before the bell, since both say
 // what the app is doing rather than go anywhere.
-const PHONE_STATUS = "(max-width: 599.98px)";
+const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
 
 function dockPhoneStatus(phone) {
   const bar = $("top-bar");
@@ -934,19 +935,31 @@ onSurface("chat", mountPhoneSidebarOpeners);
 onSurface("documents", mountPhoneSidebarOpeners);
 onSurface("library", mountPhoneSidebarOpeners);
 
-//: Choosing a category on a phone closes the drawer, so the filtered list it
-//: chose is what shows; the row's ⋯ stops its own click before this.
-onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", () => {
-    const aside = $("sidebar");
-    if (!window.matchMedia(PHONE_TABS).matches || !aside?.classList.contains("sidebar-sheet-open")) return;
-    setSidebarSheet(aside, false);
-    aside.querySelector(".sidebar-collapse-toggle")?.setAttribute("aria-expanded", "false");
-    const opener = document.querySelector('.phone-sidebar-opener[aria-controls="sidebar"]');
-    opener?.setAttribute("aria-expanded", "false");
-    opener?.focus();
-  });
-});
+//: Choosing a category or a chat on a phone closes the drawer, so what it chose is what shows; a row's ⋯ stops
+//: its own click before this. Chat's + too: it left Conversations over the new chat (chatpass blind test, 390).
+//: `pick` says whether a click chose something (a chat row's ⋯, fork mark or folder head does not, nor the Notes rows that
+//: only show more rows: Tags and the empty categories).
+//: A property of the mount, not a function of its own (no new global); the ids it is handed are the surface's, read at click time.
+mountPhoneSidebarOpeners.closeOnChoose = (asideId, ids, pick = (at) => !at.closest('[data-row="tags"], .category-empty-toggle')) => {
+  for (const id of ids) {
+    $(id)?.addEventListener("click", (event) => {
+      if (!pick(event.target)) return;
+      const aside = $(asideId);
+      if (!window.matchMedia(PHONE_TABS).matches || !aside?.classList.contains("sidebar-sheet-open")) return;
+      setSidebarSheet(aside, false);
+      aside.querySelector(".sidebar-collapse-toggle")?.setAttribute("aria-expanded", "false");
+      const opener = document.querySelector(`.phone-sidebar-opener[aria-controls="${asideId}"]`);
+      opener?.setAttribute("aria-expanded", "false");
+      if (asideId === "sidebar") opener?.focus();
+    });
+  }
+};
+onSurface("notes", () => mountPhoneSidebarOpeners.closeOnChoose("sidebar", ["category-list"]));
+onSurface("chat", () =>
+  mountPhoneSidebarOpeners.closeOnChoose("chat-sidebar", ["conversation-list", "chat-new"], (el) =>
+    el instanceof Element && (el.closest("#chat-new") || (el.closest("li[data-conv-id]") && !el.closest(".entry-actions, .conv-fork-mark"))),
+  ),
+);
 
 // --- the note page: a note opened on a phone is a page, not a longer card ----
 // UI_MODERNISATION_PLAN Phase 11 item 2: "the note view as a page with a
@@ -964,6 +977,7 @@ let notePageOpenId = null;
 let notePageClose = null;
 
 function closeNotePageIfGone() {
+  window.openBeside?.sync?.();
   if (notePageOpenId === null || !notePageClose) return;
   if (!allEntries.some((e) => e.id === notePageOpenId)) notePageClose();
 }
@@ -979,57 +993,41 @@ function closeNotePageIfGone() {
 // it is already the app's `.modal-overlay` + `.card.modal-card` dialog; this
 // changes its size and where its actions sit, nothing else.
 //
-// Measured at 390x844 before: a 342x776 card inset 24px from each edge with a
-// 14px rounded top, so a page you were reading had a window's worth of scrim
-// around it; the Regions checkbox label 36px tall, a zoom segment button 35px
-// wide, the two rail tabs 13x25 and the find box 343x20. And the panes are a
-// grid of two columns below 1100 with three children in it, so the reading
-// pane fell into an implicit second row at 0px wide: on a phone the
-// transcription had no width at all, and at 1024 the hidden rail's column
-// still took 593px while the page was squeezed into the 320px column beside
-// it. The column half is fixed in 07-whiteboard-misc.css's 1100 band, where
-// it was wrong at every width, not only this one.
+// Measured at 390x844 before: a 342x776 card inset 24px from each edge, with
+// controls down to 13x25. The panes (the picture over the text) are laid out
+// by ocr-lazy.css's phone block.
 //
 // The actions move rather than being redrawn, the way `openNotePage` moves a
 // row's own actions: same buttons, same ids, same handlers, and the code that
-// shows and hides them (`ocrSyncDeleteButton`, the describe button's own
-// rules) finds them exactly where it did.
+// shows, orders and fills them (`ocrStageRead`) finds them where they stand.
 const OCR_PHONE_BAR_ID = "ocr-phone-bar";
 
 function ocrPhonePage(phone) {
   const overlay = $("ocr-workspace");
   const card = overlay?.querySelector(".ocr-card");
-  const foot = overlay?.querySelector(".ocr-regions-foot");
   const close = $("ocr-close");
-  if (!overlay || !card || !foot || !close) return;
+  if (!card || !close) return;
   overlay.classList.toggle("sheet-overlay", phone);
   card.classList.toggle("sheet-card", phone);
   card.classList.toggle("sheet-card-page", phone);
-  let bar = $(OCR_PHONE_BAR_ID);
-  if (phone) {
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = OCR_PHONE_BAR_ID;
-      bar.className = "thumb-bar ocr-phone-bar";
-      bar.setAttribute("role", "toolbar");
-      bar.setAttribute("aria-label", "What was read");
-      card.appendChild(bar);
-    }
-    while (foot.firstChild) bar.appendChild(foot.firstChild);
-    // The way out of a page is Back, not an X: an X says "this was over what
-    // you were doing", and on a phone the reader is the screen.
-    setLabel(close, "ph:arrow-left");
-    close.setAttribute("aria-label", "Back");
-    close.title = "Back (Escape)";
-  } else {
-    if (bar) {
-      while (bar.firstChild) foot.appendChild(bar.firstChild);
-      bar.remove();
-    }
-    setLabel(close, "ph:x");
-    close.setAttribute("aria-label", "Close");
-    close.title = "Close";
+  const bar = $(OCR_PHONE_BAR_ID);
+  if (phone && !bar) {
+    const made = document.createElement("div");
+    made.id = OCR_PHONE_BAR_ID;
+    made.className = "thumb-bar ocr-phone-bar";
+    made.setAttribute("role", "toolbar");
+    made.setAttribute("aria-label", "This page");
+    card.appendChild(made);
   }
+  //: Back in the tool row before the bar goes, or they would go with it.
+  if (!phone && bar) $("ocr-dock").querySelector(".dock-actions").append(...bar.childNodes);
+  if (!phone) bar?.remove();
+  ocrArrangeActions();
+  // The way out of a page is Back, not an X: an X says "this was over what
+  // you were doing", and on a phone the reader is the screen.
+  setLabel(close, phone ? "ph:arrow-left" : "ph:x");
+  close.setAttribute("aria-label", phone ? "Back" : "Close");
+  close.title = phone ? "Back (Escape)" : "Close (Esc)";
 }
 
 function initOcrPhonePage() {
@@ -1054,6 +1052,15 @@ const PHONE_SHEET_DIALOGS = ["extract-panel", "history-overlay", "connections-ov
 //: Also called by `surfaceBuild` (settings-body.js): the meeting dialog's card
 //: arrives after boot, so the boot pass found nothing to stamp.
 function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
+  //: Safari ignores `reading-flow` (07-whiteboard-misc.css), so VoiceOver read a phone's dock as written: its actions
+  //: are drawn beside the title, so they are moved before the search there, and back after (L-ui-modernisation-3258).
+  for (const dock of document.querySelectorAll('.dock:not([data-dock-name="dashboard"])')) {
+    const actions = dock.querySelector(":scope > .dock-actions");
+    const find = dock.querySelector(":scope > .dock-find");
+    if (!actions || !find) continue;
+    if (phone) find.before(actions);
+    else if (actions.nextElementSibling === find) dock.append(actions);
+  }
   for (const id of PHONE_SHEET_DIALOGS) {
     const overlay = $(id);
     overlay?.classList.toggle("sheet-overlay", phone);
@@ -1064,101 +1071,26 @@ function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
 phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
 window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
 
-// --- the chat composer on a phone: attachments and mode in one row -----------
-// UI_MODERNISATION_PLAN Phase 11 item 3, "the composer above the keyboard
-// with the attachments and mode in one row". Measured at 390: the composer
-// row held the note picker, the image button, the box, the microphone and
-// Send, and with the row forced onto one line the box got 78px and grew to
-// 152px tall (autogrow wrapping its own placeholder), the trap the 820 band
-// in 04-chat-dock-appearance.css records. Two of the five are attachments,
-// which is what the strip under the box is for: below 600 they move there,
-// beside the mode segment, and the box keeps the row with the two buttons
-// that act on the message. Same elements, same handlers; back above 600.
-function dockChatAttachments(toStrip) {
-  const strip = document.querySelector(".chat-dock-controls");
-  const composer = document.querySelector(".chat-composer");
-  const mode = strip?.querySelector(":scope > .chat-tool-group-mode");
-  if (!strip || !composer || !mode) return;
-  const movers = [composer.querySelector(":scope > .note-picker"), composer.querySelector(":scope > #attach-image")]
-    .filter(Boolean);
-  const parked = [...strip.querySelectorAll(":scope > [data-composer-home]")];
-  //: The placeholder gives too: "Ask your notebook anything..." wraps to two
-  //: lines in the 182px the box has beside its two buttons, and autogrow
-  //: sizes the box to its placeholder (measured: 59px tall, empty). Five
-  //: words become two on the phone and come back with the width.
-  const box = composer.querySelector(":scope > #chat-input");
-  if (box) {
-    if (toStrip && !box.dataset.placeholderHome) {
-      box.dataset.placeholderHome = box.placeholder;
-      box.placeholder = "Ask anything";
-    } else if (!toStrip && box.dataset.placeholderHome) {
-      box.placeholder = box.dataset.placeholderHome;
-      delete box.dataset.placeholderHome;
-    }
-    autoGrow(box);
-  }
-  if (toStrip) {
-    if (!movers.length) return;
-    let group = strip.querySelector(":scope > .chat-tool-group-attach");
-    if (!group) {
-      group = document.createElement("span");
-      group.className = "chat-tool-group chat-tool-group-attach";
-      mode.after(group);
-    }
-    for (const el of movers) {
-      el.dataset.composerHome = "1";
-      group.appendChild(el);
-    }
-  } else {
-    const group = strip.querySelector(":scope > .chat-tool-group-attach");
-    const home = composer.querySelector(":scope > #chat-input");
-    for (const el of group ? [...group.children] : parked) {
-      delete el.dataset.composerHome;
-      home ? home.before(el) : composer.prepend(el);
-    }
-    group?.remove();
-  }
-}
-
-// **The strip under the box is one row that fits** (INBOX 392). Measured at
-// 390 after the attachments joined it: 767px of controls in a 312px strip
-// that scrolled sideways, the model picker cut at the strip's edge
-// ("Inherited: llam"), and the skills, web search and plan toggles off
-// screen to the right with nothing saying they were there. What a phone
-// sends a message with is the mode and an attachment; which model answers,
-// and what Atlas may use, are settings of the conversation, and the gear
-// beside them already opens "How it answers". So below 600 those three
-// groups move into that panel (a sheet at that width, `openChatDockMore`)
-// and the strip is the mode, the two attachments and the gear, 298px in
-// 312. Moved with a marker each, back above 600, the same elements and
-// handlers; the header's subline still names the model at a glance.
+// **The row under the box is one row that fits** (INBOX 392). Measured at 390
+// with every tool in it: 767px of controls in a 312px strip that scrolled
+// sideways, with nothing saying what was off screen. What a phone sends a
+// message with is an attachment and the mode; what Atlas may use and who
+// answers are settings of the conversation, and the gear beside them already
+// opens "How it answers". So below 600 those groups move into that panel (a
+// sheet at that width, `openChatDockMore`), beside the model that lives there
+// at every width. Moved with a marker each, back above 600, the same elements
+// and handlers.
 function dockChatTools(phone) {
   const panel = $("chat-dock-more-panel");
   if (!panel) return;
-  // The picker's shell when `enhanceSelect` has built it, the bare select
-  // when it has not yet (it runs from a MutationObserver, and wraps the
-  // select wherever it then is). Either way, what goes back is the shell.
-  const model = $("chat-feature-model");
-  const movers = [
-    model?.closest(".select-shell") || model,
-    $("chat-skills"),
-    $("web-search-toggle")?.closest(".chat-tool-group"),
-    //: The persona and length pill: at 390 the strip had 20px to spare and the pill wants 44 at least.
-    $("chat-voice-slot"),
-  ];
+  const movers = [$("chat-voice-slot"), $("web-search-toggle")?.closest(".chat-tool-group")];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
-    // A labelled row for the persona and length pill and one for the model,
-    // and one wrapping row for the toggles.
+    // A labelled row for the persona and length pill, and one wrapping row
+    // for the toggles.
     if (!group) {
       group = document.createElement("div");
       group.className = "chat-dock-more-tools";
-      const modelRow = document.createElement("div");
-      modelRow.className = "chat-dock-more-row chat-dock-more-model";
-      const word = document.createElement("span");
-      word.className = "muted";
-      word.textContent = "Model";
-      modelRow.appendChild(word);
       const toggles = document.createElement("div");
       toggles.className = "chat-dock-more-toggles";
       const voiceRow = document.createElement("div");
@@ -1167,15 +1099,10 @@ function dockChatTools(phone) {
       voiceWord.className = "muted";
       voiceWord.textContent = "Answers";
       voiceRow.appendChild(voiceWord);
-      group.append(voiceRow, modelRow, toggles);
+      group.append(toggles, voiceRow);
       panel.prepend(group);
     }
-    const homes = [
-      group.querySelector(".chat-dock-more-model"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-voice"),
-    ];
+    const [toggles, voice] = group.children;
     movers.forEach((el, index) => {
       if (!el || panel.contains(el)) return;
       const slot = document.createElement("span");
@@ -1183,27 +1110,24 @@ function dockChatTools(phone) {
       slot.hidden = true;
       el.replaceWith(slot);
       el._chatToolHome = slot;
-      homes[index].appendChild(el);
+      (index ? toggles : voice).appendChild(el);
     });
   } else {
-    for (const el of [model, ...movers]) {
+    for (const el of movers) {
       if (!el?._chatToolHome) continue;
-      const slot = el._chatToolHome;
+      el._chatToolHome.replaceWith(el);
       delete el._chatToolHome;
-      slot.replaceWith(el.parentElement?.classList.contains("select-shell") ? el.parentElement : el);
     }
     group?.remove();
   }
 }
 
+//: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
+//: box instead of under it: the thread had 134 of 450px.
 function initPhoneChatRow() {
-  const query = window.matchMedia(PHONE_TABS);
-  dockChatAttachments(query.matches);
+  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
   dockChatTools(query.matches);
-  query.addEventListener("change", (event) => {
-    dockChatAttachments(event.matches);
-    dockChatTools(event.matches);
-  });
+  query.addEventListener("change", (event) => dockChatTools(event.matches));
 }
 
 onSurface("chat", initPhoneChatRow);
@@ -1259,7 +1183,7 @@ function sheetOverOpener(overlay, returnFocus) {
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
-  overlay.dataset.sheet = name || "";
+  overlay.dataset.sheet = name || ""; if (name && !document.getElementById(`sheet-${name}`)) overlay.id = `sheet-${name}`; // the opener's aria-controls (L-general-655)
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-label", label);
   //: **Modeless above 600** (`modal: false`, the Guide; guideia): no scrim,
@@ -1307,7 +1231,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   if (sub) {
     const subLine = document.createElement("p");
     subLine.className = "muted sheet-sub";
-    subLine.textContent = sub;
+    subLine.append(sub); // words, or a node holding links
     card.appendChild(subLine);
   }
 
@@ -1342,20 +1266,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   //: the Escape that is meant to close this. The same shape `confirmDialog`
   //: uses, for the same reason.
   const onKey = (event) => {
-    //: Arrows, Home and End walk a sheet's rows (WCAG 2.1.1).
-    const rowKeys = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" };
-    if (event.key in rowKeys && event.target?.closest?.(".sheet-row") && card.contains(event.target)) {
-      const rows = [...card.querySelectorAll(".sheet-row")].filter((r) => !r.disabled && r.offsetParent);
-      const at = rows.indexOf(event.target.closest(".sheet-row"));
-      const step = rowKeys[event.key];
-      const next = step === "first" ? 0 : step === "last" ? rows.length - 1 : Math.min(Math.max(at + step, 0), rows.length - 1);
-      if (rows[next]) {
-        event.preventDefault();
-        event.stopPropagation();
-        rows[next].focus();
-      }
-      return;
-    }
+    if (openSheet.walkRows(event, card)) return;
     if (event.key !== "Escape") return;
     //: A modeless sheet leaves an Escape pressed in the app to the app.
     if (modeless && !card.contains(document.activeElement)) return;
@@ -1363,7 +1274,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: sheet over the note page, INBOX 392), and every sheet's listener is
     //: on the document, so one Escape closed both. Only the topmost answers.
     const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)");
-    if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
     //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).
     //: Not the menu this sheet *is* (`openKebabSheet` moves a ⋯ menu in,
@@ -1372,7 +1283,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: Settings included (measured at 390 on Settings, Packages: the sheet
     //: stayed up and the Settings window closed, INBOX 595's sweep).
     const menus = document.querySelectorAll(".action-menu:not(.hidden)");
-    if ([...menus].some((menu) => !card.contains(menu))) return;
+    if ([...menus].some((menu) => !card.contains(menu) || menu.closest(".menu-wrap"))) return;
     //: A math field in LaTeX mode takes its own Escape, back to the formula (maths1527: the sheet closed first).
     const field = document.activeElement?.closest?.("math-field");
     if (field && card.contains(field) && field.mode === "latex") return;
@@ -1392,6 +1303,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   //: A stray press on the scrim does not throw away work the sheet holds (`hasWork`); Escape and the X still close it.
   wireBackdropClose(overlay, () => hasWork?.() || close());
   document.addEventListener("keydown", onKey, true);
+  window.uiSettlingUntil = performance.now() + 400; // arriving: the companion's looks wait it out, as they do a tab's and Settings'
   document.body.appendChild(overlay);
   //: A '?' a sheet builds is wired here, once, for every sheet: the
   //: boot-time pass over the page ran before it existed, and the Suggestions
@@ -1431,14 +1343,14 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
       for (const target of [
         field,
-        card.querySelector('.sheet-row[aria-current="true"]'),
-        card.querySelector(".sheet-row"),
+        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"), card.querySelector('[role="treeitem"][tabindex="0"]'), // a tree's roving stop (L-chat-1654)
+        //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
+        card.querySelector('.menu-item[aria-checked="true"]'), card.querySelector(".menu-item"),
         card.querySelector("button, [href]"),
         card,
       ]) {
-        if (!target) continue;
-        target.focus?.();
-        if (document.activeElement === target) break;
+        target?.focus?.();
+        if (target && document.activeElement === target) break;
       }
     }
     //: Again once focus has settled the card (a movable panel adopts it and it
@@ -1452,6 +1364,20 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   toastRefit.observe(card);
   return close;
 }
+//: Arrows, Home and End walk a sheet's rows (WCAG 2.1.1). Says whether the key was one of them.
+openSheet.walkRows = (event, card) => {
+  const step = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[event.key];
+  const from = event.target?.closest?.(".sheet-row");
+  if (!step || !from || !card.contains(from)) return false;
+  const rows = [...card.querySelectorAll(".sheet-row")].filter((r) => !r.disabled && r.offsetParent);
+  const next = rows[Math.min(Math.max(rows.indexOf(from) + step, 0), rows.length - 1)];
+  if (next) {
+    event.preventDefault();
+    event.stopPropagation();
+    next.focus();
+  }
+  return true;
+};
 
 //: A form, picker or setting popup is a sheet (WORLD_CLASS_PLAN 27.2; L-world-class-131): its
 //: markup stays a `<sheet-host>` in the page, and `showModal()` lifts it into `openSheet`, so the
@@ -1497,21 +1423,18 @@ customElements.define("sheet-host", class extends HTMLElement {
   }
 });
 
-// --- More: the three tabs the phone's five-item bar does not show -------------
-// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314 for which three. The
-// bar's four are Dashboard, Notes, Chat and Library, Simple mode's four, and
-// these are the rest, ordered as the tab strip orders them. The sheet itself
-// is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`): boot keeps the
-// list, which `syncPhoneMoreButton` reads on every tab change.
-const PHONE_MORE_TABS = ["graph", "timeline", "reminders"];
+// --- More: the tabs the phone's five-item bar does not show -----------------
+// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314. The bar holds the
+// first four tabs in the person's order and More the rest (tab-order.js). The
+// sheet itself is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`).
 
 $("phone-more-btn")?.addEventListener("click", () => openPhoneMoreSheet());
 
 //: The status bar's run count, for More: running runs, else every run this
 //: session, the same number `renderActivityStatusItem` paints.
 function phoneMoreRunCount() {
-  if (typeof agentRuns === "undefined" || !agentRuns.length) return 0;
-  return agentRuns.filter((run) => run.state === "running").length || agentRuns.length;
+  const asked = typeof agentRuns === "undefined" ? [] : agentRuns.filter((run) => !run.quiet);
+  return asked.filter((run) => run.state === "running").length || asked.length;
 }
 
 //: **The agent's runs, folded into More on a phone** (INBOX 430). The status
@@ -1556,7 +1479,7 @@ function phoneMoreDueCount() {
 function syncPhoneMoreButton(activeTabName) {
   const more = $("phone-more-btn");
   if (!more) return;
-  const behindMore = PHONE_MORE_TABS.includes(activeTabName);
+  const behindMore = tabBarOrder.behind().includes(activeTabName);
   more.classList.toggle("active", behindMore);
   //: `aria-current`, not `aria-selected`: this is a button that opens a sheet,
   //: not a tab in the tablist, and the two must not be confused by anything
@@ -1588,9 +1511,8 @@ function syncPhoneMoreButton(activeTabName) {
 // keyboard, so what is tested here is that the property is written, that it
 // is 0 with no keyboard, and that the two docks read it. The behaviour with
 // a real keyboard on a real phone is reasoned, not observed.
-// `scratchpad/ui-sweeps/kbinset.js` stubs the visual viewport (height and
-// offsetTop, three pan states) and measures the composer's bottom against the
-// visible bottom.
+// `scratchpad/ui-sweeps/iphone1011.js` stubs the visual viewport's height and
+// measures the composer's bottom against the visible bottom.
 function initKeyboardInset() {
   const viewport = window.visualViewport;
   if (!viewport) return;
@@ -1604,7 +1526,8 @@ function initKeyboardInset() {
     // Clamped at zero: `offsetTop` is negative while a page is rubber-banding
     // on iOS, which would otherwise write a negative padding.
     const inset = Math.max(0, Math.round(covered));
-    root.style.setProperty("--keyboard-inset", `${inset}px`);
+    //: The same value restyles the whole document too, and a window resize lands here with 0 each time.
+    if (root.style.getPropertyValue("--keyboard-inset") !== `${inset}px`) root.style.setProperty("--keyboard-inset", `${inset}px`);
     // The class is what a bulky strip keys off to step aside (the no-model
     // notice above the composer, 10-responsive.css): a threshold, because a
     // few pixels of covered strip is a toolbar settling, not a keyboard.
@@ -1668,19 +1591,28 @@ initKeyboardInset();
 // it on the body would have needed a second mechanism to answer that.
 //: Not below 421px tall (WCAG 2.4.11): at 400% zoom it covered focused rows.
 const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";
+//: The Library's sub-tabs each float their own, into their own section (`.library-view-section`), so it hides with it.
 const FAB_IDS = [
   "graph-add-node",
   "library-new-doc",
-  "timeline-jump-today",
+  "library-docs-new",
+  "wb-boards-new",
+  "library-images-upload",
+  "recordings-record",
+  "skills-add-new",
+  "bookmark-add",
+  "contacts-new",
+  "timeline-add",
   "notes-new-note",
   "reminders-new",
 ];
 
 function floatPrimaryActions(floating) {
   for (const id of FAB_IDS) {
-    const button = document.getElementById(id);
+    const named = document.getElementById(id);
+    const button = named?.closest(".split-button") || named; // a split button floats whole, caret and all
     if (!button) continue;
-    const page = button.closest(".tab-page");
+    const page = button.closest(".library-view-section, .tab-page");
     if (!page) continue;
     if (floating) {
       if (button.parentElement === page) continue;
@@ -1706,7 +1638,7 @@ function initPrimaryFab() {
   const query = window.matchMedia(PHONE_FAB);
   floatPrimaryActions(query.matches);
   query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
-  for (const name of ["notes", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+  for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
 initPrimaryFab();
@@ -1780,13 +1712,6 @@ onSurface("notes", () => {
   // "too much in one place, clashing with the text beside it" this app has been
   // asked to stop doing.
   $("entry-template")?.addEventListener("click", () => openNoteTemplateDialog());
-});
-$("note-template-use")?.addEventListener("click", () => useNoteTemplate());
-//: Manage templates, from the picker (the owner at release): the list is
-//: made and edited in Settings, Templates, so the way there is here too.
-$("note-template-manage")?.addEventListener("click", () => {
-  $("note-template-dialog")?.close?.();
-  openSettingsModal("templates");
 });
 
 // Chat tab (Wave C).

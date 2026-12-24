@@ -87,17 +87,19 @@
   // --- locked or open ----------------------------------------------------------
   //: Asks the notebook, and reads the two settings the faces use while at it.
   async function probe() {
+    const before = locked;
     try {
       const response = await call("/preferences");
       locked = !response.ok;
       if (response.ok) {
         const body = await response.json();
-        window.prefsCache = { display_name: body.display_name, avatar_style: body.avatar_style, dashboard_persona: body.dashboard_persona };
+        window.prefsCache = { display_name: body.display_name, avatar_style: body.avatar_style, dashboard_persona: body.dashboard_persona, new_notes_private: body.new_notes_private };
       }
     } catch {
       locked = true;
     }
     document.body.dataset.locked = locked ? "1" : "0";
+    if (locked !== before) document.dispatchEvent(new Event("lockscreen")); // a private draft's key goes, or its words come back (kept-words.js)
     draw();
     return !locked;
   }
@@ -255,8 +257,50 @@
   }
   const hideRow = () => item("Hide for 10 minutes", "timer", () => leave(() => ask("snooze")));
 
+  //: The top remark the in-app click asks for too (`GET /insights/remarks`, L-general-1103): one line at the head of the
+  //: click menu, with its action when it has one. Stays out of the menu when the answer is slow, empty, or the
+  //: "Say something from your notes" switch is off, so a click never waits long or says nothing twice.
+  async function topRemark() {
+    if (locked || nameMarkBuddyActOff("remark")) return [];
+    try {
+      const slow = new Promise((resolve) => setTimeout(resolve, 1200, null));
+      const got = await Promise.race([call("/insights/remarks").then((r) => (r.ok ? r.json() : null)), slow]);
+      const top = (got?.remarks || []).find((r) => r.text);
+      if (!top) return [];
+      const rows = [note(top.text)];
+      const act = top.act;
+      if (act?.label && act.due_at) {
+        rows.push(item(act.label, "bell-ringing", async () => {
+          const made = await call("/reminders", "POST", { text: act.text, due_at: act.due_at, entry_id: act.entry_id }).catch(() => null);
+          if (made?.ok) leave(() => null);
+          else { refusal = "That reminder did not save."; openMenu(menuKind); }
+        }));
+      }
+      return rows;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  //: The context menu's lines of news: what it is doing, why it stands still, how long it is hidden.
+  function contextNotes(motion) {
+    const notes = [];
+    if (!overlay && motion?.note) notes.push(note(motion.note));
+    if (overlay && motion?.doing) notes.push(note(`Right now: ${motion.doing}.`));
+    if (motion?.still) notes.push(note(`Standing still: ${STILL_WHY[motion.reason] || "movement is off"}.`));
+    if (motion?.snooze_left > 0) notes.push(note(`Hidden for ${Math.ceil(motion.snooze_left / 60)} more min.`));
+    return notes;
+  }
+
   //: The row `keepOpen` redraws the menu for: the focus goes back to it, not to the first row.
   let refocus = "";
+  //: How lively it is: one row that steps Calm, Lively, Still (saved, and the figure follows); a kept Usual shows as itself.
+  //: Its name for each level, and the level its row steps to; Usual is kept for whoever chose it.
+  const LIVELY_STEP = { calm: ["Calm", "lively"], usual: ["Usual", "calm"], lively: ["Lively", "still"], still: ["Still", "calm"] };
+  function activityRow(motion) {
+    const [name, next] = LIVELY_STEP[motion.lively] || LIVELY_STEP.calm;
+    return item(`Activity: ${name}`, "lightning", () => keepOpen(() => ask("set_lively", next), "Activity: "));
+  }
   async function openMenu(kind) {
     await probe();
     const menu = $("desk-menu");
@@ -264,11 +308,7 @@
     menuKind = kind;
     const motion = overlay || kind === "context" ? await Promise.resolve(ask("panel_motion")).catch(() => null) : null;
     if (kind === "context") {
-      const notes = [];
-      if (!overlay && motion?.note) notes.push(note(motion.note));
-      if (overlay && motion?.doing) notes.push(note(`Right now: ${motion.doing}.`));
-      if (motion?.still) notes.push(note(`Standing still: ${STILL_WHY[motion.reason] || "movement is off"}.`));
-      if (motion?.snooze_left > 0) notes.push(note(`Hidden for ${Math.ceil(motion.snooze_left / 60)} more min.`));
+      const notes = contextNotes(motion);
       const look = [];
       if (overlay) look.push(item("Companion", "user-switch", openCompanion));
       look.push(item("Settings", "gear", () => leave(() => ask("open_app", "settings"))));
@@ -279,13 +319,7 @@
       }
       //: Roam over windows: a switch, not a one-way action.
       if (overlay && motion && typeof motion.roam === "boolean") motionRows.push(toggle("Roam over windows", motion.roam, () => keepOpen(() => ask("set_roam", !motion.roam), "Roam over windows")));
-      //: How lively it is: one row that steps Calm, Usual, Lively (saved, and the figure follows).
-      if (overlay && motion && typeof motion.lively === "string") {
-        const levels = ["calm", "usual", "lively"];
-        const names = { calm: "Calm", usual: "Usual", lively: "Lively" };
-        const at = Math.max(0, levels.indexOf(motion.lively));
-        motionRows.push(item(`Activity: ${names[levels[at]]}`, "lightning", () => keepOpen(() => ask("set_lively", levels[(at + 1) % levels.length]), "Activity: ")));
-      }
+      if (overlay && motion && typeof motion.lively === "string") motionRows.push(activityRow(motion));
       //: The in-app Companion size steps (`NMB_SIZES`); a size pulled with the corner handle marks none.
       const sizeRows = overlay && !locked && typeof motion?.size === "number"
         ? [["Small", "small", 0.8], ["Medium", "medium", 1], ["Large", "large", 1.3]].map(([label, name, size]) => toggle(label, Math.abs(motion.size - size) < 0.005, () => keepOpen(() => ask("set_figure_size", name), label)))
@@ -297,7 +331,7 @@
       const capture = locked
         ? [note("Tessellate is locked. Open it to unlock.")]
         : [
-            item("Quick note", "note-pencil", () => openPanel("note")),
+            item("Quick note", "note", () => openPanel("note")),
             item("Quick search", "magnifying-glass", () => openPanel("search")),
             item("New reminder", "bell-ringing", () => leave(() => ask("open_app", "reminder"))),
           ];
@@ -305,7 +339,8 @@
       open.push(item("Open Tessellate", "arrow-square-out", () => leave(() => ask("open_app"))));
       const withFigure = companionRows(motion);
       withFigure.push(hideRow());
-      rows = groups(capture, open, withFigure);
+      const remark = overlay ? await topRemark() : [];
+      rows = groups(remark, capture, open, withFigure);
     }
     if (refusal) rows.unshift(note(refusal));
     refusal = "";
@@ -397,6 +432,9 @@
   async function openNoteCard() {
     noteStatus("");
     document.querySelector(".desk-actions").replaceChildren();
+    //: A private draft waits sealed here as in the app (kept-words.js), and which spaces are private says which one is.
+    await Promise.all(["/js/held-files.js", "/js/kept-words.js"].map(lazyScript));
+    window.spacesCache = await deskApiJson("/spaces").catch(() => spacesCache);
     if (!(await ensureModule("captureCard"))) return noteStatus("Couldn't open the note card.", true);
     captureCard.discardOnClose = true;  // this window rests on Close: what the card held back goes with it
     openCaptureCard($("desk-capture"), "focusin");
@@ -438,7 +476,7 @@
   };
 
   //: Named on the window because the card, a file of the app's, asks for them by these names.
-  Object.assign(window, { createNoteSafely: createNote, announceSavedNote: announceSaved });
+  Object.assign(window, { createNoteSafely: createNote, announceSavedNote: announceSaved, toast: (text, bad) => noteStatus(text, bad === true) });
 
   // --- Quick search ------------------------------------------------------------
   //: This page loads no chat.js, so it spells the cap itself: chat.js's
@@ -459,7 +497,25 @@
       .replace(/<[^>]*>/g, "")
       .replace(/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g, "$1")
       .replace(/^#{1,6}\s+/, "")
+      .replace(/(\*\*|__)(.+?)\1/g, "$2")
+      .replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=$|[\s).,;:!?])/g, "$1$2")
       .trim();
+
+  //: Notes before chats, and a chat that repeats an earlier row's title once (L-chat-804): a search for "gym"
+  //: put six look-alike chat rows above the Gym routine note.
+  function deskOrder(hits) {
+    const rank = (hit) => (hit.kind === "chat" ? 1 : 0);
+    const seen = new Set();
+    return [...hits]
+      .sort((a, b) => rank(a) - rank(b))
+      .filter((hit) => {
+        if (hit.kind !== "chat") return true;
+        const key = plain(hit.title).toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }
 
   function hitRow(hit) {
     const row = document.createElement("li");
@@ -479,7 +535,8 @@
     const kind = document.createElement("span");
     kind.className = "desk-hit-kind";
     kind.textContent = hit.kind;
-    meta.append(kind, document.createTextNode(words));
+    //: A space between the kind and the words, so a reader hears "chat, Go to the gym", not "chatGo".
+    meta.append(kind, document.createTextNode(` ${words}`));
     button.append(meta);
     button.addEventListener("click", () => leave(() => ask("open_hit", hit.kind, hit.id)));
     row.append(button);
@@ -523,7 +580,7 @@
       }
       if (!response.ok) throw new Error("Search is not available right now.");
       const body = await response.json();
-      list.replaceChildren(...(body.hits || []).map(hitRow));
+      list.replaceChildren(...deskOrder(body.hits || []).map(hitRow));
       $("desk-search-status").textContent = "";
       searchEmpty(body.hits?.length ? "hits" : "none", q);
       searching = false;
@@ -568,6 +625,16 @@
     else if (state === "rest") openMenu("menu");
     else rest();
   });
+
+  //: A press the system takes away (a cancel, a lost capture) has no pointerup:
+  //: end the drag there, or the window follows the pointer with no button held.
+  const abandon = () => {
+    const done = press;
+    press = null;
+    if (done?.moved) ask("drag_end");
+  };
+  pet.addEventListener("pointercancel", abandon);
+  pet.addEventListener("lostpointercapture", abandon);
 
   pet.addEventListener("contextmenu", (event) => {
     event.preventDefault();

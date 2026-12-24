@@ -21,6 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._things import THINGS_JS
 
 import pytest
 
@@ -83,7 +84,8 @@ def _resolve(saved, catalogue_ids):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = (
-        f"const QUICK_ACCESS_MAX = {QUICK_ACCESS_MAX};\n"
+        THINGS_JS
+        + f"const QUICK_ACCESS_MAX = {QUICK_ACCESS_MAX};\n"
         + _block(DASH, "const QUICK_START = [", "\n];\n")
         + "\n"
         + _block(DASH, "function quickAccessItems(", "\n}\n")
@@ -147,7 +149,8 @@ def test_an_act_row_is_a_tile_only_when_it_opts_in_with_quick():
     assert 'quick: "captions"' in row and "act: () => toggleLiveCaptions()" in row
     stats = panes[panes.index('label: "ph:chart-bar Statistics"') :].split("\n", 1)[0]
     assert 'quick: "statistics"' in stats and "act: () => openStatistics()" in stats
-    assert len(re.findall(r'\bquick: "', panes)) == 2
+    # Record a thought opted in too (L-general-708), so three acts are tiles; Start screensaver is the fourth.
+    assert len(re.findall(r'\bquick: "', panes)) == 4
 
 
 def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
@@ -165,17 +168,14 @@ def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
     assert "quickCatalogue()" in EDIT
 
 
-def test_customise_and_reset_are_rows_of_the_dashboard_customise_menu():
-    """INBOX 488: the row's own ⋯ sat under the dock's ⋯, whose menu opened
-    over it. Editing and resetting the row are rows of the dock's Customise
-    menu now, beside the view, the widgets and the layout."""
+def test_edit_and_reset_are_rows_of_the_quick_access_menu():
+    """The owner, 2026-10-10: a ⋯ on the title's line. It held Customise's rows a
+    second time until 2026-12-22 ("feels overloaded"); they are here alone now."""
     draw = _block(DASH, "function renderQuickLinks()", "\n}\n")
-    #: Since 2026-10-10 the heading's line carries the same rows as a ⋯ (the
-    #: owner's ask); it is the Customise items, never a menu of its own.
-    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashCustomiseItems().filter(" in draw
-    custom = _block(DASH, "function dashCustomiseItems()", "\n}\n")
+    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashQuickItems()" in draw
+    custom = _block(DASH, "function dashQuickItems()", "\n}\n")
     assert "Edit quick access" in custom and "Reset quick access" in custom
-    assert "saveQuickAccess([])" in custom and "quickEditing = true" in custom
+    assert "saveQuickAccess([])" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
 
 
 def test_the_row_view_has_a_keyboard_route_and_no_hand_built_menu():
@@ -225,7 +225,8 @@ def test_the_manager_is_one_list_you_check_drag_and_save_once():
     assert 'type = "checkbox"' in manage and "note-picker-check" in manage
     assert "draggable" in manage and "dragover" in manage and "dragend" in manage
     assert "event.altKey" in manage and '"ArrowUp"' in manage and '"ArrowDown"' in manage
-    assert 'type = "search"' in manage and "QUICK_ACCESS_MAX" in manage
+    # The search box is built inside its .search-field well (L-ui-modernisation-2027), so it is markup, not a `.type =` line.
+    assert 'type="search"' in manage and "QUICK_ACCESS_MAX" in manage
     # Nothing is saved until Done: one commit in the whole manager, and it is Done's.
     assert manage.count("quickAccessCommit(") == 1
     assert "closes the picker and adds" not in manage
@@ -245,7 +246,7 @@ def test_it_is_stored_in_preferences_not_only_the_browser():
 
 
 def test_the_editing_view_is_lazy_and_reachable_before_it_loads():
-    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/app-features.js", "/js/quick-access.js"]' in APP
+    assert 'quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"]' in APP
     assert 'quickAccess: ["quickAccessEdit"]' in APP
     page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "quick-access.js" not in page, "it loads on first use, not at boot"

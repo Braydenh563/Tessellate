@@ -25,12 +25,13 @@ const ok = (n, c, d) => {
     localStorage.removeItem("doc-tabs");
     const make = async (title, file_type, content) =>
       (await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content, file_type }) })).id;
-    return {
-      a: await make("alpha.py", "py", "print('a')\n"),
-      b: await make("beta.js", "js", "console.log('b')\n"),
-      c: await make("a-very-long-file-name-that-should-be-cut-with-an-ellipsis.css", "css", "a { color: red }\n"),
-      p: await make("Prose note", "md", "# prose\n"),
-    };
+    //: The newest document opens by itself when the page loads its list, so alpha.py is made last: it is the one opened first.
+    const made = {};
+    made.p = await make("Prose note", "md", "# prose\n");
+    made.c = await make("a-very-long-file-name-that-should-be-cut-with-an-ellipsis.css", "css", "a { color: red }\n");
+    made.b = await make("beta.js", "js", "console.log('b')\n");
+    made.a = await make("alpha.py", "py", "print('a')\n");
+    return made;
   });
   await page.evaluate(() => loadDocuments());
   const open = async (id) => {
@@ -82,7 +83,8 @@ const ok = (n, c, d) => {
   ok("every x is at least 24px square", s.xs.every((x) => x.w >= 24 && x.h >= 24));
   ok("no x overlaps its label", s.xs.every((x) => x.gap >= 0));
   ok("the long name is cut with an ellipsis", s.xs[2].cut && s.xs[2].ellipsis === "ellipsis");
-  ok("the x shows on the open tab only at rest", s.xs[2].op === "1" && s.xs[0].op === "0" && s.xs[1].op === "0", s.xs.map((x) => x.op).join());
+  // Every tab closes itself with its own x: always there and never faded (0.6 was 2.55:1 on the light card; the colour is quiet instead).
+  ok("every x shows at rest, none of them faded", s.xs.every((x) => x.op === "1"), s.xs.map((x) => x.op).join());
   await page.hover('#doc-tabs .doc-tab:has-text("beta.js")');
   await page.waitForTimeout(400);
   s = await state();

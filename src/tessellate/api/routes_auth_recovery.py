@@ -7,18 +7,19 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 from pathlib import Path
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from tessellate.core import (
+    mcp_clients,
     crypto,
     desktop_dialog,
     hellostore,
     password_reset,
     reset_code,
     pinstore,
+    sealed_rekey,
     sync_state,
     vault,
 )
@@ -57,6 +58,30 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 class RotateVaultKeyBody(BaseModel):
     current_password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
+
+
+def _reencrypted(entries: list, old_key: bytes, new_key: bytes) -> tuple[list, int]:
+    """(entry, plaintext, new ciphertext) for each note the old key opens, each
+    checked under the new key, and the count left as it was (see the route)."""
+    rewritten = []
+    sealed = 0
+    for entry in entries:
+        try:
+            plaintext = crypto.decrypt(old_key, entry.content)
+        except crypto.DecryptionError:
+            sealed += 1
+            continue
+        rewritten.append((entry, plaintext, crypto.encrypt(new_key, plaintext)))
+
+    # Verify the round trip against the REAL ciphertext just produced, not a
+    # throwaway marker, before any of it becomes the only copy on disk.
+    for entry, plaintext, new_ciphertext in rewritten:
+        if crypto.decrypt(new_key, new_ciphertext) != plaintext:
+            raise HTTPException(
+                status_code=500,
+                detail="The re-encrypted notes did not check out, so nothing was changed.",
+            )
+    return rewritten, sealed
 
 
 @router.post("/rotate-vault-key", dependencies=[Depends(require_unlock)])
@@ -141,24 +166,7 @@ def rotate_vault_key(
     # the current key before the re-key and after it, so nothing that could
     # be read becomes unreadable. Its ciphertext is not touched, so its own
     # old key (in an old backup's vault row) still opens it.
-    rewritten = []
-    sealed = 0
-    for entry in private_entries:
-        try:
-            plaintext = crypto.decrypt(old_key, entry.content)
-        except crypto.DecryptionError:
-            sealed += 1
-            continue
-        rewritten.append((entry, plaintext, crypto.encrypt(new_key, plaintext)))
-
-    # Verify the round trip against the REAL ciphertext just produced, not a
-    # throwaway marker, before any of it becomes the only copy on disk.
-    for entry, plaintext, new_ciphertext in rewritten:
-        if crypto.decrypt(new_key, new_ciphertext) != plaintext:
-            raise HTTPException(
-                status_code=500,
-                detail="The re-encrypted notes did not check out, so nothing was changed.",
-            )
+    rewritten, sealed = _reencrypted(private_entries, old_key, new_key)
 
     for entry, _plaintext, new_ciphertext in rewritten:
         entry.content = new_ciphertext
@@ -178,10 +186,21 @@ def rotate_vault_key(
         session, "edited", "vault",
         detail=f"encryption key rotated ({len(rewritten)} note(s) re-encrypted)",
     )
+    # L-general-850: the sealed files follow after the commit, from a marker
+    # written first, so a rotation cut off anywhere is finished, never lost.
+    data_dir = get_config().data_dir
+    if not sealed_rekey.begin(data_dir, old_key, new_key):
+        # An earlier rotation's files could not all be moved yet (a full disk):
+        # a new key now would leave some under a key nothing keeps.
+        raise HTTPException(
+            status_code=409,
+            detail="Some private files are still moving to the last key. Free some disk space and try again.",
+        )
     session.commit()  # one transaction: every note and the vault row, or none
 
-    # Only now, after the commit that made it real, does memory follow.
-    vault.set_key(new_key)
+    # Only now, after the commit that made it real, does memory follow, with
+    # every sealed file's lock held, and the files move onto the new key.
+    files_left = sealed_rekey.carry(data_dir, old_key, new_key, swap=lambda: vault.set_key(new_key))
     # The PIN wraps the old key, which is what a re-key exists to retire.
     pinstore.forget(get_config().data_dir)
     hellostore.forget(get_config().data_dir)  # bound the same way as the PIN
@@ -195,6 +214,7 @@ def rotate_vault_key(
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)  # L-world-class-929: a pass is a session too
+    mcp_clients.revoke_all()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -202,6 +222,7 @@ def rotate_vault_key(
         "rotated": True,
         "notes_reencrypted": len(rewritten),
         "notes_sealed": sealed,
+        "files_left": files_left,
         "token": token,
         "other_sessions_ended": ended,
         "recovery_key": recovery_key,
@@ -243,6 +264,7 @@ def _end_sessions_and_issue(request: Request, response: Response) -> str:
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)
+    mcp_clients.revoke_all()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -345,7 +367,7 @@ def recover(
     """
     _refuse_unless_this_computer(request)
     client = _client_key(request)
-    _refuse_if_throttled(client)
+    _refuse_if_throttled(client, "recovery keys")
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
@@ -394,7 +416,7 @@ def request_reset_code(request: Request, session: Session = Depends(get_session)
     if _get_user(session) is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     try:
-        expires_in = reset_code.issue()
+        expires_in = reset_code.issue(get_config().data_dir)
     except reset_code.TooSoon as soon:
         raise HTTPException(
             status_code=429,
@@ -403,48 +425,28 @@ def request_reset_code(request: Request, session: Session = Depends(get_session)
         ) from None
     if reset_code.stderr_is_terminal():
         return {"expires_in": expires_in, "where": "terminal"}
-    return {"expires_in": expires_in, "where": "log", "log_file": _stderr_log_name()}
-
-
-def _stderr_log_name() -> str:
-    """The file name (never the path) the code went to when there is no terminal."""
-    name = Path(str(getattr(sys.stderr, "name", ""))).name
-    if name.endswith(".log"):
-        return name
-    # A shell redirect (`2> server.log`) leaves the stream named "<stderr>"; the descriptor knows the file.
-    try:
-        name = Path(os.readlink("/proc/self/fd/2")).name
-    except OSError:
-        name = ""
-    if name.endswith(".log"):
-        return name
-    from tessellate.core import maintenance
-
-    logs = sorted(maintenance.logs_dir(get_config().data_dir).glob("launcher-*.log"), key=lambda f: f.stat().st_mtime)
-    return logs[-1].name if logs else "desktop-stdio.log"
+    return {"expires_in": expires_in, "where": "file", "file": reset_code.CODE_FILE}
 
 
 @router.post("/reset-code/open-logs")
 def open_reset_code_logs(request: Request) -> dict:
-    """Open the logs folder for the lock card when the code went to a log file.
+    """Open the data folder for the lock card when the code went to its file.
 
     This computer only, the same guard as the code. It opens a file manager
     window and answers `ok` and nothing else, so no path leaks to a locked page.
     """
     _refuse_unless_this_computer(request)
     from tessellate.api.routes_files import reveal_folder
-    from tessellate.core import maintenance
-
-    folder = maintenance.logs_dir(get_config().data_dir)
+    folder = get_config().data_dir
     try:
-        reveal_folder(folder, "the launcher logs")
+        reveal_folder(folder, "the data folder")
     except HTTPException:
         # reveal_folder's detail names the path; a locked page gets a fixed line.
-        logging.getLogger("tessellate.auth").warning("couldn't open the launcher logs at %s", folder)
+        logging.getLogger("tessellate.auth").warning("couldn't open the data folder at %s", folder)
         #: 503, not 500: no file manager here is the environment, not a fault
         #: of the server (audit 1030 Y13).
         raise HTTPException(
-            status_code=503, detail="Couldn't open the logs folder. Look in the logs folder inside your data folder."
+            status_code=503, detail="Couldn't open the data folder. Look for reset-code.txt in your data folder."
         ) from None
     return {"ok": True}
 
@@ -472,7 +474,7 @@ def reset(
     # terminal, so a local program that can only send requests cannot reset.
     # A wrong one earns the same waits as a wrong password.
     client = _client_key(request)
-    _refuse_if_throttled(client)
+    _refuse_if_throttled(client, "reset codes")
     if not reset_code.check(body.code):
         _unlock_failed(client)
         raise HTTPException(

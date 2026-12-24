@@ -19,13 +19,17 @@ that one note.
 
 from __future__ import annotations
 
+import importlib
 import json
+from collections import Counter
+from pathlib import PurePath
 
 from sqlalchemy import Text, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
-from tessellate.core import reading_bin
+from tessellate.core import file_drop, picture_kinds, reading_bin, undo_bin
 from tessellate.core.database import (
+    Attachment,
     BoardLibraryItem,
     Conversation,
     Document,
@@ -35,7 +39,7 @@ from tessellate.core.database import (
     MediaUpload,
     WhiteboardObject,
 )
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, private_board
 
 # Same shape routes_whiteboard.py's own MEDIA_URL_RE validates on the way in, 
 # kept independent (not imported) since this only ever reads, never resolves
@@ -69,6 +73,22 @@ def _could_name_a_file(column):
     return or_(column.like("%/media/%"), column.startswith(crypto.PREFIX, autoescape=True))
 
 
+def _locked_board_data(session: Session) -> bool:
+    """Whether a board object's data is sealed and cannot be read now: it reads
+    "{}" while locked, which would pass for "no picture" (a private board's
+    upload then looked like an orphan)."""
+    from tessellate.core import crypto, vault
+
+    if vault.key() is not None:
+        return False
+    raw = type_coerce(WhiteboardObject.data, Text)
+    if session.scalar(select(WhiteboardObject.id).where(raw.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None:
+        return True
+    # L-whiteboard-164: a private board's settings (its background) are sealed too.
+    sealed = type_coerce(private_board.SETTINGS_COLUMN, Text)
+    return session.scalar(select(Entry.id).where(sealed.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None
+
+
 def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     """Every filename this pass can actually see referenced, plus whether a
     locked private note forced it to skip a check.
@@ -76,7 +96,7 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     from tessellate.core import crypto, vault
 
     referenced: set[str] = set()
-    skipped_private = False
+    skipped_private = _locked_board_data(session)
 
     #: **Every object on every board, not only the ones whose kind is
     #: `image`.** An image object was the only thing on a board that could
@@ -95,8 +115,8 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     #: decision 24, FEAT-06): before this, setting one made the upload an
     #: orphan, and "clean up orphaned media" deleted it.
     #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(Entry.board_settings))):
-        referenced.update(referenced_names(entry.board_settings or ""))
+    for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
+        referenced.update(referenced_names(private_board.settings_text(entry) or ""))
 
     #: A picture saved in the board library (decision 25), the bin's too: an
     #: item there can be restored or placed, and its picture has to be there.
@@ -132,7 +152,7 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     return referenced, skipped_private
 
 
-def _conversation_referenced_ids(session: Session) -> set[int]:
+def chat_ids(session: Session) -> set[int]:
     """Every MediaUpload id a saved chat turn still attaches.
 
     A conversation stores its images as ids
@@ -166,16 +186,55 @@ def _board_uses(session: Session, note) -> None:  # noqa: ANN001
     #: that offers to delete it.
     for obj in session.scalars(select(WhiteboardObject).where(_could_name_a_file(WhiteboardObject.data))):
         for name in referenced_names(obj.data):
-            note(name, "board", obj.board_id, "Whiteboard")
+            note(name, "board", obj.board_id, "")
 
     #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(Entry.board_settings))):
-        for name in referenced_names(entry.board_settings or ""):
-            note(name, "board", entry.id, "Board background")
+    for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
+        for name in referenced_names(private_board.settings_text(entry) or ""):
+            note(name, "board", entry.id, "")
 
     for item in session.scalars(select(BoardLibraryItem)):
         for name in referenced_names(json.dumps(item.payload or {})):
             note(name, "library", item.id, f"Board library: {item.name}")
+
+
+def _board_titles(session: Session, ids: set[int]) -> dict[int, str]:
+    """What each board is called, for the use that names it; a private board's title is withheld as a note's words are."""
+    if not ids:
+        return {}
+    return {
+        entry.id: "Private board"
+        if entry.is_private
+        else manager_text.extract_title(entry.content) or manager_text.plain_label(entry.content)
+        for entry in session.scalars(select(Entry).where(Entry.id.in_(ids)))
+    }
+
+
+def _is_picture(name: str) -> bool:
+    return PurePath(name).suffix.lower() in picture_kinds.PICTURES
+
+
+def pictures_attached(session: Session, entry_ids: set[int]) -> dict[int, int]:
+    """How many pictures hang on each of these notes as files of their own, beside those its text shows."""
+    held: Counter[int] = Counter()
+    if not entry_ids:
+        return held
+    for entry_id, name in session.execute(
+        select(Attachment.entry_id, Attachment.filename).where(Attachment.entry_id.in_(entry_ids))
+    ):
+        held[entry_id] += _is_picture(name)
+    return held
+
+
+def note_use(entry: Entry, attached: dict[int, int]) -> dict:
+    """The one place an attached file is used, in the shape `usage_map` gives an upload's."""
+    shown = sum(map(_is_picture, referenced_names(entry.content)))
+    return {
+        "kind": "note",
+        "id": entry.id,
+        "label": "Private note" if entry.is_private else manager_text.plain_label(entry.content),
+        "pictures": shown + attached.get(entry.id, 0),
+    }
 
 
 def _note_uses(session: Session, note) -> bool:  # noqa: ANN001
@@ -205,7 +264,7 @@ def _note_uses(session: Session, note) -> bool:  # noqa: ANN001
                 note(name, "note", entry.id, "Private note")
                 # Notes made private before the flag existed are marked the
                 # first time they are read here with the vault open.
-                manager_text.flag_private_media(session, content)
+                importlib.import_module("tessellate.entry.private_files").embed_media(session, content)
                 continue
             # `plain_label`, not the raw first line: a chip cannot render
             # markdown, and one that tries shows `# Title ![alt](/media/…)`
@@ -234,20 +293,36 @@ def usage_map(session: Session) -> tuple[dict[str, list[dict]], bool]:
     read, so the answer is incomplete rather than negative, and the UI says so
     instead of claiming a file is unused.
     """
-    used: dict[str, list[dict]] = {}
+    used: dict[str, dict[tuple, dict]] = {}
 
     def note(name: str, kind: str, ident, label: str) -> None:
-        used.setdefault(name, []).append(
-            {"kind": kind, "id": ident, "label": (label or "").strip()[:80] or "Untitled"}
+        #: Once a place: a picture on two cards of one board is in one place.
+        used.setdefault(name, {}).setdefault(
+            (kind, ident), {"kind": kind, "id": ident, "label": (label or "").strip()[:80] or "Untitled"}
         )
 
     _board_uses(session, note)
+    skipped_board = _locked_board_data(session)
     for doc in session.scalars(select(Document).where(_could_name_a_file(Document.content))):
         for name in referenced_names(doc.content):
             note(name, "document", doc.id, doc.title)
-    skipped_private = _note_uses(session, note)
+    skipped_private = _note_uses(session, note) or skipped_board
 
-    return used, skipped_private
+    _describe_places(session, used)
+    return {name: list(places.values()) for name, places in used.items()}, skipped_private
+
+
+def _describe_places(session: Session, used: dict[str, dict[tuple, dict]]) -> None:
+    """Say how many pictures each place holds, and what each board is called. A picture is named after the note it is in only
+    when it is the one picture there."""
+    held: Counter[tuple] = Counter(place for name, places in used.items() if _is_picture(name) for place in places)
+    attached = pictures_attached(session, {ident for kind, ident in held if kind == "note"})
+    titles = _board_titles(session, {ident for kind, ident in held if kind == "board" and ident is not None})
+    for places in used.values():
+        for (kind, ident), place in places.items():
+            place["pictures"] = held[(kind, ident)] + (attached.get(ident, 0) if kind == "note" else 0)
+            if kind == "board":
+                place["label"] = titles.get(ident, "Default board")
 
 
 def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:
@@ -260,12 +335,27 @@ def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:
     refuses to act on it.
     """
     referenced, skipped_private = _referenced_filenames(session)
-    referenced_ids = _conversation_referenced_ids(session)
+    referenced_ids = chat_ids(session)
     uploads = session.scalars(select(MediaUpload)).all()
     orphans = [
         u for u in uploads if u.filename not in referenced and u.id not in referenced_ids
     ]
     return orphans, skipped_private
+
+
+def to_bin(session: Session, media_dir, upload: MediaUpload) -> None:  # noqa: ANN001
+    """The row and its bytes into the undo bin, as a file deleted by hand goes (L-general-4623); the caller deletes the row."""
+    media_dir = media_dir.resolve()
+    candidate = (media_dir / upload.filename).resolve()
+    inside = candidate.is_relative_to(media_dir)
+    undo_bin.stash(
+        media_dir.parent,
+        "media",
+        {"row": undo_bin.row_dict(upload), "notes": {}, "reads": reading_bin.page_reads_of(session, "upload", [upload.id])},
+        {"bytes": candidate} if inside else {},
+    )
+    if inside:
+        file_drop.after_commit(session, candidate)
 
 
 def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool]:
@@ -290,9 +380,7 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
         for u in orphans
     ]
     for upload in orphans:
-        candidate = (media_dir / upload.filename).resolve()
-        if candidate.is_relative_to(media_dir):
-            candidate.unlink(missing_ok=True)
+        to_bin(session, media_dir, upload)
         session.delete(upload)
     reading_bin.forget_page_reads(session, "upload", [u["id"] for u in deleted])
     session.commit()
@@ -300,8 +388,11 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
 
 
 def sealed_only(session: Session, filename: str) -> bool:
-    """Whether this upload's only users are locked private notes: a private
-    note embeds it, no readable one does, and the vault is shut to this caller."""
+    """Whether the vault is shut to this caller and the upload is flagged as a
+    private note's (`in_private_note`) with no readable note naming it: its
+    users are then locked notes only, and a route answers "unlock first". A
+    picture a readable note also embeds is not this case; its file is sealed
+    all the same, so reading it with no key is refused at the file."""
     from tessellate.core import vault
 
     if vault.key() is not None:

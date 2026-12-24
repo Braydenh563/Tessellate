@@ -7,7 +7,8 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from tessellate.ai import activity, composer_stale, note_order, realise, recognise, records, timetravel, tool_say, verdicts
+from tessellate.ai import activity, composer_stale, note_order, realise, recognise, records, timetravel, tool_say
+from tessellate.core import calendar_words
 
 DAY = date(2025, 9, 11)
 TODAY = date(2026, 6, 1)
@@ -16,7 +17,7 @@ CASES = {
     "activity._say_day": lambda: activity._say_day(DAY, TODAY),
     "records._day_words": lambda: records._day_words(DAY, TODAY),
     "tool_say._when": lambda: tool_say._when("2025-09-11T09:00:00"),
-    "verdicts.day_words": lambda: verdicts.day_words(DAY),
+    "realise.day_and_month": lambda: realise.day_and_month(DAY),
     "timetravel.day_words": lambda: timetravel.day_words(DAY),
     "note_order.date_in_words": lambda: note_order.date_in_words(datetime(2025, 9, 11, tzinfo=timezone.utc), timezone.utc),
     "composer_stale._day_said": lambda: composer_stale._day_said(DAY, TODAY),
@@ -45,7 +46,7 @@ def test_a_day_follows_the_locale(name):
 def test_before_and_after_counts(monkeypatch, capsys):
     recognise.note_locale("en-US")
     after = sum("11 Sep" not in CASES[name]() for name in CASES)
-    monkeypatch.setattr(realise, "localised_days", lambda text: text)
+    monkeypatch.setattr(calendar_words, "month_first_days", lambda text: text)
     before = sum("11 Sep" not in CASES[name]() for name in CASES)
     print(f"MONTHFIRST before {before}/{len(CASES)} after {after}/{len(CASES)}")
     assert after == len(CASES) and before == 0

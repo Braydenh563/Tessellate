@@ -100,6 +100,9 @@ def test_deleting_the_goal_drops_its_links(session):
     goal_notes.link(session, goal.id, note.id)
     goals.delete(session, goal.id)
     session.commit()
+    assert goal_notes.count(session) == 1  # in the bin it keeps them, for Restore (L-general-3330)
+    goals.purge(session, goal)
+    session.commit()
     assert goal_notes.count(session) == 0
 
 
@@ -117,8 +120,10 @@ def test_the_composer_answers_what_notes_are_on_a_goal(client, session):
     assert "no notes" in none.lower(), none
 
 
-def test_the_goals_tab_draws_the_linked_notes_as_links():
-    """The card shows `goal.notes` as `#/notes/<id>` links under the bar (frontend/js/goals-view.js)."""
+def test_the_goals_tab_draws_what_is_linked_as_chips_that_open_it():
+    """The card shows `goal.linked`, notes and every other kind (L-general-5404), under the bar or the step."""
     from pathlib import Path
     src = (Path(__file__).resolve().parent.parent / "frontend/js/goals-view.js").read_text()
-    assert "goal.notes" in src and "`#/notes/${note.id}`" in src
+    row = src[src.index("function linkedRow("):src.index("const focusCard")]
+    assert "goal.linked" in row and "openThing(link.kind, link.id)" in row and "makeUnlinkAccessible(off)" in row
+    assert "...linkedRow(goal), list" in src and "...linkedRow(goal, item)" in src

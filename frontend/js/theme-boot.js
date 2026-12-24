@@ -43,6 +43,23 @@ const MOTION = {
 function reducedMotionWanted() {
   return document.documentElement.dataset.motion === "reduced";
 }
+//: **A script-run interface animation takes the CSS motion tokens** (DESIGN.md, Motion; the owner, 2026-12-21:
+//: "every animation done right ... consistent"): `uiTiming("base")` is `{ duration, easing }` for an arrival or a
+//: move (`--motion-base`, `--ease-out`), `uiTiming("exit")` for a leaving (`--motion-fast`, `--ease-in`). The
+//: duration is 0 with Interface animations off, as `--ui-*` is. The scale is read from the root once and kept (it
+//: never changes while a page is open), so a call never settles style mid-batch.
+function uiTiming(which = "base") {
+  if (!uiTiming.scale) {
+    const cs = getComputedStyle(document.documentElement);
+    const read = (k) => parseFloat(cs.getPropertyValue(`--motion-${k}`)) * 1000;
+    const scale = { fast: read("fast"), base: read("base"), slow: read("slow"), out: cs.getPropertyValue("--ease-out").trim(), in: cs.getPropertyValue("--ease-in").trim() };
+    if (!(scale.base > 0) || !scale.out) return { duration: 0, easing: "linear" };
+    uiTiming.scale = { ...scale, exit: scale.fast };
+  }
+  const off = document.documentElement.dataset.uiMotion === "off";
+  return { duration: off ? 0 : uiTiming.scale[which], easing: which === "exit" ? uiTiming.scale.in : uiTiming.scale.out };
+}
+uiTiming.scale = null;
 //: The system's request can change while the page is open; `motionchange` lets
 //: settings.js repaint what reads it (the companion, the hints).
 MOTION.query.addEventListener?.("change", () => {
@@ -53,9 +70,9 @@ MOTION.query.addEventListener?.("change", () => {
 (function () {
   const _r = document.documentElement;
   //: Opened by the desktop loading window (`_handoff_url`, __main__.py): that
-  //: window already showed the progress, so the app's own boot splash shows
-  //: only the lock screen's ground instead of flashing a second, different
-  //: loading screen before the lock screen (owner, 2026-12-13).
+  //: window already showed the progress, so the app's own boot splash holds
+  //: the same picture with its bar full (owner, 2026-12-13: a second loading
+  //: screen "blinks a different aesthetic for a split second").
   if (/[?&]from=loading(?:&|$)/.test(location.search)) {
     _r.dataset.boot = "handoff";
     const url = new URL(location.href);
@@ -106,6 +123,8 @@ MOTION.query.addEventListener?.("change", () => {
   if (palette && palette !== "default") _r.dataset.palette = palette;
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
+  //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.
+  _r.style.setProperty("--opening-hue", pref("opening-hue", ""));
   if (localStorage.getItem("contrast") === "on") _r.dataset.contrast = "on";
 
   _r.dataset.fontsize = pref("fontsize", "normal");

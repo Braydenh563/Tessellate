@@ -51,7 +51,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  /* One dense control height with the message actions and the Next chips
+     (29, 28 and 24px before, chatpass 1440). */
+  min-height: var(--control-h-dense);
+  padding: 0 var(--space-2);
   font-size: var(--text-sm);
 }
 /* A finger's quiet chip is `--target-min` tall (28.6 px at 390 before, audit chatfoot L5). */
@@ -110,6 +113,16 @@
 }
 .msg:has(> .msg-role .reply-by) > .answer-foot-bar .msg-meta-model {
   display: none;
+}
+/* **At rest an answer says when it was written**; what it cost arrives with the pointer or the keyboard, in the room kept
+   for it. A window over 80% full (`.msg-meta-tight`) and a stopped answer are news, so they stay. */
+@media (hover: hover) {
+  .msg.assistant:not(:hover, :focus-within) > .answer-foot-bar > .msg-meta:not(.msg-meta-tight) > :is(span, button, i, a):not(.msg-meta-when, .msg-meta-stopped) {
+    opacity: 0;
+  }
+  .answer-foot-bar > .msg-meta > * {
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
 }
 
 /* **An answer's actions in its head row** (B2: "actions in the head"), in
@@ -176,6 +189,19 @@
   transition: none;
 }
 
+/* Opened by its chip, which is pressed and turns its caret, the list starts at the answer's own edge. */
+.answer-foot-part > .chat-sources-body {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* "Only 2 of 8 sentences are from your notes": the notice's words and icon on the box's second ground, no line. */
+.answer-support {
+  border-color: transparent;
+  background: var(--card);
+}
+
 /* A chat answer's version pager (L165) and a skill run's budget line: drawn only in a chat answer, so they ride this sheet, not boot. */
 .answer-version-pager {
   align-items: center;
@@ -185,14 +211,20 @@
 }
 
 .skill-budget {
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
   font-size: var(--text-sm);
 }
 
 /* The agent asking before a change (L-world-class-181, tool-consent.js): drawn only in a chat
    turn, so it rides this sheet. The suggested edit is `docRenderDiff`'s; the few rules the
    library sheet gives it elsewhere are repeated here under the card, which loads no library. */
-.tool-consent-why {
+/* An address or a search on the card is what would be sent, so it wraps and is read whole: a long one ran 1,130px
+   past a 342px card. */
+.tool-consent > p {
+  overflow-wrap: anywhere;
+}
+.tool-consent-why,
+.tool-consent-newer {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
 }
@@ -235,7 +267,7 @@
 }
 
 /* **On a phone the foot is one line** (L-chat-542): the chips and the stats line wrapped to two rows (77px under a
-   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time, and the
+   one-line answer at 390). The chips say a count in place of their words (`.answer-foot-short`) and shrink to fit; the stats line keeps its time and "Stopped", and the
    rest of it (mode, clock) is in its title and in the Why trail. */
 @media (max-width: 599.98px) {
   .answer-foot-bar {
@@ -250,9 +282,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .answer-foot-bar > .msg-meta > :not(.msg-meta-time) {
+  .answer-foot-bar > .msg-meta > :not(.msg-meta-time, .msg-meta-stopped) {
     display: none;
   }
+  .answer-foot-bar > .answer-foot-chip[data-short] > .ph-text {
+    display: none;
+  }
+  .answer-foot-chip > .answer-foot-short {
+    display: inline;
+  }
+}
+.answer-foot-short {
+  display: none;
 }
 /* And its head (the name, who answered, the actions) is one line: the chip gives way, with an ellipsis, and the
    actions stay whole (a 44px target does not shrink). */
@@ -295,5 +336,9 @@
 @media (max-width: 599.98px) and (pointer: coarse) {
   #chat-messages {
     gap: var(--space-4);
+  }
+  /* What came with a question gives back the list's gap (02-chat-graph.css); with this one it slid under the bubble. */
+  #chat-messages > .msg-attachments {
+    margin-block-end: 0;
   }
 }

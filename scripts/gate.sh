@@ -3,9 +3,10 @@
 #
 #   scripts/gate.sh            # lint set + node --check + ruff (about 2 min: measured 2026-11-12,
 #                              # .gate/timings.txt holds each step's seconds)
-#   scripts/gate.sh --changed  # plus the tests that name files changed since
-#                              # the last push (the routine local gate;
-#                              # GATE_BASE=<ref> compares with another)
+#   scripts/gate.sh --changed  # plus the tests a change since the last push can
+#                              # break, ten minutes of them at most (the routine
+#                              # local gate; GATE_MINUTES=<n>; GATE_BASE=<ref>
+#                              # compares with another; scripts/pick_tests.py)
 #   scripts/gate.sh --full     # plus the whole suite (10 to 15 minutes: CI runs
 #                              # it on push; locally once before the PR closes)
 #   scripts/gate.sh --list-lints  # print the lint set (CI's Gate job runs it)
@@ -82,12 +83,23 @@ step() {  # name, command...
   elif [ "$rc" = 5 ]; then failed+=("$name (exit 5: no tests collected)")
   else failed+=("$name"); fi
 }
-LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+  # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
+  # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
+  tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
+  tests/test_no_silent_except.py tests/test_no_import_cycles.py tests/test_surface_template_budget.py
+  tests/test_core_message_wording.py tests/test_static_warm_333.py tests/test_address_g7_1110.py
+  tests/test_hover_focus_pairs.py tests/test_map_node_controls.py tests/test_wb_instances.py
+  tests/test_settings_surface_760.py tests/test_settings_no_sideways.py tests/test_help_settings_paths.py tests/test_help_short.py
+  tests/test_undo_store.py tests/test_list_limits.py tests/test_doc_conflict_banner.py
+  tests/test_chat_measures_l219.py tests/test_routes_named.py tests/test_code_editing.py tests/test_icon_picker.py
+  tests/test_hover_grounds_have_a_radius.py tests/test_companion_motion.py tests/test_repo_files_helper.py
+  tests/test_composer_boundary.py tests/test_atlas_access.py tests/test_connected_results.py
   # Repo-wide ratchets no one file's name selects for --changed: each went red
   # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
   tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
   tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
-  tests/test_plural_helper.py
+  tests/test_plural_helper.py tests/test_one_source.py tests/test_module_names_exist.py tests/test_dead_names.py
   tests/test_css_invalidation.py
   # The :has() lints: an L903 rule passed gate --staged and went red only on CI
   # on PR 227 (2026-11-29), 26 minutes in (retro lines 2026-11-12b, 2026-11-29).
@@ -105,16 +117,14 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # deletion that must lower a seed) broke them after push (2026-10-29, the
   # guard cap at 277 and the graph.js raf seed; the gzip cap on 2026-10-27b).
   tests/test_global_scope_ratchet.py tests/test_frontend_wake_sources.py
-  # The 800-line bar and per-file caps: a file's name selects it only via a
-  # test that names the file, so dashboard.js grew past its cap and only CI's
-  # full leg saw it (2026-12-07, 1911 > 1889).
-  tests/test_file_size_ratchet_l624.py
   # "Source text:" docstrings on new source-reading tests: it reads every test
   # file, so a new test's own name never selects it (2026-12-07, five tests).
   tests/test_source_text_docstrings.py
   # Per-function line seeds: reads every frontend file, so an edit inside a
   # seeded function selects it only by luck (2026-12-07, nameMarkBuddyBuild).
   tests/test_js_function_size.py
+  # The per-function complexity seed (L-general-668): the same reason.
+  tests/test_complexity_js.py
   # The whole boot (every script and stylesheet index.html loads, gzipped as
   # served), the breakpoint set, and "fully local" (no other host in what is
   # served): each reads every frontend file at once, so no one file's name
@@ -167,46 +177,20 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # Per-file ledgers that go stale when code moves between files or a split
   # lowers a function: each turned CI red once on 2026-11-01 after a gate had
   # passed (the complexity seed only shrinks, a toast or kebab table names the
-  # file it lives in, storage goes through prefs, a module's line cap). About
+  # file it lives in, storage goes through prefs, a file's line cap). About
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
-  tests/test_prefs_module.py tests/test_module_line_caps.py
+  tests/test_prefs_module.py
   # The site's own checks, including that no retired docs/ copy of
   # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
   # heuristic matches on a test naming a changed *source* file, so it never
   # selects this one for a `.md` edit. One second.
   tests/test_docs_site.py)
-# **The code map regenerates itself here**, never by hand: `docs/CODEMAP.md`
-# is what every agent greps instead of reading files (the orient skill), and
-# `tests/test_codemap_fresh.py` fails when a function has moved since the last
-# build. A gate that left the map stale would turn that lint into a chore, so
-# the gate rebuilds it (about 2.5 s). Under --staged it is built from a
-# checkout of the index and written into the index only, so the commit carries
-# the map of the code it holds: built from the folder, a commit made beside
-# other unstaged edits carried a map of code it did not hold, and the staged
-# lints failed on it (2026-11-02, tests/test_gate_staged_once.py).
+# The code map (docs/CODEMAP.md) is a build product, not a tracked file: every branch regenerated the whole map, so it
+# conflicted in 546 of the 617 merges of 2026-12-19 to 12-22. The gate rebuilds the local copy (about 1.5 s).
 # `--list-lints` prints the lint set and stops: CI's "Gate (lint set)" job runs the same files, so the list lives here once.
 if [ "$LIST" = 1 ]; then printf '%s\n' "${LINTS[@]}" | sort -u; exit 0; fi
-if [ -f "$ROOT/scripts/codemap.py" ]; then
-  if [ "$STAGED" = 1 ]; then
-    map_tmp="$(mktemp -d -t mmgate.XXXXXX)"
-    if git -C "$ROOT" checkout-index -a --prefix="$map_tmp/" \
-      && "$PY" "$map_tmp/scripts/codemap.py" > /dev/null 2>&1 \
-      && [ -f "$map_tmp/docs/CODEMAP.md" ]; then
-      map_blob="$(git -C "$ROOT" hash-object -w "$map_tmp/docs/CODEMAP.md")"
-      if [ "$map_blob" != "$(git -C "$ROOT" rev-parse -q --verify :docs/CODEMAP.md)" ]; then
-        git -C "$ROOT" update-index --cacheinfo "100644,$map_blob,docs/CODEMAP.md"
-      fi
-      # With no other unstaged edit the folder's code is the index's, so its map is too.
-      if git -C "$ROOT" diff --quiet -- . ':(exclude)docs/CODEMAP.md'; then
-        cp "$map_tmp/docs/CODEMAP.md" "$ROOT/docs/CODEMAP.md"
-      fi
-    fi
-    rm -rf "$map_tmp"
-  else
-    "$PY" "$ROOT/scripts/codemap.py" > /dev/null 2>&1 || true
-  fi
-fi
+if [ -f "$ROOT/scripts/codemap.py" ]; then "$PY" "$ROOT/scripts/codemap.py" > /dev/null 2>&1 || true; fi
 
 # **The lint set runs once.** Under `--staged` it runs against the index (the
 # scratch tree below) and not also against the working tree: the two used to
@@ -277,6 +261,8 @@ else
 fi
 node_check() { local bad=0; for f in frontend/js/*.js frontend/sw.js; do node --check "$f" || bad=1; done; return $bad; }
 step node-check node_check
+# And the scripts Python tests build: a stub two merged branches both added is declared twice (L-general-3701).
+step node-scripts "$PY" scripts/node_scripts.py
 step ruff "$RUFF" check .
 # --changed: every changed test file, plus tests/test_<stem>*.py for each
 # changed source or frontend file (routes_files.py -> test_files*.py and
@@ -326,63 +312,35 @@ changed_tests() {
   # so a friendly line printed here becomes a file name pytest then cannot
   # find. Caught by the gate itself one minute after it was written.
   echo "changed-base: $base" >&2
-  { git diff --name-only "$base"; git diff --name-only; git ls-files --others --exclude-standard; } | sort -u |
-  while read -r f; do
-    case "$f" in
-      tests/test_*.py) [ -f "$f" ] && echo "$f" ;;
-      src/tessellate/*.py|src/tessellate/*/*.py|frontend/js/*.js|frontend/sw.js|frontend/css/*.css)
-        stem="$(basename "$f")"; stem="${stem%.*}"
-        ls tests/test_"${stem}"*.py 2>/dev/null
-        case "$stem" in routes_*) ls tests/test_"${stem#routes_}"*.py 2>/dev/null ;; esac
-        # **And any test that names this file, when the name is distinctive.**
-        # The rule above maps a changed file to tests *named* after it, which
-        # misses a test that exercises it under another name: on 2026-09-09 a
-        # preview change turned `tests/test_library_previews.py` red and this
-        # gate stayed green, because nothing anyone touched was called
-        # "library_previews". An agent found it while doing something else.
-        #
-        # Distinctive is the whole difficulty. A first attempt grepped every
-        # stem and `app`, `library` and `graph` selected most of the suite,
-        # which is the full run this flag exists to avoid. So: at least seven
-        # characters, and never one of the handful of words that name a whole
-        # surface. A stem below the bar keeps the name-based rule above and
-        # nothing more, and `--full` and CI are what cover the rest.
-        case "$stem" in
-          app|main|utils|index|graph|library|settings|documents|whiteboard|chat|notes) ;;
-          ???????*) grep -rls --include='test_*.py' -e "$stem" tests/ 2>/dev/null ;;
-        esac ;;
-    esac
-  done | sort -u
+  # The tests the change can break, by what they run and name, not by file name (L-general-3701): the best of them
+  # within GATE_MINUTES on this machine's cores. What did not fit is in .gate/left_to_ci.txt, for CI.
+  "$PY" scripts/pick_tests.py "$base" --minutes "${GATE_MINUTES:-10}"
 }
 # A per-test limit when pytest-timeout is there: a hung test (the full suite
 # stopped twice at 92% and 99% under -q, ledger 2026-11-12b) fails by name,
 # with every thread's stack, instead of running into the shell's timeout and
 # naming nothing. Five minutes is far past any one test's run here.
 TIMEOUT=(); "$PY" -c "import pytest_timeout" 2>/dev/null && TIMEOUT=(--timeout=300)
-# Source-text tests (L-general-9): the counts on every run, and under
-# --changed a refusal of any test added since the base that reads file text
-# without a docstring saying why behaviour cannot be asserted instead.
-"$PY" scripts/source_text_tests.py
-if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
-if [ "$CHANGED" = 1 ]; then
-  mapfile -t TARGETED < <(changed_tests)
-  # A selection this large is not a targeted run any more, and pretending
-  # otherwise would hide how long the gate is about to take. Say so and run
-  # it: a slow honest gate beats a fast one that skipped the thing that
-  # matters.
-  if [ "${#TARGETED[@]}" -gt 40 ]; then
-    echo "changed-tests: ${#TARGETED[@]} files selected, which is most of the suite; consider --full"
-  fi
-  if [ "${#TARGETED[@]}" = 0 ]; then skipped+=("changed-tests (none matched)");
-  else
-    [ "${#TARGETED[@]}" -le 40 ] && echo "changed-tests: ${TARGETED[*]}"
-    step changed-tests "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${TARGETED[@]}"
-  fi
-else skipped+=("changed-tests (--changed)"); fi
 # Across every core when pytest-xdist is there (requirements.txt): the suite
 # is 25 minutes serial and under 9 on four cores, and each test already runs
 # in its own data dir, so nothing is shared between workers.
 XDIST=(); "$PY" -c "import xdist" 2>/dev/null && XDIST=(-n auto)
+# Source-text tests (L-general-9): the counts on every run, and under
+# --changed a refusal of any test added since the base that reads file text
+# without a docstring saying why behaviour cannot be asserted instead.
+"$PY" scripts/source_text_tests.py
+# A new line of code over 160 characters (L-general-3707; the script says what is not counted).
+if [ "$CHANGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py "$(changed_base 2>/dev/null)"
+elif [ "$STAGED" = 1 ]; then step long-lines "$PY" scripts/long_lines.py --staged; fi
+if [ "$CHANGED" = 1 ]; then step source-text "$PY" scripts/source_text_tests.py --new "$(changed_base 2>/dev/null)"; fi
+if [ "$CHANGED" = 1 ]; then
+  mapfile -t TARGETED < <(changed_tests)
+  if [ "${#TARGETED[@]}" = 0 ]; then skipped+=("changed-tests (none matched)");
+  else
+    [ "${#TARGETED[@]}" -le 40 ] && echo "changed-tests: ${TARGETED[*]}"
+    step changed-tests "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${XDIST[@]}" "${TARGETED[@]}"
+  fi
+else skipped+=("changed-tests (--changed)"); fi
 if [ "$FULL" = 1 ]; then step full-suite "$PY" -m pytest -q -p no:warnings "${TIMEOUT[@]}" "${XDIST[@]}" tests/; else skipped+=("full-suite (--full)"); fi
 if [ "$SWEEPS" = 1 ]; then
   export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"
@@ -406,7 +364,7 @@ if [ "$SWEEPS" = 1 ]; then
     done < <(bash scripts/ci_sweeps.sh --runs "$s")
     return "$rc"
   }
-  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
+  for s in errors fontmatrix deepflows gaps docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi

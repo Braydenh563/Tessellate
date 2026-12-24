@@ -24,18 +24,20 @@ from __future__ import annotations
 
 import base64
 import binascii
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
-from tessellate.core import cjk
+from tessellate.api import reminder_events
+from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
+from tessellate.api import timeline_photos, timeline_repeats
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
@@ -78,12 +80,12 @@ def _decode_cursor(cursor: str) -> str:
 #: about any of them. Boards were always here and were always shaped like
 #: notes (a board *is* an `Entry`, MINDMAP_PLAN.md §2); documents and reminders
 #: are their own tables and join the feed here.
-KINDS = ("note", "board", "document", "reminder", "goal")
+KINDS = ("note", "board", "document", "reminder", "goal", "photo")
 
 #: Which table each kind is read from. Notes and boards share one, which is why
 #: the cursor is per *source* rather than per kind: one query serves both.
-_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal"}
-_SOURCES = ("entry", "document", "reminder", "goal")
+_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal", "photo": "photo"}
+_SOURCES = ("entry", "document", "reminder", "goal", "photo")
 
 
 def _requested_kinds(kind: str | None) -> tuple[str, ...]:
@@ -95,7 +97,7 @@ def _requested_kinds(kind: str | None) -> tuple[str, ...]:
     "the timeline is broken".
     """
     if not kind:
-        return KINDS
+        return KINDS[:-1]  # pictures are opt-in (timeline_photos)
     asked = tuple(part.strip() for part in kind.split(",") if part.strip())
     unknown = [name for name in asked if name not in KINDS]
     if unknown or not asked:
@@ -226,7 +228,7 @@ def _place_notes(
                 #: what a row opens); this is what identifies the row.
                 "kind": "board" if entry.is_board else "note",
                 "key": f"{'board' if entry.is_board else 'note'}:{entry.id}",
-                "_at": _naive(at),
+                "_at": clock.naive_utc(at),
                 **when,
                 "bucket": _bucket_start(at, scale),
                 # Said out loud so the view can be honest: this note is here
@@ -302,7 +304,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "id": document.id,
             "kind": "document",
             "key": f"document:{document.id}",
-            "_at": _naive(document.created_at),
+            "_at": clock.naive_utc(document.created_at),
             "at": document.created_at.isoformat(),
             "bucket": _bucket_start(document.created_at, scale),
             "placed_by": "written",
@@ -325,7 +327,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
 
 
 
-def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spaces: dict) -> None:
+def _place_reminders(session: Session, reminders_found: list, placed: list[dict], scale: str, spaces: dict) -> None:
     """One feed row per reminder, placed by the date it is due.
 
     Lifted out of `timeline` unchanged (WORLD_CLASS_PLAN A5).
@@ -335,7 +337,7 @@ def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spac
             "id": reminder.id,
             "kind": "reminder",
             "key": f"reminder:{reminder.id}",
-            "_at": _naive(reminder.due_at),
+            "_at": clock.naive_utc(reminder.due_at),
             "at": reminder.due_at.isoformat(),
             "bucket": _bucket_start(reminder.due_at, scale),
             #: The same word a note gets when it sits on a date it only
@@ -356,9 +358,15 @@ def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spac
             "done": reminder.done,
             "priority": reminder.priority,
             "entry_id": reminder.entry_id,
+            **reminder_events.feed_fields(session, reminder),
         }
         for reminder in reminders_found
     )
+
+
+def _coming(session: Session, scale: str, kinds: tuple, also: bool, window: tuple) -> list[dict]:
+    """The coming days of what repeats, as rows (`timeline_repeats`); the calendar's alone (`also`), and none when reminders are not asked for."""
+    return timeline_repeats.rows(session, scale, _place_reminders, *window) if also and "reminder" in kinds else []
 
 
 def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
@@ -413,17 +421,15 @@ def _goal_days_in(session: Session, since, until, on, today_here: str) -> list[t
     return kept
 
 
-def _goal_page(session: Session, marks: dict, limit: int, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
+def _goal_page(kept: list[tuple], marks: dict, limit: int) -> list[tuple]:
     """The goals source's next `limit + 1` rows, latest target day first, past its mark."""
     mark = marks.get("goal")
-    kept = _goal_days_in(session, since, until, on, today_here)
     if mark is not None:
         kept = [
             row for row in kept
             if (datetime.combine(row[2], time.min), row[0].id) < mark
         ]
-    kept.sort(key=lambda row: (row[2], row[0].id), reverse=True)
-    return kept[: limit + 1]
+    return sorted(kept, key=lambda row: (row[2], row[0].id), reverse=True)[: limit + 1]
 
 
 def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
@@ -436,9 +442,9 @@ def _marks_from(cursor: str | None) -> dict[str, tuple[datetime, int]]:
         raise HTTPException(status_code=422, detail="That page marker is not valid. Reload the timeline and try again.")
 
 
-def _add_goal_density(session: Session, window: tuple, density: dict) -> None:
-    """One tick on each day an open goal is due in the window (since, until, on, today_here)."""
-    for _goal, _progress, day in _goal_days_in(session, *window):
+def _add_goal_density(goal_days: list[tuple], density: dict) -> None:
+    """One tick on each day an open goal is due in the window (`_goal_days_in`)."""
+    for _goal, _progress, day in goal_days:
         density[day.isoformat()] = density.get(day.isoformat(), 0) + 1
 
 
@@ -529,17 +535,25 @@ def timeline(
 
     found = _source_pages(session, kinds, query, in_range, marks, limit)
     goals_found: list = []
+    goal_days: list = []
     if "goal" in kinds:
-        goals_found = _goal_page(session, marks, limit, since, until, on, today_here)
+        goal_days = _goal_days_in(session, since, until, on, today_here)
+        goals_found = _goal_page(goal_days, marks, limit)
         found = (*found, goals_found)
+    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
+    found = (*found, photos_found)
     entries_found, documents_found, reminders_found = found[:3]
+    coming: list = []
     if not cursor:
+        coming = _coming(session, scale, kinds, also, (since, until, tz))
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
-            _add_goal_density(session, (since, until, on, today_here), density)
+            _add_goal_density(goal_days, density)
+        timeline_photos.density(session, kinds, (since, until, on, today_here), density)
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
     _place_goals(goals_found, placed, scale)
+    timeline_photos.place(photos_found, placed, scale, _bucket_start)
     placed, has_more, next_cursor = _cut_page(placed, found, marks, limit)
 
     return {
@@ -566,6 +580,8 @@ def timeline(
         #: (a note, document or reminder on its day), so the sum is the total;
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
+        #: The calendar's own rows, with the first page (`timeline_repeats`).
+        "coming": coming,
         "next_cursor": next_cursor,
         "has_more": has_more,
     }
@@ -701,7 +717,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
     _place_notes(entries, placed, scale, resolved, categories, spaces, links, meetings, every)
 
     _place_documents(documents_found, placed, scale, spaces)
-    _place_reminders(reminders_found, placed, scale, spaces)
+    _place_reminders(session, reminders_found, placed, scale, spaces)
     return placed
 
 
@@ -737,14 +753,6 @@ def _first_line(text: str) -> str:
         if stripped:
             return stripped
     return ""
-
-
-def _naive(at: datetime) -> datetime:
-    """A comparable moment. Rows from three tables are sorted together, and
-    Python refuses to compare an aware datetime with a naive one: most rows
-    here are naive UTC, and one saved with an offset would otherwise raise a
-    500 on the merge rather than sort slightly oddly."""
-    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
 
 def _with_placement(query: Select) -> tuple[Select, object, object]:
@@ -831,7 +839,12 @@ def holiday_regions(locale: str = "") -> dict:
     from tessellate.ai.recognise_holidays import country_of, holiday_regions as regions
 
     country = country_of(locale)
-    return {"country": country, "regions": [{"value": f"{country}-{code}", "name": name} for code, name in regions(country)]}
+    try:
+        found = regions(country)
+    except ImportError:
+        #: Same as `/holidays` below: no `holidays` package is no regions, labelled, not a 500 (L-general-648).
+        return {"country": country, "regions": [], "unavailable": True}
+    return {"country": country, "regions": [{"value": f"{country}-{code}", "name": name} for code, name in found]}
 
 
 @router.get("/holidays")

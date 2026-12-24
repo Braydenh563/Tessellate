@@ -1,12 +1,57 @@
 // notes-list-view-late.js: functions of notes-list-view.js that only lazy files call (L-general-153: boot bytes in functions nothing runs before a gesture).
 // Moved out for the boot gzip budget; listed first in every bundle (lazy-entries.js, app.js) that carries one of their callers.
 
+//: **The rows are reachable by keyboard** (INBOX 432: a Tab walk reached
+//: only their ⋯ buttons). Each row is one tab stop that Enter or Space
+//: chooses, and the arrows walk the list, as a sidebar does in every
+//: notes app.
+function wireSidebarRowKeys(li) {
+  li.tabIndex = 0;
+  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
+  //: option, because a row can hold its own ⋯ menu button, which an option may not.
+  li.setAttribute("role", "treeitem");
+  li.addEventListener("keydown", (event) => {
+    if (event.target !== li) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      li.click();
+      requestAnimationFrame(() => $("category-list").querySelector('li[aria-current="true"]')?.focus());
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const next = event.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling;
+      next?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const rows = li.parentElement.children;
+      rows[event.key === "Home" ? 0 : rows.length - 1]?.focus();
+    } else if (event.key === "ArrowRight") {
+      const menu = li.querySelector(".category-actions button");
+      if (menu) {
+        event.preventDefault();
+        menu.focus();
+      }
+    }
+  });
+  //: And back: Left or Escape on the row's ⋯ returns to its row.
+  li.addEventListener("keydown", (event) => {
+    if (event.target === li || !event.target.closest?.(".category-actions")) return;
+    if (event.key === "ArrowLeft" || (event.key === "Escape" && event.target.getAttribute("aria-expanded") !== "true")) {
+      event.preventDefault();
+      li.focus();
+    }
+  });
+}
+
 function categoryMenuItems(meta, { inPanel = false } = {}) {
+  const inIt = (e) => noteListed(e) && (e.category === meta.name || (e.also_in || []).includes(meta.name));
+  const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter(inIt)));
   const items = [
     { label: "ph:pencil-simple Rename…", title: `Rename ${meta.name}`, run: () => renameCategory(meta, meta.name) },
-    { label: "ph:palette Colour…", title: `Choose the colour of ${meta.name}`, run: () => pickCategoryColour(meta) },
-    { label: "ph:arrows-merge Merge into…", title: `Move every note in ${meta.name} into another category`, run: () => mergeCategoryFromPanel(meta) },
-    { label: "ph:arrows-split Split…", title: `Move some of ${meta.name}'s notes into a new category`, run: () => splitCategoryFromPanel(meta) },
+    { label: "ph:palette Colour and icon…", title: `Choose how ${meta.name} looks`, run: () => openCategoryLook([meta]) },
+    { label: "ph:arrows-merge Merge into…", title: `Merge ${meta.name} into another`, run: () => mergeCategoryFromPanel(meta) },
+    { label: "ph:arrows-split Split…", title: `Split ${meta.name} in two`, run: () => splitCategoryFromPanel(meta) },
+    { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
+    { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
     { label: "ph:trash Delete…", title: `Delete ${meta.name}; its notes are kept`, danger: true, group: "danger", run: () => deleteCategoryFromPanel(meta) },
     { label: "ph:sliders-horizontal Manage categories", title: "Open the panel with every category", group: "all", run: () => openManageCategories(meta.name) },
   ];
@@ -40,7 +85,7 @@ function wireCategoryDropTarget(li, category) {
 //: add and customise the metadata a little more??"): `prop:key=value`, the
 //: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
-  const v = String(value).replace(/^\[\[|\]\]$/g, "").replace(/"/g, "");
+  const v = wikiLinks.name(value).replace(/"/g, "");
   return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 
@@ -240,3 +285,4 @@ Object.assign(noteWindow.masonry, (() => {
   const colOf = (el) => (state.cols >= 2 ? state.at.get(el) : undefined);
   return { sync, changed, colOf };
 })());
+

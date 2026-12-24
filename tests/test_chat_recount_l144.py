@@ -37,11 +37,13 @@ def test_b2_ten_kinds_each_have_a_gold_answer():
 
 
 def test_b4_each_fact_carries_a_count_or_an_age():
-    """B4: "three notes", "the newest written a few days ago", "just the one note"."""
+    """B4: "three notes", "the newest written a few days ago", "your only note on it".
+    The one-note line is said only when one note was read (d61f0b8c23: under an answer
+    picked from several notes it read as a doubt of it, audit 1222)."""
     many = composer_digest.answer("how is the gym going?", GYM, today=TODAY)["text"]
     assert "three notes" in many and "a few days ago" in many
-    one = composer_digest.answer("what do I know about the dentist?", GYM, today=TODAY)["text"]
-    assert "just the one note" in one
+    one = composer_digest.answer("what do I know about the dentist?", GYM[3:], today=TODAY)["text"]
+    assert "your only note on it" in one
 
 
 def test_b5_hovering_a_citation_previews_its_sentence():
@@ -62,7 +64,8 @@ def test_b41_the_greeting_line_never_repeats_in_twenty_draws(notes):
 
 def test_b41_the_dashboard_draws_the_composed_line_with_a_moving_seed():
     dash = frontend_text("dashboard.js")
-    assert "dashTodayLine(dashLine.bucket)" in dash and "Math.floor(Date.now() / DASH_LINE_MS)" in dash
+    #: "Write it again" turns the line on by hand (2026-12-22), on top of the hour's own turn.
+    assert "dashTodayLine(dashLine.bucket + refreshAiGreeting.rotation)" in dash and "Math.floor(Date.now() / DASH_LINE_MS)" in dash
 
 
 def test_b23_every_number_in_the_day_digest_links_to_its_list(session):
@@ -85,7 +88,7 @@ def test_b23_every_number_in_the_day_digest_links_to_its_list(session):
 def test_b23_the_dashboard_wraps_each_link_phrase_in_an_opener():
     js = (ROOT / "frontend" / "js" / "dash-day.js").read_text(encoding="utf-8")
     body = js[js.index("function digestSaidLine") : js.index("function dashPatternBit")]
-    assert "line.links" in body and "opens[line.part](line)" in body and 'link.className = "digest-day-open"' in body
+    assert "line.links" in body and "opens[line.part](line" in body and 'link.className = "digest-day-open"' in body
 
 
 def test_413_the_empty_chat_fit_cannot_chase_its_own_resize_observer():

@@ -16,27 +16,33 @@ function openSelectionMenuFromKeyboard() {
   clampSelectionMenu(menu);
 }
 
-function runShortcut(id) {
+function runShortcut(id, keys) {
   const actions = {
     //: Handed to editor.js, which owns the menu and knows which surfaces have
     //: one. It answers false when nothing editable has focus, and then this
     //: does nothing rather than inserting a slash into whatever is there.
+    //: With nothing being written the same chord is the command bar (`openCommandBar`, palette.js).
     editorMenu: () => {
-      editorOpenMenuByShortcut();
+      if (!editorOpenMenuByShortcut()) openCommandBar();
     },
     palette: () => openPalette({ toggle: true }),
     findAnything: () => {
+      //: Ctrl+P is the key everyone prints with: on an open document it opens "Print or export", and nothing is
+      //: printed unasked (L-general-4639). Only the chord: the buttons that find still find.
+      if (keys === DEFAULT_SHORTCUTS.findAnything.keys && !$("tab-documents").classList.contains("hidden") && typeof currentDoc !== "undefined" && currentDoc) return $("doc-export-pdf").click();
       const overlay = $("finder-overlay");
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
     },
-    search: () => {
-      if (prefs.get("activeTab", null) === "chat") {
-        $("chat-input").focus();
-      } else {
-        switchTab("notes");
-        $("note-search").focus();
-      }
+    //: The page's own box where it has one (the graph's highlight), else Notes'. The focus waits for
+    //: the switch: asked before it, the field was still hidden and the caret went nowhere (audit a3).
+    search: async () => {
+      const tab = prefs.get("activeTab", null);
+      if (tab === "chat") return $("chat-input").focus();
+      if (tab === "graph") return $("graph-search").focus();
+      await switchTab("notes");
+      showNotesSection("browse");
+      $("note-search").focus();
     },
     //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
     //: the app's.
@@ -55,6 +61,8 @@ function runShortcut(id) {
     toggleCompanion: () => {
       if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
     },
+    screensaver: () => screensaverDo("start"),
+    viewBackground: () => screensaverDo("view"),
     recordMeeting: openMeetingRecorder,
     forceReload: forceReloadApp,
     toggleTheme,
@@ -92,15 +100,19 @@ function runShortcut(id) {
       const surface = editorSurfaceFor(document.activeElement);
       if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
     },
-    newChat: () => {
-      switchTab("chat");
+    newChat: async () => {
+      await switchTab("chat");
       newChatConversation();
       $("chat-input")?.focus();
     },
     // The one shortcut whose whole value is being reachable in a hurry: a
     // local model three minutes into the wrong answer is the moment nobody
     // wants to go looking for a button.
-    stopAI: () => chatController?.abort(),
+    stopAI: () => {
+      if ($("stop-btn")?.offsetParent || !chatController) return stopAnswer(); // Ask's, on screen or the only one
+      chatQueue.held = true; // as Stop and Escape: the queue waits
+      chatController.abort();
+    },
     agentMode: () => {
       switchTab("chat");
       const toggle = $("tools-toggle");
@@ -118,6 +130,10 @@ function runShortcut(id) {
       openNotePicker();
     },
     lanPanel: () => openLanPanel(),
+    //: The newest notice's first button, and back again; with none on screen, the panel that keeps them.
+    toast: () => {
+      if (!globalThis.toastPlace?.go()) $("notif-btn").click();
+    },
     // Same call the status bar's own Back/Forward buttons already make.
     navigateBack: () => stepTabHistory(-1),
     navigateForward: () => stepTabHistory(1),
@@ -152,3 +168,6 @@ function setShortcutStatusError(isError) {
     $(id)?.classList.toggle("error", isError);
   }
 }
+
+//: Something was chosen for the screensaver, so it may have to start in the open app: this file is fetched soon after boot.
+if (prefs.has("screensaver")) screensaverDo("arm");

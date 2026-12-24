@@ -22,17 +22,22 @@
   //: the note's properties and its tags. `day` and `ago` format a date, so a
   //: test passes its own clock. A node that is not a note says what it is.
   function gcHoverCardFacts(node, entry, day, ago) {
-    const card = { title: node.preview || "Untitled", sub: node.category || "", facts: [], props: [], tags: "", note: "" };
+    const card = { title: node.title || node.preview || "Untitled", sub: node.category || "", facts: [], props: [], tags: "", note: "" };
     const kinds = {
       entity: GC_ENTITY_HELP,
       document: "A document your notes are attached to",
       map: "A mind map, joined to the notes on it",
       tag: "A tag, joined to the notes that carry it",
       attachment: "A file on the note it is joined to",
+      goal: "A goal, joined to what it points to",
+      reminder: "A reminder, joined to what it is about",
+      bookmark: "A bookmark, joined to what uses it",
+      recording: "A recording, joined to what holds it",
       unresolved: "No note has this name yet. Click to write it",
       board: "A whiteboard, joined to the notes on it",
       whiteboard: "A whiteboard, joined to the notes on it",
     };
+    if (node.type === "contact" || node.type === "trait") return graphPeople.card(node, card);
     if (kinds[node.type]) {
       card.note = kinds[node.type];
       return card;
@@ -46,7 +51,7 @@
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
-      const shown = (values || []).filter(Boolean).map((v) => String(v).replace(/^\[\[|\]\]$/g, ""));
+      const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);
     }
     card.tags = (node.tags || []).slice(0, 6);
@@ -221,10 +226,12 @@
     return card;
   }
 
-  //: How long the pointer must stay on one note before its card fills. Under a
-  //: deliberate hover (~300 ms) and over the 60 to 100 ms a note takes to
-  //: cross at sweep speed, so a sweep fills nothing and a stop fills at once.
-  const GC_CARD_REST_MS = 120;
+  //: How long the pointer must stay on one note before its card fills. The
+  //: owner, 2026-12-20: "the graph hover popup stops me from being able to
+  //: quickly hover over nodes behind where it appears. can it like appear
+  //: after a longer delay": a tooltip's half second, so skimming the dots
+  //: (each highlights at once) raises no card over the ones behind it.
+  const GC_CARD_REST_MS = 500;
 
   //: Whether the card for `id` may fill at time `now` (a parameter, so a test
   //: passes its own clock). The keyboard (`pointer` false) is never made to
@@ -272,8 +279,9 @@
       p.className = cls;
       p.textContent = text;
       parts.push(p);
+      return p;
     };
-    if (facts.sub) line(facts.sub, "graph-hovercard-sub");
+    if (facts.sub) paintCategoryDot(line(facts.sub, "graph-hovercard-sub"), facts.sub);
     if (facts.note) line(facts.note, "graph-hovercard-sub");
     const grid = (rows, cls) => {
       if (!rows.length) return;
@@ -302,6 +310,67 @@
     card.replaceChildren(...parts);
   }
 
+  //: **Inside what can be seen** (INBOX 1630, "the graph popup gets covered by
+  //: the top bar"): the map's box can start under the app's top bar, and the
+  //: graph's dock lies over its top, so the card's floor is the lower of their
+  //: feet (`graphPanelRoom`, the node popup's floor too), not the box's top.
+  //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
+  //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
+  function gcCardRoom(s, now, gap) {
+    if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
+      const { box, floor: under } = graphPanelRoom();
+      const top = s.canvas.getBoundingClientRect().top;
+      s._cardSeen = under + box.top - top;
+      //: And its foot is the legend's top: at 1440 the card's last line stood behind it.
+      const key = document.querySelector(".graph-legend-row:not(.legend-open)")?.getBoundingClientRect();
+      s._cardFoot = key?.height && key.top - top > s.dims.h / 2 ? key.top - top : s.dims.h;
+      s._cardSeenAt = now;
+    }
+    return { floor: Math.max(gap, s._cardSeen + gap), foot: s._cardFoot };
+  }
+
+  //: No card while the map is being moved, nor beside a note's own right-click menu: its rows are what is being read.
+  function gcCardWaits(s) {
+    return Boolean(s.dragNode || s.panning || s.intro) || Boolean(s.noteMenu?.isConnected && !s.noteMenu.classList.contains("hidden"));
+  }
+
+  //: The boxes a hover lights, on the canvas: each neighbour's dot with the name under it.
+  function gcLitBoxes(s, node, t) {
+    const out = [];
+    for (const id of s.adj?.get(node.id)?.keys() || []) {
+      const other = s.byId.get(id);
+      if (!other || other === node) continue;
+      const x = other.x * t.k + t.x, y = other.y * t.k + t.y, r = gcDotR(other, s) * t.k;
+      out.push({ left: x - Math.max(r, 48), right: x + Math.max(r, 48), top: y - r, bottom: y + r + 22 });
+    }
+    return out;
+  }
+
+  //: **The card stands where it covers the fewest of the notes it lights** (L-graph-2754: at 1280 it hid three of a
+  //: note's neighbours, whose names the same hover had just drawn). Right of the dot first, as ever, then the other
+  //: sides and the corners; one that would leave the canvas is pushed back inside and judged there. `side` keeps the
+  //: place it has while the same note is shown, so a zoom does not make it hop.
+  function gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims }, side, boxes, card = {}) {
+    const right = sx + r + gap, left = sx - r - gap - w, under = sy + r + gap, over = sy - r - gap - h;
+    const spots = {
+      right: [right, sy - h / 2], left: [left, sy - h / 2], under: [sx - w / 2, under], over: [sx - w / 2, over],
+      rightUnder: [right, sy - r], leftUnder: [left, sy - r], rightOver: [right, sy + r - h], leftOver: [left, sy + r - h],
+    };
+    const inside = ([x, y]) => ({ left: Math.max(gap, Math.min(x, dims.w - w - gap)), top: Math.max(floor, Math.min(y, foot - h - gap)) });
+    const hides = (at, box) => at.left < box.right && at.left + w > box.left && at.top < box.bottom && at.top + h > box.top;
+    const own = { left: sx - r, right: sx + r, top: sy - r, bottom: sy + r };
+    if (side && !hides(inside(spots[side]), own)) return inside(spots[side]);
+    const lit = boxes();
+    let best = null;
+    for (const side of Object.keys(spots)) {
+      const at = inside(spots[side]);
+      const cost = (hides(at, own) ? 1000 : 0) + lit.filter((box) => hides(at, box)).length;
+      if (!best || cost < best.cost) best = { side, at, cost };
+    }
+    card._side = best.side;
+    return best.at;
+  }
+
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the
   //: map. Hidden while a drag or a pan moves the map, while the note's popup
@@ -324,11 +393,12 @@
       }
     }
     if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
-    //: A closed card stays closed while its note is still the one pointed at.
-    if (s._cardOff != null && s._cardOff !== id) s._cardOff = null;
+    //: A closed card stays closed until another note is pointed at: empty map between does not
+    //: bring it back (L-graph-132, owner 2026-12-20).
+    if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
     const node = id != null && s.byId ? s.byId.get(id) : null;
     const popup = document.getElementById("graph-popup");
-    const show = node && !node.isGroup && !s.dragNode && !s.panning && !s.intro && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
+    const show = node && !node.isGroup && !gcCardWaits(s) && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
     const card = show ? gcHoverCardEl(s) : s._hoverCard;
     if (!card) return;
     if (!show) {
@@ -377,30 +447,9 @@
     const w = card._w || 0;
     const h = card._h || 0;
     const gap = 12;
-    //: **Inside what can be seen** (INBOX 1630, "the graph popup gets covered by
-    //: the top bar"): the map's box can start under the app's top bar, and the
-    //: graph's dock lies over its top, so the card's floor is the lower of their
-    //: feet (`graphPanelRoom`, the node popup's floor too), not the box's top.
-    //: When centring beside the dot would cross that floor the card goes below
-    //: the dot instead.
-    //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
-    //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
-    if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
-      const { box, floor: under } = graphPanelRoom();
-      s._cardSeen = under + box.top - s.canvas.getBoundingClientRect().top;
-      s._cardSeenAt = now;
-    }
-    const seen = s._cardSeen;
-    const floor = Math.max(gap, seen + gap);
-    let left = sx + r + gap;
-    if (left + w > s.dims.w - gap) left = sx - r - gap - w;
-    let top = sy - h / 2;
-    if (top < floor) {
-      top = sy + r + gap;
-      left = sx - w / 2;
-    }
-    left = Math.max(gap, Math.min(left, s.dims.w - w - gap));
-    top = Math.max(floor, Math.min(top, s.dims.h - h - gap));
+    const { floor, foot } = gcCardRoom(s, now, gap);
+    const { left, top } = gcCardPlace({ sx, sy, r, w, h, gap, floor, foot, dims: s.dims }, fill || card._w !== card._placedW ? null : card._side, () => gcLitBoxes(s, node, t), card);
+    card._placedW = w;
     card._ax = left;
     card._ay = top;
     const at = `${Math.round(left)},${Math.round(top)}`;
@@ -409,7 +458,12 @@
     //: Moved on its own layer (`will-change`, graph-lazy.css): a move is a
     //: composite, not a repaint of the card and its shadow every hover.
     card.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    //: It grows from its dot (graph-lazy.css, the hover card's motion).
+    card.style.transformOrigin = `${Math.round(sx - left)}px ${Math.round(sy - top)}px`;
   }
+
+  //: The kinds kept beside notes (L-general-5406); a click opens one.
+  const GC_KEPT = ["goal", "reminder", "bookmark", "recording"];
 
   function gcTooltip(node, s = gcTab) {
     const links = (s.adj && s.adj.get(node.id) ? s.adj.get(node.id).size : 0) || 0;
@@ -422,6 +476,7 @@
     if (node.type === "map") return `${node.preview}\nA mind map, joined to the notes on it`;
     if (node.type === "tag") return `${node.preview}\nA tag, joined to the notes that carry it`;
     if (node.type === "attachment") return `${node.preview}\nA file on the note it is joined to`;
+    if (GC_KEPT.includes(node.type)) return `${node.preview}\n${gcHoverCardFacts(node).note}`;
     if (node.type === "unresolved") return `${node.preview}\nNo note has this name yet. Click to write it`;
     if (node.type === "private") return `${node.preview}\nIn a locked private space`;
     if (node.type === "board" || node.type === "whiteboard") {
@@ -461,8 +516,16 @@
   //: start of the drag (`_dragAlt`): a plain drag places the note, so a drop
   //: that was only a move never opens the link dialog.
   function gcDropTargetFor(s, node, point) {
-    if (s.size !== "full" || s.dragGroup.length || s.dragTopic || !node._dragAlt) return null;
+    //: Alt-drag makes a link between notes; a person is not one.
+    if (s.size !== "full" || s.dragGroup.length || s.dragTopic || !node._dragAlt || !gcIsNote(node)) return null;
     return graphNodeUnder(node, point);
+  }
+
+  //: Shift picks a note. A finger has none: once notes are picked, its tap picks the next one or lets one go.
+  function gcClickPicks(event, s) {
+    if (!event || event.shiftKey) return Boolean(event);
+    if (!s.selected.size || s.size !== "full" || traceModeActive || linkSource !== null) return false;
+    return matchMedia("(pointer: coarse)").matches;
   }
 
   function gcClickNode(event, node, s = gcTab) {
@@ -473,7 +536,7 @@
       s.onNodeClick(node, event);
       return;
     }
-    if (event && event.shiftKey && !node.isGroup) {
+    if (gcClickPicks(event, s) && !node.isGroup) {
       if (s.selected.has(node.id)) s.selected.delete(node.id);
       else s.selected.add(node.id);
       gcSelectionChanged(s);
@@ -482,6 +545,10 @@
     }
     if (node.type === "unresolved") {
       gcWriteUnresolved(node);
+      return;
+    }
+    if (node.type === "contact" || node.type === "trait") {
+      graphPeople.open(node, s);
       return;
     }
     //: While Trace is on, a document or entity is a stop like a note
@@ -548,7 +615,11 @@
       return true;
     }
     if (node.type === "document" && /^\d+$/.test(id)) {
-      openDocument(Number(id));
+      openDocumentFromNote(Number(id));
+      return true;
+    }
+    if (GC_KEPT.includes(node.type) && /^\d+$/.test(id)) {
+      openThing(node.type, Number(id));
       return true;
     }
     return false;
@@ -564,12 +635,39 @@
       });
       if (created.filing_state === "pending" && typeof watchFiling === "function") watchFiling(created);
       pushEntryCreateUndo(created, `Wrote the note “${node.preview}”`);
-      toastAction(`Wrote “${node.preview}”.`, "Open", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
+      toastAction(`Wrote “${node.preview}”.`, "Open it", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
       await renderGraph();
     } catch (error) {
       toast(error.message || voiceLine("failed", "write that note"), true);
     }
   }
 
-  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
+  //: **Tab passes what an open card covers** (WCAG 2.4.11, L-graph-2800): from a note's card it stopped on Zoom out and the
+  //: key's buttons, drawn under the card. A control whose middle is a card's is `inert` while the browser picks the next
+  //: stop and is itself again straight after, so nothing is left dead when the card moves or closes. A strip with one
+  //: stop (`graphZoomRoving`) lends it to the first button that shows.
+  function gcTabPastCovered(event) {
+    const cards = event.key === "Tab" ? [$("graph-popup"), $("graph-new")].filter((card) => card?.checkVisibility()) : [];
+    if (!cards.length) return;
+    const under = (el) => {
+      const r = el.getBoundingClientRect();
+      const top = r.width && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return Boolean(top) && cards.some((card) => card.contains(top) && !card.contains(el) && !el.contains(card));
+    };
+    const undo = [];
+    for (const el of $("graph-card").querySelectorAll('button, a[href], input, summary, [tabindex="0"]')) {
+      if (el.tabIndex < 0 || el === document.activeElement || el.closest("[inert]") || !under(el)) continue;
+      const lent = el.closest('[role="toolbar"]') && [...el.parentElement.children].find((other) => other.tabIndex === -1 && other.checkVisibility() && !under(other));
+      el.inert = true;
+      if (lent) lent.tabIndex = 0;
+      undo.push(() => {
+        el.inert = false;
+        if (lent && lent !== document.activeElement) lent.tabIndex = -1;
+      });
+    }
+    if (undo.length) setTimeout(() => undo.forEach((back) => back()));
+  }
+  document.addEventListener("keydown", gcTabPastCovered, true);
+
+  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardDismiss, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
 })();

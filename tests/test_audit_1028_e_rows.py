@@ -30,15 +30,15 @@ def test_a_bare_undo_typed_in_chat_runs_the_apps_undo():
         assert re.fullmatch(words, typed, re.I), typed
     for typed in ("undo the tag on my essay note", "how do I undo"):
         assert not re.fullmatch(words, typed, re.I), typed
-    assert 'return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };' in js
+    assert 'return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed), typed) };' in js
     assert "Nothing to undo." in js and "performUndo : performRedo" in js
 
 
 def test_a_word_question_about_one_note_is_not_the_notebook_count(client, essay):
     """E15."""
     text = _said(client, "when is the history essay due and how many words")
-    assert "across 2 notes" not in text and "Friday" in text
-    assert "across 2 notes" in _said(client, "how many words have I written")
+    assert "Your notes hold" not in text and "in 2 notes" not in text and "Friday" in text
+    assert "words, in 2 notes" in _said(client, "how many words have I written")
 
 
 def test_a_reminder_with_only_a_time_asks_what_for(client):

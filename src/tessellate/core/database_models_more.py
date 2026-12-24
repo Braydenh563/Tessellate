@@ -1,4 +1,4 @@
-"""The ORM models for documents, boards, recordings, uploads, jobs and the audit log, and the sealed-column registry entries for them.
+"""The ORM models for documents, boards, recordings, uploads and the audit log, and the sealed-column registry entries for them.
 
 Moved out of `database.py` whole (L-world-class-914, a pure move: the classes, their order and every column unchanged); `database` imports every name back at its end, so `from tessellate.core.database import Document` and the rest read as before. This module imports `database` at its top, so it must only ever be imported by `database` itself.
 """
@@ -6,12 +6,16 @@ Moved out of `database.py` whole (L-world-class-914, a pure move: the classes, t
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, UniqueConstraint, text as sql_text
+from sqlalchemy import Boolean, ForeignKey, Integer, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
-from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
+from tessellate.core.packed_payload import PackedJSON
+from tessellate.core.packed_vector import PackedVector
+from tessellate.core.filed import Filed
+from tessellate.core.photo_marks import PhotoMarks
+from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
-class Document(Base, WorkspaceMixin, PermanentIds):
+class Document(Filed, Base, WorkspaceMixin, PermanentIds):
     """A long-form document (the editor tab).
 
     Kept separate from Entry on purpose. A note is a captured thought, short,
@@ -25,12 +29,9 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="Private document"), default="Untitled")
     content: Mapped[str] = mapped_column(SealedText(), default="")
-    # What kind of file this is, a bare extension, no dot ("md", "py",
-    # "sql"). See core/filetypes.py for the table and why it is shared with
-    # the frontend rather than duplicated there. A scalar default (not a
-    # server_default or a callable) so the additive auto-migrator backfills
-    # every document that existed before file types did as markdown, which is
-    # what all of them are.
+    # What kind of file this is, a bare extension, no dot ("md", "py", "sql"); core/filetypes.py has the table and why the
+    # frontend shares it. A scalar default (not a server_default or a callable) so the additive auto-migrator backfills
+    # every document from before file types as markdown, which all of them are.
     file_type: Mapped[str] = mapped_column(String(20), default="md")
     #: The comment threads behind the inline `%%remark%%`s (author, time,
     #: replies, resolved), a JSON list kept beside the text and never in it
@@ -57,15 +58,32 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live.
     #: Hidden from every read by `_hide_binned`; a purge is the hard delete.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    #: What a person files it under, as a note's own are (WORLD_CLASS_PLAN
-    #: decision 65, L-world-class-393): tags a JSON string array, the category
-    #: by id, properties a JSON object of name to text. Additive: "[]", null and
-    #: "{}" are what every older row reads, and the selection bars write them.
-    tags: Mapped[str] = mapped_column(Text, default="[]", server_default=sql_text("'[]'"))
-    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), default=None)
-    properties: Mapped[str] = mapped_column(Text, default="{}", server_default=sql_text("'{}'"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
+class DocumentVector(Base):
+    """One vector per section of a document (L-chat-837), `ChunkVector`'s twin: a document has no vector of its own,
+    so its sections are all it is found by in a search by meaning (`search/document_vectors.py`).
+
+    `stale`: the document's words changed since; the row answers no search and is kept only so the sections that
+    did not change keep their vector (`digest`). Private, code and diagram files have no rows. No foreign key, as
+    `ChunkVector` has none; ids are never used twice, which is how the matrix in memory knows a row is new."""
+
+    __tablename__ = "document_vectors"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(Integer, index=True)
+    ordinal: Mapped[int] = mapped_column(Integer)
+    start: Mapped[int] = mapped_column(Integer)
+    end: Mapped[int] = mapped_column(Integer)
+    #: Indexed: every search asks how many are current, which else reads a page a section.
+    stale: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    digest: Mapped[str] = mapped_column(String(32))
+    embedding: Mapped[bytes] = mapped_column(PackedVector())
+    dim: Mapped[int] = mapped_column(Integer)
+    model_version: Mapped[str] = mapped_column(String(200))
 
 
 class DocumentLink(Base):
@@ -131,6 +149,25 @@ class DocumentAiEdit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
+class DocumentAskTurn(Base):
+    """One question put to the AI panel's Ask mode, with its answer (L-documents-300).
+
+    A thread per document, kept so the panel reopens on what was said. Not a
+    `DocumentAiEdit`: an answer changes nothing in the text, so there is no
+    before and after to revert, only the exchange. Not an `AskTurn` either:
+    that box answers from the whole notebook, this one from one document.
+    Bounded per document by the repository, as the edit log is.
+    """
+
+    __tablename__ = "document_ask_turns"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), index=True)
+    question: Mapped[str] = mapped_column(SealedText(), default="")
+    answer: Mapped[str] = mapped_column(SealedText(), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
 class PageRead(Base):
     """One page of one document, as read by one of the OCR workspace's readers.
 
@@ -178,7 +215,7 @@ class PageRead(Base):
     #: The model's name, or "Tesseract". Shown to the reader, because "who read
     #: this" is the first question when a transcription looks wrong.
     model: Mapped[str] = mapped_column(String(200), default="")
-    text: Mapped[str] = mapped_column(Text, default="")
+    text: Mapped[str] = mapped_column(SealedText(), default="")
     #: **A description of this page, which is not the same claim as its text.**
     #:
     #: Asked for directly: *"image captioning, how it is done and displayed
@@ -201,7 +238,7 @@ class PageRead(Base):
     #: module backfills every existing `page_reads` row with `""` rather than
     #: needing a migration of its own, the same treatment every other column
     #: added to this schema has had.
-    caption: Mapped[str] = mapped_column(Text, default="")
+    caption: Mapped[str] = mapped_column(SealedText(), default="")
     #: Which model wrote `caption`, surfaced in the UI for the same reason
     #: `model` is: a description is one model's guess, not the app's opinion.
     caption_model: Mapped[str] = mapped_column(String(200), default="")
@@ -229,7 +266,7 @@ class PageRead(Base):
     #:
     #: Additive with a scalar default, so the auto-migrator backfills every
     #: existing `page_reads` row with `""`, the same treatment `caption` had.
-    regions: Mapped[str] = mapped_column(Text, default="")
+    regions: Mapped[str] = mapped_column(SealedText(), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -257,16 +294,19 @@ class BinnedReading(Base):
     page: Mapped[int] = mapped_column(Integer, default=0)
     reader: Mapped[str] = mapped_column(String(16), default="")
     model: Mapped[str] = mapped_column(String(200), default="")
-    text: Mapped[str] = mapped_column(Text, default="")
-    caption: Mapped[str] = mapped_column(Text, default="")
+    text: Mapped[str] = mapped_column(SealedText(), default="")
+    caption: Mapped[str] = mapped_column(SealedText(), default="")
     caption_model: Mapped[str] = mapped_column(String(200), default="")
+    #: A page's `PageRead.regions`: its boxes and the corrections made to
+    #: them, so Undo brings back the page as it was left, not as it was read.
+    regions: Mapped[str] = mapped_column(SealedText(), default="")
     #: The file's name when it was binned, so the Bin can say what it was a
     #: reading of without a join to a row that may itself be gone.
-    label: Mapped[str] = mapped_column(String(300), default="")
+    label: Mapped[str] = mapped_column(SealedTitle(300, locked="A private file"), default="")
     deleted_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, index=True)
 
 
-class Recording(Base, WorkspaceMixin, PermanentIds):
+class Recording(Filed, Base, WorkspaceMixin, PermanentIds):
     """A recording is an object, not an attachment (WORLD_CLASS_PLAN "Audio
     in the notebook", decision 2): its own identity, opened on its own, and
     pointed at from any number of notes, like a board or a map.
@@ -294,7 +334,7 @@ class Recording(Base, WorkspaceMixin, PermanentIds):
     #: The waveform the recorder drew, as a JSON list of 0 to 100 levels.
     peaks: Mapped[str] = mapped_column(Text, default="[]")
     #: Markers pressed while recording, a JSON list of milliseconds.
-    markers: Mapped[str] = mapped_column(Text, default="[]")
+    markers: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # a mark carries a typed note
     #: The add-on's transcript, a JSON list of `{start, end, text, speaker}`
     #: in milliseconds (WORLD_CLASS 28.5 row 7, `core/transcript.py`); added
     #: by the auto-migrator to a database made before it.
@@ -332,13 +372,8 @@ class DocumentRevision(Base):
     exact prior state, not replay a patch against text that may have been
     edited by hand since.
 
-    **Not one row per keystroke.** Autosave fires while you type, and a history
-    with two hundred entries five seconds apart is not a history, it is a log
-    nobody can read. `routes_documents` coalesces: an edit within
-    `REVISION_QUIET_SECONDS` of the last revision replaces it rather than
-    adding one, so a sitting at the keyboard becomes a single entry and
-    coming back an hour later becomes another. That is what makes the list
-    read like a git log rather than like a keylogger.
+    **Not one row per keystroke.** One row per sitting at the keyboard, holding
+    the text from before it; the rule is `repo/documents.record_revision`.
     """
 
     __tablename__ = "document_revisions"
@@ -356,7 +391,7 @@ class DocumentRevision(Base):
     #: A named version (DOCUMENTS 24 row 4, Google Docs's "Name current
     #: version"): null for an ordinary sitting. A named row is never coalesced
     #: into by the next edit, so the text it names stays the text it names.
-    name: Mapped[str | None] = mapped_column(String(120), nullable=True, default=None)
+    name: Mapped[str | None] = mapped_column(SealedTitle(120), nullable=True, default=None)
 
 
 class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):
@@ -391,7 +426,9 @@ class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A comment thread on the card (WHITEBOARD_PLAN decision 17), a JSON list
     #: of `{id, text, at}`; a sketch and an object keep theirs in their data.
-    comments: Mapped[list | None] = mapped_column(JSON(none_as_null=True), default=None)
+    #: Sealed with the card's note or its board (L-whiteboard-204): stored as
+    #: JSON text either way, so the column's stored form did not change.
+    comments: Mapped[list | None] = mapped_column(SealedJSON(), default=None)
     #: Hidden from the board by the Layers tab's eye (WHITEBOARD_PLAN decision
     #: 27): drawn nowhere, exported nowhere, skipped by search and the Tab
     #: walk. A column here because a card has no data blob; a sketch and an
@@ -488,7 +525,7 @@ class WhiteboardObject(Base, WorkspaceMixin, PermanentIds):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class MediaUpload(Base, WorkspaceMixin, PermanentIds):
+class MediaUpload(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     """Every file `/media/upload` has ever produced: an image pasted or
     dropped into a *note's* own markdown, unlike a whiteboard image object
     (`WhiteboardObject`), had no row tracking it at all: nothing could list
@@ -558,122 +595,19 @@ class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     #: `list_media` backfills any NULL it finds once, from a real `stat()`,
     #: and never stats again after that.
     size_bytes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: True once a private note has embedded this file (SEC-A2). A locked
-    #: note's text is ciphertext, so nothing else says which files are its
-    #: pictures; the flag is what lets a locked session refuse the file and
-    #: its readings. Only ever set, never cleared: a stale True costs a
-    #: readable-note-less file staying sealed until unlock, never a leak.
+    #: True while a private note embeds this file (SEC-A2). A locked note's
+    #: text is ciphertext, so nothing else says which files are its pictures;
+    #: the flag lets a locked session refuse the file and its readings, and
+    #: seals its bytes and text (L-general-784, `entry/private_files.py`).
+    #: Cleared only with the key, once no private note embeds it: a stale
+    #: True costs a picture staying sealed, never a leak.
     in_private_note: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A picture placed on a board or map stays there (owner-1026b K18): no
     #: Library row, no search hit, no caption or reading job, until the person
     #: chooses Save to Library (`POST /media/{id}/library`), which clears this.
     board_only: Mapped[bool] = mapped_column(Boolean, default=False)
-    #: What a person files it under, as a note's own are (WORLD_CLASS_PLAN
-    #: decision 65, L-world-class-393): tags a JSON string array, the category
-    #: by id, properties a JSON object of name to text. Additive: "[]", null and
-    #: "{}" are what every older row reads, and the selection bars write them.
-    tags: Mapped[str] = mapped_column(Text, default="[]", server_default=sql_text("'[]'"))
-    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), default=None)
-    properties: Mapped[str] = mapped_column(Text, default="{}", server_default=sql_text("'{}'"))
-
-
-class JobRun(Base):
-    """The last run of each kind of background or on-demand job (INBOX 438).
-
-    **One row per `kind`, not one per run.** The question this answers is
-    "when did the search index last rebuild, and did it work?", which is a
-    lookup by kind; a history of every run is `core/taskhistory.py`'s ring
-    and the audit log's job, and a table that grows by one row per upload
-    would need a cleanup job this one does not. Written only through
-    `core/jobruns.py`'s `job_run`, so every job reports the same shape.
-
-    `status` is "running", "ok", "failed" or "cancelled". A person stopping a
-    job is not a failure, and reporting it in red teaches people to ignore
-    red. `result` is the one-line success summary ("indexed 412 notes") and
-    `error` the one-line reason a run failed; at most one of them is set.
-    """
-
-    __tablename__ = "job_runs"
-
-    kind: Mapped[str] = mapped_column(String(40), primary_key=True)
-    started_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    status: Mapped[str] = mapped_column(String(12), default="running")
-    result: Mapped[str] = mapped_column(String(400), default="")
-    error: Mapped[str] = mapped_column(String(400), default="")
-    duration_ms: Mapped[float | None] = mapped_column(Float, default=None)
-
-
-class JobRunLog(Base):
-    """One finished run, kept across restarts (L-world-class-570).
-
-    `JobRun` is the last run of each kind; this is the History tab's list of
-    every run, with its origin, why and process lines, so a restart no longer
-    empties it. Written at a run's finish from `core/jobruns.py`'s ledger entry
-    and pruned there (`jobruns.KEEP_ROWS` rows, `KEEP_DAYS` days by the
-    person's own clock), so it cannot grow without end.
-    """
-
-    __tablename__ = "job_run_log"
-
-    run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    kind: Mapped[str] = mapped_column(String(40), default="")
-    title: Mapped[str] = mapped_column(String(400), default="")
-    label: Mapped[str] = mapped_column(String(400), default="")
-    origin: Mapped[str] = mapped_column(String(20), default="")
-    why: Mapped[str] = mapped_column(String(400), default="")
-    outcome: Mapped[str] = mapped_column(String(12), default="completed")
-    detail: Mapped[str] = mapped_column(String(400), default="")
-    started: Mapped[float] = mapped_column(Float, default=0.0)
-    ended: Mapped[float] = mapped_column(Float, default=0.0, index=True)
-    duration_ms: Mapped[float | None] = mapped_column(Float, default=None)
-    count: Mapped[int] = mapped_column(Integer, default=1)
-    lines: Mapped[list] = mapped_column(JSON, default=list)
-    #: The person's own clock when it ended: what the 30-day prune reads.
-    logged_at: Mapped[datetime] = mapped_column(DateTime, index=True)
-
-
-class DurableJob(Base):
-    """One piece of queued background work that outlives the process
-    (WORLD_CLASS_PLAN B2). Written only through `core/jobstore.py`.
-
-    **One row per job, unlike `JobRun`'s one per kind**: the question here
-    is "what was unfinished when the app closed", which is a row per thing
-    to do. Finished rows are pruned at launch (`jobstore.prune`), so the
-    table holds the work in hand plus a short tail of what ended.
-
-    `state` is "queued", "running", "done", "failed" or "cancelled". A row
-    is *running* only while `owner` (a process token) holds an unexpired
-    `lease_until`, which its heartbeat renews; a running row whose lease has
-    lapsed belongs to a process that is gone, and is queued again.
-    `payload` is the JSON arguments of the handler `kind` names in
-    `jobstore.HANDLERS`, never code. No `workspace_id`: a job's arguments
-    name rows by id, and the handler re-establishes the space itself, as
-    `_file_entry_in_background` already does.
-
-    A new table, so `create_all` builds it (and its indexes) on every
-    notebook, old and new: no migration is needed, the same as `job_runs`.
-    """
-
-    __tablename__ = "jobs"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    kind: Mapped[str] = mapped_column(String(40), index=True)
-    name: Mapped[str] = mapped_column(String(200), default="")
-    state: Mapped[str] = mapped_column(String(12), default="queued", index=True)
-    payload: Mapped[str] = mapped_column(Text, default="{}")
-    #: The pool's dedupe key as JSON, so a resumed job still dedupes against
-    #: a fresh request for the same picture.
-    dedupe_key: Mapped[str | None] = mapped_column(String(300), default=None)
-    attempts: Mapped[int] = mapped_column(Integer, default=0)
-    owner: Mapped[str] = mapped_column(String(64), default="")
-    lease_until: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    heartbeat: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    result: Mapped[str] = mapped_column(String(400), default="")
-    error: Mapped[str] = mapped_column(String(400), default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-    started_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    finished_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: When its owner last changed what it says (`core/changed.py`), not when its words were read; None before that.
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class UserPreference(Base):
@@ -705,6 +639,9 @@ class UserPreference(Base):
     #: Who proposed it (L-chat-355): "" for Atlas in a chat, "mcp:<client>" for an outside program,
     #: "outside" for a turn that had read outside text. Settings, Memory names it beside the question.
     source: Mapped[str] = mapped_column(String(60), default="")
+    #: Which tier it sits in (L-chat-845): "core" rides every turn's persona (budgeted), "recall" is searched per turn
+    #: and rides only when it bears on the question, "archive" is kept and never sent. Existing rows are core.
+    tier: Mapped[str] = mapped_column(String(8), nullable=False, default="core", server_default="core")
 
 
 class AuditLog(Base):
@@ -726,7 +663,8 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(50))  # created/edited/deleted/...
     entity_type: Mapped[str] = mapped_column(String(50))  # entry/category/...
     entity_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    detail: Mapped[str | None] = mapped_column(Text, default=None)
+    #: Sealed only when `events.record` marks it (a typed question, L-general-637); locked reads as the placeholder.
+    detail: Mapped[str | None] = mapped_column(SealedText(locked="question hidden"), default=None)
     #: Who did it: `user`, `ai:<tool or skill>`, or `system:<job>`. Free text
     #: rather than an enum because the tail of it (which tool, which job) is
     #: the half a reader actually wants, and an enum would have to be widened
@@ -741,5 +679,13 @@ class AuditLog(Base):
     #: Whole values because `events.replay` rebuilds a note by applying each
     #: `after` in order, and a diff would need every earlier event to be
     #: present and correct to mean anything at all.
-    payload: Mapped[dict | None] = mapped_column(JSON, default=None)
+    payload: Mapped[dict | None] = mapped_column(PackedJSON, default=None)  # long strings compressed (L-general-1571)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
+class StaysHome(Base):
+    """A reminder or saved link no sync sends, because the private note it was on is gone (`entry/stay_home.py`)."""
+
+    __tablename__ = "stays_home"
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    row_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)

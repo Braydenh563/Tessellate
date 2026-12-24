@@ -19,7 +19,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 
-<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, showing what it links to and which old notes are close to forgotten" width="850">
+<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, listing the notes it links to" width="850">
 
 </div>
 
@@ -30,8 +30,8 @@ thought and it is filed into a category, tagged and linked to related notes.
 Ask a question later and the answer cites the notes it came from, sentence by
 sentence.
 
-- **Files itself.** Every note gets a category, tags and links, with an honest
-  estimate of how sure the filing was.
+- **Files itself.** Every note gets a category, tags and links, and asks
+  you to check the ones it is not sure of.
 - **Answers you can check.** Each sentence of an answer carries a numbered
   citation to its source note.
 - **Private by design.** One SQLite file on your machine. No account, no cloud,
@@ -41,8 +41,8 @@ sentence.
   richer filing and answers. With no model, Atlas still answers from your notes
   (dates, tasks, reminders, how-to questions) with citations, and every other
   feature keeps working.
-- **More than notes.** Documents, whiteboards, mind maps, a knowledge graph, a
-  timeline, reminders and goals, in one app.
+- **More than notes.** Documents, code files that run, whiteboards, mind maps, a
+  knowledge graph, contacts, a timeline, reminders and goals, in one app.
 
 > [!NOTE]
 > Tessellate is in beta (`0.x`). It is tested and in daily use, but keep your
@@ -53,7 +53,7 @@ sentence.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/ask.png" alt="Ask your notebook answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
+  <img src="docs/screenshots/ask.png" alt="Ask your notes answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
   <br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
 </p>
 
@@ -63,7 +63,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories, linked by coloured lines" width="850">
+  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories: each cluster glows in its own colour, and a line between two categories runs from one colour to the other" width="850">
   <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
 </p>
 
@@ -73,12 +73,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/whiteboard.png" alt="A whiteboard with a banner, sticky notes, a flowchart and a toolbar along the bottom" width="850">
+  <img src="docs/screenshots/whiteboard.png" alt="A whiteboard in four frames: ideas on sticky notes with their votes, a picture of three sign-up screens with a hand-drawn arrow, a release flowchart and a table of who has what" width="850">
   <br><sub><b>Boards</b>: cards, shapes and labelled connectors</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/map.png" alt="A mind map of a Portugal trip laid out as a tree from its centre" width="850">
+  <img src="docs/screenshots/map.png" alt="A mind map of a Portugal trip: six coloured branches from its centre, a picture for each place, and topics with icons, dates, tick boxes and stamps" width="850">
   <br><sub><b>Mind maps</b>: numbered branches, tasks and a style per level</sub>
 </p>
 
@@ -92,8 +92,13 @@ sentence.
   <br><sub><b>Library</b>: everything you have made, in one grid</sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/statistics.png" alt="The Statistics page: this month's notes, words, days and links against last month, a box to ask about them, a year of days as a heatmap and a ring of categories" width="850">
+  <br><sub><b>Statistics</b>: your notebook counted, with a box to ask it</sub>
+</p>
+
 <details>
-<summary><b>Sixteen more</b>: no-model chat, light and dark, timeline, reminders, focus mode, page reader, OCR, activity, palette, tools, settings, your look, popup agent, companion, Atlas and phone</summary>
+<summary><b>Nineteen more</b>: no-model chat, light and dark, timeline, reminders, code, contacts, focus mode, page reader, OCR, activity, palette, tools, settings, your look, popup agent, companion, screensaver, Atlas and phone</summary>
 <br>
 
 <p align="center">
@@ -112,8 +117,18 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by Today and Upcoming" width="850">
+  <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by day" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/code.png" alt="A JavaScript file open in the code editor, with the lines it printed in the Output panel under it" width="850">
+  <br><sub><b>Code</b>: a file run, tested and debugged in a sandbox</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/contacts-web.png" alt="Seven contacts drawn as dots on the Graph, joined by coloured lines for a shared company, tag or email domain" width="850">
+  <br><sub><b>Contacts</b>: how the people you know are connected</sub>
 </p>
 
 <p align="center">
@@ -122,12 +137,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with its regions outlined, and its reading beside it" width="850">
+  <img src="docs/screenshots/reader.png" alt="The OCR workspace on a three-page scanned PDF: the pages in a rail, page one with its paragraphs outlined, and its text beside it" width="850">
   <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ocr.png" alt="The page reader on a scanned whiteboard photo, with the text it found outlined on the page and read out beside it" width="850">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a whiteboard photo: the picture with what was read outlined, and its text beside it line for line" width="850">
   <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
 </p>
 
@@ -167,7 +182,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a dark celestial figure with orbiting rings and a long tail on a pale background" width="260">
+  <img src="docs/screenshots/screensaver.png" alt="The Companion home screensaver: a living room with a lit fire, a grandfather clock and Atlas on the window seat, with the time over it" width="850">
+  <br><sub><b>Screensaver</b>: a scene for a locked notebook, or battery savers</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a pale blue figure asleep with a smile, rings in orbit round its head, a violet ribbon and a long starry tail, on a dark blue square" width="260">
   <br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
 </p>
 
@@ -195,9 +215,12 @@ and `gir1.2-webkit2-4.1` on Debian and Ubuntu).
 Python environment, installs dependencies and opens <http://localhost:8000>.
 Add `--doctor` to check the machine and print a fix for each problem.
 
+<img src="docs/screenshots/launcher-splash.png" alt="The Windows launcher's splash, drawn from its geometry: dark, light, and stopped at a failed step with the reason" width="850">
+
 **A first install needs the internet once.** Setup downloads the packages you
-chose; after that Tessellate works offline. Search by meaning is a separate,
-optional download of about 130 MB that waits for your yes.
+chose; after that Tessellate works offline. The Windows and Linux installers carry
+search by meaning, so it works from the first launch with no network; a copy run
+from source asks before it downloads the model.
 
 **First run.** Choose a password (a PIN or Windows Hello can unlock this
 computer afterwards), write a note in Notes and ask about it in Notes, Ask.
@@ -211,13 +234,14 @@ the renamed installer does not replace the old one in place.
 
 | Area | Highlights |
 | --- | --- |
-| **Capture** | Type, paste, draw, dictate or record meetings (transcribed locally with Whisper). `Alt`+`N` opens a quick note anywhere. Import Markdown folders, PDF, Word, slide decks, Notion, Obsidian, Evernote and Apple Notes; re-importing adds only what is new. Images are read with local OCR. |
-| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. An optional background librarian links and flags duplicates, and never deletes. |
-| **Ask and chat** | Answers with a citation per sentence, drawn from every kind of item: notes, documents, boards, diagrams, recordings, files, images, bookmarks, reminders and goals. One sentence can pin, tag, remind, set a goal or draw on a board, with Undo. Answers can be a table, a timeline or a chart, and Chat runs a quiz or flashcards from your notes. Saved and resumable chats, skills, optional web search, and Agent mode with tools that act on your notebook, asking before anything destructive. A popup agent (`Ctrl`+`Shift`+`A`) works from any tab. |
-| **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. |
-| **Visualise** | A graph of your notes with the reason for each link, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
-| **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, and reminders in plain language ("call Sam tomorrow evening"). |
-| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, and an optional companion that can live on your desktop (Windows and Linux X11). |
+| **Capture** | Type, paste, draw, dictate or record meetings (transcribed locally with Whisper). `Alt`+`N` opens a quick note on any tab, and a small capture window opens over any other app from the tray or a key you choose. Import Markdown folders, PDF, Word, slide decks, Notion, Obsidian, Evernote and Apple Notes; re-importing adds only what is new. Images are read with local OCR. |
+| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. Promises lists what you owe people and what they owe you, read from your own sentences and settled by later ones. Contacts keep nicknames, birthdays and details, and link to every place a person is named. An optional background librarian links and flags duplicates, and never deletes. |
+| **Ask and chat** | Answers with a citation per sentence, drawn from every kind of item: notes, documents, boards, diagrams, recordings, files, images, bookmarks, reminders and goals. One sentence can pin, tag, remind, set a goal, draw on a board or make a table or a form, with Undo. Answers can be a table, a timeline or a chart, and Chat runs a quiz or flashcards from your notes. Saved and resumable chats, skills, optional web search, and Agent mode with tools that act on your notebook, asking before anything destructive. A popup agent (`Ctrl`+`Shift`+`A`) works from any tab. |
+| **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. Print shows the real pages beside its options. |
+| **Code** | A document can be code: completions, snippets, problems underlined, and run, tests and a debugger in a sandbox with no network. JavaScript, TypeScript and SQL run at once, Python after one download. |
+| **Visualise** | A graph of your notes with the reason for each link, a web of how your contacts are connected, a Statistics page you can ask, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
+| **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, by word or by meaning, tabs in the order you like, a note or document open beside the page, and reminders in plain language ("call Sam tomorrow evening"). |
+| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
 | **Accessibility** | Named controls, 4.5:1 contrast, a layout that holds at 400% zoom, reduced motion, and a switch for single-key shortcuts. |
 
 The [CHANGELOG](CHANGELOG.md) lists what is new in each release.
@@ -233,7 +257,7 @@ computer or network.
 - **A local model.** Settings, Models connects Ollama, LM Studio, llama.cpp's
   `llama-server`, Jan or vLLM. [docs/MODELS.md](docs/MODELS.md) suggests a model
   for your hardware.
-- **Agent mode.** The assistant has 97 tools to search, link, organise and act
+- **Agent mode.** The assistant has 107 tools to search, link, organise and act
   on your notebook, and 29 built-in skills (plus your own) run multi-step jobs
   as a visible checklist. A small-model mode hands a 4B model one step and one
   tool at a time.
@@ -245,12 +269,12 @@ Every way in is tested against a fake transport; a real model runs only when
 
 | Server | Dialect | Tool calling | Streaming | Fake transport last run | Real model last run |
 | --- | --- | --- | --- | --- | --- |
-| Ollama | native | probed per model | yes | 2026-11-14 | the author's own setup |
-| Ollama, OpenAI-compatible | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| LM Studio | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| llama.cpp `llama-server` | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| Any other OpenAI-compatible server | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| No model | none | not needed | not needed | 2026-11-14 | not needed |
+| Ollama | native | probed per model | yes | 2026-12-24 | the author's own setup |
+| Ollama, OpenAI-compatible | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| LM Studio | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| llama.cpp `llama-server` | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| Any other OpenAI-compatible server | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| No model | none | not needed | not needed | 2026-12-24 | not needed |
 
 A model that cannot call tools is detected once and then used in plain
 question-and-answer form.
@@ -263,17 +287,19 @@ None is needed for the core app.
 
 | Extra | What it adds |
 | --- | --- |
-| Search by meaning (fastembed) | Matching ideas rather than words; about 60 MB, plus a 67 MB model |
+| Search by meaning (fastembed) | Matching ideas rather than words; comes with the installed app, about 130 MB from source |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
-| Search inside images (Tesseract OCR) | Text in images becomes searchable; also needs the Tesseract program |
-| Read images without Tesseract (RapidOCR) | A second local reader, nothing else to install; used when Tesseract isn't ready |
+| Browser-like web reads (curl_cffi) | Open sites that refuse the plain web reader, when you switch it on in Settings |
+| Read text in pictures (RapidOCR) | Text in pictures becomes searchable, with no other program; comes with the Windows app |
+| More reading languages (RapidOCR) | Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu, one download each |
+| Read text in pictures another way (Tesseract) | For people who already use Tesseract; also needs the Tesseract program |
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
 | French, German and Spanish spelling (Hunspell) | Spelling checks for a document whose language is set to one of them; a pinned download of 237 to 343 KB each that works offline |
 | Run Python files (Pyodide) | Runs a `.py` document in a sandbox; a pinned download that works offline |
-| Python lint (Ruff) | Underlines unused imports and undefined names in a `.py` document; a pinned download that works offline |
+| Python lint (Ruff) | Underlines unused imports and undefined names in a `.py` document, and Format lays it out; a pinned download that works offline |
 | Tool calling without Ollama (needle) | A small built-in model that picks tools when no model server is running; a pinned download that works offline |
 | Speaker labels, engine (sherpa-onnx) | Tells voices apart in a recording so a transcript reads Speaker 1, Speaker 2; the Speakers bundle installs it with its models |
 | Speaker labels, models (pyannote and WeSpeaker) | The two small models it reads, a pinned 34 MB download kept in the data folder; works offline |
@@ -282,8 +308,8 @@ None is needed for the core app.
 | Live captions, engine (whisper.cpp) | Words appear as you speak into the microphone, on this computer; the Live captions bundle installs it with its model in one click |
 | Live captions, model (tiny.en) | The small English speech model the engine reads; a pinned 32 MB download kept in the data folder; works offline |
 | Natural voice, engine (Piper) | Reads notes and a spoken overview aloud in a natural voice, on this computer; the Natural voice bundle installs it with its voice in one click |
-| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; the Speech detection bundle installs it with its model in one click |
-| Speech detection, model (Silero VAD) | The small model that tells speech from silence; a pinned 2.3 MB download kept in the data folder; works offline |
+| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; comes with the installed app, and from source the Speech detection bundle installs it with its model in one click |
+| Speech detection, model (Silero VAD) | The small model that tells speech from silence; comes with the installed app, a pinned 2.2 MB download from source; works offline |
 | Natural voice, voice (LJ Speech) | The public-domain US English voice the engine speaks with; a pinned 64 MB download kept in the data folder; works offline |
 
 </details>
@@ -340,7 +366,7 @@ slowest of four runs' medians, and the budget is 1.5 times it.
 | [VS Code extension](editors/vscode/README.md) | Save a selection and search notes from VS Code |
 | [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit together |
-| [DESIGN](docs/DESIGN.md) | The design system |
+| [DESIGN](docs/DESIGN.md) | The design system; its [recipe index](docs/DESIGN_RECIPES.md) |
 | [ROADMAP](docs/ROADMAP.md) | Direction and plans |
 | [RELEASING](docs/RELEASING.md) | How a release is cut |
 | [CHANGELOG](CHANGELOG.md) | Changes by release |
@@ -354,7 +380,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 29,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 37,500+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

@@ -1,15 +1,3 @@
-/* --- Wave N: improve-writing, link suggestions, tasks --------------------------- */
-
-.improve-box {
-  min-height: 6rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--input-bg);
-  white-space: pre-wrap;
-  font-size: var(--text-lg);
-}
-
 /* The suggestions inbox (GRAPH_PLAN KG9, suggestions-inbox.js): one sheet,
    a `.seg` of four kinds with their counts, and one scroller under it. A
    reading width wider than a sheet of choices: a link row holds a name pair,
@@ -91,26 +79,46 @@
 /* GRAPH_PLAN KG3: a link's kind on its chip, quiet, before the note's name. */
 .link-kind {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   margin-inline-end: var(--space-1);
 }
 
-/* GRAPH_PLAN KG4: a note's properties under its title, two quiet columns. */
+/* GRAPH_PLAN KG4: a note's properties under its title, two quiet columns: one
+   row height whether a value is words or a chip, one edge for the values. */
 .note-props {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   gap: var(--space-1) var(--space-3);
   margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-sm);
+  line-height: var(--control-h-hit);
+}
+
+/* The list takes its rows' own bottom margins off (01), so the words after the table bring the gap. */
+.note-props + .entry-content {
+  margin-top: var(--space-2);
 }
 
 .note-props dt {
+  min-width: 4.5rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .note-props dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: var(--control-h-hit);
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* A value's words start on the column's edge: its chip has no ground to inset them from. */
+.note-props dd > .chip.refs {
+  padding: 0;
+  line-height: inherit;
 }
 
 /* The properties sheet: a name and a value per row, at one height. */
@@ -196,7 +204,7 @@
   padding: var(--space-1) 0;
 }
 
-.meeting-decisions > li:not(.meeting-empty)::before {
+.meeting-decisions > li::before {
   content: "\2022";
   margin-inline-end: var(--space-2);
   color: var(--muted);
@@ -333,10 +341,10 @@
 .seg {
   display: inline-flex;
   gap: var(--space-1);
-  padding: 0.25rem;
+  padding: var(--space-1);
   border-radius: var(--radius-choice);
   background: var(--chip-bg);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -346,7 +354,7 @@
   box-shadow: none;
   color: var(--muted);
   font-weight: 500;
-  padding: 0.25rem 0.8rem;
+  padding: var(--space-1) var(--space-5);
 }
 
 /* **One label size for a choice control, and it was three.** `.seg button`
@@ -399,10 +407,14 @@
 
 /* **A `.seg` alone on its line spans the row** (INBOX 1566: "the pill has been chucked there with no thought"):
    equal segments across the width, never a well pushed to one end beside empty space. */
+.seg-fill:is(.seg, .segmented-control) {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 .seg.seg-fill {
   display: flex;
   width: 100%;
-  margin-bottom: 0;
 }
 
 .seg.seg-fill > button {
@@ -640,7 +652,6 @@ header#top-bar select,
 :root[data-glass="off"] .graph-toolbar,
 :root[data-glass="off"] .library-toolbar,
 :root[data-glass="off"] .graph-options,
-:root[data-glass="off"] .graph-trace,
 :root[data-glass="off"] .whiteboard-floating-panel,
 :root[data-glass="off"] .wb-shape-menu,
 :root[data-glass="off"] .wb-stroke-width-badge,
@@ -666,15 +677,12 @@ header#top-bar select,
    off. Every one is here now; the lint fails on the next. */
 :root[data-glass="off"] .graph-fullscreen,
 :root[data-glass="off"] .library-image-menu-list,
-:root[data-glass="off"] .library-image-tile,
-:root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
 :root[data-glass="off"] .modal-overlay,
 :root[data-glass="off"] #palette-overlay,
 :root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] .lightbox-info,
 :root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
@@ -705,7 +713,7 @@ header#top-bar select,
 /* --- Wave O: AI Tools toggles --------------------------------------------------- */
 #task-list .entry-meta {
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 #task-list .entry-meta>strong {
@@ -724,11 +732,7 @@ header#top-bar select,
 /* Full width, on its own line: inline after the label it ran off the right
    edge of the card as soon as the job name got long. */
 .task-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
-  margin: 0.4rem 0 0.1rem;
-  accent-color: var(--accent);
+  margin: var(--space-2) 0 0.1rem;
 }
 
 /* **Zero horizontal padding**, reported directly with a screenshot: "the
@@ -827,15 +831,14 @@ header#top-bar select,
 .tool-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
-  gap: 0.15rem 0.8rem;
-  margin-top: 0.4rem;
+  gap: 0.15rem var(--space-5);
+  margin-top: var(--space-2);
 }
 
 /* `--space-4` from the switch to its label, as `.setting-check`: one on/off
    row in Settings, whichever class it carries (togglerows.js). */
 .check-row {
   display: flex;
-  align-items: center;
   gap: var(--space-4);
   min-width: 0;
   font-size: var(--text-md);
@@ -846,7 +849,6 @@ header#top-bar select,
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: var(--accent);
 }
 
 .check-row span {
@@ -857,20 +859,23 @@ header#top-bar select,
 .settings-fold summary {
   cursor: pointer;
   font-weight: 600;
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
+  /* A fold head is a control: 40px on touch was under the 44 every other
+     control keeps (Library's Background workers at 390, UI pass 2026-12-21). */
+  min-block-size: var(--target-min);
 }
 
 /* A labelled box in a dialog, used by the "what does this skill need?" form. */
 .field {
   display: block;
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 
 .field>span {
   display: block;
   font-size: var(--text-md);
   color: var(--muted);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .field>input {
@@ -892,7 +897,7 @@ header#top-bar select,
      between facts, a quiet row gap (L456). */
   gap: var(--space-1) var(--space-6);
   margin-top: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -909,7 +914,7 @@ header#top-bar select,
 }
 
 .msg-meta-icon {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* When the message was written (chat-time.js): the last item of the row, flush
@@ -1077,67 +1082,11 @@ header#top-bar select,
   border-color: var(--muted);
 }
 
-/* --- the field: the glyph inside, Stop only while something is loading -----
-   The bar is the field (the Finder's recipe, 07-whiteboard-misc.css): the
-   well carries the app's field border, ground and inset, and the input inside
-   it turns its own off, so there is one box, not a box in a box. The focus
-   ring moves to the well for the same reason. One control height and the
-   head's own corner, so the two rows share a radius. */
+/* --- the field: the `.search-field` recipe, Stop only while something is loading
+   The well, glyph and input are the recipe's (UX-10); this is the panel's gap
+   under it. */
 .web-search-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-  min-width: 0;
-  /* `--control-h-lg`, the root's own 36px: `--control-h` is only set inside
-     the bars that use it, so here it resolved to nothing and the field
-     collapsed to its text (measured 22px). */
-  height: var(--control-h-lg);
   margin: 0 0 var(--space-4);
-  padding: 0 var(--space-1) 0 var(--space-4);
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  box-shadow: inset 0 1px 2px var(--field-inset);
-}
-
-/* The touch band's floor, as the Finder's bar takes it: measured at 390 the
-   head's buttons stood at 44px and the field under them at 36. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .web-search-field {
-    height: var(--target-min);
-  }
-}
-
-.web-search-field:focus-within {
-  outline: 2px solid var(--accent);
-  border-color: var(--accent);
-}
-
-.web-search-icon {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  font-size: var(--text-lg);
-  color: var(--muted);
-}
-
-.web-search-field #web-query,
-.web-search-field #web-query:focus {
-  flex: 1 1 auto;
-  min-width: 0;
-  /* The well's whole height is the input, so a press beside the line of text still lands in it (it was 20 high in a 36 well). */
-  align-self: stretch;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  border: 0 none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  outline: none;
-  color: var(--ink);
-  font-size: var(--text-md);
 }
 
 .web-search-field #web-stop {
@@ -1209,13 +1158,13 @@ header#top-bar select,
    together with a " · " they wrapped mid-phrase in a narrow panel. */
 .web-answered-detail {
   display: block;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* A small label over a list, the one heading the empty panel carries. */
 .web-section-label {
   margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }
@@ -1336,8 +1285,8 @@ header#top-bar select,
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
   color: var(--ink);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -1384,7 +1333,7 @@ header#top-bar select,
   color: var(--accent-text);
   font-weight: 600;
   font-size: var(--text-md);
-  line-height: 1.35;
+  line-height: 1.4;
   cursor: pointer;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -1407,7 +1356,7 @@ header#top-bar select,
   grid-area: snippet;
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1589,8 +1538,8 @@ header#top-bar select,
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  /* Rhythm only: the gutter belongs to .tab-page. See .dash-stats above. */
-  margin: var(--space-6) 0 var(--space-6);
+  /* Rhythm only: the gutter belongs to .tab-page. */
+  margin: 0 0 var(--space-6);
 }
 
 .launch-group {
@@ -1622,6 +1571,7 @@ header#top-bar select,
 .launch-row-start {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-6); /* the widgets' own */
 }
 
 .quick-link {
@@ -1683,9 +1633,6 @@ header#top-bar select,
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-}
-
-.quick-link-hint {
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
@@ -1793,12 +1740,6 @@ header#top-bar select,
    button's own size (`--target-min`, 44px under touch) plus its inset and a
    gap: a fixed `--space-9` (32px) left 17px of "Ask your notes" under the
    44px button at 768 (2026-11-11 zoom sweep). */
-.quick-edit-tile > .quick-link {
-  flex: 1 1 auto;
-  padding-right: calc(var(--target-min) + 2 * var(--space-2));
-  pointer-events: none;
-}
-
 .quick-edit-tile > .menu-wrap {
   position: absolute;
   top: var(--space-2);
@@ -1848,78 +1789,6 @@ header#top-bar select,
   }
 }
 
-/* --- tools & features browser ---------------------------------------------- */
-#features-card {
-  max-width: 46rem;
-  width: 100%;
-}
-
-/* Clear of the head: a focus ring spreads past the field's box, and flush
-   under the head it crossed the title row and the close button (INBOX 668). */
-#features-card>.search-field {
-  margin: var(--space-3) 0 var(--space-2);
-}
-
-.features-list {
-  max-height: 60vh;
-  overflow-y: auto;
-  padding-right: 0.25rem;
-}
-
-.features-group {
-  margin: 1rem 0 0.4rem;
-  font-size: var(--text-base);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.features-group:first-child {
-  margin-top: 0.25rem;
-}
-
-.feature-row {
-  display: flex;
-  flex-direction: column;
-  /* **`text-align` cannot reach a flex item, and this row is why.** Reported:
-     "the tools and features popup content is poorly text aligned between the
-     headers and the content", with the group header at the dialog's inset and
-     every name and description centred under it. The `text-align: left` below
-     was written and has never done anything: the base `button` rule is a
-     centred flex box, this rule turns the axis to a column and inherits
-     `align-items: center`, and centring a *box* is not something text
-     alignment can undo. Measured in the dialog: the row's own left edge at
-     377px, the name's at 642px, against a group header at 377px. */
-  align-items: flex-start;
-  gap: 0.1rem;
-  width: 100%;
-  text-align: left;
-  padding: 0.6rem 0.8rem;
-  margin-bottom: 0.25rem;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius) * 0.6);
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-}
-
-.feature-row:hover,
-.feature-row:focus-visible {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.feature-name {
-  font-weight: 600;
-  font-size: var(--text-lg);
-}
-
-.feature-desc {
-  font-size: var(--text-md);
-  line-height: 1.4;
-}
-
 /* --- activity heatmap + tag cloud widgets ---------------------------------- */
 /* **The flickering bar, found by measuring rather than by looking.**
    Reported twice, "that weird flickering bar/line is there again", and the
@@ -1967,7 +1836,7 @@ header#top-bar select,
   grid-auto-columns: var(--heat-cell-max);
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 0.25rem;
+  padding-bottom: var(--space-1);
   /* Opens at today with no script: a right-to-left scroll box starts at its right edge, and the
      weeks are appended newest first (renderHeatmapWidget), so they still read oldest to newest. */
   direction: rtl;
@@ -2016,17 +1885,17 @@ header#top-bar select,
 
 .heat-1 {
   background: var(--accent);
-  opacity: 0.30;
+  opacity: 0.45;
 }
 
 .heat-2 {
   background: var(--accent);
-  opacity: 0.52;
+  opacity: 0.62;
 }
 
 .heat-3 {
   background: var(--accent);
-  opacity: 0.76;
+  opacity: 0.8;
 }
 
 .heat-4 {
@@ -2034,17 +1903,24 @@ header#top-bar select,
   opacity: 1;
 }
 
+/* A finger aims at a 20px day, not a 12px one; the year scrolls either way (L-general-4802). */
+@media (pointer: coarse) {
+  .heatmap {
+    --heat-cell-max: 1.25rem;
+  }
+}
+
 .heat-legend {
   font-size: var(--text-sm);
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 
 .heat-legend span:first-child {
-  margin-right: 0.25rem;
+  margin-right: var(--space-1);
 }
 
 .heat-legend span:last-child {
-  margin-left: 0.25rem;
+  margin-left: var(--space-1);
 }
 
 .heat-legend {
@@ -2057,21 +1933,21 @@ header#top-bar select,
 .cat-bars {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .cat-row {
   display: grid;
   grid-template-columns: minmax(4rem, 7rem) 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
   /* A row you press is a target, and this one was 26.8px: 1.2px under the app's
      own global floor, at every width, which is what `touch.js` reports on the
      Dashboard at 820, 1024 and 1440. The height comes from a bar and two labels
      and nothing had ever declared it, so it moves with the type scale. */
   min-height: var(--target-min);
-  padding: 0.25rem 0.25rem;
+  padding: var(--space-1) var(--space-1);
   background: none;
   border: none;
   box-shadow: none;
@@ -2120,16 +1996,16 @@ header#top-bar select,
 
 /* Rediscover widget */
 .random-note {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
-  line-height: 1.55;
+  line-height: 1.5;
   white-space: pre-wrap;
 }
 
 .tag-cloud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
   line-height: 1.6;
 }
@@ -2148,15 +2024,24 @@ header#top-bar select,
 
 
 #entry-list li {
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
 }
 
+/* A card being edited (`.is-editing`, note-edit-panels.js) keeps its resting
+   edge: the writing surface inside draws the focus ring, and the card's accent
+   edge 27px outside it was a second blue frame (L-ui-modernisation-1369, the
+   border budget). A class, not `:has()`, so a row shell still matches nothing. */
 @media (hover: hover) {
-  #entry-list li:where(:not(.row-shell)):hover,
-  #entry-list li:where(:not(.row-shell)):is(:focus-visible, :has(:focus-visible)) {
+  #entry-list li:where(:not(.row-shell, .is-editing)):hover,
+  #entry-list li:where(:not(.row-shell, .is-editing)):is(:focus-visible, :has(:focus-visible)) {
     border-color: var(--accent);
     box-shadow: var(--shadow-sm);
   }
+}
+/* Nor its resting hairline: the writing surface's own edge is the one frame
+   (the ux audit counted four nested edges round the field). */
+#entry-list li.is-editing {
+  border-color: transparent;
 }
 
 /* The note itself should read first; its metadata second. `--text-lg`
@@ -2165,7 +2050,7 @@ header#top-bar select,
    and the metadata's 12px still order the three. */
 #entry-list .entry-content {
   font-size: var(--text-lg);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 /* Settings, Line spacing: 0.9 and 1.15 of the 1.55. */
 :root[data-read-leading="tight"] #entry-list .entry-content {
@@ -2182,7 +2067,7 @@ header#top-bar select,
    the text; a second 6.4px gap above the meta row on top of that stacked
    two visual breaks where one reads as clearly as two. */
 #entry-list:not(.is-rows) .entry-meta {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -2239,8 +2124,7 @@ header#top-bar select,
 /* An opened long note stops at a token height and scrolls (L-general-467); short notes never scroll. */
 #entry-list .entry-content.entry-long:not(.entry-clamped) {
   max-height: 70dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto; /* no `contain`: a note opened to less than the cap has nothing to scroll, and held the wheel */
 }
 
 #entry-list:not(.is-rows) .entry-more {
@@ -2266,7 +2150,7 @@ header#top-bar select,
    rule above would have silently taken these two properties away from
    row view as well, which was never measured or asked about. */
 #entry-list.is-rows .entry-meta {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -2298,7 +2182,8 @@ header#top-bar select,
   text-align: start;
 }
 
-#entry-list .cm-md-figure > :is(.thumb-wrap, .md-picture) {
+#entry-list .cm-md-figure > .thumb-wrap,
+#entry-list .cm-md-figure > .md-picture {
   margin-inline: 0;
 }
 
@@ -2357,6 +2242,11 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
+/* The Next chips are the answer foot's dense height on a desktop (24px beside
+   28px foot chips before, chatpass 1440). */
+.chat-followups .chip-interactive {
+  min-height: var(--control-h-dense);
+}
 /* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
    24px tall at 390 before, the touch floor now (L-chat-306). */
 @media (max-width: 819.98px), (pointer: coarse) {
@@ -2476,8 +2366,7 @@ button.chat-trail-link {
 #dash-grid .ai-offline-note.notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
-  row-gap: 0;
+  gap: var(--space-1) var(--space-2);
   align-items: start;
 }
 
@@ -2509,8 +2398,7 @@ button.chat-trail-link {
   .ai-offline-note.notice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-    row-gap: 0;
+    gap: var(--space-1) var(--space-2);
     align-items: start;
   }
 
@@ -2523,6 +2411,18 @@ button.chat-trail-link {
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--accent-text);
+  }
+
+  /* Folded to its button once an answer is on screen (L-general-3102). */
+  #chat-main:has(.msg.assistant) #chat-offline .ai-offline-text {
+    display: none;
+  }
+
+  /* The children named: a universal child after `:has` restyles the whole pane (test_tab_entry_cost). */
+  #chat-main:has(.msg.assistant) #chat-offline > .ai-offline-connect,
+  #chat-main:has(.msg.assistant) #chat-offline > .split-button {
+    grid-area: 1 / 2;
+    align-self: center;
   }
 
   .ai-offline-note > .icon-only {
@@ -2679,14 +2579,11 @@ button.chat-trail-link {
      nothing is behind it. */
   background-color: var(--card);
   background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
-}
-
-#raw-results li > .record-index {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
 }
 
 .answer-grounding-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .answer-grounding-chip {
@@ -2753,7 +2650,7 @@ button.answer-figure-open {
   flex-direction: column;
   gap: var(--space-1);
   margin-top: var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   min-width: 0;
 }
 
@@ -2776,7 +2673,7 @@ button.answer-figure-open {
    the whole button would risk clipping the ordinal along with it, and
    "5. Some not…" reads as note five, not note one. */
 .result-reason-chip {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   /* And never wider than what holds it: 22rem is 352px, and a chat answer
      at 390 is 288px wide, so the "Grounded in" chips ran 79px past the
@@ -2827,7 +2724,7 @@ button.answer-figure-open {
 #raw-results .result-reason-why {
   background: none;
   padding: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1.4;
   color: var(--muted);
@@ -2874,148 +2771,7 @@ button.answer-figure-open {
 
 #sidebar #most-used li {
   font-size: var(--text-md);
-  line-height: 1.35;
-}
-
-/* --- reminders page polish -------------------------------------------------- */
-.reminders-card {
-  margin: 0 0 var(--space-6);
-}
-
-#reminder-compose {
-  margin-bottom: 0.8rem;
-}
-
-/* Reminders below 1100: the list is the page, and the add form is the sheet
-   "New reminder" opens (`openReminderCompose`, app.js; the floating + below
-   600, the dock's filled button above). While the form is on the page it is
-   not shown in this band; in the sheet it sheds its card, since the sheet is
-   the card. */
-
-/* The horizontal inset is `.tab-page`'s job (--page-gutter), not the card's. */
-
-/* The add form as a grid, so the fields line up instead of drifting. */
-/* Columns that fill the width they are given rather than six fixed ones:
-   the form lives in a ~32rem sheet, where six `auto` columns overflowed it,
-   the two selects squeezed to a 20px sliver and Add clipped at the edge
-   (measured 2026-09-27, 1093x614, with the button pass). The text takes
-   two columns; the rest wrap as whole controls. */
-.reminder-form {
-  display: grid;
-  /* auto-fit, not auto-fill: auto-fill kept empty tracks at the end, so the
-     six controls stopped short of the row's right edge (release). */
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.reminder-form>* {
-  margin: 0;
-  min-width: 0;
-}
-
-.reminder-form #reminder-text {
-  grid-column: span 2;
-}
-
-/* The row mixes a text input, two date/time inputs, two selects and a button,
-   and each arrived with its own height (44 / 42 / 41 / 40px), so they sat at
-   four different tops (user-reported). Stretching didn't fix it either,
-   because the text input carries its own sizing from the global input rule.
-   One explicit height on all six, with border-box so padding can't add to it,
-   is the only thing that actually lines them up. */
-.reminder-form input,
-.reminder-form select,
-.reminder-form button {
-  /* The composers' height, 36px, and never under the touch floor (INBOX 446
-     (5)): a literal 2.75rem made this the one 44px row on a desktop, eight
-     pixels over every other form in the app. */
-  height: max(var(--control-h-body), var(--target-min));
-  min-height: max(var(--control-h-body), var(--target-min));
-  margin-bottom: 0;
-  padding-block: 0;
-  font-size: var(--text-md);
-  box-sizing: border-box;
-}
-
-.reminder-form input[type="date"],
-.reminder-form input[type="time"],
-.reminder-form input[type="datetime-local"] {
-  width: auto;
-  padding-inline: 0.6rem;
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-md);
-}
-
-@media (max-width: 860px) {
-  .reminder-form {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .reminder-form #reminder-text {
-    grid-column: 1 / -1;
-  }
-
-  .reminder-form #reminder-date {
-    grid-column: 1 / -1;
-  }
-}
-
-#reminder-presets {
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.reminder-hint {
-  margin-left: auto;
-  font-size: var(--text-base);
-}
-
-/* The plain-English echo of the chosen time, plus the nudge buttons. */
-#reminder-due-row {
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-/* 4. Reminders' When row draws the form's own height and corner (INBOX 464
-      (17), then unslop 1103, 12). "Quick set" was --radius-md beside two
-      steppers at the pill, so INBOX 464 made the opener a pill too; but the
-      fields above them are 36px at --radius-md, so the card held three shapes
-      and four heights (36 / 32 pill / 32 pill / an 18px readout). The row's
-      controls now take the fields' height (44 under touch) and corner, and the
-      stepper's round buttons the concentric corner inside it. The stepper
-      recipe elsewhere (the map's size stepper, the zoom strip) is unchanged. */
-#reminder-due-row {
-  --button-min-h: var(--control-h-body);
-}
-
-/* No reserved width: it follows the steppers now (wrapup-0927 8(c)), so its
-   length moves nothing anyone is pressing, and 15rem of it was the gap the
-   steppers floated across when they followed it. */
-#reminder-due-readout {
-  font-variant-numeric: tabular-nums;
-}
-
-#reminder-due-readout.error {
-  color: var(--warn);
-}
-
-/* --- reminders, de-vibecoded -------------------------------------------------
-   1. The due readout ("in 2 min: Wed, Sep 23, 3:25 PM") is a confirmation
-      of the fields beside it, and it was set at 600 in full ink at body
-      size, the loudest line in the card after its heading. It is a note on
-      the form: regular weight, muted, small.
-   2. A reminder's own words were 12px beside a 28px checkbox, the smallest
-      text in its own row (smaller than "in 22 hours" beside it). The thing
-      you have to do is the row's title, at body size. */
-#reminder-due-readout {
-  font-weight: 400;
-  font-size: var(--text-sm);
+  line-height: 1.4;
 }
 
 /* **A stray bottom margin reads as a misalignment, and this one was
@@ -3050,16 +2806,16 @@ button.answer-figure-open {
 .reminder-group-head {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 1rem 0 0.4rem;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-2);
   font-size: var(--text-base);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 
 .reminder-group-head:first-child {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 /* **A count is muted figures, not a pill** (INBOX 437 (4)): every other
@@ -3084,88 +2840,27 @@ button.answer-figure-open {
   color: var(--warn);
 }
 
-#reminder-groups .entry-list li {
-  display: block;
-  padding: 0.6rem 0.8rem;
-  border-left-width: 3px;
-}
-
-/* An overdue reminder said so twice: a 3px amber edge and an amber frame
-   round the whole row, two rows stacked read as a warning banner. The edge
-   carries it; the frame goes back to the row's own. */
-#reminder-groups li.overdue {
-  border-top-color: var(--divider);
-  border-right-color: var(--divider);
-  border-bottom-color: var(--divider);
-}
-
-#reminder-groups .entry-meta {
-  gap: 0.6rem;
-  align-items: center;
-}
-
-.reminder-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* The row's ⋯ is always drawn (it is the way into everything else, and a
-   control that only exists under the pointer cannot be reached by a plain
-   click); the snoozes and Edit come in with the pointer or the focus. */
-#tab-reminders .entry-actions > :not(.menu-wrap) {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-
-/* Named, not `*` (test_hover_invalidation_l367). */
-#tab-reminders li:hover .entry-actions > button,
-#tab-reminders li:focus-within .entry-actions > button {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  #tab-reminders .entry-actions > :not(.menu-wrap) {
-    opacity: 1;
-  }
-}
-
-/* 6. **The last reminder can be scrolled clear of "New reminder".** The
-       floating button (`.dock-fab`, 07-whiteboard-misc.css) kept 8px of
-       page foot, a button is 44px and stands 20px above the tab bar, so at
-       the end of the list (360x740, scrolled to the bottom) it covered the
-       bottom 10px of the last card and its date. The foot is the button's
-       height and its offset, the same figure `scroll-padding-bottom` uses
-       there for a focused row. */
-@media (max-width: 599.98px) {
-  #tab-reminders:has(> .dock-fab) {
-    padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
-  }
-}
-
-#entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
-  opacity: 0;
-}
-
-#entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
-#entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
-  opacity: 1;
-}
-
-@media (hover: none) {
+/* Only a pointer hides the chip's menu until the chip is pointed at. On touch the
+   last tap leaves the row matching :hover, so a hide rule out-ranked the
+   `(hover: none)` show rule and left a 44x24 button invisible yet tappable. */
+@media (hover: hover) {
   #entry-list .link-connection > .menu-wrap {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    align-items: center;
+    opacity: 0;
+    transition: opacity var(--ui-base) var(--ease-out);
+  }
+
+  #entry-list .link-connection:is(:hover, :focus-within) > .menu-wrap,
+  #entry-list .link-connection > .menu-wrap:has([aria-expanded="true"]) {
     opacity: 1;
   }
-}
 
-@media (hover: hover) and (min-width: 600px) {
-  /* **The ⋯ is the strip's one part that is always there** (the owner, on the
-     Reminders row: the kebab sat under the date, both right edges at 1230, and
-     a plain click on it was intercepted until the row was hovered). It takes
-     presses at rest, and the time stops short of it by a gap
-     (1.75rem is the 28px button), so the two never share pixels.
-     The snoozes and Edit still lie over the time while the row is pointed at. */
-  #reminder-groups li .entry-meta > .entry-actions > .menu-wrap {
-    pointer-events: auto;
+  /* The words fade out under it, whatever the card's ground is. */
+  #entry-list .link-connection:is(:hover, :focus-within) > .chip.link > .ph-text {
+    mask-image: linear-gradient(to left, transparent var(--space-6), currentColor calc(var(--space-6) + var(--space-7)));
   }
 }
 
@@ -3173,13 +2868,13 @@ button.answer-figure-open {
 .tab-badge {
   display: inline-block;
   min-width: 1.15rem;
-  margin-left: 0.4rem;
-  padding: 0 0.25rem;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--error);
   color: var(--on-error);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   line-height: 1.15rem;
   text-align: center;
   vertical-align: middle;
@@ -3240,30 +2935,28 @@ button.answer-figure-open {
 
    The landing, once, when first shown: the third cell drifts in from
    further along its lift, turns the last 10 degrees to its tilt, passes its
-   place by a hair and settles back; its shadow fades in under it as it
-   lands. The two settled cells do not move. */
+   place by a hair and settles back; its shadow deepens under it as it
+   lands. The two settled cells do not move. It is solid from the first
+   frame: it faded in from nothing, so a slow load, or a landing held at its
+   start (idle, off screen), showed a logo with a cell missing (owner,
+   2026-12-22). */
 @keyframes emblem-arrive {
   0% {
-    opacity: 0;
     transform: translate(7%, -7%) rotate(-10deg);
     animation-timing-function: var(--ease-out);
-  }
-  20% {
-    opacity: 1;
   }
   72% {
     transform: translate(-0.8%, 0.8%) rotate(1.5deg);
     animation-timing-function: var(--ease-in-out);
   }
   100% {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes emblem-shadow-arrive {
   0% {
-    opacity: 0;
+    opacity: 0.4;
     transform: translate(7%, -4%);
     animation-timing-function: var(--ease-out);
   }
@@ -3365,22 +3058,27 @@ button.answer-figure-open {
 .emblem-centred {
   display: flex;
   justify-content: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .emblem-lock {
   display: flex;
   justify-content: center;
-  margin-bottom: 0.6rem;
-  /* The mark is drawn by script once the lock screen shows (76px,
-     phone-shell.js); the room is kept before it, or the card grew by it
-     under the reader's eyes (INBOX 577: the lock card's 0.003 layout shift,
-     `scratchpad/ui-sweeps/smooth1005-boot.js`). */
-  min-block-size: 76px;
+  /* The mark is drawn by script once the lock screen shows (64px, as the
+     whole opening draws it; phone-shell.js); the room is kept before it, and
+     the still mark stands in it, so it never blinks out under the splash. */
+  block-size: 70px;
+}
+.emblem-lock:empty {
+  background: url("/favicon.svg") top / 64px no-repeat;
 }
 
+/* Its room is kept: the mark is drawn a moment later, and the words beside it moved 80px over. */
 #about-emblem {
-  margin-bottom: 0.6rem;
+  flex: none;
+  inline-size: 64px;
+  block-size: 64px;
+  margin-bottom: var(--space-4);
 }
 
 .msg-avatar {
@@ -3396,6 +3094,10 @@ button.answer-figure-open {
      as, and adds nothing below the name line. */
   overflow: clip;
   border-radius: 50%;
+  /* A long chat's heads are `<use>` copies (atl-rest), each styled again when the tab comes back:
+     432ms of style at 4x on 40 turns, 181ms skipping those off screen (audit b3, 2026-12-22). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.25rem;
 }
 
 /* The app emblem as an assistant's head (Appearance, Assistant avatar;
@@ -3422,7 +3124,7 @@ button.answer-figure-open {
 .msg-role-assistant {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 /* **This head joins family 4 while we are here**, and it pays for itself in the
@@ -3455,27 +3157,17 @@ button.answer-figure-open {
 }
 
 /* **The person's own mark** (INBOX 409), generated from the profile name
-   (`nameMark`, app.js). It replaced a glyph avatar in the label row, which
-   a component file (08-consistency.css until UI plan 13b) hides on the user's side on purpose, so the mark is
-   not in the row and not in the flow: it sits on the bubble's top right
-   corner, a third off, the way a badge sits on a card. 18px at -6px ends
-   12px in from the edge, clear of the text's box (12.8px of padding in:
-   at -5px a full first line's box ran under it), and stays inside the
-   list's 6.4px side padding, which clips sideways. -7px on top ends it
-   above the first line's box, whose wrapped trailing space hangs past the
-   padding at a phone's width.
-   The bubble is `position: relative` already (the action row hangs off
-   it). Measured by scratchpad/ui-sweeps/chatmarks.js: the bubble's width,
-   height, padding and text position are the same with it as without. */
+   (`nameMark`, app.js). It ends the question's foot line, after the time
+   (`.msg.user .msg-actions`): on the bubble's corner it was cut by the pane's
+   edge at the top of a chat and lay over the words at a phone's width. */
 .msg-user-mark {
   position: absolute;
-  top: -7px;
-  right: -6px;
+  top: calc(100% + var(--space-1) + (var(--target-min) - 18px) / 2);
+  right: 0;
   width: 18px;
   height: 18px;
   line-height: 0;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hair-md);
   pointer-events: none;
 }
 
@@ -3486,7 +3178,7 @@ button.answer-figure-open {
      row's room (`.msg-actions`, hung under each bubble), so they never sit
      on a bubble or the next one. */
   gap: calc(var(--space-9) + var(--space-3));
-  padding: 0.6rem 0.4rem 0.25rem;
+  padding: var(--space-4) var(--space-2) var(--space-1);
   /* **No `scroll-behavior: smooth` here.** Reported: "I scrolled up on a chat
      and then I couldnt scroll back down to the bottom unless I clicked the
      'jump to latest' button, the scrollbar just shortened at the bottom and
@@ -3530,8 +3222,8 @@ button.answer-figure-open {
    lifts (`--shadow-xs` where it exists, the same figure written out here). */
 .msg {
   box-shadow: var(--shadow-hair);
-  line-height: 1.55;
-  animation: msg-in var(--ui-slow) ease-out;
+  line-height: 1.5;
+  animation: msg-in var(--ui-slow) var(--ease-out);
 }
 
 /* Give the two voices real visual identity rather than two grey boxes.
@@ -3555,7 +3247,6 @@ button.answer-figure-open {
 .msg.user .msg-body {
   /* The answer body's own size (`.msg.assistant .bubble-answer` below writes
      it as 0.92rem, which is `--text-lg`): the two voices at one size. */
-  font-size: var(--text-lg);
 }
 
 /* A question past ten lines folds (the owner, 2026-11-02): the notes' clamp at
@@ -3588,40 +3279,47 @@ button.answer-figure-open {
   opacity: 1;
 }
 
-.msg.assistant {
+/* **An answer's box**, one for Chat, the agent, Ask and the Guide (the owner, 2026-12-22): a tone and no line, a
+   little narrower than the column, its corner toward the speaker as the question's is. Its words then run 46rem. */
+.msg.assistant,
+.help-chat-msg.is-assistant,
+.answer-half {
   border-radius: var(--radius) var(--radius) var(--radius) var(--radius-sm);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.msg.assistant .bubble-answer,
+.msg.assistant .step-answer {
+  padding-inline: 0;
+}
+
+/* Nothing in the box draws a second frame: a table or code is a ground of its own, the box's full width, and
+   scrolls inside itself; only the lines between a table's rows are drawn. */
+:is(.msg.assistant, .help-chat-msg, .answer-half) .code-block:where(:not(.is-full)) {
+  padding: 0;
+  border-color: transparent;
   background: var(--card);
-  border-left: 3px solid var(--accent-soft);
+}
+
+:is(.msg.assistant, .help-chat-msg, .answer-half) :is(.code-bar, .md-table tr:last-child > td) {
+  border-bottom-color: transparent;
+}
+
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table th,
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table td {
+  border-inline: 0;
+  border-top: 0;
+}
+
+:is(.msg.assistant, .help-chat-msg, .answer-half) .md-table-block > .md-table-wrap {
+  border-radius: 0;
 }
 
 .msg.assistant .msg-role {
   letter-spacing: 0.01em;
   color: var(--accent-text);
   font-weight: 600;
-}
-
-:root[data-palette="utilitarian"] :where(.card h3):is(.card h3, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.eyebrow):is(.eyebrow, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.nav-group-label):is(.nav-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.launch-label):is(.launch-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.contents-heading):is(.contents-heading, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.msg-role):is(.msg-role, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :is(#palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.features-group):is(.features-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.reminder-group-head):is(.reminder-group-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.rich-picker-group):is(.rich-picker-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.note-embed-head):is(.note-embed-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.doc-prose-group):is(.doc-prose-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-export-card .wb-export-label):is(.wb-export-card .wb-export-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-tool-section-label):is(.wb-tool-section-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.dash-widgets-group-label):is(.dash-widgets-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-panel-group-label):is(.wb-panel-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.connection-heading):is(.connection-heading, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-help-section-head):is(.wb-help-section-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.finder-group):is(.finder-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.chord-guide-title):is(.chord-guide-title, #palette-list li.palette-group-header) {
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .answer-head .msg-role {
@@ -3636,14 +3334,17 @@ button.answer-figure-open {
 .msg.assistant .bubble-answer h3,
 .msg.assistant .bubble-answer h4,
 .msg.assistant .bubble-answer h5 {
-  margin: 0.8rem 0 0.4rem;
+  margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-lg);
 }
 
 .msg.assistant .bubble-answer ul,
 .msg.assistant .bubble-answer ol {
-  margin: 0 0 0.6rem;
-  padding-left: 1.25rem;
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-7);
+}
+.msg.assistant .bubble-answer li > ul, .msg.assistant .bubble-answer li > ol {
+  margin-block-end: 0;
 }
 
 /* Inline code only. Written as `.bubble-answer code` it also matched the code
@@ -3654,23 +3355,13 @@ button.answer-figure-open {
    block's `code` was this fill and `0.8px 4px` of padding, inline). */
 .msg.assistant .bubble-answer :not(pre) > code {
   background: var(--chip-bg);
-  padding: 0.05rem 0.25rem;
+  padding: 0.05rem var(--space-1);
   border-radius: var(--radius-sm);
   font-size: 0.86em;
 }
 
-/* The composer reads as one control rather than three loose boxes. */
-.chat-composer {
-  gap: var(--space-3);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--border);
-  align-items: flex-end;
-}
-
 .chat-composer #chat-input {
   margin: 0;
-  padding: 0.8rem 1rem;
-  border-radius: calc(var(--radius) * 0.8);
   /* `.row input, .row select { flex: 1 }` does not match a textarea, and the
      box collapsed to its intrinsic width the moment it stopped being an
      <input>. min-width: 0 for the usual reason, a flex item refuses to
@@ -3679,19 +3370,13 @@ button.answer-figure-open {
   min-width: 0;
 }
 
-.chat-composer button {
-  padding: 0.6rem 1rem;
-}
-
-/* Conversation list: a clear active row with an accent spine. */
 #chat-sidebar h2 {
   margin: 0;
 }
 
 #conversation-list li {
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2) var(--space-4);
   margin-bottom: 0.15rem;
-  border-left: 3px solid transparent;
 }
 
 /* **The open chat has to be findable at a glance, not inferred.** Reported:
@@ -3702,13 +3387,8 @@ button.answer-figure-open {
    own ground, a 13% tint is close to nothing. Half the report was a dead click
    target (see `loadConversationList`) and this is the other half.
 
-   Three signals instead of two, all reading the same way as the rest of the
-   app's selected states: a wider accent rail, a fill at the strength a
-   selected row elsewhere uses, and the title itself in the accent colour so
-   the eye lands on the *name* rather than on a stripe in the margin. */
+   The mark is every sidebar's: the selected fill and the name in the accent. */
 #conversation-list li.active-conv {
-  border-left-color: var(--accent);
-  border-left-width: 4px;
   background: var(--accent-soft);
 }
 
@@ -3751,7 +3431,7 @@ button.answer-figure-open {
 }
 
 .chat-empty {
-  padding: 1.5rem 1rem;
+  padding: var(--space-8) var(--space-6);
 }
 
 /* --- graph polish ----------------------------------------------------------- */
@@ -3803,17 +3483,20 @@ button.answer-figure-open {
 
 /* Legend entries read as toggle pills. */
 #graph-legend {
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.6rem;
+  gap: var(--space-2);
+  /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488).
+     A key, not a row of buttons (the owner, 2026-12-21: "a legend panel that is large"): --space-2 sides and a 500 weight, not 0.6rem and 600. */
+  padding: 0 var(--space-2);
+  min-height: var(--target-min);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   background: var(--chip-bg);
   border: 1px solid transparent;
@@ -3857,17 +3540,32 @@ button.answer-figure-open {
    where the button is, and the legend stops short of the zoom strip's column
    as before. */
 @media (max-width: 599.98px) {
-  #tab-graph:has(.dock-fab) .graph-legend-row,
-  #tab-graph:has(.dock-fab) .graph-zoom {
-    bottom: calc(var(--target-min) + var(--space-5));
-  }
 
 /* The zoom strip is a row now (L-world-class-351) and takes most of a
      phone's width, so the legend stands on a line of its own above it, the
      strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
-    bottom: calc(var(--target-min) * 2 + var(--space-5) + var(--space-1) * 2 + 2px + var(--space-2));
     max-width: calc(100% - var(--space-3) * 2);
+  }
+  /* **The zoom strip on the New note's line** (L-graph-1807, the row's design call): from 343px of window up the strip
+     (198px) and the button (110px) share the foot's width, so the strip stands at the map's bottom-left corner, one
+     `--space-1` above its edge, where the button's own line is, and the legend steps down onto the line the strip left.
+     Narrower they would overlap, so the stacked values hold. A step in a clamp, not a width query (the breakpoint
+     ratchet counts those): the number is negative from 343px up, so the clamp takes its low end, and huge below, so it
+     takes its high end. */
+  #tab-graph:has(.dock-fab) .graph-zoom {
+    right: auto;
+    left: var(--space-3);
+    bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000), calc(var(--target-min) + var(--space-5)));
+  }
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
+  #tab-graph:has(.dock-fab) .graph-legend-row {
+    bottom: clamp(
+      calc(var(--target-min) + var(--space-1) * 3 + 2px + var(--space-2)),
+      calc((343px - 100vw) * 1000),
+      calc(var(--target-min) * 2 + var(--space-5) + var(--space-1) * 2 + 2px + var(--space-2))
+    );
   }
 }
 
@@ -3914,10 +3612,45 @@ button.answer-figure-open {
      options, with the three of them huddled at the left end of it. */
   align-self: flex-start;
   background: var(--chip-bg);
-  border: 1px solid transparent;
   border-radius: var(--radius-choice);
-  padding: 0.25rem;
+  padding: var(--space-1);
   gap: var(--space-1);
+}
+
+/* **The mode strip of a dialog** (DESIGN.md, "A dialog's mode strip"; the owner, 2026-12-22, of Improve
+   writing: "is that tab pill in the popup consistent in design with the rest of the app??"). The radio form
+   alone on its row: the track is the row, the segments are equal and stretch to it, so the track's own
+   padding is the one inset on all four sides at any height, text size or density. Segments
+   share the row equally until a name needs more; names that cannot share a row wrap to a second. Improve writing and the document assistant both wear it; no panel restates it. */
+.segmented-control.seg-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  align-self: stretch;
+  min-height: var(--control-h);
+}
+.segmented-control.seg-fill > label {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: max-content;
+  padding-block: 0;
+  padding-inline: var(--space-2);
+  color: var(--ink);
+  text-align: center;
+}
+@media (max-width: 599.98px) {
+  .segmented-control.seg-fill > label {
+    padding-inline: var(--space-1);
+  }
+}
+.segmented-control.seg-fill > label > .ph {
+  color: var(--muted);
+}
+.segmented-control.seg-fill > label > input:checked + .ph {
+  color: inherit;
 }
 
 /* No glass-off well of its own (INBOX 621): it drew a card-white well with a
@@ -3926,17 +3659,14 @@ button.answer-figure-open {
 
 .segmented-control label {
   cursor: pointer;
-  padding: 0.25rem 0.8rem;
+  padding: var(--space-1) var(--space-5);
   /* Contains the radio-hiding rule's own `position: absolute` below. */
   position: relative;
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--muted);
-  /* The one hand-picked inner radius in the app, now the token (INBOX 101).
-     It was `calc(var(--radius-md) - 0.15rem)`, which is 6px at the default
-     14px radius; `--radius-inner` is 6px there too, so this moves nothing
-     today and starts tracking the padding it is concentric to. */
-  border-radius: var(--radius-inner);
+  /* The track's corner less its padding: `--radius-inner` is a card's and is 0 at a small corner setting. */
+  border-radius: var(--radius-in-choice);
   /* Explicit properties, not `all`, `color`/`background` change on
      `:hover` below, plus `box-shadow` on the `:checked` state further down. */
   transition: color var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
@@ -3977,6 +3707,12 @@ button.answer-figure-open {
 .segmented-control label:has(input[type="radio"]:checked) {
   color: var(--on-accent);
   background: var(--accent-surface);
+  font-weight: 600;
+}
+
+.segmented-control label:has(input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --- choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) ---------
@@ -3987,11 +3723,9 @@ button.answer-figure-open {
    in a dark well. One selected state for both forms, as DESIGN.md says. */
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control label:has(input[type="radio"]:checked),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control input[type="radio"]:checked + span {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
-  /* The selected segment's ring is the control edge (3:1), not an 8% ink
-     tint: the 11% fill alone measured 1.25:1 against its well (INBOX 464). */
-  box-shadow: inset 0 0 0 1px var(--control-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
 }
 
 .timeline-custom-range {
@@ -4038,71 +3772,12 @@ button.answer-figure-open {
   flex: 0 0 auto;
 }
 
-/* Reported live, with a screenshot: cut off at the bottom. This panel
-   (six bullets across two lists) is meaningfully longer than every other
-   help body (a single paragraph: #draft-intro, #timeline-intro,
-   #graph-help-panel itself), none of which has hit this, so the
-   cap is scoped here rather than added to the shared rule for a problem
-   only this instance has. It is a `.help-popover` now (the `data-help-for`
-   recipe), whose own ceiling is 60vh or 32rem; the lines below are what is
-   left of the fix, the visible scrollbar.
-   Two wrong attempts before this, both measured and rejected rather than
-   assumed fixed: a flat `73vh` correctly stopped the panel growing but
-   still left its own bottom edge below the window on a short viewport
-   (827px box on 800px, measured), because the panel's `top: 3.5rem` is an
-   offset from `#capture`'s own top, not the viewport's: CSS has no way
-   to know how far down the page `#capture` itself sits, so vh alone can't
-   account for it. A `calc(100vh - offset)` guess at that distance was
-   worse: it *overestimated* the room available, so the box grew tall
-   enough to fit all the content without ever triggering its own
-   scrollbar (701px of content inside a 728px cap) while still extending
-   to y=944 on an 800px screen, no internal scroll to reach the part that
-   was cut off, which is a regression on the reported bug, not a fix. A
-   small flat cap, small enough that internal scrolling reliably kicks in
-   regardless of where `#capture` sits on the page, is the one property
-   that has to hold for this to actually work, verified at 800px tall:
-   the panel's own scrollHeight (701px) now exceeds this cap, so it
-   scrolls internally and the last bullet is reachable within its own box. */
-.capture-help-hint {
-  /* **The scroll itself worked; nothing showed it did.** Reported after
-     the cap above landed: "still no visible scrollbar??", correct, and
-     not this rule's fault so much as `overflow-y: auto`'s own default:
-     most current browsers (macOS Chromium/Safari, several Windows
-     themes) render an *overlay* scrollbar that stays fully invisible
-     until the pointer is over the scrolling element, so a panel that
-     scrolls correctly can still look exactly like one that doesn't. No
-     surface in this app has ever needed a permanently visible scrollbar
-     before: every other `overflow` here either has an edge-fade
-     affordance instead (`.edge-fade`) or hides its scrollbar on purpose
-     (`.notes-subtabs`), so there is no existing pattern to reuse; this
-     is the first one. Forcing a classic, always-reserved-space scrollbar
-     (rather than styling an overlay one, which cannot be made to *always*
-     show by CSS alone) is the only property that actually answers the
-     report on every platform. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) transparent;
-}
-
-.capture-help-hint::-webkit-scrollbar {
-  width: 10px;
-}
-
-.capture-help-hint::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.capture-help-hint::-webkit-scrollbar-thumb {
-  background: var(--muted);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--modal-bg);
-}
-
 /* The positioning root each of these panels anchors to, an absolutely
    positioned popup anchors to the nearest positioned ancestor, and without
    this it would fall back to the page (same reasoning as #graph-card's own
    comment, and #writing-room's in 04-chat-dock-appearance.css). */
 #tab-timeline > .card,
-#library-skills-section,
+#library-skills-section:not(.page-staying),
 #wb-boards-landing .card,
 #library-view-media .card,
 #capture {
@@ -4234,16 +3909,14 @@ button.answer-figure-open {
   flex: 0 0 auto;
 }
 
-/* A row's name with its '?' beside it (Layout): the pair stays left, the
-   picker keeps the one control column, and the '?' ring is not clipped. */
-.graph-option-row > span.graph-option-lead {
-  display: inline-flex;
+/* The first section's name with its '?' at the right edge, where the folds' own stand. */
+.graph-section-head {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  overflow: visible;
+  justify-content: space-between;
 }
 
-/* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Reshuffle and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode
@@ -4469,22 +4142,11 @@ button.answer-figure-open {
    does. A moving accent bar on the bubble's own edge: visible from across
    the room, costs no layout, and does not fight the per-step placeholders
    that come and go inside the bubble. */
-/* **In the transcript, the rail is the whole signal.** The generating ring
-   (`.is-generating`, 01-forms-settings.css) is the app-wide "this is working"
-   mark and it stays that everywhere else, the palette's single bubble, a
-   widget, a card. Here it is one signal too many: a thread is a column of
-   messages, and a ring breathing around the one at the bottom while a rail
-   travels down its edge and a caret blinks in its text is three things saying
-   the same sentence at a reader trying to read the fourth.
-
-   Reported twice, and the second time as the rule to design to: "make the
-   animation in the chat more intentional and less in your face", then "they
-   are an indicator not a lightshow". One mark, at the edge, away from the
-   words. */
+/* **The rail is the whole signal.** A ring round whatever was being written came first; it was too much in a thread
+   ("they are an indicator not a lightshow"), and round the Ask answer, inside its own card, it read as a stray border
+   (2026-12-23). One mark, at the edge, away from the words; the Ask card has its dots and its spinner. */
 .msg.is-generating {
   position: relative;
-  animation: none;
-  box-shadow: var(--shadow-sm);
 }
 
 .msg.is-generating::before {
@@ -4631,20 +4293,18 @@ button.answer-figure-open {
   border-radius: var(--radius-sm);
 }
 
+/* No widget on the page: the line stands across the whole grid. */
+#dash-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
 /* A widget's empty state (`dashEmpty`, INBOX 464 (12)) inside a card that
    has its own padding: the page-level 2rem of air took an empty Favourites
    card from 101px to 211px, twice a full one. */
 .dash-body > .empty-state {
-  padding: var(--space-3) 0;
-}
-
-/* --- On this day -------------------------------------------------------------
-   The stamp is the point of the row: "two years ago" is what makes the note
-   worth reading, so it leads rather than trailing off the end. */
-.dash-onthisday-when {
-  flex: none;
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
+  /* From the title's edge, as a full widget's words are: centred, it was the one body on the page that was not. */
+  padding: 0;
+  text-align: start;
 }
 
 /* --- Writing pace ------------------------------------------------------------
@@ -4685,7 +4345,7 @@ button.answer-figure-open {
 
 .dash-pace-caption {
   margin: var(--space-2) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* ============ "Tools it can use": the row, measured against a normal one ===
@@ -4857,7 +4517,11 @@ button.answer-figure-open {
   font-size: var(--text-sm);
 }
 
-.faded-dismiss {
+/* Pacing menu, then the dismiss, in the card's one control column. */
+.faded-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   justify-self: end;
 }
 
@@ -4890,11 +4554,6 @@ button.answer-figure-open {
    weight, not size: the clock is ink rather than accent, and the secondary
    pills are quiet and their own width. Full keeps its labels over their rows,
    its two-line hints and its spacing; Compact is the view that folds. */
-#tab-dashboard[data-density="full"] .dash-clock-time {
-  font-size: var(--text-h1);
-  font-weight: 600;
-  color: var(--ink);
-}
 
 /* **The tool list as a grid, not a page** (INBOX 424 m): fifty-odd tools, one
    full-width row each with its whole description, made Tools 6,901px tall at
@@ -4914,16 +4573,6 @@ button.answer-figure-open {
   gap: var(--space-1) calc(var(--space-5) + 2 * (var(--space-3) + 1px));
 }
 
-/* A group's head (INBOX 71) spans both columns; the space above it is what
-   separates one group from the last, so the first has none. */
-#tool-list > li.tool-group-head {
-  grid-column: 1 / -1;
-  margin-top: var(--space-3);
-  display: flex;
-  justify-content: space-between;
-}
-
-
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */
 #entry-list > li > .entry-meta {
@@ -4938,16 +4587,6 @@ button.answer-figure-open {
   margin-bottom: var(--space-3);
 }
 
-#tool-list > li.tool-group-head:first-child {
-  margin-top: 0;
-}
-
-#tool-list .tool-group-fold {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  min-height: var(--target-min);
-}
 #tool-list:not(.is-filtering) > li.is-folded {
   display: none;
 }
@@ -4962,10 +4601,6 @@ button.answer-figure-open {
 
 .night-kind-toggle > .ph {
   transition: rotate var(--ui-base) var(--ease-out);
-}
-
-.night-kind-toggle[aria-expanded="true"] > .ph {
-  rotate: 90deg;
 }
 
 .dash-list.night-facts > li.night-fact {
@@ -5139,6 +4774,17 @@ button.answer-figure-open {
   border-radius: var(--radius-lg);
 }
 
+/* The Category mix widget is its own card with its own title: no second frame, no second heading. */
+.dash-mix {
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dash-mix .ask-chart-title {
+  display: none;
+}
+
 /* Every chart answers the pointer and the keyboard (INBOX 1319, and in Chat
    and Ask since the owner's 2026-11-12 "I cant interact with or see the
    values"; ask-chart.js `askChartWire`): a point or bar is one
@@ -5226,7 +4872,7 @@ button.answer-figure-open {
 
 .ask-chart-axis {
   fill: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .ask-chart-bar,
@@ -5247,6 +4893,16 @@ button.answer-figure-open {
   fill: var(--muted);
 }
 
+/* A category's own icon in the legend, in place of its swatch. */
+.ask-chart-pie rect.is-iconed {
+  display: none;
+}
+.ask-chart-pie .ask-chart-mark {
+  display: flex;
+  justify-content: center;
+  font-size: var(--text-sm);
+  line-height: 1;
+}
 .ask-chart-legend {
   fill: var(--ink);
 }
@@ -5264,6 +4920,23 @@ button.answer-figure-open {
   font-variant-numeric: tabular-nums;
 }
 
+/* The numbers behind a chart scroll inside the answer past about nine rows (L-chat-1891); the head stays in view. */
+.ask-chart-scroll {
+  max-height: calc(var(--space-6) * 14);
+  overflow: auto;
+}
+
+.ask-chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--modal-bg);
+}
+
+.ask-chart-table tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--divider);
+}
+
 .ask-chart-table th,
 .ask-chart-table td {
   padding: var(--space-1) var(--space-3) var(--space-1) 0;
@@ -5279,8 +4952,12 @@ button.answer-figure-open {
   padding: var(--space-3);
 }
 
+.explain-note-lead,
 .explain-note-text {
   margin: 0;
+}
+
+.explain-note-text {
   white-space: pre-line;
 }
 

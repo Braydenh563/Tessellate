@@ -297,17 +297,15 @@ def test_a_rebuild_also_rebuilds_the_keyword_index(ai_client, fake_embeddings):
     try:
         # A drifted index: one row taken out behind the flush hook's back,
         # and one row for a note that does not exist.
-        session.execute(sa_text("DELETE FROM search_index WHERE kind = 'note'"))
-        from tessellate.search import index
+        from tessellate.search import index, index_store
 
+        connection = session.connection()
+        notes = [r for (r,) in session.execute(sa_text("SELECT rowid FROM search_docs WHERE kind = 'note'"))]
+        index_store.delete(connection, notes)
         ghost = index._rowid(index.source_for("notes"), 999999)
-        session.execute(
-            sa_text(
-                "INSERT INTO search_index(rowid, title, body, tags, kind, ref_id, source, "
-                "space, flags, written) VALUES (:rowid, 'ghost', 'ghost', '', 'note', 999999, "
-                "'notes', 'default', '', '')"
-            ),
-            {"rowid": ghost},
+        index_store.insert(
+            connection, ghost, title="ghost", body="ghost", tags="", kind="note", ref_id=999999,
+            source="notes", space="default", flags="", written="", entry_text=None,
         )
         session.commit()
     finally:
@@ -530,9 +528,9 @@ def test_a_launch_with_a_stand_in_note_retries_its_filing(client, monkeypatch):
 
     queued: list[str] = []
     monkeypatch.setattr(jobs, "enqueue", lambda kind, *a, **k: queued.append(kind))
-    from tessellate.entry import filing_background
+    from tessellate.entry import filing_retry
 
-    monkeypatch.setattr(filing_background, "stand_ins_waiting", lambda: 2)
+    monkeypatch.setattr(filing_retry, "stand_ins_waiting", lambda: 2)
     monkeypatch.setattr(deps.get_ollama().__class__, "is_running", lambda self: True, raising=False)
     client.post("/models/warm-filing")
     assert queued == ["warm-filing", "file-entry"]

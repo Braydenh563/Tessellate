@@ -1,0 +1,50 @@
+/* row-edit.css: the editor in a Settings list's own row (row-edit.js), loaded with the `settingsControls` bundle. DESIGN.md's recipe index:
+   "Editing one item of a list". The row gives its whole width to the form and says it is the one being edited with the accent edge
+   the lists already use for a row that wants something from the reader (`.memory-row.is-proposed`). */
+.has-row-editor.has-row-editor {
+  display: block;
+  border: 1px solid var(--accent);
+  padding: var(--space-4) var(--space-5);
+}
+.has-row-editor.has-row-editor > :not(.row-editor) {
+  display: none;
+}
+.row-editor {
+  display: grid;
+  gap: var(--space-4);
+}
+.row-editor-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.row-editor-field > label:not(.check-row) {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.row-editor-field > input[type="text"],
+.row-editor-field > textarea {
+  width: 100%;
+  margin: 0;
+}
+/* It grows with what is written, so a long prompt is read whole. */
+.row-editor-field > textarea {
+  field-sizing: content;
+  max-height: min(22rem, 45vh);
+}
+.row-editor-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+/* A form Atlas drafts into (settings-drafts.js): the few words sit above the fields they fill, and the draft is read whole before it is
+   added, so its box grows with it too. */
+.draft-row {
+  margin-bottom: var(--space-3);
+}
+#settings-modal #persona-prompt,
+#settings-modal #template-body {
+  field-sizing: content;
+  min-height: calc(var(--control-h) * 2);
+  max-height: min(22rem, 45vh);
+}

@@ -26,7 +26,7 @@ def _fn(name: str) -> str:
 
 
 def test_the_placement_reads_a_scrollers_client_box_with_its_rect() -> None:
-    read = AV[AV.index("  read(spot) {") : AV.index("\n  },\n};", AV.index("  read(spot) {"))]
+    read = AV[AV.index("  read(spot, hold = false) {") : AV.index("\n  },\n};", AV.index("  read(spot, hold = false) {"))]
     # L-general-173: riding, the band is the scroller's full width, so the client box is its left and top edge.
     assert "scroller.clientLeft" in read and "scroller.clientTop" in read and "scroller.scrollTop" in read
     # The ride band and Put answer from it, never from the element after a write.

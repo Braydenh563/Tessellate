@@ -108,12 +108,6 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
     ],
     "frontend/js/icon-picker.js": [
         (
-            "block:const ICON_EMOJI_SOURCE",
-            "the icon and emoji picker's curated emoji (MINDMAP_PLAN decision 43): "
-            "glyphs a person chooses to put in their own map, board or text, never "
-            "the app's own icons",
-        ),
-        (
             "block:iconPickerState.symbolSource = [",
             "the picker's Symbols tab (INBOX 1544): characters a person inserts into "
             "their own text, written as escapes; no Phosphor glyph can stand in",
@@ -124,7 +118,7 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
             "into their own note, made of these characters; no Phosphor glyph can stand in",
         ),
     ],
-    "frontend/js/avatars.js": [
+    "frontend/js/avatars-mood.js": [
         (
             "/u",
             "regexes that recognise emoji the person typed so the companion can react "

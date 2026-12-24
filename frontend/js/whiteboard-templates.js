@@ -259,7 +259,7 @@
   function wbBoardThumbSpec(element, opts = {}) {
     const R = wbThumbRound;
     const placed = opts.placed === true;
-    const pen = /^#[0-9a-f]{6}$/i.test(opts.ink || "") ? opts.ink : "currentColor";
+    const pen = hexRgb.six(opts.ink) ? opts.ink : "currentColor";
     const box = element?.box || { w: 100, h: 100 };
     const span = Math.max(box.w, box.h);
     const pad = span * 0.04;
@@ -410,7 +410,7 @@
     if (!choice.entry) return wbThumbSvg(wbBlankThumbSpec(kind));
     const entry = choice.entry;
     const branch = entry.kind === "branch" || entry.payload?.branch;
-    return branch ? wbThumbSvg(wbMapThumbSpec(entry)) : wbLibThumb(entry);
+    return branch ? wbThumbSvg(wbMapThumbSpec(entry)) : window.wbLibThumb(entry); // an entry means the library is in
   }
 
   //: **A new board needs no name** (INBOX 739, the owner: "auto naming of the
@@ -595,9 +595,9 @@
     };
     //: A tab strip's keys: the arrows move the choice and the focus together.
     const pick = (value, { focus = false } = {}) => {
-      kind = value;
-      fill();
+      kind = value; fill(); // a press on a tab leaves the name field ready, as opening does (L-mindmap-51)
       if (focus) tabs.querySelector(`[data-value="${value}"]`)?.focus();
+      else if (!nameField.dataset.typed) { nameField.focus(); nameField.select(); }
     };
     for (const tab of tabs.querySelectorAll("[role='tab']")) tab.onclick = () => pick(tab.dataset.value);
     tabs.onkeydown = (e) => {

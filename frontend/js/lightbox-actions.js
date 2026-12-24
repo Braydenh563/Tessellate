@@ -11,15 +11,13 @@
     renderEntries();
     try {
       const result = await apiJson(`/entries/${entry.id}/reevaluate`, { method: "POST" });
-      // If the confidence actually changed, flash the badge on the next render.
-      const newConfidence = result.entry ? result.entry.ai_confidence : null;
-      if (newConfidence !== null && newConfidence !== entry.ai_confidence) {
-        flashConfidenceId = entry.id;
-      }
-      //: With no model there is nothing to show under the card ("Read: confidence now 0%" would be a made-up reading).
+      //: What the card shows of its filing changed, so it flashes on the next render: the category, or "Check this".
+      const now = result.entry;
+      if (now && (now.category !== entry.category || !!now.filing_check !== !!entry.filing_check)) flashConfidenceId = entry.id;
+      //: With no model there is nothing to show under the card.
       inlineAction = result.outcome === "no_model" ? null : { id: entry.id, kind: "reevaluate", data: result };
       busyEntryId = null;
-      await loadEntries(); // reflect the refreshed confidence/category, then show suggestions
+      await refreshEntries([entry.id]); // reflect the refreshed category, then show suggestions
       //: The job's one closing line (L-general-129), from the server's `job_line`: done, nothing to change, or no model.
       if (result.line) toast(result.line, result.outcome === "no_model" ? "info" : false, { exempt: true });
     } catch (error) {
@@ -56,7 +54,7 @@
       if (attached > 0) {
         toast(attached === 1 ? `Attached ${files[0].name}.` : `Attached ${attached} files.`);
       }
-      await loadEntries();
+      await refreshEntries([entry.id]);
     });
     input.click();
   }
@@ -70,7 +68,8 @@
   // attached to anything" state to pick from, so this is images/PDFs only,
   // same as the Library gallery itself.
   async function attachFromLibrary(entry) {
-    const images = await apiJson("/media", { silent: true }).catch(() => null);
+    //: Every page (L-general-3236): one request listed the newest 200 and nothing older could be attached.
+    const images = await apiPagedList("/media", 200, { silent: true }).catch(() => null);
     if (!images) {
       toast(voiceLine("failed", "load the Library gallery"), true, { action: ["Try again", () => attachFromLibrary(entry)] });
       return;
@@ -104,31 +103,21 @@
     const grid = document.createElement("div");
     grid.className = "library-image-grid library-attach-grid";
 
-    const done = () => {
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        done();
-      }
-    };
-    close.addEventListener("click", done);
-    wireBackdropClose(overlay, () => done());
-    document.addEventListener("keydown", onKey, true);
+    const { close: done, open } = dialogLife(overlay);
+    close.addEventListener("click", () => done());
 
     const isPdf = (url) => /\.pdf$/i.test(url);
+    const isVideo = (url) => /\.(?:mp4|webm)$/i.test(url);
     for (const image of images) {
       const fig = document.createElement("figure");
       fig.className = "library-image-tile";
       const button = document.createElement("button");
       button.type = "button";
       button.className = "library-attach-pick";
-      button.title = `Attach “${image.original_name}”`;
-      if (isPdf(image.url)) {
+      button.title = `Attach “${pictureName(image)}”`;
+      if (isPdf(image.url) || isVideo(image.url)) {
         const icon = document.createElement("i");
-        icon.className = "ph ph-file-pdf";
+        icon.className = isVideo(image.url) ? "ph ph-video-camera" : "ph ph-file-pdf";
         icon.setAttribute("aria-hidden", "true");
         button.appendChild(icon);
       } else {
@@ -150,12 +139,12 @@
             method: "PUT",
             body: JSON.stringify({ content: nextContent }),
           });
-          toast(voiceLine("done", `Attached ${image.original_name}`));
+          toast(voiceLine("done", `Attached ${pictureName(image)}`));
           done();
-          await loadEntries();
+          await refreshEntries([entry.id]);
           pushEntryPutUndo(
             entry.id,
-            `Attached ${image.original_name}`,
+            `Attached ${pictureName(image)}`,
             { content: whole.content },
             { content: nextContent }
           );
@@ -164,15 +153,15 @@
         }
       });
       const cap = document.createElement("figcaption");
-      cap.textContent = image.original_name;
-      cap.title = image.original_name;
+      cap.textContent = pictureName(image);
+      cap.title = pictureName(image);
       fig.append(button, cap);
       grid.appendChild(fig);
     }
 
     card.append(head, hint, grid);
     overlay.appendChild(card);
-    document.body.appendChild(overlay);
+    open();
     close.focus();
   }
 

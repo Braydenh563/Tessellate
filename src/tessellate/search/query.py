@@ -36,6 +36,7 @@ from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
+from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
 #: number the search, the warm, the finder routes, the next-question route and the
@@ -93,34 +94,29 @@ class Understood:
     #: in here: they mean the same thing as a time phrase and go to
     #: `since`/`until`, or a caller would have to apply dates two ways.
     filters: dict[str, list[str]] = field(default_factory=_empty_filters)
-    #: Quoted runs, `"exact phrase"`, in the order typed. The words stay in
-    #: `subject` as well: the phrase is a *requirement* on top of the words,
-    #: not a replacement for them, and the embedding still wants the text.
+    #: Quoted runs, `"exact phrase"`, in the order typed. The words stay in `subject` as well: the phrase is a
+    #: *requirement* on top of the words, not a replacement, and the embedding still wants the text.
     phrases: list[str] = field(default_factory=list)
-    #: Words after a leading `-`. A hit containing any of these is dropped,
-    #: which is the whole of what the operator promises.
+    #: Words after a leading `-`. A hit containing any of these is dropped: the whole of the promise.
     excluded: list[str] = field(default_factory=list)
-    #: Operators after a leading `-` (`-tag:work`, `-kind:document`): a hit
-    #: carrying any of these is dropped, as `excluded` drops a word. Same
-    #: keys as `filters`, always present (shell audit S50 left them out).
+    any_word: bool = False  # `OR` or `|` joined the words: any of them will do (L-general-2064)
+    #: Operators after a leading `-` (`-tag:work`, `-kind:document`): a hit carrying any is dropped, as `excluded`
+    #: drops a word. Same keys as `filters`, always present (shell audit S50 left them out).
     without: dict[str, list[str]] = field(default_factory=_empty_filters)
-    #: Sentences about what the query asked for that nothing answers: a flag
-    #: or `has:` word the search does not know, or `name:` that is no
-    #: operator. Reported beside the results rather than swallowed (audit
-    #: 1029 N16: `has:attachment` matched nothing and said nothing).
+    #: Sentences about what the query asked for that nothing answers: a flag or `has:` word the search does not
+    #: know, or `name:` that is no operator. Reported beside the results (audit 1029 N16: `has:attachment` said nothing).
     notices: list[str] = field(default_factory=list)
     #: `cat:Work` and `category:"Home office"`, the notes filed under any of
-    #: these (audit 1031 N1: the Notes filter box always read them; the finder
-    #: treated `cat:` as a word). Not in `filters` because the index has no
-    #: category column: the engine checks them against the notes themselves.
+    #: these (audit 1031 N1). Not in `filters` because the index has no
+    #: category column: the engine reads them from the things themselves.
     categories: list[str] = field(default_factory=list)
-    #: `-cat:Work`: notes filed under any of these are dropped (audit 1031
-    #: N1, the filter box's `-cat:`), and `tags:<2`, `tags:0`, `tags:>=3`: how
-    #: many tags a note carries, as `(operator, number)`.
+    #: `-cat:Work`: notes filed under any of these are dropped, and `tags:<2`,
+    #: `tags:0`, `tags:>=3`: how many tags a note carries, as `(operator, number)`.
     without_categories: list[str] = field(default_factory=list)
     tag_count: tuple[str, int] | None = None
-    #: `group:"Trip plan"`: notes in every group named (L-world-class-693), as the Notes box reads it.
-    groups: list[str] = field(default_factory=list)
+    groups: list[str] = field(default_factory=list)  # `group:"Trip plan"`: in every group named (L-world-class-693)
+    only: frozenset[int] | None = None  # the index rows its categories and properties leave, and
+    drop: frozenset[int] = frozenset()  # rule out: filled in by the engine (`filed_rows.narrowed`)
 
     @property
     def has_range(self) -> bool:
@@ -297,26 +293,28 @@ _OPERATOR_NAMES = {
 #: the app calls things elsewhere ("Favourites" is the pin; a file is an
 #: attachment), so the name a person reads in the app works as typed.
 IS_VALUES = ("pinned", "archived", "done", "open", "urgent", "draft", "clipped", "deleted")
-HAS_VALUES = ("file", "image", "link", "reminder", "highlight")
+HAS_VALUES = ("file", "image", "link", "reminder", "task", "highlight")
 _VALUE_ALIASES = {
     "is": {
-        "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned",
+        "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned", "drafts": "draft",
         "bin": "deleted", "binned": "deleted", "trashed": "deleted",
     },
     "has": {
         "attachment": "file", "attachments": "file", "files": "file", "images": "image",
         "picture": "image", "photo": "image", "links": "link", "reminders": "reminder",
-        "highlights": "highlight",
+        "highlights": "highlight", "tasks": "task", "todo": "task", "checkbox": "task",
     },
 }
-_KNOWN_VALUES = {"is": IS_VALUES, "has": HAS_VALUES}
+_KNOWN_VALUES = {"is": (*IS_VALUES, *IS_DERIVED), "has": HAS_VALUES}
 #: Prefixes that look like `name:value` and are not filters.
 _NOT_OPERATORS = frozenset({"http", "https", "mailto", "ftp", "file", "www", "tel", "sms", "re", "fwd"})
 _UNKNOWN_OPERATOR = lazy_compile(r'(?<!\S)([A-Za-z][A-Za-z-]{1,24}):(?=[A-Za-z0-9"])\S*')
 
 #: `before:` and `after:` are dates rather than filters: see `Understood.filters`.
-_DATE_OPERATORS = ("before", "after", "since", "until")
-#: Whether `before:` counts its own day (Q25: Settings, General, Search; off by
+_ON = ("on", "created", "date")  #: Made on that day or span (L-general-4640).
+_DATE_OPERATORS = ("before", "after", "since", "until", *_ON)
+RESERVED = (*_OPERATOR_NAMES, "cat", "category", "group", *_DATE_OPERATORS)  # never a property's name
+#: Whether `before:` counts its own day (Q25: Settings, Search and index, Search boxes; off by
 #: default). Kept here, set from Settings and at start (`configure_before`),
 #: because `understand` is called from a dozen places with no config in hand.
 _BEFORE = {"includes_day": False}
@@ -383,8 +381,8 @@ def _take_groups(text: str) -> tuple[str, list[str]]:
     wanted: list[str] = []
 
     def take(match: re.Match) -> str:
-        raw = match.group(1) if match.group(1) is not None else match.group(2)
-        wanted.extend(name for name in _split_values(raw) if name not in wanted)
+        named = _split_values(match.group(2)) if match.group(2) else [match.group(1).strip()]  # a quoted comma is the name's
+        wanted.extend(name for name in named if name and name not in wanted)
         return " "
 
     return _GROUP.sub(take, text), wanted
@@ -483,12 +481,11 @@ def _parse_operators(
                 return match.group(0)
             first, last = named
             if name in ("before", "until"):
-                # Exclusive, the way every search box that has these treats
-                # them: "before 2026-01-01" does not mean "including new
-                # year's day", and `before:tuesday` leaves Tuesday out (Q25,
-                # as mail search does). `until:` is the inclusive spelling,
-                # and Settings can make `before:` count its day too.
+                # Exclusive, as mail search is (Q25): `before:tuesday` leaves
+                # Tuesday out. `until:` is the inclusive spelling.
                 until = last if name == "until" or _BEFORE["includes_day"] else first - timedelta(days=1)
+            elif name in _ON:
+                since, until = first, last
             else:
                 since = last + timedelta(days=1) if name == "after" else first
             return " "
@@ -528,10 +525,11 @@ def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]
             near = close_names.closest(value, list(known))
             hint = f"Did you mean {key}:{near}?" if near else f"Try {', '.join(f'{key}:{word}' for word in known[:4])}."
             notices.append(f"No filter called {key}:{value}. {hint}")
+    notices.extend(private_notice(filters))
     for match in _UNKNOWN_OPERATOR.finditer(remainder):
         name = match.group(1).lower()
         if name not in _NOT_OPERATORS:
-            notices.append(f"No filter called {name}:, so it was searched as words. Filters: tag, kind, in, cat, is, has, title, before, after.")
+            notices.append(f"No filter called {name}:, so it was searched as words. Filters: tag, kind, in, cat, is, has, title, before, after, on.")
     return notices
 
 
@@ -568,18 +566,28 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
 _HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None) -> Understood:
+def _day_of(now: datetime | date | None) -> date:
+    return (now.date() if isinstance(now, datetime) else now) or clock.today()
+
+
+def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
+    """Whether a time phrase is searched for, not read as a day of writing: "about Christmas", or words in quotes."""
+    return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
+
+
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
+    `dates=False` leaves a day or month in the text as the word it is.
     """
     text = (question or "").strip()
     if not text:
         return Understood(subject="")
-    today = (now.date() if isinstance(now, datetime) else now) or clock.today()
+    today = _day_of(now)
 
     # Operators first: they carry their own dates, and a `before:2026-01-01`
     # left in the text would be read a second time by the time pass below.
@@ -588,31 +596,23 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     text, categories, without_categories = _take_categories(text)
     text, groups = _take_groups(text)
     text, tag_count = _take_tag_count(text)
+    text, any_word = read_shouted(text)
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
-    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates, since, until)
-    if phrase and recognise.a_topic_phrase(text, phrase):
-        #: "what do I know about Christmas": the holiday is what the notes
-        #: talk about, so it is searched for, not read as a day of writing.
+    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
+    if phrase and _is_the_topic(text, phrase, phrases):
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
-    #: **A window that has not happened yet filters nothing**: no note was
-    #: written next month, so "my running plan for next month" found no notes
-    #: while a half marathon plan sat in the notebook (1324). The subject
-    #: searches; the date stays in the question for the composer to read.
+    #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
+    #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
     if since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
-    # Nothing left but filler once the date came out: the question was *only*
-    # about time. Say so, so the caller lists the range instead of ranking
-    # noise: "what did I save last week" has no subject to be similar to.
-    #
-    # An operator query is never "time only", even when it names nothing but a
-    # range: `kind:document before:2026-01-01` has a constraint to apply, and
-    # answering it with "every note in the window" would drop the one thing
-    # the person actually typed.
+    # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),
+    # so the caller lists the range instead of ranking noise. An operator query is never that, even one that names
+    # nothing but a range: "every note in the window" would drop the constraint the person typed.
     time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories + groups, tag_count)
     return Understood(
         subject=subject if _has_content(subject) else "",
@@ -623,9 +623,9 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         soft=soft,
         filters=filters,
         phrases=phrases,
-        excluded=excluded,
+        excluded=excluded, any_word=any_word,
         without=without,
-        notices=operator_notices(remainder, filters),
+        notices=operator_notices(kept, filters),
         categories=categories,
         without_categories=without_categories,
         tag_count=tag_count,
@@ -743,8 +743,8 @@ FUNCTION_WORDS = frozenset(
     because before behind below beside besides between beyond both during each either else enough even
     ever every few further here however indeed instead just least less like maybe might more most much
     must neither never none nor not now off often once only onto other others otherwise ought over own
-    perhaps quite rather really same several shall should since some somehow someone something sometimes
-    still such than though through throughout thus too toward towards under unless until upon very via
+    perhaps quite rather really same several shall should similar since some somehow someone something
+    sometimes still such than though through throughout thus too toward towards under unless until upon very via
     whenever whereas whether whichever while whom whose within without yet""".split()
 )
 
@@ -770,13 +770,12 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
-def search_terms(text: str) -> list[str]:
+def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
-    Single characters and stopwords are dropped. If that leaves nothing, the
-    caller gets an empty list rather than a match against everything: an
-    all-stopword query ("how do I") has no keywords in it, and inventing some
-    from the raw words is how a search box answers with the whole notebook.
+    Single characters and stopwords are dropped, and an empty list is never a
+    match against everything. `numbers` keeps the digit of "week 2": only the
+    search asks, since the composer scores and picks sentences by these words.
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -784,14 +783,15 @@ def search_terms(text: str) -> list[str]:
     #: "to-do list" is the note called Todo, not the stop words "to" and "do" (L103).
     plain = _TODO_NAME.sub("todo", plain)
     plain = _OWN_THOUGHT.sub(" ", plain)
-    #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
-    #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
+    plain = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", plain) if numbers else plain  # "18,500" is one number
+    #: A piece before a hyphen is a prefix, not half a contraction: "re-measured" keeps its "re" (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
     #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
+    said = [word for word, _prefix in words]
     terms = [
         w
         for at, (w, prefix) in enumerate(words)
-        if (len(w) > 1 or (w.isdigit() and at and words[at - 1][0] in ("note", "notes")))
+        if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
     #: "what do I know about Lisbon": "about" introduces the subject and is not

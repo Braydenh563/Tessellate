@@ -19,12 +19,14 @@
     const list = document.createElement("ul");
     list.className = "dash-list digest-day-lines";
     const opens = {
-      due: () => switchTab("reminders"),
+      //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
+      due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
       },
       changed: () => switchTab("notes"),
+      numbers: (line) => ensureModule("inbox").then(() => openKeptNumbers(line.key)),
       quiet: async (line) => {
         await switchTab("notes");
         showCategoryNotes(line.category);
@@ -75,7 +77,7 @@
     //: so a slow model never holds the dashboard back.
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
-      renderDayDigest(box, true);
+      pageArrives.after(() => renderDayDigest(box, true));
     }
     //: **One feature you have not used, once a week** (CHAT_PLAN section 9 row 5): the
     //: server picks it (`/usage/offer`: ninety days unused, never again within seven
@@ -129,7 +131,7 @@
     const spans = [];
     for (const phrase of line.links || []) {
       const at = text.toLowerCase().indexOf(String(phrase).toLowerCase());
-      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length });
+      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length, nth: line.links.indexOf(phrase) });
     }
     spans.sort((a, b) => a.at - b.at);
     if (!spans.length) {
@@ -137,7 +139,7 @@
       return li;
     }
     let from = 0;
-    for (const { at, end } of spans) {
+    for (const { at, end, nth } of spans) {
       li.appendChild(document.createTextNode(text.slice(from, at)));
       const link = document.createElement("a");
       link.href = "#";
@@ -145,7 +147,7 @@
       link.textContent = text.slice(at, end);
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        opens[line.part](line);
+        opens[line.part](line, nth);
       });
       li.appendChild(link);
       from = end;
@@ -158,12 +160,17 @@
   //: or use of them?? Can I view them"): its words read as a sentence
   //: ("university came up 4 times since 16 July") and open the notes it
   //: counted (its subject, filtered) or Tidy, which lists every pattern whole.
-  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind one ⋯, so the
-  //: line stays one line; a confirmed one has its Edit, Not right and Remove
-  //: there instead (B9). Lazy, with the day
+  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind words at the
+  //: end of the line: "Is this right?", or "Change" for a confirmed one, which
+  //: has its Edit, Not right and Remove there instead (B9). Lazy, with the day
   //: digest, for the boot gzip budget.
   function dashPatternBit(bit, pattern) {
-    const link = bit.appendChild(document.createElement("a"));
+    //: The words are one box and the question another, so the line's gap is between them wherever it wraps
+    //: (L-general-4814: a negative margin took the gap back, and the focus ring touched the underline).
+    const words = document.createElement("span");
+    words.className = "dash-pattern-words";
+    words.append(...bit.childNodes);
+    const link = words.appendChild(document.createElement("a"));
     link.href = "#";
     link.className = "dash-pattern-open";
     link.textContent = pattern.short;
@@ -175,19 +182,67 @@
     });
     const send = (verdict) =>
       insightSend(pattern, verdict)
-        .then(() => renderDashSubmessage())
+        .then((result) => dashPatternSettled(bit, pattern, verdict, result))
         .catch((error) => toast(error.message, true));
-    const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, run: () => send(item.verdict) }));
-    if (!pattern.confirmed_id) {
-      if (items.length) bit.appendChild(kebabMenu(items, "Is this pattern right?"));
-      return;
+    const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
+    const known = Boolean(pattern.confirmed_id);
+    const question = known ? "Change" : "Is this right?";
+    const ask = kebabMenu(null, question);
+    const opener = ask.firstElementChild;
+    opener.classList.remove("icon-only", "kebab-opener");
+    opener.classList.add("ghost", "dash-pattern-ask");
+    opener.removeAttribute("title");
+    setLabel(opener, `${question} ph:caret-down`);
+    bit.replaceChildren(words, ask);
+    if (!known) {
+      const pace = adaptPace.rows("insight").map((row) => ({ ...row, group: "pace" }));
+      return void kebabMenu.fill(ask, [...items, ...pace], "This pattern");
     }
     //: A confirmed one carries Edit, Not right and Remove (B9) where its pair was.
     //: A failed load (false) keeps the pair's own items.
     lazyScript("/js/confirmed-patterns.js").then((ready) => {
-      const all = [...items, ...(ready ? confirmedPatternItems(pattern) : [])];
-      if (all.length) bit.appendChild(kebabMenu(all, "Manage this pattern"));
+      const rows = [...items, ...(ready ? confirmedPatternItems(pattern) : [])];
+      if (rows.length) kebabMenu.fill(ask, rows, "This pattern");
+      else ask.remove();
     });
+  }
+
+  //: An answer is said where it was given, with its Undo, and the line stays: the next pattern used to take its place
+  //: at once, asking again with nothing said. Undo is also the app's own (Ctrl+Z), and puts the question back.
+  function dashPatternSettled(bit, pattern, verdict, result) {
+    const said = { confirm: "Confirmed.", dismiss: "Not right, so it won't be shown again.", done: "Done, so it won't be shown again." }[verdict];
+    const ids = result?.correction_ids || [];
+    const back =
+      verdict === "confirm" && result?.id != null
+        ? () => apiJson(`/insights/confirmed/${result.id}`, { method: "DELETE" })
+        : verdict === "dismiss" && ids.length
+          ? () => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" })))
+          : null;
+    const words = bit.querySelector(".dash-pattern-words");
+    const note = document.createElement("span");
+    note.className = "dash-pattern-said";
+    note.textContent = said;
+    bit.replaceChildren(words, note);
+    announce(said);
+    if (back) {
+      const undo = async () => {
+        await back();
+        if (!bit.isConnected) return void renderDashSubmessage();
+        const held = bit.contains(document.activeElement);
+        bit.replaceChildren("Pattern: ");
+        dashPatternBit(bit, pattern);
+        if (held) bit.querySelector(".dash-pattern-ask")?.focus();
+      };
+      const action = pushUndo("Answered a pattern", undo, () => insightSend(pattern, verdict).then((again) => dashPatternSettled(bit, pattern, verdict, again)));
+      const button = smallButton("ph:arrow-counter-clockwise Undo", "Take that answer back", () => {
+        settleUndoFromToast(action);
+        undo().catch((error) => toast(error.message, true));
+      });
+      button.classList.add("ghost", "dash-pattern-ask");
+      bit.append(button);
+    }
+    //: To the pattern, not to Undo: the next Space would take the answer back.
+    words.querySelector("a")?.focus({ preventScroll: true });
   }
 
   //: The composed line under the greeting (`/insights/today-line`,
@@ -205,12 +260,12 @@
   //: A failed last try is said even when an older backup exists.
   function dashBackupWords(run, newest, now = new Date()) {
     const at = newest ? parseServerTime(newest.created_at) : null;
-    if (!at) return { state: "none", big: "No backup yet", sub: run?.schedule || "Once a day, at the first start of the day." };
-    const sub = [run?.schedule || "Once a day, at the first start of the day."];
+    if (!at) return { state: "none", big: "No backup yet", sub: run?.schedule || "Once a day, at the start or while the app is open." };
+    const sub = [run?.schedule || "Once a day, at the start or while the app is open."];
     const failed = run?.ran && run.status === "failed";
     if (failed) sub.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     const due = new Date(at.getTime() + 24 * 3600 * 1000);
-    sub.push(due.getTime() <= now.getTime() ? "Due at the next start." : `Next due ${due.toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit", ...clockOptions() })}.`);
+    sub.push(due.getTime() <= now.getTime() ? "Due now." : `Next due ${due.toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit", ...clockOptions() })}.`);
     return { state: failed ? "failed" : "ok", big: `Last backup ${relativeTime(newest.created_at)}`, sub: sub.join(" ") };
   }
   //: end dashBackupWords

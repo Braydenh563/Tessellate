@@ -27,17 +27,17 @@ import json
 import logging
 import threading
 import time
-import weakref
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian
+from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
+from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set  # noqa: F401
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 # **No `TYPE_CHECKING: import numpy as np` here.** CodeQL flagged it as
@@ -52,7 +52,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # functions alone, because every other filing path here (the chat-model
 # attempt, "no AI available") never touches a vector and must not pay to load
 # one.
-from tessellate.core import deps
+from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
@@ -104,6 +104,12 @@ SYSTEM_PROMPT = (
 class CentroidMatch:
     name: str
     similarity: float
+    #: The near ties (L-general-695): confident centroids within `SECOND_MARGIN` of this one, closest first.
+    also: list["CentroidMatch"] = field(default_factory=list)
+
+
+#: A second category is a near tie, not a runner up (WORLD_CLASS_PLAN "Brief, L-general-695").
+SECOND_MARGIN = 0.04
 
 
 @dataclass
@@ -141,7 +147,7 @@ def _unless_held(content: str, found: tuple[str, int, str] | None) -> tuple[str,
     """A filer's answer, or None when it is held for the person: a sensitive
     note (decision 6) is suggested by the words path below, never filed, until
     Settings lets it (`lexical_filing.holds_sensitive`, INBOX 770); and, with
-    "ask when unsure" on, so is a pick under `lexical_filing.UNSURE_LINE`."""
+    "ask when unsure" on, so is a pick under `lexical_hold.UNSURE_LINE`."""
     if found is None:
         return None
     if lexical_filing.is_unsure(found[1]):
@@ -183,33 +189,15 @@ def categorise(
     (re-evaluate, adding context, the agent's own notes, extraction) keeps
     what it gets, and a short wait there would swap the model's answer for
     a weaker guess for good."""
-    # **The model decides when there is a model.** This used to run the other
-    # way round: a confident centroid match, then nearest neighbours, and the
-    # chat model only if both declined, which meant that in an established
-    # notebook the AI was almost never consulted at all: there is nearly
-    # always *some* category whose vectors sit close to a new note. Reported
-    # directly, and the complaint is the right one: "what's the point of
-    # having an ai managed notebook if it is filed inaccurately and I need to
-    # manually fix it". Vector similarity answers "what does this most
-    # resemble", which is not the same question as "where does this belong", 
-    # a note about a bug in a work project resembles every other code note
-    # more than it resembles the rest of "Work", and gets filed accordingly.
-    #
-    # The semantic paths below are kept exactly as they were, because they are
-    # still the right answer for the case they were really written for: no
-    # chat model running, where the alternative is Uncategorised. `_ask_llm`
-    # already reports that case as method 'none' (it returns early when
-    # `ollama.is_running()` is false, and on any model error or unparseable
-    # reply), so "the model had nothing useful to say" and "there is no model"
-    # collapse into the same fallback here without a second availability
-    # check.
-    # The order is a preference, defaulting to the model. Asking the model
-    # first buys accuracy and costs a round-trip on every single capture,
-    # which on a slow local model is felt immediately, so anyone who would
-    # rather have the instant save can have the old order back without giving
-    # up the AI entirely (the model still decides everything the vectors
-    # decline). Flagged as a real latency change when it shipped; this is the
-    # honest fix for it, rather than reverting the accuracy for everyone.
+    # **The model decides when there is a model.** It used to run the other way round (centroid, then
+    # neighbours, the model only when both declined), so an established notebook almost never asked it:
+    # "what's the point of having an ai managed notebook if it is filed inaccurately". Resemblance is
+    # not belonging: a bug note in a work project resembles every code note more than it does "Work".
+    # The semantic paths stay as they were for the case they were written for, no chat model, where
+    # `_ask_llm` reports method 'none' (not running, an error, an unparseable reply) and falls through.
+    # The order is a preference (`ai_first_filing`, default the model): the model's round-trip is felt
+    # on every capture with a slow local model, so the instant save can be had back without giving up
+    # the model for everything the vectors decline.
     if not deps.get_config().get_preference("ai_first_filing", True):
         semantic = _unless_held(content, _semantic_category(
             session, content, embeddings, exclude_entry_id=exclude_entry_id
@@ -221,13 +209,15 @@ def categorise(
         session, content, model_manager, ollama, on_late=on_late_llm, deadline=model_deadline,
         exclude_entry_id=exclude_entry_id, release_session=release_session,
     )
+    by_meaning = True
     if method == "timeout":
         # The model is still answering and its answer will be applied when
         # it lands. A stand-in by meaning is only worth it while the
         # embedding model is loaded: a cold load is minutes, which would put
         # "Filing…" back on screen for exactly as long as the wait saved.
-        if not embeddings.is_ready():
-            return UNCATEGORISED, 0, "none"
+        # The notebook's words answer in milliseconds either way (L-general-602:
+        # the note sat in Uncategorised for the model's whole 20 s).
+        by_meaning = embeddings.is_ready()
         method = "none"
     if method != "none" and _unless_held(content, (category, confidence, method)) is None:
         category, confidence, method = UNCATEGORISED, 0, "none"
@@ -244,7 +234,7 @@ def categorise(
 
     semantic = _unless_held(content, _semantic_category(
         session, content, embeddings, exclude_entry_id=exclude_entry_id
-    ))
+    )) if by_meaning else None
     if semantic is not None:
         return semantic
 
@@ -325,6 +315,7 @@ def review_words_filed(
         if entry.id in _review_tried:
             continue
         result["looked"] += 1
+        model_category.take_model_proposal()  # a stale one
         try:
             category, confidence, method = categorise(
                 session,
@@ -338,6 +329,9 @@ def review_words_filed(
             logger.warning("janitor: second opinion failed for a words-filed note", exc_info=True)
             _review_tried.add(entry.id)
             continue
+        proposed = model_category.take_model_proposal()
+        if proposed:
+            model_category.remember_proposal(session, entry.id, proposed)
         if not is_ai_method(method):
             _review_tried.add(entry.id)
             continue
@@ -528,14 +522,35 @@ def _best_centroid_match(
         [labelled.rows[groups == i].mean(axis=0) for i in range(len(order))]
     )
 
-    best: CentroidMatch | None = None
-    for name, centroid in zip(order, centroids):
-        if excluded and name in excluded:
-            continue
-        similarity = cosine_similarity(note_vector, centroid.astype("float32"))
-        if best is None or similarity > best.similarity:
-            best = CentroidMatch(name=name, similarity=similarity)
+    return _with_near_ties(sorted(
+        (CentroidMatch(name=name, similarity=cosine_similarity(note_vector, centroid.astype("float32")))
+         for name, centroid in zip(order, centroids) if not (excluded and name in excluded)),
+        key=lambda m: -m.similarity,
+    ))
+
+
+def _with_near_ties(scored: list[CentroidMatch]) -> CentroidMatch | None:
+    """The best of `scored` (closest first), carrying the confident ones within `SECOND_MARGIN` of it."""
+    if not scored:
+        return None
+    best = scored[0]
+    best.also = [m for m in scored[1:] if m.similarity >= CONFIDENT_MATCH and best.similarity - m.similarity <= SECOND_MARGIN]
     return best
+
+
+def second_category(session: Session, entry: Entry, text: str, embeddings: EmbeddingService) -> str | None:
+    """The one further category for a note just filed by meaning, or None (L-general-695).
+
+    Only when the best centroid is still the note's category and confident, and only a near tie: a
+    category the person corrects notes like this out of has no vote, and one they took off this
+    very note (`learning.refused_also`) is never put back."""
+    excluded = learning.excluded_categories(session, text)
+    match = _best_centroid_match(session, text, embeddings, exclude_entry_id=entry.id, excluded=excluded)
+    primary = session.get(Category, entry.category_id) if entry.category_id else None
+    if match is None or primary is None or match.name != primary.name or match.similarity < CONFIDENT_MATCH:
+        return None
+    refused = learning.refused_also(session, entry.id)
+    return next((m.name for m in match.also if m.name not in refused), None)
 
 
 def _knn_match(
@@ -622,6 +637,12 @@ def _knn_vote(scored: list[tuple[float, str]]) -> NeighbourMatch | None:
     return NeighbourMatch(name=name, confidence=max(1, min(filing_certainty.CAP, confidence)))
 
 
+def _say_deferred(on_late) -> None:  # noqa: ANN001
+    """Tell a caller that can ask again (`filing_background._LateFiling`) the model was not asked."""
+    if on_late is not None and hasattr(on_late, "deferred"):
+        on_late.deferred()
+
+
 def _ask_llm(
     session: Session,
     content: str,
@@ -668,9 +689,9 @@ def _ask_llm(
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
         data = _extract_json(reply["content"])
-        category = str(data["category"]).strip()
-        if not category:
-            raise ValueError("empty category")
+        category = model_category.known_category_or_propose(data["category"], existing)
+        if category is None:
+            return UNCATEGORISED, 0, "none"
         raw = _confidence_of(data)
         confidence = filing_certainty.calibrated(
             session, content, category, raw, "llm", exclude_entry_id=exclude_entry_id
@@ -683,7 +704,9 @@ def _ask_llm(
         )
         return category, confidence, "llm"
     except ModelStalled:
-        #: Not asked at all: nothing is coming, so this is "no model" for it.
+        #: Not asked at all: nothing is coming, so this is "no model" for it, but
+        #: the caller is told so it can ask again when the model frees up (L-general-871).
+        _say_deferred(on_late)
         return UNCATEGORISED, 0, "none"
     except TimeoutError:
         # Logged where the deadline passed. "timeout" only when an answer is
@@ -833,7 +856,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
         data = _extract_json(reply["content"])
         category = str(data["category"]).strip()
         if category:
-            on_late(category, _confidence_of(data))
+            on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
     except Exception:  # noqa: BLE001 - a late answer is best effort
         logger.debug("janitor: the model's late filing answer was unusable", exc_info=True)
 
@@ -848,7 +871,7 @@ def warm_filing_model(model_manager: ModelManager, ollama: OllamaClient) -> None
     chose and nothing installed is never sent to the server. A fresh install
     first chooses from what is there, as the launch step does."""
     try:
-        if not ollama.is_running():
+        if not power.allowed("warmup") or not ollama.is_running():
             return
         from tessellate.ai import model_manager as mm
 
@@ -886,7 +909,6 @@ class ModelStalled(TimeoutError):
 #: early. Callers that chose to wait for the model (Tidy, the warm-up) are
 #: never skipped.
 FILING_STALL_COOLDOWN_SECONDS = 60.0
-_stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDictionary()
 
 
 #: How many notes may wait on the model at once when the caller holds a
@@ -897,25 +919,6 @@ _stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDict
 #: meaning at once; the page itself defers, so it never queues here.
 FILING_MODEL_CONCURRENCY = 4
 _model_slots = threading.BoundedSemaphore(FILING_MODEL_CONCURRENCY)
-
-
-def _stalled(ollama: object) -> bool:
-    try:
-        return _stalled_until.get(ollama, 0.0) > time.monotonic()
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        return False
-
-
-def _stall_set(ollama: object, until: float | None) -> None:
-    #: Keyed by the client itself, so a test's or a switched provider's fresh
-    #: client starts with a clean slate and nothing leaks between them.
-    try:
-        if until is None:
-            _stalled_until.pop(ollama, None)
-        else:
-            _stalled_until[ollama] = until
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        logger.debug("janitor: no stall memory for %r", type(ollama))
 
 
 def _take_model_slot(ollama: OllamaClient, waits_for_it: bool) -> bool:
@@ -984,6 +987,8 @@ def _chat_within_deadline(
         #: of their own on this thread.
         parent = jobruns.active()
 
+        started = time.monotonic()
+
         def run() -> None:
             try:
                 with jobruns.bound(parent):
@@ -1001,7 +1006,9 @@ def _chat_within_deadline(
             except BaseException:
                 _uncount_late(outcome.get("late", 0), "The late answer stopped", "cancelled")
                 raise
-            if settle("reply", reply):
+            late = settle("reply", reply)
+            _took_set(ollama, time.monotonic() - started)
+            if late:
                 _stall_set(ollama, None)  # it answered after all: ask it again
                 _apply_late(reply, on_late, outcome.get("late", 0))
 
@@ -1016,6 +1023,7 @@ def _chat_within_deadline(
             if "reply" not in outcome and "error" not in outcome:
                 outcome["abandoned"] = True
                 outcome["late"] = _count_late(model, deadline)
+                _took_set(ollama, float("inf"))  # under the lock: the answer's own time lands after it
         if outcome.get("abandoned"):
             logger.info(
                 "janitor: the model took over %.0fs to file a note, filing by meaning for now",

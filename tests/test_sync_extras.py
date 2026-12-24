@@ -13,7 +13,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.core import crypto, vault
+from tessellate.core import crypto, file_hash, vault
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -24,7 +24,7 @@ from tessellate.core.database import (
     WhiteboardObject,
     WhiteboardSketch,
 )
-from tessellate.entry import sync_extras, sync_keys, sync_pull
+from tessellate.entry import private_files, sync_extras, sync_keys, sync_pull
 from tests.test_sync_segments import Link, Notebook
 
 
@@ -230,6 +230,27 @@ def test_an_attached_file_comes_over_byte_for_byte_and_a_removal_follows_both_wa
     assert a.session.scalars(select(Attachment)).all() == []
 
 
+def test_a_private_notes_file_arrives_while_locked_and_its_name_is_sealed_at_the_next_unlock(pair, monkeypatch):
+    """The sealed name (w-private-1222) must not refuse the row a locked notebook receives (L-general-786)."""
+    a, b, pull = pair
+    note = a.write("Results", 1)
+    assert pull(b)["applied"] == 1  # the note is here before it is private: a private one waits for the keys itself
+    key = crypto.new_dek()
+    vault.set_key(key)
+    for book in (a, b):
+        book.session.scalars(select(Entry)).one().is_private = True
+        book.session.commit()
+    _attach(a, note, "biopsy.png", b"\x89PNG fake bytes")
+    monkeypatch.setattr(sync_extras, "file_state", lambda *args, _real=sync_extras.file_state: {**_real(*args), "filename": "biopsy.png"})
+    vault.close()
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
+    assert pull(b)["error"] == ""
+    [copy] = b.session.scalars(select(Attachment)).all()
+    assert copy.filename == "biopsy.png"
+    assert private_files._plain_rows(b.session) == [copy.id]  # the unlock's sweep has it to seal
+    assert pull(b)["applied"] == 0
+
+
 def test_a_file_changed_on_the_way_is_refused(pair, monkeypatch):
     a, b, pull = pair
     note = a.write("Receipt", 1)
@@ -286,6 +307,68 @@ def test_a_private_board_opens_on_the_other_with_both_keys(pair, monkeypatch):
     assert crypto.is_encrypted(sync_extras.raw(b.session, WhiteboardObject, objects[0].id)["data"])
 
 
+def test_a_private_boards_layers_and_background_open_on_the_other_under_its_own_key(pair, monkeypatch):
+    """L-whiteboard-167: the settings are re-keyed like the rows, not stored as the sender's ciphertext."""
+    from tessellate.entry import private_board
+
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Secret garden", 1)
+    board = _board(a, note, 2)
+    board.is_private = True
+    a.session.commit()
+    settings = {"layers": [{"id": "l1", "name": "SECRETLAYERQ"}], "background": {"image": "/media/x.png"}}
+    private_board.store_settings(board, settings)
+    board.updated_at = _at(3)
+    a.session.commit()
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings
+    stored = private_board.raw_settings(copy)
+    assert crypto.is_encrypted(stored) and crypto.decrypt(b_key, stored) == json.dumps(settings)
+
+
+def test_a_private_boards_settings_that_do_not_open_wait_with_its_content(pair, monkeypatch):
+    """L-whiteboard-168: settings the sender's key cannot open hold the whole board back, never stored as none."""
+    from sqlalchemy import text
+
+    from tessellate.entry import private_board
+
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Secret garden", 1)
+    board = _board(a, note, 2)
+    board.is_private = True
+    a.session.commit()
+    settings = {"layers": [{"id": "l1", "name": "SECRETLAYERQ"}]}
+    private_board.store_settings(board, settings)
+    board.updated_at = _at(3)
+    a.session.commit()
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings
+
+    # A later change whose settings lie under a key this pair does not hold (an older vault's).
+    stray = crypto.encrypt(crypto.new_dek(), json.dumps({"layers": []}))
+    a.session.execute(text("UPDATE entries SET board_settings = :v, updated_at = :t WHERE id = :i"),
+                      {"v": stray, "t": _at(5), "i": board.id})
+    a.session.commit()
+    a.session.expire_all()
+    assert pull(b)["error"] == ""
+    b.session.expire_all()
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings  # it waits; what was here stays
+    assert private_board.raw_settings(copy) is not None
+
+
 def test_the_routes_serve_a_manifest_items_and_a_file(client, app_state):
     entry = client.post("/entries", json={"content": "Ship this one"}).json()
     created = client.post("/documents", json={"title": "Doc", "content": "Body"})
@@ -320,7 +403,7 @@ def test_a_kill_between_a_commit_and_the_page_flush_leaves_no_duplicates(pair, m
 def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path, monkeypatch):
     import threading
 
-    monkeypatch.setattr(sync_extras, "_SHA1_CACHE_MAX", 8)
+    monkeypatch.setattr(file_hash, "_MOST", 8)
     files = []
     for n in range(40):
         path = tmp_path / f"f{n}"
@@ -332,7 +415,7 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
         try:
             for _ in range(200):
                 for path in files:
-                    sync_extras._file_sha1(path, path.name)  # noqa: SLF001
+                    file_hash.sha1(path)
         except (RuntimeError, KeyError, StopIteration) as exc:
             errors.append(exc)
 
@@ -341,7 +424,7 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
         t.start()
     for t in threads:
         t.join()
-    assert errors == [] and len(sync_extras._SHA1_CACHE) <= 8  # noqa: SLF001
+    assert errors == [] and len(file_hash._KNOWN) <= 8  # noqa: SLF001
 
 
 def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):
@@ -357,3 +440,30 @@ def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):
     a.session.commit()
     sent = json.dumps(Link(a).items("document", [f"{a.device}:{child.id}"], a.device))
     assert f"{a.device}:{parent.id}" in sent and "Divorce lawyer" not in sent and "Meeting on the 3rd" not in sent
+
+
+def test_a_public_boards_card_on_a_private_note_ships_its_thread_sealed(pair, monkeypatch):
+    """L-whiteboard-1577: the board is ordinary, the card's note is private: its thread never goes in plain text."""
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Locker", 1)
+    board = _board(a, note, 2)
+    note.is_private = True
+    a.session.commit()
+    [card] = a.session.scalars(select(WhiteboardNode)).all()
+    card.comments = [{"text": "The code is 4412"}]
+    a.session.commit()
+    assert crypto.is_encrypted(sync_extras.raw(a.session, WhiteboardNode, card.id)["comments"])
+    shipped = json.dumps(Link(a).items("board", [sync_extras.note_sid(board, a.device)], b.device))
+    assert "4412" not in shipped
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
+    pull(b)
+    assert b.session.scalars(select(WhiteboardNode)).all() == []  # no keys: the board waits
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, nodes, _, _ = _canvas(b)
+    assert not copy.is_private and nodes[0].comments == [{"text": "The code is 4412"}]
+    assert crypto.decrypt(b_key, sync_extras.raw(b.session, WhiteboardNode, nodes[0].id)["comments"])

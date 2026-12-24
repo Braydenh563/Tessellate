@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from tessellate.core.overlay import sprites
+from tessellate.core.overlay import capture_acts, sprites
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +32,12 @@ logger = logging.getLogger(__name__)
 KEY = re.compile(r"c-[0-9a-f]{12}")
 #: Pixels of clear around the drawn pixels of every frame together, in the capture's 2x pixels.
 PAD = 4
+#: Part of every key: a set drawn before the acts' pictures (L-chat-916) has a different key, so it is drawn again once.
+KEY_SALT = "acts1:"
 #: Sets kept: the newest by time, the rest pruned when a new one lands (a figure the person changed back and forth).
 KEEP = 6
-#: What the page captures; the rest (`card0`, `card1`) are drawn here, and the lidded sit is derived on load.
+#: What the page captures; the rest (`card0`, `card1`) are drawn here, the acts' five pictures are derived from these
+#: (`capture_acts`), and the lidded sit is derived on load.
 #: The wave swing frames are optional (a captured figure keeps the one `wave`, INBOX 1696 x), so no page renders them.
 CAPTURED = tuple(n for n in sprites.FRAME_NAMES if n not in sprites.CARD_FRAMES and n not in sprites.WAVE_FRAMES and n not in sprites.EXTRA_FRAMES)
 
@@ -151,7 +154,7 @@ def key_for(signature: Any) -> str | None:
     text = str(signature or "")
     if not text or len(text) > 256:
         return None
-    return "c-" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+    return "c-" + hashlib.sha1((KEY_SALT + text).encode("utf-8")).hexdigest()[:12]
 
 
 def is_key(look: Any) -> bool:
@@ -230,12 +233,9 @@ def touches_edge(im: Any) -> bool:
     return bool(box) and (box[0] <= 0 or box[2] >= im.width or box[3] >= im.height)
 
 
-def write_set(key: str, frames: dict[str, Any], root: Path | None = None) -> Path:
-    """Crop `frames` (name to RGBA image, every name in `CAPTURED`) to one box, add the card frames, and
-    write the set as `<root>/<key>/<frame>.png` in one rename. ValueError for a set that is short, empty
-    or cut by its own capture box; the folder is not made then."""
-    if not is_key(key):
-        raise ValueError("bad key")
+def _cropped(frames: dict[str, Any]) -> dict[str, Any]:
+    """Every captured frame and the acts' pictures derived from them (`capture_acts`), cut to one shared box;
+    ValueError for a set that is short, uneven or cut by its own capture box."""
     missing = [n for n in CAPTURED if n not in frames]
     if missing:
         raise ValueError(f"frames missing: {missing[:3]}")
@@ -245,8 +245,19 @@ def write_set(key: str, frames: dict[str, Any], root: Path | None = None) -> Pat
     cut = [n for n in CAPTURED if touches_edge(frames[n])]
     if cut:
         raise ValueError(f"the capture box cut {cut[:3]}")
-    box = common_box([frames[n] for n in CAPTURED])
-    cropped = {n: frames[n].crop(box) for n in CAPTURED}
+    acts = {n: im for n, im in capture_acts.derive(frames).items() if not touches_edge(im)}
+    box = common_box([frames[n] for n in CAPTURED] + list(acts.values()))
+    cropped = {n: im.crop(box) for n, im in {**{n: frames[n] for n in CAPTURED}, **acts}.items()}
+    return cropped
+
+
+def write_set(key: str, frames: dict[str, Any], root: Path | None = None) -> Path:
+    """Crop `frames` (name to RGBA image, every name in `CAPTURED`) to one box, add the card frames, and
+    write the set as `<root>/<key>/<frame>.png` in one rename. ValueError for a set that is short, empty
+    or cut by its own capture box; the folder is not made then."""
+    if not is_key(key):
+        raise ValueError("bad key")
+    cropped = _cropped(frames)
     cropped["card0"] = draw_card(cropped["stand"], (0, 0))
     cropped["card1"] = draw_card(cropped["wave"], CARD_LIFT)
     base = root or cache_root()

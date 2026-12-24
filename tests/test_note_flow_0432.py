@@ -31,7 +31,7 @@ FRONTEND = ROOT / "frontend"
 def _read(name: str) -> str:
     text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: Only the files wrapped for L-world-class-921 are read as they were before the wrap.
-    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js"} else text
+    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js", "note-edit-kept.js"} else text
 
 
 def _function(source: str, name: str) -> str:
@@ -102,8 +102,8 @@ def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
     assert "settleCaptureStatus(status)" in watch and "!shown" in watch
     outcome = _function(capture, "filingOutcomeText")
     assert 'filed_by === "none"' in outcome
-    # A confidence is quoted only when something decided.
-    assert "status.ai_confidence\n    ?" in outcome
+    # Intent moved (the owner, 2026-12-22, L-general-3201): no confidence is quoted at all; an unsure filing says to check it.
+    assert "ai_confidence" not in outcome and "status.filing_check" in capture
     # Unfiled offers a category, not a jump.
     assert "chooseNoteCategory" in watch and "chooseNoteCategory" in _function(capture, "settleCaptureStatus")
     # The line knows which note it is about.
@@ -135,15 +135,15 @@ def test_the_batch_move_lists_empty_categories():
 def test_an_open_edit_keeps_its_text_through_a_redraw():
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     #: The kept-draft read moved into its own helper with the stored edit (L-general-461, b52b4bed6); the same-note check rides along.
-    assert "restoreKeptNoteEdit(entry)" in form
-    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-panels.js"), "restoreKeptNoteEdit")
+    assert "restoreKeptNoteEdit(entry, closeNoteForm)" in form
+    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-kept.js"), "restoreKeptNoteEdit")
     assert "draft ? draft.content :" in form and "draft ? draft.title :" in form
     # The title is its own field and goes back on as the leading heading.
     #: Under the note's property block, held aside while editing (meetings-644).
     assert "const typed = textarea.value.trim();" in form
     assert "parts.block : \"\") + withTitle(typed, titleInput.value)" in form
     # Cleared only on purpose: Save and Cancel (closeNoteForm).
-    assert "noteFormDraft = null" in form
+    assert "renderEditForm.saved(entry.id, answer)" in form
     assert "noteFormDraft = null" in _function(_read("note-edit-panels.js"), "closeNoteForm")
 
 
@@ -152,9 +152,9 @@ def test_leaving_a_changed_form_asks_and_an_empty_one_is_refused():
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     assert 'event.key !== "Escape"' in form and "noteFormMayClose()" in form
     assert "A note needs some text" in form
-    assert "noteFormMayClose()" in _function(notes, "openNoteEditor")
+    assert "noteFormMayClose(" in _function(notes, "openNoteEditor")
     # Every edit entry point goes through the guard.
-    for name in ("entry-card.js", "entry-menu.js", "chat-agent.js"):
+    for name in ("entry-card.js", "entry-menu.js", "answer-tools.js"):
         source = _read(name)
         assert "openNoteEditor(" in source, name
         assert not re.search(r"editingId = (entry|item|copy)\.id;\s*\n\s*renderEntries\(\)", source), name
@@ -242,7 +242,9 @@ def test_archive_and_duplicate_behave():
     menus = unwrapped(_read("entry-menu.js"))
     archive = menus[menus.index('label: "ph:archive Archive"'):][:1200]
     assert "pushUndo(" in archive
-    duplicate = menus[menus.index('label: "ph:copy Duplicate"'):][:1500]
+    # One Duplicate for the Notes card and the Library row (L-general-1897): the menu item calls it.
+    assert "fillEntryMenu.duplicate(" in menus[menus.index('label: "ph:copy Duplicate"'):][:1500]
+    duplicate = menus[menus.index("fillEntryMenu.duplicate = "):][:1500]
     assert "(copy)" in duplicate and "title:" not in duplicate.split("body: JSON.stringify(")[1][:400]
 
 
@@ -321,7 +323,10 @@ def test_note_boxes_are_live_with_a_source_switch_not_a_preview():
 def test_tags_have_a_place_in_the_notes_sidebar():
     side = _function(_read("notes-sidebar.js"), "drawSidebar")
     # The Tags row is built by notes-list.js's `sheetRow` helper since the Groups row joined it (L-world-class-172).
-    assert 'sheetRow("ph:hash Tags"' in side and "openTagsSheet()" in side
+    # A press opens the row to the most used tags, and its last row is the manager: Tags sits among the places, and
+    # opened a tool (L-general-4620).
+    assert 'sheetRow("ph:hash Tags"' in side and 'foldSide("tags")' in side
+    assert "openTagsSheet()" in _function(_js_scope.unwrapped(_read("sidebar-more.js")), "tagRows")
     panel = _read("tag-manager.js")
     for name in ("openTagsSheet", "renameTagEverywhere", "removeTagsEverywhere", "mergeTagsInto"):
         assert f"function {name}(" in panel, name
@@ -347,6 +352,7 @@ def test_a_filter_still_being_typed_narrows_nothing():
         line = notes[notes.index(name):]
         regex += line[: line.index("\n") + 1]
     parse = "function parseNoteQuery(" + _function(notes, "parseNoteQuery") + "}\n"
+    parse += "function foldText(" + _function(notes, "foldText") + "}\n"
     script = regex + parse + (
         "const out = {};"
         "for (const q of ['tag:', 'tag:#', '#', 'in:', 'title:', 'is:', 'tag:trip in:home'])"
@@ -414,3 +420,39 @@ def test_the_new_note_box_has_live_source_read_with_live_by_default():
     ring = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert re.search(r"\.note-composer > \.entry-read:focus-visible\s*\{\s*outline: none;", ring)
     assert ".note-composer:has(" in ring and "> .entry-read:focus-visible" in ring.split(".note-composer:has(", 1)[1].split("{", 1)[0]
+
+
+def test_the_category_menu_leads_with_why_the_note_is_there() -> None:
+    """L-general-615: the filing reason was a hover title only; the menu's first row now says it and offers the move."""
+    src = _read("chip-menus.js")
+    start = src.index("function categoryWhyHere(entry) {")
+    helper = src[start : src.index("\n  function openCategoryChipMenu", start)]
+    code = helper + """
+const t = (e) => categoryWhyHere(e);
+process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }), t({ ai_confidence: 59, filing_state: "words" }),
+  t({ ai_confidence: 70 }), t({ category: "Uncategorised", ai_confidence: 0 }), t({ category: "Work" })]));
+"""
+    import json
+    import subprocess
+
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr[-800:]
+    assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Waiting for a category", "Filed without a score"]
+    assert re.search(r"\[\n\s+\{ label: `ph:info \$\{categoryWhyHere\(entry\)\}`", src), "the why row leads the menu"
+
+
+def test_a_held_note_card_says_it_needs_a_category() -> None:
+    """L-general-615 remainder: a held note's card showed only "Uncategorised". The category chip itself says it waits on a
+    pick (design pass, 2026-12-22: "Uncategorised" and "Needs a category" side by side was one fact twice)."""
+    from tests._app_js import app_js_text
+
+    src = app_js_text()
+    start = src.index("function heldCategoryMark(entry, categoryChip)")
+    body = src[start : src.index("\n  }\n", start)]
+    guard = body[: body.index("return;")]
+    for need in ('entry.category === "Uncategorised"', 'entry.filing_state !== "pending"', "!entry.user_filed", "categoryChip"):
+        assert need in guard, need
+    assert 'categoryChip.classList.add("review", "held-mark")' in body
+    assert '.textContent = "Needs a category"' in body
+    assert "chip(" not in body, "the category chip says it; no second chip beside it"
+    assert "heldCategoryMark(entry, categoryChip);" in src

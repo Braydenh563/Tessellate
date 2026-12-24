@@ -7,6 +7,7 @@
 """
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -24,8 +25,9 @@ from tessellate.launcher_loading import (
 #: Names other modules read from here; they live in `launcher_loading` now.
 from tessellate.launcher_loading import (
     _LOADING_HTML,
-    _recolour_loading_page,
+    _colour_loading_page,
 )
+from tessellate import launcher_background
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
     _app_icon_path,
     _maybe_relaunch_hidden,
@@ -36,6 +38,7 @@ from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers 
     _stop_background_work,
     _wait_for_exit,
     _warn_webview2_missing,
+    message_box,
     _webview2_runtime_missing,
     restart_in_console_mode,
 )
@@ -52,6 +55,11 @@ from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and
     _splash_status,
     _start_frozen_splash,
     _window_class_name,
+)
+from tessellate.core.window_fit import (
+    WINDOW_MEMORY as _WINDOW_MEMORY,  # noqa: F401  (tests read it here)
+    reassert_window_state as _reassert_window_state,
+    track_window_state as _track_window_state,
 )
 
 logger = logging.getLogger("tessellate.launcher")
@@ -87,7 +95,7 @@ def restart_app() -> bool:
 #: Re-exported: tests read them as `__main__._LOADING_HTML`.
 __all__ = [
     "_LOADING_HTML",
-    "_recolour_loading_page",
+    "_colour_loading_page",
 ]
 
 # **A packaged build writes no bytecode into its own folder.** The bundle's
@@ -102,52 +110,54 @@ if getattr(sys, "frozen", False):
 
 HOST = "127.0.0.1"  # local only: this is a private app
 
-
 #: Left in the webview profile once the desktop window has been through
 #: `origin-bridge.html` (the carry-over from 127.0.0.1 to localhost).
 _ORIGIN_MOVED = "origin-moved"
 
-
 #: Per-port verdict of `_localhost_works`, so one launch probes once and logs once.
-_LOCALHOST_VERDICT: dict[int, bool] = {}
+_LOCALHOST_VERDICT: dict[object, bool] = {}
 
 
-def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there. Some machines map it
-    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
-    if port in _LOCALHOST_VERDICT:
-        return _LOCALHOST_VERDICT[port]
-    import http.client
+def _loopback_dial(name: str, port: int) -> tuple[str, str]:
+    """(the IPv4 loopback address `name` resolves to, "") or ("", why not)."""
     import ipaddress
     import socket
 
-    ok, why, dial = True, "", ""
     try:
-        addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
-        if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
-        # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
-        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
-        if ok and not dial:
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
+        addrs = {info[4][0] for info in socket.getaddrinfo(name, port, proto=socket.IPPROTO_TCP)}
     except (OSError, ValueError) as error:
-        ok, why = False, f"localhost does not resolve ({error})"
-    if ok:
-        try:
-            conn = http.client.HTTPConnection(dial, port, timeout=2)
-            try:
-                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
-                status = conn.getresponse().status
-            finally:
-                conn.close()
-            if status != 200:
-                ok, why = False, f"localhost /health answered {status}"
-        except (OSError, ValueError, http.client.HTTPException) as error:
-            ok, why = False, f"localhost /health failed ({error})"
-    if not ok:
-        logger.warning("Opening %s instead of localhost: %s", HOST, why)
-    _LOCALHOST_VERDICT[port] = ok
-    return ok
+        return "", f"{name} does not resolve ({error})"
+    # IPv4 only: the server binds it, and Windows tries ::1 first, where a refused connect takes 2 s (owner log, v0.8.0).
+    dial = next((a for a in sorted(addrs) if ":" not in a), "")
+    if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
+        return "", f"{name} resolves to {sorted(addrs)}, not loopback"
+    return dial, "" if dial else f"{name} resolves to {sorted(addrs)}, no IPv4 loopback"
+
+
+def _health_failure(dial: str, name: str, port: int) -> str:
+    import http.client
+    from contextlib import closing
+
+    try:
+        with closing(http.client.HTTPConnection(dial, port, timeout=2)) as conn:
+            conn.request("GET", "/health", headers={"Host": f"{name}:{port}"})
+            status = conn.getresponse().status
+        return "" if status == 200 else f"{name} /health answered {status}"
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        return f"{name} /health failed ({error})"
+
+
+def _localhost_works(port: int, name: str = "localhost") -> bool:
+    """True when `name` (`localhost`, or the default `tessellate.localhost`) is loopback only and this
+    server answers there; some machines map it elsewhere or cannot resolve it. Logs why not."""
+    key = port if name == "localhost" else (name, port)
+    if key not in _LOCALHOST_VERDICT:
+        dial, why = _loopback_dial(name, port)
+        why = why or _health_failure(dial, name, port)
+        if why:
+            logger.warning("Not opening %s: %s", name, why)
+        _LOCALHOST_VERDICT[key] = not why
+    return _LOCALHOST_VERDICT[key]
 
 
 def window_host(port: int | None = None) -> str:
@@ -155,19 +165,18 @@ def window_host(port: int | None = None) -> str:
     capture hotkey, tray, printed addresses): `localhost`, not the bind address.
     Windows Hello (WebAuthn) refuses an IP address as an RP id (owner decision,
     HANDOVER "Hello origin", 2026-11-10); the server still binds `HOST` only.
-    `TESSELLATE_LOCAL_NAME` wins. With a `port`, `localhost` is checked once
-    (`_localhost_works`) and `HOST` is used for that launch when it fails;
+    A chosen name (`TESSELLATE_LOCAL_NAME`, Settings) wins; else `tessellate.localhost` (L-general-996),
+    checked once with a `port` (`_localhost_works`), then `localhost`, then `HOST` for that launch:
     127.0.0.1 is only ever this automatic fallback, never a setting."""
     from tessellate.core import netbind
     from tessellate.core.config import resolved_data_dir
 
     netbind.load_address_prefs_file(resolved_data_dir())  # the name Settings saved
-    name = netbind.local_name()
-    if name:
+    chosen = netbind.configured_local_name()
+    name = chosen or netbind.local_name()
+    if chosen or port is None or _localhost_works(port, name):
         return name
-    if port is not None and not _localhost_works(port):
-        return HOST
-    return "localhost"
+    return "localhost" if _localhost_works(port) else HOST
 
 
 def _window_url(port: int) -> str:
@@ -197,38 +206,12 @@ def _handoff_url(url: str) -> str:
     return url + ("&" if "?" in url else "?") + "from=loading"
 
 
-def _port_from_env(raw: str | None = None) -> int:
-    """The port the server binds, from TESSELLATE_PORT, default 8000.
-
-    `./start.sh --port N` and `start.bat --port N` export TESSELLATE_PORT
-    rather than passing an argument, because the value has to survive the
-    launcher's own self-update re-exec and still reach this process. Before
-    this function existed the flag was a half-kept promise: the launcher
-    checked that port, opened a browser at that port, and then started a
-    server that was still hardcoded to 8000.
-
-    A junk or out-of-range value falls back to 8000 instead of raising. The
-    launcher already rejects those with `--help` and exit 2, so anything
-    that gets here came from the environment directly, and refusing to start
-    the app over a stray variable is worse than ignoring it: the person who
-    set it is not necessarily the person now trying to open their notes.
-    """
-    if raw is None:
-        raw = os.environ.get("TESSELLATE_PORT", "")
-    try:
-        port = int(str(raw).strip())
-    except (TypeError, ValueError):
-        return 8000
-    if not 1 <= port <= 65535:
-        return 8000
-    return port
-
-
 # Read once, at import, so every reader in this module sees one value even
 # if the environment changes underneath a running process. Kept as a
 # module-level name (rather than a call at each use) because that is what
 # tests/test_desktop_launcher.py monkeypatches to point the desktop paths at
 # a scratch port.
+_port_from_env = launcher_background.port_from_env
 PORT = _port_from_env()
 
 
@@ -499,7 +482,6 @@ def _push_status_to_window(window, text: str) -> None:
     unexpected pywebview version is a reason to skip a cosmetic update, not
     to crash the launcher before it gets to actually starting the app.
     """
-    import json
 
     pct = _STARTUP_PHASE_PERCENT.get(text, _STARTUP_PHASE_PERCENT["Starting the server…"])
     try:
@@ -544,13 +526,11 @@ def _port_holder(port: int) -> str:
         return "free"
     except OSError:
         pass
-    import json
-    import urllib.request
 
-    # No proxy: a system proxy setting must never be asked about loopback.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    from tessellate.core.netbind import loopback_opener
+
     try:
-        with opener.open(f"http://{HOST}:{port}/health", timeout=2) as response:
+        with loopback_opener().open(f"http://{HOST}:{port}/health", timeout=2) as response:
             body = json.loads(response.read(4096).decode("utf-8", "replace"))
     except (OSError, ValueError):
         try:
@@ -630,6 +610,8 @@ def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
         if phase != last_shown:
             _push_status_to_window(window, phase)
             last_shown = phase
+        if startup_status.get_failure():
+            return False
         try:
             with socket.create_connection((HOST, PORT), timeout=0.5):
                 return True
@@ -654,6 +636,7 @@ def _claim_notebook() -> None:
     from tessellate.core import instance_lock, running_copies
     from tessellate.core.config import resolved_data_dir
 
+    _folder_or_exit()
     PORT = _desktop_port()
     os.environ["TESSELLATE_PORT"] = str(PORT)
     instance_lock.claim(resolved_data_dir(), PORT)
@@ -697,62 +680,38 @@ def _boot_and_swap(window) -> None:
         # (`_close_bootloader_splash`), never this page.
         _mark_start_step_done(window)
         window.load_url(_handoff_url(_window_url(PORT)))
-        _focus_window(window)
+        if launcher_background.window_shown(window):
+            _focus_window(window)
     else:
-        try:
-            window.evaluate_js(
-                "window.__mmSetError && window.__mmSetError("
-                "'The server did not start. Check the logs and try restarting.')"
-            )
-        except Exception as exc:
-            logger.warning("server never came up, and couldn't show that in the window: %s", exc, exc_info=True)
+        _say_start_failed(window)
 
 
-_WINDOW_MEMORY: dict[int, dict[str, bool]] = {}
-
-
-def _track_window_state(window) -> None:
-    """Remember whether the window is maximised and whether it is minimised, from
-    pywebview's own events. `restore()` sets the Normal state, so calling it on a
-    maximised window shrank it (INBOX 1688); a hide to the tray keeps the state, a
-    minimise keeps the maximised flag."""
-    mem = {"maximised": False, "minimised": False}  # fresh: an id can be reused
-    _WINDOW_MEMORY[id(window)] = mem
-
-    def on(maximised: bool | None, minimised: bool):
-        def handler() -> None:
-            if maximised is not None:
-                mem["maximised"] = maximised
-            mem["minimised"] = minimised
-
-        return handler
-
+def _say_start_failed(window) -> None:  # noqa: ANN001
+    """Why the server never came up, in the loading window: its own words when it left some."""
+    words = startup_status.get_failure() or "The server did not start. Check the logs and try restarting."
     try:
-        events = window.events
-        events.maximized += on(True, False)
-        events.restored += on(False, False)
-        events.minimized += on(None, True)
-    except Exception as exc:  # noqa: BLE001 - an older pywebview without the events
-        logger.debug("window state events are not available: %s", exc)
+        window.evaluate_js(f"window.__mmSetError && window.__mmSetError({json.dumps(words)})")
+    except Exception as exc:
+        logger.warning("server never came up, and couldn't show that in the window: %s", exc, exc_info=True)
 
 
-def _reassert_window_state(window) -> None:
-    """Before the window is shown again: restore only a minimised one, then put a
-    maximised one back to maximised (a restore from minimised on some backends
-    lands on Normal). A window that was never minimised is not touched."""
-    mem = _WINDOW_MEMORY.get(id(window))
-    if not mem or not mem["minimised"]:
-        return
-    was_maximised = mem["maximised"]  # the restore event below clears it
-    try:
-        window.restore()
-    except Exception as exc:  # noqa: BLE001 - optional on older pywebview
-        logger.debug("window.restore() did not work: %s", exc)
-    if was_maximised:
-        try:
-            window.maximize()
-        except Exception as exc:  # noqa: BLE001
-            logger.debug("window.maximize() did not work: %s", exc)
+def _folder_or_exit() -> None:
+    """Stop with one sentence, before the lock is written, when the notebook's folder cannot be written."""
+    from tessellate.core import start_check
+    from tessellate.core.config import resolved_data_dir
+
+    words = start_check.folder_trouble(resolved_data_dir())
+    if words:
+        _cannot_start(words)
+
+
+def _cannot_start(words: str) -> None:
+    """There is no window to say it in yet: the terminal, and on Windows a message box."""
+    _close_bootloader_splash()
+    print(words, file=sys.stderr)
+    if sys.platform == "win32":
+        message_box(words)
+    raise SystemExit(1)
 
 
 def _focus_window(window) -> None:
@@ -901,12 +860,13 @@ def _open_window_onto(port: int) -> None:
         return
     from tessellate.core.config import resolved_data_dir
 
-    from tessellate.core import window_fit
+    from tessellate.core import opening, window_fit
 
     width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
         "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True,
         shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
+        background_color=opening.window_ground(str(resolved_data_dir())),  # not a white frame first
     )
     window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
@@ -917,7 +877,7 @@ def _open_window_onto(port: int) -> None:
         webview.start(_focus_window, window)
 
 
-def _desktop_preflight(hidden_relaunch: bool) -> tuple | None:
+def _desktop_preflight(hidden_relaunch: bool, background: bool = False) -> tuple | None:
     """Single instance, the hidden relaunch and the pywebview import: `(webview, show_on_startup)`, or None when
     this process has nothing more to do (it handed off, or fell back to the plain server)."""
     # Read the preference, and try a relaunch if it calls for one, before
@@ -940,7 +900,8 @@ def _desktop_preflight(hidden_relaunch: bool) -> tuple | None:
     if action != "start":
         _hand_off_to_running(running, action)
         return None
-    _start_frozen_splash()
+    if not background:
+        _start_frozen_splash()
 
     show_on_startup = ConfigManager().get_preference("show_console_on_startup", True)
     relaunched = _maybe_relaunch_hidden(show_on_startup, hidden_relaunch)
@@ -995,7 +956,7 @@ def _desktop_console(show_on_startup: bool) -> tuple[int | None, bool, dict[int,
     return console_hwnd, console_hidden, console_targets
 
 
-def _desktop_window(webview):  # noqa: ANN001, ANN202
+def _desktop_window(webview, hidden: bool = False):  # noqa: ANN001, ANN202
     """Open the loading window and wire the quit, fullscreen and splash handoffs; None when the web view cannot render."""
     # The window opens on the loading page immediately, before the server
     # thread has even started, let alone finished create_app()'s
@@ -1020,8 +981,12 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     _claim_notebook()
     _splash_status("Opening the window...")
-    from tessellate.core import window_fit
+    from tessellate.core import opening, window_fit
+    from tessellate.core.config import resolved_data_dir
 
+    folder = str(resolved_data_dir())
+    #: For the splash of the next launch: a look saved before the splash could follow it is caught here.
+    opening.remember(folder, opening.saved(folder)[0])
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
@@ -1034,6 +999,8 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         # ("can't highlight or copy text in the desktop view").
         text_select=True,
         shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
+        background_color=opening.window_ground(folder),  # not a white frame first
+        **({"hidden": True} if hidden else {}),  # started with the computer: the tray icon opens it
     )
     _track_window_state(window)
     # Snap needs a smallest size that fits half the screen (L-general-433,
@@ -1052,7 +1019,13 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     toggle_fullscreen = getattr(window, "toggle_fullscreen", None)
     if callable(toggle_fullscreen):
+        toggle_fullscreen = window_fit.fullscreen_toggle(window)  # leaving keeps maximised
         window_hook.set_fullscreen_handler(toggle_fullscreen)
+    # A PDF or a print with no print window of Windows' own: WebView2 does both by itself (the owner, 2026-12-22).
+    if sys.platform == "win32":
+        from tessellate.core import print_hook, webview_print
+
+        print_hook.set_printer(webview_print.WebViewPrinter(window))
     # The handoff from start.bat's splash to this window. create_window has
     # returned, so this window is the one the user is about to be looking at;
     # the splash's job is over the moment it is.
@@ -1102,7 +1075,7 @@ def _desktop_close_to_tray(window, tray_icon) -> None:  # noqa: ANN001
         window.events.closing += _on_closing
 
 
-def _run_desktop(hidden_relaunch: bool = False) -> None:
+def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> None:
     """A real app window: uvicorn in a background thread,
     pywebview in front. Closing the window exits the process.
 
@@ -1111,14 +1084,14 @@ def _run_desktop(hidden_relaunch: bool = False) -> None:
     why relaunching, rather than hiding an already-created console, is
     "User view"'s actual mechanism now.
     """
-    from tessellate.core import instance_lock
+    from tessellate.core import capture_window, instance_lock
 
-    ready = _desktop_preflight(hidden_relaunch)
+    ready = _desktop_preflight(hidden_relaunch, background)
     if ready is None:
         return
     webview, show_on_startup = ready
     console_hwnd, console_hidden, console_targets = _desktop_console(show_on_startup)
-    window = _desktop_window(webview)
+    window = _desktop_window(webview, hidden=background)
     if window is None:
         return
 
@@ -1162,6 +1135,10 @@ def _run_desktop(hidden_relaunch: bool = False) -> None:
         else None
     )
     _attach_desk_companion(webview, window, tray_icon)
+    capture_window.attach(
+        webview, window, lambda: f"http://{window_host(PORT)}:{PORT}",
+        new_note=lambda: _tray_new_note(window), open_app=lambda: _bring_forward(window),
+    )
     _desktop_close_to_tray(window, tray_icon)
 
     from tessellate.core.config import resolved_data_dir
@@ -1536,20 +1513,16 @@ def _tray_new_note(window) -> None:
     point of "capture it before you lose it" is not having to find the
     window, pick a tab and click into a box first. Everything else on this
     menu is app management; this is the only item that does the app's
-    actual job.
+    actual job. The system-wide shortcut runs it too.
 
-    Guarded by the lock overlay exactly as View Logs is, a tray item must
-    never reach past the lock screen, and by `typeof`, because the menu
-    can be clicked while the page is still loading. Kept as its own named
-    function rather than folded into the `_go` factory below (which would
-    remove some duplication) because test_tray.py locates this function's
-    body by splitting this file's source text on its own signature, the
-    safer fix for "close Settings first" was adding the same guard `_go`
-    now carries, not restructuring around a test with no other reason to
-    change today. (This paragraph deliberately avoids spelling that
-    signature out verbatim, for the same reason, that string appearing
-    twice is exactly what broke the split the first time this was tried.)
+    In the quick capture window (core/capture_window.py), over whatever is
+    open; with none to show, in the app's own, guarded by the lock overlay as
+    View Logs is and by `typeof`, for a click while the page is loading.
     """
+    from tessellate.core import capture_window
+
+    if capture_window.show():
+        return
     window.show()
     _focus_window(window)
     window.evaluate_js(
@@ -1608,7 +1581,7 @@ def _tray_menu_items(pystray, window, console_hwnd, console_hidden, console_targ
         ),
         pystray.MenuItem(
             "Settings",
-            _tray_go(window, "if (typeof openSettingsModal === 'function') openSettingsModal('models');"),
+            _tray_go(window, "if (typeof openSettingsModal === 'function') openSettingsModal();"),
         ),
         pystray.MenuItem("View Logs", lambda icon, item: _tray_view_logs(window)),
         pystray.Menu.SEPARATOR,
@@ -1758,16 +1731,16 @@ def main() -> None:
     parser.add_argument(
         "--export",
         metavar="PATH",
-        help="write your notes to PATH as a Markdown zip and exit "
-        "(the same archive Settings downloads)",
+        help="write your notes to PATH as a Markdown zip (as Settings downloads) and exit",
     )
+    parser.add_argument("--leave-private", action="store_true", help="with --export: leave private notes out")
     parser.add_argument(
         "--mcp",
         action="store_true",
-        help="serve this notebook's tools, notes and skills to an MCP client "
-        "(Claude Desktop) over standard input and output, then exit when it "
-        "closes; Settings, Tools it can use shows the config to paste",
+        help="serve this notebook's tools, notes and skills to an MCP client over "
+        "standard input and output; Settings, Tools it can use shows the config",
     )
+    parser.add_argument("--print-config", action="store_true", help="with --mcp: print the client config JSON, then exit")
     parser.add_argument(
         "--reset-password",
         action="store_true",
@@ -1792,12 +1765,16 @@ def main() -> None:
     # relaunch itself again. Not something a person should ever type, hence
     # SUPPRESS rather than a documented flag.
     parser.add_argument("--hidden-relaunch", action="store_true", help=argparse.SUPPRESS)
+    # Internal: what the computer's start-up list runs (core/start_with.py).
+    parser.add_argument("--in-background", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--data-dir", metavar="PATH", help=argparse.SUPPRESS)
     # Internal: the Windows installer's optional-packages page (installer.iss)
     # runs this after copying the app, with the ids the person ticked.
     parser.add_argument("--install-extras", metavar="IDS", help=argparse.SUPPRESS)
     # Internal: a restart's new copy, told the pid it replaces (`restart_app`).
     parser.add_argument("--restart-after", type=int, metavar="PID", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    launcher_background.use_notebook(args.data_dir)
     if args.restart_after:
         _wait_for_exit(args.restart_after)
     #: Settings' Restart can only restart a copy this launcher started (not a
@@ -1819,29 +1796,18 @@ def main() -> None:
         raise SystemExit(_capture())
     if args.mcp:
         _close_bootloader_splash()
-        raise SystemExit(_run_mcp())
+        raise SystemExit(_run_mcp(print_config=args.print_config))
     if args.export:
         _close_bootloader_splash()
-        raise SystemExit(_export_markdown(args.export))
+        raise SystemExit(_export_markdown(args.export, args.leave_private))
     if args.reset_password:
         _close_bootloader_splash()
         raise SystemExit(_reset_password())
     if args.reinstall:
-        # **Not under a running copy.** The profile is the open window's
-        # live WebView2 folder: on Windows its files are locked, so
-        # `rmtree(ignore_errors=True)` deleted the unlocked half and left a
-        # profile that was neither the old one nor a fresh one, and the
-        # launch then only brought the running window forward. Quit first,
-        # then Repair, is the order that works, and the window says so.
-        state, _running = _existing_instance()
-        if state in ("live", "starting"):
-            print(
-                "Tessellate is open, so its window cache is in use and was not "
-                "cleared. Quit it from the tray icon, then run Repair again."
-            )
-        else:
-            _repair_install()
-    if args.desktop:
+        _repair_unless_open()
+    if args.in_background:
+        _run_in_background()
+    elif args.desktop:
         _run_desktop(hidden_relaunch=args.hidden_relaunch)
     else:
         _close_bootloader_splash()
@@ -1855,17 +1821,50 @@ def main() -> None:
         _run_server_holding_lock()
 
 
+def _repair_unless_open() -> None:
+    """`--reinstall`: clear the cached window profile, unless a running copy holds it."""
+    # **Not under a running copy.** The profile is the open window's live WebView2 folder: on Windows its
+    # files are locked, so `rmtree(ignore_errors=True)` deleted the unlocked half and left a profile neither
+    # old nor fresh, and the launch only brought the running window forward. Quit, then Repair, works.
+    state, _running = _existing_instance()
+    if state in ("live", "starting"):
+        print(
+            "Tessellate is open, so its window cache is in use and was not cleared. Quit it from the tray icon, then run Repair again."
+        )
+    else:
+        _repair_install()
+
+
+def _run_in_background() -> None:
+    """Started with the computer: no window comes forward, and one already running is left alone."""
+    from tessellate.core import instance_lock, start_with
+
+    _close_bootloader_splash()
+    if _existing_instance()[0] == "live":
+        return
+    if start_with.has_tray():
+        return _run_desktop(hidden_relaunch=True, background=True)
+    _claim_notebook()
+    try:
+        launcher_background.serve_and_announce(_run_server, _window_url(PORT), _app_icon_path())
+    finally:
+        instance_lock.release()
+
+
 def _run_server_holding_lock() -> None:
     """`_run_server`, with this data directory's `instance.lock` held for as
     long as it runs, so a desktop launch finds it and opens a window onto it
     rather than starting a second server."""
-    from tessellate.core import instance_lock, running_copies
+    from tessellate.core import instance_lock, running_copies, start_check
     from tessellate.core.config import resolved_data_dir
 
+    _folder_or_exit()
     instance_lock.claim(resolved_data_dir(), PORT)
     running_copies.prune_in_background()
     try:
         _run_server()
+    except start_check.CannotOpenError as refused:
+        _cannot_start(str(refused))
     finally:
         instance_lock.release()
 

@@ -10,11 +10,13 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders
+from tessellate.ai import event_times, recognise_reminders, reminder_detail
+from tessellate.core import clock, config
 from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
 
@@ -23,10 +25,40 @@ MISSING = "That reminder could not be found."
 #: The order every list of reminders is read in: soonest first, the id the
 #: tiebreaker so two due in the same minute never swap between pages.
 ORDER = (Reminder.due_at, Reminder.id)
+#: The done ones, the last ticked first; one ticked before `done_at` was kept goes last.
+NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due_at.desc(), Reminder.id.desc())
+
+#: What a reminder from a private space says, when it fires and in a list (INBOX 1727).
+PRIVATE_REMINDER = "A private reminder"
 
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
     return session.get(Reminder, reminder_id)
+
+
+def by_ids(session: Session, ids: list[int]) -> dict[int, Reminder]:
+    """The reminders with these ids, by id; one that is gone is left out."""
+    return {r.id: r for r in session.query(Reminder).filter(Reminder.id.in_(ids))}
+
+
+def states(session: Session, ids: list[int]) -> list[dict]:
+    """Where each of these reminders stands now, whatever space is open: a card or a notice stays on
+    screen after its space is left. One in a locked private space is left out: nothing is said of it."""
+    from tessellate.entry.bin import including_binned
+
+    held = {key: session.info.pop(key) for key in ("workspace_id", "hidden_workspaces") if key in session.info}
+    try:
+        with including_binned(session):
+            rows = by_ids(session, ids)
+    finally:
+        session.info.update(held)
+    unseen = [i for i in ids if i not in rows]
+    #: A plain statement is not narrowed to what may be read, so it tells a purged one from a locked one.
+    kept = set(session.execute(text("SELECT id FROM reminders")).scalars()) if unseen else set()
+    return [
+        {"id": r.id, "gone": r.deleted_at is not None, "done": bool(r.done), "due_at": r.due_at, "recurring": r.recurring}
+        for r in rows.values()
+    ] + [{"id": i, "gone": True, "done": False, "due_at": None, "recurring": None} for i in unseen if i not in kept]
 
 
 def its_note(session: Session, reminder: Reminder) -> Entry | None:
@@ -63,9 +95,16 @@ def page(
     include_done: bool = True,
     only_done: bool = False,
     due_before: datetime | None = None,
+    q: str | None = None,
+    newest: bool = False,
 ) -> tuple[list[Reminder], int]:
     """A page soonest first and the total of the same filtered set: a total
-    that answers a different question from the rows is worse than none."""
+    that answers a different question from the rows is worse than none.
+    `q` (L-timeline-1723) matches the words, details, place and people in
+    Python, after the read: those columns are sealed for a private owner,
+    where a SQL LIKE would compare against ciphertext.
+    `newest` is the last ticked first (the group under a short open list)."""
+    order = NEWEST_DONE if newest else ORDER
     filters = []
     if entry_id is not None:
         filters.append(Reminder.entry_id == entry_id)
@@ -77,9 +116,19 @@ def page(
         filters.append(Reminder.done.is_(False))
     if due_before is not None:
         filters.append(Reminder.due_at <= due_before)
+    if q and q.strip():
+        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*order)) if matches(r, q)]
+        return found[offset : offset + limit], len(found)
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(*ORDER).limit(limit).offset(offset))
+    rows = session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset))
     return list(rows), total
+
+
+def matches(reminder: Reminder, q: str) -> bool:
+    """Every word of `q` is somewhere in the reminder's text, details, place or people."""
+    people = " ".join(str(p) for p in reminder_detail.people_out(getattr(reminder, "people", "[]")))
+    hay = " ".join((reminder.text or "", getattr(reminder, "description", "") or "", getattr(reminder, "location", "") or "", people)).casefold()
+    return all(word in hay for word in q.casefold().split())
 
 
 def every(session: Session, *, include_done: bool = False, limit: int | None = None) -> list[Reminder]:
@@ -145,6 +194,23 @@ def due_in(in_range: Callable):  # noqa: ANN201
     return in_range(select(Reminder), Reminder.due_at)
 
 
+def repeats_before(reminder: Reminder, until: datetime) -> bool:
+    """An open repeating reminder whose next time is before `until`: its rule may fall in the window."""
+    return not reminder.done and reminder.recurring != "none" and clock.naive_utc(reminder.due_at) < until
+
+
+def runs_into(reminder: Reminder, since: datetime) -> bool:
+    """An event that began before `since` and was still on then."""
+    return reminder.kind == "event" and bool(reminder.end_at) and clock.naive_utc(reminder.due_at) < since <= clock.naive_utc(reminder.end_at)
+
+
+def beyond_window(session: Session, since: datetime, until: datetime) -> list[Reminder]:
+    """What `repeats_before` or `runs_into` the window, in one read: the calendar asks for both on every page."""
+    repeats = and_(Reminder.done.is_(False), Reminder.recurring != "none", Reminder.due_at < until)
+    runs = and_(Reminder.kind == "event", Reminder.due_at < since, Reminder.end_at >= since)
+    return list(session.scalars(select(Reminder).where(or_(repeats, runs)).order_by(*ORDER)))
+
+
 def due_days(session: Session, in_range: Callable) -> list[date]:
     """The day each reminder in the window is due, for the timeline's density."""
     return [due.date() for (due,) in session.execute(in_range(select(Reminder.due_at), Reminder.due_at)).all()]
@@ -176,12 +242,32 @@ def twin(session: Session, text: str, due_at: datetime) -> int | None:
     )
 
 
+def people_links(session: Session, names: list[str]) -> list[dict]:
+    """Each name with the entity page it names, or None: a case-folded match on an entity's name or alias,
+    followed through a merge. Nothing is created: the page exists because a note named the person. Read
+    now from the name, never stored beside it."""
+    if not names:
+        return []
+    found = [people_names.holder(session, name) for name in names]
+    return [{"name": name, "entity_id": entity.id if entity is not None else None} for name, entity in zip(names, found, strict=True)]
+
+
 def create(session: Session, **fields) -> Reminder:
     reminder = Reminder(**fields)
     session.add(reminder)
     session.flush()
     log_action(session, "created", "reminder", reminder.id, (reminder.text or "")[:80])
     return reminder
+
+
+def already_here(session: Session, event) -> bool:  # noqa: ANN001
+    """Whether an event of another app's calendar is a reminder already: the same words at the same time."""
+    if event.own_id:
+        return False
+    same = select(Reminder.id).where(
+        Reminder.text == event.text, Reminder.due_at == event.due_at.replace(tzinfo=timezone.utc), Reminder.deleted_at.is_(None)
+    )
+    return session.scalar(same.limit(1)) is not None
 
 
 def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN001
@@ -198,8 +284,40 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.recurring = event.recurring
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
+    end = event.event_end
+    reminder.kind = "event" if end else "reminder"
+    reminder.end_at = end.replace(tzinfo=timezone.utc) if end else None
+    #: Only what the file says; this app's own export writes the note's opening into DESCRIPTION, so an
+    #: update leaves the stored description alone (it would double on every round trip).
+    said = {"location": event.location, "people": event.people}
+    if verb == "added":
+        said["description"] = event.description
+    for column, value in reminder_detail.stored(said).items():
+        setattr(reminder, column, value)
     session.flush()
+    if verb == "updated":
+        log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
     return verb, reminder
+
+
+def their_zone(tz_offset_minutes: int):  # noqa: ANN202
+    """The person's own zone, which knows when their clocks change, when it is where they are now; else the offset
+    alone. "Daily at 9" rolled on by an offset came an hour out across a daylight saving change."""
+    zone = config.loaded_user_now().tzinfo
+    offset = timedelta(minutes=tz_offset_minutes)
+    if zone is not None and utcnow().replace(tzinfo=timezone.utc).astimezone(zone).utcoffset() == offset:
+        return zone
+    return timezone(offset)
+
+
+def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
+    """A new start for a reminder; an event keeps its length (L-general-4724), so every way of moving one is right."""
+    to = clock.naive_utc(to)
+    if reminder.end_at is not None:
+        zone = zone or config.loaded_user_now().tzinfo or timezone.utc
+        reminder.end_at = clock.aware_utc(event_times.moved_end(clock.naive_utc(reminder.due_at), clock.naive_utc(reminder.end_at), to, zone))
+    #: With its zone, as every read of the row gives it: the answer to a move is read by the page as it is.
+    reminder.due_at = clock.aware_utc(to)
 
 
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
@@ -207,17 +325,21 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
     in the person's days (`tz_offset_minutes`, minutes east of UTC)."""
     if reminder.recurring and reminder.recurring != "none":
-        shift = timedelta(minutes=tz_offset_minutes)
-        due = reminder.due_at.replace(tzinfo=None) + shift
-        now = utcnow().replace(tzinfo=None) + shift
+        zone = their_zone(tz_offset_minutes)
+        due = reminder.due_at.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+        now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
         anchor = reminder.repeat_day or due.day
         for _ in range(1000):
             due = recognise_reminders.next_occurrence(reminder.recurring, due, anchor)
             if due > now:
                 break
+        if recognise_reminders.past_end(reminder.recurring, due.date()):
+            reminder.done = True  # that was its last time
+            log_action(session, "edited", "reminder", reminder.id, "done")
+            return
         reminder.repeat_day = anchor if anchor > 28 else None
-        reminder.due_at = due - shift
+        move(reminder, event_times.stored(due, zone), zone)
         reminder.done = False
         log_action(session, "edited", "reminder", reminder.id, "rolled on")
     else:
@@ -230,7 +352,7 @@ def snooze(session: Session, reminder: Reminder, by: timedelta) -> None:
     must not open it again (INBOX 1747, row 5)."""
     if reminder.done:
         return
-    reminder.due_at = utcnow() + by
+    move(reminder, utcnow() + by)
     reminder.done = False
     log_action(session, "edited", "reminder", reminder.id, "snoozed")
 

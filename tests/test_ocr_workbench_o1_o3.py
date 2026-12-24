@@ -210,7 +210,9 @@ def test_the_page_count_does_not_wait_for_the_regions():
 def test_a_stale_load_is_aborted_and_cannot_paint():
     body = _code(_body(LIBRARY, "ocrLoadPage"))
     assert "ocrLoadAbort?.abort()" in body
-    assert "signal:" in body and "ocrLoadSeq" in body
+    assert "ocrRegionsUrl(image, ocrWorkspacePage), ctl.signal" in body and "ocrLoadSeq" in body
+    ask = _code(_body(LIBRARY, "ocrAskRegions"))
+    assert "signal" in ask, "the request itself is the one the abort ends"
     assert "ocrWorkspaceCurrent !== image) return" not in body, (
         "the same file at another page is a stale load too; compare the sequence"
     )

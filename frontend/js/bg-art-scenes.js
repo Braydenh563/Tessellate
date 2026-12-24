@@ -1,0 +1,335 @@
+// bg-art-scenes.js: places from the screensaver as animated backgrounds (INBOX 1926, the owner: "can you make some of
+// these animated backgrounds as well haha??"). A scene marked `behind` in screensaver-list.js is a style here under the
+// same id and name. It is drawn by the screensaver's own code with nobody in it and no clock, at a lower size and rate and
+// in slow time, unless Settings says otherwise (`ctx.how`). A battery saver is drawn on the page itself (bg-art-quiet.js).
+// Which one is up may change by the hour or the day (`turn`). The words of the page come first: quiet text is a shade
+// stronger with a scene behind it, and the picture is shown at the strength asked for with its bright end brought down
+// (its dark end up, on a light page) as far as leaves that text its contrast (`limit`, `curve`). The curve is drawn by the
+// scene's own card in its own size, or baked into a saver as it is painted: never a filter over the window. Classic script,
+// wrapped; loads after bg-art.js, whose table it adds to.
+(() => {
+  const { BG_ART_BUILDERS } = window.BgArtKit;
+  const READ_MS = 300000;
+  const PROBE = [96, 54];
+  const PASS = 4.5;
+  const DEEPER = 0.6;
+
+  //: The hour chosen, or by the page: "look" is the usual, "now" this device's own clock.
+  const hourOf = (chosen, dark) => ({ now: "auto", look: "" }[chosen] ?? chosen) || hourFor(dark);
+  //: A page in the light theme has a scene by day, one in the dark theme by night, and at its edges with the real hour.
+  function hourFor(dark, hour = new Date().getHours()) {
+    if (dark) return hour >= 16 && hour < 20 ? "dusk" : "night";
+    return hour >= 5 && hour < 9 ? "dawn" : "day";
+  }
+
+  const probe = document.createElement("canvas");
+  [probe.width, probe.height] = PROBE;
+  const read = probe.getContext("2d", { willReadFrequently: true });
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const light = (r, g, b) => 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
+  //: The colours in a token: one, or every stop of a gradient (the page's own ground is one).
+  //: Kept while what sets them stands, as the accent is (`currentAccentHex`): read afresh in a change of background it
+  //: settled the whole page a second time (165ms at 4x).
+  const known = new Map();
+  function coloursOf(name) {
+    const worn = currentAccentHex.worn("--page");
+    if (known.worn !== worn) known.clear();
+    known.worn = worn;
+    if (!known.has(name)) known.set(name, colours(name));
+    return known.get(name);
+  }
+  function colours(name) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return (value.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|color)a?\([^()]*\)/gi) || [value || "#888"]).map((one) => {
+      read.clearRect(0, 0, 1, 1);
+      read.fillStyle = one;
+      read.fillRect(0, 0, 1, 1);
+      return [...read.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    });
+  }
+
+  //: **The bright end of a picture is brought down, never the whole picture** (the owner, 2026-12-23: "you can still barely
+  //: see through clear glass"): one lamp in a room had a scene shown at a third of the Intensity asked for, and most nights
+  //: were the page's own shade. This is the brightest grey (or, on a light page, the darkest) that `text` still passes over
+  //: with any of `pages` behind it at `most`. No channel of the picture gets past it, so a cloud that goes by, or the next hour, cannot either.
+  function limit(pages, text, most) {
+    const words = light(...text);
+    const against = (lum) => (Math.max(words, lum) + 0.05) / (Math.min(words, lum) + 0.05);
+    const dark = pages.every((page) => light(...page) < words);
+    const passes = (grey) => pages.every((page) => against(light(...page.map((v) => v * (1 - most) + grey * most))) >= PASS);
+    let [good, bad] = dark ? [0, 256] : [255, -1];
+    while (Math.abs(good - bad) > 1) {
+      const mid = Math.round((good + bad) / 2);
+      if (passes(mid)) good = mid;
+      else bad = mid;
+    }
+    return { dark, grey: good };
+  }
+  //: A canvas, small, as bytes.
+  function bytesOf(canvas) {
+    read.clearRect(0, 0, ...PROBE);
+    read.drawImage(canvas, 0, 0, ...PROBE);
+    return read.getImageData(0, 0, ...PROBE).data;
+  }
+  //: How dark and how bright a picture mostly is, and whether it is a drawing the page shows through: from small copies
+  //: of what it is made of, each dot counted by how much of it there is.
+  function rangeOf(pictures) {
+    const count = new Float64Array(256);
+    let [ink, dots] = [0, 0];
+    for (const data of pictures) {
+      dots += data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        const much = data[i + 3] / 255;
+        ink += much;
+        count[Math.round(0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2])] += much;
+      }
+    }
+    const under = (share) => {
+      let sum = 0;
+      for (let v = 0; v < 256; v += 1) if ((sum += count[v]) > ink * share) return Math.round(v / 6) * 6; // so a small change is none
+      return 255;
+    };
+    const drawing = ink < dots * 0.95;
+    return { drawing, from: under(drawing ? 0.02 : 0.05), to: under(drawing ? 0.98 : 0.95) }; // the lit windows of a town are few
+  }
+  //: The curve: most of the picture is spread over what there is from the page's shade to the limit, and what is brighter
+  //: closes up under it, still in order, so a lamp is not a flat disc. On a light page the same, counted down from white.
+  const [STOPS, MOST_GAIN] = [32, 2.2];
+  function curve({ dark, grey }, { drawing, from, to }, page) {
+    const flip = (v) => (dark ? v : 255 - v);
+    const [end, ground] = [Math.max(1, flip(grey)), flip(page)];
+    const [low, high] = dark ? [from, to] : [255 - to, 255 - from];
+    //: The dim end of a drawing stands off the page, and one of a single ink is at the bright end; that of a place is the
+    //: page's shade or a little under it.
+    const [least, best] = [drawing ? ground + (end - ground) * 0.22 : Math.min(low * MOST_GAIN, end * 0.14), end * (drawing ? 0.94 : 0.86)];
+    const gain = Math.min(MOST_GAIN, (best - least) / Math.max(1, high - low));
+    const start = drawing ? best - gain * (high - low) : least;
+    const top = start + gain * (high - low);
+    const bend = (v) => {
+      if (v <= low) return drawing ? start : (start * v) / Math.max(1, low);
+      if (v <= high) return start + gain * (v - low);
+      return end - (end - top) * Math.exp((-gain * (v - high)) / Math.max(1, end - top));
+    };
+    return Array.from({ length: STOPS + 1 }, (_, i) => flip(bend(flip((i / STOPS) * 255))) / 255);
+  }
+
+  //: The quiet text a shade nearer the full ink, while there is a background behind it; none given puts its own back.
+  function quietText(colour) {
+    const { style } = document.body;
+    if (!colour) style.removeProperty("--muted");
+    else if (style.getPropertyValue("--muted") !== colour) style.setProperty("--muted", colour);
+  }
+
+  function deeper() {
+    const [[muted], [ink]] = [coloursOf("--muted"), coloursOf("--ink")];
+    const words = muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
+    quietText(`rgb(${words.join(" ")})`);
+    return words;
+  }
+  window.BgArtKit.words = (up) => void (up ? deeper() : quietText(""));
+
+  //: The layer at the strength asked for, and the curve for what it shows (`pictures`, as bytes).
+  function toneFor(layer, pictures) {
+    const most = Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;
+    const [words, pages] = [deeper(), coloursOf("--page")];
+    layer.style.removeProperty("opacity"); // the sheet's own: the strength asked for
+    layer.dataset.read = "1";
+    return curve(limit(pages, words, most), rangeOf(pictures), pages[0][0] * 0.3 + pages[0][1] * 0.59 + pages[0][2] * 0.11);
+  }
+  //: The curve as a filter, for what is not drawn on the card: `url(...)`, in the layer it is for.
+  const SVG = "http://www.w3.org/2000/svg";
+  const THICKER = 0.6;
+  let tones = 0;
+  function filterOf(layer, stops, drawing) {
+    const make = (name, given) => {
+      const el = document.createElementNS(SVG, name);
+      for (const [key, value] of Object.entries(given)) el.setAttribute(key, value);
+      return el;
+    };
+    const id = `bg-tone-${(tones += 1)}`;
+    const filter = make("filter", { id, x: 0, y: 0, width: 1, height: 1, "color-interpolation-filters": "sRGB" });
+    const each = make("feComponentTransfer", {});
+    each.append(...["R", "G", "B"].map((one) => make(`feFunc${one}`, { type: "table", tableValues: stops.map((v) => v.toFixed(4)).join(" ") })));
+    if (drawing) each.append(make("feFuncA", { type: "gamma", exponent: THICKER })); // a hair of a line is seen
+    filter.append(each);
+    const box = make("svg", { width: 0, height: 0, "aria-hidden": "true" });
+    box.append(filter);
+    layer.querySelector(":scope > svg")?.remove();
+    layer.append(box);
+    return `url(#${id})`;
+  }
+  //: "View background" shows it as it is painted: no words are over it then.
+  const watched = (fn) => {
+    const heard = (event) => fn(Boolean(event.detail));
+    window.addEventListener("background-watched", heard);
+    return () => window.removeEventListener("background-watched", heard);
+  };
+
+  //: Which style is up: the one chosen, or another each hour, each day or each time the app opens, from the ones ticked.
+  //: Counted from the clock, so it is the same one after a reload, and each comes once before any comes again.
+  const EVERY = { hour: 3600000, day: 86400000 };
+  const opened = Math.floor(Math.random() * 1e6);
+  function countNow(turn, now = new Date()) {
+    return turn === "open" ? opened : Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / EVERY[turn]);
+  }
+  function turned(count, among) {
+    const round = (n) => {
+      const all = [...among];
+      let seed = (n * 2654435761 + 97) >>> 0;
+      for (let i = all.length - 1; i > 0; i -= 1) {
+        seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
+        const k = seed % (i + 1);
+        [all[i], all[k]] = [all[k], all[i]];
+      }
+      return all;
+    };
+    const [n, i] = [Math.floor(count / among.length), count % among.length];
+    if (among.length < 3) return among[count % among.length];
+    //: The first of a round is never the last of the one before, and moving it one along leaves the last where it was.
+    const now = round(n);
+    if (now[0] === round(n - 1).at(-1)) [now[0], now[1]] = [now[1], now[0]];
+    return now[i];
+  }
+  const ticked = (all) => {
+    const own = String(appearancePref("bg-mix") || "").split(" ").filter((id) => all.includes(id));
+    return own.length ? own : [...all];
+  };
+  let nextTurn = 0;
+  function turn(chosen, all, again) {
+    clearTimeout(nextTurn);
+    const how = appearancePref("bg-turn");
+    if (!EVERY[how] && how !== "open") return chosen;
+    if (EVERY[how]) {
+      const now = new Date();
+      nextTurn = setTimeout(again, EVERY[how] - ((now.getTime() - now.getTimezoneOffset() * 60000) % EVERY[how]) + 500);
+    }
+    return turned(countNow(how), ticked(all));
+  }
+
+  function mount(id, layer, ctx, quiet) {
+    let scene = null;
+    let [gone, awake] = [false, true];
+    let [stops, alone] = [null, false];
+    const tone = (curve) => {
+      const stages = [scene.kit.back, scene.kit.front];
+      if (stages[0].toned) stages.forEach((stage) => stage.toned(curve && new Float32Array(curve)));
+      else layer.style.filter = curve ? filterOf(layer, curve) : "none";
+    };
+    const deaf = watched((on) => {
+      alone = on;
+      if (!stops) return;
+      tone(on ? null : stops);
+      if (scene.kit.run.quiet) scene.kit.once();
+    });
+    //: Asked again now and then: the hour turns, and the page's own colours can change under it.
+    const look = () => new Promise((done) => {
+      const { kit } = scene;
+      kit.read = () => {
+        kit.back.glimpse(...PROBE).then((data) => {
+          if (gone || !data) return void done();
+          stops = toneFor(layer, [data]);
+          if (!alone) tone(stops);
+          //: The first time the card has the curve to make: the scene is shown when it has been drawn with it.
+          Promise.resolve(kit.back.caughtUp?.(() => kit.once())).then(done);
+        });
+      };
+      if (kit.run.quiet || !layer.dataset.read) kit.once();
+      kit.run.later("strength", READ_MS, look);
+    });
+    layer.style.opacity = "0";
+    const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
+    const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
+    const ready = (async () => {
+      await screensaverDo("fetch", id);
+      if (gone) return;
+      scene = screensaverScene(layer, rec, { quiet, behind: true, asked: ctx.requested });
+      await scene.ready;
+      if (gone) return;
+      await look();
+      if (!awake && !gone) scene.wake(false);
+    })();
+    return {
+      ready,
+      wake(on) {
+        if (on === awake) return;
+        awake = on;
+        if (layer.dataset.ready) scene.wake(on);
+      },
+      stop() {
+        gone = true;
+        deaf();
+        scene?.stop();
+        delete layer.dataset.read;
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+      },
+    };
+  }
+
+  //: A battery saver behind the page: drawn at once, so there is nothing to wait for but its files.
+  function mountQuiet(id, layer, ctx, still) {
+    let [it, gone, awake, alone] = [null, false, true, false];
+    //: What it has just painted, put through the curve once, there and then: nothing is left to do when it is shown.
+    const tone = (canvases) => {
+      const stops = toneFor(layer, canvases.map(bytesOf));
+      if (alone) return "none";
+      const filter = filterOf(layer, stops, true);
+      for (const el of canvases) {
+        const on = el.getContext("2d");
+        on.save();
+        on.setTransform(1, 0, 0, 1, 0, 0);
+        on.globalCompositeOperation = "copy";
+        on.filter = filter;
+        on.drawImage(el, 0, 0);
+        on.restore();
+      }
+      return filter;
+    };
+    const deaf = watched((on) => {
+      alone = on;
+      it?.retone();
+    });
+    layer.style.opacity = "0";
+    const ready = (async () => {
+      await screensaverDo("fetch", id);
+      if (gone) return;
+      it = BgArtKit.quiet.mount(id, layer, ctx, still, tone);
+      if (!awake) it.wake(false);
+    })();
+    return {
+      ready,
+      wake(on) {
+        if (on === awake) return;
+        awake = on;
+        it?.wake(on);
+      },
+      stop() {
+        gone = true;
+        deaf();
+        it?.stop();
+        delete layer.dataset.read;
+        if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");
+      },
+      get pace() { return it?.pace; },
+    };
+  }
+
+  //: The card's small picture, by the light the style itself would have.
+  const preview = async (id, target, o) => {
+    const chosen = (o.how || {}).hour;
+    const hour = ["now", "passing", "look", undefined].includes(chosen) ? hourFor(o.dark, 12) : chosen;
+    if (!BgArtKit.quiet.has(id) && (await screensaverDo("card", { canvas: target, id, hour }))) return;
+    await screensaverDo("fetch", id);
+    if (BgArtKit.quiet.has(id)) return BgArtKit.quiet.preview(id, target, o);
+    await screensaverScene.picture(target, id, { hour, sky: "fair" });
+  };
+
+  for (const { id, behind } of screensaverScenes.filter((one) => one.behind)) {
+    BG_ART_COST[id] = behind;
+    BG_ART_BUILDERS[id] = {
+      dom: true,
+      mount: (layer, ctx, quiet) => (BgArtKit.quiet.has(id) ? mountQuiet : mount)(id, layer, ctx, quiet),
+      preview: (target, o) => preview(id, target, o),
+    };
+  }
+  Object.assign(window.BgArtKit, { sceneLimit: limit, sceneHour: hourOf, turn, turned, ticked });
+})();

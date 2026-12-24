@@ -38,6 +38,7 @@ function graphSearchGo(dir) {
   announce(`Match ${at + 1} of ${found.list.length}: ${node.preview}`);
   graphPanToNode(node);
   gcRequestDraw(gcTab, true);
+  pickTraceEnd.searched(found.list);
 }
 
 function graphSearchClear() {
@@ -83,23 +84,15 @@ function renderGraphPopupHeader(entry, node) {
   titleEl.title = titleEl.textContent;
   $("graph-popup")?.setAttribute("aria-label", `Note: ${titleEl.textContent}`);
 
-  const confidence = $("graph-popup-confidence");
-  //: `> 0`, not `typeof === "number"`: a note the AI never filed carries 0,
-  //: and "0%" beside a title reads as a verdict on the note rather than as
-  //: "there is no figure here". The old chip had the same bug and said
-  //: "0% confident" out loud.
-  //: And not on a note the person filed: that is theirs, with no percentage.
-  const hasConfidence = typeof entry.ai_confidence === "number" && entry.ai_confidence > 0 && !entry.user_filed;
-  confidence.classList.toggle("hidden", !hasConfidence);
-  if (hasConfidence) {
-    confidence.textContent = `${entry.ai_confidence}% sure`;
-    confidence.title = `Atlas's estimate that this is the right category: ${entry.ai_confidence}%`;
-  }
+  //: The card's one rule (L-general-3201): a sure filing says nothing, an unsure one asks here too.
+  const check = $("graph-popup-check");
+  check.classList.toggle("hidden", !entry.filing_check);
+  check.onclick = () => openFilingCheckMenu(check, entry, async () => renderGraphPopupHeader(await apiJson(`/entries/${entry.id}`), node));
 
   const category = $("graph-popup-category");
   const name = entry.category || node.category || "";
   category.classList.toggle("hidden", !name);
-  if (name) setLabel(category, `ph:folders ${name}`);
+  if (name) paintCategoryDot(Object.assign(category, { textContent: name }), name);
 }
 
 //: INBOX 1471: the same note's second click closes its panel (a click on
@@ -111,7 +104,7 @@ function graphPopupShows(node) {
 async function openGraphPopup(event, node) {
   event.stopPropagation();
   if (graphPopupId !== node.id && !(await graphPopupMayLeave())) return;
-  graphPopupId = node.id;
+  graphPopupId = $("graph-popup").dataset.noteId = node.id;
   graphLate.popupDragged = false;
   //: The open note wears the focus ring (graph-canvas.js `openId`).
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
@@ -120,21 +113,19 @@ async function openGraphPopup(event, node) {
   status.textContent = "";
   status.classList.remove("error");
   //: The node's own preview while the note is on its way, not its category:
-  //: the title says what this note is now, and a placeholder reading
-  //: "Uncategorised" for the length of a fetch is a wrong answer to that
-  //: question rather than an absent one. `preview` is the same string the
-  //: canvas paints beside the node (`gcLabelText`), so the panel opens
-  //: saying what the map said.
+  //: "Uncategorised" for the length of a fetch is a wrong answer to what this
+  //: note is. The canvas paints the same string beside the node (`gcLabelText`).
   const mapTitle = $("graph-popup-title");
   mapTitle.textContent = node.preview || node.category || "Note";
   mapTitle.title = mapTitle.textContent;
   popup.setAttribute("aria-label", `Note: ${mapTitle.textContent}`);
-  $("graph-popup-confidence").classList.add("hidden");
+  $("graph-popup-check").classList.add("hidden");
   $("graph-popup-category").classList.add("hidden");
   $("graph-popup-info").textContent = "";
-  $("graph-popup-content").value = "Loading…";
+  $("graph-popup-content").value = "";
+  $("graph-popup-content").placeholder = "Loading the note…";
   $("graph-popup-tags").value = "";
-  graphPopupClean = { content: "Loading…", tags: "" };
+  graphPopupClean = { content: "", tags: "", loading: true };
   syncGraphPopupSave();
   popup.classList.remove("hidden");
 
@@ -148,18 +139,20 @@ async function openGraphPopup(event, node) {
   const entry = await apiJson(`/entries/${node.id}?open=1`).catch(() => null);
   if (!entry || graphPopupId !== node.id) {
     if (graphPopupId === node.id) {
-      $("graph-popup-content").value = "";
+      $("graph-popup-content").placeholder = "";
       status.textContent = "Couldn't load this note.";
       status.classList.add("error");
     }
     return;
   }
+  //: Before the words: the editor hides their first heading when it is the title (`graphPopupTitleLine`).
+  renderGraphPopupHeader(entry, node);
   $("graph-popup-content").value = entry.content;
+  $("graph-popup-content").placeholder = "";
   $("graph-popup-tags").value = (entry.tags || []).join(", ");
   //: `hash`: the text this popup opened on, sent back as `base_hash` on Save (L-graph-33).
   graphPopupClean = { content: entry.content, tags: (entry.tags || []).join(", "), hash: entry.content_hash };
   syncGraphPopupSave();
-  renderGraphPopupHeader(entry, node);
   renderGraphPopupInfo(entry);
   renderGraphPopupTopic(entry);
   renderGraphPopupProps(entry);
@@ -178,7 +171,8 @@ async function openGraphPopup(event, node) {
   //: popup of a session (app.js, `mountNoteSurfaceNow`). The view is taller
   //: than the textarea it replaces, so the popup is placed once more.
   if (typeof mountNoteSurfaceNow === "function") {
-    mountNoteSurfaceNow($("graph-popup-content")).then(() => {
+    mountNoteSurfaceNow($("graph-popup-content")).then(async () => {
+      if (typeof noteSurfaceViews !== "undefined") await graphPopupTitleLine();
       if (graphPopupId === node.id) placeGraphPopup();
     });
   }
@@ -212,31 +206,18 @@ async function graphRemoveLink(edge, sourceId) {
   //: Captured before the delete, because after it there is nothing left to
   //: read the other end and the reason off.
   const targetId = edge.target?.id ?? edge.target;
-  const linkType = edge.link_type || null;
-  const reason = edge.reason || null;
-  await apiJson(`/entries/${sourceId}/links/${edge.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
+  const body = { target_id: targetId, link_type: edge.link_type || null, reason: edge.reason || null, props: edge.props || null };
   //: **A link is the one thing in this notebook you cannot rebuild from
   //: memory.** Which two notes, in which direction, with what reason, a
-  //: confirm dialog is not an undo, and this had only the dialog. The
-  //: recreated link gets a new id, so the redo closure re-reads it rather
-  //: than assuming the old one comes back.
-  let recreatedId = null;
-  pushUndo(
-    "Removed a link",
-    async () => {
-      const made = await apiJson(`/entries/${sourceId}/links`, {
-        method: "POST",
-        body: JSON.stringify({ target_id: targetId, link_type: linkType, reason }),
-      });
-      recreatedId = made.link_id ?? made.id ?? null;
-      renderGraph();
-    },
-    async () => {
-      if (recreatedId === null) return;
-      await apiJson(`/entries/${sourceId}/links/${recreatedId}`, { method: "DELETE" });
-      renderGraph();
-    }
-  );
+  //: confirm dialog is not an undo, and this had only the dialog.
+  try {
+    await api(`/entries/${sourceId}/links/${edge.id}`, { method: "DELETE" });
+  } catch (error) {
+    toast(error.message, true);
+    return false;
+  }
+  const was = { links: [{ entry_id: targetId, link_id: edge.id }] };
+  pushLinkCreateUndo(sourceId, targetId, was, body, "Removed a link", renderGraph, true);
   toast("Link removed.");
   renderGraph();
   return true;
@@ -250,6 +231,7 @@ function closeGraphLinkPeek() {
 }
 
 function graphLinkKind(edge) {
+  if (edge.kind === "contact") return edge.why;
   if (edge.kind === "similar") return `Similar in meaning${typeof edge.score === "number" ? `, ${Math.round(edge.score * 100)}%` : ""}`;
   if (edge.kind === "thread") return "Thread: one note continues the other";
   if (edge.kind === "map") return "Joined on a mind map";
@@ -277,7 +259,8 @@ function openGraphLinkPeek(edge, event, nodes) {
   kind.textContent = graphLinkKind(edge);
   const reason = document.createElement("p");
   reason.className = "graph-link-peek-reason";
-  reason.textContent = edge.reason ? edge.reason : edge.kind === "link" ? "No reason given yet." : "";
+  const also = edge.also?.length ? `Also: ${edge.also.join(". ")}` : "";
+  reason.textContent = edge.reason ? edge.reason : edge.kind === "link" ? "No reason given yet." : also;
   reason.classList.toggle("muted", !edge.reason);
   const facts = document.createElement("p");
   facts.className = "library-file-meta graph-link-peek-meta";
@@ -287,6 +270,17 @@ function openGraphLinkPeek(edge, event, nodes) {
   const notes = document.createElement("div");
   notes.className = "graph-link-peek-notes";
   for (const node of ends) {
+    //: A shared trait's hub opens nothing: its people are round it.
+    if (node.type === "trait") continue;
+    if (node.type === "contact") {
+      const person = smallButton(`ph:user ${node.preview}`, "Open this person's page", () => {
+        closeGraphLinkPeek();
+        openContact(node.contact_id);
+      });
+      person.classList.add("ghost");
+      notes.appendChild(person);
+      continue;
+    }
     const open = smallButton(`ph:note ${graphNodeLabel(node, node.id)}`, "Open this note", (click) => {
       closeGraphLinkPeek();
       openGraphPopup(click, node);
@@ -327,7 +321,7 @@ function openGraphLinkPeek(edge, event, nodes) {
         { two_way: next },
         () => renderGraph()
       );
-      for (const drawn of gcTab.edges) if (drawn.id === edge.id && drawn.kind === "link") drawn.two_way = next;
+      for (const drawn of GraphCanvasKit.gcAllLines(gcTab)) if (drawn.id === edge.id && drawn.kind === "link") drawn.two_way = next;
       edge.two_way = next;
       direction.setAttribute("aria-pressed", String(next));
       gcRequestDraw();
@@ -412,18 +406,7 @@ function openGraphLinkPanel(edge, nodes) {
   textarea.rows = 3;
   card.appendChild(textarea);
 
-  const returnFocus = document.activeElement;
-  //: Escape closes it as every dialog here does (tests/test_escape_closes.py).
-  const onKey = (event) => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    close();
-  };
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
+  const { close, open } = dialogLife(overlay);
 
   const row = document.createElement("div");
   row.className = "row confirm-actions";
@@ -480,9 +463,7 @@ function openGraphLinkPanel(edge, nodes) {
   row.append(saveBtn, generateBtn, removeBtn, cancelBtn);
   card.appendChild(row);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   textarea.focus();
 }
 
@@ -532,8 +513,10 @@ function renderGraphPopupMedia(entry) {
   for (const attachment of images) {
     const img = document.createElement("img");
     img.className = "graph-popup-thumb";
-    img.alt = attachment.filename;
-    img.title = `${attachment.filename}: click to view full size`;
+    sayPictureName({ ...attachment, original_name: attachment.filename }, (called) => {
+      img.alt = called;
+      img.title = `${called}: click to view full size`;
+    });
     // The bytes need the auth header, so they arrive as an object URL rather
     // than a plain src. Cached per attachment by attachmentObjectUrl.
     attachmentObjectUrl(attachment)
@@ -598,7 +581,7 @@ const graphLate = {
   //: The popup's own placement (INBOX 1413): `popupDragged` once the head has
   //: moved it (it then stays where put until closed), `popupDrag` the live gesture.
   popupDragged: false,
-  popupDrag: null,
+  popupDrag: null, sheetFull: false, // sheetFull: a phone's sheet is a peek until its grow button opens it (L-graph-1810)
   //: An edge resize is under way (`placeGraphPopup` waits it out).
   sizing: false,
 };
@@ -718,9 +701,13 @@ function watchGraphPopupSize(popup, place, read) {
 //: following in x only. An undragged popup is held to 60% of the room (never
 //: under 280px; the body scrolls inside it and the dock stays pinned); one the
 //: head has moved stays where put and keeps the whole room.
-function graphPopupCap(room, dragged) {
+//: `whole`: the height that shows it all. A short note's card is not cut a line from its end when four fifths
+//: of the room holds it (owner, 2026-12-22: the last row was sliced by the dock, 15px short at 1000x513).
+//: And a longer note has 420px of any room that holds it: the 60% of a small map showed 127 of a note's 305px
+//: (L-graph-2801, 1000x513).
+function graphPopupCap(room, dragged, whole = 0) {
   const full = Math.max(120, room - 16);
-  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6)));
+  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6), Math.min(whole, 420), whole <= room * 0.8 ? whole : 0));
 }
 
 //: The selection dock's ⋯ (`kebabMenu`): rows that act on the selected notes
@@ -728,13 +715,20 @@ function graphPopupCap(room, dragged) {
 //: document from them (`expandNoteIntoDocument` takes a list of ids).
 graphLate.wireSelectionMore = function () {
   const slot = document.getElementById("graph-selection-more");
-  if (!slot || slot.firstChild) return;
-  slot.appendChild(
+  if (!slot) return;
+  //: On a phone the bar's rarer four are rows here, with their words: nine bare icons stood on two rows.
+  const folded = window.matchMedia(PHONE_TABS).matches ? ["pin", "unpin", "link-one", "unlink"] : [];
+  slot.replaceChildren(
     kebabMenu(
       [
+        ...folded.map((id) => {
+          const button = $(`graph-selection-${id}`);
+          const icon = button.querySelector("i").className.match(/ph-(?!lead)[a-z-]+/)[0].slice(3);
+          return { label: `ph:${icon} ${button.textContent.trim()}`, title: button.title, run: () => (button.disabled ? toast(button.title) : button.click()) };
+        }),
         {
           label: "ph:file-text Compose into a draft",
-          title: "Make one document from the selected notes, a section each; the notes stay as they are",
+          title: "Make one document from the notes", description: "Make one document from the selected notes, a section each; the notes stay as they are",
           run: () => {
             const ids = [...gcSelected].filter((id) => Number.isInteger(id));
             if (!ids.length) return toast("Select some notes first.");
@@ -748,11 +742,13 @@ graphLate.wireSelectionMore = function () {
 };
 
 graphLate.wireSelectionMore();
+window.matchMedia(PHONE_TABS).addEventListener("change", graphLate.wireSelectionMore);
 
 //: The slower click handlers of graphPopupActionList, split out of it (js_size_seed); one name, so the shared scope stays flat.
 const graphPopupRuns = {
   async similar(entry) {
-    const related = await apiJson(`/entries/${entry.id}/related`).catch(() => []);
+    const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null);
+    if (!related) return toast(voiceLine("failed", "look for similar notes"), "info");
     if (!related.length) {
       toast(meaningEngineMissing() ? "No similar notes found: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes found.");
       return;
@@ -772,7 +768,7 @@ const graphPopupRuns = {
     if (flipped) pushEntryPutUndo(entry.id, was ? "Removed from Favourites" : "Added to Favourites", { pinned: was }, { pinned: !was });
     toast(entry.pinned ? "Removed from Favourites." : "Added to Favourites.");
     if (!(await closeGraphPopup())) return;
-    await loadEntries().catch(() => {});
+    await refreshEntries([entry.id]).catch(() => {});
     renderGraph();
   },
   async bin(entry) {

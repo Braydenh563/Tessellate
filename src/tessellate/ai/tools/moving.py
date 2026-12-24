@@ -14,7 +14,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry, Space
-from tessellate.entry import manager, moving
+from tessellate.core.listing import numbered
+from tessellate.entry import manager, moving, saved_words
+from tessellate.repo import library_meta
 
 from ._common import ToolError
 
@@ -61,31 +63,38 @@ def _find_space(session: Session, wanted: str) -> Space:
     return found
 
 
-def _plural(count: int) -> str:
-    return f"{count} note{'' if count == 1 else 's'}"
+def _categories_back(session: Session, rows: list) -> int:
+    """Each note back in the category it came from; how many moved."""
+    groups: dict[tuple[str, bool], list[int]] = {}
+    for row in rows:
+        groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
+    return sum(len(moving.to_category(session, _live_notes(session, note_ids), name, filed)) for (name, filed), note_ids in groups.items())
+
+
+def _spaces_back(session: Session, spaces: dict) -> int:
+    """Each note back in the space it came from; how many moved."""
+    by_space: dict[str, list[int]] = {}
+    for note_id, space_id in spaces.items():
+        by_space.setdefault(str(space_id), []).append(int(note_id))
+    return sum(moving.to_space(session, space_id, note_ids)["moved"] for space_id, note_ids in by_space.items())
 
 
 def _put_back(session: Session, args: dict) -> dict | None:
     """An undo's own call: the arguments the move returned, applied in reverse."""
-    categories = args.get("restore_categories")
-    spaces = args.get("restore_spaces")
+    if isinstance(library := args.get("restore_library"), dict):
+        kinds = {kind: [int(i) for i in library.get(kind) or []] for kind in library_meta.MODELS}
+        count = library_meta.file_back(session, str(args.get("category") or ""), kinds)
+        session.commit()
+        return {"restored": count, "label": f"ph:arrow-u-up-left Filed {count} from the Library back"}
+    if isinstance(queries := args.get("restore_queries"), dict):
+        back = sum(len(rows) for rows in saved_words.put_back(session, queries).values())
+        return {"restored": back, "label": f"ph:arrow-u-up-left Put {back} saved search{'' if back == 1 else 'es'} or document{'' if back == 1 else 's'} back"}
+    categories, spaces = args.get("restore_categories"), args.get("restore_spaces")
     if not categories and not spaces:
         return None
-    count = 0
-    if isinstance(categories, list):
-        groups: dict[tuple[str, bool], list[int]] = {}
-        for row in categories:
-            groups.setdefault((str(row.get("category") or manager.UNCATEGORISED), bool(row.get("user_filed"))), []).append(int(row["id"]))
-        for (name, filed), note_ids in groups.items():
-            entries = _live_notes(session, note_ids)
-            count += len(moving.to_category(session, entries, name, filed))
-    if isinstance(spaces, dict):
-        by_space: dict[str, list[int]] = {}
-        for note_id, space_id in spaces.items():
-            by_space.setdefault(str(space_id), []).append(int(note_id))
-        for space_id, note_ids in by_space.items():
-            count += moving.to_space(session, space_id, note_ids)["moved"]
-    return {"restored": count, "label": f"ph:arrow-u-up-left Put {_plural(count)} back"}
+    count = _categories_back(session, categories) if isinstance(categories, list) else 0
+    count += _spaces_back(session, spaces) if isinstance(spaces, dict) else 0
+    return {"restored": count, "label": f"ph:arrow-u-up-left Put {numbered(count, 'note')} back"}
 
 
 def _describe(session: Session, name: str, description: str) -> None:
@@ -95,6 +104,14 @@ def _describe(session: Session, name: str, description: str) -> None:
         if not row.description:
             row.description = description.strip()[:500]
             session.commit()
+
+
+def _titled(previous: list[dict], entries: list) -> list[dict]:
+    """The undo's rows with each note's title, so the change shows which note went where (L-general-758)."""
+    from tessellate.ai.study import note_title  # the reader itself: composer_frame is the composer's door (boundary cap)
+
+    titles = {e.id: note_title(e.content, size=50) for e in entries}
+    return [{**row, "title": titles.get(row["id"], "")} for row in previous]
 
 
 def _move_notes(session: Session, args: dict) -> dict:
@@ -120,8 +137,8 @@ def _move_notes(session: Session, args: dict) -> dict:
             "moved": len(previous),
             "category": category,
             "ids": [row["id"] for row in previous],
-            "label": f"ph:folder Moved {_plural(len(previous))} to “{category}”",
-            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": previous}},
+            "label": f"ph:folder Moved {numbered(len(previous), 'note')} to “{category}”",
+            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(previous, entries)}},
         }
     target = _find_space(session, space)
     try:
@@ -134,6 +151,6 @@ def _move_notes(session: Session, args: dict) -> dict:
         "moved": result["moved"],
         "space": target.name,
         "ids": [int(i) for i in result["from"]],
-        "label": f"ph:squares-four Moved {_plural(result['moved'])} to the space “{target.name}”",
+        "label": f"ph:squares-four Moved {numbered(result['moved'], 'note')} to the space “{target.name}”",
         "undo": {"tool": "move_notes", "arguments": {"ids": [int(i) for i in result["from"]], "restore_spaces": result["from"]}},
     }

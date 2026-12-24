@@ -74,6 +74,7 @@ RING_ROOM: list[tuple[str, str, str]] = [
     # The 2026-11-11 zoom sweep (wrapzoom-docs.js, 768 to 2560, 100 to 200 %).
     ("the diagram list column's head", ".dgm-panehead button", "inset"),
     ("a whiteboard side panel's section, which scrolls", ".wb-side-section", "room"),
+    ("the Format panel's body, on a board and a map", ".wb-format-body", "room"),
     ("the diagram list column's rows", ".dgm-listcol :is(.dgm-join, .dgm-menu > button, .dgm-swatch)", "inset"),
     # The 2026-11-11 wrap/zoom sweep (wrapzoom-chat.js, ten viewports).
     ("the graph note panel's scrolling body", ".graph-popup-body", "room"),
@@ -81,6 +82,10 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("the board sidebar's Library, layers and Outline lists", ".wb-outline-tree", "room"),
     # The 2026-11-11 wrap/zoom sweep (wrapzoom-settings.js, ten viewports).
     ("Tools and features rows fill their list", ".feature-row", "inset"),
+    # The 2026-12-22 gap sweep (gaps.js, 1440 and 390, light and dark, 100 and 200 %).
+    ("the activity panel's disclosures fill their list", ".activity-scroll summary", "inset"),
+    ("the document status bar's buttons fill its height", ".doc-statusbar-button", "inset"),
+    ("board menu rows", ".wb-menu-item", "inset"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the
@@ -89,7 +94,7 @@ PILL_TRACKS = [".chat-dock-controls .seg > button"]
 
 #: Text that ellipsises sits in a line box of at least 1.25, or keeps its
 #: descender by a clip margin (INBOX 685: "Categories", "Skill logs").
-TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.25"), (".tab-label", r"overflow-clip-margin")]
+TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.3"), (".tab-label", r"overflow-clip-margin")]
 
 SECTION_HEAD = "Ring room (INBOX 685"
 
@@ -194,7 +199,8 @@ def test_the_2026_10_19_audit_containers_keep_their_ring_room():
     Settings nav's last button (focus scrolled it flush: 4.1px) and the phone
     More button (cut by the viewport at x 390 and y 900)."""
     stats = _block("utilities-lazy.css", ".stats-body")
-    assert "padding: var(--ring-room);" in stats and "margin: calc(-1 * var(--ring-room));" in stats
+    #: The scroller runs to the card's edge now (2026-12-22): its sides have the card's own padding, its top the ring's room.
+    assert "padding: var(--ring-room) var(--space-6) var(--space-6);" in stats and "margin: 0 calc(-1 * var(--space-6));" in stats
     assert ".manual-jump:focus-visible {\n  outline-offset: -2px;" in (CSS_DIR / "manual-lazy.css").read_text(encoding="utf-8")
     topics = _block("manual-lazy.css", ".manual-topics")
     for line in ("padding-left: var(--ring-room);", "margin-left: calc(-1 * var(--ring-room));", "scroll-padding-block: var(--ring-room);"):

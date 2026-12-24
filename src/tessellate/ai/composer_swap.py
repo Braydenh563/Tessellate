@@ -35,5 +35,7 @@ def plain_what(previous: str, other: str, subject: str, entity: bool) -> str:
         #: not "what is the boiler", which asks something else.
         return f"What do my notes say about {other}?"
     bare_other = re.sub(r"^(the|my|a|an)\s+", "", other, flags=re.I)
-    joined = f"with {other}" if entity else f"about {bare_other}"
+    #: "What do my notes say about running?" asks about Lisbon too, never "say with Lisbon".
+    about = re.match(r"about\b", lead_in.group(0) if lead_in else "", re.I)
+    joined = f"with {other}" if entity and not about else f"about {bare_other}"
     return f"{head} {joined}{tail}"

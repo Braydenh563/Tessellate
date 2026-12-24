@@ -36,8 +36,8 @@ def test_the_palette_caught_box_is_live_only_while_the_palette_runs_a_row() -> N
     run = palette.split("function paletteRun(", 1)[1].split("\n}\n", 1)[0]
     assert "paletteCaught.live = true" in run and "paletteCaught.live = false" in run
     assert "finally" in run, "a row that throws must not leave the caught box live"
-    panes = _read("settings-panes.js")
-    now = panes.split("function paletteCaughtNow()", 1)[1].split("\n}\n", 1)[0]
+    features = _read("app-features.js")
+    now = features.split("function paletteCaughtNow()", 1)[1].split("\n}\n", 1)[0]
     assert ".live" in now, "outside a palette run there is no caught box"
 
 
@@ -54,7 +54,7 @@ def test_only_the_palette_and_its_reader_name_the_caught_const() -> None:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             code = line.split("//", 1)[0]
             if re.search(r"\bpaletteCaught\b(?!Now)", code):
-                assert path.name in {"app-palette.js", "palette-utility.js", "settings-panes.js"}, f"{path.name}:{number} reads paletteCaught"
+                assert path.name in {"app-palette.js", "palette-utility.js", "app-features.js"}, f"{path.name}:{number} reads paletteCaught"
 
 
 # --- one action row (H2, M1, L2, L6) and a still strip (M2) -------------------------
@@ -160,8 +160,7 @@ def test_the_palette_tiles_are_a_roving_tab_stop_per_group() -> None:
 def test_the_dialog_has_one_head_help_and_the_editor_has_none_of_its_own() -> None:
     build = _build()
     assert 'setAttribute("data-help-for", helpId)' in build and 'setAttribute("aria-controls", helpId)' in build
-    assert "dialog-head-btn" in build and "help-body hidden" in build
-    assert "REPLY_CALC_HELP" in _kit()
+    assert "dialog-head-btn" in build and "helpCard(helpId," in build
     opener = _kit().split("function openCalculator(", 1)[1].split("function replyCalcBuild(", 1)[0]
     assert "sub:" not in opener, "the sub line is replaced by the help"
     editor = _read("math-editor.js")

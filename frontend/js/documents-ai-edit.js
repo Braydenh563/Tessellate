@@ -8,8 +8,8 @@
   //: of its controls (audit 1031 DC13): `docAiLazy` loads it, then calls the
   //: function of that name the file defines.
   async function docAiLazy(name, ...args) {
-    //: With the diff library beside it: the panel draws its proposal with `docRenderDiff`.
-    if (!(await Promise.all([lazyScript("/js/documents-ai.js"), lazyScript("/js/documents-history.js")])).every(Boolean)) return toast("The Atlas panel could not be loaded.", true, { action: ["Try again", () => docAiLazy(name, ...args)] });
+    //: With the Ask mode's sheet (doc-ai-lazy.css) and the diff library beside it: the panel draws its proposal with `docRenderDiff`.
+    if (!(await Promise.all([lazyScript("/js/documents-ai.js"), lazyScript("/js/chat-agent-late.js"), lazyScript("/js/documents-history.js"), lazyScript("/css/doc-ai-lazy.css")])).every(Boolean)) return toast("The Atlas panel could not be loaded.", true, { action: ["Try again", () => docAiLazy(name, ...args)] });
     return window[name](...args);
   }
 
@@ -42,10 +42,7 @@
     list.replaceChildren();
     empty.classList.add("hidden");
     dialog.showModal();
-    const li = document.createElement("li");
-    li.className = "muted";
-    li.textContent = "Loading…";
-    list.appendChild(li);
+    list.appendChild(loadingLine("Loading the edit history…", "li"));
     try {
       const entries = await apiJson(`/documents/${currentDoc.id}/ai-edit-log`);
       list.replaceChildren();
@@ -87,7 +84,7 @@
               $("doc-title").value = saved.title;
               renderDocPreview();
               docDirty = false;
-              $("doc-saved").textContent = "Saved";
+              $("doc-saved").textContent = "Saved"; docStampSaved();
             }
             docs = docs.map((d) => (d.id === saved.id ? { ...d, ...saved } : d));
             renderDocList();
@@ -148,7 +145,7 @@
     //: again on the way in, when the outline has a box.
     if (wanted === "outline") {
       docOutlineMarked = -1;
-      markDocOutline();
+      afterFrames(markDocOutline, 1); // reads where the caret is: in the press it laid the page out twice (78ms at 4x)
       //: The comments section is in this tab and is drawn from the document's own
       //: text on every facts pass, so the same argument applies to it: a hidden
       //: list has nothing to draw into, and the pass that ran while the Documents
@@ -208,6 +205,10 @@
 
   for (const radio of document.querySelectorAll('input[name="doc-ai-verb"]')) {
     radio.addEventListener("change", () => docAiLazy("docAiVerbChanged"));
+  }
+
+  for (const radio of document.querySelectorAll('input[name="doc-ai-mode"]')) {
+    radio.addEventListener("change", () => docAiLazy("docAiModeChanged"));
   }
 
   $("doc-ai-history").addEventListener("click", openDocAiHistory);

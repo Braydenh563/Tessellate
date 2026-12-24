@@ -85,7 +85,6 @@
     //: invalid where it is used, not where it is set, breaks the page far away
     //: (a "NaN" in a custom property takes every shadow with it).
     const LOOK_FILE_KIND = "tessellate-look";
-    const LOOK_HEX = /^#[0-9a-f]{6}$/i;
     //: A background is a colour or a gradient; nothing that can fetch (`url(`) or
     //: reach into the page (`var(`, `attr(`, `env(`).
     const LOOK_GRADIENT = /^linear-gradient\([#0-9a-zA-Z.,()%\s-]{1,180}\)$/;
@@ -102,27 +101,27 @@
         theme: oneOf(["light", "dark", "system"]),
         palette: oneOf(PALETTES.map((p) => p.id)),
         accent: oneOf(ACCENTS.map((a) => a.name)),
-        "accent-custom": (v) => (typeof v === "string" && LOOK_HEX.test(v) ? v.toLowerCase() : null),
+        "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
         "page-bg": (v) => {
           if (typeof v !== "string") return null;
-          if (LOOK_HEX.test(v)) return v.toLowerCase();
+          if (hexRgb.six(v)) return v.toLowerCase();
           return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
         },
-        font: oneOf(["system", "serif", "mono", "arial", "readable"]),
+        font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),
         glass: onOff,
-        "glass-blur": whole(2, 30),
-        "glass-opacity": whole(5, 100),
+        "glass-blur": whole(0, 30),
+        "glass-opacity": whole(0, 100),
         "glass-sheen": onOff,
         "glass-controls": onOff,
         "page-wash": onOff,
         "glass-sheen-strength": whole(0, 100),
         "bg-style": oneOf(BG_ART_STYLES),
         "bg-motion": oneOf(["auto", "moving", "still"]),
-        "bg-intensity": whole(20, 100),
+        "bg-intensity": whole(20, 100), "bg-hour": oneOf(["look", "now", "passing", "dawn", "day", "dusk", "night"]), "bg-pace": oneOf(["calm", "usual", "lively"]), "bg-colours": oneOf(["look", "theme"]), "bg-sky": oneOf(["any", "clear", "grey", "wet", "mist", "windy"]), "bg-year": oneOf(["now", "spring", "summer", "autumn", "winter"]), "bg-face": oneOf(["any", "hands", "dots", "words", "leaves", "day"]),
         radius: whole(0, 22),
         bgArt: onOff,
-        "read-leading": oneOf(["tight", "normal", "roomy"]),
-        "read-measure": oneOf(["narrow", "standard", "wide"]),
+        "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
+        "note-font": oneOf(["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]), "code-font": oneOf(["mono", "courier"]),
       };
     }
 

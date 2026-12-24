@@ -98,7 +98,7 @@ def test_the_strip_window_is_moved_by_the_compositor():
     rule = rule[: rule.index("}")]
     assert "will-change: transform" in rule and "transform-origin: top" in rule
     draw = SCRUBBER_JS[SCRUBBER_JS.index("function drawTimelineWindow(") :]
-    draw = draw[: draw.index("\n}\n")]
+    draw = draw[: draw.index("\n  }\n")]
     assert "style.transform = place" in draw and "setAttribute" not in draw
 
 

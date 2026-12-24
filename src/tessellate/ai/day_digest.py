@@ -3,9 +3,10 @@ dashboard row): what is due, the open questions, what changed since
 yesterday and the topics gone quiet, composed by the engine with no model,
 in the realiser's voice.
 
-Every line is one of two kinds, and says which: a `count` (a number the
+Every line says its kind: a `count` (a number the
 notebook's rows give, each listed in `counts`, and no other number) or a `quote` (words copied from one
-note or one reminder, with where they came from). Nothing is summarised,
+note or one reminder, with where they came from), or a `record` (a number the person keeps, gone past
+every reading before it, `ai/kept_numbers_store.records`). Nothing is summarised,
 inferred or paraphrased, so a line can always be checked against its
 source; `tests/test_day_digest.py` checks every one.
 """
@@ -15,13 +16,15 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import due_summary, questions, realise
+from tessellate.core import clock
+from tessellate.ai import due_summary, kept_numbers_store, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
+from tessellate.entry.manager_text import PICTURE, unpictured
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +37,6 @@ QUOTES = 2
 QUOTE_CHARS = 90
 
 
-def _naive(moment: datetime) -> datetime:
-    return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo else moment
-
-
 def _after_frontmatter(lines: list[str]) -> list[str]:
     """The lines after a leading `---` block, or all of them when it never closes."""
     if not lines or lines[0].strip() != "---":
@@ -48,21 +47,33 @@ def _after_frontmatter(lines: list[str]) -> list[str]:
     return lines[1:]
 
 
+#: A list item's mark, with its checkbox: how the line is drawn, not its words.
+_LIST_MARK = re.compile(r"^[-*+][ \t]+(?:\[[ xX]\][ \t]+)?")
+
+
 def _first_line(text: str) -> str:
     """The first line with words in it, after any frontmatter: a rule (`---`, `***`)
-    or a bare mark is not something to quote (audit 1031 Z16)."""
-    for line in _after_frontmatter((text or "").splitlines()):
-        line = line.strip().lstrip("#").strip()
+    or a bare mark is not something to quote (audit 1031 Z16), and a table's row
+    reads as its cells, as it does in every other list."""
+    for line in _after_frontmatter(unpictured(text or "", PICTURE).splitlines()):
+        line = _LIST_MARK.sub("", line.strip().lstrip("#").strip(), count=1)
+        if line.startswith("|"):
+            line = " · ".join(cell.strip() for cell in line.split("|") if cell.strip())
         if any(ch.isalnum() for ch in line):
             return line
     return ""
 
 
+#: How much of a note's start names it: a 450k-character one-line note cost 7.8 ms a quote to split (L-general-2100).
+HEAD_SCAN_CHARS = 4_000
+
+
 def _head(content: str) -> str:
     """The first line as a name: a note with a heading keeps it; one without is
     named by its first six words, not quoted whole (G12: 81 characters seen)."""
+    content = (content or "")[:HEAD_SCAN_CHARS]
     line = _first_line(content)
-    if (content or "").lstrip().startswith("#") or len(line.split()) <= 8:
+    if content.lstrip().startswith("#") or len(line.split()) <= 8:
         return line
     return " ".join(line.split()[:6]).rstrip(",;:") + "…"
 
@@ -84,7 +95,7 @@ def _notes():
 
 
 def _due(session: Session, now: datetime) -> list[dict]:
-    end = _naive(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
+    end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
     rows = session.scalars(
         select(Reminder)
         .where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at <= end)  # noqa: E712
@@ -101,7 +112,10 @@ def _due(session: Session, now: datetime) -> list[dict]:
     if late:
         parts.append(f"{realise.count_word(late)} overdue")
     lines = [{"part": "due", "kind": "count", "text": " and ".join(parts).capitalize() + ".",
-              "counts": [n for n in (today, late) if n], "links": parts}]
+              "counts": [n for n in (today, late) if n], "links": parts,
+              #: What each counted part opens: the first of them, in its list (L-general-3326).
+              "opens": [first[0].id for first in (
+                  [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
     lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
                   "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
     return lines
@@ -123,7 +137,7 @@ def _questions(session: Session) -> list[dict]:
 
 
 def _changed(session: Session, now: datetime) -> list[dict]:
-    since = _naive(now) - timedelta(days=1)
+    since = clock.naive_utc(now) - timedelta(days=1)
     made = session.scalars(_notes().where(Entry.created_at >= since).order_by(Entry.created_at.desc())).all()
     #: `edited_at`, not `updated_at`: date reading, filing, embeddings and housekeeping
     #: all move `updated_at`, and none of them is the person editing (INBOX 1569).
@@ -168,7 +182,7 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
     ).all()
     lines = []
     for name, count, last in rows:
-        days = (_naive(now).date() - _naive(last).date()).days
+        days = (due_summary.wall(now, now).date() - due_summary.wall(last, now).date()).days
         if days < QUIET_DAYS:
             continue
         lines.append({"part": "quiet", "kind": "count", "counts": [days, count], "category": name, "links": [name, realise.count_noun(days, "day"), f"{count} notes"],
@@ -178,10 +192,21 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
     return lines
 
 
+def _numbers(session: Session, now: datetime) -> list[dict]:
+    """The kept numbers that reached a new end, said and never judged. Not a `count`: no model rewords a reading."""
+    if not kept_numbers_store.at_hand(session):
+        return []
+    return [
+        {"part": "numbers", "kind": "record", "key": r["key"], "links": [r["label"]],
+         "text": f"{r['label']}: {r['said']} {'today' if r['today'] else 'yesterday'}, the {r['word']} of {r['count']} readings."}
+        for r in kept_numbers_store.records(session, clock.naive_utc(now).date())[:QUOTES]
+    ]
+
+
 def compose(session: Session, now: datetime) -> dict:
     """The digest's lines in the order the widget shows them, and an
     empty-day line when there is nothing to say."""
-    lines = _due(session, now) + _questions(session) + _changed(session, now) + _quiet(session, now)
+    lines = _due(session, now) + _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
     return {"lines": lines, "empty": _empty(session, now) if not lines else ""}
 
 
@@ -227,10 +252,11 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
 
 def _empty(session: Session, now: datetime) -> str:
     """The quiet day's line, with the next thing coming when there is one."""
-    end = _naive(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
+    end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
     row = session.scalars(
         select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at > end).order_by(Reminder.due_at).limit(1)  # noqa: E712
     ).first()
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
-    return f"Nothing is due today. Next up: {_cut(row.text)}, {row.due_at:%A} {row.due_at.day} {row.due_at:%B}."
+    day = due_summary.wall(row.due_at, now)
+    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {realise.day_and_month(day)}."

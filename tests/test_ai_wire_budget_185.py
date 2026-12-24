@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TURNS = [
     ("search my notes and list my tags", 2, 9_000, 16),
     ("what do I know about bread", 2, 8_000, 12),
-    ("hi", 1, 1_500, 0),
+    ("hi", 0, 0, 0),  # a bare hello costs no model round (L-chat-791)
     ("what is due this week", 1, 1_500, 0),
 ]
 SAVE_CALLS, SAVE_BYTES = 1, 800
@@ -100,5 +100,5 @@ def test_each_chat_turn_stays_inside_its_wire_budget(wire):
         sent = seen[before:]
         assert events[-1].get("type") == "done", (question, events[-1])
         assert len(sent) == calls, (question, len(sent))
-        assert max(len(json.dumps(r)) for r in sent) <= most_bytes, (question, [len(json.dumps(r)) for r in sent])
-        assert max(len(r.get("tools") or []) for r in sent) <= most_tools, question
+        assert max((len(json.dumps(r)) for r in sent), default=0) <= most_bytes, (question, [len(json.dumps(r)) for r in sent])
+        assert max((len(r.get("tools") or []) for r in sent), default=0) <= most_tools, question

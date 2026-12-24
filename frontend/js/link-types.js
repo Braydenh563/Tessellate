@@ -9,7 +9,10 @@
 
 (() => {
   async function linkTypesList() {
-    return apiJson("/relation-types").catch(() => []);
+    return apiJson("/relation-types").catch(() => {
+      toast(voiceLine("failed", "read your kinds of link"), "info");
+      return null;
+    });
   }
 
   /** "count: 4, since: 2026" and back. Numbers and yes/no read as themselves. */
@@ -82,6 +85,7 @@
   /** One link's kind and properties. */
   async function openLinkTypeSheet(entryId, link) {
     const types = await linkTypesList();
+    if (!types) return;
     //: Each change has an app Undo (INBOX 537): the kind or properties it had.
     const send = (body) => apiJson(`/entries/${entryId}/links/${link.link_id}`, { method: "PATCH", body: JSON.stringify(body) })
       .then((saved) => { refreshEntries([entryId, link.entry_id]).catch(() => {}); return saved; });
@@ -144,6 +148,7 @@
    *  given the other end's name, or deleted (their links keep no kind). */
   async function openRelationTypesSheet() {
     const types = await linkTypesList();
+    if (!types) return;
     openSheet({
       label: "Kinds of link",
       sub: "A link can say what it is: Part of, Cites, Supports. Each has a name from the other end.",
@@ -179,11 +184,11 @@
                 const next = await promptDialog("Rename", t.name, { confirmLabel: "Rename", required: true });
                 if (next && next.trim()) edit({ name: next.trim() }, "Renamed.");
               } },
-              { label: "ph:arrows-left-right Name from the other end", title: "What it is called from the note linked to", run: async () => {
+              { label: "ph:arrows-left-right Name from the other end", title: "Name seen from the other end", description: "What it is called from the note linked to", run: async () => {
                 const next = await promptDialog("Name from the other end (empty for the same)", t.inverse || "");
                 if (next !== null && next !== undefined) edit({ inverse: next.trim() || null }, "Saved.");
               } },
-              { label: "ph:trash Delete", title: "Delete this kind; its links stay, with no kind", group: "delete", run: async () => {
+              { label: "ph:trash Delete", title: "Delete this kind", description: "Delete this kind; its links stay, with no kind", group: "delete", run: async () => {
                 if (!(await confirmDialog(`Delete “${t.name}”?\n\nIts links stay; they just lose their kind.`))) return;
                 const gone = await apiJson(`/relation-types/${t.key}`, { method: "DELETE" }).catch((e) => {
                   toast(e.message, true);

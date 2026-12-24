@@ -292,10 +292,29 @@
     const M = atlasRigLower.morph;
     const low = rig.lower;
     const m = (low.morph ||= { ang: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], targets: null, clock: Math.random() * 40, gain: 1, speed: 1, at: 0, moved: false, timer: 0, scale: 1, scaleAt: 0 });
+    //: Hidden: parked (L-general-1103; a waker, `atlasTailCalm.rest.stir`, restarts it). Typing: draws once a second and
+    //: takes up where it was when the keys stop. True when `step` should end here (its next turn is set).
+    const parked = (live) => {
+      const hold = buddy && live && atlasBlink.typing();
+      if (live && !hold) return false;
+      if (!hold && m.moved) M.rest(low);
+      if (buddy && !hold) atlasBlink.saccade.pace(false);
+      m.at = 0;
+      m.timer = document.hidden ? 0 : setTimeout(step, 1000);
+      return true;
+    };
     const step = () => {
       clearTimeout(m.timer);
       const box = rig.box;
-      if (!box.isConnected) return;
+      if (!box.isConnected) return void atlasTailCalm.rest.wake.delete(m.wake);
+      //: **Not while a page is arriving** (L-general-1106; `uiSettlingUntil`, as `atlasRigWake.look`): `rest.sync` below asks
+      //: `getAnimations`, which restyles the whole page, and the first step after Settings closed paid that (105ms at 4x).
+      const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+      if (arriving > 0) {
+        m.at = 0;
+        m.timer = setTimeout(step, arriving + 16);
+        return;
+      }
       const root = document.documentElement;
       const shown = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
       const lite = root.hasAttribute("data-atlas-lite");
@@ -303,13 +322,7 @@
       //: **The lite set still says whether it rests** (L-ui-modernisation-389: under "still" the blink, saccade, mood drift and
       //: tempo timers ran on at rest, all gated on `rest.on`, which only this step sets and which lite skipped, so it stayed false).
       if (shown && lite) atlasTailCalm.rest.sync(box, low.state);
-      if (!live) {
-        if (m.moved) M.rest(low);
-        if (buddy) atlasBlink.saccade.pace(false);
-        m.at = 0;
-        m.timer = setTimeout(step, 1000);
-        return;
-      }
+      if (parked(live)) return;
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
       if (atlasTailCalm.rest.sync(box, low.state)) {
@@ -360,7 +373,15 @@
     m.timer = setTimeout(step, 1500);
     atlasTailCalm.rest.wake.delete(m.wake);
     m.wake = () => {
-      if (!rig.box.isConnected) return;
+      //: A figure that is gone takes its waker with it: kept, every figure ever drawn stayed in memory with its thousand nodes.
+      if (!rig.box.isConnected) return void atlasTailCalm.rest.wake.delete(m.wake);
+      //: An input's wake in the window waits it out, as the step does (it syncs the rest by the same `getAnimations`).
+      const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+      if (arriving > 0) {
+        clearTimeout(m.wakeLater);
+        m.wakeLater = setTimeout(m.wake, arriving + 16);
+        return;
+      }
       atlasTailCalm.rest.sync(rig.box, low.state);
       //: The pacer (avatars.js) sleeps a second at a time while it rests; input starts its next beat now.
       atlasTailCalm.rest.pacer?.();

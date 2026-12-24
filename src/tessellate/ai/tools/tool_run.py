@@ -12,10 +12,11 @@ import logging
 import re
 import tessellate.ai.tools._common as _common
 import tessellate.ai.tools.contracts as contracts
+import tessellate.ai.tools.tool_audit as tool_audit
 import tessellate.ai.tools.verify as verify
 from tessellate.ai.tools.tool_coerce import _coerce, _describe_param
 from sqlalchemy.orm import Session
-from tessellate.core import activity, deps, events
+from tessellate.core import activity, ai_reads, deps, events
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
@@ -115,9 +116,11 @@ def check_arguments(name: str, arguments: dict) -> tuple[dict, str | None]:
     props = spec.parameters.get("properties") or {}
     args = {_schema_key(key, props, arguments): value for key, value in arguments.items()}
     wrong = _coerce_in_place(args, props)
+    #: An Undo's own call says what goes back under a `restore_` name, and needs nothing else (L-general-5407).
+    required = [] if any(key.startswith("restore_") for key in args) else spec.parameters.get("required") or []
     missing = [
         _describe_param(key, props.get(key) or {})
-        for key in spec.parameters.get("required") or []
+        for key in required
         if args.get(key) in (None, "", [])
     ]
     problems = (["missing " + ", ".join(missing)] if missing else []) + (
@@ -173,7 +176,7 @@ def _run_handler(session: Session, name: str, args: dict, context_tokens: int | 
     try:
         outsider = agent or events.current_agent()
         actor = events.agent_actor(name, outsider) if outsider else _ai_actor(name, model)
-        with events.acting_as(actor):
+        with events.acting_as(actor), ai_reads.reading_for_ai(session):
             result = TOOLS[name].handler(session, args)
         # SEC-02: the call put a clipped or imported note's words in front
         # of the model; the agent taints the turn on this, as for a web read.
@@ -223,12 +226,9 @@ def execute_tool(
         if broken:
             logging.getLogger("tessellate.tools").warning("tool %s: %s", safe_value(name, 40), safe_value(broken, 200))
             return {"error": broken}
-    manager.log_action(
-        session,
-        "ai_tool",
-        "chat",
-        detail=f"{name} {json.dumps(arguments or {})[:200]}" + (f" ({how})" if how else ""),
-        actor=_ai_actor(name, model),
-    )
+    #: L-general-646: ids only in the payload, so sealing a note later finds this row and scrubs it.
+    touched = tool_audit.touched_note_ids(name, arguments, result)
+    detail = tool_audit.audit_detail(session, name, arguments, touched, how)
+    manager.log_action(session, "ai_tool", "chat", detail=detail, payload={"note_ids": touched} if touched else None, actor=_ai_actor(name, model))
     session.commit()
     return result

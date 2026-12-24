@@ -92,7 +92,7 @@ def test_a_count_shape_carries_no_panel():
 
 
 def test_an_elsewhere_item_says_the_word_it_holds(session):
-    from tessellate.api.chat_said import _related_elsewhere
+    from tessellate.api.chat_elsewhere import _related_elsewhere
     from tessellate.core.database import Document
 
     session.add(Document(title="Passport renewal", content="Forms for the visa office"))
@@ -101,8 +101,8 @@ def test_an_elsewhere_item_says_the_word_it_holds(session):
     assert item["reason"] == "Mentions “visa”"
 
 
-def test_the_panel_draws_the_reason_beside_the_chip():
+def test_the_panel_says_each_reason_once_above_its_notes():
     from tests._app_js import all_js_text
 
     js = all_js_text()
-    assert 'mutedSpan("answer-related-why", item.reason)' in js
+    assert 'mutedSpan("answer-related-why", reason)' in js

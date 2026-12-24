@@ -4,8 +4,9 @@ The other half of `routes_reminders`' export: a calendar file from a phone or
 another app becomes reminders, with a report of what was skipped and why, so
 one bad event never costs the rest of the file. Only what a reminder can hold
 is read: the summary, the start, a repeat the store can say, the priority,
-the first alarm and a completed status. Everything else (attendees,
-locations, end times) is a calendar's business and is left behind.
+the first alarm, a completed status, the place, the people and an end time
+(L-timeline-1720: a real end makes the reminder an event; this app's own
+export names its kind, and an older one's 15 minute stand-in is no end).
 
 Times: a `Z` time is UTC; a `TZID=` time is that zone where this machine
 knows it; a floating time or a date with no time is the reader's own clock
@@ -20,9 +21,8 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from tessellate.ai import recognise_reminders
+from tessellate.core import ring_times
 
-#: The hour a date-only event is due at, local time.
-ALL_DAY_HOUR = 9
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
 #: whole calendar archive from being read into memory line by line.
 MAX_BYTES = 2_000_000
@@ -46,6 +46,29 @@ class IcsReminder:
     #: import updates rather than duplicates.
     own_id: int | None = None
     problem: str = ""
+    #: What the calendar says about the event (L-general-1566): DESCRIPTION, LOCATION and ATTENDEE.
+    description: str = ""
+    location: str = ""
+    people: list[str] = field(default_factory=list)
+    #: DTEND as naive UTC; `kind` is this app's own export naming the row ("event" or "reminder").
+    end_at: datetime | None = None
+    #: Midnight of the first day when the file gave days, not times: an event of whole days starts there; a lone day is a reminder at the usual time.
+    whole_from: datetime | None = None
+    kind: str = ""
+    #: "event", or "to-do" (VTODO, how Apple Reminders and task apps write one): its DUE is the time, not its start.
+    what: str = "event"
+    due_said: bool = False
+
+    @property
+    def event_end(self) -> datetime | None:
+        """The end that makes this an event, or None: a file's end after the start, unless the kind says
+        reminder, or the file is this app's older export (its own UID) and the end is the 15 minute stand-in."""
+        end = self.end_at
+        if end is None or self.due_at is None or end <= self.due_at or self.kind == "reminder":
+            return None
+        if not self.kind and self.own_id is not None and end - self.due_at == timedelta(minutes=15):
+            return None
+        return end
 
 
 @dataclass
@@ -90,12 +113,20 @@ def _unescape(value: str) -> str:
     return "".join(out)
 
 
+def _is_day(value: str, params: dict[str, str]) -> bool:
+    return params.get("VALUE") == "DATE" or len(value.strip()) == 8
+
+
+def _day(value: str, local: timezone) -> datetime:
+    """A date's midnight, as naive UTC."""
+    return _to_utc(datetime.strptime(value.strip(), "%Y%m%d"), local)
+
+
 def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
     """A DTSTART as naive UTC; ValueError for a value that is not one."""
+    if _is_day(value, params):
+        return _to_utc(datetime.combine(datetime.strptime(value.strip(), "%Y%m%d"), ring_times.default_time()), local)  # a day names no time
     value = value.strip()
-    if params.get("VALUE") == "DATE" or len(value) == 8:
-        day = datetime.strptime(value, "%Y%m%d")
-        return _to_utc(day.replace(hour=ALL_DAY_HOUR), local)
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
     moment = datetime.strptime(value, "%Y%m%dT%H%M%S")
@@ -156,41 +187,71 @@ def _own_id(uid: str) -> int | None:
     return int(tail) if tail.isdigit() else None
 
 
+def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
+    """The event's time, its end, its repeat and its kind; False for any other property."""
+    if name == "DUE":
+        event.due_at, event.due_said = _when(value, params, local), True
+    elif name == "DTSTART" and not event.due_said:
+        event.due_at = _when(value, params, local)
+        if _is_day(value, params):
+            event.whole_from = _day(value, local)
+    elif name == "DTEND":
+        # A date-only end is exclusive (RFC 5545 3.6.1): the event runs to the last minute of the day before.
+        event.end_at = _day(value, local) - timedelta(minutes=1) if _is_day(value, params) else _when(value, params, local)
+    elif name == "X-TESSELLATE-KIND":
+        event.kind = value.strip().lower()
+    elif name == "RRULE":
+        event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
+    else:
+        return False
+    return True
+
+
 def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone, in_alarm: bool) -> None:
     """One property of an event onto the reminder it is becoming."""
     if in_alarm:
         if name == "TRIGGER" and event.alert_minutes is None:
             event.alert_minutes = _alert(value)
         return
+    if _apply_when(event, name, params, value, local):
+        return
     if name == "SUMMARY":
         event.text = " ".join(_unescape(value).split())[:MAX_TEXT]
-    elif name == "DTSTART":
-        event.due_at = _when(value, params, local)
     elif name == "PRIORITY":
         event.priority = _priority(value)
-    elif name == "RRULE":
-        event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
     elif name == "STATUS":
         event.done = value.strip().upper() == "COMPLETED"
+    elif name == "DESCRIPTION":
+        event.description = _unescape(value).strip()
+    elif name == "LOCATION":
+        event.location = " ".join(_unescape(value).split())
+    elif name == "ATTENDEE":
+        #: The name the calendar shows (`CN`), else the address before its "@".
+        who = params.get("CN") or value.strip().removeprefix("mailto:").removeprefix("MAILTO:").split("@")[0]
+        event.people.append(who.strip('" '))
     elif name == "UID":
         event.own_id = _own_id(value.strip())
 
 
+#: The parts of a calendar file that become a reminder, and what each is called.
+_WHAT = {"VEVENT": "event", "VTODO": "to-do"}
+
+
 def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
-    """Every VEVENT in `text`, each a reminder or a line in `skipped`."""
+    """Every VEVENT and VTODO in `text`, each a reminder or a line in `skipped`."""
     local = timezone(timedelta(minutes=tz_offset_minutes))
     reading = IcsReading()
     event: IcsReminder | None = None
     in_alarm = False
     for number, line in _unfold(text):
         name, params, value = _split(line)
-        if name == "BEGIN" and value.upper() == "VEVENT":
-            event, in_alarm = IcsReminder(line=number), False
+        if name == "BEGIN" and value.upper() in _WHAT:
+            event, in_alarm = IcsReminder(line=number, what=_WHAT[value.upper()]), False
         elif name == "BEGIN" and value.upper() == "VALARM":
             in_alarm = True
         elif name == "END" and value.upper() == "VALARM":
             in_alarm = False
-        elif name == "END" and value.upper() == "VEVENT" and event is not None:
+        elif name == "END" and value.upper() in _WHAT and event is not None:
             _close(event, reading)
             event = None
         elif event is not None and not event.problem:
@@ -204,10 +265,15 @@ def read(text: str, tz_offset_minutes: int = 0) -> IcsReading:
 def _close(event: IcsReminder, reading: IcsReading) -> None:
     problem = event.problem
     if not problem and not event.text:
-        problem = f"line {event.line}: the event has no summary"
+        problem = f"line {event.line}: the {event.what} has no summary"
     if not problem and event.due_at is None:
-        problem = f"line {event.line}: the event has no start"
+        problem = f"line {event.line}: the {event.what} has no {'start' if event.what == 'event' else 'due date'}"
     if problem:
         reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
     else:
+        if event.whole_from and event.end_at:
+            if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
+                event.due_at = event.whole_from
+            else:
+                event.end_at = None
         reading.events.append(event)

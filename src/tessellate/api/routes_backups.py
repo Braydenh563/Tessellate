@@ -11,6 +11,7 @@ import logging
 import os
 import shutil
 import tempfile
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -20,10 +21,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
+from tessellate.core import backup, backup_bundle, backup_files, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, older_notebook, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 
@@ -35,16 +36,26 @@ MIN_RETENTION = 1
 MAX_RETENTION = 100
 
 
+#: One device's backup at a time, so several at once cannot all find the same place free.
+_DEVICE_TURN = threading.Lock()
+
+
 def _retention(config) -> int:
     return int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
 
 
+class ReplaceBody(BaseModel):
+    names: list[str] = Field(max_length=1000)
+
+
 class RetentionBody(BaseModel):
     keep: int = Field(ge=MIN_RETENTION, le=MAX_RETENTION)
+    #: Backups past the number are deleted only when this says so (L-general-644).
+    confirm: bool = False
 
 
 @router.get("/storage")
-def storage_location() -> dict:
+def storage_location(request: Request) -> dict:
     """Where everything actually lives on disk.
 
     "Where are my documents stored?" was asked outright, and the app had no
@@ -55,18 +66,23 @@ def storage_location() -> dict:
     """
     config = deps.get_config()
     db_path = Path(config.db_path)
+    kept = backup_files.space(Path(config.data_dir) / "backups")
     return {
-        "data_dir": str(Path(config.data_dir).resolve()),
-        "database": str(db_path.resolve()),
+        "data_dir": without_folders(request, str(Path(config.data_dir).resolve())),
+        "database": without_folders(request, str(db_path.resolve())),
         #: The file with its write-ahead log (audit 1029 X17), as About health counts it.
         "database_bytes": routes_debug.db_footprint(db_path)["size_bytes"],
-        "backups_dir": str(backup.backups_dir(config.data_dir).resolve()),
+        "backups_dir": without_folders(request, str(backup.backups_dir(config.data_dir).resolve())),
         #: What the folders beside the database weigh (a cached walk,
         #: `diskspace.dir_bytes`): attached files, pictures and the backups
         #: themselves, so "where did my disk go" has an answer in the app.
         "uploads_bytes": diskspace.dir_bytes(Path(config.data_dir) / "uploads"),
         "media_bytes": diskspace.dir_bytes(Path(config.data_dir) / "media"),
-        "backups_bytes": diskspace.dir_bytes(Path(config.data_dir) / "backups"),
+        #: Without the kept files that are the notebook's own under a second name (`backup_files`):
+        #: those are in the two numbers above.
+        "backups_bytes": diskspace.dir_bytes(Path(config.data_dir) / "backups") - kept["files_bytes"] + kept["only_in_backups_bytes"],
+        #: Of that, the pictures and files only the backups still have.
+        "backup_files_bytes": kept["only_in_backups_bytes"],
         #: The optional features' own files (Settings, Packages), so the bar in
         #: Settings, About can show what a feature costs before it is kept.
         "extras_bytes": extras.installed_bytes(),
@@ -101,12 +117,15 @@ def storage_location() -> dict:
 @router.get("/backups/integrity")
 def integrity_at_start() -> dict:
     """The notebook file's check at start (WORLD_CLASS 25e): `ok`, the
-    check's words and its time. The page asks once at boot and shows a
-    notice only when `ok` is false; the newest backup is the way back."""
+    check's words and its time. The page asks at boot and shows a notice when
+    `ok` is false; the newest backup is the way back. It asks again now and
+    then for `stale_backup`: the last good backup is old and the daily one fails, or
+    an older version left notes, now in a backup of their own (`older_notebook`)."""
     config = deps.get_config()
     result = backup.check_at_boot(Path(config.db_path))
     newest = (backup.list_backups(config.data_dir) or [None])[0]
     result["newest_backup"] = newest["name"] if newest else ""
+    result["stale_backup"] = (daily_backup.stale() or older_notebook.said()) if result["ok"] else ""
     return result
 
 
@@ -118,20 +137,40 @@ def backup_summary(name: str) -> dict:
     path = backup.backup_path(name, config.data_dir)
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail="That backup was not found.")
-    return {"backup": backup.notebook_counts(path), "live": backup.notebook_counts(Path(config.db_path))}
+    return {
+        "backup": backup.notebook_counts(path),
+        "live": backup.notebook_counts(Path(config.db_path)),
+        "files": backup_files.brings(path, Path(config.data_dir)),
+    }
 
 
 @router.get("/backups")
-def list_backups() -> list[dict]:
+def list_backups(elsewhere: bool = False) -> list[dict]:
     # Unchanged shape (a plain list): `keep`/the retention bounds live on
     # GET /storage instead, which already answers "what does this app keep
     # on disk and where," rather than reshaping an endpoint existing callers
     # (including this app's own tests) already treat as one.
-    return backup.list_backups(deps.get_config().data_dir)
+    #: `elsewhere`: the copies only the second folder holds too, for replacing older backups.
+    data_dir = deps.get_config().data_dir
+    return backup.list_backups(data_dir) + (backup_tidy.only_elsewhere(data_dir) if elsewhere else [])
 
 
 @router.post("/backups", status_code=201)
-def backup_now(session: Session = Depends(get_session)) -> dict:
+def backup_now(request: Request, session: Session = Depends(get_session)) -> dict:
+    """A backup on request. One from another device is kept apart from the person's own and only a few are
+    kept: a phone cannot delete a backup, so making more must not delete one either (audit w-security-1222)."""
+    if not is_another_device(request):
+        return _take_backup(session, "manual")
+    with _DEVICE_TURN:
+        if not backup_records.device_may_make_one(backup.backup_files(deps.get_config().data_dir)):
+            raise HTTPException(
+                status_code=429,
+                detail="Other devices have made three backups today. Make the next one on the computer Tessellate runs on.",
+            )
+        return _take_backup(session, "device")
+
+
+def _take_backup(session: Session, origin: str) -> dict:
     config = deps.get_config()
     #: A disk that is full, read-only or has a file where the backups folder
     #: should be is the person's to fix, so it is said in words (a 507 the
@@ -140,7 +179,7 @@ def backup_now(session: Session = Depends(get_session)) -> dict:
     #: this catches it, so the last-run line says the same thing.
     try:
         with jobruns.job_run("backup", origin="you") as run:
-            path = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin="manual")
+            path = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin=origin)
             run.result = f"saved {path.name}"
     except OSError as exc:
         raise HTTPException(
@@ -152,18 +191,18 @@ def backup_now(session: Session = Depends(get_session)) -> dict:
     return {"name": path.name}
 
 
-@router.put("/backups/retention")
+@router.put("/backups/retention", dependencies=[Depends(this_computer_only)])
 def set_retention(body: RetentionBody) -> dict:
-    """How many backups to keep, and prune immediately to match, asked
-    about directly ("backup retention should be a setting"). Immediate,
-    not just for the next scheduled backup: lowering the number and still
-    seeing the old count is the "did that even save" moment every other
-    preference in this app avoids by writing straight through.
-    """
+    """How many backups to keep. The number is saved at once and every later backup
+    obeys it; backups already past it are deleted only with `confirm` (L-general-644:
+    a spinner click used to delete one, `keep: 1` deleted five). Without it the reply
+    says how many would go (`would_remove`)."""
     config = deps.get_config()
     config.set_preference("backup_retention_count", body.keep)
-    removed = backup.prune(config.data_dir, body.keep)
-    return {"keep": body.keep, "removed": removed}
+    stale = len(backup_records.past_keep(backup.backup_files(config.data_dir), body.keep))
+    if not body.confirm:
+        return {"keep": body.keep, "removed": 0, "would_remove": stale}
+    return {"keep": body.keep, "removed": backup.prune(config.data_dir, body.keep), "would_remove": 0}
 
 
 #: How long a restore waits for a running background job to finish.
@@ -195,6 +234,43 @@ def _jobs_held(request: Request) -> Iterator[None]:
             yield
 
 
+def _which_file(path: Path) -> tuple[int, int] | None:
+    """The file at `path` as itself, not its name: another one after a swap."""
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_ino, stat.st_mtime_ns
+
+
+@contextlib.contextmanager
+def _notebook_replaced(request: Request) -> Iterator[None]:
+    """The live database closed for the length of a restore, and reopened after.
+
+    SEC-07: the restored file has its own vault row (and maybe its own
+    password), so every session ends and the key in memory is dropped; the app
+    shows the lock screen and the password unwraps the restored key. That
+    happens here, the moment the file is another one, so nothing that fails
+    later can leave the old key sealing notes the restored vault never opens."""
+    config = deps.get_config()
+    with _jobs_held(request):
+        # Every connection must be closed while the file is replaced, and no
+        # chat step left inside a query (core/stream_steps.py).
+        stream_steps.drain()
+        deps.get_db().engine.dispose()
+        before = _which_file(config.db_path)
+        try:
+            yield
+        finally:
+            try:
+                if _which_file(config.db_path) != before:
+                    routes_auth.end_every_session()
+                    sync_state.restored(config.data_dir)  # what the backup lacks was not deleted here
+            finally:
+                deps.reload_db()
+        jobruns.mark_interrupted(restored=True)
+
+
 def _recheck_data_folder() -> None:
     """The data folder's check again, on the notebook just restored: the
     start's report was about the file it replaced (INBOX 1573)."""
@@ -217,46 +293,51 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     """Swap the live database for a backup. A safety snapshot of the
     current state is taken first, so a restore is itself undoable."""
     config = deps.get_config()
-    with _jobs_held(request):
-        # Every connection must be closed while the file is replaced, and no
-        # chat step left inside a query (core/stream_steps.py).
-        stream_steps.drain()
-        deps.get_db().engine.dispose()
-        try:
-            backup.restore_backup(body.name, config.db_path, config.data_dir, _retention(config))
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc)) from exc
-        except ValueError as exc:
-            # A backup that is damaged or empty: the live database was not touched
-            # (restore_backup checks a temp copy first), and the sentence is the
-            # one that function wrote for the person.
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        finally:
-            deps.reload_db()
+    try:
+        with _notebook_replaced(request):
+            files = backup.restore_backup(body.name, config.db_path, config.data_dir, _retention(config))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        # A backup that is damaged or empty: the live database was not touched
+        # (restore_backup checks a temp copy first), and the sentence is the
+        # one that function wrote for the person.
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OSError as exc:
+        # Before the swap, always: putting the files in place after it counts what fails and goes on.
+        raise HTTPException(
+            status_code=507, detail=f"That backup was not restored: {exc.strerror or 'the disk refused the write'}."
+        ) from exc
     session = deps.get_db().session()
     try:
         manager.log_action(session, "restored", "data", detail=body.name)
         session.commit()
     finally:
         session.close()
-    # SEC-07: the restored file has its own vault row (and maybe its own
-    # password), so every session ends and the key in memory is dropped; the
-    # app shows the lock screen and the password unwraps the restored key.
     _recheck_data_folder()
-    routes_auth.end_every_session()
-    return {"restored": body.name, "signed_out": True}
+    return {"restored": body.name, "signed_out": True, **files, "held": backup_files.held_said(files["waiting"])}
+
+
+@router.post("/backups/replace", dependencies=[Depends(this_computer_only)])
+def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) -> dict:
+    """Older backups swapped for a fresh one: a copy made before a note was made
+    private holds its text. The new backup is taken and checked first, so a
+    failure deletes nothing."""
+    fresh = _take_backup(session, "manual")["name"]
+    data_dir = deps.get_config().data_dir
+    deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, body.names, fresh)
+    return {"name": fresh, "deleted": deleted, "kept_elsewhere": kept_elsewhere}
 
 
 #: `:path`, so a name with a slash reaches the handler and is "not found" as on
 #: every other spelling, not a 405 from no route (audit 1031 BK9).
-@router.delete("/backups/{name:path}")
+@router.delete("/backups/{name:path}", dependencies=[Depends(this_computer_only)])  # the way back from what a phone did
 def delete_backup(name: str) -> dict:
     # Only a file inside backups/ dies; a name that reaches outside is "not found".
     path = backup.backup_path(name, deps.get_config().data_dir)
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail="That backup could not be found.")
-    path.unlink()
-    backup.forget_record(path)
+    backup.delete_backup(path)
     return {"deleted": name}
 
 
@@ -343,14 +424,8 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
                 archive = Path(zip_path)
             else:
                 archive = Path(upload_path)
-            with _jobs_held(request):
-                # Every connection must be closed while the file is replaced.
-                stream_steps.drain()
-                deps.get_db().engine.dispose()
-                try:
-                    result = backup_bundle.restore_zip(archive, config.db_path, config.data_dir, _retention(config))
-                finally:
-                    deps.reload_db()
+            with _notebook_replaced(request):
+                result = backup_bundle.restore_zip(archive, config.db_path, config.data_dir, _retention(config))
         except (backup_bundle.BundleError, ValueError) as exc:
             # BundleError is ValueError: the sentence is the one the module
             # wrote for the person, and the live notebook was not touched.
@@ -378,7 +453,5 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
         session.commit()
     finally:
         session.close()
-    # SEC-07, as `restore_backup`: the restored file has its own vault row.
     _recheck_data_folder()
-    routes_auth.end_every_session()
-    return {"restored": True, "files": result["files"], "skipped": result["skipped"], "signed_out": True}
+    return {"restored": True, "files": result["files"], "skipped": result["skipped"], "waiting": result["waiting"], "held": backup_files.held_said(result["waiting"]), "signed_out": True}

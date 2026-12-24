@@ -78,9 +78,12 @@
 //: The sub-tab already names the thing, so "Documents" under "Documents" was an echo.
 //: A property of nounCount, not a global of its own (tests/test_global_scope_ratchet.py),
 //: and here, not in prefs.js: only the Library's docks call it (the boot scripts' gzip total).
-nounCount.dock = function (dock, n, one, many = `${one}s`) {
+//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents".
+nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
-  if (title) title.textContent = n ? nounCount(n, one, many) : `No ${many}`;
+  if (!title) return;
+  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : `No ${many}`;
+  if (n < of) announce(title.textContent, { settle: 600, once: true });
 };
 
 //: [{ext, label, line_comment, block_comment, indent, previewable}], server
@@ -113,9 +116,9 @@ function docTypeItems(onPick) {
     label: `ph:${type.icon || "file-code"} ${type.label}`,
     title:
       type.ext === "md"
-        ? "Markdown (.md): the rich text editor, formatted as you type"
+        ? "Markdown (.md): the rich editor"
         : type.ext === "mmd"
-          ? "Diagram (.mmd): the Diagram builder, saved as a Mermaid file"
+          ? "Diagram (.mmd): the builder"
           : `${type.label} (.${type.ext})`,
     group: type.group || "Code",
     run: () => onPick(type.ext),
@@ -386,15 +389,16 @@ let libraryCurrentPage = 1;
 //: sat beside the Files and Boards & maps sub-tabs). It shows while selected.
 const LIBRARY_KINDS = [
   { key: "all", icon: "ph:books", label: "Everything" },
-  { key: "note", icon: "ph:note-pencil", label: "Notes" },
-  { key: "document", icon: "ph:file-text", label: "Documents", subtab: true },
-  { key: "chat", icon: "ph:chat-circle", label: "Chats" },
-  { key: "file", icon: "ph:paperclip", label: "Files", subtab: true },
+  { key: "note", icon: thingIcon("note"), label: "Notes" },
+  { key: "document", icon: thingIcon("document"), label: "Documents", subtab: true },
+  { key: "chat", icon: thingIcon("chat"), label: "Chats" },
+  { key: "file", icon: thingIcon("file"), label: "Files", subtab: true },
   //: Pictures, recordings and saved links, found by their caption, OCR text, transcript or note
   //: (L-general-178): the sub-tabs list them whole; these are the kinds a search of this box returns.
-  { key: "image", icon: "ph:image", label: "Images", subtab: true },
-  { key: "recording", icon: "ph:microphone", label: "Recordings", subtab: true },
-  { key: "link", icon: "ph:bookmark-simple", label: "Links", subtab: true },
+  { key: "image", icon: thingIcon("image"), label: "Images", subtab: true },
+  { key: "recording", icon: thingIcon("recording"), label: "Recordings", subtab: true },
+  { key: "link", icon: thingIcon("link"), label: "Links", subtab: true },
+  { key: "contact", icon: thingIcon("contact"), label: "Contacts", subtab: true },
   { key: "tag", icon: "ph:tag", label: "Tags" },
   //: A board and a mind map are `Entry` rows carrying `is_board`
   //: (MINDMAP_PLAN §4 chose option B), so "Everything" listed them with a
@@ -404,15 +408,15 @@ const LIBRARY_KINDS = [
   //: rows are what let this view draw and count them as what they are. Same
   //: icons the Boards and maps sub-tab uses, so one thing has one glyph
   //: wherever it appears.
-  { key: "board", icon: "ph:pencil-circle", label: "Boards", subtab: true },
-  { key: "map", icon: "ph:tree-structure", label: "Mind maps", subtab: true },
+  { key: "board", icon: thingIcon("board"), label: "Boards", subtab: true },
+  { key: "map", icon: thingIcon("map"), label: "Mind maps", subtab: true },
   //: A Mermaid diagram is a document of the `mmd` type (1546 D5); the server lists it as
   //: its own kind, and it opens in the Documents editor like any document.
-  { key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" },
+  { key: "diagram", icon: thingIcon("diagram"), label: "Diagrams" },
   //: A quiz or flashcard deck Chat keeps (L-chat-285, CHAT_PLAN decision 82): a
   //: marked document, opened by taking it again in Chat.
-  { key: "quiz", icon: "ph:exam", label: "Quizzes" },
-  { key: "deck", icon: "ph:cards", label: "Flashcards" },
+  { key: "quiz", icon: "ph:exam", label: "Quizzes", one: "quiz" },
+  { key: "deck", icon: "ph:cards", label: "Flashcards", one: "flashcard deck", many: "flashcard decks" },
   // Drafts used to be a Library sub-tab of its own. It is a *filter over
   // notes*, not a separate kind of thing, and it only sat up there because
   // this chip row did not exist when it was added, so it moved here, which
@@ -425,7 +429,7 @@ const LIBRARY_KINDS = [
   // filter (renderLibrary()'s own special case for libraryKind === "meeting"),
   // and its count below is computed the same way rather than read from the
   // server's per-kind counts, which only exist for real kinds.
-  { key: "meeting", icon: "ph:video-camera", label: "Meetings" },
+  { key: "meeting", icon: thingIcon("meeting"), label: "Meetings" },
   //: The passages you marked with ==highlight==, each with its note
   //: (BACKLOG 109.4). Not a kind of thing you made: like Activity it is out
   //: of "Everything" (a passage is a part of a note that is already listed).
@@ -434,9 +438,9 @@ const LIBRARY_KINDS = [
   // _archive()), this app's real archive uses "shelved" specifically so
   // the two are never confused at the code level, even though the words
   // read almost the same to a user.
-  { key: "shelved", icon: "ph:archive", label: "Archived" },
-  { key: "archived", icon: "ph:trash", label: "Bin" },
-  { key: "activity", icon: "ph:scroll", label: "Activity" },
+  { key: "shelved", icon: "ph:archive", label: "Archived", one: "archived item", many: "archived items" },
+  { key: "archived", icon: "ph:trash", label: "Bin", one: "item in the bin", many: "items in the bin" },
+  { key: "activity", icon: "ph:scroll", label: "Activity", one: "action", many: "actions" },
 ];
 
 //: The overview strip. Each tile is a *state worth knowing*, and each one goes
@@ -450,12 +454,11 @@ let librarySelection = new Set();
 
 const LIBRARY_VIEW_KEY = "libraryView";
 
-//: `phoneRows`: the lists that choose by hand (boards, documents) take rows on a phone with no saved
-//: choice (a card is about 318 px tall there, L-whiteboard-102). Every Rows/Cards switch is a
-//: `button[data-library-view]`; they share the one stored choice.
-function libraryView(phoneRows = false) {
+//: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
+//: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
+function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (phoneRows && saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
+  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
   return saved === "list" ? "list" : "grid";
 }
 
@@ -470,7 +473,11 @@ function renderLibraryView() {
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
   //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
-  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView(true) === "grid");
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", current === "grid");
+  //: The two grids too, before their placeholders: those took the look of the last draw, or none, and changed shape as the
+  //: rows came (owner, 2026-12-23: "a lot of skeleton loaders were wrong ... due to wrong or different view").
+  document.getElementById("library-grid")?.classList.toggle("library-list", current === "list" || libraryKind === "activity");
+  document.getElementById("library-boards-grid")?.classList.toggle("library-list", current === "list");
   for (const button of document.querySelectorAll("button[data-library-view]")) {
     const active = button.dataset.libraryView === current;
     button.classList.toggle("active", active);
@@ -479,6 +486,8 @@ function renderLibraryView() {
 }
 
 async function loadLibrary() {
+  //: Back on the tab with Contacts showing: a note written since may name one of them.
+  if (ensureModule.ready.has("contacts") && $("contacts-list")?.offsetParent) renderContacts();
   const grid = document.getElementById("library-grid");
   //: The view switch shows the stored choice now, not after `/library`
   //: answers: it reads one local key. Drawn only at the end, the dock's
@@ -486,7 +495,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid);
+  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * libraryColumnCount(grid));
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).
@@ -549,13 +558,21 @@ async function loadLibrary() {
  *  chips never carried is the prose, how much disk the attachments take and
  *  how much writing is in the documents, so that stays, as one quiet line.
  */
-//: The dock's count follows the search: "12 of 238 items", then the total again when it is cleared (L-ui-modernisation-356).
+//: The dock's count follows the chip and the search: "12 of 238 items", "26 chats",
+//: then the total again when both are cleared (L-ui-modernisation-356).
 function libraryDockCount(shown, query) {
-  const title = document.querySelector('.dock[data-dock-name="library"] .dock-identity h2');
-  if (title && libraryEverything) {
-    title.textContent = query ? `${shown} of ${nounCount(libraryEverything, "item")}` : nounCount(libraryEverything, "item");
-  }
+  const kind = LIBRARY_KINDS.find((k) => k.key === libraryKind);
+  const whole = libraryDockCount.of(kind.key);
+  const many = kind.key === "all" ? "items" : kind.many || kind.label.toLowerCase();
+  const one = kind.key === "all" ? "item" : kind.one || many.replace(/s$/, "");
+  nounCount.dock("library", query ? shown : whole, one, many, whole);
 }
+
+libraryDockCount.of = function (key) {
+  if (key === "all") return libraryEverything;
+  if (key === "meeting") return libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length;
+  return libraryCounts[key] || 0;
+};
 
 function renderLibraryOverview() {
   const box = $("library-overview");
@@ -573,35 +590,24 @@ function renderLibraryOverview() {
   if (libraryOverview.private_notes) {
     parts.push(`${libraryOverview.private_notes} private (locked, never previewed here)`);
   }
-  note.textContent = parts.length
-    ? parts.join(" · ")
-    : "Everything you make is managed from here: notes, documents, chats and files.";
-  box.appendChild(note);
+  note.textContent = parts.join(" · ");
+  if (parts.length) box.appendChild(note);
 }
 
 function renderLibraryFilters() {
   const box = $("library-filters");
   if (!box) return;
+  const refocus = nounCount.keepChip(box);
   box.replaceChildren();
   // Not `libraryItems.length`: activity is unconditionally excluded from
   // the "Everything" view itself (see renderLibrary()'s own comment on
   // why: it would be 93%+ log on a real notebook), so a count that
   // included it disagreed with what pressing the chip actually shows.
-  const everything = Object.entries(libraryCounts).reduce(
-    (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
-    0,
-  );
+  const out = ["activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
+  libraryEverything = everything;
   for (const kind of LIBRARY_KINDS) {
-    const count =
-      kind.key === "all"
-        ? everything
-        : kind.key === "meeting"
-          ? libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length
-          : libraryCounts[kind.key] || 0;
-    if (kind.key === "all") {
-      libraryEverything = count;
-      nounCount.dock("library", count, "item");
-    }
+    const count = libraryDockCount.of(kind.key);
     const button = document.createElement("button");
     button.type = "button";
     button.className =
@@ -609,20 +615,14 @@ function renderLibraryFilters() {
     button.setAttribute("aria-pressed", String(libraryKind === kind.key));
     //: What the Recycle bin row in Tools and features rings (`recycle-bin`
     //: in app.js's REVEAL_TARGETS).
-    button.dataset.kind = kind.key;
-    // Reported live: "can the activity button be moved somewhere better", 
-    // it isn't a *kind of thing you made* the way the ten chips before it
-    // are (it is excluded from "Everything"'s own count above for exactly
-    // that reason), so it read as just one more chip in a row it doesn't
-    // really belong to. `library-chip-activity` pushes it to the row's own
-    // far end with a divider ahead of it, the same "different question,
-    // visually apart" treatment the reminder view-toggle already gets next
-    // to the reminder filter (05-sidebars-themes.css). Still one click away
-    // in the same toolbar, a second surface for one chip would be a second
-    // place to remember, not a better one.
+    button.dataset.kind = button.dataset.chip = kind.key;
+    // Activity is not a kind of thing you made ("can the activity button be moved somewhere better"): it is left
+    // out of "Everything"'s count above, so `library-chip-activity` puts it at the row's far end past a divider,
+    // still one click away in the same bar.
     if (kind.key === "activity") {
       button.classList.add("library-chip-activity");
-      button.title = "What you did: a record, not a kind of thing you made";
+      button.title = "What you did, not a thing made";
+      button.setAttribute("aria-description", "What you did: a record, not a kind of thing you made");
     }
     const icon = document.createElement("span");
     setLabel(icon, kind.icon);
@@ -665,6 +665,9 @@ function renderLibraryFilters() {
     });
     box.appendChild(button);
   }
+  //: One chip is no choice: an empty notebook showed "Everything 0" alone over the empty state.
+  box.classList.toggle("hidden", !box.querySelector(".library-chip:not(.is-empty):not(.active)"));
+  refocus();
 }
 
 //: "Custom order" (obj-order.js, lazy): the order a drag or Alt+Arrow left. Until
@@ -673,16 +676,23 @@ function libraryCustomCmp(scope, keyOf) {
   return (a, b) => (window.objOrderRank ? objOrderRank(scope, keyOf(a)) - objOrderRank(scope, keyOf(b)) : 0);
 }
 
+//: A chip offers only the sorts that change it (L-ui-modernisation-3253).
+librarySorted.offered = () => {
+  const select = $("library-sort"), none = { tag: ["recent", "oldest"], activity: ["biggest"] }[libraryKind] || [];
+  if (!select) return;
+  for (const option of select.options) option.hidden = none.includes(option.value);
+  const kept = prefs.get(LIBRARY_SORT_KEY, "recent");
+  select.value = !none.includes(kept) ? kept : libraryKind === "tag" ? "biggest" : "recent";
+};
+
 function librarySorted(items) {
+  librarySorted.offered();
   const sort = $("library-sort")?.value || "recent";
   const copy = [...items];
   if (sort === "az") {
     copy.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
   } else if (sort === "biggest") {
-    // Within a kind this is words, turns or bytes; across a mixed list it is
-    // whichever of those each card is showing. Deliberately not normalised: 
-    // a number that made a document's words comparable with an image's bytes
-    // would sort cleanly and mean nothing.
+    // By kind, words, turns or bytes: deliberately not normalised.
     copy.sort((a, b) => (b.size || 0) - (a.size || 0));
   } else {
     copy.sort((a, b) => {
@@ -729,14 +739,16 @@ async function refreshLibrarySemantic() {
     return;
   }
   if (query === librarySemanticQuery) return; // already have this one
+  //: An answer to words the box no longer holds is dropped, as the server search does.
+  const stale = () => ($("library-search")?.value || "").trim() !== query;
   try {
     const found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", query))}&kind=note&limit=50`);
+    if (stale()) return;
     librarySemanticIds = new Set((found.hits || []).map((hit) => hit.id));
     librarySemanticQuery = query;
   } catch {
-    // No embedding backend, or the search failed. Falling back to keyword-only
-    // is the same graceful degradation the rest of the app uses when the AI is
-    // unavailable: never a failed search, just a less clever one.
+    // No embedding backend, or the search failed: keyword-only, as the rest of the app falls back without the AI.
+    if (stale()) return;
     librarySemanticIds = null;
     librarySemanticQuery = "";
   }
@@ -785,11 +797,11 @@ function watchLibraryColumns(grid) {
   // The re-deal waits a frame: rendering inside the callback resizes the
   // grid it observes, which the browser reports as "ResizeObserver loop
   // completed with undelivered notifications".
+  // The count is read here, where the page is laid out: read in the frame, it
+  // laid out the arriving page on every visit, to find the same count.
+  const moved = () => grid.clientWidth && libraryColumnCount(grid) !== libraryColumnsShown;
   libraryColumnsObserver = new ResizeObserver(() => {
-    requestAnimationFrame(() => {
-      if (!grid.clientWidth) return;
-      if (libraryColumnCount(grid) !== libraryColumnsShown) renderLibrary({ quiet: true });
-    });
+    if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
   });
   libraryColumnsObserver.observe(grid);
 }

@@ -17,10 +17,13 @@ def test_a_menu_below_its_opener_stops_at_the_status_bar() -> None:
     assert "const foot = menuFoot();" in js
 
 
-def test_a_hosted_sheet_rests_on_the_status_bar_above_a_phone() -> None:
+def test_a_sheet_above_a_phone_never_sits_under_the_status_bar() -> None:
+    """The intent of the 2026-12-13 finding, in the 2026-12-23 arrangement: a sheet is centred with room round it, a panel stands low and clear of the bar."""
     css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
-    block = css[css.index("Above a phone the status bar") :].split("}\n}", 1)[0]
-    assert "min-width: 600px" in block and ".sheet-overlay.sheet-hosted" in block and "padding-bottom: var(--status-bar-h)" in block
+    sheet = css[css.index("Above a phone a sheet is a dialog like any other") :].split("}\n}", 1)[0]
+    assert "min-width: 600px" in sheet and "align-items: center" in sheet and "padding: var(--space-8)" in sheet
+    panel = css[css.index("Above a phone a panel read beside the page") :].split("}\n}", 1)[0]
+    assert "min-width: 600px" in panel and ".sheet-overlay.sheet-panel" in panel and "padding-bottom: calc(var(--status-bar-h)" in panel
 
 
 def test_the_language_typed_after_a_fence_leads_the_menu() -> None:

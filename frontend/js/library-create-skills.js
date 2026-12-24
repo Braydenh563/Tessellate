@@ -22,38 +22,56 @@ onSurface("library", () => {
     openLibraryItem(chosen[0]);
   });
 });
+//: **Out of the bin, whatever the kinds** (one card's Restore, or the ticked ones'): how many came back, with one
+//: Undo for them all. What did not is counted and says why; a reading has no way back in, so it has no Undo. Notes
+//: come first, since a file of one goes back only to a note that is there.
+async function bringBack(items) {
+  const send = (step) =>
+    apiJson(step.bin.restore, { method: "POST", ...(step.bin.token ? { body: JSON.stringify({ token: step.bin.token }) } : {}) });
+  const back = [];
+  const refused = [];
+  for (const item of [...items].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
+    const step = { item, bin: binRoutes(item) };
+    try {
+      step.made = await send(step);
+      back.push(step);
+    } catch (error) {
+      refused.push(error);
+    }
+  }
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : []), ...[...new Map(back.map(({ bin }) => [bin.noun, bin.redraw])).values()].map((draw) => draw?.())]);
+  const undoable = back.filter((step) => step.bin.bin || step.bin.token);
+  if (undoable.length) {
+    pushUndo(
+      `Restored ${undoable.length === 1 ? `“${undoable[0].item.title}”` : nounCount(undoable.length, "item")} from the bin`,
+      async () => {
+        for (const step of undoable) {
+          const gone = await apiJson(step.bin.token ? `${step.bin.base}/${step.made.id}` : step.bin.bin, { method: "DELETE" });
+          if (step.bin.token) step.bin.token = gone.undo_token;
+        }
+        await redraw();
+      },
+      async () => {
+        for (const step of undoable) step.made = await send(step);
+        await redraw();
+      }
+    );
+  }
+  const failed = refused.length;
+  if (refused.some((error) => !(error.status < 500))) {
+    toast(`${nounCount(failed, "item")} couldn't be restored.`, true, { action: ["Reload the list", loadLibrary] });
+  } else if (failed) {
+    toast(failed === 1 ? refused[0].message : `${nounCount(failed, "item")} couldn't be restored. ${refused[0].message}`, "info");
+  }
+  redraw().catch(() => {});
+  return back.length;
+}
 onSurface("library", () => {
   $("library-bulk-restore").addEventListener("click", async () => {
     const chosen = librarySelectedItems().filter((i) => i.kind === "archived");
     if (!chosen.length) return;
-    // Was `.catch(() => {})` then an unconditional "Restored N notes." for
-    // every item *attempted*: a per-item 404/500 was silently swallowed and
-    // still counted as a success. Track real outcomes instead.
-    let restored = 0;
-    const back = [];
-    for (const item of chosen) {
-      try {
-        await apiJson(binRoutes(item).restore, { method: "POST" });
-        restored++;
-        if (item.subtype !== "reading") back.push(item);
-      } catch {
-        // counted below
-      }
-    }
-    if (back.length) {
-      pushRoutePairUndo(
-        `Restored ${nounCount(back.length, "item")} from the bin`,
-        back.map((item) => [binRoutes(item).bin, "DELETE"]),
-        back.map((item) => [binRoutes(item).restore, "POST"]),
-        () => Promise.all([loadLibrary(), loadEntries(), loadReminders()])
-      );
-    }
+    const restored = await bringBack(chosen);
     if (restored) toast(`Restored ${nounCount(restored, "item")}.`);
-    const failed = chosen.length - restored;
-    if (failed) toast(`${nounCount(failed, "item")} couldn't be restored.`, true, { action: ["Reload the list", loadLibrary] });
-    loadLibrary();
-    loadEntries();
-    loadReminders();
   });
 });
 onSurface("library", () => {
@@ -68,7 +86,7 @@ onSurface("library", () => {
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
           ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be destroyed permanently.`
-          : "Notes and documents go to the bin; chats are deleted for good.")
+          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.")
     );
     if (!ok) return;
     // Same fix as library-bulk-restore just above: a per-item failure used to
@@ -88,8 +106,8 @@ onSurface("library", () => {
               ? [`/documents/${item.id}`, "DELETE"]
               : item.kind === "chat"
                 ? [`/conversations/${item.id}`, "DELETE"]
-                : item.kind === "file"
-                  ? [`/files/${item.id}`, "DELETE"]
+                : item.kind === "file" || item.kind === "image"
+                  ? [libraryActions.door(item).del, "DELETE"]
                   : null;
       if (!route) continue;
       try {
@@ -99,6 +117,7 @@ onSurface("library", () => {
         if (item.kind === "note") comeBack.push({ route, back: [`/entries/${item.id}/restore`, "POST"] });
         else if (libraryIsDoc(item.kind)) comeBack.push({ route, back: [`/documents/${item.id}/restore`, "POST"] });
         else if (item.kind === "chat" && answer?.restore) comeBack.push({ route, chat: answer.restore });
+        else if (answer?.undo_token) comeBack.push({ route, token: answer.undo_token, door: libraryActions.door(item) });
       } catch {
         // counted below
       }
@@ -110,6 +129,7 @@ onSurface("library", () => {
         async () => {
           for (const c of live) {
             if (c.chat) await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(c.chat) });
+            else if (c.token) await apiJson(c.door.restore, { method: "POST", body: JSON.stringify({ token: c.token }) });
             else await apiJson(c.back[0], { method: c.back[1] });
           }
           await Promise.all([loadLibrary(), loadEntries()]);
@@ -118,6 +138,7 @@ onSurface("library", () => {
           for (const c of live) {
             const answer = await apiJson(c.route[0], { method: c.route[1] });
             if (c.chat && answer?.restore) c.chat = answer.restore;
+            if (c.token) c.token = answer?.undo_token;
           }
           await Promise.all([loadLibrary(), loadEntries()]);
         }
@@ -145,12 +166,15 @@ onSurface("library", () => {
 // in the app, and a reasonable default when there's no single obvious
 // answer. Everything and the other kinds open
 // the "choose what to create" picker (`openLibraryCreatePicker`, below).
+//: **Each `run` takes the words searched for** (L-general-3327): "Nothing matches rent" and then Create made a thing with no
+//: name, and the words had to be typed again.
 const LIBRARY_CREATE_BY_KIND = {
   note: {
     label: "ph:plus New note",
-    run: () => {
+    run: (named) => {
       switchTab("notes");
       showNotesSection("capture", { focus: true });
+      listFilter.start("entry-content", named);
     },
   },
   document: {
@@ -161,9 +185,9 @@ const LIBRARY_CREATE_BY_KIND = {
     //: document opened in its place (tests/test_new_document_opens_new.py).
     //: The tab's loader still opens the last document, and `openDocument`
     //: lets the newer open win.
-    run: async () => {
+    run: async (named) => {
       await switchTab("documents");
-      await createDocument();
+      await createDocument(null, named);
     },
   },
   //: The code editor under New (audit 1028 U6): it was a 32px icon and a file
@@ -192,16 +216,17 @@ const LIBRARY_CREATE_BY_KIND = {
   },
   chat: {
     label: "ph:plus New chat",
-    run: () => {
+    run: (named) => {
       switchTab("chat");
       newChatConversation();
+      listFilter.start("chat-input", named);
     },
   },
   //: A meeting note (INBOX 644); the recorder is inside it, and still the
   //: Record a meeting command.
   meeting: {
     label: "ph:plus New meeting",
-    run: () => openNewMeeting(),
+    run: (named) => openNewMeeting({ title: named }),
   },
   // Asked for directly: "I want ways to make custom knowledge graphs that are
   // like mindmaps where I can add and remove nodes, move them around, change
@@ -229,7 +254,7 @@ const LIBRARY_CREATE_BY_KIND = {
   //: the mind map, the `mindmap` row's own run.
   map: {
     label: "ph:tree-structure New mind map",
-    run: () => LIBRARY_CREATE_BY_KIND.mindmap.run(),
+    run: (named) => LIBRARY_CREATE_BY_KIND.mindmap.run(named),
   },
   //: **A board from the Library's own Create** (INBOX 266 part 1). The
   //: picker offered notes, documents, maps, chats and meetings, and a board,
@@ -247,11 +272,11 @@ const LIBRARY_CREATE_BY_KIND = {
     //: The sub-tab fetches the boards' code on a first visit; the button
     //: has no listener until it has run, so it is pressed after
     //: (tests/test_new_document_opens_new.py).
-    run: async () => {
+    run: async (named) => {
       document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]')?.click();
       await ensureModule("boards");
       //: New's arrow rows are built by whiteboard.js (`wbNewMenuMount`, in boards-gallery.js), so the map is made by its function (through `window`, as below).
-      await window.wbNewUntitledBoard("map");
+      await window.wbNewUntitledBoard("map", named);
     },
   },
   board: {
@@ -259,10 +284,10 @@ const LIBRARY_CREATE_BY_KIND = {
     //: The sub-tab fetches the boards' code on a first visit; the button
     //: has no listener until it has run, so it is pressed after
     //: (tests/test_new_document_opens_new.py).
-    run: async () => {
+    run: async (named) => {
       document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]')?.click();
       await ensureModule("boards");
-      $("wb-boards-new")?.click();
+      await window.wbNewUntitledBoard("board", named);
     },
   },
   // Reported directly: "in the library 'all' subtab, the files section has
@@ -276,12 +301,8 @@ const LIBRARY_CREATE_BY_KIND = {
   // `accept` (see `setLibraryMediaKind`).
   file: {
     label: "ph:upload-simple Upload a file",
-    run: () => {
-      document
-        .querySelector('#library-subtabs button[data-media-kind="files"]')
-        ?.click();
-      $("library-images-upload-input")?.click();
-    },
+    //: Picked first, then the tab that holds it opens: Files took no picture, and a picture is never under it.
+    run: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()),
   },
 };
 
@@ -301,15 +322,15 @@ const LIBRARY_CREATE_BY_KIND = {
 //: dialog is the recipe: a title, a line, a column of rows with a name and
 //: one line under it, Cancel at the foot.
 const LIBRARY_CREATE_HINTS = {
-  note: ["ph:note-pencil", "A quick thought. Atlas files it and links it for you."],
-  document: ["ph:file-text", "A long page: headings, an outline, templates, export."],
-  code: ["ph:code", "A script, a page or a notebook with a Run button."],
-  diagram: ["ph:flow-arrow", "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
+  note: [thingIcon("note"), "A quick thought. Atlas files it and links it for you."],
+  document: [thingIcon("document"), "A long page: headings, an outline, templates, export."],
+  code: [thingIcon("code"), "A script, a page or a notebook with a Run button."],
+  diagram: [thingIcon("diagram"), "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
   map: ["ph:graph", "A board of note cards you branch with Tab and Enter; each topic is saved as a note."],
   mindmap: ["ph:tree-structure", "A tree of topics round one central idea, with branches you fold and colour."],
-  board: ["ph:squares-four", "A canvas of cards, sketches and links you arrange freely."],
-  chat: ["ph:chats", "A conversation grounded in your notes."],
-  meeting: ["ph:users-three", "A meeting note: agenda, notes, decisions, action items."],
+  board: [thingIcon("board"), "A canvas of cards, sketches and links you arrange freely."],
+  chat: [thingIcon("chat"), "A conversation grounded in your notes."],
+  meeting: [thingIcon("meeting"), "A meeting note: agenda, notes, decisions, action items."],
   file: ["ph:upload-simple", "A PDF, an image or any file you already have."],
 };
 
@@ -346,30 +367,24 @@ function openLibraryCreatePicker() {
   const text = document.createElement("p");
   text.className = "muted library-create-sub";
   text.textContent = "Pick what to make, or bring a file in. It opens ready to use.";
+  const { quick, field } = bulkUpdateLibraryLinks.quickNote(() => close());
+  field.value = listFilter.words($("library-search"));
   const list = document.createElement("ul");
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");
 
-  const returnFocus = document.activeElement;
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
-      return;
-    }
+  const { close, open } = dialogLife(overlay, undefined, {
     //: Up and Down walk the kinds (R6.6); Enter then makes the one in focus, not the first.
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    const rows = [...list.querySelectorAll("button")];
-    event.preventDefault();
-    event.stopPropagation();
-    rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
-  };
+    keys: (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return false;
+      const rows = [field, ...list.querySelectorAll("button")];
+      event.preventDefault();
+      event.stopPropagation();
+      rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
+      return true;
+    },
+  });
 
   for (const kind of LIBRARY_CREATE_ORDER) {
     const entry = LIBRARY_CREATE_BY_KIND[kind];
@@ -396,8 +411,10 @@ function openLibraryCreatePicker() {
     });
     button.dataset.kind = kind;
     button.addEventListener("click", () => {
+      //: A note or a question keeps all of it; a name is cut to a name's length.
+      const named = field.value.trim().slice(0, ["note", "chat"].includes(kind) ? undefined : 100);
       close();
-      entry.run();
+      entry.run(named);
     });
     li.appendChild(button);
     list.appendChild(li);
@@ -408,11 +425,9 @@ function openLibraryCreatePicker() {
   headActions.appendChild(closeButton);
   head.append(title, headActions);
 
-  card.append(head, text, list);
+  card.append(head, text, quick, list);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   list.querySelector("button")?.focus();
 }
 
@@ -423,7 +438,7 @@ function updateLibraryCreateButton() {
   if (entry) {
     setLabel(btn, entry.label);
     btn.title = entry.label.replace(/^ph:\S+\s*/, "");
-    btn.onclick = entry.run;
+    btn.onclick = () => entry.run(listFilter.words($("library-search")));
   } else {
     setLabel(btn, "ph:plus Create");
     btn.title = "Choose what to create";
@@ -478,6 +493,9 @@ function skillLastRunIndex(rows) {
   return index;
 }
 
+// A built-in is defined in the app, and a skill file is edited in the skills folder where it lies.
+const skillIsYours = (skill) => !skill.builtin && !skill.folder;
+
 function skillCard(skill, lastRun) {
   const card = document.createElement("article");
   card.className = "skill-card";
@@ -491,7 +509,7 @@ function skillCard(skill, lastRun) {
   //: `.item-label` (DESIGN.md "a label"): one look everywhere; a skill another program saved names it (L-chat-510).
   badge.className = `chip item-label skill-badge${skill.builtin ? "" : " is-yours"}`;
   chipWords(badge, skill.builtin ? "Built-in" : skill.origin ? `From ${skill.origin}` : "Yours");
-  if (skill.origin) badge.title = `Saved by ${skill.origin}, not by you. Each change it makes asks first; edit it to make it yours.`;
+  if (skill.origin) { badge.title = `Saved by ${skill.origin}, not by you`; badge.setAttribute("aria-description", "Each change it makes asks first; edit it to make it yours."); }
   header.append(title, badge);
 
   const desc = document.createElement("p");
@@ -573,7 +591,7 @@ function skillCard(skill, lastRun) {
   //: skill's tools against the write set), and Settings shows the same chip.
   const effect = document.createElement("span");
   effect.className = `chip skill-fact ${skill.changes ? "skill-fact-writes" : "skill-fact-reads"}`;
-  effect.title = skill.changes ? "Can create, edit or delete notes when it runs" : "Reads your notebook and changes nothing";
+  effect.title = skill.changes ? "Can change notes when it runs" : "Reads your notebook and changes nothing";
   setLabel(effect, skill.changes ? "ph:pencil-simple Changes notes" : "ph:eye Reads only");
   facts.appendChild(effect);
   if (steps) facts.appendChild(expandableFact(steps, "step", skill.steps, true));
@@ -618,17 +636,16 @@ function skillCard(skill, lastRun) {
   // chat itself. (startSkill(skill.name) was the earlier bug here, a name
   // string where a skill object was expected, and no `values` at all.)
   run.addEventListener("click", () => runSkill(skill));
-  footer.appendChild(run);
+  footer.append(run, skillCard.gate(skill, run));
 
-  // A built-in has nothing to edit, it is defined in the app, not in your
-  // preferences: so offering Edit on one would open a form that cannot save.
-  if (!skill.builtin) {
+  // Offering Edit on one that is not yours would open a form that cannot save.
+  if (skillIsYours(skill)) {
     const edit = document.createElement("button");
     edit.className = "ghost small";
     setLabel(edit, "ph:pencil-simple Edit");
     edit.addEventListener("click", async () => {
       await openSettingsModal("skills");
-      await skillEditor("start", skill);
+      await skillEditor("edit", skill);
     });
     footer.appendChild(edit);
   }
@@ -643,7 +660,7 @@ function skillCard(skill, lastRun) {
     },
   ];
   if (!skill.builtin) {
-    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSkillWithUndo(skill)), danger: true, group: "danger" });
+    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSavedSkill(skill)), danger: true, group: "danger" });
   }
   const more = kebabMenu(items, `Actions for ${skill.name}`);
   more.classList.add("skill-card-more");
@@ -651,17 +668,19 @@ function skillCard(skill, lastRun) {
 
   card.append(header, desc);
   if (facts.children.length) card.append(facts, ...panels);
-  card.append(when, skillCard.gate(skill, run), footer);
+  card.append(when, footer);
   return card;
 }
 //: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
 skillCard.gate = function skillCardGate(skill, run) {
-  //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
-  //: only in a tooltip (L-chat-294).
-  const gate = document.createElement("p");
-  gate.className = "skill-card-gate muted text-xs";
-  gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";
+  //: With no model, a skill the composer does not run cannot run: the chat picker greys it
+  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
+  //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
+  const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
+  gate.classList.add("quiet", "skill-card-gate");
+  gate.setAttribute("aria-haspopup", "dialog");
+  gate.dataset.needsModel = "This skill needs a model";
+  gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
   const syncGate = () => {
@@ -738,31 +757,14 @@ async function duplicateSkill(skill) {
   renderSkillsDashboard();
 }
 
-//: Delete, with Undo on the toast like every other delete in the Library: the
-//: skill list is one preference, so putting it back is saving the list as it
-//: was.
-async function deleteSkillWithUndo(skill) {
-  const before = customSkills();
+//: Delete. The saved list is a setting, so its own notice carries the Undo and the one step on the stack
+//: (`noteSettingChange`, settings-data.js): a second step of its own made the next Ctrl+Z delete the skill again.
+async function deleteSavedSkill(skill) {
   try {
-    await saveSkillList(before.filter((s) => s.name !== skill.name));
+    await saveSkillList(customSkills().filter((s) => s.name !== skill.name));
   } catch (error) {
     toast(error.message, true);
-    return;
   }
-  await renderSkillsDashboard();
-  const restore = async () => {
-    await saveSkillList(before).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  };
-  const action = pushUndo(`Deleted the skill “${skill.name}”`, restore, async () => {
-    await saveSkillList(before.filter((s) => s.name !== skill.name)).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  });
-  toastAction(`Deleted “${skill.name}”.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await restore();
-    toast(voiceLine("done", `Restored “${skill.name}”`));
-  });
 }
 
 //: How many 18.75rem columns the skills grid holds at its width (the card's
@@ -783,6 +785,9 @@ function watchSkillColumns(grid) {
   skillColumnsObserver?.disconnect();
   skillColumnsObserver = new ResizeObserver(() => {
     if (!grid.isConnected) return skillColumnsObserver.disconnect();
+    //: Put away with its sub-tab it is 0 wide: that dealt one column nobody saw, and the next visit built every card again
+    //: into three (the owner's lag log, 2026-12-22). `watchLibraryColumns` waits the same way.
+    if (!grid.clientWidth) return;
     if (String(skillColumnCount(grid)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
   });
   skillColumnsObserver.observe(grid);

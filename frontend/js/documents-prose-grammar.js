@@ -135,6 +135,8 @@ const DOC_GRAMMAR_DASH = new RegExp(`\\s*${String.fromCharCode(0x2014)}\\s*`, "g
 
 function docGrammarMessage(message) {
   return String(message || "")
+    //: Harper's "The canonical dictionary spelling is `GitHub`." is its word list talking: said in plain words (L-documents-268).
+    .replace(/^The canonical dictionary spelling is (title case: )?`([^`]+)`\.?$/, (_, kind, word) => `Usually written ${kind ? "in title case: " : ""}\u201c${word}\u201d.`)
     .replace(/`([^`]+)`/g, "“$1”")
     .replace(DOC_GRAMMAR_DASH, ": ")
     .trim();
@@ -190,6 +192,23 @@ const DOC_GRAMMAR_SENTENCE_KINDS = new Set(["Readability", "Style", "Formatting"
 //: A sentence that opens with a lower-case abbreviation is fine: "e.g. the".
 const DOC_GRAMMAR_ABBREVIATION = /^(?:e\.g|i\.e|etc|vs|cf|approx|ca|resp)\b/i;
 
+//: **The notebook's own words** (L-general-1009): the words in note titles and the tags are names the person
+//: coined ("Tessellate", "kanban"), so a Typo lint on one is Harper not knowing them. A private note adds none.
+//: Cached by the entry list and its length, so a new note is seen without a rebuild per lint.
+function docNoteWords() {
+  const list = typeof allEntries !== "undefined" && Array.isArray(allEntries) ? allEntries : [];
+  const kept = docNoteWords.cache;
+  if (kept && kept.list === list && kept.size === list.length) return kept.words;
+  const words = new Set();
+  for (const entry of list) {
+    if (entry.is_private) continue;
+    const text = `${noteNamePlain(entry.content, 120)} ${(entry.tags || []).join(" ")}`;
+    for (const word of text.toLowerCase().match(/[a-z]{3,}/g) || []) words.add(word);
+  }
+  docNoteWords.cache = { list, size: list.length, words };
+  return words;
+}
+
 //: Whether one of Harper's lints is worth showing. Each line is a class the
 //: fixture measured, not a case (`tests/test_grammar_classes_1026.py`).
 function docGrammarKeeps(lint, span, structural, text) {
@@ -203,6 +222,7 @@ function docGrammarKeeps(lint, span, structural, text) {
   if (lint.kind === "Typo" && /^[A-Za-z]+$/.test(span) && docWordKnown(span)) return false;
   //: A word the person added to the dictionary is theirs (INBOX 1731), in the
   //: kinds that judge a word and not a sentence.
+  if (lint.kind === "Typo" && /^[A-Za-z]{3,}$/.test(span) && docNoteWords().has(span.toLowerCase())) return false;
   if (["Spelling", "Typo", "Regionalism"].includes(lint.kind) && /^[A-Za-z']+$/.test(span) && docDictionary().has(span.toLowerCase())) return false;
   const message = String(lint.message || "");
   //: A file name's extension is not a new sentence: "start.bat", "run.bat.".
@@ -234,6 +254,23 @@ function docGrammarKeeps(lint, span, structural, text) {
   return true;
 }
 
+//: **Slips Harper's rules pass** (audit b2: none of them raised a thing). Each needs the words around it,
+//: so that "sent it to many people" and "between him and I will not" are left alone.
+function docGrammarSlips(text) {
+  //: Inside the function: one name in the shared scope, not two.
+  const slips = [
+    [/\b(?:is|was|are|were|it's|that's|far|way) (to)(?= (?:late|much|many)\b(?!-))/gi, "too", "“Too” means more than enough."],
+    [/(?<!\bcare )\b(less)(?= (?:people|things|items|notes|words|meetings|options|errors|steps|cars|pages|files)\b)/gi, "fewer", "Use “fewer” for things you can count."],
+    [/\bbetween (?:you|him|her|them|us) and (I)\b(?![’']| (?:am|will|would|can|could|should|think|was|have|had|do|did|know|want|need|believe|guess|feel)\b)/gi, "me", "Use “me” after “between”."],
+  ];
+  return slips.flatMap(([pattern, word, message]) =>
+    [...text.matchAll(pattern)].map((hit) => {
+      const start = hit.index + hit[0].lastIndexOf(hit[1]);
+      const option = /^[A-Z][a-z]/.test(hit[1]) ? word[0].toUpperCase() + word.slice(1) : word;
+      return { kind: "WordChoice", start, end: start + hit[1].length, message, suggestions: [{ kind: "ReplaceWith", text: option }] };
+    }));
+}
+
 //: Harper's lints as this app's findings. `replacement` stays null on
 //: purpose: "Fix all" applies without asking, and a grammar suggestion is a
 //: judgement, so it is always offered and never applied in bulk.
@@ -247,7 +284,7 @@ function docGrammarFindings(lints, text) {
   const outside = docGrammarOutside(text);
   const skip = docProseSkipMask(text);
   const structure = docStructuralMask(text);
-  for (const lint of lints || []) {
+  for (const lint of [...(lints || []), ...docGrammarSlips(text)]) {
     if (DOC_GRAMMAR_SKIP_KINDS.has(lint.kind)) continue;
     if (!(lint.end > lint.start) || lint.end > text.length) continue;
     if (!outside(lint) || skip[lint.start] === 1) continue;
@@ -498,7 +535,8 @@ function docProseExtras(text, found) {
   for (const finding of extra) {
     if (skip[finding.start] === 1) continue;
     if (text.slice(finding.start, finding.end) !== finding.text) continue;
-    if (docProseIgnored.has(docProseKey(finding))) continue;
+    //: A word the spelling rule had and Ignore put away does not come back as grammar (blind test 2026-12-23: "alot").
+    if (docProseIgnored.has(docProseKey(finding)) || docProseIgnored.has(docProseKey({ ...finding, rule: "spelling" }))) continue;
     if (taken.some((rule) => rule.start < finding.end && finding.start < rule.end)) continue;
     merged.push(finding);
   }
@@ -669,6 +707,12 @@ function docReadAloudExtension(CM) {
     field,
     EditorView.updateListener.of((update) => {
       if (!update.docChanged || !docReadAloud) return;
+      //: Sentences of another text (`setState` maps nothing): `mapPos` throws past its end (L-general-1122).
+      if (docReadAloud.queue.some((sentence) => sentence.to > update.changes.length)) {
+        docReadAloud.queue = [];
+        setTimeout(docReadAloudStop);
+        return;
+      }
       for (const sentence of docReadAloud.queue) {
         sentence.from = update.changes.mapPos(sentence.from, 1);
         sentence.to = update.changes.mapPos(sentence.to, -1);

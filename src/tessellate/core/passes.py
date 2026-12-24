@@ -62,7 +62,7 @@ def schedule(kind: str) -> str:
     return {
         "night-shift": "With each autonomous pass, when the night shift is on.",
         "learned-audit": "With each autonomous pass, after the night shift: what it learned is re-read against its notes.",
-        "backup": "Once a day, at the first start of the day.",
+        "backup": "Once a day, at the start or while the app is open.",
         "resurface": "Once a day, the first time fading notes are shown.",
         "embeddings-backfill": "At each start, once search by meaning is ready.",
         "maintenance": "At each start: the bin's auto-clear, the edit history's tidy and clearing near-duplicate marks to deleted notes.",
@@ -100,13 +100,6 @@ def stop_requested(kind: str) -> bool:
     """For a pass's own loop: has someone pressed Stop?"""
     with _lock:
         return kind in _stop
-
-
-def clear_stop(kind: str) -> None:
-    """A pass that has stopped takes its Stop request with it, so a run that
-    started on its own (no `_run` to clear it) is not ended by a stale one."""
-    with _lock:
-        _stop.discard(kind)
 
 
 # -- the runners --------------------------------------------------------------

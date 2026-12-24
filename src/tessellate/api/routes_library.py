@@ -22,35 +22,34 @@ them and the server hands over the whole (bounded) list once.
 from __future__ import annotations
 
 import json
-import re
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.core import cjk, filetypes
+from tessellate.api.library_found import PER_KIND_LIMIT
+from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
+    UNCATEGORISED,
     Conversation,
     Entry,
     like_escape,
 )
-from tessellate.core import reading_bin, recordings
+from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
+from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import extract_title, join_blocks, readable_embeds, remove_title, strip_inline_markdown
-from tessellate.entry.properties import strip as strip_properties
-from tessellate.api import library_found, study_sets
+from tessellate.entry.manager_text import display_title, extract_title, remove_title
+from tessellate.api import bounds, library_found, study_sets
+from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 
 router = APIRouter(tags=["library"])
 
-#: Per kind, not overall. A notebook with 300 documents and 4 chats should not
-#: hand back 300 documents and no chats, every kind gets its own allowance, so
-#: the filter chips are never empty for a reason nobody can see.
-PER_KIND_LIMIT = 200
 #: The document type a diagram is (1546 D5): listed as `kind: "diagram"`, counted apart.
 DIAGRAM_FILE_TYPE = "mmd"
 
@@ -59,9 +58,6 @@ def _like(query: str) -> str:
     "100%" is not a search for everything starting with 100."""
     return f"%{like_escape(query)}%"
 
-
-#: Enough of a thing to recognise it, not enough to render a card that scrolls.
-PREVIEW_CHARS = 160
 
 #: A note's own words *are* the note, there is no title to fall back on and no
 #: filename to recognise it by, so 160 characters was cutting most cards off
@@ -72,135 +68,6 @@ NOTE_PREVIEW_CHARS = 420
 #: length made "majority of the logs cut off in half", which is a log that has
 #: stopped being a record.
 ACTIVITY_DETAIL_CHARS = 400
-
-
-#: Heading/blockquote markers, stripped before the whitespace collapse below
-#: erases the line starts they depend on. The frontend card renderer does
-#: this same strip (app.js's `libraryCard`) for markers still at a real line
-#: start, but a document's *second* heading: "## Introduction" partway
-#: through the file: only reads that way before `" ".join(text.split())`
-#: below turns every newline into a space; after that it is indistinguishable
-#: from a mid-sentence "##". Reported directly: a document's preview showed
-#: the raw `##`.
-_MD_BLOCK_MARKER = re.compile(r"^(?:#{1,6}\s+|>\s?)", re.MULTILINE)
-#: A code fence's own line (``` or ~~~ and its language): markers, not words.
-#: The code between the fences stays; the opening line's `py` went with it.
-_MD_FENCE = re.compile(r"^[ \t]*(?:`{3,}|~{3,})[^\n]*$", re.MULTILINE)
-
-#: The rest of what a one-line preview must not show (the owner, with a
-#: Library screenshot: "inline md characters show in the document
-#: descriptions", the rows reading `[[# Girl with bell]]`, `**bold** and
-#: *italic*` and `| Example Table | |------|`). In order: a table's rule
-#: line goes whole; a list marker at the start of a line goes; a wiki link
-#: becomes its title (the alias when it has one, the `#` of a heading link
-#: dropped); a table's pipes become spaces; and any bold, underline or
-#: strike marker `strip_inline_markdown` could not pair (a marker split by
-#: the clip, or a run like `***`) goes on its own rather than surviving as
-#: `Offline Links**:`.
-#: **Spaces and tabs, never `\s`, in the two line-shaped patterns.** `\s`
-#: crosses newlines, so at every line start `^\s*` swallowed all the blank
-#: lines after it and failed, once per line: cubic in the run. Measured:
-#: 500 blank lines in one note took 0.84 s, 1,000 took 6.5 s and 2,000 took
-#: 49 s, in a single-worker server, on every Library list that clipped it.
-#: Written so no two stars sit side by side with nothing between them: that
-#: adjacency is what made a failed match on a long run of spaces quadratic.
-_MD_TABLE_RULE = re.compile(
-    r"^(?:[ \t]*\|)?(?:[ \t]*:?-{2,}:?[ \t]*\|)+[ \t]*(?::?-+:?[ \t]*)?\r?$", re.MULTILINE
-)
-_MD_LIST_MARKER = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+", re.MULTILINE)
-_MD_WIKI_LINK = re.compile(r"\[\[#?\s*([^\]\n|]{1,300})(?:\|([^\]\n]{1,300}))?\]\]")
-#: A bare pipe: the whitespace round it is folded by the `split()` below, and
-#: `\s*\|\s*` was quadratic in a long run of whitespace.
-_MD_TABLE_PIPE = re.compile(r"\|")
-_MD_LOOSE_MARKER = re.compile(r"\*\*|__|~~|(?<!\w)\*(?=\w)|(?<=\w)\*(?!\w)")
-
-
-#: How much of a note `_clip` reads, in lines up to this many characters. A
-#: preview is 160 characters and every pass below only removes text, so the
-#: opening few thousand always hold it, and a long document no longer costs
-#: its whole length in eight regex passes per Library visit (audit
-#: 2026-10-05, ARCH-11). Cut at a line end so no marker is split.
-CLIP_WINDOW = 4000
-
-
-#: A caption line followed by an image whose alt text is that same caption: a
-#: sketch note. Kept as the caption alone, so the card does not say it twice.
-_CAPTION_ECHO = re.compile(r"^([^\n!][^\n]{0,200})\n+!\[\1\]\([^)\n]{0,500}\)[ \t]*$", re.MULTILINE)
-
-
-def _clip(text: str, limit: int = PREVIEW_CHARS) -> str:
-    # A note's or document's `---` properties block is data about it, never
-    # its opening words (GRAPH_PLAN, "After KG1 to KG9").
-    text = _CAPTION_ECHO.sub(r"\1", readable_embeds(strip_properties(text or "")))
-    if len(text) > CLIP_WINDOW:
-        end = text.rfind("\n", 0, CLIP_WINDOW)
-        text = text[: end if end > limit else CLIP_WINDOW]
-    text = _MD_FENCE.sub("", _MD_TABLE_RULE.sub("", text))
-    # Each line's own heading, quote or list marker goes as its kind is read,
-    # and the blocks stay apart (`join_blocks`, INBOX 464): "oat milk · eggs",
-    # not "oat milk eggs".
-    text = join_blocks(text, strip=lambda line: _MD_LIST_MARKER.sub("", _MD_BLOCK_MARKER.sub("", line)))
-    text = _MD_WIKI_LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), text)
-    # An image-only note (a sketch, most often, but any note that's just a
-    # pasted image works the same way) read as literal `![sketch](/media/
-    # ...)` here: the graph's node labels had the identical bug and this is
-    # the same fix, factored out so a third copy of it never has to happen.
-    text = strip_inline_markdown(text)
-    text = _MD_TABLE_PIPE.sub(" ", text)
-    text = _MD_LOOSE_MARKER.sub("", text)
-    text = " ".join(text.split())
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
-def _clip_plain(text: str, limit: int) -> str:
-    """A log line's detail, clipped but never read as markdown.
-
-    INBOX 426 (z): a settings record is ``key=value`` in Python's spelling,
-    and `_clip` above strips emphasis, so the ``_find_`` in
-    ``disabled_tools=['find_contradictions']`` went as italics and the
-    Library printed "disabledtools=['findcontradictions']". Whitespace is
-    still folded, so a multi-line detail stays one line of the feed.
-    """
-    text = " ".join((text or "").split())
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
-#: A pasted or dropped image lives as inline markdown in a note's own
-#: content (`![alt](url)`), never as an Attachment, only a sketch's drawing
-#: is stored that way. `thumb_by_entry` below only ever looks at Attachment
-#: rows, so a note like that got no thumbnail at all: a sketch's card showed
-#: its drawing and a pasted-image note's card showed nothing, which is the
-#: exact inconsistency reported ("make sketches render the same as images").
-#: Bounded, linear-scan character classes, no nested quantifiers, same
-#: ReDoS-avoidance shape as every other content-scanning regex in this app.
-_INLINE_IMAGE_URL = re.compile(r"!\[[^\]\n]{0,200}\]\(([^)\n\s]{1,500})\)")
-
-
-def _first_inline_image_url(content: str) -> str | None:
-    """The first image a note's *text* points at, if any, same URL shapes
-    the note editor itself already renders inline (`isRenderableUrl` in
-    notes-list.js: same-origin absolute paths or a plain `https://` link), so a
-    thumbnail never appears here for something the note itself wouldn't
-    have shown as a picture.
-    """
-    match = _INLINE_IMAGE_URL.search(content or "")
-    if not match:
-        return None
-    url = match.group(1)
-    if url.startswith("/") and not url.startswith("//"):
-        return url
-    if url.lower().startswith(("http://", "https://")):
-        return url
-    return None
-
-
-def _human_size(size: int) -> str:
-    if size < 1024:
-        return f"{size} B"
-    if size < 1024 * 1024:
-        return f"{size / 1024:.0f} KB"
-    return f"{size / (1024 * 1024):.1f} MB"
-
 
 
 
@@ -235,7 +102,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items = []
     for doc in rows:
-        words = cjk.word_count(doc.content)
+        words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)
         #: A code file is its lines and its type, as its Documents row says (L-documents-165).
         code = not studied and filetypes.is_code(doc.file_type)
@@ -247,7 +114,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
                 "id": doc.id,
                 "title": doc.title or "Untitled",
                 #: A quiz's card shows its questions, never the answers.
-                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else doc.content),
+                "preview": filetypes.code_preview(doc.content, PREVIEW_CHARS) if code else _clip(study_sets.questions(doc.content) if studied else docexport.without_comments(doc.content)),
                 "updated_at": doc.updated_at.isoformat(),
                 "detail": study_sets.detail(studied) if studied else _code_detail(doc) if code else f"{words:,} word{'' if words == 1 else 's'}",
                 "file_type": filetypes.normalise(doc.file_type),
@@ -345,9 +212,10 @@ def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
                 # filename, and the reason you kept it is the note.
                 "preview": own_text or _clip(entry.content),
                 "updated_at": attachment.created_at.isoformat(),
-                "detail": f"{_human_size(attachment.size)} · {kind_word}",
+                "detail": f"{library_found.human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
                 "entry_id": entry.id,
+                "note_title": display_title(entry.content),
                 "mime": attachment.mime,
                 "pinned": False,
             }
@@ -440,21 +308,53 @@ def _other_binned(session: Session) -> list[dict]:
                  "a reminder", len(reminder.text or ""))
         for reminder in reminders[:PER_KIND_LIMIT]
     )
-    #: A deleted OCR reading too (WORLD_CLASS_PLAN 28.4 row 2), restored to
-    #: the page or the file it was read from.
-    items.extend(
-        _bin_row("reading", reading, _reading_title(reading), _clip(reading.text or ""),
-                 "a reading", len(reading.text or ""))
-        for reading in reading_bin.binned(session)[:PER_KIND_LIMIT]
-    )
-    #: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept
-    #: until the bin is emptied.
-    items.extend(
-        _bin_row("recording", recording, recording.title or "Recording", "",
-                 "a recording", recording.size_bytes, recording.mime)
-        for recording in recordings.binned(session)[:PER_KIND_LIMIT]
-    )
+    held = kept_bin.kinds_held(session)
+    items.extend(_binned_read(session, held))
+    items.extend(_binned_kept(session, held))
+    items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
+
+
+def _binned_read(session: Session, held: set[str]) -> list[dict]:
+    """Deleted OCR readings, restored to the page or the file they were read from (WORLD_CLASS_PLAN 28.4 row 2), and
+    recordings, their audio kept until the bin is emptied (28.5 row 6)."""
+    readings = reading_bin.binned(session)[:PER_KIND_LIMIT] if "reading" in held else []
+    heard = recordings.binned(session)[:PER_KIND_LIMIT] if "recording" in held else []
+    return [
+        *(_bin_row("reading", r, _reading_title(r), _clip(r.text or ""), "a reading", len(r.text or "")) for r in readings),
+        *(_bin_row("recording", r, r.title or "Recording", "", "a recording", r.size_bytes, r.mime) for r in heard),
+    ]
+
+
+def _binned_kept(session: Session, held: set[str]) -> list[dict]:
+    """What a person keeps (L-general-3330); one behind a locked private space or lock shows its sealed name."""
+    marks, plans, people = (kept_bin.binned(session, kind)[:PER_KIND_LIMIT] if kind in held else [] for kind in ("bookmark", "goal", "contact"))
+    return [
+        *(_bin_row("bookmark", m, m.title or m.url, m.url if m.title else "", "a bookmark", len(m.note or "")) for m in marks),
+        *(_bin_row("goal", g, g.title, "", "a list" if g.kind == "list" else "a goal", 0) for g in plans),
+        *(_bin_row("contact", c, c.name, "", "a contact", 0) for c in people),
+    ]
+
+
+def _binned_file(held: file_bin.Held) -> dict:
+    """A deleted picture or file (L-general-4623); its id is its token in the bin."""
+    noun = "a picture" if held.picture else "a file"
+    return {
+        "kind": "archived",
+        "subtype": "picture" if held.picture else "file",
+        "source": held.kind,
+        "id": held.token,
+        "title": held.title,
+        "preview": "",
+        "updated_at": held.deleted_at.isoformat(),
+        "detail": f"{noun}, in the bin",
+        "size": held.size,
+        "entry_id": None,
+        "mime": held.mime,
+        "pinned": False,
+        "thumb_attachment_id": None,
+        "thumb_url": f"/media/binned/{held.token}" if held.picture else None,
+    }
 
 
 def _first_image_by_entry(session: Session, entry_ids: list[int]) -> dict[int, int]:
@@ -558,10 +458,10 @@ def _shelved(session: Session) -> list[dict]:
             "subtype": "document",
             "id": doc.id,
             "title": doc.title or "Untitled",
-            "preview": _clip(doc.content),
+            "preview": _clip(docexport.without_comments(doc.content)),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
-            "size": cjk.word_count(doc.content),
+            "size": cjk.prose_word_count(doc.content),
             "entry_id": None,
             "mime": None,
             "pinned": False,
@@ -591,9 +491,9 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
         "kind": _entry_kind(entry),
         "id": entry.id,
         "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
-        "preview": "" if private else _clip(preview_source, NOTE_PREVIEW_CHARS),
+        "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
-        "detail": category or "Uncategorised",
+        "detail": category or UNCATEGORISED,
         "size": len(text),
         "entry_id": entry.id,
         "mime": None,
@@ -717,6 +617,8 @@ _ACTION_WORDS = {
     "cleared": "Cleared the questions asked in",
     #: Undo of either: the mark no longer counts (INBOX 898).
     "remembered": "Brought back a question asked in",
+    #: Atlas showing the way round the app (routes_screen_acts.py): "Atlas showed a place in the app".
+    "ai_screen": "Atlas showed",
 }
 
 #: What the log's *nouns* are called, article included.
@@ -760,13 +662,18 @@ _ENTITY_WORDS = {
     "whiteboard_node": "a board item",
     "whiteboard_sketch": "a drawing on a board",
     "bookmark": "a bookmark",
+    "goal": "a goal",
+    "contact": "a contact",
     #: routes_recordings.py (Brief 80) logs created, binned, restored and transcribed.
     "recording": "a recording",
+    "media": "a Library file",
     "model": "a model",
     "data": "your notebook's data",
     "vault": "your private notes",
     "voice": "a recording",
     "embeddings": "the search index",
+    #: Atlas walking the app on screen (routes_screen_acts.py): each step is a place it opened.
+    "screen": "a place in the app",
 }
 
 
@@ -798,9 +705,9 @@ def _drafts(session: Session) -> list[dict]:
                 "id": entry.id,
                 "title": own_title
                 or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
-                "preview": "" if private else _clip(preview_source, NOTE_PREVIEW_CHARS),
+                "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
-                "detail": category or "Uncategorised",
+                "detail": category or UNCATEGORISED,
                 "size": len(text),
             }
         )
@@ -819,11 +726,11 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     ARCH-24, ARCH-05): it loaded whole rows, each `payload` a whole note, 200
     of them to print a verb; it ignored `q` (every other kind here honours
     it); and the audit log has no space, so "personal" listed what was done
-    in "work". A row about a note now follows that note's space, the way the
-    space hook narrows every other read; a row about anything else is the
-    notebook's and shows in every space.
+    in "work". A row about an item (a note, a document, a reminder) follows
+    that item's space, the way the space hook narrows every other read; a row
+    about anything else is the notebook's and shows in every space.
     """
-    rows = library_repo.activity(session, q, PER_KIND_LIMIT)
+    hidden_now = question_seal.hiding_among(session, rows := library_repo.activity(session, q, PER_KIND_LIMIT))
     items = []
     for row in rows:
         word = _ACTION_WORDS.get(row.action, row.action.capitalize())
@@ -833,13 +740,16 @@ def _activity(session: Session, q: str = "") -> list[dict]:
                 "kind": "activity",
                 "id": row.id,
                 "title": f"{word} {thing}",
-                "preview": _clip_plain(row.detail or "", ACTIVITY_DETAIL_CHARS),
+                "preview": _clip_plain(question_seal.shown(row.action, row.detail, hidden_now) or "", ACTIVITY_DETAIL_CHARS),
                 "updated_at": row.created_at.isoformat(),
                 "detail": thing,
                 # An event has no size. Its recency is the only ordering that
                 # means anything, and "biggest first" falls back to it.
                 "size": 0,
                 "entry_id": row.entity_id if row.entity_type == "entry" else None,
+                #: What the row is about, so a press can open it; nothing to open once it is gone.
+                "thing": row.entity_type,
+                "thing_id": None if row.action in ("deleted", "purged") else row.entity_id,
                 "mime": None,
                 "pinned": False,
             }
@@ -907,7 +817,7 @@ def _overview(session: Session, items: list[dict]) -> dict:
         "binned": kinds.get("archived", 0),
         "shelved": kinds.get("shelved", 0),
         "attachment_bytes": stored,
-        "attachment_size": _human_size(stored),
+        "attachment_size": library_found.human_size(stored),
         "words": sum(
             item["size"] for item in items if item["kind"] == "document"
         ),
@@ -918,19 +828,20 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    diagrams = documents_repo.count(session, DIAGRAM_FILE_TYPE)
+    notes, chats, by_type = library_repo.totals(session)
+    diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
-        "note": library_repo.live_note_count(session),
-        "document": documents_repo.count(session) - diagrams - study_sets.count(session),
+        "note": notes,
+        "document": sum(by_type.values()) - diagrams - study_sets.count(session),
         "diagram": diagrams,
-        "chat": library_repo.chat_count(session),
+        "chat": chats,
     }
 
 
 @router.get("/library")
 def library(
     session: Session = Depends(get_session),
-    q: str = Query("", max_length=200),
+    q: bounds.SearchWords = Query(""),
 ) -> dict:
     """Everything you made, newest first within each kind.
 
@@ -954,9 +865,11 @@ def library(
         + _documents(session, q)
         + _chats(session, q)
         + _images(files, q, found)
+        + library_found.uploads(session, q, found)
         + library_found.pictures(session, q, found, files)
-        + library_found.recordings(session, found)
-        + library_found.links(session, found)
+        + library_found.recordings(session, q, found)
+        + library_found.links(session, q, found)
+        + library_found.contacts(session, q)
         + [tag for tag in _tags(session) if not q or q.casefold() in str(tag["title"]).casefold()]
         + _archive(session)
         + _shelved(session)

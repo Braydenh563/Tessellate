@@ -9,10 +9,10 @@
 (() => {
   const CAPTURE_COLOURS = ["red", "orange", "amber", "green", "teal", "blue", "violet", "pink"];
 
-  //: The reminder setter's own quick-set times (`presetDate`, shell-reminders.js).
+  //: The reminder setter's own quick-set times (`presetDate`, shell-reminders.js), which names the ones with none here.
   const CAPTURE_REMINDERS = [
     ["30m", "In 30 min", "soon"], ["1h", "In 1 hour", "soon"], ["3h", "In 3 hours", "soon"],
-    ["tonight", "Tonight 7pm", "day"], ["tomorrow", "Tomorrow 9am", "day"], ["tomorrowpm", "Tomorrow 2pm", "day"],
+    ["tonight", "", "day"], ["tomorrow", "", "day"], ["tomorrowpm", "", "day"],
     ["weekend", "This weekend", "later"], ["nextweek", "Next week", "later"],
   ];
 
@@ -46,17 +46,35 @@
       }),
     );
     paintCaptureBell();
+    paintCaptureCategory();
     captureCard.settle();
+  }
+
+  //: Where the note is filed (L-ui-modernisation-3250): the card had no way to say, so a quick line was always unfiled.
+  function paintCaptureCategory() {
+    let filing = captureCardField("category");
+    if (!filing) {
+      filing = captureCardEl("select", "capture-card-category", { "aria-label": "Category", "data-cc": "category" });
+      filing.addEventListener("change", () => {
+        captureCard.category = filing.value;
+        keepCaptureDraft();
+      });
+      captureCardField("tags").after(filing);
+    }
+    fillCategoryOptions(filing);
+    filing.lastElementChild.remove(); // "+ New category…" asks in a dialog of its own; the sidebar makes one
+    filing.prepend(new Option("Category", ""));
+    filing.value = captureCard.category;
   }
 
   function captureBell() {
     const items = CAPTURE_REMINDERS.map(([key, label, group]) => ({
-      label: `ph:clock ${label}`,
+      label: `ph:clock ${label || presetDate.label(key)}`,
       group,
       run: () => setCaptureReminder(presetDate(key)),
     }));
     items.push({ label: "ph:bell-slash No reminder", group: "none", run: () => setCaptureReminder(null) });
-    const wrap = labelledMenu("ph:bell", items, "Remind me about this note", "ghost small icon-only capture-card-bell-btn");
+    const wrap = labelledMenu("ph:alarm", items, "Remind me about this note", "ghost small icon-only capture-card-bell-btn");
     const readout = document.createElement("span");
     readout.className = "muted text-sm capture-card-due";
     readout.dataset.cc = "due";
@@ -76,7 +94,7 @@
     if (!due || !button) return;
     const said = captureCard.due ? `Reminder ${relativeWhen(captureCard.due)}` : "";
     due.textContent = said;
-    setLabel(button, captureCard.due ? "ph:bell-ringing" : "ph:bell");
+    setLabel(button, captureCard.due ? "ph:bell-ringing" : "ph:alarm");
     button.setAttribute("aria-label", said ? `Remind me about this note. ${said}` : "Remind me about this note");
   }
 
@@ -140,14 +158,14 @@
   }
 
   //: Draw: the app's sketch pad in its overlay, saving into this card instead of
-  //: filing a note of its own.
+  //: filing a note of its own (sketch-host.js puts these over the app's host).
   function captureSketchHost() {
     captureCard.sketchHost ||= {
-      ...sketchHost(),
       title: "Draw for this note",
       saveLabel: "Add to note",
       saveTitle: "Add this drawing to the note",
       captionHint: "Caption (optional)",
+      more: [],
       save: addCaptureSketch,
     };
     return captureCard.sketchHost;

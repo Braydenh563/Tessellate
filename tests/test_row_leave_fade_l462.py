@@ -5,6 +5,7 @@ first render does not fade; the lists redraw whole").
 The added half is ledger 1538 (`rowEnterIds`, `.row-enter`). The removed half:
 measured 2026-11-13 at 1440, a note moved to the bin from the Notes list ran a
 240ms opacity fade (`--ui-slow`) and then the list redrew from 18 rows to 17.
+Since the 2026-12-21 motion pass an exit is `uiTiming("exit")` (120ms, ease-in).
 """
 
 from tests._app_js import frontend_text
@@ -15,8 +16,8 @@ def test_a_binned_row_fades_out_before_the_redraw():
     body = js[js.index("async function binNoteWithUndo(entry)") :]
     body = body[: body.index("\n}\n")]
     fade = body.index("leaving.animate([{ opacity: 1 }, { opacity: 0 }]")
-    assert 'getPropertyValue("--ui-slow")' in body
-    assert fade < body.index("await faded;") < body.index("await refreshEntries([entry.id]);")
+    assert 'uiTiming("exit")' in body
+    assert fade < body.index("await faded;") < body.rindex("await refreshEntries([entry.id]);")
 
 
 def test_an_arriving_row_still_fades_in():

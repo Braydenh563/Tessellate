@@ -25,9 +25,13 @@ function placeGraphPopup() {
   //: app's own 600px one, spelled the same way as in the stylesheet.
   if (window.matchMedia("(max-width: 599.98px)").matches) {
     popup.classList.add("graph-popup-sheet");
-    // Three quarters of the map: enough to read the note, and the map it
-    // came from stays visible above it so the sheet has an origin.
-    popup.style.maxHeight = `${Math.max(160, Math.round(room * 0.75))}px`;
+    // A peek (45% of the map) until the grow button opens it to three quarters (L-graph-1810: 55 to 61% of the screen on open).
+    const grow = $("graph-popup-grow"), full = graphLate.sheetFull;
+    grow.setAttribute("aria-expanded", String(full));
+    grow.title = full ? "Show less" : "Show more";
+    grow.setAttribute("aria-label", grow.title);
+    grow.firstElementChild.className = `ph ph-caret-${full ? "down" : "up"}`;
+    popup.style.maxHeight = `${Math.max(160, Math.round(room * (full ? 0.75 : 0.45)))}px`;
     popup.style.left = "0px";
     const sheet = popup.getBoundingClientRect();
     popup.style.top = `${Math.max(0, Math.round(room - sheet.height))}px`;
@@ -36,7 +40,8 @@ function placeGraphPopup() {
   popup.classList.remove("graph-popup-sheet");
   // Never taller than the room it has, beyond that its body scrolls inside
   // it and the action dock stays pinned at its foot (the CSS's sticky row).
-  popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged)}px`;
+  const body = popup.querySelector(".graph-popup-body");
+  popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged, popup.offsetHeight + body.scrollHeight - body.clientHeight)}px`;
   //: Its own size, not its growing box (`ui-grow`): see placeGraphNewNote.
   const size = { width: popup.offsetWidth, height: popup.offsetHeight };
   const maxLeft = Math.max(8, box.width - size.width - 8);
@@ -98,6 +103,22 @@ function graphPopupFollowSpot(box, room, size, floor = 0) {
     .map((el) => el.getBoundingClientRect()).filter((q) => q.width > 0 && q.height > 0)
     .map((q) => ({ l: q.left - box.left, t: q.top - box.top, r: q.right - box.left, b: q.bottom - box.top }));
   const free = (x, y) => chrome.every((q) => x + w <= q.l || x >= q.r || y + h <= q.t || y >= q.b);
+  //: A layout that stands its notes in rows with their names (Timeline, Arc, Subway): the card takes the
+  //: side that covers the fewest of them, so a row's last notes stay in sight (owner, 2026-12-22).
+  if (s.tree?.rowNames) {
+    const ox = c.left - box.left + t.x, oy = c.top - box.top + t.y;
+    const hides = (x, y) => {
+      const l = (x - ox) / t.k, tp = (y - oy) / t.k, rt = (x + w - ox) / t.k, b = (y + h - oy) / t.k;
+      const under = (q) => q.right > l && q.left < rt && q.bottom > tp && q.top < b;
+      return s.nodes.filter((n) => n.x > l && n.x < rt && n.y > tp && n.y < b).length + (s.labelBoxes || []).filter(under).length;
+    };
+    const cost = new Map(tries.map((at) => {
+      const x = clampX(at[0]), y = clampY(at[1]);
+      return [at, hides(x, y) + (clear(x, y) ? 0 : 1e6) + (free(x, y) ? 0 : 1e3)];
+    }));
+    tries.sort((a, b) => cost.get(a) - cost.get(b));
+    return { left: clampX(tries[0][0]), top: clampY(tries[0][1]) };
+  }
   let best = null;
   let clearOnly = null;
   for (const [x, y] of tries) {
@@ -115,6 +136,7 @@ function graphPopupFollowSpot(box, room, size, floor = 0) {
 //: their own clicks. Once moved it stays put, inside the map, until closed.
 function graphPopupDragStart(ev) {
   const popup = $("graph-popup");
+  graphLate.popupTravelled = false;
   if (ev.button > 0 || ev.target.closest("button, input, textarea, a")) return;
   if (popup.classList.contains("graph-popup-sheet")) return;
   const at = popup.getBoundingClientRect();
@@ -132,6 +154,7 @@ function graphPopupDragMove(ev) {
   const size = popup.getBoundingClientRect();
   const left = Math.min(Math.max(ev.clientX - d.dx - box.left, 0), Math.max(0, box.width - size.width));
   const top = Math.min(Math.max(ev.clientY - d.dy - box.top, floor), Math.max(floor, room - size.height));
+  graphLate.popupTravelled = true;
   graphLate.popupDragged = true;
   popup.classList.remove("graph-popup-away");
   popup.style.left = `${Math.round(left)}px`;
@@ -157,21 +180,17 @@ function graphPopupDragEnd(ev) {
 
 //: The facts about a note, as **one muted line**.
 //:
-//: This was five chips (category, date, links, views, confidence) plus up to
-//: six tag chips, every one of them the same weight, so the panel opened with
-//: eleven equal marks above the note it was about, and the provenance ones
-//: (confidence, views) shouted as loudly as the category. Reported with a
-//: screenshot, INBOX 59.
+//: This was five chips plus up to six tag chips, every one the same weight,
+//: so the panel opened with eleven equal marks above the note it was about.
+//: Reported with a screenshot, INBOX 59.
 //:
 //: Category and confidence moved into the header where identity belongs; the
-//: tags were already in the tags field two rows down, spelled a second way.
-//: What is left is the three facts that are genuinely the same rank: when it
-//: was made, how connected it is, how often it has been read. A `·`-joined
-//: muted line says "the same kind of small fact" in a way five bordered chips
-//: cannot.
+//: tags were already in the tags field, spelled a second way. What is left is
+//: facts of one rank, joined by `·` on that same line of the head.
 //: A note (or a document's node) found and framed on the map: the half of
 //: `showNoteInGraph` (note-cards.js) that runs once the bundle is here.
 async function graphShowNote(id, { document: isDocument = false, maps = false } = {}) {
+  window.graphPeople?.set(false);
   if (isDocument || maps) {
     const box = isDocument ? $("graph-documents") : $("graph-maps");
     if (box && !box.checked) {
@@ -198,14 +217,17 @@ async function graphShowNote(id, { document: isDocument = false, maps = false } 
 }
 
 //: **A note's topic, in its panel** (the owner, 2026-10-10: "I still cant
-//: edit topics in the graph or anywhere else"). The chip opens the topic on
-//: the map; the pencil renames it in place (`gcRenameTopicInline`). Read from
-//: the map's own topics under the Topic colour rule, else asked for
+//: edit topics in the graph or anywhere else"). One quiet row under the tags:
+//: the name opens the topic on the map; the pencil renames it in place
+//: (`gcRenameTopicInline`). A topic named for one of the note's tags has no
+//: row: the same word stood twice, one line apart (owner, 2026-12-22). Read
+//: from the map's own topics under the Topic colour rule, else asked for
 //: (`/graph/topics/of`, which a rename keeps current).
 async function renderGraphPopupTopic(entry) {
   const box = $("graph-popup-topic");
   if (!box) return;
-  box.classList.add("hidden");
+  const show = (on) => [box, box.previousElementSibling].forEach((el) => el.classList.toggle("hidden", !on));
+  show(false);
   box.replaceChildren();
   let topic = null;
   const mapped = graphStructure?.topics && graphStructure.topic_of?.[String(entry.id)];
@@ -216,13 +238,16 @@ async function renderGraphPopupTopic(entry) {
     topic = row?.topics?.[String(entry.id)] || null;
   }
   if (!topic || graphPopupId !== entry.id) return;
-  const mark = chip(`ph:circles-three ${topic.name}`, "topic", () => showTopicInGraph(entry.id));
+  //: "personal" beside the word Topic, never "#personal" (L-graph-1812): a topic named for a tag read as a second tag.
+  const name = String(topic.name).replace(/^#/, "");
+  if (topicRepeatsTag(topic.name, entry.tags)) return;
+  const mark = chip(name, "refs", () => showTopicInGraph(entry.id));
   mark.title = `In the topic ${topic.name}, ${nounCount(topic.size, "note")}. Show it on the map`;
   //: `members=1` above: a rename is stored by the topic's notes.
   const rename = smallButton("ph:pencil-simple", "Rename the topic", () => gcRenameTopicInline(topic, mark, rename));
   rename.classList.add("icon-only");
   box.append(mark, rename);
-  box.classList.remove("hidden");
+  show(true);
 }
 
 //: The map's topic for a note, the Topic colour rule switched on to find it
@@ -260,56 +285,35 @@ async function showTopicInGraph(entryId, onGraph = false) {
   if (members.length) fitGraphToView(gcTab.svg, gcTab.zoom, members, gcTab.dims.w, gcTab.dims.h);
 }
 
-//: **A note's properties, in its panel** (the owner, 2026-10-10: "is it
-//: possible to add and customise the metadata a little more??"). The
-//: `---` fields the card shows, each value a press that lights the notes on
-//: the map sharing it (`/entries/query`, the Notes filter's own question), and
-//: Properties to add or change them (the note's ⋯ has the same sheet).
+//: **What is known about the note, as the note shows it** (owner, 2026-12-22:
+//: a filled badge, a bordered box and a loose button, three heights on two
+//: rows). One label column and one value column: the tags (the edit form's own
+//: chips, `tagChipsField`), the topic, then the `---` fields the note's card
+//: draws (`notePropRows`), each value a press that lights the notes on the map
+//: sharing it (`/entries/query`, the Notes filter's own question). Add property
+//: is the last row and opens the sheet that adds and changes them.
 function renderGraphPopupProps(entry) {
-  const box = $("graph-popup-props");
-  if (!box) return;
-  const table = document.createElement("dl");
-  table.className = "note-props";
-  for (const [key, values] of Object.entries(entry.properties || {}).slice(0, 8)) {
-    const dt = document.createElement("dt");
-    dt.textContent = key;
-    const dd = document.createElement("dd");
-    for (const value of (values || []).filter(Boolean)) {
-      const shown = String(value).replace(/^\[\[|\]\]$/g, "");
-      const light = chip(shown, "refs", async () => {
-        const row = await apiJson(`/entries/query?q=${encodeURIComponent(propQuery(key, shown))}`, { silent: true }).catch(() => null);
-        if (!row) return;
-        graphHighlightIds = new Set(row.ids || []);
-        applyGraphHighlight();
-        toast(`${nounCount(graphHighlightIds.size, "note")} with ${key} ${shown}, lit on the map.`, "info");
-      });
-      light.title = `Light the notes whose ${key} is ${shown}`;
-      dd.append(light, " ");
-    }
-    if (!dd.firstChild) dd.textContent = "–";
-    table.append(dt, dd);
-  }
-  //: **A section, not a stray button** (INBOX 1300 C27, the owner: "the ui
-  //: structure and formatting and placement of this properties button ...
-  //: needs to be fixed"). It was a lone ghost "Properties" between the topic
-  //: chip and the text field, 0px off the field and its icon past the text
-  //: edge, so it read as the text's heading. Now a small-caps head with the
-  //: count, its one action at the row's end (Add when there are none, Edit
-  //: when there are), then the table.
-  const count = table.childElementCount / 2;
-  const head = document.createElement("div");
-  head.className = "graph-popup-props-head";
-  const label = document.createElement("span");
-  label.className = "graph-popup-props-label";
-  label.textContent = count ? `Properties · ${count}` : "Properties";
-  const edit = smallButton(
-    count ? "ph:pencil-simple Edit" : "ph:plus Add",
-    "Add or change this note's properties (status, due, a type's fields), kept in its text",
-    () => openNotePropertiesSheet(entry)
-  );
-  edit.setAttribute("aria-label", count ? "Edit this note's properties" : "Add properties to this note");
-  head.append(label, edit);
-  box.replaceChildren(head, ...(count ? [table] : []));
+  const table = $("graph-popup-props");
+  const store = $("graph-popup-tags");
+  //: A changed tag waits for Save like a changed word: `input` tells the gate (`syncGraphPopupSave`).
+  const tags = tagChipsField(store, {
+    plus: true,
+    changed: () => store.dispatchEvent(new Event("input", { bubbles: true })),
+    done: () => graphPopupIsDirty() && saveGraphPopup(),
+    open: async (tag) => {
+      if (await closeGraphPopup()) filterNotesByTag(tag);
+    },
+  });
+  $("graph-popup-tagrow").replaceChildren(tags.field);
+  for (const row of [...table.children].slice(4)) row.remove(); // the four that stay: Tags and Topic
+  notePropRows(table, Object.entries(entry.properties || {}), async (key, shown) => {
+    const row = await apiJson(`/entries/query?q=${encodeURIComponent(propQuery(key, shown))}`, { silent: true }).catch(() => null);
+    if (!row) return;
+    graphHighlightIds = new Set(row.ids || []);
+    applyGraphHighlight();
+    toast(`${nounCount(graphHighlightIds.size, "note")} with ${key} ${shown}, lit on the map.`, "info");
+  }, "Light");
+  $("graph-popup-addprop").onclick = () => openNotePropertiesSheet(entry);
 }
 
 function renderGraphPopupInfo(entry) {
@@ -335,7 +339,7 @@ function renderGraphPopupInfo(entry) {
   //: toolbar's star now carries the state, so this line only says it for the
   //: reader who is scanning the text rather than the icons.
   if (entry.pinned) parts.push("Favourite");
-  box.textContent = parts.join(" · ");
+  box.textContent = parts.map((part) => part.replace(/ /g, "\u00a0")).join(" · "); // a fact never breaks in two
 }
 
 // Everything you can do to this note from the map, as one toolbar row.
@@ -386,7 +390,7 @@ function graphLinkEnd(entry) {
 }
 
 //: **Suggested links by meaning** (the editor's "Similar notes" chips): the nearest notes not
-//: yet linked on this map, a chip each, under the action row until it is drawn again.
+//: yet linked on this map, a chip each, at the end of the card's body until it is drawn again.
 async function graphSuggestLinks(entry) {
   const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null); // a failed read is not "none similar"
   if (!related) return void toast(voiceLine("failed", "load the similar notes"), true, { action: ["Try again", () => graphSuggestLinks(entry)] });
@@ -397,15 +401,19 @@ async function graphSuggestLinks(entry) {
     return;
   }
   await ensureModule("notePanels");
-  const actions = $("graph-popup-actions");
-  actions.parentElement.querySelector(".graph-popup-suggest")?.remove();
+  const body = document.querySelector("#graph-popup .graph-popup-body");
+  body.querySelector(".graph-popup-suggest")?.remove();
   const strip = document.createElement("div");
   strip.className = "entry-links graph-popup-suggest";
   strip.setAttribute("aria-label", "Suggested links");
-  const again = () => loadEntries().catch(() => {}).then(() => renderGraph());
-  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
-  actions.after(strip);
+  const again = (id) => refreshEntries([entry.id, id]).catch(() => {}).then(() => renderGraph());
+  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, () => again(other.id)));
+  body.append(strip);
+  strip.scrollIntoView({ block: "nearest" });
 }
+
+//: The kinds of act on a note, in the order its menus list them: read it, link it, place it, keep it, the bin last.
+const GRAPH_ACTION_GROUPS = ["read", "link", "map", "keep"];
 
 function graphPopupActionList(entry) {
   const tracingFrom = Boolean(traceFromNode);
@@ -413,7 +421,7 @@ function graphPopupActionList(entry) {
     {
       key: "open",
       group: "read",
-      icon: "note-pencil",
+      icon: "note",
       word: "Open",
       title: "Open this note in the Notes tab",
       primary: true,
@@ -428,21 +436,18 @@ function graphPopupActionList(entry) {
       group: "read",
       icon: "approximate-equals",
       word: "Similar notes",
-      title: "Highlight notes that mean something similar",
+      title: "Highlight similar notes", description: "Highlight notes that mean something similar",
       run: () => graphPopupRuns.similar(entry),
     },
-    // Two clicks, the same shape as Link: this note becomes one end of the
-    // trace, and the next one you pick becomes the other. The tooltip says
-    // which end it will be, because a button that does two different things
-    // without saying which is a button you have to try to understand.
+    // Two clicks, as Link is: this note is one end of the trace, the next one picked the other; the tooltip says which.
     {
       key: "trace",
       group: "read",
       icon: "path",
       word: tracingFrom ? "Trace to here" : "Trace from here",
       title: tracingFrom
-        ? "Trace to here: find how this note connects to the one you started from"
-        : "Trace from here: start tracing a path from this note",
+        ? "Trace to here: find the connection"
+        : "Trace from here: start a path",
       run: async () => {
         if (!(await closeGraphPopup())) return;
         setTraceEnd(tracingFrom ? "to" : "from", entry.id);
@@ -451,7 +456,7 @@ function graphPopupActionList(entry) {
     },
     {
       key: "grow",
-      group: "shape",
+      group: "link",
       icon: "plant",
       word: "Grow a linked note",
       title: "Grow: add a new note linked to this one",
@@ -461,13 +466,13 @@ function graphPopupActionList(entry) {
   if (graphFocusModeId !== entry.id) {
     list.push({
       key: "focus",
-      group: "shape",
+      group: "map",
       icon: "target",
       word: "Focus on this note",
       short: "Focus",
-      title: "Focus: show only this note and its neighbours",
+      title: "Focus: this note and its neighbours", description: "Focus: show only this note and its neighbours",
       run: async () => {
-        if (!(await closeGraphPopup())) return;
+        if (!(await closeGraphPopup(true))) return; //: The keyboard goes to the map, where Esc leaves Focus (L-graph-104).
         graphFocusModeId = (graphFocusNamed = { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) }).id;
         recordTabVisit("graph", `focus:${entry.id}`);
         graphSyncFocusChip();
@@ -483,11 +488,11 @@ function graphPopupActionList(entry) {
     const pinned = mapNode.fx != null;
     list.push({
       key: "pin",
-      group: "shape",
+      group: "map",
       icon: pinned ? "push-pin-slash" : "push-pin",
       word: pinned ? "Unpin" : "Pin in place",
       short: pinned ? "Unpin" : "Pin",
-      title: pinned ? "Let this note move with the map again" : "Hold this note where it is (double-click a dot does the same)",
+      title: pinned ? "Let this note move with the map again" : "Hold this note (double-click works too)",
       pressed: pinned,
       run: () => {
         gcTogglePin(mapNode);
@@ -498,43 +503,46 @@ function graphPopupActionList(entry) {
   list.push(
     {
       key: "link",
-      group: "shape",
+      group: "link",
       icon: "link",
-      word: "Link",
+      word: "Link on the map",
+      short: "Link",
       title: "Link: start linking this note to another",
       run: async () => {
         if (!(await closeGraphPopup())) return;
+        //: Waiting for a press on the map, as the Guide's "Start a link" does: with no source set it opened the
+        //: note picker over the map it had just asked to be pressed.
+        linkSource = "pick";
         beginOrCompleteLink(entry);
-        toast("Now click another note on the map to link them.");
       },
     },
     //: The editor's two link ways a map lacked: pick the other note by name, and suggestions
     //: by meaning. Both end in the same how-are-they-connected dialog as a drag.
     {
       key: "linkto",
-      group: "shape",
+      group: "link",
       icon: "link-simple",
       word: "Link to…",
-      title: "Link to a note you choose from your notes, and say how they connect",
+      title: "Link to a note you choose", description: "Link to a note you choose from your notes, and say how they connect",
       run: () => graphPopupRuns.linkto(entry),
     },
     {
       key: "suggest",
-      group: "shape",
+      group: "link",
       icon: "sparkle",
       word: "Suggest links",
-      title: "Suggest notes that mean something similar, to link in one click",
+      title: "Suggest similar notes to link", description: "Suggest notes that mean something similar, to link in one click",
       run: () => graphSuggestLinks(entry),
     },
     {
       key: "remind",
-      group: "shape",
+      group: "keep",
       icon: "alarm",
       word: "Remind me",
       title: "Remind me about this note",
       run: async () => {
         if (!(await closeGraphPopup())) return;
-        switchTab("reminders");
+        await switchTab("reminders"); revealReminderMore();
         $("reminder-text").value = `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
@@ -567,7 +575,7 @@ function graphPopupActionList(entry) {
       group: "read",
       icon: "text-aa",
       word: on ? "Hide picture captions" : "Show picture captions",
-      title: "Draw a saved picture's caption as one line under it, on boards, maps, graph popups and note cards",
+      title: "Draw the caption under the picture", description: "Draw a saved picture's caption as one line under it, on boards, maps, graph popups and note cards",
       run: () => {
         prefs.set("wb-show-captions", on ? "0" : "1");
         if (typeof imageLayout === "function") imageLayout.paintCaptions();
@@ -575,7 +583,7 @@ function graphPopupActionList(entry) {
       },
     });
   }
-  return list;
+  return GRAPH_ACTION_GROUPS.flatMap((group) => list.filter((a) => a.group === group));
 }
 
 function renderGraphPopupActions(entry) {
@@ -603,6 +611,7 @@ function renderGraphPopupActions(entry) {
     if (!a) continue;
     const b = smallButton(`ph:${a.icon} ${a.short || a.word}`, a.title, (event) => a.run(event), !a.primary);
     b.dataset.action = a.key;
+    if (a.description) b.setAttribute("aria-description", a.description);
     if (a.primary) b.classList.add("graph-popup-tool-primary");
     if (a.pressed != null) b.setAttribute("aria-pressed", String(a.pressed));
     row.appendChild(b);
@@ -613,6 +622,7 @@ function renderGraphPopupActions(entry) {
       rest.map((a) => ({
         label: `ph:${a.icon} ${a.word}`,
         title: a.title,
+        description: a.description,
         run: () => a.run(null),
         danger: a.danger,
         group: a.group,
@@ -623,8 +633,7 @@ function renderGraphPopupActions(entry) {
   box.appendChild(row);
 }
 
-//: A rotation or a window resize can cross the compact line with a panel
-//: open; redraw the row so it is never the wrong shape for the width.
+//: A rotation or a resize can cross the compact line with a panel open: redraw the row for the width.
 try {
   window.matchMedia(GRAPH_POPUP_COMPACT).addEventListener("change", () => {
     const open = graphPopupId !== null && !$("graph-popup").classList.contains("hidden");
@@ -637,14 +646,15 @@ try {
 //: The keyboard stays on the map: Esc, or Close from inside the popup, used to leave focus on <body> (audit 1029 G19).
 async function closeGraphPopup(returnFocus = false) {
   if (!(await graphPopupMayLeave())) return false;
-  const held = returnFocus || $("graph-popup").contains(document.activeElement);
+  const held = returnFocus || $("graph-popup").contains(document.activeElement), shown = graphPopupId;
   graphPopupId = null;
   graphLate.popupDragged = false;
+  graphLate.sheetFull = false;
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   $("graph-popup").classList.add("hidden");
   $("graph-popup").classList.remove("graph-popup-away");
-  //: A popup opened from the keyboard hands the keyboard back to its note (L-graph-40):
-  //: cleared first, the map's focus handler fell back to the first note in the payload.
+  //: The keyboard goes back to the popup's note (L-graph-40): cleared first, the map's focus handler took the first note in the payload.
+  graphKeyboardId ??= shown; //: opened with the pointer: the note it was showing
   const resume = graphKeyboardId;
   clearGraphKeyboardFocus();
   if (held && resume !== null) graphKeyboardId = resume;
@@ -677,7 +687,7 @@ function clearGraphKeyboardFocus() {
 //: `openGraphPopup` (another note) both ask here first.
 function graphPopupIsDirty() {
   if (graphPopupId === null || $("graph-popup").classList.contains("hidden")) return false;
-  if (graphPopupClean.content === "Loading…") return false;
+  if (graphPopupClean.loading) return false;
   return (
     $("graph-popup-content").value !== graphPopupClean.content || $("graph-popup-tags").value !== graphPopupClean.tags
   );
@@ -712,7 +722,7 @@ async function saveGraphPopup() {
     .map((t) => t.trim())
     .filter(Boolean);
   status.classList.remove("error");
-  status.textContent = "Saving…";
+  setLabel(status, "ph:spin Saving…");
   try {
     const wasTags = String(was.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
     //: **A save over a newer save asks first** (L-graph-33, deep audit
@@ -756,7 +766,7 @@ async function saveGraphPopup() {
       graphPopupClean = { content, tags: tagsText, hash: saved.content_hash };
       syncGraphPopupSave();
     }
-    await loadEntries().catch(() => {});
+    await refreshEntries([id]).catch(() => {});
     renderGraph(); // content/tags may change what the map shows
     setTimeout(() => {
       if (graphPopupId === id) closeGraphPopup();
@@ -780,9 +790,7 @@ async function openGraphNewNote(event, linkFrom = null) {
   $("graph-new-status").textContent = "";
   $("graph-new-status").classList.remove("error");
   setLabel($("graph-new-title"), linkFrom ? "ph:plus Connected note" : "ph:plus New note");
-  $("graph-new-hint").textContent = linkFrom
-    ? "This note will be linked to the one you grew it from."
-    : "It joins the map as soon as you add it.";
+  $("graph-new-hint").classList.toggle("hidden", !linkFrom);
   popup.classList.remove("hidden");
   //: The lock is Capture's (quick-note.js): each opening starts as Settings' "New notes start private" says.
   ensureModule("quickNote").then(() => createNoteSafely.lock.sync($("graph-new-private")));

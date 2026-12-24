@@ -76,21 +76,6 @@ RELOCATED_PHRASES: dict[str, tuple[str, ...]] = {
     "Reminders & Follow-Ups": ("follow-up reminder", "follow-up task", "follow-up date"),
 }
 
-#: The facets file's `Check Back` action: the specification's own name for it
-#: (the value's first item) and the phrases it gives it besides the file's.
-_FACET_RENAMED = {"Check Back": ("Follow Up", ("follow up", "follow-up"))}
-
-
-def facet_actions() -> dict[str, list[str]]:
-    """The facets specification's actions with their phrases, as the pack
-    gave them (nothing in the app matches on these yet)."""
-    out: dict[str, list[str]] = {}
-    for name, phrases in _read("memorymap_facets.json")["actions"].items():
-        label, lead = _FACET_RENAMED.get(name, (name, ()))
-        out[label] = [*lead, *phrases]
-    return out
-
-
 @lru_cache(maxsize=1)
 def _data() -> dict:
     """The pack, with Tessellate's reviewed everyday vocabulary merged into its
@@ -525,6 +510,23 @@ def _context_index() -> tuple[tuple[str, re.Pattern, str, tuple[re.Pattern, ...]
     )
 
 
+#: "250 a night", "180 dollars per night": the price of a stay (L-general-870).
+_A_NIGHT = re.compile(r"\b\d+(?:\.\d{2})?\s?(?:dollars\s)?(?:a|per)\snight\b")
+
+
+def _priced_stay(sentence: str, out: dict[str, list[str]]) -> None:
+    """A price a night is a stay: Travel gains it, and the "budget" beside it is that price, not Finance."""
+    if not _A_NIGHT.search(sentence):
+        return
+    if "a night" not in out.get("Travel", ()):
+        out.setdefault("Travel", []).append("a night")
+    if re.search(r"\bbudget\b", sentence):
+        for topic in [t for t, phrases in out.items() if "budget" in phrases]:
+            out[topic] = [p for p in out[topic] if p != "budget"]
+            if not out[topic]:
+                del out[topic]
+
+
 def in_context(text: str, hits: dict[str, list[str]]) -> dict[str, list[str]]:
     """`hits` with the pack's word-sense rules applied, one sentence at a time (L663): a sense
     the sentence's words argue against ("bank" beside "river") loses the phrase, a sense they
@@ -532,6 +534,7 @@ def in_context(text: str, hits: dict[str, list[str]]) -> dict[str, list[str]]:
     speak, both senses stay (the rule's `abstain_or_retain_alternatives`)."""
     out = {topic: list(phrases) for topic, phrases in hits.items()}
     for sentence in re.split(r"[.!?\n]+", normalize_text(text or "").casefold()):
+        _priced_stay(sentence, out)
         for said, pattern, topic, pro, con in _context_index():
             if not pattern.search(sentence):
                 continue
@@ -562,48 +565,6 @@ def merge_taxonomy(existing: dict, extra: dict) -> dict:
             raise TypeError("taxonomy must map string labels to term lists")
         cleaned = [_normalize_term(t) for t in terms]
         result[category] = list(dict.fromkeys(result.get(category, []) + [t for t in cleaned if t]))
-    return result
-
-
-def build_alias_index(reviewed_entries: list[dict]) -> dict[str, list[str]]:
-    """A collision-preserving alias index, not entity disambiguation."""
-    result: dict[str, set[str]] = defaultdict(set)
-    for entry in reviewed_entries:
-        if entry.get("status") != "accepted" or not entry.get("reviewed", False):
-            continue
-        entity_id = entry.get("entity_id")
-        if not isinstance(entity_id, str) or not entity_id.strip():
-            raise ValueError("accepted entity needs entity_id")
-        aliases = entry.get("aliases", [])
-        if not isinstance(aliases, list):
-            raise TypeError("aliases must be a list")
-        for alias in aliases:
-            key = _normalize_term(alias)
-            if key:
-                result[key].add(entity_id)
-    return {key: sorted(ids) for key, ids in result.items()}
-
-
-def merge_reviewed_topic_terms(existing: dict, reviewed_entries: list[dict]) -> dict:
-    """Add only accepted, unconditional aliases to known labels; a term that
-    needs context stays out of the flat map."""
-    result = deepcopy(existing)
-    for entry in reviewed_entries:
-        if entry.get("status") != "accepted" or not entry.get("reviewed", False):
-            continue
-        if entry.get("requires_context", True):
-            continue
-        term = _normalize_term(entry.get("term"))
-        if not term:
-            raise ValueError("term must not be empty")
-        categories = entry.get("categories", [])
-        if not isinstance(categories, list) or any(not isinstance(c, str) for c in categories):
-            raise TypeError("categories must be a list of strings")
-        for category in categories:
-            if category not in result:
-                raise ValueError(f"unknown topic: {category}")
-        for category in categories:
-            result[category] = list(dict.fromkeys(result[category] + [term]))
     return result
 
 
@@ -695,7 +656,8 @@ def _pack_weights(text: str, hits: dict[str, list[str]] | None = None) -> dict[s
     weights: dict[str, float] = {}
     for topic, phrases in (topic_hits(text) if hits is None else hits).items():
         for phrase in phrases:
-            owners = [t for t in index[phrase] if t not in purposes] or [topic]
+            # A sense a word-sense rule added (`in_context`) is not in the pack's index: its owner is the rule's topic.
+            owners = [t for t in index.get(phrase, ()) if t not in purposes] or [topic]
             weights[topic] = weights.get(topic, 0.0) + (0.5 if phrase in weak else 2.0) / len(owners)
     return weights
 
@@ -729,7 +691,7 @@ def _fold_plurals(text: str) -> str:
     return _PLURAL.sub(fold, text)
 
 
-_NAME_SPLIT = re.compile(r"\s*(?:&|\+|/|,|\band\b)\s*", re.I)
+_NAME_SPLIT = re.compile(r"[&+/,]|\band\b", re.I)
 
 
 def name_topics(name: str) -> dict[str, float]:

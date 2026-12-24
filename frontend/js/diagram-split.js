@@ -114,7 +114,7 @@
       const startX = event.clientX;
       measure();
       const start = size.pane;
-      trackSeparatorValue.drag((e) => apply(start + (e.clientX - startX)));
+      trackSeparatorValue.drag((e) => apply(start + (e.clientX - startX)), null, event);
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? BIG : STEP;

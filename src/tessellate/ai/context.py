@@ -85,8 +85,9 @@ OUTPUT_RESERVE_SHARE = 0.15
 # its own output has to stop early and say so. Notes and history are the parts
 # a model can recover by *asking*, `get_note` reads a note in full, and the
 # conversation is still on screen, so they yield first when space is short.
-TOOL_SCHEMA_SHARE = 0.30
-TOOL_RESULT_SHARE = 0.30
+#: 0.32, was 0.30 (results 0.28, was 0.30): the toolbox is 33,123 chars and a 32k model must get all of it (tests/test_prompt_budget.py).
+TOOL_SCHEMA_SHARE = 0.32
+TOOL_RESULT_SHARE = 0.28
 NOTES_SHARE = 0.25
 HISTORY_SHARE = 0.15
 
@@ -181,6 +182,19 @@ def plan(window_tokens: int, system_chars: int) -> ContextBudget:
     )
 
 
+#: A writing guide's share (L-chat-842): guides ride in the system prompt, which `plan`
+#: measures, so a long one leaves less room for notes in plain sight; this caps it.
+GUIDE_SHARE = 0.10
+MIN_GUIDE_CHARS = 600
+
+
+def guide_chars(window_tokens: int | None = None) -> int:
+    """The most characters the attached writing guides may spend, for this window."""
+    window = window_tokens or 4096
+    usable = window * CHARS_PER_TOKEN * (1 - OUTPUT_RESERVE_SHARE)
+    return max(MIN_GUIDE_CHARS, int(usable * GUIDE_SHARE))
+
+
 def fit_notes(notes: list[dict], budget_chars: int, render) -> tuple[list[dict], int]:
     """(the notes that fit, how many were left out).
 
@@ -199,7 +213,32 @@ def fit_notes(notes: list[dict], budget_chars: int, render) -> tuple[list[dict],
             break
         kept.append(note)
         spent += cost
+    for note in notes[len(kept):]:
+        note.pop("sent", None)  # measured, and then left out: not sent
     return kept, len(notes) - len(kept)
+
+
+#: The most of one attached text a prompt carries, however wide the window: what `chat_attach` reads of a file.
+MOST_ATTACHED_CHARS = 12_400
+#: What the attached may take of the notes' share when other notes ride along.
+ATTACHED_SHARE = 0.6
+
+
+def attached_limit(notes: list[dict], budget_chars: int, base: int) -> int:
+    """How much of each note attached by hand the prompt carries, never less than `base`, what a found note gets.
+
+    A note picked for a question was cut like the ninth search hit, to 900 characters, with 38,000 to spare
+    (audit 1222 C1). The share is split between the attached; one that needs less leaves the rest its part."""
+    sizes = sorted((weighted_len(str(n.get("content") or "")), len(str(n.get("content") or ""))) for n in notes if n.get("attached"))
+    if not sizes:
+        return base
+    room = budget_chars * (ATTACHED_SHARE if len(sizes) < len(notes) else 0.95) - 200 * len(sizes)
+    for at, (weight, length) in enumerate(sizes):
+        share = room / (len(sizes) - at)
+        if weight > share:
+            return max(base, min(MOST_ATTACHED_CHARS, int(share * length / weight)))
+        room -= weight
+    return max(base, min(MOST_ATTACHED_CHARS, sizes[-1][1]))
 
 
 def fit_history(messages: list[dict], budget_chars: int) -> list[dict]:

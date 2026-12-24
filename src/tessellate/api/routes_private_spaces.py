@@ -14,10 +14,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_hello
-from tessellate.core import deps, hellostore, pinstore, spacelock, vault
+from tessellate.core import backup_tidy, deps, hellostore, pinstore, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
+from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
 from tessellate.entry import manager, private_space
 from tessellate.entry import manager_private
 
@@ -162,11 +163,13 @@ def set_space_private(
     space.is_private = body.private
     session.flush()
     if body.private:
+        backup_tidy.owe_scrub(session.connection())
         changed = private_space.seal_space_members(session, space.id)
     else:
         changed = 0 if body.keep_private else private_space.unseal_space_members(session, space.id)
         if body.keep_private:
             private_space.keep_members_private(session, space.id)
+            private_space.open_filing(session, space.id)
     manager.log_action(session, "edited", "space", None, f"space {space.id} private={body.private}")
     session.commit()
     if body.private:

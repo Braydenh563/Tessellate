@@ -17,7 +17,7 @@ marked `captions` and skipped without the URL, the shape of
 ggml authors) samples the microphone itself through SDL; the browser owns the
 microphone here, so the page posts 16 kHz mono PCM chunks and this module
 keeps the rolling window: every `STEP_MS` of new audio the last `LENGTH_MS`
-go to the helper as one WAV, with `audio_ctx` cut to the window (the encoder
+go to the helper as one WAV, with `audio_ctx` cut to the window, never under `AUDIO_CTX_FLOOR` (the encoder
 otherwise always works a full 30 s; measured 2.25 s to 0.72 s for a 5 s window
 on tiny.en, caption82-1010.md). At most one request is in flight: a chunk that
 arrives meanwhile only extends the buffer, so latency never queues. A pause, or
@@ -47,7 +47,7 @@ from urllib.parse import urlparse
 import requests
 
 from tessellate.ai import captions_process
-from tessellate.core import activity, sealed_files
+from tessellate.core import activity, jobs, sealed_files
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -56,6 +56,9 @@ BYTES_PER_MS = SAMPLE_RATE * 2 // 1000  # 16-bit mono
 #: New audio between two helper calls, and the window each call carries.
 STEP_MS = 700
 LENGTH_MS = 6000
+#: The least encoder context a window is read with: cut to the window itself Whisper loops and invents
+#: (51% of words wrong on clips up to 6 s, 13% at this floor, and faster for not looping).
+AUDIO_CTX_FLOOR = 512
 #: Audio kept when a line commits, so a word cut by the boundary is not lost.
 KEEP_MS = 200
 #: A pause this long commits the running line.
@@ -189,6 +192,10 @@ class Session:
     failures: int = 0
     inflight: bool = False
     stopped: bool = False
+    #: The app's own helper is still starting (model load, about 5 s): `begin` answers at once and the
+    #: audio chunks are kept, not sent, until it is up (L-general-579). `warm_error` is a failed start.
+    warming: bool = False
+    warm_error: "CaptionsError | None" = None
     job: activity.Job | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: **Keeping the audio** (ledger libr-1011 row 1226), only when the page
@@ -330,8 +337,12 @@ class Session:
         one is out is appended and answered at once (`busy`) instead of
         queueing behind it.
         """
+        if self.warm_error is not None:
+            raise self.warm_error
         with self.lock:
             self._hear(chunk)
+            if self.warming:
+                return self.view(warming=True)
             if not self.voiced:
                 self._trim()
                 return self.view()
@@ -340,7 +351,7 @@ class Session:
             if window is None:
                 return self.view(**({"busy": True} if busy else {}))
         try:
-            text, error = infer(window, audio_ctx=min(1500, len(window) // BYTES_PER_MS // 20 + 64)), None
+            text, error = infer(window, audio_ctx=min(1500, max(AUDIO_CTX_FLOOR, len(window) // BYTES_PER_MS // 20 + 64))), None
         except CaptionsError as exc:
             text, error = None, exc
         return self._settle(text, error, closing)
@@ -379,6 +390,24 @@ def _own_helper() -> str:
         # HelperError's text is a sentence for the person (checked in
         # test_core_message_wording), so it passes through as written.
         raise CaptionsError(exc.args[0] if exc.args else NO_HELPER_HINT) from exc
+
+
+def _warm(session: "Session") -> None:
+    """Start the app's own helper in the background so `begin` answers at once
+    (it waited 4.9 s for the model to load). A helper already up needs no wait."""
+    if _env_url() or captions_process.url():
+        return
+    session.warming = True
+
+    def run() -> None:
+        try:
+            _own_helper()
+        except CaptionsError as exc:
+            session.warm_error = exc
+        finally:
+            session.warming = False
+
+    jobs.thread("captions-warm", run)
 
 
 def _post(url: str, pcm: bytes, audio_ctx: int) -> str:
@@ -425,8 +454,8 @@ def begin(keep_audio: bool = False, sealed: bool = False) -> Session:
     info = status()
     if not info["available"]:
         raise CaptionsError(info["hint"] or NO_HELPER_HINT)
-    _own_helper()  # the first use starts the app's own helper
     session = Session(keep_audio=keep_audio, sealed=sealed)
+    _warm(session)  # the first use starts the app's own helper, off the request
     if keep_audio:
         from tessellate.core import recordings
 

@@ -22,4 +22,4 @@ def test_play_is_off_and_says_why_when_every_note_shares_a_date() -> None:
 
 def test_the_map_of_meaning_has_a_stats_line() -> None:
     stats = CANVAS[CANVAS.index("function graphRenderStats") :]
-    assert 'layoutKind === "map"' in stats[: stats.index("\n  }\n")]
+    assert 'layoutKind === "map"' in stats[: stats.index("\n}\n")]

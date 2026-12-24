@@ -49,7 +49,7 @@
  ],
  [
   "where do i see what changed in the new release",
-  "updates"
+  "whats-new"
  ],
  [
   "i deleted a note by mistake, can i get it back",
@@ -182,5 +182,17 @@
  [
   "how do i capture from anywhere on my computer",
   "capture-anywhere"
+ ],
+ [
+  "what changed after the app updated itself",
+  "whats-new"
+ ],
+ [
+  "show me the list of new features",
+  "whats-new"
+ ],
+ [
+  "how do i get a newer version",
+  "updates"
  ]
 ]

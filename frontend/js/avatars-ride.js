@@ -51,7 +51,7 @@
         const d = stance.y - y + (stance.alt || 0) * 10;
         //: A little along the edge is still "below": the nearest free place
         //: within 96px of where it was let go.
-        const spot = fits(stance) ? stance : nameMarkBuddyStepAside({ ...stance }, nameMarkBuddyYoursObstacles(obstacles, { ...stance, edge }));
+        const spot = fits(stance) ? stance : nameMarkBuddyStepAside({ ...stance, edge }, nameMarkBuddyYoursObstacles(obstacles, { ...stance, edge }));
         if (Math.abs(spot.x - sx) > 96 || !fits(spot)) continue;
         if (!fall || d < fall.d) fall = { kind: "yours", ...spot, edge, d, falls: true };
       }
@@ -314,16 +314,28 @@
 
   //: The box a panel scrolls in: its nearest ancestor that scrolls, or the
   //: window.
-  function nameMarkBuddyScroller(el) {
+  //: `known` (a Map one sweep keeps): what each ancestor led to, so a page of words asks each ancestor's style once.
+  function nameMarkBuddyScroller(el, known = null) {
     //: Found by the placement's read, before its writes (`nmb.place.read`): walked again after
     //: them, each ancestor's overflow and scroll height was a forced restyle (owner log
     //: 2026-11-30: release 87ms, 77 of it layout; 96 to 209ms of 919 elements at 4x).
     if (nmb.place.areas?.has(el)) return nmb.place.areas.get(el);
+    const passed = [];
+    let found = null;
     for (let node = el?.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      if (known?.has(node)) {
+        found = known.get(node);
+        break;
+      }
+      passed.push(node);
       const cs = getComputedStyle(node);
-      if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
+      if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        found = node;
+        break;
+      }
     }
-    return null;
+    if (known) for (const node of passed) known.set(node, found);
+    return found;
   }
 
   //: The band a perch can be seen in: between the top bar and the bottom
@@ -385,21 +397,33 @@
     client(el) {
       return this.sizes?.get(el) || { cl: el.clientLeft, ct: el.clientTop, st: el.scrollTop, sh: el.scrollHeight, ch: el.clientHeight, cw: el.clientWidth };
     },
+    //: A microtask's end of a stack's boxes leaves a held set alone; `free(true)` is the holder letting go.
+    free(holder = false) {
+      if (this.held && !holder) return;
+      this.held = false;
+      this.boxes = this.sizes = this.areas = this.bands = null;
+    },
     glueEl(spot) {
       return spot.kind === "pinned" ? null : spot.anchor || (spot.edge && !["bar", "hang"].includes(spot.edge.kind) ? spot.edge.el : null);
     },
     //: Taken once in a stack: a caller that read first (a release, before its writes) keeps its boxes, and
     //: the placement it calls adds only what is missing (INBOX 1698-lag: the ledges' rects read after the
     //: release's writes were 76 to 161ms of forced layout at 4x, every drop).
-    read(spot) {
+    //: `hold`: kept until `free()` instead of for this stack. A throw's landing reads them in idle time during the flight and
+    //: lands on them (L-general-1005: the landing's own read came after the flight's per-frame writes, 86 to 107ms at 4x).
+    read(spot, hold = false) {
+      //: A held set a flight never landed on (a catch in the air) is stale after the longest flight.
+      if (this.held && performance.now() - this.heldAt > 6000) this.free(true);
       if (!this.boxes) {
         this.boxes = new Map();
         this.sizes = new Map();
         this.areas = new Map();
         this.bands = new Map();
-        queueMicrotask(() => {
-          this.boxes = this.sizes = this.areas = this.bands = null;
-        });
+        if (hold) {
+          this.held = true;
+          this.heldAt = performance.now();
+        }
+        else queueMicrotask(() => this.free());
       }
       //: The two ledges the band is cut by (`nameMarkBuddyLedges`).
       for (const id of ["top-bar", "phone-tab-dock", "status-bar"]) {

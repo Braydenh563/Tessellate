@@ -1,0 +1,181 @@
+# The installers carry a search model, a speech model and the engine that runs
+# them (LEDGER 2900). Once a week this looks upstream for a newer one and, only
+# when the quality tests pass on it, opens a pull request with the new commit and
+# hashes. It never changes a pin by itself: a person merges.
+#
+# Two jobs, because trying a new release means running code nobody here has read.
+# `try` does that and can write nothing; `propose` can push a branch and open a
+# pull request, and runs none of it. What crosses between them is the pins file,
+# the locks and the text.
+#
+# Needs Settings, Actions, General, "Allow GitHub Actions to create and approve
+# pull requests" on the repository.
+name: Bundled models
+
+on:
+  schedule:
+    - cron: "43 4 * * 2" # Tuesdays, the day after Dependabot's
+  workflow_dispatch:
+    inputs:
+      skip_wait:
+        description: Propose an ONNX Runtime or fastembed release younger than 30 days
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-pins
+  cancel-in-progress: false
+
+jobs:
+  try:
+    name: Look upstream and try what is newer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      propose: ${{ steps.look.outputs.propose }}
+      problems: ${{ steps.look.outputs.problems }}
+      branch: ${{ steps.look.outputs.branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          # Nothing is kept between runs: this job tries releases nobody here has read.
+
+      - name: Install the app's dependencies, as CI's tests do
+        run: |
+          python -m pip install --upgrade pip
+          # The pinned engine first, so requirements.txt finds it there and does not
+          # bring its newest release in before the proposal is handed over.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          pip install -r requirements.txt pytest uv
+
+      - name: Keep the files pinned now, to compare with
+        run: python packaging/fetch_bundled.py --all --out "$RUNNER_TEMP/before"
+
+      - name: Look upstream
+        id: look
+        env:
+          SKIP_WAIT: ${{ inputs.skip_wait && '--skip-wait' || '' }}
+        run: |
+          python scripts/check_model_pins.py look --out "$RUNNER_TEMP/found" --outputs "$GITHUB_OUTPUT" ${SKIP_WAIT} \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Sixty seconds of speech from the speech project's own tests (MIT).
+      - name: Fetch a clip of speech
+        if: steps.look.outputs.propose == 'true'
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/speech.wav" \
+            https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/tests/data/test.wav
+          echo "89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47  $RUNNER_TEMP/speech.wav" | sha256sum --check
+
+      # The locks still name the old engine here. The new one reading the old files
+      # would agree with itself, whatever it changed.
+      - name: Measure the old files with the engine pinned now
+        if: steps.look.outputs.propose == 'true'
+        env:
+          PYTHONPATH: src
+        run: >-
+          python -m tests._bundled_evals --files "$RUNNER_TEMP/before"
+          --speech "$RUNNER_TEMP/speech.wav" --out "$RUNNER_TEMP/before.json"
+
+      - name: Move the engine in the locks that hold it
+        if: steps.look.outputs.upgrades != ''
+        env:
+          UPGRADES: ${{ steps.look.outputs.upgrades }}
+        run: |
+          read -ra upgrades <<< "$UPGRADES"
+          python scripts/lock_extras.py --upgrade "${upgrades[@]}"
+
+      # Handed over before the new engine is installed, so that a release nobody has
+      # read cannot change it. The other job still needs this one to end well, so a
+      # proposal whose quality tests fail is never opened.
+      - name: Check the pins and the locks, and hand them over
+        if: steps.look.outputs.propose == 'true'
+        run: |
+          python -m pytest -q tests/test_bundled_pins_2900.py tests/test_extras_locks_691.py tests/test_soupsieve_patched_1213.py
+          mkdir -p "$RUNNER_TEMP/proposal/requirements/extras"
+          cp src/tessellate/data/bundled_pins.json "$RUNNER_TEMP/found/body.md" "$RUNNER_TEMP/found/title.txt" "$RUNNER_TEMP/proposal/"
+          cp requirements/extras/*.txt "$RUNNER_TEMP/proposal/requirements/extras/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.look.outputs.propose == 'true'
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+          retention-days: 14
+
+      - name: Install the engine being tried, and fetch the new files
+        if: steps.look.outputs.propose == 'true'
+        run: |
+          python packaging/fetch_bundled.py --all --out "$RUNNER_TEMP/new"
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: The quality tests, on the new beside the old
+        if: steps.look.outputs.propose == 'true'
+        env:
+          TESSELLATE_EVALS_EMBED: "1"
+        run: |
+          set -o pipefail
+          export TESSELLATE_EVALS_BUNDLED="$RUNNER_TEMP/new" TESSELLATE_EVALS_BEFORE="$RUNNER_TEMP/before.json"
+          export TESSELLATE_EVALS_SPEECH="$RUNNER_TEMP/speech.wav"
+          python -m pytest -s -q -m evals tests/test_bundled_model_evals_2907.py tests/test_composer_cosine_evals.py \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  propose:
+    name: Open the pull request
+    needs: try
+    if: needs.try.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # the other job's artifact
+      contents: write # push the branch
+      pull-requests: write # open the pull request
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ needs.try.outputs.branch }}
+      PROPOSAL: ${{ github.workspace }}/../proposal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch what the other job handed over
+        run: gh run download "$GITHUB_RUN_ID" --name proposal --dir "$PROPOSAL"
+
+      # A proposal that is open, merged or closed is not made twice.
+      - name: Open it, unless this find was proposed before
+        run: |
+          if [[ ! "$BRANCH" =~ ^model-pins/[0-9a-f]{12}$ ]]; then echo "::error::unexpected branch name"; exit 1; fi
+          if [ -n "$(gh pr list --state all --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            echo "Already proposed on $BRANCH." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cp "$PROPOSAL/bundled_pins.json" src/tessellate/data/bundled_pins.json
+          cp "$PROPOSAL"/requirements/extras/*.txt requirements/extras/
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add src/tessellate/data/bundled_pins.json requirements/extras
+          git commit -F "$PROPOSAL/title.txt"
+          git push origin "$BRANCH"
+          gh pr create --head "$BRANCH" --title "$(cat "$PROPOSAL/title.txt")" --body-file "$PROPOSAL/body.md"
+
+  attention:
+    name: Something upstream needs a person
+    needs: try
+    if: needs.try.outputs.problems != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "::error::The weekly check met something it won't decide. The first job's summary names it."
+          exit 1

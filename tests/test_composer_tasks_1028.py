@@ -235,7 +235,7 @@ def test_adding_a_task_is_a_reminder_card_that_undo_bins(session, clock):
     planned = _go(session, "add a task to read chapter 5 tomorrow")
     assert planned["card"] and "run" not in planned and "task" in planned["card"]["label"].lower()
     done = acts.run(session, planned["card"]["steps"])
-    assert done["ok"] and done["undo"][0]["name"] == "bin_reminder"
+    assert done["ok"] and done["undo"][0]["name"] == "delete_reminder"
     assert session.query(Reminder).count() == 1
     acts.run(session, done["undo"])
     session.expire_all()
@@ -284,12 +284,14 @@ def test_through_the_route_a_task_is_added_with_undo(client, session, clock):
     assert [r.text for r in session.query(Reminder)] == ["Read chapter 5"]
 
 
-def test_through_the_route_a_task_with_no_time_is_asked_once(client, session, clock):
-    #: A task that names no list stays a reminder; "to my to-do list" is a line on a note (composer-r7 R3-33).
+def test_through_the_route_a_task_with_no_time_is_offered_a_list_not_asked_a_time(client, session, clock):
+    #: Intent moved (L-chat-763, deep audit C-35): a task with no time is a line on the to-do note, so the ask is
+    #: where, never "what time"; no reminder is made either way.
     events = _stream(client, "add a task to read chapter 5")
-    assert _said(events).rstrip().endswith("?") and "chapter 5" in _said(events).lower()
+    card = next(e for e in events if e["type"] == "act")
+    assert not card.get("done") and card["steps"][0]["name"] == "create_note", card
+    assert "what time" not in _said(events).lower()
     assert session.query(Reminder).count() == 0
-    assert not any(e["type"] == "act" for e in events)
 
 
 def test_through_the_route_a_task_for_my_todo_list_with_no_note_offers_one(client, session, clock):
@@ -404,7 +406,7 @@ def test_cancelling_a_reminder_bins_it_and_undo_restores_it(session):
     target = _reminder(session, "Call the dentist")
     other = _reminder(session, "Buy milk")
     planned = _go(session, "cancel the dentist task")
-    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "bin_reminder"
+    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "delete_reminder"
     done = acts.run(session, planned["card"]["steps"])
     session.expire_all()
     assert done["ok"] and session.get(Reminder, target.id).deleted_at is not None

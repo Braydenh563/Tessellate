@@ -10,6 +10,7 @@ treated as unreferenced.
 from __future__ import annotations
 
 import pytest
+from sqlalchemy import text
 
 from tessellate.core import vault
 
@@ -402,3 +403,97 @@ def test_a_revision_that_will_not_open_is_skipped_not_fatal(ai_client, monkeypat
     with deps.get_db().session() as session:
         referenced, skipped = media_gc._referenced_filenames(session)
     assert skipped is True
+
+
+def _private_board_picture(ai_client, session):
+    """A picture used only on a private board: sealed object data, no private note."""
+    from tessellate.core import crypto
+
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    uploaded = _upload(ai_client, "board-private.png")
+    board = ai_client.post("/whiteboard/boards", json={"name": "Plan"}).json()["id"]
+    made_private = ai_client.post(f"/entries/{board}/privacy", json={"private": True})
+    assert made_private.status_code == 200
+    placed = ai_client.post(
+        "/whiteboard/objects",
+        json={"board_id": board, "kind": "image", "x": 0, "y": 0, "width": 40, "height": 40, "data": {"url": uploaded["url"]}},
+    )
+    assert placed.status_code == 201, placed.text
+    return uploaded
+
+
+def test_a_locked_private_board_blocks_deletion(ai_client, session):
+    # Its object's data reads "{}" while locked; read as "no picture", its upload was an orphan.
+    uploaded = _private_board_picture(ai_client, session)
+    # The board's own text is not what holds the picture back: leave it readable, so only the sealed object says "private".
+    session.execute(text("UPDATE entries SET content = '# Plan' WHERE is_board = 1"))
+    session.commit()
+    vault.close()
+
+    listed = ai_client.get("/media/orphans").json()
+    assert listed["skipped_private"] is True
+    result = ai_client.delete("/media/orphans").json()
+    assert result["deleted"] == 0
+    remaining = {row["url"] for row in ai_client.get("/media").json()}
+    assert uploaded["url"] in remaining
+
+
+def test_an_open_vault_sees_a_private_boards_picture_as_used(ai_client, session):
+    uploaded = _private_board_picture(ai_client, session)
+    listed = ai_client.get("/media/orphans").json()
+    assert listed["skipped_private"] is False
+    assert not any(o["url"] == uploaded["url"] for o in listed["orphans"])
+
+
+# What a use is called and how many pictures it holds: a picture's own card is named after the one place that holds it
+# (`pictureName`, picture-name.js), so a board has to say its title and a note that holds three pictures has to say so.
+
+
+def _uses(ai_client, uploaded):
+    return next(m for m in ai_client.get("/media").json() if m["url"] == uploaded["url"])["used_by"]
+
+
+def test_a_board_that_uses_a_file_is_named_by_its_title(ai_client):
+    on_it, behind_it = _upload(ai_client), _upload(ai_client, "wall.png")
+    board = ai_client.post("/whiteboard/boards", json={"name": "Trip ideas", "type": "map"}).json()
+    for content in ("One", "Two"):
+        made = ai_client.post(
+            "/whiteboard/objects",
+            json={"kind": "topic", "board_id": board["id"], "data": {"content": content, "image": on_it["url"]}},
+        )
+        assert made.status_code == 201, made.text
+    ai_client.put(f"/whiteboard/boards/{board['id']}", json={"background": {"image": behind_it["url"]}})
+
+    use = {"kind": "board", "id": board["id"], "label": "Trip ideas", "pictures": 2}
+    assert _uses(ai_client, on_it) == [use], "two topics on one board are one place"
+    assert _uses(ai_client, behind_it) == [use]
+
+
+def test_a_private_boards_title_is_withheld(ai_client):
+    from tessellate.core import crypto
+
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    uploaded = _upload(ai_client)
+    board = ai_client.post("/whiteboard/boards", json={"name": "Hidden plan", "type": "map"}).json()
+    ai_client.put(f"/whiteboard/boards/{board['id']}", json={"background": {"image": uploaded["url"]}})
+    made = ai_client.post(f"/entries/{board['id']}/privacy", json={"private": True})
+    assert made.status_code == 200, made.text
+    assert [use["label"] for use in _uses(ai_client, uploaded)] == ["Private board"]
+
+
+def test_a_use_says_how_many_pictures_it_holds(ai_client):
+    alone, first, second = (_upload(ai_client, f"{n}.png") for n in ("a", "b", "c"))
+    ai_client.post("/entries", json={"content": f"# One\n![a]({alone['url']}) ![a]({alone['url']})"})
+    both = ai_client.post("/entries", json={"content": f"# Two\n![b]({first['url']}) ![c]({second['url']})"}).json()
+    kept = ai_client.post(
+        f"/entries/{both['id']}/files", files={"file": ("d.png", b"\x89PNG\r\n\x1a\n", "image/png")}
+    )
+    assert kept.status_code in (200, 201), kept.text
+    ai_client.post(f"/entries/{both['id']}/files", files={"file": ("e.txt", b"words", "text/plain")})
+
+    assert [use["pictures"] for use in _uses(ai_client, alone)] == [1]
+    assert [use["pictures"] for use in _uses(ai_client, first)] == [3], "the text file is no picture"
+    listed = ai_client.get("/files/gallery").json()
+    assert {row["original_name"]: row["used_by"][0]["pictures"] for row in listed} == {"d.png": 3, "e.txt": 3}

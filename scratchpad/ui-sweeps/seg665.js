@@ -127,17 +127,17 @@ const ok = (n, c, d) => { if (!c) bad += 1; console.log(`${c ? 'PASS' : 'FAIL'} 
   const mink = await inkCheck('.wb-map-markers-pop .wb-map-pick');
   ok('markers: preview ink at 3:1 or more', mink.worst >= 3, JSON.stringify(mink));
   await page.evaluate(() => wbMapCloseMarkers());
-  // The theme dialog's level switch.
+  // The Format panel's level switch on a map.
   const th = await page.evaluate(async () => {
     wbMapThemeDialog();
     await new Promise((r) => setTimeout(r, 400));
-    const card = document.querySelector('.wb-info-card');
-    const scope = card?.querySelector('.wb-map-theme-scope select');
+    const card = document.querySelector('#wb-map-look');
+    const scope = card?.querySelector('select[aria-label="Which topics these set"]');
     const out = { seg: card ? card.querySelectorAll('.seg').length : -1, scope: Boolean(scope) };
-    document.querySelector('.wb-info-card [data-dialog-close], .wb-info-card .dialog-close, .wb-info-card button[aria-label="Close"]')?.click();
+    wbFormatToggle();
     return out;
   });
-  ok('theme dialog: the level switch is a select, no pill well', th.scope && th.seg === 0, JSON.stringify(th));
+  ok('map look: the level switch is a select, no pill well', th.scope && th.seg === 0, JSON.stringify(th));
   ok('no console errors', errors.length === 0, errors.join(' | '));
   console.log(bad ? `${bad} FAIL` : 'all pass');
   await browser.close();

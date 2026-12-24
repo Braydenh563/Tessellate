@@ -88,6 +88,7 @@ def test_the_pose_is_the_emblem_keyframes() -> None:
     assert "translate(7%, -7%) rotate(-10deg)" in frames and "72% {" in frames
     assert "translate(-0.8%, 0.8%) rotate(1.5deg)" in frames
     assert "emblem-arrive 1.4s" in CSS and "const TESS_ARRIVE_MS = 1400;" in TESS
-    draw = _fn("gcDrawTessellation")
-    assert "const arriving = tessArrivals(s, tess, now);" in draw
-    assert "ctx.globalAlpha = fade * (" in draw
+    # L-graph-131: the tiles are painted by `gcPaintTessNodes` (the cell is the note); the hover layer repaints no arrival.
+    draw = _fn("gcPaintTessNodes")
+    assert "const arriving = over ? null : tessArrivals(s, tess, now);" in draw
+    assert "const fade = pose ? pose.alpha : 1;" in draw and "const alpha = fade * lit" in draw

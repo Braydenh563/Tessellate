@@ -24,7 +24,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, commands, consent_store, recognise, task_acts, validate
+from tessellate.ai import act_registry, commands, consent_store, quote_marks, recognise, task_acts, validate
 from tessellate.ai.act_registry import (
     ACTS,
     CONFIRM_INTENTS,
@@ -65,8 +65,12 @@ def missing(parsed: dict) -> list[str]:
 
 def preview(session: Session, parsed: dict, note_ids: list[int] | None = None) -> dict:
     """What the act would do, written nowhere: the line and, for a write, the
-    card with the exact steps (`commands.plan`)."""
-    return commands.plan(session, parsed, note_ids)
+    card with the exact steps (`commands.plan`). Every act's line passes here, so a name that holds its own quote
+    marks is quoted once, whichever act named it."""
+    planned = commands.plan(session, parsed, note_ids)
+    card = planned.get("card")
+    return {**planned, **({"line": quote_marks.nested(planned["line"])} if planned.get("line") else {}),
+            **({"card": {**card, "label": quote_marks.nested(card["label"])}} if card and card.get("label") else {})}
 
 
 def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, say=None) -> dict:  # noqa: ANN001
@@ -121,15 +125,31 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
     return done
 
 
-def run_confirmed(session: Session, steps: list[dict], skipped: list[dict], consent_id: str | None) -> dict:
-    """Confirm on a card: its own id runs what the server parked for it, in its own words;
-    Undo posts no id and runs the steps it sends."""
+def picked(steps: list[dict], only: list[int] | None) -> list[dict]:
+    """The steps at the places ticked on a card of separate suggestions (`card["pick"]`), all of
+    them when none were named; [] when a place is not on the card, so a wrong one runs nothing."""
+    if only is None:
+        return steps
+    places = sorted(set(only))
+    return [steps[at] for at in places] if all(0 <= at < len(steps) for at in places) else []
+
+
+def picked_label(label: str, chosen: int, offered: int) -> str:
+    """The card's label, with how many of its suggestions ran when some were left out."""
+    return label if chosen == offered else f"{label} ({chosen} of {offered})"
+
+
+def run_confirmed(session: Session, steps: list[dict], skipped: list[dict], consent_id: str | None, only: list[int] | None = None) -> dict:
+    """Confirm on a card: its own id runs what the server parked for it (`only`: the places left
+    ticked), in its own words; Undo posts no id and runs the steps it sends."""
     parked = consent_store.take(consent_id)
     if parked and parked.get("steps"):
-        done = run_said(session, parked["label"], parked["steps"], parked["skipped"], parked.get("say"))
+        chosen = picked(parked["steps"], only)
+        label = picked_label(parked["label"], len(chosen), len(parked["steps"]))
+        done = run_said(session, label, chosen, parked["skipped"], parked.get("say"))
         if done["ok"]:
-            consent_store.note_latest(parked["label"], done.get("undo"))
-            consent_store.log_undo(done.get("undo"), parked["label"])
+            consent_store.note_latest(label, done.get("undo"))
+            consent_store.log_undo(done.get("undo"), label)
         return consent_store.remember(consent_id, done) if done["ok"] else done
     return run(session, steps, skipped)
 

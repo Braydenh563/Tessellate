@@ -3,7 +3,7 @@ unsure' choice the person turns on in Settings, perhaps a small filing
 options menu on the capture tab").
 
 Off by default. On, a filing whose confidence is under
-`lexical_filing.UNSURE_LINE` is not applied: the note waits in Uncategorised
+`lexical_hold.UNSURE_LINE` is not applied: the note waits in Uncategorised
 and the capture shows the top choices to pick from, the way a close call
 already does. Consent: nothing under the line moves the note by itself.
 Measured on the 120-note filing fixture, filed leave-one-out.
@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from tessellate.ai import janitor, lexical_filing
+from tessellate.ai import lexical_hold
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 
@@ -39,7 +40,7 @@ def _filed_by_words(session, ids):
 
 
 def test_it_is_off_by_default(app_state) -> None:
-    assert lexical_filing.ask_when_unsure() is False
+    assert lexical_hold.ask_when_unsure() is False
     assert lexical_filing.is_unsure(10) is False
 
 
@@ -50,7 +51,7 @@ def test_on_a_filing_under_the_line_waits_and_one_over_it_files(session, app_sta
     held = kept = 0
     for i, base in before:
         now = lexical_filing.decide(session, NOTES[i]["content"], exclude_entry_id=ids[i])
-        if base.confidence < lexical_filing.UNSURE_LINE:
+        if base.confidence < lexical_hold.UNSURE_LINE:
             held += 1
             assert now.filed is None and now.unsure, (i, base.confidence)
             #: What it would have filed is still first among the choices.
@@ -63,7 +64,7 @@ def test_on_a_filing_under_the_line_waits_and_one_over_it_files(session, app_sta
 
 def test_the_filing_call_offers_the_choices_and_says_why(session, app_state) -> None:
     ids = _seed(session)
-    i, base = next((i, d) for i, d in _filed_by_words(session, ids) if d.confidence < lexical_filing.UNSURE_LINE)
+    i, base = next((i, d) for i, d in _filed_by_words(session, ids) if d.confidence < lexical_hold.UNSURE_LINE)
     app_state.set_preference("ask_when_unsure", True)
     call = lexical_filing.filing_call(session, NOTES[i]["content"], exclude_entry_id=ids[i])
     assert call.category is None
@@ -73,8 +74,8 @@ def test_the_filing_call_offers_the_choices_and_says_why(session, app_state) -> 
 
 
 def test_a_model_or_meaning_pick_under_the_line_is_held_too(app_state) -> None:
-    pick = ("Work", lexical_filing.UNSURE_LINE - 1, "llm")
-    sure = ("Work", lexical_filing.UNSURE_LINE + 10, "llm")
+    pick = ("Work", lexical_hold.UNSURE_LINE - 1, "llm")
+    sure = ("Work", lexical_hold.UNSURE_LINE + 10, "llm")
     assert janitor._unless_held("a plain note", pick) == pick  # off: nothing changes
     app_state.set_preference("ask_when_unsure", True)
     assert janitor._unless_held("a plain note", pick) is None
@@ -83,8 +84,8 @@ def test_a_model_or_meaning_pick_under_the_line_is_held_too(app_state) -> None:
 
 def test_the_line_is_the_calibrated_number_and_zero_is_no_filing(app_state) -> None:
     app_state.set_preference("ask_when_unsure", True)
-    assert lexical_filing.is_unsure(lexical_filing.UNSURE_LINE - 1)
-    assert not lexical_filing.is_unsure(lexical_filing.UNSURE_LINE)
+    assert lexical_filing.is_unsure(lexical_hold.UNSURE_LINE - 1)
+    assert not lexical_filing.is_unsure(lexical_hold.UNSURE_LINE)
     assert not lexical_filing.is_unsure(0)
 
 
@@ -97,7 +98,7 @@ def test_the_setting_round_trips_and_the_saved_note_waits_with_choices(client, s
         manager.soft_delete_entry(session, session.get(Entry, ids[i]))
         session.commit()
         base = lexical_filing.decide(session, NOTES[i]["content"])
-        if base.filed is not None and base.confidence < lexical_filing.UNSURE_LINE:
+        if base.filed is not None and base.confidence < lexical_hold.UNSURE_LINE:
             break
     else:
         raise AssertionError("no note files under the line")
@@ -136,7 +137,7 @@ def test_a_sensitive_note_says_it_is_sensitive_not_unsure(session, app_state, mo
     ]
     assert held, "the fixture has sensitive notes"
     app_state.set_preference("ask_when_unsure", True)
-    monkeypatch.setattr(lexical_filing, "UNSURE_LINE", 101)
+    monkeypatch.setattr(lexical_hold, "UNSURE_LINE", 101)
     for i in held:
         decision = lexical_filing.decide(session, NOTES[i]["content"], exclude_entry_id=ids[i])
         assert decision.held and not decision.unsure and decision.filed is None, i

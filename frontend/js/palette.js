@@ -67,10 +67,11 @@ const AGENT_STARTER_ICONS = {
 
 //: The tab's own name, taken from the tab strip rather than written out a
 //: second time here: the strip is what the reader is looking at, and two
-//: copies of a name are two names as soon as one is renamed.
+//: copies of a name are two names as soon as one is renamed. From the strip: the page body carries `data-tab` too, so
+//: every tab's group was headed "On Dashboard", the strip's first.
 function agentTabLabel(tab) {
   if (tab === "documents") return "Documents";
-  const label = document.querySelector(`[data-tab="${tab}"] .tab-label`);
+  const label = document.querySelector(`#tab-bar [data-tab="${tab}"] .tab-label`);
   return (label?.textContent || tab).trim();
 }
 
@@ -145,47 +146,72 @@ function renderAgentStarters() {
   if (here) groups.push([`On ${agentTabLabel(tab)}`, here.slice(), "map-pin"]);
   const recent = agentStarterRecents();
   if (recent.length) groups.push(["Recent", recent, "clock-counter-clockwise"]);
-  for (const starter of [...AGENT_STARTERS, ...agentActStarters()]) {
-    const last = groups[groups.length - 1];
-    if (last && last[0] === starter.group) last[1].push(starter);
-    else groups.push([starter.group, [starter], AGENT_STARTER_ICONS[starter.group]]);
-  }
   for (const [name, items, icon] of groups) {
     const label = document.createElement("p");
-    //: `.eyebrow` is the app's one small-label recipe (01-forms-settings.css,
-    //: DESIGN.md's recipe index); `.starter-verb` only makes it span the two
-    //: columns of the starter grid and rule a hairline under itself.
+    //: `.eyebrow` is the app's one small-label recipe; `.starter-verb` makes it span the grid's two columns.
     label.className = "starter-verb eyebrow";
     label.textContent = name;
-    box.appendChild(label);
-    for (const item of items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      //: **A row, not a pill** (INBOX 231, the owner: "these suggested
-      //: questions in the popup agent are really ugly and that area needs a
-      //: better modern and more professional redesign"). `ghost small` drew
-      //: fourteen bordered pills in two columns, which is fourteen outlines
-      //: competing with each other and with the box above them. `.starter`
-      //: alone is DESIGN.md's row recipe instead: no edge at rest, the ground
-      //: arriving with the pointer. The class stays on the button, so the
-      //: table above, the click handler and the recents are untouched.
-      button.className = "starter";
-      //: **The family's icon, on every one of its members** (INBOX 205, the
-      //: owner: "I want you to improve and redesign the suggestions and quick
-      //: prompts in the popup agent"). Fourteen identical text pills in a
-      //: two-column grid is a wall: the eye has to read every label to find
-      //: the one it wants, and the five verbs the set is built around were
-      //: carried only by a heading three rows up. One glyph per family makes
-      //: the group legible from the chip itself, which is what lets the set be
-      //: scanned by shape rather than read in full.
-      setLabel(button, `ph:${icon} ${item.label}`);
-      button.dataset.example = item.text;
-      button.title = item.help || (/\s$/.test(item.text)
-        ? `Start a message: ${item.text.trim()}…`
-        : `Ask: ${item.text}`);
-      box.appendChild(button);
-    }
+    box.append(label, ...items.map((item) => agentStarterRow(item, icon)));
   }
+  //: **One kind at a time** (the owner's round of 2026-12-22): the acts brought "Do" to 99 rows, so the five kinds in
+  //: one list ran 60 rows past the card. The strip names them all; its list holds the chosen one, with a find past twelve.
+  const kinds = {};
+  for (const starter of [...AGENT_STARTERS, ...agentActStarters()]) (kinds[starter.group] ||= []).push(starter);
+  const strip = document.createElement("div");
+  strip.className = "tabs-line popup-kinds starter-kinds";
+  strip.setAttribute("role", "tablist");
+  strip.setAttribute("aria-label", "What to ask for");
+  const panel = document.createElement("div");
+  panel.id = "agent-starter-list";
+  panel.className = "command-palette-examples starter-list";
+  panel.setAttribute("role", "tabpanel");
+  const show = (kind) => {
+    renderAgentStarters.kind = kind;
+    for (const tab of strip.children) {
+      const on = tab.dataset.kind === kind;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    panel.setAttribute("aria-label", kind);
+    panel._listFilter?.field.remove();
+    delete panel._listFilter;
+    panel.replaceChildren(...kinds[kind].map((item) => agentStarterRow(item, AGENT_STARTER_ICONS[kind])));
+    listFilter(panel, { label: "Find something it can do", rows: ".starter" });
+  };
+  for (const kind of Object.keys(kinds)) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    tab.dataset.kind = kind;
+    tab.textContent = kind;
+    tab.addEventListener("click", () => show(kind));
+    strip.appendChild(tab);
+  }
+  strip.addEventListener("keydown", (event) => {
+    const tabs = [...strip.children];
+    const at = tabs.indexOf(event.target);
+    const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (at < 0 || to === undefined) return;
+    event.preventDefault();
+    tabs[to].click();
+    tabs[to].focus();
+  });
+  box.append(strip, panel);
+  show(kinds[renderAgentStarters.kind] ? renderAgentStarters.kind : "Capture");
+}
+
+//: **A row, not a pill** (INBOX 231): no edge at rest, the ground arriving with the pointer, and its family's glyph
+//: first (INBOX 205), so the set is scanned by shape.
+function agentStarterRow(item, icon) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "starter";
+  setLabel(button, `ph:${icon} ${item.label}`);
+  button.dataset.example = item.text;
+  button.title = item.help || (/\s$/.test(item.text) ? `Start a message: ${item.text.trim()}…` : `Ask: ${item.text}`);
+  return button;
 }
 
 //: What each kind is called in the toggle's label and its tooltip. A table
@@ -272,8 +298,8 @@ function syncAgentOpenNoteToggle() {
   //: wrapping it, so the title repeats it in full.
   text.textContent = subject ? `Use this ${word}: ${subject.label}` : "Nothing open to use";
   label.title = subject
-    ? `Send this ${word}, ${subject.label}, with what you ask, so the agent works on it`
-    : "Open a note, a document, a board or a mind map first, then the agent can work on it";
+    ? `Send this ${word} with what you ask`
+    : "Open a note or board first";
 }
 
 // Opened and closed by `runShortcut("askAgent")`, see DEFAULT_SHORTCUTS.
@@ -303,6 +329,18 @@ function toggleAgentPalette() {
   } else {
     cmdPaletteOverlay.classList.add("hidden");
   }
+}
+
+//: **The command bar** (INBOX 2026-10-12, "quick command bar from anywhere"): Ctrl+/ where nothing is
+//: being written opens the agent bar with "/" typed, so its command list is showing; the bar's own
+//: slash menu, guides, results and Undo are the rest of it, with or without a model.
+function openCommandBar() {
+  if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
+  if (!cmdPaletteInput || cmdPaletteInput.value.trim()) return;
+  cmdPaletteInput.value = "/";
+  cmdPaletteInput.setSelectionRange(1, 1);
+  cmdPaletteInput.focus();
+  cmdPaletteInput.dispatchEvent(new InputEvent("input", { bubbles: true, data: "/" }));
 }
 
 //: The palette's own parts, moved into `openSheet` and put back when it
@@ -350,11 +388,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-cmdPaletteOverlay.addEventListener("click", (e) => {
-  if (e.target === cmdPaletteOverlay) {
-    cmdPaletteOverlay.classList.add("hidden");
-  }
-});
+//: The press has to start on the backdrop too: a selection dragged out of the panel closed it (the owner, 2026-12-23).
+wireBackdropClose(cmdPaletteOverlay, () => cmdPaletteOverlay.classList.add("hidden"));
 
 
 //: The header's agent button moved to the status bar with INBOX 207; the slot's own
@@ -397,7 +432,7 @@ function cmdPaletteReset() {
 //: the rest are appended, which is exactly the sequence the Chat tab performs
 //: live; there is no bulk endpoint and adding one to save a round trip per
 //: turn would be a second way to write the same row.
-async function cmdPaletteSaveAsChat() {
+async function cmdPaletteSaveAsChat({ open = false } = {}) {
   if (!cmdPaletteTurns.length) return;
   const status = $("command-palette-status");
   setLabel(status, "ph:spin Saving…");
@@ -434,11 +469,19 @@ async function cmdPaletteSaveAsChat() {
         loadConversationList().catch(() => {});
       }
     );
-    toastAction(`Saved as "${conversation.title}"`, "Open it", () => {
+    const openIt = () => {
       toggleAgentPalette();
       switchTab("chat");
       return openConversation(conversation.id);
-    }, { go: { open: "conversation", id: conversation.id } });
+    };
+    //: **Open in chat** is the same save with the thread opened at once (the quick bar's
+    //: "continue it there", INBOX 2026-10-12): no toast to press, the Chat tab is up.
+    if (open) {
+      loadConversationList().catch(() => {});
+      renderCmdPaletteMenu();
+      return openIt();
+    }
+    toastAction(`Saved as “${conversation.title}”`, "Open it", openIt, { go: { open: "conversation", id: conversation.id } });
     //: The list behind the Chat tab's sidebar is stale the moment this lands,
     //: and it is cheap to refresh: without it the new thread is missing until
     //: something else happens to reload it.
@@ -449,30 +492,31 @@ async function cmdPaletteSaveAsChat() {
   }
 }
 
-//: The foot's one menu. Rebuilt rather than wired once, because what it offers
-//: depends on whether there is anything to save yet, and a menu that offers a
-//: dead row is the "control that does nothing when pressed" this app keeps
-//: being told about. `kebabMenu` is the recipe (DESIGN.md's index).
+//: The foot's one menu, there only once there is a conversation to act on: before
+//: the first ask it was a lone ⋯ in a strip of its own, holding three dead rows.
+//: With nothing else to say the whole foot goes (07-whiteboard-misc.css).
+//: `kebabMenu` is the recipe (DESIGN.md's index).
 function renderCmdPaletteMenu() {
   const host = $("command-palette-menu");
   if (!host || typeof kebabMenu !== "function") return;
-  const saved = cmdPaletteTurns.length;
+  if (!cmdPaletteTurns.length) return host.replaceChildren();
   host.replaceChildren(
     kebabMenu(
       [
         {
+          label: "ph:chat-circle-text Open in chat",
+          title: "Carry on in the Chat tab",
+          run: () => cmdPaletteSaveAsChat({ open: true }),
+        },
+        {
           label: "ph:floppy-disk Save as chat",
-          title: saved
-            ? "Keep this conversation in the Chat tab"
-            : "Ask the agent something first, then this can keep the conversation",
-          disabled: !saved,
-          run: () => (saved ? cmdPaletteSaveAsChat() : undefined),
+          title: "Keep this conversation in the Chat tab",
+          run: () => cmdPaletteSaveAsChat(),
         },
         {
           label: "ph:arrow-counter-clockwise Start over",
           title: "Forget this conversation and start over",
-          disabled: !saved,
-          run: () => (saved ? cmdPaletteReset() : undefined),
+          run: () => cmdPaletteReset(),
         },
       ],
       "More actions for this conversation"
@@ -621,7 +665,7 @@ function cmdSourceRow(source, icons, number) {
   const mark = document.createElement("span");
   mark.setAttribute("aria-hidden", "true");
   if (entry?.category) {
-    mark.className = "chat-source-row-dot";
+    mark.className = "category-mark";
     paintCategoryDot(mark, entry.category);
   } else {
     mark.className = "chat-source-row-kind";
@@ -809,6 +853,7 @@ function agentRenderChips() {
   const box = $("command-palette-attachments");
   if (!box) return;
   box.replaceChildren();
+  heldFilesKeep("agent", agentStaged); // on this device until sent, so a reload loses none (held-files.js)
   box.classList.toggle("hidden", agentStaged.length === 0);
   for (const item of agentStaged) {
     const name = item.file.name;
@@ -820,12 +865,31 @@ function agentRenderChips() {
         state: item.state,
         progress: item.progress,
         error: item.error,
-        title: `${name}: held in this window until you send, nothing is saved to the app before that`,
+        title: `${name}: held until you send`,
         removeTitle: `Remove “${name}” (nothing was saved)`,
         onRemove: item.state === "uploading" ? null : () => agentUnstage(item),
       }),
     );
   }
+}
+
+//: What the last page held, back as chips: they are there when the palette next opens.
+{
+  const agentFilesBack = () => {
+    heldFilesKeep.back?.("agent", (rows) => {
+      for (const { key, file } of rows) agentStaged.push({ key, file, objectUrl: isImageFile(file) ? URL.createObjectURL(file) : "", state: "ready", progress: 0, error: "" });
+      agentRenderChips();
+    });
+  };
+  document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
+  //: A private space was left: its files wait there.
+  document.addEventListener("files-away", ({ detail }) => {
+    if (detail.slot !== "agent") return;
+    const left = agentStaged.filter((item) => !detail.goes(item) || void (item.objectUrl && URL.revokeObjectURL(item.objectUrl)));
+    agentStaged.splice(0, agentStaged.length, ...left);
+    agentRenderChips();
+  });
+  if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 }
 
 function agentUnstage(item) {
@@ -900,7 +964,7 @@ function cmdPaletteStepFold() {
   const fold = document.createElement("details");
   fold.className = "agent-step agent-step-group";
   const summary = document.createElement("summary");
-  summary.className = "agent-step-group-summary";
+  summary.className = "fold-summary";
   const body = document.createElement("div");
   body.className = "agent-step-group-body";
   fold.append(summary, body);

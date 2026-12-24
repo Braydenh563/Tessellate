@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Callable
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -37,32 +38,43 @@ def _reach(word: str, related: tuple[str, ...]) -> frozenset[str]:
     return _forms(word).union(*(_forms(near) for near in related))
 
 
-def _meets(word: str, title_words: list[str], reach: frozenset[str]) -> bool:
-    for other in title_words:
+def _meeter(word: str, reach: frozenset[str]) -> Callable[[str], bool]:
+    """Whether a title's word meets `word`, each distinct one judged once a search: titles share most of their words,
+    and judging every word of 5,000 titles again was over half of what a mistyped search cost (2026-12-24)."""
+    slip = question_noise.allowance(word) if len(word) >= 4 else None
+
+    @functools.lru_cache(maxsize=None)
+    def meets(other: str) -> bool:
         if _forms(other) & reach:
             return True
-        if len(word) >= 4 and abs(len(word) - len(other)) <= 2 and other[0] == word[0] and question_noise.distance(word, other) <= question_noise.allowance(word):
-            return True
-    return False
+        return slip is not None and abs(len(word) - len(other)) <= 2 and other[0] == word[0] and question_noise.distance(word, other) <= slip
+
+    return meets
 
 
-def _met(words: list[str], joined: dict, related: dict, title: str) -> set[str]:
+def _met(meeters: list[tuple[Callable[[str], bool], tuple[str, ...]]], title: str) -> set[str]:
     """The typed words a title's words meet (a title's "sign up" is the typed "signup")."""
     title_words = _WORD.findall(title.lower())
     title_all = title_words + [a + b for a, b in zip(title_words, title_words[1:])]
-    met = {word for word in words if _meets(word, title_all, related[word])}
-    for run, parts in joined.items():
-        if _meets(run, title_all, _forms(run)):
-            met |= set(parts)
-    return met
+    return {word for meets, covers in meeters if any(map(meets, title_all)) for word in covers}
 
 
 def _enough(met: set, said: int) -> bool:
     """At least half the words met, or one long word (a short word alone is a coincidence)."""
-    return bool(met) and (len(met) / said >= 0.5 or any(len(word) >= LONG_WORD for word in met))
+    return len(met) / said >= 0.5 or any(len(word) >= LONG_WORD for word in met)
 
 
-def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dict | None:
+def _titles(session: Session, kinds: list[str], space: str | tuple[str, ...] | None) -> list:
+    """The titles a search could have found: the ranked search's own filters, so nothing in the bin and nothing of a
+    space this session is not reading is offered (audit 1222, a2)."""
+    from tessellate.search import engine
+
+    sql, params = ["SELECT kind, ref_id, title FROM search_docs WHERE 1 = 1"], {"n": MAX_TITLES}
+    engine._narrow(sql, params, kinds, space or engine._session_space(session), None, None, (), ())  # noqa: SLF001
+    return session.execute(text(" ".join([*sql, "ORDER BY rowid DESC LIMIT :n"])), params).all()
+
+
+def nearest(session: Session, query: str, kinds: list[str] | None = None, space: str = "") -> dict | None:
     """`{"kind", "ref_id", "title"}` of the title nearest `query`, or None."""
     from tessellate.ai import plain_words
 
@@ -72,12 +84,12 @@ def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dic
         return None
     #: "sour dough" is the title's "sourdough": two typed words that run together are one more word, covering both.
     joined = {a + b: (a, b) for a, b in zip(said, said[1:])}
-    rows = session.execute(text("SELECT kind, ref_id, title FROM search_index ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
-    related = {word: _reach(word, related_terms.related(word)) for word in words}
+    meeters = [(_meeter(word, _reach(word, related_terms.related(word))), (word,)) for word in words]
+    meeters += [(_meeter(run, _forms(run)), parts) for run, parts in joined.items()]
     best, best_key = None, (0.0, 0)
-    for kind, ref_id, title in rows:
-        met = _met(words, joined, related, title or "") if not kinds or kind in kinds else set()
-        if not _enough(met, len(words)):
+    for kind, ref_id, title in _titles(session, kinds or [], space):
+        met = _met(meeters, title or "")
+        if not met or not _enough(met, len(words)):
             continue
         key = (len(met) / len(words), -len(_WORD.findall(title or "")))
         if key > best_key:

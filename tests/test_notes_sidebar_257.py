@@ -109,4 +109,4 @@ def test_a_peek_lays_out_at_its_own_width():
 
 def test_space_private_row_has_the_section_gap():
     css = _css()
-    assert re.search(r"\.space-icon-picker \+ input\[type=\"hidden\"\] \+ \.space-private-row \{\s*margin-top: var\(--space-6\)", css)
+    assert re.search(r"\.space-icon-picker \+ input\[type=\"hidden\"\] \+ \.space-private-row \{\s*margin-top: var\(--space-4\)", css)  # every field's step in that dialog, 2026-12-22

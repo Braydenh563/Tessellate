@@ -95,7 +95,7 @@ def test_a_note_peek_has_its_tile_and_the_title_alone():
     assert "entry?.title" in peek
     kinds = js[js.index("const KIND_PEEK"):js.index("const PROSE_TYPES")]
     for kind in ("note", "board", "map", "document", "diagram", "code", "image", "file", "recording"):
-        assert f"{kind}: [" in kinds, kind
+        assert f'"{kind}"' in kinds, kind
     #: A note peek without a citation number shows the note's tile.
     assert "KIND_PEEK.note" in peek
     #: The attached-file peek is the same card: its kind's tile too.
@@ -113,7 +113,7 @@ def test_a_document_peek_says_which_date_it_reads(client, session):
     js = frontend_text("citation-peek.js")
     source = js[js.index("async function kindPeekSource"):js.index("function linkPeek")]
     assert "made: doc?.created_at" in source and "edited: doc?.updated_at" in source
-    peek = js[js.index("function openCitationPeek"):js.index("function linkPeek")]
+    peek = js[js.index("function citationPeekFacts"):js.index("function linkPeek")]
     assert "`made ${" in js and "`edited ${" in js and "citationPeekWhen(" in peek
 
 

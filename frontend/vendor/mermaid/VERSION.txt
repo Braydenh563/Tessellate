@@ -1,7 +1,7 @@
-mermaid 12.2.0 (MIT, see LICENSE), dist/mermaid.min.js unchanged from the npm tarball.
+mermaid 12.4.1 (MIT, see LICENSE), dist/mermaid.min.js unchanged from the npm tarball.
 
 Fetched with:
-  curl -sS -o mermaid.tgz https://registry.npmjs.org/mermaid/-/mermaid-12.2.0.tgz
+  curl -sS -o mermaid.tgz https://registry.npmjs.org/mermaid/-/mermaid-12.4.1.tgz
   tar xzf mermaid.tgz package/dist/mermaid.min.js package/LICENSE
 
 It is loaded only by the mermaid frame (/mermaid-frame, js/mermaid-frame.js), a

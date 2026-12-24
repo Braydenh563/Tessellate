@@ -66,8 +66,12 @@ const BUSY = Number(process.env.BUSY || 12);
     const r = card.getBoundingClientRect();
     const buddy = document.getElementById('nm-buddy');
     nameMarkBuddyIndexReset();
-    const landed = nameMarkBuddyDrop(Math.round(r.left + 360), Math.round(r.top - 74));
-    nameMarkBuddyMoveTo(buddy, landed, true);
+    // Along the card until it rides: a drop over the words of the card above steps aside (CI, 2026-12-23: it went to the
+    // status bar, and the flicks were measured against a companion that rode nothing).
+    for (let dx = 360; dx < r.width - 80 && !nmb.ride; dx += 90) {
+      nameMarkBuddyMoveTo(buddy, nameMarkBuddyDrop(Math.round(r.left + dx), Math.round(r.top - 74)), true);
+    }
+    if (!nmb.ride) return { error: 'nowhere along the card to ride' };
     card.style.outline = '3px solid rgb(255, 0, 255)';
     card.style.outlineOffset = '0px';
     buddy.style.outline = '3px solid rgb(0, 255, 0)';
@@ -130,8 +134,11 @@ const BUSY = Number(process.env.BUSY || 12);
   }
   await mark('smooth');
   current = 'flick';
-  for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, 40); await page.waitForTimeout(16); }
-  for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -40); await page.waitForTimeout(16); }
+  //: Three flicks: one is twelve ticks, which a busy screencast painted as two moved frames, under the three this asks for.
+  for (let rep = 0; rep < 3; rep += 1) {
+    for (const dy of [40, -40]) for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, dy); await page.waitForTimeout(16); }
+    await page.waitForTimeout(150);
+  }
   await page.waitForTimeout(400);
   await cdp.send('Page.stopScreencast');
   await mark('flick');

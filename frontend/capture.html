@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Capture to Tessellate</title>
+  <title>Quick note</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <!-- Quick capture from anywhere (WORLD_CLASS_PLAN H9, row 27): what
-       `memorymap --capture` opens, bound to a key in the system's own
-       keyboard settings. One line, Enter saves, the window closes. Same
-       origin as the app, so it signs in with the app's own token; no inline
-       script. Every stylesheet the app links, as clip.html does. The stamps
-       follow __version__ (tests/test_usage_ledger.py). -->
+  <!-- Quick capture from anywhere (WORLD_CLASS_PLAN H9, row 27; L-general-711): a note over any other app. The
+       desktop app opens it as an always-on-top window from the tray and the system-wide shortcut
+       (core/capture_window.py); `tessellate --capture` opens it in the browser. Same origin as the app, so it signs in
+       with the app's own token, and it saves through the Quick note's own file; no inline script. Every stylesheet the
+       app links, as clip.html does. The stamps follow __version__ (tests/test_usage_ledger.py). -->
   <script src="/js/theme-boot.js?v=0.8.0"></script>
   <link rel="stylesheet" href="/vendor/phosphor/style.css">
   <link rel="stylesheet" href="/css/00-tokens-shell.css?v=0.8.0">
@@ -24,18 +23,25 @@
   <link rel="stylesheet" href="/css/09-editor.css?v=0.8.0">
   <link rel="stylesheet" href="/css/10-responsive.css?v=0.8.0">
 </head>
-<body class="clip-page">
+<body class="clip-page" data-locked="0">
   <main class="clip-card" aria-labelledby="capture-heading">
-    <h1 id="capture-heading" class="clip-heading">Capture to Tessellate</h1>
-    <label class="visually-hidden" for="capture-text">Your note</label>
-    <input id="capture-text" type="text" maxlength="2000" autocomplete="off" placeholder="A thought, a link, a reminder…">
-    <p id="capture-status" class="status" role="status" aria-live="polite">Enter saves it, Escape closes.</p>
+    <h1 id="capture-heading" class="clip-heading pywebview-drag-region">Quick note</h1>
+    <textarea id="capture-text" rows="4" dir="auto" aria-label="Your note" aria-describedby="capture-status" placeholder="A thought, a link, a #tag…"></textarea>
+    <p id="capture-status" class="status" role="status" aria-live="polite"></p>
     <div class="row gap clip-actions">
-      <button id="capture-save" type="button">Save</button>
+      <button id="capture-save" type="button" class="accent">Save note</button>
+      <button id="capture-private" type="button" class="ghost lock-toggle" aria-pressed="false"><i class="ph ph-lock-open ph-lead" aria-hidden="true"></i> <span class="lock-toggle-label">Private</span></button>
       <button id="capture-close" type="button" class="ghost">Close</button>
       <a id="capture-open" class="ghost hidden" href="/" target="_blank" rel="noopener">Open Tessellate</a>
+      <span id="capture-undo"></span>
     </div>
   </main>
+  <script src="/js/prefs.js?v=0.8.0"></script>
+  <script src="/js/desk-env.js?v=0.8.0"></script>
+  <script src="/js/capture-env.js?v=0.8.0"></script>
+  <script src="/js/held-files.js?v=0.8.0"></script>
+  <script src="/js/kept-words.js?v=0.8.0"></script>
+  <script src="/js/quick-note.js?v=0.8.0"></script>
   <script src="/js/standalone-undo.js?v=0.8.0"></script>
   <script src="/js/capture.js?v=0.8.0"></script>
 </body>

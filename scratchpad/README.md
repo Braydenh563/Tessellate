@@ -13,9 +13,7 @@ the reason, `--delete-list` for the paths). KEEP means any of:
 
 - a file under `tests/`, `scripts/` or `.github/` names it (by basename or path);
 - `CLAUDE.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`,
-  `HANDOVER.md`, `INBOX.md`, `SESSION_BRIEFS.md`, a `*_PLAN.md`,
-  `AGENT_SKILLS_REFORM.md`, `BACKLOG.md` or an open
-  `docs/roadmap/agent-remaining/*.md` names it;
+  `HANDOVER.md`, `INBOX.md`, `BACKLOG.md` or a `*_PLAN.md` names it;
 - another KEEP file here requires, imports or names it (followed transitively);
 - it is on the always-keep list in the inventory script (the boot library
   `ui-sweeps/lib.js`, the gate sweeps `errors.js`, `contrast.js`, `docks.js`,

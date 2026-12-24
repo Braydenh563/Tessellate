@@ -14,6 +14,7 @@ from tests._app_js import frontend_text
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -21,7 +22,7 @@ FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 INDEX = index_html_text()
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _body(source: str, name: str) -> str:
@@ -78,7 +79,8 @@ def test_the_eyedropper_takes_the_press_and_says_its_target() -> None:
         assert kind in sample, kind
     assert "e.altKey || wbColourState.takeBorder" in FORMAT
     assert "stopImmediatePropagation" in FORMAT and "swallowClick" in FORMAT
-    assert "html.wb-eyedropping" in LAZY
+    #: On what the pointer is over, never under the root with a `*`: that restyled the whole page (test_lag_owner_log_1222).
+    assert ".wb-eyedropping {" in LAZY
 
 
 def test_the_well_has_its_recipe_row() -> None:

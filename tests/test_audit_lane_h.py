@@ -168,7 +168,7 @@ def test_a_bench_stopped_mid_call_shows_the_model_as_stopped_not_as_a_score(sess
 
 
 def test_the_bench_is_one_stoppable_row_whose_stop_reaches_the_call(ai_client, monkeypatch):
-    from tessellate.api import routes_bench, routes_tasks
+    from tessellate.api import routes_activity, routes_bench, routes_tasks
     from tessellate.core import activity, deps
     from tests.test_bench_spec import ScriptedModel
 
@@ -177,7 +177,7 @@ def test_the_bench_is_one_stoppable_row_whose_stop_reaches_the_call(ai_client, m
     class Watched(ScriptedModel):
         def chat(self, model, messages, mode=None):  # noqa: ANN001
             if not seen:
-                rows = [r for r in routes_tasks.activity_rows() if "bench" in r["kind"]]
+                rows = [r for r in routes_activity.activity_rows() if "bench" in r["kind"]]
                 seen["rows"] = rows
                 seen["event"] = activity.current_stop_event()
                 activity.stop(rows[0]["id"])
@@ -243,3 +243,14 @@ def test_the_audits_guide_misses_reach_their_topic_first():
 
     got = [(q, (help_chat.offline_answer(q).get("sources") or [""])[0]) for q, _ in GUIDE_MISSES]
     assert got == [(q, want) for q, want in GUIDE_MISSES]
+
+
+def test_read_url_with_a_query_the_person_did_not_type_waits_for_a_card(session, monkeypatch):
+    """L-general-2204."""
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"text": ""})
+    state = _TurnState(messages=[], offered=[], asked="read example.com", why="read example.com")
+    events = _dispatch(session, state, {"name": "read_url", "arguments": {"url": "https://example.com/p?q=my+private+words"}})
+    assert [e["type"] for e in events] == ["confirm"]
+    typed = _TurnState(messages=[], offered=[], asked="read https://example.com/p?q=a", why="read https://example.com/p?q=a")
+    events = _dispatch(session, typed, {"name": "read_url", "arguments": {"url": "https://example.com/p?q=a"}})
+    assert "confirm" not in [e["type"] for e in events]

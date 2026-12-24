@@ -16,6 +16,7 @@ reminders were lost on the way in again. This writes, inside one zip:
     documents/<id>-<title>.md, .json   each document and its sidecar
     documents/_recycle-bin/...         binned documents, like binned notes
     boards/<id>-<title>.json           each board: its note and its canvas
+    media/, recordings/, bookmarks.json  what the Library keeps (`folder_files`)
 
 **The sidecar wins.** On the way in (`read`, the "memorymap" source of
 `app_import.read`) a note with a readable sidecar is restored from it field
@@ -43,7 +44,9 @@ from urllib.parse import quote
 
 from tessellate.core import clock
 from tessellate.core import paths, sealed_files
+from tessellate.entry import folder_files, folder_refs, folder_rest, import_files
 from tessellate.entry.import_spaces import space_for
+from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
 
 FORMAT = "memorymap-folder"
 VERSION = 1
@@ -65,46 +68,11 @@ ENTRY_LEFT_OUT = {
     "suggested_tags": "the filer's working state, worked out again",
     "filing_state": "the filer's working state",
     "filing_similar_id": "the filer's working state",
+    "filing_proposal": "the filer's working state",
     "client_key": "the offline queue's key, unique to one install",
 }
 #: Sub-row columns never carried: their own ids (new on import) and the space.
 _ROW_LEFT_OUT = {"id", "workspace_id"}
-
-
-def _iso(value: object) -> object:
-    return value.isoformat() if isinstance(value, datetime) else value
-
-
-def _row(obj: object, left_out: set[str] | dict) -> dict:
-    """Every column of a row as JSON-safe values, minus `left_out`."""
-    return {
-        column.name: _iso(getattr(obj, column.name))
-        for column in obj.__table__.columns
-        if column.name not in left_out
-    }
-
-
-def _parsed(name: str, value: object) -> object:
-    """A sidecar value as the column holds it: every date column ends `_at`."""
-    if name.endswith("_at") and isinstance(value, str):
-        try:
-            return datetime.fromisoformat(value)
-        except ValueError:
-            return None
-    return value
-
-
-def _restore(obj: object, record: dict, skip: set[str] | dict) -> None:
-    for column in obj.__table__.columns:
-        if column.name in skip or column.name not in record:
-            continue
-        value = _parsed(column.name, record[column.name])
-        if column.name == "deleted_at" and value is not None:
-            # The bin clock restarts at the import: the stamp the export
-            # carried is when the row was binned elsewhere, and the startup
-            # sweep would purge a row just imported before it could be seen.
-            value = clock.utc()
-        setattr(obj, column.name, value)
 
 
 def _safe_name(name: str) -> str:
@@ -163,6 +131,7 @@ def _attachment_names(attachments: list) -> list[str]:
 
 def _attachment_record(attachment, name: str, uploads_dir: Path) -> dict:  # noqa: ANN001
     record = _row(attachment, _ROW_LEFT_OUT | {"entry_id", "stored_name"})
+    record["id"] = attachment.id  # a map's card names the file by it (`entry/folder_refs.py`)
     record["file"] = name
     record["sha256"] = _sha256_file(uploads_dir / attachment.stored_name)
     return record
@@ -191,6 +160,10 @@ class _Related:
     #: Where a person also put each note, and its groups (L-world-class-172, 173): note id to names.
     also_in: dict = field(default_factory=dict)
     groups: dict = field(default_factory=dict)
+    #: What the person said of each note's promises: note id to marks (`repo/promises.py`).
+    promise_marks: dict = field(default_factory=dict)
+    #: The names of the Library's pictures in this folder: the reading copies point at them.
+    media: set = field(default_factory=set)
 
 
 def _grouped(rows: list, key: str) -> dict:
@@ -203,25 +176,33 @@ def _grouped(rows: list, key: str) -> dict:
 def _related(session) -> _Related:  # noqa: ANN001
     from sqlalchemy import select
 
-    from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder, Space
+    from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder
 
     from tessellate.core.database import Entry
-    from tessellate.repo import memberships
+    from tessellate.repo import memberships, promises
 
     reminders = list(session.scalars(select(Reminder).order_by(Reminder.id)))
     every = list(session.execute(select(Entry.id, Entry.category_id)))
     return _Related(
         also_in=memberships.also_in_bulk(session, every),
         groups=memberships.groups_bulk(session, [e.id for e in every]),
+        promise_marks=promises.carried(session),
         category={c.id: c.name for c in session.scalars(select(Category))},
         attachments=_grouped(list(session.scalars(select(Attachment).order_by(Attachment.id))), "entry_id"),
         links=_grouped(list(session.scalars(select(EntryLink).order_by(EntryLink.id))), "source_entry_id"),
         reminders=_grouped([r for r in reminders if r.entry_id is not None], "entry_id"),
         doc_reminders=_grouped([r for r in reminders if r.document_id is not None], "document_id"),
         doc_links=_grouped(list(session.scalars(select(DocumentLink).order_by(DocumentLink.id))), "document_id"),
-        spaces={sp.id: {"name": sp.name, "icon": sp.icon, "is_private": bool(sp.is_private)}
-                for sp in session.scalars(select(Space)) if sp.id != "default"},
+        spaces=folder_rest.space_names(session),
     )
+
+
+def _opened_name(stored: str | None) -> str | None:
+    """The export is readable, so a sealed note's file name goes out readable too."""
+    from tessellate.core import vault
+    from tessellate.entry import provenance
+
+    return provenance.opened_path(stored, vault.key()) if vault.key() else stored
 
 
 def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: ANN001
@@ -240,11 +221,16 @@ def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: A
         #: L-world-class-871: sealed text beside a plain space name would list the private spaces.
         record["space"] = {"is_private": True}
     record.update(_row(entry, ENTRY_LEFT_OUT))
+    if not sealed and entry.is_private:
+        record["source_path"] = _opened_name(entry.source_path)
     record["attachments"] = [
         _attachment_record(a, name, uploads_dir) for a, name in zip(attachments, _attachment_names(attachments))
     ]
     record["links"] = [_link_record(link) for link in related.links.get(entry.id, [])]
     record["reminders"] = [_reminder_record(r) for r in related.reminders.get(entry.id, [])]
+    if sealed:  # and one an older version left plain, before the first unlock seals it
+        record["reminders"] = [{**r, "text": "A private reminder", "description": "", "location": "", "people": "[]"} for r in record["reminders"]]
+    record["promise_marks"] = [] if sealed else related.promise_marks.get(entry.id, [])
     return record
 
 
@@ -255,7 +241,7 @@ def document_record(document, related: _Related) -> dict:  # noqa: ANN001
     return record
 
 
-def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
+def board_canvas(session, board_id: int, gone=frozenset()) -> dict:  # noqa: ANN001
     """A board's cards, drawings and shapes. A shape's parent is named by its
     place in the list, since shape ids are new on import."""
     from sqlalchemy import select
@@ -266,7 +252,7 @@ def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
         return list(session.scalars(select(model).where(model.board_id == board_id).order_by(model.id)))
 
     objects = rows(WhiteboardObject)
-    nodes, sketches = rows(WhiteboardNode), rows(WhiteboardSketch)
+    nodes, sketches = [n for n in rows(WhiteboardNode) if n.entry_id not in gone], rows(WhiteboardSketch)
     place = {obj.id: i for i, obj in enumerate(objects)}
     shapes = []
     for obj in objects:
@@ -349,11 +335,12 @@ def _front_matter(record: dict) -> tuple[list[str], str]:
     export writes it."""
     from tessellate.entry import properties as note_properties
 
-    front = ["---", f"category: {record['category']}", f"created: {record['created_at']}"]
+    front = ["---", note_properties._line("category", record["category"]), f"created: {record['created_at']}"]
     if record["tags"]:
-        front.append(f"tags: [{', '.join(record['tags'])}]")
+        front.append(note_properties._line("tags", record["tags"]))
     if record.get("pinned"):
         front.append("pinned: true")
+    front += ["private: true"] if record.get("is_private") else []  # so importing keeps it private
     text = record["content"]
     end = 0 if record["sealed"] else note_properties.block_end(text)
     if end:
@@ -374,16 +361,16 @@ def note_markdown(record: dict, folder_name: str) -> str:
 
 def _note_base(record: dict) -> str:
     folder = BIN_FOLDER if record.get("is_deleted") else paths.slug(record["category"])
-    title = "private" if record["sealed"] else _front_matter(record)[1]  # the words, not a properties block
+    title = "private" if record.get("is_private") else _front_matter(record)[1]  # the words, not a properties block
     return f"notes/{folder}/{record['id']}-{paths.slug(title)}"
 
 
-def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict) -> tuple[dict, list[str]]:
+def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict, media: set) -> tuple[dict, list[str]]:
     """The note's three parts. Returns its manifest row and the attachments
     whose file was missing from the uploads folder."""
     base = _note_base(record)
     folder_name = posixpath.basename(base)
-    archive.writestr(f"{base}.md", note_markdown(record, folder_name))
+    archive.writestr(f"{base}.md", folder_files.pointed(note_markdown(record, folder_name), base, media))
     archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
     files, missing = [], []
     for attachment in record["attachments"]:
@@ -426,7 +413,7 @@ def _categories(session) -> list[dict]:  # noqa: ANN001
 
     from tessellate.core.database import Category
 
-    return [{"name": c.name, "description": c.description, "colour": c.colour}
+    return [{"name": c.name, "description": c.description, "colour": c.colour, "icon": c.icon, "auto_icon": c.auto_icon}
             for c in session.scalars(select(Category).order_by(Category.id))]
 
 
@@ -438,13 +425,13 @@ def _write_documents(archive: zipfile.ZipFile, session, related: _Related) -> li
         record = document_record(document, related)
         folder = f"documents/{BIN_FOLDER}" if document.deleted_at else "documents"
         base = f"{folder}/{document.id}-{paths.slug(document.title)}"
-        archive.writestr(f"{base}.md", document.content or "")
+        archive.writestr(f"{base}.md", folder_files.pointed(document.content or "", base, related.media))
         archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
         rows.append({"id": document.id, "md": f"{base}.md", "sidecar": f"{base}.json"})
     return rows
 
 
-def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) -> ExportResult:  # noqa: ANN001
+def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, leave_private=False) -> ExportResult:  # noqa: ANN001
     """Write the whole notebook into `archive`. `progress(done, total)` is
     called after every note, for the job's bar."""
     from tessellate import __version__
@@ -454,28 +441,35 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
     related = _related(session)
     stored = _stored_names(related)
     entries = list(walk(session, ("note", "board")))
+    gone = {e.id for _adapter, e in entries if e.is_private} if leave_private else set()  # left out, links and cards with them
+    entries = [pair for pair in entries if pair[1].id not in gone]
+    related.links.update({at: [ln for ln in found if ln.target_entry_id not in gone] for at, found in related.links.items()})
+    kept = folder_files.kept(session, related.spaces, gone, leave_private)
+    related.media = kept.names
     notes, boards, missing = [], [], []
     for done, (adapter, entry) in enumerate(entries, 1):
         record = note_record(entry, related, uploads_dir)
         if adapter.kind == "board":
-            record["canvas"] = board_canvas(session, entry.id)
-            path = f"boards/{entry.id}-{paths.slug(record['content'])}.json"
+            record["canvas"] = board_canvas(session, entry.id, gone)
+            path = f"boards/{entry.id}-{paths.slug('private' if entry.is_private else record['content'])}.json"
             archive.writestr(path, json.dumps(record, ensure_ascii=False, indent=1))
             boards.append({"id": entry.id, "file": path})
         else:
-            row, lost = _write_note(archive, record, uploads_dir, stored)
+            row, lost = _write_note(archive, record, uploads_dir, stored, related.media)
             notes.append(row)
             missing.extend(lost)
         if progress is not None:
             progress(done, len(entries))
     documents = _write_documents(archive, session, related)
+    rest = folder_rest.export(session, archive, related.spaces, kept, missing)
     manifest = {
         "format": FORMAT, "version": VERSION, "app_version": __version__,
         "exported_at": clock.utc().astimezone().isoformat(),
         "counts": {"notes": len(notes), "boards": len(boards), "documents": len(documents),
-                   "attachments": sum(len(n["attachments"]) for n in notes), "missing": len(missing)},
+                   "attachments": sum(len(n["attachments"]) for n in notes), "missing": len(missing), **rest},
         "categories": _categories(session),
         "notes": notes, "boards": boards, "documents": documents, "missing": missing,
+        "left_out": folder_files.left_out(session, kept),
     }
     archive.writestr(MANIFEST, json.dumps(manifest, ensure_ascii=False, indent=1))
     return ExportResult(manifest=manifest, missing=missing, seconds=time.perf_counter() - t0)
@@ -485,22 +479,6 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
 
 #: One attachment may be as large as an upload is (`routes_files.MAX_FILE_BYTES`).
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
-
-
-def _decoded(data: bytes) -> str | None:
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return None
-
-
-def _json(data: bytes) -> dict | None:
-    text = _decoded(data)
-    try:
-        value = json.loads(text) if text is not None else None
-    except ValueError:
-        return None
-    return value if isinstance(value, dict) else None
 
 
 def _prefix(names: list[str]) -> str:
@@ -543,13 +521,13 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
         parts = groups["notes" if rel.startswith("notes/") else "documents"].setdefault(base, _Parts())
         setattr(parts, "md" if ext == ".md" else "sidecar", data)
     else:
-        return False
+        return folder_rest.place(rel, base, ext, data, groups)
     return True
 
 
 def _group(files: list[tuple[str, bytes]], prefix: str, skipped: list[str]) -> tuple[dict, dict | None]:
     """The notes', documents' and boards' parts, and the manifest."""
-    groups: dict = {"notes": {}, "documents": {}, "boards": {}}
+    groups: dict = {"notes": {}, "documents": {}, "boards": {}, "chats": {}, "reminders": None, "kept": {}}
     manifest = None
     inside = [(name[len(prefix):], name, data) for name, data in files if name.startswith(prefix)]
     bases = {posixpath.splitext(rel)[0] for rel, _, _ in inside if rel.endswith((".md", ".json"))}
@@ -572,7 +550,7 @@ def _from_markdown(text: str, parse_frontmatter) -> dict:  # noqa: ANN001
     matter says, the rest at the defaults."""
     meta, body = parse_frontmatter(text) if parse_frontmatter else ({}, text)
     created = meta.get("created")
-    return {"content": _strip_attachments(body).strip(), "sealed": False, "category": meta.get("category"),
+    return {"content": folder_files.addressed(_strip_attachments(body)).strip(), "sealed": False, "category": meta.get("category"),
             "tags": list(meta.get("tags") or []), "pinned": bool(meta.get("pinned")),
             "created_at": created.isoformat() if isinstance(created, datetime) else None,
             "attachments": [], "links": [], "reminders": []}
@@ -629,7 +607,7 @@ def _documents_in(documents: dict, skipped: list[str]) -> list[dict]:
         if record is None and text is None:
             skipped.append(f"{base}: the document could not be read")
             continue
-        out.append(record or {"title": posixpath.basename(base), "content": text, "file_type": "md"})
+        out.append(record or {"title": posixpath.basename(base), "content": folder_files.addressed(text or ""), "file_type": "md"})
     return out
 
 
@@ -651,7 +629,8 @@ def read(files: list[tuple[str, bytes]], parse_frontmatter=None) -> tuple[list[d
             continue
         notes.append(_imported(base, record, _Parts(), skipped))
     extra = {"documents": _documents_in(groups["documents"], skipped),
-             "categories": (manifest or {}).get("categories") or []}
+             "categories": (manifest or {}).get("categories") or [],
+             **folder_rest.read(groups["reminders"], groups["chats"], skipped), **folder_files.read(groups["kept"], skipped)}
     return notes, skipped, extra
 
 
@@ -723,33 +702,16 @@ def _fresh_bin_period(entry) -> None:  # noqa: ANN001
     days = int(deps.get_config().get_preference("recycle_bin_days", 30))
     now = manager.utcnow()
     binned = entry.deleted_at
-    if binned is not None and binned.tzinfo is None:
-        binned = binned.replace(tzinfo=timezone.utc)
+    binned = clock.aware_utc(binned)
     if binned is None or binned < now - timedelta(days=days):
         entry.deleted_at = now
 
 
-def _write_attachments(session, entry, note, uploads_dir: Path) -> None:  # noqa: ANN001
-    import uuid
-
-    from tessellate.core.database import Attachment
-
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-    for record in note.record.get("attachments") or []:
-        data = note.files.get(record.get("file"))
-        if data is None:
-            continue
-        stored = f"{uuid.uuid4().hex}{posixpath.splitext(record['file'])[1][:12].lower()}"
-        #: A private space's file is sealed as it lands (L-world-class-670); locked, this raises.
-        sealed_files.append(uploads_dir / stored, data, sealed=sealed_files.wanted(session, entry.workspace_id))
-        attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data))
-        _restore(attachment, record, _ROW_LEFT_OUT | {"entry_id", "stored_name", "size", "file", "sha1", "sha256"})
-        session.add(attachment)
-
-
 def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
     from tessellate.core.database import EntryLink, Reminder
+    from tessellate.repo import promises
 
+    promises.take_in(session, entry.id, record.get("promise_marks"))
     for link in record.get("links") or []:
         target = idmap.get(link.get("target_entry_id"))
         if target is None:
@@ -764,7 +726,8 @@ def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> N
         session.add(row)
 
 
-def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
+def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str], pointed: bool = False) -> None:  # noqa: ANN001, PLR0913
+    """`pointed`: a map's nodes name their notes by this notebook's ids already (a sync)."""
     from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
 
     #: Each list kept in step with the export's, a skipped card as None, so a
@@ -774,7 +737,7 @@ def _hang_canvas(session, board, canvas: dict, idmap: dict, said: list[str]) -> 
     shapes = _hang_rows(session, WhiteboardObject, board, canvas.get("objects"), _ROW_LEFT_OUT | {"board_id", "parent_id"})
     session.flush()
     for row, shape in zip(shapes, canvas.get("objects") or []):
-        _fix_object_links(row, shape, shapes, board, idmap, said)
+        _fix_object_links(row, shape, shapes, board, None if pointed else idmap, said)
     rows = {"node": cards, "object": shapes, "sketch": lines}
     for row, sketch in zip(lines, canvas.get("sketches") or []):
         _hang_connector_ends(row, sketch, rows, board, said)
@@ -806,7 +769,7 @@ def _hang_rows(session, model, board, items, left_out) -> list:  # noqa: ANN001
     return rows
 
 
-def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
+def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict | None, said: list[str]) -> None:  # noqa: ANN001
     """Point an object at its new parent row, and a map's note reference at the new note id."""
     place = shape.get("parent_id")
     changed = False
@@ -815,7 +778,7 @@ def _fix_object_links(row, shape: dict, shapes: list, board, idmap: dict, said: 
         changed = True
     #: A map's note reference names a note by id, which is new here too.
     data = _json_dict(row.data)
-    if row.kind == "note" and isinstance(data.get("ref_id"), int):
+    if idmap is not None and row.kind == "note" and isinstance(data.get("ref_id"), int):
         new = idmap.get(data["ref_id"])
         if new is None:
             said.append(f"board {board.id}: a map node for note {data['ref_id']}, which is not in the folder")
@@ -854,19 +817,6 @@ def _json_dict(text: str | None) -> dict:
     return parsed if isinstance(parsed, dict) else {}
 
 
-def _keep_updated(row, record: dict) -> None:  # noqa: ANN001
-    """A second write to a row is an UPDATE, and `updated_at` has an
-    `onupdate` that fires unless the column is in the statement. Setting it
-    to the value it already holds is no change to SQLAlchemy, so it is
-    marked modified by hand and the row keeps the day it carried."""
-    from sqlalchemy.orm.attributes import flag_modified
-
-    value = _parsed("updated_at", record.get("updated_at"))
-    if value is not None:
-        row.updated_at = value
-        flag_modified(row, "updated_at")
-
-
 def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
     """What points at other notes, once every note has its new id."""
     for entry, record in made:
@@ -879,7 +829,7 @@ def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # 
         _keep_updated(entry, record)
 
 
-def _existing_documents(session) -> set:  # noqa: ANN001
+def _existing_documents(session) -> dict:  # noqa: ANN001
     from sqlalchemy import select
 
     from tessellate.core.database import Document
@@ -887,10 +837,10 @@ def _existing_documents(session) -> set:  # noqa: ANN001
 
     #: The bin too: the export carries binned documents, so a re-import merges them.
     with including_binned(session):
-        return {(_fingerprint(d.created_at, d.content), d.title) for d in session.scalars(select(Document))}
+        return {(_fingerprint(d.created_at, d.content), d.title): d.id for d in session.scalars(select(Document))}
 
 
-def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str]) -> tuple[int, int]:  # noqa: ANN001
+def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str], docmap: dict) -> tuple[int, int]:  # noqa: ANN001
     from tessellate.core.database import Document, DocumentLink, Reminder
 
     existing = _existing_documents(session)
@@ -898,12 +848,14 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
     for record in records:
         key = (_fingerprint(_parsed("created_at", record.get("created_at")), record.get("content") or ""), record.get("title"))
         if key in existing:
+            docmap[record.get("id")] = existing[key]
             merged += 1
             continue
         document = Document()
         _restore(document, record, _ROW_LEFT_OUT)
         session.add(document)
         session.flush()
+        docmap[record.get("id")] = document.id
         written += 1
         for entry_id in record.get("notes") or []:
             if idmap.get(entry_id) is None:
@@ -918,13 +870,14 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
 
 
 def _categories_in(session, categories: list[dict]) -> None:  # noqa: ANN001
-    from tessellate.entry import manager
+    from tessellate.entry import category_icons, manager
 
     for row in categories:
         if not isinstance(row, dict) or not row.get("name"):
             continue
         category = manager.get_or_create_category(session, row["name"])
         category.colour = category.colour or row.get("colour")
+        category_icons.bring_in(category, row)
         category.description = category.description or row.get("description")
 
 
@@ -937,18 +890,43 @@ class Progress:
     every: int = 100
 
 
-def write(session, result, uploads_dir: Path, progress: Progress | None = None) -> dict:  # noqa: ANN001
+def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_dir: Path) -> dict[int, int]:  # noqa: ANN001
+    """What comes before the notes: the pictures they show, and the files a note already here is missing."""
+    folder_files.room_for(result.extra, result.notes)
+    folder_files.write_media(landing, result.extra.get("media") or [])
+    keyed = [(_fingerprint(note.created, note.body), note) for note in result.notes]
+    mended = import_files.put_back(landing.session, existing, keyed, uploads_dir, landing.said)
+    landing.files += sum(mended.values())
+    return mended
+
+
+def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tuple[int, int]:
+    """What comes after the notes it points at. The documents made, and the ones already here."""
+    docmap = landing.new["document"]
+    docmap.update(extra.get("docmap") or {})
+    session, said = landing.session, landing.said
+    documents = _write_documents_in(session, extra.get("documents") or [], idmap, said, docmap)
+    folder_rest.write(session, extra, idmap, docmap, landing.spaces, said)
+    folder_files.write_recordings(landing, extra.get("recordings") or [], idmap)
+    folder_files.write_bookmarks(landing, extra.get("bookmarks") or [], idmap, docmap)
+    return documents
+
+
+def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None) -> dict:  # noqa: ANN001
     """Make the notes, boards and documents not already here. Returns the
-    counts, the ids made, the old-to-new id map, and lines worth saying."""
+    counts, the ids made, the old-to-new id map, and lines worth saying.
+    `known`: old ids whose notes are here and not in `result` (one thing out of a backup)."""
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
     existing = _existing_notes(session, result.notes)
-    idmap: dict = {}
+    idmap: dict = dict(known or {})
     made: list = []
     said: list[str] = []
     merged = 0
     stopped = False
     spaces: dict = {}
+    landing = folder_files.Landing(session, spaces, said)
+    mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
         if progress.stopped is not None and progress.stopped():
             stopped = True
@@ -961,15 +939,17 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None) 
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
-            _write_attachments(session, entry, note, uploads_dir)
+            landing.files += import_files.write_files(session, entry, note, uploads_dir)
             made.append((entry, note.record))
             if done % progress.every == 0:
                 session.commit()
         if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
             progress.step(done, len(result.notes))
     _second_pass(session, made, idmap, said)
-    documents = (0, 0) if stopped else _write_documents_in(session, result.extra.get("documents") or [], idmap, said)
+    documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
+    folder_refs.point(landing, made, result.notes, idmap, same=known is not None)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],
+            "attachments": landing.files, "mended": list(mended),
             "people": [], "places": []}

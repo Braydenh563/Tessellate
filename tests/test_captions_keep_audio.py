@@ -20,6 +20,7 @@ from tessellate.core import activity, recordings
 from tests.test_captions import CHUNK, fake
 from tests import _js_scope
 from tests._js_scope import unwrapped
+from tessellate.ai.help_chat import HELP_TOPICS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -141,5 +142,5 @@ def test_the_switch_is_a_device_setting_off_by_default_and_the_page_sends_it():
     assert "prefs.bool(key, fallback)" in meetings
     assert 'keep_audio: !opts.stream && prefs.bool("captionsKeepAudio", false)' in captions_js
     assert "and the audio in Recordings" in captions_js
-    html = (root / "index.html").read_text(encoding="utf-8")
-    assert "Keep the audio of live captions on (Settings, General, Microphone)" in html
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "live-captions")
+    assert "Keep the audio of live captions (off by default)" in body

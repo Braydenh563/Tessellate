@@ -23,6 +23,7 @@ import re
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.core.database import NoteType
 from tessellate.core.docmeta import block_end, properties as read_block
 
@@ -94,7 +95,7 @@ def lift_title(text: str) -> str:
     if not title:
         return text
     block, body = text[:end], text[end:]
-    first = next((line.strip() for line in body.splitlines() if line.strip()), "")
+    first = first_line.of(body)
     if first.startswith("#") or first == title:
         return text
     lines = [line for line in block.splitlines(keepends=True) if not _TITLE_LINE.match(line)]

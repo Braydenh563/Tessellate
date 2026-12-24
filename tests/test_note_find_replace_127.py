@@ -27,7 +27,7 @@ def _body(name: str) -> str:
 def test_the_edit_box_mounts_the_search_panel():
     body = _body("noteSurfaceExtensions")
     assert '"entry-edit-content"' in body and '"graph-popup-content"' in body
-    assert "CM.search.search({ top: true })" in body
+    assert "docCmSearch(CM)" in body
     assert "CM.search.searchKeymap" in body
 
 
@@ -43,6 +43,6 @@ def test_page_find_yields_to_an_editor_that_answered():
 
 
 def test_the_panel_wears_the_document_restyle_in_a_note():
-    for sel in (".cm-panels {", ".cm-search {", ".cm-search .cm-textfield {", ".cm-search .cm-button {"):
+    for sel in (".cm-editor .cm-panels {", ".cm-search {", ".cm-search .cm-textfield {", ".cm-search .cm-button {"):
         # The one rule reaches both editors through :is() (the pair of selectors was folded, same rule).
         assert f":is(.doc-editor, .note-surface) {sel}" in LAZY_CSS, sel

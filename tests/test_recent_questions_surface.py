@@ -15,8 +15,22 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
+
+
+@pytest.fixture(autouse=True)
+def _vault_open(session):
+    """The Ask again row is read back from sealed audit text (L-general-637): an account has a vault."""
+    from tessellate.core import vault
+
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()
 
 
 def _stream(client, question, **body):

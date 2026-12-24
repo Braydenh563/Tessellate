@@ -26,13 +26,15 @@ from functools import cache
 
 from tessellate import data
 from tessellate.ai import persona_vary_parts as parts
+from tessellate.core import first_line, text_memo
+from tessellate.core.calendar_words import MONTH_ALT
 
 _NUM = r"(?:no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
 _NOUN = r"(?:notes?|files?|documents?)"
 _LIST = re.compile(rf"^I found (?P<count>{_NUM} {_NOUN})(?P<about> about “[^”\n]+”)?\.(?P<more> The first \w+ of \d+\.)?$")
 _MEASURED = re.compile(r"^Your notes say (?P<v>[^,:\n]+), in (?P<t>[^:\n]+): (?=\S)")
 _GENERAL = "That's general knowledge rather than something in your notes."
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = MONTH_ALT
 #: A span says when ("from 17 July to 4 August", "all this week"): it holds a digit or a word of time.
 _SPAN = rf"(?P<span>[^,.\n]*(?:\d|{_MONTHS}|week|month|year|today|yesterday)[^,.\n]*)"
 _NOTES_COUNTED = re.compile(rf"\b{_NUM} {_NOUN}\b", re.I)
@@ -199,7 +201,13 @@ def for_voice(seed: str, voice) -> tuple[str, tuple[tuple[str, ...], tuple[str, 
     from tessellate.ai import persona_build
 
     names = tuple(voice.names)
-    return f"{seed}|{'+'.join(names)}|{voice.mark}", ((), ()) if names in ((), ("atlas",)) else persona_build.voice_parts(names)
+    key = f"{seed}|{'+'.join(names)}|{voice.mark}"
+    if names in ((), ("atlas",)):
+        return key, ((), ())
+    calls, addresses = persona_build.voice_parts(names)
+    #: One way to call the user for the whole chat (L-chat-771), chosen by the chat's key.
+    one = random.Random(f"{key}|address").choice(addresses) if addresses else None
+    return key, (calls, (one,) if one else ())
 
 
 def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), quotes: Iterable[str] = (),
@@ -229,10 +237,6 @@ def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), qu
     return text, ""
 
 
-def _first_line(text: str) -> str:
-    return (text or "").strip().split("\n", 1)[0].strip()
-
-
 def _reworded(lead_line: str, said: str) -> bool:
     """Whether `said` is `lead_line` said another way: a source after it, or its slots in another frame."""
     if said.startswith(lead_line):
@@ -248,7 +252,7 @@ def repeats(text: str, history: list[dict] | None, same=None) -> bool:  # noqa: 
     `text` reworded here (its lead in another frame, a source said after it)."""
     if same is not None and same(text, history):
         return True
-    lead_line, said = _first_line(text), _first_line(str(((history or [{}])[-1] or {}).get("answer") or ""))
+    lead_line, said = first_line.of(text), first_line.of(((history or [{}])[-1] or {}).get("answer"))
     return bool(lead_line and said) and _reworded(lead_line, said)
 
 
@@ -277,7 +281,7 @@ _TERSE_PLAIN = re.compile(
 )
 
 
-@cache
+@text_memo.lru(512)
 def _read(question: str) -> str:
     """The question lower-cased with each slip put right (`question_noise.destretch`,
     `meaning.fold_typo` onto the words that ask for brevity, `spelling.is_word`)."""

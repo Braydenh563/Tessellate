@@ -151,6 +151,31 @@
     return el;
   }
 
+  //: **A turned shape's own frame.** Its turn is baked into the path (`turned` keeps the angle), so the path's axis-aligned box
+  //: is a superset: grips and ports on it float off the shape (L-whiteboard-1575). The frame is the path turned back upright
+  //: (`d0`, in its own coordinates, `local` its box) and the box that frame occupies on the board (`box`, centred on `centre`),
+  //: which `turned` degrees about `centre` is the shape. Null for an upright or link shape.
+  const wbFrameCache = new Map();
+  function wbSketchFrame(item) {
+    const parsed = wbSketchParsedData(item);
+    const turned = Number(parsed?.turned) || 0;
+    if (!turned) return null;
+    const d = typeof item._dragLiveD === "string" ? item._dragLiveD : typeof item._liveD === "string" ? item._liveD : parsed.d;
+    const held = wbFrameCache.get(item.id);
+    if (held && held.d === d && held.turned === turned) return held.frame;
+    const bb = wbPathBBox(d);
+    if (!bb) return null;
+    const pivot = wbBoxCenter(bb);
+    const d0 = wbTransformPathD(d, { rotate: -turned, anchorX: pivot.x, anchorY: pivot.y });
+    const local = wbPathBBox(d0);
+    if (!local) return null;
+    const centre = wbRotatePoint(wbBoxCenter(local), pivot, turned);
+    const hw = (local.maxX - local.minX) / 2, hh = (local.maxY - local.minY) / 2;
+    const frame = { d0, local, pivot, turned, centre, transform: `rotate(${turned} ${pivot.x} ${pivot.y})`, box: { minX: centre.x - hw, minY: centre.y - hh, maxX: centre.x + hw, maxY: centre.y + hh } };
+    wbFrameCache.set(item.id, { d, turned, frame });
+    return frame;
+  }
+
   //: A kind-agnostic bounding box (board coordinates, top-left/bottom-right)
   //: for alignment/distribute/nudge math, which all need to compare items of
   //: different kinds against each other. A sketch has no width/height of its
@@ -231,6 +256,26 @@
     return { minX: item.x, minY: item.y, maxX: item.x + w, maxY: item.y + h };
   }
 
+  //: **Any point along an edge** (L-whiteboard-152): none of the fixed points is near, but the click is within
+  //: `thresholdPx` of the item's border, so the end sits there as a fraction of the box (read back by `wbAnchorPoint`,
+  //: turned with the item). Further in, `null` still means a floating end.
+  wbItemBBox.edgeAnchor = (kind, item, px, py, thresholdPx) => {
+    const { box, rot } = wbItemBBox.turned(kind, item);
+    if (!box) return null;
+    const w = box.maxX - box.minX, h = box.maxY - box.minY;
+    if (w <= 0 || h <= 0) return null;
+    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -rot);
+    const fx = (q.x - box.minX) / w, fy = (q.y - box.minY) / h;
+    const sides = [[Math.abs(q.y - box.minY), "t"], [Math.abs(box.maxY - q.y), "b"], [Math.abs(q.x - box.minX), "l"], [Math.abs(box.maxX - q.x), "r"]];
+    const [dist, side] = sides.reduce((a, b) => (b[0] < a[0] ? b : a));
+    const inBand = side === "t" || side === "b" ? fx >= 0 && fx <= 1 : fy >= 0 && fy <= 1;
+    if (dist > thresholdPx || !inBand) return null;
+    const clamp = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+    const at = side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
+    //: On a turned shape the fraction is of its frame (L-whiteboard-1576), as its ports are.
+    return kind === "sketch" && wbSketchFrame(item) ? { ...at, f: 1 } : at;
+  };
+
   // --- Getting around a board bigger than the screen -------------------------
   //
   // Three things any canvas needs once it holds more than one screenful, none
@@ -288,12 +333,17 @@
       const r = el.getBoundingClientRect();
       const x0 = r.left - box.left, x1 = r.right - box.left, y0 = r.top - box.top, y1 = r.bottom - box.top;
       if (r.width < 4 || r.height < 4 || x1 <= 0 || x0 >= box.width || y1 <= 0 || y0 >= box.height) continue;
-      const tall = r.height >= box.height * 0.5 && r.width < box.width * 0.6;
-      if (tall) {
-        if (x0 + x1 < box.width) sides.left = Math.max(sides.left, x1);
-        else sides.right = Math.min(sides.right, x0);
-      } else if (y0 + y1 < box.height) sides.top = Math.max(sides.top, y1);
-      else sides.bottom = Math.min(sides.bottom, y0);
+      //: The edge it hugs, then the cut that loses the least canvas: a short
+      //: rail at the left is a left cut (a band across the top would have
+      //: taken 282px at 1440x900, L-whiteboard-1574), a bar across the top a
+      //: top cut, a tall panel its side.
+      const cuts = [
+        [x0 + x1 < box.width ? x1 * box.height : Infinity, () => (sides.left = Math.max(sides.left, x1))],
+        [x0 + x1 >= box.width ? (box.width - x0) * box.height : Infinity, () => (sides.right = Math.min(sides.right, x0))],
+        [y0 + y1 < box.height ? y1 * box.width : Infinity, () => (sides.top = Math.max(sides.top, y1))],
+        [y0 + y1 >= box.height ? (box.height - y0) * box.width : Infinity, () => (sides.bottom = Math.min(sides.bottom, y0))],
+      ];
+      cuts.reduce((a, b) => (b[0] < a[0] ? b : a))[1]();
     }
     area.top = sides.top;
     area.bottom = sides.bottom;
@@ -316,7 +366,8 @@
   //: is still where the last fit put it, and leaves any other view alone.
   function wbRefitIfFitted() {
     const container = wbInstances.container();
-    if (!wbFit.on || !container || !container.offsetParent || !container.clientWidth) return;
+    //: Not under a slide: a refit still waiting from a panel that shut moved the first one off the screen.
+    if (!wbFit.on || document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
     wbZoomToFit({ padding: wbFit.padding });
   }
 
@@ -326,9 +377,11 @@
    * Never zooms *in* past 1: `scaleExtent` allows 4x, but magnifying two cards
    * until they fill a 1440px window is not what anyone means by "fit".
    */
-  function wbZoomToFit({ animate = true, padding = 64, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
+  function wbZoomToFit({ animate = true, padding = null, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
     const container = wbInstances.container();
     if (!container) return;
+    //: A phone gives the board its width: 64px a side was a third of it (17% at 390, 24% with 16).
+    padding ??= wbMapFrameScales(container).pad;
     const sel = d3.select(container);
     if (!bounds) {
       // An empty board genuinely has nothing to fit, and the origin at 100% is
@@ -458,48 +511,53 @@
     wbZoomToFit({ bounds, padding: 32, maxScale: 2, refit: false });
   }
 
+  //: A map opens at 1:1 on its root, never fitted (owner, 2026-12-21;
+  //: L-ui-modernisation-480). A phone takes 0.55 instead (owner, 2026-12-22,
+  //: L-mindmap-2191): at 1:1 it showed the root and none of its branches.
   function wbMapFrameScales(container) {
     const phone = container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH;
-    return phone
-      ? { min: WB_MAP_PHONE_SCALE, open: WB_MAP_PHONE_SCALE, pad: 16, centre: true }
-      : { min: WB_MAP_OPEN_MIN_SCALE, open: 1, pad: 64, centre: false };
+    return { open: phone ? 0.55 : 1, pad: phone ? 16 : 64, phone };
+  }
+
+  //: Does this map read fitted on a phone (L-mindmap-52)? Only one whose fit
+  //: scale is 0.5 or more: a wide template takes the phone frame on its root.
+  function wbMapFitsPhone(bounds, free, pad) {
+    const k = Math.min((free.right - free.left - pad * 2) / Math.max(bounds.width, 1), (free.bottom - free.top - pad * 2) / Math.max(bounds.height, 1));
+    return k >= 0.5;
   }
 
   //: **Frame a map when it opens**, rather than leaving the canvas wherever the
   //: last board left it.
   //:
-  //: Reported (mindmap.md H item 2, measured while reproducing report B): a map
-  //: whose root sits at the board origin opens with that root under
-  //: `#wb-topbar`, and a double-click on its text hits the top bar instead of
-  //: the node. Measured before this: the root's box was (16, 128)-(216, 172)
-  //: against a top bar of (24, 136)-(1416, 182), and `elementFromPoint` at the
-  //: root's own centre returned a top-bar button.
-  //:
-  //: Fit first, because a map is a tree and its shape is the point; but a fit
-  //: that lands under `WB_MAP_OPEN_MIN_SCALE` is a picture of a map rather than
-  //: a map, so a big one opens on its root at 1:1 instead. Only maps: an
-  //: ordinary board is a place you arrange by hand, and re-framing one on every
-  //: open would throw away the view its owner left it in.
+  //: Reported (mindmap.md H item 2): a map whose root sits at the board origin
+  //: opened with that root under `#wb-topbar`, and a double-click on its text hit
+  //: the top bar instead of the node. The view now starts at that scale with the root
+  //: in the free area (`wbMapOpenTarget`); an empty map has nothing to frame and
+  //: takes the plain fit. Only maps: an ordinary board is a place you arrange by
+  //: hand, and re-framing one on every open would throw away its view.
   function wbFrameMapOnOpen() {
     if (!wbIsMap()) return;
     const container = wbInstances.container();
     if (!container) return;
     const scales = wbMapFrameScales(container);
-    wbZoomToFit({ animate: false, padding: scales.pad });
-    if (d3.zoomTransform(container).k >= scales.min) return;
     const root = wbMapIndex().roots[0];
     const bounds = wbContentBounds();
-    if (!root || !bounds) return;
-    //: Not a fit any more: a panel opening must not refit this view back to the
-    //: illegible one (`wbRefitIfFitted` did exactly that 50ms after open on a
-    //: wide window, so the same map opened at 0.4 there and at 1:1 on a narrow
-    //: one).
+    if (!root || !bounds) {
+      wbZoomToFit({ animate: false, padding: scales.pad });
+      return;
+    }
+    //: Not a fit: a panel opening or a resize must not refit this view
+    //: (`wbRefitIfFitted` skips it), so a view the person panned stays put.
+    if (scales.phone && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)) {
+      wbZoomToFit({ animate: false, padding: scales.pad, refit: false });
+      return;
+    }
     wbFit.on = false;
-    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, 48, scales.centre);
+    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, scales.phone ? scales.pad : 48, scales.phone);
     d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(target.x, target.y).scale(target.k));
   }
 
-  //: **Where a map too big to fit opens at 1:1.** Owner, 2026-10-19: "when I go
+  //: **Where a map that is not fitted opens.** Owner, 2026-10-19: "when I go
   //: onto the mindmap it doesnt focus me on the content and puts me down and to
   //: the right where nothing is." The old fallback centred the root in the free
   //: area, which for a map that grows right and down from its root (every
@@ -507,18 +565,21 @@
   //: topics off the bottom-right. Per axis: start the view at the content's own
   //: edge, so the empty space is on the far side; if that would push the root
   //: out of view (a root in the middle of a radial map), centre on the root
-  //: instead.
-  function wbMapOpenTarget(bounds, rootBox, free, k, pad = 48, centre = false) {
-    const axis = (lo, rLo, rHi, a0, a1) => {
+  //: instead. A phone shows too little for that: the root goes to the edge its
+  //: branches grow from, or the middle when they grow from both.
+  function wbMapOpenTarget(bounds, rootBox, free, k, pad = 48, phone = false) {
+    const axis = (lo, hi, rLo, rHi, a0, a1) => {
       const span = (a1 - a0) / k;
+      const middle = (rLo + rHi) / 2 - span / 2;
       let start = lo - pad / k;
-      if (centre || rLo < start || rHi > start + span) start = (rLo + rHi) / 2 - span / 2;
+      if (phone) start = lo >= rLo ? rLo - pad / k : hi <= rHi ? rHi + pad / k - span : middle;
+      else if (rLo < start || rHi > start + span) start = middle;
       return a0 - start * k;
     };
     return {
       k,
-      x: axis(bounds.minX, rootBox.minX, rootBox.maxX, free.left, free.right),
-      y: axis(bounds.minY, rootBox.minY, rootBox.maxY, free.top, free.bottom),
+      x: axis(bounds.minX, bounds.maxX, rootBox.minX, rootBox.maxX, free.left, free.right),
+      y: axis(bounds.minY, bounds.maxY, rootBox.minY, rootBox.maxY, free.top, free.bottom),
     };
   }
 
@@ -577,8 +638,24 @@
     }
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
-    //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbZoomToFit({ animate: false });
+    //: it is never kept: the board is framed (INBOX 1428), an empty one at 100%.
+    wbFrameBoardOnOpen();
+  }
+
+  //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).
+  //: Fit when the fit reads; otherwise the floor scale from the content's top
+  //: left. `wbFit.on` goes off so a panel opening does not refit it back down.
+  function wbFrameBoardOnOpen() {
+    wbZoomToFit({ animate: false });
+    const container = wbInstances.container();
+    if (!container || wbIsMap() || container.clientWidth > WB_MAP_PHONE_MAX_WIDTH) return;
+    if (d3.zoomTransform(container).k >= WB_BOARD_PHONE_MIN_SCALE) return;
+    const bounds = wbContentBounds();
+    if (!bounds) return;
+    const free = wbFreeArea(container);
+    const k = WB_BOARD_PHONE_MIN_SCALE;
+    wbFit.on = false;
+    d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(free.left + 16 - k * bounds.minX, free.top + 16 - k * bounds.minY).scale(k));
   }
 
   //: **The canvas is panned by its transform and never by scrolling** (mapdeeppan.js:
@@ -628,18 +705,40 @@
   //: that its top meets the bar above it. A pan afterwards is the person's own:
   //: the signature of the selection (what and where, in board units) has to
   //: change before the view moves again.
-  const WB_REVEAL_DOCKS = "#wb-tools-panel, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
+  //: The Format panel is one of them where it stands across the board's foot (a phone), not where it stands at the side.
+  const WB_REVEAL_DOCKS = "#wb-tools-panel, #wb-format, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
 
   function wbQueueReveal() {
     clearTimeout(wbRevealTimer);
     wbRevealTimer = setTimeout(wbRevealSelection, 350);
   }
+  //: The sidebar opened over a map: the selection, or else the centre topic, slides out from under it.
+  wbQueueReveal.opened = (already) => {
+    if (already || !wbIsMap()) return;
+    wbRevealSig = "";
+    clearTimeout(wbRevealTimer);
+    wbRevealTimer = setTimeout(() => wbRevealSelection(wbMapIndex().roots[0]), 60);
+  };
 
-  function wbRevealSelection() {
+  //: How far a map slides sideways for a topic to stand clear of the panels with its own two buttons beside it (a phone
+  //: cut them off at its edge); none when the topic does not fit between them.
+  function wbRevealAcross(area, left, right) {
+    const out = area.left + 48 - left;
+    if (out > 0) return Math.max(0, Math.min(out, area.right - 14 - right));
+    return Math.min(0, Math.max(area.right - 14 - right, out));
+  }
+
+  //: One topic's box with the margin `wbSelectionBounds` gives a selection.
+  function wbRevealBox(item) {
+    const box = wbItemBBox("object", item);
+    return { minX: box.minX - 40, minY: box.minY - 40, width: box.maxX - box.minX + 80, height: box.maxY - box.minY + 80 };
+  }
+
+  function wbRevealSelection(centre = null) {
     const container = wbInstances.container();
     let b = null;
     try {
-      b = container?.offsetParent && wbSelectionBounds();
+      b = container?.offsetParent && (wbSelectionBounds() || (centre && wbRevealBox(centre)));
     } catch {
       // The selected item went (deleted, or the board changed) while the timer ran.
     }
@@ -654,14 +753,44 @@
     let dockTop = Infinity;
     for (const el of document.querySelectorAll(WB_REVEAL_DOCKS)) {
       const d = el.getBoundingClientRect();
+      if (el.id === "wb-format" && d.width < r.width * 0.8) continue;
       if (d.width < 4 || d.right < left - 8 || d.left > right + 8 || d.bottom < top || d.top > bottom + 10) continue;
       dockTop = Math.min(dockTop, d.top);
     }
-    const shift = Math.min(bottom + 14 - dockTop, top - (r.top + wbFreeArea(container).top + 56));
-    if (!(shift >= 4)) return;
-    d3.select(container).transition().duration(200).call(wbZoom.transform, d3.zoomIdentity.translate(t.x, t.y - shift).scale(t.k));
+    const area = wbFreeArea(container);
+    const shift = Math.max(0, Math.min(bottom + 14 - dockTop, top - (r.top + area.top + 56)));
+    const across = wbIsMap() ? wbRevealAcross(area, left - r.left, right - r.left) : 0;
+    if (!(shift >= 4) && Math.abs(across) < 4) return;
+    d3.select(container).transition().duration(200).call(wbZoom.transform, d3.zoomIdentity.translate(t.x + across, t.y - shift).scale(t.k));
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
+  wbItemBBox.frame = wbSketchFrame;
+  //: The box and turn an item's ports and hit test use: a turned shape's frame, else its box and `wbItemRotation`.
+  wbItemBBox.turned = (kind, item) => {
+    const f = kind === "sketch" ? wbSketchFrame(item) : null;
+    return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(kind, item), rot: wbItemRotation(kind, item) };
+  };
+  //: L-whiteboard-1576: a turned shape's ports are fractions of its frame and say so (`f`), so a link picks them up
+  //: marked (kept per port list, so a cached list stays one object).
+  const wbFramedPortLists = new WeakMap();
+  function wbItemFramedPorts(item, ports) {
+    if (!wbSketchFrame(item)) return ports;
+    if (!wbFramedPortLists.has(ports)) wbFramedPortLists.set(ports, ports.map((q) => ({ ...q, f: 1 })));
+    return wbFramedPortLists.get(ports);
+  }
+  //: The box a link's end reads: an unmarked anchor on a turned shape was stored on the path's box before
+  //: L-whiteboard-1575, so it is read there and the end stays put.
+  function wbAnchorBox(kind, item, anchor) {
+    return kind === "sketch" && !anchor.f && wbSketchFrame(item) ? { box: wbItemBBox(kind, item), rot: 0 } : wbItemBBox.turned(kind, item);
+  }
+  //: Shift for a finger: until the empty canvas is tapped, a tap adds an item to the selection or takes it out.
+  wbAddGate.pickMore = () => {
+    wbAddGate.picking = true;
+    toast("Tap each item to add it or take it out. Tap the empty canvas when you are done.");
+  };
+
+  wbItemBBox.framedPorts = wbItemFramedPorts;
+  wbItemBBox.anchorBox = wbAnchorBox;
+  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

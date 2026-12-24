@@ -9,6 +9,7 @@ facts (CHAT_PLAN decision 75). Clock: Saturday 31 October 2026, 11:30."""
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -74,8 +75,6 @@ def test_a_question_or_command_is_not_a_remark(message):
 
 
 def test_a_topic_word_never_finds_a_longer_word():
-    import re
-
     pattern = re.compile(composer_remark.topic_pattern("hot"), re.I)
     assert pattern.search("a hot day") and not pattern.search("Hotel Alfama")
     assert re.search(composer_remark.topic_pattern("sleep"), "I slept badly", re.I)
@@ -120,8 +119,9 @@ def test_a_casual_hello_is_a_line_not_a_status_report(go, message):
 def test_a_formal_hello_keeps_the_welcome(go, message):
     said, _ = go(message)
     #: Intent unchanged: the formal hello keeps the status welcome. Since L-chat-229 the greeting is
-    #: one of twenty seeded lines, not always "welcome back", so the welcome is read by its parts.
-    assert said.startswith("Good ") and "#/notes/" in said and "days running" in said, said
+    #: one of twenty seeded lines, not always "welcome back", so the welcome is read by its parts; since
+    #: L-chat-774 a hello's seed holds the hour, so the streak is read by its number, not one wording of it.
+    assert said.startswith("Good ") and "#/notes/" in said and re.search(r"\b\d+ days\b", said), said
     assert not said.startswith("And") and ". And " not in said, said
 
 
@@ -193,10 +193,13 @@ def test_a_model_is_handed_the_one_note_that_bears_on_a_remark(ai_client, fake_o
     assert "hot day at the beach" in _sent(fake_ollama) or "Diary" in _sent(fake_ollama)
 
 
-def test_a_model_hello_is_handed_the_casual_line(ai_client, fake_ollama, seeded):
-    _stream(ai_client, "heyy")
-    sent = _sent(fake_ollama)
-    assert "Heyy" in sent and "days running" not in sent, sent[-500:]
+def test_a_model_hello_is_the_casual_line(ai_client, fake_ollama, seeded):
+    # Intent moved with L-chat-791: a bare hello costs no model round, so
+    # the casual line is not handed over, it is the reply (decision 75's parity).
+    out = _stream(ai_client, "heyy")
+    said = "".join(e["delta"] for e in out.get("answer", []))
+    assert "Heyy" in said and "days running" not in said, said
+    assert not _sent(fake_ollama)
 
 
 def test_a_model_remark_has_no_stats_chips(ai_client, fake_ollama, seeded):

@@ -232,7 +232,7 @@ const probe = () => {
       // the reading, and the contrast of whichever one is drawn is the number
       // this section was added for.
       box('fold', document.querySelector('details.library-image-reading > summary')),
-      box('text chip', document.querySelector('.library-image-text-chip')),
+      box('text mark', document.querySelector('.library-image-text')),
     ].filter(Boolean);
   });
   if (boxes.length) {

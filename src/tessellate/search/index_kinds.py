@@ -8,7 +8,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.search import index_core as _ix
+from tessellate.search import filed_rows, index_store
 from tessellate.search.index_core import (
     SLOT_STRIDE,
     Row,
@@ -43,12 +45,18 @@ def _document_row(doc, want: str = "document") -> Row | None:  # noqa: ANN001
     flags = ["archived"] if getattr(doc, "archived_at", None) else []
     return Row(
         title=doc.title or "",
-        body=doc.content or "",
-        tags=_type_words(getattr(doc, "file_type", "") or "", want),
+        body=_with_properties(doc.content or "", doc),
+        tags=filed_rows.words(_type_words(getattr(doc, "file_type", "") or "", want), doc),
         space=getattr(doc, "workspace_id", "default") or "default",
         flags=" ".join(flags),
         written=_written(getattr(doc, "created_at", None)),
     )
+
+
+def _with_properties(body: str, obj) -> str:  # noqa: ANN001
+    """The words with what its owner's properties say after them."""
+    lines = filed_rows.property_lines(obj)
+    return f"{body}\n{lines}" if body and lines else body or lines
 
 
 def _type_words(file_type: str, want: str) -> str:
@@ -84,24 +92,24 @@ def _attachment_row(att, want: str = "file") -> Row | None:  # noqa: ANN001
     return Row(
         title=att.filename or "",
         # Every reading, pages included (F10, `core/readings.text_of`).
-        body=readings.text_of(att, "attachment"),
-        tags=getattr(att, "mime", "") or "",
+        body=_with_properties(readings.text_of(att, "attachment"), att),
+        tags=filed_rows.words(getattr(att, "mime", "") or "", att),
         space=getattr(att, "workspace_id", "default") or "default",
         written=_written(getattr(att, "created_at", None)),
     )
 
 
-_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".tif", ".tiff", ".svg", ".heic"})
-
-
 def _media_is_image(filename: str | None) -> bool:
     """An upload is a picture by its file's extension: `MediaUpload` stores no MIME."""
-    return "." in (filename or "") and "." + (filename or "").rsplit(".", 1)[-1].lower() in _IMAGE_SUFFIXES
+    return "." in (filename or "") and "." + (filename or "").rsplit(".", 1)[-1].lower() in PICTURES
 
 
 def _media_row(media, want: str = "file") -> Row | None:  # noqa: ANN001
-    #: A picture only a board uses is not searchable until Save to Library (K18).
-    if media is None or getattr(media, "board_only", False) or _in_private_space(media):
+    #: A picture only a board uses is not searchable until Save to Library (K18);
+    #: one a private note embeds is not indexed, as the note is not (L-general-784).
+    if media is None or getattr(media, "board_only", False) or getattr(media, "in_private_note", False):
+        return None
+    if _in_private_space(media):
         return None
     if _media_is_image(getattr(media, "filename", "")) != (want == "image"):
         return None
@@ -111,7 +119,8 @@ def _media_row(media, want: str = "file") -> Row | None:  # noqa: ANN001
         title=getattr(media, "original_name", "") or "",
         # Every reading (F10): the vision model's reading of an upload, and
         # its pages, were the two the search could not find words in.
-        body=readings.text_of(media, "upload"),
+        body=_with_properties(readings.text_of(media, "upload"), media),
+        tags=filed_rows.words("", media),
         space=getattr(media, "workspace_id", "default") or "default",
         written=_written(getattr(media, "created_at", None)),
     )
@@ -157,10 +166,7 @@ def reconcile_split_kinds(session: Session) -> bool:
         slot = _ix._SOURCES[name].slot
         for start in range(0, len(ids), 500):
             chunk = [slot * SLOT_STRIDE + int(ref_id) for ref_id in ids[start : start + 500]]
-            result = connection.exec_driver_sql(
-                f"DELETE FROM search_index WHERE rowid IN ({', '.join('?' * len(chunk))})", tuple(chunk)
-            )
-            removed += max(result.rowcount or 0, 0)
+            removed += index_store.delete(connection, chunk)
     return removed > 0
 
 
@@ -183,7 +189,7 @@ def _snippet_row(item) -> Row | None:  # noqa: ANN001
 def _goal_row(goal) -> Row | None:  # noqa: ANN001
     """A goal or a list: its title and its items' lines. Raw SQL for the items, as
     `_board_words` does: this runs inside a flush."""
-    if goal is None:
+    if goal is None or getattr(goal, "deleted_at", None) is not None:
         return None
     session = object_session(goal)
     lines: list[str] = []

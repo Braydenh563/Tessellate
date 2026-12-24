@@ -26,10 +26,11 @@ def ask_guides(client, session, monkeypatch):
     return lambda q: _chat(client, q)["text"]
 
 
-@pytest.mark.parametrize("question", ["help", "are you a model", "what can you do without a model"])
-def test_a_capability_ask_is_answered_before_the_notes(ask, question):
+#: "are you a model" is the model-status ask since L-chat-797: still the app's own answer before any note, in its own words.
+@pytest.mark.parametrize(("question", "marker"), [("help", "I answer from your notes"), ("are you a model", "composed from your notes"), ("what can you do without a model", "I answer from your notes")])
+def test_a_capability_ask_is_answered_before_the_notes(ask, question, marker):
     said = ask(question)
-    assert "I answer from your notes" in said, said
+    assert marker in said, said
     assert "service model" not in said.lower(), said
 
 
@@ -47,7 +48,8 @@ def test_we_decided_is_a_notes_question_unless_the_chat_is_named(ask):
 
 def test_start_a_new_chat_is_the_chat_tool(ask):
     said = ask("start a new chat")
-    assert "starts a new chat" in said, said
+    #: Chat opens it (`place_acts`), where it used to say which key does.
+    assert said == "Starting a new chat. This one stays in your chats.", said
     assert "deadlift" not in said.lower(), said
 
 

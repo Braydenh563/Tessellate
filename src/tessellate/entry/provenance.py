@@ -12,11 +12,13 @@ A note typed by hand has none of them and gets no kind.
 
 from __future__ import annotations
 
+import hashlib
 from urllib.parse import urlparse
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import crypto
 from tessellate.core.database import Document, Recording
 
 #: What the document importer (markitdown) takes beyond plain text and markdown.
@@ -33,6 +35,9 @@ APP_LABELS = {
     "evernote": "Evernote",
     "apple": "Apple Notes",
     "memorymap": "a Tessellate folder",
+    "readwise": "Readwise",
+    "kindle": "Kindle",
+    "tasks": "a task list",
 }
 
 
@@ -65,6 +70,50 @@ def origin_label(session: Session, document_id: int | None) -> str:
     return f"Extracted from {title}" if title else "Extracted from a document"
 
 
+#: Marks a `source_path` that no longer says what the file was called.
+SEALED_PATH = "#sealed-"
+
+
+def hidden_path(path: str | None) -> str:
+    """What a private note remembers instead of its file's name, which is often
+    its first words: the app (kept for "Imported from") and a digest of the whole
+    name, so importing the same file again still finds it. An MCP marker names a
+    client, not the note, and stays."""
+    path = path or ""
+    app, sep, _ = path.partition(":")
+    if not path or app == "mcp" or SEALED_PATH in path:
+        return path
+    digest = hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+    return f"{app + ':' if sep and app in APP_LABELS else ''}{SEALED_PATH}{digest}"
+
+
+def sealed_path(path: str | None, key: bytes) -> str:
+    """`hidden_path` with the name itself encrypted after the digest, so making the
+    note readable again (`opened_path`) gives `[[wiki links]]` their name back."""
+    path = path or ""
+    hidden = hidden_path(path)
+    return hidden if hidden == path else f"{hidden}:{crypto.encrypt(key, path)}"
+
+
+def path_key(stored: str | None) -> str:
+    """What two paths are compared by: a sealed one without its encrypted name."""
+    stored = stored or ""
+    at = stored.find(SEALED_PATH)
+    return stored if at < 0 else stored[: at + len(SEALED_PATH) + 32]
+
+
+def opened_path(stored: str | None, key: bytes) -> str:
+    """The path as it was before sealing; `stored` when it holds no name to open."""
+    stored = stored or ""
+    token = stored[len(path_key(stored)) + 1 :]
+    if SEALED_PATH not in stored or not token:
+        return stored
+    try:
+        return crypto.decrypt(key, token)
+    except crypto.DecryptionError:
+        return stored
+
+
 def source_kind(
     source_url: str | None, source_path: str | None, transcribed: bool = False, origin: str = ""
 ) -> tuple[str, str]:
@@ -81,7 +130,10 @@ def source_kind(
         app, _, key = path.partition(":")
         if key and app in APP_LABELS:
             return "file", f"Imported from {APP_LABELS[app]}"
-        name = path.rsplit("/", 1)[-1]
+        if path.startswith(SEALED_PATH):
+            return "file", "Imported from a file"
+        #: "dropped:<name>" is a file dropped on the page: its own name is what it came from.
+        name = path.removeprefix("dropped:").rsplit("/", 1)[-1]
         suffix = name.rsplit(".", 1)[-1].lower() if "." in name else ""
         if name == "document":
             return "document", "Extracted from a document"

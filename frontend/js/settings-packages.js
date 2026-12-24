@@ -20,26 +20,37 @@
 // (Reinstall, Remove; DESIGN.md's `kebabMenu`).
 
 //: This screen's state, one object (tests/test_global_scope_ratchet.py).
-//: `selected` survives the poll's redraw, which is the point of keeping it
-//: here rather than reading the ticks back off the rows; `bulkSeen` is set
-//: once a bulk action has been started or seen running from this screen, so
-//: the last one's outcomes are shown to the person who asked for them and
-//: not, stale, to someone opening Settings a day later.
+//: `selected` survives the poll's redraw; `bulkSeen` is set once a bulk action was started or
+//: seen running from this screen, so the last one's outcomes are shown to the person who asked
+//: for them and not, stale, to someone opening Settings a day later.
 (() => {
   const packagesUi = { poll: null, selected: new Set(), bulkSeen: false, body: null, status: null };
+
+  // Poll only while something is running, and only while the panel is open.
+  function packagesPollAgain(body) {
+    clearTimeout(packagesUi.poll);
+    if (!(body.running || body.model_downloading) || !settingsModalOpen() || currentSettingsSection !== "extras") return;
+    packagesUi.poll = setTimeout(renderExtras, 1500);
+  }
+
+  //: Two empty boxes read as "nothing here". Rows already drawn stay.
+  function packagesFailed() {
+    if (packagesUi.body) return;
+    const failed = document.createElement("li");
+    failed.className = "empty-state";
+    $("extras-bundles").replaceChildren(failed);
+    surfaceFailed(failed, "the packages", renderExtras);
+  }
 
   async function renderExtras() {
     const list = $("extras-list");
     if (!list) return;
-    //: Skeleton rows until the catalogue answers (INBOX 596, the owner: "some
-    //: skeleton loaders are missing"): only into an empty list, so the poll
-    //: that redraws it while a package installs never covers its rows. As
-    //: many as the catalogue had, each about a row's height, so the rows that
-    //: land do not push the page down (K21: 3 x 51px held 12 rows, 2163px).
+    //: Skeleton rows until the catalogue answers (INBOX 596): only into an empty list, never over the rows of
+    //: a running install. As many as the catalogue had, so what lands pushes nothing down (K21).
     showSkeletons(list, packagesUi.body?.extras.length || 12, "li");
     const body = await apiJson("/extras", { silent: true }).catch(() => null);
     clearSkeletons(list);
-    if (!body) return;
+    if (!body) return packagesFailed();
     packagesUi.body = body;
     const bulk = body.bulk || { items: [], running: false };
     if (bulk.running) packagesUi.bulkSeen = true;
@@ -59,12 +70,7 @@
     if (focusKey) document.querySelector(`[data-packages-focus="${CSS.escape(focusKey)}"]`)?.focus();
 
     packagesShowStatus(list, body);
-
-    // Poll only while something is running, and only while the panel is open.
-    clearTimeout(packagesUi.poll);
-    if (body.running && settingsModalOpen() && currentSettingsSection === "extras") {
-      packagesUi.poll = setTimeout(renderExtras, 1500);
-    }
+    packagesPollAgain(body);
 
     // The model-size choice only means anything once faster-whisper is
     // actually there to load one.
@@ -185,7 +191,7 @@
   function packagesRowKey(extra, body) {
     const { step, fraction, ...rest } = extra;
     const item = packagesUi.bulkSeen && !body.bulk?.running ? (body.bulk?.items || []).find((row) => row.id === extra.id) : null;
-    return JSON.stringify([rest, Boolean(body.running), item]);
+    return JSON.stringify([rest, Boolean(body.running), Boolean(body.offline_lock), item]);
   }
 
   //: A download knows its bytes, so its bar is a real fraction (0 to 1, from
@@ -277,6 +283,9 @@
   //: What a package can have done to it now, for the bar and the bundles.
   function packagesCan(extra, action) {
     if (extra.installing || extra.queued) return false;
+    //: What came with the app is not installed or fetched in bulk: only a copy
+    //: the person fetched themselves can go (LEDGER 2900).
+    if (extra.bundled && action !== "uninstall") return false;
     if (action === "install") return !extra.installed && !extra.unavailable;
     if (action === "reinstall") return extra.installed && !extra.unavailable;
     //: The packaged app keeps its own desktop window (INBOX 904 B27).
@@ -336,7 +345,7 @@
                 //: navigate scroll me to them"): the bundle's first package
                 //: row, centred, its tick focused, and a line saying how many.
                 run: async () => {
-                  const picked = members.filter((extra) => !extra.unavailable || extra.installed);
+                  const picked = members.filter((extra) => (!extra.unavailable || extra.installed) && (!extra.bundled || extra.own_copy));
                   for (const extra of picked) packagesUi.selected.add(extra.id);
                   await renderExtras();
                   const row = picked.length ? document.getElementById(`extra-row-${picked[0].id}`) : null;
@@ -375,7 +384,9 @@
         about.textContent = bundle.about;
         const meta = document.createElement("p");
         meta.className = "muted extras-meta";
-        meta.textContent = members.map((extra) => String(extra.packages[0] || extra.id).split(/[[\s]/)[0]).join(", ");
+        //: The names people read, and only a few: the languages bundle listed forty raw model ids.
+        const names = members.map((extra) => extra.label || extra.id);
+        meta.textContent = names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
         const more = packagesMore();
         more.append(about, meta);
         li.append(more);
@@ -404,15 +415,8 @@
         const shownIn = (id) => packagesUi.bulkBundle || (body.bundles || []).find((each) => each.extras.includes(id))?.id;
         const mine = (bulk.items || []).filter((item) => bundle.extras.includes(item.id) && shownIn(item.id) === bundle.id);
         if (mine.length && (bulk.running || packagesUi.bulkSeen)) {
-          if (bulk.running) {
-            const bar = document.createElement("progress");
-            bar.className = "task-progress";
-            bar.max = mine.length;
-            bar.value = mine.filter((item) => item.outcome !== "queued" && item.outcome !== "running").length;
-            bar.setAttribute("aria-label", `${bundle.label}: ${bar.value} of ${mine.length} done`);
-            li.appendChild(bar);
-          }
-          li.appendChild(taskSteps(mine));
+          if (bulk.running) li.appendChild(taskTotalBar(mine, bundle.label, (body.extras || []).find((each) => each.installing)?.fraction));
+          li.appendChild(taskSteps(mine, { bars: false }));
         }
         return li;
       })
@@ -427,6 +431,7 @@
   //: the row, and there are none.
   function packagesPick(extra) {
     if (extra.unavailable && !extra.installed) return null;
+    if (extra.bundled && !extra.own_copy) return null;
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "extras-pick select-check";
@@ -451,6 +456,17 @@
     summary.textContent = "Details";
     more.append(summary);
     return more;
+  }
+
+  //: On this computer: installed, or part of the app (even turned off).
+  const packagesHere = (extra) => Boolean(extra.installed || extra.bundled);
+
+  // The state, beside the name. "Installed" means it works (OCR counts Tesseract too, core/extras.py).
+  function packagesHereChip(extra) {
+    if (extra.off) return chip("ph:minus-circle Turned off", "item-label");
+    if (extra.damaged) return chip("ph:warning Files missing", "item-label");
+    if (extra.bundled) return chip("ph:check-circle Comes with the app", "item-label is-ok");
+    return chip("ph:check-circle Installed", "item-label is-ok");
   }
 
   function packagesRow(extra, body) {
@@ -495,13 +511,11 @@
       busy.append(text, bar);
       actions.appendChild(busy);
     } else if (extra.queued) {
-      //: Waiting its turn in a bulk action: said beside the name, with no
+      //: Waiting its turn (a bulk action, or pressed during an install): said beside the name, with no
       //: button, since one would only be refused.
       title.appendChild(chip("ph:hourglass-medium Waiting", "item-label"));
-    } else if (extra.installed) {
-      // A chip beside the name says the state; "Installed" means it works (the
-      // OCR row counts the Tesseract program too, core/extras.py).
-      title.appendChild(chip("ph:check-circle Installed", "item-label is-ok"));
+    } else if (packagesHere(extra)) {
+      title.appendChild(packagesHereChip(extra));
       actions.appendChild(packagesRowMenu(extra, body));
     } else if (extra.unavailable) {
       //: No Install at all on a row that cannot be installed (L-ui-modernisation-411, the owner: a chip and an
@@ -510,8 +524,7 @@
       title.appendChild(extra.no_build ? chip("ph:prohibit Not for this computer", "item-label extras-soon") : chip("ph:hourglass Not ready yet", "item-label extras-soon"));
     } else {
       const install = smallButton("ph:download-simple Install", `Install ${extra.label}`, () => packagesInstallOne(extra));
-      install.disabled = Boolean(body.running);
-      if (body.running) install.title = "Wait for the install in hand to finish.";
+      if (body.running) install.title = "Installs after the current one.";
       actions.appendChild(install);
     }
     head.appendChild(actions);
@@ -530,7 +543,7 @@
     //: what it will cost to fetch.
     const meta = document.createElement("p");
     meta.className = "muted extras-meta";
-    const facts = extra.installed
+    const facts = packagesHere(extra)
       ? [extra.packages.join(", "), extra.version ? `version ${extra.version}` : "", extra.disk_bytes ? `${formatFileSize(extra.disk_bytes)} on disk` : ""]
       : [extra.packages.join(", "), extra.size];
     meta.textContent = [...facts, extra.licence].filter(Boolean).join(" · ");
@@ -575,6 +588,11 @@
   //: rather than a button. A library nothing calls has nothing to fix, so its
   //: Reinstall says why rather than running.
   function packagesRowMenu(extra, body) {
+    const items = extra.bundled ? packagesBundledItems(extra, body) : packagesInstalledItems(extra, body);
+    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+  }
+
+  function packagesInstalledItems(extra, body) {
     const busy = "Wait for the install in hand to finish.";
     const items = [
       {
@@ -596,7 +614,65 @@
         run: () => (body.running ? toast(busy, "info") : packagesRemoveOne(extra)),
       });
     }
-    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+    return items;
+  }
+
+  //: The ⋮ of a row that came with the app (LEDGER 2900): on or off, a newer
+  //: version when asked, another one instead, and a copy of the person's own.
+  function packagesBundledItems(extra, body) {
+    const item = (label, reason, run, more = {}) => ({
+      label,
+      disabled: Boolean(reason),
+      title: reason,
+      run: () => (reason ? toast(reason, "info") : run()),
+      ...more,
+    });
+    const busy = body.running ? "Wait for the install in hand to finish." : "";
+    const locked = body.offline_lock ? "The Offline lock is on. Turn it off in Settings, Privacy." : "";
+    const items = [
+      extra.off
+        ? item("ph:power Turn on", "", () => packagesSwitchBundled(extra, true))
+        : item("ph:power Turn off", "", () => packagesSwitchBundled(extra, false)),
+      item("ph:cloud-check Check for a newer version", locked || busy, () => packagesCheckNewer(extra)),
+    ];
+    if (extra.damaged && extra.id === "semantic") items.unshift(item("ph:download-simple Download the missing files", locked || busy, packagesFetchMissing));
+    if (extra.id === "semantic") items.push(item("ph:swap Choose another model", "", () => openSettingsModal("searchindex")));
+    if (extra.kind === "download") items.push(item("ph:arrow-clockwise Download again", locked || busy, () => packagesReinstallOne(extra)));
+    if (extra.own_copy) items.push(item("ph:trash Remove your own copy", busy, () => packagesRemoveOne(extra), { danger: true }));
+    return items;
+  }
+
+  async function packagesFetchMissing() {
+    const text = "Download the missing search files?\n\n67 MB, from huggingface.co. It needs the internet.";
+    if (await confirmDialog(text, { confirmLabel: "Download" })) await packagesPost("/embedding-models/bge-small/download");
+  }
+
+  async function packagesSwitchBundled(extra, on) {
+    const set = async (value) => {
+      const result = await apiJson(`/extras/${extra.id}/bundled`, { method: "POST", body: JSON.stringify({ on: value }) });
+      renderExtras();
+      return result;
+    };
+    const done = await set(on).catch((e) => void toast(e.message, true));
+    if (done) offerUndo(`${on ? "Turn on" : "Turn off"} ${extra.short_label || extra.label}`, done.message, () => set(!on), () => set(on));
+  }
+
+  //: The one place this screen asks whether there is a newer version, and only
+  //: from its menu row. The answer is a sentence; taking it is a second press.
+  async function packagesCheckNewer(extra) {
+    const path = `/extras/${extra.id}/newer`;
+    const found = await apiJson(path).catch((e) => void toast(e.message, true));
+    if (!found) return;
+    if (found.newer !== "model") {
+      if (found.newer === "app") toastAction(found.message, "Open updates", () => openSettingsModal("about"), { record: false });
+      else toast(found.message, "info");
+      return;
+    }
+    const ok = await confirmDialog(
+      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need indexing again.`,
+      { confirmLabel: "Download" }
+    );
+    if (ok) await packagesPost(`/extras/${extra.id}/newer`);
   }
 
   async function packagesInstallOne(extra) {
@@ -605,12 +681,13 @@
     //: does. Both say where it comes from.
     const ok = await confirmDialog(
       extra.kind === "download"
-        ? `Install ${extra.label}?\n\n${extra.size}, downloaded once from ` +
+        ? `Install “${extra.label}”?\n\n${extra.size}, downloaded once from ` +
             `${extra.source} and checked against its pinned checksum. ` +
             "After that it works offline, with no restart."
-        : `Install ${extra.label}?\n\n${extra.size}. It is downloaded from ` +
+        : `Install “${extra.label}”?\n\n${extra.size}. It is downloaded from ` +
             "PyPI to this machine, and Tessellate needs a restart afterwards " +
-            "before the feature works."
+            "before the feature works.",
+      { confirmLabel: "Install", danger: false }
     );
     if (!ok) return;
     packagesPost(`/extras/${extra.id}/install`);
@@ -714,9 +791,8 @@
   });
 
   // Moved from status.js (boot gzip): Settings, Packages is its only caller.
-  // Embedding models are in Settings, Search and index (embed-choices.js). This
-  // screen keeps a pointer to them, so "what has this app put on my disk" still
-  // leads there.
+  // Embedding models are in Settings, Search and index (embed-choices.js). This screen keeps
+  // a pointer to them, so "what has this app put on my disk" still leads there.
   $("packages-embed-link")?.addEventListener("click", () => openSettingsModal("searchindex"));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

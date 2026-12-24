@@ -8,6 +8,8 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from tessellate.core.database import Category, EmbeddingRecord, Entry, EntryCategory
+from tessellate.core.filed import Filed
+from tessellate.entry import category_icons, saved_words
 from tessellate.entry.cleantext import is_blank, name_key
 from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
 from tessellate.repo import memberships
@@ -16,7 +18,7 @@ from tessellate.repo import memberships
 # --- category management (rename / delete) -----------------------------------
 
 
-def all_categories(session: Session) -> list[dict]:
+def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict]:
     """Every category with how many live entries sit in it, biggest first.
 
     The number is the Notes list's own under that category, so it counts
@@ -27,8 +29,14 @@ def all_categories(session: Session) -> list[dict]:
     note, Work 5 and 6 with one draft (measured 2026-10-03). The where-clause
     is `_list_entries_filter`'s, the same one `GET /entries` uses, so the two
     cannot drift apart again by one of them gaining a filter.
+
+    `settle_icons` is the app's own listing: a category nobody gave an icon
+    gets its automatic one first. Never a tool's reading, since it writes.
     """
-    rows = list(session.scalars(select(Category).order_by(Category.name)))
+    by_name = select(Category).order_by(Category.name)
+    rows = list(session.scalars(by_name))
+    if settle_icons and category_icons.settle(session, rows):
+        rows = list(session.scalars(by_name))
     query = note_filter(select(Entry.category_id, func.count(Entry.id)), include_archived=False)
     counts = {
         category_id: total
@@ -41,8 +49,9 @@ def all_categories(session: Session) -> list[dict]:
     ).where(EntryCategory.category_id != Entry.category_id)
     for category_id, total in session.execute(also.group_by(EntryCategory.category_id)):
         counts[category_id] = counts.get(category_id, 0) + total
+    automatic = category_icons.automatic_on()
     out = [
-        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour}
+        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, **category_icons.worn(c, automatic)}
         for c in rows
     ]
     out.sort(key=lambda c: (-c["count"], c["name"].lower()))
@@ -128,20 +137,31 @@ def rename_category(session: Session, category_id: int, new_name: str) -> dict:
     )
     if existing is not None:
         # Merge: move the entries across, then drop the now-empty category.
+        old = category.name
         moved = _reassign(session, category.id, existing.id)
         memberships.move_also_in(session, category.id, existing.id)  # L-world-class-173
         log_action(session, "edited", "category", existing.id, f"merged {category.name} → {new_name}")
         session.delete(category)
         session.commit()
         _restale_category_vectors(session, existing.id)
-        return {"renamed": True, "merged": True, "moved": moved}
+        return {"renamed": True, "merged": True, "moved": moved, **_queries_follow(session, old, new_name)}
 
     old = category.name
     category.name = new_name
+    #: The words the app's icon came from are gone, so it chooses again.
+    category.auto_icon = None
     log_action(session, "edited", "category", category.id, f"{old} → {new_name}")
     session.commit()
     _restale_category_vectors(session, category.id)
-    return {"renamed": True, "merged": False, "moved": 0}
+    return {"renamed": True, "merged": False, "moved": 0, **_queries_follow(session, old, new_name)}
+
+
+def _queries_follow(session: Session, old: str, new: str) -> dict:
+    """`queries`: the saved searches and query blocks that named it, unless another space still has one of that name."""
+    if any(name_key(name) == name_key(old) for name in session.scalars(select(Category.name))):
+        return {}
+    held = saved_words.follow(session, "category", [old], new)
+    return {"queries": held} if held else {}
 
 
 def delete_category(session: Session, category_id: int) -> dict:
@@ -161,15 +181,21 @@ def delete_category(session: Session, category_id: int) -> dict:
     fallback = get_or_create_category(
         session, UNCATEGORISED, workspace_id=category_space(session, category.workspace_id)
     )
-    moved = _reassign(session, category.id, fallback.id)
+    moved = _reassign(session, category.id, fallback.id, filed=False)
     log_action(session, "deleted", "category", category.id, category.name)
     session.delete(category)
     session.commit()
     return {"deleted": True, "moved": moved}
 
 
-def _reassign(session: Session, from_id: int, to_id: int) -> int:
-    """Point every entry in one category at another. Returns how many moved."""
+def _reassign(session: Session, from_id: int, to_id: int, filed: bool = True) -> int:
+    """Point every entry in one category at another. Returns how many moved.
+
+    Its documents and files go too, or with `filed` False (the category is deleted) are in none, which is
+    what an unfiled one is: left naming the row, they refused the whole delete or merge (a foreign key)."""
+    for model in Filed.__subclasses__():
+        for row in session.scalars(select(model).where(model.category_id == from_id)):
+            row.category_id = to_id if filed else None
     entries = list(session.scalars(select(Entry).where(Entry.category_id == from_id)))
     for entry in entries:
         entry.category_id = to_id

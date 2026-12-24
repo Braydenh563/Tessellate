@@ -35,6 +35,8 @@
 name: Package check
 
 on:
+  push:
+    branches: [main] # every merge, whatever it touched (the owner, 2026-12-22)
   pull_request:
     # Everything the bundle is made of, not a list of the files that once
     # broke it: a new module imported by name, a script moved into a lazy
@@ -79,11 +81,31 @@ jobs:
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          # Reading text in pictures (RapidOCR), which the Windows build carries.
+          pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
+
+      # Only a real WebView2 can say its own printing works: a PDF of the page's own paper, and a print that arrives at a
+      # printer whose port is a file (packaging/print_check.py).
+      - name: The desktop window's own PDF and print
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\printed | Out-Null
+          Add-PrinterPort -Name "C:\printed\out.pdf"
+          Add-Printer -Name "Print check" -DriverName "Microsoft Print To PDF" -PortName "C:\printed\out.pdf"
+          python packaging/print_check.py --printer "Print check" --file C:\printed\out.pdf
 
       - name: Build the frozen app (PyInstaller)
         shell: bash
         run: |
           pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
+          # The folder alone has what search by meaning and reading a picture need.
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
 
       # packaging/frozen_smoke.py does the checking, so it can be run against
       # any server by hand and its asset list is read from the code: the page,

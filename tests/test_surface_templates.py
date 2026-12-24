@@ -79,7 +79,7 @@ SURFACES = {
         "tab-chat",
         ("*.js",),
         ("switchTab",),
-        ("chat-input", "chat-send", "chat-sidebar", "chat-new", "chat-compress", "chat-fork"),
+        ("chat-input", "chat-send", "chat-sidebar", "chat-new", "chat-new-head", "chat-actions-menu"),
     ),
     "library": (
         "tab-library",
@@ -148,6 +148,12 @@ SURFACES = {
         ("wbOpenTemplateGallery",),
         ("wb-template-list", "wb-template-preview", "wb-template-name", "wb-template-create"),
     ),
+    "noteTemplate": (
+        "note-template-dialog",
+        ("note-templates.js", "phone-shell.js"),
+        ("openNoteTemplateDialog",),
+        ("note-template-list", "note-template-preview", "note-template-use", "note-template-manage"),
+    ),
     "wbImport": (
         "wb-import-dialog",
         ("whiteboard*.js",),
@@ -156,7 +162,7 @@ SURFACES = {
     ),
     "shortcuts": (
         "shortcuts-overlay",
-        ("reveal-targets.js", "shortcut-sheet.js", "settings-wiring.js"),
+        ("reveal-targets.js", "shortcut-sheet.js", "shortcut-fixed.js", "settings-wiring.js"),
         ("openShortcuts",),
         ("shortcuts-card", "shortcuts-close", "shortcut-list", "shortcut-list-whiteboard"),
     ),
@@ -173,9 +179,15 @@ INSIDE_FUNCTIONS = {("meetings.js", "meeting"), ("atlas.js", "chat"), ("answer-k
 
 def _template(name: str) -> tuple[str, str]:
     """(the markup just before the template, the template's body)."""
-    m = re.search(rf'<template data-surface="{name}"[^>]*>(.*?)</template>', INDEX, re.S)
+    m = re.search(rf'<template data-surface="{name}"[^>]*>', INDEX)
     assert m, f"no <template data-surface=\"{name}\"> in index.html"
-    return INDEX[: m.start()], m.group(1)
+    # A surface may hold templates of its own (Notes' Questions, Goals and Tasks): the close is the one that balances the open.
+    depth = 1
+    for tag in re.finditer(r"<template\b|</template>", INDEX[m.end() :]):
+        depth += 1 if tag.group() != "</template>" else -1
+        if depth == 0:
+            return INDEX[: m.start()], INDEX[m.end() : m.end() + tag.start()]
+    raise AssertionError(f"the {name} template is never closed")
 
 
 def _ids(markup: str) -> set[str]:
@@ -318,6 +330,11 @@ def test_load_time_wiring_of_the_surface_waits_for_it(name):
                 # still: only the hook's own text counts. `document.getElementById` never builds this one, so only `$` is the harm.
                 reached = block
                 reached = re.sub(r"document\.getElementById\(\s*[\"'][\w-]+[\"']\s*\)", "", reached)
+            pressed = re.match(r"""(?:\$|document\.getElementById)\(["']([\w-]+)["']\)\.addEventListener\(""", head)
+            if pressed and pressed.group(1) not in ids:
+                # A handler on a boot-page control runs on its press and binds nothing here: a list it looks through may be
+                # empty and a section's name is only a name, so what can still go wrong is a `$` of an element not built yet.
+                reached = " ".join(re.findall(r"""(?:\$|document\.getElementById)\(\s*["'][\w-]+["']\s*\)""", reached))
             named = _selector_hits(reached, ids, classes)
             if named:
                 found.append(f"{path.name}:{number} {named[:3]}")

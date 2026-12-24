@@ -313,7 +313,9 @@ function revealActiveTab() {
 onViewportResize(tabBarJob);
 //: Once more when the webfont lands: the boot measurement sees fallback
 //: glyphs, and a strip that fit in those can wrap or collide in the real face.
-document.fonts?.ready?.then(() => syncTabOverflowFade());
+//: By the event, in the next frame's phase: reading `document.fonts.ready` makes the engine settle the page's style
+//: and layout to answer (L-world-class-2442: the boot's first forced layout; tests/test_boot_forced_layout_2442.py).
+document.fonts?.addEventListener?.("loadingdone", () => resizeNextFrame(tabBarJob));
 //: And whenever a neighbour changes size: the space switcher gets its name
 //: and the notification button appears after boot, each taking room the boot
 //: measurement had counted as the strip's. Measured at 1240: the boot sync
@@ -335,12 +337,11 @@ $("tab-bar")?.addEventListener("scroll", () => syncTabOverflowFade());
 //: is wired the first time the pointer or the focus reaches it (the top bar
 //: at boot); a class, `aria-selected` or `aria-current` change moves it, and
 //: a resize or the webfont re-places it.
-const GLIDE_STRIPS = "#tab-bar, #settings-nav, .settings-nav-groups, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
-const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > [aria-current="location"]';
+const GLIDE_STRIPS = "#tab-bar, #settings-nav, .tabs-line, .segmented-control, .seg:not(.seg-multi):not(.wb-export-seg)";
+const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > :has(:checked)';
 function glideStrip(strip) {
   if (!strip || strip.glide) return;
-  let at = null;
-  let glided = null;
+  let at, glided;
   //: Measured in the resize phase's reads, drawn in its writes (prefs.js `observeSize`, L-ui-modernisation-396).
   const measure = (move) => {
     const tab = strip.querySelector(GLIDE_CHOSEN);
@@ -357,40 +358,24 @@ function glideStrip(strip) {
     if (at && ["x", "y", "w", "h"].every((k) => at[k] === next[k])) return false;
     //: Where the indicator is drawn this frame, mid-glide included: its
     //: resting box plus the running transform (origin top left).
-    let from = null;
+    let from;
     if (move && at && at.tab !== tab) {
       const m = new DOMMatrix(getComputedStyle(strip, "::before").transform);
       from = { x: at.x + m.e, y: at.y + m.f, w: at.w * m.a, h: at.h * m.d };
     }
-    //: Read before the writes: after them the read paid a style pass (3 to 30ms at a tab switch).
-    const tokens = getComputedStyle(strip);
-    const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
-    return { next, from, ms, ease: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out" };
-  };
-  const draw = (seen) => {
-    if (seen === false) return;
-    if (!seen) {
-      if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
-      at = null;
-      return;
-    }
-    const { next, from, ms, ease } = seen;
-    //: Animate BEFORE the writes: `animate` on a pseudo-element settles style, and after the `--glide-*` writes
-    //: that was a pass over every inheriting descendant (L-world-class-952). Not `getAnimations`: also a pass.
-    if (from && ms && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+    //: Read and animated before the writes, in the observer's read phase: a pseudo-element `animate` settles
+    //: style, and in the write phase that settle paid for the batch's other writers (L-general-568).
+    if (from && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+      const { duration, easing } = uiTiming("slow");
       glided?.cancel();
-      const lift = `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})`;
-      glided = strip.animate([{ transform: lift }, { transform: "none" }], { duration: ms, easing: ease, pseudoElement: "::before" });
+      if (duration) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration, easing, pseudoElement: "::before" });
     }
-    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
-    if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
-    at = next;
+    return next;
   };
-  const place = (move) => draw(measure(move));
-  strip.glide = place;
+  strip.glide = true;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
-  //: settings tabs in the sidebar"): a page's "On this page" list opening or
-  //: closing above the chosen row moves the row and not its size, so neither
+  //: settings tabs in the sidebar"): a block opening or closing above the
+  //: chosen row moves the row and not its size, so neither
   //: observer saw it and the fill stayed where the row had been (measured: 20
   //: px under it after an 18 px insert).
   //: Placed when the frame's layout is done, by the observer's own report: not
@@ -399,43 +384,43 @@ function glideStrip(strip) {
   //: pass dirtied by whatever the press had just shown, 93ms of the Library
   //: press at 4x: INBOX 1534). Observing the strip afresh reports it once,
   //: after layout, where the reads in `place` cost nothing.
-  let glide = false;
+  let glide;
   const sized = {
     read: () => measure(glide),
     write: (seen) => {
       glide = false;
-      draw(seen);
+      if (seen === false) return;
+      if (!seen) {
+        if (strip.classList.contains("has-glide")) strip.classList.remove("has-glide");
+        at = null;
+        return;
+      }
+      for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
+      if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
+      at = seen;
     },
   };
-  new MutationObserver(() => {
+  const slide = () => {
     glide = true;
     observeSize(strip, sized);
-  }).observe(strip, {
+  };
+  //: The radio form (a dialog's mode strip) marks its choice on the input, which no attribute shows.
+  strip.addEventListener("change", slide);
+  new MutationObserver(slide).observe(strip, {
     attributes: true,
     attributeFilter: ["class", "aria-selected", "aria-current"],
     childList: true,
     subtree: true,
   });
   for (const box of [strip, ...strip.querySelectorAll("button")]) observeSize(box, sized);
-  //: **Wired by the pointer or the focus, it is placed by the observer's first report, not here**
-  //: (INBOX 1575, the owner's `pointerup on button.active in #notes-subtabs` 360ms and `frame
-  //: 274ms ... no source file`): the first `place` read a box in the `pointerover` that reached the
-  //: strip, and that read was the page's first after the last press, so it paid the whole style and
-  //: layout pass of what the press had shown (notes: `shell-reminders.js #document.onpointerover`
-  //: 255ms, 163ms of it forced layout, at 4x). Observing reports once after layout, before paint.
-  if (!strip.glideLater) {
-    document.fonts?.ready?.then(() => place(false));
-    place(false);
-  }
+  //: **Placed by the observer's first report, never here** (INBOX 1575; L-world-class-2442): it comes after
+  //: layout and before paint, and again when a late webfont resizes a button. A read here paid the page's pending
+  //: style and layout: 163ms of a `pointerover` on Notes, and the boot's at load, at 4x.
 }
 for (const type of ["pointerover", "focusin"]) {
   document.addEventListener(
     type,
-    (event) => {
-      const strip = event.target.closest?.(GLIDE_STRIPS);
-      if (strip && !strip.glide) strip.glideLater = true;
-      glideStrip(strip);
-    },
+    (event) => glideStrip(event.target.closest?.(GLIDE_STRIPS)),
     { passive: true, capture: true }
   );
 }
@@ -453,7 +438,8 @@ function edgeFadeRead(bar) {
   const overflow = getComputedStyle(bar).overflowX;
   const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
   const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
-  return { overflow, hidden, left: bar.scrollLeft, shed };
+  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
+  return { overflow, hidden, left: bar.scrollLeft, shed, at };
 }
 function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   if (!bar) return;
@@ -472,7 +458,7 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
-    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1);
+    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1, seen.at);
     else if (hidden > 1) lazyScript("/js/scroll-row.js").then(() => syncEdgeFade(bar));
   }
 }
@@ -532,13 +518,6 @@ onViewportResize({
 // with a dock over a scroller gets the effect with no new code, and a surface
 // that puts its dock somewhere else gets nothing rather than getting it in
 // the wrong place.
-const SCROLL_EDGE_BARS = "header#top-bar, .dock, .notes-subtabs, .library-subtabs";
-
-// How close a bar's bottom edge has to be to the top of the scrolling region
-// to count as "the bar over it". A few pixels of margin between the two is
-// normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
-// height is not, and means the bar belongs to something else.
-const SCROLL_EDGE_GAP = 24;
 
 // Regions that have actually scrolled at least once. Switching tabs has to
 // restore the effect on a page that was left mid-scroll, and re-scanning
@@ -562,6 +541,11 @@ const scrollEdgeLastState = new WeakMap();
 const scrollEdgeOwner = new WeakMap();
 
 function markScrollEdge(region, force = false) {
+  // How close a bar's bottom edge has to be to the top of the scrolling region
+  // to count as "the bar over it". A few pixels of margin between the two is
+  // normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
+  // height is not, and means the bar belongs to something else.
+  const SCROLL_EDGE_GAP = 24;
   if (!region || typeof region.getBoundingClientRect !== "function") return;
   const wasScrolled = scrollEdgeLastState.get(region);
   const nowScrolled = region.scrollTop > 1;
@@ -579,7 +563,7 @@ function markScrollEdge(region, force = false) {
   const top = region.getBoundingClientRect().top;
   let best = null;
   let gap = Infinity;
-  for (const bar of document.querySelectorAll(SCROLL_EDGE_BARS)) {
+  for (const bar of document.querySelectorAll("header#top-bar, .dock, .notes-subtabs, .library-subtabs")) {
     // A bar inside the region scrolls with the content; a bar wrapping it is
     // its container, not a lid over it.
     if (region.contains(bar) || bar.contains(region)) continue;
@@ -631,10 +615,9 @@ function markScrollEdge(region, force = false) {
 // it, which moves the scroll position, which fires the scroll event that
 // shrank it: the reservation stays at the full height and the bar is simply
 // shorter inside it.
-const PHONE_BAR_RECEDE_PX = 12;
+
 //: Per region, because two lists on two tabs are two reading positions, and
 //: coming back to one mid-page should not read as a scroll up.
-const phoneBarLastTop = new WeakMap();
 
 function markTabBarRecede(region) {
   const dock = $("phone-tab-dock");
@@ -647,12 +630,12 @@ function markTabBarRecede(region) {
     return;
   }
   const top = region.scrollTop;
-  const last = phoneBarLastTop.get(region);
-  phoneBarLastTop.set(region, top);
+  const last = markTabBarRecede.lastTop.get(region);
+  markTabBarRecede.lastTop.set(region, top);
   //: At the top of anything the bar is always whole. Arriving at the top of a
   //: list with the captions still folded away is the state nobody asked for,
   //: and it is the state a threshold alone leaves you in.
-  if (top <= PHONE_BAR_RECEDE_PX) {
+  if (top <= markTabBarRecede.RECEDE_PX) {
     dock.removeAttribute("data-receded");
     return;
   }
@@ -661,28 +644,49 @@ function markTabBarRecede(region) {
   //: something moved, and a region starts at the top. Without this the first
   //: flick of a list is swallowed and the bar recedes on the second.
   const delta = top - (last ?? 0);
+  //: Only a reader's own scroll folds the captions: Timeline scrolls itself to today as it opens, and
+  //: arrived with five bare icons and nothing on screen naming the page.
+  if (delta > 0 && performance.now() - markTabBarRecede.movedAt > 1500) return;
   //: A dead band in both directions, so a finger resting on a list does not
   //: flicker the bar between its two heights.
-  if (delta > PHONE_BAR_RECEDE_PX) dock.setAttribute("data-receded", "1");
-  else if (delta < -PHONE_BAR_RECEDE_PX) dock.removeAttribute("data-receded");
+  if (delta > markTabBarRecede.RECEDE_PX) dock.setAttribute("data-receded", "1");
+  else if (delta < -markTabBarRecede.RECEDE_PX) dock.removeAttribute("data-receded");
+}
+//: Kept on the function (shared-scope ratchet): the dead band in px, and each region's last reading.
+markTabBarRecede.RECEDE_PX = 12;
+markTabBarRecede.lastTop = new WeakMap();
+//: When a finger or a wheel last moved.
+markTabBarRecede.movedAt = -Infinity;
+for (const kind of ["touchmove", "wheel"]) {
+  document.addEventListener(kind, () => (markTabBarRecede.movedAt = performance.now()), { capture: true, passive: true });
 }
 
-let scrollEdgeFrame = 0;
+//: The frame queued and the regions that scrolled in it (one object: shared-scope ratchet).
+const scrollEdgeQueue = { frame: 0, pending: new Set() };
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
-  if (!region || region.nodeType !== 1) return;
+  if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
   //: under it reacts. Before the timer, not in it (INBOX 1696 f): a Settings section switch scrolls its pane,
   //: and the timer's scrollTop read paid the pane's pending style (274 ms at 4x CPU) for no change at all.
-  if (scrollEdgeFrame || region.closest(".action-menu, .help-popover, .modal-overlay, #settings-modal, [role='menu']")) return;
+  if (region.closest(".action-menu, .help-popover, .modal-overlay, #settings-modal, [role='menu']")) return;
+  //: Every region that scrolled in the frame, not the first: a note editor
+  //: typing past its cap scrolls itself and the page together, and the page's
+  //: turn was dropped, so the sub-tab strip stayed see-through over the card.
+  scrollEdgeQueue.pending.add(region);
+  if (scrollEdgeQueue.frame) return;
   // Coalesced to one measurement per frame: a scroll event fires far more
   // often than the screen repaints, and this one reads layout.
   //: After the frame's layout, a timer past it (see `scheduleUpdate`,
   //: navigation.js): in the frame, its scrollTop read was the forced layout.
-  scrollEdgeFrame = requestAnimationFrame(() => setTimeout(() => {
-    scrollEdgeFrame = 0;
-    markScrollEdge(region);
-    markTabBarRecede(region);
+  scrollEdgeQueue.frame = requestAnimationFrame(() => setTimeout(() => {
+    scrollEdgeQueue.frame = 0;
+    const regions = [...scrollEdgeQueue.pending];
+    scrollEdgeQueue.pending.clear();
+    for (const r of regions) {
+      markScrollEdge(r);
+      markTabBarRecede(r);
+    }
   }));
 }
 
@@ -777,41 +781,13 @@ if (typeof MutationObserver !== "undefined") {
 // resized what it watches and the desktop console printed "ResizeObserver loop completed with undelivered
 // notifications", a wasted layout every resize and an error that looks like a fault.
 for (const box of [$("tab-bar"), $("tab-bar")?.parentElement]) observeSize(box, tabBarJob, true);
-syncTabOverflowFade();
-
-// safeMdSlice/notePreviewText are shared (note previews, the writing room,
-// the board's labels, the Library), not dashboard-only (roadmap 88.3).
-// A preview slice that never cuts through a markdown marker (longest first,
-// `**` before `*`), prefers a sentence end inside the budget, and never
-// returns nothing: a marker as the first character once made the row a bare
-// "…"; the fallback is a plain slice with the markers stripped.
-function safeMdSlice(text, maxChars) {
-  if (text.length <= maxChars) return { text, truncated: false };
-
-  // Look for a sentence end in the back half of the budget, so a very long
-  // first sentence still gets cut at the budget rather than swallowing it.
-  const window = text.slice(0, maxChars);
-  const sentence = window.search(/[.!?…](?=\s|$)(?![^\s]*[.!?])/);
-  let cut =
-    sentence >= Math.floor(maxChars * 0.4) ? window.slice(0, sentence + 1) : window;
-
-  for (const marker of ["**", "~~", "`", "*"]) {
-    if ((cut.split(marker).length - 1) % 2 !== 1) continue;
-    const balanced = cut.slice(0, cut.lastIndexOf(marker));
-    // Only if it leaves something to show. Otherwise drop the markers and
-    // keep the words.
-    if (balanced.trim()) cut = balanced;
-    else cut = cut.replace(/[*~`]/g, "");
-    break;
-  }
-  if (!cut.trim()) cut = window.replace(/[*~`]/g, "");
-  return { text: cut, truncated: cut.length < text.length };
-}
+//: The first sync is the next frame's too, not a read at load (L-world-class-2442).
+resizeNextFrame(tabBarJob);
 
 // One line of a note, as plain text, used wherever a preview genuinely
 // can't be rendered markup (a `title` tooltip, an SVG export label, a
 // whiteboard card's own text). The dashboard's label-sized widget lists
-// (dashboard.js) render real markdown instead, via `safeMdSlice` +
+// (dashboard-cards.js) render real markdown instead, via `safeMdSlice` (dashboard-widgets.js) +
 // `renderInlineMarkdown`'s `compact` mode, the same as every other
 // label-sized surface in this app.
 //: **A `[[link]]`'s visible words, without the syntax its target happens to
@@ -849,6 +825,33 @@ function wikiLinkLabel(name) {
 //: opens with the whole string (found by the deepflows sweep). A board
 //: reference (`board:12|House jobs`) uses the bar for the board's title and is
 //: read by `boardEmbedRef`, so it comes back whole from both.
+//: Every reader of a note link takes its shape from here: `pattern` finds them (for `replace`, `matchAll` and `search`,
+//: which leave its `lastIndex` alone), `shown` finds the words one is drawn with (after its first bar), `words` is a text with each link as those, `name` is one written
+//: `[[name]]` without the brackets, and `embed` the name on a line that is only `![[name]]`.
+const wikiLinks = {
+  pattern: /\[\[([^[\]]{1,120})\]\]/g,
+  shown: /\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g,
+  words: (text) => wikiLinks.unpictured(text).replace(wikiLinks.shown, "$1"),
+  //: A name says no picture: `![[harbour.png|360|left]] Harbour walk` is "Harbour walk", a picture alone its file (`manager_text.unpictured`).
+  unpictured: (text) => {
+    const put = (word) => text.replace(/!\[\[([^\]\n|#]{1,300}\.\w{2,5})(?:[|#][^\]\n]{0,200})?\]\]/g, word);
+    return /[^\s#>*-]/.test(put(" ")) ? put(" ") : put("$1");
+  },
+  name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
+  embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
+};
+
+//: A `[[Note#Heading]]`'s heading, brought into view once open. Set here: notes-list.js loads before `wikiLinks`.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
+  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
+};
+
 function wikiLinkTarget(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
@@ -894,7 +897,7 @@ function stripFrontmatter(text) {
 }
 
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
-//: a block formula, a table's divider row and its pipes. One pass for both
+//: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
@@ -902,15 +905,16 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
+    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
 
 function notePreviewText(content) {
-  return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
+  return footnoteMarks(wikiLinks.unpictured(previewBlocks(stripFrontmatter(content || ""))), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    .replace(wikiLinks.shown, "$1")
     .replace(
       new RegExp(INLINE_MD.source, "g"),
       // m[10]/m[12] are the image/link *URLs*, only checked for "which branch
@@ -962,9 +966,13 @@ const remindersDone = { page: 50, cursor: null, token: 0 };
 appState.subscribe("reminders", (rows) => {
   armReminderTimer(rows);
   updateReminderBadge(rows);
+  //: The bell's rows follow their reminders (reminder-follow.js, which then listens for itself).
+  if (!window.followReminder && storedNotifications().some((row) => row.reminderId)) lazyScript("/js/reminder-follow.js").then(() => followReminder.look()).catch(() => {});
 });
 
 const reminderRows = windowRows.keyed();
+//: Up to this many open, the last few done are drawn under them, so one late reminder is not the whole page.
+const REMINDERS_SHORT = 5;
 
 async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
@@ -976,13 +984,17 @@ async function loadReminders() {
   //: on screen until the answer replaces it.
   if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   //: Open whole always (badge, status bar and timer read it, and it is
-  //: small); done one page (a single row when the Open filter hides them,
-  //: for the total that keeps "Clear completed" and the empty state honest).
+  //: small); done one page (the last few under the Open filter, whose total
+  //: keeps "Clear completed" and the empty state honest).
   const token = ++remindersDone.token;
   const wantDone = reminderFilter !== "open";
+  //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
+  //: done list pages on the server, so it asks with `q` and its total counts the matches.
+  const q = ($("reminder-search")?.value || "").trim();
+  remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
-    openReminders(0).catch(() => null),
-    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}`)
+    openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
   ]);
@@ -990,57 +1002,72 @@ async function loadReminders() {
   clearSkeletons($("reminder-groups"));
   if (!openRows || !donePage) return surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
   loadReminders.loaded = true;
-  surfaceRecovered($("reminders-empty"));
+  lazyScript("/js/birthdays.js").then((ok) => ok && birthdays.onReminders(reminderFilter !== "done" && !q));
+  surfaceRecovered($("reminders-empty")), announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`, { settle: 600, once: true });
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");
   //: The focused row's key, kept across the redraw: a ticked reminder moves group and its row is rebuilt,
   //: which dropped focus to the page's body (L-ui-modernisation-359).
   const held = reminderFocusHeld(groupsBox);
-  reminderRows.begin(reminderFilter, groupsBox);
+  reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
-  $("reminders-empty").classList.toggle("hidden", everything > 0);
-  $("reminder-clear-done").classList.toggle("hidden", !donePage.total);
+  $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
+  $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
 
-  const now = new Date();
-  const endOfToday = new Date(now);
-  endOfToday.setHours(23, 59, 59, 999);
-  const groups = { Overdue: [], Today: [], Upcoming: [], Done: [] };
-  for (const reminder of reminders) {
-    const due = new Date(reminder.due_at);
-    if (reminder.done) groups.Done.push(reminder);
-    else if (due < now) groups.Overdue.push(reminder);
-    else if (due <= endOfToday) groups.Today.push(reminder);
-    else groups.Upcoming.push(reminder);
-  }
+  const groups = loadReminders.group(reminders);
 
   // Nothing in this filter, but reminders do exist elsewhere.
-  if (everything && !reminders.length) {
+  if ((everything || q) && !reminders.length) {
     const none = document.createElement("p");
     none.className = "muted";
-    none.textContent =
-      reminderFilter === "done"
+    none.textContent = q
+      ? `No reminders match “${q}”.`
+      : reminderFilter === "done"
         ? "Nothing completed yet."
         : "All clear: nothing open.";
     groupsBox.appendChild(none);
   }
 
-  for (const label of ["Overdue", "Today", "Upcoming", "Done"]) {
-    const items = groups[label];
+  if (!wantDone && !q && openRows.length <= REMINDERS_SHORT) groups["Done recently"] = donePage.rows;
+  loadReminders.draw(groupsBox, groups, donePage.total);
+  reminderRows.end(groupsBox);
+  reminderFocusBack(groupsBox, held);
+}
+//: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
+//: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
+//: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
+loadReminders.group = function groupReminders(reminders) {
+  const now = new Date();
+  const ends = [1, 2, 8].map((days) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  const later = ["Today", "Tomorrow", "Next 7 days", "Later"];
+  const groups = { Overdue: [], Today: [], Tomorrow: [], "Next 7 days": [], Later: [], Done: [] };
+  for (const reminder of reminders) {
+    const due = reminderDueText.over(reminder); // an event once it has ended, not while it is on
+    if (reminder.done) groups.Done.push(reminder);
+    else if (due < now) groups.Overdue.push(reminder);
+    else groups[later[ends.filter((end) => new Date(reminder.due_at) >= end).length]].push(reminder);
+  }
+  return groups;
+};
+//: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
+loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
+  for (const label of ["Overdue", "Today", "Tomorrow", "Next 7 days", "Later", "Done", "Done recently"]) {
+    const items = groups[label] || [];
     if (!items.length) continue;
     const heading = document.createElement("h3");
-    heading.className = `reminder-group-head group-${label.toLowerCase()}`;
+    heading.className = `reminder-group-head${label === "Overdue" ? " group-overdue" : ""}`;
     const text = document.createElement("span");
     text.textContent = label;
     const count = document.createElement("span");
     count.className = "group-count";
     //: Done counts the server's total, not the page on screen.
-    count.textContent = label === "Done" ? donePage.total : items.length;
-    heading.append(text, count);
+    count.textContent = label === "Done" ? doneTotal : items.length;
+    heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);
@@ -1052,68 +1079,37 @@ async function loadReminders() {
     //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
     //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
     for (const reminder of items) {
-      const sig = `${label}|${editingReminderId === reminder.id}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+      //: The row being edited is never rebuilt under the words being typed (every minute, or as it came due).
+      const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
       ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
     }
     groupsBox.appendChild(ul);
-    if (label === "Done") remindersDone.watch(ul);
+    if (label === "Done") lazyScript("/js/reminder-edit.js").then(() => remindersDone.watch(ul));
   }
-  reminderRows.end(groupsBox);
-  reminderFocusBack(groupsBox, held);
-}
+};
 
 //: Which row holds focus, by id, its place in the list and whether it is the tick box.
 function reminderFocusHeld(box) {
   const rows = [...box.querySelectorAll("li[data-id]")];
   const row = document.activeElement?.closest?.("li[data-id]");
   if (!row || !box.contains(row)) return null;
-  return { id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
+  return { el: document.activeElement, id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
 }
 
 //: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
 function reminderFocusBack(box, held) {
   const now = document.activeElement;
   if (!held || (now && now !== document.body && box.contains(now))) return;
+  if (held.el.isConnected) return held.el.focus({ preventScroll: true });
   const rows = [...box.querySelectorAll("li[data-id]")];
   const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
   (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
 }
 
-//: The next page of done reminders when the end of the list scrolls into view
-//: (a button too, for a keyboard and for a browser with no observer).
-remindersDone.watch = function (ul) {
-  const mine = remindersDone.token;
-  if (!remindersDone.cursor) return;
-  const more = document.createElement("button");
-  more.type = "button";
-  more.className = "ghost small reminders-done-more";
-  more.textContent = "Show more completed";
-  ul.after(more);
-  let busy = false;
-  const observer = "IntersectionObserver" in window
-    ? new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) next(); }, { rootMargin: "200px" })
-    : null;
-  async function next() {
-    if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
-    busy = true;
-    try {
-      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
-      const rows = await response.json();
-      if (mine !== remindersDone.token) return;
-      remindersDone.cursor = response.headers.get("X-Next-Cursor");
-      for (const reminder of rows) ul.appendChild(reminderItem(reminder, "Done"));
-    } catch {
-      return;
-    } finally {
-      busy = false;
-    }
-    if (!remindersDone.cursor) {
-      observer?.disconnect();
-      more.remove();
-    }
-  }
-  more.addEventListener("click", next);
-  observer?.observe(more);
+//: The same words as the server's `matches`: every word somewhere in the reminder.
+loadReminders.matches = function (r, q) {
+  const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 };
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you
@@ -1123,12 +1119,13 @@ function updateReminderBadge(reminders) {
   if (!button) return;
   const now = new Date();
   const open = (reminders || []).filter((r) => !r.done);
-  const due = open.filter((r) => new Date(r.due_at) <= now).length;
+  const due = open.filter((r) => reminderDueText.rings(r) <= now).length;
   // The status bar's reminder slot is fed from here rather than from its own
   // fetch: this function is the one place both callers of /reminders land, so
   // the bar and the tab badge cannot disagree and no second timer exists to
   // drift from the first.
   reminderCounts = { open: open.length, due };
+  syncNotifBlocked(); // a first reminder brings its Allow line now
   renderStatusBar();
   syncPhoneMoreRuns();
 
@@ -1153,12 +1150,18 @@ let editingReminderId = null;
 //: Lazy acts (reminder-triage.js) arrive as events, so the file adds no global names.
 loadReminders.act = (name, detail) => lazyScript("/js/reminder-triage.js").then(() => document.dispatchEvent(new CustomEvent(`reminders:${name}`, { detail })));
 
+//: A tick on a reminder, from its row or the home widget (L-general-4674): one act, one Undo.
+loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").then(() => loadReminders.ticked(reminder, checkbox));
+
+//: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
+loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
+loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
+
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
   li.dataset.id = reminder.id; // flashReminder's own hook, same shape as #entry-list's data-id
   li.dataset.swipeRight = reminder.done ? "Reopen" : "Done"; // the phone's swipe (initRowSwipe)
   if (label === "Overdue") li.classList.add("overdue");
-  // Colour-code by priority (styled in CSS: a coloured left border).
   if (reminder.priority && reminder.priority !== "normal") {
     li.classList.add(`priority-${reminder.priority}`);
   }
@@ -1176,128 +1179,69 @@ function reminderItem(reminder, label) {
   checkbox.type = "checkbox";
   checkbox.checked = reminder.done;
   checkbox.title = reminder.done ? "Reopen" : "Mark done";
-  checkbox.setAttribute("aria-label", `${reminder.done ? "Reopen" : "Mark done"}: ${reminder.text || "this reminder"}`);
-  checkbox.style.width = "auto";
-  checkbox.addEventListener("change", async () => {
-    const before = { due_at: reminder.due_at, done: reminder.done };
-    //: Completing a repeating reminder rolls it on to its next time, read
-    //: by the server from the rule (every weekday, the last Friday of the
-    //: month) in this person's own days; its undo puts the due time back.
-    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") {
-      const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch(() => null);
-      //: A 409 means another tab or press already rolled this occurrence: show the new time, roll nothing.
-      if (!rolled) { loadReminders(); return; }
-      const put = (body) => async () => {
-        await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-        loadReminders();
-      };
-      pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
-      loadReminders();
-      toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
-      reminder.entry_id && loadReminders.act("outcome", reminder);
-      return;
-    }
-    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
-    //: A reminder ticked off: Atlas looks proud (INBOX 742).
-    if (checkbox.checked) {
-      atlasOn("done");
-      reminder.entry_id && loadReminders.act("outcome", reminder);
-    }
-  });
+  checkbox.setAttribute("aria-label", `${checkbox.title}: ${reminder.text || "this reminder"}`);
+  checkbox.addEventListener("change", () => loadReminders.tick(reminder, checkbox));
   row.appendChild(checkbox);
 
   const text = document.createElement("span");
   text.className = "reminder-text";
   text.textContent = reminder.text;
-  if (reminder.done) text.style.textDecoration = "line-through";
-  row.appendChild(text);
 
-  //: The repeat and the early alert ride on a line of their own under the
-  //: row (the target's `.entry-links` line): beside the text they squeezed
-  //: it to nothing at 320 ("every last Friday of the month" is 118px).
-  const when = document.createElement("div");
-  when.className = "entry-links";
-  //: The coloured edge and the weight say "high" to the eye, so no chip
-  //: repeats it (unslop 1103, 13); the words go to a screen reader in the
-  //: row (uisweep-1011: a state shown only by colour). Low has no edge, only
-  //: a quieter text, so its chip stays.
-  if (reminder.priority === "high") {
-    const said = document.createElement("span");
-    said.className = "visually-hidden";
-    said.textContent = "High priority. ";
-    text.prepend(said);
-  } else if (reminder.priority === "low") {
-    const level = chip("ph:flag Low priority", "tag");
-    level.title = "Set in Edit this reminder";
-    when.appendChild(level);
-  }
-  if (reminder.recurring && reminder.recurring !== "none") {
-    const words = reminder.repeat_words || reminder.recurring;
-    const repeat = chip(`ph:repeat ${words}`, "tag");
-    repeat.title = `Repeats ${words}`;
-    when.appendChild(repeat);
-  }
-  if (reminder.alert_words) {
-    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
-    early.title = `An alert ${reminder.alert_words} it is due`;
-    when.appendChild(early);
-  }
-
-  const due = document.createElement("span");
-  due.className = "entry-date";
-  //: The day and clock, then how far off (dog2 item 8).
-  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
-  row.appendChild(due);
+  const target = reminderTarget(reminder);
+  const facts = reminderItem.facts(reminder, text, target, () => edit(), label);
+  text.addEventListener("dblclick", () => edit()); // the words open Edit (L-general-4680)
+  //: A finger has no double click: one tap opens it (L-timeline-3165). Picking rows takes the tap first.
+  text.addEventListener("click", (event) => !event.ctrlKey && !event.metaKey && !event.target.closest("a, button") && matchMedia("(pointer: coarse)").matches && edit());
+  const main = document.createElement("div");
+  main.className = "reminder-main";
+  main.append(text, facts);
+  drawMentions(text);
+  row.appendChild(main);
 
   const actions = document.createElement("span");
   actions.className = "entry-actions";
+  const snooze = (when) => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(reminder, when()));
+  const inMinutes = (minutes) => () => new Date(Date.now() + minutes * 60 * 1000);
+  const tomorrow = () => presetDate("tomorrow");
+  const edit = () => {
+    editingReminderId = reminder.id;
+    loadReminders();
+  };
+  //: The mouse's short ways: the menu beside them has all three, so a row is two Tab stops and not five.
+  const quick = (label, title, run) => {
+    const button = smallButton(label, title, run);
+    button.tabIndex = -1;
+    button.setAttribute("aria-label", `${button.textContent.trim()} “${reminder.text}”`);
+    actions.append(button);
+  };
   if (!reminder.done) {
-    actions.appendChild(
-      smallButton("+1h", "Snooze one hour", () =>
-        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(reminder, new Date(Date.now() + 60 * 60 * 1000)))
-      )
-    );
-    actions.appendChild(
-      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () =>
-        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(reminder, presetDate("tomorrow")))
-      )
-    );
+    quick("+1h", "Snooze one hour", () => snooze(inMinutes(60)));
+    quick("ph:arrow-right Tomorrow", `Snooze to tomorrow ${presetDate.says()}`, () => snooze(tomorrow));
   }
-  actions.appendChild(
-    smallButton("ph:pencil-simple", "Edit this reminder", () => {
-      editingReminderId = reminder.id;
-      loadReminders();
-    })
-  );
-  //: Delete joins the row's other connections in one menu (INBOX 393, the
-  //: integration vocabulary every object already speaks: its note, Atlas,
-  //: copy). The two snoozes and Edit stay on the row, being what a reminder
-  //: is touched for; four same-sized icons were one more than a row reads.
+  quick("ph:pencil-simple Edit", "Edit this reminder", edit);
+  //: One menu holds every act (INBOX 393). The snoozes and Edit are on the row
+  //: for a mouse and in here too: a finger's row has the ⋯ alone.
   //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
   //: 10); Undo restores the same reminder, its id and its target kept.
   //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
   const deleteReminder = () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.binOne(reminder));
   const menuItems = [];
-  const target = reminderTarget(reminder);
   if (target) menuItems.push({ label: target.label, run: target.open, group: "go" });
-  //: D8's third snooze (WORLD_CLASS_PLAN: "10m, 1h, tomorrow"): in the menu,
-  //: since the row already holds the two it is touched for most.
   if (!reminder.done) {
-    menuItems.push({
-      label: "ph:clock-countdown Snooze 10 minutes",
-      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(reminder, new Date(Date.now() + 10 * 60 * 1000))),
-      group: "snooze",
-    });
+    menuItems.push(
+      { label: `ph:clock-countdown Snooze ${presetDate.snooze()} minutes`, run: () => snooze(inMinutes(presetDate.snooze())), group: "snooze" },
+      { label: "ph:clock-clockwise Snooze 1 hour", run: () => snooze(inMinutes(60)), group: "snooze" },
+      { label: "ph:arrow-right Snooze to tomorrow", run: () => snooze(tomorrow), group: "snooze" }
+    );
   }
+  menuItems.push({ label: "ph:pencil-simple Edit", run: edit, group: "edit" });
+  menuItems.push({ label: "ph:check-square-offset Select", title: "Pick several (Ctrl+click)", run: () => lazyScript("/js/row-select.js").then(() => document.dispatchEvent(new CustomEvent("rows:select", { detail: li }))), group: "edit" });
   menuItems.push(
-    { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
-    {
-      label: "ph:copy Copy text",
-      run: async () => {
-        if (await copyToClipboard(reminder.text)) toast(voiceLine("done", "Copied"));
-      },
-      group: "go",
-    },
+    { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "edit" },
+    { label: "ph:stack Move to space…", run: () => moveThingsToSpace("reminder", [reminder.id], loadReminders), group: "edit" },
+    { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text, reminder.private), group: "go" },
+    { label: "ph:arrow-u-up-left Referenced by", run: () => referencedBy("reminder", reminder.id, reminder.text), group: "go" },
+    { label: "ph:copy Copy text", run: async () => (await copyToClipboard(reminder.text)) && toast(voiceLine("done", "Copied")), group: "go" },
     //: One reminder as a calendar event (`GET /reminders/{id}/export.ics`,
     //: WORLD_CLASS_PLAN section 17 row 7): the way it reaches a phone's
     //: calendar without a server in the middle. Imported twice, it updates
@@ -1313,12 +1257,12 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it.
     {
       label: "ph:google-logo Add to Google Calendar",
-      run: () => openCalendarPage(reminder.id, "google"),
+      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
     {
       label: "ph:microsoft-outlook-logo Add to Outlook",
-      run: () => openCalendarPage(reminder.id, "outlook"),
+      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "outlook")),
       group: "go",
     },
     { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
@@ -1326,34 +1270,60 @@ function reminderItem(reminder, label) {
   actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`, { vertical: true }));
   row.appendChild(actions);
   li.appendChild(row);
-  //: The note it points at joins the same line as the repeat and the alert:
-  //: three short facts are one row, not three (unslop 1103, 13).
-  if (target && (reminder.target_title || reminder.entry_preview)) {
-    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
-    noteChip.title = target.label.replace(/^ph:\S+ /, "");
-    when.appendChild(noteChip);
-  }
-  if (when.childElementCount) li.appendChild(when);
   return li;
 }
 
-//: Opens a reminder in Google Calendar's or Outlook's add-event page, in a new
-//: tab that cannot reach back. The tab is opened on the press, before the
-//: address is fetched, or a pop-up blocker refuses it; `noopener` in the
-//: features would return no handle to point at the address, so the link back
-//: is cut by hand.
-async function openCalendarPage(id, provider) {
-  const tab = window.open("about:blank", "_blank");
-  if (tab) tab.opener = null;
-  try {
-    const links = await apiJson(`/reminders/${id}/calendar-links`);
-    if (tab) tab.location.href = links[provider];
-    else window.open(links[provider], "_blank", "noopener,noreferrer");
-  } catch (error) {
-    tab?.close();
-    toast(error.message || voiceLine("failed", "open the calendar page"), true);
+//: **One line of facts under the words, in their own column**: when it is due first, since that
+//: is what the list is read for, then the repeat, the early alert, the place and the note. The
+//: date stood at the row's far end, 900px from its words, and gave way to the actions on hover.
+reminderItem.facts = (reminder, text, target, edit, label) => {
+  const facts = document.createElement("div");
+  facts.className = "entry-links reminder-facts";
+  const due = document.createElement("span");
+  due.className = "entry-date";
+  //: The day and clock, then how far off (dog2 item 8); an event's start and end, under a calendar's icon (L-general-4725).
+  if (reminder.kind === "event") {
+    const on = new Date(reminder.due_at) <= Date.now() && reminderDueText.over(reminder) >= Date.now() ? "on now" : relativeWhen(reminder.due_at);
+    setLabel(due, `ph:calendar-check ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`);
+    due.title = "An event";
+  } else due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
+  //: Under a heading that names the day, the clock (decision 29): the full date stays in the title.
+  if (reminder.kind !== "event" && ["Today", "Tomorrow"].includes(label)) {
+    due.title = reminderDueText(reminder.due_at);
+    due.textContent = `${parseServerTime(reminder.due_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}${label === "Today" ? ` · ${relativeWhen(reminder.due_at)}` : ""}`;
   }
-}
+  facts.appendChild(due);
+  //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
+  //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
+  if (reminder.priority === "high") {
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
+  } else if (reminder.priority === "low") {
+    const level = chip("ph:flag Low priority", "tag");
+    level.title = "Set in Edit this reminder";
+    facts.appendChild(level);
+  }
+  if (reminder.recurring && reminder.recurring !== "none") {
+    const words = reminder.repeat_words || reminder.recurring;
+    const repeat = chip(`ph:repeat ${words}`, "tag");
+    repeat.title = `Repeats ${words}`;
+    facts.appendChild(repeat);
+  }
+  if (reminder.alert_words) {
+    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
+    early.title = `An alert ${reminder.alert_words} it is due`;
+    facts.appendChild(early);
+  }
+
+  if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
+  if (target && (reminder.target_title || reminder.entry_preview)) {
+    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
+    noteChip.title = target.label.replace(/^ph:\S+ /, "");
+    facts.appendChild(noteChip);
+  }
+  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  return facts;
+};
 
 //: **What a reminder is about, and the way to it** (WORLD_CLASS_PLAN 1.3,
 //: row 15). A reminder used to point at a note only, so a board's said "Open
@@ -1362,14 +1332,14 @@ async function openCalendarPage(id, provider) {
 function reminderTarget(reminder) {
   const kind = reminder.target_kind || (reminder.entry_id ? "note" : null);
   if (kind === "document" && reminder.document_id) {
-    return { icon: "ph:file-text", label: "ph:file-text Open its document", open: () => openDocumentFromNote(reminder.document_id) };
+    return { icon: thingIcon("document"), label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
   }
   if ((kind === "board" || kind === "map") && reminder.entry_id) {
-    const icon = kind === "map" ? "ph:tree-structure" : "ph:squares-four";
-    return { icon, label: `${icon} Open its ${kind}`, open: () => openWhiteboardBoard(reminder.entry_id) };
+    const icon = thingIcon(kind);
+    return { icon, label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
   }
   if (kind === "note" && reminder.entry_id) {
-    return { icon: "ph:note-pencil", label: "ph:note-pencil Open its note", open: () => flashEntry(reminder.entry_id) };
+    return { icon: thingIcon("note"), label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
   }
   return null;
 }
@@ -1424,7 +1394,7 @@ function presetDate(preset) {
       break;
     case "tomorrow":
       d.setDate(d.getDate() + 1);
-      d.setHours(9, 0, 0, 0);
+      presetDate.usual(d);
       break;
     case "tomorrowpm":
       d.setDate(d.getDate() + 1);
@@ -1439,13 +1409,37 @@ function presetDate(preset) {
     }
     case "nextweek":
       d.setDate(d.getDate() + 7);
-      d.setHours(9, 0, 0, 0);
+      presetDate.usual(d);
       break;
     default:
       break;
   }
   return d;
 }
+
+//: **When reminders ring** (Settings, General; L-general-4740): the usual time ("09:00"), a day set to it,
+//: a clock as a button says it ("9am", or "09:00" on a 24 hour one), the quick snooze's minutes, and when
+//: quiet hours end (null outside them). The server's twin is core/ring_times.py.
+presetDate.time = () => prefsCache?.reminder_time || "09:00";
+presetDate.usual = (day) => (day.setHours(...presetDate.time().split(":").map(Number), 0, 0), day);
+presetDate.says = (clock = presetDate.time()) => {
+  if (!new Intl.DateTimeFormat([], { hour: "numeric", ...clockOptions() }).resolvedOptions().hour12) return clock;
+  const [h, m] = clock.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+};
+//: The named times on a menu, null for the ones that say a length or a day.
+presetDate.label = (name) => ({ tonight: `Tonight ${presetDate.says("19:00")}`, tomorrow: `Tomorrow ${presetDate.says()}`, tomorrowpm: `Tomorrow ${presetDate.says("14:00")}` })[name];
+presetDate.snooze = () => prefsCache?.snooze_minutes || 10;
+presetDate.quietEnd = (at = new Date()) => {
+  const [from, until] = (prefsCache?.quiet_hours || "").split("-");
+  if (!until || from === until) return null;
+  const now = `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+  if (!(from < until ? now >= from && now < until : now >= from || now < until)) return null;
+  const end = new Date(at);
+  if (now >= until) end.setDate(end.getDate() + 1);
+  end.setHours(...until.split(":").map(Number), 0, 0);
+  return end;
+};
 
 // --- the due time, split across two fields ------------------------------------
 // #reminder-due stays the single source of truth (every caller already writes
@@ -1469,7 +1463,7 @@ function syncPartsFromDue() {
 
 function syncDueFromParts() {
   const date = $("reminder-date").value;
-  const time = $("reminder-time").value || "09:00";
+  const time = $("reminder-time").value || presetDate.time();
   // A date with no time is still a usable intention; a time with no date
   // isn't, so that combination is left alone until a date is picked.
   $("reminder-due").value = date ? `${date}T${time}` : "";
@@ -1515,14 +1509,6 @@ function updateDueReadout() {
   readout.classList.toggle("error", minutes < 0);
 }
 
-// Shift the due time by a number of minutes, from whatever is there now.
-function nudgeDue(minutes) {
-  const raw = $("reminder-due").value;
-  const base = raw && !Number.isNaN(new Date(raw).getTime()) ? new Date(raw) : new Date();
-  base.setMinutes(base.getMinutes() + minutes);
-  setDue(toLocalInputValue(base.toISOString()));
-}
-
 // True when the compose form is untouched, nothing typed anywhere. Only then
 // is it safe to move the due time out from under the user.
 function reminderComposeIsPristine() {
@@ -1530,7 +1516,7 @@ function reminderComposeIsPristine() {
     !$("reminder-text").value.trim() &&
     !$("reminder-magic").value.trim() &&
     $("reminder-priority").value === "normal" &&
-    $("reminder-recurring").value === "none"
+    $("reminder-recurring").value === "none" && !$("reminder-is-event").checked
   );
 }
 
@@ -1549,64 +1535,29 @@ function refreshReminderDefaults() {
 //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
 //: and edit join delete, snooze and clear on the app's one stack. A PUT's
 //: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after) {
+async function reminderPutUndoably(id, label, before, after, message = "") {
   const put = (body) => async () => {
     await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
-    loadReminders();
+    await loadReminders();
   };
   await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited).
+  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
+  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
   return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the
 //: reminder that comes back is the same one, its id and target kept.
+//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
 function reminderMadeUndo(reminder) {
   if (!reminder?.id) return;
+  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
   const call = (path, method) => async () => {
-    await apiJson(path, { method });
+    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
     loadReminders();
   };
-  pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
-}
-
-async function addReminder(text, dueValue, entryId = null, opts = {}) {
-  if (!text || !dueValue) {
-    //: Names the one that is missing (not an error: an expected condition).
-    toast(!text && !dueValue ? "A reminder needs text and a due time." : !text ? "Write what to be reminded of." : "Pick a due time for this reminder.");
-    return false;
-  }
-  //: **The time is checked before the request** (1031 SH13: a past time went
-  //: to the server and came back a 422 in the console). The server's own
-  //: minute of slack and its sentence; the callers already say what a thrown
-  //: error says.
-  if (new Date(dueValue).getTime() < Date.now() - 60000) {
-    throw new Error("That reminder's due time is in the past. Pick a time that hasn't happened yet.");
-  }
-  const made = await apiJson("/reminders", {
-    method: "POST",
-    body: JSON.stringify({
-      text,
-      due_at: new Date(dueValue).toISOString(),
-      entry_id: entryId,
-      document_id: opts.documentId ?? null,
-      priority: opts.priority || "normal",
-      recurring: opts.recurring || "none",
-    }),
-  });
-  // Asked here, when a reminder actually lands, and not on first load, a
-  // permission prompt with no context is refused by default, and a refusal is
-  // close to permanent (§36C).
-  askNotificationPermission();
-  reminderMadeUndo(made);
-  toast("Reminder set.");
-  //: The card's reminder chip (INBOX 309) reads a cached count, and this is
-  //: the moment that count became wrong. Dropped rather than adjusted: the
-  //: next render asks, and a number kept in step by hand is a number that
-  //: eventually is not.
-  if (entryId != null) reminderCountsCache.delete(Number(entryId));
-  loadReminders();
-  return true;
+  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
+  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.
@@ -1628,46 +1579,8 @@ function defaultDueValue() {
   return toLocalInputValue(due.toISOString());
 }
 
-//: "Add all to calendar (.ics)" in the Reminders dock's More menu: every open
-//: reminder in this space, one file. The menu closes first so the save
-//: dialog (or the desktop's saved-to toast) is not drawn under it.
 onSurface("reminders", () => {
-  $("reminders-export-ics").addEventListener("click", () => {
-    $("reminders-more-menu").removeAttribute("open");
-    downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");
-  });
-
-  //: "Import a calendar (.ics)" (TIMELINE_PLAN decision 17): every event a
-  //: reminder can hold comes in, a bad one is named by its line and the rest
-  //: kept, and Undo bins exactly the reminders it added.
-  $("reminders-import-ics").addEventListener("click", () => {
-    $("reminders-more-menu").removeAttribute("open");
-    $("reminders-import-ics-file").click();
-  });
-  $("reminders-import-ics-file").addEventListener("change", async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    form.append("tz_offset_minutes", String(-new Date().getTimezoneOffset()));
-    let result;
-    try {
-      result = await (await api.upload("/reminders/import.ics", form)).json();
-    } catch (error) {
-      toast(error.message, true);
-      return;
-    }
-    loadReminders();
-    const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-    const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
-    const each = (path, method) => async () => {
-      for (const id of result.added) await apiJson(path(id), { method });
-      loadReminders();
-    };
-    if (!result.added.length) return void toast(message, "info");
-    offerUndo("Imported reminders", message, each((id) => `/reminders/${id}`, "DELETE"), each((id) => `/reminders/${id}/restore`, "POST"));
-  });
+  lazyScript("/js/row-select.js"); // Ctrl or Shift+click picks several rows
 });
 
 //: In this boot file rather than app.js, whose gzipped size is a ratchet;
@@ -1706,31 +1619,34 @@ async function refreshMediaSession() {
 //: Now whatever covers the window when the app starts (the splash, or the
 //: lock screen once the password is in) stays up while the first tab draws,
 //: then fades once, over a finished page: the lock card says "Opening…" on
-//: its button meanwhile. It waits for `ready` (startApp's preferences and
-//: first tab) and never longer than `SHELL_CURTAIN_MAX_MS`, so a slow
-//: server shows a page filling in rather than a curtain that never lifts.
-//: Two frames after `ready`, so the tab's own render has been laid out and
-//: painted under it. The companion waits for the lift (`nameMarkBuddyCurtained`).
-const SHELL_CURTAIN_MAX_MS = 1500;
+//: its button meanwhile. It is the shared arrival (`pageArrives`,
+//: navigation-tabs.js) with the curtain in place of the page being left, and
+//: it holds for PAGE_LATE_MS at most: a slow server shows the page's outline
+//: whole, never a page filling in from the top (the owner, 2026-12-22).
+//: The companion waits for the lift (`nameMarkBuddyCurtained`).
 function curtainShell(ready) {
   const root = document.documentElement;
   root.classList.add("shell-curtain");
-  let lifted = false;
+  lazyScript("/js/page-outline.js");
   const lift = () => {
-    if (lifted) return;
-    lifted = true;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      root.classList.remove("shell-curtain");
-      hideBootSplash();
-      liftLockScreen();
-      //: The faces and the companion come once the page is up and still (lazy-entries.js).
-      loadCharactersIdle();
-    }));
+    root.classList.remove("shell-curtain");
+    hideBootSplash();
+    liftLockScreen();
   };
-  //: And the dashboard, when it is the first tab (`dashShown`): its widgets,
-  //: its hero line and its first steps (L-world-class-879).
-  Promise.resolve(ready).then(() => window.dashShown || window.dashSettled).then(lift, lift);
-  setTimeout(lift, SHELL_CURTAIN_MAX_MS);
+  const page = $(`tab-${document.body.dataset.tab}`);
+  delete page.dataset.arrived; //: an unlock after a lock draws it again
+  const arrival = pageArrives(page, null, { hold: PAGE_LATE_MS, shown: lift });
+  arrival.sole = true; //: its outline stays until the whole of it is there: a slow server showed an empty hero, then a panel at a time
+  lazyScript("/js/page-ahead.js").then(() => {
+    window.pageAhead?.(document.body.dataset.tab);
+    //: The faces and the companion come once the page is up and still (lazy-entries.js).
+    pageArrives.after(() => {
+      loadCharactersIdle();
+      notesListIdle().then(renderNotesRail.warm);
+    });
+  });
+  //: And the dashboard, when it is the first tab (`dashShown`): its widgets, its hero line and its first steps (L-world-class-879).
+  arrival.ready(Promise.resolve(ready).then(() => arrival.to.id === "tab-dashboard" && window.dashShown));
 }
 
 //: The lock screen after a password: it fades rather than vanishing, and

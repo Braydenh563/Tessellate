@@ -55,6 +55,7 @@ process.stdout.write(JSON.stringify({
   quiet: at(2500, "", "idle"),
   walking: at(2500, "nmb-walking", "idle"),
   act: at(2500, "nmb-act-juggle", "idle"),
+  carried: at(2500, "nmb-poofing", "idle"),
   thinking: at(2500, "nmb-think", "idle"),
   busyState: at(2500, "", "glide"),
   large: at(2500, null, "idle"),
@@ -70,7 +71,9 @@ process.stdout.write("\n" + JSON.stringify(at(500, "board", "idle")));
     assert run.returncode == 0, run.stderr[-1500:]
     first, setting_off = run.stdout.split("\n")
     got = json.loads(first)
-    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False, "boardMovesBusy": [True, True, True, True]}
+    assert got == {"fresh": False, "quiet": True, "walking": False, "act": False, "carried": True, "thinking": False, "busyState": False, "large": False, "boardMoves": True, "boardMovesWalking": False, "boardMovesBusy": [True, True, True, True]}
+    #: Carried from page to page (wind, a cloud, a bubble) five seconds after a press, it is moved, not acting: a travel
+    #: woke 112 of its loops for 0.4 s on each page change.
     #: Under a board gesture it holds still in any state but a walk, and whatever the motion setting: as the CSS hold on a
     #: name mark does. Mid-fit (`nmb-fitting`) its 106 loops ran through a pan, 206ms of native work in the first 250ms.
     assert json.loads(setting_off) is True
@@ -96,7 +99,8 @@ def test_input_wakes_in_the_next_frame_and_typing_in_a_field_is_not_input() -> N
     # Intent unchanged, text moved (L-ui-modernisation-367): the wake goes through `rest.idle`, after the click's frame.
     assert "atlasTailCalm.rest.idle()" in wake, "the wake is not the input handler's cost"
     assert 'if (type === "wheel") r.stirLater = true;' in wake and "ATLAS_REST_MOVE_MS" in wake
-    assert 'type === "keydown" && event.key !== "Enter"' in wake and "input, textarea, select, [contenteditable]" in wake
+    # Intent widened (the owner's lag log, 2026-12-22): no key wakes it but its own and a field's Enter (run in test_companion_key_rest_1222.py).
+    assert 'if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;' in wake
 
 
 def test_a_key_does_not_rewrite_the_drowsy_class() -> None:
@@ -190,7 +194,7 @@ def test_the_setting_is_wired_and_reset_clears_it() -> None:
     assert re.search(r'<select id="avatar-buddy-rest"[^>]*>\s*<option value="still">', html)
     assert 'prefs.get("avatar-buddy-rest", null) || "still"' in settings
     assert 'prefs.set("avatar-buddy-rest", e.target.value)' in controls
-    reset = settings[settings.index("function resetAppearance()") : settings.index("Object.assign(window")]
+    reset = settings[settings.index("const RESET_KEYS = {") : settings.index("Object.assign(window")]
     for key in ("avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances"):
         assert f'"{key}"' in reset, f"Reset appearance clears {key} (B60)"
 
@@ -243,6 +247,32 @@ process.stdout.write(JSON.stringify({ board: run(true), rest: run(false) }));
         "board": {"held": ["paused", "paused", "running"], "after": ["running", "running", "running"]},
         "rest": {"held": ["paused", "running", "running"], "after": ["running", "running", "running"]},
     }
+
+
+@needs_node
+def test_a_gesture_ending_at_rest_plays_the_held_eased_looks() -> None:
+    """L-general-1780: the looks held under a gesture (a transition mid-crossfade) stayed paused after the gesture ended while
+    the figure was still resting, until real input. `rest.sync` with the board clear plays them; the loops stay held."""
+    code = (
+        "const atlasTailCalm = { rest: {} };\nlet board = true;\n"
+        "atlasTailCalm.resting = () => true;\n"
+        + _block(LIFE, "atlasTailCalm.rest.sync = (box, state) => {", "//: Typing in a field is not")
+        + """
+const mk = (kind) => ({ kind, playState: "running", transitionProperty: kind === "ease" ? "rotate" : undefined,
+  effect: { getComputedTiming: () => ({ iterations: kind === "loop" ? Infinity : 1 }) },
+  pause() { this.playState = "paused"; }, play() { this.playState = "running"; } });
+const anims = [mk("loop"), mk("ease")];
+const host = { className: "", hasAttribute: (a) => a === "data-board-moving" && board, getAnimations: () => anims };
+const box = { closest: () => host };
+atlasTailCalm.rest.sync(box, "idle");
+const held = anims.map((a) => a.playState);
+board = false; atlasTailCalm.rest.sync(box, "idle");
+process.stdout.write(JSON.stringify({ held, after: anims.map((a) => a.playState) }));
+"""
+    )
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == {"held": ["paused", "paused"], "after": ["paused", "running"]}
 
 
 def test_a_wake_waits_a_moment_and_does_not_play_what_a_board_gesture_holds() -> None:

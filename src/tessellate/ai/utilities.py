@@ -10,7 +10,7 @@ sentence, followed by how the question was read ("Read as 5 miles in
 kilometres."), so a misreading is visible rather than silent.
 
 Nothing here reads a note and nothing leaves the computer: a currency answer
-uses the dated table below and says its date (decision 43); the weather is
+reads `currency_rates` and says where each rate is from; the weather is
 said to be something the app does not know.
 
 `answer(question, now, salt)` returns the parts, `[(kind, text), ...]`, with
@@ -27,20 +27,21 @@ import logging
 import math
 import re
 
-from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated table, never fetched by an answer)
     current_rates,
+    source_said,
 )
-from tessellate.core import clock
+from tessellate.core.listing import listed, numbered
+from tessellate.core import cjk, clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, recognise, recognise_units
-from tessellate.ai import recognise_questions, writing_acts
-from tessellate.core import cjk
+from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
+from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS, localised_days
 
 # --- units -----------------------------------------------------------------------
 
@@ -50,17 +51,17 @@ from tessellate.ai.units_said import _number, _one, _said, compound as _compound
 _UNITS = recognise_units.UNITS
 
 _UNIT_NAMES = "|".join(sorted((re.escape(n) for n in _UNITS), key=len, reverse=True))
-_NUM = r"(-?\d+(?:[.,]\d+)?)"
+NUMBER = r"(-?\d+(?:[.,]\d+)?)"
 #: What a person puts before a conversion: "what is 7000 km in miles" was a web
 #: search while "7000 km in miles" was worked out (INBOX 1550).
 _LEAD = r"(?:convert\s+|(?:what(?:'s|\s+is|\s+are)|whats|how\s+much\s+(?:is|are))\s+)?"
 def _compile_convert() -> tuple:
     return (
-    re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
-    re.compile(rf"^how many\s+({_UNIT_NAMES})\s+(?:is|are|in|make|makes|equals?)\s+(?:a|an|{_NUM})\s*({_UNIT_NAMES})$", re.I),
-    re.compile(rf"^how (?:much|far|long|heavy|big|hot|cold) is\s+{_NUM}\s*({_UNIT_NAMES})\s+in\s+({_UNIT_NAMES})$", re.I),
+    re.compile(rf"^{_LEAD}{NUMBER}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
+    re.compile(rf"^how many\s+({_UNIT_NAMES})\s+(?:is|are|in|make|makes|equals?)\s+(?:a|an|{NUMBER})\s*({_UNIT_NAMES})$", re.I),
+    re.compile(rf"^how (?:much|far|long|heavy|big|hot|cold) is\s+{NUMBER}\s*({_UNIT_NAMES})\s+in\s+({_UNIT_NAMES})$", re.I),
     #: A compound amount, "3 hours 20 minutes to minutes", "5 feet and 10 inches in cm" (L-chat-388).
-    re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})(?:,|\s+and)?\s+{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
+    re.compile(rf"^{_LEAD}{NUMBER}\s*({_UNIT_NAMES})(?:,|\s+and)?\s+{NUMBER}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
     )
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
@@ -69,7 +70,7 @@ _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES
 _MONEY_NAMES = "|".join(sorted((re.escape(n) for n in _CURRENCY_NAMES), key=len, reverse=True))
 def _compile_money() -> tuple:
     return (
-        re.compile(rf"^{_LEAD}({_MONEY_NAMES})?\s*{_NUM}\s*({_MONEY_NAMES})?\s+(?:to|into|in)\s+({_MONEY_NAMES})$", re.I),
+        re.compile(rf"^{_LEAD}({_MONEY_NAMES})?\s*{NUMBER}\s*({_MONEY_NAMES})?\s+(?:to|into|in)\s+({_MONEY_NAMES})$", re.I),
     )
 
 
@@ -117,7 +118,7 @@ GENERATIVE_VERBS = (
 )
 GENERATIVE_THINGS = (
     "essay", "poem", "story", "song", "lyrics", "speech", "toast", "joke", "haiku", "limerick", "paragraph", "intro", "introduction",
-    "conclusion", "cover letter", "letter", "email", "e-mail", "message", "text message", "caption", "tweet", "bio", "blurb",
+    "conclusion", "cover letter", "letter", "email", "e-mail", "message", "text message", "text", "caption", "tweet", "bio", "blurb",
     "article", "blog post", "script", "timetable", "study plan", "revision plan", "revision schedule", "study schedule",
     "meal plan", "workout plan", "training plan", "lesson plan", "plan", "schedule", "itinerary", "slogan", "pitch", "thank you note",
 )
@@ -130,7 +131,7 @@ _ADJECTIVES = r"(?:(?!" + _NOT_AN_ADJECTIVE + r")[\w'-]+ ){0,3}?"
 #: ("give me my schedule" is the notebook's, not a request to write one).
 _GENERATE = lazy_compile(
     r"^(?:(?:help me|i need you to|i want you to|i'd like you to) )?(?:"
-    r"(?:" + "|".join(re.escape(v) for v in GENERATIVE_VERBS) + r") (?:me |us )?(?:(?:an?|some) )?" + _ADJECTIVES + r"(?:" + _THING + r")\b"
+    r"(?:" + "|".join(re.escape(v) for v in GENERATIVE_VERBS) + r") (?:me |us )?(?:(?:an?|some) )?" + _ADJECTIVES + r"(?:" + _THING + r")\b(?! (?:bigger|larger|smaller|big|small|huge|tiny|size)\b)"  # "make the text bigger" sizes the text, writes nothing
     r"|(?:give me|get me|i need|i want|i'd like) (?:an?|some) " + _ADJECTIVES + r"(?:" + _THING + r")\b)",
     re.I,
 )
@@ -140,8 +141,6 @@ _EXPLAIN_SIMPLY = lazy_compile(
     re.I,
 )
 
-_WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def _clean(question: str) -> str:
@@ -157,11 +156,7 @@ def _clean(question: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{_WEEKDAY_NAMES[day.weekday()]} {day.day} {_MONTH_NAMES[day.month - 1]} {day.year}"
-
-
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+    return localised_days(f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}")
 
 
 def _temperature(value: float, src: str, dst: str) -> float:
@@ -202,7 +197,8 @@ def _is_conversion(text: str) -> bool:
     return any(p.match(text) for p in patterns) or _pair_of(text, patterns) is not None
 
 
-def _currency(text: str, rates: dict[str, float], rates_date: date) -> list[tuple] | None:
+def _currency(text: str) -> list[tuple] | None:
+    rates, _newest = current_rates()
     for pattern in _patterns("money"):
         match = pattern.match(text)
         if not match:
@@ -216,9 +212,8 @@ def _currency(text: str, rates: dict[str, float], rates_date: date) -> list[tupl
             return None
         value = _number(raw)
         result = value / rates[src] * rates[target]
-        when = f"{rates_date.day} {_MONTH_NAMES[rates_date.month - 1]} {rates_date.year}"
         return [
-            ("computed", f"{_said(value)} {src} is about {_said(result)} {target} at the rates from {when}."),
+            ("computed", f"{_said(value)} {src} is about {_said(result)} {target} at {source_said(src, target)}."),
             ("computed", f"\nRead as {_said(value)} {src} in {target}."),
         ]
     return None
@@ -233,8 +228,8 @@ def _weeks_and_days(days: int) -> str:
     """17 days as "2 weeks and 3 days": "how many weeks until" is answered in weeks (L-chat-22)."""
     whole, left = divmod(days, 7)
     if not whole:
-        return _plural(left, "day")
-    return _plural(whole, "week") + (f" and {_plural(left, 'day')}" if left else "")
+        return numbered(left, "day")
+    return numbered(whole, "week") + (f" and {numbered(left, 'day')}" if left else "")
 
 
 _IN_WEEKS = lazy_compile(r"^(?:how many|(?:the )?(?:number of |count of )?)\s*weeks\b", re.I)
@@ -247,12 +242,12 @@ def _days_to_or_from(asked: tuple, today: date, weeks: bool = False) -> list[tup
         return None
     if asked[0] != "future":
         days = (today - found[0]).days
-        return [("computed", f"{_day_words(found[0])} was {_plural(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
+        return [("computed", f"{_day_words(found[0])} was {numbered(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
     days = (found[0] - today).days
     if days < 0:
-        return [("computed", f"{_day_words(found[0])} was {_plural(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
+        return [("computed", f"{_day_words(found[0])} was {numbered(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
     return [
-        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else _plural(days, 'day')} away." if days else "That is today."),
+        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else numbered(days, 'day')} away." if days else "That is today."),
         ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}."),
     ]
 
@@ -274,7 +269,7 @@ def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
         return None
     verb = "was" if found[0] < today else "is"
     which = "" if re.search(r"\d{4}", match.group(1)) else ", the next one from today"
-    return [("computed", f"{found[0].day} {_MONTH_NAMES[found[0].month - 1]} {found[0].year} {verb} a {_WEEKDAY_NAMES[found[0].weekday()]}."),
+    return [("computed", f"{localised_days(f'{found[0].day} {MONTHS[found[0].month - 1]} {found[0].year}')} {verb} a {WEEKDAYS[found[0].weekday()]}."),
             ("computed", f"\nRead as {match.group(1)}{which}.")]
 
 
@@ -284,8 +279,8 @@ def _span_words(start: date, end: date) -> str:
     back = date(start.year + (start.month - 1 + months) // 12, (start.month - 1 + months) % 12 + 1, 1)
     days = (end - back.replace(day=min(start.day, 28))).days - (start.day - min(start.day, 28))
     parts = [(months // 12, "year"), (months % 12, "month"), (days, "day")]
-    said = [_plural(n, w) for n, w in parts if n]
-    return " and ".join([", ".join(said[:-1]), said[-1]] if len(said) > 1 else said) or "0 days"
+    said = [numbered(n, w) for n, w in parts if n]
+    return listed(said) or "0 days"
 
 
 def _age_of(phrase: str, today: date) -> list[tuple] | None:
@@ -328,10 +323,10 @@ def _between_answer(unit: str, days_: tuple[date, date]) -> list[tuple]:
     """"1 March to 2 April is 32 days", or in weeks and days when asked so."""
     a, b = days_
     days = abs((b - a).days)
-    said = _plural(days, "day")
+    said = numbered(days, "day")
     if unit == "weeks":
-        rest = f" and {_plural(days % 7, 'day')}" if days % 7 else ""
-        said = f"{_plural(days // 7, 'week')}{rest}"
+        rest = f" and {numbered(days % 7, 'day')}" if days % 7 else ""
+        said = f"{numbered(days // 7, 'week')}{rest}"
     return [("computed", f"{_day_words(a)} to {_day_words(b)} is {said}."), ("computed", "\nRead as the days from the first to the second.")]
 
 
@@ -400,11 +395,11 @@ def _in_symbols(text: str) -> str:
 
 
 def _sum_of(question: str, text: str) -> str | None:
-    said = arithmetic.sum_in(question) or arithmetic.sum_in(text)
+    said = arithmetic.sum_in(question, refused=True) or arithmetic.sum_in(text, refused=True)
     if said:
         return said
     symbols = _in_symbols(text)
-    return arithmetic.sum_in(symbols) if symbols != text and re.search(r"\d", symbols) else None
+    return arithmetic.sum_in(symbols, refused=True) if symbols != text and re.search(r"\d", symbols) else None
 
 
 #: A list's average and friends (CHAT_PLAN A1): "average of 3, 8, 10",
@@ -417,7 +412,7 @@ _LIST_OF = lazy_compile(
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
 #: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
-_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
+_ROOT_SIGN = lazy_compile(r"^(?:what(?:'?s| is) )?(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
 #: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
 _FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
 #: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
@@ -517,7 +512,7 @@ def kind_of(question: str) -> str | None:
 #: The day is part of the key too (a date question reads it).
 #: The web setting is part of the key: "search the web for ..." reads as a
 #: question about the app only while it is off, and the person can flip it.
-@functools.lru_cache(maxsize=128)
+@text_memo.lru(128)
 def _kind_of_cached(question: str, web: bool, today: date) -> str | None:
     return _kind_of(_heard(question))
 
@@ -526,7 +521,7 @@ def _kind_of(question: str) -> str | None:
     text = _clean(question)
     if not text:
         return None
-    return _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
+    return utilities_decline.kind(text) or _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
 
 
 def _calculation_kind(question: str, text: str) -> str | None:
@@ -537,7 +532,7 @@ def _calculation_kind(question: str, text: str) -> str | None:
     found = _function_kind(question, text)
     if found:
         return found
-    if _MONTH_DAYS.match(text) and _MONTH_DAYS.match(text).group("month").lower()[:3] in {m[:3].lower() for m in _MONTH_NAMES}:
+    if _MONTH_DAYS.match(text) and _MONTH_DAYS.match(text).group("month").lower()[:3] in MONTHS_SHORT_LOWER:
         return "month_days"
     if _BORN.match(text):
         return "age"
@@ -811,19 +806,19 @@ def _clock(text: str, now: datetime) -> list[tuple]:
         place = match.group("place").strip()
         several = SEVERAL_ZONES.get(" ".join(place.replace(".", "").lower().split()))
         if several:
-            base = now.astimezone(timezone.utc)
+            base = clock.on_users_zone(now).astimezone(timezone.utc)
             times = ", ".join(f"{_hm(base.astimezone(ZoneInfo(z)), twelve)} in {city}" for city, z in several)
             return [("computed", f"{_place_said(place)} has several time zones. It is {times}."),
                     ("computed", "\nRead from this computer's clock; name a state or city for one of them.")]
         place = place_name_for(place) or place
         zone = zone_for(place)
-        there = now.astimezone(ZoneInfo(zone))
+        there = clock.on_users_zone(now).astimezone(ZoneInfo(zone))
         return [("computed", f"It's {_hm(there, twelve)}{_other_day(there, now)} in {_where(place, zone)} ({_zone_said(there)})."),
                 ("computed", f"\nRead as {zone}, from this computer's clock.")]
     if _CLOCK.match(text):
         return [("computed", f"It is {_hm(now, twelve)} on {_day_words(now.date())}."), _CLOCK_READ]
     if _YEAR.match(text):
-        return [("computed", f"It is {_MONTH_NAMES[now.month - 1]} {now.year}."), _CLOCK_READ]
+        return [("computed", f"It is {MONTHS[now.month - 1]} {now.year}."), _CLOCK_READ]
     word = recognise.neighbour_day(text)
     if word:
         day = now.date() + timedelta(days=1 if word == "tomorrow" else -1)
@@ -881,12 +876,12 @@ class _Ask(NamedTuple):
     text: str
     now: datetime
     salt: str
-    rates: dict | None
-    rates_date: date | None
 
 
 def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
+    if refused := arithmetic.refusal(expr):
+        return [("phrase", f"utility_sum_refused_{refused}")]
     value = arithmetic.spoken(arithmetic.evaluate(expr))
     read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
     said = [("computed", f"{expr.strip()} is {value}.")]
@@ -978,7 +973,7 @@ _ANSWERERS = {
     "percent": _answer_percent,
     "clock": lambda ask: _clock(ask.text, ask.now),
     "units": lambda ask: _convert(ask.text),
-    "currency": lambda ask: _currency(ask.text, ask.rates or current_rates()[0], ask.rates_date or current_rates()[1]),
+    "currency": lambda ask: _currency(ask.text),
     "dates": lambda ask: _between_answer(*b) if (b := _between(ask.text, ask.now.date())) else _dates(ask.text, ask.now),
     "chance": _answer_chance,
     "translate": lambda ask: [("phrase", "utility_translate")],
@@ -987,14 +982,14 @@ _ANSWERERS = {
 }
 
 
-def answer(question: str, now: datetime | None = None, salt: str = "", rates: dict | None = None, rates_date: date | None = None) -> list[tuple] | None:
+def answer(question: str, now: datetime | None = None, salt: str = "") -> list[tuple] | None:
     """The parts of a utility answer to `question`, or None."""
     question = _heard(question)
     kind = _kind_of(question)
     if kind is None or kind == "until_note":
         return None
-    ask = _Ask(question, _clean(question), now or clock.wall(), salt, rates, rates_date)
-    answerer = _ANSWERERS.get(kind)
+    ask = _Ask(question, _clean(question), now or clock.wall(), salt)
+    answerer = _ANSWERERS.get(kind) or utilities_decline.ANSWERERS.get(kind)
     return answerer(ask) if answerer else [("phrase", "utility_weather")]
 
 
@@ -1014,10 +1009,10 @@ def _list_answer(what: str, values: list[float]) -> list[tuple]:
 def _month_days(found: re.Match, now: datetime) -> list[tuple] | None:
     import calendar
 
-    month = next(i for i, m in enumerate(_MONTH_NAMES, 1) if m[:3].lower() == found.group("month").lower()[:3])
+    month = next(i for i, m in enumerate(MONTHS, 1) if m[:3].lower() == found.group("month").lower()[:3])
     year = int(found.group("year") or now.year)
     days = calendar.monthrange(year, month)[1]
-    return [("computed", f"{_MONTH_NAMES[month - 1]} {year} has {days} days."), ("computed", f"\nRead as the days in {_MONTH_NAMES[month - 1]} {year}{', a leap year' if calendar.isleap(year) and month == 2 else ''}.")]
+    return [("computed", f"{MONTHS[month - 1]} {year} has {days} days."), ("computed", f"\nRead as the days in {MONTHS[month - 1]} {year}{', a leap year' if calendar.isleap(year) and month == 2 else ''}.")]
 
 
 def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] | None:
@@ -1046,14 +1041,9 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 
 
 # --- a text's counts and outline (CHAT_PLAN section 2, the documents row) -------------
-#
-# One module for what the documents editor, the note composer, the Library's
-# Contents index and the agent say about a text's size and shape, so a count
-# is one number wherever it is shown. The browser's twin is `textCounts`
-# (settings-wiring.js) and `docScanHeadings` (documents.js);
-# `tests/test_text_utilities.py` holds all three to `wc` and to each other on
-# one fixture.
-
+# One module for what the editor, the note composer, the Library's Contents index and the agent say about a text's size
+# and shape. The browser's twins are `textCounts` (settings-wiring.js) and `docScanHeadings` (documents.js);
+# `tests/test_text_utilities.py` holds all three to `wc` and to each other.
 #: Words a minute for "reading time": the rate the editor has always used.
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
@@ -1104,21 +1094,25 @@ def _heading_at(lines: list[str], index: int, found: list[dict], max_level: int)
     return None
 
 
+def _properties_end(lines: list[str]) -> int:
+    """How many lines the properties block at the top takes, its closing `---` included; 0 with no whole block."""
+    fence = [i for i, line in enumerate(lines) if line.rstrip(" \t\r") == "---"] if lines[0].startswith("---") else []
+    return fence[1] + 1 if len(fence) > 1 and fence[0] == 0 else 0
+
+
 def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dict]:
     """`{line, level, text}` for each heading, `line` zero-based: `#` headings
     to `max_level`, and the underlined (setext) form, as the editor draws
-    them; a `#` inside a fenced block is code, not a heading."""
+    them; a `#` inside a fenced block is code, not a heading, and the
+    properties block at the top (`---` to `---`) is not text at all."""
     found: list[dict] = []
     fenced = False
     lines = str(text or "").split("\n")
-    for index, line in enumerate(lines):
+    skip = _properties_end(lines)
+    for index, line in enumerate(lines[skip:], skip):
         if line.strip().startswith(("```", "~~~")):
             fenced = not fenced
-            continue
-        if fenced:
-            continue
-        heading = _heading_at(lines, index, found, max_level)
-        if heading is not None:
+        elif not fenced and (heading := _heading_at(lines, index, found, max_level)):
             found.append(heading)
         if limit and len(found) >= limit:
             break

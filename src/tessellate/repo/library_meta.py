@@ -1,8 +1,8 @@
-"""What a document or a file is filed under: tags, a category and properties.
+"""What a document, a file or a recording is filed under: tags, a category and properties.
 
 WORLD_CLASS_PLAN decision 65 (L-world-class-392, 393): the selection bars of
-the Library's Documents and Media lists do what the Notes bar does, so the two
-tables carry the same three things a note does. Every verb here flushes and
+the Library's Documents and Media lists do what the Notes bar does, so every
+table of `core/filed.py` carries the same three things a note does. Every verb here flushes and
 never commits (the route owns the transaction) and answers with `before`, the
 state of each changed row, which `restore` takes back for one Undo.
 """
@@ -10,16 +10,19 @@ state of each changed row, which `restore` takes back for one Undo.
 from __future__ import annotations
 
 import json
+from collections import Counter
 
-from sqlalchemy import select
+from sqlalchemy import null, select, type_coerce, union_all
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Document, MediaUpload
+from tessellate.core.database import Attachment, Bookmark, Category, Document, MediaUpload, Recording
 from tessellate.entry.manager import category_label, get_or_create_category, tags_from_json
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import normalise_tags, renamed
 from tessellate.repo import Invalid
+from tessellate.repo.bookmarks import clean_tags, tag_list
+from tessellate.repo.tags import shut_out
 
-MODELS = {"document": Document, "media": MediaUpload}
+MODELS = {"document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording}
 #: How many properties one row may hold, and how long a name and a value may be.
 MAX_PROPERTIES = 50
 MAX_NAME = 60
@@ -57,6 +60,16 @@ def state(session: Session, row) -> dict:  # noqa: ANN001
     }
 
 
+def shown(session: Session, rows: list) -> dict[int, dict]:
+    """What each row of a list is filed under, by id: the tags, category and properties its card draws and its search box reads."""
+    ids = {row.category_id for row in rows if row.category_id is not None}
+    names = dict(session.execute(select(Category.id, Category.name).where(Category.id.in_(ids))).all()) if ids else {}
+    return {
+        row.id: {"tags": tags_from_json(row.tags), "category": names.get(row.category_id) or "", "properties": properties_of(row)}
+        for row in rows
+    }
+
+
 def _rows(session: Session, kind: str, ids: list[int]) -> list:
     model = _model(kind)
     return list(session.scalars(select(model).where(model.id.in_(ids)).order_by(model.id)))
@@ -89,10 +102,19 @@ def _property_args(prop_name: str | None, prop_value: str | None) -> tuple[str, 
     return name, (prop_value or "").strip()[:MAX_VALUE]
 
 
-def _chosen_category(session: Session, category: str | None):  # noqa: ANN202
-    if not (category and category.strip()):
-        return None
-    return get_or_create_category(session, category_label(category))
+def _file_under(session: Session, row, category: str | None) -> None:  # noqa: ANN001
+    """The row filed under the name in its own space (from All spaces the default one's was taken), or in none."""
+    named = category and category.strip()
+    row.category_id = get_or_create_category(session, category_label(category), row.workspace_id).id if named else None
+
+
+def file_back(session: Session, name: str, ids_by_kind: dict[str, list[int]]) -> int:
+    """Documents and files filed under `name` again: the undo of a category that went away. Answers how many."""
+    rows = [row for kind, ids in ids_by_kind.items() for row in _rows(session, kind, ids)]
+    for row in rows:
+        _file_under(session, row, name)
+    session.flush()
+    return len(rows)
 
 
 def bulk_edit(
@@ -110,17 +132,17 @@ def bulk_edit(
     """Tags added and taken off, a category set or cleared, one property set or
     (with no value) removed, on every chosen row. Answers each row's state
     from before, for `restore`."""
-    rows = _rows(session, kind, ids)
+    rows = [row for row in _rows(session, kind, ids) if not shut_out(session, row)]
     before = [state(session, row) for row in rows]
     add_tags = normalise_tags(add or [])
     gone = {t.casefold() for t in normalise_tags(remove or [], split=False)}
     name, value = _property_args(prop_name, prop_value)
-    chosen = _chosen_category(session, category)
+    files = bool(category and category.strip()) or clear_category
     for row in rows:
         if add_tags or gone:
             _retag(row, add_tags, gone)
-        if chosen is not None or clear_category:
-            row.category_id = chosen.id if chosen is not None else None
+        if files:
+            _file_under(session, row, category)
         if name:
             _set_property(row, name, value)
     session.flush()
@@ -129,16 +151,89 @@ def bulk_edit(
 
 def restore(session: Session, kind: str, items: list[dict]) -> list[dict]:
     """Put rows back to the given states: the Undo of `bulk_edit`."""
-    by_id = {row.id: row for row in _rows(session, kind, [int(i["id"]) for i in items])}
+    by_id = {row.id: row for row in _rows(session, kind, [int(i["id"]) for i in items]) if not shut_out(session, row)}
     before = [state(session, row) for row in by_id.values()]
     for item in items:
         row = by_id.get(int(item["id"]))
         if row is None:
             continue
         row.tags = json.dumps(normalise_tags(item.get("tags") or []), ensure_ascii=False)
-        wanted = item.get("category")
-        row.category_id = get_or_create_category(session, category_label(wanted)).id if wanted else None
+        _file_under(session, row, item.get("category"))
         props = {str(k)[:MAX_NAME]: str(v)[:MAX_VALUE] for k, v in list((item.get("properties") or {}).items())[:MAX_PROPERTIES]}
         row.properties = json.dumps(props, ensure_ascii=False)
     session.flush()
     return before
+
+
+def _tag_rows(session: Session, kind: str) -> list:
+    model = Bookmark if kind == "bookmark" else _model(kind)
+    return list(session.scalars(select(model).where(model.tags.not_in(("", "[]")))))
+
+
+def _tags(row) -> list[str]:  # noqa: ANN001
+    return tag_list(row.tags) if isinstance(row, Bookmark) else tags_from_json(row.tags)
+
+
+def tag_counts(session: Session) -> dict[str, int]:
+    """How many documents, files, recordings and bookmarks carry each tag."""
+    return dict(Counter(tag for tags in tag_lists(session) for tag in set(tags)))
+
+
+def tag_lists(session: Session) -> list[list[str]]:
+    """The tags of each document, file, recording and bookmark that has any, in one read of that column alone: a
+    document's whole text used to be read to count its tags. A bookmark's are written another way (`tag_list`), so
+    they have a column of their own, which also opens them with their own type."""
+    filed = [select(model.tags.label("filed"), type_coerce(null(), Bookmark.tags.type).label("marked")).where(model.tags.not_in(("", "[]"))) for model in MODELS.values()]
+    marked = select(type_coerce(null(), Document.tags.type).label("filed"), Bookmark.tags.label("marked")).where(Bookmark.tags.not_in(("", "[]")))
+    # Each part is a subquery, so the space and bin rules on its table still reach it.
+    rows = session.execute(union_all(*(part.subquery().select() for part in (*filed, marked))))
+    return [tags for held, marks in rows if (tags := tag_list(marks) if held is None else tags_from_json(held))]
+
+
+def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
+    row.tags = clean_tags(tags) if isinstance(row, Bookmark) else json.dumps(normalise_tags(tags, split=False), ensure_ascii=False)
+
+
+def retag_everywhere(
+    session: Session, olds: list[str], new: str = "", only: dict[str, list[int]] | None = None
+) -> dict[str, dict[int, list[str]]]:
+    """`repo/tags.py`'s rename and remove (`new` empty) on the documents, files and bookmarks: a tag is one name
+    wherever it is, and it used to stay behind on these. The names match as they do there, letter for letter, and a nested
+    tag goes with the one it is under; `only` keeps to the rows it names. Answers each changed row's tags from before, by kind."""
+    held: dict[str, dict[int, list[str]]] = {}
+    for kind in (*MODELS, "bookmark"):
+        for row in _tag_rows(session, kind):
+            if shut_out(session, row):
+                continue
+            tags = _tags(row)
+            left = renamed(tags, olds, new) if new else [t for t in tags if t not in olds]
+            if left != tags and (only is None or row.id in only.get(kind, ())):
+                held.setdefault(kind, {})[row.id] = tags
+                _write_tags(row, left)
+    session.flush()
+    return held
+
+
+def add_tag(session: Session, name: str, ids_by_kind: dict[str, list[int]]) -> int:
+    """The tag put on the named documents, files and bookmarks. Answers how many of them there are."""
+    count = 0
+    for kind, ids in ids_by_kind.items():
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        for row in session.scalars(select(model).where(model.id.in_(ids))):
+            if shut_out(session, row):
+                continue
+            _write_tags(row, [*(t for t in _tags(row) if t != name), name])
+            count += 1
+    session.flush()
+    return count
+
+
+def restore_tags(session: Session, held: dict[str, dict[int, list[str]]]) -> None:
+    """The undo of `retag_everywhere`; a row gone since is passed over."""
+    for kind, rows in held.items():
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        for row in session.scalars(select(model).where(model.id.in_(rows))):
+            if shut_out(session, row):
+                continue
+            _write_tags(row, rows[row.id])
+    session.flush()

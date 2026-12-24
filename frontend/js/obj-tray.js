@@ -124,14 +124,14 @@
     //: Its head (`popoverHead`) is in the lazy status-panels.js, loaded at wiring.
     if (typeof popoverHead !== "function") return;
     const rows = objTray.map(objTrayRow);
-    const clear = smallButton("Clear all", "Take everything out of the tray", objTrayClear);
-    clear.disabled = !rows.length;
-    const head = popoverHead("Tray", [clear], holder.id === "obj-tray" ? holder : null);
+    const clear = rows.length ? [smallButton("Clear all", "Take everything out of the tray", objTrayClear)] : [];
+    //: In a phone's sheet the sheet's own head is the title and the close; only Clear all is left to draw.
+    const head = holder.id === "obj-tray" ? [popoverHead("Tray", clear, holder)] : clear;
     const body = document.createElement(rows.length ? "ul" : "p");
     body.className = rows.length ? "obj-tray-list" : "obj-tray-empty muted";
     if (rows.length) body.append(...rows);
     else body.textContent = window.matchMedia?.("(pointer: fine)").matches ? "Drop a card here, or choose Add to tray in its menu." : "Choose Add to tray in a card's menu.";
-    holder.replaceChildren(head, body);
+    holder.replaceChildren(...head, body);
   }
 
   function objTraySheet() {
@@ -160,7 +160,7 @@
     use.type = "button";
     use.className = "ghost quiet obj-tray-use";
     setLabel(use, `${OBJ_ICON_LABEL[ref.kind]} ${ref.title}`);
-    use.title = `${ref.title}: paste where you were typing, or drag it out`;
+    use.title = `${ref.title}: paste or drag out`;
     use.setAttribute("aria-label", `${OBJ_NOUN[ref.kind]}: ${ref.title}`);
     use.addEventListener("click", () => objTrayPaste(ref));
     //: A minus, not an x (INBOX 1647, the owner: "the x's for each tray item
@@ -221,6 +221,12 @@
   OBJ_MENU_ROWS.push({ label: "Add to tray", run: (ref) => OBJ_RENDERERS.tray(ref) });
   //: What `scratchpad/ui-sweeps/objgrip.js` and `objmove.js` read and reset; a property, not a name in the shared scope.
   OBJ_RENDERERS.tray.sweep = { get held() { return objTray.length; }, clear() { objTray = []; objTrayChanged(); }, objTrayAdd };
+
+  //: Emptied by a lock, filled again by the unlock (vault-unlock.js).
+  document.addEventListener("tab-words-changed", () => {
+    objTray = objTrayRead();
+    objTrayPaint();
+  });
 
   (async () => {
     const button = $("status-tray");

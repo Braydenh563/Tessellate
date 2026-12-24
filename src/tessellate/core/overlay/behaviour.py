@@ -26,20 +26,19 @@ NO_REPEAT = 180.0
 #: Need rise per second at rest (they reach 1.0 in about this many seconds without relief).
 NEED_FULL = {
     "rest": 1500.0, "curiosity": 700.0, "play": 1100.0,
-    # B2: a wish for company (the person's attention), for comfort (a groom, a settle), for a bite, and for
-    # something new (boredom is `novelty` high).
+    # B2: a wish for company (the person's attention), for comfort (a groom, a settle), for a bite, and for something new (boredom is `novelty` high).
     "social": 900.0, "comfort": 1300.0, "hunger": 2400.0, "novelty": 1800.0,
 }
 MOODS = ("happy", "curious", "sleepy", "startled", "proud", "bored")
 #: How long an event keeps a mood in front (seconds).
 MOOD_FOR = 25.0
-#: The lively ones are chosen acts, rare (INBOX 1670): the first comes no sooner than
-#: `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`, about two an hour at most.
+#: The lively ones are chosen acts (INBOX 1670), loosened by the owner 2026-12-21 (L-general-1647) so the six table acts
+#: show through the day: the first no sooner than `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`
+#: (measured over twelve seeded hours: each in 5 to 9 of 12, the table's 8 to 11; it was 0 to 5 at 600/1800 s).
 FIDGETS = frozenset({"bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off"})
-FIDGET_FIRST = 600.0
-FIDGET_GAP = 1800.0
-#: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets
-#: go sooner, a curious or bored one stays and looks about.
+FIDGET_FIRST = 300.0
+FIDGET_GAP = 120.0
+#: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets go sooner, a curious or bored one stays and looks about.
 HANG_BY_MOOD = {
     "sleepy": (60.0, 120.0), "startled": (60.0, 90.0), "happy": (90.0, 240.0), "proud": (90.0, 180.0),
     "curious": (120.0, 300.0), "bored": (150.0, 300.0),
@@ -247,11 +246,14 @@ ACTIVITIES.update({
     "lean_tilt": Activity("stand", (4.0, 6.0), _k((0, 1, 1, 0), (0.2, 1, 1, -0.07), (0.45, 1, 1, -0.07), (0.65, 1, 1, 0.07), (0.85, 1, 1, 0.07), (1, 1, 1, 0)), ()),
     "sniff": Activity("look", (2.0, 2.8), _k((0, 1, 1, 0), (0.15, 0.99, 1.03, 0.03), (0.3, 1, 1, 0), (0.45, 0.99, 1.03, 0.03), (0.6, 1, 1, 0), (0.8, 1, 1.02, 0.02), (1, 1, 1, 0)), (("curiosity", -0.15),)),
     "cast_sparkle": Activity("wave", (1.4, 2.4), _k((0, 1, 1, 0), (0.3, 1, 1.04, 0.03), (0.55, 1, 1.04, -0.03), (0.8, 1, 1.01, 0), (1, 1, 1, 0)), (("play", -0.15),), likes="happy"),
-    #: INBOX 1710, 1711: four small things with no prop, also the app's (the catalogue's `act.sneeze`, `hiccup`, `self_hug`, `foot_tap`).
+    #: INBOX 1710, 1711, L-general-743: small things with no prop, also the app's (the catalogue's `act.sneeze`, `hiccup`, `self_hug`, `foot_tap`, `shudder`, `rub_eyes`, `nod_off`).
     "sneeze": Activity("stand", (1.0, 1.6), _k((0, 1, 1, 0), (0.4, 0.99, 1.06, -0.05), (0.55, 1.02, 0.93, 0.07), (0.8, 1, 1, 0.01), (1, 1, 1, 0)), ()),
     "hiccup": Activity("stand", (2.0, 4.0), _k((0, 1, 1, 0), (0.12, 1, 1.04, 0), (0.22, 1, 1, 0), (0.45, 1, 1.04, 0), (0.55, 1, 1, 0), (0.75, 1, 1.04, 0), (0.85, 1, 1, 0), (1, 1, 1, 0)), ()),
     "self_hug": Activity("stand", (3.0, 6.0), _k((0, 1, 1, 0), (0.12, 0.98, 0.99, 0.02), (0.4, 0.98, 0.99, -0.04), (0.7, 0.98, 0.99, 0.04), (0.9, 0.98, 0.99, 0), (1, 1, 1, 0)), (("comfort", -0.35),), likes="sleepy"),
     "foot_tap": Activity("stand", (2.0, 4.0), _k((0, 1, 1, 0), (0.1, 1, 0.98, 0.02), (0.2, 1, 1, 0), (0.35, 1, 0.98, 0.02), (0.45, 1, 1, 0), (0.6, 1, 0.98, 0.02), (0.7, 1, 1, 0), (0.85, 1, 0.98, 0.02), (1, 1, 1, 0)), (("novelty", -0.1),), likes="bored"),
+    "shudder": Activity("stand", (1.4, 2.4), _k((0, 1, 1, 0), (0.1, 0.99, 0.98, 0.03), (0.2, 0.99, 0.98, -0.03), (0.3, 0.99, 0.98, 0.03), (0.4, 0.99, 0.98, -0.03), (0.5, 0.99, 0.98, 0.025), (0.6, 0.99, 0.99, -0.02), (0.75, 1, 0.99, 0.01), (0.9, 1, 1.01, 0), (1, 1, 1, 0)), (), likes="sleepy"),
+    "rub_eyes": Activity("stand", (1.6, 2.6), _k((0, 1, 1, 0), (0.15, 1, 0.99, 0.02), (0.3, 1, 0.99, -0.025), (0.45, 1, 0.99, 0.025), (0.6, 1, 0.99, -0.025), (0.75, 1, 0.99, 0.01), (0.9, 1, 1.01, 0), (1, 1, 1, 0)), (("rest", -0.05),), likes="sleepy"),
+    "nod_off": Activity("stand", (3.0, 5.0), _k((0, 1, 1, 0), (0.25, 1, 0.99, 0.03), (0.5, 1, 0.96, 0.08), (0.62, 1, 0.96, 0.08), (0.68, 1, 1.04, -0.05), (0.8, 1, 1.01, 0.01), (1, 1, 1, 0)), (("rest", -0.1),), likes="sleepy"),
     #: INBOX 1710, 1711: the long sitting acts (the catalogue's `act.meditate`, `lounge`, `rest_head`) and four more small ones.
     "meditate": Activity("meditate", (12.0, 80.0), _k((0, 1, 1, 0), (0.06, 1, 1.03, 0), (0.2, 1, 0.98, 0), (0.35, 1, 1.03, 0), (0.5, 1, 0.98, 0), (0.65, 1, 1.03, 0), (0.8, 1, 0.98, 0), (0.94, 1, 1.02, 0), (1, 1, 1, 0)), (("rest", -0.3), ("comfort", -0.2)), likes="sleepy"),
     "lounge": Activity("sit", (14.0, 60.0), _k((0, 1, 1, 0), (0.1, 1.02, 0.96, 0.03), (0.5, 1.02, 0.95, -0.03), (0.9, 1.02, 0.96, 0.02), (1, 1, 1, 0)), (("rest", -0.35), ("comfort", -0.3)), likes="sleepy"),
@@ -281,8 +283,6 @@ ACTIVITIES.update({
     "hang_by_feet": Activity("hang_feet", (7.0, 12.0), _k((0, 1, 1, 0), (1, 1, 1, 0)), (("play", -0.15),), likes="happy", where="hang"),
 })
 YIELD_TO_SIT = frozenset({"meditate", "lounge", "rest_head"})
-#: The ones that only make sense in place: all of them (a trip is a different table).
-IDLE_NAMES = tuple(ACTIVITIES)
 #: How much likelier a perch-only act is on a window's top than its catalogue weight says (it is the only place it can happen).
 PERCH_ACT_BOOST = 5.0
 #: L177: on a window top, peering down over its edge and corner is what a visitor does first: `peek_down` is this much likelier there.
@@ -295,6 +295,7 @@ BASE_WEIGHT = {
     "peek_down": 3, "shake_off": 1, "crouch_watch": 3, "float_loop": 3, "lie_down": 2, "back_float": 1,
     "groom": 3, "scratch": 3, "snack": 3, "peer_at_cursor": 3, "pace": 2, "invent_game": 2, "tinker": 3, "dust_off": 2,
 }
+
 
 
 #: The acts `_from_catalogue` set from the table (props and extras register more later, with lengths of their own).
@@ -326,6 +327,25 @@ def _from_catalogue() -> None:
             ACTIVITIES[name] = ACTIVITIES[name]._replace(seconds=(lo, max(lo, span[1])))
             BASE_WEIGHT[name] = w / len(group)
             CATALOGUED.add(name)
+
+
+#: L-general-685: the Mind picks about twice as often as the table (373 an hour against 190: the 1.2 to 2.4 s acts recur), so
+#: every act with a share over about 0.6% showed in all twelve seeded hours where the table showed it in 5 to 9 (meditate
+#: 11 of 12 against 5). A catalogued act is weighed once more by its table weight over 2 to this power, so the rare ones
+#: fall most and the common ones rise; the total of those acts stays what it was, so the micro acts keep their share of the
+#: picks (a smaller share put the wake budget over: tests/test_overlay_engine.py). Meditate is 9 of 12 hours now and 4.0 starts in four hours (20 seeds; 8 before); props.py's
+#: lift_weights went from weight 2 to the table's 0.8.
+RARITY = 2.0
+
+
+def _rarer(table: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    held = [(n, w) for n, w in table if n in CATALOGUED and n not in MICRO and n not in FIDGETS]
+    scaled = {n: w * (BASE_WEIGHT.get(n, 2) / 2.0) ** RARITY for n, w in held}
+    total = sum(scaled.values())
+    if total <= 0.0:
+        return table
+    keep = sum(w for _n, w in held) / total
+    return [(n, scaled[n] * keep) if n in scaled else (n, w) for n, w in table]
 
 
 def phase_of(hour: int) -> str:
@@ -546,7 +566,7 @@ class Mind:
                 continue  # quiet micro things may recur (not back to back); the rest wait their turn
             #: on a window top the perch-only acts (legs over its edge) are the point of being there: a visit is short
             out.append((name, self._weight(name, act, mood, hour, now) * _perch_boost(name, act, where)))
-        return out
+        return _rarer(out)
 
     def _when(self, name: str, hour: int) -> float:
         """How well the hour and the rest suit the act: a quiet one at night or when tired, the rest by day."""
@@ -621,74 +641,6 @@ def activity_frame(act: Activity, u: float) -> str:
         if u >= at:
             frame = name
     return frame
-
-
-# --- tail and lower wisp physics ---------------------------------------------------------
-
-
-class Trail:
-    """A spring chain that lags the body: the tail, the lower wisp, the nebula trail. Each
-    link is pulled toward the one before it and thrown by the body's acceleration, so it
-    streams behind a start, overshoots a stop and swings round a turn. `tip` is the last link's
-    offset in px, opposite to the way the body speeds up; the sprite warp reads it."""
-
-    LINKS = 3
-    STIFF = 90.0
-    DAMP = 9.0
-    KICK = 0.8
-    MAX = 26.0
-    #: The vertical chain (a landing or a hop throws the tail down, then up): softer, so a hop is no whip.
-    LIFT_KICK = 0.04
-    LIFT_MAX = 12.0
-
-    def __init__(self) -> None:
-        self.pos = [0.0] * self.LINKS
-        self.vel = [0.0] * self.LINKS
-        self.last_v = 0.0
-        self.lift_pos = [0.0] * self.LINKS
-        self.lift_vel = [0.0] * self.LINKS
-        self.last_vy = 0.0
-
-    @property
-    def tip(self) -> float:
-        return self.pos[-1]
-
-    @property
-    def lift(self) -> float:
-        """The tip's vertical offset in px (y grows down): positive hangs below the root, as after a landing's stop."""
-        return self.lift_pos[-1]
-
-    def settled(self) -> bool:
-        return abs(self.pos[-1]) < 0.6 and abs(self.vel[-1]) < 4.0 and abs(self.lift_pos[-1]) < 0.6 and abs(self.lift_vel[-1]) < 4.0
-
-    def step(self, dt: float, body_vx: float, body_vy: float = 0.0) -> None:
-        """Advance by `dt` seconds with the body moving at (`body_vx`, `body_vy`) px/s (before this step)."""
-        if dt <= 0:
-            return
-        accel = (body_vx - self.last_v) / dt
-        lift_accel = (body_vy - self.last_vy) / dt
-        self.last_v, self.last_vy = body_vx, body_vy
-        n = max(1, int(math.ceil(dt / 0.02)))
-        h = dt / n
-        for pos, vel, a, top in ((self.pos, self.vel, accel * self.KICK, self.MAX), (self.lift_pos, self.lift_vel, lift_accel * self.LIFT_KICK, self.LIFT_MAX)):
-            self._chain(pos, vel, a, top, h, n)
-
-    def _chain(self, pos: list[float], vel: list[float], kick: float, top: float, h: float, n: int) -> None:
-        stiff, damp = self.STIFF, self.DAMP
-        kicks = [kick * (1 + i) for i in range(self.LINKS)]  # the same product every pass: once per link
-        links, low = range(self.LINKS), -top
-        for _ in range(n):
-            prev = 0.0
-            for i in links:
-                pi, vi = pos[i], vel[i]  # read once: the same arithmetic in the same order, so the same floats
-                v = vi + (stiff * (prev - pi) - damp * vi - kicks[i]) * h
-                vel[i] = v
-                p = pi + v * h
-                prev = pos[i] = top if p > top else low if p < low else p
-
-    def reset(self) -> None:
-        self.pos, self.vel, self.last_v = [0.0] * self.LINKS, [0.0] * self.LINKS, 0.0
-        self.lift_pos, self.lift_vel, self.last_vy = [0.0] * self.LINKS, [0.0] * self.LINKS, 0.0
 
 
 def _amplitude(keys: Keys) -> float:

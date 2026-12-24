@@ -111,6 +111,17 @@ def test_build_messages_switches_prompt_on_whether_a_draft_exists():
     assert "CURRENT DRAFT" in revise[1]["content"]
 
 
+def test_a_pass_with_no_new_thoughts_sends_no_empty_thoughts_heading():
+    """Continue, rewrite, expand and bullets act on the draft alone. The real
+    1.5B model copied an empty "NEW THOUGHTS TO FOLD IN:" heading, and the
+    draft's own label, into a Continue (L-documents-307)."""
+    for kind in ("continue", "rewrite", "expand", "bullets"):
+        user = drafter.build_messages("", "an existing draft", kind=kind)[1]["content"]
+        assert "NEW THOUGHTS" not in user, kind
+        assert "an existing draft" in user
+    assert "NEW THOUGHTS TO FOLD IN:\nmore" in drafter.build_messages("more", "an existing draft")[1]["content"]
+
+
 # --- the writing desk: what to write, in what tone, at what length, from what
 
 

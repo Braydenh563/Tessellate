@@ -90,6 +90,40 @@ async function fillLock(page, pw = PW) {
   await page.click('#lock-submit');
 }
 
+//: **An override is served or the sweep fails** (L-general-5402). A lazy file comes inside `/bundle.js?f=a.js,b.js`, and
+//: the app's service worker answers what a route does not see, so an override by the file's own address alone was never
+//: served and a "before" was measured on the "after". The bundle is put together here with the override in its place
+//: (joined as routes_bundle.py joins it), `boot` blocks the worker while one is set, a name the app does not have throws
+//: at boot, and one that no page asked for by the end is said and fails the run.
+async function serveOverrides(ctx, spec) {
+  const files = new Map((spec || '').split(',').filter(Boolean).map((pair) => {
+    const [name, file] = pair.split('=');
+    return [name, require('fs').readFileSync(file, 'utf8')];
+  }));
+  if (!files.size) return;
+  const waiting = new Set(files.keys());
+  const text = async (name) => {
+    const got = await ctx.request.get(`${BASE}/js/${name}`);
+    if (!got.ok()) throw new Error(`OVERRIDE_JS: the app has no /js/${name} (${got.status()})`);
+    return got.text();
+  };
+  for (const name of files.keys()) await text(name);
+  const mine = (name) => (waiting.delete(name), files.get(name));
+  const serve = (route, body) => route.fulfill({ body, contentType: 'application/javascript' });
+  await ctx.route((url) => files.has(url.pathname.replace(/^\/js\//, '')),
+    (route) => serve(route, mine(new URL(route.request().url()).pathname.slice(4))));
+  const named = (url) => (url.searchParams.get('f') || '').split(',');
+  await ctx.route((url) => url.pathname === '/bundle.js' && named(url).some((name) => files.has(name)), async (route) => {
+    const parts = named(new URL(route.request().url())).map((name) => (files.has(name) ? mine(name) : text(name)));
+    return serve(route, (await Promise.all(parts)).join('\n;\n'));
+  });
+  process.on('exit', () => {
+    if (!waiting.size) return;
+    console.log(`OVERRIDE NOT SERVED: ${[...waiting].join(', ')} (no page asked for it, so this run measured the app's own)`);
+    process.exitCode = process.exitCode || 3;
+  });
+}
+
 async function boot(opts={}) {
   //: SCROLLBARS=1 draws real scrollbars, as Windows does (17px, taking
   //: layout width). Headless Chromium hides them by default, which is the
@@ -105,6 +139,8 @@ async function boot(opts={}) {
   });
   const ctxOpts = {viewport: opts.viewport||{width:1440,height:900}, deviceScaleFactor: opts.scale || 1};
   for (const k of CTX_OPTS) if (opts[k] !== undefined) ctxOpts[k] = opts[k];
+  //: A route does not see what the worker answers, so an override needs it out of the way.
+  if (process.env.OVERRIDE_JS || process.env.OVERRIDE_CSS) ctxOpts.serviceWorkers = 'block';
   //: `daytime: true` puts the page's clock in the early afternoon, whatever the real hour: the
   //: companion yawns at night (22:00 to 06:00) in place of a drift or a pick, so a sweep run at
   //: night failed on a fresh data dir (2026-11-22, companionlife "drift: no change" at 05:53Z).
@@ -195,11 +231,7 @@ async function boot(opts={}) {
   // place of the app's own, so a "before" can be measured against a base
   // commit's script on the same server and data dir as the "after".
   // Several at once, comma separated: "a.js=/p/a.js,b.js=/p/b.js".
-  for (const pair of (process.env.OVERRIDE_JS || '').split(',').filter(Boolean)) {
-    const [name, file] = pair.split('=');
-    const body = require('fs').readFileSync(file, 'utf8');
-    await ctx.route(`**/${name}*`, (route) => route.fulfill({ body, contentType: 'application/javascript' }));
-  }
+  await serveOverrides(ctx, process.env.OVERRIDE_JS);
   // The same for one stylesheet: OVERRIDE_CSS="07-whiteboard-misc.css=/path".
   if (process.env.OVERRIDE_CSS) {
     const [name, file] = process.env.OVERRIDE_CSS.split('=');
@@ -527,6 +559,17 @@ async function newBoard(page, name, kind = 'board', timeout = 30000) {
   await waitForBoardOpen(page, 0, timeout);
 }
 
+//: Press the note box a person sees. The live editor mounts over `#entry-content` once its bundle is in, which can be
+//: before the press or during it: a click on the textarea then waits 30 s for a box that something else covers.
+async function clickNoteBox(page) {
+  for (let i = 0; i < 10; i += 1) {
+    const live = await page.$('.note-surface:has(#entry-content) .cm-content');
+    const done = await (live || page.locator('#entry-content')).click({ timeout: 2000 }).then(() => true, () => false);
+    if (done) return;
+  }
+  throw new Error('the note box could not be pressed');
+}
+
 //: The stand-in answering model (scratchpad/fake_answer_server.py) a grounding sweep asks: FAKE when the caller
 //: serves one, else one started here on BASE's port + 3000 (delayMs a token: FAKE_DELAY_MS) and stopped when the
 //: sweep exits. The rerun lane serves a fake Ollama only, so askgrounding and chatlivecite had nothing to ask.
@@ -547,4 +590,24 @@ async function fakeAnswerer(delayMs = 0) {
   return url;
 }
 
-module.exports = {playwright: { chromium }, boot, fillLock, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};
+//: Every move the companion makes from here on, into `window.__moves`. Each one sets `nmb.spot`; a wrapper round the page's
+//: global `nameMarkBuddyMoveTo` sees none of the app's own (its files hold the function itself), so a sweep that counted
+//: moves that way passed on an empty list. `how`: `poof`, `go` (drawn moving there) or `place`.
+async function watchMoves(page) {
+  await page.evaluate(() => {
+    window.__moves = [];
+    let spot = nmb.spot;
+    let at = [nmb.x, nmb.y].map(Math.round);
+    Object.defineProperty(nmb, 'spot', { configurable: true, enumerable: true, get: () => spot, set: (to) => {
+      if (to && to !== spot) {
+        const move = { t: Math.round(performance.now()), kind: to.kind || '', x: Math.round(to.x), y: Math.round(to.y), was: at, pose: to.pose, how: 'place', from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') };
+        window.__moves.push(move);
+        at = [move.x, move.y];
+        queueMicrotask(() => { move.how = document.getElementById('nm-buddy')?.classList.contains('nmb-poofing') ? 'poof' : nmb.anim?.playState === 'running' ? 'go' : 'place'; move.route = document.getElementById('nm-buddy')?.dataset.route || ''; });
+      }
+      spot = to;
+    } });
+  });
+}
+
+module.exports = {playwright: { chromium }, boot, serveOverrides, fillLock, clickNoteBox, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves };

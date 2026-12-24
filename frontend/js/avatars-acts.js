@@ -248,6 +248,10 @@
     starpile: { ms: 6000, w: 1, cool: 240000, poses: ["stand", "sit"], atlas: true, desk: true },
     cardnap: { ms: 9000, w: 0.8, cool: 300000, poses: ["sit"], atlas: true, desk: true },
     wavepointer: { ms: 2400, w: 1.2, cool: 150000, poses: ["stand"], atlas: true, desk: true },
+    //: L-general-743: a shudder that settles, a rub of the eyes and a nod-off with a start awake, each the desk's too (`atl-ds-*`, atlas-lazy.css).
+    shudder: { ms: 1800, w: 0.3, cool: 300000, poses: ["stand"], atlas: true, desk: true },
+    rubeyes: { ms: 2200, w: 0.3, cool: 240000, poses: ["stand", "sit"], atlas: true, desk: true },
+    nodoff: { ms: 4000, w: 0.25, cool: 300000, poses: ["stand", "sit"], atlas: true, desk: true },
     //: E5 (OPEN.md Tier E): the desk's dinner, bubbles and knitting; the hour weights come from the catalogue (`day`).
     dinner: { ms: 25000, w: 3, cool: 420000, poses: ["stand", "sit"], atlas: true, desk: true },
     bubbles: { ms: 9500, w: 1.2, cool: 180000, poses: ["stand"], atlas: true, desk: true },
@@ -323,9 +327,8 @@
     climb: { ms: 5200, w: 1.5, cool: 40000, poses: ["hang"], lazy: true },
   });
 
-  //: **Reduce actions** (INBOX 430): Off keeps it to blinks, looks and its
-  //: stances, Fewer (the default) makes the unprompted gestures a third as
-  //: likely, Normal as they were. What you start (a poke, a cheer at a
+  //: **Behaviour** (INBOX 430, L-general-3388): Calm (the default) makes only these unprompted, and only while you
+  //: are about; Still, none; a kept Fewer, the gestures a third as likely; Lively, as they were. What you start (a poke, a cheer at a
   //: streak, a reaction) is never reduced: those have no weight here.
   const NMB_QUIET_ACTS = ["blink", "look", "glance", "turn", "yawn", "nap", "dangle", "shift", "tilt", "lounge", "rest", "drift", "journal", "stars", "blanket", "cardnap", "daydream", "knit", ...Object.keys(NMB_STANCES)];
   //: **Each of its doings can be turned off** (the owner, 2026-09-27: "Every
@@ -365,6 +368,10 @@
     ["remark", "Say something from your notes now and then", ["remark"]],
     ["habits", "Little habits and reactions (a search that finds nothing, a fast pointer, a long carry)", ["habits"]],
   ];
+  //: **Tea, the stars and knitting on the plain figures too** (L-chat-915): these three also have a prop of their own on the
+  //: generated figures and the one made from the person's name mark (`nmp-mug`, `nmp-skyline`, `nmp-knitting`,
+  //: avatars-draw-held.js), so `plain` lifts the Atlas-only gate for them; the weights are the same table's.
+  for (const act of ["tea", "stars", "knit"]) NAME_MARK_BUDDY_ACTS[act].plain = true;
   function nameMarkBuddyActivitiesOff() {
     try {
       return new Set((prefs.get("avatar-buddy-acts-off", null) || "").split(",").filter(Boolean));
@@ -396,12 +403,20 @@
     ], { duration: 1600, easing: NMB_CURVE.out });
   }
 
+  //: How it behaves (Settings, Companion): "calm" (the default, the owner, 2026-12-22), "normal" (Lively) or "off" (Still).
+  //: "fewer", the default before it, is kept for whoever chose it.
   function nameMarkBuddyActions() {
     try {
-      return prefs.get("avatar-buddy-actions", null) || "fewer";
+      return prefs.get("avatar-buddy-actions", null) || "calm";
     } catch (e) {
-      return "fewer";
+      return "calm";
     }
+  }
+  //: **Calm or Still and left alone, it rests** (L-general-3388: on an untouched page it read the layout 2,400 times in 50 s):
+  //: no act, no pacer beat, and one look at its perch a minute. Input, a reaction or its large view ends it.
+  const NMB_REST_AFTER_MS = 5000;
+  function nameMarkBuddyAtRest(now = Date.now()) {
+    return ["calm", "off"].includes(nameMarkBuddyActions()) && !nmb.visit && now - nmb.lastInput > NMB_REST_AFTER_MS;
   }
 
   //: How a character's mood leans its choices (multipliers on the weights).
@@ -442,6 +457,6 @@
     mouse: { peek: 3 },
     ghost: { peek: 2 },
   };
-  Object.assign(K, { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_BUDDY_NEVER_COVER, NAME_MARK_BUDDY_ORDER, NMB_DROP, NMB_DROWSY_MS, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_SEAT, NMB_SLEEP_MS, NMB_SPELLS, NMB_STANCES, NMB_TIP_ACTS, NMB_W, NMB_YAWN_MS, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyEmote, nameMarkBuddySpellFactor, nameMarkBuddySpellMs, nameMarkBuddyToggles });
+  Object.assign(K, { nameMarkBuddyAtRest, NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_BUDDY_NEVER_COVER, NAME_MARK_BUDDY_ORDER, NMB_DROP, NMB_DROWSY_MS, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_SEAT, NMB_SLEEP_MS, NMB_SPELLS, NMB_STANCES, NMB_TIP_ACTS, NMB_W, NMB_YAWN_MS, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyEmote, nameMarkBuddySpellFactor, nameMarkBuddySpellMs, nameMarkBuddyToggles });
   Object.assign(window, { NAME_MARK_BUDDY_ACTS, NMB_ACTIVITIES, NMB_FACELESS_ACTS, NMB_FEET, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_HEAD, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_SEAT, NMB_W, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyToggles });
 })();

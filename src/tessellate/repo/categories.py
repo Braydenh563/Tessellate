@@ -14,7 +14,7 @@ from __future__ import annotations
 from sqlalchemy import Row, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Document, Entry, MediaUpload
 
 
 def find(session: Session, category_id: int) -> Category | None:
@@ -49,14 +49,14 @@ def count(session: Session) -> int:
 
 def note_counts(session: Session, *note_filters) -> list[Row]:  # noqa: ANN002
     """(name, notes) per category name for the notes `note_filters` keep,
-    biggest first; a category with none of them is left out."""
+    biggest first and equals by name; a category with none of them is left out."""
     return list(
         session.execute(
             select(Category.name, func.count(Entry.id))
             .join(Entry, Entry.category_id == Category.id)
             .where(*note_filters)
             .group_by(Category.name)
-            .order_by(func.count(Entry.id).desc())
+            .order_by(func.count(Entry.id).desc(), Category.name)
         ).all()
     )
 
@@ -83,6 +83,13 @@ def note_ids_in(session: Session, category_id: int) -> list[int]:
     return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
 
 
+def library_ids_in(session: Session, category_id: int) -> dict[str, list[int]]:
+    """The documents and files filed in the category, by kind, for the same undo."""
+    kinds = {"document": Document, "media": MediaUpload}
+    found = {kind: list(session.scalars(select(m.id).where(m.category_id == category_id))) for kind, m in kinds.items()}
+    return {kind: ids for kind, ids in found.items() if ids}
+
+
 def live_notes(session: Session, entry_ids: list[int]) -> list[Entry]:
     """The named notes that are not in the bin, wherever they are filed."""
     return list(session.scalars(select(Entry).where(Entry.id.in_(entry_ids), Entry.is_deleted == False)))  # noqa: E712
@@ -94,3 +101,16 @@ def notes_in(session: Session, category_id: int, entry_ids: list[int] | None = N
     where = [Entry.category_id == category_id]
     where.append(Entry.id.in_(entry_ids) if entry_ids is not None else Entry.is_deleted == False)  # noqa: E712
     return list(session.scalars(select(Entry).where(*where)))
+
+
+def newest_texts(session: Session, category_id: int, limit: int, chars: int) -> list[str]:
+    """The head of each of a category's newest readable notes; a private one's
+    text is sealed, so it is left out."""
+    return list(
+        session.scalars(
+            select(func.substr(Entry.content, 1, chars))
+            .where(Entry.category_id == category_id, Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.id.desc())
+            .limit(limit)
+        )
+    )

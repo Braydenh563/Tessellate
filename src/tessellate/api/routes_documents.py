@@ -13,9 +13,10 @@ import re
 import tempfile
 from datetime import datetime, time, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
 from tessellate.api import document_files, paging
@@ -25,7 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
-from tessellate.ai import drafter, utilities, vision_ocr
+from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
 from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
@@ -34,12 +35,12 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import link_offers, private_space
+from tessellate.entry import by_address, link_offers, manager_text, private_space
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
-from tessellate.repo import visible_notes
-from tessellate.repo import documents as document_repo
+from tessellate.repo import goal_links, visible_notes
+from tessellate.repo import documents as document_repo, library_meta
 from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
@@ -56,8 +57,17 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 # A generous cap: this is long-form writing, but an unbounded column is how a
-# runaway paste takes the database with it.
-MAX_CONTENT = 500_000
+# runaway paste takes the database with it. A code file has its own, larger one
+# (`filetypes.max_chars`, L-documents-291); the fields below take the larger of
+# the two as a ceiling and `_within_limit` applies the one the type names.
+MAX_CODE_CONTENT = filetypes.MAX_CODE_CHARS
+
+
+def _within_limit(file_type: str | None, content: str | None) -> None:
+    """Refuse a text over its type's cap, in the one 422 shape every too-long field has (so the message names the right limit)."""
+    limit = filetypes.max_chars(file_type)
+    if content is not None and len(content) > limit:
+        raise RequestValidationError([{"type": "string_too_long", "loc": ("body", "content"), "msg": "", "input": "", "ctx": {"max_length": limit}}])
 
 #: The AI-edit changelog (DocumentAiEdit) is a per-document log, not a
 #: process-lifetime ring buffer like taskhistory.py's: it has to survive a
@@ -70,15 +80,17 @@ MAX_AI_EDIT_LOG_PER_DOCUMENT = 20
 SELECTION_EXCERPT_CHARS = 160
 
 
-class DocumentBody(BaseModel):
+class DocumentBody(bounds.NulFree):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
-    content: str = Field(default="", max_length=MAX_CONTENT)
+    content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
     #: type is refused, 422 naming the valid ones: it used to become markdown
     #: unseen, so `exe` and `../../etc` were stored as `md` (audit 1031 DC8).
     file_type: str = Field(default=filetypes.DEFAULT_FILE_TYPE, max_length=40)
     #: Made as a sub-page of this document (D14, `/subpage` and the kebab's New sub-page).
     parent_id: int | None = None
+    from_note_id: int | None = None  #: expanded from: a private note is refused
+    from_file: str | None = Field(default=None, max_length=2000)  #: text read from this picture or file
 
     @field_validator("file_type")
     @classmethod
@@ -86,9 +98,9 @@ class DocumentBody(BaseModel):
         return filetypes.require(value)
 
 
-class DocumentPatch(BaseModel):
+class DocumentPatch(bounds.NulFree):
     title: bounds.name_of(200) | None = None
-    content: str | None = Field(default=None, max_length=MAX_CONTENT)
+    content: str | None = Field(default=None, max_length=MAX_CODE_CONTENT)
     #: None means "leave it alone", the same convention as the two fields
     #: above, so an autosave sending only `content` cannot reset a
     #: document's type back to markdown.
@@ -135,13 +147,14 @@ class AiEditBody(BaseModel):
     # When set: "edit"/"remove" rewrite or strip from just this passage;
     # "write" inserts new text directly after it. Empty means "the whole
     # document" for edit/remove, or "at the end" for write.
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: "edit" (default, unchanged): rewrite the target to the instruction.
     #: "write": generate a new passage and insert it, the target is
     #: context, not something to overwrite. "remove": delete what the
     #: instruction (or the selection alone) describes, leaving everything
     #: else exactly as written.
     verb: Literal["edit", "write", "remove"] = "edit"
+    guides: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=3)  # writing guides by name (L-chat-842)
 
 
 #: How much of a document's opening the list view gets. Long enough for three
@@ -165,14 +178,14 @@ _HIGHLIGHT = re.compile(r"==([^=\n]+)==")
 def _preview_line(line: str) -> str:
     """One line as plain words: a table row becomes its cells ("REM, 25%"), the
     `| --- |` rule under its header nothing, and bold, links and code lose
-    their markers. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
+    their markers; a `[[link]]` shows the words it draws. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
     if line.startswith("|") and line.endswith("|"):
         if _TABLE_RULE.match(line):
             return ""
         line = ", ".join(cell.strip() for cell in line.strip("|").split("|") if cell.strip())
     if _HORIZONTAL_RULE.match(line):
         return ""
-    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", readable_embeds(line))).lstrip("#>-*+ \t")
+    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", manager_text.wiki_plain(readable_embeds(line)))).lstrip("#>-*+ \t")
     return _CALLOUT_HEAD.sub("", _LEAD_TASK.sub("", _LEAD_ORDERED.sub("", line)))
 
 
@@ -193,7 +206,7 @@ def _preview(content: str) -> str:
     # Leading markdown syntax only, a `#` inside a sentence stays. The blocks
     # stay apart (`join_blocks`, INBOX 464): a heading is not the first word
     # of the sentence under it.
-    text = join_blocks(strip_properties(content), strip=_preview_line, limit=PREVIEW_CHARS)
+    text = join_blocks(docexport.without_comments(strip_properties(content)), strip=_preview_line, limit=PREVIEW_CHARS)
     if len(text) <= PREVIEW_CHARS:
         return text
     # Cut at a word boundary, not mid-word. A hard slice ended the first
@@ -237,7 +250,7 @@ def _summary(document: Document) -> dict:
         "id": document.id,
         "title": document.title,
         "updated_at": document.updated_at.isoformat(),
-        "words": cjk.word_count(document.content),
+        "words": cjk.prose_word_count(document.content),
         #: What describes a code file better than its words (1031 CE8: "19
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
@@ -444,7 +457,7 @@ DOCUMENTS_PAGE_SIZE_MAX = 1000
 @router.get("")
 def list_documents(
     response: Response,
-    q: str = Query(default="", max_length=200),
+    q: bounds.SearchWords = Query(default=""),
     limit: int = Query(default=DOCUMENTS_PAGE_SIZE, ge=1, le=DOCUMENTS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
@@ -504,7 +517,8 @@ def list_documents(
     rows, total = document_repo.page(session, term=term, since=since, until=until, limit=limit, offset=offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    return [_summary(d) for d in rows]
+    filed = library_meta.shown(session, rows)
+    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's
@@ -554,10 +568,11 @@ def create_document(
     body: DocumentBody, session: Session = Depends(get_session)
 ) -> dict:
     parent_id = _parent_or_refuse(session, None, body.parent_id)
+    _within_limit(body.file_type, body.content)
     document = document_repo.create(
         session,
         title=body.title.strip() or "Untitled",
-        content=body.content,
+        content=body.content, from_note_id=body.from_note_id, from_file=body.from_file,
         file_type=filetypes.normalise(body.file_type),
     )
     document.parent_id = parent_id
@@ -576,7 +591,7 @@ MAX_IMPORT_BYTES = 50 * 1024 * 1024
 
 class ContentItem(BaseModel):
     id: int
-    content: str = Field(max_length=MAX_CONTENT)
+    content: str = Field(max_length=MAX_CODE_CONTENT)
     #: The `content_hash` of the text this item was worked out from (audit
     #: 1028 D11): an undo of a replace wrote the old text back over any edit
     #: made since. One stale item refuses the batch, which lands whole.
@@ -627,12 +642,14 @@ def write_contents(body: ContentBatch, session: Session = Depends(get_session)) 
         raise HTTPException(status_code=422, detail="A document is listed twice.")
     documents = {doc.id: doc for doc in (DOCUMENTS.writable(session, doc_id) for doc_id in ids)}
     _refuse_unwritable(body.documents, documents)
+    for item in body.documents:
+        _within_limit(documents[item.id].file_type, item.content)
     updated = []
     for item in body.documents:
         document = documents[item.id]
         if item.content == document.content:
             continue
-        _record_document_revision(session, document, source="edit")
+        _record_document_revision(session, document, item.content)
         document.content = item.content
         document.updated_at = utcnow()
         updated.append(document.id)
@@ -721,12 +738,9 @@ def import_document(
     #: showing `# Hi`. An *import* wants the opposite: this is a document from
     #: now on, and a document of tags is not one anybody can edit.
     if suffix in docview.HTML_SUFFIXES and viewed.text.strip():
-        viewed = docview.ViewedFile(
-            text=docview.html_to_markdown(viewed.text),
-            kind="markdown",
-            source="converted",
-            truncated=viewed.truncated,
-        )
+        #: The page is source to the viewer (the code limit) but prose once converted: kept to the prose view.
+        converted, cut = docview._clip(docview.html_to_markdown(viewed.text))  # noqa: SLF001
+        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut, encoding=viewed.encoding)
 
     if not viewed.text.strip():
         # The extractor's own message says *why*, a scan with no text layer
@@ -761,7 +775,9 @@ def import_document(
     return {
         **_full(document, session),
         "truncated": viewed.truncated,
-        "kept_chars": docview.MAX_VIEW_CHARS,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
     }
 
 
@@ -781,6 +797,7 @@ def update_document(
 
 def _save_document(document_id: int, body: DocumentPatch, session: Session) -> dict:
     document = unshelved(DOCUMENTS.writable(session, document_id), unarchive=body.unarchive)
+    _within_limit(body.file_type or document.file_type, body.content)
     if body.threads is not None and docthreads.too_large(body.threads):
         raise HTTPException(
             status_code=422,
@@ -808,7 +825,7 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
     #: Only on a real content change: a title-only edit or an autosave that
     #: sends the identical text must not add an entry saying nothing happened.
     if content_changed:
-        _record_document_revision(session, document, source=body.revision_source)
+        _record_document_revision(session, document, body.content, source=body.revision_source)
     if body.content is not None:
         document.content = body.content
     if body.file_type is not None:
@@ -833,16 +850,15 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
 #: coming back after lunch is a new one.
 REVISION_QUIET_SECONDS = 300
 
-#: Enough to answer "what did it say before?" several edits back without the
-#: table growing without bound. Matches the spirit of `MAX_REVISIONS` for notes.
-MAX_DOCUMENT_REVISIONS = 40
+#: How many unnamed versions a document keeps, newest first; named ones are kept whatever the number.
+MAX_DOCUMENT_REVISIONS = document_repo.MAX_REVISIONS
 
 
-def _record_document_revision(session: Session, document: Document, source: str = "edit") -> None:
-    """Snapshot the document as it is *now*, before the caller changes it
+def _record_document_revision(session: Session, document: Document, new_content: str, source: str = "edit") -> None:
+    """Snapshot the document as it is *now*, before the caller writes `new_content`
     (`repo/documents.record_revision`, which never raises). See `DocumentRevision`."""
     document_repo.record_revision(
-        session, document, source, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
+        session, document, source, new_content, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
     )
 
 
@@ -960,35 +976,27 @@ def _backlinks(session: Session, document: Document) -> dict:
     from tessellate.entry.manager_text import plain_label
 
     title = (document.title or "").strip()
-    if not title:
-        # Nothing to match on. An untitled document has no name to be
-        # mentioned by, which is a fact about the document rather than an
-        # error, so this is an empty answer and not a 400.
-        return {"title": "", "links": [], "mentions": []}
-
-    like = f"%{like_escape(title)}%"
-    sources: list[tuple[str, int, str, str]] = []
-    sources.extend(
-        ("document", row.id, row.title or "Untitled", row.content or "")
-        for row in document_repo.mentioning(session, document.id, like, BACKLINK_SOURCES_MAX)
-    )
-    note_rows = visible_notes.matching(session, like, limit=BACKLINK_SOURCES_MAX)
-    sources.extend(
-        ("note", row.id, plain_label(row.content, 60) or "Untitled note", row.content or "")
-        for row in note_rows
-    )
+    #: An untitled document has no name to be mentioned by; its address still finds it (L-general-3332).
+    likes = [f"%{like_escape(title)}%"] if title else []
+    likes.append(f"%#/{by_address.PATHS['document']}/{document.id}%")
+    sources: dict[tuple[str, int], tuple[str, str]] = {}
+    for like in likes:
+        for row in document_repo.mentioning(session, document.id, like, BACKLINK_SOURCES_MAX):
+            sources[("document", row.id)] = (row.title or "Untitled", row.content or "")
+    for like in likes:
+        for row in visible_notes.matching(session, like, limit=BACKLINK_SOURCES_MAX):
+            sources[("note", row.id)] = (plain_label(row.content, 60) or "Untitled note", row.content or "")
 
     links: list[dict] = []
     mentions: list[dict] = []
-    for kind, source_id, label, content in sources:
-        linked, unlinked = _backlink_spans(content, title)
+    for (kind, source_id), (label, content) in sources.items():
+        linked, unlinked = _backlink_spans(content, title, by_address.spans("document", document.id, content))
         links.extend(_backlink_rows(kind, source_id, label, content, linked))
         mentions.extend(_backlink_rows(kind, source_id, label, content, unlinked))
-    return {
-        "title": title,
-        "links": links[:BACKLINK_ROWS_MAX],
-        "mentions": mentions[:BACKLINK_ROWS_MAX],
-    }
+    #: A goal links to it with no sentence of its own: the step the link is on, or nothing (L-general-5404).
+    for goal, step in goal_links.pointing_at(session, "document", [document.id]).get(document.id, []):
+        links.append({"kind": "goal", "id": goal.id, "title": goal.title, "context": step, "hit_start": 0, "hit_end": 0, "start": 0, "end": 0})
+    return {"title": title, "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 
 
 @router.get("/{document_id}/backlinks")
@@ -1054,9 +1062,7 @@ def document_connections(document_id: int, session: Session = Depends(get_sessio
 
 
 @router.get("/{document_id}/export.md")
-def export_markdown(
-    document_id: int, session: Session = Depends(get_session)
-) -> Response:
+def export_markdown(document_id: int, session: Session = Depends(get_session)) -> Response:
     """The document's own text, as a download.
 
     Still routed at `export.md`, the path is what the frontend and any saved
@@ -1073,14 +1079,7 @@ def export_markdown(
     document = _existing(session, document_id)
     kind = filetypes.get(document.file_type)
     if kind.ext == "md":
-        #: A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the
-        #: remarks in `==words== %%about them%%` are part of the work, and a
-        #: download that dropped them would be the one copy of this document
-        #: that silently says less than the editor does. Markdown only, for the
-        #: same reason the `# Title` preamble is markdown only: `%%` is not a
-        #: comment in python, so in a code file it is text somebody typed.
-        content = docexport.citations_to_footnotes(docexport.comments_to_footnotes(document.content or ""))
-        body = docexport.with_title(content, document.title)
+        body = docexport.markdown_download(document.content, document.title)
         media_type = "text/markdown; charset=utf-8"
     else:
         body = document.content
@@ -1088,12 +1087,21 @@ def export_markdown(
         # the file, not to run or render it, and a specific type here buys
         # nothing while inviting a helpful handler to open it.
         media_type = "text/plain; charset=utf-8"
-    return Response(
-        content=body,
-        media_type=media_type,
-        headers=attachment_headers(document_files.export_name(document.title, kind.ext)),
-    )
+    headers = attachment_headers(document_files.export_name(document.title, kind.ext))
+    return Response(content=body, media_type=media_type, headers=headers)
 
+
+
+@router.get("/{document_id}/export.txt")
+def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
+    """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
+    document = _existing(session, document_id)
+    if filetypes.get(document.file_type).ext == "md":
+        body = docexport.to_plain_text(docexport.markdown_download(document.content, document.title))
+    else:
+        body = document.content
+    headers = attachment_headers(document_files.export_name(document.title, "txt"))
+    return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
 
 
 @router.get("/{document_id}/export.zip")
@@ -1150,7 +1158,7 @@ def ai_edit(
     into the file would be the single most destructive thing in the app.
     """
     document = _existing(session, document_id)
-    instruction = body.instruction.strip()
+    instruction = writing_guides.with_guides(body.instruction.strip(), body.guides, deps.get_config()) if body.instruction.strip() else ""
     selection = body.selection.strip()
     target = selection or document.content
 
@@ -1222,7 +1230,7 @@ def _ai_rewrite(target: str, instruction: str, selection: str) -> dict:
 class AiCheckBody(BaseModel):
     """What to check: the selection when there is one, else the document."""
 
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
 
 
 @router.post("/{document_id}/ai-check")
@@ -1254,7 +1262,7 @@ def ai_check(
 
     stop = activity.StopEvent()
     return StreamingResponse(
-        stop_when_gone(stop, activity.tracked_stream("generation", "Reviewing a document", lines(), stop_event=stop, stopped_line=activity.STOPPED_DONE)),
+        stop_when_gone(stop, activity.tracked_stream("generation", "Reviewing a document", lines(), about=("document", document_id), stop_event=stop, stopped_line=activity.STOPPED_DONE)),
         media_type="application/x-ndjson",
         headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
     )
@@ -1346,6 +1354,9 @@ class DocumentRevisionOut(BaseModel):
     words: int
     #: Signed, against the version that replaced it: +120 words, -8 words.
     word_delta: int
+    #: The same two for a code file, which is counted in lines (L-documents-297).
+    lines: int = 0
+    line_delta: int = 0
     preview: str
 
 
@@ -1370,9 +1381,11 @@ def document_revisions(
     #: Newest first, and each row is compared with the version that *came
     #: after* it: for the newest revision that is the document as it stands
     #: now, which is why this walks with `newer` seeded from the document.
-    newer_words = cjk.word_count(document.content)
+    newer_words = cjk.prose_word_count(document.content)
+    newer_lines = len((document.content or "").splitlines())
     for row in rows:
-        words = cjk.word_count(row.content)
+        words = cjk.prose_word_count(row.content)
+        lines = len((row.content or "").splitlines())
         out.append(
             DocumentRevisionOut(
                 id=row.id,
@@ -1382,10 +1395,13 @@ def document_revisions(
                 name=row.name or None,
                 words=words,
                 word_delta=newer_words - words,
+                lines=lines,
+                line_delta=newer_lines - lines,
                 preview=_preview(row.content or ""),
             )
         )
         newer_words = words
+        newer_lines = lines
     return out
 
 
@@ -1455,17 +1471,11 @@ def restore_document_revision(
     """
     document = DOCUMENTS.writable(session, document_id)
     row = document_repo.revision(session, document_id, revision_id)
-    #: **Read before writing, and this is not a style preference.** The
-    #: snapshot below coalesces into the most recent revision when one is
-    #: recent enough: and on the common path ("I rewrote this, undo that")
-    #: the most recent revision *is* the one being restored. Recording first
-    #: and reading `row.content` afterwards therefore restored the document to
-    #: the text it had just overwritten that row with: the restore silently
-    #: did nothing, and the version being rescued was destroyed on the way.
-    #: Caught by `test_restoring_puts_the_text_back_and_keeps_the_one_it_replaced`.
+    #: Read before writing: the snapshot below adds a row and drops the oldest
+    #: past the cap, which may be the one being restored.
     wanted_content = row.content or ""
     wanted_title = row.title
-    _record_document_revision(session, document, source="restore")
+    _record_document_revision(session, document, wanted_content, source="restore")
     document.content = wanted_content
     if wanted_title:
         document.title = wanted_title
@@ -1487,9 +1497,9 @@ class DocumentAiEditLogBody(BaseModel):
 
     verb: Literal["edit", "write", "remove"] = "edit"
     instruction: str = Field(default="", max_length=500)
-    selection: str = Field(default="", max_length=MAX_CONTENT)
-    before_content: str = Field(max_length=MAX_CONTENT)
-    after_content: str = Field(max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
+    before_content: str = Field(max_length=MAX_CODE_CONTENT)
+    after_content: str = Field(max_length=MAX_CODE_CONTENT)
 
 
 class DocumentAiEditOut(BaseModel):

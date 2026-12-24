@@ -31,39 +31,56 @@ _NEW = "a new note from text typed, heard, read or answered here, never from a r
 ALLOWED = {
     #: A map's note node (wbMapOpenNote.save): `before` and the box were filled by wbMapOpenNote.load's whole
     #: `/entries/{id}` read, and the box stays read-only until that read lands, so `after` is the whole note edited.
-    "whiteboard-map-notes.js:<top>": "wbMapOpenNote.save writes the box wbMapOpenNote.load filled from the whole note, read-only until it lands",
+    "whiteboard-map-notes.js:wbPutNoteText": "the one save of a board's note text: wbWriteNoteText passes the box wbMapOpenNote.load filled from "
+    "the whole note or a history step's words, wbSaveCardText the card editor's text, read whole before it opens",
+    #: Kept numbers' "Add today's": a new note of one line the backend worded; there is no body to read first.
+    "kept-numbers.js:addForm": "POSTs a new note made of the one line /kept-numbers/line returned",
     #: The writers' own plumbing: what they store is checked at every caller.
+    #: Library > Files: the PUT and its Undo carry a file's name, never a note's text.
+    "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
+    "whiteboard-commands.js:wbNoteFromStickies": _NEW,
     "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
     "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
     "quick-note.js:createNoteSafely": "the create path every new note goes through; its callers pass fresh text",
     "documents-prose.js:docSelectionToNote": "its POST makes a new note from the selection (nothing to lose); the Add to note path reads the note whole first",
     "batch-more.js:batchPut": "its callers pass flag bodies only ({pinned}, {is_draft}), never content",
-    "graph-canvas-select.js:gcWireSelectionDock": "the undo list holds tag bodies only, built just above it",
+    "graph-canvas-select.js:gcTagNodes": "the undo list holds tag bodies only, built just above it",
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
-    "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
+    "selection-popup.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
+    #: The Tasks list: the server changes one line of the note it reads whole under the save lock (`_rewrite`,
+    #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
+    "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
+    "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
+    "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
     #: New notes: the text is the person's, not a clipped row's.
+    "tasks-view.js:ensureNote": _NEW,
+    "tasks-view.js:newProject": _NEW,
+    "quickadd-lines.js:keepUndated": "the undo bodies are the whole before and after texts POST /note-tasks answered, or the note it made",
+    "meetings-wrap.js:turn": "Undo and Redo send the whole before and after texts POST /wrap answered, never a row's cut text",
+    "tasks-acts.js:moveInto": _NEW,  # the Inbox note, made empty
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,
     "capture-save.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,
-    "editor-inline-ai.js:offerToCreateWikiTarget": _NEW,
+    "editor-inline-ai.js:makeWikiTarget": _NEW,
+    "gesture-kit.js:saveThought": _NEW,
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,
     "graph-minimap.js:saveGraphNewNote": _NEW,
-    "library-ocr-edit.js:<top>": _NEW,
+    "library-ocr-actions.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
-    "media.js:saveSketch": _NEW,
+    "sketch-host.js:saveSketch": _NEW,
     #: L-whiteboard-118: the board outbox makes a new card's note first, under the card's key plus `-note`.
     "whiteboard-instances.js:makeNote": "a new note made for a new board card, its text the card's fresh words; a resend dedupes by client_key",
     "whiteboard-instances.js:sendOne": "the held create of a card's new note, sent once online; its text is the card's fresh words, nothing to lose",
     "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",
     "meetings.js:saveVoiceNoteText": _NEW,
-    "meetings-recordings-more.js:transcribeRecording": _NEW,
+    "meetings-recordings-more.js:done": _NEW,
     "note-properties.js:openNoteTypesSheet": _NEW,
-    "quick-note.js:saveChatAnswerAsNote": _NEW,
-    "selection.js:saveSelectionAsNote": _NEW,
+    "chat-keep.js:saveChatAnswerAsNote": _NEW,
+    "selection-popup.js:saveSelectionAsNote": _NEW,
     "web-clip.js:saveWebPageAsNote": _NEW,
 }
 

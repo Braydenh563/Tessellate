@@ -27,8 +27,10 @@ def test_tag_and_file_with_no_model_ends_in_the_no_model_line(client):
     reply = client.post(f"/entries/{made['id']}/reevaluate")
     assert reply.status_code == 200, reply.text
     body = reply.json()
-    assert body["outcome"] == job_line.NO_MODEL
-    assert body["line"] == model_errors.NO_MODEL_LINE
+    # L-general-607: with no model the words filer still reads the note; its abstention is not a
+    # model failure, so the job ends on what the words made of it, still one closing line.
+    assert body["outcome"] == job_line.NOTHING
+    assert body["line"].startswith("Not sure enough to ") and body["line"] != model_errors.NO_MODEL_LINE
 
 
 def test_tag_and_file_with_a_model_ends_in_a_line_too(ai_client):

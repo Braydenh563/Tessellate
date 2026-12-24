@@ -192,12 +192,34 @@
   //: The open document to a .docx: the markdown rendered by the app's own
   //: renderer, then walked into docx's paragraphs, so a heading, a list or a
   //: table means in Word what it means on screen.
-  async function docWordBlob(D, title, text) {
+  //: The print dialog's page for the file (L-documents-316): its size and margins in twips (a millimetre is 56.693 of them),
+  //: the same two tables the sheet and the print rule read. A portrait size is given and the orientation turns it.
+  function docWordPage(D, setup) {
+    if (!setup) return {};
+    const sheet = Object.fromEntries(Object.entries(printPages.sheetOf(setup)).map(([side, mm]) => [side, Math.round(mm * 56.693)]));
+    const { top, right, bottom, left } = sheet;
+    const [width, height] = [sheet.width, sheet.height].sort((a, b) => a - b);
+    return { page: { size: { width, height, orientation: setup.orientation === "landscape" ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top, right, bottom, left } } };
+  }
+
+  //: The dialog's style as Word's default styles: report rules the headings, academic sets a serif, open leading and justified lines.
+  function docWordStyle(D, style) {
+    const rule = { border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: "888888", space: 2 } }, keepNext: true };
+    if (style === "report") return { heading1: { paragraph: rule }, heading2: { paragraph: rule }, heading3: { paragraph: { keepNext: true } } };
+    if (style !== "academic") return {};
+    const serif = { run: { font: "Georgia" }, paragraph: { keepNext: true } };
+    return { document: { run: { font: "Georgia" }, paragraph: { alignment: D.AlignmentType.JUSTIFIED, spacing: { line: 408 } } }, heading1: serif, heading2: serif, heading3: serif };
+  }
+
+  async function docWordBlob(D, title, text, setup = null) {
     const marked = docWordMarkSuggestions(text);
     const holder = document.createElement("div");
     //: A table's bar is added when table-block.js is in; waited for here so the strip below takes it out.
     await ensureModule("tableBlock");
     renderMarkdown(holder, marked);
+    //: A `[[link]]` is its name, as on the page, and a table of notes' row its title: the words stay, the button goes.
+    wikiLinkLabel.layer(holder);
+    for (const link of holder.querySelectorAll("button.wiki-link, button.db-open")) link.replaceWith(link.textContent);
     //: The renderer's own chrome is not the document: a code block's and a
     //: table's bar (its label, Copy, Save), a remote picture's note and a
     //: footnote's "Back" would be written as text. The list is the one the
@@ -214,8 +236,12 @@
       const picture = await docWordBlob.diagram(code.textContent);
       if (picture) diagrams.set(code.closest("pre"), picture);
     }
-    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, lines: marked.split("\n"), langs: new Set() };
+    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text) };
     const children = docWordBlocks(D, holder, 0, ctx);
+    //: The file says its own name on the page, as the Markdown export does, unless its text opens with a title or with the
+    //: very words the name was taken from (a note with no title of its own).
+    const opens = (words) => words.replace(/…$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (title && !/^untitled\b/i.test(title) && holder.firstElementChild?.localName !== "h1" && !opens(holder.textContent).startsWith(opens(title))) children.unshift(new D.Paragraph({ heading: D.HeadingLevel.TITLE, children: [new D.TextRun(title)] }));
     const levels = Array.from({ length: 9 }, (_, level) => ({
       level,
       format: D.LevelFormat.DECIMAL,
@@ -227,6 +253,7 @@
       creator: "Tessellate",
       title: title || "Document",
       styles: {
+        default: docColumnsField.headings.word(text, docWordStyle(D, setup?.style)),
         paragraphStyles: [
           { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } },
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
@@ -235,7 +262,7 @@
       numbering: { config: [{ reference: "mm-numbered", levels }] },
       footnotes: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) },
-      sections: docWordSections(D, children),
+      sections: docWordSections(D, children, docColumnsField.apply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
     });
     return D.Packer.toBlob(doc);
   }
@@ -348,10 +375,10 @@
   };
 
   //: Markdown to a .docx saved under `title`: the document's own export, and a note or a chat answer (L-documents-183).
-  async function docWordSave(title, text) {
+  async function docWordSave(title, text, setup = null) {
     try {
       const D = await docWordLib("docx");
-      const blob = await docWordBlob(D, title, text);
+      const blob = await docWordBlob(D, title, text, setup);
       await saveFile(docExportName(title, "docx"), blob);
       return true;
     } catch (error) {
@@ -360,10 +387,10 @@
     }
   }
 
-  async function docWordExport() {
+  async function docWordExport(setup = null) {
     if (!currentDoc) return false;
     //: Remarks leave as footnotes, as in the .md and HTML exports: the raw `%%…%%` was written as text (L-documents-189).
-    return docWordSave(currentDoc.title, docCommentFootnotes(docCmView ? docStr(docCmView.state.doc) : currentDoc.content || ""));
+    return docWordSave(currentDoc.title, docCommentFootnotes(docCmView ? docStr(docCmView.state.doc) : currentDoc.content || ""), setup);
   }
 
   //: A text node's words, split where a suggestion opens or closes.
@@ -427,25 +454,6 @@
     return runs;
   }
 
-  //: Each item's level and kind, from the list's source lines: an item is a
-  //: line with a marker, its level the depth of its indent among the indents
-  //: above it. Null when the lines do not account for every item (a list
-  //: inside a callout, whose lines are numbered from the callout).
-  function docWordListShape(lines, start, count) {
-    if (!Array.isArray(lines) || !Number.isInteger(start) || start < 0) return null;
-    const shape = [];
-    const indents = [];
-    for (let i = start; i < lines.length && shape.length < count; i += 1) {
-      const match = /^(\s*)([-*+]|\d+[.)])\s/.exec(lines[i]);
-      if (!match) continue;
-      const indent = match[1].replace(/\t/g, "    ").length;
-      while (indents.length && indent < indents[indents.length - 1]) indents.pop();
-      if (!indents.length || indent > indents[indents.length - 1]) indents.push(indent);
-      shape.push({ level: indents.length - 1, ordered: /\d/.test(match[2]) });
-    }
-    return shape.length === count ? shape : null;
-  }
-
   //: A callout's tint and edge in Word, by the colour family the page gives its
   //: kind (fill, then the left edge). Hex without "#", as Word writes it.
   const DOC_WORD_TONES = { blue: ["E3EDFB", "3B6FD4"], green: ["E1F3E6", "2E8B57"], amber: ["FFF2D9", "C98A0B"], red: ["FBE3E3", "C0392B"], grey: ["EEEEEE", "777777"] };
@@ -482,8 +490,10 @@
   //: The blocks as Word sections: a `::: columns` block is its own continuous
   //: section with that many real columns, a column break between them so each
   //: starts at the top of its column; the text around it is one column.
-  function docWordSections(D, children) {
+  function docWordSections(D, children, wholeCols = 1) {
     const sections = [];
+    //: `columns: 2` or 3 in the properties (L-documents-1104): the text around a columns block is set in that many columns too.
+    const flow = wholeCols > 1 ? { column: { count: wholeCols, space: 720 } } : {};
     let run = [];
     const close = (properties) => {
       if (run.length || !sections.length) sections.push({ properties, children: run.length ? run : [new D.Paragraph("")] });
@@ -494,15 +504,20 @@
         run.push(block);
         continue;
       }
-      close(sections.length ? { type: D.SectionType.CONTINUOUS } : {});
-      const flow = block.docWordColumns.flatMap((col, index) => (index ? [new D.Paragraph({ children: [new D.ColumnBreak()] }), ...col] : col));
-      sections.push({ properties: { type: D.SectionType.CONTINUOUS, column: { count: block.docWordColumns.length, space: 720 } }, children: flow.length ? flow : [new D.Paragraph("")] });
+      close(sections.length ? { type: D.SectionType.CONTINUOUS, ...flow } : { ...flow });
+      const inner = block.docWordColumns.flatMap((col, index) => (index ? [new D.Paragraph({ children: [new D.ColumnBreak()] }), ...col] : col));
+      sections.push({ properties: { type: D.SectionType.CONTINUOUS, column: { count: block.docWordColumns.length, space: 720 } }, children: inner.length ? inner : [new D.Paragraph("")] });
     }
-    close({ type: D.SectionType.CONTINUOUS });
+    close({ type: D.SectionType.CONTINUOUS, ...flow });
     return sections;
   }
 
   const DOC_WORD_HEADINGS = { h1: "HEADING_1", h2: "HEADING_2", h3: "HEADING_3", h4: "HEADING_4", h5: "HEADING_5", h6: "HEADING_6" };
+
+  //: A paragraph ending in a colon stays with the one after it when the document keeps lead-ins together.
+  function docWordKeepNext(el, ctx) {
+    return Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent);
+  }
 
   function docWordBlocks(D, root, depth, ctx, instance = 0) {
     const out = [];
@@ -520,7 +535,7 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") out.push(new D.Paragraph({ children: docWordRuns(D, el, {}, ctx) }));
+      else if (tag === "p") out.push(new D.Paragraph({ keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) }));
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);
@@ -537,14 +552,11 @@
       } else if (tag === "blockquote") {
         for (const p of docWordBlocks(D, el, depth, ctx, instance)) out.push(p);
       } else if (tag === "ul" || tag === "ol") {
-        //: Word's own lists (bullets, and numbering that restarts per list),
-        //: so a nested item is a level in Word and comes back nested. The
-        //: renderer draws a nested list flat, so each item's level and kind
-        //: are read from its own source line (`docWordListShape`).
-        const items = [...el.children].filter((li) => li.tagName.toLowerCase() === "li");
-        const shape = docWordListShape(ctx.lines, Number(el.getAttribute("data-src-line")), items.length);
-        const own = tag === "ol" || (shape && shape.some((item) => item.ordered)) ? instance || (ctx.lists += 1) : instance;
-        items.forEach((li, index) => {
+        //: Word's own lists (bullets, and numbering that restarts per list), so a nested item is a level in Word and
+        //: comes back nested: its level is how deep its list stands in the page's own.
+        const own = tag === "ol" ? instance || (ctx.lists += 1) : instance;
+        const lvl = Math.min(depth, 8);
+        [...el.children].filter((node) => node.tagName === "LI").forEach((li) => {
           const holder = document.createElement("div");
           const nested = [];
           for (const part of li.childNodes) {
@@ -552,9 +564,7 @@
             else holder.append(part.cloneNode(true));
           }
           const runs = docWordRuns(D, holder, {}, ctx);
-          const item = shape ? shape[index] : { level: 0, ordered: tag === "ol" };
-          const lvl = Math.min(depth + item.level, 8);
-          out.push(item.ordered
+          out.push(tag === "ol"
             ? new D.Paragraph({ numbering: { reference: "mm-numbered", level: lvl, instance: own }, children: runs })
             : new D.Paragraph({ bullet: { level: lvl }, children: runs }));
           for (const list of nested) {

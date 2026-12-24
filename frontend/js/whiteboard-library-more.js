@@ -39,6 +39,8 @@
     };
     delete next.label_area;
     delete next.shapeKind;
+    delete next.shapeName; // the old shape's name; the new one's comes with its data, when it has one
+    if (data.shapeName) next.shapeName = data.shapeName;
     if (data.shapeKind) next.shapeKind = data.shapeKind;
     if (data.label_area) next.label_area = data.label_area;
     return next;
@@ -107,7 +109,7 @@
     connect: { title: "Add a shape and join it", placeholder: "Search shapes, or Enter for a copy", hint: "Enter on an empty search copies this shape and joins it." },
   };
 
-  const state = { open: null, drag: null, dragged: false };
+  const state = { open: null, drag: null };
 
   function close() {
     state.open?.close();
@@ -321,34 +323,6 @@
     });
   }
 
-  //: A press on a copy arrow: if the pointer then travels away and lets go in empty space, the picker opens there. A
-  //: plain click is left to the arrow (it copies one step along, as before).
-  function gripPress(event, dir) {
-    state.dragged = false;
-    const start = { x: event.clientX, y: event.clientY };
-    const move = (e) => {
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 16) state.dragged = true;
-    };
-    const stop = () => {
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerup", up, true);
-      window.removeEventListener("pointercancel", stop, true);
-    };
-    const up = (e) => {
-      stop();
-      if (!state.dragged) return;
-      const source = wbCloneSource();
-      const at = wbClientToBoard(e.clientX, e.clientY);
-      const box = source?.bbox;
-      const inside = box && at[0] >= box.minX && at[0] <= box.maxX && at[1] >= box.minY && at[1] <= box.maxY;
-      if (!source || inside) return;
-      openPicker({ mode: "connect", at, client: { x: e.clientX, y: e.clientY }, dir, from: { kind: source.kind, id: source.id } });
-    };
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerup", up, true);
-    window.addEventListener("pointercancel", stop, true);
-  }
-
   //: **Shape libraries** (draw.io's "More shapes"): a dialog on the Library tab with one row per set, its name and count and
   //: an on/off switch. The choice is per device (`prefs`, "wb-lib-sets-off", read by `wbLibState.isOff`). A set that is off is
   //: not listed or searched, and is not fetched; turning one on fetches it then. The two template sets feed the new-board
@@ -374,7 +348,6 @@
     async open() {
       document.getElementById("wb-sets-dialog")?.remove();
       if (!wbLibState.lib) await wbLoadLibrary();
-      const returnFocus = document.activeElement;
       const overlay = document.createElement("div");
       overlay.className = "modal-overlay confirm-overlay wb-sets-overlay";
       overlay.id = "wb-sets-dialog";
@@ -404,25 +377,10 @@
         label.append(box, name, count);
         list.append(label);
       }
-      let settled = false;
-      const close = () => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-      };
-      const onKey = (event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      };
-      card.append(dialogHead("Shape libraries", close), hint, list);
+      const { close, open } = dialogLife(overlay);
+      card.append(dialogHead("Shape libraries", () => close()), hint, list);
       overlay.append(card);
-      wireBackdropClose(overlay, close);
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       list.querySelector("input")?.focus();
     },
   };
@@ -747,7 +705,6 @@
   };
 
   wbFmtState.libraryMore = {
-    replacement, replaceData, rankEntries, wordForms, sets: librarySets, splitPorts, splitData, splitLink, copies, startEntries, replaceWith, open: openPicker, close, gripPress,
-    dragged: () => state.dragged,
+    replacement, replaceData, rankEntries, wordForms, sets: librarySets, splitPorts, splitData, splitLink, copies, startEntries, replaceWith, open: openPicker, close,
   };
 })();

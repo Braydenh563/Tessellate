@@ -14,7 +14,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import study
+from tessellate.ai import screensaver_asks, study
+from tessellate.core import first_line
 import tessellate.ai.tools.names as names
 from tessellate.ai.tools._common import ToolError, _readable, _require_note, _visible
 from tessellate.ai.tools.everything import board_items
@@ -119,7 +120,7 @@ def _export_note(session: Session, args: dict) -> dict:
 
     entry = _note_named(session, args)
     content = _readable(entry)
-    title = extract_title(content) or content.strip().split("\n", 1)[0][:60] or "Untitled note"
+    title = extract_title(content) or first_line.of(content)[:60] or "Untitled note"
     body = content if extract_title(content) else f"# {title}\n\n{content.strip()}"
     saved = save_generated_file(SaveFileBody(filename=safe_filename(title, "md"), content_base64=base64.b64encode(body.encode()).decode()))
     return {
@@ -128,6 +129,41 @@ def _export_note(session: Session, args: dict) -> dict:
         #: What the page does with this result: start the same download in the browser (L-chat-404).
         "client": {"download": f"/api/entries/{entry.id}/export.md"},
         "label": f"ph:export Exported “{title}” as markdown",
+    }
+
+
+#: A zip of a selection, not the notebook: enough for a tag or a category, small enough to read back in a turn.
+MAX_EXPORT_NOTES = 500
+
+
+def _export_notes(session: Session, args: dict) -> dict:
+    """Several notes as the Markdown zip the Notes selection's Export writes (`build_markdown_export`), saved to the exports folder.
+    Private and binned notes never go in: the same `_visible` rule every reading tool starts from."""
+    from tessellate.api.routes_entries import safe_filename
+    from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
+    from tessellate.api.routes_settings_transfer import build_markdown_export
+    from tessellate.core.database import Entry
+
+    raw = args.get("note_ids")
+    if raw not in (None, "", []):
+        wanted = [int(i) for i in (raw if isinstance(raw, list) else [raw])]
+        found = list(session.scalars(select(Entry).where(Entry.id.in_(wanted), *_visible())))
+        label = f"{len(found)} chosen notes"
+        if len(found) < len(set(wanted)):
+            raise ToolError("Some of those notes are missing, binned or private, so none were exported; list them again with search_notes.")
+    else:
+        found, parts = _pool(session, args)
+        label = " and ".join(parts)
+    if not found:
+        raise ToolError("No notes match, so nothing was exported.")
+    if len(found) > MAX_EXPORT_NOTES:
+        raise ToolError(f"That is {len(found)} notes; {MAX_EXPORT_NOTES} is the most one export holds. Narrow it by tag or category.")
+    zipped = build_markdown_export(session, [e.id for e in found])
+    saved = save_generated_file(SaveFileBody(filename=safe_filename(f"notes {label}"[:60], "zip"), content_base64=base64.b64encode(zipped).decode()))
+    return {
+        "count": len(found), "format": "markdown zip", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
+        "note_ids": [e.id for e in found][:50],
+        "label": f"ph:export Exported {len(found)} notes ({label}) as a markdown zip",
     }
 
 
@@ -144,7 +180,7 @@ SETTINGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
 }
 #: What a never-set preference reads as, so a first change can still be undone.
 _DEFAULTS = {"active_persona": "Atlas", "spelling_variant": "auto"}
-_DEVICE_ONLY = ("text size", "font size", "zoom", "theme", "dark mode", "density", "motion")
+_DEVICE_ONLY = ("text size", "font size", "zoom", "theme", "dark mode", "density", "motion", "screensaver", "screen saver")
 _TEXT_SIZES = {"small": "small", "smaller": "-1", "normal": "normal", "default": "normal", "large": "large", "larger": "+1", "bigger": "+1", "big": "+1", "huge": "large", "tiny": "small"}
 _THEMES = {"light": "light", "dark": "dark", "system": "system", "auto": "system"}
 
@@ -153,7 +189,11 @@ def _device_setting(wanted: str, raw) -> dict:  # noqa: ANN001
     """A setting the browser keeps (text size, zoom, theme): nothing is written here, the result carries the value
     for the page to apply (`client.setting`, L-chat-403). The page puts back what was showing for Undo."""
     text = " ".join(str(raw if raw is not None else "").lower().split())
-    if "zoom" in wanted:
+    if "saver" in wanted:
+        if (patch := screensaver_asks.asked(raw)) is None:
+            raise ToolError(screensaver_asks.takes())
+        key, value, said = "screensaver", patch, screensaver_asks.label(patch, past=True)
+    elif "zoom" in wanted:
         percent = re.sub(r"\s*%$", "", text)
         if not percent.isdigit() or not 50 <= int(percent) <= 200:
             raise ToolError("Zoom is a percentage between 50 and 200.")

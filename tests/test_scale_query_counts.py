@@ -308,3 +308,25 @@ def test_the_journal_window_is_one_query_whatever_the_window(client, session):
         "the calendar strip asks on every open, and a query per day is a year of "
         "round trips for one panel"
     )
+
+
+def test_who_there_is_costs_the_same_at_three_contacts_and_forty(session):
+    """A contact's page reads everyone it could be confused with; it asked for each one's person and the private spaces
+    again per contact (4,034 queries and 840 ms at 2,000 contacts, 2026-12-22)."""
+    from tessellate.entry import people
+    from tessellate.repo import contacts
+
+    def make(n, at):
+        for i in range(at, at + n):
+            contacts.create(session, name=f"Person {i}")
+        session.commit()
+
+    def cost():
+        session.expunge_all()
+        return _count_queries(session, lambda: people.known(session))
+
+    make(3, 0)
+    few = cost()
+    make(37, 3)
+    assert cost() == few
+    assert len(people.known(session).people) == 40

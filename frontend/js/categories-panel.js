@@ -34,44 +34,32 @@
       label: "Manage categories",
       name: "categories",
       onClose: () => { manageCategoriesRedraw = null; },
-      build: (card, close) => {
+      build: (card) => {
         card.classList.add("manage-cat-card");
-        manageCatHead(card, close);
+        manageCatHead(card);
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
-        const helpBody = document.createElement("div");
-        helpBody.className = "help-body hidden";
-        helpBody.id = "manage-cat-help";
-        helpBody.setAttribute("role", "dialog");
-        helpBody.setAttribute("aria-label", "About managing categories");
-        for (const line of [
-          "Merge into folds one category into another: all its notes move across. Select several with Space to merge or delete them together.",
-          `Split moves some of a category's notes into a new one. Pick them yourself, or have groups suggested, by their tags or by ${aiNameNow()}, and review them first.`,
-          "Colour picks the dot a category wears on its notes, the graph and the timeline. Automatic goes back to a colour chosen from its name. Select several to colour them together.",
-          "Sort by name, by how many notes a category holds, or by the one used most recently. Empty shows the categories with no notes. Categories that look like one (Recipe and recipes) are offered as one merge above the list, and the count after a name shows its notes.",
-          "Delete asks where its notes should go. Nothing you write is ever deleted here, and every change can be undone.",
-          "To move particular notes, tick them in the list and choose Move to, or drag a note's category label onto another category in the sidebar.",
-          "Keys: arrows move, Space selects, Enter shows the notes, F2 renames, Delete deletes.",
-        ]) {
-          const p = document.createElement("p");
-          p.textContent = line;
-          helpBody.appendChild(p);
-        }
+        const helpBody = helpCard("manage-cat-help", "About managing categories", "Tidy your categories without losing any notes.", [
+          ["Merge", "Puts all of one category's notes into another."],
+          ["Split", "Moves some of its notes into a new one."],
+          ["Delete", "Asks where the notes should go first."],
+          ["Colour and icon", "Choose the mark it wears. Automatic picks one."],
+        ], "manage-categories#Change a category");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "manage-cat-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter categories";
         filter.setAttribute("aria-label", "Filter categories");
         //: A search field says so: a leading magnifier, and a clear that shows
         //: once there is something to clear (the owner: "the filter has no
         //: search icon").
         const search = document.createElement("span");
-        search.className = "manage-cat-search";
+        search.className = "search-field manage-cat-search";
         const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass manage-cat-search-icon";
+        glass.className = "ph ph-magnifying-glass search-field-icon";
         glass.setAttribute("aria-hidden", "true");
         const clear = smallButton("ph:x", "Clear the filter", () => {
           filter.value = "";
@@ -81,7 +69,7 @@
         clear.classList.add("manage-cat-clear", "hidden");
         clear.setAttribute("aria-label", "Clear the filter");
         search.append(glass, filter, clear);
-        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => createCategoryFromPanel());
+        const create = smallButton("ph:plus New category", "Make an empty category to move notes into", () => openCategoryLook([], listFilter.words(filter)));
         const state = {
           selected: new Set(),
           active: focusName,
@@ -91,13 +79,18 @@
           hideSuggest: false,
           tidy: tidy || { merges: [], empty: [] },
         };
+        state.allButton = smallButton("Select all", "Select every category shown", () => {
+          const all = manageShown(list), every = all.every((n) => state.selected.has(n));
+          all.forEach((n) => state.selected[every ? "delete" : "add"](n));
+          syncManageSelection(list, footer, state);
+        });
         tools.append(search, ...manageListControls({
           sortKey: "manage-categories-sort",
           state,
           rareLabel: "Empty",
           rareTitle: "Show only the categories with no notes",
           redraw,
-        }), create);
+        }), state.allButton, create);
         const suggest = document.createElement("div");
         suggest.className = "manage-suggest hidden";
         suggest.setAttribute("role", "region");
@@ -116,7 +109,7 @@
         footer.className = "manage-cat-footer hidden";
         footer.setAttribute("role", "region");
         footer.setAttribute("aria-label", "Selected categories");
-        card.append(sub, helpBody, tools, manageScroll(suggest, list), footer);
+        card.append(sub, helpBody, tools, manageScroll(suggest, list), (state.footer = footer));
         initHelpToggles(card);
         function redraw() {
           drawManageCategoryRows(list, footer, state);
@@ -134,7 +127,7 @@
             list.querySelector(".manage-cat-main")?.focus();
           }
         });
-        wireManageCategoryKeys(list, state, redraw);
+        wireManageCategoryKeys(list, state);
         redraw();
         //: After the sheet's own first-button focus, which would land on the '?'.
         const start = focusName ? list.querySelector(`[data-category="${CSS.escape(focusName)}"] > .manage-cat-main`) : null;
@@ -145,7 +138,7 @@
 
   //: The doc-ai head built into the sheet's own head: the '?' goes beside the
   //: title, and the Close moves into the icon group as a ghost icon.
-  function manageCatHead(card, close) {
+  function manageCatHead(card) {
     const head = card.querySelector(".sheet-head");
     if (!head) return;
     head.classList.add("dialog-head");
@@ -168,7 +161,6 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    void close;
   }
 
   function drawManageCategoryRows(list, footer, state) {
@@ -181,7 +173,7 @@
     const recent = state.sort === "recent" ? manageRecent((entry) => [entry.category || "Uncategorised"]) : null;
     const shown = manageSorted(
       [...categoryMeta.keys()].filter(
-        (name) => (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || countOf(name) === 0)
+        (name) => (name !== "Uncategorised" || countOf(name)) && (!state.filter || name.toLowerCase().includes(state.filter)) && (!state.rare || countOf(name) === 0)
       ),
       state.sort,
       countOf,
@@ -195,7 +187,9 @@
       none.setAttribute("role", "row");
       const cell = document.createElement("span");
       cell.setAttribute("role", "gridcell");
-      cell.textContent = state.filter ? "No category matches that." : state.rare ? "Every category holds a note." : "No categories yet.";
+      cell.textContent = loadCategories.failed
+        ? voiceLine("failed", "read your categories")
+        : state.filter ? "No category matches that." : state.rare ? "Every category holds a note." : "No categories yet.";
       none.appendChild(cell);
       list.appendChild(none);
     }
@@ -212,16 +206,12 @@
       main.className = "manage-cat-main";
       main.setAttribute("role", "gridcell");
       main.tabIndex = meta.name === current ? 0 : -1;
-      const dot = document.createElement("span");
-      dot.className = "manage-cat-dot";
-      paintCategoryDot(dot, meta.name);
-      dot.setAttribute("aria-hidden", "true");
       const name = document.createElement("span");
       name.className = "manage-cat-name";
       name.textContent = `${meta.name} `;
       name.title = meta.name;
       main.setAttribute("aria-label", `${meta.name}, ${nounCount(meta.count, "note")}`);
-      main.append(dot, name, manageCountButton(meta.count, () => showCategoryNotes(meta.name)));
+      main.append(categoryMark(meta.name), name, manageCountButton(meta.count, () => showCategoryNotes(meta.name)));
       li.appendChild(main);
       if (meta.name !== "Uncategorised") {
         const menu = kebabMenu(categoryMenuItems(meta, { inPanel: true }), `Actions for ${meta.name}`, { vertical: true });
@@ -247,7 +237,6 @@
       //: A click selects (with Ctrl or Shift it adds to the selection); a
       //: double click shows the category's notes.
       li.addEventListener("click", (event) => {
-        if (meta.name === "Uncategorised") return showCategoryNotes(meta.name);
         if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
           const only = state.selected.size === 1 && state.selected.has(meta.name);
           state.selected.clear();
@@ -255,13 +244,22 @@
         } else if (state.selected.has(meta.name)) state.selected.delete(meta.name);
         else state.selected.add(meta.name);
         state.active = meta.name;
-        drawManageCategoryRows(list, footer, state);
-        list.querySelector(`[data-category="${CSS.escape(meta.name)}"] > .manage-cat-main`)?.focus();
+        syncManageSelection(list, footer, state);
+        li.querySelector(":scope > .manage-cat-main")?.focus();
       });
       li.addEventListener("dblclick", () => showCategoryNotes(meta.name));
       list.appendChild(li);
     }
-    if (hadFocus) list.querySelector(`[data-category="${CSS.escape(hadFocus)}"] > .manage-cat-main`)?.focus();
+    //: A deleted row's focus goes to the row the list now offers, not to the page.
+    if (hadFocus) (list.querySelector(`[data-category="${CSS.escape(hadFocus)}"] > .manage-cat-main`) || list.querySelector(".manage-cat-main[tabindex='0']"))?.focus();
+    syncManageSelection(list, footer, state);
+  }
+
+  const manageShown = (list) => [...list.querySelectorAll(".manage-cat-row")].map((r) => r.dataset.category);
+  function syncManageSelection(list, footer, state) {
+    for (const r of list.querySelectorAll(".manage-cat-row")) r.setAttribute("aria-selected", String(state.selected.has(r.dataset.category)));
+    const shown = manageShown(list);
+    setLabel(state.allButton, shown.length && shown.every((n) => state.selected.has(n)) ? "Deselect all" : "Select all");
     drawManageCategoryFooter(footer, state, () => drawManageCategoryRows(list, footer, state));
   }
 
@@ -358,7 +356,7 @@
   //: The grid's keys, on the list so they survive every redraw. They act from
   //: a row's first cell, `.manage-cat-main`, the one stop of the grid; the ⋯
   //: cell keeps its own keys (its menu stops them) bar Left, which comes back.
-  function wireManageCategoryKeys(list, state, redraw) {
+  function wireManageCategoryKeys(list, state) {
     list.addEventListener("keydown", (event) => {
       if (!event.target.matches?.(".manage-cat-main")) return;
       const row = event.target.closest("[data-category]");
@@ -380,10 +378,9 @@
       else if (event.key === "End") move(rows.length - 1);
       else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
       else if (event.key === " ") {
-        if (meta && meta.name !== "Uncategorised") {
-          if (state.selected.has(meta.name)) state.selected.delete(meta.name);
-          else state.selected.add(meta.name);
-          redraw();
+        if (meta) {
+          state.selected[state.selected.has(meta.name) ? "delete" : "add"](meta.name);
+          syncManageSelection(list, state.footer, state);
         }
       } else if (event.key === "Enter") showCategoryNotes(row.dataset.category);
       else if (event.key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
@@ -398,12 +395,13 @@
   //: to them together.
   function drawManageCategoryFooter(footer, state, redraw) {
     footer.replaceChildren();
-    const names = [...state.selected].filter((name) => categoryMeta.has(name));
-    footer.classList.toggle("hidden", names.length === 0);
-    if (!names.length) return;
+    const picked = [...state.selected].filter((name) => categoryMeta.has(name));
+    const names = picked.filter((name) => name !== "Uncategorised");
+    footer.classList.toggle("hidden", picked.length === 0);
+    if (!picked.length) return;
     const label = document.createElement("span");
     label.className = "manage-cat-footer-label";
-    label.textContent = `${names.length} selected`;
+    label.textContent = `${picked.length} selected`;
     const clear = smallButton("Clear", "Clear the selection", () => { state.selected.clear(); redraw(); });
     const merge = smallButton("ph:arrows-merge Merge into…", "Move every note in the selected categories into one category", async () => {
       await mergeCategoriesFromPanel(names.map((name) => categoryMeta.get(name)));
@@ -418,10 +416,11 @@
       redraw();
     });
     const colour = smallButton("ph:palette Colour…", "Give the selected categories one colour", async () => {
-      await colourCategoriesFromPanel(names.map((name) => categoryMeta.get(name)).filter(Boolean));
+      await openCategoryLook(names.map((name) => categoryMeta.get(name)).filter(Boolean));
       redraw();
     });
-    footer.append(label, clear, remove, colour, merge);
+    footer.append(label, clear);
+    if (names.length) footer.append(remove, colour, merge);
   }
 
   //: **Several categories deleted with one question** (INBOX 504): where all
@@ -446,70 +445,43 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Deleted ${nounCount(done.length, "category", "categories")}. Their notes are in ${target.name}.`,
+      `Deleted ${nounCount(done.length, "category", "categories")}. Their notes are in ${target.name}.${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
-          if (result.moved_ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: result.moved_ids, category: result.name }) });
-          else await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.name }) });
+          await refileCategory(result, result.name);
         }
       },
       async () => {
         await loadCategories();
         for (const result of done) {
           const again = categoryMeta.get(result.name);
-          if (again) await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" });
+          if (again) result.queries = (await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" })).queries;
         }
+        await savedWords.read();
       }
     );
     await refreshAfterCategoryChange();
   }
 
-  //: **One colour for several categories** (INBOX 504): the swatch sheet once,
-  //: one Undo that gives each its own colour back.
-  function colourCategoriesFromPanel(metas) {
-    if (metas.length === 1) return pickCategoryColour(metas[0]);
-    const before = new Map(metas.map((meta) => [meta.name, categoryMeta.get(meta.name)?.colour || null]));
-    return new Promise((resolve) => {
-      openSheet({
-        label: `Colour for ${nounCount(metas.length, "category", "categories")}`,
-        sub: "Shown on their dots, labels, graph nodes and timeline. Automatic picks one from each name.",
-        name: "category-colour",
-        onClose: () => resolve(),
-        build: (card, close) => {
-          card.classList.add("swatch-card");
-          const preview = document.createElement("p");
-          preview.className = "swatch-preview";
-          preview.textContent = metas.map((meta) => meta.name).join(", ");
-          const show = (key) => preview.style.setProperty("--category-dot", key ? CATEGORY_PALETTE[key] || key : "var(--muted)");
-          const apply = async (pick) => {
-            for (const meta of metas) {
-              const fresh = categoryMeta.get(meta.name) || meta;
-              await apiJson(`/categories/${fresh.id}/colour`, { method: "PUT", body: JSON.stringify({ colour: pick(meta.name) }) });
-            }
-            await loadCategories();
-            manageCategoriesRedraw?.();
-          };
-          const picker = swatchPicker({
-            label: `Colour for ${nounCount(metas.length, "category", "categories")}`,
-            value: undefined,
-            onChange: show,
-            onChoose: async (key) => {
-              close();
-              try {
-                await apply(() => key);
-              } catch (error) {
-                toast(error.message, true);
-                return;
-              }
-              const message = `${metas.length} categories are now ${categoryColourName(key).toLowerCase()}.`;
-              offerUndo(message, message, () => apply((name) => before.get(name)), () => apply(() => key));
-            },
-          });
-          card.append(preview, picker);
-          requestAnimationFrame(() => picker.querySelector('[tabindex="0"]')?.focus());
-        },
-      });
-    });
+  //: What a merge or a delete moved, filed under `name` again: its notes, and its documents and files, which came
+  //: back unfiled. With nothing to move, the empty category itself.
+  async function refileCategory(result, name) {
+    const post = (path, body) => apiJson(path, { method: "POST", body: JSON.stringify(body) });
+    if (result.moved_ids.length) await post("/categories/move", { entry_ids: result.moved_ids, category: name });
+    const library = Object.entries(result.moved_library || {});
+    if (!result.moved_ids.length && !library.length && !categoryMeta.has(name)) await post("/categories", { name });
+    for (const [kind, ids] of library) await post("/library/meta/bulk", { kind, ids, category: name });
+    if (!result.queries) return;
+    result.queries = await post("/tags/queries/restore", result.queries); // the searches that name it, and back for a Redo
+    await savedWords.read();
+  }
+
+  //: " 2 saved searches follow.", and the page's own copy of them read again.
+  async function queriesFollow(results) {
+    await lazyScript("/js/saved-words.js");
+    const all = results.map((result) => result.queries).filter(Boolean);
+    if (all.length) await savedWords.read();
+    return savedWords.line({ saved: all.flatMap((q) => q.saved), documents: all.flatMap((q) => q.documents) });
   }
 
   //: Several categories folded into one, one undo for the lot. `target` given
@@ -531,16 +503,14 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".`,
+      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
-          if (result.moved_ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: result.moved_ids, category: result.from }) });
-          else await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.from }) });
+          await refileCategory(result, result.from);
         }
       },
       async () => {
-        const ids = done.flatMap((result) => result.moved_ids);
-        if (ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: target.name }) });
+        for (const result of done) await refileCategory(result, target.name);
       }
     );
     await refreshAfterCategoryChange();
@@ -548,31 +518,6 @@
 
   //: The one list of what can be done to a category: the panel's ⋯ and the
   //: sidebar row's ⋯ both draw from it.
-
-  async function createCategoryFromPanel() {
-    const name = await promptDialog("Name the new category", "", { confirmLabel: "Create" });
-    if (!name || !name.trim()) return;
-    try {
-      const made = await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
-      if (made.created) {
-        pushUndo(
-          `Made the category “${made.name}”`,
-          async () => {
-            await dropEmptyCategory(made.name);
-            await refreshAfterCategoryChange();
-          },
-          async () => {
-            await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: made.name }) });
-            await refreshAfterCategoryChange();
-          }
-        );
-      }
-      toast(made.created ? `Made "${made.name}".` : `"${made.name}" already exists.`);
-      await refreshAfterCategoryChange();
-    } catch (error) {
-      toast(error.message, true);
-    }
-  }
 
   //: A choice of category in a sheet of its own: every other category as a
   //: row, and optionally Uncategorised; answers the chosen meta or null.
@@ -595,7 +540,9 @@
           for (const meta of metas) {
             if (meta.name === exclude || excludeAll.includes(meta.name)) continue;
             if (meta.name === "Uncategorised" && !includeUncategorised) continue;
-            list.appendChild(sheetRow("ph ph-folder", `${meta.name} (${meta.count})`, () => { chosen = meta; close(); }));
+            const row = sheetRow("", `${meta.name} (${meta.count})`, () => { chosen = meta; close(); });
+            row.firstChild.replaceWith(categoryMark(meta.name));
+            list.appendChild(row);
           }
           if (!list.children.length) {
             const none = document.createElement("p");
@@ -615,11 +562,10 @@
     try {
       const result = await apiJson(`/categories/${meta.id}/merge`, { method: "POST", body: JSON.stringify({ into: target.id }) });
       if (activeCategory === meta.name) activeCategory = result.into;
-      const ids = result.moved_ids;
       offerCategoryUndo(
-        `Merged "${result.from}" into "${result.into}".`,
-        () => (ids.length ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: result.from }) }) : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.from }) })),
-        () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids.length ? ids : [0], category: result.into }) }).catch(() => null)
+        `Merged "${result.from}" into "${result.into}".${await queriesFollow([result])}`,
+        () => refileCategory(result, result.from),
+        () => refileCategory(result, result.into)
       );
       await refreshAfterCategoryChange();
     } catch (error) {
@@ -636,14 +582,14 @@
       const into = target.name === "Uncategorised" ? "" : `?into=${target.id}`;
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
-      const ids = result.moved_ids;
       offerCategoryUndo(
-        `Deleted "${result.name}". Its notes are in ${result.into || "Uncategorised"}.`,
-        () => (ids.length ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: result.name }) }) : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.name }) })),
+        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
+        () => refileCategory(result, result.name),
         async () => {
           await loadCategories();
           const again = categoryMeta.get(result.name);
-          if (again) await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" });
+          if (again) result.queries = (await apiJson(`/categories/${again.id}${into}`, { method: "DELETE" })).queries;
+          await savedWords.read();
         }
       );
       await refreshAfterCategoryChange();
@@ -780,7 +726,7 @@
   // reaches them through LAZY_ENTRY_POINTS (app.js).
 
   async function renameCategory(meta, currentName) {
-    const name = await promptDialog(`Rename "${currentName}"`, currentName, { confirmLabel: "Rename", required: true });
+    const name = await promptDialog(`Rename “${currentName}”`, currentName, { confirmLabel: "Rename", required: true });
     if (!name || name === currentName) return;
 
     // Renaming onto a category that already exists merges them, which is
@@ -789,7 +735,7 @@
     if (target) {
       const ok = await confirmDialog(
         `"${name}" already exists. Merge "${currentName}" into it?\n\n` +
-          `Its notes move across, nothing is deleted. "${name}" would then ` +
+          `Its notes, documents and files move across, nothing is deleted. "${name}" would then ` +
           `hold ${target.count + meta.count} notes.`,
         { confirmLabel: "Merge", danger: false }
       );
@@ -809,14 +755,14 @@
       const renameTo = async (from, to) => {
         await loadCategories();
         const row = categoryMeta.get(from);
-        if (row) await apiJson(`/categories/${row.id}`, { method: "PUT", body: JSON.stringify({ name: to }) });
+        if (row) result.queries = (await apiJson(`/categories/${row.id}`, { method: "PUT", body: JSON.stringify({ name: to }) })).queries;
+        await savedWords.read();
       };
+      const follow = await queriesFollow([result]);
       offerCategoryUndo(
-        result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`,
+        (result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`) + follow,
         () => (result.merged
-          ? (ids.length
-            ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: currentName }) })
-            : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: currentName }) }))
+          ? refileCategory(Object.assign(result, { moved_ids: ids }), currentName)
           : renameTo(name, currentName)),
         () => renameTo(currentName, name)
       );
@@ -865,7 +811,7 @@
         for (const name of names) {
           const meta = categoryMeta.get(name);
           const here = name === current;
-          const row = sheetRow(here ? "ph ph-check" : "ph ph-folder", `${name} (${meta?.count ?? 0})`, async () => {
+          const row = sheetRow(categoryMark(name), `${name} (${meta?.count ?? 0})`, async () => {
             close();
             if (!here) await moveNotesToCategory(noteIds, name);
             //: The redraw took the chip the sheet gave the focus back to.
@@ -877,8 +823,8 @@
         list.appendChild(
           sheetRow("ph ph-plus", "New category…", async () => {
             close();
-            const name = await promptDialog("Name the new category", "", { confirmLabel: "Move" });
-            if (name && name.trim()) await moveNotesToCategory(noteIds, name.trim());
+            const name = await openCategoryLook();
+            if (name) await moveNotesToCategory(noteIds, name);
           })
         );
         card.appendChild(list);
@@ -900,10 +846,15 @@
       const result = await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category }) });
       const previous = result.previous;
       if (previous.length) {
+        //: What the filer learned from a move out of a named category (L-general-611); Undo
+        //: takes the lesson back with the move.
+        const learned = result.learned || [];
+        const taught = learned.length ? ` Learned: ${learned[0].topic} goes to ${learned[0].category}.` : "";
         offerCategoryUndo(
-          `Moved ${nounCount(previous.length, "note")} to "${category}".`,
+          `Moved ${nounCount(previous.length, "note")} to "${category}".${taught}`,
           async () => {
             await restoreCategoryMoves(previous);
+            for (const row of learned) await apiJson(`/learned/corrections/${row.id}`, { method: "DELETE" });
             if (made) await dropEmptyCategory(category);
           },
           () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: previous.map((p) => p.id), category }) })
@@ -983,49 +934,6 @@
     return group;
   }
 
-  async function saveCategoryColour(meta, colour) {
-    await apiJson(`/categories/${meta.id}/colour`, { method: "PUT", body: JSON.stringify({ colour }) });
-    //: Carries the colour back, and `loadCategories` repaints every dot and
-    //: tells the map and the dashboard to redraw.
-    await loadCategories();
-    manageCategoriesRedraw?.();
-  }
-
-  function pickCategoryColour(meta) {
-    const before = categoryMeta.get(meta.name)?.colour || null;
-    openSheet({
-      label: `Colour for ${meta.name}`,
-      sub: "Shown on its dots, labels, graph nodes and timeline. Automatic picks one from its name.",
-      name: "category-colour",
-      build: (card, close) => {
-        card.classList.add("swatch-card");
-        const preview = document.createElement("p");
-        preview.className = "swatch-preview";
-        preview.textContent = meta.name;
-        const show = (key) => preview.style.setProperty("--category-dot", key ? CATEGORY_PALETTE[key] || key : categoryAutoDot(meta.name));
-        const picker = swatchPicker({
-          label: `Colour for ${meta.name}`,
-          value: before,
-          onChange: show,
-          onChoose: async (key) => {
-            close();
-            if (key === before) return;
-            try {
-              await saveCategoryColour(meta, key);
-            } catch (error) {
-              toast(error.message, true);
-              return;
-            }
-            const message = `${meta.name} is now ${categoryColourName(key).toLowerCase()}.`;
-            offerUndo(message, message, () => saveCategoryColour(meta, before), () => saveCategoryColour(meta, key));
-          },
-        });
-        card.append(preview, picker);
-        requestAnimationFrame(() => picker.querySelector('[tabindex="0"]')?.focus());
-      },
-    });
-  }
-
   // ---- from notes-list.js (search-boot-1005): offerCategoryUndo ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
@@ -1041,8 +949,8 @@
 
   // Moved from notes-list.js (boot gzip): every caller is in this file.
   //: After any change: the notes, the sidebar, and the open panel, redrawn.
-  async function refreshAfterCategoryChange() {
-    await loadEntries();
+  async function refreshAfterCategoryChange({ notes = true } = {}) {
+    if (notes) await loadEntries();
     await loadCategories();
     manageCategoriesRedraw?.();
   }
@@ -1107,7 +1015,7 @@
     ul.querySelector(".category-empty-toggle")?.remove();
     const empty = [...ul.children].filter((li) => !li.classList.contains("category-drafts-row")
       && li.querySelector(".category-actions") && li.querySelector(".count")?.textContent === "0"
-      && li.getAttribute("aria-current") !== "true");
+      && li.getAttribute("aria-current") !== "true" && !foldSide.made.has(li.dataset.category));
     const show = prefs.bool("sidebarShowEmpty", false);
     for (const li of empty) {
       li.classList.add("category-empty");
@@ -1143,11 +1051,26 @@
     ul.appendChild(row);
   }
 
-  function foldSide() {
+  //: The categories made since the page was opened: shown while empty, or there is nothing to drag a note on to (L-general-4619).
+  foldSide.made = new Set();
+  //: `foldSide("tags")` is the Tags row pressed, before this bundle came or after.
+  function foldSide(pressed) {
+    if (pressed === "tags") return sidebarTags();
+    //: Once a drawing: the bundle's arrival and the drawing that asked for it both call, and a second pass gave Tags
+    //: two carets, a Right key that undid itself, and took "Show 3 empty" away.
+    const drawn = $("category-list").firstElementChild;
+    if (!drawn || drawn.dataset.folded) return;
+    drawn.dataset.folded = "1";
     sidebarFoldsWire();
+    sidebarTags.nest();
     sidebarEmptyRows();
+    //: Where the ways of looking (All, Drafts, Tags) end and the notebook's own categories begin.
+    $("category-list").querySelector("li:has(.category-row-dot)")?.classList.add("category-first");
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { categoryColourName, chooseNoteCategory, deleteCategoryFromPanel, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, pickCategoryColour, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
+  //: What the look sheet (category-look.js, same bundle) needs of this panel.
+  Object.assign(openManageCategories, { refreshAfterCategoryChange });
+  swatchPicker.colourName = categoryColourName;
+  Object.assign(window, { chooseNoteCategory, deleteCategoryFromPanel, dropEmptyCategory, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
 })();

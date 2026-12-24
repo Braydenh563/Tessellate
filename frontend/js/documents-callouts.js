@@ -191,7 +191,8 @@
     const bar = docBlockBarEl();
     docBlockBarFor = block;
     bar.replaceChildren();
-    const isCallout = block.classList.contains("callout");
+    const frozen = Boolean(currentDoc?.archived_at || currentDoc?.binned); //: read-only: Copy alone
+    const isCallout = !frozen && block.classList.contains("callout");
     const head = isCallout && typeof mdCalloutHead === "function"
       ? mdCalloutHead(span.lines[span.first].replace(/^\s*>\s?/, ""))
       : null;
@@ -210,11 +211,11 @@
       kind.classList.add("doc-block-kind", `doc-block-kind-${head.kind}`);
       bar.appendChild(kind);
     }
-    bar.appendChild(smallButton("ph:pencil-simple", "Edit this block", () => docBlockEdit(span)));
+    if (!frozen) bar.appendChild(smallButton("ph:pencil-simple", "Edit this block", () => docBlockEdit(span)));
     bar.appendChild(smallButton("ph:copy", "Copy this block's markdown", (event) => {
       copyToClipboard(span.lines.slice(span.first, span.last + 1).join("\n"), event.currentTarget);
     }));
-    bar.appendChild(smallButton("ph:trash", "Delete this block", () => docBlockDelete(span)));
+    if (!frozen) bar.appendChild(smallButton("ph:trash", "Delete this block", () => docBlockDelete(span)));
     bar.classList.remove("hidden");
     //: **In the gutter, never on the text** (the owner, 2026-11-11: "that popup edit copy and delete
     //: stuff kinda covers the content in the top corner of that row"). The bar used to be centred on
@@ -225,7 +226,11 @@
     const host = $("doc-preview").getBoundingClientRect();
     const width = bar.offsetWidth;
     const left = Math.min(rect.right + 4, host.right - width - 2);
-    const top = Math.min(Math.max(host.top + 2, rect.top), Math.max(host.top + 2, host.bottom - bar.offsetHeight - 2));
+    //: It stops above the back-to-top button, which floats in the same corner (the owner, 2026-12-22: "in read mode on
+    //: documents, sometimes these buttons can clash").
+    const up = document.querySelector("#scroll-top.visible")?.getBoundingClientRect();
+    const floor = up && up.left < left + width + 8 && up.top < host.bottom ? up.top - 6 : host.bottom;
+    const top = Math.min(Math.max(host.top + 2, rect.top), Math.max(host.top + 2, floor - bar.offsetHeight - 2));
     docPlaceFixed(bar, Math.max(host.left, left), top);
   }
 
@@ -447,7 +452,8 @@
       insert.type = "button";
       insert.dataset.md = "insert";
       insert.dataset.mdExtra = "1";
-      insert.title = "Insert a block, image, link, table, diagram, emoji or equation (or press /)";
+      insert.title = "Insert a block (or press /)";
+      insert.setAttribute("aria-description", "Insert a block, image, link, table, diagram, emoji or equation (or press /)");
       setLabel(insert, "ph:plus Insert");
       bar.appendChild(insert);
     }

@@ -15,6 +15,7 @@ import bisect
 import itertools
 import re
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: About how many words a note may run before it is said by its gist.
 BRIEF_WORDS = 25
@@ -25,7 +26,8 @@ _SPACED_DASH = lazy_compile(r"\s[-\u2013\u2014]\s")
 #: An aside between two spaced dashes ("services, including servers, over").
 _ASIDE = lazy_compile(r"\s[-\u2013\u2014]\s[^-\u2013\u2014]*?\s[-\u2013\u2014]\s")
 #: One space, no loop: `brief` folds spaces before it splits, and CodeQL reads a `\s+` here as polynomial (PR 216).
-_SENTENCE_END = lazy_compile(r"(?<=[.!?]) (?=[A-Z0-9\"“(])")
+#: The cheap look at the next character comes first: a run of 50,000 stops is not each asked whether it is "Dr.".
+_SENTENCE_END = lazy_compile(r"(?= [A-Z0-9\"“(])" + SENTENCE_END + " ")
 _KEPT_RUN = lazy_compile(r"[^ ,;:]+")
 _CLAUSE_BREAK = lazy_compile(r",\s+(?=(?:and|but|so|because|which|then|while)\b)|;\s+|,\s+")
 #: Words a clause may not end on (cut after one, it dangles).
@@ -111,3 +113,23 @@ def matching(sentences: list, stems: set[str], holds, chosen: list = ()) -> list
     #: "Too dense again." is followed by what to do about it: a short match takes the sentence after it.
     after = [sentences[sentences.index(s) + 1] for s in hits if len(s.words) <= SHORT_MATCH and sentences.index(s) + 1 < len(sentences)]
     return sorted({id(s): s for s in [*found, *after]}.values(), key=lambda s: s.order)
+
+
+#: At most this many sentences quoted for a model, and this many from one note.
+#: Twice an answer's: the model writes the answer, so it is handed the
+#: material for one with room to choose, not the composer's choice alone.
+BRIEF_POINTS = 12
+BRIEF_PER_NOTE = 4
+#: A quoted sentence costs about this many characters of the notes' share of the window.
+BRIEF_SENTENCE_CHARS = 250
+BRIEF_POINTS_MAX = 48
+
+
+def brief_limits(notes_chars: int | None) -> tuple[int, int]:
+    """`(points, per note)` for a model whose window leaves `notes_chars` for the
+    notes: a long note is not cut to four sentences when the window holds forty
+    (L-chat-814). No window known: the fixed 12 and 4."""
+    if not notes_chars:
+        return BRIEF_POINTS, BRIEF_PER_NOTE
+    points = min(BRIEF_POINTS_MAX, max(BRIEF_POINTS, notes_chars // BRIEF_SENTENCE_CHARS))
+    return points, max(BRIEF_PER_NOTE, points // 3)

@@ -13,14 +13,13 @@
   const CAPTURE_FILE_LIMIT = 8;
 
   //: The attach button in the foot, the hidden picker, the strip of thumbnails and the row of
-  //: chips under the words. `pick`: the bar's picture button took the click that fetched this
-  //: file, so the picker opens now (the click's permission to open it is still live).
-  function mountCaptureStage(pick = false) {
+  //: chips under the words. The bar's attach button has its own picker (notes-list-view.js `captureBarPick`).
+  function mountCaptureStage() {
     const card = captureCard.root;
     if (!card.dataset.stage) {
       card.dataset.stage = "1";
-      const attach = captureCardButton("ghost small icon-only", "Add pictures or files", "ph-paperclip", "picture");
-      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose pictures or files for this note", "data-cc": "file" });
+      const attach = captureCardButton("ghost small icon-only", "Attach files", "ph-paperclip", "picture");
+      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose files to attach to this note", "data-cc": "file" });
       card.querySelector(".capture-card-modes").after(attach, file);
       const thumbs = captureCardEl("div", "capture-card-thumbs", { "data-cc": "thumbs", hidden: "" });
       const chips = captureCardEl("div", "chat-attachments capture-card-chips hidden", { "data-cc": "chips", role: "group", "aria-label": "Files for this note" });
@@ -49,8 +48,8 @@
         event.preventDefault();
         addCaptureFiles(files);
       });
+      if (!captureCard.discardOnClose) ensureModule("heldFiles").then((ok) => ok && heldFilesKeep.back("card", (rows) => addCaptureFiles(rows.map((row) => row.file))));
     }
-    if (pick) captureCardField("file").click();
   }
 
   //: A file the chat picker would take: any picture, or a suffix on the one list.
@@ -76,6 +75,15 @@
     captureCardStatus(left ? `Added what fits: a note takes ${CAPTURE_PICTURE_LIMIT} pictures and ${CAPTURE_FILE_LIMIT} files, of the kinds the chat takes.` : "", Boolean(left));
   }
 
+  //: A private space was left: what was staged there waits there (held-files.js).
+  document.addEventListener("files-away", ({ detail }) => {
+    if (detail.slot !== "card") return;
+    for (const picture of captureCard.pictures) if (detail.goes(picture)) URL.revokeObjectURL(picture.preview);
+    captureCard.pictures = captureCard.pictures.filter((picture) => !detail.goes(picture));
+    captureCard.files = captureCard.files.filter((file) => !detail.goes({ file }));
+    renderCaptureStage();
+  });
+
   function renderCaptureStage() {
     const thumbs = captureCardField("thumbs");
     const chips = captureCardField("chips");
@@ -84,6 +92,11 @@
     thumbs.hidden = !captureCard.pictures.length;
     chips.replaceChildren(...captureCard.files.map(captureFileChip));
     chips.classList.toggle("hidden", !captureCard.files.length);
+    //: Through a reload too (held-files.js), but not on the desk, whose Close discards them.
+    if (!captureCard.discardOnClose) {
+      heldFilesKeep("card", [...captureCard.pictures, ...captureCard.files.map((file) => ({ file }))]);
+      captureCard.keepDraft();
+    }
     captureCard.settle();
   }
 
@@ -122,22 +135,12 @@
     if (captureCard.root?.dataset.stage) renderCaptureStage();
   }
 
-  //: The editor's own path: each picture goes to /media/upload and the note
-  //: refers to it as markdown. One already sent (a retry after a failure) is not
-  //: sent twice. Returns the markdown lines, one picture a paragraph.
+  //: The editor's own path (capture-upload.js), sealed as it lands when the note is to be private, and named by the
+  //: note as markdown. Returns the lines, one picture a paragraph.
   async function uploadCapturePictures() {
-    const lines = [];
-    for (const picture of captureCard.pictures) {
-      if (!picture.uploaded) {
-        const form = new FormData();
-        form.append("file", picture.file, picture.file.name);
-        const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
-        if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
-        picture.uploaded = sent.url;
-      }
-      lines.push(`![${picture.alt}](${picture.uploaded})`);
-    }
-    return lines.join("\n\n");
+    await ensureModule("captureUpload");
+    await commitCaptureImages.send(captureCard.pictures, captureCard.lockAsk().private ?? Boolean(prefsCache?.new_notes_private));
+    return captureCard.pictures.map((picture) => `![${picture.alt}](${picture.uploaded})`).join("\n\n");
   }
 
   //: The note's own attachment path (`POST /entries/{id}/files`). A file that went is no longer

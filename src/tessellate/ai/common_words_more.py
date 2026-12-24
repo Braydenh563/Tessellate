@@ -74,7 +74,7 @@ cheer cheering cheers chevron chevrons children chime chin chinese chips chmod c
 chords chore chose chosen chr chrome chromium chunk chunked chunks ciphertext circ circled circles circular citation
 citations cite cited cites citing cjk cjs claimed claiming claims clamp clamped clamping clamps clarifying clarity
 clash clashes classes classifier classify classmethod claude clause clauses cleaned cleaner cleaning cleanly cleans
-cleanup clearable clearance cleared clearer clearest clearing clearly clears clearurls cli clickable clicked clicking
+catchup checkin cleanup dropoff signoff signup sitdown standup tidyup washup writeup clearable clearance cleared clearer clearest clearing clearly clears clearurls cli clickable clicked clicking
 clicks clients climbing climbs clipboard clipped clipper clipping clips cloak clocks clockwise clone cloned clones
 cloning closed closely closer closers closes closest closing closure closures clothes clover clown cls clue clump
 cluster clustered clustering clusters clutter cmd coach coalesce coalesced coalesces coarse coarser coat codebase

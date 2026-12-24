@@ -32,6 +32,13 @@ def _css(name: str) -> str:
     return (CSS_DIR / name).read_text(encoding="utf-8")
 
 
+
+def _fit_text() -> str:
+    """The fit and the helpers it measures and decides with (`noteMetaFit.measure`, `.decide`, L-general-1114)."""
+    cards = _read("note-cards.js") + _read("note-cards-late.js")
+    body = cards[cards.index("noteMetaFit.key = ") :]
+    return body[: body.index("\n}\n", body.index("function fitNoteMetas("))]
+
 def test_the_line_never_wraps():
     css = "\n".join(_css(n) for n in ("01-forms-settings.css", "05-sidebars-themes.css", "07-whiteboard-misc.css"))
     rules = re.findall(r"\n\.entry-meta\.note-meta \{([^}]*)\}", css)
@@ -43,11 +50,12 @@ def test_the_line_never_wraps():
 
 
 def test_what_does_not_fit_folds_into_one_more_chip():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     assert "const noteMetaFit = new ResizeObserver(" in cards
     assert "noteMetaFit.observe(meta);" in cards
     assert "meta.appendChild(noteMetaMore(entry));" in cards
-    fit = cards[cards.index("function fitNoteMetas("):cards.index("async function showNoteInGraph(")]
+    fit = cards[cards.index("function fitNoteMetas("):]
+    fit = fit[: fit.index("\n}\n")]
     # Reset, read and fold in three passes over every line, so a long list
     # costs two layouts rather than one per card.
     assert fit.count("for (const") >= 3 and 'classList.add("is-measuring")' in fit
@@ -66,13 +74,13 @@ def test_what_does_not_fit_folds_into_one_more_chip():
 
 
 def test_the_time_is_the_lines_last_fact_everywhere():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     block = cards[cards.index('date.className = "entry-date";'):]
     assert "meta.appendChild(date);" in block[:2000]
     # The imported file's chip goes before it, not after (since L-general-13
     # one provenance chip carries the file, the page, the document section
     # and the recording).
-    assert "meta.insertBefore(provenance, date);" in cards
+    assert "meta.insertBefore(provenance, before);" in cards and "sourceProvenanceChip(entry, meta, date);" in cards
     # One auto margin on the phone's line (the time's), not two: two split the
     # room and moved the time on every card.
     phone = sheets(*FORMER_10)
@@ -100,14 +108,15 @@ def test_the_time_and_the_menu_wrap_together_on_every_pointer():
 
 
 def test_the_low_score_sits_with_the_category():
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
-    assert "categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip)" in cards
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
+    #: The score is gone (the owner, 2026-12-22, L-general-3201); the doubt that took its place sits there.
+    assert "categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip)" in cards
 
 
 def test_the_match_reason_folds_last_like_the_low_score():
     # INBOX 728: an icon-only "70% similar" beside a worded one read as two
     # different facts, so the reason chip gives up its words after the rest.
-    cards = (_read("note-cards.js") + _read("entry-card.js"))
+    cards = (_read("note-cards.js") + _read("note-cards-late.js") + _read("entry-card.js"))
     # The Atlas tag offer joined the last group (a gallery card folded it to
     # a lone icon, tagoffer sweep), so the match is read as a prefix.
     assert 'text.parentElement.matches(".review, .result-reason-chip' in cards
@@ -117,7 +126,7 @@ def test_the_match_reason_folds_last_like_the_low_score():
 def test_the_atlas_tag_offer_keeps_its_words_longest():
     # INBOX 292: the offer is an action named by its words; on a 398px gallery
     # card it folded to a 24px sparkle while "Untagged" kept its words.
-    cards = _read("note-cards.js")
+    cards = _read("note-cards.js") + _read("note-cards-late.js")
     assert '.review, .result-reason-chip, .untagged-ai")' in cards
 
 
@@ -126,12 +135,14 @@ def test_the_facts_line_of_a_card_with_links_can_shrink():
     saw no overflow to fold, and a suggested tag's buttons sat 43px past the viewport
     (fonts-a, system font, 1440: errors.js 'off-screen: .suggested-tag-take')."""
     css = sheets("07-whiteboard-misc.css")
-    rule = re.search(
-        r":has\(> \.entry-links\) > \.entry-meta \{(.*?)\n\}", css, re.S
-    )
-    assert rule, "the card-with-links meta rule moved"
-    flex = re.search(r"^\s*flex:\s*(\d+) (\d+) auto;", rule.group(1), re.M)
-    assert flex and flex.group(2) == "1", flex and flex.group(0)
+    # The intent held, the means moved (L-general-1300): the card with links is a column again, so the line is no longer a
+    # flex item that must shrink along a row. It takes the card's width (no flex basis of its own) and every part of the
+    # card has `min-width: 0`, so the line is never wider than the card and `fitNoteMetas` sees the overflow to fold.
+    part = re.search(r"#entry-list:not\(\.is-rows\) > li:not\(\.list-window-sentinel\) > \* \{(.*?)\}", css, re.S)
+    assert part and re.search(r"^\s*min-width:\s*0;", part.group(1), re.M), "the card's parts can shrink to its width"
+    meta = re.search(r"li:not\(\.list-window-sentinel, :has\(textarea\)\) > \.entry-meta \{(.*?)\}", css, re.S)
+    assert meta, "the card-with-links meta rule moved"
+    assert "flex:" not in meta.group(1), "the line takes the card's width"
 
 
 def test_the_edited_suffix_goes_before_any_fact_loses_its_words():
@@ -140,9 +151,7 @@ def test_the_edited_suffix_goes_before_any_fact_loses_its_words():
     # icon while " · edited", which the time's title also says, kept its place.
     # The suffix goes first on any width, as the phone rule already had it
     # (UX-13), and a line that hid it is refitted when it widens.
-    cards = _read("note-cards.js")
-    body = cards[cards.index("function fitNoteMetas(") :]
-    body = body[: body.index("\n}\n")]
+    body = _fit_text()
     assert ':scope > .entry-date > .entry-edited[hidden]' in body, "a hidden suffix brings the line back to a refit"
     first_fold = body.index("for (let i = line.folds.length - 1")
     assert body.index("line.edited") < first_fold, "the suffix is counted before any tag folds"
@@ -153,8 +162,22 @@ def test_the_category_folds_to_its_dot_before_the_atlas_offer_loses_its_words():
     """L-ui-modernisation-454: on a 273px card (tagoffer scenario, Connections rail off) the offer was a 24px
     icon beside a 104px "Uncategorised"; the category now folds after the other facts and before the last ones
     (offer 24 to 105px, category 104 to 24px), and keeps its own aria-label."""
-    cards = _read("note-cards.js")
-    body = cards[cards.index("function fitNoteMetas(") :]
-    body = body[: body.index("\n}\n")]
+    body = _fit_text()
     assert "words.splice(lastAt < 0 ? words.length : lastAt, 0," in body and ":scope > .chip.category > .ph-text" in body
     assert '!el.matches(".category[aria-label]")' in body, "the category keeps its richer name"
+
+
+def test_a_refit_replays_the_kept_widths_without_measuring_again():
+    """L-general-1114: a view switch refitted 22 to 41 fitted lines by showing every tag again and measuring, a forced
+    style and layout of the list (327 to 425 ms over 6 switches at 4x). Chips do not wrap, so a line's widths are kept
+    and a new width is one read; kept only while the window, fonts, the root's look, the list's view and the line's own
+    words (not its "+N", which the fit rewrites) are the same."""
+    body = _fit_text()
+    fit = body[body.index("function fitNoteMetas(") :]
+    assert fit.index("replays.push(") < fit.index('meta.classList.add("is-measuring")'), "a kept line is decided before any reset"
+    # the kept-fit check moved into noteMetaFit.keptFor (complexity ratchet); it still compares the line's words
+    assert "noteMetaFit.keptFor(meta, more, key)" in fit and "noteMetaFit.key()" in fit
+    assert "noteMetaFit.text(meta, more)" in body[body.index("noteMetaFit.keptFor = ") :]
+    key = body[body.index("noteMetaFit.key = ") : body.index("noteMetaFit.text = ")]
+    assert "innerWidth" in key and "document.fonts" in key and "root.attributes" in key
+    assert "el === more" in body[body.index("noteMetaFit.text = ") :], "the +N the fit writes is not part of the words"

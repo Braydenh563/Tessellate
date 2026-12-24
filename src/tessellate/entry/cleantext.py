@@ -42,6 +42,29 @@ def clean_name(text: str | None) -> str:
     return re.sub(r"\s+", " ", strip_invisible(text)).strip()
 
 
+#: A broken bar where "&" belongs (L803); manager mends stored names the same way.
+_BROKEN_BAR = "\u00a6"
+
+#: A category's name is a label, not a sentence (L-general-601): the cap every
+#: writer shares, so a model's or an import's long line never lands in a list.
+CATEGORY_NAME_MAX = 40
+
+_TAG = re.compile(r"<[^<>]*>")
+
+
+def clean_category_name(name: str | None) -> str | None:
+    """The one rule for a category name from any writer (L-general-601): markup
+    and control characters gone, spacing collapsed, clipped to
+    `CATEGORY_NAME_MAX`. None when nothing real is left, and for any casing of
+    "Uncategorised", which is the absence of a category, never a name."""
+    text = _TAG.sub(" ", str(name or "").replace(_BROKEN_BAR, "&"))
+    text = "".join(ch for ch in text if ch not in "<>" and (ch.isspace() or unicodedata.category(ch) != "Cc"))
+    text = clean_name(text)[:CATEGORY_NAME_MAX].strip()
+    if not text or name_key(text) in {"uncategorised", "uncategorized"}:
+        return None
+    return text
+
+
 def name_key(text: str | None) -> str:
     """What two names are compared by: the same name whatever its case,
     spacing, or invisible characters (a joiner included)."""

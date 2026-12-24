@@ -13,6 +13,8 @@ render; the bar width is measured in the CHANGELOG line."""
 
 from __future__ import annotations
 
+import re
+
 from datetime import datetime
 
 import pytest
@@ -96,10 +98,10 @@ def test_the_dashboard_has_an_opt_in_goals_widget():
 
     js = "".join((Path("frontend/js") / f).read_text() for f in ("dashboard.js", "dashboard-cards.js", "navigation.js"))
     assert 'goals: { title: "ph:target Goals"' in js
-    assert '"backups", "goals"]' in js  # DASH_OPT_IN
+    assert re.search(r'DASH_OPT_IN = \[[^\]]*"goals"', js)
     body = js[js.index("DASH_WIDGETS.goals.render = async function renderGoalsWidget"):][:1800]
     assert "/goals?kind=goal&state=open" in body and "of ${total} done" in body and 'run: "goals"' in body
-    assert 'action === "goals"' in js
+    assert 'goals: () => showNotesSection("goals"' in js
 
 
 def test_the_guide_says_what_the_composer_and_widget_read():

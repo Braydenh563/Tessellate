@@ -16,9 +16,11 @@ from tessellate.repo import relation_types
 from tessellate.ai import toolrank, toolwords
 from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, CORE_TOOLS, ONLINE_TOOLS, TOOL_GROUPS, WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_read import CHARS_PER_TOKEN
+from tessellate.ai.tools.plain_words import PLAIN_WORDS
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools.tool_focus import focus_detail
 from tessellate.ai.tools.tool_write import link_type_description
+from tessellate.core.sentence_end import SENTENCE_END
 
 def ollama_tools(allowed: list[str] | None = None, session: Session | None = None) -> list[dict]:
     """The registry in the shape Ollama's /api/chat 'tools' field wants,
@@ -95,7 +97,8 @@ def with_relation_types(offered: list[dict], session: Session) -> list[dict]:
 # prompt, the retrieved notes, the history and the answer, and tool RESULTS,
 # which is what makes a generous share a false economy: schemas the model never
 # calls cost the same as ones it does.
-TOOL_SCHEMA_WINDOW_SHARE = 0.25
+#: 0.27, was 0.25, with `context.TOOL_SCHEMA_SHARE`: the toolbox grew to 33,123 chars, over a 32k model's 32,768.
+TOOL_SCHEMA_WINDOW_SHARE = 0.27
 
 #: Below this much room for schemas, the model is a small one (roughly: a 3B
 #: on a 4k window) and the tools below come off the list.
@@ -130,10 +133,8 @@ COMPACT_DESCRIPTION_CHARS = 150
 #: most of it ("limit", integer), so what is left is the unit or the range.
 COMPACT_PARAM_CHARS = 60
 
-#: A sentence end followed by whitespace. Cutting on this rather than on a
-#: character count keeps the trimmed description a sentence rather than a
-#: fragment that stops mid-clause.
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s")
+#: A sentence end followed by whitespace: cut here, not at a character count, a trimmed description stays a sentence.
+_SENTENCE_END = re.compile(SENTENCE_END + r"\s")
 
 
 def _first_sentence(text: str, cap: int) -> str:
@@ -201,13 +202,7 @@ def compact_schemas(offered: list[dict]) -> list[dict]:
     return out
 
 
-#: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
-#: names the tool, so a small model must be handed it (owner, 2026-10-17).
-_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
-
-
-def asks_for_plan(question: str) -> bool:
-    return bool(_PLAN_MODE_CUE.search(question or ""))
+asks_for_plan = toolwords.asks_for_plan  # plan mode's own sentence names the tool (owner, 2026-10-17)
 
 
 def keep_first_for(question: str) -> list[str] | None:
@@ -218,8 +213,13 @@ def keep_first_for(question: str) -> list[str] | None:
     seconds and answered that it had no way to look (owner, 2026-10-12)."""
     if toolwords.asks_web(question) and tool_enabled("web_search"):
         return ["web_search", "read_url", *CORE_TOOLS]
-    if asks_for_plan(question):
-        return ["make_plan", *CORE_TOOLS]
+    if move := toolwords.named_move(question):
+        return list(dict.fromkeys([move, *CORE_TOOLS]))
+    #: "show me where X is on screen" is answered by `find_on_screen` or not at all: last of 27, a tight budget cut it (L-chat-990).
+    from tessellate.ai import act_registry
+
+    if act_registry.cued_tool(question) == "find_on_screen":
+        return ["find_on_screen", *CORE_TOOLS]
     return None
 
 
@@ -322,7 +322,8 @@ def tool_catalog() -> list[dict]:
     return [
         {
             "name": spec.name,
-            "description": spec.description,
+            "title": spec.name.replace("_", " ").capitalize().replace(" url", " URL"),
+            "description": PLAIN_WORDS.get(spec.name) or spec.description,
             "destructive": spec.destructive or spec.name in CHANGE_TOOLS,
             "enabled": tool_enabled(spec.name),
             "online": spec.name in ONLINE_TOOLS,

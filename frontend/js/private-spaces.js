@@ -121,10 +121,11 @@
   async function setPrivate(space, on) {
     let body = { private: on };
     if (on) {
-      const counts = await apiJson(`/spaces/${encodeURIComponent(space.id)}/counts`).catch(() => ({}));
-      const n = (counts.notes || 0) + (counts.documents || 0);
+      const counts = await apiJson(`/spaces/${encodeURIComponent(space.id)}/counts`).catch(() => null);
+      const n = (counts?.notes || 0) + (counts?.documents || 0);
+      const what = !counts ? "Everything in it is" : n === 1 ? "The 1 item in it is" : `The ${n} items in it are`;
       const ok = await confirmDialog(
-        `Make ${space.name} private?\n\n${n === 1 ? "The 1 item" : `The ${n} items`} in it ${n === 1 ? "is" : "are"} sealed with your vault password, and stay out of search, the graph, Atlas and exports while it is locked.`,
+        `Make ${space.name} private?\n\n${what} sealed with your vault password, and stay out of search, the graph, Atlas and exports while it is locked.`,
         { confirmLabel: "Make it private", danger: false }
       );
       if (!ok) return false;
@@ -138,6 +139,7 @@
     if (answer.status === 423 && (await unlock())) answer = await send();
     if (!answer.ok) throw new Error((await answer.json().catch(() => ({})))?.detail?.detail || "Couldn't change that space.");
     toast(on ? `${space.name} is private now.` : `${space.name} is an ordinary space now.`);
+    if (on) offerFreshBackup();
     return true;
   }
 
@@ -153,7 +155,10 @@
     try {
       const now = { name, icon: $("space-edit-icon").value };
       await apiJson(`/spaces/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(now) });
-      pushRequestUndo(`Renamed the space to “${name}”`, `/spaces/${encodeURIComponent(id)}`, "PUT", { name: was.name, icon: was.icon }, now, loadSpaces);
+      await lazyScript("/js/saved-words.js");
+      if (name !== was.name) await savedWords.read(); // a saved `space:` followed the new name
+      const drawn = () => Promise.all([loadSpaces(), savedWords.read()]);
+      pushRequestUndo(`Renamed the space to “${name}”`, `/spaces/${encodeURIComponent(id)}`, "PUT", { name: was.name, icon: was.icon }, now, drawn);
       if (wantPrivate !== was.isPrivate) {
         if (!(await setPrivate({ id, name }, wantPrivate))) return ($("space-edit-private").checked = was.isPrivate);
         reread();
@@ -198,26 +203,16 @@
       mark.setAttribute("aria-hidden", "true");
       help.appendChild(mark);
       head.querySelector(".dialog-head-actions").before(help);
-      const body = document.createElement("div");
-      body.className = "help-body hidden";
-      body.id = `${prefix}-help`;
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "What a private space does");
-      for (const line of HELP) {
-        const p = document.createElement("p");
-        p.textContent = line;
-        body.appendChild(p);
-      }
+      const body = helpCard(`${prefix}-help`, "What a private space does", "Keeps everything in this space locked with your password.", [
+        ["Locked", "Notes, documents and boards. Search and Atlas cannot see them."],
+        ["Open it", "With your password, or your PIN on this computer."],
+        ["Locks again", "By itself after a while, and when you close the app."],
+      ], "private-spaces");
       head.after(body);
       initHelpToggles(head);
     }
     if (prefix === "space-create") $("space-create-private").checked = false;
   }
-
-  const HELP = [
-    "Everything in a private space is sealed with your vault password, as a private note is: notes, documents and boards. It stays out of search, the graph, the timeline, exports and Atlas until you unlock it, and it locks again after the idle minutes in Settings, Account & security, and when the window closes.",
-    "Your password opens every private space, and on this computer your PIN or Windows Hello does too. Moving a note out asks whether it stays private.",
-  ];
 
   function edit(id) {
     const { name, icon, is_private: isPrivate } = spacesCache.find((space) => space.id === id);
@@ -233,7 +228,7 @@
     //: Built on first open, not shipped in index.html (the boot element cap).
     if (!$("space-edit-export")) {
       $("space-edit-dialog").querySelector(".space-dialog-actions").insertAdjacentHTML("afterbegin",
-        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
+        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space as a zip" aria-description="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
     }
     $("space-edit-export").onclick = () => exportSpace(id);
     spaceIconChoice($("space-edit-icon-picker"), $("space-edit-icon"));
@@ -245,7 +240,13 @@
   //: another space (L-world-class-22); the one way a space leaves, from the
   //: space menu's row and Edit space alike (L-world-class-923). A locked private space asks to unlock first.
   async function exportSpace(id) {
-    const send = () => api(`/spaces/${encodeURIComponent(id)}/export`, { silent: true });
+    await ensureModule("skills");
+    //: A locked space has nothing to count: unlock before asking about its private notes.
+    const peek = await api(`/export/private?kind=folder&space=${encodeURIComponent(id)}`, { silent: true });
+    if (peek.status === 423 && !(await unlock())) return;
+    const asked = await askPrivateExport([], "folder", id);
+    if (!asked) return;
+    const send = () => api(`/spaces/${encodeURIComponent(id)}/export?leave_private=${asked.leave}`, { silent: true });
     let got = await send();
     if (got.status === 423 && (await unlock())) got = await send();
     if (!got.ok) {
@@ -253,7 +254,7 @@
       return;
     }
     const name = spacesCache.find((space) => space.id === id)?.name || "space";
-    await saveFile(`tessellate-${name.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
+    await saveFile(`tessellate-${name.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
   }
 
   //: Always on close: the window going away locks them, whatever the idle clock says.

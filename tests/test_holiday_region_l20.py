@@ -113,3 +113,14 @@ def test_settings_offers_the_choice_with_its_help():
     assert "/timeline/holidays/regions?locale=" in js and 'setPreference("holiday_region"' in js
     assert '{ key: "holiday_region", id: "pref-holiday-region" }' in frontend_text("settings-rows.js")
     assert "State or region" in help_more_text()
+
+
+def test_the_regions_route_is_empty_not_a_500_without_the_holidays_package(client, monkeypatch):
+    """L-ui-modernisation-503: a missing data package answers an empty, labelled list."""
+
+    def _missing(country):
+        raise ImportError("holidays")
+
+    monkeypatch.setattr(recognise_holidays, "holiday_regions", _missing)
+    res = client.get("/timeline/holidays/regions", params={"locale": "en-AU"})
+    assert res.status_code == 200 and res.json()["regions"] == [] and res.json()["unavailable"] is True

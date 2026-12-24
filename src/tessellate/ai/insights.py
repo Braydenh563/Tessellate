@@ -46,6 +46,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from tessellate.ai import composer_tables, recognise
+from tessellate.core.calendar_words import MONTHS, day_said, localised_days
 
 #: The thresholds each rule fires on (decision 32): below them, silence.
 MIN_NOTES = 3
@@ -57,7 +58,6 @@ LOAD_FACTOR = 2.0
 LOAD_MIN = 4
 TIME_OF_DAY_MIN = 3
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 #: Words that say a subject is something done for its own sake: a session, a
 #: round, practice, a game. With one of them, a recurring subject "may be a
 #: hobby forming"; without, it "keeps coming up".
@@ -78,12 +78,6 @@ class Insight:
     note_ids: list[int] = field(default_factory=list)
     #: The slot values, typed (count, date, quoted), for the lint and the eval.
     slots: dict = field(default_factory=dict)
-
-
-def _day(day: date, today: date) -> str:
-    if day.year == today.year:
-        return f"{day.day} {_MONTHS[day.month - 1]}"
-    return f"{day.day} {_MONTHS[day.month - 1]} {day.year}"
 
 
 def _count_word(n: int) -> str:
@@ -189,7 +183,7 @@ def recurrence(subject: str, notes: list[dict], today: date) -> Insight | None:
     slots = {
         "subject": subject,
         "count": len(dated),
-        "since": _day(dated[0][0], today),
+        "since": day_said(dated[0][0], today),
         "after": f", {_count_word(after)} of them after work" if after >= TIME_OF_DAY_MIN else "",
         "hedge": composer_tables.INSIGHT_HEDGES["hobby" if leisure else "recurs"],
     }
@@ -218,17 +212,19 @@ def streak(subject: str, notes: list[dict], today: date) -> Insight | None:
     return Insight("streak", _fill("streak", slots), ids, slots)
 
 
-#: The subject just before a plan's words: a pronoun for someone else, or a
-#: name ("Daniel wants to ...").
-_OTHERS_PLAN = re.compile(r"(?:\b(?:[Hh]e|[Ss]he|[Tt]hey|[Ww]e)|\b(?!I\b)[A-Z][a-z]+)\s+$")
+#: What may stand before a plan's words when the writer is its subject and left unsaid ("Still need to call mum", "- [ ] want to ...").
+_UNSAID = re.compile(r"^\W*(?:\[[ x]\]\s*)?(?:(?:still|also|really|just|then|maybe|probably|definitely|now|next|first|so|but|and|or|today|tomorrow)\b\W*)*$", re.I)
+_WRITER = re.compile(r"(?:^|\W)I(?:['\u2019](?:m|ve|d|ll))?(?:\s+\w+){0,2}\s*$")
 
 
 def _own_plan(note: dict, fact) -> bool:  # noqa: ANN001
     """A plan the writer stated. "He wants to try the crag" is another
-    person's, said as the writer's ("this plan: wants to try ...", INBOX 1301 D5)."""
+    person's (INBOX 1301 D5), and "every paragraph has to earn its place" is a rule, no plan (audit 1222 b1)."""
     if fact.kind != "plan" or fact.mode != "asserted":
         return False
-    return not _OTHERS_PLAN.search(str(note.get("content") or "")[: fact.start])
+    before = str(note.get("content") or "")[: fact.start]
+    clause = re.split(r"[.!?:;,\n]|\s(?:and|but|so)\s", before)[-1]
+    return bool(_UNSAID.match(clause) or _WRITER.search(clause))
 
 
 def _followed_up(notes: list[dict], note: dict, written: date, words: list[str]) -> bool:
@@ -261,7 +257,7 @@ def drift(notes: list[dict], today: date) -> list[Insight]:
                 continue
             if _followed_up(notes, note, written, words):
                 continue
-            slots = {"plan": fact.text, "since": _day(written, today)}
+            slots = {"plan": fact.text, "since": day_said(written, today)}
             out.append(Insight("drift", _fill("drift", slots), [note["id"]], slots))
     return out
 
@@ -285,7 +281,7 @@ def contrast(notes: list[dict], today: date) -> list[Insight]:
             if later_day <= first_day or later.attrs.get("polarity") == first.attrs.get("polarity"):
                 continue
             if target & set(re.findall(r"[a-z]{4,}", later.attrs["object"].lower())):
-                slots = {"first": _day(first_day, today), "before": first.text, "last": _day(later_day, today), "after_said": later.text}
+                slots = {"first": day_said(first_day, today), "before": first.text, "last": day_said(later_day, today), "after_said": later.text}
                 out.append(Insight("contrast", _fill("contrast", slots), [first_note["id"], later_note["id"]], slots))
                 break
     return out
@@ -301,7 +297,7 @@ def load(notes: list[dict], today: date) -> Insight | None:
     if most < LOAD_MIN or most < LOAD_FACTOR * usual:
         return None
     monday = date.fromisocalendar(year, week, 1)
-    slots = {"week": _day(monday, today), "count": most, "usual": int(usual) if float(usual).is_integer() else round(usual, 1)}
+    slots = {"week": day_said(monday, today), "count": most, "usual": int(usual) if float(usual).is_integer() else round(usual, 1)}
     ids = [n["id"] for n in notes if (d := _written(n)) and _week(d) == (year, week)]
     return Insight("load", _fill("load", slots), ids, slots)
 
@@ -435,7 +431,7 @@ def confirmed_line(said: str, on: date) -> str:
     """The person's own word, with its source, as a person says it (INBOX
     1483, the owner: "(confirmed by you, 11 October)" read as a record):
     "Golf is a hobby of yours, as you told me on 10 October."."""
-    return f"{said.rstrip('.')}, as you told me on {on.day} {_MONTHS[on.month - 1]}."
+    return f"{said.rstrip('.')}, as you told me on {localised_days(f'{on.day} {MONTHS[on.month - 1]}')}."
 
 
 #: A line confirmed before INBOX 1483, stored as it was said then.
@@ -526,6 +522,15 @@ def confirm(session, body: dict, today: date) -> dict:  # noqa: ANN001
     insight = _from_payload(body)
     if not insight.note_ids or not insight.rule:
         raise ValueError("That insight names no notes, so there is nothing to confirm.")
+    #: A note that is gone (never was, or in the bin) cannot back a fact: the fact's row and its audit row
+    #: point at the note, so a dead id used to fail the foreign key as a 500 with the session half written.
+    from sqlalchemy import select
+
+    from tessellate.core.database import Entry
+
+    alive = set(session.scalars(select(Entry.id).where(Entry.id.in_(insight.note_ids), Entry.is_deleted.is_(False))))
+    if not set(insight.note_ids) <= alive:
+        raise ValueError("One of the notes behind that insight is gone, so it cannot be confirmed. Refresh and look again.")
     the_key = key(insight)
     #: A second Confirm on a pattern already confirmed is that fact, not a
     #: copy of it (two identical rows in What it learned, the review of B9).

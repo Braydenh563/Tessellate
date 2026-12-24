@@ -13,28 +13,27 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import OrderedDict
 from collections.abc import Iterator
 from datetime import datetime
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import acts, composer_dialogue, task_acts
-from tessellate.ai import composer_frame, composer_read, reading
+from tessellate.ai import composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api.chat_ranking import STATS_BY
 from tessellate.entry import manager
-from tessellate.api import chat_extra, chat_items, chat_recent, chat_related
+from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
+from tessellate.api.chat_cited import _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn
+from tessellate.core import clock, deps, private_turn, question_seal, run_chat, text_memo
 from tessellate.core.config import user_now
-from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
+from tessellate.core.database import AskTurn
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import visible_notes
 from tessellate.core.logbuffer import safe_value
 
@@ -54,7 +53,6 @@ from tessellate.core.logbuffer import safe_value
 # already-empty path, where being slightly less clever costs nothing and
 # another model round trip would just buy a second wait for a second
 # disappointment. Workspace scoping comes from `WorkspaceMixin`, as everywhere.
-_RELATED_LIMIT = 4
 
 
 #: A note's kind, not what it is about ("Idea: build a bird feeder").
@@ -78,13 +76,13 @@ def _save_ask_turn(
     chat_pool_repo.add_ask_turn(
         session,
         AskTurn(
-            question=question,
+            question=question_seal.seal(session, question, question_seal.TURN_HIDDEN),  # sealed whenever a vault exists (L-general-637)
             answer=answer,
             #: A note's id, or "kind:source:id" for a document, recording or other item (`chat_items.ref`).
             raw_result_ids=json.dumps([chat_items.ref(r) for r in prepared["raw_results"]]),
             search_mode=prepared["search_mode"],
-            when_phrase=prepared["when_phrase"],
-            match_info=json.dumps(prepared["match_info"]),
+            when_phrase=question_seal.seal(session, prepared["when_phrase"], ""),  # the question's own words (L-general-3094)
+            match_info=question_seal.seal(session, json.dumps(prepared["match_info"]), "{}"),
             connected_ids=json.dumps(prepared["connected_ids"]),
             #: The citations as they were written, so the history panel can
             #: redraw the numbered markers and the "grounded in" chips rather
@@ -95,83 +93,6 @@ def _save_ask_turn(
         ),
     )
     session.commit()
-
-
-def _related_elsewhere(session: Session, question: str) -> list[dict]:
-    """Documents, saved chats and reminders matching a question no note answered."""
-    words = re.findall(r"[\w']{3,}", (question or "").lower())[:6]
-    if not words:
-        return []
-    found: list[dict] = []
-
-    def _add(rows, kind: str, label_of, id_of, text_of=None) -> None:
-        for row in rows:
-            if len(found) >= _RELATED_LIMIT:
-                return
-            said = f"{label_of(row)} {text_of(row) if text_of else ''}".lower()
-            word = next((w for w in words if w in said), words[0])
-            #: Why it is here (L-chat-494): the word of the question it holds.
-            found.append({"kind": kind, "id": id_of(row), "label": label_of(row), "reason": f"Mentions “{word}”"})
-
-    # One query per kind, not one per (kind, word).
-    #
-    # This used to loop the six words and run three queries inside the loop,
-    # so a question with six usable words cost eighteen round trips, each of
-    # them an `ILIKE '%word%'` whose leading wildcard no index can serve: a
-    # full scan of `documents.content` and `conversations.messages`, the two
-    # widest text columns in the schema. Measured on a notebook of 2,000
-    # documents, 2,000 saved chats and 2,000 reminders, 400 words of body
-    # each: 139.8 ms median, on the path every chat answer takes when no note
-    # answered the question. Folding the words into one OR per kind does the
-    # same three scans once instead of six times.
-    #
-    # What changes: a document matching only the sixth word can now outrank
-    # one matching the first, because the order is `updated_at` across the
-    # whole match set rather than word by word. That is the better order for
-    # this panel anyway (it says "related elsewhere", not "related to your
-    # first noun"), and the kinds still fill in the same order, documents,
-    # then chats, then reminders, so a question whose matches are all
-    # documents still gets four documents.
-    def _any_word(*columns):
-        return or_(
-            *(
-                col.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)
-                for col in columns
-                for word in words
-            )
-        )
-
-    _add(
-        documents_repo.mentioning_any(session, words, _RELATED_LIMIT),
-        "document",
-        lambda d: d.title or "Untitled",
-        lambda d: d.id,
-        lambda d: d.content or "",
-    )
-    _add(
-        chat_pool_repo.chats_matching(session, _any_word(Conversation.title, Conversation.messages), _RELATED_LIMIT),
-        "chat",
-        lambda c: c.title or "Untitled chat",
-        lambda c: c.id,
-        lambda c: c.messages if isinstance(c.messages, str) else "",
-    )
-    _add(
-        reminder_repo.matching(session, _any_word, _RELATED_LIMIT),
-        "reminder",
-        lambda r: r.text,
-        lambda r: r.id,
-    )
-    # De-duplicated on (kind, id): one word matching a document's title and
-    # another matching its body would otherwise list it twice.
-    seen: set[tuple[str, int]] = set()
-    unique: list[dict] = []
-    for item in found:
-        key = (item["kind"], item["id"])
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(item)
-    return unique[:_RELATED_LIMIT]
 
 
 #: Under an answer composed from the notes because the model stopped mid-turn.
@@ -185,18 +106,14 @@ MODEL_UNBACKED_NOTE = "The model's answer said things your notes do not, so this
 #: "why is the chat so slow" is a how-to too: the Guide answers it (Performance mode).
 #: "Can I use ChatGPT with this" is a how-to as much as "how do I" (audit
 #: 1028 E32): the Models help answers it, not the "what I do" line.
-_HOW_TO = re.compile(r"^\s*(?:how (?:do|can|would|should) i|how to|where (?:is|are|do i find|can i find)|why (?:is|does)|(?:can|could|does|will) (?:i|it|this|you) (?:use|connect|work with|run|support))\b", re.I)
+_HOW_TO = re.compile(r"^\s*(?:how (?:do|can|would|should) i|how to|do i (?:need|have to (?:have|use|install)) (?:a |an |the )?(?:model|ai|llm)|where (?:is|are|do i find|can i find)|why (?:is|does)|(?:can|could|does|will) (?:i|it|this|you) (?:use|connect|work with|run|support))\b", re.I)
 
-
-#: A counted answer's facts drawn as a bar of counts (decision 59, step 2):
-#: the stats kinds whose facts are a count per name, and what a bar names.
-_STATS_BY = {"tags": "tag", "categories": "category", "subjects": "tag"}
 
 
 def _stats_chart(stats: dict) -> dict | None:
     from tessellate.ai import realise
 
-    by = _STATS_BY.get(str(stats.get("kind") or ""))
+    by = STATS_BY.get(str(stats.get("kind") or ""))
     rows = [{"name": str(f.get("label")), "notes": int(f.get("count") or 0)} for f in stats.get("facts") or [] if isinstance(f, dict) and "count" in f]
     if by is None or realise.form_of(rows) != "chart":
         return None
@@ -341,7 +258,7 @@ def _asks_capability(req: _StreamRequest, prepared: dict) -> bool:
     return prepared["intent"] == intent.ABOUT_APP and capability.asks(req.question or "")
 
 
-def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str) -> str:
+def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, speaker: str = "") -> str:
     try:
         web = bool(deps.get_config().get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # an unreadable preference is off
@@ -352,7 +269,7 @@ def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str) ->
     except Exception:  # noqa: BLE001  # an unreadable notebook keeps the sample line
         subject = ""
     return capability.answer(req.question, prefs={"web_search_enabled": web}, model_running=ollama_running,
-                             voice=voice, recent=recent, seed=seed, subject=subject)
+                             voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
 
 
 def _app_answers(req: _StreamRequest, ollama_running: bool) -> bool:
@@ -382,14 +299,17 @@ def _in_notes(session: Session):  # noqa: ANN202
     return holds
 
 
-def _reply_seed(req: _StreamRequest) -> tuple[list[str], str]:
+def _reply_seed(req: _StreamRequest, *, hourly: bool = False) -> tuple[list[str], str]:
     """The last replies in this conversation, oldest first, and its seed: the
     chat's salt, the day and the Ask again count, so a new chat on a new day
-    opens differently and a replayed one says the same."""
+    opens differently and a replayed one says the same. A hello's seed
+    (`hourly`) also holds the hour, so "hi" at 9 and at 3 differ (L-chat-774);
+    only a hello's, so an answer's wording stays the day's."""
     history = req.history or []
     recent = [str(turn.get("answer") or "") for turn in history[-phrasing.RECENT :]]
     salt = composer.Dialogue.from_history(history).salt
-    return recent, f"{salt}:{clock.today().isoformat()}:{req.body.attempt}"
+    hour = f"T{clock.wall().hour}" if hourly else ""
+    return recent, f"{salt}:{clock.today().isoformat()}{hour}:{req.body.attempt}"
 
 
 def _sees(req: _StreamRequest, kind: str | None, seed: str) -> str:
@@ -418,10 +338,11 @@ def _jokebook_reply(req: _StreamRequest, seed: str) -> str:
 
 
 def _ping_offer(req: _StreamRequest, prepared: dict) -> list[dict]:
-    """A ping that says "test" offers its notes as a chip (INBOX 1485)."""
-    subject = composer_social.ping_subject(req.question) if composer_smalltalk.social_kind(req.question, prepared["intent"]) == "test" else ""
-    if not subject or not chat_extra.mentioning(req.session, subject):
+    """A ping offers the likely next asks as chips, its own word's notes first when any say it (INBOX 1485)."""
+    if composer_smalltalk.social_kind(req.question, prepared["intent"]) != "test":
         return []
+    subject = composer_social.ping_subject(req.question)
+    subject = subject if subject and chat_extra.mentioning(req.session, subject) else ""
     return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": composer_social.ping_asks(subject)}}]
 
 
@@ -464,17 +385,6 @@ def _newest_titles(session: Session, count: int = 4) -> list[str]:
         if title and title not in titles:
             titles.append(title)
     return titles[:count]
-
-
-def _closing_name(content: str) -> str:
-    """What a next-step line and the Open chip call a note: its heading, a
-    whole short first line, or, for a title-less note, the one name every
-    surface gives it (`composer_frame.clipped_words`, R3-15; never its date,
-    INBOX 1441)."""
-    if not composer_frame.title_line(content):
-        return composer_frame.clipped_words({"content": content})
-    name, _ = composer_read._title(content)
-    return realise.cut_title(name.strip(), 60) if name.strip() else ""
 
 
 #: The stats kinds that ask about the notebook as a whole, which carry the
@@ -710,10 +620,7 @@ def _chart_line(req: _StreamRequest) -> str:
 #: "tell me more" reads the rows the answer before it wrote instead of
 #: answering up to three earlier questions again over the same notes (second
 #: eye F8: four reads of every note on a "more" turn).
-_ROWS_KEPT: OrderedDict[tuple, list] = OrderedDict()
-
-
-_ROWS_LIMIT = 24
+_ROWS_KEPT = text_memo.Rows(24)
 
 
 def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
@@ -723,9 +630,7 @@ def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
 def _remember_rows(question: str, current: list, today, result: dict) -> None:  # noqa: ANN001
     if private_turn.active():
         return  # a private question is not kept, not even in memory
-    _ROWS_KEPT[_rows_key(question, current, today)] = list(result.get("grounding") or [])
-    while len(_ROWS_KEPT) > _ROWS_LIMIT:
-        _ROWS_KEPT.popitem(last=False)
+    _ROWS_KEPT.put(_rows_key(question, current, today), list(result.get("grounding") or []))
 
 
 def _asked_before(req: _StreamRequest) -> list[str]:
@@ -750,7 +655,8 @@ def _row_source(by_id: dict, row: dict) -> str:
 def _open_note_answer(req: _StreamRequest, follow, current: list, today):  # noqa: ANN001, ANN202
     """The open note's own answer to "what's left", "when is it due", "who is
     involved" (`ai/composer_open.py`): short, and different for every note."""
-    opened = req.body.open_note_id
+    #: One note attached by hand is what "it" means, as an open one is (L-chat-982).
+    opened = req.body.open_note_id or (req.body.note_ids[0] if len(req.body.note_ids or []) == 1 else None)
     #: The notes that record the open one's items ride beside it (F15): the
     #: open note is the one bound, whatever else the context holds.
     bound = set(req.body.note_ids or [])
@@ -834,96 +740,11 @@ def _chat_topic(history: list[dict]) -> str:
 def _awareness(req: _StreamRequest) -> composer_aware.Awareness:
     screen = req.body.screen
     return composer_aware.build(
-        tab=screen.tab if screen else None,
+        tab=screen.tab if screen else None, space=chat_recent.space_name(req.session),
         open_title=_open_title(req.session, req.body) if (screen or req.body.open_note_id) else "",
         actions=screen.actions if screen else None,
         topic=_chat_topic(req.history),
     )
-
-
-def _cited_ids(result: dict) -> list[tuple[str, int]]:
-    """(kind, id) of what an answer drew on, in the order it cited them: a
-    document's id is another table's, and reading it as a note's named an
-    unrelated note in the closing line (INBOX 1357)."""
-    ids: list[tuple[str, int]] = []
-    for row in result.get("grounding") or []:
-        #: A recording, file or other item is no note: its id would name the note that shares it (L-chat-666).
-        if row.get("kind") not in (None, "note", "board", "map", "document"):
-            continue
-        try:
-            key = ("document" if row.get("kind") == "document" else "entry", int(row.get("note_id")))
-        except (TypeError, ValueError):
-            continue
-        if key not in ids:
-            ids.append(key)
-    return ids
-
-
-def _cited_titles(session: Session, result: dict) -> list[str]:
-    """The titles of the notes an answer drew on, in the order it cited them."""
-
-    titles: list[str] = []
-    for kind, nid in _cited_ids(result)[:3]:
-        if kind == "document":
-            doc_title = documents_repo.title_of(session, nid)
-            title = realise.cut_title(doc_title.strip(), 60) if doc_title is not None else ""
-        else:
-            content = visible_notes.content_of(session, nid)
-            title = _closing_name(content) if content is not None else ""
-        if title:
-            titles.append(title)
-    return titles
-
-
-def _cited_bodies(session: Session, result: dict) -> list[tuple[str, str]]:
-    """(title, text) of the notes an answer drew on, for Detailed's supporting sentences."""
-
-    out: list[tuple[str, str]] = []
-    for kind, nid in _cited_ids(result)[:3]:
-        content = visible_notes.content_of(session, nid) if kind != "document" else None
-        if content is not None and (title := _closing_name(content)):
-            out.append((title, content))
-    return out
-
-
-def _name_documents(session: Session, rows: list[dict]) -> None:
-    """A document row a digest quoted names its document, as the composer's own
-    rows do, so the page can draw it as a source card (INBOX 1466)."""
-    for row in rows:
-        if row.get("kind") == "document" and not row.get("title"):
-            doc_title = documents_repo.title_of(session, row.get("note_id"))
-            row["title"] = (doc_title or "Untitled") if doc_title is not None else ""
-
-
-def _linked_unless_walk(req, result) -> list:
-    """The related row, except under a walk along a traced path (it names only
-    the path's notes) or a date or count list (L-chat-494)."""
-    if req.body.path_steps is not None or chat_related.no_panel(result):
-        return []
-    return _linked_notes(req.session, result)
-
-
-def _linked_notes(session: Session, result: dict) -> list[dict]:
-    """The notes linked to the ones an answer cited, not cited themselves (INBOX
-    1466), each with why it is there (L-chat-494): the related row under a
-    composed answer, which a model's answer has no use for."""
-    cited = {nid for kind, nid in _cited_ids(result) if kind == "entry"}
-    name = lambda nid: _closing_name(visible_notes.content_of(session, nid) or "") or "Untitled note"  # noqa: E731
-    return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
-
-
-_CHECKLIST = re.compile(r"^\s*[-*+] \[[ xX]\]", re.M)
-
-
-def _first_cited_has_list(session: Session, result: dict) -> bool:
-    """Whether the first note an answer cited keeps a checklist: "What is left
-    in it" is a question only such a note answers (audit 1031 C47)."""
-
-    for kind, nid in _cited_ids(result)[:1]:
-        if kind != "document":
-            content = visible_notes.content_of(session, nid)
-            return bool(content is not None and _CHECKLIST.search(content))
-    return False
 
 
 def _search_footer(prepared: dict, result: dict) -> str:
@@ -975,9 +796,7 @@ def _run_title(req) -> str:  # noqa: ANN001
     paste left on the question is not part of it."""
     if private_turn.active():
         return "Private chat"
-    asked = " ".join(str(getattr(req.body, "question", "") or "").split()).strip("\\'\" ")
-    if len(asked) > 60:
-        asked = asked[:59] + "…"
+    asked = run_chat.quoted(getattr(req.body, "question", ""))
     if req.skill:
         name = str(req.skill.get("name") or req.skill.get("title") or "a skill")
         return f"Running {name}" + (f": '{asked}'" if asked else "")
@@ -996,7 +815,7 @@ def _slash_chart(session: Session, name: str) -> dict | None:
         pairs = slash_more.tag_counts(session).most_common(15)
     else:
         return None
-    by = _STATS_BY[name]
+    by = STATS_BY[name]
     rows = [{"name": str(label), "notes": int(n)} for label, n in pairs]
     return realise.chart(f"Notes per {by}", by, rows) if realise.form_of(rows) == "chart" else None
 
@@ -1005,7 +824,8 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     """A turn the app answers itself, whole: the status, a meta line marking it
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
-    meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True)
+    events = chat_pool_linked.named_events(req.session, events)
+    meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True, raw_results=chat_pool_linked.listed_by(req.session, events))
     events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]
 

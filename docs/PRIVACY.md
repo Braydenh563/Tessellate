@@ -42,19 +42,24 @@ remote address.
 ## What touches the network
 
 "Local" has to be precise, because it is the whole promise.
-Five things do touch the network, each started by you or a one-off on first
-use, and none of them is your notes:
+Six things do touch the network, each started by you or a one-off on first use.
+None of them sends your notes anywhere, except sync, which copies them to your
+own other computer:
 
 | What | When | What goes out |
 | --- | --- | --- |
-| Model downloads | You press Download in Settings, Models | The model name, to Ollama's registry, or to Hugging Face for an `hf.co` name. Ollama does the fetching |
-| The search model | Only after a yes: the app asks once, the first time search by meaning is needed (Download or No thanks), and Settings, Search and index holds the switch | The `fastembed` package from PyPI and the ONNX build of `BAAI/bge-small-en-v1.5` from Hugging Face. Until you say yes, search uses keywords and nothing is fetched. `TESSELLATE_NO_AUTO_INSTALL` stops it for good, and an Ollama embedding model avoids it |
-| Optional packages and SearXNG | You press Install in Settings, Packages or on a feature's install notice, or Start SearXNG in Settings, Web search | pip downloads from PyPI (among them the Live captions engine `pywhispercpp` and the speaker labels engine `sherpa-onnx`). Pinned files, each checked against a sha256: Run Python files (Pyodide) and the speaker models from GitHub; Tool calling without Ollama (needle) and the Live captions model (`ggml-tiny.en-q5_1.bin`) from Hugging Face; LanguageTool from languagetool.org; the French, German and Spanish spelling packs and the translator from the npm registry, and the translation model from Mozilla's storage. `TESSELLATE_EXTRAS_MIRROR` fetches those files from your own mirror instead. SearXNG's source from GitHub |
-| Web search | Only while Settings, Web search is on, which also covers the reader view and page clipping | Your search words, or the address of the page you open. Never your notes |
+| Model downloads | You press Download in Settings, Models, or download or pull an embedding model in Settings, Search and index. A voice note model: the first time you dictate with a size that is not on this computer yet | The model name, to Ollama's registry, or to Hugging Face for an `hf.co` name. Ollama does the fetching of chat models. A Hugging Face token you saved goes to Hugging Face with its downloads. Voice note models come from Hugging Face |
+| The search model | Never in the installed app or the Docker image, which carry it. In a copy run from source, only after a yes: it asks once, the first time search by meaning is needed (Download or No thanks), and Settings, Search and index holds the switch | The `fastembed` package from PyPI and the ONNX build of `BAAI/bge-small-en-v1.5` from Hugging Face. Until you say yes, search uses keywords and nothing is fetched. `TESSELLATE_NO_AUTO_INSTALL` stops it for good, and an Ollama embedding model avoids it |
+| Optional packages and SearXNG | You press Install in Settings, Packages or on a feature's install notice, or Start SearXNG in Settings, Web search. A newer version of a model that came with the app: you press Check for a newer version in its row's menu; refused while the Offline lock is on | pip downloads from PyPI (among them the Live captions engine `pywhispercpp` and the speaker labels engine `sherpa-onnx`). Pinned files, each checked against a sha256: Run Python files (Pyodide) and the speaker models from GitHub; Tool calling without Ollama (needle) and the Live captions model (`ggml-tiny.en-q5_1.bin`) from Hugging Face; LanguageTool from languagetool.org; the French, German and Spanish spelling packs, Python lint (Ruff) and the translator from the npm registry, and the translation model from Mozilla's storage; the Natural voice and the extra picture-reading languages from Hugging Face. `TESSELLATE_EXTRAS_MIRROR` fetches those files from your own mirror instead. SearXNG's source from GitHub. The version check asks GitHub for this project's list of model versions, with no data about you; if you then press Download, the model comes from Hugging Face or GitHub and is checked against a sha256 |
+| Web search and link previews | Only while Settings, Web search is on, which also covers the reader view and page clipping. A link preview: you press Get preview on a link card; a link in private words asks first | Your search words, or the address of the page you open. Never your notes. A preview asks for that page and keeps its title and picture in Bookmarks |
 | The update check | Only if you turn on Settings, About, Updates, Check GitHub for a newer version, or press Check for updates | A request to GitHub's releases API, with no data about you. The first start asks once whether to check automatically (in the terminal for `start.sh`, in the app otherwise), and until you answer nothing about updating touches the network, a launcher copy's pull included |
+| Exchange rates, sync and outside programs | You press Update rates in Settings, Search and index, or confirm it in Chat. You pair another computer in Settings, Import & export, and press Sync now. You add a program in Settings, Tools it can use, and tick its tools; every use asks first | Rates: a request to ecb.europa.eu for the European Central Bank's daily list, with nothing about you. Sync: your notebook, over HTTPS to the address you typed, on your own network, private notes encrypted (sync through a folder only writes files). Outside programs: what the card shows, to a program on this computer, which may connect out on its own |
 
-Your notes, your questions and everything the AI writes about them stay on your
-machine in every case. The AI provider is a separate matter, covered above.
+Apart from sync, your notes, your questions and everything the AI writes about
+them stay on your machine. The AI provider is a separate matter, covered above.
+
+**Settings, Privacy, Offline lock** refuses every connection past this computer
+and your own network, whatever the other switches say.
 
 An optional package, once installed, works on this computer: LanguageTool and
 the Live captions engine each run as a local program that listens on
@@ -77,7 +82,10 @@ connections, which this record cannot see. Their addresses are shown instead.
 
 Off until you turn it on in **Settings, Web search**. When it is on:
 
-- only your search words leave the computer, never your notes;
+- only your search words leave the computer, never your notes: when the model
+  wants to search with words that come from a note and not from you, or to open
+  an address you did not type and no search found, a card asks first and shows
+  everything that would be sent;
 - requests send an ordinary browser User-Agent rather than one naming this app,
   keep no cookies between searches, send no `Referer`, and set DNT and
   Sec-GPC;
@@ -127,6 +135,11 @@ password needs at least eight characters, and one that is still easy to guess
 A password set before this keeps working. If you keep private notes, use a
 passphrase.
 
+No chat, tool or outside app reads a private note, a private document, or a file or picture a
+private note holds. Attach one or ask about it and the app says so itself; nothing is sent to a model. The
+one exception is a chat you open inside a private space while it is unlocked: it reads that space, and is
+sealed with it.
+
 Making a note private also:
 
 - replaces any saved Ask answer or chat reply that cited it, or repeats a run of
@@ -149,7 +162,8 @@ notebook. Then:
   start;
 - the network side is **HTTPS on its own port**, 8443 beside the usual 8000
   (`TESSELLATE_LAN_PORT` overrides it). This computer keeps plain http on its own
-  port;
+  port. **Also allow plain http on this network** is off by default; on, anyone
+  on the same network can read your password and sign-in cookies;
 - the certificate is made on this computer the first time the switch is on, with
   no network involved, and kept in your data folder, readable by you only. It is
   self-signed, so a device warns the first time it opens the address. Compare
@@ -261,12 +275,14 @@ locked the old encryption key.
 **Without it.** The same reset as this command, which you can also run in a
 terminal:
 
-```
+```bash
 python -m tessellate --reset-password
 ```
 
-The terminal command asks you to confirm (type RESET). The lock screen asks for RESET and a six-digit code Tessellate prints in its own terminal. Either way it clears the password so you can set a
-new one. What happens to your notes:
+The terminal command asks you to confirm (type RESET). The lock screen asks for
+RESET and a six-digit code, which Tessellate prints in its own terminal, or
+saves to `reset-code.txt` in your data folder when there is none. Either way it
+clears the password so you can set a new one. What happens to your notes:
 
 - **Ordinary notes are not encrypted** by your password. Notes, documents,
   boards, files and settings are plain rows in SQLite and are kept.

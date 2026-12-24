@@ -1,4 +1,4 @@
-// library-contents-more.js: the Contents view: topic headings, rename, render and the shared note dialogs, out of library.js (L-world-class-914 size cap).
+// library-contents-more.js: the Contents view: topic headings, rename, render and the shared note dialogs, out of library.js (L-world-class-914 size cap). And two pieces every Library tab draws with: `nounCount.noMatch` and `nounCount.keepChip`.
 // Classic script, loaded right after library.js, so top-level order is unchanged.
 
 //: **A topic is renamed in this list too** (the owner, 2026-10-10: "I cant
@@ -11,7 +11,8 @@ function contentsWireTopicHeading(heading, key) {
   const names = contentsTopicNames();
   const topic = (contentsTopics?.topics || []).find((t) => names.get(t.id) === key);
   if (!topic) return;
-  heading.title = "F2 or right-click to rename this topic or show it on the graph";
+  heading.title = "Rename or show on the graph";
+  heading.setAttribute("aria-description", "F2 or right-click to rename this topic or show it on the graph");
   heading.addEventListener("keydown", (event) => {
     if (event.key !== "F2") return;
     event.preventDefault();
@@ -39,7 +40,8 @@ function contentsRenameTopic(heading, topic) {
   field.className = "graph-topic-rename";
   field.value = topic.name;
   field.setAttribute("aria-label", `Rename the topic ${topic.name}`);
-  field.title = "Enter to save, Escape to keep the name; empty brings the found name back";
+  field.title = "Enter to save, Escape to keep name";
+  field.setAttribute("aria-description", "Enter to save, Escape to keep the name; empty brings the found name back");
   //: Save and Cancel beside the field, as on the graph's topic card; their
   //: mousedown is kept off the field so its blur (which saves) does not fire
   //: before the press that means Cancel.
@@ -91,28 +93,24 @@ async function renderContents() {
   const empty = $("contents-empty");
   const noMatch = $("contents-no-match");
   const hint = $("contents-hint");
-  const summary = $("contents-summary");
   if (!outline) return;
   showSkeletons(outline, 4);
-  // Refetched on every visit, not gated behind `entriesEverLoaded`, every
-  // sibling Library subtab (Documents, Image Gallery, AI Skills) re-fetches
-  // its own data on each visit too, and this outline is exactly the kind of
-  // view where showing a note that was just deleted, or missing one just
-  // added, would be a wrong answer, not just a stale one. The documents'
-  // headings come in the same breath (`GET /documents/outline`); if that one
-  // fails the notes still show.
+  //: Right on every visit: a note just deleted, or one just added elsewhere, would be a wrong answer. The documents'
+  //: headings come in the same breath (`GET /documents/outline`); if that one fails the notes still show.
   const [, docs, topics] = await Promise.all([
-    loadEntries(),
+    renderContents.notes(),
     apiJson("/documents/outline", { silent: true }).catch(() => []),
     contentsMode === "topic" ? apiJson("/graph/structure?topics=1", { silent: true }).catch(() => null) : null,
   ]);
   contentsTopics = topics;
   clearSkeletons(outline);
+  //: Come back to with nothing changed, the index stands as it is: the row under the pointer kept its look (0.2s of drawing saved at 2,200 notes).
+  if (renderContents.same(outline, [allEntries, docs, topics, contentsMode, $("contents-filter")?.value, new Date().toDateString()])) return;
+  renderContents.pack.clear(outline);
 
   const active = allEntries.filter((e) => !e.deleted_at && !e.archived_at);
   outline.replaceChildren();
   hint?.classList.add("hidden");
-  if (summary) summary.textContent = "";
   if (!active.length && $("empty-message")?.classList.contains("is-failed")) {
     surfaceFailed(empty, "this document's contents", renderContents);
     return;
@@ -145,9 +143,10 @@ async function renderContents() {
       forceOpen: matched.length > 0,
     });
   }
+  nounCount.dock("library-contents", shown.length + shownDocs.length, docs.length ? "item" : "note", undefined, active.length + docs.length);
   if (!shown.length && !shownDocs.length) {
     if (noMatch) {
-      noMatch.textContent = `Nothing in the index matches “${needle}”.`;
+      nounCount.noMatch(noMatch, `Nothing in the index matches “${needle}”`, "contents-filter");
       noMatch.classList.remove("hidden");
     }
     return;
@@ -155,28 +154,7 @@ async function renderContents() {
 
   const groups = contentsGroups(shown);
 
-  //: **A mode that groups everything under one heading has to say why.**
-  //: Reported: *"idk what (written here) is. are there even folders?? how do I
-  //: make them??"* Folders here are not something you create, they are the
-  //: directories of an imported Obsidian vault, and a note typed into this app
-  //: has no path at all. Until something is imported, By folder therefore has
-  //: exactly one group, which reads as a broken mode rather than an empty one.
-  //: Shown only in that case: once a vault is imported there are real folders
-  //: and the note would be clutter. It sits above the tree, not in it: a tree
-  //: holds tree items and nothing else.
-  if (hint && contentsMode === "folder" && groups.size === 1 && groups.has(CONTENTS_NO_FOLDER)) {
-    hint.textContent =
-      "Folders come from an imported Obsidian vault, they are not created in "
-      + "Tessellate. Nothing has been imported yet, so every note is grouped "
-      + "here. Import a vault from Settings, Import & export to see its folder tree.";
-    hint.classList.remove("hidden");
-  }
-  if (hint && contentsMode === "topic") {
-    hint.textContent = contentsTopics
-      ? "Topics are found from how your notes link, and named by what they share. Rename one from its card in the graph (Colour: Topic)."
-      : "The topics could not be found just now.";
-    hint.classList.remove("hidden");
-  }
+  renderContents.hint(hint, groups);
 
   //: **By month, documents sit in their month with the notes** (they used to
   //: trail as one "Documents" section, so a month never showed everything
@@ -191,53 +169,248 @@ async function renderContents() {
     }
     for (const key of monthDocs.keys()) if (!groups.has(key)) groups.set(key, []);
   }
-  for (const key of contentsOrderedKeys(groups)) {
-    const members = groups.get(key);
-    const docsHere = monthDocs.get(key) || [];
-    contentsBuildSection(outline, {
-      key,
-      label: contentsSectionLabel(key),
-      total: members.length + docsHere.length,
-      fill: (list) => {
-        for (const entry of members.slice(0, CONTENTS_GROUP_CAP)) list.appendChild(contentsNoteRow(entry));
-        for (const { doc, heads, shallowest, forceOpen } of docsHere.slice(0, CONTENTS_GROUP_CAP)) {
-          list.appendChild(contentsDocRow(doc, heads, shallowest, forceOpen));
-        }
-        if (members.length > CONTENTS_GROUP_CAP) {
-          const more = document.createElement("li");
-          more.setAttribute("role", "none");
-          more.className = "muted text-sm contents-more";
-          more.textContent = `…and ${members.length - CONTENTS_GROUP_CAP} more`;
-          list.appendChild(more);
-        }
-      },
-    });
-  }
-  if (shownDocs.length && contentsMode !== "date") {
-    contentsBuildSection(outline, {
-      key: CONTENTS_DOCS_KEY,
-      label: "Documents",
-      total: shownDocs.length,
-      fill: (list) => {
-        for (const { doc, heads, shallowest, forceOpen } of shownDocs.slice(0, CONTENTS_GROUP_CAP)) {
-          list.appendChild(contentsDocRow(doc, heads, shallowest, forceOpen));
-        }
-      },
-    });
-  }
+  const docRows = (items) => items.map(({ doc, heads, shallowest, forceOpen }) => () => contentsDocRow(doc, heads, shallowest, forceOpen));
+  const plan = contentsOrderedKeys(groups).map((key) => ({
+    key,
+    label: contentsSectionLabel(key),
+    rows: [...groups.get(key).map((entry) => () => contentsNoteRow(entry)), ...docRows(monthDocs.get(key) || [])],
+  }));
+  if (shownDocs.length && contentsMode !== "date") plan.push({ key: CONTENTS_DOCS_KEY, label: "Documents", rows: docRows(shownDocs) });
+  //: What a filter found is all shown: it was asked for by name.
+  const few = needle ? CONTENTS_GROUP_CAP : renderContents.pack.few(outline, plan.map((group) => group.rows.length));
+  for (const group of plan) contentsBuildSection(outline, { ...group, few });
+  renderContents.pack(outline);
 
-  if (summary) {
-    const sections = shownDocs.reduce((n, d) => n + d.heads.length, 0);
-    const bits = [nounCount(shown.length, "note")];
-    if (shownDocs.length) {
-      bits.push(nounCount(shownDocs.length, "document"));
-      if (sections) bits.push(nounCount(sections, "section"));
-    }
-    summary.textContent = bits.join(" · ");
-  }
   //: One door into the tab order: the first item. Roving from there.
   outline.querySelector('[role="treeitem"]')?.setAttribute("tabindex", "0");
 }
+
+//: **A long section is its first few rows and a door to the rest** ("7 more", opened in place). `rows` are the rows'
+//: builders, so what is not shown is not built. The door is a tree item like the rows (the arrow keys walk to it), opens
+//: `CONTENTS_GROUP_CAP` at a time, and says "Show fewer" once everything is there. One or two rows are never behind it.
+contentsBuildSection.fill = (list, key, label, rows, few) => {
+  const kept = (contentsBuildSection.kept ||= new Set());
+  const mine = `${contentsMode}/${key}`;
+  const first = Math.min(rows.length, CONTENTS_GROUP_CAP, rows.length <= few + 2 ? rows.length : few);
+  const door = document.createElement("li");
+  door.className = "contents-more";
+  door.setAttribute("role", "none");
+  const press = contentsTreeItem(document.createElement("button"), 2);
+  press.type = "button";
+  press.className = "link-button contents-label";
+  door.appendChild(press);
+  list.appendChild(door);
+  door.hidden = first === rows.length;
+  const show = (count) => {
+    while (list.children.length - 1 > count) door.previousElementSibling.remove();
+    while (list.children.length - 1 < count) door.before(rows[list.children.length - 1]());
+    const left = rows.length - count;
+    press.textContent = left ? `${left} more` : "Show fewer";
+    press.setAttribute("aria-label", left ? `${left} more in ${label}` : `Show fewer in ${label}`);
+    press.setAttribute("aria-expanded", left ? "false" : "true");
+  };
+  press.contentsSet = (open) => {
+    if (open) kept.add(mine);
+    else kept.delete(mine);
+    show(open ? Math.min(rows.length, list.children.length - 1 + CONTENTS_GROUP_CAP) : first);
+  };
+  press.addEventListener("click", (event) => {
+    const had = list.children.length - 1;
+    const opening = press.getAttribute("aria-expanded") === "false";
+    press.contentsSet(opening);
+    //: The keyboard lands on the first row it opened; a pointer stays where it is.
+    if (opening && event.detail === 0) list.children[had]?.querySelector('[role="treeitem"]')?.focus();
+    if (!opening) nearestScrollParent.reveal(press);
+  });
+  show(kept.has(mine) ? Math.min(rows.length, first + CONTENTS_GROUP_CAP) : first);
+};
+
+//: **The index packs** (the owner, 2026-12-22: "a little barren in some categories"). A grid of whole sections left the
+//: height of the tallest bare beside every short one. The sections go into columns that each fill from the top, in
+//: reading order down the first and then the next, so the page order is the order the arrow keys and a screen reader
+//: take. Which column a section is in changes only when the window's width does: opening "7 more" pushes down what is
+//: under it and moves nothing else. The rail beside it jumps to a section and marks the ones in sight.
+renderContents.pack = (() => {
+  const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const COLUMN = 26, GAP = 1.25, MOST = 3; // rem: a two-line name's room, `--space-5`, and past three the eye loses the order
+  const NAMES = 12, LETTERS = 3; // rem: the rail's two widths, with its gap
+  let seen = null;
+
+  //: Each section's column: the lowest tallest column that keeps the order (a search over the height, filled greedily).
+  function split(heights, columns) {
+    const fill = (limit) => {
+      let column = 0, used = 0;
+      return heights.map((height) => {
+        if (used && used + height > limit) { column += 1; used = 0; }
+        used += height;
+        return column;
+      });
+    };
+    let low = Math.max(...heights), high = heights.reduce((sum, height) => sum + height, 0);
+    while (high - low > 1) {
+      const middle = (low + high) / 2;
+      if (fill(middle).at(-1) < columns) high = middle;
+      else low = middle;
+    }
+    return fill(fill(low).at(-1) < columns ? low : high);
+  }
+
+  //: How many rows a long section starts with: as many as the window has room for (`room`, in rows), six at least.
+  function firstFew(totals, room) {
+    let few = Math.max(6, ...totals);
+    while (few > 6 && totals.reduce((sum, total) => sum + Math.min(total, few) + 2, 0) > room) few -= 1;
+    return few;
+  }
+
+  const columnsIn = (rem) => Math.max(1, Math.min(MOST, Math.floor((rem + GAP) / (COLUMN + GAP))));
+  //: The height left for the index in its window, whatever the page is scrolled to.
+  function roomFor(outline) {
+    const box = nearestScrollParent(outline) || document.documentElement;
+    const top = outline.getBoundingClientRect().top - Math.max(0, box.getBoundingClientRect().top) + (box === document.documentElement ? 0 : box.scrollTop);
+    return Math.max(200, box.clientHeight - top);
+  }
+
+  function rail(outline, sections, wide) {
+    const nav = $("contents-rail");
+    seen?.disconnect();
+    seen = null;
+    nav.replaceChildren();
+    const tall = Math.max(...[...outline.children].map((column) => column.offsetHeight)) > roomFor(outline);
+    //: Topics run largest first, so their first letters say nothing: named, or not there.
+    const show = tall && sections.length > 4 && (wide || contentsMode !== "topic");
+    nav.classList.toggle("hidden", !show);
+    nav.classList.toggle("is-letters", !wide);
+    if (!show) return;
+    const buttons = new Map();
+    let last = null;
+    for (const section of sections) {
+      const name = section.querySelector(".contents-heading-name").textContent;
+      const short = contentsMode === "date" ? name.slice(0, 3) : (/[\p{L}\p{N}]/u.exec(name)?.[0] || "#").toUpperCase();
+      if (!wide && last?.dataset.short === short) { buttons.set(section, last); continue; }
+      last = document.createElement("button");
+      last.type = "button";
+      last.className = "contents-rail-jump";
+      last.dataset.short = short;
+      last.textContent = wide ? name : short;
+      if (!wide) last.setAttribute("aria-label", `${short}: ${name}`);
+      last.title = name;
+      last.addEventListener("click", () => { jump(section); mark(); });
+      buttons.set(section, last);
+      nav.appendChild(last);
+    }
+    const box = nearestScrollParent(outline);
+    const inSight = new Set();
+    //: Every section in sight is marked; the current one is where the focus is, else the first of them.
+    const mark = () => {
+      const here = new Set([...inSight].map((section) => buttons.get(section)));
+      for (const button of nav.children) button.classList.toggle("is-here", here.has(button));
+      const now = buttons.get(sections.find((section) => inSight.has(section) && section.contains(document.activeElement)) || sections.find((section) => inSight.has(section)));
+      nav.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      now?.setAttribute("aria-current", "true");
+      if (now && nav.scrollHeight > nav.clientHeight) nearestScrollParent.reveal(now, nav);
+    };
+    seen = new IntersectionObserver((changes) => {
+      for (const { target, isIntersecting } of changes) inSight[isIntersecting ? "add" : "delete"](target);
+      mark();
+    }, { root: box === document.documentElement ? null : box, rootMargin: "-56px 0px -24px 0px" });
+    for (const section of sections) seen.observe(section);
+  }
+
+  function jump(section) {
+    section.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    section.querySelector(".contents-heading").focus({ preventScroll: true });
+  }
+
+  //: `width` is the body's (the index and its rail), so the rail coming or going changes no count.
+  function place(outline, width) {
+    const sections = [...outline.querySelectorAll(".contents-section")];
+    if (!sections.length) return;
+    const held = document.activeElement?.closest?.("#contents-outline [role='treeitem']");
+    const wide = width >= 60 && columnsIn(width - NAMES) === columnsIn(width - LETTERS);
+    const columns = Math.min(columnsIn(width - (wide ? NAMES : LETTERS)), sections.length);
+    const boxes = Array.from({ length: columns }, () => document.createElement("div"));
+    for (const box of boxes) { box.className = "contents-column"; box.setAttribute("role", "none"); }
+    boxes[0].append(...sections);
+    outline.replaceChildren(...boxes);
+    //: Measured at the width they will have; the gap between two sections counts with them.
+    const heights = columns > 1 ? sections.map((section) => section.offsetHeight + REM()) : sections.map(() => 1);
+    split(heights, columns).forEach((column, index) => boxes[column].append(sections[index]));
+    rail(outline, sections, wide);
+    if (held && document.activeElement !== held) held.focus({ preventScroll: true });
+  }
+
+  //: The page's one shared observer says when the panel's width changed (`observeSize`); a repack only when the count of columns does.
+  const counts = (width) => [columnsIn(width / REM() - LETTERS), columnsIn(width / REM() - NAMES)].join();
+  const sized = {
+    last: 0,
+    outline: null,
+    read: () => (sized.outline ? Math.round(sized.outline.parentElement.clientWidth) : 0),
+    write(now) {
+      if (!now || now === sized.last) return;
+      const changed = counts(sized.last) !== counts(now);
+      sized.last = now;
+      if (changed) place(sized.outline, now / REM());
+    },
+  };
+
+  function pack(outline) {
+    sized.outline = outline;
+    sized.last = sized.read();
+    place(outline, sized.last / REM());
+    observeSize(outline.parentElement, sized, true);
+  }
+  pack.few = (outline, totals) => {
+    const columns = columnsIn(outline.parentElement.clientWidth / REM() - LETTERS);
+    return firstFew(totals, (columns * roomFor(outline)) / (2.75 * REM()));
+  };
+  pack.clear = () => {
+    sized.outline = null;
+    seen?.disconnect();
+    $("contents-rail").classList.add("hidden");
+  };
+  return pack;
+})();
+
+renderContents.hint = (hint, groups) => {
+  if (!hint) return;
+  //: **A mode that groups everything under one heading has to say why.**
+  //: Reported: *"idk what (written here) is. are there even folders?? how do I
+  //: make them??"* Folders here are not something you create, they are the
+  //: directories of an imported Obsidian vault, and a note typed into this app
+  //: has no path at all. Until something is imported, By folder therefore has
+  //: exactly one group, which reads as a broken mode rather than an empty one.
+  //: Shown only in that case: once a vault is imported there are real folders
+  //: and the note would be clutter. It sits above the tree, not in it: a tree
+  //: holds tree items and nothing else.
+  if (contentsMode === "folder" && groups.size === 1 && groups.has(CONTENTS_NO_FOLDER)) {
+    hint.textContent =
+      "Folders come from an imported Obsidian vault, they are not created in "
+      + "Tessellate. Nothing has been imported yet, so every note is grouped "
+      + "here. Import a vault from Settings, Import & export to see its folder tree.";
+    hint.classList.remove("hidden");
+  }
+  if (contentsMode === "topic") {
+    hint.textContent = contentsTopics
+      ? "Topics are found from how your notes link, and named by what they share. Rename one from its card in the graph (Colour: Topic)."
+      : "The topics could not be found just now.";
+    hint.classList.remove("hidden");
+  }
+};
+
+//: The notes are in memory and kept up to date (notes-sync.js), so a visit asks what moved since the last answer. It read
+//: the whole notebook again, a page at a time, on every visit and every pause in the filter box (L-general-4806).
+renderContents.notes = async () => {
+  if (entriesComplete && typeof noteChanges === "object" && noteChanges.since && !noteChanges.busy) await followNoteChanges();
+  else await loadEntries();
+  if (!entriesComplete) await loadEntries(); // too much had moved for a patch: a whole read has begun
+};
+
+renderContents.same = (outline, from) => {
+  //: A row shows a note's first line, so long texts are cut here: 2,200 whole notes would be megabytes kept to compare.
+  const text = JSON.stringify(from, (_, v) => (typeof v === "string" ? v.slice(0, 400) : v)), same = outline.childElementCount > 0 && renderContents.drawn === text;
+  renderContents.drawn = text;
+  return same;
+};
 
 //: Expand or collapse everything the index has: every section heading and
 //: every document with headings. Reads the items themselves (`contentsSet`)
@@ -352,30 +525,20 @@ function showDetailDialog(title, text) {
     const row = document.createElement("div");
     row.className = "row confirm-actions";
 
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape" || event.key === "Enter") {
+    const { close, open } = dialogLife(overlay, () => resolve(), {
+      keys: (event) => {
+        if (event.key !== "Enter") return false;
         event.stopPropagation();
         close();
-      }
-    };
+        return true;
+      },
+    });
 
-    const returnFocus = document.activeElement;
     const ok = smallButton("Close", "Close", close, false);
     row.append(ok);
     card.append(heading, body, row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close());
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     ok.focus();
   });
 }
@@ -383,8 +546,9 @@ function showDetailDialog(title, text) {
 //: **Remind me, from any object's menu** (WORLD_CLASS_PLAN 1.3, row 15): a
 //: note in the Library, a document, a board or a map. The text and one of
 //: the presets the Reminders form has; the exact time is the tab's own form.
-async function remindAbout({ title, entryId = null, documentId = null }) {
-  const answer = await promptDialog("Remind me", `Follow up: ${String(title || "").trim()}`.slice(0, 200), {
+//: `text` is the reminder's words as they are (a board's stickies); else "Follow up: <title>".
+async function remindAbout({ title, text: words = null, entryId = null, documentId = null }) {
+  const answer = await promptDialog("Remind me", words ?? `Follow up: ${String(title || "").trim()}`.slice(0, 200), {
     confirmLabel: "Set reminder",
     segment: {
       label: "When",
@@ -399,6 +563,8 @@ async function remindAbout({ title, entryId = null, documentId = null }) {
   });
   const text = answer && typeof answer.text === "string" ? answer.text.trim() : "";
   if (!text) return false;
+  //: Loaded here, not in the list's pack: the one library caller (boards carry the pack too).
+  await lazyScript("/js/shell-reminders-late.js");
   return addReminder(text, presetDate(answer.choice || "tomorrow"), entryId, { documentId }).catch((error) => {
     toast(error.message, true);
     return false;
@@ -446,25 +612,109 @@ function noteAnyImage(entry) {
 function libraryWarmDocEngine() {
     if (libraryWarmDocEngine.done) return;
     libraryWarmDocEngine.done = true;
+    const libraryWarmQuiet = libraryWarmDocEngine.quiet;
     //: One bundle url, the one `ensureModule` asks for (L-general-143), so the first open is a cache hit and no file is asked twice.
     const bytes = [...lazyBundleRuns(LAZY_MODULES.library).map((run) => run.url), "/vendor/codemirror/codemirror.min.js"];
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
     //: stop landing on the first open (documents.js `warmDocumentEngine` keeps its own phone and data-saving guard).
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
-    const idle = (run) => new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go(run())));
-    Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(() =>
-      setTimeout(async () => {
+    //: **A step waits for the hands to be still** (L-mindmap-48): no button held and no press, wheel or key for
+    //: `libraryWarmQuiet.quietMs`. An idle slot is only the frame's spare time; ensureDocEditor's 180 ms at 4x in one landed in
+    //: the first step of a map pan opened from the Library, and holding it only while a pan ran moved it into the drag.
+    const later = window.requestIdleCallback || setTimeout;
+    const idle = (run) => new Promise((go) => {
+      const tryRun = () => {
+        const since = performance.now() - libraryWarmQuiet.at;
+        //: A press whose release never came (it left the window) stops holding after five seconds.
+        const wait = libraryWarmQuiet.down && since < 5000 ? libraryWarmQuiet.quietMs : libraryWarmQuiet.quietMs - since;
+        if (wait > 0) setTimeout(() => later(tryRun), wait);
+        else go(run());
+      };
+      later(tryRun);
+    });
+    libraryWarmQuiet.listen(true);
+    //: `settled` resolves when the last step has run, so a sweep that counts listeners can tell this one-time warm (about 600 listeners) from growth (leaks.js).
+    libraryWarmDocEngine.settled = Promise.all(bytes.map(lazyFiles.fetchWarm)).then(
+      () => new Promise((done) => setTimeout(async () => {
         await idle(() => ensureModule("library"));
-        if (!(await idle(() => window.warmDocumentEngine()))) return;
+        if (!(await idle(() => window.warmDocumentEngine()))) return done();
         if (await idle(() => window.loadCodeMirror())) {
           await idle(() => ensureDocEditor());
           await idle(() => loadDocTypeTable());
+          //: The surface laid out before the press (L-documents-302): `display: none` keeps no styles, so the first show styled the whole
+          //: Documents tab (30 to 60 ms of the click). Shown out of flow and invisible for one synchronous read, then hidden again: no frame sees it.
+          await idle(() => {
+            const tab = $("tab-documents");
+            if (!tab?.classList.contains("hidden") || libraryWarmDocEngine.laidOut) return;
+            libraryWarmDocEngine.laidOut = true;
+            tab.classList.replace("hidden", "doc-layout-warm");
+            tab.getBoundingClientRect();
+            tab.classList.replace("doc-layout-warm", "hidden");
+          });
         }
-      }, 1000)
-    );
+        done();
+      }, 1000))
+    ).catch(() => {}).finally(() => libraryWarmQuiet.listen(false));
 }
+//: The hands the warm waits on: presses held (`down`) and the last press, release, wheel or key (`at`).
+libraryWarmDocEngine.quiet = {
+  quietMs: 800,
+  down: 0,
+  at: 0,
+  kinds: ["pointerdown", "pointerup", "pointercancel", "wheel", "keydown"],
+  mark(e) {
+    libraryWarmDocEngine.quiet.at = performance.now();
+    if (e.type === "pointerdown") libraryWarmDocEngine.quiet.down++;
+    else if (e.type === "pointerup" || e.type === "pointercancel") libraryWarmDocEngine.quiet.down = Math.max(0, libraryWarmDocEngine.quiet.down - 1);
+  },
+  listen(on) {
+    for (const type of libraryWarmDocEngine.quiet.kinds) document[on ? "addEventListener" : "removeEventListener"](type, libraryWarmDocEngine.quiet.mark, { capture: true, passive: true });
+  },
+};
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
-  if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);
+  if ($("tab-library")?.classList.contains("hidden") === false) pageArrives.after(libraryWarmDocEngine); // 9 bundles beside the Library's own read made its first visit 500 ms later
   else for (const type of ["pointerover", "focusin"]) warmOnFirst(type, "#tab-btn-library, #tab-library", libraryWarmDocEngine);
 }
+
+//: **One "nothing matched" for every Library list**: the empty state recipe with
+//: the one way out in it. It was a grey line on four tabs, a block with no way
+//: out on two and the whole recipe on two (design pass 1222).
+//: `field` is the search box to clear; `reset` undoes any other narrowing.
+nounCount.noMatch = function (host, title, field, { line = "Try fewer words, or clear the search.", action = "Clear the search", reset } = {}) {
+  host.classList.add("empty-state");
+  const icon = document.createElement("span");
+  icon.className = "empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  setLabel(icon, "ph:magnifying-glass");
+  const head = document.createElement("p");
+  head.className = "empty-title";
+  head.textContent = title;
+  const says = document.createElement("p");
+  says.textContent = line;
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "ghost small";
+  setLabel(clear, `ph:x ${action}`);
+  clear.addEventListener("click", () => {
+    const box = $(field);
+    reset?.();
+    box.value = "";
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.focus();
+  });
+  host.replaceChildren(icon, head, says, clear);
+  return host;
+};
+
+//: A chip row is rebuilt when one is chosen, and the button that had the
+//: keyboard went with the old row. Call it before the rebuild; the function it
+//: returns puts the focus on the same chip (`data-chip`) of the new one.
+nounCount.keepChip = function (box) {
+  const was = box.contains(document.activeElement) ? document.activeElement.dataset.chip : undefined;
+  return () => {
+    if (was === undefined) return;
+    const chips = [...box.querySelectorAll("[data-chip]")];
+    (chips.find((c) => c.dataset.chip === was) || chips[0])?.focus({ preventScroll: true });
+  };
+};

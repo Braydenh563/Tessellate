@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests import _js_scope
+from tessellate.ai.help_chat import HELP_TOPICS
 
 ROOT = Path(__file__).resolve().parent.parent
 #: search-suggest.js is one closure now (ranked row 37a); these tests slice or eval its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
@@ -31,5 +32,4 @@ def test_blur_and_escape_still_close():
 
 
 def test_help_names_the_ways_to_close():
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "close on Escape, on a click outside" in " ".join(html.split())
+    assert any("Esc or a click outside closes it." in topic["body"] for topic in HELP_TOPICS)

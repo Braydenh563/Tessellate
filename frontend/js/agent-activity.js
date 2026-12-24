@@ -96,7 +96,7 @@
     if (state === "running") return "ph:spin Running";
     if (state === "done") return "ph:check-circle Done";
     if (state === "failed") return "ph:x-circle Failed";
-    if (state === "stalled") return "ph:pause-circle Stalled";
+    if (state === "stalled") return "ph:pause-circle Stopped";
     if (state === "paused") return "ph:pause-circle Waiting for you";
     return state;
   }
@@ -133,6 +133,7 @@
     run.metaEl.classList.toggle("agent-run-count", Boolean(run.stepCount));
     setLabel(run.stateEl, runStateLabel(run.state));
     run.stateEl.className = `agent-run-state plan-step-${run.state}`;
+    ActivityKit.paintRunExtras?.(run); // the kebab and the facts block, once the activity bundle is in (activity-runs.js)
     // A fraction, or nothing at all, the same rule the Tasks panel follows for
     // exactly the same reason (`renderTasks`): a bar that guesses is worse than
     // one that admits it cannot say.
@@ -154,23 +155,35 @@
     run.el.classList.toggle("is-running", run.state === "running");
   }
 
+  //: What the lazy activity files add on (activity-runs.js: removing runs, the kebab, the filter), one name in the shared scope.
+  //: `statusItem` is the one thing they need from in here.
+  const ActivityKit = { statusItem: renderActivityStatusItem, saveRun: saveAgentRun };
+
   //: A run row. Built once and updated in place, re-rendering the list on every
   //: event would slam shut any `<details>` the reader had just opened, which is
   //: the one thing this panel exists to let them do.
-  function addAgentRun({ kind, name, icon = "", steps = [], detail = "" }) {
+  //: `origin` says who started it (a chat turn, a skill, the app) and `stop` ends it, when it can be ended (activity-runs.js).
+  function addAgentRun({ kind, name, icon = "", steps = [], detail = "", origin = "", stop = null, quiet = false }) {
     //: A desktop shell running a cached `index.html` against a fresh `app.js`
     //: is a thing that has actually happened here (CLAUDE.md, the static-cache
     //: header bug), and the failure mode must be "no run list", not a TypeError
     //: that takes the chat turn down with it.
     const agentMonitorRuns = $("agent-monitor-runs");
     if (!agentMonitorRuns) return null;
+    restoreAgentRuns();
     const run = {
-      id: `run-${++agentRunSeq}`,
+      //: Unique across reloads: the id is the row's key in `activity_runs` (L-chat-1113).
+      id: `run-${Date.now().toString(36)}-${++agentRunSeq}`,
       kind,
       name: name || "Run",
+      quiet,
       icon,
       detail,
       state: "running",
+      origin,
+      stop,
+      startedAt: Date.now(),
+      endedAt: null,
       steps: [],
       stepCount: steps.length,
       currentIndex: null,
@@ -214,22 +227,10 @@
     run.body.className = "agent-run-body";
     el.append(summary, run.body);
     run.el = el;
-    //: **A run with no steps must not offer a fold.** Reported twice (INBOX 69,
-    //: "a 'Starting SearXNG' row with a caret that does nothing"; and again on
-    //: 2026-09-09 against "Loading the embedding model"). Both are background
-    //: jobs, which is exactly the case that declares no steps: the `<details>`
-    //: still drew the marker and still toggled, onto an empty body. The step
-    //: rows have had this rule since Phase C (`:not(.has-tools)`), the run row
-    //: never got it. `has-steps` is set by `agentRunAddStep`; the guard below
-    //: is the half the CSS cannot do, since a hidden marker is still a summary
-    //: and a click on it still toggles.
-    summary.addEventListener("click", (event) => {
-      if (!el.classList.contains("has-steps")) event.preventDefault();
-    });
-
+    //: **Every run opens**, with or without steps: its facts block (activity-runs.js) is the body, so a background job
+    //: with no steps has something to show (L-chat-860; INBOX 69 had the empty fold the other way round).
     for (const [index, text] of steps.entries()) agentRunAddStep(run, index, text);
 
-    agentMonitorRuns.appendChild(el);
     agentRuns.push(run);
     // Oldest first out, and never one that is still going: a run scrolled off
     // the list while it was running is a run whose end is never shown.
@@ -242,10 +243,9 @@
     renderActivityStatusItem();
     $("agent-monitor-empty")?.classList.add("hidden");
     $("activity-count-runs").textContent = String(agentRuns.length);
-    //: The list is chronological and it scrolls, so without this a run that
-    //: starts while eight are already listed is appended out of sight, the
-    //: same tail-following the log it replaced has always done.
-    agentMonitorRuns.scrollTop = agentMonitorRuns.scrollHeight;
+    //: Newest first, under its day (activity-runs.js, which also holds a new row back while the pointer is on the list).
+    if (ActivityKit.arrangeRuns) ActivityKit.arrangeRuns();
+    else agentMonitorRuns.prepend(el);
     return run;
   }
 
@@ -264,7 +264,6 @@
     el.append(summary, step.tools);
     step.el = el;
     run.body.appendChild(el);
-    run.el.classList.add("has-steps");
     run.steps.push(step);
     agentRunPaintStep(run, step);
     return step;
@@ -281,6 +280,7 @@
   function endAgentRun(run, { state = "done", detail = "" } = {}) {
     if (!run || run.state !== "running") return;
     run.state = state;
+    run.endedAt = Date.now();
     if (detail) run.detail = detail;
     run.currentStep = null;
     // Anything still marked running when the run ended did not finish. Saying so
@@ -290,6 +290,7 @@
       step.state = state === "done" ? "done" : state;
       agentRunPaintStep(run, step);
     }
+    saveAgentRun(run);
     renderAgentRunSummary(run);
     renderActivityStatusItem();
     //: **The only toast a chat run raises, and only when nobody could have seen
@@ -314,6 +315,52 @@
     }
   }
 
+  //: **Kept on the server** (L-chat-1113, `routes_activity_runs.py`): a reload used to lose every run. A run is
+  //: saved when it ends, with its steps and the tool calls under them; a step with no text holds the calls an agent
+  //: turn filed on the run itself.
+  const toolLabels = (holder) => [...holder.children].filter((node) => !node.matches("details,dl")).map((node) => node.textContent.trim());
+  function saveAgentRun(run) {
+    const steps = run.steps.map((step) => ({ text: step.text, state: step.state, tools: toolLabels(step.tools) }));
+    const loose = toolLabels(run.body);
+    if (loose.length) steps.push({ text: "", state: "", tools: loose });
+    apiJson(`/activity/runs/${run.id}`, { method: "PUT", silent: true, body: JSON.stringify({
+      kind: run.kind, name: run.name, icon: run.icon, state: run.state, detail: run.detail || "",
+      started: run.startedAt / 1000, ended: run.endedAt / 1000, steps: steps.slice(0, 40),
+    }) }).catch((error) => console.warn("Activity: the run was not kept", error));
+  }
+
+  //: The kept runs, once a page, ahead of any run that began since the reload: the newest that fit, so that
+  //: adding one never pushes a run of this page off the list.
+  let agentRunsRestored = false;
+  async function restoreAgentRuns() {
+    if (agentRunsRestored) return;
+    agentRunsRestored = true;
+    const body = await apiJson("/activity/runs", { silent: true }).catch(() => null);
+    //: Asked again when the panel next opens. Runs of this page are a list of their own: only an empty one says it failed.
+    if (!body) agentRunsRestored = false;
+    if (body) surfaceRecovered($("agent-monitor-empty"));
+    else if (!agentRuns.length) surfaceFailed($("agent-monitor-empty"), "your earlier runs", restoreAgentRuns);
+    const unseen = (body?.runs || []).filter((kept) => !agentRuns.some((run) => run.id === kept.id));
+    for (const [index, kept] of unseen.slice(Math.max(0, unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length))).entries()) {
+      const run = addAgentRun({ kind: kept.kind, name: kept.name, icon: kept.icon, detail: kept.detail });
+      if (!run) return;
+      Object.assign(run, { id: kept.id, state: kept.state, startedAt: kept.started * 1000, endedAt: kept.ended * 1000 });
+      for (const saved of kept.steps) {
+        const step = saved.text ? agentRunAddStep(run, run.steps.length, saved.text) : null;
+        if (step) step.state = saved.state || "done";
+        for (const label of saved.tools) (step ? step.tools : run.body).append(window.toolChip?.(label) || document.createTextNode(label));
+        if (step) agentRunPaintStep(run, step);
+      }
+      run.stepCount = run.steps.length;
+      agentRuns.splice(agentRuns.indexOf(run), 1);
+      agentRuns.splice(index, 0, run);
+      renderAgentRunSummary(run);
+      ActivityKit.paintRunExtras?.(run);
+    }
+    ActivityKit.arrangeRuns?.();
+    renderActivityStatusItem();
+  }
+
   //: Whether a starting run should also *open* the panel.
   //:
   //: The old rule was "any log line opens it", which is the reported complaint.
@@ -331,6 +378,9 @@
 
   function openPanelForRun(run) {
     if (!run || !agentRunWantsPanel(run)) return;
+    //: On a phone the panel is a sheet over the page: the first Housekeeping run covered all ten of the chat box's
+    //: controls (L-general-6350). The runs are in More, with a count.
+    if (window.matchMedia("(max-width: 599.98px)").matches) return;
     if (!agentMonitor.classList.contains("hidden")) return;
     if (Date.now() - agentMonitorDismissedAt < AGENT_MONITOR_REOPEN_AFTER_MS) return;
     setAgentMonitorVisible(true);
@@ -347,16 +397,18 @@
     syncEmblemBusy();
     const button = $("status-activity");
     if (!button) return;
-    button.classList.toggle("hidden", agentRuns.length === 0);
+    const asked = agentRuns.filter((run) => !run.quiet);
+    button.classList.toggle("hidden", asked.length === 0);
     syncPhoneMoreRuns();
-    if (!agentRuns.length) return;
-    const running = agentRuns.filter((run) => run.state === "running").length;
+    if (!asked.length) return;
+    const running = asked.filter((run) => run.state === "running").length;
     paintStatusItem("status-activity", {
       icon: "ph:strategy",
-      value: running || agentRuns.length,
-      label: running ? "running" : agentRuns.length === 1 ? "run" : "runs",
-      title: "Agent activity: every run this session, and the log.\n\nClick to show or hide the panel.",
+      value: running || asked.length,
+      label: running ? "running" : asked.length === 1 ? "run" : "runs",
+      title: "Agent activity",
     });
+    $("status-activity")?.setAttribute("aria-description", "Agent activity: every run this session, and the log.\n\nClick to show or hide the panel.");
   }
 
   function setAgentMonitorLogVisible(show) {
@@ -414,6 +466,7 @@
   // monitor is showing and the whiteboard lifts its panel clear.
   function setAgentMonitorVisible(visible) {
     if (visible) surfaceBuild("agentMonitor");
+    if (visible) restoreAgentRuns();
     agentMonitor.classList.toggle("hidden", !visible);
     if (visible) ensureModule("activityDrag");
     if (!visible) clearTimeout(agentMonitorIdleTimer);
@@ -483,20 +536,10 @@
       setAgentMonitorLogVisible(agentMonitorLogs.classList.contains("hidden"));
     });
     $("agent-monitor-clear").addEventListener("click", () => {
-      const kept = [];
-      for (const run of agentRuns) {
-        if (run.state === "running") kept.push(run);
-        else run.el.remove();
-      }
-      agentRuns.length = 0;
-      agentRuns.push(...kept);
       agentMonitorLogs.textContent = "";
-      $("activity-count-runs").textContent = String(agentRuns.length);
-      $("agent-monitor-empty").classList.toggle(
-        "hidden",
-        agentRuns.length > 0 || !agentMonitorLogs.classList.contains("hidden"),
-      );
-      renderActivityStatusItem();
+      //: Once the activity bundle is in (opening this panel brings it), the clearing is at once.
+      if (ActivityKit.clearFinished) ActivityKit.clearFinished();
+      else ensureModule("activity").then(() => ActivityKit.clearFinished());
     });
     $("agent-monitor-close").addEventListener("click", () => {
       agentMonitorDismissedAt = Date.now();
@@ -600,5 +643,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
 })();

@@ -252,7 +252,7 @@ async function settle(page) {
     new MutationObserver((list) => {
       for (const m of list) {
         const el = m.target;
-        if (el.classList?.contains('ui-settle') && !el.__seen) {
+        if (m.removedNodes[0]?.classList?.contains('skeleton') && !el.__seen) {
           el.__seen = true;
           requestAnimationFrame(() => {
             const first = el.firstElementChild;
@@ -261,7 +261,7 @@ async function settle(page) {
           });
         }
       }
-    }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }).observe(document.body, { childList: true, subtree: true });
   });
   await page.evaluate(() => document.getElementById('tab-btn-library')?.click());
   await page.waitForTimeout(1500);

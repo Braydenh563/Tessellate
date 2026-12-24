@@ -26,6 +26,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.core import jobs, paths, sealed_files, spacelock, vault
 
 logger = logging.getLogger("tessellate.docreader")
@@ -49,13 +50,6 @@ def forget_sessions(tokens: list[str] | None = None) -> None:
 
 vault.ended_hooks.append(forget_sessions)
 spacelock.shut_hooks.append(forget_sessions)
-
-#: What this pass does not touch. An image attachment is the vision path's
-#: job: `docview` would return nothing for it, and describing a picture from
-#: its non-existent text would be a worse answer than no answer.
-IMAGE_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".svg", ".tiff", ".tif"}
-)
 
 
 def read_document_and_store(attachment_id: int) -> str | None:
@@ -81,7 +75,9 @@ def _read_and_store(attachment_id: int, handed: tuple[str, str] | None) -> str |
         row = session.get(Attachment, attachment_id)
         if row is None:
             return None  # deleted, or its upload never committed, before this ran
-        if Path(row.filename or "").suffix.lower() in IMAGE_SUFFIXES:
+        #: A picture is the vision path's job: `docview` returns nothing for it, and describing
+        #: one from text it has not got would be a worse answer than no answer.
+        if Path(row.filename or "").suffix.lower() in PICTURES:
             return None
         # Nothing to do, and saying so early keeps a re-upload of the same
         # file from paying for a model call to produce what is already there.
@@ -200,15 +196,22 @@ def _read_private(session, row, path: Path, handed: tuple[str, str] | None) -> N
 
 
 def _fill_if_empty(session, model, row_id: int, field: str, value: str, **also) -> bool:  # noqa: ANN001
-    """Set `field` (and `also`) only where `field` is still NULL or empty. True if it wrote."""
-    from sqlalchemy import or_, update
+    """Set `field` (and `also`) only where `field` is still NULL or empty. True if it wrote.
+    Never on a file whose note went private while it was read: a bulk update
+    skips the sealing hook, so it would land plain (L-general-643)."""
+    from sqlalchemy import or_, select, update
+
+    from tessellate.core.database import Entry
+    from tessellate.search import index as search_index
 
     column = getattr(model, field)
-    result = session.execute(
-        update(model)
-        .where(model.id == row_id, or_(column.is_(None), column == ""))
-        .values({field: value, **also})
-    )
+    still_plain = [model.id == row_id, or_(column.is_(None), column == "")]
+    if hasattr(model, "entry_id"):
+        still_plain.append(model.entry_id.not_in(select(Entry.id).where(Entry.is_private.is_(True))))
+    result = session.execute(update(model).where(*still_plain).values({field: value, **also}))
+    if result.rowcount:
+        #: The index hears of ORM writes only: without this the file's words were in the notebook and not in search.
+        search_index.touch(session, model.__tablename__, row_id)
     session.commit()
     return bool(result.rowcount)
 

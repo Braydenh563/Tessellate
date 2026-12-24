@@ -58,16 +58,15 @@ STANCE_CLOSE: dict[str, tuple[str, ...]] = {
     "stoic": ("it is done", "so be it", "accept it and move on", "that is enough", "nothing more is needed", "the matter rests"),
 }
 
-LINKS = ("and", "so")
 #: One line, read at a glance: a built line longer than this is not kept.
 MAX_WORDS = 12
 
 #: The shapes a line is put in: `S`/`s` a stance (capitalised or not), `I`
 #: and `A` the speaking voice's interjection and address, `a` the other
 #: voice's address, `c` what the speaking voice did, `m` a place of its role,
-#: `B` the other voice's sign-off, `k` a connective, `W` the persona's name.
-OPEN_FRAMES = ("{I}, {a}. {S}.", "{I}. {S}, {a}.", "{I}. I {c}, {k} {s}.", "{A}, {s}.", "I {c}. {S}.", "{I}. Straight from {m}, {s}.")
-CLOSE_FRAMES = ("{S}, {a}.", "{S}. {B}.", "I {c}, {k} {s}.", "{B}, {a}. {S}.", "{S}. I {c}.")
+#: `B` the other voice's sign-off, (no connective: "I did X, so Y" spliced a stance into a clause, L-chat-759) `W` the persona's name.
+OPEN_FRAMES = ("{I}, {a}. {S}.", "{I}. {S}, {a}.", "{I}. I {c}. {S}.", "{A}, {s}.", "I {c}. {S}.", "{I}. Straight from {m}, {s}.")
+CLOSE_FRAMES = ("{S}, {a}.", "{S}. {B}.", "{B}, {a}. {S}.", "{S}. I {c}.")
 WHO_FRAMES = {"open": ("{W} here. {S}.",), "close": ("{S}. {W}, signing off.",)}
 
 
@@ -109,7 +108,9 @@ def _expand(frames: tuple[str, ...], heads: tuple[str, ...], slots: dict[str, tu
 def _records(names: tuple[str, ...], kind: str) -> tuple[str, dict[str, str], dict[str, str]]:
     """The voice that speaks `kind` (the first opens, the last closes), its record and its partner's."""
     me, other = (names[0], names[-1]) if kind == "open" else (names[-1], names[0])
-    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(other) or pv.MOODS[other]
+    #: The role owns the address and the sign-off; a mood only picks among its lines (L-chat-771).
+    owner = next((n for n in names if n in pv.ROLES), other)
+    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(owner) or pv.MOODS[owner]
 
 
 @cache
@@ -119,29 +120,12 @@ def built(kind: str, names: tuple[str, ...], who: str = "") -> tuple[str, ...]:
     me, mine, theirs = _records(names, kind)
     slots = {
         "I": _parts(mine, "i"), "A": tuple(_cap(a) for a in _parts(mine, "a")), "a": _parts(theirs, "a"),
-        "c": _parts(mine, "c"), "B": _parts(theirs, "b"), "k": LINKS, "W": (who,) if who else (),
+        "c": _parts(mine, "c"), "B": _parts(theirs, "b"), "W": (who,) if who else (),
         "m": _parts(mine, "m") if me in pv.ROLES else (),
     }
     frames = (*(OPEN_FRAMES if kind == "open" else CLOSE_FRAMES), *(WHO_FRAMES[kind] if who else ()))
     stances = (STANCE_OPEN if kind == "open" else STANCE_CLOSE)[_mood(names, kind)]
     return _expand(frames, stances, slots, (MAX_WORDS, 200))
-
-
-#: Welcomes put together the same way: `S`/`s` a phrase of the time of day.
-GREETING_FRAMES = ("{I}, {a}. {S}", "{S}, {a}", "{I}, {s}", "{S}. {I}, {a}")
-#: A welcome is shorter than an answer line (the banner's headline): words, characters.
-GREETING_MAX = (9, 56)
-
-
-@cache
-def greetings(names: tuple[str, ...], slot: str) -> tuple[str, ...]:
-    """Every welcome the blend `names` can build for one time of day: the
-    first voice's interjections, either voice's address."""
-    from tessellate.ai import persona_frames as frames
-
-    _me, mine, theirs = _records(names, "open")
-    slots = {"I": _parts(mine, "i"), "a": tuple(dict.fromkeys((*_parts(mine, "a"), *_parts(theirs, "a"))))}
-    return _expand(GREETING_FRAMES, _parts({"t": frames.TIMES[slot]}, "t"), slots, GREETING_MAX)
 
 
 @cache

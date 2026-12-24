@@ -229,7 +229,7 @@ def test_history_is_the_presenting_mode_with_its_own_bar() -> None:
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
     #: The whiteboard blocks moved from 07-whiteboard-misc.css to library-lazy.css (L-world-class-350).
-    css = (root / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (root / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")
     js = (root / "frontend" / "js" / "whiteboard-history.js").read_text(encoding="utf-8")
     bar = re.search(r'<div id="wb-history-bar"[^>]*>', html).group(0)
     assert "whiteboard-floating-panel" in bar and "wb-present-bar" in bar and 'role="toolbar"' in bar
@@ -308,3 +308,87 @@ def test_a_change_from_elsewhere_drops_only_the_steps_on_the_same_items():
     drop = js[js.index("function wbDropStaleSteps(") : js.index("async function wbTakeChangeFromElsewhere")]
     assert "if (stack[i] === keep) continue;" in drop  # the external step itself stays
     assert "![...keys].some((key) => touched.has(key))" in drop  # only a step on a touched item goes
+
+
+def _texts(state):
+    return sorted(json.loads(o["data"])["content"] if isinstance(o["data"], str) else o["data"]["content"] for o in state["objects"])
+
+
+def test_a_bulk_delete_is_replayed_item_by_item(client):
+    """Audit a2 (22 December): one row for the whole selection left two of three "deleted" stickies in every
+    later moment, and Restore brought them back."""
+    bid = _board(client)["id"]
+    made = [_text(client, bid, word) for word in ("Alpha", "Beta", "Gamma")]
+    link = _sketch(client, bid, {"type": "link-straight", "sourceId": made[0]["id"], "targetId": made[1]["id"], "sourceKind": "object", "targetKind": "object"})
+    out = client.post("/whiteboard/items/delete-many", json={"board_id": bid, "objects": [o["id"] for o in made]})
+    assert out.status_code == 200, out.text
+    _text(client, bid, "Delta")
+    after = _at(client, bid, _last_event(client))
+    assert _texts(after) == ["Delta"]
+    assert link["id"] not in [s["id"] for s in after["sketches"]]
+
+
+def test_a_bulk_restore_is_replayed_item_by_item(client):
+    bid = _board(client)["id"]
+    body = [{"kind": "text", "data": {"content": w}, "board_id": bid, "x": 0, "y": 0, "width": 120, "height": 40} for w in ("Alpha", "Beta")]
+    out = client.post("/whiteboard/items/restore-many", json={"objects": body})
+    assert out.status_code == 200, out.text
+    assert _texts(_at(client, bid, _last_event(client))) == ["Alpha", "Beta"]
+
+
+def test_a_deleted_branch_is_gone_from_later_moments(client):
+    """The single delete of a map topic records one event for the whole branch."""
+    bid = _board(client, kind="map")["id"]
+    made = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": None, "text": "Root"})
+    assert made.status_code == 201, made.text
+    root = made.json()["id"]
+    child = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": root, "text": "Child"})
+    assert child.status_code == 201, child.text
+    out = client.delete(f"/whiteboard/objects/{root}")
+    assert out.status_code < 300, out.text
+    assert _at(client, bid, _last_event(client))["objects"] == []
+
+
+def test_a_group_move_is_replayed_item_by_item(client):
+    """`items/save-many` is how a selection is moved: every later moment must hold all of them where they went."""
+    bid = _board(client)["id"]
+    made = [_text(client, bid, word) for word in ("Alpha", "Beta")]
+    bodies = [{"id": o["id"], "kind": "text", "data": {"content": w}, "board_id": bid, "x": 400, "y": 300, "width": 120, "height": 40} for o, w in zip(made, ("Alpha", "Beta"))]
+    out = client.put("/whiteboard/items/save-many", json={"objects": bodies})
+    assert out.status_code == 200, out.text
+    assert [o["x"] for o in _at(client, bid, _last_event(client))["objects"]] == [400, 400]
+
+
+def _map_of(client, words):
+    bid = _board(client, kind="map")["id"]
+    made = []
+    for i, word in enumerate(words):
+        out = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": made[0]["id"] if made else None, "text": word, "x": i * 10, "y": i * 10})
+        assert out.status_code == 201, out.text
+        made.append(out.json())
+    return bid, made
+
+
+def test_a_tidy_is_replayed_topic_by_topic(client):
+    """L-general-3180: Tidy is one event for the whole map, and every later moment kept the old places."""
+    bid, made = _map_of(client, ("Root", "One", "Two"))
+    before = _last_event(client)
+    moves = [{"id": o["id"], "x": 500 + i, "y": 600 + i} for i, o in enumerate(made)]
+    out = client.put(f"/whiteboard/boards/{bid}/nodes/move-many", json={"moves": moves})
+    assert out.status_code == 200, out.text
+    assert [(o["x"], o["y"]) for o in sorted(_at(client, bid, _last_event(client))["objects"], key=lambda o: o["id"])] == [(500, 600), (501, 601), (502, 602)]
+    assert [o["x"] for o in sorted(_at(client, bid, before)["objects"], key=lambda o: o["id"])] == [0, 10, 20]
+
+
+def test_a_map_wide_style_reset_is_replayed_topic_by_topic(client):
+    bid, made = _map_of(client, ("Root", "One", "Two"))
+    for o in made[1:]:
+        body = {**{k: o[k] for k in ("kind", "board_id", "x", "y", "width", "height", "parent_id")}, "data": {**o["data"], "color": "#cc0000"}}
+        out = client.put(f"/whiteboard/objects/{o['id']}", json=body)
+        assert out.status_code == 200, out.text
+    painted = _last_event(client)
+    out = client.post(f"/whiteboard/boards/{bid}/nodes/clear-style")
+    assert out.json() == {"cleared": 2}
+    colours = lambda moment: [o["data"].get("color") for o in sorted(_at(client, bid, moment)["objects"], key=lambda o: o["id"])]  # noqa: E731
+    assert colours(painted) == [None, "#cc0000", "#cc0000"]
+    assert colours(_last_event(client)) == [None, None, None]

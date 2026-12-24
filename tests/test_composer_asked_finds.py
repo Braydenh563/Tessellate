@@ -130,3 +130,15 @@ def test_search_up_is_a_web_ask():
     from tessellate.ai import composer_digest as d, toolwords
     assert toolwords.asks_web("search up sandwich recipes including ham and cheese")
     assert d.web_query("search up sandwich recipes") == "sandwich recipes"
+
+
+def test_google_as_a_verb_is_a_web_ask():
+    """'Google who won the most recent Formula 1 race' was answered without the web by a
+    real model (L-chat-826, 2026-12-20): "google" with a question or "it" after it asks the
+    web as plainly as "search the web for". The company named in a note is not an ask."""
+    from tessellate.ai import composer_digest as d, toolwords
+    assert toolwords.asks_web("Google who won the most recent Formula 1 race")
+    assert toolwords.asks_web("can you google it for me")
+    assert d.web_query("Google who won the most recent Formula 1 race") == "who won the most recent Formula 1 race"
+    assert not toolwords.asks_web("What did I write about my Google interview?")
+    assert not toolwords.asks_web("Google Drive folder for the trip photos")

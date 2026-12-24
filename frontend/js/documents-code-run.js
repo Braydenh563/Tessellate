@@ -1,5 +1,5 @@
 // documents-code-run.js: run output, problems and console panels, plus completion name tables.
-// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
+// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time; at load it only adds the panel's key listener.
 
 //: Show one of the panel's tabs. Problems is drawn as it is shown; the
 //: grip (documents-ide.js) hears `mm-panel-tab` and sets that tab's height.
@@ -13,16 +13,19 @@ function docRunShowTab(id, focus = false) {
     button.tabIndex = on ? 0 : -1;
     docRun.panes.get(tab).classList.toggle("hidden", !on);
   }
+  docRun.tabs.get(id).scrollIntoView({ block: "nearest", inline: "nearest" });
   if (id === "problems") docProblemsRender();
+  //: Drawn as it is shown: a panel built on this tab (Ctrl+Shift+D, a document opened again) had five lit actions and four empty lists.
+  if (id === "debug") docDebugRender();
+  docRunHeadSync();
   docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
   docRun.view.requestMeasure();
-  if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
+  if (focus) (id === "console" && focus !== "tab" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
   return true;
 }
 
-//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's
-//: own chord shows the panel on that tab, or hides it when that tab is
-//: already the one showing: VS Code's toggles.
+//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's own chord shows the panel on that tab, or hides
+//: it when that tab is already the one showing: VS Code's toggles.
 function docPanelToggle(tab = null) {
   const CM = window.CM6;
   if (!docCmView || !CM || !docRunToggle) return false;
@@ -37,8 +40,7 @@ function docPanelToggle(tab = null) {
   return true;
 }
 
-//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and
-//: done. Read by the editor's keymap (documents-ide.js) and the panel's own.
+//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and done (also documents-ide.js's keymap).
 function docPanelChord(event) {
   if (matchesShortcut(event, "Ctrl+J")) return docPanelToggle(null);
   for (const tab of DOC_PANEL_TABS) {
@@ -47,33 +49,42 @@ function docPanelChord(event) {
   return false;
 }
 
-//: Clear clears the tab you are looking at; Problems is the checks', not
-//: yours to clear.
+//: The panel's chords reach an open code file from anywhere in the window, before the app's table (after Run,
+//: Ctrl+Shift+D was "new document"). The key first, then the boxes (134 to 320 ms a key); `docCmView` comes with a later file.
+document.addEventListener("keydown", (event) => {
+  if (typeof docCmView === "undefined" || !docCmView || !["Ctrl+J", ...DOC_PANEL_TABS.map((tab) => tab.keys)].some((keys) => keys !== "none" && matchesShortcut(event, keys))) return;
+  if (!docCmView.dom.getClientRects().length || docCmView.dom.contains(event.target) || [...document.querySelectorAll(".modal-overlay:not(.hidden), dialog[open]")].some((m) => m.getClientRects().length)) return;
+  if (docPanelChord(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);
+
+//: Clear clears the tab you are looking at; Problems is the checks', not yours to clear.
 function docRunClearTab() {
   if (!docRun) return;
   if (docRun.tab === "console") docRun.consoleLog.replaceChildren();
   else if (docRun.tab === "tests") docRun.testsLog.replaceChildren();
   else if (docRun.tab === "output") docRunClear();
+  docRunHeadSync();
 }
 
-//: Problems (D8): every diagnostic the editor holds, whichever check made it
-//: (the structure checks, Python's compiler on the server, the scans, the
-//: indentation mix, a failed test), in line order, each row a link to its
-//: line; the count in the tab whether it is showing or not.
+//: Problems (D8): every diagnostic the editor holds, whichever check made it (the structure checks, Python's compiler on
+//: the server, the scans, the indentation mix, a failed test), in line order, each row a link to its line; the count in
+//: the tab whether it is showing or not, and in the status bar with the panel closed.
 function docProblemsRender() {
   const lint = window.CM6?.lint;
-  if (!docRun || !docCmView || !lint) return;
+  if (!docCmView || !lint) return;
   const state = docCmView.state;
   const found = [];
   lint.forEachDiagnostic(state, (d, from) => found.push({ d, from }));
   found.sort((a, b) => a.from - b.from);
+  docRunBits.problems(found.length, found.some(({ d }) => d.severity === "error"), state.doc.length > DOC_CHECK_MAX_CHARS);
+  if (!docRun) return;
   const count = docRun.tabs.get("problems")?.querySelector(".cm-panel-count");
   if (count) count.textContent = found.length ? String(found.length) : "";
   if (docRun.tab !== "problems") return;
   const list = docRun.problemsLog;
   list.replaceChildren();
   if (!found.length) {
-    docRunRow("info", "No problems in this file.", null, list);
+    docRunRow("info", state.doc.length > DOC_CHECK_MAX_CHARS ? `Checking is off above ${DOC_CHECK_MAX_CHARS.toLocaleString("en-US")} characters, so this file was not checked.` : "No problems in this file.", null, list);
     return;
   }
   for (const { d, from } of found.slice(0, DOC_RUN_MAX_ROWS)) {
@@ -88,10 +99,9 @@ function docConsoleLang() {
   return DOC_RUN_KINDS[docFileType().ext] === "python" ? "python" : "js";
 }
 
-//: Evaluate one line (D8) in what the last run left: the worker's global
-//: for JavaScript (a fresh one when nothing has run), the document's
-//: namespace for Python. The sandbox's `eval` message (api/run_sandbox.py);
-//: what comes back carries `mmEval` and is routed here, not to Output.
+//: Evaluate one line (D8) in what the last run left: the worker's global for JavaScript (a fresh one when nothing has
+//: run), the document's namespace for Python. The sandbox's `eval` message (api/run_sandbox.py); what comes back carries
+//: `mmEval` and is routed here, not to Output.
 async function docConsoleEval(source) {
   if (!docRun) return false;
   const text = String(source || "");
@@ -113,7 +123,8 @@ async function docConsoleEval(source) {
     if (!docRun) return false;
     if (!ready) {
       docRunSetStatus("Not run.", false);
-      docRunRow("info", "The Python console needs the Pyodide extra: install it in Settings, Packages, Run Python files.", null, log, false);
+      docRunRow("info", "The Python console needs the Python runner.", null, log, false);
+      docRunOfferPython(log);
       return false;
     }
   }
@@ -130,17 +141,16 @@ async function docConsoleEval(source) {
   return true;
 }
 
-//: A console line still running at its limit (OPEN row 1065). Python is
-//: interrupted (KeyboardInterrupt in the line, through Pyodide's interrupt
-//: buffer), so the namespace the last run left is kept; the worker goes only
-//: if that does not answer within DOC_CONSOLE_INTERRUPT_MS. A JavaScript
-//: loop cannot be interrupted inside its worker, so that worker goes.
+//: A console line still running at its limit (OPEN row 1065). Python is interrupted (KeyboardInterrupt in the line,
+//: through Pyodide's interrupt buffer), so the namespace the last run left is kept; the worker goes only if that does not
+//: answer within DOC_CONSOLE_INTERRUPT_MS. A JavaScript loop cannot be interrupted inside its worker, so that worker
+//: goes.
 const DOC_CONSOLE_INTERRUPT_MS = 3000;
 
 function docConsoleOvertime(seq, lang) {
   if (!docRun || docRun.evalId !== seq) return;
   if (lang !== "python" || docRun.interrupted === seq) {
-    docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the line was still running.`);
+    docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the line was still running.`, "timeout");
     //: The worker is gone with the names the last run left (L293); what the page holds stays and the console says which is which.
     docRunRow("info", `Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds. The output above is kept, and so is Problems; the names the last run left are gone. Run the file again to bring them back.`, null, docRun.consoleLog, false);
     return;
@@ -166,6 +176,7 @@ function docConsoleMessage(data) {
     docRun.timer = setTimeout(() => docConsoleOvertime(seq, docConsoleLang()), DOC_RUN_TIMEOUT_MS);
     return;
   }
+  if (data.t === "skip") return void docRunRow("info", `${nounCount(Number(data.n) || 0, "line")} hidden`, null, log);
   if (data.t === "log") {
     docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null, log);
     return;
@@ -209,9 +220,8 @@ function docConsoleKey(event) {
 function docRunShowStdin(show) {
   if (!docRun) return;
   docRun.stdinWrap.classList.toggle("hidden", !show);
-  docRun.stdinButton.setAttribute("aria-expanded", String(show));
   docRun.view.requestMeasure();
-  if (show) docRun.stdin.focus();
+  if (show) docRunShowTab("output"), docRun.stdin.focus();
 }
 
 //: Preview live, remembered for every document (a preference, not a
@@ -242,9 +252,8 @@ function docRunAfterSave() {
   if (docRun && docRun.preview && !docRunLiveOn()) docRunCode(docRun.options);
 }
 
-//: The field that says whether the panel is open, and the effect that
-//: flips it; the panel follows it through `showPanel`. With it, the
-//: listener that feeds Preview live.
+//: The field that says whether the panel is open, and the effect that flips it; the panel follows it through `showPanel`.
+//: With it, the listener that feeds Preview live.
 function docRunExtension(CM) {
   if (!docRunPanelField) {
     docRunToggle = CM.state.StateEffect.define();
@@ -256,30 +265,29 @@ function docRunExtension(CM) {
       },
       provide: (field) => CM.view.showPanel.from(field, (open) => (open ? docRunPanel : null)),
     });
-    docRunPanelField = [docRunPanelField, CM.view.EditorView.updateListener.of((update) => {
+    docRunPanelField = [docRunPanelField, CM.view.EditorView.scrollMargins.of(docStickyScroll.margins), CM.view.EditorView.updateListener.of((update) => {
       if (update.docChanged) docRunLiveSchedule();
       //: Problems follows the checks: redrawn when their answer changes.
-      if (docRun && update.transactions.some((tr) => tr.effects.some((e) => e.is(CM.lint.setDiagnosticsEffect)))) docProblemsRender();
+      if (update.transactions.some((tr) => tr.effects.some((e) => e.is(CM.lint.setDiagnosticsEffect)))) docProblemsRender();
     })];
   }
   return docRunPanelField;
 }
 
-function docRunSetStatus(text, running) {
+function docRunSetStatus(text, running, outcome = "") {
   if (!docRun) return;
   docRun.status.textContent = text;
   docRun.running = running;
-  docRun.stopButton.disabled = !running;
-  if (!running) docRunJobEnd(docRun);
+  //: Stop goes under the press: the focus moves to Run, or the next key went to the page.
+  if (!running && document.activeElement === docRun.stopButton) $("doc-code-run")?.focus();
+  docRunHeadSync();
+  if (!running) docRunJobEnd(docRun, outcome);
 }
 
-//: A long run in Activity (25 row 9): listed once it has gone on for two
-//: seconds, renewed every second, and stopped when Activity's Stop was
-//: pressed (the renewal's answer). Its row goes when the run ends here.
-//: The Activity row is a courtesy: the run goes on whether or not it is
-//: listed, and a beat a second would bury a person in toasts. So a refusal is
-//: written to the Logs (Settings, Logs) instead of shown, and the call answers
-//: null.
+//: A long run in Activity (25 row 9): listed once it has gone on for two seconds, renewed every second, and stopped when
+//: Activity's Stop was pressed (the renewal's answer). Its row goes when the run ends here. The Activity row is a
+//: courtesy: the run goes on whether or not it is listed, and a beat a second would bury a person in toasts. So a refusal
+//: is written to the Logs (Settings, Logs) instead of shown, and the call answers null.
 function docRunJobCall(path, options) {
   return apiJson(path, { ...options, silent: true }).catch((error) => {
     recordBrowserLog("WARN", [`[Run] Activity row ${options.method} ${path}: ${error.message}`]);
@@ -287,8 +295,9 @@ function docRunJobCall(path, options) {
   });
 }
 
-function docRunJobArm(id) {
-  if (!docRun) return;
+function docRunJobArm(id, prepared) {
+  //: A preview on screen is not a background job.
+  if (!docRun || (prepared?.shows && !prepared.debug)) return;
   const run = docRun;
   docRunJobEnd(run);
   //: D38: the end of a job bumps `jobSeq`, so an answer that lands after the
@@ -298,8 +307,8 @@ function docRunJobArm(id) {
   const live = () => docRun === run && run.id === id && run.running && run.jobSeq === seq;
   run.jobWait = setTimeout(async () => {
     if (!live()) return;
-    const label = `Running ${currentDoc?.title || "a code document"}`.slice(0, 120);
-    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label }) });
+    const label = `Running ${currentDoc?.is_private ? "a private document" : currentDoc?.title || "a code document"}`.slice(0, 120);
+    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label, ran_ms: DOC_RUN_JOB_AFTER_MS }) });
     if (!body?.id) return;
     if (!live()) {
       docRunJobCall(`/documents/run-jobs/${encodeURIComponent(body.id)}`, { method: "DELETE" });
@@ -315,14 +324,15 @@ function docRunJobArm(id) {
   }, DOC_RUN_JOB_AFTER_MS);
 }
 
-function docRunJobEnd(run) {
+function docRunJobEnd(run, outcome = "") {
   if (!run) return;
   run.jobSeq = (run.jobSeq || 0) + 1;
   clearTimeout(run.jobWait);
   clearInterval(run.jobBeat);
   const job = run.job;
   run.job = null;
-  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}`, { method: "DELETE" });
+  const limit = outcome === "timeout" ? `&limit=${DOC_RUN_TIMEOUT_MS / 1000}` : "";
+  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}${limit}` : ""}`, { method: "DELETE" });
 }
 
 function docRunClear() {
@@ -331,43 +341,44 @@ function docRunClear() {
   docRun.rows = 0;
 }
 
-//: One row of output: its text, and the line it came from as a link back to
-//: the editor. Text only, never markup: this is the one place in the app
-//: that shows words a program chose.
+docRunRow.again = (row) => {
+  row.dataset.times = String((Number(row.dataset.times) || 1) + 1);
+  if (!row.querySelector(".cm-run-times")) {
+    const badge = document.createElement("span");
+    badge.className = "muted cm-run-times";
+    row.querySelector(".cm-run-text")?.after(badge);
+  }
+  row.querySelector(".cm-run-times").textContent = ` x ${row.dataset.times}`;
+};
+//: One row of output: its text, and the line it came from as a link back to the editor. Text only, never markup: this is
+//: the one place in the app that shows words a program chose.
 function docRunRow(level, text, line, into = null, follow = true) {
   if (!docRun) return;
-  //: `into` is another tab's list (Problems, Tests, Console); only Output's
-  //: rows count toward its cap.
+  if (line && docCmView) line = Math.min(line, docCmView.state.doc.lines); //: an unfinished last line is found in the runner's own words after it.
+  //: `into` is another tab's list (Problems, Tests, Console); only Output's rows count toward its cap.
   const list = into || docRun.log;
   //: **The same line again is a count, not another row** (1031 CE6: a loop
   //: printing "tick" made a column of identical rows, each with its own "Line
   //: N" button): "tick x 11", one link, and the row cap counts it once.
   const last = list.lastElementChild;
   if (last && level !== "input" && level !== "result" && last.dataset.said === `${level}\u0000${line || 0}\u0000${text}`) {
-    const times = (Number(last.dataset.times) || 1) + 1;
-    last.dataset.times = String(times);
-    let badge = last.querySelector(".cm-run-times");
-    if (!badge) {
-      badge = document.createElement("span");
-      badge.className = "muted cm-run-times";
-      last.querySelector(".cm-run-text")?.after(badge);
-    }
-    badge.textContent = ` x ${times}`;
-    return;
+    return docRunRow.again(last);
   }
+  if (level === "error" && / is not defined/.test(text)) docRunBits.nameHint(text, list);
   const row = document.createElement("li");
   row.dataset.said = `${level}\u0000${line || 0}\u0000${text}`;
   row.className = `cm-run-row is-${["error", "warn", "info", "debug"].includes(level) ? level : "log"}`;
   //: A console's typed line and the value it gave back.
   if (level === "input" || level === "result") row.classList.add(`is-${level}`);
   if (level === "result") {
-    //: The value's mark is a Phosphor icon, never a glyph in CSS content
-    //: (tests/test_no_ui_emoji.py).
+    //: The value's mark is a Phosphor icon, never a glyph in CSS content (tests/test_no_ui_emoji.py).
     const mark = document.createElement("i");
     mark.className = "ph ph-arrow-elbow-down-right cm-run-mark";
     mark.setAttribute("aria-hidden", "true");
     row.appendChild(mark);
   }
+  //: The tone is on an icon that says it, the words stay ink: a page of red bands was hard to read.
+  docRunRow.icon(row, docRunRow.icons[level]);
   const words = document.createElement("span");
   words.className = "cm-run-text";
   words.textContent = String(text).length > 4000 ? `${String(text).slice(0, 4000)}\nOutput cut at 4,000 characters.` : String(text);
@@ -378,16 +389,28 @@ function docRunRow(level, text, line, into = null, follow = true) {
     link.className = "linklike cm-run-line";
     link.textContent = `Line ${line}`;
     link.title = `Go to line ${line}`;
-    link.addEventListener("click", () => {
+    row.appendChild(link);
+    //: The whole row goes to its line; a drag that selects the words does not.
+    row.classList.add("is-go");
+    row.addEventListener("click", () => {
+      if (row.contains(getSelection().anchorNode) && !getSelection().isCollapsed) return;
       jumpToDocLine(line - 1);
       docCmView?.focus();
     });
-    row.appendChild(link);
   }
   list.appendChild(row);
-  if (list === docRun.log) docRun.rows += 1;
-  if (follow) row.scrollIntoView({ block: "nearest" });
+  if (list !== docRun.log) return void (follow && row.scrollIntoView({ block: "nearest" }));
+  docRun.rows += 1;
+  window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS);
+  //: Once a frame: scrolling to each of a flood's lines laid the panel out for each.
+  if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
+
+docRunRow.icon = (row, tone) => {
+  if (!tone) return;
+  row.appendChild(Object.assign(document.createElement("i"), { className: `ph ${tone[0]} cm-run-tone`, role: "img", ariaLabel: tone[1] }));
+};
+docRunRow.icons = { error: ["ph-x-circle", "Error"], warn: ["ph-warning", "Warning"] };
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as
 //: text (never markup), NULL shown as such, and how many rows were left out.
@@ -426,9 +449,8 @@ function docRunTable(columns, rows, more, line) {
   row.appendChild(wrap);
 }
 
-//: One test (D7): its state as an icon and a word for the screen reader,
-//: its name, its time, the line it is on; a failure's message (the diff
-//: unittest or `expect` wrote) under it, as text.
+//: One test (D7): its state as an icon and a word for the screen reader, its name, its time, the line it is on; a
+//: failure's message (the diff unittest or `expect` wrote) under it, as text.
 function docRunTestRow(name, state, ms, text, line) {
   if (!docRun) return;
   const kind = ["pass", "fail", "skip"].includes(state) ? state : "fail";
@@ -442,6 +464,7 @@ function docRunTestRow(name, state, ms, text, line) {
   //: alone would be colour alone.
   icon.setAttribute("role", "img");
   icon.setAttribute("aria-label", { pass: "Passed", fail: "Failed", skip: "Skipped" }[kind]);
+  row.querySelector(".cm-run-tone")?.remove();
   row.prepend(icon);
   const time = document.createElement("span");
   time.className = "cm-run-ms";
@@ -490,10 +513,9 @@ function docRunTestsDone(data) {
   docRunShowTestMarks();
 }
 
-//: The failures on their lines now, without waiting for an edit: the
-//: linter only runs again on a change (`forceLinting` does nothing until
-//: one), so its last answer, less any older test marks, plus these. The
-//: linter's own source adds them too, so the next pass keeps them.
+//: The failures on their lines now, without waiting for an edit: the linter only runs again on a change (`forceLinting`
+//: does nothing until one), so its last answer, less any older test marks, plus these. The linter's own source adds them
+//: too, so the next pass keeps them.
 function docRunShowTestMarks() {
   const lint = window.CM6?.lint;
   if (!docCmView || !lint?.setDiagnostics) return;
@@ -504,10 +526,9 @@ function docRunShowTestMarks() {
   docCmView.dispatch(lint.setDiagnostics(docCmView.state, kept.concat(docRunTestDiagnostics(docCmView.state))));
 }
 
-//: A line for input(), typed in the log where the prompt is (Brief 70):
-//: Enter sends it and the run goes on; Escape sends none (input() raises
-//: EOFError, as at the end of a file). The prompt and the answer then come
-//: back as one row, as a terminal shows them.
+//: A line for input(), typed in the log where the prompt is (Brief 70): Enter sends it and the run goes on; Escape sends
+//: none (input() raises EOFError, as at the end of a file). The prompt and the answer then come back as one row, as a
+//: terminal shows them.
 function docRunAsk(prompt) {
   if (!docRun) return;
   clearTimeout(docRun.timer);
@@ -558,7 +579,7 @@ function docRunSend(message) {
   docRun.frame.contentWindow?.postMessage(message, "*");
 }
 
-function docRunStop(why) {
+function docRunStop(why, outcome = "stopped") {
   if (!docRun) return;
   clearTimeout(docRun.timer);
   docRunSend({ type: "stop", mmRun: docRun.id });
@@ -566,56 +587,36 @@ function docRunStop(why) {
   docRun.id = -1;
   docRun.evalId = 0;
   if (docRun.debug) docDebugEnded("stopped", true);
-  docRunSetStatus(why, false);
+  docRunSetStatus(why, false, outcome);
 }
 
 function docRunClose() {
   const CM = window.CM6;
   if (docCmView && CM && docRunToggle) docCmView.dispatch({ effects: docRunToggle.of(false) });
-  //: Closed on purpose: nothing to bring back when this document returns.
-  DOC_PANEL.kept.delete(currentDoc?.id ?? null);
+  $("doc-problems-chip")?.setAttribute("aria-expanded", "false");
+  DOC_PANEL.kept.delete(currentDoc?.id ?? null); //: Closed on purpose: nothing to bring back when this document returns.
   docCmView?.focus();
 }
 
-//: The Python prompt, in place of output: what is missing, and the button
-//: that installs it. The button is the Settings row's own, reached.
-function docRunPythonMissing() {
-  if (!docRun) return;
-  docRunRow("info", "Running Python needs the Pyodide extra: a one-time download of about 7 MB, and it works offline from then on.", null);
-  const row = docRun.log.lastElementChild;
-  const install = document.createElement("button");
-  install.type = "button";
-  install.className = "ghost small cm-run-install";
-  const icon = document.createElement("i");
-  icon.className = "ph ph-download-simple ph-lead";
-  icon.setAttribute("aria-hidden", "true");
-  install.append(icon, " Install Python");
-  install.title = "Open Settings, Packages, at Run Python files";
-  install.addEventListener("click", () => docRunOpenPythonExtra());
-  row?.appendChild(install);
-  docRunSetStatus("Not run.", false);
-}
-
-//: The ten seconds, from now, for run `id`.
+//: The time limit, from now, for run `id`.
 function docRunArmTimeout(id) {
   if (!docRun) return;
   clearTimeout(docRun.timer);
   docRun.timer = setTimeout(() => {
     if (docRun && docRun.id === id && docRun.running) {
-      docRunStop("Stopped after 10 seconds: the script was still running.");
+      if (!docRun.frame.mmReady) return docRunSelectFrame.lost();
+      docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the script was still running.`, "timeout");
     }
   }, DOC_RUN_TIMEOUT_MS);
 }
 
-//: **A CSV document is a table to a SQL run** (D5, OPEN 1069). A query that
-//: names a CSV document's table (its title without ".csv", in lower case
-//: with anything but letters, digits and _ as _: "Sales 2026.csv" is
-//: `sales_2026`) gets that document loaded first, its first row the column
-//: names. Nothing to pick: writing the name is the choice, as it is in any
-//: database. Numbers stay numbers, so `WHERE amount > 9` compares as numbers.
+//: **A CSV document is a table to a SQL run** (D5, OPEN 1069). A query that names a CSV document's table (its title
+//: without ".csv", in lower case with anything but letters, digits and _ as _: "Sales 2026.csv" is `sales_2026`) gets
+//: that document loaded first, its first row the column names. Nothing to pick: writing the name is the choice, as it is
+//: in any database. Numbers stay numbers, so `WHERE amount > 9` compares as numbers.
 const DOC_SQL_CSV_TABLES = 8;
 
-const DOC_SQL_CSV_ROWS = 50000;
+const DOC_SQL_CSV_ROWS = 50000, DOC_SQL_CSV_CELLS = 1000000;
 
 function docSqlTableName(title) {
   const base = String(title || "").replace(/\.csv$/i, "").trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
@@ -650,9 +651,8 @@ function docSqlCsvRows(text, cap = DOC_SQL_CSV_ROWS + 2, delimiter = ",") {
   return rows;
 }
 
-//: **A CSV or TSV as a table** (1031 CE7: it opened as raw text with no grid).
-//: Run shows it read-only in the preview frame, the first 500 rows, the first
-//: row as the head; Live keeps it current as the file is edited.
+//: **A CSV or TSV as a table** (1031 CE7: it opened as raw text with no grid). Run shows it read-only in the preview
+//: frame, the first 500 rows, the first row as the head; Live keeps it current as the file is edited.
 function docCsvTableHtml(text, title) {
   const tabs = /\.tsv$/i.test(String(title || "")) || (!/,/.test(String(text).split("\n", 1)[0]) && /\t/.test(String(text).split("\n", 1)[0]));
   const rows = docSqlCsvRows(text, DOC_RUN_MAX_ROWS + 2, tabs ? "\t" : ",");
@@ -669,21 +669,21 @@ function docCsvTableHtml(text, title) {
 function docSqlCsvTable(name, text) {
   const rows = docSqlCsvRows(text);
   if (!rows.length) return null;
-  const seen = new Set();
-  const columns = rows[0].map((head, i) => {
+  const seen = new Set(), columns = rows[0].map((head, i) => {
     let col = String(head).trim() || `column_${i + 1}`;
     while (seen.has(col.toLowerCase())) col = `${col}_${i + 1}`;
     seen.add(col.toLowerCase());
     return col;
   });
   const number = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
-  const body = rows.slice(1, DOC_SQL_CSV_ROWS + 1).map((r) =>
+  const most = Math.min(DOC_SQL_CSV_ROWS, Math.ceil(DOC_SQL_CSV_CELLS / columns.length));
+  const body = rows.slice(1, most + 1).map((r) =>
     columns.map((_, i) => {
-      const v = r[i] === undefined ? null : r[i];
+      const v = r[i] ?? null;
       return v !== null && number.test(v.trim()) ? Number(v) : v;
     })
   );
-  return { name, columns, rows: body, cut: rows.length - 1 > DOC_SQL_CSV_ROWS };
+  return { name, columns, rows: body, cut: rows.length - 1 > most };
 }
 
 //: The CSV documents the query names, read in one request.
@@ -757,12 +757,12 @@ function docCodeCompletionData(CM) {
   return docCodeCompletionDataCache;
 }
 
-//: The code tools for the open document, or nothing. Whether a type counts
-//: as code is the file-type table's own answer (`previewable` is prose);
-//: plain text and CSV have no syntax and no vocabulary, so they get neither.
+//: The code tools for the open document, or nothing. Whether a type counts as code is the file-type table's own answer
+//: (`previewable` is prose); plain text and CSV have no syntax and no vocabulary, so they get neither.
 function docCodeTools(CM) {
   const type = docFileType();
   if (type.previewable || docView === "plain" || ["txt", "csv"].includes(type.ext)) {
+    docIndent.show(null);
     //: **An inert completer, so the field always exists.** The bundled
     //: autocomplete (6.20.3) has no `destroy` that clears its debounce
     //: timer, and `docResetDocument` swaps states on one view: a keystroke in

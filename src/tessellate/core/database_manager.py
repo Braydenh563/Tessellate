@@ -10,15 +10,18 @@ from __future__ import annotations
 import importlib
 import logging
 import os
+import sqlite3
 import sys
 import zlib
+from contextlib import closing
 from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency, database_ids
+from tessellate.core import concurrency, database_ids, database_url, txguard, wal_flush
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
+from tessellate.core.database_base import opened
 
 
 _logger = logging.getLogger("tessellate.database")
@@ -102,8 +105,6 @@ def _settle_version_rows(script, db_path: Path, current: tuple[str, ...]) -> tup
     knows it (some migrations are not idempotent, so it must never run twice); a
     row that is an ancestor of another row is dropped (already applied). With no
     known row at all, nothing changes: a newer build owns this notebook."""
-    import sqlite3
-
     conn = sqlite3.connect(str(db_path))
     try:
         has_aside = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_SET_ASIDE,)).fetchone()
@@ -141,6 +142,21 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
         backup.backup_now(db_path, db_path.parent, origin="update")
     except Exception:  # noqa: BLE001
         _logger.warning("Could not take a safety copy before migrating", exc_info=True)
+
+
+#: Whether this start's schema update did not finish; read by `/health`.
+update_state = {"failed": False}
+
+
+def from_newer_version(db_path: Path) -> bool:
+    """Whether a later Tessellate has already changed this notebook's tables: its stamp is no migration of ours."""
+    try:
+        with closing(sqlite3.connect(db_path)) as db:
+            row = db.execute("SELECT version_num FROM alembic_version").fetchone()
+    except sqlite3.DatabaseError:
+        return False
+    ours = [path.read_text(encoding="utf-8") for path in (_migrations_root() / "migrations" / "versions").glob("*.py")]
+    return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
 def _ensure_alembic_baseline(db_path: Path) -> None:
@@ -196,14 +212,14 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
 
         cfg = Config(str(ini_path))
         cfg.set_main_option("script_location", str(root / "migrations"))
-        cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+        cfg.attributes["url"] = database_url.url(db_path)  # not an option: a `%` in one is an escape
         # alembic.ini's own [loggers] section defaults to INFO, meant for a
         # human watching a terminal run `alembic upgrade head` by hand: not
         # for every one of this app's own startups. This runs silently
         # unless something actually goes wrong (the except below still logs).
         logging.getLogger("alembic").setLevel(logging.WARNING)
 
-        probe_engine = _create_engine(f"sqlite:///{db_path}")
+        probe_engine = _create_engine(database_url.url(db_path))
         try:
             with probe_engine.connect() as connection:
                 # Heads, not the one revision: more than one row made
@@ -252,16 +268,21 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
             logging.getLogger("alembic").setLevel(saved_alembic_level)
     except Exception:  # noqa: BLE001  # see docstring: never fatal to startup
         _logger.warning("Alembic baseline/upgrade step failed", exc_info=True)
+        update_state["failed"] = True  # `/health` says so and the page tells the person (L-general-2203)
 
 
 class DatabaseManager(IndexesMixin):
     """Owns the one engine + session factory for the whole app."""
 
     def __init__(self, db_path: Path) -> None:
+        database_url.bring_in(Path(db_path))
+        #: A log with something in it at a start means the last run did not close cleanly.
+        log = Path(f"{db_path}-wal")
+        crashed = log.is_file() and log.stat().st_size > 0
         # check_same_thread=False because FastAPI serves requests from a
         # threadpool; SQLAlchemy still gives each request its own session.
         self.engine = create_engine(
-            f"sqlite:///{db_path}",
+            database_url.url(db_path),
             connect_args={"check_same_thread": False},
             pool_size=concurrency.POOL_SIZE,
             max_overflow=concurrency.POOL_OVERFLOW,
@@ -284,9 +305,11 @@ class DatabaseManager(IndexesMixin):
             # When two writers do collide, wait rather than failing instantly.
             # The default is 0, which turns a millisecond of contention into a
             # "database is locked" error the user sees as a broken save.
-            dbapi_connection.execute("PRAGMA busy_timeout=5000")
+            dbapi_connection.execute(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
             # NORMAL is the recommended durability level under WAL: still
-            # crash-safe, without an fsync on every single commit.
+            # crash-safe, without an fsync on every single commit. A power
+            # cut could still take the last half minute of saves, so
+            # `wal_flush` sends the log to the disk within a second of one.
             dbapi_connection.execute("PRAGMA synchronous=NORMAL")
             # Temp b-tree sorts and the transient tables ANALYZE/vacuum use
             # otherwise spill to a file under the data directory, the same
@@ -295,7 +318,14 @@ class DatabaseManager(IndexesMixin):
             # notebook, not a multi-gigabyte warehouse query, so keeping it in
             # RAM instead costs nothing that matters (PLAN.md §0 P5).
             dbapi_connection.execute("PRAGMA temp_store=MEMORY")
+            # What a delete or an update frees is zeroed, on every connection:
+            # a note's text is left behind by ordinary writes (a page split, a
+            # filing update) long before it is made private (SEC-03).
+            dbapi_connection.execute("PRAGMA secure_delete=ON")
+            dbapi_connection.create_function("opened", 1, opened)  # `ReadableName`
 
+        txguard.watch(self.engine)
+        wal_flush.watch(self.engine)
         Base.metadata.create_all(self.engine)  # creates missing tables only
         #: A start that finds the schema as the last one stamped it has no column to add
         #: (audit 1028 K35): the scan is one `PRAGMA table_info` per table.
@@ -322,6 +352,21 @@ class DatabaseManager(IndexesMixin):
         )
         self._ensure_search_index()
         self._ensure_default_spaces()
+        if crashed:
+            self._scrub_after_crash()
+
+    def _scrub_after_crash(self) -> None:
+        """Words written over just before a crash (a note being made private) are still in the write-ahead log:
+        fold it into the file and empty it. The search tables drop a deleted row's words as they go (secure-delete)."""
+        with self.engine.connect() as connection:
+            #: A start must not sit out the whole busy timeout behind another process's read: the next one finishes.
+            connection.exec_driver_sql("PRAGMA busy_timeout=500")
+            try:
+                busy = connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").first()
+            finally:
+                connection.exec_driver_sql(f"PRAGMA busy_timeout={concurrency.WRITE_WAIT_MS}")
+        if busy and busy[0]:
+            logging.getLogger(__name__).warning("Could not empty the write-ahead log at start: another reader holds it")
 
     def _ensure_search_index(self) -> None:
         """The index that covers every kind (`search/index.py`), built once.
@@ -342,6 +387,9 @@ class DatabaseManager(IndexesMixin):
 
         with self.engine.begin() as connection:
             created = search_index.ensure_table(connection)
+            #: Every start: a notebook from before has it off.
+            for table in ("search_index", "entries_fts"):
+                importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
         if not created:
             # A table from before maps had their own kind, or before a
             # board's row held the words on it: a diff over the boards, a
@@ -353,7 +401,8 @@ class DatabaseManager(IndexesMixin):
                 late = search_index.reconcile_sources(session)
                 private_files = search_index.reconcile_private_files(session)
                 note_files = search_index.reconcile_note_files(session)
-                if boards or split or late or private_files or note_files:
+                filed = search_index.reconcile_filed(session)
+                if boards or split or late or private_files or note_files or filed:
                     session.commit()
             return
         # Only on the one startup that creates the table: every write after
@@ -438,6 +487,7 @@ class DatabaseManager(IndexesMixin):
                     " name VARCHAR(100) NOT NULL,"
                     " description TEXT,"
                     " colour VARCHAR(16),"
+                    " icon VARCHAR(40),"
                     " created_at DATETIME,"
                     " workspace_id VARCHAR DEFAULT 'default' NOT NULL,"
                     " CONSTRAINT uq_categories_workspace_name UNIQUE (workspace_id, name)"
@@ -445,8 +495,8 @@ class DatabaseManager(IndexesMixin):
                 )
                 connection.exec_driver_sql(
                     'INSERT INTO "categories_rebuilt" '
-                    " (id, name, description, colour, created_at, workspace_id)"
-                    " SELECT id, name, description, colour, created_at,"
+                    " (id, name, description, colour, icon, created_at, workspace_id)"
+                    " SELECT id, name, description, colour, icon, created_at,"
                     "        COALESCE(workspace_id, 'default') FROM categories"
                 )
                 connection.exec_driver_sql('DROP TABLE "categories"')

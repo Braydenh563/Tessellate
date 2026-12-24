@@ -52,7 +52,10 @@ async function showNotesList(env) {
 async function createNote(env, text) {
   await env.js(() => switchTab('notes'));
   await env.wait(400);
-  if (await env.page.isVisible('#notes-new-note')) await env.page.click('#notes-new-note');
+  //: On a phone the floating button goes once the page has seen its "Add a note" bar on screen (`bar-in-sight`), a moment
+  //: after a slow runner had found it visible (CI 2026-12-24): ask where the bar is, which does not wait for that.
+  const bar = env.phone && (await env.js(() => { const r = document.getElementById('capture-bar').getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; }));
+  if (!bar && (await env.page.isVisible('#notes-new-note'))) await env.page.click('#notes-new-note');
   else await env.js(() => startNewNote());
   await env.wait(900);
   env.at('click the capture box');
@@ -274,18 +277,43 @@ const graphPoints = () => {
   const nodes = s.nodes.filter((n) => Number.isFinite(n.x) && onScreen(screen(n.x, n.y)) && (n.degree || 0) > 0)
     .sort((a, b) => (b.degree || 0) - (a.degree || 0)).slice(0, 12)
     .map((n) => { const [x, y] = screen(n.x, n.y); return { id: n.id, x, y, preview: n.preview }; });
-  //: A link's middle, and two spots either side of it (a bowed link passes near them).
+  //: A drawn link's middle, and a spot either side of it: on the curve when links bow (graph-canvas.js `gcBowPoint` is
+  //: its control point), or a click lands beside the line it was meant for. A spot a note claims is the note's (a finger's
+  //: target round a dot is 20px, GC_SLOP_PX), so it is no spot for a link.
   const links = [];
+  const curved = sw.curvedLinks(s);
   for (const e of s.edges) {
     if (e.kind !== 'link' || !e.source || !e.target || !Number.isFinite(e.source.x)) continue;
     const a = e.source; const b = e.target;
+    const c = curved ? sw.bowPoint(a, b) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     for (const f of [0.5, 0.35, 0.65]) {
-      const sp = screen(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
-      if (onScreen(sp)) links.push({ x: sp[0], y: sp[1], a: a.id, b: b.id });
+      const on = (k) => (1 - f) ** 2 * a[k] + 2 * f * (1 - f) * c[k] + f * f * b[k];
+      const sp = screen(on('x'), on('y'));
+      if (onScreen(sp) && !sw.nodeAtWorld(on('x'), on('y'), s)) links.push({ x: sp[0], y: sp[1], a: a.id, b: b.id });
     }
   }
   return { nodes, links: links.slice(0, 60), total: s.nodes.length, edges: s.edges.length };
 };
+
+//: The points once the map stands still: a cold layout on a slow machine is still drifting at three seconds, and a spot
+//: read then is empty by the time it is clicked. Still is every point within half a pixel between two reads.
+async function stillPoints(env) {
+  let pts = await env.js(graphPoints);
+  let last = '';
+  for (let i = 0; i < 100; i++) {
+    await env.wait(400);
+    const again = await env.js(graphPoints);
+    const was = new Map(pts.nodes.map((n) => [n.id, n]));
+    const still = again.nodes.length > 0 && again.nodes.every((n) => was.has(n.id) && Math.hypot(n.x - was.get(n.id).x, n.y - was.get(n.id).y) < 0.5);
+    //: What moved last, for the log of a run that gives up: a drift, a list that keeps changing, or none on screen.
+    const far = again.nodes.map((n) => (was.has(n.id) ? Math.hypot(n.x - was.get(n.id).x, n.y - was.get(n.id).y) : null));
+    last = `${again.nodes.length} of ${again.total} on screen, ${far.filter((d) => d === null).length} new, furthest ${Math.max(0, ...far).toFixed(1)}px`;
+    pts = again;
+    if (still) return pts;
+  }
+  const at = await env.js(() => { const s = gcTab; const t = s.transform || {}; return `alpha ${s.simulation?.alpha?.()}, zoom ${t.k}, ${s.canvas.clientWidth}x${s.canvas.clientHeight}`; }).catch((e) => String(e).slice(0, 80));
+  throw new Error(`the graph was still moving after 40s: ${last}; ${at}`);
+}
 
 flows.graph = async (env) => {
   await env.js(() => switchTab('graph'));
@@ -294,15 +322,7 @@ flows.graph = async (env) => {
   if (!ready) throw new Error('the graph never drew nodes');
   await env.wait(3000); // let the layout settle
   await env.overflow('graph');
-  //: A cold layout is still drifting at three seconds: click only where the node stood still between two reads.
-  let pts = await env.js(graphPoints);
-  for (let i = 0; i < 20 && pts.node; i++) {
-    await env.wait(400);
-    const again = await env.js(graphPoints);
-    const still = again.node && again.node.id === pts.node.id && Math.hypot(again.node.x - pts.node.x, again.node.y - pts.node.y) < 0.5;
-    pts = again;
-    if (still) break;
-  }
+  let pts = await stillPoints(env);
   if (!pts.nodes.length) throw new Error(`no node on screen among ${pts.total}`);
   env.at('click a node');
   let popup = null;
@@ -316,17 +336,20 @@ flows.graph = async (env) => {
   await env.overflow('node popup');
   await env.page.keyboard.press('Escape');
   await env.wait(500);
-  pts = await env.js(graphPoints);
+  pts = await stillPoints(env);
   if (!pts.links.length) throw new Error(`no link middle on screen among ${pts.edges} edges`);
   env.at('click a link');
   let peek = false;
+  let tried = 0;
   for (const l of pts.links) {
+    tried++;
     await env.page.mouse.click(l.x, l.y);
     await env.wait(500);
     if (await env.page.$('#graph-link-peek')) { peek = true; break; }
     await env.page.keyboard.press('Escape');
   }
   if (!peek) throw new Error(`clicking ${pts.links.length} link spots opened no peek`);
+  if (tried > 3) throw new Error(`a link's own line took ${tried} clicks to open its peek`);
   await env.overflow('link peek');
   await env.page.keyboard.press('Escape');
   await env.wait(300);
@@ -477,7 +500,7 @@ flows.document = async (env) => {
     const live = await env.js(() => [...document.querySelectorAll('#tab-documents .cm-md-wiki')].map((e) => e.textContent));
     if (!live.includes('the alpha note')) throw new Error(`the live view draws the aliased link as ${JSON.stringify(live)}`);
     env.at('the [[A|B]] link in the Read view');
-    await env.page.locator('button[title^="The finished document on its own"]:visible').first().click();
+    await env.page.locator('button[aria-description^="The finished document on its own"]:visible').first().click();
     await env.wait(800);
     const read = await env.js(() => [...document.querySelectorAll('#tab-documents .wiki-link')].map((e) => e.textContent));
     if (!read.includes('the alpha note')) throw new Error(`the Read view draws the aliased link as ${JSON.stringify(read)}`);
@@ -623,7 +646,7 @@ async function goSettings(env, name) {
   }
 }
 
-//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+//: A section the nav does not show cannot be pressed (a pane hidden or folded away after a reload).
 const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
 
 async function openSettingsByGear(env) {
@@ -637,9 +660,8 @@ async function openSettingsByGear(env) {
 //: What the sweep leaves alone, and why: turning these changes how the app is
 //: reached or what it does to the machine, not how it looks or behaves for the
 //: person at the screen.
-//: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
-//: turned it on could not go back to read the other switches (the nav buttons are display:none).
-//: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
+//: Simple mode hides the Graph, Timeline and Reminders tabs, so a run that turned it on could not reach them;
+//: tests/test_usage_ledger.py covers it.
 //: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
 //: not a saved preference, so a reload resets them by design.
 const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
@@ -747,7 +769,32 @@ async function clickSwitch(env, sw) {
   const el = handle.asElement();
   if (!el) throw new Error(`"${sw.label.slice(0, 40)}" is not on screen to press`);
   await countWrites(env);
-  await el.click({ timeout: 4000 });
+  //: CI only (L-general-788, 1440 dark): the click met #settings-modal itself, the switch's middle not yet
+  //: the hit target (the pane still settling after a section change). Wait for what the click needs, the
+  //: label under its own middle, not for a timeout; a miss names what is there.
+  //: The words' middle, as a person presses a row; where a label's own '?' stands there, the switch itself. What
+  //: covers the row covers both.
+  const reach = () => el.evaluate((n) => {
+    n.scrollIntoView({ block: 'center' });
+    const r = n.getBoundingClientRect();
+    const b = (n.querySelector('input') || n).getBoundingClientRect();
+    const spots = [[Math.min(r.width / 2, 120), r.height / 2], [b.x + b.width / 2 - r.x, b.y + b.height / 2 - r.y]];
+    return spots.find(([x, y]) => {
+      const hit = document.elementFromPoint(r.x + x, r.y + y);
+      return hit && n.contains(hit) && !hit.closest('button, a');
+    }) || null;
+  });
+  let reached = null;
+  for (let tries = 0; tries < 30 && !reached; tries++) {
+    reached = await reach();
+    if (!reached) await env.wait(100);
+  }
+  if (!reached) {
+    const at = await el.evaluate((n) => { const r = n.getBoundingClientRect(); const h = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2); return h ? `${h.tagName}#${h.id}.${String(h.className).slice(0, 40)}` : 'nothing'; });
+    throw new Error(`"${sw.label.slice(0, 40)}" is covered by ${at} for 3 s`);
+  }
+  //: Press the very point that was checked, not the box's middle.
+  await el.click({ timeout: 4000, position: { x: reached[0], y: reached[1] } });
 }
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
@@ -979,7 +1026,7 @@ flows.palette = async (env) => {
 
 flows.tabs = async (env) => {
   const names = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders'];
-  const moreLabel = { graph: 'Graph', graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders' };
+  const moreLabel = { graph: 'Graph', timeline: 'Timeline', reminders: 'Reminders', library: 'Library', chat: 'Chat' };
   if (env.phone) {
     const dock = await env.js(() => { const d = document.getElementById('phone-tab-dock').getBoundingClientRect(); return { bottom: d.bottom, h: innerHeight }; });
     if (Math.abs(dock.bottom - dock.h) > 1.5) throw new Error(`the tab bar is not pinned to the bottom: ends at ${dock.bottom} of ${dock.h}`);

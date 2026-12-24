@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 import pytest
 
@@ -32,7 +32,7 @@ def _run(expr: str):
         pytest.skip("node is not installed")
     pure = SOURCE[: SOURCE.index("//: The rows inside an SVG")]
     script = pure + f"\n(async () => console.log(JSON.stringify(await ({expr}))))();"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 
@@ -246,6 +246,5 @@ def test_an_svg_picture_is_drawn_to_png_before_upload_and_a_lost_one_is_counted(
     place = SOURCE[SOURCE.index("async function wbDrawioPlace(") :]
     place = place[: place.index("for (const item of plan.items.filter((i) => i.kind === \"text\"))")]
     assert "plan.dropped.pictures = (plan.dropped.pictures || 0) + 1" in place
-    files = (ROOT / "src" / "tessellate" / "api" / "routes_files.py").read_text(encoding="utf-8")
-    suffixes = files[files.index("MEDIA_SUFFIXES = frozenset(") :]
-    assert '".svg"' not in suffixes[: suffixes.index(")")]
+    #: L-whiteboard-202: the upload now takes a board .svg (cleaned), but the draw.io reader still draws its
+    #: inline SVGs to a PNG first, which needs no cleaner.

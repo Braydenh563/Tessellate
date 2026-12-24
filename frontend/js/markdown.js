@@ -43,21 +43,6 @@ function splitTableRow(line) {
   return cells;
 }
 
-//: Where a code fence or a pipe table that starts at line `i` ends (the line
-//: after it), else 0. A note card hands such a block to `renderMarkdown`
-//: whole, so it reads as it does in a document, Chat and the Read view; an
-//: unclosed fence runs to the end, as that renderer reads it.
-function mdBlockEnd(lines, i) {
-  let j = i + 1;
-  if (lines[i].trim().startsWith("```")) {
-    while (j < lines.length && !lines[j].trim().startsWith("```")) j++;
-    return j + 1;
-  }
-  if (!lines[i].includes("|") || j >= lines.length || !isTableSeparator(lines[j])) return 0;
-  while (++j < lines.length && lines[j].includes("|") && lines[j].trim());
-  return j;
-}
-
 // Column alignment from the separator row: ":--" left, "--:" right,
 // ":-:" centre, else none.
 function columnAlign(spec) {
@@ -224,7 +209,7 @@ function mdCalloutHead(line) {
 
 // A `.callout` element for a run of blockquote lines, or null when the quote
 // is an ordinary one (no `[!kind]` marker) or nesting is already too deep.
-function mdCalloutElement(quoted, depth) {
+function mdCalloutElement(quoted, depth, line = 0) {
   // **The `-`/`+` after the marker is the fold flag**, REDESIGN.md §R7.3
   // item 3, Kortex's "typed collapsible blocks", asked for again directly:
   // "I want the structured note features and elements from kortex with the
@@ -282,9 +267,8 @@ function mdCalloutElement(quoted, depth) {
 
   const body = document.createElement("div");
   body.className = "callout-body";
-  // Rendered rather than inlined, so a callout can hold a list, a code block
-  // or a link: which is most of why it beats a bold paragraph.
-  renderMarkdown(body, quoted.slice(1).join("\n"), depth + 1);
+  // Rendered rather than inlined, so a callout can hold a list, a code block or a link.
+  renderMarkdown(body, quoted.slice(1).join("\n"), depth + 1, line + 1);
   box.appendChild(body);
   return box;
 }
@@ -300,15 +284,16 @@ function mdCalloutElement(quoted, depth) {
 //: (09-editor.css), so all three places agree about what a column is.
 function mdColumnsElement(columns, renderInto) {
   const box = document.createElement("div");
-  //: The count as a class as well as the variable: an exported file loses
-  //: every style attribute (`docExportClean`), and its stylesheet reads this.
+  //: The count as a class too: an exported file loses every style attribute (`docExportClean`) and reads this.
   box.className = `doc-cols md-cols md-cols-${columns.length}`;
   box.style.setProperty("--doc-cols", String(Math.max(1, columns.length)));
+  let at = 0; // each column's first line, counted from the first one's
   for (const text of columns) {
     const col = document.createElement("div");
     col.className = "doc-col";
-    renderInto(col, text);
+    renderInto(col, text, at);
     box.appendChild(col);
+    at += text.split("\n").length + 1;
   }
   return box;
 }
@@ -648,7 +633,7 @@ function mdDocumentCard(doc, name = "", plain = false) {
   card.append(tile, text, go);
   card.addEventListener("click", (event) => {
     event.stopPropagation();
-    if (doc && doc.id != null) openDocument(doc.id);
+    if (doc && doc.id != null) openDocumentFromNote(doc.id);
   });
   return card;
 }
@@ -901,6 +886,9 @@ function linkCard(url, text) {
   host.className = "link-card-host";
   setLabel(host, `ph:globe ${sourceHost(url) || url}`);
   card.append(title, host);
+  //: Its kind, and what the notebook's own bookmark of it holds (link-cards.js): the web is still not asked.
+  if (linkCard.fill) linkCard.fill(card, url, text);
+  else ensureModule("linkCards").then((ok) => ok && linkCard.fill(card, url, text));
   return card;
 }
 
@@ -1009,6 +997,7 @@ function linkMenuItems(el) {
   //: more than this adds.
   if (!/^(https?:|mailto:)/i.test(href) && !appAddressHash(href)) return null;
   return [
+    ...(el.dataset.url && linkCard.menu ? linkCard.menu(el) : []),
     {
       label: "ph:link Copy link address",
       title: "Copy this address to the clipboard",

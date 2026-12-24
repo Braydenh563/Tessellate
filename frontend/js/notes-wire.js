@@ -20,6 +20,28 @@ function selectNoteRange(list, fromId, toId, on) {
   updateBatchCount();
 }
 
+//: While notes are being picked, Space and Enter on a row tick it: Space scrolled the list and Enter opened the editor.
+initEntryListKeyboardNav.ticks = () => $("entry-list").addEventListener("keydown", (event) => {
+  const check = [" ", "Enter"].includes(event.key) && event.target.matches("#entry-list > li") && event.target.querySelector(":scope > .select-check");
+  if (!check) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!event.repeat) check.click();
+}, true);
+
+//: The two ways a note is begun here: the floating button's turn, and the title's Enter.
+initEntryListKeyboardNav.adding = () => {
+  //: Notes says "Add a note" at the top of its list, so its floating New note waits until that bar has scrolled away:
+  //: both in sight were two buttons for one job, and this one lay over a row's date.
+  new IntersectionObserver(([seen]) => $("notes-new-note").classList.toggle("bar-in-sight", seen.isIntersecting)).observe($("capture-bar"));
+  //: Enter in the title goes on to the note, as in every editor; Ctrl+Enter still saves (L-general-4672).
+  $("entry-title").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    focusCaptureBox();
+  });
+};
+
 function initEntryListKeyboardNav() {
   const list = $("entry-list");
   //: The card a Tab or an arrow moved the focus onto in the same task, else null: a click, or the focus put back
@@ -91,8 +113,8 @@ function initEntryListKeyboardNav() {
         event.key === "Home" ? 0
           : event.key === "End" ? items.length - 1
             : Math.min(Math.max(index + (event.key === "ArrowDown" ? 1 : -1), 0), items.length - 1);
-      //: Into a run from below (ArrowUp, End) builds its last row.
-      const target = noteWindow.fill(items[nextIndex], nextIndex < index || event.key === "End");
+      //: Into a run from below (ArrowUp, End) builds its last row; Home is the list's first.
+      const target = noteWindow.fill(items[nextIndex], ["ArrowUp", "End"].includes(event.key));
       entryListSetStop(entryListItems(list), target);
       target.focus();
       // .focus() alone scrolls in most browsers, but not predictably, 
@@ -115,6 +137,8 @@ function initEntryListKeyboardNav() {
 }
 
 window.wireNotesRail = function wireNotesRail() {
+    initEntryListKeyboardNav.adding();
+    initEntryListKeyboardNav.ticks();
     const rail = $("notes-rail");
     const list = $("entry-list");
     if (!rail || !list) return;
@@ -191,20 +215,58 @@ window.wireNotesRail = function wireNotesRail() {
     syncNotesRailToggle();
 };
 
-//: GRAPH_PLAN 518: a save that renamed a note while other notes still write
-//: its old [[name]] offers to rewrite them as the new one.
-function offerWikiRename(entryId, saved) {
-  const offer = saved && saved.wiki_rename;
-  if (!offer) return;
-  const who = offer.notes === 1 ? "1 note still links" : `${offer.notes} notes still link`;
-  toastAction(`${who} to [[${offer.old}]].`, `Rename to [[${offer.new}]]`, async () => {
+//: What a rewrite leaves as it is: said beside the offer and again after it.
+function wikiLeftAlone(found) {
+  const kept = [found.private && nounCount(found.private, "private item"), found.boxes && nounCount(found.boxes, "board text box", "board text boxes")].filter(Boolean);
+  const locked = found.locked ? "Locked private notes were not looked through." : "";
+  const already = found.already ? `[[${found.new}]] is already written in ${nounCount(found.already, "other place")}; those will point here too.` : "";
+  return [kept.length ? `Left as written: ${kept.join(" and ")}.` : "", locked, already].filter(Boolean).join(" ");
+}
+
+//: The offer's words, `{ count, line }`; or, with nothing to offer, why (or what is
+//: still written elsewhere) is said and nothing comes back.
+function wikiRenameWords(offer) {
+  //: Why a rename's links may not be rewritten at all (`wiki_names.offer`).
+  const why = {
+    private: "a private name is not written into other notes.",
+    unwritable: "a link can't hold a name with |, # or brackets in it.",
+    taken: "something else already has the new name.",
+  };
+  const count = (n, d) => [n && nounCount(n, "note"), d && nounCount(d, "document")].filter(Boolean).join(" and ");
+  const notes = offer.notes || 0;
+  const documents = offer.documents || 0;
+  const left = wikiLeftAlone(offer);
+  if (offer.blocked) toast(`Links to [[${offer.old}]] were left: ${why[offer.blocked]}`);
+  else if (notes + documents) {
+    return { count, many: notes + documents > 200, line: `${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]]. ${left}`.trim() };
+  } else if (offer.locked && !offer.private && !offer.boxes) toast(`Private notes are locked, so any that write [[${offer.old}]] keep the old name.`);
+  else if (left) toast(`[[${offer.old}]] is still written elsewhere. ${left}`);
+}
+
+//: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
+//: [[name]] offers to rewrite them as the new one. `saved.wiki_rename` comes
+//: with a note's save; a board or document rename passes `saved.renamed_from`
+//: and the server is asked. One offer and one Undo for both kinds.
+async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
+  const offer = saved?.renamed_from
+    ? await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: saved.renamed_from, preview: true }) }).catch((error) => toast(error.message, true))
+    : saved?.wiki_rename;
+  const words = offer && wikiRenameWords(offer); // no offer: nothing renamed, or the preview said why
+  if (!words) return;
+  const { count, many, line } = words;
+  toastAction(line, `Rename to [[${offer.new}]]`, async () => {
+    const progress = many ? toastProgress(`Updating links in ${count(offer.notes, offer.documents)}. You can keep working.`) : null; // seconds, at thousands
+    const say = (text) => (progress ? progress.done(text) : toast(text));
     try {
-      const done = await apiJson(`/entries/${entryId}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
-      pushWikiRenameUndo(entryId, offer.old, done);
-      toast(`Updated ${nounCount(done.rewritten, "note")}.`);
-      await loadEntries().catch(() => {});
+      const done = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
+      const who = count(done.notes.length, done.documents.length);
+      pushWikiRenameUndo(base, offer.old, done, who);
+      say(`Updated ${who}. ${wikiLeftAlone(done)}`.trim());
+      await refreshEntries([entryId, ...done.notes.map((note) => note.id)]).catch(() => {});
+      document.dispatchEvent(new CustomEvent("links-rewritten"));
     } catch (error) {
-      toast(error.message || voiceLine("failed", "update those links"), true);
+      if (progress) progress.done(error.message, { isError: true });
+      else toast(error.message || voiceLine("failed", "update those links"), true);
     }
   });
 }

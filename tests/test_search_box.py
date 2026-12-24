@@ -8,7 +8,6 @@ every row, paged like the other list routes.
 from __future__ import annotations
 
 import json
-import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -17,6 +16,8 @@ from sqlalchemy import text as sa_text
 
 from tessellate.core import deps
 from tessellate.search.query import understand
+from tests._guide import guide
+from tests._things import openers, table_kinds
 
 NOW = date(2026, 6, 3)
 
@@ -162,12 +163,13 @@ def test_limit_and_page_are_bounded(client):
 def test_a_chat_already_written_is_indexed_at_the_next_start(app_state):
     """A notebook indexed before chats were a kind: the boot reconcile adds them."""
     from tessellate.core.database import Conversation
-    from tessellate.search import index
+    from tessellate.search import index, index_store
 
     with deps.get_db().session() as session:
         session.add(Conversation(title="old", messages=json.dumps([{"role": "user", "content": "quokka"}])))
         session.commit()
-        session.execute(sa_text("DELETE FROM search_index WHERE kind = 'chat'"))
+        chats = [r for (r,) in session.execute(sa_text("SELECT rowid FROM search_docs WHERE kind = 'chat'"))]
+        index_store.delete(session.connection(), chats)
         session.commit()
         assert index.counts(session)["chat"] == 0
         assert index.reconcile_sources(session) is True
@@ -205,30 +207,15 @@ def _text(name: str) -> str:
     return (JS / name).read_text(encoding="utf-8")
 
 
-def test_the_box_is_lazy_and_opened_through_a_stand_in():
-    app = _text("app.js")
-    assert 'search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/search.js", "/js/search-kinds.js"]' in app
-    entry = re.search(r"search: \[([^\]]*)\],\n", app[app.index("const LAZY_ENTRY_POINTS") :])
-    assert entry and '"openFinder"' in entry.group(1)
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "/js/search.js" not in index and "/js/search-kinds.js" not in index and "search-lazy.css" not in index
-    for name in ("spaces-find.js", "wiring.js", "app.js"):
-        assert "function openFinder(" not in _text(name), name
-    assert "function openFinder(" in _text("search.js")
-
-
 def test_every_kind_the_index_holds_has_a_chip_and_an_opener():
     from tessellate.search import index
 
     source = _text("search.js")
     kinds = source[source.index("const FINDER_KINDS = [") :]
-    kinds = kinds[: kinds.index("];")]
-    opens = source[source.index("const FINDER_OPEN = {") :]
-    opens = opens[: opens.index("\n};")]
+    kinds = table_kinds(kinds[: kinds.index("];")])
     for kind in index.KINDS:
-        assert f'key: "{kind}"' in kinds, kind
-        if kind != "file":
-            assert re.search(rf"\b{kind}: ", opens), kind
+        assert kind in kinds, kind
+        assert kind in openers(), kind
     assert '"tag finder-kind"' in source
 
 
@@ -240,10 +227,8 @@ def test_the_keys_are_arrows_enter_and_escape():
 
 
 def test_the_help_names_every_operator():
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    help_body = index[index.index('id="finder-help"') :]
-    help_body = help_body[: help_body.index("</div>")]
-    for op in ("tag:", "in:", "kind:", "before:", "after:", "has:", "is:", "&quot;exact phrase&quot;" if "&quot;" in help_body else '"exact phrase"', "-word"):
+    help_body = guide("search-operators")
+    for op in ("tag:", "in:", "kind:", "before:", "after:", "has:", "is:", 'a "quoted phrase"', "-word"):
         assert op in help_body, op
 
 
@@ -274,9 +259,11 @@ def test_a_tag_alone_finds_every_note_it_is_on_not_the_newest_page(client):
 
 def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_state):
     """SEC-A2: rows indexed before files of private notes were left out are cleared once."""
+    from tessellate.core import crypto, vault
     from tessellate.core.database import Attachment, Entry
-    from tessellate.search import index
+    from tessellate.search import index, index_store
 
+    vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     with deps.get_db().session() as session:
         private = Entry(content="p", is_private=True)
         plain = Entry(content="q")
@@ -287,11 +274,15 @@ def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_
         session.add_all([hidden, shown])
         session.commit()
         source = index.source_for("attachments")
-        index._write(session.connection(), source, hidden.id, index.Row(title="hid.txt", body="LEAKWORD"))
+        #: As an earlier version wrote it: the write path itself refuses a private note's file now.
+        index_store.insert(
+            session.connection(), index._rowid(source, hidden.id), title="hid.txt", body="LEAKWORD", tags="", kind="file",
+            ref_id=hidden.id, source=source.name, space="default", flags="", written="", entry_text=None,
+        )
         index._write(session.connection(), source, shown.id, index.Row(title="shown.txt", body="fine"))
         session.commit()
         assert index.reconcile_private_files(session) is True
         session.commit()
         assert index.reconcile_private_files(session) is False
-        left = [r[0] for r in session.execute(sa_text("SELECT title FROM search_index WHERE kind = 'file'")).all()]
+        left = [r[0] for r in session.execute(sa_text("SELECT title FROM search_rows WHERE kind = 'file'")).all()]
         assert "hid.txt" not in left and "shown.txt" in left

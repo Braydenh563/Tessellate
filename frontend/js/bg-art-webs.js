@@ -304,6 +304,7 @@
     mycelium(p, ctx) {
       const FORMS = ["hyphae", "rhizome", "lace"];
       const WIDTHS = [0.55, 1, 1.7];
+      const BEGUN = 200;
       const FADE_IN = 60; // frames over which a generation's strokes reach full strength
       const FADE_OUT = 56; // frames over which the old generation's canvas fades
       let W = 0, H = 0, maxTips = 0, n = 0;
@@ -470,6 +471,7 @@
           if (p.twin) layers.push(p.twin);
           p.clear();
           germinate();
+          for (let i = 0; i < BEGUN && n; i++) grow(p.drawingContext); // up already, not an empty page for its first minute
         },
         settle() {
           const g = p.drawingContext;
@@ -503,12 +505,10 @@
           if (phase === "grow") {
             grow(g);
             // Growing tips glow faintly: the living front of the colony.
-            if (ctx.dark) g.globalCompositeOperation = "lighter";
             g.fillStyle = tipFill;
             // Whole pixels: every fractional argument to a canvas call is
             // boxed, an allocation each, and a tip needs no finer place.
             for (let i = 0; i < n; i++) if (!TD[i]) g.fillRect((TX[i] - 1) | 0, (TY[i] - 1) | 0, 2, 2);
-            g.globalCompositeOperation = "source-over";
             if (!n || phaseFrame > 1500) { phase = "rest"; phaseFrame = 0; }
           } else if (phase === "rest" && phaseFrame > 240 && fading < 0) {
             if (layers.length > 1) {

@@ -102,6 +102,7 @@ async function expandNoteIntoDocument(entry) {
     const doc = await apiJson("/documents", {
       method: "POST",
       body: JSON.stringify({
+        from_note_id: entry.id, //: the server refuses a private note
         title: title || "Untitled",
         // A line back to where it came from, so the pair stay findable.
         content: `${body}\n\n---\n\nExpanded from note #${entry.id}.\n`,
@@ -127,7 +128,9 @@ async function expandNoteIntoDocument(entry) {
 // every match, takes regular expressions and replaces as one undo step.
 function docOpenReplace() {
   toggleDocFindBar(true);
-  docCmView?.dom.querySelector(".cm-search input[name=replace]")?.focus();
+  //: The Replace row opens under Find (the chevron's state); the caret goes to Find, since the term comes first (L-documents-277).
+  docCmView?.dom.querySelector(".cm-search")?.docFindReplace?.(true);
+  docCmView?.dom.querySelector(".cm-search input[name=search]")?.focus();
   return true;
 }
 
@@ -470,13 +473,15 @@ docListen("input", (event) => {
 //: Live view, the block bar in the Read view), so the two cannot offer
 //: different kinds. `apply(kind, fold)` writes the change; the rows are the
 //: app's own menu rows (`kebabMenu` groups), with the current kind and fold
-//: marked by a check glyph rather than by colour alone.
+//: marked the menu recipe's way (`radio`), which says it aloud too.
 function calloutMenuItems(current, fold, apply) {
   const items = [];
   for (const [kind, meta] of Object.entries(CALLOUT_KINDS)) {
     items.push({
       group: "Kind",
-      label: `${kind === current ? "ph:check" : meta.icon} ${meta.label}`,
+      label: `${meta.icon} ${meta.label}`,
+      radio: true,
+      current: kind === current,
       title: meta.about,
       run: () => apply(kind, fold),
     });
@@ -489,7 +494,9 @@ function calloutMenuItems(current, fold, apply) {
   for (const [flag, icon, label] of folds) {
     items.push({
       group: "Folding",
-      label: `${flag === fold ? "ph:check" : icon} ${label}`,
+      label: `${icon} ${label}`,
+      radio: true,
+      current: flag === fold,
       title: label,
       run: () => apply(current, flag),
     });

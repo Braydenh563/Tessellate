@@ -183,10 +183,10 @@
     $("questions-more").classList.toggle("hidden", questionsView.offset >= (reply.total || 0));
     const ask = $("questions-ask");
     ask.disabled = !counts.open;
-    ask.title = counts.open ? "Ask about the questions you have not answered yet" : "No open questions to ask about";
+    ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
-    //: I9: the questions Atlas found live in What it learned, kept to questions.
+    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
     lead.append(openSettingsModal.learnedLink("question"));
     if (!reply.total && !questionsView.entry) list.appendChild(questionsEmpty(questionsView.state));
     //: Kept to one note (its card's count): said, with the way back to all.
@@ -224,9 +224,12 @@
       const button = event.currentTarget;
       setBusy(button, true, "Reading\u2026");
       const before = questionsView.openCount || 0;
-      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch(() => null);
+      const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch((error) => {
+        toast(voiceLine("failed", "read for questions", error.message), true);
+        return null;
+      });
       setBusy(button, false);
-      if (reply?.paused) toast("Reading is paused in Settings, What it learned.", "info");
+      if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
       await loadQuestions();
       //: The result, said (blind test 2026-10-31: pressing it changed nothing on screen).
       if (reply && !reply.paused) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");

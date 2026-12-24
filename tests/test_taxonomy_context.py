@@ -54,3 +54,13 @@ def test_filing_decides_through_the_word_sense_rules(session):
     session.commit()
     decision = lexical_filing.decide(session, "We walked along the river bank.")
     assert decision.ranked and decision.ranked[0].name == "Geography", [(c.name, c.score) for c in decision.ranked]
+
+
+def test_a_price_a_night_is_a_stay_not_the_household_budget():
+    """L-general-870: "Budget 250 a night" held a trip note as Finance."""
+    text = "Kyoto: book the ryokan before March. Budget 250 a night."
+    read = taxonomy.in_context(text, taxonomy.topic_hits(text))
+    assert "Finance" not in read and "Travel" in read, read
+    plain = "The monthly budget is tight, a night in would help."
+    assert "Finance" in taxonomy.in_context(plain, taxonomy.topic_hits(plain))
+    assert "Travel" not in taxonomy.in_context("Had a night out with Tom.", taxonomy.topic_hits("Had a night out with Tom."))

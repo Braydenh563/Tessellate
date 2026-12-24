@@ -180,19 +180,6 @@ document.addEventListener("keydown", (e) => {
 
 let spacesCache = [];
 
-//: The two headers every hand-built request needs, for a call that has to
-//: replace `api()`'s defaults (a FormData body must not carry its JSON
-//: Content-Type). Passing a headers object holding only the token replaced
-//: the space header too, so a document imported through the chat's paperclip
-//: landed in the default space whatever space was open (audit 2026-10-05).
-//: `tests/test_auth_headers_space.py` fails on a literal that drops it.
-function authHeaders() {
-  return {
-    "X-Auth-Token": authToken(),
-    "X-Workspace-ID": activeSpaceId(),
-  };
-}
-
 //: Swaps the data in place, no reload (`swapSpace`, a stand-in that loads
 //: space-swap.js on the first switch): the tray and Undo carry across spaces (INBOX 1520, audit 1031 Z1).
 function setActiveSpace(id) {
@@ -251,56 +238,40 @@ function spaceMenuOption({ id, name, icon, deletable, hiddenFromAll, isPrivate }
   label.textContent = name;
 
   option.append(glyph, label);
-  //: A private space shows its name behind a lock; nothing of what is in it (INBOX 1727).
-  if (isPrivate) {
-    const lock = document.createElement("i");
-    lock.className = "ph ph-lock-simple space-option-lock";
-    lock.setAttribute("aria-hidden", "true");
-    option.appendChild(lock);
-    option.title = `${name}, a private space`;
-  }
+  //: What a space is, after its name: private (its name behind a lock, nothing of what is in it, INBOX 1727), or left out of All spaces.
+  const mark = (icon, said) => {
+    const sign = document.createElement("i");
+    sign.className = `ph ${icon} space-option-mark`;
+    sign.setAttribute("aria-hidden", "true");
+    option.appendChild(sign);
+    option.title += `, ${said}`;
+  };
+  if (isPrivate) mark("ph-lock-simple", "a private space");
+  if (hiddenFromAll) mark("ph-eye-slash", "hidden from All spaces");
   option.addEventListener("click", () => setActiveSpace(id));
   row.appendChild(option);
 
-  //: Every space exports itself (WORLD_CLASS_PLAN 27.1, Spaces), the default one too.
-  const tools = [["ph-export", `Export ${name} as a zip`, () => privateSpaces("export", id)]];
+  if (id === SPACE_ALL) return row;
+  //: One kebab per row, not a strip of up to four unnamed icon buttons (they
+  //: took more of a phone's row than the name did). Every space exports itself
+  //: (WORLD_CLASS_PLAN 27.1, Spaces), the default one too.
+  const act = (run) => () => {
+    closeSpaceMenu();
+    run();
+  };
+  const items = [{ label: "ph:export Export as a zip", group: "file", run: act(() => privateSpaces("export", id)) }];
   if (deletable) {
-    //: Hide from All spaces (the glyph carries the state, the title says what
-    //: pressing does), rename, delete, each naming its space (audit 1030 Y4).
-    tools.unshift(
-      [
-        hiddenFromAll ? "ph-eye-slash" : "ph-eye",
-        hiddenFromAll ? `${name} is hidden from All spaces, show it there again` : `Hide ${name} from All spaces`,
-        () => toggleSpaceHidden(id, !hiddenFromAll),
-      ],
-      ["ph-pencil-simple", `Rename ${name}`, () => privateSpaces("edit", id)]
+    items.unshift(
+      { label: "ph:pencil-simple Rename", group: "file", run: act(() => privateSpaces("edit", id)) },
+      hiddenFromAll
+        ? { label: "ph:eye Show in All spaces", group: "file", run: act(() => toggleSpaceHidden(id, false)) }
+        : { label: "ph:eye-slash Hide from All spaces", group: "file", run: act(() => toggleSpaceHidden(id, true)) }
     );
-    tools.push(["ph-trash", `Delete ${name}`, () => rmSpace(id)]);
+    items.push({ label: "ph:trash Delete", group: "end", danger: true, run: act(() => rmSpace(id)) });
   }
-  if (id !== SPACE_ALL) {
-    const actions = document.createElement("span");
-    actions.className = "space-option-actions";
-    actions.setAttribute("role", "none");
-    //: They close the menu before they run.
-    for (const [glyphName, title, run] of tools) {
-      const action = document.createElement("button");
-      action.type = "button";
-      action.className = "ghost small";
-      action.setAttribute("role", "menuitem");
-      action.title = title;
-      action.setAttribute("aria-label", title);
-      const actionIcon = document.createElement("i");
-      actionIcon.className = `ph ${glyphName}`;
-      actionIcon.setAttribute("aria-hidden", "true");
-      action.appendChild(actionIcon);
-      action.addEventListener("click", () => {
-        closeSpaceMenu();
-        run();
-      });
-      actions.appendChild(action);
-    }
-    row.appendChild(actions);
-  }
+  const actions = kebabMenu(items, `Actions for ${name}`);
+  actions.firstElementChild.setAttribute("role", "menuitem");
+  row.appendChild(actions);
   return row;
 }
 
@@ -381,8 +352,9 @@ function renderSpaceMenu() {
   createLabel.textContent = "New space…";
   create.append(plus, createLabel);
   create.addEventListener("click", () => {
+    const named = listFilter.words(menu._listFilter?.input);
     closeSpaceMenu();
-    openSpaceCreate();
+    openSpaceCreate(named);
   });
   const createRow = document.createElement("div");
   createRow.className = "space-option";
@@ -399,6 +371,8 @@ function renderSpaceMenu() {
     nameEl.title = current ? current.name : "All spaces";
   }
   if (iconEl) iconEl.className = `ph ${current ? current.icon : "ph-circles-four"}`;
+  //: The name is hidden on phones, so the button's own name says which space is open.
+  $("space-switcher-btn")?.setAttribute("aria-label", `Space: ${current ? current.name : "All spaces"}`);
   //: Past twelve spaces the menu is typed to (row 1643, `listFilter`).
   listFilter(menu, { label: "Filter spaces", inside: true, rows: ":scope > .space-option:not(:has(#space-create-open))" })?.refresh();
 }
@@ -414,8 +388,8 @@ function closeSpaceMenu() {
   if (held) $("space-switcher-btn")?.focus({ preventScroll: true });
 }
 
-function openSpaceCreate() {
-  $("space-create-name").value = "";
+function openSpaceCreate(named = "") {
+  $("space-create-name").value = named;
   $("space-create-icon").value = "ph-folder";
   $("space-create-error").textContent = "";
   privateSpaces("mount", "space-create");
@@ -462,12 +436,8 @@ function updateCaptureSpaceLabel() {
   const filingId = active === SPACE_ALL ? "default" : active;
   const space = spacesCache.find((s) => s.id === filingId);
   const name = space ? space.name : "Default space";
-  label.textContent =
-    active === SPACE_ALL
-      ? `Filing into ${name} (pick a space above to file there instead).`
-      : `Filing into ${name}.`;
-  //: The row keeps one line beside a window's width and the hint takes the
-  //: ellipsis (07-whiteboard-misc.css), so the whole sentence is its title.
+  //: One line beside Save, so where the note goes is all it says; how to change it is in Capture's help.
+  label.textContent = `Filing into ${name}`;
   label.title = label.textContent;
 }
 
@@ -573,121 +543,6 @@ initSpaceSwitcher();
   });
 }
 
-// --- capture templates, Settings pane (extends Wave B) ------------------------------
-//
-// Every template is editable, the built-ins included (INBOX 409, "templates
-// cant be edited"): the persona pane's shape, where editing a built-in saves
-// a copy under the same name into the same preference the person's own live
-// in (`templateCatalogue`, near the Capture form, is where that copy wins),
-// the row then says "Edited" and grows Reset, and Reset removes the copy.
-// The server's only refusal is two saved templates with one name
-// (routes_settings._validated_templates).
-
-// Which template (by name) the editor is currently editing, if any,
-// same tracking `editingSkillName` does, so Save updates in place on a
-// rename instead of leaving a duplicate behind.
-let editingTemplateName = null;
-
-// The saved list as stored: the person's own templates and the edited
-// built-ins together, which is what every PUT writes back.
-function customTemplates() {
-  return prefsCache?.custom_templates || [];
-}
-
-function startEditingTemplate(template) {
-  editingTemplateName = template.name;
-  const name = $("template-name");
-  name.value = template.name;
-  //: A built-in's edit keeps the built-in's name: the name is what makes the
-  //: saved copy an edit of it rather than a fifth template beside it, so the
-  //: field is shown but not for typing. A person who wants a "Journal" of a
-  //: different name adds their own.
-  name.readOnly = Boolean(template.builtin);
-  $("template-description").value = template.description || "";
-  $("template-body").value = template.content;
-  $("template-add").textContent = "Save changes";
-  $("template-cancel").classList.remove("hidden");
-  $("template-status").textContent = template.builtin
-    ? `Editing the built-in “${template.name}”…`
-    : `Editing “${template.name}”…`;
-  (template.builtin ? $("template-body") : name).focus();
-}
-
-function stopEditingTemplate() {
-  editingTemplateName = null;
-  for (const id of ["template-name", "template-description", "template-body"]) {
-    $(id).value = "";
-  }
-  $("template-name").readOnly = false;
-  $("template-add").textContent = "Add template";
-  $("template-cancel").classList.add("hidden");
-  $("template-status").textContent = "";
-}
-
-async function saveTemplateList(templates) {
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ custom_templates: templates }),
-  });
-  await loadTemplates();
-  renderTemplateSettings();
-}
-
-// One row in the Settings list, deliberately the same shape as `skillRow`
-// (same classes, same chip-then-blurb-then-actions layout) so the two panes
-// that manage a "named, user-editable list of markdown" read as one pattern
-// rather than two. `textContent` throughout: template bodies are untrusted
-// user text and are never rendered as HTML.
-function templateRow(template) {
-  const li = document.createElement("li");
-  const row = document.createElement("div");
-  row.className = "entry-meta skill-row";
-  row.appendChild(chip(template.name, "item-title"));
-  //: The persona row's two words: a shipped template that has been edited
-  //: says so, and the word is what tells the reader the Reset beside it
-  //: has something to restore.
-  if (template.builtin) {
-    row.appendChild(chip(template.overridden ? "Edited" : "Built-in", "item-label"));
-  }
-  const note = document.createElement("span");
-  note.className = "muted skill-blurb";
-  note.textContent = template.description || template.content;
-  row.appendChild(note);
-  const actions = document.createElement("span");
-  actions.className = "entry-actions";
-  actions.appendChild(
-    smallButton("Edit", "Edit this template", () => startEditingTemplate(template))
-  );
-  if (template.builtin && template.overridden) {
-    actions.appendChild(
-      smallButton("Reset", "Restore the original template", async () => {
-        if (editingTemplateName === template.name) stopEditingTemplate();
-        await saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
-      })
-    );
-  }
-  if (!template.builtin) {
-    actions.appendChild(
-      smallButton("Delete", "Remove this template", async () => {
-        if (!(await confirmDialog(`Delete the “${template.name}” template?`))) return;
-        if (editingTemplateName === template.name) stopEditingTemplate();
-        await saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
-      })
-    );
-  }
-  li.append(row, actions);
-  return li;
-}
-
-async function renderTemplateSettings() {
-  await loadTemplates();
-  const list = $("template-list");
-  list.replaceChildren();
-  const { builtin, custom } = await templateCatalogue();
-  for (const template of [...custom, ...builtin]) list.appendChild(templateRow(template));
-}
-
-
 // Upgrade every dropdown in the app, and keep upgrading the ones that
 // appear later. Last line of the file on purpose: by here every panel this
 // script builds up front exists, and the observer inside covers the rest.
@@ -701,6 +556,7 @@ onSurface("chat", () => $("chat-jump-latest")?.addEventListener("click", () => {
   if (!pane) return;
   pane.scrollTo({ top: pane.scrollHeight, behavior: reducedMotionWanted() ? "auto" : "smooth" });
   pane.dataset.stuck = "1";
+  keepAtBottom.lift?.(pane);
   syncChatJumpLatest();
 }));
 

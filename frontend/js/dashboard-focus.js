@@ -40,7 +40,13 @@
     // the same three for ever, which teaches people to ignore the panel. So
     // `/resurface` answers with nothing there and this falls through to the
     // shuffle, which is what that size actually wants.
-    const cards = await apiJson("/resurface?limit=3", { silent: true, cacheMs: 30000 }).catch(() => null);
+    const cards = await apiJson("/resurface?limit=3&unprompted=1", { silent: true, cacheMs: 30000 }).catch(() => null);
+    //: A quiet hour (L-general-2321): no old note is offered, ranked or shuffled.
+    if (cards?.quiet) {
+      body.replaceChildren();
+      dashEmpty(body, "Old notes are not suggested during your quiet hours.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
+      return;
+    }
     const items = (cards && cards.items) || [];
     if (items.length) {
       paintFadedNotes(body, items);
@@ -84,30 +90,42 @@
       }
       card.appendChild(main);
 
-      //: Icon-only, in its own column: the label "Never again" under a
+      //: Icon-only, in its own column: the worded label under a
       //: three-line title put every row's control at a different height and
       //: the widget read as a stack of uneven blocks (INBOX 216). The words
       //: stay as the name and the tooltip.
-      const dismiss = smallButton("ph:x", "Never again: stop showing this note here", async () => {
+      //: Keep is an open counted (the card leaves it alone for a month); Link opens the note picker.
+      const gone = () => {
+        card.remove();
+        // Emptied: ask again rather than leaving a blank panel, the next three are already ranked.
+        if (!list.querySelector(".faded-card")) renderRandomNoteWidget(body);
+      };
+      const keep = smallButton("ph:check", "Keep: leave it alone for a month", async () => {
+        await apiJson(`/entries/${item.id}?open=true`);
+        clearApiCache();
+        gone();
+      });
+      const link = smallButton("ph:link", "Link it to another note", async () => beginOrCompleteLink(await apiJson(`/entries/${item.id}`)));
+      const dismiss = smallButton("ph:x", "Not again: stop showing this note here", async () => {
         dismiss.disabled = true;
         try {
           const said = { kind: "dismiss_resurface", subject: { entry_id: item.id } };
           const made = await apiJson("/learned/corrections", { method: "POST", body: JSON.stringify(said) });
           pushCorrectionUndo("Hid a note from Rediscover", said, made, () => renderRandomNoteWidget(body));
-          card.remove();
-          // Emptied by dismissals: ask again rather than leaving a blank panel,
-          // the next three are already ranked.
-          if (!list.querySelector(".faded-card")) renderRandomNoteWidget(body);
+          gone();
         } catch (error) {
           dismiss.disabled = false;
         }
       });
       dismiss.classList.add("faded-dismiss");
-      card.appendChild(dismiss);
+      const actions = document.createElement("span");
+      actions.className = "faded-actions";
+      actions.append(keep, link, adaptPace.menu("resurface", title.textContent), dismiss);
+      card.appendChild(actions);
       list.appendChild(card);
     }
     body.appendChild(list);
-    //: I9: what Rediscover was told to hide, and why, is in What it learned.
+    //: I9: what Rediscover was told to hide, and why, is in Learned from your notes.
     body.appendChild(openSettingsModal.learnedLink(""));
   }
 
@@ -148,7 +166,7 @@
       const text = document.createElement("div");
       text.className = "random-note";
       //: renderMarkdown has no `[[...]]`; the list rows unwrap it the same way (L-ui-modernisation-67).
-      renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"), 239));
+      renderMarkdown(text, truncateMarkdownSafe(wikiLinks.words(stripFrontmatter(note.content)), 239));
       body.appendChild(text);
 
       // A sketch's picture is never in `note.content` at all: the sketch pad
@@ -169,8 +187,10 @@
           wrap.className = "thumb-wrap";
           const img = document.createElement("img");
           img.className = "attachment-thumb";
-          img.alt = attachment.filename;
-          img.title = `${attachment.filename}: click to view full size`;
+          sayPictureName({ ...attachment, original_name: attachment.filename }, (called) => {
+            img.alt = called;
+            img.title = `${called}: click to view full size`;
+          });
           attachmentObjectUrl(attachment)
             .then((url) => (img.src = url))
             .catch(() => wrap.remove());
@@ -188,7 +208,9 @@
 
       const meta = document.createElement("div");
       meta.className = "entry-meta";
-      meta.appendChild(chip(note.category || "Uncategorised", "tag"));
+      const filed = chip(note.category || "Uncategorised", "tag");
+      paintCategoryDot(filed, note.category || "Uncategorised");
+      meta.appendChild(filed);
       const when = document.createElement("span");
       when.className = "entry-date";
       when.textContent = new Date(note.created_at).toLocaleDateString();
@@ -203,11 +225,12 @@
         // anything is the exact shape of "this control is broken", say why
         // instead.
         another.disabled = true;
-        another.title = "This is your only note so far, write another and it'll shuffle.";
+        another.title = "Your only note so far";
+        another.setAttribute("aria-description", "This is your only note so far, write another and it'll shuffle.");
       }
       row.appendChild(another);
       row.appendChild(
-        smallButton("ph:note-pencil Open", "Open this note in the Notes tab", () => flashEntry(note.id))
+        smallButton("ph:note Open", "Open this note in the Notes tab", () => flashEntry(note.id))
       );
       body.appendChild(row);
     };
@@ -226,12 +249,12 @@
     const max = tags[0].count || 1;
     const cloud = document.createElement("div");
     cloud.className = "tag-cloud";
+    //: Size alone says how often: fading the rare ones as well took their words under the contrast floor.
     for (const { tag, count } of tags) {
       // Font size scales with frequency (0.8rem – 1.7rem).
       const weight = count / max;
       const item = chip(tag, "tag", () => filterNotesByTag(tag));
       item.style.fontSize = `${(0.8 + weight * 0.9).toFixed(2)}rem`;
-      item.style.opacity = String(0.55 + weight * 0.45);
       item.title = `${nounCount(count, "note")} tagged “${tag}”`;
       cloud.appendChild(item);
     }
@@ -499,7 +522,7 @@
       else startFocusTimer();
     }, false);
     toggle.id = "focus-timer-toggle";
-    const reset = smallButton("ph:arrow-counter-clockwise", "Reset the timer", () => {
+    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Reset the timer", () => {
       focusTimer.remaining = 0;
       focusTimer.mode = "focus";
       focusTimer.total = focusTimer.focusTotal;
@@ -508,7 +531,7 @@
     reset.classList.add("quiet");
     const breaks = document.createElement("label");
     breaks.className = "check-row focus-breaks";
-    breaks.title = `A ${FOCUS_BREAK_MIN}-minute break starts by itself after each session`;
+    breaks.title = `${FOCUS_BREAK_MIN}-minute break after each session`;
     const box = document.createElement("input");
     box.type = "checkbox";
     box.checked = prefs.bool("focusBreaks", false);
@@ -549,24 +572,39 @@
   // which handlers happen to be safe.
   //: Edit layout is a row of the dock's menu; Done is the edit line's own
   //: button, the one way out of the mode, so it is the only place this id is.
-  onSurface("notes", () => {
-    $("dash-edit").addEventListener("click", async () => {
-      const leaving = dashEditMode;
-      dashEditMode = !dashEditMode;
-      //: The button just pressed is hidden with its line: the focus goes back to
-      //: the menu it came from rather than to the page's body, once the render
-      //: has rebuilt that menu (it replaces the opener).
-      await renderDashboard();
-      if (leaving) $("dash-more")?.querySelector("button")?.focus();
-      //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
-      //: out when it later shows, and 25 such regions exist at once); the one
-      //: status region says what began.
-      else {
-        //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
+  //: Not in a surface's hook: #dash-edit is on the Dashboard, in the page from boot (L-general-1894, dashstay).
+  $("dash-edit").addEventListener("click", async () => {
+    const leaving = dashEditMode;
+    dashEditMode = !dashEditMode;
+    //: The button just pressed is hidden with its line: the focus goes back to
+    //: the menu it came from rather than to the page's body, once the render
+    //: has rebuilt that menu (it replaces the opener).
+    await renderDashboard();
+    //: **Focus once the new grid has drawn** (L-general-1787): a focus asks whether its target is rendered, so
+    //: right after the render it styled and laid out the whole rebuilt dashboard, forced (2560x1504 dpr 2 at 4x:
+    //: entering 27 to 52ms, Done 14 to 29ms). In a task after the next frame the page is clean. Not if the
+    //: person has moved focus meanwhile.
+    const was = document.activeElement;
+    const refocus = (go) => afterFrames(() => setTimeout(() => {
+      const at = document.activeElement;
+      if (!at || at === was || at === document.body) go();
+    }), 1);
+    if (leaving) refocus(() => $("dash-customise")?.querySelector("button")?.focus());
+    //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
+    //: out when it later shows, and 25 such regions exist at once); the one
+    //: status region says what began.
+    else {
+      //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
+      //: From the tiles' own ⋯ it goes to the first tile (`editFrom`, app-features.js).
+      const from = renderDashboard.editFrom;
+      renderDashboard.editFrom = "";
+      refocus(() => {
+        const tile = from && document.querySelector(from);
+        if (tile) return tile.focus();
         $("dash-edit")?.focus({ preventScroll: true });
-        announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
-      }
-    });
+      });
+      announce("Editing layout. Every tile and widget has a menu to move or remove it. Done or Escape ends it.");
+    }
   });
 
   // Widget picker modal (roadmap §26): a dedicated surface alongside "Edit
@@ -639,5 +677,66 @@
     ul.appendChild(li);
   }
 
-  Object.assign(window, { dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
+  //: **The pace of one kind of suggestion** (L-general-2321), one name in the shared scope. `rows` is
+  //: "More of this" and "Less of this" for a card's own menu, `menu` the two on their own, `quiet` whether
+  //: this is a quiet hour. `kind` is the one accept and dismiss are learned under (`learning.KINDS` less
+  //: the prefix; "tag" for suggested tags). Undo takes the press back by its token, not the opposite press.
+  const adaptPace = {
+    rows(kind) {
+      return [
+        { action: "more", icon: "thumbs-up", name: "More of this", title: "Show more suggestions like this one", said: "You will see more of these." },
+        { action: "less", icon: "thumbs-down", name: "Less of this", title: "Show fewer suggestions like this one", said: "You will see fewer of these." },
+      ].map(({ action, icon, name, title, said }) => ({
+        label: `ph:${icon} ${name}`,
+        title,
+        run: async () => {
+          let token = null;
+          const press = async () => (token = (await apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) })).undo);
+          const back = async () => token && (await api(`/adapt/undo/${token}`, { method: "POST" }));
+          try {
+            await press();
+          } catch (error) {
+            return toast(error.message, true);
+          }
+          if (token) offerUndo(name, said, back, press);
+          else toast("Learn from what I do is off, so nothing was learned.");
+        },
+      }));
+    },
+    menu: (kind, label) => kebabMenu(adaptPace.rows(kind), `How often: ${label}`),
+    quiet: async () => Boolean((await apiJson("/adapt/quiet", { silent: true, cacheMs: 60000 }).catch(() => null))?.quiet),
+  };
+
+  renderFocusTimerWidget.running = () => focusTimer.running; // the screensaver asks (screensaver-control.js)
+  //: The tiles' own rows. Edit opens Edit layout, the one mode for tiles and widgets, on the first tile.
+  function dashQuickItems() {
+    const items = [];
+    if (!dashEditMode) {
+      items.push({
+        label: "ph:pencil-simple Edit quick access",
+        title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles",
+        run: async () => {
+          await ensureModule("quickAccess");
+          renderDashboard.editFrom = "#dash-quicklinks .quick-edit-tile .menu-wrap button";
+          if (!dashEditMode) $("dash-edit").click();
+        },
+      });
+    }
+    //: The colours alone, keeping the tiles (INBOX 603). Only when one has been chosen.
+    if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
+      items.push({
+        label: "ph:palette Reset highlights",
+        title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
+        run: async () => { await saveQuickTints({}); renderQuickLinks(); },
+      });
+    }
+    items.push({
+      label: "ph:arrow-counter-clockwise Reset quick access",
+      title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
+      run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+    });
+    return items;
+  }
+
+  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

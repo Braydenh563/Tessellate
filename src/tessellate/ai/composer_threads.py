@@ -30,6 +30,8 @@ from collections import Counter
 
 from tessellate.ai import common_words, realise
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED, SENTENCE_END
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT
 
 # --- link reasons -------------------------------------------------------------
 
@@ -48,8 +50,7 @@ _SECOND_PERSON = (
     (lazy_compile(r"\bmine\b", re.I), "yours"), (lazy_compile(r"\bmy\b", re.I), "your"),
     (lazy_compile(r"\bme\b", re.I), "you"),
 )
-_CALENDAR = lazy_compile(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|January|February|March|April|May|June|July|August|"
-                         r"September|October|November|December")
+_CALENDAR = lazy_compile(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|" + MONTH_ALT)
 _ENDINGS = ("ies", "es", "ed", "ing", "s", "d", "ly")
 
 
@@ -197,7 +198,7 @@ _CAPTION_VERBS = frozenset(
     "fills fill covers cover surrounds surround stretches stretch glows glow rises rise falls fall flows flow grows grow "
     "wanders wander poses pose smiles smile waits wait lounges lounge perches perch crouches crouch leans lean".split()
 )
-_SENTENCE_BREAK = lazy_compile(r"[.!?][\"”’)]?\s+[A-Z]")
+_SENTENCE_BREAK = lazy_compile(r"[.!?]" + NOT_ABBREVIATED + r"[\"”’)]?\s+[A-Z]")
 
 
 def caption_form(caption: str) -> tuple[bool, str]:
@@ -231,8 +232,6 @@ def said_whole(body: str) -> bool:
     return body.lower().startswith(PICTURE_LEADS)
 
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-           "November", "December")
 
 
 def _day_said(note: dict) -> str:
@@ -240,8 +239,8 @@ def _day_said(note: dict) -> str:
     words ("Monday 12 October 2026, 18:00"); "" when it has neither."""
     iso = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(note.get("created_at") or ""))
     if iso:
-        return f"{int(iso.group(3))} {_MONTHS[int(iso.group(2)) - 1]}"
-    words = re.search(rf"\b(\d{{1,2}}) ({'|'.join(_MONTHS)})\b", str(note.get("written") or ""))
+        return f"{int(iso.group(3))} {MONTHS[int(iso.group(2)) - 1]}"
+    words = re.search(rf"\b(\d{{1,2}}) ({MONTH_ALT})\b", str(note.get("written") or ""))
     return f"{int(words.group(1))} {words.group(2)}" if words else ""
 
 
@@ -373,7 +372,7 @@ def lead_said(threads: list[str], seed: int = 0) -> str:
 # --- a quote is the note's own words -------------------------------------------
 
 _QUOTED = lazy_compile(r"“([^”\n]{3,600})”")
-_PIECE_END = lazy_compile(r"(?<=[.!?])\s+")
+_PIECE_END = lazy_compile(SENTENCE_END + r"\s+")
 _MARK_CHARS = lazy_compile(r"[*_`#>~]|!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)")
 _TOKEN = lazy_compile(r"[a-z0-9']+")
 #: How much of a piece's words a note's sentence must hold to be what the

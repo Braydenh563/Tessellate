@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, GC_EDGE_TINTED, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -54,10 +54,24 @@
       const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
       if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) ground = c.slice(0, 3);
     }
-    const ink = GC.gcHexToRgb(tokens.ink);
+    const ink = hexRgb(tokens.ink);
     tokens.ground = ground;
     tokens.inkFloor = ink && ground ? gcInkAlpha(ink, ground) : 0;
     return tokens.inkFloor;
+  }
+
+  //: **A dot too small for its rim holds 3:1 itself** (L-graph-102): under `GC_LOD_PX` a note is a flat
+  //: disc with no rim, and the automatic colours are 1.0 to 2.7 on the light ground (1,833 of 2,000 notes
+  //: at fit, 1440x900). Its colour is eased toward the ink until it reads (`gcTess.readable`); a larger
+  //: dot keeps its colour and the rim that already clears. Once per colour per token read.
+  function gcLodInk(s, colour) {
+    const tokens = GC.s.gcTokens;
+    const memo = (tokens.lodInk ||= new Map());
+    if (memo.has(colour)) return memo.get(colour);
+    gcInkFloor(s);
+    const shown = tokens.ground ? gcTess.readable(colour, `rgb(${tokens.ground.join(",")})`, tokens.ink) : colour;
+    memo.set(colour, shown);
+    return shown;
   }
 
   //: **Every colour rule's lines hold 3:1, not ink's alone** (L-graph-60: under Colour by Age a pale blue line
@@ -68,7 +82,7 @@
     const memo = (tokens.lineInk ||= new Map());
     if (memo.has(colour)) return memo.get(colour);
     gcInkFloor(s);
-    const [ground, ink, rgb] = [tokens.ground, GC.gcHexToRgb(tokens.ink), GC.gcHexToRgb(colour)];
+    const [ground, ink, rgb] = [tokens.ground, hexRgb(tokens.ink), hexRgb(colour)];
     let line = { colour, floor: 0 };
     for (let t = 0; ground && ink && rgb && t <= 1.001; t += 0.1) {
       const mix = rgb.map((v, i) => Math.round(v + (ink[i] - v) * t));
@@ -93,13 +107,18 @@
     const scene = !f.over && !f.drag;
     if (scene) {
       gcDrawNebulae(ctx, s, inView);
-      gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
+      if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
       gcDrawMeaningNames(ctx, s, k);
     }
     gcDrawEdges(f);
     if (scene) GC.gcDrawTrace(ctx, k, s);
+  }
+
+  //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
+  function gcDrawFront({ s, ctx, k, over }) {
+    if (!over && s.tree?.front) s.tree.front(ctx, s, k);
   }
 
   //: The fit balance waits for the timed label seating (L-graph-67).
@@ -110,12 +129,22 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
+  //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
+  function gcFrameKeepable(s) {
+    return !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null
+      && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
+  }
+
+  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+
   function gcDraw(s = gcTab) {
-    if (!s.ctx || !s.canvas) return;
+    if (gcNoCanvas(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
     s.drawnCamera = { x: cam.x, y: cam.y, k: cam.k };
+    if (GC.gcBubbleFrame(s)) return;
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
     if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
@@ -175,13 +204,18 @@
       right: (s.dims.w + pad.x - t.x) / k + margin,
       bottom: (s.dims.h + pad.y - t.y) / k + margin,
     };
-    const inView = (n) =>
-      n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+    //: **In the Tessellation view the cell is the note** (L-graph-131): no dot, no floating name while the
+    //: title sits in its tile; a cell is in view while any of its box is.
+    const tess = Boolean(s.tree && s.tree.tess);
+    const inView = tess
+      ? (n) => gcTess.inView(n, view)
+      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
     //: handful of labels are the point of it, so they are always on there.
-    const labelsOn = s.size !== "full" || (gcEl("graph-labels")?.checked ?? true);
+    //: Matrix names its own rows and columns (`tree.ownNames`).
+    const labelsOn = !s.tree?.ownNames && (s.size !== "full" || (gcEl("graph-labels")?.checked ?? true));
 
     //: Read from the switch itself, like the labels above, so what the menu
     //: shows and what is drawn cannot disagree (the owner: "it is showing
@@ -204,12 +238,16 @@
     };
     gcDrawUnder(f);
 
-    const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
-    GC.gcAddLandmarkLabels(f, labelled, drawn);
+    const { haloByColour, hotHalos, ringed, labelled: wanted, drawn } = gcCollectNodes(f);
+    if (!tess) GC.gcAddLandmarkLabels(f, wanted, drawn);
     if (!unseen) {
-      GC.gcPaintNodes(f, haloByColour, hotHalos);
+      if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
+      else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
+      if (!tess) GC.gcDrawRefMarks(f, drawn);
+      gcDrawFront(f);
     }
+    const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
     const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the
@@ -225,9 +263,7 @@
     //: visible canvas, which forces the frame's whole raster at once, 603 of 732 ms of draw time on the
     //: opening of 1,100 notes (long frames 2,246 and 1,948 ms summed, 1,014 and 1,531 without it). A
     //: fade on such a map is a few full frames at the draw cost's own pace, and the copy bought nothing.
-    const keepable =
-      !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
-      !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
+    const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over) gcFitWhenSeated(s, placedLabels);
@@ -245,24 +281,92 @@
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
+  //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
+  //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
+  function gcEdgeList({ s, over, hl, moving }) {
+    if (over && !s.searchOver) return gcOverEdges(s);
+    const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
+    if (hl.hovering && !over && s.restEdges?.length) return s.edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
+    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
+    return s.trunks.list;
+  }
+
   //: The hover strokes only the lines of the notes it lights, in the map's order: walking every
   //: edge for them was the largest script cost of a hover frame on 2,000 notes (L-graph-37).
   function gcOverEdges(s) {
     let ix = s.edgeIndex;
-    if (!ix || ix.edges !== s.edges || ix.n !== s.edges.length) {
+    const lines = GC.gcAllLines(s); //: A pointed-at note shows every line it has, the ones left out at rest too.
+    if (!ix || ix.edges !== lines || ix.n !== lines.length) {
       const by = new Map();
-      s.edges.forEach((e, i) => {
+      lines.forEach((e, i) => {
         for (const end of [e.source, e.target]) {
           const id = end && typeof end === "object" ? end.id : end;
           if (!by.has(id)) by.set(id, []);
           by.get(id).push(i);
         }
       });
-      ix = s.edgeIndex = { edges: s.edges, n: s.edges.length, by };
+      ix = s.edgeIndex = { edges: lines, n: lines.length, by };
     }
     const at = new Set();
     for (const id of s.overCentres.keys()) for (const i of ix.by.get(id) || []) at.add(i);
-    return [...at].sort((x, y) => x - y).map((i) => s.edges[i]);
+    return [...at].sort((x, y) => x - y).map((i) => lines[i]);
+  }
+
+  //: **A bucket of too many dashes is stroked solid at the dash's own coverage** (L-graph-2134). The raster expands
+  //: every dash of every line, and a band's clip does not shorten that: 2,000 notes in Radial put one dashed
+  //: filing stroke of 270 ms into each of 17 bands (4.6 s of 5.4 s, profiled). `onScreen` is the bucket's lines
+  //: end to end in map pixels; past `GC_DASH_MAX` dashes the pattern is texture under a pixel of the line's own
+  //: weight, so the same ink goes down as a solid line at on / (on + off).
+  const GC_DASH_MAX = 4000;
+
+  function gcDashPlan(dash, onScreen) {
+    if (!dash || onScreen / (dash[0] + dash[1]) <= GC_DASH_MAX) return { dash, cover: 1 };
+    return { dash: null, cover: dash[0] / (dash[0] + dash[1]) };
+  }
+
+  //: **A line between two categories runs from one's colour to the other's** (the owner, 2026-12-24: "do your magic
+  //: on the graph visually"): grey said only that it was a bridge, and on a glass map it read as a scratch. It
+  //: keeps its quiet weight, and each end keeps its 3:1 floor (`gcLineInk`). A gradient belongs to one line, so
+  //: these are stroked one by one, and past `GC_BLEND_MAX` in view the rest stay in the grey bucket.
+  const GC_BLEND_MAX = 240;
+  function gcBlends(edge, a, b, tree) {
+    return (edge._cross || tree) && !edge._tint && !edge._similar && GC_EDGE_TINTED[edge.kind] && a.colour !== b.colour && hexRgb(a.colour) && hexRgb(b.colour);
+  }
+
+  function gcStrokeBlends(f, blends, widthScale) {
+    const { s, ctx, k, over, curvedLinks } = f;
+    ctx.setLineDash([]);
+    for (const { edge, a, b, style, level } of blends) {
+      const [from, to] = [gcLineInk(s, a.colour), gcLineInk(s, b.colour)];
+      const ink = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      //: Each end holds its colour for a quarter of the way, so a short line still shows both.
+      ink.addColorStop(0.25, from.colour);
+      ink.addColorStop(0.75, to.colour);
+      ctx.strokeStyle = ink;
+      const dim = over ? 0 : 0.06;
+      const alpha = Math.max(dim + (style.alpha - dim) * (level / 10), Math.max(from.floor, to.floor) * (level / 10));
+      gcSetStroke(ctx, s, style.width * widthScale, k, alpha, false);
+      if (s.tree) {
+        ctx.stroke(gcTreePath(s, edge));
+        continue;
+      }
+      ctx.beginPath();
+      gcEdgePath(ctx, a, b, curvedLinks, edge._side, null, gcBowScratch);
+      ctx.stroke();
+    }
+  }
+
+  // Both ends off-screen on the same side: nothing of the line can be in
+  // frame. A cheap, conservative test, an edge crossing the viewport with
+  // both ends outside still gets drawn.
+  function gcLineOutside(a, b, view) {
+    return (
+      (a.x < view.left && b.x < view.left) ||
+      (a.x > view.right && b.x > view.right) ||
+      (a.y < view.top && b.y < view.top) ||
+      (a.y > view.bottom && b.y > view.bottom)
+    );
   }
 
   function gcDrawEdges(f) {
@@ -276,6 +380,7 @@
     //: beneath every link (INBOX 412: the server appends them after the links,
     //: so bucket order alone painted them on top).
     const simBuckets = new Map();
+    const blends = [];
     s.simScoreLabels = [];
     const arrows = !s.tree && gcArrows(s);
     //: A spark drifts along the pointed-at note's arrowed links, unless motion
@@ -293,24 +398,14 @@
     const widthScale = gcLinkWidth();
     const simLo = s.simRange ? s.simRange[0] : GC_SIM_FLOOR;
     const simHi = s.simRange ? s.simRange[1] : 1;
-    for (const edge of over && !s.searchOver ? gcOverEdges(s) : s.edges) {
+    for (const edge of gcEdgeList(f)) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
       if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) continue;
       //: The still layer holds the lines that stay; a drag frame strokes the ones that move.
       if (f.moving && (f.moving.has(a.id) || f.moving.has(b.id)) !== Boolean(f.drag)) continue;
-      // Both ends off-screen on the same side: nothing of the line can be in
-      // frame. A cheap, conservative test, an edge crossing the viewport with
-      // both ends outside still gets drawn.
-      if (
-        (a.x < view.left && b.x < view.left) ||
-        (a.x > view.right && b.x > view.right) ||
-        (a.y < view.top && b.y < view.top) ||
-        (a.y > view.bottom && b.y > view.bottom)
-      ) {
-        continue;
-      }
+      if (gcLineOutside(a, b, view)) continue;
       //: The hover draws only the lines of the notes it lights, at how lit each is.
       const centre = over ? (s.searchOver ? 1 : Math.max(s.overCentres.get(a.id) || 0, s.overCentres.get(b.id) || 0)) : 1;
       if (!centre) continue;
@@ -333,14 +428,19 @@
       //: of its ends; a contradiction keeps its warning.
       const quiet = edge._cross && !(hl.hovering && byHover);
       const style = quiet ? edge._quietStyle : edge._style;
+      if (!arrows && !s.tree?.map && blends.length < GC_BLEND_MAX && gcBlends(edge, a, b, s.tree)) {
+        blends.push({ edge, a, b, style, level });
+        continue;
+      }
       const slot = level * 2 + (quiet ? 1 : 0);
       const key = edge._keys[slot] || (edge._keys[slot] = `${edge.kind}|${edge._tint || style.colour}|${style.width}|${style.alpha}|${style.dash}|${level}`);
       const into = similar ? simBuckets : buckets;
       let bucket = into.get(key);
       if (!bucket) {
-        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet };
+        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet, len: 0 };
         into.set(key, bucket);
       }
+      bucket.len += Math.abs(a.x - b.x) + Math.abs(a.y - b.y); //: world units, the dash count's measure (`gcDashPlan`)
       if (similar && scoreFor != null && (a.id === scoreFor || b.id === scoreFor)) {
         // From the note in focus towards its match, whichever end is which.
         const [from, to] = a.id === scoreFor ? [a, b] : [b, a];
@@ -375,16 +475,19 @@
       //: read"): the floor above drew it as strong as the strongest tie, 0.56 against 0.56.
       alpha *= s.tree?.map ? (bucket.quiet ? 0.3 : 0.6) : 1;
       //: An arrowed link thins from its source half to its target half.
-      gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
-      ctx.setLineDash(style.dash ? style.dash.map((v) => v / k) : []);
+      const plan = gcDashPlan(style.dash, bucket.len * k);
+      alpha *= plan.cover;
+      gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!plan.dash);
+      ctx.setLineDash(plan.dash ? plan.dash.map((v) => v / k) : []);
       ctx.stroke(bucket.path);
       if (bucket.wide) {
-        gcSetStroke(ctx, s, style.width * widthScale * 1.25, k, alpha, !!style.dash);
+        gcSetStroke(ctx, s, style.width * widthScale * 1.25, k, alpha, !!plan.dash);
         ctx.stroke(bucket.wide);
         GC.gcFillSparks(ctx, bucket, alpha);
       }
     };
     for (const bucket of simBuckets.values()) strokeBucket(bucket);
+    gcStrokeBlends(f, blends, widthScale);
     for (const bucket of buckets.values()) strokeBucket(bucket);
     ctx.setLineDash([]);
     if (!over && !f.drag) gcDrawLeavingLines(ctx, s, performance.now());
@@ -407,7 +510,9 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
-    s.dotScale = gcDotScale(k, labelZoom, s.dotCover || 0);
+    //: Text fade moves how far out names show, never how big a dot is: at its right end 42 notes were specks of 1 to 5 px.
+    const dotZoom = Math.max(labelZoom, GC_LABEL_ZOOM);
+    s.dotScale = gcDotScale(k, dotZoom, s.dotCover || 0);
     //: Past the name zoom, not merely crowded, a name may cross a line (`gcLabelItems`).
     s.dotZoomed = k > labelZoom;
     let dotArea = 0;
@@ -524,7 +629,7 @@
     //: a frame whose view changed it much asks for one more at the new size.
     if (!over && s.paintMode !== "still") {
       s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
-      if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
+      if (Math.abs(gcDotScale(k, dotZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
     }
     //: No card-coloured ring and no accent ring on hubs any more: the sprite
     //: carries its own rim, and a hub is told by its size and its wider glow
@@ -547,18 +652,67 @@
     const at = edge._pathAt;
     //: And against an arc's flattening (`arcFrame` sets `riseBy` at each fit, a resize included).
     if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y || at[4] !== edge.riseBy) {
-      edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
+      edge._path2d = new Path2D(s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
       edge._pathAt = [a.x, a.y, b.x, b.y, edge.riseBy];
     }
     return edge._path2d;
   }
 
-  //: An arc's names keep under its line, off its arcs (lane AF): the sky over the line is a blocked
-  //: box for `gcPlaceLabels`, so its ring and far places keep under the line too.
-  function gcArcSky(s, frame, k, beside) {
-    const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
-    return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
+  //: **The cells take the whole free width** (the owner, 2026-12-24, of the graph's look; a wide map stood a third empty
+  //: round them). The box fills the height the overlays leave, so its width is laid out in that scale. The minimap's
+  //: corner takes no part: a box fitted whole hides it (graph-minimap.js), and L-graph-1501 cut the width for it on both
+  //: sides. Returns the layout's width (the given one with no room to measure).
+  function gcTreemapWidth(width, height, ins) {
+    const { left = 0, right = 0, top = 0, bottom = 0 } = ins || {};
+    const k = (height - top - bottom - 20) / height;
+    return k > 0 ? Math.max(width * 0.5, (width - left - right - 20) / k) : width;
   }
 
-  Object.assign(GC, { gcArcSky, gcDraw, gcTreePath });
+  //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
+  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
+  //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
+  //: to hover (`false`). Sets the node's text and width; returns where to seat it, or null off a treemap.
+  function gcTreemapSeat(s, node, size, padX) {
+    const group = s.tree.treemap.find((g) => g.category === (node.category || "Unfiled"));
+    if (!group) return null;
+    const r = GC.gcDotR(node, s);
+    const rightX = node.x + r + 7, leftX = node.x - r - 7, pad = padX * 2;
+    const right = group.x1 - rightX - pad, left = leftX - group.x0 - pad;
+    const flip = node._labelWidth > right && left > right;
+    const room = flip ? left : right;
+    if (node._labelWidth > room) {
+      let text = node._labelText.replace(/…$/, "");
+      while (text.length > 3 && GC.gcLabelWidth(`${text}…`, size) > room) text = text.slice(0, -1).trimEnd();
+      if (text.length <= 3 || GC.gcLabelWidth(`${text}…`, size) > room) return false;
+      node._labelText = `${text}…`;
+      node._labelWidth = GC.gcLabelWidth(node._labelText, size);
+    }
+    //: Both sides are left-anchored: the seating treats a name aligned any other way as one with other places to go.
+    const x = flip ? leftX - node._labelWidth : rightX;
+    return { x, left: x - padX, align: "left" };
+  }
+
+  //: How early a note is named: its links, a favourite counted as three more (so one with no link is named too).
+  function gcNameWeight(node, s) {
+    return (s.adj.get(node.id) || { size: 0 }).size + (node.pinned ? 3 : 0);
+  }
+
+  //: Of two notes with as many links, the newer is named first.
+  const gcNewer = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+
+  //: The notes best-connected first, kept until the notes or the links are replaced.
+  function gcDegreeOrder(s, degree) {
+    const c = s._degreeOrder;
+    if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
+    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
+    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
+    return s._degreeOrder;
+  }
+
+  function gcDrawnOrder(drawn, degree) {
+    const order = drawn.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
+    return { order, degrees: order.map(degree) };
+  }
+
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
 })();

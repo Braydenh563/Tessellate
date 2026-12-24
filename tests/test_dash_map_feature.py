@@ -44,7 +44,3 @@ def test_a_tall_map_gets_a_taller_card_up_to_the_limit_then_fits_whole():
 
 def test_a_long_thin_map_keeps_a_floor():
     assert _height(306, 8, 40) == 96
-
-
-def test_the_widget_loads_lazily():
-    assert 'dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"]' in APP

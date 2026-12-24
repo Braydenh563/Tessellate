@@ -5,7 +5,7 @@ The pure writer runs in node against the source; the browser half (the
 driven in a browser (7 of 7 at 1440 and 390 wide).
 """
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import shutil
 import subprocess
@@ -26,7 +26,7 @@ def _export(state: dict, options: str = "") -> dict:
     pure = SOURCE[: SOURCE.index("//: The rows inside an SVG")]
     box = "box: (kind, item) => { const b = JSON.parse(item.data).box; return { minX: b[0], minY: b[1], maxX: b[2], maxY: b[3] }; }"
     script = pure + f"\nconsole.log(JSON.stringify(wbBoardToDrawio({json.dumps(state)}, {{ title: 'Plan', {box}{options} }})));"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 
@@ -116,7 +116,7 @@ def test_a_plain_text_cell_is_kept_as_typed_and_an_html_one_is_still_stripped() 
     if not node:
         pytest.skip("node is not installed")
     script = pure + 'console.log(JSON.stringify([wbDrawioText("a <b> &amp; c", false), wbDrawioText("a<br>b &amp; <i>c</i>")]));'
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     assert json.loads(out.stdout) == ["a <b> &amp; c", "a\nb & c"]
 
 

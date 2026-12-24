@@ -150,12 +150,30 @@
     return img;
   }
 
+  //: A picture kept in the notebook opens beside the text in it, from wherever it is drawn: a document has no other door
+  //: (a click there edits), and a pasted picture is an upload like any. A PDF's page opens at that page. Null for a
+  //: picture kept nowhere (a sketch, an export), and in the viewer, whose own ⋯ has the row.
+  function pictureText(img, src) {
+    const path = img.closest(".lightbox") ? "" : new URL(src, location.href).pathname;
+    const [, paged, name, page] = /^\/media\/(pdf-page\/)?([^/]+)(?:\/(\d+))?$/.exec(path) || [];
+    const [, file, at] = /^\/files\/(\d+)(?:\/pdf-page\/(\d+))?$/.exec(path) || [];
+    if (!(name && Boolean(paged) === Boolean(page)) && !file) return null;
+    return async () => {
+      const row = await apiJson(file ? `/files/${file}/meta` : `/media/meta/${name}`).catch(() => null);
+      if (!row) return toast("That file is no longer in the Library.", "info");
+      const pdf = Boolean(paged || at);
+      return openOcrWorkspace({ ...row, _isAttachment: Boolean(file), _isImage: !pdf, url: file ? `/files/${file}` : `/media/${name}` }, [], Number(page || at || 0));
+    };
+  }
+
   function openPictureMenu(img, x, y) {
     //: A staged chip's picture has no alt: its name is the chip's.
     const chipName = img.closest(".att-chip")?.querySelector(".att-chip-name")?.textContent?.trim();
     const spec = { src: img.currentSrc || img.src, name: img.alt || chipName || (img.currentSrc || img.src).split("/").pop().split("?")[0] };
+    const beside = pictureText(img, spec.src);
     openMenuAtPoint(
       [
+        ...(beside ? [{ label: "ph:selection-all See text on the page", title: "Open this picture beside its text", run: beside }] : []),
         { label: "ph:image Copy image", title: "Put this picture on the clipboard", run: () => copyImage(imageSource(spec)) },
         {
           label: "ph:download-simple Save image",
@@ -205,7 +223,7 @@
       const many = spec.gallery?.();
       if (many?.items.length) return openLightbox(many.items, Math.max(0, many.index));
       return openLightbox(
-        [{ filename: attachmentLabel(spec), getUrl: () => (spec.thumb ? spec.thumb() : mediaSrc(spec.url)) }],
+        [{ filename: attachmentLabel(spec), about: spec.url, getUrl: () => (spec.thumb ? spec.thumb() : mediaSrc(spec.url)) }],
         0
       );
     },
@@ -233,8 +251,8 @@
       const next = ext && !attachmentExt(typed) ? `${typed}.${ext}` : typed;
       try {
         if (spec.attachment) {
-          await apiJson(`/files/${spec.attachment.id}`, { method: "PUT", body: JSON.stringify({ filename: next }) });
-          pushRequestUndo("Renamed a file", `/files/${spec.attachment.id}`, "PUT", { filename: label }, { filename: next }, () => spec.onChange?.());
+          await lazyScript("/js/media-acts.js");
+          if (!(await mediaActs.rename({ id: spec.attachment.id, original_name: label, _isAttachment: true }, next, () => spec.onChange?.()))) return;
           spec.onChange?.();
         } else if (spec.textarea && spec.markdown) {
           const box = spec.textarea;
@@ -243,8 +261,8 @@
           box.dispatchEvent(new Event("input", { bubbles: true }));
           const upload = await attachmentUpload(spec.url);
           if (upload) {
-            await apiJson(`/media/${upload.id}`, { method: "PUT", body: JSON.stringify({ original_name: next }) });
-            pushRequestUndo("Renamed a file", `/media/${upload.id}`, "PUT", { original_name: label }, { original_name: next });
+            await lazyScript("/js/media-acts.js");
+            if (!(await mediaActs.rename({ id: upload.id, original_name: upload.original_name || label }, next))) return;
           }
         }
         toast(voiceLine("done", `Renamed to “${next}”`));
@@ -305,6 +323,29 @@
       }
     },
 
+    //: One click from a file to a document: the text is read in (`POST /documents/import`) and, in the
+    //: note being edited, a `[[wiki link]]` to it is added to the text, so the note points at it.
+    "to-document": async (spec) => {
+      try {
+        const form = new FormData();
+        form.append("file", await attachmentBlob(spec), attachmentLabel(spec));
+        const made = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+        const box = spec.textarea;
+        pushUndo(
+          `Saved “${made.title}” as a document`,
+          () => apiJson(`/documents/${made.id}`, { method: "DELETE" }),
+          () => apiJson(`/documents/${made.id}/restore`, { method: "POST" })
+        );
+        if (box) {
+          box.value = `${box.value.replace(/\s*$/, "")}\n\n[[${made.title}]]\n`;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        toastAction(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`, "Open it", () => openDocumentFromNote(made.id), { go: { open: "doc", id: made.id } });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", `read “${attachmentLabel(spec)}” into a document`), true);
+      }
+    },
+
     "copy-image": (spec) => copyImage(imageSource(spec)),
 
     copy: async (spec) => {
@@ -325,11 +366,12 @@
     remove: async (spec) => {
       const label = attachmentLabel(spec);
       if (spec.attachment) {
-        if (!(await confirmDialog(`Delete “${label}” from this note?`, { confirmLabel: "Delete" }))) return;
+        if (!(await confirmDialog(`Delete “${label}” from this note?\n\n${GO_TO_BIN.promise()}`, { confirmLabel: "Delete" }))) return;
         try {
           const id = spec.attachment.id;
           const gone = await apiJson(`/files/${id}`, { method: "DELETE" });
-          pushTokenUndo(`Deleted “${label}”`, [{ del: [`/files/${id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], () => spec.onChange?.(), `Deleted “${label}”.`);
+          pushTokenUndo(`Deleted “${label}”`, [{ del: [`/files/${id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], () => spec.onChange?.(),
+            `Moved “${label}” to the bin.`, { also: GO_TO_BIN });
           spec.onChange?.();
         } catch (error) {
           toast(error.message || voiceLine("failed", `delete “${label}”`), true);

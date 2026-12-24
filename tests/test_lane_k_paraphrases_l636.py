@@ -24,7 +24,14 @@ def ask(request, session, monkeypatch):
         client = request.getfixturevalue("ai_client")
         return lambda q: stream(client, q, use_tools=True)["text"] + "\n" + prompt_of(fake)
     client = request.getfixturevalue("client")
-    return lambda q: stream(client, q, use_tools=True)["text"]
+    return lambda q: _with_cards(stream(client, q, use_tools=True))
+
+
+def _with_cards(got: dict) -> str:
+    """The answer as the person reads it: its text and the rows of a ranked count's cards ("Work (3)"), which
+    since L-chat-717 carry the per-name counts the lead sentence no longer lists."""
+    cards = [f"{r['label']} ({r['count']})" for e in got.get("panel", []) if e.get("panel") == "ranking" for r in e["rows"]]
+    return got["text"] + ("\n" + "\n".join(cards) if cards else "")
 
 
 def _boards(client) -> None:
@@ -55,12 +62,13 @@ def test_every_board_is_listed_with_its_kind_and_items(ask, client, question):
 
 
 @pytest.mark.parametrize(("question", "said"), [
-    ("how many boards do I have", "Three boards."), ("how many boards have I made", "Three boards."),
-    ("number of boards", "Three boards."), ("how many boards are there", "Three boards."), ("count my boards", "Three boards."),
-    ("how many mind maps do I have", "One mind map."), ("how many mind maps have I made", "One mind map."),
-    ("how many whiteboards do I have", "Two whiteboards."), ("how many whiteboards have I made", "Two whiteboards."),
+    ("how many boards do I have", "You have 2 boards and 1 mind map."), ("how many boards have I made", "You have 2 boards and 1 mind map."),
+    ("number of boards", "You have 2 boards and 1 mind map."), ("how many boards are there", "You have 2 boards and 1 mind map."), ("count my boards", "You have 2 boards and 1 mind map."),
+    ("how many mind maps do I have", "You have 1 mind map."), ("how many mind maps have I made", "You have 1 mind map."),
+    ("how many whiteboards do I have", "You have 2 boards."), ("how many whiteboards have I made", "You have 2 boards."),
 ])
 def test_a_count_of_boards_says_the_kind_asked(ask, client, question, said):
+    # The sentence is the Statistics page's (owner, 2026-12-22: one number in both boxes): every kind the word holds.
     _boards(client)
     _has(ask(question), (said,), ())
 
@@ -160,4 +168,5 @@ def test_notes_per_category_are_counted_for_every_category(ask, filed, question)
     said = ask(question)
     for category in ("Work", "Home", "Health", "Uni"):
         assert re.search(rf"{category}\W+3\b", said), (category, said)  # "Work (3)" or "| Work | 3 |"
-    _has(said, (), ("no notes", "nothing mentions", "4 categories"))
+    #: Never the category-count answer ("You have 4 categories."); the sentence counts each one out and the ranking cards (L-chat-717) draw them.
+    _has(said, (), ("no notes", "nothing mentions", "You have 4 categories"))

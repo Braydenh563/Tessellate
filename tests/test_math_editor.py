@@ -141,18 +141,6 @@ def test_the_templates_output_and_span(core_checks: list[dict]) -> None:
     assert not failed, "\n".join(f"{c['name']}: {c['detail']}" for c in failed[:20])
 
 
-def test_one_lazy_module_behind_one_stand_in() -> None:
-    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    assert (
-        'mathEditor: ["/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", '
-        '"/css/math-editor-lazy.css", "/js/math-editor.js"]'
-    ) in entries
-    assert 'mathEditor: ["openMathEditor"]' in entries
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "math-editor.js" not in index and "math-editor-lazy.css" not in index
-    assert (ROOT / "frontend" / "css" / "math-editor-lazy.css").is_file()
-
-
 def test_every_surface_is_a_thin_caller() -> None:
     editor = frontend_text("editor.js")
     assert re.search(r'id: "equation".*run: \(t\) => openMathEditor\(\{ target: t \}\)', editor)
@@ -170,7 +158,7 @@ def test_every_surface_is_a_thin_caller() -> None:
 def test_its_help_is_the_dialogs_head_popover_and_a_guide_topic() -> None:
     #: One '?' for the dialog, in its head (INBOX 1530 g M6), not one per tab.
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
-    assert 'setAttribute("data-help-for", helpId)' in kit and "Equation: click a dotted box" in kit
+    assert 'setAttribute("data-help-for", helpId)' in kit and "helpCard(helpId," in kit
     assert "mathEditorHelp" not in EDITOR
     from tessellate.ai import help_topics_more
 

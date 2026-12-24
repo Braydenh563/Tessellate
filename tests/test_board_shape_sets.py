@@ -75,6 +75,7 @@ def test_ports_from_the_shape_come_first():
     body = _function("wbPortFractions")
     assert "parsed.ports" in body
     script = (
+        "const wbItemBBox={frame:()=>null,framedPorts:(i,p)=>p};"  # an unframed item (whiteboard-groups.js, L-whiteboard-1576)
         "const WB_FIXED_ANCHORS=[{x:0,y:0}]; const WB_FILLABLE_SHAPES=new Set(['custom']);"
         "const wbPortCache=new Map(); const wbSketchParsedData=(i)=>JSON.parse(i.data);"
         "function wbPortsForPath(){return [{x:9,y:9}];}"

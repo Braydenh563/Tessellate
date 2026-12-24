@@ -25,6 +25,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from scripts import by_month
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ROADMAP = DOCS / "ROADMAP.md"
 COMPANIONS = {
@@ -37,7 +39,7 @@ def test_the_split_lost_nothing():
     in a code comment that lands nowhere is the split having eaten something."""
     seen: dict[str, str] = {}
     for label, path in [("ROADMAP", ROADMAP), *COMPANIONS.items()]:
-        body = path.read_text(encoding="utf-8")
+        body = by_month.whole(by_month.HISTORY) if label == "HISTORY" else path.read_text(encoding="utf-8")
         # A section split into (short pointer, real content) is fine and is how
         # §6 works: it was finished, so it lives in HISTORY, but the number is
         # kept in the backlog so a §6 reference still lands somewhere sensible.

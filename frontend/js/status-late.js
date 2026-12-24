@@ -1,6 +1,31 @@
 // status-late.js: functions of status.js that only lazy files call (L-general-153: boot bytes in functions nothing runs before a gesture).
 // Moved out for the boot gzip budget; listed first in every bundle (lazy-entries.js, app.js) that carries one of their callers.
 
+//: **An insight line's two verdicts** (CHAT_PLAN decision 60): Confirm writes
+//: it as a fact the person vouched for ("Golf is a hobby of yours (confirmed
+//: by you, 10 October)"), said that way from the next answer on; Not right
+//: keeps it, and every near-variant of it, from being shown again. **One
+//: compact pair on the sentence's own row** (INBOX 782, the owner: "redesign
+//: the confirm and not right buttons ... and any other similar instances"): a
+//: check and a cross with their words, quiet at rest, right-aligned, drawn by
+//: `insightLine` for Chat and Tidy's Patterns and by `insightVerdictItems`
+//: for the dashboard's ⋯. `onDone(verdict, result)` lets the surface replace
+//: the line; a confirmed insight is drawn with no pair.
+function insightVerdictItems({ rule, confirmed } = {}) {
+  const INSIGHT_VERDICT_ITEMS = [
+    { verdict: "confirm", label: "ph:check Confirm", title: "Right: say it as a fact", description: "This is right: say it as a fact from now on" },
+    { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
+  ];
+  const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
+  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
+  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
+  return rule === "drift" ? [...base, done] : base;
+}
+
+function insightSend(insight, verdict) {
+  return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
+}
+
 //: One insight sentence with its pair on the same row: the words take the
 //: room, the pair sits at the end and wraps under them on a narrow screen.
 function insightLine(insight, text, onDone, extraClass = "", send = insightSend) {
@@ -20,6 +45,8 @@ function insightLine(insight, text, onDone, extraClass = "", send = insightSend)
     );
   line.append(words);
   attach(insight);
+  //: A pattern is a suggestion and can be paced; a cited line's check (B31) is not.
+  if (insight.rule && send === insightSend) line.append(adaptPace.menu("insight", "this pattern"));
   return line;
 }
 
@@ -38,4 +65,64 @@ function settleNotification(id, { key, kind, title, detail = "" }) {
   renderNotificationBadge();
   if (!$("notif-panel")?.classList.contains("hidden")) openNotifications({ keepWatermark: true });
   return true;
+}
+
+//: `send` is where the verdict goes: an insight's own route by default; a
+//: cited line's peek (B31, B32) sends it to `/learned/verdict` instead.
+function insightVerdicts(insight, onDone, send = insightSend) {
+  const group = document.createElement("span");
+  group.className = "insight-verdicts";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Is this right?");
+  for (const item of insightVerdictItems(insight)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `insight-verdict is-${item.verdict}`;
+    if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description);
+    setLabel(button, item.label);
+    button.addEventListener("click", () =>
+      send(insight, item.verdict)
+        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
+        .catch((error) => toast(error.message, true))
+    );
+    group.appendChild(button);
+  }
+  return group;
+}
+
+//: **An answer that finished while its panel was shut** (the owner,
+//: 2026-09-23: "if an AI response is started in the popup agent or the Atlas
+//: guide and the user closes the panel before it finishes, post a
+//: notification"). Closing either panel never stopped the run, the answer was
+//: still written into a transcript nobody could see, and nothing said it had
+//: arrived. Called by both panels at the end of a turn, only when that panel
+//: is closed at that moment: a panel that is open is its own notice.
+//:
+//: The action is plain data because notifications live in localStorage: the
+//: panel's name and the answer's id, which `reopenAnswerPanel` turns back
+//: into "open the panel on that answer". After a reload the transcript is
+//: gone and the id finds nothing, so it opens the panel and stops there.
+const ANSWER_PANEL_NAMES = { agent: "Popup agent", guide: "Atlas" };
+
+function reopenAnswerPanel({ panel, answer } = {}) {
+  let list = null;
+  if (panel === "agent") {
+    surfaceBuild("palette");
+    if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
+    list = cmdPaletteResults;
+  } else if (panel === "guide") {
+    openHelpChat();
+    list = $("help-chat-messages");
+  }
+  if (!list || !answer) return;
+  const row = [...list.querySelectorAll("[data-answer-id]")].find((el) => el.dataset.answerId === answer);
+  if (!row) return;
+  //: The list's own scrollTop, never `scrollIntoView`, which walks every
+  //: scrolling ancestor and moves the page under the panel (DESIGN.md's
+  //: recipe for a list that says where you are). After a frame, because the
+  //: guide's sheet is built by the call above and has no size until then.
+  requestAnimationFrame(() => {
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  });
 }

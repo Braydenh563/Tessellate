@@ -620,7 +620,7 @@
       { id: "reply", group: "Messages", name: "Reply", icon: "arrow-bend-up-left", key: "r", type: "m", fields: { arrow: "-->>", text: "Reply" }, about: "a dashed reply, back the other way" },
       { id: "async", group: "Messages", name: "Async", said: "an async message", icon: "lightning", key: "y", type: "m", fields: { arrow: "-)", text: "Async" }, about: "an async message, sent without waiting" },
       { id: "lost", group: "Messages", name: "Lost", said: "a lost message", icon: "x-circle", key: "x", type: "m", fields: { arrow: "-x", text: "Lost" }, about: "a message that never arrives" },
-      { id: "note", group: "Notes and boxes", name: "Note", icon: "note-pencil", key: "t", type: "t", fields: { text: "Note" }, about: "a note beside a participant" },
+      { id: "note", group: "Notes and boxes", name: "Note", icon: "note", key: "t", type: "t", fields: { text: "Note" }, about: "a note beside a participant" },
       { id: "loop", group: "Notes and boxes", name: "Loop", icon: "repeat", key: "l", type: "b", fields: { kw: "loop", text: "Repeat" }, about: "a loop around steps" },
       { id: "alt", group: "Notes and boxes", name: "Alt", said: "an alt box", icon: "shuffle", key: "g", type: "b", fields: { kw: "alt", text: "Condition" }, about: "an alt, one way or the other" },
       { id: "opt", group: "Notes and boxes", name: "Opt", said: "an optional box", icon: "question", key: "o", type: "b", fields: { kw: "opt", text: "Optional" }, about: "an optional step" },
@@ -648,7 +648,7 @@
   const ops = diagramKindOps;
   const panes = new WeakMap();
   let kit = null;
-  const TYPE_ICON = { s: "rows", p: "calendar-blank", e: "flag", t: "note-pencil", d: "arrow-bend-down-right" };
+  const TYPE_ICON = { s: "rows", p: "calendar-blank", e: "flag", t: "note", d: "arrow-bend-down-right" };
   //: A block and a divider in a sentence of their own, shown under the row (1702: "loop" and "else" sat at the right edge as bare words).
   const BLOCK_WORD = { loop: "Loop, repeats", alt: "Alt, one way or another", opt: "Opt, only if", par: "Par, at the same time", critical: "Critical, must succeed", break: "Break, stops here", rect: "Highlight" };
   const DIV_WORD = { else: "Else, the other way", and: "And, at the same time", option: "Option, another choice" };
@@ -766,7 +766,8 @@
       block.classList.add("dgm-kept");
       block.dataset.key = `k:${row.uid}`;
       block.setAttribute("aria-label", `Kept line: ${row.line}`);
-      block.title = "Blocks cannot edit this line. It stays in the source where it is.";
+      block.title = "Blocks cannot edit this line";
+      block.setAttribute("aria-description", "Blocks cannot edit this line. It stays in the source where it is.");
       const card = kit.el("div", "dgm-card");
       const said = keptWords(S, row.line);
       if (said) {
@@ -832,7 +833,7 @@
     const n = f.node;
     const A = S.k;
     const say = (text) => kit.commit(S, text);
-    const sub = (title, list, current, set) => ({ label: `ph:caret-right ${title}`, group: "edit", items: list.map(([value, name]) => ({ label: `${value === current ? "ph:check" : "ph:square"} ${name}`, run: () => set(value) })) });
+    const sub = (title, list, current, set) => ({ label: `ph:caret-right ${title}`, group: "edit", items: list.map(([value, name]) => ({ label: name, radio: true, current: value === current, run: () => set(value) })) });
     const numbering = { label: `${S.m.autonumber ? "ph:check-square" : "ph:square"} Number the messages`, group: "edit", run: () => (S.m.autonumber ? delete S.m.autonumber : (S.m.autonumber = true), say(S.m.autonumber ? "Messages are numbered." : "Messages are not numbered.")) };
     const items = [{ label: "ph:pencil-simple Rename", run: () => relabel(S, key), group: "edit" }];
     if (A.name === "mindmap") items.push(sub("Shape", ops.SHAPES.map((s) => [s, MM_NAME[s]]), n.shape || "default", (shape) => (delete n.raw, (n.shape = shape), say(`${nameOf(S, key)} is now ${MM_NAME[shape].toLowerCase()}.`))));
@@ -1207,8 +1208,14 @@
     S.root.classList.toggle("dgm-plain", !parsed);
     //: The five MORE kinds draw no overlay boxes, so a press on their picture picks nothing (L-documents-129): the line says where to edit.
     const picOnly = Boolean(parsed) && MORE.test(A.name);
-    S.note.classList.toggle("hidden", Boolean(parsed) && !picOnly);
-    S.note.textContent = picOnly ? `Pick a block in the list to edit it. The picture of this ${A.noun} is not clickable.` : parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
+    //: The hint rides on the picture (a muted one-liner in its corner, read aloud through aria-description), never a row of its own (L-whiteboard-132).
+    const picHint = picOnly ? `Pick a block in the list to edit it. The picture of this ${A.noun} is not clickable.` : "";
+    if (picHint) S.fig.dataset.picHint = picHint;
+    else delete S.fig.dataset.picHint;
+    if (picHint) S.fig.setAttribute("aria-description", picHint);
+    else S.fig.removeAttribute("aria-description");
+    S.note.classList.toggle("hidden", Boolean(parsed));
+    S.note.textContent = parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
     S.m = parsed || A.empty();
     //: With a block the phone's list is a sheet (diagram-touch.js) and the picture takes the page, as a flowchart's with an arrow.
     S.root.classList.toggle("dgm-listless", !A.blank(S.m));

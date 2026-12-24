@@ -8,6 +8,7 @@ attachment functions. Callers import these names from here. It imports
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import re
@@ -15,6 +16,8 @@ from datetime import timedelta
 
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
+
+from tessellate.entry import move_lessons, names_let_go, private_board
 
 from pathlib import Path
 
@@ -31,27 +34,31 @@ from tessellate.core.database import (
     EntryDate,
     EntryOpen,
     EntryLink,
+    ContactNote,
     GoalNote,
     EntryProperty,
     NoteGroupMember,
     EntryRevision,
     NoteScore,
+    PromiseMark,
     Reminder,
+    ReviewCard,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
     utcnow,
 )
-from tessellate.core import events, paths, reading_bin
-from tessellate.entry.manager import (
-    log_action,
-)
+from tessellate.core import events, file_drop, paths, reading_bin
+from tessellate.entry.manager import log_action, tags_from_json
+from tessellate.entry.manager_text import readable_content
+from tessellate.repo import map_refs
+from tessellate.repo import tags as tag_repo
 
 
 def board_type_of(entry: Entry | None) -> str:
     """"map" or "board" for a note that is one.
 
-    A one-line read of `Entry.board_settings`, duplicated from
+    A one-line read of the board settings, duplicated from
     `routes_whiteboard._board_settings` rather than imported: `entry/manager`
     is the layer the API sits on top of, and importing an API module from
     here would invert that (and, in practice, import a router at delete time).
@@ -66,13 +73,7 @@ def board_type_of(entry: Entry | None) -> str:
     """
     if entry is None:
         return "board"
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return "board"
-    if not isinstance(parsed, dict):
-        return "board"
-    return "map" if parsed.get("type") == "map" else "board"
+    return "map" if private_board.settings_of(entry).get("type") == "map" else "board"
 
 
 def _board_type_of(session: Session, board_id: int) -> str:
@@ -158,11 +159,8 @@ def _delete_attachments_and_vectors(session: Session, ids: list[int], uploads_di
     for attachment in attachments:
         if uploads_dir is not None:
             try:
-                _upload_path(uploads_dir, attachment.stored_name).unlink(missing_ok=True)
-            except OSError as exc:
-                # The row goes either way, a file that won't delete must not
-                # block the purge: but a folder that has stopped accepting
-                # deletes will otherwise grow forever with nothing said.
+                file_drop.after_commit(session, _upload_path(uploads_dir, attachment.stored_name))
+            except OSError as exc:  # a stored name that reaches outside the folder
                 logging.getLogger("tessellate.entries").warning(
                     "couldn't delete the file for attachment %s (%s); "
                     "removing the record anyway",
@@ -220,8 +218,13 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     # is not handled here, because remembering is what failed the first three
     # times.
     session.execute(delete(EntryBookmark).where(EntryBookmark.entry_id.in_(ids)))
+    said = names_let_go.named_in(session, ids)
     session.execute(delete(EntityMention).where(EntityMention.entry_id.in_(ids)))
+    names_let_go.let_go(session, said)
     session.execute(delete(NoteScore).where(NoteScore.entry_id.in_(ids)))
+    # A review card and a promise's mark are each a hash of a sentence in the note.
+    session.execute(delete(ReviewCard).where(ReviewCard.entry_id.in_(ids)))
+    session.execute(delete(PromiseMark).where(PromiseMark.entry_id.in_(ids)))
     # KG4: a note's property index is about the note.
     session.execute(delete(EntryProperty).where(EntryProperty.entry_id.in_(ids)))
     # Section 17 row 5: the day-by-day open counts are about the note.
@@ -239,6 +242,8 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     session.execute(delete(WhiteboardNode).where(WhiteboardNode.entry_id.in_(ids)))
     # L-chat-279: a goal's link to a note points at the note; the goal keeps its steps.
     session.execute(delete(GoalNote).where(GoalNote.entry_id.in_(ids)))
+    # L-general-747: an interaction's link to a note goes with the note; the interaction stays.
+    session.execute(delete(ContactNote).where(ContactNote.entry_id.in_(ids)))
 
 
 def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path | None) -> None:
@@ -305,7 +310,7 @@ def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path |
                         continue
                     path = (media_dir / url.removeprefix("/media/")).resolve()
                     if path.is_relative_to(media_dir):
-                        path.unlink(missing_ok=True)
+                        file_drop.after_commit(session, path)
                 except (OSError, ValueError, TypeError) as exc:
                     logging.getLogger("tessellate.entries").warning(
                         "couldn't delete the file for whiteboard image %s (%s); "
@@ -323,16 +328,65 @@ def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path |
     )
 
 
-def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | None = None) -> int:
-    """Permanently remove entries plus their vectors, links, and files."""
+#: Ids per statement: SQLite's bound-variable limit.
+_BATCH = 500
+
+
+def _take_board_contents(session: Session, ids: list[int]) -> None:
+    """These boards leave with all that is on them, and what the log kept of it: a computer that shut one in a private
+    space takes its copy back from here (`sync_segments._purge_copy`), and a drawing left on the default board would
+    stay readable. The notes on its cards stay, and its pictures' files: a Library upload may be on other boards."""
+    from tessellate.repo import whiteboard as whiteboard_repo
+
+    session.flush()
+    private_files = importlib.import_module("tessellate.entry.private_files")
+    private_files.queue_release(session, private_files.board_media(session, ids))
+    logged = [row for board_id in ids for row in whiteboard_repo.item_events(session, board_id)]
+    for entity_type, model in whiteboard_repo.ITEMS.items():
+        gone = set(session.scalars(select(model.id).where(model.board_id.in_(ids))))
+        named = {row.entity_id for row in logged if row.entity_type == entity_type and row.entity_id is not None}
+        session.execute(delete(model).where(model.board_id.in_(ids)))
+        # One that was taken off the board before is as gone; one that now lies on another board keeps its own history.
+        elsewhere = {i for start in range(0, len(named), _BATCH)
+                     for i in session.scalars(select(model.id).where(model.id.in_(sorted(named)[start:start + _BATCH])))}
+        doomed = sorted(gone | (named - elsewhere))
+        for start in range(0, len(doomed), _BATCH):
+            empty_events(session, (entity_type,), doomed[start:start + _BATCH])
+    for row in logged:
+        row.detail, row.payload = None, None
+
+
+def _forget_thumbs_showing(session: Session, ids: list[int], uploads_dir: Path | None) -> None:
+    """The picture of a board that is purged, or that one of these is on, was drawn with the purged words."""
+    shown_on = session.scalars(select(WhiteboardNode.board_id).where(WhiteboardNode.entry_id.in_(ids)))
+    _forget_board_thumbs(uploads_dir, [*ids, *{board_id or 0 for board_id in shown_on}])  # 0: the default board
+
+
+def _private_pictures(session: Session, entries: list[Entry]) -> set[str]:
+    """The pictures the private ones embed or show, which may be plain once these are gone (L-general-784, 789)."""
+    private_files = importlib.import_module("tessellate.entry.private_files")
+    private = [e for e in entries if e.is_private]
+    pictures = set().union(*(private_files.media_names(readable_content(e)) for e in private))
+    return pictures | private_files.board_media(session, [e.id for e in private if e.is_board])
+
+
+def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False) -> int:
+    """Permanently remove entries plus their vectors, links, and files. `whole`: a board with all that is on it."""
     ids = [e.id for e in entries]
     if not ids:
         return 0
-    _forget_board_thumbs(uploads_dir, ids)
+    _forget_thumbs_showing(session, ids, uploads_dir)
+    pictures = _private_pictures(session, entries)
     seal_private_events(session, [e.id for e in entries if e.is_private])
+    stay_home = importlib.import_module("tessellate.entry.stay_home")
+    stay_home.keep(session, Entry, ids)
+    stay_home.keep_pictures(session, pictures)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
+    map_refs.let_go_of_notes(session, entries)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
+    if whole:
+        _take_board_contents(session, [e.id for e in entries if e.is_board])
     _detach_board_contents(session, ids, uploads_dir)
     # A reminder's entry is optional, so it is detached rather than deleted:
     # "water the tomatoes" is still a thing you asked to be reminded of after
@@ -357,7 +411,10 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .where(Entry.filing_similar_id.in_(ids))
         .values(filing_similar_id=None)
     )
+    tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
+    move_lessons.untaught(tags - set(tag_repo.counts(session)) if tags else set())
+    importlib.import_module("tessellate.entry.private_files").release_media(session, pictures)
     return len(ids)
 
 
@@ -379,9 +436,9 @@ def clear_dangling_filing_similar(session: Session) -> int:
 
 @events.writes("entry", "purged")
 def purge_entries(
-    session: Session, entries: list[Entry], uploads_dir: Path | None = None
+    session: Session, entries: list[Entry], uploads_dir: Path | None = None, whole: bool = False, said: dict | None = None
 ) -> int:
-    """Permanently delete specific notes. Commits.
+    """Permanently delete specific notes. Commits. `said` goes in the log's line beside their ids.
 
     The named half of `_hard_delete`, so "delete this one for good" and "empty
     the bin" destroy a note by exactly the same code, vectors, links, files,
@@ -391,7 +448,7 @@ def purge_entries(
     """
     ids = [entry.id for entry in entries]
     private_ids = [entry.id for entry in entries if entry.is_private]
-    count = _hard_delete(session, entries, uploads_dir=uploads_dir)
+    count = _hard_delete(session, entries, uploads_dir=uploads_dir, whole=whole)
     if count:
         # One event carrying the id list, never one per row: a purge is a
         # single thing the user did, and a bin emptied of two hundred notes
@@ -403,7 +460,7 @@ def purge_entries(
             "entry",
             ids[0],
             f"{count} entries",
-            payload={"ids": ids, "count": count},
+            payload={"ids": ids, "count": count, **(said or {})},
         )
         # The purge event is itself about the first id; sealed when that was private.
         seal_private_events(session, private_ids[:1] if private_ids[:1] == ids[:1] else [])
@@ -533,9 +590,9 @@ def delete_attachment(
     session: Session, attachment: Attachment, uploads_dir: Path
 ) -> None:
     try:
-        _upload_path(uploads_dir, attachment.stored_name).unlink(missing_ok=True)
+        file_drop.after_commit(session, _upload_path(uploads_dir, attachment.stored_name))
     except OSError:
-        pass  # a stuck file shouldn't block removing the record
+        pass  # a stored name that reaches outside the folder: the row still goes
     log_action(session, "detached", "entry", attachment.entry_id, attachment.filename)
     reading_bin.forget_page_reads(session, "attachment", [attachment.id])
     session.delete(attachment)
@@ -616,14 +673,11 @@ def rename_attachment(session: Session, attachment: Attachment, new_filename: st
     already draws around what's confusable with what.
     """
     cleaned = validate_attachment_filename(new_filename)
-    collision = session.scalar(
-        select(Attachment).where(
-            Attachment.entry_id == attachment.entry_id,
-            Attachment.id != attachment.id,
-            Attachment.filename == cleaned,
-        )
+    #: Compared here, not in SQL: a private note's file names are sealed in the row.
+    names = select(Attachment.filename).where(
+        Attachment.entry_id == attachment.entry_id, Attachment.id != attachment.id
     )
-    if collision is not None:
+    if cleaned in session.scalars(names):
         raise FileExistsError(f"'{cleaned}' is already used on this note.")
     if cleaned != attachment.filename:
         attachment.filename = cleaned

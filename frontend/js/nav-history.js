@@ -70,25 +70,25 @@
       const image = note && !note.is_private ? noteRowImage(note) : null;
       row = {
         kind: "note",
-        icon: prefix === "focus" ? "graph" : "note",
+        icon: prefix === "focus" ? "graph" : thingIcon("note").slice(3),
         title: note ? navHistoryNoteTitle(note) : navHistoryPlain(named, "A note"),
         sub: tab,
         image,
       };
     } else if (prefix === "doc") {
-      row = { kind: "document", icon: "file-text", title: navHistoryPlain(named, "A document"), sub: tab, image: null };
+      row = { kind: "document", icon: thingIcon("document").slice(3), title: navHistoryPlain(named, "A document"), sub: tab, image: null };
     } else if (prefix === "board") {
       const board = mapBoardById(Number(id)) || mapBoardById(id);
       const isMap = !!board && board.type !== "board";
       row = {
         kind: isMap ? "map" : "board",
-        icon: isMap ? "tree-structure" : "squares-four",
+        icon: thingIcon(isMap ? "map" : "board").slice(3),
         title: navHistoryPlain(board?.title || named, isMap ? "A map" : "A board"),
         sub: tab,
         image: null,
       };
     } else if (prefix === "conv") {
-      row = { kind: "chat", icon: "chat-circle", title: navHistoryPlain(named, "A chat"), sub: tab, image: null };
+      row = { kind: "chat", icon: thingIcon("chat").slice(3), title: navHistoryPlain(named, "A chat"), sub: tab, image: null };
     } else {
       //: A sub-tab names itself ("Library: Images"): the sub-tab is the title and
       //: the tab the muted line. A bare tab is its own title.
@@ -139,7 +139,7 @@
       thumb.className = "nav-history-thumb";
       thumb.alt = "";
       thumb.loading = "lazy";
-      thumb.addEventListener("error", () => thumb.remove());
+      thumb.addEventListener("error", async () => (await keptAsLockedPicture(thumb)) || thumb.remove());
       thumb.src = mediaSrc(row.image.url);
       item.appendChild(thumb);
     }
@@ -213,6 +213,27 @@
     announce("Removed from the list.");
   }
 
+  //: The entry at `gone` names something no longer there: out it comes, with
+  //: any neighbour that is the place already on screen (a press that moved
+  //: nowhere), and the walk carries on the way it was going.
+  function navHistorySkip(gone, from) {
+    const back = gone < from;
+    const here = tabHistory.stack[from];
+    tabHistory.stack.splice(gone, 1);
+    tabHistory.index = back ? from - 1 : from;
+    let next = back ? gone - 1 : gone;
+    while (tabHistory.stack[next]?.tab === here.tab && tabHistory.stack[next].section === here.section) {
+      tabHistory.stack.splice(next, 1);
+      if (back) {
+        tabHistory.index -= 1;
+        next -= 1;
+      }
+    }
+    tabHistory.edited = true;
+    paintTabHistory();
+    return goToTabHistory(next);
+  }
+
   function navHistoryClear(event) {
     event?.stopPropagation();
     const here = tabHistory.stack[tabHistory.index];
@@ -279,5 +300,37 @@
     if (foot.childElementCount) menu.appendChild(foot);
   }
 
+  //: The list beside the button that opened it (`openNavHistoryMenu`).
+  renderNavHistoryMenu.place = (menu, anchorEl) => {
+    menu.classList.remove("hidden");
+    $("status-nav-history")?.setAttribute("aria-expanded", "true");
+    // `bottom` is fixed in CSS (nav-history-menu's own rule, anchored off the
+    // status bar): only `left` needs computing, and only after the menu is
+    // visible and populated, so its real width is known.
+    const margin = 8;
+    //: **On a phone the opener can be a row in a sheet** (L410): Recent places
+    //: in the bar's sheet clicks a button with no box at 390, which put the menu
+    //: flush on the left edge. It anchors to Back, as the header's long press
+    //: does, so nav-history-lazy.css's phone shift lands it under the header.
+    if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
+    const anchor = anchorEl.getBoundingClientRect();
+    menu.style.left = "0px";
+    const box = menu.getBoundingClientRect();
+    let left = Math.max(margin, anchor.left);
+    if (left + box.width > window.innerWidth - margin) {
+      left = Math.max(margin, window.innerWidth - margin - box.width);
+    }
+    menu.style.left = `${Math.round(left)}px`;
+    //: **4px above the button that opened it, like every other menu.** The
+    //: stylesheet's `bottom` is measured from the bar's top edge, and the button
+    //: sits inside the bar, so the menu floated 13px clear of it (menus.js, the
+    //: only menu in the app past 8px from its opener). The bar is at the bottom
+    //: of the window, so this is still "always upward"; it is just from the
+    //: button rather than from the bar.
+    menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
+    openNavHistoryMenu.focusFirst(anchorEl, menu);
+  };
+
+  Object.assign(renderNavHistoryMenu, { skip: navHistorySkip });
   Object.assign(window, { renderNavHistoryMenu });
 })();

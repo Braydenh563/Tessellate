@@ -6,10 +6,20 @@ here; Settings reads them back. Behind the sign-in like every other route.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from datetime import datetime
+
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
-from tessellate.core import deps, usage
+from tessellate.ai import adapt, adapt_feeds, adapt_home
+from tessellate.api.this_computer import without_folders
+from tessellate.core import clock, deps, usage
+
+
+
+def _now() -> datetime:
+    return clock.wall()
+
 
 router = APIRouter(prefix="/usage", tags=["usage"])
 #: Quick capture from anywhere (H9): the command this install's own
@@ -29,7 +39,10 @@ class KnownIn(BaseModel):
 
 @router.post("")
 def count(body: UsageIn) -> dict:
-    return {"counted": usage.record(deps.get_config().data_dir, body.features)}
+    data_dir = deps.get_config().data_dir
+    if adapt.on():
+        adapt.quiet(adapt_home.record_features, data_dir, body.features, _now())
+    return {"counted": usage.record(data_dir, body.features)}
 
 
 @router.post("/summary")
@@ -52,7 +65,8 @@ def offer(known: list[str] = Query(default_factory=list, max_length=2000)) -> di
     """The one feature to try this week, or none (`usage.weekly_offer`). A GET
     because it only notes which name it said (names, never user data), so the
     page asks again without a body and nothing a person made is written."""
-    return {"name": usage.weekly_offer(deps.get_config().data_dir, known)}
+    #: An offer nobody asked for: none in a quiet hour, and the week's pick is not spent.
+    return {"name": "" if adapt_feeds.quiet() else usage.weekly_offer(deps.get_config().data_dir, known)}
 
 
 @router.delete("")
@@ -62,7 +76,7 @@ def clear() -> dict:
 
 
 @capture_router.get("/command")
-def capture_command() -> dict:
+def capture_command(request: Request) -> dict:
     """The exact command line for `--capture` on this install: the frozen
     build's executable, or this interpreter with `-m tessellate`. Quoted, so
     a path with spaces (Program Files) pastes as one argument."""
@@ -70,5 +84,5 @@ def capture_command() -> dict:
 
     exe = sys.executable
     if getattr(sys, "frozen", False):
-        return {"command": f'"{exe}" --capture'}
-    return {"command": f'"{exe}" -m tessellate --capture'}
+        return without_folders(request, {"command": f'"{exe}" --capture'})
+    return without_folders(request, {"command": f'"{exe}" -m tessellate --capture'})

@@ -48,7 +48,8 @@ async function wbMapRestoreRows(rows, links = []) {
         body: JSON.stringify({
           kind: made.kind,
           board_id: made.board_id,
-          data: { ...made.data, ...(row.data || {}) },
+          //: A topic never moved sorts by its id, and it has a new one: the old id keeps its place among its siblings.
+          data: { ...made.data, order: row.id, ...(row.data || {}) },
           x: row.x,
           y: row.y,
           z: row.z ?? made.z,
@@ -62,7 +63,7 @@ async function wbMapRestoreRows(rows, links = []) {
       if (!remap.has(row.parent_id) || row.parent_id == null) tops.push(made.id);
       wbState.objects.push({ ...made, ...full, parent_id: made.parent_id });
     } catch (err) {
-      toast(err.message || voiceLine("failed", "restore that node"), true);
+      toast(err.message || voiceLine("failed", "restore that topic"), true);
       break;
     }
   }
@@ -730,8 +731,15 @@ function wbMapLayoutPositions(index, layout) {
 //: map names; the first Tab then tidied one branch against a ladder and the
 //: branches overlapped. One whole-map tidy at open, no undo entry (a tidy
 //: never records one), then the view is framed again.
-async function wbMapTidyFresh() {
+//: `onlyStacked` (a board opening, L-mindmap-45): a map built through the nodes route stacks a deep or wide map on
+//: itself, so it is tidied only when two topics overlap; one the person laid out is left as it is.
+async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   if (!wbIsMap() || wbMapLayout() === "free") return;
+  if (onlyStacked) {
+    const boxes = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)).map((o) => wbItemBBox("object", o)).filter(Boolean).sort((p, q) => p.minX - q.minX);
+    const stacked = boxes.some((p, i) => boxes.slice(i + 1).some((q) => q.minX < p.maxX - 2 && q.minY < p.maxY - 2 && q.maxY > p.minY + 2));
+    if (!stacked) return;
+  }
   //: Run as plain rather than as a recorded gesture (`wbRecordGesture`): the
   //: map arrived this way, and an Undo that un-tidied it would be a step
   //: nobody took.

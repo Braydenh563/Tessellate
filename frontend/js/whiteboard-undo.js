@@ -108,6 +108,24 @@
     wbUpdateUndoRedoButtons();
   }
 
+  //: **A plain box left with no words goes** (audit b2#43: T, a click and Escape
+  //: left an empty dashed box). A sticky, a filled or bordered box and one with a
+  //: connector stay. Also kept: the window losing focus (`el` is still the active
+  //: element), focus moving to the box's own controls (`to`), and the page going,
+  //: whose request would not outlive it. One made and left wordless takes its
+  //: "create" step with it, so Undo never brings it back.
+  wbDropUndoEntry.blankBox = (d, el, to) => {
+    if (d.kind !== "text" || wbEditedText(el).trim() || document.activeElement === el || wbCommitOpenEdit.leaving) return false;
+    if (to?.closest?.(".wb-context, .wb-format, .action-menu, [role=menu], [role=dialog], [role=listbox]")) return false;
+    const data = d.data || {};
+    if (wbIsSticky(d) || data.sticker || data.bg || data.border_color || wbLinksTouching("object", d.id).length) return false;
+    wbEndTextEdit(el);
+    const made = data.content ? null : wbUndoStack.at(-1);
+    wbDeleteObject(d); // pushes its own step before it first waits
+    if (made?.action === "create" && made.kind === "object" && made.id === d.id) [wbUndoStack.at(-1), made].forEach(wbDropUndoEntry);
+    return true;
+  };
+
   //: A delete the server refused: the undo entry goes, the redo history the
   //: push wiped comes back, and the user is told (audit B8; it was a console line).
   function wbDeleteFailed(entry, redoBefore, e, retry) {
@@ -321,6 +339,29 @@
   }
 
 
+  //: **A dialog opened from a box being typed in does not end the edit** (L-general-3321): choosing what a link points
+  //: at, or a picture, took the focus, so the box closed, went back to its rendered view, and what was chosen was
+  //: written into a box nobody saved. The edit waits: the dialog hands the focus back and the typing goes on. Focus
+  //: that lands anywhere else first ends it, by the blur the box would have had.
+  function wbHoldEdit(el, event) {
+    if (!event.relatedTarget?.closest?.(".modal-overlay")) return false;
+    wbHoldEdit.finish?.();
+    const release = () => {
+      document.removeEventListener("focusin", landed, true);
+      wbHoldEdit.finish = null;
+    };
+    const landed = (next) => {
+      if (next.target === el) return release();
+      if (!next.target.closest?.(".modal-overlay")) wbHoldEdit.finish?.();
+    };
+    wbHoldEdit.finish = () => {
+      release();
+      el.dispatchEvent(new Event(event.type, { bubbles: event.bubbles }));
+    };
+    document.addEventListener("focusin", landed, true);
+    return true;
+  }
+
   //: The stacks and the depth as a get/set surface: the stacks are swapped by board (`wbHistoryFor`), so a caller must read them at the moment of use and never keep the array.
   window.wbStacks = {
     get undo() { return wbUndoStack; },
@@ -338,5 +379,5 @@
   //: The file's surface: what other files call (L-whiteboard-52).
   //: Sweeps read the stack depth; the stack itself stays private.
   wbPushUndo.sweep = { get undoDepth() { return wbUndoStack.length; } };
-  Object.assign(window, { wbEmbedHistoryRestore, wbHistoryFor, wbUpdateUndoRedoButtons, wbDropUndoEntry, wbDeleteFailed, wbRemapUndoIds, wbHistoryInFlight, wbBoardRows, wbBoardSettings, wbRecordGesture, wbPushUndo });
+  Object.assign(window, { wbHoldEdit, wbEmbedHistoryRestore, wbHistoryFor, wbUpdateUndoRedoButtons, wbDropUndoEntry, wbDeleteFailed, wbRemapUndoIds, wbHistoryInFlight, wbBoardRows, wbBoardSettings, wbRecordGesture, wbPushUndo });
 })();

@@ -33,13 +33,12 @@ import base64
 import html
 import logging
 import re
-import time
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
 import requests
 
-from tessellate.core import egress
+from tessellate.core import egress, fetch_deadline
 from tessellate.core.privacy_http import PRIVACY_HEADERS, PinnedAdapter, pin_url, strip_tracking
 from tessellate.core.security import UnsafeUrl, public_addresses
 
@@ -109,16 +108,13 @@ def _clip_hop(session, url: str, timeout: float = CLIP_SOCKET_TIMEOUT):  # noqa:
         raise ClipRefused(f"Couldn't reach {urlparse(url).hostname}.", 502) from exc
 
 
-def _redirect_url(response, url: str, deadline: float) -> str:  # noqa: ANN001
+def _redirect_url(response, url: str) -> str:  # noqa: ANN001
     """Where a redirect points, checked and made absolute."""
     location = response.headers.get("location", "")
     response.close()
     if not location:
         raise ClipRefused("That page redirected to nowhere.", 502)
-    url = clean_url(urljoin(url, location))
-    if time.monotonic() > deadline:
-        raise ClipRefused("That page took too long to answer.", 502)
-    return url
+    return clean_url(urljoin(url, location))
 
 
 def check_status(response, url: str) -> None:  # noqa: ANN001
@@ -145,16 +141,14 @@ def _check_clippable(response, url: str) -> None:  # noqa: ANN001
         raise ClipRefused("That page is too large to clip.")
 
 
-def _read_clip_body(response, deadline: float) -> bytes:  # noqa: ANN001
+def _read_clip_body(response, limit: fetch_deadline.Limit) -> bytes:  # noqa: ANN001
     body = bytearray()
     for chunk in response.iter_content(65536):
         body.extend(chunk)
         if len(body) > CLIP_MAX_BYTES:
             response.close()
             raise ClipRefused("That page is too large to clip.")
-        if time.monotonic() > deadline:
-            response.close()
-            raise ClipRefused("That page took too long to arrive.", 502)
+        limit.check()
     return bytes(body)
 
 
@@ -163,19 +157,21 @@ def fetch_page(url: str) -> dict:
     """GET one public page, checking every hop. Returns
     `{"url": final_url, "html": text}` or raises `ClipRefused`."""
     url = clean_url(url)
-    deadline = time.monotonic() + CLIP_DEADLINE_SECONDS
     session = _new_session()
     try:
-        for _ in range(CLIP_MAX_REDIRECTS + 1):
-            response = _clip_hop(session, url)
-            if response.is_redirect or getattr(response, "is_permanent_redirect", False):
-                url = _redirect_url(response, url, deadline)
-                continue
-            _check_clippable(response, url)
-            body = _read_clip_body(response, deadline)
-            encoding = response.encoding or "utf-8"
-            return {"url": url, "html": body.decode(encoding, errors="replace")}
-        raise ClipRefused("That page redirected too many times.", 502)
+        with fetch_deadline.within(CLIP_DEADLINE_SECONDS) as limit:
+            for _ in range(CLIP_MAX_REDIRECTS + 1):
+                response = _clip_hop(session, url)
+                if response.is_redirect or getattr(response, "is_permanent_redirect", False):
+                    url = _redirect_url(response, url)
+                    continue
+                _check_clippable(response, url)
+                body = _read_clip_body(response, limit)
+                encoding = response.encoding or "utf-8"
+                return {"url": url, "html": body.decode(encoding, errors="replace")}
+            raise ClipRefused("That page redirected too many times.", 502)
+    except fetch_deadline.TookTooLong as exc:
+        raise ClipRefused("That page took too long to arrive.", 502) from exc
     finally:
         session.close()
 
@@ -188,7 +184,7 @@ ICON_MAX_BYTES = 40_000
 ICON_DEADLINE_SECONDS = 3.0
 _ICON_TYPES = {"image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml", "image/gif", "image/jpeg", "image/webp"}
 _LINK_TAG = re.compile(r"<link\b[^>]*>", re.IGNORECASE)
-_ATTR = re.compile(r"""([a-zA-Z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+_ATTR = re.compile(r"""(?<![a-zA-Z-])([a-zA-Z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 
 
 def page_icon_href(page: str, url: str) -> str:
@@ -204,8 +200,48 @@ def page_icon_href(page: str, url: str) -> str:
             break
         if "apple-touch-icon" in rel and attrs.get("href") and not found:
             found = attrs["href"].strip()
-    target = urljoin(url, found or "/favicon.ico")
+    return _absolute(url, found or "/favicon.ico")
+
+
+def _absolute(url: str, href: str) -> str:
+    """An address a page's head names, as a web address: "" for `data:`, `javascript:` and the like."""
+    target = urljoin(url, html.unescape(href))
     return target if urlparse(target).scheme in ("http", "https") else ""
+
+
+_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+#: The picture a page offers whoever links to it, the best word first.
+_PICTURE_NAMES = ("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src")
+
+
+def page_picture_href(page: str, url: str) -> str:
+    """Where a page says its picture is (`og:image`, else Twitter's spelling), made absolute; "" when it offers none."""
+    found: dict[str, str] = {}
+    for tag in _META_TAG.findall(page[:200_000]):
+        attrs = {m.group(1).lower(): (m.group(2) or m.group(3) or m.group(4) or "") for m in _ATTR.finditer(tag)}
+        name = (attrs.get("property") or attrs.get("name") or "").strip().lower()
+        if name in _PICTURE_NAMES and attrs.get("content", "").strip():
+            found.setdefault(name, attrs["content"].strip())
+    best = next((found[name] for name in _PICTURE_NAMES if name in found), "")
+    return _absolute(url, best) if best else ""
+
+
+def _icon_data(response, limit: fetch_deadline.Limit) -> str:  # noqa: ANN001
+    """The answer as a `data:` address, or "" when it is not a small image."""
+    kind = response.headers.get("content-type", "").split(";")[0].strip().lower()
+    declared = response.headers.get("content-length", "")
+    too_big = declared.isdigit() and int(declared) > ICON_MAX_BYTES
+    if response.status_code >= 400 or kind not in _ICON_TYPES or too_big:
+        response.close()
+        return ""
+    body = bytearray()
+    for chunk in response.iter_content(8192):
+        body.extend(chunk)
+        limit.check()
+        if len(body) > ICON_MAX_BYTES:
+            response.close()
+            return ""
+    return f"data:{kind};base64,{base64.b64encode(bytes(body)).decode('ascii')}" if body else ""
 
 
 @egress.labelled(lambda url, *a, **k: f"Fetching a site's icon: {egress.short(url, 80)}")
@@ -213,27 +249,17 @@ def fetch_icon(url: str) -> str:
     """The icon at `url` as a `data:` address (so a card shows it with no request to the site),
     or "" when it is not a small image. Every hop is checked like a page's."""
     url = clean_url(url)
-    deadline = time.monotonic() + ICON_DEADLINE_SECONDS
     session = _new_session()
     try:
-        for _ in range(CLIP_MAX_REDIRECTS + 1):
-            response = _clip_hop(session, url, timeout=ICON_DEADLINE_SECONDS)
-            if response.is_redirect or getattr(response, "is_permanent_redirect", False):
-                url = _redirect_url(response, url, deadline)
-                continue
-            kind = response.headers.get("content-type", "").split(";")[0].strip().lower()
-            declared = response.headers.get("content-length", "")
-            too_big = declared.isdigit() and int(declared) > ICON_MAX_BYTES
-            if response.status_code >= 400 or kind not in _ICON_TYPES or too_big:
-                response.close()
-                return ""
-            body = bytearray()
-            for chunk in response.iter_content(8192):
-                body.extend(chunk)
-                if len(body) > ICON_MAX_BYTES or time.monotonic() > deadline:
-                    response.close()
-                    return ""
-            return f"data:{kind};base64,{base64.b64encode(bytes(body)).decode('ascii')}" if body else ""
+        with fetch_deadline.within(ICON_DEADLINE_SECONDS) as limit:
+            for _ in range(CLIP_MAX_REDIRECTS + 1):
+                response = _clip_hop(session, url, timeout=ICON_DEADLINE_SECONDS)
+                if response.is_redirect or getattr(response, "is_permanent_redirect", False):
+                    url = _redirect_url(response, url)
+                    continue
+                return _icon_data(response, limit)
+        return ""
+    except fetch_deadline.TookTooLong:
         return ""
     finally:
         session.close()

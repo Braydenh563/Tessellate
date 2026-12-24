@@ -496,7 +496,8 @@ def test_the_head_dot_is_drawn_between_shown_chips_only():
     # Spaces around combinators are dropped: the boot CSS budget keeps some
     # selectors compact, and the rule is the same either way.
     css = re.sub(r"\s*([>~+])\s*", r"\1", Path("frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8"))
-    assert ".chat-subline>:not([hidden])~:not([hidden])::before" in css
+    # The window's popover lies in the row too and takes no dot.
+    assert '.chat-subline>:not([hidden],[role="dialog"])~:not([hidden],[role="dialog"])::before' in css.replace(", [", ",[")
     assert ".chat-subline>*+*::before" not in css
 
 
@@ -679,7 +680,8 @@ def test_a_total_spend_ask_says_the_priced_and_the_regular_amounts(notebook, que
 
 def test_a_spend_ask_with_no_rate_and_no_amount_says_so(notebook):
     said, _ = notebook("what do I spend on the dentist")
-    assert "found no amounts" in said, said
+    #: The notebook holds other amounts, so the line says it could not tell which were on the dentist (L-chat-1103, the W34 wording).
+    assert "could not tell which were spent on the dentist" in said, said
 
 
 # C28. A quote is the note's own words; a day is said once.
@@ -1250,7 +1252,10 @@ def test_c42_chat_and_ask_offer_the_same_next_asks(client, session, monkeypatch,
     ask_said, ask_events = seed_c.asker(client, monkeypatch)(question)
     chat_said, chat_events = seed_c.asker(client, monkeypatch, chat=True)(question)
     assert _nexts(chat_events) == _nexts(ask_events), (ask_said, chat_said)
-    assert [e.get("composed") for e in chat_events if e.get("type") == "meta"] == [True] or not _nexts(chat_events)
+    #: Every meta says composed. It was `== [True]`, one meta; a composed answer that links notes sends a second, with
+    #: those notes as records (L-chat-962, `chat_turn._linked_records`), so the intent (no model, composed) is now per meta.
+    composed = [e.get("composed") for e in chat_events if e.get("type") == "meta"]
+    assert (composed and all(composed)) or not _nexts(chat_events)
 
 
 # C49. A link's reason is said: a link question reads the link table, never the body.

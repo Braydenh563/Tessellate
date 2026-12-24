@@ -87,7 +87,7 @@ def test_b34_an_empty_board_keeps_one_line_after_its_card_is_put_away():
     for button in ("wb-empty-hint-close", "wb-empty-hint-dismiss"):
         handler = _between(source, f'$("{button}")?.addEventListener', "});")
         assert 'wb-empty-cue' in handler, button
-    css = (JS_DIR.parent / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (JS_DIR.parent / "css" / "board-lazy.css").read_text(encoding="utf-8")
     assert "pointer-events: none" in _between(css, ".wb-empty-cue {", "}")
 
 

@@ -11,6 +11,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.ai import janitor, job_line, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.routes_entries import (
@@ -71,8 +72,12 @@ def reevaluate_entry(entry_id: int, session: Session = Depends(get_session)) -> 
     #: The job's one closing line (L-general-129): with no model there is nothing in the reply to look at, and
     #: the toast that said "reading" used to just stop.
     ended = job_line.outcome(bool(recategorised_to or suggested_tags or suggested_links), filed_by not in (None, "none"))
+    line = job_line.line("Tag and file", ended)
+    if ended == job_line.NO_MODEL and filed_by == "none":
+        #: Nothing failed: the words filer read it and abstained (L-general-607), which is not the model's fault.
+        ended, line = job_line.NOTHING, _words_found_line(session, entry)
     return {
-        "line": job_line.line("Tag and file", ended),
+        "line": line,
         "outcome": ended,
         "entry": to_out(session, entry, filed_by=filed_by).model_dump(),
         "recategorised_to": recategorised_to,
@@ -83,6 +88,31 @@ def reevaluate_entry(entry_id: int, session: Session = Depends(get_session)) -> 
     }
 
 
+def _words_found_line(session: Session, entry) -> str:  # noqa: ANN001
+    """What the notebook's words made of a note they would not file or move."""
+    from tessellate.ai import lexical_filing
+
+    here = manager.category_name_for(session, entry)
+    verb = "file" if here in (None, manager.UNCATEGORISED) else "move"
+    call = lexical_filing.filing_call(session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id)
+    names = [name for name, _why in call.candidates if name not in (here, manager.UNCATEGORISED)][:3]
+    if not names:
+        return f"Not sure enough to {verb} it. No words in this note point anywhere else yet."
+    return f"Not sure enough to {verb} it. Closest: {listed(names)}."
+
+
+def _keeps_its_place(session: Session, entry, category: str, confidence: int, filed_by: str) -> bool:  # noqa: ANN001
+    """A filed note stays put when the new call is weaker than the one that filed it (L-general-607):
+    re-reading "Putting drill" moved it from Hobbies to Home at 77. The model's opinion over a
+    words filing is the one exception, the second opinion that state waits for."""
+    here = manager.category_name_for(session, entry)
+    if here in (None, manager.UNCATEGORISED, category):
+        return False
+    if janitor.is_ai_method(filed_by) and entry.filing_state == janitor.WORDS_FILED:
+        return False
+    return confidence < (entry.ai_confidence or 0)
+
+
 def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]:  # noqa: ANN001
     """Step 1: refresh confidence, and the category if the AI owns it."""
     filed_by = None
@@ -90,7 +120,8 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
     # The last "filing" run (INBOX 438). This step swallows its own errors so a
     # down model never fails the re-evaluation, which is exactly why the record
     # has to be told about them: `refiling` is how the screen hears.
-    refiling = jobruns.begin("filing")
+    refiling = jobruns.begin("filing", title="Filing a note again", origin="you")
+    refiling.about = [["note", entry.id]]
     try:
         category, confidence, filed_by = janitor.categorise(
             session,
@@ -100,7 +131,10 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
             deps.get_ollama(),
             exclude_entry_id=entry.id,  # don't let the note anchor to itself
         )
-        if filed_by != "none":
+        if filed_by != "none" and not entry.user_filed and _keeps_its_place(session, entry, category, confidence, filed_by):
+            session.commit()
+            refiling.result = "Kept where it was: a weaker call than the one that filed it"
+        elif filed_by != "none":
             entry.ai_confidence = confidence
             if not entry.user_filed:
                 if manager.record_filing(
@@ -116,9 +150,9 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
                     entry.filing_state = janitor.settled_state(filed_by)
             session.commit()
             refiling.result = (
-                f"note {entry.id} moved to {recategorised_to}"
+                f"Moved to {recategorised_to}"
                 if recategorised_to
-                else f"note {entry.id} re-read, category kept"
+                else "Kept where it was"
             )
         else:
             refiling.fail("No filing model or embeddings were available.")

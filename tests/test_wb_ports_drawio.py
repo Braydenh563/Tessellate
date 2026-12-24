@@ -18,7 +18,8 @@ import pytest
 
 from tessellate.api.wb_model import Said, check_sketch_data
 from tests import _js_scope
-from tests._app_js import frontend_text, script_file_text
+from tests._app_js import frontend_text, script_file_text, shared_js
+from tests._guide import guide
 from tests.test_wb_ports_more import _function, _node
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +34,7 @@ def _pure(expr: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", PURE + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + PURE + f"\nconsole.log(JSON.stringify({expr}));"], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 
@@ -116,6 +117,7 @@ def test_the_nearest_outline_point_is_found_between_the_samples():
 def test_a_perimeter_port_is_found_again_after_a_resize_and_keeps_its_offset():
     script = (
         "const wbFmtState = { drawMore: null }; const wbPortCache = new Map();"
+        "const wbItemBBox = { frame: () => null, framedPorts: (item, ports) => ports };"  # an unframed item (whiteboard-groups.js, L-whiteboard-1576)
         "const WB_FIXED_ANCHORS = []; const WB_FILLABLE_SHAPES = new Set(); const wbTableCells = () => [];"
         "let parsed = { d: 'M 0 0', shape: 'x', ports: [{ x: 1, y: 0.3, perimeter: true, dx: 5 }] };"
         "const wbSketchParsedData = () => parsed;"
@@ -137,7 +139,7 @@ def test_the_format_panel_has_the_connection_point_rows_for_a_shape_and_help_say
     fmt = frontend_text("whiteboard-format.js")
     assert '"ports"' in fmt.split("const WB_FMT_FIELDS")[1].split("shape: [")[1].split("]")[0]
     assert "syncPortsRow" in fmt
-    assert "Connection points" in INDEX.split('id="wb-fmt-help-geometry"')[1].split("</div>")[0]
+    assert "connection points" in guide("board-connectors")
 
 
 def test_draw_more_still_has_no_globals():

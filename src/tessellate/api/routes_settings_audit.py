@@ -13,15 +13,16 @@ import platform
 import sys
 import zipfile
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from tessellate.api import paging
+from tessellate.api.this_computer import this_computer_only, without_folders
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import backend_hint
-from tessellate.core import deps, events, events_redo, logbuffer, security
+from tessellate.core import deps, events, events_redo, file_bin, logbuffer, question_seal, security
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
@@ -30,6 +31,7 @@ from tessellate.entry import manager_purge
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import diagnostics as diagnostics_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import relations
 from tessellate.search import searxng_manager
 
@@ -61,6 +63,7 @@ def audit_log(
     one row by id is what a click-to-expand needs, without a second endpoint.
     """
     rows = audit_repo.events_page(session, id, entity_type, limit)
+    hidden_now = question_seal.hiding(session)
     return [
         {
             "id": row.id,
@@ -68,7 +71,7 @@ def audit_log(
             "entity_type": row.entity_type,
             "entity_id": row.entity_id,
             "actor": row.actor or events.ACTOR_USER,
-            "detail": row.detail,
+            "detail": question_seal.shown(row.action, row.detail, hidden_now),
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
@@ -130,7 +133,7 @@ def audit_export_csv(
                     row.action,
                     row.entity_type,
                     row.entity_id if row.entity_id is not None else "",
-                    row.detail or "",
+                    question_seal.QUESTION_HIDDEN if row.action in question_seal.QUESTION_ACTIONS and row.detail else row.detail or "",
                 )
             ]
         )
@@ -149,7 +152,7 @@ def audit_export_csv(
     return exported
 
 
-def _feed_item(row: AuditLog) -> dict:
+def _feed_item(row: AuditLog, hidden_now: bool) -> dict:
     """One event as the feed reports it: what happened, not what it stored."""
     span = events.snapshot_span(row)
     item = {
@@ -158,7 +161,7 @@ def _feed_item(row: AuditLog) -> dict:
         "entity_type": row.entity_type,
         "entity_id": row.entity_id,
         "actor": row.actor or events.ACTOR_USER,
-        "detail": row.detail,
+        "detail": question_seal.shown(row.action, row.detail, hidden_now),
         # A snapshot's `after` is the whole state, not the fields this event
         # set, so naming them would be a lie about what changed.
         "changed": [] if span else sorted((row.payload or {}).get("after", {}) or {}),
@@ -247,7 +250,7 @@ def redo_undo(body: RedoBody, session: Session = Depends(get_session)) -> dict:
 def event_feed(
     since: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
-    entity_type: str = Query(default="", max_length=40),
+    entity_type: str = Query(default="", max_length=200),
     include_quiet: bool = Query(default=False),
     tail: int = Query(default=0, ge=0, le=100),
     session: Session = Depends(get_session),
@@ -291,10 +294,13 @@ def event_feed(
     types = [part.strip() for part in entity_type.split(",") if part.strip()]
     quiet = None if include_quiet else sorted(events.QUIET_ACTIONS)
     rows = audit_repo.feed(session, since, types, quiet, tail, limit)
-    return {"items": [_feed_item(row) for row in rows], "cursor": rows[-1].id if rows else since}
+    hidden_now = question_seal.hiding(session)
+    names = audit_repo.feed_names(session, rows)
+    items = [_feed_item(row, hidden_now) | {"name": names.get((row.entity_type, row.entity_id), "")} for row in rows]
+    return {"items": items, "cursor": rows[-1].id if rows else since}
 
 
-@router.delete("/audit")
+@router.delete("/audit", dependencies=[Depends(this_computer_only)])  # as the log (audit B11)
 def clear_audit_log(
     entity_type: str = Query(..., max_length=40),
     session: Session = Depends(get_session),
@@ -318,7 +324,8 @@ def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
         session, uploads_dir=deps.get_config().uploads_dir
     )
     #: The bin's documents and reminders go with its notes (5 item 10).
-    removed += other_bin.empty(session)
+    removed += other_bin.empty(session) + kept_bin.empty(session)
+    removed += file_bin.empty(session, deps.get_config().data_dir)
     return {"removed": removed}
 
 
@@ -354,6 +361,7 @@ DIAGNOSTIC_PREFERENCES = frozenset(
         "llm_provider",
         "llm_base_url",
         "local_only_ai",
+        "offline_lock",
         # How long answers were asked to be, which is the first thing to check
         # in a "the AI is slow" or "the AI is too terse" report (§11).
         "response_mode",
@@ -418,7 +426,7 @@ words that were not quoted: open logs.json and skim it if that matters to you.
 
 
 @router.get("/support-bundle")
-def support_bundle(session: Session = Depends(get_session)) -> Response:
+def support_bundle(request: Request, session: Session = Depends(get_session)) -> Response:
     """Everything a bug report needs, in one file, collected locally.
 
     Asked for indirectly ("an interface for managing the application… errors
@@ -463,13 +471,13 @@ def support_bundle(session: Session = Depends(get_session)) -> Response:
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("README.txt", BUNDLE_README)
         archive.writestr(
-            "logs.json", json.dumps(logbuffer.for_bundle(logbuffer.recent(logbuffer.MAX_RECORDS)), indent=2)
+            "logs.json", json.dumps(without_folders(request, logbuffer.for_bundle(logbuffer.recent(logbuffer.MAX_RECORDS))), indent=2)
         )
         archive.writestr(
             "preferences.json",
-            json.dumps(_redacted_preferences(config.all_preferences()), indent=2),
+            json.dumps(without_folders(request, _redacted_preferences(config.all_preferences())), indent=2),
         )
-        archive.writestr("status.json", json.dumps(status_payload, indent=2, default=str))
+        archive.writestr("status.json", json.dumps(without_folders(request, status_payload), indent=2, default=str))
         archive.writestr("counts.json", json.dumps(counts, indent=2))
 
     manager.log_action(session, "exported", "data", detail="support bundle")

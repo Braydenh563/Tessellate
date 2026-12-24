@@ -80,7 +80,8 @@ def test_the_live_figure_has_edit_as_blocks_and_replaces_only_its_range():
 def test_the_builder_opens_in_a_dialog_with_the_dialog_head_and_hands_back_the_source():
     assert 'diagramEmbed: ["/js/diagram-embed.js"]' in MERMAID and "async function openDiagramBuilder(options)" in MERMAID
     assert "openDiagramBuilder" in MERMAID.split("Object.assign(window,")[1]
-    assert "dialogHead(title, () => finish(false))" in EMBED and 'el("div", "card modal-card space-dialog dgm-dialog")' in EMBED
+    assert "dialogHead(title, () => finish(false))" in EMBED and 'el("div", "card modal-card space-dialog dgm-dialog dialog-large")' in EMBED
+    #: dialog-large since L-ui-modernisation-478: the builder grows with the window, not a rem cap.
     #: The overlay recipe, not a native <dialog>: a modal <dialog> sits above the sheets and menus it opens.
     assert "showModal" not in EMBED and 'el("dialog"' not in EMBED and "wireBackdropClose(overlay" in EMBED
     # Intent unchanged: Done hands over the source and whether it changed; the New diagram window adds its title as a third argument (DD-12, 1107).
@@ -119,7 +120,10 @@ def test_a_diagram_document_embedded_with_wiki_brackets_draws_through_mermaid_dr
 
 
 def test_export_is_svg_png_at_twice_the_viewbox_and_the_two_copies_in_the_builders_menu():
-    assert "Math.ceil(box[2]) * 2" in EMBED and "Math.ceil(box[3]) * 2" in EMBED and '"image/png"' in EMBED
+    # The size and the PNG are the shared frame's (picture-frame.js, L-general-5521), read off the saved file in
+    # test_export_pictures_5521.py.
+    frame = (JS / "picture-frame.js").read_text(encoding="utf-8")
+    assert "saveFile.picture.png(" in EMBED and 'scale = 2, mime = "image/png"' in frame
     #: The board's rasteriser and its bundle are not pulled in.
     assert "wbRasterizeSvg" not in EMBED
     # The stated intent moved: the four exports are rows of the Save as and Copy as submenus (diagram-kindbar.js `more`).

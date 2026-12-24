@@ -420,75 +420,228 @@ DOCUMENTS = [
 ]
 
 
-# --- Board: cards, shapes holding text, labelled connectors -----------------
+# --- Pictures: drawn here, so the notebook ships no photograph of anybody's ---
+
+
+def _picture(name: str, w: int, h: int, paint) -> str:
+    """Draw at three times the size, shrink, upload the way a drop does."""
+    import io
+
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (w * 3, h * 3))
+    paint(ImageDraw.Draw(im), w * 3, h * 3)
+    buf = io.BytesIO()
+    im.resize((w, h), Image.LANCZOS).save(buf, "PNG")
+    r = S.post(BASE + "/media/upload", files={"file": (name, buf.getvalue(), "image/png")}, data={"direct": "true"}, timeout=60)
+    r.raise_for_status()
+    return r.json()["url"]
+
+
+def _sky(d, w, h, top, low):
+    for y in range(h):
+        t = y / h
+        d.line([(0, y), (w, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, low, strict=True)))
+
+
+def _ridge(d, w, h, base, height, peaks, fill, phase=0.0):
+    import math
+
+    top = [(x, h * (base - height * (0.5 + 0.5 * math.sin(phase + x / w * peaks * math.pi)))) for x in range(0, w + 6, 6)]
+    d.polygon([(0, h), *top, (w, h)], fill=fill)
+
+
+def paint_lisbon(d, w, h):
+    _sky(d, w, h, (92, 168, 224), (252, 220, 170))
+    for i, c in enumerate(((236, 198, 150), (222, 140, 110), (244, 224, 190), (206, 122, 98), (240, 206, 160), (226, 160, 122))):
+        x, tall = i * w / 6, h * (0.42 + 0.12 * ((i * 7) % 3))
+        d.rectangle([x, h - tall, x + w / 6, h], fill=c)
+        d.polygon([(x - 6, h - tall), (x + w / 12, h - tall - h * 0.11), (x + w / 6 + 6, h - tall)], fill=(178, 78, 56))
+        for row in range(2):
+            for col in range(2):
+                wx, wy = x + w / 6 * (0.22 + 0.36 * col), h - tall + h * (0.06 + 0.16 * row)
+                d.rectangle([wx, wy, wx + w * 0.026, wy + h * 0.08], fill=(84, 108, 134))
+    d.rectangle([0, h * 0.88, w, h], fill=(104, 96, 98))
+    d.line([(0, h * 0.95), (w, h * 0.95)], fill=(190, 184, 180), width=5)
+    tx, ty, tw, th = w * 0.3, h * 0.5, w * 0.4, h * 0.42
+    d.line([(w * 0.5, ty), (w * 0.58, h * 0.36)], fill=(60, 56, 60), width=6)
+    d.rounded_rectangle([tx, ty, tx + tw, ty + th], 26, fill=(250, 196, 40))
+    d.rectangle([tx, ty + th * 0.6, tx + tw, ty + th * 0.72], fill=(252, 246, 230))
+    for i in range(4):
+        d.rounded_rectangle([tx + tw * (0.06 + i * 0.235), ty + th * 0.16, tx + tw * (0.24 + i * 0.235), ty + th * 0.5], 8, fill=(62, 92, 118))
+    for i in (0.24, 0.76):
+        d.ellipse([tx + tw * i - 22, ty + th - 20, tx + tw * i + 22, ty + th + 24], fill=(48, 46, 50))
+
+
+def paint_sintra(d, w, h):
+    _sky(d, w, h, (116, 170, 214), (232, 236, 226))
+    d.ellipse([w * 0.76, h * 0.1, w * 0.88, h * 0.1 + w * 0.12], fill=(255, 244, 206))
+    _ridge(d, w, h, 0.72, 0.16, 3, (128, 170, 150), 0.6)
+    _ridge(d, w, h, 0.84, 0.26, 1, (62, 122, 88), 0.1)
+    red, gold, dark = (206, 82, 66), (244, 190, 72), (96, 60, 58)
+    d.rectangle([w * 0.36, h * 0.36, w * 0.66, h * 0.62], fill=gold)
+    d.rectangle([w * 0.28, h * 0.28, w * 0.38, h * 0.62], fill=red)
+    d.rectangle([w * 0.6, h * 0.22, w * 0.7, h * 0.62], fill=red)
+    d.pieslice([w * 0.27, h * 0.17, w * 0.39, h * 0.39], 180, 360, fill=gold)
+    d.polygon([(w * 0.59, h * 0.22), (w * 0.65, h * 0.06), (w * 0.71, h * 0.22)], fill=(86, 108, 142))
+    for i in range(9):
+        d.rectangle([w * (0.385 + i * 0.024), h * 0.33, w * (0.397 + i * 0.024), h * 0.365], fill=gold)
+    for x, y in ((0.31, 0.42), (0.43, 0.46), (0.5, 0.46), (0.57, 0.46), (0.635, 0.34), (0.635, 0.48)):
+        d.pieslice([w * x, h * y, w * (x + 0.035), h * (y + 0.1)], 180, 360, fill=dark)
+        d.rectangle([w * x, h * (y + 0.05), w * (x + 0.035), h * (y + 0.11)], fill=dark)
+    for i in range(22):
+        x = w * ((i * 0.137) % 1)
+        y = h * (0.7 + 0.22 * ((i * 0.31) % 1))
+        d.polygon([(x - 26, y + 60), (x, y - 26), (x + 26, y + 60)], fill=(38, 92 + (i % 3) * 12, 66))
+    d.rectangle([0, h * 0.96, w, h], fill=(38, 92, 66))
+
+
+def paint_porto(d, w, h):
+    import math
+
+    _sky(d, w, h, (86, 70, 134), (252, 168, 104))
+    d.ellipse([w * 0.42, h * 0.38, w * 0.56, h * 0.38 + w * 0.14], fill=(255, 226, 150))
+    for i in range(12):
+        x, tall = i * w / 12, h * (0.16 + 0.05 * ((i * 5) % 4))
+        d.rectangle([x, h * 0.7 - tall, x + w / 12 + 2, h * 0.7], fill=((156, 78, 92), (188, 104, 92), (132, 72, 104))[i % 3])
+    d.rectangle([0, h * 0.7, w, h], fill=(72, 74, 128))
+    for i in range(9):
+        y = h * (0.73 + i * 0.03)
+        d.line([(w * (0.44 - i * 0.02), y), (w * (0.54 + i * 0.02), y)], fill=(252, 190, 124), width=6)
+    iron = (40, 36, 62)
+    arch = [(w * (0.1 + 0.8 * t / 40), h * (0.7 - 0.34 * math.sin(math.pi * t / 40))) for t in range(41)]
+    d.line(arch, fill=iron, width=13, joint="curve")
+    d.rectangle([0, h * 0.33, w, h * 0.365], fill=iron)
+    for x, y in arch[2:-2:3]:
+        d.line([(x, y), (x, h * 0.35)], fill=iron, width=5)
+
+
+def paint_douro(d, w, h):
+    _sky(d, w, h, (120, 184, 220), (250, 232, 190))
+    _ridge(d, w, h, 0.56, 0.2, 2, (136, 160, 120), 1.0)
+    for i, c in enumerate(((110, 142, 70), (134, 160, 74), (92, 126, 62), (150, 170, 82), (104, 136, 66))):
+        _ridge(d, w, h, 0.66 + i * 0.065, 0.2, 1.3, c, 2.1)
+    d.polygon([(w * 0.5, h), (w, h * 0.7), (w, h)], fill=(74, 140, 178))
+    d.polygon([(0, h), (0, h * 0.88), (w * 0.6, h * 0.94), (w, h * 0.78), (w, h)], fill=(74, 140, 178))
+    d.polygon([(w * 0.62, h * 0.9), (w * 0.86, h * 0.88), (w * 0.82, h * 0.95), (w * 0.66, h * 0.96)], fill=(96, 58, 40))
+    d.polygon([(w * 0.73, h * 0.6), (w * 0.85, h * 0.84), (w * 0.73, h * 0.87)], fill=(252, 246, 232))
+
+
+def paint_phones(d, w, h):
+    """Three screens of the sign-up the board is about."""
+    _sky(d, w, h, (92, 112, 232), (44, 50, 124))
+    ink, soft, blue, green = (36, 42, 66), (222, 228, 242), (92, 124, 246), (62, 184, 138)
+    for i in range(3):
+        x, y = w * (0.075 + i * 0.3), h * (0.14 if i == 1 else 0.2)
+        pw, ph = w * 0.25, h * 0.92
+        d.rounded_rectangle([x - 9, y - 9, x + pw + 9, y + ph + 9], 46, fill=(20, 24, 46))
+        d.rounded_rectangle([x, y, x + pw, y + ph], 38, fill=(250, 251, 255))
+        d.rounded_rectangle([x + pw * 0.12, y + h * 0.09, x + pw * 0.7, y + h * 0.13], 9, fill=ink)
+        if i == 0:
+            for k in range(4):
+                d.rounded_rectangle([x + pw * 0.12, y + h * (0.2 + k * 0.12), x + pw * 0.88, y + h * (0.285 + k * 0.12)], 12, fill=soft)
+        elif i == 1:
+            d.ellipse([x + pw * 0.26, y + h * 0.2, x + pw * 0.74, y + h * 0.2 + pw * 0.48], fill=green)
+            a, b = x + pw * 0.5, y + h * 0.2 + pw * 0.24
+            d.line([(a - pw * 0.11, b), (a - pw * 0.02, b + pw * 0.09), (a + pw * 0.13, b - pw * 0.09)], fill=(255, 255, 255), width=16, joint="curve")
+            d.rounded_rectangle([x + pw * 0.2, y + h * 0.56, x + pw * 0.8, y + h * 0.6], 9, fill=soft)
+        else:
+            for k in range(6):
+                bar = h * (0.08 + 0.05 * ((k * 3) % 5))
+                d.rounded_rectangle([x + pw * (0.12 + k * 0.13), y + h * 0.5 - bar, x + pw * (0.21 + k * 0.13), y + h * 0.5], 6, fill=blue if k % 2 else green)
+            d.rounded_rectangle([x + pw * 0.12, y + h * 0.56, x + pw * 0.88, y + h * 0.6], 9, fill=soft)
+        d.rounded_rectangle([x + pw * 0.12, y + h * 0.67, x + pw * 0.88, y + h * 0.755], 16, fill=blue)
+
+
+# --- A board: frames, stickies with votes, a picture, a table, ink, a flow ----
 
 
 def seed_board() -> int:
-    board = call("POST", "/whiteboard/boards", {"name": "Harbor launch board", "type": "board"})
-    bid = board["id"]
+    import json
 
-    def card(x, y, w, h, text, bg=None, border=None):
-        data = {"content": text}
-        if bg:
-            data["bg"] = bg
-        if border:
-            data["border_color"] = border
-        return call("POST", "/whiteboard/objects", {"kind": "text", "board_id": bid, "x": x, "y": y, "width": w, "height": h, "data": data})["id"]
+    bid = call("POST", "/whiteboard/boards", {"name": "Harbor launch board", "type": "board"})["id"]
+
+    def obj(kind, x, y, w, h, z=3, **data):
+        return call("POST", "/whiteboard/objects", {"kind": kind, "board_id": bid, "x": x, "y": y, "width": w, "height": h, "z": z, "data": data})["id"]
+
+    def sticky(x, y, text, paper, votes=None, w=150, h=126):
+        more = {"votes": votes} if votes else {}
+        return obj("text", x, y, w, h, content=text, sticky=True, bg=paper, color="#2a2a1f", font_size=16, **more)
 
     def sketch(data: dict, z: int = 5) -> int:
-        import json
-
         return call("POST", "/whiteboard/sketches", {"board_id": bid, "x": 0, "y": 0, "z": z, "data": json.dumps(data)})["id"]
 
+    def shape(kind, d, label, fill, color):
+        return sketch({"d": d, "color": color, "width": 2, "shape": kind, "fill": fill, "fillOpacity": 1, "label": label})
+
     def rect(x, y, w, h, label, fill, color):
-        return sketch({"d": f"M {x} {y} h {w} v {h} h {-w} Z", "color": color, "width": 2, "shape": "rect", "fill": fill, "fillOpacity": 1, "label": label})
+        return shape("rect", f"M {x} {y} h {w} v {h} h {-w} Z", label, fill, color)
 
     def diamond(cx, cy, w, h, label, fill, color):
-        return sketch({"d": f"M {cx} {cy - h / 2} L {cx + w / 2} {cy} L {cx} {cy + h / 2} L {cx - w / 2} {cy} Z", "color": color, "width": 2, "shape": "diamond", "fill": fill, "fillOpacity": 1, "label": label})
+        return shape("diamond", f"M {cx} {cy - h / 2} L {cx + w / 2} {cy} L {cx} {cy + h / 2} L {cx - w / 2} {cy} Z", label, fill, color)
 
-    def link(a, b, label=None, curved=False, a_kind="sketch", b_kind="sketch", color="#8a93a6"):
-        data = {"type": "link-curved" if curved else "link-straight", "sourceId": a, "targetId": b, "sourceKind": a_kind, "targetKind": b_kind, "color": color}
+    def link(a, b, label=None, color="#93a0b8"):
+        data = {"type": "link-straight", "sourceId": a, "targetId": b, "sourceKind": "sketch", "targetKind": "sketch", "color": color}
         if label:
             data["label"] = label
-        return sketch(data, z=1)
+        return sketch(data, z=4)
 
-    # A banner, then the three columns of cards on the left.
-    card(40, 30, 1240, 64, "Harbor launch: the last four weeks", "#3b4fd8", "#3b4fd8")
-    card(40, 130, 250, 40, "Now")
-    card(40, 180, 250, 92, "Rewrite the store listing: one sentence, then the proof", "#1f3a5f", "#3d6fb8")
-    card(40, 290, 250, 92, "Five screenshots, dark and light", "#1f3a5f", "#3d6fb8")
-    card(320, 130, 250, 40, "Next")
-    card(320, 180, 250, 92, "Move the pricing table above the fold", "#2c3a22", "#5f8f3f")
-    card(320, 290, 250, 92, "Cut the sign-up from nine fields to four", "#2c3a22", "#5f8f3f")
-    card(990, 140, 200, 80, "Store review can take a week: submit by the 7th", "#4d4318", "#d4b24c")
-    card(40, 410, 530, 110, "From the Thursday demo: the progress dots read as a carousel. Replace them with a step count.", None, "#6b7280")
-    # The release flow on the right: shapes with text, joined by labelled
-    # connectors (WHITEBOARD_PLAN decisions 12 and 13).
-    freeze = rect(650, 140, 200, 70, "Feature freeze", "#24324a", "#6f8fd6")
-    check = diamond(750, 300, 230, 120, "All checks green?", "#3a2f4f", "#a58be0")
-    beta = rect(990, 265, 200, 70, "Ship to beta", "#1f3d33", "#4fb38a")
-    fix = rect(650, 420, 200, 70, "Fix and rerun", "#4a2c2c", "#d06a6a")
-    store = rect(990, 420, 200, 70, "Submit to the stores", "#1f3d33", "#4fb38a")
+    def ink(points, color, width=4):
+        """A pen stroke through the points, the way the pen writes one."""
+        mids = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(points, points[1:], strict=False)]
+        d = f"M {points[0][0]} {points[0][1]} L {mids[0][0]:.1f} {mids[0][1]:.1f} "
+        d += " ".join(f"Q {p[0]} {p[1]} {m[0]:.1f} {m[1]:.1f}" for p, m in zip(points[1:-1], mids[1:], strict=True))
+        return sketch({"d": d, "color": color, "width": width}, z=9)
+
+    yellow, blue, green, pink = "#ffe58a", "#b9dcff", "#c4ecc0", "#ffc9dc"
+
+    # Ideas, with the votes the team gave them.
+    obj("frame", 0, 0, 540, 340, z=0, content="Ideas, voted", tint="amber")
+    sticky(24, 52, "Cut sign-up from nine fields to four", yellow, 7)
+    sticky(194, 52, "Show offline mode on the first screen", blue, 5)
+    sticky(364, 52, "Pricing table above the fold", green, 4)
+    sticky(24, 196, "Step count, not dots", pink, 3)
+    sticky(194, 196, "Two-line launch email", yellow, 2)
+    sticky(364, 196, "Ask for a name on the first share", blue, 6)
+
+    # The design the ideas became.
+    obj("frame", 580, 0, 620, 340, z=0, content="New sign-up", tint="violet")
+    obj("image", 604, 52, 380, 262, url=_picture("sign-up-screens.png", 760, 524, paint_phones))
+    obj("text", 1000, 48, 190, 76, content="Four fields, one page", font_size=20, bold=True)
+    obj("text", 1000, 126, 190, 120, content="41 testers. The first note now takes 50 seconds, not 3 minutes.", font_size=15)
+    ink([(1010, 268), (1030, 254), (1072, 246), (1120, 247), (1158, 256), (1170, 270), (1152, 286), (1106, 294), (1052, 293), (1014, 284), (1006, 268), (1024, 253), (1064, 244)], "#ff8fb1")
+    obj("text", 1026, 254, 134, 36, content="Ship this one", font_size=17, font_family="hand", z=8, color="#ffc9dc")
+    ink([(1000, 282), (982, 296), (958, 298), (934, 288), (918, 270)], "#ff8fb1")
+    ink([(916, 288), (915, 278), (917, 268), (928, 270), (938, 274)], "#ff8fb1")
+
+    # The way out of the door.
+    obj("frame", 0, 380, 760, 270, z=0, content="Release flow", tint="blue")
+    freeze = rect(28, 446, 150, 64, "Feature freeze", "#24395e", "#7fa6f2")
+    check = diamond(300, 478, 164, 104, "All green?", "#43335f", "#b79bf0")
+    beta = rect(424, 446, 140, 64, "Ship to beta", "#1c4a3b", "#58c99b")
+    store = rect(606, 446, 130, 64, "The stores", "#1c4a3b", "#58c99b")
+    fix = rect(225, 566, 150, 60, "Fix and rerun", "#5a2f34", "#ec8080")
     link(freeze, check)
-    link(check, beta, "yes")
-    link(check, fix, "no")
-    link(beta, store, "after a week")
+    link(check, beta, "yes", color="#58c99b")
+    link(beta, store)
+    link(check, fix, "no", color="#ec8080")
+    sticky(606, 536, "Store review can take a week", yellow, w=130, h=96)
+    obj("text", 420, 546, 170, 90, content="Launch on the 14th", font_size=22, bold=True, color="#8fd9b8")
+
+    # Who has what.
+    obj("frame", 800, 380, 400, 270, z=0, content="Who has what", tint="green")
+    obj("table", 822, 432, 356, 196, header=True, font_size=15, col_widths=[1.7, 1, 1],
+        cells=[["Task", "Who", "By"], ["Store listing", "Priya", "Mon"], ["Five screenshots", "Tom", "Tue"], ["Pricing page", "Lena", "Thu"], ["Launch email", "Maya", "Fri"]])
     return bid
 
 
-# --- Mind map: tasks, a note behind a topic, numbered branches ---------------
+# --- Mind map: pictures, tasks, dates, labels, stamps, a look per level -------
 
 
 def seed_map() -> int:
     board = call("POST", "/whiteboard/boards", {"name": "Portugal trip", "type": "map", "layout": "tree-both"})
     bid = board["id"]
     nodes: dict[str, dict] = {}
-
-    def node(key, text, parent=None):
-        body = {"kind": "topic", "text": text}
-        if parent:
-            body["parent_id"] = nodes[parent]["id"]
-        nodes[key] = call("POST", f"/whiteboard/boards/{bid}/nodes", body)
 
     def style(key, **patch):
         obj = nodes[key]
@@ -498,61 +651,56 @@ def seed_map() -> int:
         body["data"] = data
         nodes[key] = call("PUT", f"/whiteboard/objects/{obj['id']}", body)
 
-    #: Six branches, three a side, each three or four topics deep, so the
-    #: tree fills the canvas instead of floating in a band across its middle
-    #: (the owner, 2026-12-13: the map "looks kinda ugly").
-    node("root", "Portugal trip")
-    node("lis", "Lisbon", "root")
-    node("alfama", "Alfama walk", "lis")
-    node("belem", "Belém and the tarts", "lis")
-    node("lx", "LX Factory on Sunday", "lis")
-    node("fado", "Fado in Mouraria", "lis")
-    node("book", "Bookings", "root")
-    node("flights", "Flights", "book")
-    node("trains", "Rail tickets", "book")
-    node("quinta", "Quinta in Pinhão", "book")
-    node("car", "Hire car in Porto", "book")
-    node("sin", "Sintra", "root")
-    node("pena", "Pena at opening", "sin")
-    node("regaleira", "Quinta da Regaleira", "sin")
-    node("rossio", "Train from Rossio", "sin")
-    node("pack", "Packing", "root")
-    node("shoes", "Shoes with grip", "pack")
-    node("adapter", "Plug adapter", "pack")
-    node("jacket", "Light jacket", "pack")
-    node("porto", "Porto", "root")
-    node("ribeira", "Ribeira at sunset", "porto")
-    node("gaia", "Port lodge in Gaia", "porto")
-    node("serralves", "Serralves gardens", "porto")
-    node("lello", "Livraria Lello, early", "porto")
-    node("douro", "Douro valley", "root")
-    node("river", "River road to Pinhão", "douro")
-    node("tasting", "Tasting at the quinta", "douro")
-    node("boat", "Rabelo boat trip", "douro")
-    # Tasks: the bookings and the packing are things to tick off; one done,
-    # so the count shows progress without a column of struck-out text.
-    for key, state in (("flights", "done"), ("trains", "open"), ("quinta", "open"), ("car", "open"), ("shoes", "open"), ("adapter", "open"), ("jacket", "open")):
-        style(key, task=state)
-    # A note behind a topic (the mark on it opens it).
-    style("pena", note="Train from Rossio, 40 minutes. Pena Palace first with a timed ticket; Regaleira after lunch when the buses leave.")
-    style("flights", note="Out to Lisbon, back from Porto. Seats 14A and 14B.")
-    # Icons on the main branches (a Phosphor name, or one emoji), as the
-    # strip's Icon picker writes them.
-    for key, icon in (("lis", "tram"), ("book", "ticket"), ("sin", "castle-turret"), ("pack", "backpack"), ("porto", "wine"), ("douro", "boat")):
-        style(key, icon=icon)
-    # A look per level (decision 40): a glowing centre, tinted main branches
+    def node(key, text, parent=None, **look):
+        body = {"kind": "topic", "text": text}
+        if parent:
+            body["parent_id"] = nodes[parent]["id"]
+        nodes[key] = call("POST", f"/whiteboard/boards/{bid}/nodes", body)
+        #: Wider than a new topic's box, so a name and its icon stand on one line with room at both ends.
+        nodes[key]["width"] = 220 if parent == "root" else 210
+        style(key, **look)
+
+    #: Six branches, three a side: four places with a picture each, then what
+    #: to book and what to bring (the owner, 2026-12-24: "can it be more
+    #: impressive").
+    node("root", "Portugal")
+    node("lis", "Lisbon", "root", icon="tram", image=_picture("lisbon.png", 480, 270, paint_lisbon), labels=["4 days"])
+    node("alfama", "Alfama walk", "lis", icon="footprints")
+    node("belem", "Belém and the tarts", "lis", icon="cookie", stamps={"heart": 3})
+    node("fado", "Fado in Mouraria", "lis", icon="music-notes", due="2027-05-11")
+    node("book", "Bookings", "root", icon="ticket")
+    node("flights", "Flights", "book", task="done", note="Out to Lisbon, back from Porto. Seats 14A and 14B.")
+    node("trains", "Rail tickets", "book", task="done")
+    node("quinta", "Quinta in Pinhão", "book", task="open", priority=1)
+    node("car", "Hire car in Porto", "book", task="open", due="2027-04-20")
+    node("sin", "Sintra", "root", icon="castle-turret", image=_picture("sintra.png", 480, 270, paint_sintra), labels=["1 day"])
+    node("pena", "Pena at opening", "sin", icon="sun-horizon", note="Train from Rossio, 40 minutes. Pena Palace first with a timed ticket; Regaleira after lunch when the buses leave.")
+    node("regaleira", "Quinta da Regaleira", "sin", icon="tree")
+    node("rossio", "Train from Rossio", "sin", icon="train")
+    node("pack", "Packing", "root", icon="backpack")
+    node("shoes", "Shoes with grip", "pack", task="done")
+    node("adapter", "Plug adapter", "pack", task="open")
+    node("jacket", "Light jacket", "pack", task="open")
+    node("porto", "Porto", "root", icon="bridge", image=_picture("porto.png", 480, 270, paint_porto), labels=["3 days"])
+    node("ribeira", "Ribeira at sunset", "porto", icon="sun-horizon", stamps={"star": 2})
+    node("gaia", "Port lodge in Gaia", "porto", icon="wine")
+    node("lello", "Livraria Lello, early", "porto", icon="book-open")
+    node("douro", "Douro valley", "root", icon="boat", image=_picture("douro.png", 480, 270, paint_douro), labels=["2 days"])
+    node("river", "River road to Pinhão", "douro", icon="road-horizon")
+    node("tasting", "Tasting at the quinta", "douro", icon="wine")
+    node("boat", "Rabelo boat trip", "douro", icon="sailboat")
+    # A look per level (decision 40): a glowing centre, solid main branches
     # with a soft shadow, and light sub-topics with a bar in the branch colour.
     call(
         "PUT",
         f"/whiteboard/boards/{bid}",
         {
-            "numbered": True,
             "theme": {
                 "palette": "bright",
                 "levels": {
-                    "0": {"font_size": 28, "bold": True, "shape": "pill", "fill": "solid", "effect": "glow"},
-                    "1": {"font_size": 19, "bold": True, "shape": "rounded", "fill": "tint", "effect": "shadow", "edge_width": "thick"},
-                    "2": {"font_size": 14, "shape": "rounded", "spine": "solid", "fill": "none"},
+                    "0": {"font_size": 30, "bold": True, "shape": "pill", "fill": "solid", "effect": "glow"},
+                    "1": {"font_size": 20, "bold": True, "shape": "rounded", "fill": "tint", "effect": "shadow", "edge_width": "thick"},
+                    "2": {"font_size": 15, "shape": "rounded", "spine": "solid", "fill": "tint"},
                 },
             },
         },

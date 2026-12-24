@@ -28,7 +28,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 
 from tessellate.ai import chat_directives
-from tessellate.ai.chat_directives import CHOICES, Turn
+from tessellate.ai.chat_directives import Turn
 from tessellate.api.chat_meta import meta_event
 from tessellate.core.lazyre import lazy_compile
 
@@ -66,6 +66,19 @@ class _Shape:
     def __init__(self, turn: Turn, seed: str) -> None:
         self.turn, self.seed, self.keys = turn, seed, turn.keys
         self.raw = self.pending = self.shown = ""
+        #: A model was told to be short (`prompt_line`) and wrote what it wrote: cutting it lost a gas warning
+        #: and the line saying the model had stopped, so only the app's own words are cut.
+        self.by_model = False
+
+    def _whole(self, text: str) -> str:
+        """The answer in the held shape, saying what the short-answers rule left out, with the tap that shows it."""
+        if self.by_model:
+            return chat_directives.whole(text, [k for k in self.keys if k != "brief"], self.seed)
+        out = chat_directives.whole(text, self.keys, self.seed)
+        left = chat_directives.short(text)[1] if "brief" in self.keys and text.strip() else 0
+        if left and chat_directives.WHOLE_ASK not in self.turn.asks:
+            self.turn.asks = [chat_directives.WHOLE_ASK, *self.turn.asks]
+        return f"{out.rstrip()}\n\n{chat_directives.cut_line(left)}" if left else out
 
     def stream(self, delta: str) -> str:
         """What to send for one delta: the text up to its last sentence end,
@@ -96,11 +109,11 @@ class _Shape:
     def replaced(self, text: str) -> str:
         """An `answer_final` from the turn: the whole of it, reshaped."""
         self.raw, self.pending = text, ""
-        self.shown = chat_directives.whole(text, self.keys, self.seed)
+        self.shown = self._whole(text)
         return self.shown
 
     def finished(self) -> str:
-        out = chat_directives.whole(self.raw, self.keys, self.seed)
+        out = self._whole(self.raw)
         if self.turn.tail:
             out = f"{out.rstrip()}\n\n{self.turn.tail}" if out.strip() else self.turn.tail
         return out
@@ -114,13 +127,13 @@ def _regrounded(event: dict, keys: list[str]) -> dict:
     return {**event, "sentences": fixed}
 
 
-def _asks_offer(offer: dict | None) -> dict:
+def _asks_offer(offer: dict | None, asks: list[str]) -> dict:
     """The one-tap choice, with whatever offer the answer already made."""
-    mine = {"kind": "ask", "label": "", "asks": list(CHOICES)}
+    mine = {"kind": "ask", "label": "", "asks": list(asks)}
     if not isinstance(offer, dict):
         return mine
     if offer.get("kind") == "ask":
-        return {**offer, "asks": [*CHOICES, *[a for a in offer.get("asks") or [] if a not in CHOICES]][:4]}
+        return {**offer, "asks": [*asks, *[a for a in offer.get("asks") or [] if a not in asks]][:4]}
     return {**offer, "also": [*(offer.get("also") or []), mine]}
 
 
@@ -134,9 +147,11 @@ def begin(body, session) -> Turn | None:  # noqa: ANN001
     if getattr(body, "skill", None) or getattr(body, "plan", None):
         return None
     history = [t.model_dump(exclude_none=True) for t in body.history]
-    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private), acts=True, own_shorter=True))
+    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private), acts=True, own_shorter=True, learns=True))
     if turn is not None and turn.question and turn.reply is None:
         body.question, body.raw_question = turn.question, None
+        if turn.again:
+            body.history = body.history[:-1]
     return turn
 
 
@@ -149,7 +164,7 @@ def _reply_events(turn: Turn) -> list[dict]:
     if turn.held is not None:
         out.append({"type": "held", "held": turn.held})
     if turn.asks:
-        out.append({"type": "offer", "offer": _asks_offer(None)})
+        out.append({"type": "offer", "offer": _asks_offer(None, turn.asks)})
     return out
 
 
@@ -182,6 +197,8 @@ def shaped(lines: Iterable[str], turn: Turn | None, seed: str = "") -> Iterator[
         if kind == "answer_final" and isinstance(event.get("text"), str):
             yield _line({**event, "text": shape.replaced(event["text"])})
             continue
+        if kind == "meta":
+            shape.by_model = bool(event.get("ollama_running")) and not event.get("composed")
         if kind in ("grounding", "grounding_live"):
             line = _line(_regrounded(event, shape.keys))
         if kind == "offer":
@@ -200,7 +217,7 @@ def _closing(shape: _Shape, offer: dict | None) -> Iterator[str]:
     if shape.turn.held is not None:
         yield _line({"type": "held", "held": shape.turn.held})
     if shape.turn.asks:
-        yield _line({"type": "offer", "offer": _asks_offer(offer)})
+        yield _line({"type": "offer", "offer": _asks_offer(offer, shape.turn.asks)})
 
 
 # Chat, one piece: POST /chat -----------------------------------------------------
@@ -213,7 +230,7 @@ def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]
     no search and no model. The held list and the choice go back in the body."""
     turn = begin(body, session)
     if turn is not None and turn.reply is not None:
-        return {**reply(turn.reply), "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+        return {**reply(turn.reply), "held": turn.held, "asks": list(turn.asks)}
     with chat_directives.scope(turn):
         out = answer()
     if turn is None:
@@ -222,9 +239,9 @@ def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]
     text = str(out.get("ai_response") or "")
     lead = next((f"{x}\n\n" for x in leads if text.startswith(f"{x}\n\n")), "")
     shape = _Shape(turn, body.question)
-    shape.raw = text[len(lead):]
+    shape.raw, shape.by_model = text[len(lead):], bool(out.get("ollama_running"))
     fixed = _regrounded({"sentences": out.get("sentence_grounding")}, shape.keys).get("sentences")
-    return {**out, "ai_response": lead + shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+    return {**out, "ai_response": lead + shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(turn.asks)}
 
 
 # The Guide: /help/ask/stream --------------------------------------------------
@@ -276,7 +293,7 @@ def guide_once(question: str, history: list[dict], session, answer: Callable[[st
 
 def _guide_done(shape: _Shape, event: dict) -> dict:
     """The Guide draws `done.content` as the reply, so the whole of it goes there."""
-    shape.raw = str(event.get("content") or shape.raw)
+    shape.raw, shape.by_model = str(event.get("content") or shape.raw), not event.get("composed")
     return {**event, "content": shape.finished(), **_guide_tail(shape.turn, event)}
 
 
@@ -286,7 +303,7 @@ def _guide_tail(turn: Turn, event: dict) -> dict:
         out["held"] = turn.held
     if turn.asks:
         #: The choice is answered in the Guide itself, so its chips ask here.
-        out["asks"], out["asks_to"] = list(CHOICES), "guide"
+        out["asks"], out["asks_to"] = list(turn.asks), "guide"
     return out
 
 
@@ -306,6 +323,6 @@ def assist(question: str, last: HeldTurn | None, session, answer: Callable[[str]
         return body
     if isinstance(body.get("text"), str) and body.get("kind") != "tool":
         shape = _Shape(turn, question)
-        shape.raw = body["text"]
+        shape.raw, shape.by_model = body["text"], True
         body = {**body, "text": shape.finished()}
     return {**body, "held": turn.held, "asks": turn.asks}

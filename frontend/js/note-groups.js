@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.noteGroups in app.js): the sheets for groups of
+// Lazily loaded (LAZY_MODULES.noteGroups in lazy-entries.js): the sheets for groups of
 // notes gathered by hand (L-world-class-172) and for a note's further
 // categories (L-world-class-173), so they stay off the boot scripts' gzip
 // budget (tests/test_static_compression.py).
@@ -18,13 +18,31 @@
     renderSidebar();
   }
 
+  //: The path of the group with this name now. Undo makes a deleted group again under another id, so a step from before
+  //: the delete (its rename) finds it by name, which is its own: by id it answered "That group no longer exists."
+  async function groupPath(name) {
+    const group = (await apiJson("/groups")).find((g) => g.name === name);
+    if (!group) throw new Error(`There is no group called ${name} now.`);
+    return `/groups/${group.id}`;
+  }
+
+  //: The Notes box showing this group follows it: a rename left `group:"Old"` there, and the list empty under it.
+  //: A deleted group's words go, since there is nothing they can name.
+  function followGroup(from, to) {
+    const said = groupQuery(from), typed = $("note-search").value;
+    if (!typed.includes(said)) return;
+    const next = typed.replace(said, () => (to ? groupQuery(to) : "")).trim();
+    $("note-search").value = noteSearch = next;
+    $("save-search")?.classList.toggle("hidden", !next);
+  }
+
   //: Ask for a name, then make the group; the new group's id, or null.
   async function newGroup() {
     const name = await promptDialog("Name the new group", "", { confirmLabel: "Create" });
     if (!name || !name.trim()) return null;
     try {
       const made = await apiJson("/groups", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
-      offerGroupUndo(`Made the group “${made.name}”`, made, { name: made.name, ids: [] }, true);
+      offerGroupUndo(`Made the group “${made.name}”`, { name: made.name, ids: [] }, true);
       return made;
     } catch (error) {
       toast(error.message, true);
@@ -33,19 +51,20 @@
   }
 
   //: **A group made or deleted is a step** (L-ui-modernisation-320: "everything
-  //: should be undo or redoable"). `live` holds the group's id, which changes
-  //: each time it is made again; `kept` is its name and members, which a
+  //: should be undo or redoable"). `kept` is its name and members, which a
   //: delete answers with, so the way back is the same group with the same notes.
-  function offerGroupUndo(message, live, kept, made) {
+  function offerGroupUndo(message, kept, made) {
     const make = async () => {
       const again = await apiJson("/groups", { method: "POST", body: JSON.stringify({ name: kept.name }) });
-      live.id = again.id;
-      if (kept.ids.length) await apiJson(`/groups/${again.id}/notes`, { method: "POST", body: JSON.stringify({ ids: kept.ids }) });
+      //: The route takes 2,000 ids at a time; a bigger group came back empty.
+      for (let at = 0; at < kept.ids.length; at += 2000)
+        await apiJson(`/groups/${again.id}/notes`, { method: "POST", body: JSON.stringify({ ids: kept.ids.slice(at, at + 2000) }) });
       await afterChange();
     };
     const drop = async () => {
-      const gone = await apiJson(`/groups/${live.id}`, { method: "DELETE" });
+      const gone = await apiJson(await groupPath(kept.name), { method: "DELETE" });
       kept.ids = gone.ids || [];
+      followGroup(kept.name, "");
       await afterChange();
     };
     offerUndo(message, message, made ? drop : make, made ? make : drop);
@@ -95,12 +114,16 @@
             if (!name || !name.trim() || name.trim() === group.name) return;
             try {
               const before = group.name;
-              const rename = (to) => async () => {
-                await apiJson(`/groups/${group.id}`, { method: "PATCH", body: JSON.stringify({ name: to }) });
+              const rename = (from, to) => async () => {
+                const now = await apiJson(await groupPath(from), { method: "PATCH", body: JSON.stringify({ name: to }) });
+                followGroup(from, now.name);
+                await lazyScript("/js/saved-words.js");
+                await savedWords.read();
                 await afterChange();
               };
-              await rename(name.trim())();
-              offerUndo("Renamed a group", `Renamed the group to “${name.trim()}”`, rename(before), rename(name.trim()));
+              const after = name.trim();
+              await rename(before, after)();
+              offerUndo("Renamed a group", `Renamed the group to “${after}”`, rename(after, before), rename(before, after));
             } catch (error) {
               toast(error.message, true);
             }
@@ -109,8 +132,9 @@
             close();
             if (!(await confirmDialog(`Delete the group “${group.name}”? Its notes are kept.`, { confirmLabel: "Delete" }))) return;
             const gone = await apiJson(`/groups/${group.id}`, { method: "DELETE" }).catch((error) => toast(error.message, true));
+            if (gone) followGroup(group.name, "");
             await afterChange();
-            if (gone) offerGroupUndo(`Deleted the group “${group.name}”`, { id: group.id }, { name: group.name, ids: gone.ids || [] }, false);
+            if (gone) offerGroupUndo(`Deleted the group “${group.name}”`, { name: group.name, ids: gone.ids || [] }, false);
           })
         );
         card.appendChild(list);
@@ -174,30 +198,43 @@
       build: (card) => {
         const list = document.createElement("div");
         list.className = "sheet-list";
-        const save = async () => {
-          try {
-            await apiJson(`/entries/${entry.id}/also-in`, { method: "PUT", body: JSON.stringify({ categories: [...chosen] }) });
-          } catch (error) {
-            toast(error.message, true);
-          }
+        const rows = new Map();
+        const paint = (name) => {
+          const row = rows.get(name);
+          row.firstChild.className = chosen.has(name) ? "ph ph-check-square" : "ph ph-square";
+          row.setAttribute("aria-pressed", String(chosen.has(name)));
         };
         const add = (name) => {
-          const row = sheetRow(chosen.has(name) ? "ph ph-check-square" : "ph ph-square", name, async () => {
-            if (chosen.has(name)) chosen.delete(name);
-            else chosen.add(name);
-            row.firstChild.className = chosen.has(name) ? "ph ph-check-square" : "ph ph-square";
-            row.setAttribute("aria-pressed", String(chosen.has(name)));
-            await save();
-          });
-          row.setAttribute("aria-pressed", String(chosen.has(name)));
+          const row = sheetRow("ph ph-square", name, () => save(name, !chosen.has(name)));
+          row.lastChild.before(categoryMark(name));
+          rows.set(name, row);
+          paint(name);
           list.insertBefore(row, list.lastChild);
+        };
+        //: One at a time, and the ticks are what the notebook answered: a refused one (a ninth category) stayed ticked
+        //: and every later press was refused with it, and "cooking" was drawn as a second Cooking.
+        let last = Promise.resolve();
+        const save = (name, on) => {
+          if (on) chosen.add(name);
+          else chosen.delete(name);
+          if (rows.has(name)) paint(name);
+          return (last = last.then(async () => {
+            try {
+              const got = await apiJson(`/entries/${entry.id}/also-in`, { method: "PUT", body: JSON.stringify({ categories: [...chosen] }) });
+              for (const other of chosen) if (!got.also_in.includes(other)) chosen.delete(other);
+              for (const kept of got.also_in) chosen.add(kept);
+            } catch (error) {
+              if (on) chosen.delete(name);
+              else chosen.add(name);
+              toast(error.message, true);
+            }
+            for (const kept of chosen) if (!rows.has(kept)) add(kept);
+            rows.forEach((_, each) => paint(each));
+          }));
         };
         list.appendChild(sheetRow("ph ph-plus", "New category…", async () => {
           const name = await promptDialog("Name the category", "", { confirmLabel: "Add" });
-          if (!name || !name.trim() || chosen.has(name.trim())) return;
-          chosen.add(name.trim());
-          await save();
-          add(name.trim());
+          if (name && name.trim() && !chosen.has(name.trim())) await save(name.trim(), true);
         }));
         const names = [...categoryMeta.keys()].filter((n) => n !== entry.category && n !== "Uncategorised");
         for (const name of [...new Set([...names, ...chosen])].sort((a, b) => a.localeCompare(b))) add(name);

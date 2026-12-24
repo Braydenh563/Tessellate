@@ -11,8 +11,8 @@
     return {
       //: Run's output, under the editor: a head row of the dock's own
       //: small ghost buttons, then the page (an HTML file) above the log.
-      //: The log is code type, a hairline between rows, errors and
-      //: warnings in their own inks on their soft grounds.
+      //: The log is code type, a hairline between rows, the tone of an
+      //: error or a warning on its icon alone.
       ".cm-run-panel": {
         display: "flex",
         flexDirection: "column",
@@ -56,17 +56,22 @@
         borderBottom: "1px solid var(--border)",
         color: "var(--text)",
       },
-      ".cm-run-row.is-error": { color: "var(--error)", backgroundColor: "var(--error-soft)" },
-      ".cm-run-row.is-warn": { color: "var(--warn)", backgroundColor: "var(--warn-soft)" },
+      ".cm-run-row.is-error .cm-run-tone, .cm-run-test.is-fail > .ph": { color: "var(--error)" },
+      ".cm-run-row.is-warn .cm-run-tone": { color: "var(--warn)" },
+      ".cm-run-row.is-go": { cursor: "pointer" },
+      ".cm-run-row.is-go:hover": { backgroundColor: "var(--row-hover-bg)" },
       ".cm-run-row.is-info, .cm-run-row.is-debug": { color: "var(--muted)" },
       ".cm-run-text": { flex: "1", whiteSpace: "pre-wrap", overflowWrap: "anywhere" },
-      ".cm-run-line": { color: "var(--muted)", fontSize: "var(--text-xs)", whiteSpace: "nowrap" },
+      ".cm-run-line": { color: "var(--muted)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" },
       //: A SQL statement's result (Brief 69, D5): the count on the row's
       //: first line, the table under it at the row's full width, scrolling
       //: sideways inside the row rather than widening the panel.
-      ".cm-run-row.is-table": { flexWrap: "wrap" },
+      //: A line with its button: the button wraps under the words on a phone.
+      ".cm-run-row.is-table, .cm-run-row.is-offer": { flexWrap: "wrap" },
+      ".cm-run-row.is-offer > button": { fontFamily: "var(--ui-font)" },
+      ".cm-run-row.is-offer > .cm-run-text": { minWidth: "20ch" },
       ".cm-run-table-wrap": { flexBasis: "100%", minWidth: "0", overflowX: "auto" },
-      ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-xs)" },
+      ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-sm)" },
       ".cm-run-table th, .cm-run-table td": {
         border: "1px solid var(--border)",
         padding: "var(--space-1) var(--space-2)",
@@ -81,7 +86,7 @@
       ".cm-run-test": { flexWrap: "wrap" },
       ".cm-run-test.is-pass > .ph": { color: "var(--ok)" },
       ".cm-run-test .cm-run-text": { flex: "1" },
-      ".cm-run-ms": { color: "var(--muted)", fontSize: "var(--text-xs)", whiteSpace: "nowrap" },
+      ".cm-run-ms": { color: "var(--muted)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" },
       ".cm-run-why": { flexBasis: "100%", margin: "var(--space-1) 0 0", whiteSpace: "pre-wrap", font: "inherit", overflowWrap: "anywhere" },
       ".cm-run-summary": { fontWeight: "600" },
       //: Input (D9): the lines Python's input() reads, a field under the head.
@@ -92,6 +97,18 @@
         padding: "var(--space-1) var(--space-2)",
         borderBottom: "1px solid var(--border)",
       },
+      //: What the next run may read, while something is picked (documents-code-data.js).
+      ".cm-run-hint": { fontFamily: "var(--ui-font)" },
+      ".cm-run-data": {
+        display: "flex",
+        alignItems: "center",
+        gap: "var(--space-2)",
+        padding: "var(--space-1) var(--space-3)",
+        borderBottom: "1px solid var(--border)",
+        fontFamily: "var(--ui-font)",
+        fontSize: "var(--text-sm)",
+      },
+      ".cm-run-data > span": { flex: "1", minWidth: "0", overflowWrap: "anywhere" },
       ".cm-run-stdin-label": { color: "var(--muted)", fontSize: "var(--text-sm)" },
       ".cm-run-stdin": { fontFamily: "var(--mono, ui-monospace, monospace)", fontSize: "var(--text-sm)", resize: "vertical", minHeight: "0" },
       //: input() asked mid-run (Brief 70): the prompt, then the field the
@@ -99,9 +116,6 @@
       ".cm-run-ask": { flex: "1", display: "flex", alignItems: "baseline", gap: "var(--space-2)", minWidth: "0" },
       ".cm-run-ask .cm-run-text": { flex: "none" },
       ".cm-run-ask-field": { flex: "1", minWidth: "0", fontFamily: "inherit", fontSize: "inherit" },
-      //: Run on a .py file before the Pyodide extra is installed: the row's
-      //: one action, kept whole beside the sentence it answers.
-      ".cm-run-install": { flex: "none", whiteSpace: "nowrap" },
       //: The Debug tab: the five actions and where it stopped, the exception
       //: if that is why, then Variables, Watch, Call stack and Breakpoints as
       //: columns that fold to a stack on a narrow panel.
@@ -125,9 +139,8 @@
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere",
         fontFamily: "var(--mono, ui-monospace, monospace)",
-        fontSize: "var(--text-xs)",
+        fontSize: "var(--text-sm)",
         color: "var(--error)",
-        backgroundColor: "var(--error-soft)",
         borderBottom: "1px solid var(--border)",
       },
     };
@@ -136,12 +149,9 @@
   //: The debugger's grid, hover docs and the colour swatch. Split out of docCmTheme by job.
   function docCmDebugRules() {
     return {
-      ".cm-debug-grid": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))" },
+      ".cm-debug-grid": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))", gap: "var(--space-2) var(--space-4)", padding: "var(--space-2) var(--space-3)" },
       ".cm-debug-section": {
         minWidth: "0",
-        padding: "var(--space-1) var(--space-2)",
-        borderInlineEnd: "1px solid var(--border)",
-        borderBottom: "1px solid var(--border)",
       },
       ".cm-debug-title": { margin: "0 0 var(--space-1)", fontSize: "var(--text-sm)", fontWeight: "600", color: "var(--text)" },
       ".cm-debug-list": { listStyle: "none", margin: "0", padding: "0", fontSize: "var(--text-sm)" },
@@ -156,7 +166,7 @@
       ".cm-debug-tree > summary::before": { content: '"\\25B8"', flex: "none", color: "var(--muted)" },
       ".cm-debug-tree[open] > summary::before": { content: '"\\25BE"' },
       ".cm-debug-children": { paddingInlineStart: "var(--space-3)", borderInlineStart: "1px solid var(--border)", marginInlineStart: "var(--space-1)" },
-      ".cm-debug-sub": { marginTop: "var(--space-1)", color: "var(--muted)", fontSize: "var(--text-xs)" },
+      ".cm-debug-sub": { marginTop: "var(--space-1)", color: "var(--muted)", fontSize: "var(--text-sm)" },
       ".cm-debug-empty": { color: "var(--muted)" },
       ".cm-debug-go": { minWidth: "0", textAlign: "start", fontFamily: "var(--mono, ui-monospace, monospace)" },
       ".cm-debug-remove": { marginInlineStart: "auto", flex: "none" },
@@ -187,12 +197,22 @@
         boxShadow: "var(--shadow-sm)",
       },
       ".cm-sticky.hidden": { display: "none" },
-      ".cm-sticky-line": {
-        paddingLeft: "var(--sticky-pad, 0px)",
-        whiteSpace: "pre",
+      ".cm-sticky-line": { display: "flex", cursor: "pointer" },
+      ".cm-sticky-number": {
+        flex: "0 0 var(--sticky-gutter, 0px)",
+        boxSizing: "border-box",
+        paddingRight: "calc(var(--sticky-after, 0px) + var(--space-4))",
+        textAlign: "right",
+        fontSize: "0.8em",
+        fontVariantNumeric: "tabular-nums",
+        color: "var(--muted)",
+      },
+      ".cm-sticky-text": {
+        minWidth: "0",
         overflow: "hidden",
         textOverflow: "ellipsis",
-        cursor: "pointer",
+        whiteSpace: "pre",
+        textIndent: "calc(var(--sticky-shift, 0px) + var(--sticky-pad, 0px) + var(--sticky-steps, 0) * 2em)",
       },
       ".cm-sticky-line:hover": { backgroundColor: "var(--accent-soft)" },
       //: Shown whitespace (Alt+Z's neighbour in the menu): a dot per space and
@@ -400,6 +420,11 @@
       //: `1.6em` is the width of a marker and its space at this type size,
       //: measured rather than chosen: a `-` plus a space is 2 characters of a
       //: 0.8em-per-character face.
+      //: `<p align>` paragraphs (documents-md-actions.js): the line's own alignment, drawn as Read draws it.
+      ".cm-md-align-left": { textAlign: "left" },
+      ".cm-md-align-center": { textAlign: "center" },
+      ".cm-md-align-right": { textAlign: "right" },
+      ".cm-md-align-justify": { textAlign: "justify" },
       ".cm-md-li": { paddingLeft: "1.6em", textIndent: "-1.6em" },
       ".cm-md-li-1": { paddingLeft: "3.2em", textIndent: "-1.6em", ...docListGuides(1) },
       ".cm-md-li-2": { paddingLeft: "4.8em", textIndent: "-1.6em", ...docListGuides(2) },
@@ -445,10 +470,16 @@
         paddingLeft: "0.75em",
         backgroundColor: "color-mix(in srgb, var(--callout-accent) 8%, transparent)",
       },
+      //: The box the rendered callout has: room above its title and under its last line, and its corners.
+      ".cm-md-callout-head": { paddingTop: "var(--space-3)", borderStartEndRadius: "var(--radius-md)", borderStartStartRadius: "var(--radius-sm)", fontWeight: "600" },
+      ".cm-md-callout-end": { paddingBottom: "var(--space-3)", borderEndEndRadius: "var(--radius-md)", borderEndStartRadius: "var(--radius-sm)" },
       ".cm-md-callout-toggle": {
         borderLeftColor: "var(--border)",
         backgroundColor: "transparent",
       },
+      //: A list in a quote or a callout hangs inside the bar: the box's own inset, then the depth's.
+      ...Object.fromEntries([["quote", "var(--space-5)"], ["callout", "0.75em"]].flatMap(([box, inset]) =>
+        [0, 1, 2, 3, 4].map((depth) => [`.cm-md-${box}.cm-md-li-${depth}`, { paddingLeft: `calc(${inset} + ${(depth + 1) * 1.6}em)` }]))),
       //: A quote's attribution line, set small and muted like the rendered
       //: figure's caption.
       ".cm-md-quote-cite": { fontSize: "0.88em", fontStyle: "normal" },
@@ -471,6 +502,25 @@
         fontFamily: "var(--mono, ui-monospace, monospace)",
         backgroundColor: "var(--field-inset)",
         paddingInline: "var(--space-5)",
+      },
+    };
+  }
+
+  //: The `:::` lines of a columns block being written in, as its headings (documents-columns.js).
+  function docCmColumnsRules() {
+    return {
+      ".doc-cols-edge": {
+        display: "inline-flex",
+        inlineSize: "100%",
+        minHeight: "var(--target-min)",
+        verticalAlign: "top",
+        alignItems: "center",
+        //: Its menu beside the words: the block's drag handle stands at the line's end.
+        gap: "var(--space-2)",
+        borderTop: "1px solid var(--border)",
+        color: "var(--muted)",
+        fontFamily: "var(--ui-font)",
+        fontSize: "var(--text-sm)",
       },
     };
   }
@@ -538,7 +588,11 @@
         background: "none",
         border: "none",
         padding: "0 0.4em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
       },
@@ -546,7 +600,7 @@
       //: Copy, over the first code line's corner (L-documents-65). Absolute, so the fence row keeps its 8px; shown while the line is hovered or the button focused, always on a touch screen, where a pseudo-element grows the hit area to 44px.
       ".cm-md-fence-copy": {
         position: "absolute",
-        right: "0.6em",
+        right: "calc(0.6em + 32px)",
         top: "0",
         fontSize: "0.85em",
         lineHeight: "1.6",
@@ -554,20 +608,21 @@
         background: "none",
         border: "none",
         padding: "0 0.3em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
         opacity: "0",
       },
       ".cm-md-fence:hover .cm-md-fence-copy, .cm-md-fence-copy:focus-visible, .cm-md-fence-copy.is-touch": { opacity: "1" },
       ".cm-md-fence-copy:hover, .cm-md-fence-copy:focus-visible": { color: "var(--ink)" },
-      ".cm-md-fence-copy.is-touch::after": {
-        content: '""',
-        position: "absolute",
-        top: "-8px",
-        right: "-8px",
-        width: "44px",
-        height: "44px",
+      //: Side by side in the fence's corner (L-documents-274): 24px each, 44px on a coarse pointer, so neither hides the other.
+      "@media (pointer: coarse)": {
+        ".cm-md-fence-label, .cm-md-fence-copy": { minWidth: "44px", minHeight: "44px" },
+        ".cm-md-fence-copy": { right: "calc(0.6em + 48px)" },
       },
     };
   }
@@ -600,7 +655,6 @@
       ".cm-md-gap-major": { lineHeight: "var(--space-9)" },
       ".cm-md-gap-minor": { lineHeight: "var(--space-8)" },
       ".cm-md-gap-tight": { lineHeight: "var(--space-4)" },
-      ".cm-md-gap-extra": { lineHeight: "0" },
       //: The callout's kind, in the place its `[!note]` marker was. Set in
       //: `em` so it tracks the editor's own type scale, and in the muted ink
       //: because it labels the block rather than being part of what it says.
@@ -641,7 +695,6 @@
       ".cm-md-callout-caret": { fontSize: "0.7em", opacity: "0.75" },
       //: No title: the kind's name stands in for one, a step back.
       ".cm-md-callout-label .cm-md-callout-word": { color: "var(--muted)", fontWeight: "500" },
-      ".cm-md-callout-head": { fontWeight: "600" },
       ".cm-md-callout-hint": { color: "var(--muted)", pointerEvents: "none", userSelect: "none" },
       //: A footnote's identifier, raised, where its brackets were. The
       //: reference is a link to the definition; the definition is the place
@@ -664,9 +717,21 @@
       ".cm-md-embed .doc-embed-map": { display: "block", width: "min(320px, 100%)" },
       ".cm-md-embed .att-card": { width: "min(360px, 100%)" },
       ".cm-md-math": { cursor: "text" },
+      ".cm-md-chart-wrap .chart-block": { margin: "0" },
+      ".cm-md-chart-wrap .ask-chart-head > .row": { marginInlineStart: "auto" },
       //: The lines under a multi-line formula's drawn first line.
       ".cm-md-math-fold": { display: "none" },
-      ".cm-md-math-block": { display: "block", textAlign: "center", margin: "0.2em 0" },
+      //: A display equation is a card to press, not a line of text: the quiet fill and radius a table's cells take.
+      ".cm-md-math-block": {
+        display: "block",
+        textAlign: "center",
+        margin: "0.2em 0",
+        padding: "0.6em 0.8em",
+        borderRadius: "var(--radius-inner)",
+        background: "color-mix(in srgb, var(--ink) 5%, transparent)",
+        cursor: "pointer",
+      },
+      ".cm-md-math:hover": { background: "color-mix(in srgb, var(--accent) 14%, transparent)", borderRadius: "var(--radius-inner)" },
       ".cm-md-footnote": {
         verticalAlign: "super",
         fontSize: "0.72em",
@@ -698,6 +763,7 @@
       ...docCmDebugRules(),
       ...docCmLiveHeadRules(),
       ...docCmLiveListRules(),
+      ...docCmColumnsRules(),
       ...docCmLiveFenceRules(),
       ...docCmLiveTailRules(),
     };

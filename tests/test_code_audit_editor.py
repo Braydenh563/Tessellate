@@ -27,14 +27,14 @@ def test_assistant_clips_to_the_routes_cap_and_says_so():
 
 
 def test_prompt_dialog_checks_a_value_in_place():
-    assert "check = null" in _read("app.js")
-    assert "check: (text)" in _read("documents-code-tools.js")
+    assert "check = null" in _read("dialogs.js")
+    assert "check: (typed)" in _read("documents-code-names.js")
 
 
-def test_rename_refuses_reserved_words_and_leaves_members_alone():
-    tools = _read("documents-code-tools.js")
-    assert "docRenameSymbol.reserved" in tools and "is a reserved word" in tools
-    assert 'text[ref.from - 1] === "."' in tools
+def test_rename_refuses_reserved_words():
+    """Source text: which uses it takes is run in test_code_names_1222.py."""
+    names = _read("documents-code-names.js")
+    assert "RESERVED.has(typed)" in names and "is a reserved word" in names
 
 
 def test_saving_a_snippet_under_a_taken_name_asks_replace_or_keep_both():
@@ -51,7 +51,8 @@ def test_gutters_and_the_run_panel_have_names_for_a_screen_reader():
     assert ".cm-color-swatch::after" in _read("documents-cm-theme-rules.js")
 
 
-def test_a_disabled_run_button_is_described_by_the_why_line():
-    """L-documents-231: the Run button points at the install line while it is off."""
+def test_a_disabled_run_button_says_why_in_its_title():
+    """L-documents-231, moved by L-documents-294 (the dock line is gone): the title carries the reason."""
     tools = _read("documents-code-tools.js")
-    assert 'run.setAttribute("aria-describedby", "doc-code-run-why")' in tools
+    assert "Running Python needs the Python package: install it in Settings, Packages" in tools
+    assert "doc-code-run-why" not in tools

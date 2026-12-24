@@ -67,7 +67,7 @@ def test_the_switch_has_a_row_a_default_a_reset_and_a_help_line():
     assert "root.dataset.glassControls = appearancePref(\"glass-controls\");" in settings
     assert 'ensureModule("glassControls")' in settings
     assert 'wire("glass-controls-toggle").addEventListener("change"' in settings
-    reset = settings[settings.index("function resetAppearance()") :]
+    reset = settings[settings.index("const RESET_KEYS = {") :]
     assert '"glass-controls"' in reset[: reset.index("prefs.remove(key)")]
     rows = (ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert '{ key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },' in rows

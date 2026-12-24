@@ -62,8 +62,11 @@ def test_an_empty_query_lists_what_there_is(session):
 def test_a_private_notes_attachment_is_not_searchable(session):
     """The same refusal a private note gets everywhere else, its attachments
     are part of it."""
+    from tessellate.core import vault
     from tessellate.entry import manager
 
+    #: A private note's attachment text is sealed with it (L-general-643), so it is written with the vault open.
+    vault.create(session, "test-passphrase")
     entry = manager.create_entry(session, "secret", category_name=manager.UNCATEGORISED)
     entry.is_private = True
     attachment = Attachment(
@@ -77,7 +80,7 @@ def test_a_private_notes_attachment_is_not_searchable(session):
     assert found["found"] == 0
 
 
-def test_reading_a_private_notes_attachment_is_refused(session):
+def test_reading_a_private_notes_attachment_is_refused(session, unlocked_vault):
     from tessellate.entry import manager
 
     entry = manager.create_entry(session, "secret", category_name=manager.UNCATEGORISED)

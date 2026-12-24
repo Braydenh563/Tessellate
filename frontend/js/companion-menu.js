@@ -125,9 +125,7 @@
     }
     //: Not closed by the second click of the double-click that opened it:
     //: a click on the ground within 400ms of opening is that click.
-    overlay.addEventListener("click", (event) => {
-      if (event.target === overlay && performance.now() - openedAt > 400) shut();
-    });
+    wireBackdropClose(overlay, () => performance.now() - openedAt > 400 && shut());
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(overlay);
     if (visiting) home = nameMarkBuddyVisit(figure);
@@ -193,7 +191,7 @@
     const atlas = nameMarkBuddyHasAtlas(buddy);
     for (const [act, label] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
-      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !atlas) || (spec.generated && atlas)) continue;
+      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
       row.appendChild(chip(label, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
@@ -245,6 +243,7 @@
   //: or mid-poof opened the menu at the companion and the move then carried
   //: the companion 69 to 136px away from it. Its next place is chosen on its
   //: own beat, once the menu has closed.
+  const NMB_BEHAVIOURS = [["calm", "Calm", "Rests until touched"], ["normal", "Lively", "Waves, strolls and goes out"], ["off", "Still", "Only blinks and looks"]];
   function nameMarkBuddyMenu(buddy, at = null) {
     if (typeof openMenuAtPoint !== "function") return;
     const face = buddy.querySelector(".nm-buddy-face");
@@ -307,7 +306,7 @@
     //: (`items`, the kebab recipe's flyout) so the menu stays eight rows; the
     //: current choice in each is ticked. Each choice goes through its own
     //: Appearance control's change, so the menu and Settings cannot disagree.
-    const tick = (on, label) => `${on ? "ph:check" : "ph:dot-outline"} ${label}`;
+    const pick = (on, label) => ({ label, radio: true, current: on });
     //: `$` builds the Settings body and the change listeners are lazy: before
     //: Settings had opened once, a choice here found no select, or one nothing
     //: listened to, and did nothing (the owner: "I cant change atlas to feminine").
@@ -330,7 +329,7 @@
       items: [
         ...[["atlas", "Atlas"], ["me", "You"], ["persona", "The chat's persona"], ["custom", "Your own character"]]
           .map(([value, label]) => ({
-            label: tick(who === value, label),
+            ...pick(who === value, label),
             //: Your own character, never made: chosen, and its maker opened,
             //: rather than a face quietly made up for it.
             run: () => {
@@ -347,30 +346,28 @@
       group: "who",
       label: "ph:coat-hanger Atlas look",
       items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
-        .map(([value, label]) => ({ label: tick(look === value, label), run: () => choose("atlas-look", value) })),
+        .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
     });
     const size = nmb.scale || 1;
     items.push({
       group: "who",
       label: "ph:resize Size",
       items: Object.entries(NMB_SIZES).map(([name, value]) => ({
-        label: tick(size === value, `${name[0].toUpperCase()}${name.slice(1)}`),
+        ...pick(size === value, `${name[0].toUpperCase()}${name.slice(1)}`),
         title: `Make it ${name}`,
         run: () => nameMarkBuddySetSize(value),
       })),
     });
-    //: **A quiet switch where the noise is** (companion dive 1107: it had no quiet entry, and the
-    //: owner calls it distracting): Off is "only blinks and looks"; the default, Fewer, is the way back.
-    const lively = nameMarkBuddyActions() !== "off";
+    //: **How it behaves, where it is** (companion dive 1107: it had no quiet entry): Settings' own three, Calm the default.
     items.push({
       group: "settings",
-      label: lively ? "ph:speaker-slash Quieter" : "ph:speaker-high Livelier",
-      title: lively ? "Reduce actions: off. It only blinks and looks, and still answers you" : "Reduce actions: fewer. It waves and gestures now and then again",
-      //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
-      run: async () => {
-        await choose("avatar-buddy-actions", lively ? "off" : "fewer");
-        nameMarkSay(buddy, lively ? "Quieter now." : "Livelier again.");
-      },
+      label: "ph:lightning Behaviour",
+      items: NMB_BEHAVIOURS.map(([value, name, title]) => ({
+        ...pick(nameMarkBuddyActions() === value, name),
+        title,
+        //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
+        run: () => choose("avatar-buddy-actions", value).then(() => nameMarkSay(buddy, `${name} now.`)),
+      })),
     });
     items.push({
       group: "settings",
@@ -642,7 +639,7 @@
     nmbPresetRenaming = "";
     input.value = "";
     nameMarkBuddyKeepPresets([...others, { name, values }]);
-    toast(`Saved “${name}”.`);
+    toast(voiceLine("done", `Saved “${name}”`));
   }
   function nameMarkBuddyApplyPreset(preset) {
     for (const key of NMB_PRESET_KEYS) {
@@ -662,7 +659,7 @@
     }
     syncNameMarkBuddy();
     mountBuddyActivities();
-    toast(`Applied “${preset.name}”.`);
+    toast(voiceLine("done", `Applied “${preset.name}”`));
   }
   function mountBuddyPresets() {
     const box = document.getElementById("avatar-buddy-presets");
@@ -702,7 +699,7 @@
       remove.setAttribute("aria-label", `Delete the saved companion “${preset.name}”`);
       remove.addEventListener("click", () => {
         nameMarkBuddyKeepPresets(nameMarkBuddyPresets().filter((p) => p.name !== preset.name));
-        toast(`Deleted “${preset.name}”.`);
+        toast(voiceLine("done", `Deleted “${preset.name}”`));
       });
       row.append(apply, rename, remove);
       box.appendChild(row);
@@ -938,7 +935,7 @@
         const spec = NAME_MARK_BUDDY_ACTS[next];
         if (!spec || !spec.poses.includes(nmb.pose) || (nmb.cool[next] || 0) > now || nameMarkBuddyActOff(next)) return "";
         if (NMB_LOUD_ACTS.includes(next) && !nameMarkBuddyCalmAllows(now, nmb.loudAt || 0, nmb.loudGap || NMB_LOUD_GAP_MS, nmb.keyAt || 0, nameMarkBuddyScrollAgo())) return "";
-        if (spec.atlas && !nmb.atlasLook) return "";
+        if (spec.atlas && !spec.plain && !nmb.atlasLook) return "";
         if (spec.generated && nmb.atlasLook) return "";
         return next;
       }
@@ -961,14 +958,14 @@
       return Math.min(3, lonely + (dt * (0.5 + sociability)) / NMB_MIND.K.company);
     },
     floor(o) {
-      return NMB_MIND.K.floor * (o.stay || 1) * (o.mode === "full" ? 1 : 2) * (o.actions === "fewer" ? 1.5 : 1);
+      return NMB_MIND.K.floor * (o.stay || 1) * (o.mode === "full" ? 1 : 2) * (o.actions === "normal" ? 1 : 1.5);
     },
     //: How long it stays out when it goes out: 90 seconds to 4 minutes, a tired cat longer.
     awayFor: (energy, jitter) => Math.round(90000 + (1 - Math.max(0, Math.min(1, energy))) * 150000 + jitter * 20000),
     //: A walk in or out of `px` at 6 to 11 ms a pixel (90 to 170 px/s), never under 1.2 s or over 12 (a wide window is still walked at its pace).
     walkMs: (px, roll) => Math.round(Math.max(1200, Math.min(12000, px * (6 + 5 * roll)))),
     //: **Out for a while** (INBOX 1673, "a house cat ... has a mind of its own").
-    //: Only with Reduce actions on Normal, full motion, and you away from the
+    //: Only with Behaviour on Lively, full motion, and you away from the
     //: keys for 3 minutes. A moment's look at the way out, then on foot off the
     //: nearest side along its own line, away for 90 seconds to 4 minutes
     //: (`NMB_MIND.awayFor`), and back by `nameMarkBuddyAppear(buddy, true)` at the
@@ -1024,6 +1021,12 @@
       const want = Math.max(o.lonely, o.bored);
       if (want < 1 + 0.8 * o.whim || roll >= 0.5) return none;
       if (!o.roomSeen) return o.comeOn ? { kind: "come", why: "keeps you company" } : none;
+      return NMB_MIND.out(o) || none;
+    },
+    //: Bored where it is. Calm: it comes over when you change page, and otherwise stays put.
+    out(o) {
+      if (o.actions === "calm") return null;
+      const K = NMB_MIND.K;
       if (o.mode === "full" && o.actions === "normal" && o.afieldOn && o.idle >= K.afieldIdle && o.now - o.lastAfield >= K.afieldGap) return { kind: "afield", why: "goes out" };
       return { kind: "stroll", why: "bored" };
     },
@@ -1077,7 +1080,7 @@
     const watch = new MutationObserver(mirror);
     nmb.visit = { home: buddy.parentNode, next: buddy.nextSibling, watch, sway, pose: nmb.pose, legs: nmb.legs, at: Date.now() };
     buddy.classList.remove("nmb-dodge");
-    buddy.removeAttribute("inert");
+    window.AvatarKit?.nameMarkBuddyUnghost?.(buddy); //: its controls come back into the tab order with the dodge off (L-general-1786)
     //: **Free of its perch in there** (INBOX 619, the owner: "in the enlarged
     //: preview atlas is still hanging, it should be slightly separate from the
     //: companion but still have the same life"). It came in holding the pose
@@ -1112,6 +1115,9 @@
         const box = buddy.querySelector(".atl-figure-box");
         if (box?.atlasRig) {
           box.atlasRig.fresh = true;
+          //: Its reads were taken in the perch's pose (the hang's raised arms, 158 degrees); the not-live frame this asks for
+          //: snaps the joints to them. Dropped, that frame takes its own look, of the settled float (L-world-class-1033).
+          box.atlasRig.reads = null;
           atlasRigWake(box);
         }
       };
@@ -1238,5 +1244,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, openNameMarkViewer });
+  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, nameMarkBuddyVisit, openNameMarkViewer });
 })();

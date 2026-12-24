@@ -79,9 +79,9 @@ def text_match(session: Session, q: str, *, boards: str, offset: int, limit: int
     """The filter box's literal text match over whole bodies, in list order and
     paged (L810): one page of the matches and how many there are. None when
     `q` names no term, so the plain list answers."""
-    from tessellate.search import engine
+    from tessellate.search import literal
 
-    found = engine.match_ids(session, q)
+    found = literal.match_ids(session, q)
     if found is None:
         return None
     matched = manager.list_entries(session, boards=boards, ids=found)
@@ -180,7 +180,7 @@ def query(session: Session, q: str) -> dict:
             counts[key] = counts.get(key, 0) + 1
         rows.append({
             "id": entry_id,
-            "title": manager_text.extract_title(content) or manager_text.plain_label(content, 60) or "Untitled note",
+            "title": manager_text.display_title(content, 60),
             "properties": found,
         })
     columns = sorted(counts, key=lambda k: (k != "type", -counts[k], k))[:QUERY_COLUMNS_MAX]

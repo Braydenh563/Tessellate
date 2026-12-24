@@ -109,7 +109,7 @@ def test_both_pickers_match_a_word_on_the_row_or_the_servers_ids():
     assert 'source === "notes" && query ? noteEngine.literal(noteEngine.pick, query, renderNotePickerList) : null' in attach
     assert "|| served?.has(row.id)" in attach
     editor = frontend_text("editor.js")
-    assert "noteEngine.literal(noteEngine.pick, query," in editor and "|| served?.has(e.id)" in editor
+    assert "noteEngine.literal(noteEngine.pick, words," in editor and "|| served?.has(e.id)" in editor
     #: The chat's Attach notes shape has no filter of its own: it rides the picker above.
     chat = _text("chat-attach.js")
     assert "noteEngine" not in chat and "shape.search" not in chat
@@ -178,7 +178,7 @@ def test_copy_button_calls_the_one_copy_function():
 
 
 def test_the_choose_a_note_dialog_and_the_map_chips_read_what_the_server_says_of_the_whole_text():
-    dialog = _block(_text("selection.js"), "function pickEntryDialog(")
+    dialog = _block(_text("library-pick.js"), "function pickEntryDialog(")
     assert "noteEngine.literal(noteEngine.pick, needle, paint)" in dialog and "served?.has(e.id)" in dialog
     chips = _block(frontend_text("notes-list.js"), "function ensureMapChipsFor(")
     assert 'entry.wiki_linked ?? String(entry.content || "").includes("[[")' in chips

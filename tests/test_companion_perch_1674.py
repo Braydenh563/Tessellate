@@ -206,14 +206,54 @@ def test_the_perch_list_leads_with_the_tabs_own_only_for_a_visit() -> None:
 def test_a_resting_choice_never_settles_on_a_tab_own_perch() -> None:
     choose = _fn("nameMarkBuddyChoose")
     assert 'const settling = !!best && !visit && !nmb.fitting && ["dock", "card", "under"].includes(best.kind);' in choose
-    assert choose.index("if (best && !settling) return best;") < choose.index("if (settling) {")
-    window = choose[choose.index("if (settling) {") :]
-    window = window[: window.index("const corner")]
-    assert 'spot.legs === "peek"' in window and "nmb.windowFit(tab, obstacles)" in window and "|| best" in window
+    hand = "if (settling) return nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best);"
+    assert choose.index("if (best && !settling) return best;") < choose.index(hand) < choose.index("const corner")
+    # The pick is its own function since 8ae9ef55a3; the tuck, then the window's small perch, then the tab's own.
+    window = _fn("nameMarkBuddyRestSpot")
+    assert 'spot.legs === "peek"' in window and "const clean = tuck || nmb.windowFit(tab, obstacles) || (nameMarkBuddyWordsAt(tab, best) <= NMB_WORDS_PX ? best : null);" in window
+    assert "|| best;" in window
     # The fitted search stays on the window's own kinds and puts the scale back.
     fit = AV[AV.index("windowFit: (tab, obstacles) =>") :]
     fit = fit[: fit.index("\n  },\n")]
     assert 'perch.kind !== "hang" && perch.kind !== "bar"' in fit and "nmb.fitting = false" in fit and "nmb.scale = saved" in fit
+
+
+REST_HARNESS = r"""
+const vm = require("vm");
+const ctx = { NMB_WORDS_PX: 12, kst: {}, nmb: { rectHits: () => false, windowFit: () => null } };
+vm.createContext(ctx);
+// Every spot has words under it. The tuck over a button has the fewest.
+vm.runInContext(process.argv[1] + `
+  const words = (spot) => spot.words;
+  function nameMarkBuddyWordsAt(tab, spot) { return words(spot); }
+  function nameMarkBuddyFewest(tab, spots) { return [...spots].sort((a, b) => words(a) - words(b))[0]; }
+  function nameMarkBuddyHits(x, y, pose, boxes) { return boxes.some((box) => x >= box.left && x <= box.right); }
+  globalThis.P = nameMarkBuddyRestSpot;`, ctx);
+const tuck = (x, words) => ({ kind: "bar", pose: "sit", legs: "peek", x, y: 0, words });
+const button = [{ left: 90, right: 110 }];
+const card = { kind: "card", x: 300, words: 60 };
+process.stdout.write(JSON.stringify([
+  ctx.P("library", button, null, [tuck(100, 20), tuck(200, 40)], card).x,
+  ctx.P("library", button, null, [tuck(100, 20)], card).x,
+]));
+"""
+
+
+@needs_node
+def test_with_words_everywhere_a_resting_choice_still_keeps_off_a_button() -> None:
+    # perchall on CI, 2026-12-23: at 1152px a full Library left it over a card's title, which had the fewest words.
+    run = subprocess.run(["node", "-e", REST_HARNESS, _fn("nameMarkBuddyRestSpot")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == [200, 300]
+
+
+def test_the_fitted_window_search_counts_its_tries_per_edge() -> None:
+    # A temper that puts the bar first spent all sixty tries on the crowded bottom bar, never reached the hang and
+    # settled on the Chat dock (perchall, CI shard 2): the limit is per kind, so the hang is always looked at.
+    fit = AV[AV.index("windowFit: (tab, obstacles) =>") :]
+    fit = fit[: fit.index("\n  },\n")]
+    assert "const tried = { hang: 0, bar: 0 };" in fit and "if (++tried[perch.kind] > 60) continue;" in fit
+    assert "if (tried > 60) break;" not in fit
 
 
 def test_every_place_that_marks_it_absent_stamps_when() -> None:

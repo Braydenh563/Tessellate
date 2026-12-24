@@ -41,7 +41,8 @@ def test_a_notes_subtab_switch_styles_the_arriving_panel_once() -> None:
     loop_end = show.index("}", show.index("button.tabIndex", loop))
     assert ".focus(" not in show[loop:loop_end]
     assert show.index(".focus(", loop_end) > loop_end
-    assert 'card.classList.remove("section-arriving")' in show
+    fade = (JS / "navigation-tabs.js").read_text(encoding="utf-8").split("pageArrives.fade = ", 1)[1].split("\n};", 1)[0]
+    assert "pageArrives.fade(arriving)" in show and "offset" not in fade and "getAnimations" not in fade
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -68,10 +69,16 @@ def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
     # inherits the properties (3.4 to 10.3 ms UpdateLayoutTree at 4x, L-world-class-952). Started
     # before the writes it finds style clean; the frame paints both together.
     source = (JS / "shell-reminders.js").read_text(encoding="utf-8")
-    start = source.index("const draw = (seen) =>")
-    draw = source[start : source.index("const place = (move)", start)]
-    assert draw.index("strip.animate(") < draw.index('strip.style.setProperty(`--glide-${k}`')
-    assert draw.index("strip.animate(") < draw.index('strip.classList.add("has-glide")')
+    # L-general-568 moved the animate into `measure` (the observer's read phase), still before every
+    # write the `write` phase makes (inline there since 2026-12-23); the intent (animate first, then the `--glide-*` writes) is unchanged.
+    measure = source.index("const measure = ")
+    draw = source.index("write: (seen) =>", measure)
+    place = source.index("const slide = ", draw)
+    animate = source.index("strip.animate(", measure)
+    assert animate < draw
+    assert "strip.animate(" not in source[draw:place]
+    assert source.index('strip.style.setProperty(`--glide-${k}`', draw) > animate
+    assert source.index('strip.classList.add("has-glide")', draw) > animate
 def _avatars() -> str:
     return "".join(p.read_text(encoding="utf-8") for p in sorted(JS.glob("avatars*.js")))
 

@@ -23,6 +23,21 @@
     docSurface()?.focus();
     return document.execCommand("redo");
   }
+  //: What a line of prose starts with that is not its words: a heading's, a list's, a task's, a callout's or a quote's mark.
+  docFrontmatterParse.blockMark = /^(\s*)(?:#{1,6} |[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> \[![\w-]+\][+-]? ?|>+ ?)/;
+
+  //: Where typing starts in a document, from its title or as it opens: past the first line's marks too (L-documents-3250).
+  //: Before them, "Z" made `# One` into the words "Z# One". Into a code block or an equation, and into a table's first cell.
+  docFrontmatterParse.bodyCaret = (text) => {
+    const from = docFrontmatterParse.bodyStart(text);
+    if (!docFileType().previewable) return from;
+    const rest = String(text).slice(from, from + 2000);
+    const fence = /^(?:\x60{3,}|~{3,}|\$\$)[^\n]*\n/.exec(rest) || /^\| ?/.exec(rest);
+    if (fence) return from + fence[0].length;
+    let at = 0;
+    for (let mark; (mark = docFrontmatterParse.blockMark.exec(rest.slice(at)))?.[0].length; ) at += mark[0].length;
+    return from + at;
+  };
   const DOC_CM_BUNDLE = "/vendor/codemirror/codemirror.min.js";
   //: **Warm on idle** (perf-1026): the Documents list is the signal that a
   //: document is about to open, so the editor bundle (about 140 ms to evaluate)
@@ -51,8 +66,22 @@
   //: script tags. Reset to null on failure, so a later attempt can retry after
   //: whatever went wrong (a dropped connection on first paint, most likely).
   let docCmLoad = null;
+  //: **An idle callback gets at most 30 ms of an idle period** (L-documents-1340). CodeMirror's parse worker sizes its slice from `timeRemaining()` (up to 50 ms, less 5) and then dispatches the tree, so a long file's background parse was a 51 ms task (41 ms parse, w-docs10 profile). Capped here it parses 25 ms a slice; every idle caller in the app already works in slices, so each just takes more of them. Wrapped once, when the engine loads, because the worker reads the global at call time.
+  const DOC_IDLE_SLICE_MS = 30;
+  function docCapIdleSlices() {
+    const native = window.requestIdleCallback;
+    if (typeof native !== "function" || native.docCapped) return;
+    const capped = (callback, options) => native.call(window, (deadline) => {
+      const end = performance.now() + DOC_IDLE_SLICE_MS;
+      callback({ didTimeout: deadline.didTimeout, timeRemaining: () => Math.max(0, Math.min(deadline.timeRemaining(), end - performance.now())) });
+    }, options);
+    capped.docCapped = true;
+    window.requestIdleCallback = capped;
+  }
+
   function loadCodeMirror() {
-    if (window.CM6) return Promise.resolve(window.CM6);
+    //: Also when another surface (code-colour.js) loaded the bundle first.
+    if (window.CM6) { docCapIdleSlices(); return Promise.resolve(window.CM6); }
     if (docCmBroken) return Promise.resolve(null);
     if (docCmLoad) return docCmLoad;
     docCmLoad = new Promise((resolve, reject) => {
@@ -60,6 +89,7 @@
       script.src = DOC_CM_BUNDLE;
       script.async = true;
       script.addEventListener("load", () => {
+        docCapIdleSlices();
         if (window.CM6) resolve(window.CM6);
         //: Loaded but exporting nothing is a broken build, not a missing file,
         //: and the two want different messages in the console.
@@ -148,6 +178,39 @@
   //: the file types this editor opens (csv) have no mode, and a wrong
   //: highlighter is worse than none.
   function docCmLanguageFor(CM, ext) {
+    //: The legacy stream modes, by extension (inside the function so the node harness, which lifts it alone, carries it). `standardSQL` is the mode (`sql` is the factory that makes one: mounting it threw "i is not a function"); `ini` is
+    //: CodeMirror's `properties`; L-documents-2127: Makefile, Environment file and Vue borrow a neighbour's colours (shell, properties, HTML) and GraphQL has no mode and stays plain.
+    const DOC_CM_STREAM = {
+      bash: "shell",
+      sql: "standardSQL",
+      toml: "toml",
+      go: "go",
+      rs: "rust",
+      c: "c",
+      cpp: "cpp",
+      cs: "csharp",
+      java: "java",
+      kt: "kotlin",
+      rb: "ruby",
+      xml: "xml",
+      svg: "xml",
+      swift: "swift",
+      r: "r",
+      ini: "properties",
+      diff: "diff",
+      dockerfile: "dockerFile",
+      vb: "vb",
+      vbs: "vbScript",
+      lua: "lua",
+      pl: "perl",
+      ps1: "powerShell",
+      proto: "protobuf",
+      scala: "scala",
+      sass: "sass",
+      styl: "stylus",
+      makefile: "shell",
+      env: "properties",
+    };
     const stream = (mode) => (mode ? CM.language.StreamLanguage.define(mode) : []);
     switch (ext) {
       //: **`base: markdownLanguage`, and it is not a detail.** `markdown()` on
@@ -163,11 +226,23 @@
       //: paragraph is re-parsed inline whole on every key, and one 90,000-character paragraph
       //: made that a long task per key at 4x CPU (L-documents-131); paragraphs that long are
       //: pasted text, not writing, and lose only the marks drawn past that point.
-      case "md": return CM.markdown.markdown({
+      case "md": {
+        //: A shortcode has a letter (or +1, -1) and starts a word: the parser's own rule coloured the ":30:"
+        //: of "10:30:15" and half of a ratio as an emoji (audit b2).
+        const shortcode = {
+          name: "Shortcode",
+          parse(cx, next, pos) {
+            if (next !== 58 || /[\w:]/.test(cx.slice(pos - 1, pos))) return -1;
+            const match = /^:(?:[+-]1|[\w+-]*[a-z][\w+-]*):/i.exec(cx.slice(pos, pos + 64));
+            return match ? cx.addElement(cx.elt("Emoji", pos, pos + match[0].length)) : -1;
+          },
+        };
+        return CM.markdown.markdown({
         base: CM.markdown.markdownLanguage,
         codeLanguages: (info) => docPairInput.fenceLanguage(CM, info),
-        extensions: [{ parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
+        extensions: [{ remove: ["Emoji"], parseInline: [shortcode] }, { parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
       });
+      }
       //: `jsx: true` because a React file is a `.js` file as often as not,
       //: and without it every `<div>` in one was an error node, underlined as
       //: a syntax error in code that runs. TypeScript stays without it: TSX
@@ -179,37 +254,12 @@
       case "html": return CM.html.html();
       case "json": return CM.json.json();
       case "yaml": return CM.yaml.yaml();
-      case "bash": return stream(CM.shell);
-      //: `standardSQL`, the mode: `sql` is the factory that makes one, and
-      //: mounting it threw "i is not a function" from the parser, so opening a
-      //: .sql document failed outright (found by tests/test_code_vscode.py).
-      case "sql": return stream(CM.standardSQL);
-      case "toml": return stream(CM.toml);
-      case "go": return stream(CM.go);
-      case "rs": return stream(CM.rust);
-      case "c": return stream(CM.c);
-      case "cpp": return stream(CM.cpp);
-      case "cs": return stream(CM.csharp);
-      case "java": return stream(CM.java);
-      case "kt": return stream(CM.kotlin);
-      case "rb": return stream(CM.ruby);
-      case "xml": return stream(CM.xml);
-      case "svg": return stream(CM.xml);
-      //: Added with the modes themselves (2026-09-09). `ini` is CodeMirror's
-      //: `properties` mode, which is what that format is called there.
-      case "swift": return stream(CM.swift);
-      case "r": return stream(CM.r);
-      case "ini": return stream(CM.properties);
-      //: Bundled with the editor already (entry.js), so 0 bytes more.
-      case "diff": return stream(CM.diff);
-      case "dockerfile": return stream(CM.dockerFile);
-      case "vb": return stream(CM.vb);
-      case "vbs": return stream(CM.vbScript);
+      case "vue": return CM.html.html();
       //: `php` is a separate lazy file (php.min.js, `docCmParts.loadPhp`), so until it is
       //: loaded this is plain text. **`csv` stays plain on purpose**: a CSV has no syntax to colour, a highlighter
       //: would draw attention to its commas and nothing else, and what it wants is a table view (DOCUMENTS_PLAN).
       case "php": return CM.php ? CM.php.php() : [];
-      default: return [];
+      default: return stream(CM[DOC_CM_STREAM[ext]]);
     }
   }
   //: **The editor's ink, from the app's own tokens.**
@@ -311,82 +361,6 @@
       backgroundRepeat: "no-repeat",
     };
   }
-  //: How many matches the find panel's query has, said in the panel (audit
-  //: 1028 U9): the library's panel finds without ever saying how many. Counted
-  //: only while the panel is open and only when the text or the query changed,
-  //: and stopped at 1,000 so a one-letter query in a long file stays cheap.
-  const DOC_SEARCH_COUNT_CAP = 1000;
-  //: CodeMirror's find panel in the app's words and case (L-documents-140: "next", "match case" and a bare "×"
-  //: sat beside "All documents"), the every-document dialog's words. Keys are the library's own phrases; "Replace" is the field, "replace" the button.
-  const DOC_CM_PHRASES = { next: "Next", previous: "Previous", all: "All", "match case": "Match case", regexp: "Regular expression", "by word": "Whole word", Replace: "Replace with", replace: "Replace", "replace all": "Replace all", close: "Close find", go: "Go" };
-  function docSearchCountText(state, CM) {
-    const query = CM.search.getSearchQuery(state);
-    if (!query.search) return "";
-    //: A pattern that does not parse says so (L-documents-141: "(alpha" with Regexp said nothing).
-    if (!query.valid) return "Not a valid pattern";
-    let n = 0;
-    let at = 0;
-    //: Which match the selection is on (L-documents-161), so the panel says "2 of 4" and not only "4 matches".
-    const { from, to } = state.selection.main;
-    for (const cursor = query.getCursor(state); n < DOC_SEARCH_COUNT_CAP && !cursor.next().done;) {
-      n += 1;
-      if (cursor.value.from === from && cursor.value.to === to) at = n;
-    }
-    if (!n) return "No matches";
-    if (n >= DOC_SEARCH_COUNT_CAP) return "1,000+ matches";
-    return at ? `${at} of ${n}` : `${n} match${n === 1 ? "" : "es"}`;
-  }
-  //: The panel's words come with its count: one extension the editor already takes (documents-view.js).
-  function docCmSearchCount(CM) {
-    return [CM.state.EditorState.phrases.of(DOC_CM_PHRASES), CM.view.ViewPlugin.fromClass(class {
-      constructor(view) { this.query = null; this.update({ view, docChanged: true, state: view.state }); }
-      update(update) {
-        const { view } = update;
-        if (!CM.search.searchPanelOpen(view.state)) return void (this.query = null);
-        const query = CM.search.getSearchQuery(view.state);
-        if (!update.docChanged && !update.selectionSet && this.query?.eq(query)) return;
-        const panel = view.dom.querySelector(".cm-search");
-        if (!panel) return;
-        this.query = query;
-        let out = panel.querySelector(".cm-search-count");
-        if (!out) {
-          out = Object.assign(document.createElement("span"), { className: "cm-search-count muted text-sm" });
-          out.setAttribute("role", "status");
-          //: **One find panel for this document and for all of them** (audit 1028 D33): the same words and options carry to the
-          //: every-document find and replace, which used to start empty from a different place.
-          const all = Object.assign(document.createElement("span"), { className: "cm-search-all" });
-          const asked = () => CM.search.getSearchQuery(view.state);
-          const find = Object.assign(document.createElement("button"), { type: "button", className: "cm-button", name: "all-documents", textContent: "All documents", title: "Find this in every document (Ctrl+Shift+F)" });
-          find.addEventListener("click", () => docFindInDocuments(asked().search));
-          const swap = Object.assign(document.createElement("button"), { type: "button", className: "cm-button", name: "replace-in-all", textContent: "Replace in all", title: "Replace this in every document" });
-          swap.addEventListener("click", () => {
-            const q = asked();
-            openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord });
-          });
-          all.append(find, swap);
-          //: A phone's panel folds to one row (L-documents-235): the options and Replace sit behind this, 348 of the editor's 443 px open.
-          const more = Object.assign(document.createElement("button"), { type: "button", className: "cm-button cm-search-more", name: "more", textContent: "Options", title: "Match options and replace" });
-          more.setAttribute("aria-expanded", "false");
-          more.addEventListener("click", () => more.setAttribute("aria-expanded", String(!panel.classList.toggle("cm-search-folded"))));
-          panel.classList.add("cm-search-folded");
-          //: A paste from the context menu or a drop is input with no key: the panel commits on change and keyup only (audit 1212).
-          panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));
-          const lineBreak = panel.querySelector("br");
-          if (lineBreak) lineBreak.before(out, more, all);
-          else panel.append(out, more, all);
-        }
-        out.textContent = docSearchCountText(view.state, CM);
-        //: Replace all says what it did; the count alone read "No matches" (audit 1212).
-        const replaced = update.transactions?.find((tr) => tr.isUserEvent("input.replace.all"));
-        let n = 0;
-        replaced?.changes.iterChanges(() => { n += 1; });
-        if (replaced) out.textContent = `Replaced ${n} match${n === 1 ? "" : "es"}`;
-        const field = panel.querySelector("input[name=search]");
-        if (query.search && !query.valid) field?.setAttribute("aria-invalid", "true");
-        else field?.removeAttribute("aria-invalid");
-      }
-    })];
-  }
   //: **Code colours from the app's own palette, and the reason this is not
   //: optional.** The owner: "for code files, include code syntax and make it a
   //: proper code editor like vs code."
@@ -463,12 +437,38 @@
     return docCmHighlightCache;
   }
   const docHistories = new Map();
+  //: About 1,500 lines of code: below it the parse fits the open's task.
+  const DOC_LANGUAGE_DEFER_CHARS = 50000;
+  let docResetCount = 0;
   //: `repaint: false` when the caller repaints the findings itself a frame
   //: later (`openDocument`, through `renderDocTools`): the findings plugin is
   //: rebuilt by `setState` from the same list, and the extra dispatch was a
   //: second layout of the page (138ms of a 573ms open at 390).
+  //: `setState` (a document opened, or the blank page) builds every compartment afresh for the type at that moment, so what was applied to the old state says nothing about the new one: after a code file, a blank page of another type found its type "already applied" and kept the prose editor (L-documents-278). The memo is set to what the new state was built with, so an open still sends nothing it need not.
+  function docCmStateBuilt() {
+    docCmApplied.clear();
+    docCmChanged("type", `${docFileType().ext}|${docView === "plain"}`);
+    docCmChanged("language", docCmLanguageKey());
+  }
+
+  //: **A file keeps its line ending** (L-documents-2125). The editor's text is LF whatever the file held, so a CRLF or CR file was saved back as LF on the first edit with nothing said. The ending found when the text opens (the commoner of CRLF, lone LF and lone CR; a tie goes to LF) is kept here and written again by `docEolApply` on save and download; the status bar names it when it is not LF.
+  let docEol = "\n";
+  function docEolOf(text) {
+    let crlf = 0, lf = 0, cr = 0;
+    for (const m of String(text).matchAll(/\r\n|\n|\r/g)) m[0] === "\r\n" ? crlf++ : m[0] === "\n" ? lf++ : cr++;
+    return crlf > lf && crlf >= cr ? "\r\n" : cr > lf && cr > crlf ? "\r" : "\n";
+  }
+  function docEolApply(text) {
+    return docEol === "\n" ? text : String(text).replace(/\r\n|\r|\n/g, docEol);
+  }
+  function docEolName() {
+    return docEol === "\r\n" ? "CRLF" : docEol === "\r" ? "CR" : "";
+  }
+
   function docResetDocument(text, id = null, { repaint = true } = {}) {
     const CM = window.CM6;
+    docEol = docEolOf(text);
+    if (docEol !== "\n" || /\r/.test(text)) text = String(text).replace(/\r\n?/g, "\n");
     if (!docCmView || !CM) {
       const surface = docSurface();
       if (surface) surface.text = text;
@@ -483,14 +483,33 @@
     const kept = id != null ? docHistories.get(id) : null;
     //: Not kept this session: the stored one, once it is read (INBOX 553(b)).
     if (id != null && !kept) docHistoryRestore(id, text);
+    //: **A long file opens without its grammar** (L-documents-1340): the first Lezer parse of a 5,000-line file ran inside the open's task (51 to 88 ms). Built empty here, the language is one reconfigure a task later, and the parse then runs on its own 20 ms budget and the idle worker's slices.
+    const deferLanguage = text.length > DOC_LANGUAGE_DEFER_CHARS && docView !== "plain";
+    docCmLanguageKey.grammarLate = deferLanguage;
+    //: Named before the state is built: the breakpoints' field reads it as it is made, and a document coming back with its
+    //: history got the last document's (none), which the next key then wrote over its own.
+    docHistoryOwner = id;
     let state = null;
     if (kept && kept.doc === text && field) {
       try {
         state = CM.state.EditorState.fromJSON(kept, { extensions: docCmExtensions(CM) }, { history: field });
       } catch { state = null; }
     }
-    docHistoryOwner = id;
-    docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
+    docResetCount += 1;
+    //: Reading aloud ends with its document: its sentences are positions in that text.
+    if (typeof docReadAloud !== "undefined" && docReadAloud && docReadAloud.docId !== id) docReadAloudStop();
+    docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyCaret(text) }, extensions: docCmExtensions(CM) }));
+    docCmStateBuilt();
+    if (deferLanguage) {
+      //: The flag holds until then, so the open's own syncs (`docCmSyncFileType`) see the compartment as what it is and send nothing.
+      const view = docCmView, reset = docResetCount;
+      setTimeout(function docCmLanguageArrives() {
+        if (docCmView !== view || docResetCount !== reset) return; //: another document since: its own build carries its language
+        docCmLanguageKey.grammarLate = false;
+        const effects = docCmLanguageEffects(CM);
+        if (effects.length) docCmView.dispatch({ effects });
+      }, 0);
+    }
     //: `docCmExtensions` builds *new* compartments, so everything held in one
     //: has to be said again. Missing this is the "a value that is invalid where
     //: it is used" shape: the view would come back in Source's configuration
@@ -517,6 +536,7 @@
       if (docStr(docCmView.state.doc) !== text) return;
       try {
         docCmView.setState(CM.state.EditorState.fromJSON(stored, { extensions: docCmExtensions(CM) }, { history: field }));
+        docCmStateBuilt();
         docSetLiveDecorations(docView === "live");
         docCmRepaintFindings();
       } catch {
@@ -554,9 +574,15 @@
     //: watched too, so a prompt that turns into a real lock still purges.
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
+    //: Lock loads the page afresh, so the editor can arrive while the lock screen still fades over a document opened after the password: that lock is spent.
+    docWatchLock.locked = !overlay.classList.contains("hidden") && overlay.dataset.mode !== "prompt";
     docWatchLock.observer = new MutationObserver(() => {
-      if (overlay.classList.contains("hidden")) return docLockPurged(false);
+      if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));
       if (overlay.dataset.mode === "prompt") return;
+      //: Once per lock (L-documents-262): the opening curtain keeps the overlay up, still changing its class and mode, while the page opens the
+      //: document again; each of those changes purged what had just been opened, and the editor came back blank.
+      if (docWatchLock.locked) return;
+      docWatchLock.locked = true;
       docLockPurged(true);
       if (!docCmView) return;
       //: `setState`, not a change transaction: the history is part of the
@@ -578,7 +604,10 @@
   function docLockPurged(locked) {
     if (window.docSaveQueue) docSaveQueue.purged = locked;
     if (!locked) return;
+    const first = docWatchLock.reopen == null;
     docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;
+    //: The caret and scroll too (L-documents-262): written down while the editor still holds the text, so the open after the unlock puts them back.
+    if (first && currentDoc) window.docRememberPositionNow?.();
     clearTimeout(docSaveTimer);
     docDirty = false;
     currentDoc = null;
@@ -597,7 +626,7 @@
   document.addEventListener("typed-words-back", docReopenAfterLock);
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmSearchCount, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });
+  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmHighlight, docHistories, docResetDocument, docEolApply, docEolName, docHistoryPersist, docCmViewShown });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
@@ -621,6 +650,18 @@
   //: routes into locking share (the Lock button, and the 401 that re-shows it),
   //: so it is the honest thing to observe.
   docWatchLock();
+
+  //: Whether the caret sits in a fenced or indented code block, a code span or the front matter, by the markdown syntax tree:
+  //: the `/` menu stays shut there (editor.js, L-documents-270).
+  docCmParts.caretInCode = (state, caret) => {
+    const language = window.CM6?.language;
+    if (!language) return false;
+    const tree = language.ensureSyntaxTree?.(state, caret, 20) || language.syntaxTree(state);
+    for (let node = tree.resolveInner(caret, -1); node; node = node.parent) {
+      if (/^(FencedCode|CodeBlock|InlineCode|FrontMatter)$/.test(node.name)) return true;
+    }
+    return false;
+  };
 
   // ---- from editor.js (search-boot-1005): calloutMenuItems ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.

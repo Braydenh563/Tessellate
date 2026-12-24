@@ -31,8 +31,7 @@ from tessellate.api.schemas import EntryUpdate
 from tessellate.core.database import Entry, like_escape
 from tessellate.core.deps import get_session
 from tessellate.repo import documents as documents_repo, relations as relations_repo
-from tessellate.entry import manager
-from tessellate.entry import manager_wiki
+from tessellate.entry import by_address, manager, manager_wiki
 from tessellate.entry.manager_text import WIKI_LINK, plain_label
 from tessellate.repo import notes as notes_repo
 from tessellate.entry.mentions import (
@@ -45,7 +44,6 @@ from tessellate.entry.mentions import (
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 
-_HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
 
 
 #: **A name with a square bracket in it cannot be written as a `[[link]]`.**
@@ -70,11 +68,8 @@ def note_names(entry: Entry) -> list[str]:
     """
     if entry.is_private:
         return []
-    from tessellate.entry.properties import strip as strip_properties
-
-    first = strip_properties(entry.content or "").strip().split("\n", 1)[0]
     names: list[str] = []
-    opening = _HEADING_MARK.sub("", first).strip()
+    opening = manager_wiki.opening_name(entry.content)
     if 0 < len(opening) <= 120 and "[[" not in opening:
         names.append(opening)
     stem = (entry.source_path or "").rsplit("/", 1)[-1]
@@ -85,8 +80,9 @@ def note_names(entry: Entry) -> list[str]:
 
 
 def _backlink_sources(session: Session, entry: Entry, names: list[str]) -> tuple[list[tuple[str, int, str, str]], set[int]]:
-    """Every document and note whose text may name this one, and the ids whose stored wiki link lands here."""
-    likes = [f"%{like_escape(name)}%" for name in names]
+    """Every document and note whose text may name this one, by its name or its address, and the ids whose stored
+    wiki link lands here."""
+    likes = [f"%{like_escape(name)}%" for name in names] + [f"%#/{by_address.PATHS['note']}/{entry.id}%"]
     sources: list[tuple[str, int, str, str]] = []
     sources.extend(
         ("document", row.id, row.title or "Untitled", row.content or "")
@@ -116,9 +112,10 @@ def _mention_spans(kind: str, label: str, content: str, names: list[str]) -> lis
     return sorted(spans)
 
 
-def _sort_source(kind: str, source_id: int, label: str, content: str, names: list[str], points_here) -> tuple[list[dict], list[dict]]:
+def _sort_source(entry_id: int, kind: str, source_id: int, label: str, content: str, names: list[str], points_here) -> tuple[list[dict], list[dict]]:
     """(link rows, mention rows) for one source: its links here when it has any, else its unlinked mentions."""
     linked = [m.span() for m in WIKI_LINK.finditer(content) if points_here(m.group(1))]
+    linked = sorted(linked + by_address.spans("note", entry_id, content))
     if linked:
         return backlink_rows(kind, source_id, label, content, linked), []
     spans = _mention_spans(kind, label, content, names)
@@ -134,7 +131,7 @@ def _sort_source(kind: str, source_id: int, label: str, content: str, names: lis
 
 def _backlinks(session: Session, entry: Entry) -> dict:
     names = note_names(entry)
-    if not names:
+    if entry.is_private:
         return {"name": "", "links": [], "mentions": []}
     resolved: dict[str, bool] = {}
 
@@ -149,11 +146,11 @@ def _backlinks(session: Session, entry: Entry) -> dict:
     links: list[dict] = []
     mentions: list[dict] = []
     for kind, source_id, label, content in sources:
-        source_links, source_mentions = _sort_source(kind, source_id, label, content, names, points_here)
+        source_links, source_mentions = _sort_source(entry.id, kind, source_id, label, content, names, points_here)
         links.extend(source_links)
         mentions.extend(source_mentions)
     links += _sealed_sources(session, linked_ids)
-    return {"name": names[0], "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
+    return {"name": names[0] if names else "", "links": links[:BACKLINK_ROWS_MAX], "mentions": mentions[:BACKLINK_ROWS_MAX]}
 
 
 def _sealed_sources(session: Session, linked_ids: set[int]) -> list[dict]:

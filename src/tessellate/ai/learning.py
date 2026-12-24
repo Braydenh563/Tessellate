@@ -41,12 +41,14 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt
 from tessellate.core.database import LIKE_ESCAPE, like_escape
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.logbuffer import safe_value
@@ -126,6 +128,9 @@ KINDS = frozenset(
         # are read last for a question like that one, and left out once the
         # person has said so `EXCLUDE_AFTER` times.
         "wrong_answer",
+        # A further category the person took off a note (L-general-695): the
+        # filer never puts that one back on that note (`refused_also`).
+        "also_refused",
     }
 )
 
@@ -173,7 +178,47 @@ def _payload(row: AuditLog) -> dict:
     return {}
 
 
-def _as_correction(row: AuditLog) -> Correction:
+def sealed_entry_ids(session: Session, ids: Iterable[int | None]) -> set[int]:
+    """Which of these notes are private, or live in a private space (L-general-609).
+
+    The reader's half of the rule: a correction's excerpt is a copy of a note's
+    words, so it is quoted only while the note is public. Asked of the note,
+    not of the row, so a row written before the note turned private is safe too.
+    """
+    from tessellate.core.database import Entry, Space
+
+    wanted = {int(i) for i in ids if i}
+    if not wanted:
+        return set()
+    spaces = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))
+    rows = session.execute(select(Entry.id, Entry.is_private, Entry.workspace_id).where(Entry.id.in_(wanted))).all()
+    return {i for i, private, space in rows if private or (space and space in spaces)}
+
+
+def about_private(session: Session, ids: Iterable[int | None]) -> bool:
+    """Whether any of these notes is private, or can't be seen from here (a locked private space hides its rows)."""
+    from tessellate.core.database import Entry
+
+    wanted = {int(i) for i in ids if i}
+    if not wanted:
+        return False
+    seen = set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted))))
+    return seen != wanted or bool(sealed_entry_ids(session, wanted))
+
+
+def _notes_named(kind: str, subject: dict[str, Any]) -> list[int]:
+    """The notes a correction is about: `entry_id`, and the `a` and `b` of a link or a tension (a merge's are entities)."""
+    keys = ("entry_id",) if kind.endswith("_merge") else ("entry_id", "a", "b")
+    return [subject[k] for k in keys if isinstance(subject.get(k), int)]
+
+
+def unsealed_rows(session: Session, rows: list[AuditLog]) -> list[AuditLog]:
+    """`rows` without the ones about a private note: the reader's rule for anything quoted in a prompt."""
+    sealed = sealed_entry_ids(session, [row.entity_id for row in rows])
+    return [row for row in rows if row.entity_id not in sealed]
+
+
+def _as_correction(row: AuditLog, sealed: frozenset[int] | set[int] = frozenset()) -> Correction:
     payload = _payload(row)
     subject = payload.get("subject")
     if not isinstance(subject, dict):
@@ -188,7 +233,7 @@ def _as_correction(row: AuditLog) -> Correction:
         subject=subject,
         from_value=(payload.get("from") or None),
         to_value=(payload.get("to") or None),
-        excerpt=str(payload.get("excerpt") or ""),
+        excerpt="" if row.entity_id in sealed else str(payload.get("excerpt") or ""),
         at=row.created_at,
     )
 
@@ -220,7 +265,9 @@ def record(
         payload["from"] = from_value
     if to_value is not None:
         payload["to"] = to_value
-    if excerpt:
+    # L-general-665: the writer's half of the L-609 rule, for every kind that
+    # quotes a note: a private note's words are never stored in the first place.
+    if excerpt and not sealed_entry_ids(session, [subject.get("entry_id")]):
         payload["excerpt"] = " ".join(excerpt.split())[:200]
     row = AuditLog(
         action="correction",
@@ -230,13 +277,21 @@ def record(
         payload=payload,
         actor="user",
     )
+    if adapt.ignoring():  # Adapt to me is off: nothing is learned (the row is built, not kept)
+        return _as_correction(row)
     session.add(row)
     session.flush()
+    from tessellate.ai import adapt_feeds  # noqa: PLC0415  # it reaches config, which reaches this module
+
+    if not adapt.quiet(sealed_entry_ids, session, _notes_named(kind, subject), otherwise=True):
+        adapt_feeds.decision(kind, payload["subject"], row.id)
     return _as_correction(row)
 
 
-def corrections(session: Session, kind: str | None = None, limit: int = 500) -> list[Correction]:
+def corrections(session: Session, kind: str | None = None, limit: int = 500, *, unfiltered: bool = False) -> list[Correction]:
     """Corrections, oldest first, optionally of one kind.
+
+    With Adapt to me off this reads none (`unfiltered=True` is Settings, Learned from you listing what is kept).
 
     Oldest first because every reader of these is building a history ("you
     have moved three of these"), and a history reads forwards.
@@ -255,6 +310,8 @@ def corrections(session: Session, kind: str | None = None, limit: int = 500) -> 
     authority, so the Python check below still runs; SQL only decides which
     rows are worth reading.
     """
+    if adapt.ignoring() and not unfiltered:
+        return []
     query = select(AuditLog).where(AuditLog.action == "correction")
     if kind is not None:
         narrowed = AuditLog.detail.like(f"{like_escape(kind)}:%", escape=LIKE_ESCAPE)
@@ -271,7 +328,8 @@ def corrections(session: Session, kind: str | None = None, limit: int = 500) -> 
     #: A dismissal the person cleared (`revive_dismissals`) is kept as a row and
     #: no longer read: "forget what I dismissed" must also stop it counting as
     #: a verdict, or the suggestion would come back and be refused again.
-    found = [_as_correction(row) for row in rows if not _payload(row).get("revived")]
+    sealed = sealed_entry_ids(session, [row.entity_id for row in rows])
+    found = [_as_correction(row, sealed) for row in rows if not _payload(row).get("revived")]
     if kind is not None:
         found = [item for item in found if item.kind == kind]
     return list(reversed(found))
@@ -289,9 +347,11 @@ DISMISSAL_KINDS = (
 )
 
 
-def _live_dismissal_rows(session: Session) -> list[AuditLog]:
+def _live_dismissal_rows(session: Session, unfiltered: bool = False) -> list[AuditLog]:
     """Every dismissal still in force, as rows (not `Correction`s: clearing
     edits the row)."""
+    if adapt.ignoring() and not unfiltered:
+        return []
     query = select(AuditLog).where(
         AuditLog.action == "correction",
         or_(*[AuditLog.detail.like(f"{like_escape(kind)}:%", escape=LIKE_ESCAPE) for kind in DISMISSAL_KINDS]),
@@ -309,12 +369,12 @@ def dismissal_counts(session: Session) -> dict[str, int]:
     return counts
 
 
-def live_dismissals(session: Session) -> list[tuple[int, str, dict]]:
+def live_dismissals(session: Session, unfiltered: bool = False) -> list[tuple[int, str, dict]]:
     """Every dismissal in force as `(row id, kind, payload)`, oldest first
     (Settings, Data lists them one by one)."""
     return [
         (row.id, str(_payload(row).get("kind") or ""), _payload(row))
-        for row in _live_dismissal_rows(session)
+        for row in _live_dismissal_rows(session, unfiltered)
         if str(_payload(row).get("kind") or "") in DISMISSAL_KINDS
     ]
 
@@ -327,7 +387,7 @@ def revive_dismissals(session: Session, only: set[int] | None = None) -> list[in
     (`restore_dismissals`) and nothing is lost to a mis-click. Returns the ids
     marked."""
     marked: list[int] = []
-    for row in _live_dismissal_rows(session):
+    for row in _live_dismissal_rows(session, True):
         payload = dict(_payload(row))
         if str(payload.get("kind") or "") not in DISMISSAL_KINDS or (only is not None and row.id not in only):
             continue
@@ -464,7 +524,7 @@ def boosts(session: Session, kind: str) -> dict[tuple, float]:
         raise ValueError(f"unknown boost family {kind!r}; known: {sorted(FAMILIES)}")
     from tessellate.ai.facts import runner_enabled
 
-    if not runner_enabled("corrections"):
+    if adapt.ignoring() or not runner_enabled("corrections"):
         # Switched off means the corrections are kept and inert (I9). The rows
         # stay, `corrections()` still reads them, and only the thing that
         # *changes behaviour* stops, which is the difference between pausing a
@@ -569,6 +629,16 @@ def centroid_excluded(session: Session, category: str, text: str) -> bool:
         if not excerpt or excerpt & wanted:
             moved_away += 1
     return moved_away >= EXCLUDE_AFTER
+
+
+def refused_also(session: Session, entry_id: int | None) -> set[str]:
+    """The further categories taken off this note by hand: the filer's second category skips them."""
+    if not entry_id:
+        return set()
+    rows = session.scalars(select(AuditLog).where(
+        AuditLog.action == "correction", AuditLog.entity_id == entry_id, AuditLog.detail.like(f"{like_escape('also_refused')}:%", escape=LIKE_ESCAPE),
+    ))
+    return {str(p["from"]) for p in map(_payload, rows) if p.get("kind") == "also_refused" and p.get("from")}
 
 
 def excluded_categories(session: Session, text: str) -> set[str]:

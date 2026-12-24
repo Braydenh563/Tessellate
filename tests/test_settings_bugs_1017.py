@@ -128,15 +128,18 @@ def test_b57_default_accent_sets_no_inline_colour():
     script = (
         accents
         + "\nconst store = { accent: 'indigo' };"
-        + "\nconst prefs = { get: (k, d) => (k in store ? store[k] : d) };"
+        #: `prefs.json` and `hexRgb`: a tab's own accent is read first since L-ui-modernisation-508; none is stored here.
+        + "\nconst prefs = { get: (k, d) => (k in store ? store[k] : d), json: (k, d) => d };"
         + "\nconst calls = [];"
         + "\nfunction applyCustomAccent(hex) { calls.push(hex); }"
-        + "\nconst document = { documentElement: { dataset: {} } };\n"
+        + "\nfunction hexRgb() { return null; }"
+        + "\nconst inline = {};"
+        + "\nconst document = { documentElement: { dataset: {}, style: { setProperty: (k, v) => { inline[k] = v; } } } };\n"
         + _js_function("settings.js", "applyEffectiveAccent")
         + "\napplyEffectiveAccent();"
-        + "\nconsole.log(JSON.stringify({ calls, data: document.documentElement.dataset.accent || null }));\n"
+        + "\nconsole.log(JSON.stringify({ calls, data: document.documentElement.dataset.accent || null, inline }));\n"
     )
-    assert json.loads(_run_node(script)) == {"calls": [None], "data": None}
+    assert json.loads(_run_node(script)) == {"calls": [None], "data": None, "inline": {"--opening-hue": ""}}
 
 
 # B14: "Each settings page should have an expand and collapse all sections

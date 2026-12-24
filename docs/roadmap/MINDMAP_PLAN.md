@@ -528,6 +528,19 @@ tabs when the panel reaches maps, so one place per action is kept.
 - **The empty map says how to start.** One line under the templates card, gone
   on the first topic added and never shown again.
 
+### 12.6 One place for each map control (design pass, 2026-12-23)
+
+Built on 12.5's three surfaces and the boards' pass (WHITEBOARD_PLAN, same name).
+**Before** (1440, a map of 41 topics, measured): 32 controls in sight. The map's own look was a window of 25 controls that covered and dimmed the map it changed, opened from four places, two presses down; the Format button was hidden because the panel had nothing for a map; the line style stood in the dock and again in that window; the dock was 808px wide. A topic's right-click menu mixed adding, looks and files into one "Branch" group of 14. Opening the Outline hid the centre topic, and a phone cut a centre topic's own + and link buttons off at its edge. Every topic wore a coloured stripe down one side.
+**After**, one job to one place:
+1. **Format** (top bar, same place as on a board) is the map's look, topic selected or not: saved looks, hierarchy, colours, font, spacing; how topics look, for every topic or one level; the lines; then background, grid and page. It stands beside the map and follows Undo.
+2. **The dock** is what you do to the map: Select, Hand; add a top-level topic, focus, emoji and icons; layout and tidy; connector; undo, redo; more. The line style and the help live in Format.
+3. **The strip** over a topic is how that topic looks. **Its own buttons** (add under it, point at something) stay where 12.5 measured them, and a chosen topic slides clear of the panels and the phone's edge with them.
+4. **Right-click**: Add (every way to add), On this topic (task, note, labels, picture, link, comment), Look, Connect, Branch (fold, focus, move, box, summarise), Structure, Stamps, Export, Library, Delete.
+5. **View** is what is drawn round the map, its colours by meaning, folding and reports. **Sidebar, This map** says facts in plain words and repeats no command.
+**Measured after**, same map: 29 controls in sight; dock 616px (808); the map's look one press and beside the map (two, over it); the sidebar repeats no command (four); a topic's menu 13 rows, none over seven inside; the centre stands at x 386 with the Outline's edge at 333 (it was under it); a centre topic's buttons at x 15 on a 390 phone (-17).
+Nothing was removed: a control that moved keeps its stored setting, its key and its Find anything words, old and new.
+
 ## 13. The map, read against its six complaints: measured 2026-09-21, phases built
 
 The owner, INBOX 305: "the mindmap needs A LOT of improving. Tools and
@@ -1795,3 +1808,27 @@ Gantt, audio notes (as a recording link), rainbow every level and the legend are
 
 1686. **Owner, 2026-11-05 (screenshot: Atlas on the central node of a mind map with a dozen branch nodes), verbatim:** "also the companion cant sit on any other mindmap nodes other than the central one". Recommendation (taken): every drawn node of a board, mind map and diagram is a perch (its top edge, in screen space, after pan and zoom), picked by the same perch list the companion uses for other ledges, re-measured on pan, zoom and layout; a branch node too narrow for it is a lean or a hang instead. **Fixed bfe5f81.** Cause: the Outline look (and any plain or underline shape) draws no box, and `nmb.boardEdges` skipped `data-shape="none"`, so only the pill centre registered. Plain and underlined nodes now perch at the top of their words (`tests/test_companion_node_perch_1686.py`); measured, 13 topics in Outline: 0 to 12 perches, 9 of 10 on-screen nodes seated (the rest blocked by neighbours), seat within 0.4px of the words' top through zoom 118 to 260px wide. Classic: 12 perches before and after. Add, collapse and pan re-measure already (edges rebuilt on mutation; cached nodes 0 off by more than 1.5px after zoom and pan). Not verified: touch, phone width, and the diagram builder's block outline (a different surface, walked as ordinary DOM).
 
+
+### Brief L-mindmap-46: boundaries as frames, a sticky on a topic (2026-12-20)
+
+Decision taken by hub 7 (no free frames on a map): dress the map with what the layout already owns. **Boundary**: `data.boundary_fill` (a palette name, default the branch colour) tints the shape at 0.18 instead of 0.08; the label becomes a chip (rounded rect behind the text); "Box this branch" is the topic menu's and the selection bar's row (the old "Draw a boundary round this branch" wording), with "Fill the boundary" a colour row beside Label. **Sticky**: `data.sticky` (up to 200 characters) is a paper note drawn beside its topic (a part of the topic's card, so it moves with it, is outside the layout so tidy keeps it, and `wbBuildExportSvg` draws it). Add and change from the topic menu ("Add a sticky note…"). Help, the Guide's mind map topic and `tests/test_manual_parity.py` move in the same commit. Measure: a map with one boxed branch and one sticky, number of sticky rects in the export SVG and its box clear of the topic's.
+
+## Feature matrix against everyday mind-map tools (L-whiteboard-128, 2026-12-21)
+
+Same passes as WHITEBOARD_PLAN's matrix. Open findings are LEDGER rows.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Child and sibling by keyboard | built | Tab, Enter; five topics typed without a click; discoverability L-mindmap-55 |
+| Collapse | built | C folds, a count badge and chevron, kept over a reload |
+| Focus on a branch | built | F |
+| Drag to reorder | built | `map-drag`; C above A gave 310/380/450 order |
+| Outline | built | outline tab with rename and keys |
+| Themes and looks | built | `map-theme`, How this map looks |
+| Radial, tidy, notes, marks | built | layout picker, tidy, topic notes and marks |
+| Presentation | built | one branch at a time, "3 of 3", Esc leaves |
+| Export | built, broken PNG | markdown, OPML, FreeMind, text, Mermaid, XMind, PNG; PNG mismatch L-mindmap-1910 |
+| Context menu by keyboard | broken | Shift+F10 menu ignores arrows, L-mindmap-1908 |
+| Focus on a new map | partial | L-mindmap-1909 |
+| Style bar placement | flawed | covers the topic above, L-mindmap-53 |
+| Edit menu parity | partial | no Cut, Copy, Paste, L-mindmap-54 |

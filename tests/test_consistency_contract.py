@@ -83,7 +83,8 @@ class _Nesting(HTMLParser):
         classes = set((a.get("class") or "").split())
         name = a.get("id") or ".".join(sorted(classes)) or tag
         for surface in self.SURFACES:
-            if surface in classes:
+            # Settings, Appearance, Glass: a picture of the app's card (hidden from a reader, on its own solid stage).
+            if surface in classes and "glass-sample-card" not in classes:
                 self.seen[surface] += 1
                 if any(surface in f["classes"] for f in self.stack):
                     self.found.append(f".{surface} inside .{surface}: {name} (line {self.getpos()[0]})")
@@ -125,6 +126,8 @@ def test_a_surface_is_never_inside_the_same_surface():
 _NOT_PRIMARY = {
     "ghost", "icon-only", "icon-button", "linklike", "doc-dock-menu-item",
     "seg-btn", "chip",
+    # An outlined tile with its own picture (05-sidebars-themes.css): the themes' are made by script, the four Glass looks are markup.
+    "theme-card",
 }  # fmt: skip
 
 #: Stage-gated pairs: (unit, the first stage's button, the later one). The
@@ -403,8 +406,6 @@ CONTEXTUAL_CHORDS = {
     "renameRow": "renames the list row that has focus; with the palette open no row has it",
     "findAnything": "the other palette; Find anything lists the same commands",
     "search": "focuses the search box of the tab you are on",
-    "undo": "acts on the last change of the surface in front",
-    "redo": "acts on the last undone change of the surface in front",
     "save": "saves whichever editor has focus",
     "selectionActions": "needs a text selection",
     "editorMenu": "needs a focused editing surface",
@@ -413,13 +414,19 @@ CONTEXTUAL_CHORDS = {
     "agentMode": "a switch on the Chat tab",
     "attachNote": "clips the note in front to the next question",
     "whiteboard": "opens the Boards sub-tab; Go to Library and New whiteboard board are its palette doors",
+    "toast": "goes to a notice that lasts seconds and back to the field in use; Open notifications is its palette row",
 }
 
 
 def _palette_source() -> str:
     text = frontend_text("settings-panes.js")
     start = text.index("function paletteCommands(")
-    return text[start : text.index("\n}\n", start)]
+    rows = text[start : text.index("\n}\n", start)]
+    #: Lock and the screensaver's rows are a function of their own, called there (app-features.js).
+    assert "paletteCommands.restRows()" in rows
+    rest = frontend_text("app-features.js")
+    start = rest.index("paletteCommands.restRows = function")
+    return rows + rest[start : rest.index("\n};\n", start)]
 
 
 def test_every_tab_button_has_a_go_to_row_in_the_palette():

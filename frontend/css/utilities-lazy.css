@@ -4,43 +4,362 @@
    the boot CSS budget is full (tests/test_boot_budget.py). The status bar's
    timer chip is a plain `.status-item` and needs nothing here. */
 
-/* Wider and taller than a settings dialog, with the body as the scroll pane
-   so the title and its close never scroll away (INBOX 1319, the owner: "the
-   statistics page gets cut off by the header at the top", "expand it more"). */
+/* The Statistics page (statistics.js; owner, 2026-12-22). The head and the
+   period stay; the body is the one scroller, run out to the card's own edge so
+   its bar is beside the card and not beside a button, and no empty band sits
+   under it. */
 .stats-card {
-  width: min(72rem, 96vw);
+  width: min(88rem, 96vw);
+  height: 92dvh;
   max-height: 92dvh;
+  padding: var(--space-6) var(--space-6) 0;
   overflow: hidden;
 }
 
-.stats-lede {
-  margin: 0 0 var(--space-4);
+.stats-period {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.stats-period > select {
+  width: auto;
+}
+
+.stats-dates {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stats-dates[hidden] {
+  display: none;
+}
+
+.stats-dates > input {
+  width: auto;
+}
+
+.stats-days,
+.stats-note {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 .stats-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
+  display: grid;
+  /* Two small sections to a row where both have room; the rest take the row. */
+  grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
+  align-content: start;
+  gap: var(--space-4);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Ring room (DESIGN.md): the ask field, its buttons and the link tiles sit
-     flush with this scroller, which cut 4px off their rings. The padding
-     gives the ring somewhere to be painted and the margin keeps the layout
-     where it was. */
-  padding: var(--ring-room);
-  margin: calc(-1 * var(--ring-room));
+  /* The rings of the first and last thing have --ring-room to be drawn in. */
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--ring-room) var(--space-6) var(--space-6);
+}
+
+/* The resize grip sits over the body's corner, not in a band of its own under it. */
+.stats-card > button.panel-grip {
+  margin-top: calc(-1 * var(--target-min));
+}
+
+/* One of many in the card: a heading and its marks, not a pane in a pane. */
+.stats-card .stats-chart {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A list opened from a number has the page to itself. */
+.stats-card.is-list > .stats-period {
+  display: none;
+}
+
+.stats-body > :not(.stats-section),
+.stats-section.is-wide {
+  grid-column: 1 / -1;
+}
+
+/* A section is a panel, so the page reads as parts and not one long column of small text (owner, 2026-12-24). */
+.stats-section,
+.stats-ask {
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.stats-section,
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stats-section > h3,
+.stats-block > h4 {
+  margin: 0;
 }
 
 .stats-section > h3 {
-  margin: 0;
   font-size: var(--text-lg);
 }
 
-.stats-about {
-  margin: var(--space-1) 0 var(--space-3);
+.stats-block > h4,
+.stats-card .ask-chart-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* A figure: the number, what it is of, the change, read across in one glance.
+   It opens what it counted, so it is a button with no edge of its own. */
+.stats-headline,
+.stats-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.stats-headline {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.stats-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  /* A tone, as every count in a card has (DESIGN.md, "A card inside a card is a tone"). */
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
   font-size: var(--text-sm);
+  font-weight: 400;
+  text-align: start;
+}
+
+.stats-figure > strong {
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-headline .stats-figure {
+  padding: var(--space-3) var(--space-4);
+}
+
+.stats-headline .stats-figure > strong {
+  font-size: var(--text-h2);
+}
+
+.stats-change {
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+
+.stats-figure:hover,
+.stats-figure:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-3);
+}
+
+.stats-row:hover,
+.stats-row:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+
+/* A last row of one or two shares the width: a column of nothing beside it was a third of the page. */
+.stats-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5) var(--space-6);
+}
+
+.stats-blocks > .stats-block,
+.stats-blocks > .stats-chart {
+  flex: 1 1 22rem;
+  min-width: min(22rem, 100%);
+}
+
+.stats-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stats-block > :not(h4, button) {
+  width: 100%;
+}
+
+/* The year's days beside the categories, or alone on the row. */
+.stats-blocks > .stats-block.is-wide {
+  flex: 3 1 36rem;
+  min-width: min(36rem, 100%);
+}
+
+/* A ring of shares, and the bars that are its key. */
+.stats-shares {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.stats-shares > .cat-bars {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.stats-ring {
+  flex: none;
+  width: 9rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.stats-slice {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 15;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+.stats-ring.is-lifted > .stats-slice:not(.is-on) {
+  opacity: 0.35;
+}
+
+.stats-ring-whole,
+.stats-ring-unit {
+  fill: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.stats-ring-unit {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.stats-block .heat-cell[role="button"] {
+  cursor: pointer;
+}
+
+/* The dashboard's grid runs right to left and its own width; here it starts under its title. */
+.stats-block > .heatmap {
+  grid-template-rows: repeat(8, auto);
+  /* The weeks share the width; under a readable square they scroll instead. */
+  grid-auto-columns: minmax(0.7rem, 1.25rem);
+  --heat-cell-max: 1.25rem;
+}
+
+/* The month under the week it starts in: wider than its column, over the empty ones beside it. */
+.stats-heat-month {
+  direction: ltr;
+  width: 0;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+/* One set of columns for the whole list, or two bars of one length are drawn at two. The names start under the
+   title: a row's inset is outside. */
+.stats-block .cat-bars,
+.stats-turn-more > .cat-bars {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr auto;
+  column-gap: var(--space-3);
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+}
+
+.cat-row.stats-bar {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.stats-bar > .cat-track {
+  height: var(--space-3);
+}
+
+/* A shape across a page: three units, or it is a hair on a wide screen (owner, 2026-12-24). */
+.stats-card .ask-chart-line {
+  stroke-width: 3;
+}
+
+.stats-rows {
+  list-style: none;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 0;
+}
+
+.stats-block > .stats-rows,
+.stats-list > .stats-rows {
+  width: calc(100% + 2 * var(--space-1));
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: start;
+}
+
+.stats-row > .muted {
+  flex: none;
+  max-width: 45%;
+  font-size: var(--text-sm);
+}
+
+.stats-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-list {
+  align-items: flex-start;
+}
+
+.stats-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+.stats-said {
+  flex: 1 1 16rem;
+  margin: 0;
 }
 
 /* A count is a tile inside the card: a tone, not a second bordered pane
@@ -62,48 +381,33 @@
 }
 
 .stats-tile-value {
+  color: var(--text);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 
 .stats-tile-label {
   font-size: var(--text-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
-.stats-week-span {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
+/* The same tiles and chips in Settings: a reading made of tiles takes the
+   row's whole width under its name. */
+.setting-row > .stats-wide {
+  flex-basis: 100%;
+  min-width: 0;
 }
 
-.stats-week-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.stats-chips {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 
-.stats-week-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 1fr) auto auto;
-  column-gap: var(--space-3);
-  align-items: baseline;
-}
-
-.stats-week-value {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  grid-column: -2 / -1;
-}
-
-.stats-week-change {
-  grid-column: 1 / -1;
-  font-size: var(--text-sm);
-}
-
-.stats-unused {
-  margin: var(--space-3) 0 0;
+.stats-offer {
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
 }
 
@@ -139,12 +443,17 @@
 }
 
 /* A phone's targets (audit 1031 Z5): the marks are 21px wide at 390, so under
-   600px the chips under the chart take the press and the marks only draw. */
-.ask-chart-chips {
+   600px the chips under the chart are targets of full size; a tap on the chart goes to the mark nearest it. */
+.ask-chart-chips,
+.ask-chart-each {
   display: none;
 }
 
 @media (max-width: 599.98px) {
+  .ask-chart-each {
+    display: block;
+  }
+
   .ask-chart-chips {
     display: flex;
     flex-wrap: wrap;
@@ -155,10 +464,6 @@
   .ask-chart-chip {
     min-width: var(--target-min);
     min-height: var(--target-min);
-  }
-
-  .stats-chart .ask-chart-pt {
-    pointer-events: none;
   }
 }
 
@@ -171,6 +476,7 @@ button.stats-tile {
   font: inherit;
   color: inherit;
   text-align: start;
+  align-items: flex-start;
   cursor: default;
 }
 
@@ -183,151 +489,488 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-3);
 }
 
-.stats-range {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.stats-spark {
-  align-self: center;
-}
-
-.stats-spark-last,
-.stats-spark-this {
-  fill: none;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.stats-spark-last {
-  stroke: var(--muted);
-  opacity: 0.55;
-}
-
-.stats-spark-this {
-  stroke: var(--accent);
-}
-
-.stats-spark-dot {
-  fill: var(--accent);
-}
-
-/* Ask about your statistics: a label, a box with its button, three starters
-   and the counted answer (INBOX 1319; the Guide's pattern, compact). The
-   answer is a tone, not a second bordered pane. */
+/* Ask about your statistics: the asks' one field (`.search-field`, its send
+   inside it), then quiet chips and the visit's answers. */
 .stats-ask {
+  --control-h: var(--control-h-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats-ask-label {
-  font-weight: 600;
-}
-
-.stats-ask-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  --control-h: max(var(--control-h-lg), var(--target-min));
-}
-
-/* One row at one height: the field was 42px (padding on a
-   20px line) beside a 51px button, so the two read as different controls. */
-.stats-ask-row > input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-
-.stats-ask-row > button {
-  flex: 0 0 auto;
-  height: var(--control-h);
-  min-height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-}
-
-.stats-ask-row > button[hidden] {
-  display: none;
-}
-
-.stats-ask-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* Starter questions are text actions in the accent, so they still read as things to press once the edge is gone. */
-.stats-ask-chips > .stats-ask-chip {
-  color: var(--accent-text);
-}
-
-.stats-ask-answer {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-}
-
-.stats-ask-text {
-  margin: 0;
-}
-
-.stats-ask-facts {
-  margin: var(--space-2) 0 0;
-  padding-inline-start: var(--space-5);
-  font-size: var(--text-sm);
-}
-
-/* **The Clock panel** (`openClockPanel`, utility-tools.js; INBOX 1551): the
-   corner sheet's card (a movable, modeless panel), a tab strip over Timer,
-   Stopwatch and Alarm, then the Running list of every clock in the status
-   bar's store. The list is the card's scroll box, so the strip and the tab's
-   controls stay put when many clocks run. */
-.sheet-card.clock-card {
-  max-height: min(34rem, 80dvh);
-  overflow: hidden;
-}
-
-.clock-pane {
-  display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
 }
 
-.clock-presets,
-.clock-length {
-  flex-wrap: wrap;
+@media (pointer: coarse) {
+  .stats-ask {
+    --control-h: var(--target-min);
+  }
 }
 
-.clock-length > input[type="text"] {
-  flex: 1 1 10rem;
+.stats-ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.stats-ask-head > h3 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.stats-ask-by {
+  margin: 0;
+}
+
+.stats-ask > .stats-ask-form {
+  scroll-margin-block: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding-inline-end: var(--space-1);
+}
+
+.stats-ask-form > button {
+  flex: none;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: 0;
+  padding: 0;
+}
+
+.stats-ask-chips,
+.stats-turn-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Words, not boxes: they start on the answer's own line. */
+.stats-turn-acts {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.stats-turn-acts > button.quiet {
+  padding-inline: var(--space-2);
+}
+
+.stats-ask-chips > .stats-ask-chip {
+  text-align: start;
+  border-color: transparent;
+  background: var(--chip-bg);
+  font-weight: 500;
+}
+
+.stats-ask-chips > .stats-ask-chip:hover,
+.stats-ask-chips > .stats-ask-chip:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+}
+
+.stats-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.stats-thread:empty,
+.stats-ask-clear[hidden] {
+  display: none;
+}
+
+.stats-turn {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.stats-turn p {
+  margin: 0;
+}
+
+.stats-turn-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stats-turn-asked {
+  align-self: center;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.stats-turn-does {
+  display: flex;
+  flex: none;
+}
+
+.stats-turn-text {
+  max-width: 44rem;
+  font-size: var(--text-body);
+}
+
+.stats-turn-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin-top: var(--space-2);
+}
+
+/* Which sections the page shows, and their order (statistics-save.js). */
+.stats-choose {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stats-choose-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+}
+
+.stats-choose-row > .setting-check {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 599.98px) {
+  .stats-card {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .stats-body {
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--ring-room) var(--space-4) var(--space-4);
+  }
+}
+
+/* **The Clock** (`openClockPanel`, clock-panel.js; INBOX 1551, redesigned
+   2026-12-22; DESIGN.md "A clock, a timer or an alarm"): the corner sheet's
+   card (a movable, modeless panel) with a tab strip over Timer, Stopwatch and
+   Alarm, and the same drawn into a dashboard widget. The popup's height is
+   fixed and the tab's pane scrolls, so a button never moves when a list grows
+   (the card is anchored to the window's foot; INBOX 1651). 28rem holds each
+   tab's own form with a line to spare; at 40rem half of it was empty. Each clock is a card:
+   the figure large, then buttons of one size in equal columns, the filled one
+   last; the cross that removes it sits in the corner, away from Pause. */
+.sheet-card.clock-card {
+  height: min(30rem, 82dvh);
+  max-height: 82dvh;
+  overflow: hidden;
+}
+
+/* The pane scrolls to the window's edge and carries the foot padding itself:
+   the card's own padding cut the content off above it (measured 36px at 1440
+   with the resize grip's row, 13px at 390). */
+.sheet-card.sheet-card-corner.clock-card {
+  padding-bottom: 0;
+}
+
+.clock-card .clock-pane {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* The grip lies over the pane's corner instead of taking a row, and the pane
+   keeps its right edge clear of it. */
+.sheet-card.clock-card > button.panel-grip {
+  margin-top: calc(-1 * (var(--target-min) + var(--space-2)));
+}
+
+@media (min-width: 600px) and (pointer: fine) {
+  .clock-card.panel-movable-on .clock-pane {
+    padding-inline-end: var(--space-4);
+  }
+}
+
+/* The padding holds the focus rings, which the scroll box would clip. */
+.clock-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-1);
+}
+
+.clock-card .clock-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.clock-pane > * {
+  flex-shrink: 0;
+}
+
+.clock-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.clock-list:empty {
+  display: none;
+}
+
+.clock-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.clock-item.is-done,
+.clock-alarm-row.is-ringing {
+  border-color: var(--accent);
+}
+
+.clock-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.clock-name,
+.clock-heading {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The zero stopwatch has nothing to remove; its cross keeps the head's height. */
+.clock-remove.is-unused {
+  visibility: hidden;
+}
+
+.clock-face {
+  display: grid;
+  place-items: center;
+}
+
+.clock-face > * {
+  grid-area: 1 / 1;
+}
+
+.clock-ring {
+  display: none;
+  width: 12rem;
+  aspect-ratio: 1;
+  transform: rotate(-90deg);
+}
+
+.clock-face.has-ring > .clock-ring {
+  display: block;
+}
+
+.clock-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.clock-ring-track {
+  stroke: var(--border);
+}
+
+.clock-ring-fill {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+}
+
+.clock-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
   min-width: 0;
 }
 
-/* The alarm's time opener and label field stand at the button's height too
-   (INBOX 1557; the timer row gets it from `.row.field-row`): measured 36.9
-   and 41.6px stacked above a 32px Set alarm. */
-.clock-alarm input[type="text"],
-.clock-alarm .select-opener {
-  min-height: max(var(--target-min), var(--button-min-h));
-  padding-block: 0;
-  margin-bottom: 0;
+.clock-time {
+  font-size: calc(var(--text-display) * 1.4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
-.clock-field {
+.clock-face.has-ring .clock-time {
+  font-size: var(--text-display);
+}
+
+/* **A single clock tab as a widget** (the Stopwatch and the Alarm, INBOX 1617): no strip, and the stopwatch's time is the largest thing on it. */
+.clock-only .clock-time {
+  font-size: calc(var(--text-display) * 1.4);
+}
+
+/* On its own card the clock needs no second box around it. */
+.dash-widget .clock-only .clock-item {
+  padding: 0;
+  border-width: 0;
+  background: none;
+}
+
+/* One stopwatch is named by the widget's title; a second gives them names to tell apart. */
+.dash-widget .clock-only .clock-item:only-child {
+  position: relative;
+}
+.dash-widget .clock-only .clock-item:only-child > .clock-item-head {
+  position: absolute;
+  inset: 0 0 auto auto;
+}
+.dash-widget .clock-only .clock-item:only-child .clock-name {
+  display: none;
+}
+
+.clock-item.is-paused .clock-time {
+  color: var(--muted);
+}
+
+.clock-sub {
+  font-size: var(--text-sm);
+}
+
+.clock-bar {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.clock-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+/* One row of equal buttons, each 44px tall: none is a bare glyph or thinner than its neighbour. */
+.clock-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.clock-actions > button {
+  justify-content: center;
+  min-height: max(2.75rem, 44px);
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.clock-actions > button.ghost {
+  border: 1px solid var(--border);
+}
+
+/* **Two or more timers: a short card each** (name, time and end time on the
+   left, quiet buttons beside), so three fit above New timer. The ring is the
+   single timer's. */
+.clock-list:has(> .is-compact) {
+  gap: var(--space-2);
+}
+
+.clock-item.is-timer.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "name actions remove"
+    "time actions remove"
+    "sub actions remove"
+    "bar bar bar";
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.is-timer.is-compact > .clock-item-head,
+.is-timer.is-compact > .clock-face,
+.is-timer.is-compact .clock-figure {
+  display: contents;
+}
+
+.is-timer.is-compact .clock-name {
+  grid-area: name;
+}
+
+.is-timer.is-compact .clock-time {
+  grid-area: time;
+  font-size: var(--text-h1);
+}
+
+.is-timer.is-compact .clock-sub {
+  grid-area: sub;
+}
+
+.is-timer.is-compact > .clock-bar {
+  grid-area: bar;
+  height: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+/* One column width whatever the words, so Pause turning into Resume moves nothing;
+   words only, so the time keeps its room on a 360px phone (icons ran it 27px under them). */
+.is-timer.is-compact > .clock-actions {
+  grid-area: actions;
+  grid-auto-columns: 4.5rem;
+  gap: var(--space-2);
+}
+
+.is-timer.is-compact .clock-remove {
+  grid-area: remove;
+}
+
+.clock-item.is-compact > .clock-actions > button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.clock-item.is-done.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.is-done.is-compact > .clock-done {
+  padding: 0;
+  font-size: var(--text-md);
+}
+
+.is-done.is-compact > .clock-actions {
+  grid-column: 1 / -1;
+}
+
+.clock-done {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-4);
+  font-size: var(--text-h1);
+  font-weight: 600;
+}
+
+.clock-empty,
+.clock-note {
+  margin: 0;
 }
 
 .clock-note {
-  margin: 0;
   font-size: var(--text-sm);
 }
 
@@ -335,35 +978,238 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   display: none;
 }
 
-.clock-running {
+.clock-new {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-height: 0;
-  flex: 1 1 auto;
-  padding-top: var(--space-2);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
 }
 
-.clock-heading {
+.clock-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.clock-presets > button,
+.clock-days > button {
+  justify-content: center;
+  min-height: max(var(--control-h-body), var(--target-min));
   margin: 0;
+  padding-inline: 0;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+/* A wide face or a larger text size puts "min" on its own line, never past the edge. */
+.clock-presets > button {
+  white-space: normal;
+}
+
+/* The name on its own line, then the length and Start. */
+.clock-length {
+  flex-wrap: wrap;
+}
+
+.clock-length > input[type="text"] {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.clock-length > input.clock-name-input {
+  flex-basis: 100%;
+}
+
+/* The dashboard widget's `.dash-body .row` clips across (`overflow-x: clip`), and `overflow-clip-margin` does not apply while the other axis is visible: the length box flush at the row's left edge lost its whole focus ring and the border beside it (L-general-1890; ring pixels 17.8 to 19.8 white with the row clipping, accent without). The row holds a wrapping, min-width 0 field, so nothing needs clipping. */
+.dash-body .clock-length,
+.dash-body .clock-alarm-fields {
+  overflow: visible;
+}
+
+.clock-alarm-fields {
+  flex-wrap: wrap;
+}
+
+.clock-alarm-fields > input[type="text"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* The forms' fields and Start at one height with the presets and days above
+   and below them (INBOX 1557: a field beside a button is one height); measured
+   32px beside 36px presets without this. A `.field-row` states its height in
+   one token, which its field, its opener and its button all read. */
+.clock-new .field-row {
+  --button-min-h: max(var(--control-h-body), var(--target-min));
+}
+.clock-new .field-row > .select-shell > .select-opener {
+  padding-block: 0;
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+/* The time sits beside its clock, not at the far end of the field. */
+.clock-new .field-row .select-value {
+  text-align: start;
+}
+.clock-new input[type="text"] {
+  min-height: max(var(--control-h-body), var(--target-min));
+  padding-block: 0;
+  margin-bottom: 0;
+}
+
+.clock-once {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.clock-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.clock-days > button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.clock-alarm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.clock-alarm-row > .clock-actions {
+  grid-column: 1 / -1;
+}
+
+.clock-alarm-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.clock-alarm-time {
+  font-size: var(--text-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.clock-alarm-what,
+.clock-alarm-next {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.clock-alarm-row.is-off .clock-alarm-time,
+.clock-alarm-row.is-off .clock-alarm-what {
+  color: var(--muted);
+}
+
+/* The label is the switch's target. No edge: switch rows in a list get a divider
+   (07-whiteboard-misc.css), which drew a rule over the second alarm's switch.
+   No fill either: a check row's hover and chosen fills drew a grey square
+   behind it, and the switch has its own hover and focus ring. */
+li.clock-alarm-row > label.clock-switch.check-row,
+li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible), :has(input:checked):hover) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.clock-switch {
+  justify-content: center;
+  min-width: max(var(--control-h-body), var(--target-min));
+  min-height: max(var(--control-h-body), var(--target-min));
+  margin: 0;
+}
+
+.clock-laps {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-laps th,
+.clock-laps td {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.clock-laps thead th {
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.clock-empty {
-  margin: 0;
+.clock-laps th:first-child {
+  text-align: left;
 }
 
-.clock-list {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-1);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  overflow-y: auto;
-  min-height: 0;
+/* A word and a glyph mark the fastest and slowest; the weight and colour only help. */
+.clock-lap-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.clock-laps tr.is-fastest td:nth-child(2),
+.clock-laps tr.is-slowest td:nth-child(2) {
+  font-weight: 600;
+}
+
+.clock-laps tr.is-fastest .clock-lap-mark {
+  color: var(--ok);
+}
+
+.clock-laps tr.is-slowest .clock-lap-mark {
+  color: var(--error);
+}
+
+.clock-more {
+  align-self: center;
+}
+
+/* A finger: 44px at every width (WCAG 2.5.5), and no key hint. */
+@media (pointer: coarse) {
+  .clock-keys {
+    display: none;
+  }
+
+  .clock-card .clock-tabs button,
+  .clock-inline .clock-tabs button,
+  .clock-item-head > button,
+  .clock-more,
+  .clock-alarm-row .menu-wrap > button,
+  .clock-new input[type="text"],
+  .clock-new .select-opener,
+  .clock-length > button,
+  .clock-presets > button,
+  .clock-days > button,
+  .clock-switch,
+  .clock-sound {
+    min-height: var(--target-min);
+  }
+
+  .clock-item-head > button,
+  .clock-alarm-row .menu-wrap > button,
+  .clock-switch {
+    min-width: var(--target-min);
+  }
 }
 
 /* INBOX 1553: the lock card's list of timers and reminders (utility-tools.js, `paintLock`),
@@ -379,51 +1225,6 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   overflow-wrap: anywhere;
 }
 
-.clock-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-}
-
-.clock-row-top {
-  flex-wrap: nowrap;
-}
-
-.clock-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.clock-time {
-  font-size: var(--text-h3);
-  font-variant-numeric: tabular-nums;
-}
-
-.clock-row.is-paused .clock-time {
-  opacity: 0.6;
-}
-
-.clock-laps {
-  margin: 0;
-  padding-inline-start: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  max-height: min(6rem, 20dvh);
-  overflow-y: auto;
-}
-
-/* INBOX 1651: the card is anchored to the foot, so laps that grew the row lifted the Lap button each press. A stopwatch's list holds its full height from the first lap. */
-.clock-laps-held {
-  min-height: min(6rem, 20dvh);
-}
-
 /* Above the status bar, not over it: the corner sheet's card sits flush with
    the window's foot, and the Clock is a panel that stays up while the app is
    used, so it must not cover the bar's chips (the timer chip is one). */
@@ -433,56 +1234,98 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 
-/* **The Clock as a dashboard widget** (`openClockPanel.inline(tab, host)`; INBOX 1558): the popup's own tab strip, panes and Running list drawn into the widget body; the list scrolls rather than growing the card. */
+/* **The Clock as a dashboard widget** (`openClockPanel.inline(tab, host)`; INBOX 1558): the popup's own tab strip and panes drawn into the widget body; the list and the laps scroll rather than growing the card without end. The cards stack in one column, so nothing can leave the widget at any width (the owner, 2026-12-13). */
 .clock-inline {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .clock-inline .clock-list {
-  max-height: min(16rem, 40dvh);
+  max-height: min(32rem, 60dvh);
+  overflow-y: auto;
 }
 
-/* **A running clock's row fits its card** (the owner, 2026-12-13: the Stopwatch's controls ran over its text). Name, an hours-long figure and four 44px icons need about 450px on one line; a widget card is 320 to 440px, where the Stop button ran 22px past it and `.dash-body .row`'s clip hid it. Under 600px of widget the name and figure take the first line and the icons the second, four equal columns, so nothing leaves the card and no label is cut to nothing. */
-.clock-inline {
-  container: clock-inline / inline-size;
+.clock-inline .clock-laps-wrap {
+  max-height: min(14rem, 40dvh);
+  overflow-y: auto;
 }
 
-@container clock-inline (max-width: 599.98px) {
-  .clock-inline .clock-row-top {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-  }
-
-  .clock-inline .clock-row-top > .clock-name {
-    grid-column: 1 / 3;
-  }
-
-  .clock-inline .clock-row-top > .clock-time {
-    grid-column: 3 / -1;
-    justify-self: end;
-  }
-
-  .clock-inline .clock-row-top > button {
-    justify-self: start;
-  }
+/* A widget's body stops at its height, too short for the alarms and the form at once (L-ui-modernisation-2870): with
+   alarms listed the form is behind New alarm, and open it takes the list's place, so Set alarm is in view. */
+.clock-alarm-new,
+.dash-body .has-alarms > .clock-alarm:not(.is-open),
+.dash-body .has-alarms:has(> .is-open) > .clock-list,
+.dash-body .has-alarms:has(> .is-open) > .clock-alarm-new {
+  display: none;
+}
+.dash-body .has-alarms > .clock-alarm-new {
+  display: inline-flex;
+  align-self: start;
 }
 
-/* **A single clock tab as a widget** (the Stopwatch and the Alarm, INBOX 1617): no strip, and the stopwatch's time is the largest thing on it, as the Focus timer's is. */
-.clock-only .clock-time {
-  font-size: var(--text-h1);
-  font-weight: 700;
+/* The chart maker (L171; the owner, 2026-12-23: "the chart maker textbox gets crushed, also the chart type selections get
+   cut off"): the values beside the chart where there is room, one over the other where there is not. Only the part between
+   the head and the act scrolls, so neither is pushed out and no box is squeezed to a line. */
+.sheet-card.chart-maker-card {
+  max-height: min(90dvh, 48rem);
+  overflow: hidden;
 }
-
-/* The chart maker's values box (L171): full width, monospace so columns line up. */
-.chart-maker-box {
+@media (min-width: 600px) {
+  .sheet-card.chart-maker-card:not(.sheet-card-corner) {
+    max-width: 60rem;
+  }
+}
+.chart-maker-card > :not(.chart-maker-body) {
+  flex: none;
+}
+.chart-maker-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  /* Rows as tall as what they hold: an auto row in a short window squeezed the values to one line. */
+  grid-auto-rows: max-content;
+  gap: var(--space-4);
+  /* Room for the focus ring of what stands at the scroller's edge. */
+  padding: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+.chart-maker-side {
+  min-width: 0;
+  align-content: start;
+}
+/* A chart block's one Save menu stands at the head's end, where the button it replaced did. */
+.ask-chart-head > .menu-wrap {
+  margin-inline-start: auto;
+}
+.chart-maker-kinds {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+/* Monospace, so columns line up. */
+.chart-maker-body > .chart-maker-box {
   width: 100%;
+  height: auto;
+  min-height: 7lh;
+  margin: 0;
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-sm);
-  margin-block: var(--space-2);
+}
+@media (min-width: 820px) {
+  .chart-maker-body {
+    grid-template-columns: minmax(14rem, 2fr) minmax(0, 3fr);
+  }
+  .chart-maker-body > .chart-maker-box {
+    min-height: 100%;
+  }
+  /* A kind that draws less (Table) does not shrink the panel under the pointer. */
+  .chart-maker-side {
+    min-height: min(23rem, 60dvh);
+  }
 }
 
 /* The chart maker's kinds past bar and line (the maker loads this sheet): an area is the line with its floor filled (L-chat-252);

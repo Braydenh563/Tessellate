@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._things import in_context
 from tests.test_lag_layout_reads_map_drag import FAKE_DOM, HARNESS, MAP_FILES
 
 #: A trunk (1) and a loose topic (99) outside the drag; the grabbed topic (2) and 39 topics under
@@ -123,7 +124,7 @@ __out({ queried, openMoves, plusHome, plusAfter: [plusLayer.style.translate ?? n
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_branch_that_is_most_of_the_board_stays_and_the_rest_is_carried(tmp_path: Path) -> None:
-    files = {"dom.js": FAKE_DOM, "case.js": SCENE + CASE, "h.js": HARNESS}
+    files = {"dom.js": FAKE_DOM, "case.js": SCENE + CASE, "h.js": in_context(HARNESS)}
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     out = subprocess.run(

@@ -15,7 +15,7 @@
     return node;
   };
   const figure = (value) => (typeof value === "number" ? value.toLocaleString() : String(value ?? ""));
-  const openNote = (id) => () => openNoteAtPassage(id, "");
+  const openNote = (id) => () => openBeside("note", id);
   //: A note named in a row or on a line: the link-style press (`button.linklike`) that opens it.
   const noteButton = (id, words) => {
     const b = el("button", "linklike reply-layout-open", words);
@@ -113,13 +113,14 @@
 
   function recordBody(layout) {
     const list = el("dl", "reply-layout-record");
-    for (const field of layout.fields) list.append(el("dt", "muted", field.label), el("dd", typeof field.value === "number" ? "is-num" : "", figure(field.value)));
+    for (const field of layout.fields) list.append(el("dt", "muted", field.label), el("dd", "", figure(field.value)));
     return list;
   }
 
+  //: The month in full, as the answer above it says its days (L-general-4735).
   function formatLayoutDate(iso) {
     const day = new Date(String(iso).length === 10 ? `${iso}T00:00:00` : iso);
-    return Number.isNaN(day.getTime()) ? String(iso) : day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    return Number.isNaN(day.getTime()) ? String(iso) : day.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   }
 
   const BODIES = { tiles: tilesBody, table: tableBody, cards: cardsBody, timeline: timelineBody, record: recordBody };

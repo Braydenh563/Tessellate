@@ -11,7 +11,7 @@ description: Start a Tessellate session or agent task with the fewest tokens. Us
    owner notes above the first heading. Stop there.
 3. In `frontend/js`, `src/tessellate/ai` or `src/tessellate/core/overlay`, read the folder's `CONTEXT.md` first (which files hold what, which tests guard them). Find code through `docs/CODEMAP.md` (every function, route, CSS section
    and plan heading with its file and line; regenerate with
-   `python scripts/codemap.py` if `tests/test_codemap_fresh.py` fails).
+   `python scripts/codemap.py`; it is not in git).
    Grep the map, then `sed -n 'A,Bp'` the lines you need. Never `cat` a
    file over 300 lines; never read a plan whole, grep its headings.
 4. A brief names files, selectors, line areas and numbers: start at the

@@ -120,5 +120,5 @@ def answer(session: Session, find: Find) -> tuple[str, str, dict]:
     if not rows:
         return f"You have no {noun}s{about}{when}.", "", {noun: {"0"}}
     lead = f"You have {realise.count_noun(len(rows), noun)}{about}{when}" + (", newest first." if len(rows) > 1 else ".")
-    body = realise.bullets([f"{tool_say.link(title, address)}" + (f" ({at:%-d %B %Y})" if at else "") for title, address, at in rows[:10]])
+    body = realise.bullets([f"{tool_say.link(title, address)}" + (f" ({realise.localised_days(f'{at.day} {at:%B %Y}')})" if at else "") for title, address, at in rows[:10]])
     return lead, body, {noun: {str(len(rows))}}

@@ -24,10 +24,9 @@ def _read(name: str) -> str:
 def test_every_remaining_feature_mounts_its_notice() -> None:
     # documents, semantic and searxng moved with loadPrefs into settings-prefs.js (Sh1 P12, fc806ad6d).
     where = {
-        "voice": "navigation-tabs.js",
+        "voice": "gesture-kit.js",  # where Dictate is pressed, not on every visit to Capture (2026-12-22)
         "translate": "translate.js",
         "languagetool": "documents-dictionary.js",  # the sheet moved out of documents.js (L327)
-        "pyodide": "documents-code.js",
         "documents": "settings-prefs.js",
         "semantic": "settings-prefs.js",
         "needle": "status.js",
@@ -41,6 +40,11 @@ def test_every_remaining_feature_mounts_its_notice() -> None:
         ), (ident, name)
 
 
+def test_the_python_runner_offers_its_install_as_a_chip() -> None:
+    #: The pyodide notice card became a status-bar chip that reveals the Packages row (28b9e69f, L-documents-1545).
+    assert 'revealFeature("extra-row", "pyodide")' in _read("documents-code-tools.js")
+
+
 def test_the_slots_exist_once() -> None:
     for slot in ("voice", "languagetool", "documents", "semantic", "needle", "localllm"):
         assert HTML.count(f'id="xn-{slot}"') == 1, slot
@@ -48,5 +52,6 @@ def test_the_slots_exist_once() -> None:
 
 def test_the_rapidocr_card_says_what_was_measured() -> None:
     row = next(e for e in extras.EXTRAS if e.id == "rapidocr")
-    assert "140 MB" in row.size and "113 MB" in row.size
-    assert "140 MB" in _read("ocr-engine.js") and "60 MB" not in _read("ocr-engine.js").split("rapidocr:")[1][:400]
+    #: Measured again for rapidocr 3 (L-general-3390), and written once: the dialog reads it from the row.
+    assert "115 MB" in row.size and "77 MB" in row.size
+    assert "rapidocr_size" in _read("ocr-engine.js") and "140 MB" not in _read("ocr-engine.js")

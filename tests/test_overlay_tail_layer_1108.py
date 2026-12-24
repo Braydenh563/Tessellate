@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from tessellate.core.overlay import behaviour as bh
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine as eng, engine_consts
 from tessellate.core.overlay import sprites as sp
 from tests._clock import cpu_time
 from tests.test_overlay_ride_1670 import make
@@ -152,15 +152,15 @@ def test_the_tail_is_fast_on_hover_and_just_after_a_touch_and_slow_at_rest() -> 
     e, _ = make()
     e.tail_layer.name, e.tail_layer.until = "wag", 1e9
     _, wakes = drive(e)
-    assert e._tail_ms(7.0) == eng.FLOW_TICK_MS, "a glad mood's wag alone is not the active pace"
-    assert max(w for w in wakes if w is not None) <= eng.FLOW_TICK_MS
+    assert e._tail_ms(7.0) == engine_consts.FLOW_TICK_MS, "a glad mood's wag alone is not the active pace"
+    assert max(w for w in wakes if w is not None) <= engine_consts.FLOW_TICK_MS
     near = (e.x + e.size[0] // 2, e.y + e.size[1] // 2)
     e.update(8.0, near)
     assert e._tail_ms(8.0) == eng.TAIL_LAYER_MS
     e.pointer = None
-    assert e._tail_ms(9.0) == eng.FLOW_TICK_MS
+    assert e._tail_ms(9.0) == engine_consts.FLOW_TICK_MS
     e.last_click = 9.0
-    assert e._tail_ms(10.0) == eng.TAIL_LAYER_MS and e._tail_ms(9.0 + eng.TAIL_TOUCHED_FOR + 0.1) == eng.FLOW_TICK_MS
+    assert e._tail_ms(10.0) == eng.TAIL_LAYER_MS and e._tail_ms(9.0 + eng.TAIL_TOUCHED_FOR + 0.1) == engine_consts.FLOW_TICK_MS
 
 
 def test_a_sit_and_a_droop_tick_at_the_rest_pace_and_the_warp_lands_on_every_tail_tick() -> None:
@@ -171,7 +171,7 @@ def test_a_sit_and_a_droop_tick_at_the_rest_pace_and_the_warp_lands_on_every_tai
     t, warps, last = 1.0, 0, None
     for _ in range(40):
         o = e.update(t)
-        assert o.wake_ms is not None and o.wake_ms <= eng.FLOW_TICK_MS
+        assert o.wake_ms is not None and o.wake_ms <= engine_consts.FLOW_TICK_MS
         if o.flow is not None and o.flow != last:
             warps += 1
             last = o.flow
@@ -196,7 +196,7 @@ def test_an_asleep_figure_has_no_tail_tick() -> None:
     e._enter("sleep", 1.0)
     assert not e._tail_ticks()
     o = e.update(1.1)
-    assert o.tail is None and (o.wake_ms or 0) >= eng.FLOW_TICK_MS
+    assert o.tail is None and (o.wake_ms or 0) >= engine_consts.FLOW_TICK_MS
 
 
 def test_the_mood_is_not_worked_out_every_tick() -> None:

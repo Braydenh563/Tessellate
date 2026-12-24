@@ -75,7 +75,7 @@ def test_the_calculator_works_out_through_the_chat_tools_reader(ai_client):
 def test_every_answer_surface_draws_the_panel_with_one_renderer():
     code = app_js_text()
     assert 'event.type === "panel" && onPanel' in code
-    assert re.search(r'replyKit: \["/css/key-grid-lazy\.css", "/css/reply-kit-lazy\.css", "/js/capture-ask-late\.js", "/js/chat-attach-late\.js", "/js/citation-peek\.js", "/js/documents-math\.js", "/js/reply-kit\.js", "/css/reply-items-lazy\.css", "/js/reply-items\.js", "/js/reply-calc-tex\.js", "/js/reply-calc-panes\.js", "/js/reply-layout\.js"\]', code)
+    assert re.search(r'replyKit: \["/css/key-grid-lazy\.css", "/css/reply-kit-lazy\.css", "/js/status-bar-late\.js", "/js/capture-ask-late\.js", "/js/chat-attach-late\.js", "/js/citation-peek\.js", "/js/documents-math\.js", "/js/reply-kit\.js", "/css/reply-items-lazy\.css", "/js/reply-items\.js", "/js/reply-ranking\.js", "/js/reply-calc-tex\.js", "/js/reply-calc-panes\.js", "/js/reply-layout\.js"\]', code)
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "function renderReplyPanel(holder, event)" in kit
     assert "onPanel:" in with_pieces("chat-attach.js")
@@ -152,7 +152,7 @@ def test_a_note_a_reply_gives_is_previewed_on_every_surface():
     #: The citation peek for every note link, and up to three cards in the
     #: document embed's recipe; a longer list keeps the peek only.
     assert "openCitationPeek(link, { noteId: id" in kit and "const REPLY_NOTE_CARDS = 3;" in kit
-    assert 'card.className = "embed-card reply-note-card";' in kit and "openNoteAtPassage(id" in kit
+    assert 'card.className = "embed-card reply-note-card";' in kit and 'openBeside("note", id)' in kit
     css = (ROOT / "frontend" / "css" / "reply-kit-lazy.css").read_text(encoding="utf-8")
     assert ".citation-peek-number:empty" in css
 
@@ -228,7 +228,7 @@ def test_the_no_model_badge_opens_a_help_popover_1344():
     assert "wireHelpPopover(chip, panel);" in kit
     assert "function replyByHelpPanel(" in kit and "written without an AI model" in kit
     assert "(hover: hover)" in kit
-    assert "switch labelled AI" in kit[kit.index("function replyByHelpPanel(") :].split("\n}\n", 1)[0]
+    assert "Use a model" in kit[kit.index("function replyByHelpPanel(") :].split("\n}\n", 1)[0]
     css = (ROOT / "frontend" / "css" / "reply-kit-lazy.css").read_text(encoding="utf-8")
     assert "button.reply-by" in css
 

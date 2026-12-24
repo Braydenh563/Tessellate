@@ -7,17 +7,16 @@ import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import chat_held, routes_entries
+from tessellate.api import chat_held, sample_seed, typed_line
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.schemas import EntryCreate
-from tessellate.core import activity, deps
+from tessellate.core import activity, deps, shortcut_keys
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, sample_notebook
 
@@ -62,11 +61,19 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
-_TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
+#: By (slim or full, the person's own shortcuts): the text names their keys. A few at most, one a browser.
+_TOPICS_CACHE: dict[tuple, tuple[bytes, str]] = {}
+_TOPICS_CACHE_MAX = 8
+
+
+def _said_once(find: str) -> str:
+    """A topic's keywords with each word once: "companion" stood 45 times in one entry. The search matches words, so
+    none is lost, and the index is a tenth smaller."""
+    return " ".join(dict.fromkeys(find.split()))
 
 
 def _slim(topic: dict) -> dict:
-    return {k: v for k, v in topic.items() if k not in ("body", "image")}
+    return {k: _said_once(v) if k == "find" else v for k, v in topic.items() if k not in ("body", "image")}
 
 
 def _haystack(topic: dict) -> str:
@@ -78,7 +85,7 @@ def topics(request: Request, slim: bool = False, q: str | None = Query(default=N
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
     source for the page and the Guide, where the page used to be a copy.
 
-    The listing is fixed for the life of the process, so it is encoded once and
+    The listing is fixed for the life of the process and one set of shortcuts, so it is encoded once and
     answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
     #: `slim=true` leaves out each entry's text and picture: the Settings search lists and matches the titles, leads and keywords from
     #: 129 KB instead of 454 KB (L-general-514); the Help pane and the Guide ask for the whole.
@@ -90,14 +97,17 @@ def topics(request: Request, slim: bool = False, q: str | None = Query(default=N
             for g in help_chat.help_listing()["groups"]
         ]
         return JSONResponse({"groups": [g for g in found if g["topics"]]} if terms else {"groups": []})
-    key = "slim" if slim else "full"
-    if key not in _TOPICS_CACHE:
+    key = (slim, shortcut_keys.current())
+    if (made := _TOPICS_CACHE.get(key)) is None:
         listing = help_chat.help_listing()
         if slim:
             listing = {"groups": [{"title": g["title"], "topics": [_slim(t) for t in g["topics"]]} for g in listing["groups"]]}
         raw = json.dumps(listing, separators=(",", ":")).encode()
-        _TOPICS_CACHE[key] = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
-    raw, tag = _TOPICS_CACHE[key]
+        made = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
+        if len(_TOPICS_CACHE) >= _TOPICS_CACHE_MAX:
+            _TOPICS_CACHE.clear()
+        _TOPICS_CACHE[key] = made
+    raw, tag = made
     headers = {"ETag": tag, "Cache-Control": "no-cache"}
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers=headers)
@@ -127,7 +137,8 @@ def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
             return help_chat.offline_answer(question, body.tab, body.context)
 
     #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
-    return chat_held.guide_once(body.question, history, session, answered)
+    with typed_line.minding(session, body.question):
+        return chat_held.guide_once(shortcut_keys.by_name(body.question), history, session, answered)
 
 
 @router.post("/ask/stream")
@@ -162,7 +173,7 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
 
     def lines():
         #: Held directives, one hook (`api/chat_held.py`).
-        for event in chat_held.guide(body.question, history, session, answered):
+        for event in typed_line.stream_minding(session, body.question, chat_held.guide(shortcut_keys.by_name(body.question), history, session, answered)):
             yield json.dumps(event) + "\n"
 
     stop = activity.StopEvent()
@@ -173,42 +184,19 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
     )
 
 
-#: Offered once per notebook, not per browser: kept with the notebook's own
-#: preferences, so a second window or device does not offer it again.
-SAMPLE_ADDED_KEY = "sample_notebook_added"
-#: The categories the sample made, so Remove takes those away too.
-SAMPLE_CATEGORIES_KEY = "sample_notebook_categories"
-
-
 @router.get("/sample-notebook")
 def sample_notebook_state(session: Session = Depends(get_session)) -> dict:
     """How many sample notes are here, and whether they were ever added."""
     return {
         "live": len(sample_notebook.live_samples(session)),
-        "added": bool(deps.get_config().get_preference(SAMPLE_ADDED_KEY, False)),
+        "added": bool(deps.get_config().get_preference(sample_seed.SAMPLE_ADDED_KEY, False)),
     }
 
 
 @router.post("/sample-notebook", status_code=201)
 def add_sample_notebook(session: Session = Depends(get_session)) -> dict:
-    """The sample notes (WORLD_CLASS_PLAN 25c), each saved the way a typed
-    note is (`routes_entries.create_entry`: its dates, its [[links]], its
-    search index), with its category named so nothing waits on a model."""
-    if sample_notebook.live_samples(session):
-        raise HTTPException(status_code=409, detail="The sample notes are already in this notebook.")
-    before = sample_notebook.category_ids(session)
-    ids = []
-    for note in sample_notebook.SAMPLE_NOTES:
-        body = EntryCreate(
-            content=note["content"],
-            category=note["category"],
-            tags=[*note["tags"], sample_notebook.SAMPLE_TAG],
-        )
-        ids.append(routes_entries.create_entry(body=body, session=session).id)
-    config = deps.get_config()
-    config.set_preference(SAMPLE_ADDED_KEY, True)
-    config.set_preference(SAMPLE_CATEGORIES_KEY, sorted(sample_notebook.category_ids(session) - before))
-    return {"created": len(ids), "ids": ids}
+    """The sample notes (WORLD_CLASS_PLAN 25c); the seeding lives in `sample_seed`, which the chat act shares."""
+    return sample_seed.add_samples(session)
 
 
 @router.delete("/sample-notebook")
@@ -218,6 +206,6 @@ def remove_sample_notebook(session: Session = Depends(get_session)) -> dict:
     for entry in samples:
         manager.soft_delete_entry(session, entry)
     config = deps.get_config()
-    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(SAMPLE_CATEGORIES_KEY, []) or [])
-    config.set_preference(SAMPLE_CATEGORIES_KEY, [])
+    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(sample_seed.SAMPLE_CATEGORIES_KEY, []) or [])
+    config.set_preference(sample_seed.SAMPLE_CATEGORIES_KEY, [])
     return {"binned": len(samples), "ids": [entry.id for entry in samples], "categories_removed": dropped}

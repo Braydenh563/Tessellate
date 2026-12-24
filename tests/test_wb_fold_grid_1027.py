@@ -52,5 +52,16 @@ def test_the_grid_rules_beat_the_bars_hairline_rule_and_keep_the_bar_unchanged()
     assert "#wb-context-overflow > .wb-context-group:not(.hidden) {" in LAZY
     assert "grid-template-columns: 3.5rem minmax(0, 1fr);" in LAZY
     assert "content: attr(data-fold-label);" in LAZY
-    # The closed face's own Start and End words give way to the row label.
-    assert '#wb-context-overflow #wb-prop-startcap ~ .select-opener .select-value::before' in LAZY
+    # A line end is its drawing alone on the bar; in a row of its own its word is back beside it.
+    assert ".wb-context-overflow .select-value.wb-cap {\n  gap: var(--space-2);\n  font-size: inherit;" in LAZY
+
+
+def test_the_sizes_fold_first_so_both_ends_stay_on_the_bar():
+    """A first-time tester looked on a selected connector's bar for its arrowheads and they were behind the dots at
+    1440: the two sizes shared their group (L-ui-modernisation-3162). Measured after: a 639px bar with both ends."""
+    assert _fold_order()[0] == "capsize"
+    caps = HTML[HTML.index('data-wb-ctx="caps"'):HTML.index('data-wb-ctx="capsize"')]
+    assert "wb-cap-size" not in caps
+    for which in ("start", "end"):
+        assert f'id="wb-prop-{which}cap" data-face-class' in caps
+        assert f'#wb-prop-{which}size ~ .select-opener .select-value::before' in LAZY

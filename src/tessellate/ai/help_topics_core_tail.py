@@ -69,20 +69,24 @@ TAIL_TOPICS.extend(
                 "auto size",
             ),
             "body": (
-                "A key picks each tool (Ctrl+Shift+B opens Boards & maps). "
-                "Tools: V or S select, H hand, K lasso, P pen, M highlighter, E "
-                "eraser, B fill, L line, A arrow, R rectangle, O circle, G "
-                "triangle, D diamond, T text, N sticky note (Ctrl+Enter in one starts the next beside it), F frame, C connector (Shift+C "
-                "curved), I image, X delete. An arrow (A) or a line (L) that starts or ends on a shape, card or topic is a "
-                "connector bound to it and follows it when it moves. A drawn shape is selected and Select returns (not the pen). Shapes draw corner to corner (Shift: square, circle, 45 degree line, straight pen; Alt: centred). The Shapes flyout has more (star, cloud, cylinder and others). Moving around: the wheel "
-                "zooms about the pointer, two trackpad fingers pan, Shift+wheel pans sideways, a pinch "
-                "zooms too, a drag on empty canvas boxes (Shift adds), a right or middle drag or Space and drag pans (a plain right-click opens the menu), a drag to an edge pans, Ctrl+= and Ctrl+- zoom the board about the selection's centre (else the view's), "
-                "Ctrl+0 fits all (or Shift+1), Ctrl+1 is 100% (numbers and sliders type in), Shift+2 zooms to the selection, Shift+N shows the "
-                "overview, / or Ctrl+F finds, Ctrl+H replaces, Tab walks the "
-                "items. Ctrl+K also finds select all shapes or connectors, select similar, turn 90 degrees, remove from "
-                "the group, copy, paste and swap the size, grow to fit the words, reverse a connector and clear its bends. "
-                "Groups nest (Ungroup takes off one level, a double-click goes in); a turn near upright snaps. "
-                "Selecting, menus, presenting: Whiteboard selection and menus."
+                "A key picks each tool. {keys:whiteboard} opens Boards & maps.\n"
+                "## Tools\n- V or S select, H hand, K lasso, P pen, M highlighter, E eraser, B fill, L line, A arrow.\n"
+                "- R rectangle, O circle, G triangle, D diamond, T text, F frame, I image, X delete.\n"
+                "- N is a sticky note (Ctrl+Enter in one starts the next beside it). C is connector, Shift+C curved.\n"
+                "- An arrow (A) or a line (L) that starts or ends on a shape, card or topic is a connector bound to it and follows it when it moves.\n"
+                "- A drawn shape is selected and Select returns (not the pen).\n"
+                "- Shapes draw corner to corner (Shift: square, circle, 45 degree line, straight pen; Alt: centred).\n"
+                "- The Shapes flyout has more (star, cloud, cylinder and others).\n"
+                "## Moving around\n- Moving around: the wheel zooms about the pointer, two trackpad fingers pan, Shift+wheel pans sideways and a pinch zooms.\n"
+                "- A drag on empty canvas boxes (Shift adds; touch: hold, drag). Right or middle drag or Space and drag pans.\n"
+                "- A plain right-click opens the menu, and a drag to an edge pans.\n"
+                "- Ctrl+= and Ctrl+- zoom the board about the selection's centre, else the view's.\n"
+                "- Ctrl+0 fits all (or Shift+1), Ctrl+1 is 100%, Shift+2 zooms to the selection.\n"
+                "- Shift+N shows the overview, / or Ctrl+F finds, Ctrl+H replaces, and Tab walks the items.\n"
+                "## More from Ctrl+K\n- {keys:palette} finds select all shapes or connectors, select similar, turn 90 degrees and remove from the group.\n"
+                "- It also finds copy, paste and swap the size, grow to fit the words, and reverse a connector or clear its bends.\n"
+                "- Groups nest. Ungroup takes off one level, and a double-click goes in.\n"
+                "- Selecting, menus, presenting: Whiteboard selection and menus."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -97,6 +101,7 @@ TAIL_TOPICS.extend(
                 "bring forward",
                 "send backward",
                 "group",
+                "group things on a board",
                 "ungroup",
                 "copy style",
                 "paste style",
@@ -133,24 +138,22 @@ TAIL_TOPICS.extend(
                 "whiteboard shortcuts",
             ),
             "body": (
-                "Whiteboard selection: drag inside a selection's box to move it all; Shift+click adds, Ctrl+A selects all, Ctrl+D "
-                "duplicates, Alt-drag copies, Ctrl+V pastes a step along (Ctrl+Shift+V in place), the arrows "
-                "nudge (Shift: further; Ctrl+Shift: resize), Shift+H and Shift+V flip, "
-                "Shift and drag keeps to one axis, Shift and a corner keeps "
-                "proportions, Alt resizes from the centre; a move, resize or box drawn out shows guides "
-                "and its size (Alt: none); [ and ] move one step back or forward, Ctrl+[ and Ctrl+] to "
-                "the back or front, Ctrl+G groups, Ctrl+Shift+G ungroups, Ctrl+Alt+C and Ctrl+Alt+V copy "
-                "and paste a style, Delete or a bin drop removes, Esc cancels a drag."
-                " Double-click empty board for a text box, double-click a closed shape (or select "
-                "it and press Enter) to write in it, right-click or hold for the menu, double-"
-                "click a line to bend it, select a connector and press Label (or Enter) to"
-                " label it. A frame's title drags it and what is inside it, its top handle turns both; a click on a panel's body or a frame's edge selects it; its "
-                "menu exports it or fits it to its contents, and a double-click on a resize "
-                "handle fits that edge to what it holds; a note, text box or picture fits its content. Ctrl+Shift+L "
-                "locks the selection. Right-click an item, Comment…, starts a thread. View, Present frames: one frame at a "
-                "time, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
-                "Arrange opens as submenus: Order, Align, Distribute, Tidy, Group, View (panels, background, grid, "
-                "snap, zoom) and Board (new, export). Rename a board: Board, Rename or Suggest a name."
+                "Keys and clicks for selections, menus and presenting on a board.\n"
+                "## Select and move\n- Drag inside a selection's box to move it all. Shift+click adds (on a phone: hold, Select more), Ctrl+A selects all, Ctrl+D duplicates, Alt-drag copies.\n"
+                "- Ctrl+V pastes a step along (Ctrl+Shift+V in place). Arrows nudge (Shift further, Ctrl+Shift resizes).\n"
+                "- Shift+H and Shift+V flip. Shift and drag keeps to one axis, Shift and a corner keeps proportions, Alt resizes from centre.\n"
+                "- [ and ] step back or forward, Ctrl+[ and Ctrl+] send to back or front. Alt turns off guides.\n"
+                "- Ctrl+G groups, Ctrl+Shift+G ungroups, Ctrl+Alt+C and V copy and paste a style, Delete removes, Esc cancels a drag.\n"
+                "- Ctrl+Shift+L locks the selection; on a whiteboard it does not switch light and dark.\n"
+                "- A sticky's menu has Remind me and Make a note, for one or several.\n"
+                "## Write and frames\n- Double-click empty board for a text box, or a closed shape (or Enter) to write in it.\n"
+                "- Right-click or hold for the menu, double-click a line to bend it, select a connector and press Label or Enter to label it.\n"
+                "- Drag a frame's title drags it and what is inside it; its top handle turns both.\n"
+                "- Click a panel's body or a frame's edge to select it. Its menu exports or fits it; double-click a resize handle to fit that edge.\n"
+                "- Right-click an item, Comment…, starts a thread.\n"
+                "## Present and menus\n- Present, in the top bar: one frame at a time from the selected one, and the bar lists pages. ? shows every key.\n"
+                "- The menus are Insert, Edit, Arrange, View and Board; Arrange opens as submenus. Present's arrow has other ways to start. {keys:palette} finds a board action.\n"
+                "- Rename a board: Board, Rename; or Board, Suggest a name."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -166,19 +169,23 @@ TAIL_TOPICS.extend(
                 "presenting keys",
                 "hide the presentation bar",
                 "present outline",
-                "highlight while presenting",
+                "highlight while presenting", "speaker notes", "presenter view", "presentation timer",
             ),
             "body": (
-                "The laser pointer turns your cursor into a dot while you present a board or a map. Press L, or the pointer button in the "
-                "presentation bar, and the cursor becomes a dot that follows your mouse; nothing is drawn on the "
-                "board. The small menu beside the button sets the trail (on or off), the look (dot, trail, ring "
-                "or spotlight), the ring's pulse (on or off, shown while the look is Ring) and the colour (from the board's colours). Your choice is kept in this browser. "
-                "With Reduce motion on, the trail is off and the look holds still. "
-                "While presenting, the arrows, Space and Page Up or Down step, Home and End jump, H folds the bar "
-                "to a small handle (kept in this browser), and the cursor hides over the slide until you move it. "
-                "The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show. "
-                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's outline button, "
-                "and the choice is kept in this browser."
+                "The laser pointer turns your cursor into a dot while you present a board or a map.\n"
+                "## Point\n- Press L, or the pointer button in the presentation bar, and the cursor becomes a dot that follows your mouse; nothing is drawn on the board.\n"
+                "- The small menu beside the button sets the trail (on or off) and the look: dot, trail, ring or spotlight.\n"
+                "- It also sets the ring's pulse (shown while the look is Ring) and the colour, from the board's colours.\n"
+                "- Your choice is kept in this browser.\n"
+                "- With Reduce motion on, the trail is off and the look holds still.\n"
+                "## While presenting\n- While presenting, the arrows, Space and Page Up or Down step, and Home and End jump.\n"
+                "- H folds the bar to a small handle (kept in this browser). The cursor hides over the slide until you move it.\n"
+                "- The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show.\n"
+                "- A soft outline marks what the pointer or Tab is on. O turns the outline off or on, as does the bar's menu.\n"
+                "## Speaker notes\n- N or the note button in the bar opens the presenter view: notes for this page, the next page's title and a timer.\n"
+                "- Notes are kept on the frame and saved when you click away. Click the timer to restart it.\n"
+                "- A page's menu, Speaker notes, starts presenting there with the box open.\n"
+                "- Maps have no pages, so no notes."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -199,19 +206,18 @@ TAIL_TOPICS.extend(
                 "save a version of the board",
             ),
             "body": (
-                "Board, History… (or Ctrl+K, History) puts a slider at the foot of the board. Drag it "
-                "back, or press Left, Home and End, and the board is drawn as it was at each moment, a "
-                "moment being a run of changes up to two minutes long; the bar says when and what it "
-                "added, changed and removed. Nothing can be changed while the past is shown. Put back "
-                "restores the whole board as it was then, and the second button only what was selected "
-                "when History opened; either is one Undo step and is in the history too. The text button says in a sentence what "
-                "changed between that version and now (your local model words it when one runs; "
-                "private notes are never named). Esc, or the "
-                "slider's right end, comes back to now; the number beside it (3 of 12) types in to jump. Changes older than ninety days may be kept only "
-                "in summary, and such a moment cannot be shown. Board, Snapshots… names the board as it is "
-                "now (Snapshot and the time unless you type a name); each one shows its picture, and "
-                "Restore puts the board back as one Undo step. When Atlas or another tab changes an item, "
-                "earlier Undo steps on that item leave the list so Ctrl+Z never undoes their work."
+                "Board, History… (or {keys:palette}, History) puts a slider at the foot of the board.\n"
+                "## Look back\n- Drag it back, or press Left, Home and End, to see the board as it was.\n"
+                "- Each moment is a run of changes up to two minutes long, and the bar says when and what changed.\n"
+                "- Nothing can be changed while the past is shown.\n"
+                "- Put back restores the whole board as it was then. The second button restores only what was selected when History opened.\n"
+                "- Either is one Undo step and is in the history too.\n"
+                "- The text button says in a sentence what changed between that version and now (your local model words it when one runs; private notes are never named).\n"
+                "- Esc, or the slider's right end, comes back to now; the number beside it (3 of 12) types in to jump.\n"
+                "- Changes older than ninety days may be kept only in summary, and such a moment cannot be shown.\n"
+                "## Snapshots and undo\n- Board, Snapshots… names the board as it is now (Snapshot and the time unless you type a name).\n"
+                "- Each shows its picture, and Restore puts the board back as one Undo step.\n"
+                "- When Atlas or another tab changes an item, earlier Undo steps on that item leave the list so {keys:undo} never undoes their work."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -249,23 +255,19 @@ TAIL_TOPICS.extend(
                 "essay outline",
             ),
             "body": (
-                "New (the Boards and maps dock) opens Untitled board N, its name ready to type "
-                "over in the top bar (Enter keeps it, Escape the old one). New's arrow, then From a template (or Board, "
-                "New board) opens one dialog: Board or Mind map in the tab "
-                "strip under its title, the name, then the templates grouped by purpose (Plan and track, "
-                "Weigh and decide, Find the cause, Meet and review, Study and create, then your own), each "
-                "with its picture, and the chosen one drawn larger beside the list. A click chooses; Create, "
-                "Enter or a double click makes it; the search box narrows the list by name or tag. A board's thirty-eight: Kanban, Weekly planner, Roadmap, "
-                "Project brief, OKRs, SWOT analysis, Eisenhower matrix, Pros and cons, Lean canvas, 5 whys, "
-                "Fishbone, Flowchart, Class diagram, Entity relationship diagram (tables with crow's foot lines), "
-                "Wireframe page, Meeting notes, Retrospective, Study notes (Cornell), Mood board and User "
-                "journey map, and for study and home Lecture notes, Revision plan, Essay outline, Timeline, Venn diagram, Brainstorm, Mind map, Study timetable, Habit tracker, Goal setting, Project plan, Reading list, Exam readiness and Daily plan. Each frame is a tinted panel with its title and a hint inside its top; drag the "
-                "title to move the frame and what is in it, double-click it to rename. A map's twenty-seven, "
-                "among them Lecture notes, Revision plan, Exam preparation, Research project, Presentation,  Brainstorm, Decision, Project plan, Cause and effect, Pros and cons, SWOT map, "
-                "Goal breakdown, Weekly review, Study topic, Book notes and Meeting, each drawn in its own "
-                "shape; the new map's central topic is its name, laid out the way the picture shows (a "
-                "brainstorm round its centre, pros and cons both ways, a fishbone to the left). A new map "
-                "that is still just its root offers the same templates as pictures, Start from a template; the X hides it for that map."
+                "New (the Boards and maps dock) opens Untitled board N, its name ready to type over in the top bar (Enter keeps it, Escape the old one).\n"
+                "## Start from one\n- New's arrow, then From a template (or Board, New board) opens one dialog: Board or Mind map, the name, then templates. From a file there brings in an outline.\n"
+                "- Templates are grouped by purpose, then your own, each with its picture and a larger one beside the list.\n"
+                "- A click chooses; Create, Enter or a double click makes it; the search box narrows the list by name or tag.\n"
+                "## A board's thirty-eight\n- Kanban, Weekly planner, Roadmap, Project brief, OKRs, SWOT analysis, Eisenhower matrix, Pros and cons, Lean canvas and 5 whys.\n"
+                "- Fishbone, Flowchart, Class diagram, Entity relationship diagram, Wireframe page, Meeting notes, Retrospective and Study notes (Cornell).\n"
+                "- Mood board, User journey map, Lecture notes, Revision plan, Essay outline, Timeline, Venn diagram, Brainstorm and Mind map.\n"
+                "- Study timetable, Habit tracker, Goal setting, Project plan, Reading list, Exam readiness and Daily plan.\n"
+                "- Each frame is a tinted panel with its title and a hint inside its top.\n"
+                "- Drag the title to move the frame and what is in it, and double-click it to rename.\n"
+                "## A map's twenty-seven\n- A map's twenty-seven include Lecture notes, Revision plan, Exam preparation, Research project, Brainstorm, Decision and Weekly review.\n"
+                "- Also Project plan, SWOT map, Study topic, Book notes and Meeting, each drawn in its own shape.\n"
+                "- A new map that is still just its root offers the same templates as pictures, Start from a template; the X hides it for that map."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -317,22 +319,21 @@ TAIL_TOPICS.extend(
                 "drop on a line",
             ),
             "body": (
-                "A board's sidebar (the Sidebar button in its top bar, or the rail on its left edge) has "
-                "four tabs: Library, Notes, Layers and Pages; a mind map's has Library, This map (its "
-                "facts, its look, open every fold, lay it out again) and Outline. The Library starts with "
-                "Templates (38 for boards, 27 for maps; see Board and map templates). Pages lists the "
-                "board's frames in presentation order: drag a row or press Alt+Up and Alt+Down to reorder, "
-                "Enter goes to the frame, P presents from it, double-click or F2 renames it, and its ⋯ menu has more. "
-                "Layers starts with named layers: + adds one "
-                "holding the selection; its eye and lock act on all of it. Tinted rows are selected on the board "
-                "(the head counts them; Clear drops them), and a frame lists what it holds under its row. A locked item shows a lock when the pointer "
-                "is on it; right-click it to unlock it. The Library holds "
-                "built-in sets (General shapes, Callouts and notes, Flowchart, UML, Entity relationship, Wireframe, BPMN, C4, Arrows, Frames (a frame, a timeline lane, swimlanes, A4, A3, Letter, 16:9), Cloud and network and Devices and people icons "
-                "and 1,530 icons), five draw.io sets (196 shapes with their own connection points), then Favourites, Recent and your own "
-                "libraries; the search field finds any of them by name or tag. Click a tile or press Enter "
-                "to place it in the middle of the view, drag it and it lands held where you grabbed it, or Shift+Enter to place "
-                "it joined to what is selected; F stars it, and Shift+F10 or a right-click opens its menu "
-                "(rename, tags, duplicate, move, delete). Saving your own is in Saving to the library."
+                "A board's sidebar (the Sidebar button in its top bar, or the rail on its left edge) has four tabs.\n"
+                "## Tabs\n- They are Library, Notes, Layers and Pages.\n"
+                "- A mind map's sidebar has Library, This map (facts, look, open every fold, lay out again) and Outline.\n"
+                "- The Library starts with Templates (38 for boards, 27 for maps; see Board and map templates).\n"
+                "- Pages lists frames in presentation order. Drag a row or press Alt+Up and Alt+Down to reorder.\n"
+                "- Enter goes to the frame, P presents from it, double-click or F2 renames it, and ⋯ has more.\n"
+                "- Layers starts with named layers. + adds one holding the selection, and its eye and lock act on all of it.\n"
+                "- Tinted rows are selected on the board (the head counts them; Clear drops them), and a frame lists what it holds under its row.\n"
+                "- A locked item wears a lock; right-click it to unlock it.\n"
+                "## The Library\n- Built-in sets cover General shapes, Callouts, Flowchart, UML, Entity relationship, Wireframe, BPMN, C4, Arrows, Frames and 1,530 icons.\n"
+                "- Five draw.io sets add 196 shapes with their own connection points.\n"
+                "- Then come Favourites, Recent and your own libraries. Search finds any by name or tag.\n"
+                "- Click a tile or press Enter to place it, drag it where you like, or Shift+Enter to join it to the selection.\n"
+                "- F stars it, and Shift+F10 or right-click opens its menu (rename, tags, duplicate, move, delete).\n"
+                "- Saving your own is in Saving to the library."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -365,20 +366,23 @@ TAIL_TOPICS.extend(
                 "architecture diagram",
             ),
             "body": (
-                "Save your own to the library: select things and press "
-                "Ctrl+Shift+S, or right-click, Save to the library, for a selection, a drawn shape, a style, a sticky "
-                "or text preset, a palette of the selection's colours, or on a mind map a branch; Board, "
-                "Save this board as a template keeps the whole board. New board then offers your templates "
-                "beside the built-in ones. The library's ⋮ makes a new library, imports a library file and "
-                "exports one. A placed item is a copy until you choose Update from the library or Place linked. Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back). In Agent mode the assistant can search the library and place from it, draw "
-                "shapes and frames, and move, edit or delete what is on a board, asking first. "
-                "A PNG export joins the image library only when Also add to the image library is ticked in the "
-                "export dialog, which opens on Whole board when nothing is selected (On screen is one press away); Board, Show hints brings the first-steps card back (an empty board keeps a one-line cue meanwhile). "
-                "For diagrams, the UML set has class, interface, enumeration and package boxes with the six "
-                "relations; Entity relationship has entities, attributes and crow's foot lines; Wireframe has "
-                "a window, button, input, checkbox, dropdown, image, navigation bar and card. "
-                "Insert, Shape picker searches the library at the pointer and Enter places the match there; More, Replace with a library shape "
-                "swaps a selected shape's outline and keeps its words and connectors; dragging a copy arrow to empty space opens the picker there."
+                "Save your own to the board's library.\n"
+                "## Save\n- Select things and press Ctrl+Shift+S, or right-click, Save to the library.\n"
+                "- Save a selection, a shape, a style, a sticky or text preset, a palette of its colours, or on a mind map a branch.\n"
+                "- Board, Save this board as a template keeps the whole board.\n"
+                "- New board then offers your templates beside the built-in ones.\n"
+                "- The library's ⋮ makes a new library, imports a library file and exports one.\n"
+                "- A placed item is a copy until you choose Update from the library or Place linked.\n"
+                "- Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back).\n"
+                "## Agent and export\n- In Agent mode the assistant can search the library and place from it, draw shapes and frames, and move, edit or delete what is on a board, asking first.\n"
+                "- A PNG export joins the image library only when the export dialog's Save to says Image library or Both.\n"
+                "- It opens on Whole board when nothing is selected. Board, Show hints brings the first-steps card back.\n"
+                "## Shape sets\n- For diagrams, UML has class, interface, enumeration and package boxes with the six relations.\n"
+                "- Entity relationship has entities, attributes and crow's foot lines.\n"
+                "- Wireframe has window, button, input, checkbox, dropdown, image, navigation bar and card.\n"
+                "- Insert, Shape picker searches the library at the pointer, and Enter places the match there.\n"
+                "- More, Replace with a library shape swaps a shape's outline, keeping words and connectors.\n"
+                "- Drag a copy arrow to empty space to open the picker there."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -464,24 +468,30 @@ TAIL_TOPICS.extend(
                 "hop over",
             ),
             "body": (
-                "The top bar's Format button, Ctrl+Shift+P or View > Format panel opens "
-                "the Format panel on the right, with three tabs. Style: line colour, width and pattern, "
-                "your own dashes (like 8 4), a line style (sharp, rounded or curved), flow (dashes that move), "
-                "fill (gradient, hatch, dots or zigzag), fill and line opacity (presets 0 to 100), opacity, shadow, box corner radii and padding, a picture's crop and trim, and for a connector its line shape (curved, straight or elbow), "
-                "its line jumps (an arc, a gap or a "
-                "peak over a line under it, of a size you set), a gap to stop short of the shape at each end, its two ends (twenty-one marks, three sizes) "
-                "and where its label sits. Text: font (default, serif, monospace, wide sans, handwritten), size, colour, bold, italic, underline, strikethrough, "
-                "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu (1:1, 4:3, 16:9, A4), "
-                "angle, flip, and the order, align, spacing, group and lock buttons. Each group's ? says what its controls do. With "
-                "several items selected, a value they differ on reads Mixed. Every "
-                "change is one undo step. Reset style (right-click menu or Ctrl+K) restores the defaults. "
-                "Colours are in Fill, border and recent colours. Bends, connection points and imports are in Connector bends and importing."
+                "The top bar's Format button or Ctrl+Shift+P opens the Format panel on the right.\n"
+                "## Panel basics\n- It has the tabs and rows the selection needs, and More at a group's foot holds the rest.\n"
+                "- The ? says what each control on show does.\n"
+                "- With several items selected, a value they differ on reads Mixed.\n"
+                "- Every change is one undo step.\n"
+                "- Drag its head to move or dock it, an edge to resize.\n"
+                "- Reset style (right-click menu or {keys:palette}) restores the defaults.\n"
+                "- Colours are in Fill, border and recent colours. Bends and imports are in Connector bends and importing.\n"
+                "## Style tab\n- Style sets line colour, width, pattern and your own dashes, and line style (sharp, rounded or curved).\n"
+                "- It has flow, fill (gradient, hatch, dots or zigzag), opacity, shadow, corner radii, padding, crop and trim.\n"
+                "- A connector also gets line shape (curved, straight or elbow), line jumps, end gaps and two ends.\n"
+                "- Jumps are an arc, a gap or a peak; ends come in twenty-one marks and three sizes.\n"
+                "## Text and Arrange\n- Text sets font, size, colour, bold, italic, underline, strikethrough, spacing, direction, opacity and alignment.\n"
+                "- A shape's words add background, outline, outside place, own width, wrap and per-side spacing.\n"
+                "- A connector sets where its label sits. Clear text formatting and larger or smaller text are in the command palette.\n"
+                "- Arrange has Position (X, Y), Size (W, H, with ratio lock), Aspect, angle, flip, order, align, spacing, Group and lock.\n"
+                "- X and Y are the top left corner; angle is degrees about the centre; Aspect sets height from width.\n"
+                "- Flip mirrors a picture's pixels, turns a sticky's folded corner, or mirrors a frame's contents."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
         {
             "id": "board-connectors",
-            "keywords": (
+            "keywords": ("draw a link between cards on a board",
                 "elbow",
                 "entity relation line",
                 "isometric line",
@@ -532,20 +542,23 @@ TAIL_TOPICS.extend(
                 "show the length",
             ),
             "body": (
-                "Every connector takes bends: drag the small ring in the middle "
-                "of a run (or double-click the line) to add one, drag a bend to move it, double-click it to "
-                "take it out. A straight line runs through its bends, a curved one curves through "
-                "them, an elbow turns at right angles; Entity relation and Isometric take no bends; changing the line shape keeps them. "
-                "With Select, pointing at a shape, card or text box shows its connection points; drag from one to draw an "
-                "elbow connector to whatever you let go on, or to a free end. "
-                "Arrange, Edit connection points gives a shape points of its own (press the outline to add, a point to remove); Reset connection points undoes it. "
-                "Drag a connector's label by its words to slide "
-                "it along the line; Format sets its size, colour, bold, a chip and a second label. With one shape or text box selected, the four arrows round it "
-                "(or Alt+Shift and an arrow key) copy it that way and join facing sides with an elbow; View, Connection arrows and Connection points hide them; "
-                "a note card's arrows make a new note there instead, joined. With two or more selected, Arrange, Tidy and connect joins them in a line or to the first picked. Measure with a dimension line gives its length. Drag a connector's end square onto a shape to re-point it, or onto another connector's line to hang on it. "
-                "Insert, Diagram, Mermaid, draw.io or board SVG brings in a Mermaid flowchart, state, class or "
-                "sequence diagram, a .drawio file (pages and swimlanes as frames) or an SVG a board "
-                "here exported, as shapes and connectors; Export writes an Outline, a Mermaid flowchart or a .drawio file."
+                "Connectors can bend, join at chosen points, and come in from diagram files.\n"
+                "## Bend a line\n- Every connector takes bends: drag the small ring mid-run, or double-click the line, to add one.\n"
+                "- Drag a bend to move it and double-click it to take it out.\n"
+                "- A straight line runs through its bends, a curved one curves through them, and an elbow turns at right angles.\n"
+                "- Entity relation and Isometric take no bends. Changing the line shape keeps them.\n"
+                "- Drag a connector's label by its words to slide it along the line; Format sets its size, colour, bold, a chip and a second label.\n"
+                "- Drag a connector's end square onto a shape to re-point it, or onto another connector's line to hang on it.\n"
+                "## Connect\n- With Select, pointing at a shape, card or text box shows its connection points.\n"
+                "- Drag from one to draw an elbow connector to what you let go on, or to a free end.\n"
+                "- A selection's More, Edit connection points, gives a shape its own (press the outline to add, a point to remove); Reset connection points undoes it.\n"
+                "- With one shape or text box selected, its four arrows (or Alt+Shift and an arrow key) copy it that way, joined.\n"
+                "- View, Copy arrows and View, Joining dots hide them. A note card's arrows make a new note there instead.\n"
+                "- With two or more selected, Arrange, Connect and measure joins them in a line or to the first picked.\n"
+                "- Measure with a dimension line gives its length.\n"
+                "## Import\n- Insert, Diagram, Mermaid, draw.io or board SVG brings in Mermaid flowchart, state, class or sequence diagrams.\n"
+                "- It also takes .drawio files (pages and swimlanes as frames) and SVG a board here exported.\n"
+                "- Export writes an Outline, a Mermaid flowchart or a .drawio file."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -565,12 +578,13 @@ TAIL_TOPICS.extend(
                 "templates from draw.io",
             ),
             "body": (
-                "Insert, Diagram, Mermaid, draw.io or board SVG also takes a draw.io CSV: its label, style and connect lines "
-                "make shapes and connectors, laid out as its layout line says (a vertical or horizontal tree or flow, else a grid). "
-                "A .drawio file keeps turns, gradients, shadows and pictures inside the file. "
-                "In the Library, the panel menu imports a draw.io library (.xml) and exports a library as one, "
-                "and a template's menu has Place on this board, which puts its shapes in the middle of the view. "
-                "The set Templates from draw.io holds forty, each credited: Template by JGraph, CC BY 4.0."
+                "Insert, Diagram, Mermaid, draw.io or board SVG also takes a draw.io CSV.\n"
+                "## CSV and files\n- Its label, style and connect lines make shapes and connectors, laid out as its layout line says.\n"
+                "- That is a vertical or horizontal tree or flow, else a grid.\n"
+                "- A .drawio file keeps turns, gradients, shadows and pictures inside the file.\n"
+                "## Libraries and templates\n- In the Library, the panel menu imports a draw.io library (.xml) and exports a library as one.\n"
+                "- A template's menu has Place on this board, which puts its shapes in the middle of the view.\n"
+                "- The set Templates from draw.io holds forty, each credited: Template by JGraph, CC BY 4.0."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -622,26 +636,24 @@ TAIL_TOPICS.extend(
                 "mirror a diagram",
             ),
             "body": (
-                "Shift+2 (or View, Zoom to the selection) frames what is selected, "
-                "up to twice its size. Tidy as a tree, in Arrange, Tidy and connect, the selection's More and the right-click "
-                "Arrange, lays the selected shapes out along the connectors between them, top to bottom or "
-                "left to right: a shape no connector points into is a root, siblings keep their order, and "
-                "one Undo takes it back. It is offered once the selection holds a connector. Change the "
-                "shape…, in a closed shape's More, the right-click Arrange and Ctrl+K, turns it into another "
-                "kind (rectangle, ellipse, cloud and the rest) in the same box, keeping "
-                "its text, colours, line and connectors. Link…, in a shape's, text box's or picture's More "
-                "and its right-click menu, links it to one of your notes, a page (frame) of this board or a web page (or an app link "
-                "from Copy app link); a small mark on its top-left corner opens it, and the same Link… changes or removes it. Fit, in the Format "
-                "panel's Text tab for a shape (or Ctrl+K, Shrink the text to fit), shrinks long words "
-                "to fit the shape, never past the size you gave them. "
-                "Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there. "
-                "Shift+Delete clears the labels of the selected shapes and connectors; one Undo puts them back. "
-                "In the find bar (Ctrl+H), Replace changes the current match and moves on; Replace all changes every one. "
-                "Arrange, Loop on the shape draws a connector from a shape back to itself; Format, Loop side moves it. "
-                "Arrange, Space parallel connectors fans the connectors that join the same two shapes so none hides another "
-                "(not one with bends of its own), and Arrange, Layout, flip left to right or top to bottom, "
-                "swaps the selected shapes' places across the middle, with their bends, turning no shape. "
-                "Layout also lays them out as a flow, a radial tree, an org chart, an organic network or a circle, one Undo step."
+                "Tools for zooming, tidying, reshaping and linking shapes on a board.\n"
+                "## Zoom and tidy\n- Shift+2 (or the zoom strip's percentage, Zoom to the selection) frames what is selected, up to twice its size.\n"
+                "- Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there.\n"
+                "- Tidy as a tree (Arrange, Lay out, or a selection's More) follows the selected connectors.\n"
+                "- A shape with no connector into it is a root, and siblings keep their order. One Undo takes it back.\n"
+                "- It is offered once the selection holds a connector.\n"
+                "- Layout also lays them out as a flow, a radial tree, an org chart, an organic network or a circle, one Undo step.\n"
+                "- Arrange, Space parallel connectors fans those joining the same two shapes (not ones with their own bends).\n"
+                "- Arrange, Turn and flip, Flip the layout, swaps the shapes' places, bends and all, turning none.\n"
+                "## Change and link\n- Change the shape… (More, right-click Arrange, {keys:palette}) turns a closed shape into another kind.\n"
+                "- It keeps the text, colours, line and connectors.\n"
+                "- Link… (More or right-click) links a shape, text box or picture to one of your notes, a page or a web page.\n"
+                "- An app link from Copy app link works too. A mark at its bottom left opens it, unless the item is small; Link… changes or removes it.\n- Copy link to this item, in an item's own menu: paste it in a note or on another board. It opens this board at the item.\n"
+                "- Fit, in the Format panel's Text tab (or {keys:palette}, Shrink the text to fit), shrinks long words into a shape.\n"
+                "- It never goes past the size you gave them.\n"
+                "## Labels and loops\n- Shift+Delete clears the labels of the selected shapes and connectors; one Undo puts them back.\n"
+                "- In the find bar (Ctrl+H), Replace changes the current match and moves on; Replace all changes every one.\n"
+                "- Arrange, Loop on the shape draws a connector from a shape back to itself; Format, Loop side moves it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -665,14 +677,19 @@ TAIL_TOPICS.extend(
                 "default styles json",
             ),
             "body": (
-                "Layout, Rack stacks the two or more selected things in one column, each in a slot of whole 24-unit steps "
-                "with a gap between, like a server rack; it needs no connectors, and one Undo takes it back. "
-                "Import reads GraphML (yEd too), Miro API items JSON and PlantUML (class, sequence, activity or named boxes) "
-                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Diagram menu. An EMF cannot be drawn "
-                "here, so it lands as a note with its size and a link to the original, kept as a note's file; open it in Inkscape or LibreOffice and save a PNG or SVG. "
-                "Files over the size cap or with XML entities are refused. Export board configuration saves the default styles, "
-                "grid, paper, palettes and which shape libraries are off as JSON, and Import board configuration applies one "
-                "after a check. It is data only; no plugin code runs. A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
+                "Rack layout, extra import formats and the board configuration.\n"
+                "## Rack and import\n- Layout, Rack stacks two or more selected things in one column, each in a slot of whole 24-unit steps.\n"
+                "- It leaves a gap between, like a server rack, needs no connectors, and one Undo takes it back.\n"
+                "- Import reads GraphML (yEd too), Miro API items JSON and PlantUML into shapes and connectors.\n"
+                "- The Mermaid export has a PlantUML twin in Board, Share and save.\n"
+                "- A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it.\n"
+                "- An EMF cannot be drawn here, so it lands as a note with its size and a link to the original.\n"
+                "- Open it in Inkscape or LibreOffice and save a PNG or SVG.\n"
+                "- Files over the size cap or with XML entities are refused.\n"
+                "## Configuration\n- In the same place, Export board configuration saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
+                "- Import board configuration applies one after a check.\n"
+                "- It is data only; no plugin code runs.\n"
+                "- A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -697,7 +714,18 @@ TAIL_TOPICS.extend(
                 "arrange on a phone",
             ),
             "body": (
-                "Keys on a board that draw.io has too: Ctrl+M edits the data, F2 writes in the shape like Enter, Ctrl+Shift+I selects all shapes, Ctrl+R turns 90 degrees, Ctrl+Shift+U ungroups, Ctrl+Shift+End opens a group and Ctrl+Shift+Home leaves it, Ctrl+Shift+Plus and Ctrl+Shift+Minus change the text size, Ctrl+Alt+X and Ctrl+Alt+Shift+X copy as an image or as SVG, Alt+Shift+F and V copy and paste a size, Alt+Shift+B and E copy and paste the data (properties, tooltip and link), Alt+Shift+R clears a connector's bends, Alt+Shift+L, T and N edit the link, the tooltip and the comment, Alt+Shift+K edits the tags (Ctrl+K stays the command palette), Ctrl+arrows resize by 1 px (Ctrl+Shift: further) and / goes to the Library search; Ctrl+F finds on the board. Ctrl+Shift+A, E, R and Y stay the app's keys, so select none, select all connectors, grow to fit and clear the default style are in the palette; Ctrl+R still reloads the page when nothing is selected. On a phone the Arrange groups (Order, Align, Distribute, Layout, Tidy, Group) are in the top bar's More sheet, each opening as its own level with a back row."
+                "Keys on a board that draw.io also has.\n"
+                "## Edit and select\n- Ctrl+M edits the data, F2 writes in the shape like Enter, Ctrl+Shift+I selects all shapes, Ctrl+R turns 90 degrees.\n"
+                "- Ctrl+Shift+U ungroups, Ctrl+Shift+End opens a group and Ctrl+Shift+Home leaves it.\n"
+                "- Ctrl+Shift+Plus and Minus change the text size.\n"
+                "## Copy and link\n- Ctrl+Alt+X and Ctrl+Alt+Shift+X copy as image or SVG. Alt+Shift+F and V copy and paste a size.\n"
+                "- Alt+Shift+B and E copy and paste data (properties, tooltip and link), and Alt+Shift+R clears bends.\n"
+                "- Alt+Shift+L, T, N and K edit the link, tooltip, comment and tags.\n"
+                "- Ctrl+arrows resize by 1 px (Ctrl+Shift further), / goes to the Library search and Ctrl+F finds.\n"
+                "## Keys kept by the app\n- {keys:askAgent}, E, R and Y stay the app's, so select none and select all connectors are in the command palette.\n"
+                "- So are grow to fit and clear the default style. Ctrl+R still reloads when nothing is selected.\n"
+                "- {keys:palette} stays the command palette.\n"
+                "- On a phone, More in the top bar has every command in groups, each its own level with a back row; type to find one."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -724,17 +752,20 @@ TAIL_TOPICS.extend(
                 "group by theme",
             ),
             "body": (
-                "Voting dots and a timer, for a workshop. Select notes, text boxes, pictures or frames and "
-                "choose Board, Workshop, Add a vote dot: each takes a dot, drawn as a count on its top-right "
-                "corner, and each press adds one (up to 99). Ctrl+K, Take a vote dot off, removes one; "
-                "Clear all vote dots empties the board; one Undo takes back a press. React with a stamp adds "
-                "a thumb, heart, star, tick, question or flame chip under the item (a press on it takes yours "
-                "back), as on a mind map topic. Group by theme… sorts the selected stickies into named themes and shows "
-                "each sticky with the notes in your notebook that back it; tick the themes to keep, rename them if "
-                "you like, and each becomes a frame holding its stickies, in one Undo step. With no model running "
-                "the stickies are grouped by the words they share. Workshop timer… opens "
-                "1, 3, 5, 10, 15 or 30 minutes: a clock under the board's top bar counts down and says "
-                "when time is up; its X stops it. The timer is for this window only and is not saved."
+                "Voting dots and a timer for a workshop.\n"
+                "## Vote and react\n- Select notes, text boxes, pictures or frames and choose Board, Workshop, Add a vote dot.\n"
+                "- Each press adds one dot (up to 99), counted on the top-right corner.\n"
+                "- {keys:palette}, Take a vote dot off, removes one; Clear all vote dots empties the board; one Undo takes back a press.\n"
+                "- React with a stamp adds a thumb, heart, star, tick, question or flame chip under the item.\n"
+                "- A press on it takes yours back, as on a mind map topic.\n"
+                "## Group and ask\n- Group by theme… sorts selected stickies into named themes, showing the notes that back each.\n"
+                "- Tick themes to keep and rename them; each becomes a frame holding its stickies, in one Undo step.\n"
+                "- With no model running the stickies are grouped by the words they share.\n"
+                "- With the chat drafts a question for you to send: Summarise this frame or Explain this link.\n"
+                "- Stickies to a mind map opens the themes as a new map.\n"
+                "## Timer\n- Workshop timer… opens 1, 3, 5, 10, 15 or 30 minutes.\n"
+                "- A clock under the top bar counts down and says when time is up; its X stops it.\n"
+                "- The timer is for this window only and is not saved."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -755,22 +786,18 @@ TAIL_TOPICS.extend(
                 "paste a list onto a map",
             ),
             "body": (
-                "Text from another app goes in at once: a web address as a link box, "
-                "one line as a text box, a few lines as a sticky each, and rows copied from a spreadsheet as a "
-                "table. A Paste options chip then appears under what was made; press Ctrl, then a letter, or "
-                "open it: Stickies (S), One text box (T), Bullet list in a shape (B), Mind map branch (M, "
-                "indentation is depth, joined by connectors), Table (A, from tabs or CSV) or Plain text (P). "
-                "A choice replaces the paste and is one Undo step; Esc, typing or a click closes the chip. "
-                "Paste special, in the Edit menu and Ctrl+K, pastes on purpose in one of those forms, and "
-                "Paste into the selected shape's text writes the clipboard into the shape or connector. "
-                "Paste without comments (Ctrl+Alt+Shift+V, or right-click the canvas) drops copied comment threads; Paste keeps them. "
-                "A pasted picture keeps its own size, shrunk only to fit the view, and a picture copied as "
-                "markup or an inline image pastes too; one over 50 MB is refused at once, and a picture "
-                "that is only a web address is not fetched, because the notebook works offline (save it "
-                "and paste the file). On a mind map, lines pasted "
-                "with a topic selected become its child branches, indentation as depth, and the chip offers "
-                "the lines as one topic instead. If the browser will not let the app read the clipboard, "
-                "Paste special applies to your next Ctrl+V."
+                "Text from another app goes in at once: an address as a link box, one line as a text box. A few lines become a sticky each, and spreadsheet rows become a table.\n"
+                "## The chip\n- A Paste options chip appears under what was made. Press Ctrl, then a letter, or open it.\n"
+                "- Stickies (S), One text box (T), Bullet list in a shape (B), Table (A, from tabs or CSV) or Plain text (P).\n"
+                "- Mind map branch (M) reads indentation as depth, joined by connectors.\n"
+                "- A choice replaces the paste and is one Undo step; Esc, typing or a click closes the chip.\n"
+                "## Paste special and limits\n- Paste special, in the Edit menu and {keys:palette}, pastes on purpose in one of those forms.\n"
+                "- Paste into the selected shape's text writes the clipboard into the shape or connector.\n"
+                "- Paste without comments (Ctrl+Alt+Shift+V, or right-click the canvas) drops copied comment threads; Paste keeps them.\n"
+                "- A pasted picture keeps its size, shrunk only to fit the view. Markup and inline images paste too.\n"
+                "- Over 50 MB is refused. A web address alone is not fetched, as the notebook works offline; save and paste the file.\n"
+                "- On a mind map, lines pasted with a topic selected become its child branches, indentation as depth, and the chip offers the lines as one topic instead.\n"
+                "- If the browser will not let the app read the clipboard, Paste special applies to your next Ctrl+V."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -785,12 +812,12 @@ TAIL_TOPICS.extend(
                 "print out a pdf",
             ),
             "body": (
-                "Drop a PDF on a board, paste it, or choose it with the Image button on the tool rail, and the "
-                "board asks once. Place as pages puts each page on the board as its own picture, side by side "
-                "(the first 20 pages of a longer file), as one Undo step. Attach as one object puts the first "
-                "page on the board as one picture; double-click it to open the whole file. Either way the "
-                "pictures resize and move like any other. Escape places nothing. Without the Read scanned PDFs "
-                "extra (Settings, Packages) the file becomes a card with its name that still opens."
+                "Drop a PDF on a board, paste it, or choose it with the Image button on the tool rail, and the board asks once.\n"
+                "## Choose how\n- Place as pages puts each page on the board as its own picture, side by side (the first 20 pages of a longer file), as one Undo step.\n"
+                "- Attach as one object puts the first page on the board as one picture; double-click it to open the whole file.\n"
+                "- Either way the pictures resize and move like any other.\n"
+                "## If it cannot\n- Escape places nothing.\n"
+                "- Without the Read scanned PDFs extra (Settings, Packages) the file becomes a card with its name that still opens."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -805,10 +832,11 @@ TAIL_TOPICS.extend(
                 "board edits my notes",
             ),
             "body": (
-                "Right-click a frame and choose Bind to a property, then name the property (status, owner, phase). "
-                "A note card dropped in that frame gets the frame's title as that property's value on its note. "
-                "When a note's value changes elsewhere, its card moves to the matching frame the next time the "
-                "board opens. Right-click again to unbind. One property per frame; loose cards are never moved."
+                "Right-click a frame and choose Bind to a property, then name the property (status, owner, phase).\n"
+                "- A note card dropped in that frame gets the frame's title as that property's value on its note.\n"
+                "- When a note's value changes elsewhere, its card moves to the matching frame the next time the board opens.\n"
+                "- Right-click again to unbind.\n"
+                "- One property per frame; loose cards are never moved."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -822,15 +850,15 @@ TAIL_TOPICS.extend(
                 "untitled board",
             ),
             "body": (
-                "In the Library, a board or map card's ... menu has Suggest a name. The model writes one from "
-                "what is on the board when it runs; without one, the board's own words are cut to a name, a "
-                "map's centre topic first. It renames at once, and Undo puts the old name back."
+                "In the Library, a board or map card's ... menu has Suggest a name.\n"
+                "- The model writes one from what is on the board when it runs; without one, the board's own words are cut to a name, a map's centre topic first.\n"
+                "- It renames at once, and Undo puts the old name back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
         {
             "id": "mind-map-controls",
-            "keywords": (
+            "keywords": ("draw a cross-link on a mind map",
                 "cross-link",
                 "cross link",
                 "outdent",
@@ -890,29 +918,25 @@ TAIL_TOPICS.extend(
                 "alphabetical branches",
             ),
             "body": (
-                "A map is built by keyboard: with a topic selected, Tab adds a child, Enter adds a "
-                "topic right after it and Shift+Enter right before it (what you "
-                "type next is the new topic's words), Ctrl+D copies it as the next sibling, Ctrl+Shift and the arrows move it among its "
-                "siblings, Shift+Tab outdents it, Ctrl+Enter gives it a new parent, M (Move under…) re-parents it, "
-                "the arrow keys walk the tree, F2 or double-click renames (while typing, Enter or Esc keeps the name, Shift+Enter breaks the line, "
-                "Tab a child, Alt+Enter the next, / and [[ add "
-                "links), Delete removes the topic and everything under it, C folds or unfolds its branch (or click the "
-                "chevron), Alt+1 to Alt+9 show that many levels "
-                "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, Shift+C draws a cross-link to another topic, F shows "
-                "only this branch and its neighbours (F again: all), Shift+F10 "
-                "opens every action. Ctrl+Z undoes (100 steps, kept across a reload), Ctrl+Shift+Z redoes. "
-                "Right-click a topic for the ring: Add child, Add beside, Fold, "
-                "Delete, Move under, Cross-link and More; hold Alt on the ring to remove "
-                "instead of add. Dragging a topic onto another moves its whole "
-                "branch; double-click a line to label it. A selected topic has "
-                "its bar above it: the colour, the text size (minus and plus "
-                "round the size it reads, S to XL), and Text, Shape and Branch line, each a panel of rows: a preview of each look, and a "
-                "reset arrow back to following the map. Drag the square on its bottom right corner to resize it; "
-                "hold Shift as you drag to scale its text with it. Pick several "
-                "topics (drag round them, or Shift-click) and the bar and the right-click menu act on all of them: colour, bold, tasks, "
-                "fold, and a summary when they share a parent. A topic's menu "
-                "has Summarise this branch: a few sentences about everything "
-                "under it go into the topic's note, yours to change or keep. Ctrl+K finds Sort branches."
+                "Build a map by keyboard with a topic selected.\n"
+                "## Add and move\n- Tab adds a child, Enter adds a topic right after it and Shift+Enter right before it. Typing names it.\n"
+                "- Ctrl+D copies it as the next sibling. Ctrl+Shift and arrows move it among siblings; Shift+Tab outdents.\n"
+                "- Ctrl+Enter gives it a new parent, M (Move under…) re-parents it, and the arrow keys walk the tree.\n"
+                "- Delete removes the topic and everything under it.\n"
+                "## Rename and view\n- F2 or double-click renames; while typing, Enter or Esc keeps the name, Shift+Enter breaks the line.\n"
+                "- While typing, Tab adds a child, Alt+Enter the next, and / and [[ add links.\n"
+                "- C folds or unfolds a branch. Alt+1 to Alt+9 show that many levels, and Alt+= and Alt+- show one more or one less level.\n"
+                "- F shows only this branch and its neighbours (again: all), and Shift+F10 opens every action.\n"
+                "- A cross-link comes from the topic's menu, and a letter names it.\n"
+                "- {keys:undo} undoes (100 steps, kept across a reload), {keys:redo} redoes.\n"
+                "## Menu, ring, bar and size\n- Right-click a topic for its menu. On touch, hold it for the ring: Add child, Add beside, Fold, Delete, Move under, Cross-link and More.\n"
+                "- Hold Alt on the ring to remove instead of add.\n"
+                "- Double-click a line to label it.\n"
+                "- A selected topic's bar has colour, text size (S to XL), Text, Shape and Branch line, each with previews and a reset.\n"
+                "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
+                "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
+                "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"
+                "- {keys:palette} finds Sort branches."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -971,27 +995,22 @@ TAIL_TOPICS.extend(
                 "proposed map",
             ),
             "body": (
-                "The layout picker: tree, radial, logic chart, "
-                "timeline, fishbone, tree table or free; Tidy lays every unpinned topic out again. "
-                "View sets Colour by (branch, category, age, note); View, Present branches shows it branch by branch; "
-                "View, Branches and reports opens every folded branch (Alt+1: fold every branch). A topic's menu, "
-                "Content, Markers sets a priority (1 to 5), progress, a "
-                "flag, a start day, a due day (and time) and up to six icons; its Gantt chart draws "
-                "a bar from start to due for each topic with both; "
-                "a topic's menu, Audio note attaches a recording, its mic mark plays it; its Filter by marker dims every topic "
-                "without the markers or labels you press, and Dim all but the selected branch there "
-                "dims all outside that branch and its path to "
-                "the centre, following the selection. The sidebar's Outline tab (View, "
-                "Outline) lists the map as an indented outline with each topic's markers: F2 renames, "
-                "Shift+Enter adds a topic, Tab and Shift+Tab move it in and out a level. "
-                "A topic's menu makes it a task: press its box to tick it, and every topic above "
-                "counts the done ones (1/2); Markdown exports write tasks as - [ "
-                "] and - [x]. Its Number the branches numbers every topic by "
-                "its place (1, 1.1, 1.2), and the Markdown and OPML exports keep "
-                "the numbers. A topic's menu adds a note behind it: its mark "
-                "opens it; on a topic that is one of your notes, Edit the note's text… changes the note itself. "
-                "Comment… starts a thread, counted on its corner; its Branch group draws a boundary "
-                "round the branch or summarises topics side by side. Templates, import and export: see Mind map import and export."
+                "Layouts, markers, tasks and notes on a mind map.\n"
+                "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays unpinned topics out again.\n"
+                "- View sets Colour by (branch, category, age, note). Present goes branch by branch; its arrow builds up or studies.\n"
+                "- View, Branches and reports opens every folded branch (Alt+1: fold every branch).\n"
+                "- The sidebar's Outline tab (the list at the board's left) lists the map with each topic's markers.\n"
+                "- F2 renames, Shift+Enter adds a topic, and Tab and Shift+Tab move it in and out a level.\n"
+                "## Markers and tasks\n- A topic's menu, Content, Markers sets priority (1 to 5), progress, a flag, start and due days and up to six icons.\n"
+                "- Its Gantt chart draws a bar per topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
+                "- Filter by marker dims topics without the chosen markers, and Dim all but the selected branch keeps its path.\n"
+                "- A topic's menu makes it a task. Tick its box, and every topic above counts the done ones (1/2).\n"
+                "- Markdown exports write tasks as checkboxes: [ ] and [x].\n"
+                "- Its Number the branches numbers every topic by its place (1, 1.1, 1.2), and the Markdown and OPML exports keep the numbers.\n"
+                "## Notes and comments\n- A topic's menu adds a note behind it: its mark opens it; on a topic that is one of your notes, Edit the note's text… changes the note itself.\n"
+                "- Comment… starts a thread, counted on its corner. The Branch group draws a boundary or summarises topics.\n"
+                "- Templates, import and export: see Mind map import and export.\n"
+                "- A selected topic shows + (add a child), a bookmark (add a child pointing at a note, document, file or link) and a chevron."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1021,26 +1040,20 @@ TAIL_TOPICS.extend(
                 "export a branch",
             ),
             "body": (
-                "A topic's menu also has Put a picture from a link, Copy this topic's shape with Paste the copied shape here, "
-                "Add a template branch, Add a second central topic (joined by a link with words) and Save this branch as Markdown; "
-                "the palette starts a five minute brainstorm timer. Start from a "
-                "template, import an OPML, FreeMind, XMind, Markdown or text outline "
-                "(it opens as a tree), paste an indented list onto a topic to add it as that topic's branch, use "
-                "Topics from a recording for one topic per transcript line, let the "
-                "local AI propose a map from notes you pick, or on a topic choose "
-                "Add, Branches from my notes… for up to five children found in your "
-                "notes, each saying which note it came from; on a topic that is "
-                "one of your notes, Add, Expand from my notes… offers that note's "
-                "own headings and the notes it links to (no model needed); "
-                "the suggestions appear faded under the topic: Tab takes one, Enter adds "
-                "the taken ones, Escape drops them, and Ctrl+Z takes them back; export it as "
-                "OPML, FreeMind, XMind, Markdown or text as well as a picture, or write it as "
-                "a document (the board menu's Write as a document: branches become headings, deeper topics lists, notes paragraphs); a "
-                "document's menu, Map the headings, goes the other way. One "
-                "branch alone: a topic's Branch menu, Copy this branch as an "
-                "outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it). With a "
-                "map open, the command palette (Ctrl+K) lists the map's commands: "
-                "add, rename, fold, focus, tidy, layout, look, numbering, present and export."
+                "Bring a map in from a file or your notes, and take it out again.\n"
+                "## Topic menu extras\n- A topic's menu has Put a picture from a link, Copy this topic's shape with Paste the copied shape here.\n"
+                "- Its Add menu has a template branch and a second central topic; its Export menu saves a branch as Markdown.\n"
+                "- The palette starts a five minute brainstorm timer.\n"
+                "## Import\n- Start from a template, or import OPML, FreeMind, XMind, Markdown, Mermaid or a text outline (it opens as a tree).\n"
+                "- Paste an indented list onto a topic to add it as that topic's branch.\n"
+                "- Topics from a recording for one topic per transcript line, or let local AI propose a map from notes you pick.\n"
+                "- Add, Branches from my notes… finds up to five children, each saying which note it came from.\n"
+                "- On a topic that is one of your notes, Add, Expand from my notes… offers its headings and linked notes (no model needed).\n"
+                "- Suggestions appear faded: Tab takes one, Enter adds the taken ones, Escape drops them, and {keys:undo} takes them back.\n"
+                "## Export\n- Export as OPML, FreeMind, XMind, Markdown, Mermaid, text or a picture.\n"
+                "- Or write it as a document with the Board menu's Write map as a document: branches become headings.\n"
+                "- One branch alone: a topic's Export menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
+                "- With a map open, the command palette ({keys:palette}) lists the map's commands: add, rename, fold, focus, tidy, layout, look, numbering, present and export."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1070,31 +1083,26 @@ TAIL_TOPICS.extend(
                 "find in every document",
             ),
             "body": (
-                "Ctrl+Shift+D starts a document; while one is open, Ctrl+K lists every document "
-                "command (on selected text it makes a link) and ? shows the ones with keys. Ctrl+S saves, Ctrl+B "
-                "bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike "
-                "through, Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 headings, Ctrl+Shift+8, "
-                "Ctrl+Shift+7 and Ctrl+Shift+9 a bulleted, numbered and task list, "
-                "Ctrl+; Ctrl+Shift+; Ctrl+' Alt+= and Ctrl+Shift+' open the emoji, "
-                "icon, symbol, equation and calculator, Tab and Shift+Tab "
-                "indent and outdent, Ctrl+/ comments the selection (Enter ends the remark), Alt+Up / "
-                "Alt+Down moves the block at the caret, and typing / opens "
-                "the blocks menu (Citation picks a note or an address). Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces (F3 next, "
-                "Shift+Enter previous), Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every "
-                "document. Views: Edit, where Live renders as you write, Source "
-                "is the markdown and Split puts a preview beside it, or Read. The "
-                "sidebar's Outline lists the headings, and they fold. Back to top shows after a screen. Focus mode (the corners button on "
-                "the dock, the ⋯ menu on a phone, or F11) hides all but the page, with a "
-                "bar for the title, save state, a Sidebar button and Exit. The formatting toolbar hides: the Formatting "
-                "button in the document's bar, Ctrl+Shift+X or the bar's More "
-                "menu, Show formatting toolbar, brings it back. In a Live table "
-                "the arrows keep the column, Enter goes down, Ctrl+Enter leaves "
-                "the table, and pasted sheet rows fill cells. Right-click a "
-                "cell for the table's menu (move, sort, filter, sum, select); the grips on its "
-                "edges select, drag and add rows and columns. "
-                "Pasting from the web or Word keeps headings, bold, italics, "
-                "lists and links; Ctrl+Shift+V pastes plain text. With nothing "
-                "selected, Ctrl+C and Ctrl+X copy and cut the whole line, and pasting that line puts it above the one you are on."
+                "Keys and controls for writing in a document.\n"
+                "## Start and find commands\n- {keys:newDocument} starts a document. In one, ? shows the commands that have keys.\n"
+                "- {keys:palette} lists every document command. On selected text it links to anything you keep, or an address.\n"
+                "## Format and structure\n- {keys:save} saves. Ctrl+B is bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike through.\n"
+                "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, Ctrl+Shift+7 and Ctrl+Shift+9 make bulleted, numbered and task lists.\n"
+                "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
+                "- Tab and Shift+Tab indent and outdent, and Esc then Tab leaves the editor. Alt+Up and Alt+Down move the block.\n"
+                "- Ctrl+/ comments the selection (Enter ends the remark). Ctrl+Alt+E adds a footnote.\n"
+                "- Typing / opens the blocks menu. Citation picks a note or address.\n"
+                "## Find and move around\n- Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces. F3 or Ctrl+G next, Shift+Enter previous.\n"
+                "- Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every document.\n"
+                "- The sidebar's Outline lists the headings, and they fold.\n"
+                "## Views and focus\n- In Edit, Live renders, Source is markdown, Split adds a preview, Plain is text. Or Read.\n"
+                "- Focus mode (F11, the corners button, or the ⋯ menu on a phone) hides all but the page.\n"
+                "- Its bar has the title, save state, Sidebar and Exit.\n"
+                "- The Formatting button, Ctrl+Shift+X or More menu, Show formatting toolbar, shows or hides the toolbar.\n"
+                "## Tables, copy and paste\n- In a Live table the arrows keep the column, Enter goes down, Ctrl+Enter leaves the table, and pasted sheet rows fill cells.\n"
+                "- Right-click a cell for the table's menu (move, sort, filter, sum, select); the grips on its edges select, drag and add rows and columns.\n"
+                "- Pasting from the web or Word keeps headings, bold, italics, lists and links; Ctrl+Shift+V pastes plain text.\n"
+                "- With nothing selected, Ctrl+C and Ctrl+X copy and cut the whole line, and pasting that line puts it above the one you are on."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1112,12 +1120,13 @@ TAIL_TOPICS.extend(
                 "tag completion",
             ),
             "body": (
-                "List styles (Library, Documents). The arrow beside the List and Numbered "
-                "buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i. "
-                "The marker is kept in the text, so every view and the export read it, and Enter at the end of an a., i. or dash item starts the next one. "
-                "A bullet pasted from elsewhere becomes a list item. In a markdown "
-                "document, typing # and a letter offers the tags you have used, and "
-                "in Read a #tag is a chip: press it to find the documents that have it."
+                "The arrow beside the List and Numbered buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i.\n"
+                "## Lists\n- The marker is kept in the text, so every view and the export read it.\n"
+                "- Enter at the end of an a., i. or dash item starts the next one.\n"
+                "- Tab on a numbered item nests it (1., a., i.).\n"
+                "- A bullet pasted from elsewhere becomes a list item.\n"
+                "## Tags\n- In a markdown document, typing # and a letter offers the tags you have used.\n"
+                "- In Read a #tag is a chip: press it to find the documents that have it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1129,17 +1138,25 @@ TAIL_TOPICS.extend(
                 "replace all documents",
                 "replace in all documents",
                 "find and replace everywhere",
-                "bulk replace",
+                "bulk replace", "go to heading",
             ),
             "body": (
-                "Replace in every document (the document's ⋯ menu or Ctrl+K). "
-                "Type what to find, and the list shows every document that has "
-                "it, with the first match in its line. Untick a document to leave it out. When more than one document would change, the "
-                "first press of Replace all asks and the second does it; the "
-                "toast's Undo takes every document back at once. A pattern that "
-                "does not read says so before anything runs. The find panel "
-                "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options."
+                "Replace in every document (the document's ⋯ menu or {keys:palette}) changes a word across all your documents.\n"
+                "## Across documents\n- Type what to find, and the list shows every document that has it, with the first match in its line.\n"
+                "- Untick a document to leave it out.\n"
+                "- When more than one document would change, the first press of Replace all asks and the second does it.\n"
+                "- The toast's Undo takes every document back at once.\n"
+                "- A pattern that does not read says so before anything runs.\n"
+                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
+                "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
+                "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
+                "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
+                "- Replace all is one undo step, and Esc closes the panel.\n"
+                "## Find options\n- The panel's ... menu turns Match case, Whole word and Regular expression on and off.\n"
+                "- While Replace is open, the same menu has Keep case (found Cat or CAT is written as Dog or DOG).\n"
+                "- In selection, in that menu, makes Replace and Replace all touch only the text selected when you pressed it.\n"
+                "- Find in all documents and Replace in all documents are there too, and open these with your words and options.\n"
+                "## Headings\n- Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1157,14 +1174,19 @@ TAIL_TOPICS.extend(
                 "australian spelling",
             ),
             "body": (
-                "Spelling gets a second opinion on this computer. A word is not "
-                "flagged when an Australian or British dictionary knows it, or "
-                "when your own notes use it twice or more (a private note never "
-                "counts). A suggestion that would change more than a third of a "
-                "short word is not offered, and the rest come with the commonest "
-                'word first. "Add to dictionary" sits beside "Ignore this one" in '
-                "a note box and in a document, and keeps the word in your notebook. The spelling preference (Settings, General, Writing; "
-                "or the document dictionary dialog) starts as this computer's language."
+                "Spelling gets a second opinion on this computer.\n"
+                "## What gets flagged\n- A word is not flagged when an Australian or British dictionary knows it.\n"
+                "- Nor is a word your own notes use twice or more. A private note never counts.\n"
+                "- A suggestion that would change more than a third of a short word is not offered. The rest come commonest word first.\n"
+                "- Settings, General, Writing and the dictionary dialog can turn off whole groups of grammar suggestions, under Kinds of suggestion.\n"
+                "- Those groups are style and readability, punctuation, capital letters and word choice. Spelling and repeated words stay on.\n"
+                "## Your dictionary\n- \"Add to dictionary\" sits beside \"Ignore this one\" in a note box and in a document, and keeps the word in your notebook.\n"
+                "- Added words are stored with your notebook, so they survive a cleared cache and match in every window and tab.\n"
+                "- Import takes a .txt file with one word per line and adds to the list. It never removes a word.\n"
+                "- The spelling preference (Settings, General, Writing; or the document dictionary dialog) starts as this computer's language.\n"
+                "- Until you choose, the spelling follows this computer's language.\n"
+                "- Autocorrect in a document is set per document, in the editor's ⋯ menu.\n"
+                "- In notes, chat and titles, autocorrect is one switch in Settings, General, Writing."
             ),
             "badge": {"label": "Documents", "tab": "documents"},
         },
@@ -1181,19 +1203,17 @@ TAIL_TOPICS.extend(
                 "like obsidian",
             ),
             "body": (
-                "In a document's Live view (and a note's edit box), a formatted "
-                "phrase (bold, italic, code, strike through, a highlight, a colour, superscript, subscript, underline, a link, "
-                "a wiki link, an equation) shows its markdown only while the caret "
-                "is in it or next to it, and the rest of the line stays rendered. "
-                "Every caret and selection counts. A heading, list or quote shows "
-                "its mark while the caret is on its line, and a code block while "
-                "the caret is in it. Source view shows all of it. A fenced block that "
-                "names a language (python, js, html, css, sql and more) is coloured "
-                "as that language while you edit it, indents and closes brackets as it does, and suggests its words; typing a name "
-                "after the opening fence lists the languages. The block's corner "
-                "shows its title (title=\"fit.py\" on the fence) or language; press it "
-                "to pick another language. Ctrl+click (Command on a Mac) opens a link, "
-                "and holding the key thickens its underline. Hover or tap a code block for Copy, which copies the code without the fences."
+                "In a document's Live view (and a note's edit box), markdown shows only where you are working.\n"
+                "## When marks show\n- A formatted phrase shows its markdown only while the caret is in it or next to it. The rest of the line stays rendered.\n"
+                "- That covers bold, italic, code, strike through, highlight, colour, superscript, subscript, underline, links, wiki links and equations.\n"
+                "- Every caret and selection counts.\n"
+                "- A heading, list or quote shows its mark while the caret is on its line, and a code block while the caret is in it.\n"
+                "- Source view shows all of it.\n"
+                "## Code and links\n- A fenced block that names a language (python, js, html, css, sql and more) is coloured as that language.\n"
+                "- It indents, closes brackets and suggests words as that language does. Typing a name after the opening fence lists the languages.\n"
+                "- The block's corner shows its title (title=\"fit.py\" on the fence) or language; press it to pick another language.\n"
+                "- Ctrl+click (Command on a Mac) opens a link, and holding the key thickens its underline.\n"
+                "- Hover or tap a code block for Copy, which copies the code without the fences."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1214,20 +1234,16 @@ TAIL_TOPICS.extend(
                 "text only",
             ),
             "body": (
-                "After a paste that changed form (a web page or Word copy turned to Markdown, several lines, a "
-                "spreadsheet's rows, a web address) a Paste options chip appears at "
-                "the caret. Press Ctrl, then a letter or the arrows and Enter: Keep "
-                "formatting, Text only, Match surrounding, or read the same text as "
-                "a table, checklist, quote or code block. One Ctrl+Z undoes the "
-                "choice; Esc or typing closes the chip. Paste special, in the "
-                "document menu and the palette (F1), pastes on purpose as plain "
-                "text, Markdown source, matching the surrounding text, a code block (language guessed), a "
-                "quote, a table from a spreadsheet or CSV, a link or a checklist. "
-                "A web address pasted over selected words makes a link. If the "
-                "browser will not let the app read the clipboard, Paste special "
-                "applies to your next Ctrl+V. Right-click in the text for the same "
-                "choices under Paste as, beside Cut, Copy, Paste, Turn into and Select all (hold "
-                "on a phone); Shift+right-click opens the browser's own menu, with its spelling suggestions."
+                "A Paste options chip appears at the caret after a paste that changed form.\n"
+                "## The chip\n- That means a web page or Word copy turned to Markdown, several lines, a spreadsheet's rows or a web address.\n"
+                "- Press Ctrl, then a letter or the arrows and Enter: Keep formatting, Text only, Match surrounding, or read the same text as a table, checklist, quote or code block.\n"
+                "- One Ctrl+Z undoes the choice; Esc or typing closes the chip.\n"
+                "## Paste special\n- Paste special, in the document menu and the palette (F1), pastes on purpose as plain text or Markdown source.\n"
+                "- It can also match the surrounding text, or make a code block (language guessed), quote, table, link or checklist.\n"
+                "- A web address pasted over selected words makes a link.\n"
+                "- If the browser will not let the app read the clipboard, Paste special applies to your next Ctrl+V.\n"
+                "- Right-click in the text for the same choices under Paste as, beside Cut, Copy, Paste, Turn into and Select all (hold on a phone).\n"
+                "- Shift+right-click opens the browser's own menu, with its spelling suggestions."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1247,18 +1263,16 @@ TAIL_TOPICS.extend(
                 "who wrote a comment",
             ),
             "body": (
-                "Select words and choose Style, Comment: they are highlighted and a remark follows them, kept in the text "
-                "as ==words== %%the remark%%, so it opens anywhere else the same. "
-                "The sidebar's Outline lists every remark with the words it is "
-                "about, who wrote it (your name from Settings, Profile) and when. "
-                "Reply on a row adds a line under it; Enter posts, Esc cancels. "
-                "A reply has a pencil to reword it and a bin to delete it (Undo "
-                "brings it back); the paperclip in a reply attaches a bookmark, note, document or board. A resolved remark can still be replied to. "
-                "Resolve takes the remark out of the text and keeps the thread: "
-                "Show resolved lists it, and Reopen puts the remark back on its "
-                "words (Ctrl+Z right after a resolve does the same). Replies and "
-                "bylines are saved with the document but are not in the text, so a "
-                "download shows each remark as a footnote and nothing more."
+                "Select words and choose Style, Comment, and type the remark: the words are highlighted and it follows them.\n"
+                "## Comment and reply\n- The remark is kept in the text as ==words== %%the remark%%, so it opens anywhere else the same.\n"
+                "- The sidebar's Outline lists every remark with its words, who wrote it (your name from Settings, Profile) and when.\n"
+                "- Reply on a row adds a line under it; Enter posts, Esc cancels.\n"
+                "- A reply has a pencil to reword it and a bin to delete it (Undo brings it back).\n"
+                "- The paperclip in a reply attaches a bookmark, note, document or board.\n"
+                "## Resolve\n- A resolved remark can still be replied to.\n"
+                "- Resolve takes the remark out of the text and keeps the thread. Show resolved lists it.\n"
+                "- Reopen puts the remark back on its words, and so does Ctrl+Z right after a resolve.\n"
+                "- Replies and bylines are saved with the document but not in the text, so a download shows each remark as a footnote only."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1276,15 +1290,14 @@ TAIL_TOPICS.extend(
                 "make this a to-do",
             ),
             "body": (
-                "Turn into changes the block at the caret, or every line you have "
-                "selected, to a paragraph, heading 1 to 3, bulleted, numbered or "
-                "to-do list, quote, callout or code block, taking the old marker "
-                "off first. Select text and press the swap button on a document's selection "
-                "bar or a note's formatting bar, press Turn into on a phone's formatting bar, or choose Turn "
-                "into in the palette (Ctrl+K). One Ctrl+Z puts the block back. A "
-                "caret inside a code block is left alone. The / menu's Edit group tightens or "
-                "summarises the selected words and continues a list, with no model; "
-                "Ctrl+Z puts the original back."
+                "Turn into changes the block at the caret, or every line you have selected.\n"
+                "## Change a block\n- It makes a paragraph, heading 1 to 3, bulleted, numbered or to-do list, quote, callout or code block.\n"
+                "- The old marker comes off first.\n"
+                "- Select text and press Turn into, first on a document's selection bar and a button on a note's formatting bar.\n"
+                "- Or press Turn into on a phone's formatting bar, or choose it in the palette ({keys:palette}).\n"
+                "## Undo and limits\n- One Ctrl+Z puts the block back.\n"
+                "- A caret inside a code block is left alone.\n"
+                "- The / menu's Edit group tightens or summarises the selected words and continues a list, with no model; Ctrl+Z puts the original back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1300,12 +1313,10 @@ TAIL_TOPICS.extend(
                 "send text to a note",
             ),
             "body": (
-                "Select text in a document or a code file and choose New note from "
-                "selection to start a note from it, or Add to note to pick an "
-                "existing note and append it. Both are on the selection bar (the "
-                "note button) and in the right-click menu. The text lands as a "
-                "quote, or as a code block in a code file, with a From [[Title]] "
-                "line under it that links back to the document. Undo on the notice, or Ctrl+Z, takes it back."
+                "Select text in a document or a code file and choose New note from selection, or Add to note to append it to an existing note.\n"
+                "- Both are on the selection bar (the note button, beside Comment) and in the right-click menu.\n"
+                "- The text lands as a quote, or as a code block in a code file, with a From [[Title]] line under it that links back to the document.\n"
+                "- Undo on the notice, or {keys:undo}, takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1322,17 +1333,15 @@ TAIL_TOPICS.extend(
                 "replace words in a document from chat",
             ),
             "body": (
-                "When Atlas wants to change the document you have open, the change is "
-                "marked in the editor as well as on its card in the chat: the lines it "
-                "would remove struck through, the lines it would add underlined under "
-                "them, with Accept and Reject on each change and Accept all and Reject "
-                "all in the bar over the page. The editor waits while you decide. The "
-                "last decision saves the changes you accepted, as Allow on the card "
-                "does; rejecting every change declines it and nothing is saved. Undo "
-                "puts the text back. Without a model, Chat edits a document too: say "
-                "\"add Check the tide tables to the Harbor report document\" or "
-                "\"replace 400 euros with 450 euros in the Harbor report document\" and a "
-                "card waits for Confirm."
+                "When Atlas wants to change the document you have open, the change is marked in the editor and on its card in the chat.\n"
+                "## Decide\n- Lines it would remove are struck through, and lines it would add are underlined under them.\n"
+                "- Each change has Accept and Reject, and the bar over the page has Accept all and Reject all.\n"
+                "- The editor waits while you decide.\n"
+                "- The last decision saves the changes you accepted, as Allow on the card does. Rejecting all saves nothing.\n"
+                "- Undo puts the text back.\n"
+                "## Without a model\n- Chat edits a document too: say \"add Check the tide tables to the Harbor report document\".\n"
+                "- Or \"replace 400 euros with 450 euros in the Harbor report document\".\n"
+                "- Or \"rename the document Trip plan to Rome trip\". A card then waits for Confirm."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1364,32 +1373,24 @@ TAIL_TOPICS.extend(
                 "line spacing",
             ),
             "body": (
-                "Press the counts in the status bar for Document statistics (words, sentences, reading and speaking "
-                "time, reading ease, the words you lean on). The command palette "
-                "(F1) changes the selection's case, sorts its lines or drops "
-                "duplicates, numbers the headings (1, 1.1) or takes the numbers "
-                "off, inserts today's date or the time, and copies the page or the "
-                "selection as formatted text to paste into Word or email. "
-                "Text size (Ctrl+wheel too) and spacing: document menu. The document's menus hold History "
-                "(every version, a way back, a summary), Connections, Extract "
-                "notes, AI edit, a word goal, typewriter scrolling, dim all but "
-                "this paragraph, serif for reading and full width. With no model "
-                "connected, AI edit says why when pressed and offers Set up a model. Footnotes show "
-                "as numbered notes at the foot in Read view, print and the "
-                "HTML download. A page break (the / menu's Page break, written "
-                "\\newpage on its own line) starts what follows on a new page when "
-                "the document is printed or saved as a PDF. Writing checks: spelling against your own dictionary, grammar checked on this "
-                "machine, an accessibility check (a skipped heading level, an "
-                'image with no description, link text like "click here"), Suggest '
-                "changes (tracked changes with who and when, accepted or rejected one at a time or "
-                "all at once), Read aloud (Esc stops), autocorrect, and word "
-                "suggestions (Tab accepts). Word: Download as .docx keeps headings, emphasis, "
-                "links, nested lists, tables, code (with its language), pictures, "
-                "task boxes, footnotes (as Word footnotes), formulas (as Word "
-                "equations), diagrams (as pictures), [TOC], callouts and columns (as Word's own) and suggested changes as "
-                "Word's tracked changes with author and date; a .docx added in the Library is read with its headings, lists, tables, code "
-                "and pictures, its tracked changes as suggestions; other downloads "
-                "are .md, .html, a .zip with images, and print or save as PDF."
+                "A document has statistics, commands, checks and exports.\n"
+                "## Page and commands\n- Press the counts in the status bar for Document statistics (words, sentences, reading and speaking time, reading ease, the words you lean on).\n"
+                "- The command palette (F1) changes the selection's case, sorts its lines, drops duplicates, or numbers headings (1, 1.1).\n"
+                "- It also inserts the date or time, and copies the page or selection as formatted text for Word or email.\n"
+                "- Text size (Ctrl+wheel or +/-/0) and spacing: document menu; drag the page edge for width.\n"
+                "## The document menus\n- The menus hold History, Connections, Extract notes, AI edit, a word goal (While you write) and typewriter scrolling.\n"
+                "- They also hold dim all but this paragraph, serif for reading and full width.\n"
+                "- With no model connected, AI edit says why when pressed and offers Connect a model.\n"
+                "- Footnotes show as numbered notes at the foot in Read view, print and the HTML download.\n"
+                "- A page break starts a new printed or PDF page. Use the / menu's Page break, or \\newpage on its own line.\n"
+                "## Writing checks\n- Spelling uses your own dictionary, and grammar is checked on this machine.\n"
+                "- An accessibility check flags a skipped heading level, an image with no description, or link text like \"click here\".\n"
+                "- Suggest changes makes tracked changes, accepted or rejected one at a time or all at once.\n"
+                "- There is also Read aloud (Esc stops), autocorrect and word suggestions (Tab accepts).\n"
+                "## Word and other files\n- Word export keeps headings, emphasis, links, lists, tables, code, pictures, task boxes and [TOC].\n"
+                "- Footnotes, formulas, diagrams, callouts, columns and suggested changes export as Word's own or as pictures.\n"
+                "- A .docx added in the Library is read with headings, lists, tables, code, pictures and tracked changes as suggestions.\n"
+                "- Other downloads are .md, .html, a .zip with images, and print or save as PDF."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1398,13 +1399,14 @@ TAIL_TOPICS.extend(
             "id": "writing-streak",
             "keywords": ("daily goal", "daily word goal", "writing streak", "streak", "words today"),
             "body": (
-                "Right-click the counts in a document's status bar (or press the menu key on them) "
-                "for the daily word goal: 250, 500, 1,000 or 2,000 words, or none. The bar then adds "
-                "how far today is, such as 120 of 500 today. Only words you add to a text document "
-                "count, a paste does not, and the tally starts again each day. A day that reaches the goal "
-                "adds to your streak; a missed day starts it again from one. The menu's first row "
-                "says today's words and the streak. It is counted on this device only. "
-                "The per-document word goal beside the counts is separate."
+                "Right-click the counts in a document's status bar (or press the menu key on them) for the daily word goal.\n"
+                "## Set a goal\n- Choose 250, 500, 1,000 or 2,000 words, or none.\n"
+                "- The bar then adds how far today is, such as 120 of 500 today.\n"
+                "- Only words you add to a text document count, a paste does not, and the tally starts again each day.\n"
+                "- A day that reaches the goal adds to your streak; a missed day starts it again from one.\n"
+                "## Streak\n- The menu's first row says today's words and the streak.\n"
+                "- It is counted on this device only.\n"
+                "- One document's own word goal is separate: its ⋯ menu, While you write, Word goal. Once set, it shows beside the counts."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1423,11 +1425,12 @@ TAIL_TOPICS.extend(
                 "collapsible callout",
             ),
             "body": (
-                "Callouts: type / in a document or a note and pick Note, Tip, Warning "
-                "or another kind. The box is tinted by its kind and its icon names "
-                "it; click the icon to change the kind or to make the box fold. The "
-                "first line, after the icon, is the title, written like any text, "
-                "and the lines under it are the body (an empty body says what goes there). Source view shows the markdown: > [!tip] Title."
+                "Callouts: type / in a document or a note and pick Note, Tip, Warning or another kind.\n"
+                "## Edit a callout\n- The box is tinted by its kind and its icon names it; click the icon to change the kind or to make the box fold.\n"
+                "- A box or toggle that folds has an arrow by its title: press it to fold what is inside and to open it again.\n"
+                "- The first line, after the icon, is the title. The lines under it are the body, and an empty body says what goes there.\n"
+                "- Source view shows the markdown: > [!tip] Title.\n"
+                "## Folds written as HTML\n- A fold pasted as HTML, <details> with a <summary>, opens and closes as a toggle in Read, notes and Chat."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1462,28 +1465,26 @@ TAIL_TOPICS.extend(
                 "connection",
             ),
             "body": (
-                "Click the map; the arrow keys move between notes, N steps "
-                "to the next connected note, Enter or Space opens one, + and - zoom, 0 fits the whole "
-                "map (Ctrl too), Shift and the arrows pan, Esc leaves. Drag a note to move it; "
-                "double-click to pin it, again to free. Hold Alt and drop one note onto another to link "
-                "them, double-click empty space to add a note (Private seals it; ? says more), hover a note for its dates, links "
-                "and properties (move onto the card; Esc hides it), point at a line to light it and click it to see what it is, its reason and "
-                "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
-                "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
-                "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
-                " a Mind map of them, built from their links, "
-                "with Open on the notice that follows. Options (the gear) opens with View: Layout"
-                " (Force, Tree, Radial, Arc, Treemap or Tessellation, in Cells or Hexes), "
-                "Shape (Organic, Clusters or Galaxy; the Force layout's own, dimmed under the others), Colour, Size, Match "
-                "strength (with Similarity on: higher is closer), Trace (click a start, then an end; click "
-                "one again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
-                "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
-                " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
-                "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
-                "Cluster glow, Arrows, Fit on view change), a Time filter you can play, Groups that paint notes matching some words one "
-                "colour, the minimap's position, size and fold, and Reset, which restores the layout, colours, "
-                "physics, switches, time filter and minimap, keeping groups and saved views. Saved "
-                "views keep the layout, filters and position under a name."
+                "Keys, dragging, selecting and the gear's Options on the graph.\n"
+                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
+                "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
+                "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
+                "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
+                "- Private on that form seals the note, and ? says more.\n"
+                "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
+                "## Lines and legend\n- Click a line for what it is, its reason, how sure and its two notes.\n"
+                "- A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
+                "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
+                "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
+                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
+                "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Web only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
+                "- Legend hides the key.\n"
+                "## The other sections\n- Show has Similar notes, People and places, Documents, Boards, Tags, Attachments, Goals, Reminders, Bookmarks, Recordings, Unwritten links and Hide unlinked.\n"
+                "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
+                "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
+                "- Physics has Reshuffle layout, Gravity, Spread, Tidy spacing, Link force, Length by similarity and Group by category.\n"
+                "- Reset restores all of these, keeping groups and saved views.\n"
+                "- Saved views keep the layout, filters and position under a name."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1527,38 +1528,31 @@ TAIL_TOPICS.extend(
                 "colour by type",
             ),
             "body": (
-                "Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links: each "
-                "[[name]] no note answers to is a faint node, and clicking it writes "
-                "that note, named in its heading, linked from every note that named "
-                "it. Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off draws names on a "
-                "thin outline), Curved links, Cluster glow, Arrows (off at first: a "
-                "spark on each link; pointing at a note sends a spark along "
-                "its links unless motion is reduced), Fit on view change, Text fade (how far out names show on a big "
-                "map) and Link thickness. Physics adds Link force, Length by "
-                "similarity and Group by category. In focus mode a Focus section sets "
-                "Depth (1 to 5 links) and Incoming, Outgoing and Neighbour links; "
-                "the Local map beside a note has the same four under Options. "
-                "Colour: Topic outlines each subject inside a cluster, names it by "
-                "the tag, person or word its notes share most, and its legend entry "
-                "finds those notes and opens its card, where Summarise asks your "
-                "local model for one sentence (with none, Summary (no AI)), "
-                "File as a category files its notes under one category, "
-                "and the pencil renames it (the arrow restores it). "
-                "Its dots hold Merge with and Remove topic; the legend's Reset topic edits undoes both. "
-                "On the map, drag a topic's name to move all its notes together "
-                "(they stay put until Unpin all), double-click to rename, "
-                "click it for its card. A note's card and its panel show its topic; "
-                "pressing it opens the graph on that topic. Filter holds a chip per "
-                "kind of link on the map (press one to take those links off, again "
-                "to bring them back) and per property value (press to light those "
-                "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "
-                "In Trace, arrows show the way, a click on a dashed route reads it, and a step marked +2 has two more reasons (point at it)."
+                "The finer switches in the graph's Options.\n"
+                "## Show and Display\n- Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links.\n"
+                "- Goals, Reminders, Bookmarks and Recordings add those joined to the map. A click opens one.\n"
+                "- An unwritten link is a faint node for a [[name]] no note answers to. A click writes it, linked.\n"
+                "- Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off at first) and Curved links.\n"
+                "- It also has Cluster glow, Arrows (off at first), Fit on view change, Text fade and Link thickness.\n"
+                "- Arrows put a spark on each link. Pointing at a note sends one, unless motion is reduced.\n"
+                "- Physics adds Link force, Length by similarity and Group by category.\n"
+                "## Focus mode\n- In focus mode a Focus section sets Depth (1 to 5 links) and Incoming, Outgoing and Neighbour links.\n"
+                "- The Local map beside a note has the same four under Options.\n"
+                "## Topics\n- Colour: Topic outlines each subject inside a cluster, named by the tag, person or word its notes share most.\n"
+                "- A topic's legend entry finds its notes and opens its card. Summarise asks your local model for one sentence.\n"
+                "- With no model it is Summary (no AI).\n"
+                "- File as a category files its notes under one category. The pencil renames it, and the arrow restores it.\n"
+                "- The card's dots hold Merge with and Remove topic, and the legend's Reset topic edits undoes both.\n"
+                "- Drag a topic's name to move all its notes together. They stay put until Unpin all.\n"
+                "- Double-click the name to rename, or click it for its card.\n"
+                "- A note's card and its panel show its topic; pressing it opens the graph on that topic.\n"
+                "## Filter and colour\n- Filter has a chip per kind of link (press to take those off) and per property value (press to light them).\n"
+                "- Colour: Note type paints each note its type's colour. Person, Project, Meeting, Book and Place are built in.\n"
+                "- On a traced path arrows show the way, a click on a dashed route reads it, and +2 on a step means two more reasons."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
-        #: INBOX 1400, the owner: the graph's controls "aren't really easy to
-        #: understand". Its own entry, since graph-controls and graph-display
-        #: both sit at the reply budget.
+        #: INBOX 1400 (the controls "aren't really easy to understand"): its own entry, for the reply budget.
         {
             "id": "graph-options-help",
             "keywords": (
@@ -1578,11 +1572,14 @@ TAIL_TOPICS.extend(
                 "dots overlap lines",
             ),
             "body": (
-                "Every section of the graph's Options (View, Physics, Show, Display, Filter, Time, "
-                "Groups and Minimap) has a ? beside its name that says in a line what each of its "
-                "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
-                "(off by default) keeps dots off the lines but a large notebook settles slower. Show, "
-                "Display, Filter, Time, Groups and Minimap fold away; open one to change it, and Reset to defaults puts them all back."
+                "Every section of the graph's Options has a ? beside its name, saying what each control does.\n"
+                "- The sections are View, Show, Filter, Groups, Display and Physics.\n"
+                "## Physics\n- Physics shapes the Web layout; Gravity and Spread shape Tree and Radial, and Spread the Arc.\n"
+                "- Its Tidy spacing (off by default) keeps dots off the lines but a large notebook settles slower.\n"
+                "- In Tree a solid line files a note and a dashed one runs to a reply.\n"
+                "## The panel\n- All but View fold away. Time is under Filter, the Minimap under Display and Unpin all in the ⋯ menu.\n"
+                "- Reset to defaults puts them all back.\n"
+                "- The panel floats: opening or closing it never moves the map."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1600,12 +1597,14 @@ TAIL_TOPICS.extend(
                 "select all notes on the map",
             ),
             "body": (
-                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note. Esc or a click outside "
-                "asks before typed text is thrown away. Reset to defaults puts the Shape back too. A saved view keeps "
-                "every option in the panel (layout, Shape, colour, size, physics, the switches, the time filter, the "
-                "minimap), the groups, the pan and zoom and where each note sits. Right-click empty map for New note here, "
-                "Fit to view, Select all and Paste as a note. Search beside the map shows which match Enter is on "
-                "(2 of 4) and says when the legend, a group or the time slider hid some."
+                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note.\n"
+                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note.\n"
+                "- Esc or a click outside asks before typed text is thrown away.\n"
+                "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
+                "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
+                "- That includes layout, Shape, colour, size, physics, the switches, the time filter and the minimap.\n"
+                "## Menu and search\n- Right-click empty map for New note here, Fit to screen, Select all and Paste as a note.\n"
+                "- Search beside the map shows which match Enter is on (2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1625,13 +1624,14 @@ TAIL_TOPICS.extend(
                 "similar notes reason",
             ),
             "body": (
-                "Select notes on the graph (Shift and drag on empty map), open the selection bar's ⋯ "
-                "menu and choose Compose into a draft: one document opens with a section per note, "
-                "oldest first, and a line naming the notes it came from. The notes stay as they are, "
-                "private notes are left out, and no AI is needed. Options, View, Layout, Map of meaning "
-                "places each note by what it means: closer is more alike, groups are named, faint lines "
-                "join near notes. With no search model it uses shared words. In Similar notes, hover "
-                "a note to see why it is offered: a shared tag, name or week, else similar in meaning."
+                "Draft a document from notes, or lay them out by meaning.\n"
+                "## Draft from notes\n- Select notes, open the selection bar's ⋯ menu on the Graph and choose Compose into a draft.\n"
+                "- One document opens with a section per note, oldest first, and a line naming the notes it came from.\n"
+                "- The notes stay as they are, private notes are left out, and no AI is needed.\n"
+                "## Map of meaning\n- Layout, Map of meaning places notes by meaning: closer is more alike.\n"
+                "- Groups are named, and faint lines join near notes.\n"
+                "- With no search model it uses shared words.\n"
+                "- In Similar notes, hover a note to see why it is offered: a shared tag, name or week, else similar in meaning."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1664,30 +1664,23 @@ TAIL_TOPICS.extend(
                 "page cover",
             ),
             "body": (
-                "A note can carry properties (status: open, owner: Priya), kept "
-                "at the top of its own text between two --- lines, the way Obsidian writes them, so an imported vault keeps them and an "
-                "export carries them. They show as a small table under the "
-                "note's title, where pressing a value finds every note with it; "
-                "a note's panel on the graph shows them too, a value lighting "
-                "those notes on the map, with Add or Edit beside its Properties heading. A note's ⋯ has Properties: add, change or remove "
-                "one, or pick a Type, and Save rewrites only those lines. Note "
-                "types in the command palette makes a kind of note (Meeting: "
-                "attendees, date) with fields that are text, a number, a date, a "
-                "list, yes/no or another note (the magnifier beside a note field "
-                "searches your notes for it); its New note starts with them. A "
-                "document's properties panel does the same: with type: Meeting "
-                "in its properties, the type's fields it has not written yet show as empty rows, and a value you enter is written as one "
-                "line. Its Add icon and Add cover set an emoji or icon and a colour band, kept as icon: and cover: lines. "
-                "A lang property such as fr turns the spelling check off for a document, because only the English list is installed. "
-                "The notes filter asks about them: type:meeting, prop:status=open "
-                '(a value with a space in quotes: prop:status="in progress") '
-                "(or prop:effort>2), links:[[Kiln plan]], rel:supports, "
-                'entity:"Sam Lee", with - before any of them to leave those out; '
-                "a bar over the list then shows the same notes as a Table, with "
-                "their properties as columns, or lit on the graph. The table's "
-                "last row rolls each column up over every match: Count, and Sum, "
-                "Min and Max for numbers, Earliest and Latest for dates. On the "
-                "graph, View, Colour, Note type paints each note by its type; a type's ⋮ in Note types has Colour to choose which."
+                "A note can carry properties (status: open, owner: Priya) at the top of its text. They sit between two --- lines as Obsidian writes them, so imports and exports keep them.\n"
+                "## See and edit\n- They show as a small table under the title, where pressing a value finds every note with it.\n"
+                "- A note's panel on the graph shows them too, with Add property under them. Pressing a value there lights those notes on the map.\n"
+                "- A note's ⋯, Manage has Properties: add, change or remove one, or pick a Type. Save rewrites only those lines.\n"
+                "## Note types\n- Note types in the command palette makes a kind of note, such as Meeting with attendees and date.\n"
+                "- Fields are text, a number, a date, a list, yes/no or Another note (the magnifier searches for it).\n"
+                "- A type's New note starts with its fields.\n"
+                "- A document with type: Meeting shows the type's unwritten fields as empty rows.\n"
+                "- Its Add icon and Add cover set an emoji or icon and a colour band, kept as icon: and cover: lines.\n"
+                "- A lang property such as fr turns the spelling check off for a document, because only the English list is installed.\n"
+                "## Filter and table\n- The notes filter reads status:open, type:meeting, prop:status=open, prop:effort>2, links:[[Kiln plan]] and rel:supports.\n"
+                "- It also reads entity:\"Sam Lee\". Put a minus before any to leave those out.\n"
+                "- Quote a value with a space, as in prop:status=\"in progress\".\n"
+                "- A bar over the list shows the same notes as a Table with their properties, or lit on the graph. Sort lists each property too.\n"
+                "- The table's last row rolls up each column: Count, Sum, Min and Max, or Earliest and Latest for dates.\n"
+                "- On the graph, View, Colour, Note type paints each note by its type.\n"
+                "- A type's ⋮ in Note types has Colour, and Icon puts an emoji or icon beside its name."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -1705,6 +1698,8 @@ TAIL_TOPICS.extend(
                 "organisation",
                 "who is",
                 "other names",
+                "also called",
+                "nickname",
                 "alias",
                 "aliases",
                 "merge names",
@@ -1717,23 +1712,21 @@ TAIL_TOPICS.extend(
                 "found by",
             ),
             "body": (
-                "Atlas notes the people, places, projects, organisations and things "
-                "your notes name, with a kind for each. Show, Entities on the Graph "
-                "draws them; two named together in two notes or more are joined. "
-                "Click one, open People and things from the command palette, or "
-                "a name under a note's Connections, People and projects it names, "
-                "for its page: Open items (a project's unticked tasks and "
-                "reminders, or the tasks that name a person), Claims (each sentence "
-                "in its notes that names it, with its note and who found it; click "
-                "one to open the note at that sentence), What changed (the claims "
-                "about it an edit added, changed or dropped, with the day), a Timeline of its "
-                "notes by month, every note that names it with the sentence, "
-                "Linked notes (joined to its notes without naming it), what it is "
-                "named with, and the dates its notes mention. The line under its name says which model found it, and when. Its ⋯ sets the Kind, "
-                "Renames it, edits Other names (the names it also goes by) and "
-                "Merges it into another, moving every mention; Undo in the toast, "
-                "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
-                'offers the merges that look right ("Sam" and "Sam Lee").'
+                "Atlas notes the people, places, projects, organisations and things your notes name, each with a kind.\n"
+                "## Open a page\n- Show, People and places on the Graph draws them, and two named together in two notes or more are joined.\n"
+                "- Click one there, or open People and things from the command palette.\n"
+                "- A name under a note's Connections, People and projects it names, opens its page too.\n"
+                "## On the page\n- Also called lists the other names it goes by: Add a name, or its × to remove one.\n"
+                "- Open items lists a project's unticked tasks and reminders, or the tasks that name a person.\n"
+                "- Claims lists each sentence naming it, with its note and who found it. Click one to open the note there.\n"
+                "- What changed lists claims an edit added, changed or dropped, with the day.\n"
+                "- There is a Timeline of its notes by month, every note naming it with the sentence, and the dates they mention.\n"
+                "- Linked notes are joined to its notes without naming it, and it shows what it is named with.\n"
+                "- The line under its name says which model found it, and when.\n"
+                "## Rename, merge, mention\n- The ⋯ sets the Kind, Renames it or Merges it into another, moving every mention.\n"
+                "- Undo in the toast, or {keys:undo}, splits the two back as they were.\n"
+                "- Suggestions, Names offers the merges that look right (\"Sam\" and \"Sam Lee\").\n"
+                "- Type @ before a name anywhere you write to pick a contact, or a person your notes name; the last row makes them a contact."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1769,31 +1762,28 @@ TAIL_TOPICS.extend(
                 "queued message",
             ),
             "body": (
-                "Enter sends, Shift+Enter starts a new "
-                "line; Escape or Ctrl+. stops the answer (what was written stays, with a Continue button; before a word, Try again), Ctrl+Shift+O starts a new chat, "
-                "and one sent mid-answer queues above the box (Edit, Remove). "
-                "Ctrl+Shift+G turns agent mode on or off, Ctrl+Shift+P clips a note "
-                "to your next question, and Ctrl+Shift+A opens the same agent over "
-                "any tab. Typing / in the box opens the chat menu: attach a note, a "
-                "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
-                "and Agent or Ask mode. The note button beside the box opens Attach: "
-                "a tab per kind (mind maps too), with a search; the arrows move, Space "
-                "or Enter ticks, Enter in the search box is Done. Each message's menu can copy it, edit your "
-                "question, regenerate from here (Run again confirms), save it as a note or read it "
-                "aloud. Over 20,000 characters stays in the box (Save as a note and ask). The header can fork the conversation, compress the earlier "
-                "messages, show how full the model's context is (press it for what fills it), "
-                "switch the model, and export the chat as Markdown. A numbered "
-                "source mark in an answer shows a preview of its note on hover or "
-                "focus (the passage it came from, whether it supports the sentence "
-                "or only partly, and three bars for why: Words it shares, Meaning, Links), a press "
-                "keeps it open, and Open note goes there. A [note name] in square "
-                "brackets previews on hover. The button at the end of "
-                'Grounded in says how many sentences came from your notes ("9 of '
-                '11 from your notes"); it opens the evidence, each sentence beside '
-                "the passage it came from, and No note says this beside the ones none backs. When an agent "
-                "answer takes more than one step, a checklist above it ticks off "
-                "each round, what it searched or read, then the answer. A number "
-                "or name in an answer that nothing it read contains gets a heads-up under it, so check it first."
+                "Enter sends your message, and Shift+Enter starts a new line.\n"
+                "## Keys\n- Escape or {keys:stopAI} stops the answer. What was written stays, with a Continue button.\n"
+                "- If you stop it before a word, Try again shows.\n"
+                "- {keys:newChat} starts a new chat; a message sent mid-answer queues above the box (Edit, Remove).\n"
+                "- {keys:agentMode} turns agent mode on or off; {keys:attachNote} clips a note to your next question.\n"
+                "- {keys:askAgent} opens the same agent over any tab; its menu's Open in chat brings it here.\n"
+                "- {keys:editorMenu} away from any writing opens it with the command list.\n"
+                "## Attach and commands\n- Type / for the chat menu: attach or upload, Web search, Plan first, Skills, Commands, Agent or Ask mode.\n"
+                "- Attach under the box opens Upload a file and a searchable tab per kind. More holds goals, reminders, contacts, recordings, bookmarks.\n"
+                "- Arrows move, Space or Enter ticks; Enter in the search box is Done.\n"
+                "- Text over 20,000 characters stays in the box.\n"
+                "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"
+                "- The header names the model (press to switch) and shows how full its context is.\n"
+                "- On a wide window an answer's sources stand beside it; Sources beside the chat in the more menu shows them again.\n"
+                "- Its ⋯ menu forks the chat, compresses earlier messages or exports Markdown.\n"
+                "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
+                "- A press keeps the preview open. Open note reads it beside the answer, at the words it used; Back closes it.\n"
+                "- The preview shows the passage, full or partial support, and bars: Words it shares, Meaning, Links.\n"
+                "- The Evidence button counts the sentences from your notes (\"9 of 11 from your notes\").\n"
+                "- It shows each sentence beside its passage; No note says this marks the unbacked ones.\n"
+                "- When an agent answer takes more than one step, a line above counts them; press it for details.\n"
+                "- A number or name found in nothing it read gets a heads-up, so check it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -1804,15 +1794,13 @@ TAIL_TOPICS.extend(
                 "model forgot", "documents about", "boards from", "files named", "forget the start", "forgets earlier", "forgot earlier", "did not see", "no longer fit", "too long to fit",
             ),
             "body": (
-                "The context pill in the chat header shows how full the model's "
-                "window is; press it for what fills it. When a long chat outgrows "
-                "the window, the oldest exchanges are left out of what the model "
-                "reads, and a line under the reply says how many; a message too long "
-                "for the window loses its middle, and the line says so. Compress in the "
-                "header summarises the earlier messages so the gist stays in view; "
-                "a new chat (Ctrl+Shift+O) starts empty. Ask about your other things "
-                "the same way as notes: documents about the harbor, boards from "
-                "June, files named invoice, which documents mention the quay."
+                "The context pill in the chat header shows how full the model's window is; press it for what fills it.\n"
+                "## When it fills\n- In a long chat the oldest exchanges are left out of what the model reads.\n"
+                "- A line under the reply says how many.\n"
+                "- A message too long for the window loses its middle, and the line says so.\n"
+                "- Compress in the header's ⋯ menu summarises earlier messages, so the gist stays in view.\n"
+                "- A new chat ({keys:newChat}) starts empty.\n"
+                "## Ask about other things\n- Ask about your other things the same way as notes: documents about the harbor, boards from June, files named invoice, which documents mention the quay."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -1843,45 +1831,43 @@ TAIL_TOPICS.extend(
                 "before:",
             ),
             "body": (
-                "In Capture a thought, Ctrl+Enter saves, "
-                "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
-                "/ (or Ctrl+/) opens the blocks and commands menu, Ctrl+J asks "
-                "Atlas to write at the cursor, and selecting text shows an actions "
-                "menu (Ctrl+Shift+E from the keyboard). From anywhere, Ctrl+Shift+N "
-                "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
-                "meeting. In the list, Up and Down move note to note and Tab walks "
-                "that note's buttons. The filter box understands, with no AI: two words (both, "
-                'in any order), "a quoted phrase", tag:work, cat:recipes, '
-                "#tag, title:, in:, before: and after: (a date such as 2026-09, or a day word such as "
-                "today, tuesday, march or 2w; before: leaves its own day out unless Settings, General, Search counts it), "
-                "is:favourite, is:pinned, is:private, is:linked, is:untagged, "
-                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image or "
-                "reminder), space:work and kind:note (asked of the search engine), and -word to leave a word "
-                "out. is:review lists the filings to check (Atlas's estimate is under 50%, "
-                "or it left the note in Uncategorised), each with Accept, Refile and "
-                "Split; the Categories widget on the dashboard counts them. Select ticks several notes to move to a category, tag or "
-                "delete together, and Select all ticks the whole page; the "
-                "selection bar's Tags adds or removes tags on every selected note, "
-                "and its ... menu adds to or removes from Favourites, archives, "
-                "publishes drafts, removes a tag, sets or clears a property (status: done), "
-                "moves them to another space or exports them as Markdown, each undoable. In Agent mode, Atlas can "
-                "move chosen notes to a category or a space once you confirm, "
-                "and Undo puts them back. Editing a note shows its words and reading time beside Save."
+                "Keys, filters and picking several notes on the Notes tab.\n"
+                "## Writing in Capture\n- In Capture a thought, Ctrl+Enter saves.\n"
+                "- Live, Source and Read change how the box shows. Live is by default.\n"
+                "- / or {keys:editorMenu} opens the blocks menu, with your goals, meetings and files.\n"
+                "- {keys:inlineAi} asks Atlas to write at the cursor, and selected text shows an actions menu ({keys:selectionActions}).\n"
+                "## Keys in the list\n- Anywhere: {keys:newNote} new note, {keys:todaysNote} today's note, {keys:recordMeeting} record a meeting.\n"
+                "- In the list, Up and Down move note to note and Tab walks that note's buttons.\n"
+                "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and operators such as tag:work, with no AI.\n"
+                "- is:review lists filings to check: those marked Check this, and notes left in Uncategorised.\n"
+                "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
+                "- before: leaves its own day out unless Settings, Search and index, Search boxes counts it.\n"
+                "## Select several\n- Select ticks notes to move, tag or delete together, and Select all ticks the whole page.\n"
+                "- The selection bar's Tags adds or removes tags on all of them: press Tags and type them.\n"
+                "- Its ... menu adds to Favourites, archives, publishes drafts, sets properties, moves space or exports Markdown, undoably.\n"
+                "- In Agent mode, Atlas moves chosen notes to a category or space once you confirm. Undo puts them back.\n"
+                "- Editing a note shows its words and reading time beside Save."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
         {
             "id": "library-controls",
-            "keywords": ("sub-tab", "subtab", "sort the library", "select all", "boards and maps"),
+            "keywords": ("sub-tab", "subtab", "sort the library", "select all", "boards and maps", "rate a picture", "flag a picture", "date taken"),
             "body": (
-                "The sub-tabs are plain words with a line under the one you are on (Notes and the document sidebar draw theirs the same way): All (everything you have made), "
-                "Documents, Boards & maps, Images, Files, Skills, Bookmarks and "
-                "Contents. Search, then sort newest first, oldest first, A to Z or "
-                "biggest first, and set how many show per page. Tick a card's box "
-                "to select it: the bar that appears has Select all, Open, Restore "
-                "(for binned items), More (tags, category or a property for the notes ticked), Delete and Done, and Documents and the gallery "
-                "have bars of their own, each with a More menu for tags, a category or a property on what is ticked (one Undo). New (a whiteboard or a mind map), Map from "
-                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs."
+                "Sorting, ticking and adding in the Library.\n"
+                "## Sub-tabs and sorting\n- The sub-tabs are plain words with a line under the current one. All holds everything you have made.\n"
+                "- The others are Documents, Boards & maps, Images, Files, Skills, Bookmarks and Contents.\n"
+                "- Search, sort newest, oldest, A to Z or biggest first, and set how many show per page.\n"
+                "- In Documents, a row shows the title, opening words, length and when it changed. A card shows the first page or picture.\n"
+                "- The property menu narrows Documents by a front matter value.\n"
+                "## Tick several\n- Tick a card's box for a bar with Select all, Open, Restore (binned), Delete and Done.\n"
+                "- More (tags, category or a property for the notes ticked) is there, with one Undo.\n"
+                "- Documents and the gallery have bars of their own with the same More menu.\n"
+                "## Add things\n- New and Create use the words in the search box as the name.\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
+                "- Documents' more menu has Import a file and New diagram.\n"
+                "- Create's picker saves a note typed in its top field on Enter, and Undo takes it back.\n"
+                "- A picture's date taken and place show under it in the viewer, from its EXIF.\n"
+                "- A card's menu rates it 0 to 5 stars or flags it. A filter shows only those, and sort can use it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1898,31 +1884,25 @@ TAIL_TOPICS.extend(
                 "jump to today",
                 "density strip",
                 "group by",
-                "add an event",
             ),
             "body": (
-                "Feed shows the newest first, grouped by date; Table shows every "
-                "column, sortable; Calendar shows a month, a week (hour rows) or a day: reminders and "
-                "meetings at their time, a day's page at the top of its day and a chip with its title for"
-                " each note (a dot each where a day is too short). Press a day to open it as a Day view; "
-                "a +n opens the day in the feed. Drag a reminder to another day or hour to move it, or "
-                "press Alt and an arrow on it (Undo puts it back); the arrows walk the days, Page Up and "
-                "Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the "
-                "feed); double-click a day or an hour, or press Add or N, to add a reminder or an event (a "
-                "meeting note) there. Below a tablet's width the calendar is the month's "
-                "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
-                "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
-                "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "
-                "None or Everything) and show only one group, how far back (the last 3 months, the last "
-                "year, everything or a custom range), and which kinds of thing it shows; Jump to today "
-                'returns. A note that names a date ("the deadline is next Friday", "2026-10-25") sits on '
-                "that day, marked with a clock; a second date shows an arrow chip; public holidays are named. The "
-                "arrow keys walk the rows, Home and End jump to the ends, Enter opens a row where it sits"
-                " and Esc closes it; in Select mode Space ticks a row, and the bar moves, tags or deletes"
-                " them. The density strip beside the feed shows how much was written when: click or drag "
-                "it to go there. Above the feed, the calendar strip shows the last seven days with a dot "
-                "under each day that has a page: press a day to open its page or start it (the arrows "
-                "beside the month move a week, the month opens a calendar to jump to any earlier day)."
+                "The calendar, the filters and the keys on the Timeline.\n"
+                "## Views\n- Feed shows newest first, the date before each title. Table shows every column, sortable.\n"
+                "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
+                "- A day's page is at the top of its day, and each note is a chip with its title.\n"
+                "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
+                "- Below a tablet's width the calendar is a month with a dot under each day that holds something. Press a day for it and what follows.\n- Contacts' birthdays show each year; press one for the person.\n"
+                "- Public holidays for your browser's region are named in each day.\n"
+                "## Filter and group\n- Pick the bucket: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
+                "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
+                "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
+                "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
+                "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
+                "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
+                "- The density strip beside the feed shows how much was written when: click or drag it.\n"
+                "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"
+                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
+                "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
         },
@@ -1938,30 +1918,28 @@ TAIL_TOPICS.extend(
                 "calendar",
                 "ics",
                 "outlook",
-                "google calendar",
+                "google calendar", "search reminders",
             ),
             "body": (
-                'Magic add takes a sentence ("Call mum '
-                'tomorrow evening, high priority"), then Enter or the sparkle button '
-                "(Add from this sentence) works out the time and the "
-                'priority. Times like "tomorrow at 5pm", "next Friday", '
-                '"tonight", "in 20 minutes" or "every Tuesday" (saved as a weekly repeat) are read with no AI and shown as chips '
-                "under the box before Enter (press one to leave it as words); with no "
-                "day or time it asks for one rather than guessing, and the AI is asked only for a phrasing those rules miss. Or type the reminder, pick a priority (normal, low or "
-                "high) and a repeat (once, daily, weekly or monthly), and use Quick "
-                "set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am, "
-                "tomorrow 2pm, this weekend or next week. A due reminder can be "
-                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu; Undo in the toast puts the time back), "
-                "edited in place (its early alert too), or ticked "
-                "done (one linked to a note asks for a one-line outcome to add to it); Triage, on Overdue, sorts the late ones: Still matters, Drop or Reschedule; the Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them. Completed ones page at the foot. One that names a person or topic shows its last notes when it fires. Add to calendar (.ics), on "
-                "a reminder's menu, saves it as a calendar file, and Add all to "
-                "calendar (.ics) in the More menu saves every upcoming one (each event "
-                "carries an alert at its due time, or its early alert); Add to Google "
-                "Calendar and Add to Outlook, beside it, open that service's add-event "
-                "page filled in, only when you press them, and never with a private note's words; Import a "
-                "calendar (.ics) there reads a calendar file as reminders and names "
-                "any event it skipped. Calendar beside List opens the Timeline's "
-                "calendar with only reminders, where one drags to another day. Press t then r to jump here from anywhere."
+                "The box on Reminders takes a sentence, such as \"Call mum tomorrow evening, high priority\". Enter or Add works out the time and the priority.\n"
+                "## Times and repeats\n- \"tomorrow at 5pm\", \"next Friday\", \"tonight\", \"in 20 minutes\" or \"every Tuesday\" are read with no AI.\n"
+                "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
+                "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
+                "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
+                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
+                "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
+                "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add.\n"
+                "- With five or fewer open, the last five done are listed under them.\n"
+                "## Work the list\n- Search narrows the list by words, details, place or people.\n"
+                "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"
+                "- Edit it in place, early alert too, or tick it done. One linked to a note asks for a one-line outcome.\n"
+                "- Sort out, on Overdue, sorts the late ones: Still matters, Drop (to the bin) or Reschedule.\n"
+                "- The Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them.\n"
+                "- Completed ones page at the foot.\n"
+                "- One that names a person or topic shows its last notes when it fires.\n"
+                "## Calendars\n- Add to calendar (.ics), on a reminder's menu, saves it as a calendar file.\n"
+                "- Calendar opens the Timeline's calendar with only reminders, where one drags to another day.\n"
+                "- Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},
         },
@@ -1972,10 +1950,12 @@ TAIL_TOPICS.append({
     "id": "ask-runs",
     "keywords": ("my runs", "list my runs", "runs as a table", "fastest run", "fastest 5k", "number of runs", "runs by month", "where did i run", "longest run"),
     "body": (
-        "Ask Chat about your runs in any wording and it answers from every run your notes hold, with or without a model: "
-        "a list or a table with the columns you name (date, distance, time, pace, place), oldest or newest first, in a period, "
-        "the number of runs, runs by month, where you ran, the first, last, longest, fastest or slowest, sorted, filtered or added up. "
-        "Fastest compares pace, or time at one distance (fastest 5k). A run is a line with a distance that you ran, jogged or raced; drives, walks and plans are not runs."
+        "Ask Chat about your runs in any wording; it answers from your notes, with or without a model.\n"
+        "## What you can ask\n- A list or table with the columns you name (date, distance, time, pace, place).\n"
+        "- Oldest or newest first, in a period, number of runs, runs by month or where you ran.\n"
+        "- The first, last, longest, fastest or slowest, sorted, filtered or added up.\n"
+        "- Fastest compares pace, or time at one distance (fastest 5k).\n"
+        "## What counts\n- A run is a line with a distance that you ran, jogged or raced; drives, walks and plans are not runs."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

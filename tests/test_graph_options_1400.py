@@ -15,6 +15,7 @@ from tests._help_text import help_chat_text
 import re
 from pathlib import Path
 from tests._app_js import index_html_text, with_pieces
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -22,13 +23,11 @@ PANEL = HTML[HTML.index('id="graph-options"') : HTML.index("<!-- Trace: the one 
 
 #: section id -> (its '?' panel, the control names the panel must say)
 SECTIONS = {
-    "graph-physics": ("graph-physics-help", ("Gravity", "Spread", "Link force", "Length by similarity", "Group by category", "Tidy spacing", "Unpin all", "Reshuffle layout")),
-    "graph-toggle-group": ("graph-show-help", ("Similarity", "Documents", "Boards", "Tags", "Attachments", "Unwritten links")),
-    "graph-display": ("graph-display-help", ("Labels", "Show details on hover", "Curved links", "Cluster glow", "Label backgrounds", "Arrows", "Fit on view change", "Text fade", "Link thickness")),
-    "graph-filter-section": ("graph-filter-help", ("Kinds of link", "Properties")),
-    "graph-temporal": ("graph-time-help", ("slider", "Play")),
+    "graph-physics": ("graph-physics-help", ("Gravity", "Spread", "Link force", "Length by similarity", "Group by category", "Tidy spacing", "Reshuffle layout", "Unpin all in the ⋯ menu")),
+    "graph-toggle-group": ("graph-show-help", ("Similar notes", "Documents", "Boards", "Tags", "Attachments", "Unwritten links")),
+    "graph-display": ("graph-display-help", ("Labels", "Show details on hover", "Curved links", "Cluster glow", "Label backgrounds", "Arrows", "Fit on view change", "Text fade", "Link thickness", "Minimap", "corner", "Off")),
+    "graph-filter-section": ("graph-filter-help", ("Show up to", "slider", "Play", "Kinds of link", "Properties")),
     "graph-groups-section": ("graph-groups-help", ("Add", "legend")),
-    "graph-minimap-section": ("graph-minimap-help", ("Position", "Size", "Off")),
 }
 
 
@@ -44,7 +43,9 @@ def test_every_options_section_has_a_question_mark_that_names_its_controls() -> 
         wrap = PANEL.rfind('<div class="graph-fold-wrap">', 0, at)
         block = PANEL[wrap if 0 <= wrap and "<details" not in PANEL[wrap:at].replace("<details", "", 1) else at :]
         assert f'data-help-for="{help_id}"' in block[:3500], f"{section} has no '?' for {help_id}"
-        body = _help_body(help_id)
+        #: The '?' has four rows at most (docs/DESIGN.md, Words); its link opens the Guide, which names every control.
+        assert 'data-guide="graph-' in _help_body(help_id), help_id
+        body = guide("graph-show", "graph-display", "graph-controls", "graph-options-help")
         for name in names:
             assert name in body, f"{help_id} does not say what {name} does"
 
@@ -52,7 +53,7 @@ def test_every_options_section_has_a_question_mark_that_names_its_controls() -> 
 def test_the_sections_that_are_set_once_are_folds_and_the_help_rides_in_the_head_row() -> None:
     """The '?' is the wrapper's first child, beside the fold's `<summary>` and not in it (a button
     inside a summary is a control inside a control), and it is still drawn in the head, closed."""
-    for section in ("graph-physics", "graph-toggle-group", "graph-display", "graph-filter-section", "graph-temporal", "graph-groups-section", "graph-minimap-section"):
+    for section in ("graph-physics", "graph-toggle-group", "graph-display", "graph-filter-section", "graph-groups-section"):
         tag = re.search(rf"<details[^>]*id=\"{section}\"", PANEL)
         assert tag, f"{section} is not a fold, so the closed panel is taller than its cap"
         head = PANEL[: tag.start()]

@@ -29,6 +29,7 @@ import urllib.request
 
 from tessellate.core import egress, extras, jobs
 from tessellate.core.languagetool_files import java_path
+from tessellate.core.netbind import loopback_opener
 from tessellate.core.subproc import NO_WINDOW
 
 log = logging.getLogger(__name__)
@@ -60,15 +61,10 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-def _opener() -> urllib.request.OpenerDirector:
-    """No proxy: this is loopback, and a system proxy must not see the text."""
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
-
-
 @egress.labelled("Waiting for LanguageTool on this computer to start")
 def _ready(port: int) -> bool:
     try:
-        with _opener().open(f"http://127.0.0.1:{port}/v2/languages", timeout=2) as reply:
+        with loopback_opener().open(f"http://127.0.0.1:{port}/v2/languages", timeout=2) as reply:
             return reply.status == 200
     except OSError:
         return False
@@ -187,7 +183,7 @@ def check(text: str, language: str = "en-US") -> list[dict] | None:
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}/v2/check", data=body, method="POST"
         )  # noqa: S310  # loopback http
-        with _opener().open(request, timeout=20) as reply:
+        with loopback_opener().open(request, timeout=20) as reply:
             data = json.loads(reply.read().decode("utf-8"))
     except (OSError, ValueError) as exc:
         log.info("LanguageTool did not answer: %s", exc)

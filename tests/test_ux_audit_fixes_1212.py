@@ -22,23 +22,27 @@ def test_437_click_away_reads_the_dispatch_path():
 
 
 def test_438_board_card_title_track_yields_on_phones():
+    """The title squeezed to nothing beside its counts and menu. A board is the Library's row since 2026-12-22: below 820
+    the title takes every column but the menu's, with its facts on a line of their own under it."""
     css = read("frontend/css/library-lazy.css")
-    i = css.index("On a phone the title track gives way")
-    block = css[i : i + 900]
-    assert "@media (max-width: 599.98px)" in block
-    #: L-whiteboard-110 gave the title what is left of the line with the counts on their own; the merged rule
-    #: (this lane's basis, so a narrow title wraps instead of squeezing to nothing) still yields. 4rem since
-    #: lane W (2026-12-13): at 8rem the menu, not the title, wrapped to a line of its own at 390.
-    assert "flex: 1 1 4rem" in block and "flex-wrap: wrap" in block
+    i = css.index("/* A phone, and a window zoomed to twice its size: the title over one line of facts")
+    block = css[i : i + 1800]
+    assert "@media (max-width: 819.98px)" in block and "minmax(0, 1fr)" in block
+    title = block[block.index(".library-list .library-card-title") :]
+    assert "grid-column: 2 / 4" in title[: title.index("}")] and "grid-row: 1" in title[: title.index("}")]
 
 
 def test_439_phone_note_meta_wraps_and_may_shrink():
     forms = read("frontend/css/01-forms-settings.css")
     assert ".entry-meta.note-meta:not(.is-measuring) {\n    flex-wrap: wrap;" in forms
     misc = read("frontend/css/07-whiteboard-misc.css")
-    # The shrink moved from a phone-only rule to the card rule itself (fonts-a, 1440).
-    i = misc.index(":has(> .entry-links) > .entry-meta {")
-    assert "flex: 1 1 auto;" in misc[i : i + 600]
+    # The shrink moved from a phone-only rule to the card rule itself (fonts-a, 1440), and with L-general-1300 (the card is a
+    # column again, the details always a row under the links) to the card's parts: `min-width: 0` on each, no flex basis on
+    # the line, so it is never wider than the card and `fitNoteMetas` still sees the overflow to fold.
+    part = misc.index("#entry-list:not(.is-rows) > li:not(.list-window-sentinel) > * {")
+    assert "min-width: 0;" in misc[part : part + 200]
+    i = misc.index("li:not(.list-window-sentinel, :has(textarea)) > .entry-meta {")
+    assert "flex:" not in misc[i : misc.index("}", i)]
 
 
 def test_440_ai_status_popup_anchors_to_the_bar_on_phones():
@@ -48,13 +52,14 @@ def test_440_ai_status_popup_anchors_to_the_bar_on_phones():
     assert "position: static" in block and "left: var(--space-4)" in block
 
 
-def test_441_documents_dock_today_is_an_icon_and_help_goes_last_on_phones():
+def test_441_documents_dock_today_is_an_icon_on_phones():
     # In the library bundle's own sheet, which comes with the button (out of the boot budget).
     css = read("frontend/css/library-lazy.css")
     i = css.index("L-ui-modernisation-441")
     block = css[i : i + 1200]
     assert "#library-docs-today > .ph-text" in block
-    assert "#library-docs-help-toggle {" in block and "order: 9" in block
+    # The '?' stays by its title, as on every other tab: New document floats now, so the row has the room.
+    assert "#library-docs-help-toggle" not in block and '"library-docs-new",' in read("frontend/js/phone-shell.js")
 
 
 def test_443_reminder_removal_says_bin_like_the_toast():

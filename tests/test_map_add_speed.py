@@ -82,7 +82,7 @@ def test_a_new_topic_and_its_first_name_are_one_undo_step():
 
 def test_a_committed_name_returns_focus_to_the_canvas_and_is_announced():
     """FEAT-16: after a name was committed, focus sat on <body>."""
-    start = MAP_JS.index('text.on("blur", function () {')
+    start = MAP_JS.index('text.on("blur", function (event) {')
     blur = MAP_JS[start:start + 3000]
     assert 'wbInstances.container()?.focus(' in blur  # the active board's canvas (L-whiteboard-53)
     assert "wbAnnounce(" in blur

@@ -7,16 +7,17 @@ the 16th" after a reminder moves that reminder, never the category "the 16th".
 Each gives the sentence the acts already parse (`follow_items.read` swaps it in
 for the question) or a line that asks, and None when the turn is neither.
 
-Every date word is read by `ai/recognise.py`: `days_apart` for the span,
+Every date word is read by `ai/recognise.py`: `day_apart` for the span,
 `resolve` for a day, `date_mentions` for the dates an answer states.
 """
 
 from __future__ import annotations
 
-import calendar
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 
+from tessellate.core import ring_times
+from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
 
@@ -43,7 +44,7 @@ _DATED_UNTITLED = (
 
 
 def _day(at: datetime, now: datetime) -> str:
-    return realise.localised_days(f"{at.day} {calendar.month_name[at.month]}" + ("" if at.year == now.year else f" {at.year}"))
+    return realise.localised_days(day_said(at, now))
 
 
 def _clock(at: datetime) -> str:
@@ -76,27 +77,50 @@ def _anchor(history: list[dict], last, now: datetime) -> tuple[datetime, str, st
         return (at, last.title, "", True) if at else None
     answer = _PLAIN.sub(lambda m: m.group(1) or "", str((history or [{}])[-1].get("answer") or ""))
     stated = _stated_day(history, answer)
-    #: A day with its year is that day (`resolve` rolls a past one a year on: "24 November" said in December is 2027), at nine
+    #: A day with its year is that day (`resolve` rolls a past one a year on: "24 November" said in December is 2027), at the ring time
     #: like the day it would have resolved to (L-chat-327).
     if stated and stated[2]:
-        at = datetime(stated[2], stated[0], stated[1], 9, 0)
+        at = datetime.combine(datetime(stated[2], stated[0], stated[1]), ring_times.default_time())
     else:
-        at = recognise.resolve(f"{stated[1]} {calendar.month_name[stated[0]]}", now) if stated else None
+        at = recognise.resolve(f"{stated[1]} {MONTHS[stated[0] - 1]}", now) if stated else None
     named = _FROM_NOTE.search(answer)
     return (at, "", (named.group("title") or named.group("bold")) if named else "", False) if at else None
+
+
+_PRONOUNS = frozenset({"it", "this", "that", "them", "these", "those"})
+
+
+#: "when does my passport expire" is about the passport: the asked verb is no part of its name.
+_WHEN_DOES = re.compile(r"^when (?:does|do|did|will|is|are) (?:the |my |our )(?P<x>\S+(?: \S+){0,3}?) [a-z]+$", re.I)
+
+
+def _framed_subject(history: list[dict]) -> str:
+    """What the last answer was about ("passport"), by its frame, when that is a short name."""
+    frame = (history or [{}])[-1].get("frame") or {}
+    asked = _WHEN_DOES.match(str(frame.get("ask") or "").strip(" ?.!"))
+    said = " ".join(str(asked.group("x") if asked and frame.get("subject") else frame.get("subject") or "").split())
+    return f"the {said}" if 0 < len(said.split()) <= 4 else ""
 
 
 def _about(rest: str) -> tuple[str, str]:
     """("Dentist", "the day before") for "about Dentist the day before": the
     subject the person named, then the span; ("", rest) when no span follows."""
-    words = rest.split()
-    if not words or words[0].lower() != "about":
+    words = " ".join(rest.split())
+    span = recognise_questions.span_apart(words)
+    if span is None or not words.lower().startswith("about "):
         return "", rest
-    for cut in range(2, len(words)):
-        tail = " ".join(words[cut:])
-        if recognise_questions.days_apart(tail) is not None:
-            return " ".join(words[1:cut]).strip(" ,"), tail
-    return "", rest
+    at = words.index(span[2])
+    subject = words[len("about "):at].strip(" ,")
+    return "" if subject.lower() in _PRONOUNS else subject, words[at:]
+
+
+def _gone(at: datetime, target: datetime, now: datetime) -> str:
+    """The day counted back to is past: both days said, and the nearer one there is still time for."""
+    if at.date() <= now.date():
+        return "That day has already come, so there is nothing to remind you of before it."
+    when = "today" if target.date() == now.date() else "a day that has already come"
+    nearer = " Say “remind me the day before” instead." if (at.date() - now.date()).days > 1 else ""
+    return f"That is {_day(target, now)}, counting back from {_day(at, now)}: {when}.{nearer}"
 
 
 def _relative(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001
@@ -105,22 +129,23 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     found = _REMIND.match(said) or _AND_SPAN.match(said)
     rest = found.group("rest") if found else ""
     subject, rest = _about(rest)
-    span = recognise_questions.days_apart(rest) if found else None
+    span = recognise_questions.span_apart(rest) if found else None
     if span is None or len(rest.split()) > 8:
         return None, None
     anchor = _anchor(history, last, now)
     if anchor is None:
         return None, None
     at, what, title, is_reminder = anchor
-    target = at + timedelta(days=span)
+    target = recognise_questions.day_apart(rest, at)
     if is_reminder:
         return f"remind me to {what} on {_day(target, now)} at {_clock(target)}", None
     if target.date() <= now.date():
-        return None, "That day has already come, so there is nothing to remind you of before it."
-    title = title or subject
+        return None, _gone(at, target, now)
+    if named := subject or (not title and _framed_subject(history)):
+        return f"remind me about {named} on {_day(target, now)} at {_clock(datetime.combine(target.date(), ring_times.default_time()))}", None
     if not title:
         return None, phrasing.choose(_DATED_UNTITLED, said, [str(t.get("answer") or "") for t in history], "span").format(day=_day(target, now))
-    return f"remind me about the {title} note on {_day(target, now)} at 9am", None
+    return f"remind me about the {title} note on {_day(target, now)} at {_clock(datetime.combine(target.date(), ring_times.default_time()))}", None
 
 
 def _moved(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001

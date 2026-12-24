@@ -5,9 +5,9 @@
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
   // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
-  // this file and then calls the real one. `catalogueRun` stays in
-  // settings-panes.js: dashboard.js reads its return value at render time, and
-  // its `run` closure only names `revealFeature` when a row is clicked.
+  // this file and then calls the real one. `catalogueRun` is in
+  // app-features.js: its `run` closure only names `revealFeature` when a row is
+  // clicked.
 
   // --- landing on the feature a catalogue row names ----------------------------
   //
@@ -201,11 +201,14 @@
     //: UX-08: the bin is the Library with its own "Include the bin" ticked.
     "notes-questions": { tab: "notes", open: () => showNotesSection("questions"), el: "questions", flash: false },
     "notes-goals": { tab: "notes", open: () => showNotesSection("goals"), el: "goals", flash: false },
+    "notes-tasks": { tab: "notes", open: () => showNotesSection("tasks"), el: "tasks", flash: false },
+    "notes-promises": { tab: "notes", open: () => showNotesSection("promises"), el: "promises", flash: false },
     "library-bin": {
       tab: "library",
       //: The bin itself, not the Library home with a box ticked (audit 1031
       //: N49): the Bin kind is chosen, and the address says so (`#/library/bin`).
       open: () => {
+        flashLibraryItem.all();
         const box = $("library-show-binned");
         if (box && !box.checked) {
           box.checked = true;
@@ -216,18 +219,23 @@
         renderLibrary();
         recordTabVisit("library", "library-bin");
       },
-      el: "library-filter-menu",
+      sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      focus: true, // without it the keyboard was left on the page (L-ui-modernisation-3252)
+      built: "renderLibraryFilters",
     },
     //: Archived notes: the Library's Archived chip (the notes list leaves them out), L-general-474.
     "library-archived": {
       tab: "library",
       open: () => {
+        flashLibraryItem.all();
         libraryKind = "shelved";
         renderLibraryFilters();
         renderLibrary();
         recordTabVisit("library", "library-archived");
       },
-      el: "library-filter-menu",
+      sel: '#library-filters [aria-pressed="true"]', // the chip that is on, not the Filter menu it opened
+      focus: true, // without it the keyboard was left on the page (L-ui-modernisation-3252)
+      built: "renderLibraryFilters",
     },
     "notes-thread": {
       open: async () => {
@@ -239,7 +247,16 @@
       built: "kebabMenu",
       fallback: "entry-list",
     },
-    "notes-private": { open: revealEntryMenu, sel: '[role="menuitem"]', text: "Make private", built: "kebabMenu", fallback: "entry-list" },
+    "notes-private": {
+      open: async () => {
+        await revealEntryMenu();
+        revealSubmenuFor("Make private");
+      },
+      sel: '[role="menuitem"]',
+      text: "Make private",
+      built: "kebabMenu",
+      fallback: "entry-list",
+    },
     "notes-related": {
       open: async () => {
         await revealEntryMenu();
@@ -283,7 +300,7 @@
       tab: "library",
       module: "library",
       open: () => {
-        document.querySelector('#library-subtabs button[data-target="library-view-documents"]')?.click();
+        flashLibraryItem.all();
         libraryKind = "archived";
         const binned = $("library-show-binned");
         if (binned && !binned.checked) {
@@ -455,6 +472,8 @@
     "library-links": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-links"]'), el: "library-view-links", flash: false },
     "library-boards": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-whiteboard"]'), el: "library-view-whiteboard", flash: false },
     "library-recordings": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-recordings"]'), el: "library-view-recordings", flash: false },
+    "library-contacts": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contacts"]'), el: "library-view-contacts", flash: false },
+    "contacts-web": { tab: "graph", open: () => ensureModule("graph").then(() => graphPeople.show()), el: "graph-of" },
     "library-skills": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-skills"]'), el: "library-view-skills", flash: false },
     "library-contents": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contents"]'), el: "library-view-contents", flash: false },
 
@@ -471,6 +490,8 @@
       flash: false,
       fallback: "graph-add-node",
     },
+    "graph-layout": { tab: "graph", el: "graph-layout" },
+    "graph-lines": { tab: "graph", open: revealGraphOptions, el: "graph-lines" },
     "graph-physics": { tab: "graph", open: revealGraphOptions, el: "graph-physics" },
     //: KG4: note types and their fields.
     "note-types": { open: () => openNoteTypesSheet(), sel: '[data-sheet="note-types"] .sheet-card', built: "openNoteTypesSheet", flash: false },
@@ -479,15 +500,29 @@
     //: Sync between computers: the one Settings group, both ways in (WORLD_CLASS_PLAN B6 decision 14).
     "sync-group": { settings: "data", el: "sync-group" },
     studio: { open: () => openStudio(), sel: '[data-sheet="studio"] .sheet-card', built: "openStudio", flash: false },
+    "contact-new": { open: () => openContactEditor(), sel: '[data-sheet="contact-edit"] .sheet-card', built: "openContactEditor", flash: false },
     "meeting-new": { open: () => openNewMeeting(), sel: '[data-sheet="new-meeting"] .sheet-card', built: "openNewMeeting", flash: false },
+    "meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting()), sel: '[data-sheet="meeting"] .sheet-card', built: "openLastMeeting", flash: false },
     //: KG3: the kinds of link, the built-ins and a person's own.
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },
     //: KG5: every person, place and thing named in the notes.
     entities: { open: () => openEntitiesSheet(), sel: '[data-sheet="entities"] .sheet-card', built: "openEntitiesSheet", flash: false },
+    //: Every number written down again and again (kept-numbers.js).
+    "kept-numbers": { open: () => ensureModule("inbox").then(() => openKeptNumbers()), sel: '[data-sheet="kept-numbers"] .sheet-card', built: "openKeptNumbers", flash: false },
     //: The suggestions inbox (KG9): one sheet, opened at the kind asked for.
     suggestions: { open: () => openSuggestionsInbox("links"), sel: '[data-sheet="suggestions"] .sheet-card', built: "openSuggestionsInbox", flash: false },
     "graph-suggest": { open: () => openSuggestionsInbox("links"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false, fallback: "link-suggest-btn" },
+    "timeline-calendar": { tab: "timeline", open: () => { prefs.set("timeline-view", "calendar"); window.syncTimelineViewSeg?.(); window.paintTimeline?.(); }, el: "timeline-view-calendar" },
     "timeline-zoom": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-scale-group" },
+    //: Print is the calendar's own, so the calendar is what opens.
+    "timeline-print": { tab: "timeline", open: () => { $("timeline-view-calendar").click(); revealDetails("timeline-options-menu"); }, el: "timeline-print" },
+    "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
+    "reminders-import-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-import-ics" },
+    "reminders-export-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-export-ics" },
+    "restore-bundle": { settings: "data", el: "restore-bundle" },
+    "start-with": { settings: "about", el: "start-with-computer", fallback: "settings-about" },
+    "text-size": { settings: "appearance", el: "fontsize-seg" },
+    "reminders-print": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-print" },
     "timeline-bands": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-band-section" },
     "global-find": { open: () => openGlobalFind(), el: "global-find-bar", flash: false, fallback: "wb-search-bar" },
     tensions: { open: () => openSuggestionsInbox("tensions"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false },
@@ -520,23 +555,30 @@
       },
       el: "dash-edit",
     },
+    //: The Quick access tiles, in Edit layout, as the row's own ⋯ opens them (`dashQuickItems`).
+    "dash-customise": { tab: "dashboard", open: async () => { await lazyScript("/js/app-features.js"); if (!dashEditMode) await dashQuickItems()[0].run(); }, el: "dash-quicklinks" },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
 
     // Make it yours: Settings rows, each ringed in its pane
+    "learned-from-notes": { settings: "memory", el: "settings-learned" },
+    "learned-from-you": { settings: "memory", el: "settings-adapt" },
     "set-theme": { settings: "appearance", el: "theme-seg" },
     "set-accent": { settings: "appearance", el: "accent-swatches" },
     "set-typography": { settings: "appearance", el: "fontsize-seg" },
     "set-radius": { settings: "appearance", el: "radius-slider" },
     "set-background": { settings: "appearance", el: "bg-art-toggle" },
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
+    "set-screensaver": { open: () => openSettingsModal("appearance", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
     "set-export": { settings: "data", el: "export-json" },
     "set-import-md": { settings: "data", el: "import-md" },
+    "set-import-tasks": { settings: "data", el: "import-tasks" },
     "set-backups": { settings: "data", el: "backup-now" },
+    "whats-new": { settings: "about", el: "changelog-fold", fallback: "settings-about" },
     "set-updates": { settings: "about", el: "update-check-now", fallback: "settings-about" },
     //: One row per tool the agent can call, built from the backend's own list
     //: when the features browser opens (`renderFeatures`): the tool's own row
@@ -582,12 +624,14 @@
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
+    //: A Settings group is opened too: a control in a closed one still has a box, and was ringed where nobody sees it.
+    for (let fold = el?.closest("details.settings-fold"); fold; fold = fold.parentElement?.closest("details.settings-fold")) fold.open = true;
     const group = window.toolGroupOpen?.(el);
     return Boolean(folded || group);
   }
 
   async function revealFeature(key, arg = "") {
-    let target = REVEAL_TARGETS[key];
+    let target = Object.hasOwn(REVEAL_TARGETS, key) ? REVEAL_TARGETS[key] : undefined;
     //: `settings:<section>` is a row that names a whole pane ("Settings →
     //: Models"): the pane is the feature, so it is shown and not ringed.
     if (!target && key.startsWith("settings:")) {
@@ -703,19 +747,22 @@
     return range;
   }
 
-  async function markNotePassage(id, from) {
+  //: `reader`: the note is read in the panel beside the page (beside.js), not in the list; the words are brought into view there.
+  async function markNotePassage(id, from, reader = null) {
     const passage = await notePassageFor(id, from);
     if (!passage || !window.Highlight) return false;
-    const body = await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
+    const body = reader || await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
     let range = body && passageRange(body, passage);
     //: A passage past a clipped card's first lines: open the card, which fills in the whole note, and look again.
-    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more");
+    const more = !range && !reader && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more:not([hidden])");
     if (more) {
       more.click();
       await body.fillWhole?.();
       range = passageRange(body, passage);
     }
     if (!range) return false;
+    //: The words themselves, not the element round them: a note can be one text node 1,400 px tall.
+    if (reader) reader.scrollTop += range.getBoundingClientRect().top - reader.getBoundingClientRect().top - reader.clientHeight / 3;
     //: The tint's sheet comes with the first mark (`LAZY_MODULES.highlightTints`); the range shows as it lands.
     ensureModule("highlightTints");
     CSS.highlights.set("source-quote", new window.Highlight(range));
@@ -731,8 +778,8 @@
     if (/Voice notes/.test(message)) return "voice";
     if (/Search by meaning/.test(message)) return "semantic";
     if (/Import documents/.test(message)) return "documents";
-    if (/RapidOCR/.test(message)) return "rapidocr";
-    if (/Search inside images|Tesseract/.test(message)) return "ocr";
+    if (/RapidOCR|Read text in pictures(?! another)/.test(message)) return "rapidocr";
+    if (/another way|Tesseract/.test(message)) return "ocr";
     if (/Python|Pyodide/.test(message)) return "pyodide";
     if (/Translate/.test(message)) return "translate";
     if (/Live captions/.test(message)) return "captions";
@@ -747,6 +794,48 @@
 
   //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
+
+  //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+  //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+  //: when it began, and the pane grows under it; the end is checked and finished instantly.
+  //: One aim at a time, let go of at the first touch, key or wheel: an older one pulled the page back
+  //: from the link opened after it (L-ui-modernisation-2868).
+  const AIM_LET_GO = ["pointerdown", "wheel", "keydown", "touchstart"];
+  let dropAim = null;
+  function holdAim(target) {
+    dropAim?.();
+    const settle = () => {
+      if (!target.getClientRects().length) return;
+      const at = target.getBoundingClientRect();
+      //: A group is on screen when its heading is, clear of the bars that stick above it.
+      const group = target.matches("details");
+      const top = group ? nearestScrollParent(target).getBoundingClientRect().top + parseFloat(getComputedStyle(target).scrollMarginTop) - 2 : 0;
+      if (at.top < top || (group ? at.top : at.bottom) > innerHeight) target.scrollIntoView({ block: group ? "start" : "center" });
+    };
+    //: The jump row scrolls to its own tab as well: only the end of the pane's scroll counts.
+    let arrived = false;
+    const ended = (event) => {
+      if (!event.target.contains(target)) return;
+      arrived = true;
+      settle();
+    };
+    //: A list filled after the scroll moves the row again, and says so to nobody: looked at while the lists fill.
+    const looks = [120, 250, 450, 800, 1400].map((ms) => setTimeout(() => arrived && settle(), ms));
+    looks.push(
+      setTimeout(() => {
+        settle();
+        dropAim?.();
+      }, 2500),
+    );
+    dropAim = () => {
+      looks.forEach(clearTimeout);
+      document.removeEventListener("scrollend", ended, true);
+      for (const kind of AIM_LET_GO) document.removeEventListener(kind, dropAim, true);
+      dropAim = null;
+    };
+    document.addEventListener("scrollend", ended, true);
+    for (const kind of AIM_LET_GO) document.addEventListener(kind, dropAim, { capture: true, passive: true });
+  }
 
   //: The ring, on what the person can see. An enhanced `<select>` is a 1x1
   //: clipped box behind its opener (`enhanceSelect`, and openSettingsModal's
@@ -779,7 +868,7 @@
     const menu = shown.closest(".action-menu, .dock-menu-list, .doc-dock-menu-list, [role='menu'], .sheet-card");
     if (!inView && menu) {
       for (let box = shown.parentElement; box && menu.contains(box); box = box.parentElement) {
-        if (box.scrollHeight > box.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(box).overflowY)) {
+        if (box.scrollHeight > box.clientHeight + 1 && nearestScrollParent.scrolls(box)) {
           const offset = shown.getBoundingClientRect().top - box.getBoundingClientRect().top;
           box.scrollTop += offset - box.clientHeight / 2 + shown.offsetHeight / 2;
           break;
@@ -787,8 +876,11 @@
       }
     } else if (!inView) {
       const reduced = reducedMotionWanted();
-      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center", inline: "nearest" });
+      //: A whole group lands on its heading: centred, one taller than the pane showed its middle.
+      const block = shown.matches("details") ? "start" : "center";
+      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block, inline: "nearest" });
     }
+    if (shown.closest("#settings-modal")) holdAim(shown);
     shown.classList.remove("feature-reveal");
     void shown.offsetWidth;
     shown.classList.add("feature-reveal");

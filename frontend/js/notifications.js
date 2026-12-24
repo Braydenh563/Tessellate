@@ -5,8 +5,22 @@
 // The store, the badge, the toasts that record into it and `closeNotifications`
 // stay in status.js: they run before the panel is ever opened.
 
-//: Whether a kept action can still run from this session's closure.
 (() => {
+  //: Which icon a kind gets. Colour alone is never the signal (DESIGN.md), and
+  //: these read as a list of *kinds* rather than a list of times.
+  const NOTIFICATION_ICONS = {
+    reminder: thingIcon("reminder"),
+    task: "ph:gear",
+    run: "ph:strategy",
+    error: "ph:warning",
+    export: "ph:download-simple",
+    assist: "ph:sparkle",
+    undo: "ph:arrow-counter-clockwise",
+    done: "ph:check-circle",
+    info: "•",
+  };
+
+  //: Whether a kept action can still run from this session's closure.
   function noticeLiveValid(live) {
     if (!live || (live.once && live.used)) return false;
     if (live.stacked) return undoStack.includes(live.stacked);
@@ -16,14 +30,14 @@
   //: Where a stored `go` leads, found again by id when pressed: a target that
   //: has gone since says so rather than opening an empty view.
   const NOTICE_TARGETS = {
-    entry: [(id) => apiJson(`/entries/${id}`, { silent: true }), (id) => flashEntry(id), "note"],
-    conversation: [(id) => apiJson(`/conversations/${id}`, { silent: true }), (id) => { switchTab("chat"); return openConversation(id); }, "chat"],
-    doc: [(id) => apiJson(`/documents/${id}`, { silent: true }), (id) => { switchTab("documents"); return openDocument(id); }, "document"],
-    board: [(id) => apiJson("/whiteboard/boards", { silent: true }).then((all) => all.find((b) => b.id === id)), (id) => openWhiteboardBoard(id), "board"],
+    entry: [(id) => apiJson(`/entries/${id}`, { silent: true }), (id) => openThing("note", id), "note"],
+    conversation: [(id) => apiJson(`/conversations/${id}`, { silent: true }), (id) => openThing("chat", id), "chat"],
+    doc: [(id) => apiJson(`/documents/${id}`, { silent: true }), (id) => openThing("document", id), "document"],
+    board: [(id) => apiJson("/whiteboard/boards", { silent: true }).then((all) => all.find((b) => b.id === id)), (id) => openThing("board", id), "board"],
     reminder: [null, (id) => { editingReminderId = id; return flashReminder(id); }, "reminder"],
     capture: [null, () => startNewNote(), ""],
     //: A transcription that ended while nobody was looking (V1).
-    recording: [(id) => apiJson(`/recordings/${id}`, { silent: true }), (id) => ensureModule("meetings").then(() => openRecordings(id)), "recording"],
+    recording: [(id) => apiJson(`/recordings/${id}`, { silent: true }), (id) => openThing("recording", id), "recording"],
   };
 
   async function runNotificationGo(action) {
@@ -91,24 +105,40 @@
   //: **Done on a reminder's row** (TIMELINE_PLAN, W7-3): the reminders tab's own
   //: complete route, so a repeating one rolls to its next time. The row stays,
   //: saying what happened, instead of offering the button a second time.
+  //: **Snooze from the bell** (L-general-4695): the reminder row's own snooze, Undo included.
+  function reminderSnoozeButton(item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small quiet notif-cta";
+    const minutes = presetDate.snooze();
+    button.textContent = `Snooze ${minutes} min`;
+    button.setAttribute("aria-label", `Snooze ${nounCount(minutes, "minute")}: ${item.title}`);
+    button.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      button.disabled = true;
+      await lazyScript("/js/reminder-edit.js");
+      await snoozeReminderTo({ id: item.reminderId, due_at: item.reminderDue, done: false }, new Date(Date.now() + minutes * 60000));
+      announce(`Snoozed for ${nounCount(minutes, "minute")}: ${item.title}`);
+      $("notif-close")?.focus();
+    });
+    return button;
+  }
+
   function reminderDoneButton(item) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ghost small quiet notif-cta notif-reminder-done";
     button.textContent = "Done";
     button.setAttribute("aria-label", `Done: ${item.title}`);
-    //: The row's own stored line, set to `done` (or back) so the panel says what happened.
-    const mark = (done, detail) => {
+    //: The row's own stored line, set to done so the panel says what happened.
+    //: An undo or a redo of it is followed like any other change (reminder-follow.js).
+    const mark = (detail) => {
       const items = storedNotifications();
       const row = items.find((n) => n.id === item.id);
-      if (row) {
-        if (done) row.reminderDone = true;
-        else delete row.reminderDone;
-        row.detail = detail;
-        prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
-      }
+      if (!row) return;
+      Object.assign(row, { reminderDone: true, waiting: item.detail, detail });
+      prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
     };
-    const was = item.detail;
     //: After Done the row re-renders without its button, so focus goes to the row's next
     //: control (or the next row's, or Close), never to the plain text line, and the live
     //: region says what happened.
@@ -137,7 +167,7 @@
         if (error?.status === 409) {
           const now = error.detail?.reminder;
           const detail = !now || now.done ? "Already done" : `Already done, next ${reminderDueText(now.due_at)}`;
-          mark(true, detail);
+          mark(detail);
           loadReminders().catch(() => {});
           land(detail);
           return;
@@ -147,24 +177,22 @@
         return;
       }
       const said = rolled.done ? "Done" : `Done, next ${reminderDueText(rolled.due_at)}`;
-      mark(true, said);
+      mark(said);
       //: Undo puts the due time back and reopens it (`restore`: that time is past);
       //: redo sets the rolled time, the same pair the Reminders tab's tick pushes.
-      const put = (body, done, detail) => async () => {
+      const put = (body) => async () => {
         await apiJson(`/reminders/${item.reminderId}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-        mark(done, detail);
         loadReminders().catch(() => {});
       };
       if (item.reminderDue) {
-        const back = put({ due_at: item.reminderDue, done: false }, false, was);
+        const back = put({ due_at: item.reminderDue, done: false });
         const action = pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder",
           back,
-          put({ due_at: rolled.due_at, done: rolled.done }, true, said));
+          put({ due_at: rolled.due_at, done: rolled.done }));
         //: The same act as the Reminders tab's tick: a toast with Undo, not only Ctrl+Z (L-ui-modernisation-355).
         toastAction(`${said}.`, "Undo", async () => {
           settleUndoFromToast(action);
           await back();
-          openNotifications({ keepWatermark: true }).catch(() => {});
         });
       }
       loadReminders().catch(() => {});
@@ -192,13 +220,13 @@
     const all = await openReminders().catch(() => null);
     for (const reminder of all || []) {
       if (reminder.done) continue;
-      if (new Date(reminder.due_at).getTime() > Date.now()) continue;
+      if (reminderDueText.rings(reminder) > Date.now()) continue;
       recordNotification({
         kind: "reminder",
         title: reminder.text,
         detail: `Due ${relativeTime(reminder.due_at)}`,
         key: reminderNoticeKey(reminder),
-        action: { tab: "reminders" },
+        action: { open: "reminder", id: reminder.id },
         reminderId: reminder.id,
         reminderDue: reminder.due_at,
       });
@@ -305,10 +333,10 @@
       const readToggle = document.createElement("button");
       readToggle.type = "button";
       readToggle.className = "ghost small icon-only notif-read-toggle";
-      readToggle.setAttribute("aria-pressed", String(unread));
       readToggle.title = unread ? "Mark as read" : "Mark as unread";
       readToggle.setAttribute("aria-label", readToggle.title);
-      setLabel(readToggle, unread ? "ph:circle" : "ph:check-circle");
+      //: What the press does: the dot and the weight already say what the row is.
+      setLabel(readToggle, unread ? "ph:check" : "ph:envelope-simple");
       readToggle.addEventListener("click", (event) => {
         event.stopPropagation();
         // Reported: "the individual mark as complete buttons don't work". A
@@ -347,7 +375,7 @@
       foot.append(time);
       const cta = notificationActionButton(item);
       if (cta) foot.append(cta);
-      if (item.kind === "reminder" && item.reminderId && !item.reminderDone) foot.append(reminderDoneButton(item));
+      if (item.kind === "reminder" && item.reminderId && !item.reminderDone) foot.append(reminderDoneButton(item), reminderSnoozeButton(item));
       //: The third column of the row, centred on it (INBOX 874): not on the
       //: meta line, where a two-line row put them at its bottom.
       row.append(actions);
@@ -466,14 +494,18 @@
   //: this to, so it gets the Settings list below, where every export has a
   //: download link of its own.
   async function openExportsFromNotification() {
-    if (await desktopShell()) {
-      apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-        toast(error.message || voiceLine("failed", "open the exports folder"), true);
-      });
-      return;
-    }
+    if (await desktopShell()) return openNotifications.exportsFolder();
     openSettingsModal("data", "exports-recent");
   }
+  //: The one door to the folder itself: Settings' button and the toast of a saved file press it too.
+  openNotifications.exportsFolder = async () => {
+    try {
+      const { path } = await apiJson("/files/open-exports-folder", { method: "POST" });
+      toast(`Opened ${path}`);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "open the exports folder"), true);
+    }
+  };
 
   //: The first thing worth typing into or pressing in a dialog: `preferred`
   //: (selector) when it is there, else the first field, else the first button.

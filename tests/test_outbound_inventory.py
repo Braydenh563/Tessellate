@@ -32,7 +32,7 @@ SRC = ROOT / "src" / "tessellate"
 #: The libraries that open connections. `socket.create_connection` is listed
 #: as the call, since `socket` itself is everywhere.
 NETWORK_MODULES = frozenset({
-    "requests", "httpx", "urllib.request", "http.client", "aiohttp",
+    "requests", "httpx", "httpx2", "urllib.request", "http.client", "aiohttp",
     "huggingface_hub", "ftplib", "smtplib", "fsspec", "urllib3", "websockets",
 })
 
@@ -40,6 +40,10 @@ NETWORK_MODULES = frozenset({
 #: true; the module docstrings say the rest.
 INVENTORY = {
     "__main__.py": ("this computer only (the launcher's own health checks, no proxy)", "always; loopback"),
+    "core/doctor.py": (
+        "this computer only (a loopback port, refused for any other host)",
+        "Settings, Help, Doctor, when SearXNG is the web search provider; nothing leaves the machine",
+    ),
     "core/instance_lock.py": ("this computer only (the running instance)", "a second launch; loopback"),
     "core/netbind.py": ("nothing outbound: the listening socket for LAN mode", "the password-gated switch"),
     "api/routes_bench.py": (
@@ -65,8 +69,16 @@ INVENTORY = {
     ),
     "entry/sync_link.py": ("another computer the person paired by typing its address, over its own HTTPS port, certificate pinned on first contact", "the person presses Pair or Sync now in Settings, after pairing; nothing runs in the background"),
     "core/languagetool.py": ("this computer only: the installed LanguageTool child process on 127.0.0.1", "a grammar check once the LanguageTool extra is installed"),
-    "core/extra_downloads.py": ("the pinned URL of an allowlisted extra, sha256 checked", "an Install click in Settings, Extras"),
+    "ai/llama_server.py": (
+        "the pinned release URL of the llama-server engine (sha256 checked); its own engine over 127.0.0.1 for a health probe (no proxy, no redirect)",
+        "a Download click for the engine in Settings (never under the Offline lock); loopback otherwise",
+    ),
+    "core/extra_downloads.py": (
+        "the pinned URL of an allowlisted extra, sha256 checked; the project's list of bundled models on raw.githubusercontent.com (core/bundled_updates.py); the European Central Bank's daily rates on www.ecb.europa.eu (ai/currency_update.py)",
+        "an Install click, or a Check for a newer version click, in Settings, Packages; an Update rates press in Settings or Ctrl+K, or Confirm on Chat's card for it",
+    ),
     "core/privacy_http.py": ("whatever its caller names; records each destination on the privacy receipt", "its callers' triggers"),
+    "core/fetch_deadline.py": ("nothing itself: it shuts the connections a fetch below opened when its time is up", "only inside one of the fetches listed here"),
     "core/webclip.py": ("the page the person clipped, or the agent's read_url", "web_search_enabled (off by default)"),
     "search/websearch.py": ("the search engine the person chose", "web_search_enabled (off by default)"),
     "search/searxng_install.py": ("github.com (SearXNG's source) and pypi.org", "an Install click for local SearXNG"),

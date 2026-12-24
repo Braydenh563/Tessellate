@@ -29,34 +29,42 @@ imported note is text from outside for the agent's injection guard.
 - *Evernote*: ``.enex``, one XML file per notebook, each ``<note>`` with its
   title, ENML body (XHTML), created time and tags. Parsed with defusedxml
   (no entity expansion, no external fetches); the notebook's file name is
-  the category.
+  where its notes file (`Imported.hint`).
 - *Apple Notes*: Apple has no bulk export, so this reads what the common
   exporters write: one ``.html``, ``.md`` or ``.txt`` per note in a folder
-  per Notes folder. The folder is the category.
+  per Notes folder. The folder is where its notes file (`Imported.hint`).
 """
 
 from __future__ import annotations
 
+import importlib
 from tessellate.core import clock
+from tessellate.entry import folder_files, import_files, provenance
+from tessellate.entry.import_folders import folders_of, kept_folder
 import hashlib
 import io
 import logging
 import posixpath
 import re
+import shutil
 import zipfile
-from dataclasses import dataclass, field
-from datetime import datetime, time, timezone
-from typing import BinaryIO
+from datetime import datetime, time
+from typing import BinaryIO, Callable
 from urllib.parse import unquote
+from tessellate.core import deps, zipread
+from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.tagnames import inline_tags, normalise_tags
+from tessellate.entry.importer import NOTE_SUFFIXES
+from tessellate.entry.provenance import APP_LABELS
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap")
-LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
-          "memorymap": "a Tessellate folder"}
+SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_NOTES = 5000
+#: Every empty member costs memory too: a small zip of a million filled 400 MB (w-security-1222).
+MAX_MEMBERS = 50_000
 
 #: Every pattern here runs on an uploaded file, so none may backtrack
 #: quadratically (CodeQL's `py/polynomial-redos`; the final scan measured
@@ -65,33 +73,7 @@ MAX_NOTES = 5000
 #: `[^<>]`), and the Notion id is a fixed-width tail, not a regex.
 _NOTION_LINK = re.compile(r"\[([^\[\]]*)\]\(([^()\[\]\s]+?\.(?:md|html))\)")
 _HEX = frozenset("0123456789abcdefABCDEF")
-_TEXT_SUFFIXES = (".md", ".markdown", ".txt")
 _HTML_SUFFIXES = (".html", ".htm")
-
-
-@dataclass
-class Imported:
-    key: str
-    title: str
-    body: str
-    tags: list[str] = field(default_factory=list)
-    category: str | None = None
-    created: datetime | None = None
-    #: Front matter keys other than category and tags, kept in the text.
-    path: str = ""
-    #: A Tessellate folder's sidecar, every field (`export_folder.read`).
-    record: dict | None = None
-    #: Its attachments, by the file name the sidecar gives.
-    files: dict = field(default_factory=dict)
-
-
-@dataclass
-class ReadResult:
-    notes: list[Imported] = field(default_factory=list)
-    #: "name: reason", one per file or note left out: the import report lists them.
-    skipped: list[str] = field(default_factory=list)
-    #: What a source carries besides notes (a Tessellate folder's documents).
-    extra: dict = field(default_factory=dict)
 
 
 class TooBig(ValueError):
@@ -117,9 +99,60 @@ def _bytes(data: "bytes | BinaryIO") -> bytes:
     return data.read()
 
 
+def _own_handle(data: "bytes | BinaryIO") -> "BinaryIO | str":
+    """What the zip is opened from. Its files may be read after `expand` returns, when a staged
+    upload has been closed, so such a zip is opened again by its path."""
+    if isinstance(data, bytes):
+        return io.BytesIO(data)
+    name = getattr(data, "name", None)
+    return name if isinstance(name, str) else data
+
+
+def _wanted(info: zipfile.ZipInfo) -> bool:
+    """A file, and not one macOS puts beside each it zips."""
+    inner = info.filename.replace("\\", "/")
+    return not (info.is_dir() or inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"))
+
+
+def _member(read, archive: zipfile.ZipFile, info: zipfile.ZipInfo, cap: int, skipped: list[str]):  # noqa: ANN001, ANN202
+    """One member as `read` hands it back, or None with why it was left out in `skipped`."""
+    try:
+        return read(archive, info, cap)
+    except (zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
+        skipped.append("{}: {}".format(info.filename.replace("\\", "/"), zipread.why_not(info, exc, cap)))
+        return None
+
+
+class _Room:
+    """What an import has taken: files counted, bytes held in memory, and bytes that wait on disk."""
+
+    def __init__(self) -> None:
+        self.members = self.held = self.waiting = 0
+
+    def count(self, members: int) -> None:
+        self.members += members
+        if self.members > MAX_MEMBERS:
+            raise TooBig(f"That export holds more files than this app will unpack ({MAX_MEMBERS:,}).")
+
+    def hold(self, size: int) -> None:
+        self.held += size
+        if self.held > MAX_ARCHIVE_BYTES:
+            raise TooBig("That export is larger than 200 MB unpacked.")
+
+    def wait(self, size: int) -> None:
+        self.waiting += size
+        if self.waiting > shutil.disk_usage(deps.get_config().data_dir).free:
+            raise TooBig("There is not enough free disk space for the pictures and files in that export.")
+
+
 def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | None = None,
-           max_file: int = MAX_FILE_BYTES) -> list[tuple[str, bytes]]:
-    """Every file, with zips (and zips inside zips, one level) opened.
+           max_file: int = MAX_FILE_BYTES, waits: "Callable[[str], bool] | None" = None,
+           zips: int = 2) -> list[tuple[str, "bytes | zipread.Member | zipread.Loose"]]:
+    """Every file, with zips (and zips inside zips, `zips` levels in all) opened.
+
+    `waits` names the files a note keeps, which stay where they are until they are written: a notebook
+    or a vault full of pictures is held to neither the caps below nor to memory (L-general-4627, 4628).
+    A Tessellate folder's own zip is opened and none inside it, which is such a file (L-general-4633).
 
     Nothing is written to disk: members are read into memory, so a name with
     `..` in it is only a string. The sizes are capped as they are read. A
@@ -131,28 +164,34 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     """
     skipped = [] if skipped is None else skipped
     out: list[tuple[str, bytes]] = []
-    total = 0
+    room = _Room()
+    waits = waits or (lambda _name: False)
 
     def add(name: str, data: "bytes | BinaryIO", depth: int) -> None:
-        nonlocal total
-        if name.lower().endswith(".zip") and depth < 2:
+        if name.lower().endswith(".zip") and depth < zips:
             try:
-                archive = zipfile.ZipFile(io.BytesIO(data) if isinstance(data, bytes) else data)
-            except zipfile.BadZipFile:
+                archive = zipfile.ZipFile(_own_handle(data))
+            except zipread.UNOPENABLE:
                 skipped.append(f"{name}: not a zip that can be opened")
                 return
-            for info in archive.infolist():
-                if info.is_dir():
+            infos = archive.infolist()
+            room.count(len(infos))
+            for info in filter(_wanted, infos):
+                inner = info.filename.replace("\\", "/")
+                if waits(inner):
+                    room.wait(info.file_size)
+                    if (held := _member(zipread.Member, archive, info, folder_files.MAX_FILE_BYTES, skipped)) is not None:
+                        out.append((inner.lstrip("/"), held))
                     continue
                 #: The declared size, checked before a byte is inflated; a
-                #: member that lies about it is cut by `read`'s own CRC check.
-                total += info.file_size
-                if total > MAX_ARCHIVE_BYTES:
-                    raise TooBig("That export is larger than 200 MB unpacked.")
-                inner = info.filename.replace("\\", "/")
-                if inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"):
-                    continue
-                add(inner, archive.read(info), depth + 1)
+                #: member that lies about it is cut at it (`core/zipread.py`).
+                room.hold(info.file_size)
+                if (body := _member(zipread.member_bytes, archive, info, MAX_ARCHIVE_BYTES, skipped)) is not None:
+                    add(inner, body, depth + 1)
+            return
+        if waits(name) and isinstance(getattr(data, "name", None), str):
+            room.wait(size_of(data))
+            out.append((name.replace("\\", "/").lstrip("/"), zipread.Loose(data.name, size_of(data))))
             return
         if size_of(data) > max_file and not name.lower().endswith(".enex"):
             skipped.append(f"{name}: larger than {max_file // (1024 * 1024)} MB")
@@ -162,15 +201,6 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     for name, data in files:
         add(name, data, 0)
     return out
-
-
-def _text(data: bytes) -> str | None:
-    for encoding in ("utf-8-sig", "utf-16"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            continue
-    return None
 
 
 def _title_from_body(body: str) -> str:
@@ -230,7 +260,7 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
         if lower.endswith(".csv"):
             result.skipped.append(f"{name}: a database table (its rows are imported as pages)")
             continue
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -250,10 +280,11 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
                 key=page_id or name,
                 title=title,
                 body=_with_title(title, body),
-                category=category or None,
+                hint=category or None,
                 path=name,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
 
 
@@ -265,11 +296,12 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
     passed in so a vault reads exactly as the existing Import markdown reads
     it, front matter properties kept in the text included."""
     result = ReadResult()
+    folders = folders_of([name for name, _ in files])
     for name, data in files:
         parts = name.split("/")
         if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
             continue
-        if not name.lower().endswith(_TEXT_SUFFIXES):
+        if not name.lower().endswith(NOTE_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -287,11 +319,65 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 body=body.strip(),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
+                hint=folders.get(name),
                 created=meta.get("created"),
                 path=name,
+                record={"is_private": True} if meta.get("private") else None,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
+
+
+# --- attachments (L-general-716) ------------------------------------------------
+
+_REF = re.compile(r"!?\[\[([^\[\]|#]+)(?:[|#][^\[\]]*)?\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
+
+
+def _attach(note: Imported, name: str, data: bytes) -> None:
+    """Keep `data` as one of the note's attachments (once), under `name` or, when another file has it, "name (2)"."""
+    record = note.record = note.record or {}
+    held = record.setdefault("attachments", [])
+    if any(there is data for there in note.files.values()):
+        return
+    taken, (stem, suffix), number = {a["filename"] for a in held}, posixpath.splitext(name), 1
+    while name in taken:
+        number += 1
+        name = f"{stem} ({number}){suffix}"
+    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
+    held.append({"file": stored, "filename": name})
+    note.files[stored] = data
+
+
+def _targets(text: str) -> list[str]:
+    """The file paths a note's text points at: links, images, embeds and `src`, not web or text pages."""
+    out = []
+    for match in _REF.finditer(text):
+        target = unquote(next(g for g in match.groups() if g)).strip()
+        if "://" in target or target.startswith("data:") or target.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
+            continue
+        out.append(target)
+    return out
+
+
+def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> None:
+    """Every non-text file a note's text points at, found in the same upload.
+
+    Looked up relative to the note, then from the root, then (an Obsidian embed
+    names only the file) by its file name."""
+    by_path = dict(files)
+    by_base: dict[str, bytes] = {}
+    for name, data in files:
+        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
+            by_base.setdefault(posixpath.basename(name).lower(), data)
+    for note in notes:
+        text = _text(by_path.get(note.path) or b"")
+        folder = posixpath.dirname(note.path)
+        for target in _targets(text or ""):
+            found = by_path.get(posixpath.normpath(posixpath.join(folder, target))) or by_path.get(target)
+            found = found or by_base.get(posixpath.basename(target).lower())
+            if found is not None:
+                _attach(note, posixpath.basename(target), found)
 
 
 # --- Evernote -----------------------------------------------------------------
@@ -323,6 +409,51 @@ def _enml(content: str) -> str:
     return _html_body(content)
 
 
+def _resources(note) -> list[tuple[str, bytes]]:  # noqa: ANN001
+    """`[(file name, bytes)]` for a note's `<resource>` elements. One that is not valid
+    base64, empty or over the file cap is left out."""
+    import base64
+    import binascii
+
+    out: list[tuple[str, bytes]] = []
+    for number, resource in enumerate(note.findall("resource"), 1):
+        raw = "".join((resource.findtext("data") or "").split())
+        try:
+            data = base64.b64decode(raw, validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        if not data or len(data) > MAX_FILE_BYTES:
+            continue
+        name = (resource.findtext("resource-attributes/file-name") or "").strip()
+        if not name:
+            mime = (resource.findtext("mime") or "").split("/")[-1].split("+")[0]
+            name = f"attachment {number}" + (f".{mime}" if mime.isalnum() else "")
+        out.append((posixpath.basename(name), data))
+    return out
+
+
+def _evernote_note(name: str, notebook: str, note) -> Imported | None:  # noqa: ANN001
+    """One `<note>` as an `Imported` with its resources attached, or None when it is empty."""
+    title = (note.findtext("title") or "").strip()
+    created = note.findtext("created")
+    body = _enml(note.findtext("content") or "")
+    if not body and not title:
+        return None
+    fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
+    kept = Imported(
+        key=fingerprint,
+        title=title,
+        body=_with_title(title, body),
+        tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
+        hint=notebook or None,
+        created=_enex_time(created),
+        path=f"{name}#{title[:80]}",
+    )
+    for file_name, data in _resources(note):
+        _attach(kept, file_name, data)
+    return kept
+
+
 def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
     from defusedxml import ElementTree
 
@@ -338,25 +469,11 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         notebook = posixpath.splitext(posixpath.basename(name))[0]
         for note in root.iter("note"):
-            title = (note.findtext("title") or "").strip()
-            content = note.findtext("content") or ""
-            created = note.findtext("created")
-            body = _enml(content)
-            if not body and not title:
+            kept = _evernote_note(name, notebook, note)
+            if kept is None:
                 result.skipped.append(f"{name}: an empty note")
-                continue
-            fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
-            result.notes.append(
-                Imported(
-                    key=fingerprint,
-                    title=title,
-                    body=_with_title(title, body),
-                    tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
-                    category=notebook or None,
-                    created=_enex_time(created),
-                    path=f"{name}#{title[:80]}",
-                )
-            )
+            else:
+                result.notes.append(kept)
     return result
 
 
@@ -365,9 +482,10 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
 
 def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     result = ReadResult()
+    folders = folders_of([name for name, _ in files])
     for name, data in files:
         lower = name.lower()
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -378,8 +496,9 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
             result.skipped.append(f"{name}: empty")
             continue
         title = posixpath.splitext(posixpath.basename(name))[0].strip() or _title_from_body(body)
-        folder = posixpath.basename(posixpath.dirname(name))
-        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), category=folder or None, path=name))
+        folder = folders.get(name) or posixpath.basename(posixpath.dirname(name))
+        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
+    _attach_referenced(result.notes, files)
     return result
 
 
@@ -387,12 +506,24 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
     if source not in SOURCES:
         raise ValueError(source)
     skipped: list[str] = []
-    result = _read_expanded(source, expand(files, skipped, _max_file(source)), parse_frontmatter)
+    result = _read_expanded(source, expand(files, skipped, _max_file(source), _waits(source), zips=1 if source == "memorymap" else 2), parse_frontmatter)
     result.skipped[:0] = skipped
     if len(result.notes) > MAX_NOTES:
         result.skipped.append(f"{len(result.notes) - MAX_NOTES} more notes past the {MAX_NOTES} one import takes")
         result.notes = result.notes[:MAX_NOTES]
     return result
+
+
+#: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
+#: The exports whose files wait on disk: the rest are one file read whole.
+WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple")
+
+
+def _waits(source: str) -> "Callable[[str], bool] | None":
+    if source == "memorymap":
+        return folder_files.lazy
+    return (lambda name: not name.lower().endswith(_READ_WHOLE)) if source in WAIT_ON_DISK else None
 
 
 def _max_file(source: str) -> int:
@@ -413,6 +544,16 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         result = read_obsidian(expanded, parse_frontmatter)
     elif source == "evernote":
         result = read_evernote(expanded)
+    elif source in ("readwise", "kindle"):
+        highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
+
+        result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source == "tasks":
+        from tessellate.core.config import user_now
+
+        #: By name: both import this package, and a cycle is refused (see `highlight_import` above).
+        task_import = importlib.import_module("tessellate.entry.task_import")
+        result = task_import.read(expanded, user_now(importlib.import_module("tessellate.core.deps").get_config()))
     else:
         result = read_apple(expanded)
     return result
@@ -422,7 +563,7 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
 
 #: The property lines an export writes the day under: Obsidian's `date:` and
 #: `created:`, Notion's "Created:" and "Created time:", a hand-made "Written:".
-_WRITTEN_KEYS = re.compile(r"^\s*(?:created(?: time| at| on)?|date(?: created)?|written(?: on)?)\s*:\s*(.+?)\s*$", re.I | re.M)
+_WRITTEN_KEYS = re.compile(r"^[^\S\n]*(?:created(?: time| at| on)?|date(?: created)?|written(?: on)?)\s*:\s*(.+?(?<!\s))\s*$", re.I | re.M)
 _YEAR = re.compile(r"\b\d{4}\b")
 
 
@@ -438,7 +579,7 @@ def _absolute_day(text: str) -> datetime | None:
             continue
         value = span.value
         if isinstance(value, datetime):
-            return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo else value
+            return clock.naive_utc(value)
         #: Midday, so the day stays the day in every zone the timeline is read in.
         return datetime.combine(value, time(12))
     return None
@@ -476,18 +617,21 @@ def source_key(source: str, key: str) -> str:
     return f"{source}:{key}"[:500]
 
 
-def _already_here(session, keys: list[str]) -> set[str]:  # noqa: ANN001
+def _already_here(session, keys: list[str]) -> dict[str, int]:  # noqa: ANN001
+    """The keys of the notes already here, each with its note's id."""
     from sqlalchemy import select
 
     from tessellate.core.database import Entry
 
-    existing: set[str] = set()
+    existing: dict[str, int] = {}
+    live = select(Entry.source_path, Entry.id).where(Entry.is_deleted.is_(False))
     for at in range(0, len(keys), 500):
-        existing.update(
-            session.scalars(
-                select(Entry.source_path).where(Entry.source_path.in_(keys[at : at + 500]), Entry.is_deleted.is_(False))
-            ).all()
-        )
+        existing.update(session.execute(live.where(Entry.source_path.in_(keys[at : at + 500]))).tuples().all())
+    #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
+    hidden = {provenance.hidden_path(key): key for key in keys}
+    for stored, entry_id in session.execute(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):
+        if (key := hidden.get(provenance.path_key(stored))) is not None:
+            existing[key] = entry_id
     return existing
 
 
@@ -502,27 +646,74 @@ def name_tags(names: dict) -> list[str]:
     return [*names["people"][:NAME_TAGS_PER_KIND], *names["places"][:NAME_TAGS_PER_KIND]]
 
 
-def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
-    from tessellate.entry import manager
+def _sealed_space(session) -> bool:  # noqa: ANN001
+    from tessellate.entry import private_space
 
+    return private_space.is_private_space(session, session.info.get("workspace_id"))
+
+
+def folder_hint(source_path: str | None) -> str:
+    """The folder an Obsidian note sat in (`obsidian:vault/Golf/Bunker.md` -> "Golf"), as
+    words for the filer's name vote; "" at the vault's top and for any other source (the
+    first folder is the vault's own name, not a category)."""
+    app, _, path = (source_path or "").partition(":")
+    parts = path.split("/")
+    return parts[-2] if app == "obsidian" and len(parts) >= 3 else ""
+
+
+#: How sure a filing by the source's folder is said to be: as a thread's (75), under a choice (100).
+SOURCE_CONFIDENCE = 75
+def kept_under(note: Imported) -> str:
+    """`kept_folder` of where a note says it was kept."""
+    return kept_folder(note.hint)
+
+
+def source_why(source_path: str | None, category: str) -> str:
+    """The reason said for a note filed by its folder in the app it came from."""
+    label = APP_LABELS.get((source_path or "").partition(":")[0])
+    return f"It was kept under “{category}” in {label}." if label else ""
+
+
+def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
+    from tessellate.entry import manager_private
+
+    if any(entry.is_private for entry in made):
+        manager_private.scrub_private_leftovers(session)
+
+
+def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
+    from tessellate.entry import manager, manager_private
+
+    kept = "" if note.category else kept_under(note)
     entry = manager.create_entry(
         session,
         note.body,
-        category_name=note.category or manager.UNCATEGORISED,
-        tags=[*note.tags, *name_tags(names or {"people": [], "places": []})],
-        ai_confidence=100 if note.category else 0,
+        category_name=note.category or kept or manager.UNCATEGORISED,
+        tags=normalise_tags([*note.tags, *inline_tags(note.body), *name_tags(names or {"people": [], "places": []})]),
+        ai_confidence=100 if note.category else SOURCE_CONFIDENCE if kept else 0,
         commit=False,
         dates=False,
     )
     entry.source_path = key
     if note.category:
-        entry.user_filed = True  # the app it came from said where it belongs
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
+    elif not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created
     #: "Tomorrow" in a note from 2024 meant a day in 2024: the dated mentions
     #: are read once, on the day the note was written (`dates=False` above).
     manager.record_dates(session, entry)
+    if (note.record or {}).get("is_private"):
+        manager_private.set_private(session, entry, True)  # sealed before the first commit
     return entry
 
 
@@ -537,32 +728,38 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     already here, so the person can untick before anything is written."""
     shown = notes[:limit]
     existing = _already_here(session, [source_key(source, n.key) for n in shown])
+    lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
+        here = existing.get(source_key(source, note.key))
         body = " ".join(note.body.split())
         if body.startswith(note.title):
             body = body[len(note.title):].strip()
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
-            "snippet": body[:140],
+            "snippet": (note.snippet or body)[:140],
             "path": note.path,
-            "tags": note.tags[:5],
-            "already": source_key(source, note.key) in existing,
+            "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
+            "folder": "" if note.category else kept_under(note),
+            "already": here is not None,
+            "files": len(note.files),
+            "missing": len(lost.get(here, ())),
         })
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
-def write(session, source: str, notes: list[Imported], progress=None) -> dict:  # noqa: ANN001
+def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
-    from tessellate.entry import export_folder
+    from tessellate.entry import export_folder, private_tags
 
     progress = progress or export_folder.Progress()
-    keys = [source_key(source, n.key) for n in notes]
+    #: A dropped file is kept as "dropped:<name>", so its chip names the file, not the reader (L-general-4662).
+    keys = [source_key(kept_as or source, n.key) for n in notes]
     existing = _already_here(session, keys)
     ids: list[int] = []
     made: list = []
@@ -570,24 +767,34 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
     already = 0
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
-    for done, (note, key) in enumerate(zip(notes, keys), 1):
-        if progress.stopped is not None and progress.stopped():
-            stopped = True
-            break
-        if progress.step is not None and done % progress.every == 0:
-            progress.step(done, len(notes))
-        if key in existing or key in seen:
-            already += 1
-            continue
-        seen.add(key)
-        names = people_and_places(note.body)
-        entry = _make(session, note, key, names)
-        for kind, found in names.items():
-            named[kind].update(found)
-        ids.append(entry.id)
-        made.append(entry)
-        if done % progress.every == 0:
-            session.commit()  # in batches, not one fsync per note
+    said: list[str] = []
+    mended = import_files.put_back(session, existing, zip(keys, notes), uploads_dir, said)
+    attached = sum(mended.values())
+    reminders: list[int] = []
+    with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
+        for done, (note, key) in enumerate(zip(notes, keys), 1):
+            if progress.stopped is not None and progress.stopped():
+                stopped = True
+                break
+            if progress.step is not None and done % progress.every == 0:
+                progress.step(done, len(notes))
+            if key in existing or key in seen:
+                already += 1
+                continue
+            seen.add(key)
+            names = people_and_places(note.body)
+            entry = _make(session, note, key, names)
+            files, due = import_files.beside(session, entry, note, uploads_dir)
+            attached += files
+            reminders += due
+            said += note.said
+            for kind, found in names.items():
+                named[kind].update(found)
+            ids.append(entry.id)
+            made.append(entry)
+            if done % progress.every == 0:
+                session.commit()  # in batches, not one fsync per note
     session.commit()
+    _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "mended": list(mended), "reminders": reminders, "said": said, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

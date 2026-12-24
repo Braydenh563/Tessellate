@@ -1,7 +1,7 @@
 (() => {
   // whiteboard-export-more.js: what a PNG can carry beyond its pixels (its resolution and, if asked, the board
-  // itself), and the board as one self-contained .html file (WHITEBOARD_PLAN, wbformat2). Pure byte and string work:
-  // nothing here touches the page, so tests run it in node. The export dialog (whiteboard.js) calls it through
+  // itself), and the board as one self-contained .html file (WHITEBOARD_PLAN, wbformat2). Byte and string work:
+  // only `faceStyle` reads the page, so tests run the rest in node. The export dialog (whiteboard.js) calls it through
   // `wbFmtState.exporters`, which is the only name this file adds to the shared scope.
   const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
   const KEYWORD = "tessellate-board";
@@ -182,5 +182,26 @@ ${VIEWER}
 `;
   }
 
-  wbFmtState.exporters = { pngWith, dpiOf, rowsOf, htmlPage, dpis: DPIS };
+  //: **The board's name on its picture** (L-general-5521): above the drawing, in the frame every saved picture has
+  //: (picture-frame.js). Not on a part of a board, which is not the board; nor on a map whose one central topic already
+  //: says it. "" is no title; `title: false` is the dialog's switch.
+  function titleOf(scope) {
+    const name = wbBoardTitleForExport();
+    if (scope === "selection" || !name || /^untitled\b/i.test(name) || prefs.json("wb-export-png", {}).title === false) return "";
+    const roots = wbIsMap() ? wbState.objects.filter((topic) => topic.kind === "topic" && !topic.parent_id) : [];
+    return roots.length === 1 && wbMapLabel(roots[0]).trim() === name ? "" : name;
+  }
+
+  //: What `wbBuildExportSvg` made, under its title.
+  function titled(made, scope) {
+    const title = titleOf(scope);
+    if (!title) return made;
+    const ground = /^<svg[^>]*><rect [^>]*fill="([^"]+)"/.exec(made.svg)?.[1] || "none";
+    return saveFile.picture.frame(made.svg, { title, ground, pad: 0 });
+  }
+
+  //: The size that will be, for the dialog's line, from the board's box alone.
+  const sized = (box, scope) => (titleOf(scope) ? saveFile.picture.layout(box, { title: titleOf(scope), pad: 0 }) : box);
+
+  wbFmtState.exporters = { titled, sized, pngWith, dpiOf, rowsOf, htmlPage, dpis: DPIS };
 })();

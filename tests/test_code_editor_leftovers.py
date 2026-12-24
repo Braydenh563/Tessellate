@@ -72,7 +72,9 @@ def test_the_status_bar_picks_the_code_line_the_way_the_chord_guard_does():
     block = _function(DOCS_JS, "renderDocCounts")
     assert "docIsCodeFile()" in block and "docCodeCountsText(" in _function(DOCS_JS, "renderDocCodeCounts")
     # docIsCodeFile is the previewable test docProseChord makes, less the
-    # prose-like txt and csv, which keep their word counts.
+    # prose-like txt and csv; a csv takes the line counts by its own name (the
+    # design pass, 2026-12-22: a table said "4 words, under a min").
+    assert 'docFileType().ext === "csv"' in block
     assert "!type.previewable" in _function(DOCS_JS, "docIsCodeFile")
     assert "previewable" in _function(DOCS_JS, "docProseChord")
 
@@ -115,23 +117,22 @@ def test_a_code_file_has_a_print_row_and_prints_its_own_listing():
     hidden = re.search(r'for \(const id of \[([^\]]*)\]\) \$\(id\)\?\.classList\.toggle\("hidden", docIsCodeFile\(\)\)', DOCS_JS)
     assert hidden and "doc-export-pdf" not in hidden.group(1)
     export = unwrapped((FRONTEND / "js" / "documents-export.js").read_text(encoding="utf-8"))
-    assert "docCodeExportRefused" not in _function(export, "docExportPdfRun")
-    begin = _function(PRINT_JS, "docPrintBegin")
-    assert "docIsCodeFile()" in begin and "docCodePrintFill()" in begin
-    fill = _function(PRINT_JS, "docCodePrintFill")
-    assert "doc-code-print-line" in fill and "doc-code-print-no" in fill
-    assert "docPrintBegin()" in PRINT_JS.split('window.addEventListener("beforeprint"')[1][:500]
-
+    assert "docCodeExportRefused" not in _function(export, "docExportDialogRun")
+    fill = _function(PRINT_JS, "docPaperFill")
+    assert "if (docIsCodeFile()) host.replaceChildren(...docCodePrintLines(" in fill
+    lines = _function(PRINT_JS, "docCodePrintLines")
+    assert "doc-code-print-line" in lines and "doc-code-print-no" in lines
+    #: Its other two routes, the dialog and the browser's own print, both draw the text by `docPaperFill`.
+    assert "docPaperFill(host, setup, null)" in PRINT_JS.split('window.addEventListener("beforeprint"')[1][:700]
 
 def test_the_printed_code_is_monospaced_with_numbers_and_keeps_a_line_whole():
-    css = _css("library-lazy.css")  # lazy: the boot stylesheets have a byte cap
-    assert "@media print" in css
-    row = re.search(r"body\.printing-doc \.doc-code-print-line \{[^}]*\}", css)
+    css = _css("print-lazy.css")
+    #: Said on the line itself: a class on the listing's box is no part of a sheet, and lost the font (2026-12-22).
+    row = re.search(r"\.print-flow \.doc-code-print-line \{[^}]*\}", css)
     assert row and "break-inside: avoid" in row.group(0)
-    text = re.search(r"body\.printing-doc \.doc-code-print \{[^}]*\}", css)
-    assert text and text.group(0).count("monospace") == 1 and "ui-monospace" not in text.group(0)
-    number = re.search(r"body\.printing-doc \.doc-code-print-no \{[^}]*\}", css)
-    assert number and "text-align: right" in number.group(0) and "tabular-nums" in number.group(0)
+    assert row.group(0).count("monospace") == 1 and "ui-monospace" not in row.group(0)
+    number = re.search(r"\.print-flow \.doc-code-print-no \{[^}]*\}", css)
+    assert number and "text-align: end" in number.group(0) and "tabular-nums" in number.group(0)
 
 
 # --- 4. the recordings waveform ---------------------------------------------
@@ -140,7 +141,15 @@ def test_the_printed_code_is_monospaced_with_numbers_and_keeps_a_line_whole():
 def test_the_recording_waveform_is_taller_than_a_touch_target_and_stays_on_tokens():
     css = _css("meetings-lazy.css")
     rule = re.search(r"\n\.recording-wave \{[^}]*\}", css).group(0)
-    assert "height: calc(var(--control-h-touch) * 1.6)" in rule
+    #: One height at every width since 2026-12-22 (it was 1.6 wide, 1.2 on a phone); 1.5 on the recording's own page.
+    assert "height: calc(var(--control-h-touch) * 1.5)" in rule
+    assert css.count("\n  height: calc(var(--control-h-touch)") == 1
     assert not re.search(r"height:\s*\d+px", rule)
-    phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.recording-wave \{[^}]*\}", css)
-    assert phone and "calc(var(--control-h-touch) * 1.2)" in phone.group(0)
+
+
+def test_zip_and_slides_rows_follow_the_file_type_l_documents_2128():
+    kind = (FRONTEND / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    assert '$("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");' in kind
+    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));' in kind
+    ops = (FRONTEND / "js" / "documents-export-ops.js").read_text(encoding="utf-8")
+    assert 'docFileType().ext !== "md") return toast(' in ops

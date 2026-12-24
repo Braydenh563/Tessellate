@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 from pydantic import BaseModel
+from tessellate.core import first_line
 from tessellate.core.database import WhiteboardObject
 from tessellate.repo import whiteboard as whiteboard_repo
 from fastapi import HTTPException
@@ -123,12 +124,13 @@ def _note_reference_label(db: Session, ref_id: int, fallback: str) -> str:
     from tessellate.entry import manager_text
 
     entry = whiteboard_repo.entry(db, ref_id)
+    #: Private first: a binned private note must not fall back to words saved on the node.
+    if entry is not None and entry.is_private:
+        return "Private note"
     if entry is None or entry.is_deleted:
         return fallback or "(note missing)"
-    if entry.is_private:
-        return "Private note"
     text = manager_text.readable_content(entry)
-    return manager_text.extract_title(text) or text.strip().split("\n")[0][:80] or fallback
+    return manager_text.extract_title(text) or first_line.of(text)[:80] or fallback
 
 
 def _other_reference_label(db: Session, kind: str, ref_id: int) -> str:
@@ -220,6 +222,8 @@ MAP_STYLE_FIELDS = (
     "note",
     "boundary",
     "boundary_label",
+    "boundary_fill",
+    "topic_sticky",
     "summary",
     "summary_span",
     "branch_layout",

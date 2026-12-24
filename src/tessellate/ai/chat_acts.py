@@ -9,9 +9,10 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ACT_LEAD
+
 INTENTS = frozenset({"chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _CHATS = r"(?:my |the |all )?(?:saved |sidebar )?chats?(?: list)?"
 _CHAT = r"(?:the |my )?chat\s+(?:about |called |named |titled |with )?"
 _SORT_OF = (
@@ -20,18 +21,18 @@ _SORT_OF = (
     ("oldest", r"oldest(?: first)?|earliest|first used"),
     ("recent", r"recent(?:ly used)?|newest|latest|date|last used|most recent"),
 )
-_SORT = re.compile(rf"{_LEAD}(?:sort|order|arrange|list|show)\s+{_CHATS}\s+(?:by|from|with)\s+(?P<s>.+)$", re.I)
-_GROUP = re.compile(rf"{_LEAD}(?:group|bundle|organi[sz]e|arrange|split)\s+{_CHATS}\s+(?:by|into|per)\s+(?:a |the )?(?P<g>day|days|week|weeks|folder|folders|nothing)$", re.I)
-_UNGROUP = re.compile(rf"{_LEAD}(?:ungroup|stop grouping)\s+{_CHATS}$", re.I)
-_RENAME = re.compile(rf"{_LEAD}(?:rename|retitle)\s+{_CHAT}(?P<c>.+?)\s+(?:to|as)\s+(?P<t>.+)$", re.I)
+_SORT = re.compile(rf"{ACT_LEAD}(?:sort|order|arrange|list|show)\s+{_CHATS}\s+(?:by|from|with)\s+(?P<s>.+)$", re.I)
+_GROUP = re.compile(rf"{ACT_LEAD}(?:group|bundle|organi[sz]e|arrange|split)\s+{_CHATS}\s+(?:by|into|per)\s+(?:a |the )?(?P<g>day|days|week|weeks|folder|folders|nothing)$", re.I)
+_UNGROUP = re.compile(rf"{ACT_LEAD}(?:ungroup|stop grouping)\s+{_CHATS}$", re.I)
+_RENAME = re.compile(rf"{ACT_LEAD}(?:rename|retitle)\s+{_CHAT}(?P<c>.+?)\s+(?:to|as)\s+(?P<t>.+)$", re.I)
 #: "rename this chat to Mossy", "call this chat Mossy": the open chat, named by the page (`THIS`), read before any note name (L-chat-346).
 THIS = "this chat"
 _THIS = r"(?:this|the current|the open|current)\s+(?:chat|conversation)"
-_RENAME_THIS = re.compile(rf"{_LEAD}(?:(?:rename|retitle)\s+{_THIS}\s+(?:to|as)|(?:call|title|name)\s+{_THIS})\s+(?P<t>.+)$", re.I)
-_PIN_THIS = re.compile(rf"{_LEAD}(?P<v>pin|unpin)\s+{_THIS}$", re.I)
-_PIN = re.compile(rf"{_LEAD}(?P<v>pin|unpin)\s+{_CHAT}(?P<c>.+)$", re.I)
-_FOLDER = re.compile(rf"{_LEAD}(?:move|put|file|add)\s+{_CHAT}(?P<c>.+?)\s+(?:to|into|in)\s+(?:the |a )?(?:folder|group)\s+(?:called |named )?(?P<f>.+)$", re.I)
-_UNFOLDER = re.compile(rf"{_LEAD}(?:take|move|remove|get)\s+{_CHAT}(?P<c>.+?)\s+(?:out of|from)\s+(?:its|the|any)\s+(?:folder|group)$", re.I)
+_RENAME_THIS = re.compile(rf"{ACT_LEAD}(?:(?:rename|retitle)\s+{_THIS}\s+(?:to|as)|(?:call|title|name)\s+{_THIS})\s+(?P<t>.+)$", re.I)
+_PIN_THIS = re.compile(rf"{ACT_LEAD}(?P<v>pin|unpin)\s+{_THIS}$", re.I)
+_PIN = re.compile(rf"{ACT_LEAD}(?P<v>pin|unpin)\s+{_CHAT}(?P<c>.+)$", re.I)
+_FOLDER = re.compile(rf"{ACT_LEAD}(?:move|put|file|add)\s+{_CHAT}(?P<c>.+?)\s+(?:to|into|in)\s+(?:the |a )?(?:folder|group)\s+(?:called |named )?(?P<f>.+)$", re.I)
+_UNFOLDER = re.compile(rf"{ACT_LEAD}(?:take|move|remove|get)\s+{_CHAT}(?P<c>.+?)\s+(?:out of|from)\s+(?:its|the|any)\s+(?:folder|group)$", re.I)
 
 
 def _name(text: str) -> str:
@@ -84,6 +85,15 @@ def _step(**arguments) -> list[dict]:  # noqa: ANN003
     return [{"name": "edit_chats", "arguments": arguments}]
 
 
+def _where(parsed: dict) -> str:
+    """ "This chat" said in Ask, which keeps none, is the one open in the Chat tab: said before anything is asked (L-chat-3242)."""
+    named = parsed["chat"] != THIS
+    if not parsed.get("in_ask") or (named and not parsed.get("open_chat")):
+        return ""
+    verb = "rename" if parsed["intent"] == "chat_rename" else "pin" if parsed.get("pinned") else "unpin"
+    return f"Ask keeps no chat to {verb}, {'so this is the one' if named else 'and none is'} open in the Chat tab. "
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     from tessellate.ai.tools.tool_chats import _GROUP_WORDS, _SORT_WORDS, _no_single_chat, match_chats
@@ -100,7 +110,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     wanted = str(parsed["chat"] or "").strip()
     #: "this chat" the page did not name (the model's turn, or no chat open) is no title to search for.
     if not wanted or wanted == THIS:
-        return {"line": "Say which chat: its id, or words from its title."}
+        return {"line": f"{_where(parsed)}Say which chat: its id, or words from its title."}
     rows = match_chats(session, wanted)
     if len(rows) != 1:
         return {"line": f"{_no_single_chat(wanted, rows)}."}
@@ -115,4 +125,4 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     else:
         label = f"Move the chat “{title}” into the folder “{parsed['folder'][:40]}”" if parsed["folder"] else f"Take the chat “{title}” out of its folder"
         steps = _step(action="move", chat=str(chat.id), folder=parsed["folder"])
-    return {"line": c["confirm"](label), "card": c["card"](label, steps)}
+    return {"line": _where(parsed) + c["confirm"](label), "card": c["card"](label, steps)}

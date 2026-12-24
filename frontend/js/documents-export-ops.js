@@ -26,8 +26,7 @@
       // `api()` (F5) throws the server's own sentence on a refusal.
       const response = await api(`/documents/${currentDoc.id}/${path}`);
       const disposition = response.headers.get("content-disposition") || "";
-      const match = disposition.match(/filename="([^"]+)"/);
-      await saveFile(match ? match[1] : fallbackName, await response.blob());
+      await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
       const assets = Number(response.headers.get("X-Assets") || 0);
       if (assets > 0) {
         toast(`Saved with ${nounCount(assets, "image")} beside it`);
@@ -56,6 +55,7 @@
 
   function exportDocumentBundle() {
     if (docCodeExportRefused("The image bundle")) return;
+    if (docFileType().ext !== "md") return toast(`The image bundle is for markdown documents. Use Download as .${docFileType().ext}.`, "info");
     return downloadDocumentExport("export.zip", "document.zip");
   }
 
@@ -66,16 +66,10 @@
     return docReplaceOpen(carry);
   }
 
-  //: Written in the browser by documents-word.js (Brief 42), loaded on the
-  //: first press: no server extra to install, so no 501.
-  async function exportDocumentDocx() {
-    if (docCodeExportRefused("The Word export")) return;
-    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", exportDocumentDocx] });
-    return docWordExport();
-  }
-
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
-  //: this was a second copy of `downloadDocumentExport`).
+  //: this was a second copy of `downloadDocumentExport`). One click, no dialog:
+  //: the print dialog (L-documents-316) can still choose Markdown, but the
+  //: Export submenu's own row is a direct download.
   function exportDocumentMarkdown() {
     return downloadDocumentExport("export.md", "document.md");
   }
@@ -90,10 +84,13 @@
   //: (audit 1102 DX8, DX9): a code or table bar ("JS", "Copy", "Save"), a
   //: remote picture's "not loaded" note and a footnote's "Back" link are
   //: controls for the screen. The HTML export, the Word export
-  //: (documents-word.js adds `button`) and the print rule
-  //: (`body.printing-doc` in library-lazy.css) all drop these three, and
+  //: (documents-word.js adds `button`) and paper
+  //: (`docExportClean.paper`) all drop these three, and
   //: `tests/test_docs_1102_dx.py` pins that the lists agree.
   const DOC_EXPORT_STRIP = ".code-bar, .entry-image-note, a.md-fn-back, .code-actions, select, textarea, script, iframe, object, embed, i.ph, .ph-lead";
+
+  //: What a table of notes and a diagram carry only while the app runs them.
+  const DOC_EXPORT_LIVE = ".db-choose, .db-views, .db-body .menu-wrap, .md-mermaid-hit, .md-mermaid-as";
 
   //: **A control goes; the words it was wrapped around stay.** A `[[wikilink]]`
   //: renders as a `button.wiki-link` here, because in the app it opens the thing
@@ -101,6 +98,12 @@
   //: sentence: an exported page read "A link into the app: ." Measured, and it
   //: is the reason this is two rules rather than one selector.
   function docExportUnwrapControls(root) {
+    //: An embedded board or document is one card that is all button: the card stays, as a card with nothing to press.
+    for (const card of root.querySelectorAll("button.board-embed-open, button.embed-card")) {
+      const still = Object.assign(document.createElement("div"), { className: card.className });
+      still.append(...card.childNodes);
+      card.replaceWith(still);
+    }
     for (const node of [...root.querySelectorAll("button")]) {
       const words = (node.textContent || "").trim();
       //: A table of notes names each row by a button (`db-open`); the words are the row, so they stay as text like a wiki link does.
@@ -170,7 +173,20 @@
     for (const node of root.querySelectorAll(".dg-tools, .dg-params, .dg-edit, .db-edit, .db-bar button")) node.remove();
   };
 
+  //: The same for paper (documents-print.js), where the app's own stylesheet still applies: the controls go and the styles stay.
+  //: The icon font is there too, so a callout's badge and an icon written in the text are drawn.
+  docExportClean.paper = (root) => {
+    for (const node of root.querySelectorAll(`${DOC_EXPORT_STRIP}, ${DOC_EXPORT_LIVE}`)) if (!node.matches(".callout-icon > i, .md-inline-icon")) node.remove();
+    docExportClean.figures(root);
+    docExportUnwrapControls(root);
+    docExportPromoteHeadings(root);
+    for (const node of root.querySelectorAll("[aria-level]")) node.removeAttribute("aria-level");
+    return root;
+  };
+
   docExportClean.rest = (root) => {
+    //: A board's small picture is drawn by the app's own stylesheet, which a file does not have; its kind, name and count stay.
+    for (const node of root.querySelectorAll(".board-embed-picture")) node.remove();
     docExportUnwrapControls(root);
     docExportPromoteHeadings(root);
     for (const box of root.querySelectorAll('input:not([type="checkbox"])')) box.remove();
@@ -206,29 +222,26 @@
     }
     //: A saved file has no script (L-documents-98, measured in Chromium): a board card dragged there dropped nowhere, and the
     //: view switch and the Group by and Date in pickers were empty shells (a bare "Group by" label), so none of it goes in.
-    for (const node of root.querySelectorAll(".db-choose, .db-views, .db-body .menu-wrap")) node.remove();
+    for (const node of root.querySelectorAll(DOC_EXPORT_LIVE)) node.remove();
     for (const card of root.querySelectorAll(".db-card[draggable]")) card.removeAttribute("draggable");
     return root;
   };
 
-  //: The HTML and PDF exports live in documents-export.js, fetched on the first
-  //: press of either (audit 1031 DC13).
-  async function exportDocumentHtml() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentHtml] });
-    return docExportHtmlRun();
+  //: The HTML, deck and PDF exports live in documents-export.js, fetched on the first press (audit 1031 DC13).
+  async function exportDocumentSlides() {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentSlides] });
+    return docExportHtmlRun(true);
   }
 
-  //: The deck is the same export cut at its headings, so it is a property of the
-  //: stand-in rather than a name of its own in the shared scope.
-  exportDocumentHtml.slides = async () => {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentHtml.slides] });
-    return docExportHtmlRun(true);
-  };
-
   async function exportDocumentPdf() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentPdf] });
-    await docExportPdfRun();
+    await docExportVia("pdf");
     document.dispatchEvent(new Event("doc-menu-done"));
+  }
+
+  //: The print and export dialog, with the format the row asked for chosen (L-documents-316); its code is fetched on the first press.
+  async function docExportVia(format) {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", () => docExportVia(format)] });
+    return docExportHtmlRun.dialog(format);
   }
 
 
@@ -240,10 +253,41 @@
   //: `pushUndo` puts it on the app-wide stack (Ctrl+Z, the status bar's Undo)
   //: and `toastAction` offers it at once, which is when people notice.
   //: `documents-undone`: the Library lists documents and diagrams too and redraws only on its own actions, so an undo or redo of one (toast, Ctrl+Z, status bar) left a row gone or old until the tab was re-entered (dgmlive2 1108); library.js listens.
-  async function deleteDocumentWithUndo(doc, ask = false) {
-    //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
-    if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
-    await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
+  //: The document on screen has gone (binned, archived): the editor lets go of it and the next `loadDocuments` opens
+  //: another. Its last open counts as settled, or the loader took it for a request still under way, opened nothing, and
+  //: typing into the text left on screen made a second document of it.
+  function docLetGo(id) {
+    if (currentDoc?.id !== id) return;
+    clearTimeout(docSaveTimer);
+    docDirty = false;
+    currentDoc = null;
+    docLoadSeen.seq = docOpenSeq;
+  }
+  //: Words typed inside the autosave pause go to the server before the document leaves it, or Undo brings back the text from before them (L-documents-273).
+  async function docFlushBeforeLeaving(id) {
+    if (currentDoc?.id !== id || !docDirty) return;
+    clearTimeout(docSaveTimer);
+    await saveDocument({ silent: true });
+  }
+  //: The open document was binned from somewhere else (the Library, another window): left on screen, every word typed
+  //: into it was refused with "This document is in the bin". Words not saved yet keep it there, to be copied out.
+  async function docLeaveIfGone() {
+    const id = currentDoc?.id;
+    if (!id || docDirty || docs.some((doc) => doc.id === id)) return;
+    const seq = docOpenSeq;
+    const gone = await apiJson(`/documents/${id}`, { silent: true }).then(() => false, (error) => error.status === 404);
+    if (!gone || seq !== docOpenSeq || docDirty) return;
+    docLetGo(id);
+    await loadDocuments();
+  }
+  document.addEventListener("docs-landed", docLeaveIfGone);
+  async function deleteDocumentWithUndo(doc) {
+    const bin = async () => {
+      await docFlushBeforeLeaving(doc.id);
+      await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
+      docLetGo(doc.id);
+    };
+    await bin();
     const title = doc.title || "Untitled";
     const action = pushUndo(
       `Moved “${title}” to the bin`,
@@ -253,8 +297,8 @@
         document.dispatchEvent(new Event("documents-undone"));
       },
       async () => {
-        await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
-        await loadDocuments();
+        await bin();
+        await loadDocuments(currentDoc?.id);
         document.dispatchEvent(new Event("documents-undone"));
       }
     );
@@ -265,7 +309,7 @@
       //: would run the same restore a second time.
       settleUndoFromToast(action);
       toast(`Restored ${toastName(title, "the document")}.`);
-    });
+    }, { also: GO_TO_BIN });
   }
 
   //: **Every act on a document is one undo step** (DOCUMENTS 24 row 1, rule
@@ -301,18 +345,20 @@
     const saved = await docPutFields(doc.id, { title: next });
     offerUndo(`Renamed “${clipText(before, 40)}”`, `Renamed to “${clipText(next, 40)}”.`, () => put(before), () => put(next));
     await settle(saved, next);
+    offerWikiRename(null, { renamed_from: before }, `/documents/${doc.id}`);
   }
 
   async function archiveDocumentWithUndo(doc) {
     const archive = async () => {
+      await docFlushBeforeLeaving(doc.id);
       await apiJson(`/documents/${doc.id}/archive`, { method: "PUT" });
-      if (currentDoc?.id === doc.id) currentDoc = null;
+      docLetGo(doc.id);
       await loadDocuments(currentDoc?.id);
     };
     await archive();
     offerUndo(
       `Archived “${clipText(doc.title || "Untitled", 40)}”`,
-      "Archived. It is in the Library's Shelved filter.",
+      "Archived. It is in the Library, under Archived.",
       async () => {
         await apiJson(`/documents/${doc.id}/unarchive`, { method: "PUT" });
         await loadDocuments(doc.id);
@@ -334,7 +380,7 @@
       `Created “${clipText(doc.title || "Untitled", 40)}”`,
       async () => {
         await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
-        if (currentDoc?.id === doc.id) currentDoc = null;
+        docLetGo(doc.id);
         await loadDocuments(currentDoc?.id);
       },
       async () => {
@@ -370,7 +416,7 @@
     //: mention this document by [[title]], and that connection only becomes
     //: visible once it is no longer filed under it.
     renderDocBacklinks();
-    loadEntries();
+    refreshEntries([noteId]);
   }
 
   async function unlinkDocNoteWithUndo(note) {
@@ -397,12 +443,11 @@
     );
   }
 
-  //: The restored text goes in outside the editor's own history: the restore is
-  //: one step on the app's stack, and the same change in both would have Ctrl+Z
-  //: undo it twice.
-  //: `keep` puts the change on the undo stack as one step: a replace across
-  //: documents is the person's act, so Ctrl+Z in the editor takes it back (1031
-  //: DC4: it did nothing, because the text came in outside the history).
+  //: A server-made change to the open text. `keep` makes it a step of the editor's
+  //: history too (a restore, a replace across documents, an agent's edit): written
+  //: outside it, the typing it wrote over could never be taken back (L-documents-3253).
+  //: The act's own Undo and Redo then arrive here with the text that step's undo or
+  //: redo gives, so the history is walked rather than written over.
   function docWriteOutsideHistory(text, keep = false) {
     const CM = window.CM6;
     if (!docCmView || !CM) {
@@ -411,8 +456,19 @@
     }
     const current = docStr(docCmView.state.doc);
     if (current === text) return;
+    //: A replay is tried on the state first, and sent only if it lands on this text.
+    for (const replay of keep ? [CM.commands.redo] : [CM.commands.redo, CM.commands.undo]) {
+      let step = null;
+      replay({ state: docCmView.state, dispatch: (tr) => (step = tr) });
+      if (step && docStr(step.state.doc) === text) {
+        docCmView.dispatch(step);
+        return;
+      }
+    }
     const [from, to, insert] = docUndoDiffRange(current, text);
-    docCmView.dispatch({ changes: { from, to, insert }, annotations: CM.state.Transaction.addToHistory.of(keep) });
+    const annotations = [CM.state.Transaction.addToHistory.of(keep)];
+    if (keep) annotations.push(CM.commands.isolateHistory.of("full"));
+    docCmView.dispatch({ changes: { from, to, insert }, annotations });
   }
 
   function docShowSaved(saved, keep = false) {
@@ -429,7 +485,7 @@
     //: The write above reads as an edit and starts the autosave; the text is the server's own,
     //: and a save of it after an Undo had changed it again was a false 409 (L-documents-41).
     clearTimeout(docSaveTimer);
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     renderDocList();
   }
 
@@ -438,9 +494,10 @@
   //: Ctrl+Z puts back, byte for byte, the text and title that were on screen.
   async function restoreDocVersionWithUndo(entry) {
     const docId = currentDoc.id;
+    await docFlushBeforeLeaving(docId); //: or the version the restore keeps misses the words typed last.
     const before = { content: docText(), title: $("doc-title").value.trim() || undefined, revision_source: "restore" };
     const restore = async () =>
-      docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }));
+      docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }), true);
     await restore();
     offerUndo(
       `Restored the version from ${whenText(entry.created_at)}`,
@@ -452,17 +509,20 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
-      const doomed = currentDoc;
-      currentDoc = null;
-      await deleteDocumentWithUndo(doomed);
-      await loadDocuments();
-    }
+    //: No question first, as the list's own Move to bin asks none: the bin keeps it and the toast's Undo puts it back.
+    await deleteDocumentWithUndo(currentDoc);
+    await loadDocuments(currentDoc?.id);
     document.dispatchEvent(new Event("doc-menu-done"));
   }
 
+  //: A document that did not open: a 404 ("gone") is not here to try again.
+  function docOpenFailed(doc, id) {
+    if (doc === "gone") return toastAction("That document is not here. It may be in the bin.", GO_TO_BIN.label, GO_TO_BIN.run);
+    toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+  }
+
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo, docOpenFailed });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;
@@ -480,9 +540,8 @@
 
   $("doc-export-md").addEventListener("click", exportDocumentMarkdown);
 
-  $("doc-export-html").addEventListener("click", exportDocumentHtml);
 
-  $("doc-export-slides").addEventListener("click", exportDocumentHtml.slides);
+  $("doc-export-slides").addEventListener("click", exportDocumentSlides);
 
   //: A diagram's picture from the open page (R10): the editor's own text, so an unsaved change is in it.
   for (const [id, how] of [["doc-export-svg", "svg"], ["doc-export-picture", "png"], ["doc-copy-picture", "picture"]]) {
@@ -494,7 +553,6 @@
 
   $("doc-export-zip").addEventListener("click", exportDocumentBundle);
 
-  $("doc-export-docx").addEventListener("click", exportDocumentDocx);
 
   $("doc-export-pdf").addEventListener("click", exportDocumentPdf);
 

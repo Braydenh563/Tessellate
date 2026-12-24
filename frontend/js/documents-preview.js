@@ -25,6 +25,7 @@
   //: preview has been drawn once, which is also when there are no stamps to
   //: read, so the default is never used as an answer.
   let docPreviewLineShift = 0;
+  let docPreviewTicked = null; // { id, text }: the text a tick made here
   //: **The caret's line, but only while the caret is on screen.**
   //:
   //: Reported (OPEN.md, doc-sidebar.md): typing in a section below the one at
@@ -77,6 +78,7 @@
   //: "where am I" giving two answers. The textarea fallback keeps the caret, its
   //: only honest answer (it has no line-to-pixel map).
   function docWhereLine() {
+    if (docView === "rendered") return renderDocCrumbs.read.line();
     const box = docSurface();
     if (!box || box.kind !== "codemirror") return docCaretLine();
     const caret = docCaretVisibleLine();
@@ -108,10 +110,7 @@
     //: otherwise: see `docCaretVisibleLine` for why that is the order.
     const cm = docSurface()?.kind === "codemirror";
     let top = cm && known != null ? known : null;
-    if (top === null) {
-      const caret = docCaretVisibleLine();
-      top = caret === null ? docVisibleTopLine() : caret;
-    }
+    if (top === null) top = cm ? docWhereLine() : docVisibleTopLine();
     //: The trail follows the same line (see `docWhereLine`); the textarea
     //: fallback keeps the caret for it.
     renderDocCrumbs(cm ? top : docCaretLine());
@@ -176,12 +175,16 @@
   // textarea has no anchors, and CodeMirror's own `scrollIntoView` is reached
   // through `setSelection` below rather than by arithmetic.
   function jumpToDocLine(lineIndex) {
+    if (docView === "rendered") return renderDocCrumbs.read.go(lineIndex);
     const box = docSurface();
     if (!box) return;
     const lines = box.text.split("\n");
     const offset = lines.slice(0, lineIndex).reduce((n, l) => n + l.length + 1, 0);
     box.focus();
-    box.setSelection(offset, offset + (lines[lineIndex] || "").length);
+    //: Prose is marked to its end; in code only the caret goes there (its line is washed), or the selection bar covered the line.
+    const line = lines[lineIndex] || "";
+    const caret = docFileType().previewable ? null : offset + line.search(/\S|$/);
+    box.setSelection(caret ?? offset, caret ?? offset + line.length);
     if (box.kind === "codemirror") return; // the transaction above scrolled it
     // Approximate: scroll proportionally to where the line sits in the text.
     const ratio = lineIndex / Math.max(1, lines.length);
@@ -220,37 +223,65 @@
       }
     }, 120);
   }
-  function renderDocPreview() {
+  //: 1546 D5: a diagram's preview is the block pane with its picture beside the blocks (diagram-
+  //: builder.js); it keeps its own DOM between changes, so the preview is not emptied first.
+  //: Each block gesture hands its printed source to `set` (one history step each: `docUndoBreak`);
+  //: a typed edit or an undo comes back through here.
+  function docPreviewDiagram(preview) {
+    preview.dataset.dgmLayout = docViewState.layout;
+    const text = docText();
+    const io = { key: currentDoc?.id, name: $("doc-title").value, set: (next) => (docUndoBreak(), (docSurface().text = next)), undo: () => docUndo(), redo: () => docRedo(), get canUndo() { return docCanUndo(); }, get canRedo() { return docCanRedo(); } };
+    ensureModule("diagramBuilder").then((ok) => {
+      //: A diagram the blocks cannot take (another kind, over 120 blocks) opens in Split, which is Source with its picture
+      //: and the one line saying why; once per document, so a person who goes back to Blocks is not sent out again.
+      if (ok) return diagramModel.builder.show(preview, io, text).then((S) => {
+        const seen = (docViewState.plain ??= new Set());
+        if (S?.plain && docView === "rendered" && !seen.has(currentDoc?.id)) (seen.add(currentDoc?.id), setDocView("split", { persist: false }));
+      });
+      preview.replaceChildren(Object.assign(document.createElement("p"), { className: "muted", textContent: "The block editor did not load. Source still works." }));
+    });
+  }
+  //: The stamps below a remark that took line breaks with it, put back on the lines of the document. `lead` is what the added title moved them by.
+  function docPreviewRestamp(preview, gone, lead) {
+    if (!gone.length) return;
+    for (const block of preview.querySelectorAll("[data-src-line]")) {
+      let line = Number(block.dataset.srcLine) - lead;
+      for (const cut of gone) if (line >= cut.line) line += cut.count;
+      block.dataset.srcLine = line + lead;
+    }
+  }
+  //: A tick just made here is on the page already.
+  function docPreviewHasTick(text) {
+    const ticked = docPreviewTicked;
+    docPreviewTicked = null;
+    return ticked?.id === currentDoc?.id && ticked?.text === text;
+  }
+  function renderDocPreview({ shown = true } = {}) {
     const preview = $("doc-preview");
     if (preview.classList.contains("hidden")) return;
-    //: 1546 D5: a diagram's preview is the block pane with its picture beside the blocks (diagram-
-    //: builder.js); it keeps its own DOM between changes, so the preview is not emptied first.
-    //: Each block gesture hands its printed source to `set` (one history step each: `docUndoBreak`);
-    //: a typed edit or an undo comes back through here. Inline, not a named function: one global less.
-    if (docFileType().ext === "mmd") {
-      preview.dataset.dgmLayout = docViewState.layout;
-      const text = docText();
-      const io = { key: currentDoc?.id, name: $("doc-title").value, set: (next) => (docUndoBreak(), (docSurface().text = next)), undo: () => docUndo(), redo: () => docRedo(), get canUndo() { return docCanUndo(); }, get canRedo() { return docCanRedo(); } };
-      ensureModule("diagramBuilder").then((ok) => {
-        //: A diagram the blocks cannot take (another kind, over 120 blocks) opens in Split, which is Source with its picture
-        //: and the one line saying why; once per document, so a person who goes back to Blocks is not sent out again.
-        if (ok) return diagramModel.builder.show(preview, io, text).then((S) => {
-          const seen = (docViewState.plain ??= new Set());
-          if (S?.plain && docView === "rendered" && !seen.has(currentDoc?.id)) (seen.add(currentDoc?.id), setDocView("split", { persist: false }));
-        });
-        preview.replaceChildren(Object.assign(document.createElement("p"), { className: "muted", textContent: "The block editor did not load. Source still works." }));
-      });
-      return;
-    }
-    preview.replaceChildren();
-    const title = ($("doc-title").value || "").trim();
     const text = docText();
+    if (docPreviewHasTick(text)) return;
+    preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
+    if (docFileType().ext === "mmd") return docPreviewDiagram(preview);
+    const back = renderMarkdown.tasks.keep(preview, currentDoc?.id, shown);
+    docPreviewLineShift = docPreviewFill(preview, text, { comments: docPrintComments });
+    docRenderMermaidIn(preview);
+    docEmbedFill.editButtons(preview);
+    docEmbedFill.tagChips(preview);
+    docWireReadActs(preview, text);
+    back();
+  }
+  //: The document's text drawn into `preview`: the pane's own, and the paper's (documents-print.js), which is the same renderer in a box of
+  //: its own, so the page printed never depends on the view that is open. `comments` sets the remarks as footnotes, `suggestions: false`
+  //: leaves the proposed changes out. Answers how far the drawn text's line numbers are from the document's.
+  function docPreviewFill(preview, text, { comments = false, suggestions = true, title = ($("doc-title").value || "").trim() } = {}) {
+    preview.replaceChildren();
     //: **The properties are not prose.** Rendered as markdown, a frontmatter
     //: block is a horizontal rule, a paragraph of `key: value` lines and
     //: another rule, which is what the preview showed until now for every
     //: document this app's own vault import wrote. They come out of the body
     //: and go back in above it as the same rows the panel draws, read-only.
-    const fm = docFrontmatterParse(text);
+    const fm = docFrontmatterParse(text); docColumnsField.apply(preview, fm);
     //: The block markers come out here rather than in the renderer: `^abc123`
     //: is what makes a paragraph linkable and it is not what the paragraph
     //: says, and this pane is the one a person reads and prints.
@@ -259,10 +290,12 @@
     //: print they become footnotes instead, so a PDF handed to somebody carries
     //: them rather than dropping them silently, which is what `docPrintComments`
     //: is set for by `exportDocumentPdf`.
-    const remarks = docPrintComments ? docCommentFootnotes : docCommentStrip;
     const stripped = fm ? docFrontmatterStrip(text) : text;
     //: Suggested changes are drawn as struck and highlighted words (PROSE-TOOLS).
-    const body = docSuggestForRead(remarks(docBlockStripIds(stripped)));
+    const gone = [];
+    const remarks = comments ? docCommentFootnotes : (said) => docCommentStrip(said, gone);
+    const proposed = suggestions ? docSuggestForRead : (said) => docSuggestResolveAll(said, false);
+    const body = proposed(remarks(docBlockStripIds(stripped)));
     //: **How far the preview's line numbers are from the editor's.** Every
     //: block this renders carries the line it came from (`data-src-line`,
     //: `renderMarkdown` in navigation.js), but it came from the line in the string
@@ -272,21 +305,17 @@
     //: and has to undo this, or it lines the panes up two lines out on every
     //: titled document (`docScrollAnchors`).
     //:
-    //: Both terms are prefix changes, which is what makes one number enough.
-    //: The one transformation that is not is a remark removed by
-    //: `docCommentStrip`, and only when the remark spans a line break: that
-    //: shortens the text somewhere in the middle and everything below it drifts
-    //: by those lines. Bounded, rare, and a line or two against the hundreds of
-    //: pixels this map exists to remove, so it is written down here rather than
-    //: paid for with a second parse of the document on every render.
+    //: Both terms are prefix changes, which is what makes one number enough. A remark alone on its line
+    //: shortens the text in the middle instead: `docCommentStrip` notes the lines it took (`gone`) and the stamps below them are put right once the page is drawn, or the block tools and a tick would
+    //: act on the wrong line.
     //: **Not twice** (INBOX 437 (4)): a body that already opens on its own
     //: name as a heading (every template, and most imports) read "Meeting
     //: notes" over "Meeting notes", so the name only goes on when it is not.
     const opens = body.trimStart().split("\n", 1)[0];
     const lead = !!title && !(/^#\s/.test(opens) && opens.slice(1).trim().toLowerCase() === title.toLowerCase());
-    docPreviewLineShift =
-      (lead ? 2 : 0) - (text.split("\n").length - stripped.split("\n").length);
     docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body);
+    docPreviewRestamp(preview, gone, lead ? 2 : 0);
+    docColumnsField.headings(preview, fm);
     //: Named, so a phone can leave it to the head row that already shows it
     //: (10-responsive.css, "The first line under the chrome").
     if (lead) {
@@ -298,101 +327,37 @@
       mdFillTocs(preview);
       if (head) preview.prepend(head);
     }
-    if (fm) {
-      //: After the title, which is the document's name rather than part of its
-      //: text, and before the first thing its author wrote.
-      preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
-    }
+    //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
+    if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
-    docRenderMermaidIn(preview);
     docMathRender.graphIn(preview);
     docMathRender.baseIn(preview);
     docMathRender.queryIn(preview);
     docMathRender.sectionsIn(preview);
-    docEmbedFill.editButtons(preview);
-    docEmbedFill.tagChips(preview);
+    return (lead ? 2 : 0) - (text.split("\n").length - stripped.split("\n").length);
+  }
+  renderDocPreview.fill = docPreviewFill; //: For the paper; no name of its own in the shared scope.
+  function docWireReadActs(preview, text) {
     docWireReadTasks(preview, text);
+    const acts = renderMarkdown.acts;
+    if (acts) acts.wire(preview);
+    else lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.wire(preview));
   }
-  //: **Tick a task in the Read view.** The renderer draws every task box
-  //: disabled (it is shared with notes and chat, which have no source to write
-  //: back to). Here the document is open, so the Nth box is matched to the Nth
-  //: task line of the text, outside the properties and any code fence, and
-  //: switched on only when the counts agree: a box that cannot be traced to its
-  //: line stays as it was rather than ticking the wrong one.
-  const DOC_READ_TASK = /^(\s*[-*+]\s+)\[([ xX])\](\s)/;
-  function docTaskLines(text) {
-    const lines = String(text).split("\n");
-    const out = [];
-    let at = 0;
-    let fence = null;
-    let i = 0;
-    const fm = docFrontmatterParse(text);
-    if (fm) {
-      const cut = docFrontmatterStrip(text);
-      const skipped = text.length - cut.length;
-      while (at < skipped && i < lines.length) {
-        at += lines[i].length + 1;
-        i += 1;
-      }
-    }
-    for (; i < lines.length; i += 1) {
-      const line = lines[i];
-      const mark = line.match(/^\s*(```+|~~~+)/);
-      if (mark) {
-        if (!fence) fence = mark[1][0];
-        else if (mark[1][0] === fence) fence = null;
-      } else if (!fence && DOC_READ_TASK.test(line)) {
-        out.push({ from: at, line });
-      }
-      at += line.length + 1;
-    }
-    return out;
-  }
+  //: **Tick a task in the Read view**: one character of the document's source, on the editor's own undo stack and save
+  //: (read-tasks.js finds which). The page already shows the tick, so it is not drawn again for it.
   function docWireReadTasks(preview, text) {
-    const boxes = [...preview.querySelectorAll("li.md-task input[type=checkbox]")];
-    if (!boxes.length) return;
-    const tasks = docTaskLines(text);
-    if (tasks.length !== boxes.length) return;
-    boxes.forEach((box, n) => {
-      box.disabled = false;
-      //: **The Live view's task box, not a second one** (audit 1102 DX21): a
-      //: native box at the text's size was 14.7px, under the 24px a pressable
-      //: target needs (WCAG 2.5.8), and a native box cannot be padded out. The
-      //: press strip and the drawn box are `.cm-md-task-hit` and `.cm-md-task`
-      //: (09-editor.css), the same two the Live widget uses, so the views agree.
-      if (!box.parentElement.classList.contains("cm-md-task-hit")) {
-        const hit = document.createElement("span");
-        hit.className = "cm-md-task-hit";
-        box.classList.add("cm-md-task");
-        box.replaceWith(hit);
-        hit.append(box);
-      }
-      box.dataset.docTask = String(n);
-      box.setAttribute("aria-label", box.checked ? "Done" : "Not done");
-    });
-    if (preview.dataset.taskWired === "1") return;
-    preview.dataset.taskWired = "1";
-    //: A press on the strip beside the box lands on the strip (a pseudo-element
-    //: cannot be the target), so it is forwarded to the box it belongs to.
-    preview.addEventListener("click", (event) => {
-      const hit = event.target instanceof Element ? event.target.closest(".cm-md-task-hit") : null;
-      const box = hit?.firstElementChild;
-      if (box && event.target === hit && !box.disabled) box.click();
-    });
-    preview.addEventListener("change", (event) => {
-      const box = event.target;
-      if (!(box instanceof HTMLInputElement) || box.dataset.docTask === undefined) return;
-      const surface = docSurface();
-      const task = docTaskLines(surface?.text ?? "")[Number(box.dataset.docTask)];
-      const match = task && task.line.match(DOC_READ_TASK);
-      if (!match) {
-        box.checked = !box.checked;
-        return;
-      }
-      const at = task.from + match[1].length + 1;
-      surface.replaceRange(at, at + 1, box.checked ? "x" : " ");
-      box.setAttribute("aria-label", box.checked ? "Done" : "Not done");
+    renderMarkdown.tasks.wire(preview, {
+      text,
+      shift: docPreviewLineShift,
+      locked: Boolean(currentDoc?.archived_at || currentDoc?.binned), // read, not ticked (read-acts.js says so above it)
+      read: () => docSurface()?.text ?? "",
+      write: ({ at, to, text: next }) => {
+        docUndoBreak();
+        docPreviewTicked = { id: currentDoc?.id, text: next };
+        docSurface().replaceRange(at, at + 1, to);
+      },
     });
   }
   //: **The document, rendered, with its columns side by side.** `renderMarkdown`
@@ -514,12 +479,7 @@
   //: order.
   function docAppendRendered(container, text, lineBase = 0) {
     const spare = document.createElement("div");
-    renderMarkdown(spare, text);
-    if (lineBase) {
-      for (const block of spare.children) {
-        if (block.dataset.srcLine !== undefined) block.dataset.srcLine = String(Number(block.dataset.srcLine) + lineBase);
-      }
-    }
+    renderMarkdown(spare, text, 0, lineBase);
     while (spare.firstChild) container.appendChild(spare.firstChild);
   }
   //: The properties as they read rather than as they are edited: the same rows,
@@ -567,7 +527,7 @@
         if (node.parentElement && node.parentElement.closest("code, pre")) {
           return NodeFilter.FILTER_REJECT;
         }
-        return /\[\[[^[\]]{1,120}\]\]/.test(node.nodeValue)
+        return node.nodeValue.search(wikiLinks.pattern) >= 0
           ? NodeFilter.FILTER_ACCEPT
           : NodeFilter.FILTER_SKIP;
       },
@@ -577,11 +537,9 @@
 
     for (const textNode of targets) {
       const text = textNode.nodeValue;
-      const pattern = /\[\[([^[\]]{1,120})\]\]/g;
       const frag = document.createDocumentFragment();
       let cursor = 0;
-      let match;
-      while ((match = pattern.exec(text)) !== null) {
+      for (const match of text.matchAll(wikiLinks.pattern)) {
         if (match.index > cursor) {
           frag.appendChild(document.createTextNode(text.slice(cursor, match.index)));
         }
@@ -594,20 +552,20 @@
         const label = docWikiTargetLabel(target);
         const link = document.createElement("button");
         link.type = "button";
-        link.className = "wiki-link";
+        link.className = "wiki-link"; link.dataset.wiki = name;
         //: The words, not the syntax the target happens to open with: see
         //: `wikiLinkLabel` in shell-reminders.js for why the raw `name` stays in the
         //: document and only what is drawn is cleaned.
         link.textContent = window.wikiLinkLabel ? window.wikiLinkLabel(name) : name;
         link.title = target
-          ? `Open ${target.kind === "document" ? "" : `the ${target.kind} `}"${label}"`
-          : `Nothing called "${name}" yet.`;
+          ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${label}”`
+          : `Nothing called “${name}” yet.`;
         link.addEventListener("click", (event) => {
           event.stopPropagation();
           docOpenResolvedWikiTarget(target, name);
         });
         frag.appendChild(link);
-        cursor = pattern.lastIndex;
+        cursor = match.index + match[0].length;
       }
       if (cursor < text.length) {
         frag.appendChild(document.createTextNode(text.slice(cursor)));
@@ -615,6 +573,7 @@
       textNode.parentNode.replaceChild(frag, textNode);
     }
   }
+  wikiLinkLabel.layer = layerDocWikiLinks; // documents-word.js runs the same pass
   // The PDF export needs the rendered pane on screen for the duration of the
   // print, whatever view the user was in, and puts them back afterwards. It is
   // the only remaining caller of anything toggle-shaped, the Preview tickbox

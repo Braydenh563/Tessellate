@@ -30,6 +30,7 @@ CONTROLS = {
     "privacy-chip": "Privacy record",
     "notif-btn": "Open notifications",
     "theme-btn": "Toggle light/dark",
+    "fullscreen-btn": "Toggle full screen",
     "settings-btn": "Open Settings",
     "lock-btn": "Lock Tessellate",
     "quit-btn": "Quit Tessellate",

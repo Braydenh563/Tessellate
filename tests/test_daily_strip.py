@@ -8,13 +8,13 @@ statically and `scratchpad/ui-sweeps/daystrip.js` drives the real thing.
 
 from __future__ import annotations
 
-from tests._help_text import help_chat_text
 
 import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -58,8 +58,8 @@ def test_the_strip_reads_the_endpoint_written_for_it():
     assert "timelineDayPages(first, end)" in body
     assert "/entries/daily?through=${end}&days=${span}" in _function(TIMELINE, "async function timelineDayPages(")
     assert "TIMELINE_STRIP_DAYS = 7" in TIMELINE
-    # The window never passes today, and Today brings it home.
-    assert '$("timeline-days-later").disabled = end >= today' in body
+    # The window ends at the last day with something on it, today at the least (L-general-4722), and Today brings it home.
+    assert '$("timeline-days-later").disabled = end >= last' in body
     assert "timelineStripEnd = null" in TIMELINE[TIMELINE.index('$("timeline-jump-today")') :]
 
 
@@ -81,20 +81,18 @@ def test_the_strip_has_its_styles_and_stays_flat():
 
 
 def test_the_guide_and_the_timeline_help_name_the_strip():
-    guide = help_chat_text()
-    assert "the calendar strip shows the last seven days" in guide
-    assert "The strip below shows the last seven days" in HTML
+    assert "the calendar strip shows the last seven days" in guide("timeline-controls")
 
 
 def test_the_month_popover_is_the_popover_shell_with_a_roving_grid():
     """D6's overflow: the month label opens a calendar on the popover shell
-    (`wireHelpPopover`), days after today are not offered, a picked day moves
+    (`wireHelpPopover`), days after the last one with something on it are not offered, a picked day moves
     the strip and writes nothing, and the arrow keys walk the grid."""
     assert 'id="timeline-month-btn"' in HTML and 'aria-haspopup="dialog"' in HTML
     assert 'id="timeline-month-pop"' in HTML
     assert "wireHelpPopover(button, pop)" in TIMELINE
     day = _function(TIMELINE, "function renderTimelineMonthPop(")
-    assert "button.disabled = key > today" in day
+    assert "button.disabled = key > timelineMonth.last()" in day
     assert "POST" not in day and "method:" not in day
     jump = _function(TIMELINE, "function timelineJumpToDay(")
     assert "openDayPage" not in jump and "closeHelpPopovers()" in jump
@@ -130,7 +128,8 @@ def test_the_strip_says_the_journal_streak():
     head = HTML[HTML.index('class="timeline-daystrip-head"') : HTML.index('id="timeline-daystrip-days"')]
     assert re.search(r'<span id="timeline-streak" class="[^"]*\bhidden\b[^"]*"', head)
     body = _function(TIMELINE, "async function renderTimelineDayStrip(")
-    assert "/entries/daily?through=${today}&days=366" in body
+    assert "/entries/daily?through=${today}&days=366" in body and "timelineStreakPaint(journal)" in body
+    body = _function(TIMELINE, "function timelineStreakPaint(")
     assert 'nounCount(days, "day")} in a row' in body and "days >= 2" in body
 
 

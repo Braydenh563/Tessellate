@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, flag_private_media, readable_content
+from tessellate.entry.manager_text import content_for_entry, readable, readable_content
 
 import importlib
 import json
@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 
 from tessellate.core.database import (
+    UNCATEGORISED,
     Category,
     Entry,
     DocumentLink,
@@ -31,19 +32,10 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.core import events
-from tessellate.entry import timewords
-from tessellate.entry.cleantext import clean_name, name_key
-from tessellate.entry.tagnames import normalise_tags
-
-# Where entries land when no AI is available or the AI can't decide.
-UNCATEGORISED = "Uncategorised"
-
-#: Below this confidence a filing is worth a person's look: the card's "check
-#: this" chip (`REVIEW_THRESHOLD` in app.js, the same number) and the review
-#: queue (WORLD_CLASS_PLAN section 17, row 1). Section 17 wrote "under 60%";
-#: the queue takes the card's 50 so a note in it always wears the chip that
-#: says why (recorded in the plan's Decisions made).
-REVIEW_CONFIDENCE = 50
+from tessellate.entry import move_lessons, timewords
+from tessellate.entry.cleantext import clean_category_name, name_key
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing  # noqa: F401
+from tessellate.entry.tagnames import follow_edit, normalise_tags
 
 
 def review_queue_count(session: Session) -> int:
@@ -60,8 +52,10 @@ def review_queue_count(session: Session) -> int:
                 Entry.is_draft == False,  # noqa: E712
                 Entry.is_board == False,  # noqa: E712
                 Entry.user_filed == False,  # noqa: E712
+                #: One still being filed is not in the queue yet (`routes_vision.review_filter`).
+                or_(Entry.filing_state.is_(None), Entry.filing_state != "pending"),
                 or_(
-                    (Entry.ai_confidence > 0) & (Entry.ai_confidence < REVIEW_CONFIDENCE),
+                    unsure_filing(),
                     Entry.category_id.is_(None),
                     Category.name == UNCATEGORISED,
                 ),
@@ -170,12 +164,11 @@ MAX_CATEGORY_LENGTH = 100
 BROKEN_BAR = "\u00a6"
 
 def category_label(name: str | None) -> str:
-    """A category name as it is stored (audit 1031 N6): invisible characters
-    gone, spacing collapsed, ends trimmed, clipped to 100, and a blank name is
-    Uncategorised. The one rule every writer shares, as `normalise_tags` is for
-    tags, so a note route cannot make a name `/categories` would refuse."""
-    return clean_name((name or "").replace(BROKEN_BAR, "&"))[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
-
+    """A category name as it is stored (audit 1031 N6, L-general-601): cleaned
+    by `clean_category_name`, and a blank or junk name is Uncategorised. The
+    one rule every writer shares, as `normalise_tags` is for tags, so a note
+    route cannot make a name `/categories` would refuse."""
+    return clean_category_name(name) or UNCATEGORISED
 
 
 def get_or_create_category(
@@ -224,7 +217,7 @@ def get_or_create_category(
         exact = session.scalar(
             select(Category).where(
                 Category.name == name, Category.workspace_id == workspace_id
-            )
+            ).order_by(Category.id)
         )
         if exact is not None:
             return exact
@@ -245,6 +238,10 @@ def get_or_create_category(
             category = Category(name=name, workspace_id=workspace_id)
             session.add(category)
             session.flush()  # assigns category.id without committing yet
+            #: Two sealed names never clash in the file, so the constraint cannot say a second was made meanwhile.
+            if (first := _find()) is not None and first.id != category.id:
+                session.delete(category)
+                return first
     except IntegrityError:
         existing = _find()
         if existing is None:  # pragma: no cover - see the docstring's last line
@@ -601,10 +598,6 @@ AUTO_FILED = "auto"
 #: Filed by meaning because the model missed the wait; its answer replaces
 #: this when it lands, or on the next launch if the app closed first.
 STAND_IN = "standin"
-#: Filed by the notebook's own words with no model (`ai/lexical_filing.py`,
-#: INBOX 434): not the AI's decision, and said so, but like one in that a
-#: later move by hand is a correction the next filing learns from.
-WORDS_FILED = "words"
 #: Filing stopped by hand: nothing files it again unless asked (re-evaluate).
 FILING_STOPPED = "stopped"
 
@@ -653,8 +646,11 @@ def update_entry(
     content: str | None = None,
     category_name: str | None = None,
     tags: list[str] | None = None,
+    by_person: bool = False,
 ) -> Entry:
     """Manual override: the user can change anything the AI decided.
+
+    `by_person`: their own act, so a new category teaches the capture defaults (entry/move_lessons.py).
 
     **A move out of an auto-filed category is a correction, and is recorded as
     one** (Brief 13). See `ai/librarian.corrections_note` for what reads it
@@ -671,9 +667,14 @@ def update_entry(
     """
     before_category = category_name_for(session, entry)
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
-    excerpt = readable_content(entry) or ""
+    # L-general-609: a private note leaves no words in the audit log (`entity_id` finds it; the reader asks the note).
+    excerpt = "" if move_lessons.is_sealed(session, entry) else readable_content(entry) or ""
+    if content is not None and (tags is None or by_person):  # an undo hands back both, and they are kept as given
+        tags = follow_edit(tags, entry_tags(entry), readable_content(entry), readable(content))
     _update_entry_fields(session, entry, content, category_name, tags)
     after_category = category_name_for(session, entry)
+    if by_person and after_category != before_category:
+        move_lessons.taught(session, entry, after_category)
     if was_auto and after_category != before_category:
         entry.filing_state = "done"
         log_action(
@@ -690,7 +691,7 @@ def update_entry(
                 # of note this rule is about. Clipped here rather than at read
                 # time: a payload is stored for ever and a whole note in one
                 # is a copy of the notebook in the audit log.
-                "excerpt": " ".join(excerpt.split())[:200],
+                **({"excerpt": " ".join(excerpt.split())[:200]} if excerpt else {}),
             },
         )
         session.commit()
@@ -717,7 +718,7 @@ def _update_entry_fields(
         stored = content_for_entry(entry, content)
         if stored is None:
             raise PermissionError("The encryption key isn't loaded.")
-        flag_private_media(session, content)
+        importlib.import_module("tessellate.entry.private_files").edited(session, entry, content)  # L-general-784
         content = stored
     if content is not None and content != entry.content:
         entry.content = content
@@ -728,9 +729,9 @@ def _update_entry_fields(
         category = get_or_create_category(session, category_name, workspace_id=entry_space(entry))
         if category.id != entry.category_id:
             entry.category_id = category.id
-            # A manual move means the user decided, the janitor stays
-            # out of this entry's filing from now on.
-            entry.user_filed = True
+            # A manual move means the user decided (the janitor stays out
+            # of its filing from now on) and answers the proposal chip.
+            entry.user_filed, entry.filing_proposal = True, ""
             changed.append(f"category={category_name}")
     if tags is not None:
         #: No comma split: background writers (the janitor, a tag suggestion,
@@ -907,6 +908,7 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
             payload={"dates": resolved},
         )
         session.flush()
+        importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)  # who it names, by any name
     except Exception:  # noqa: BLE001  # never let this stop a note being saved
         logging.getLogger("tessellate.entries").warning(
             "Couldn't resolve the dates in entry %s", entry.id, exc_info=True
@@ -1062,6 +1064,7 @@ def links_for_entries_bulk(
             )
         )
     )
+    links.sort(key=lambda link: link.id)  # else a card's links change order with the number of notes asked for
     touched_ids = set()
     for link in links:
         touched_ids.add(link.target_entry_id)
@@ -1073,11 +1076,11 @@ def links_for_entries_bulk(
     for link in links:
         if link.source_entry_id in id_set:
             other = entries_by_id.get(link.target_entry_id)
-            if other is not None:
+            if other is not None and not other.is_deleted:
                 out.setdefault(link.source_entry_id, []).append((_shown_link(link, other), other))
         if link.target_entry_id in id_set and link.target_entry_id != link.source_entry_id:
             other = entries_by_id.get(link.source_entry_id)
-            if other is not None:
+            if other is not None and not other.is_deleted:
                 out.setdefault(link.target_entry_id, []).append((_shown_link(link, other), other))
     return out
 
@@ -1101,7 +1104,7 @@ def links_count_bulk(session: Session, entry_ids: list[int]) -> dict[int, int]:
         )
     ).all()
     touched = {end for pair in pairs for end in pair}
-    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched)))) if touched else set()
+    visible = set(session.scalars(select(Entry.id).where(Entry.id.in_(touched), Entry.is_deleted == False))) if touched else set()  # noqa: E712
     counts: dict[int, int] = {}
     for source, target in pairs:
         if source in id_set and target in visible:

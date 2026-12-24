@@ -25,30 +25,12 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai import act_registry, composer_replies, meaning, realise
+from tessellate.ai.act_registry import SENTENCE_INTENTS
+from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
 log = logging.getLogger(__name__)
 
-_FILLER = r"(?:please |pls |can you |could you |would you |go ahead and )*"
-_VAGUE = re.compile(
-    rf"^{_FILLER}(?:"
-    r"(?:do|show|give|tell|make|find|try|play|pick|get) (?:me )?(?:smth|something|somethin|sumthing|anything|stuff|a thing|one thing)(?: (?:cool|fun|nice|interesting|useful|good|awesome|neat|special|different|random|amazing|impressive))?(?: for me| now| please)?"
-    r"|(?:surprise|impress|amaze|entertain) me"
-    r"|(?:i'?m|im|i am) (?:so )?(?:bored|stuck|lost|unsure)"
-    r"|(?:what|anything) (?:else )?(?:cool|fun|interesting)(?: can you do)?"
-    r"|show off|do your thing|wow me"
-    r")[?.! ]*$",
-    re.I,
-)
-_VERB_KIND = {
-    "open": "open", "find": "find", "search": "find", "show": "find", "delete": "delete", "remove": "delete", "pin": "pin",
-    "unpin": "unpin", "summarise": "summarise", "summarize": "summarise", "tag": "tag", "rename": "rename", "link": "link",
-    "remind": "reminder", "move": "move", "create": "new", "make": "new", "add": "new", "write": "new", "start": "new", "new": "new",
-}
-_BARE = re.compile(
-    rf"^{_FILLER}(?P<verb>{'|'.join(_VERB_KIND)})(?: me)?(?: (?:a|an|any|some|one|the|my))?(?: (?P<noun>note|notes|reminder|reminders|thing|file|one))?[?.! ]*$",
-    re.I,
-)
 _IMPERATIVE = re.compile(
     rf"^{_FILLER}(?:get|make|give|put|set|play|read|write|send|turn|run|clean|sort|organi[sz]e|tidy|fix|do|show|help me|let me|take|bring|throw|stick|get rid of|use|try|go|build|draw|plan|schedule|book|email|call|print|share|export|import|copy|merge|split|archive|clear|reset)\b",
     re.I,
@@ -92,8 +74,6 @@ _ASK_FOR = {
     "rename": "Rename a note", "append": "Add a line to a note", "delete": "Delete a note", "find": "Find a note", "open": "Open a note",
     "navigate": "Open settings", "summarise": "Summarise my newest notes",
 }
-#: The offered chips above that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
-_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
 #: Things worth trying, for a request with no direction. Runs with no model.
 _TRY = (
     "What did I write this week?", "Show my open tasks", "What's on today?", "Which notes are not linked to anything?",
@@ -123,15 +103,11 @@ def _tokens(text: str) -> set[str]:
 _STOP = frozenset("the and for with from that this you can could would please about into onto have has not are was were your note notes".split())
 
 
-#: Acts said as a whole sentence about a kind of thing (a category, a tag, a note's text, a list, a skill): offered
-#: by name they would outscore "delete a note" on a bare "delete" (`parity_acts`).
-_SENTENCE_ONLY = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
-
 
 def _catalogue() -> list[tuple[Option, set[str], str]]:
     rows = []
     for intent, act in act_registry.ACTS.items():
-        if intent in _SENTENCE_ONLY:
+        if intent in SENTENCE_INTENTS:
             continue
         words = _tokens(f"{act.label} {act.verb} {_SYNONYMS.get(intent, '')}")
         rows.append((Option(intent, act.label, _ASK_FOR.get(intent, act.label.capitalize())), words, f"{act.label}. {act.help}"))
@@ -172,42 +148,6 @@ def _meaning(question: str, texts: list[str], embed) -> list[float]:  # noqa: AN
     except Exception:  # noqa: BLE001  # no backend is a state: words alone
         log.debug("closest: no embedder, scoring by words alone", exc_info=True)
         return [0.0] * len(texts)
-
-
-def open_ended(question: str) -> str:
-    """"vague" for a request with no direction, the act's name ("open",
-    "find", "delete", "pin", ...) for a bare action with no object, else ""."""
-    q = " ".join((question or "").split())
-    #: "can you do anything fun" asks what Atlas can do; it is answered, not
-    #: met with "Cool how?" (INBOX 1561).
-    from tessellate.ai import capability
-
-    if _VAGUE.match(q):
-        return "" if capability.asks(q) else "vague"
-    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
-        return chip
-    m = _BARE.match(q)
-    return _bare_kind(m) if m else ""
-
-
-def _bare_kind(m: re.Match) -> str:
-    """The act a bare verb (with or without its noun) starts, or "" when the
-    words are a request already (`open_ended`)."""
-    verb, noun = m.group("verb").lower(), (m.group("noun") or "").lower()
-    kind = _VERB_KIND[verb]
-    #: "show my reminders" names its object: the Reminders, read or
-    #: opened, never "What should I look for?" (audit 1028 E28).
-    if kind in ("find", "open") and noun.startswith("reminder"):
-        return ""
-    #: "make me a reminder" starts a reminder, not a note (INBOX 1668).
-    if kind == "new" and noun.startswith("reminder"):
-        return "reminder"
-    #: "new notes" is the newest notes, not the start of making one
-    #: (INBOX 1532); only the singular "new note" is unfinished.
-    if verb == "new" and noun == "notes":
-        return ""
-    #: "make me a" and "add" alone are unfinished, not requests.
-    return kind if (noun or verb in ("open", "find", "search")) else ""
 
 
 # --- the answer to "Which note?" (INBOX 1570) -----------------------------------------------
@@ -261,22 +201,46 @@ def pending_kind(history: list[dict]) -> str:
     last = history[-1]
     kind = open_ended(str(last.get("question") or ""))
     answer = " ".join(str(last.get("answer") or "").split())
+    #: "What should the note say?" (L-chat-733): the next turn is the note's words.
+    #: "remind me" and "set a reminder" are asked by the reminder planner's own line, not this module's.
+    if answer == " ".join(act_registry.ASK_WHAT_AND_WHEN.split()):
+        return "reminder"
+    if kind in _PART_KINDS and answer == " ".join(_DETAIL[kind].split()):
+        return kind
     return kind if kind in _SLOT_KINDS and answer in {" ".join(t.split()) for t in _WHICH[kind]} else ""
 
 
-def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) -> str | None:
-    """The act `question` completes, said whole ("Pin note 12"), when it answers the
-    note Atlas just asked for: the reply fills the act's slot before any routing.
-    `notes` are `(id, title)` pairs. None when the reply is its own request."""
-    kind = pending_kind(history)
-    if not kind or open_ended(question) or "?" in question:
+#: The missing parts a next message fills.
+_PART_KINDS = ("new", "reminder", "task", "goal")
+#: Words that drop the question rather than answer it.
+_NOT_THE_PART = re.compile(r"^(?:never ?mind|cancel|stop|no|nothing|forget (?:it|that)|thanks|thank you|hello|hi)[.! ]*$", re.I)
+#: A request of its own after "What is the task?": one that names a note, task or reminder, or opens something.
+_OWN_COMMAND = (
+    r"^(?:(?:show|open|find|delete|remove|pin|unpin|rename|summari[sz]e|tag|move|link|add)\b.*\b(?:notes?|reminders?|tasks?|goals?|categor(?:y|ies))\b"
+    r"|remind me\b|note:|(?:show|open|find)\b)"
+)
+
+
+def _detail_slot(kind: str, question: str) -> str | None:
+    """The reply to a question for a missing part ("What should the note say?", "What is the task?") as the
+    command that carries it (L-chat-733); a reply that is its own command or ask is routed as one, anything
+    else is the words. A task or a reminder often starts with a verb ("write the report"), so only the app's
+    own commands are turned away for those."""
+    said = " ".join(question.split())
+    own = rf"^(?:{'|'.join(BARE_VERBS)}|show|open|find|delete|pin)\b" if kind == "new" else _OWN_COMMAND
+    if not said or _ASKING.match(said) or _NOT_THE_PART.match(said) or re.match(own, said, re.I):
         return None
-    name = reference(question)
-    if not name or len(name.split()) > 8:
-        return None
-    #: A reply that is itself a command ("delete the boiler note") is routed as one.
-    if re.match(rf"^(?:{'|'.join(_VERB_KIND)})\b", name, re.I) and len(name.split()) > 2:
-        return None
+    if kind == "reminder":
+        return f"remind me {said if re.match(r'to ', said, re.I) else 'to ' + said}"
+    if kind == "task":
+        return f"add a task: {said}"
+    if kind == "goal":
+        return f"new goal {said}"
+    return f"note: {said}"
+
+
+def _named_slot(kind: str, name: str, notes: list[tuple[int, str]]) -> str:
+    """The act on the note a reply names: its id when the title is exact, else its words."""
     key = " ".join(name.lower().split())
     exact = [i for i, title in notes if " ".join(title.lower().split()) == key]
     verb = _VERB_FOR[kind]
@@ -286,6 +250,24 @@ def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) 
     if len(exact) == 1:
         return f"{verb} the note about {next(t for i, t in notes if i == exact[0])}"
     return f"{verb} the note about {name}"
+
+
+def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) -> str | None:
+    """The act `question` completes, said whole ("Pin note 12"), when it answers the
+    note Atlas just asked for: the reply fills the act's slot before any routing.
+    `notes` are `(id, title)` pairs. None when the reply is its own request."""
+    kind = pending_kind(history)
+    if not kind or open_ended(question) or "?" in question:
+        return None
+    if kind in _PART_KINDS:
+        return _detail_slot(kind, question)
+    name = reference(question)
+    if not name or len(name.split()) > 8:
+        return None
+    #: A reply that is itself a command ("delete the boiler note") is routed as one.
+    if re.match(rf"^(?:{'|'.join(BARE_VERBS)})\b", name, re.I) and len(name.split()) > 2:
+        return None
+    return _named_slot(kind, name, notes)
 
 
 def _pick(options: list, question: str, seed: str):  # noqa: ANN001, ANN202
@@ -316,6 +298,8 @@ _DETAIL = {
     "append": "Which note, and what should it say? For example: “add buy chalk to the gym note”.",
     "reminder": "What should I remind you about, and when? For example: “remind me to call mum on Friday at 9”.",
     "new": "What should the note say? Start with “note:” and the words, for example “note: buy milk and eggs”.",
+    "task": "What is the task? Say it, for example “buy stamps” or “call Sam on Friday at 9”.",
+    "goal": "What is the goal? Say it, for example “run a marathon”.",
 }
 #: A bare "new note" offers both readings: making one, or the newest ones (INBOX 1532).
 _DETAIL_ASKS = {"new": ("Show my newest notes",)}
@@ -328,10 +312,16 @@ _FEELING_TEXT = (
 )
 _VAGUE_TEXT = (
     "I can do a few useful things without a model. What are you in the mood for? Pick one, or say what you have in mind.",
-    "Cool how? Here are some things worth trying, or tell me what you are after.",
+    "Here are some things worth trying, or tell me what you are after.",
     "Happy to. Do you want to look something up, tidy something, or see what is coming up? A few ideas below.",
     "Can you say a little more? In the meantime, here are some things I do well.",
 )
+
+
+def _the_note(verb: str, title: str) -> str:
+    """"Open the note about Dentist", but a title that says "note" already is named bare, so the chip does not
+    read "the note about Test table note" (L-chat-1649)."""
+    return f"{verb} {title}" if re.search(r"\bnotes?\b", title, re.I) else f"{verb} the note about {title}"
 
 
 def _which_reply(kind: str, question: str, shown: list[str], seed: str) -> dict:
@@ -341,11 +331,11 @@ def _which_reply(kind: str, question: str, shown: list[str], seed: str) -> dict:
                 "asks": ["Make a new note", "What can you do?"]}
     text = _pick(list(_WHICH[kind]), question, seed)
     if kind == "find":
-        return {"text": text, "asks": [f"Open the note about {t}" for t in shown] or ["What have I saved recently?"]}
+        return {"text": text, "asks": [_the_note("Open", t) for t in shown] or ["What have I saved recently?"]}
     verb = _VERB_FOR[kind]
     if kind == "summarise":
         return {"text": text, "asks": ["Summarise my newest notes"] + [f"Summarise the note about {t}" for t in shown[:3]]}
-    return {"text": text, "asks": [f"{verb} the note about {t}" for t in shown]}
+    return {"text": text, "asks": [_the_note(verb, t) for t in shown]}
 
 
 def reply(question: str, titles: list[str], *, seed: str = "") -> dict:
@@ -363,8 +353,8 @@ def reply(question: str, titles: list[str], *, seed: str = "") -> dict:
     start = int(hashlib.sha1(f"ideas|{seed}|{question.lower()}".encode()).hexdigest(), 16) % len(ideas)
     asks = [ideas[(start + i * 2) % len(ideas)] for i in range(3)]
     if shown:
-        asks.append(f"Open the note about {shown[int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(shown)]}")
-    #: A feeling is answered as one first ("I'm bored" is not "Cool how?", INBOX 1749).
+        asks.append(_the_note("Open", shown[int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(shown)]))
+    #: A feeling is answered as one first ("I'm bored" is not a vague ask, INBOX 1749).
     feeling = _FEELING_TEXT if _FEELS.search(question or "") else _VAGUE_TEXT
     return {"text": _pick(list(feeling), question, seed), "asks": list(dict.fromkeys(asks))}
 
@@ -419,5 +409,5 @@ def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = 
         found = reply("do smth cool", titles, seed=seed)
         return {"text": "I am not sure how to do that one. " + found["text"], "asks": found["asks"]}
     labels = [o.label for o in options]
-    names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " or " + labels[-1]
+    names = realise.listed(labels, "or")
     return {"text": f"I am not sure I can do that exactly. The closest I can do is to {names}. Want one of those?", "asks": [o.ask for o in options]}

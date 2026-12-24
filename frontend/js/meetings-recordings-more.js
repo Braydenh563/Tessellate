@@ -5,24 +5,15 @@
   const kit = window.MeetingsKit;
   const { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, openRecordings, recordingFacts, recordingReady, renderRecordings } = kit;
 
-  //: **The transcript under its recording** (28.5 row 7): each line a button
+  //: **The transcript on its recording's page** (28.5 row 7): each line a button
   //: that plays from its moment, the line being spoken marked, as Otter's
-  //: are. Read when first opened: an hour is about 700 lines, and the shelf
+  //: are. Read when the page is first opened: an hour is about 700 lines, and the shelf
   //: lists every recording.
   function recordingTranscript(rec, audio) {
     const list = document.createElement("ol");
-    list.className = "recording-transcript hidden";
-    const flip = async (open) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      list.classList.toggle("hidden", !open);
-      if (open && !list.childElementCount) await recordingTranscriptFill(rec, audio, list);
-    };
-    const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
-    //: A mark opens it on its line (`recordingShowLine`).
-    toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-transcript-toggle");
-    toggle.setAttribute("aria-expanded", "false");
-    return [toggle, list];
+    list.className = "recording-transcript";
+    list.recordingRead = recordingTranscriptFill(rec, audio, list); // a mark waits for it (`recordingShowLine`)
+    return list;
   }
 
   async function recordingTranscriptFill(rec, audio, list) {
@@ -111,7 +102,7 @@
         anchor = i;
         await recordingReady(audio);
         audio.currentTime = seg.start / 1000;
-        audio.play();
+        recordingReady.play(audio);
       });
       buttons.push(button);
       const copy = smallButton("ph:copy", "Copy this line", () => copyLines([i], false, copy));
@@ -138,22 +129,27 @@
   //: is .m4a); webm, ogg and wav are their own.
   const RECORDING_EXTENSIONS = { mp4: "m4a" };
 
+  async function askTranscribe(rec) {
+    if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
+    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
+    transcribeRecording(rec);
+  }
+
   function recordingMenu(rec) {
     const items = [
       makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
+      ...(rec.note?.id ? [makeMenuItem("ph:note Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
+      makeMenuItem("ph:arrow-u-up-left Referenced by", "Notes, documents, boards and maps that point at this recording", () => referencedBy("recording", rec.id, rec.title || "Untitled recording")),
       makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
       makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
+      ...filedLine.menu("recording", rec.id, renderRecordings),
     ];
     //: Always offered. It used to appear only when `voiceStatus` said the add-on
     //: was there, and that is fetched by the recorder alone: a library opened
     //: first had no Transcribe even with the add-on installed, and one without
     //: the add-on had no row to say why. Pressed, it asks once and either runs
     //: or says what is missing.
-    items.push(makeMenuItem("ph:text-aa Transcribe", "Transcribe it on this computer", async () => {
-      if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-      if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
-      transcribeRecording(rec);
-    }));
+    items.push(makeMenuItem("ph:text-aa Transcribe", "Transcribe it on this computer", () => askTranscribe(rec)));
     if (rec.transcribed) {
       const name = (rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_");
       //: By voice, from the audio: behind the optional Speakers bundle, which the action points to when it is missing.
@@ -218,7 +214,7 @@
     try {
       const body = await apiJson(`/recordings/${rec.id}/speakers`, { method: "POST" });
       await renderRecordings();
-      toast(body.speakers ? "Named the speakers; open Transcript to see them." : "The local AI could not tell the speakers apart.", "info");
+      toast(body.speakers ? "Named the speakers in the transcript." : "The local AI could not tell the speakers apart.", "info");
     } catch (error) {
       toast(error.message || voiceLine("failed", "name the speakers"), true);
     }
@@ -229,8 +225,13 @@
     if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
     const before = rec.title || "";
     const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);
-    await put(title.trim()).catch((error) => toast(error.message, true));
+    try {
+      await put(title.trim());
+    } catch (error) {
+      return void toast(error.message, true);
+    }
     pushUndo("Renamed a recording", () => put(before), () => put(title.trim()));
+    if (before) offerWikiRename(null, { renamed_from: before }, `/recordings/${rec.id}`);
   }
 
   async function binRecording(rec) {
@@ -242,26 +243,25 @@
       toast(error.message || voiceLine("failed", "delete that recording"), true);
       return;
     }
-    pushUndo("Deleted a recording", undo, redo);
-    toastAction(`“${rec.title || "Recording"}” is in the bin.`, "Undo", undo);
+    offerUndo("Deleted a recording", `“${rec.title || "Recording"}” is in the bin.`, undo, redo, { also: GO_TO_BIN });
   }
 
   //: The ⋯'s Transcribe: a background run (V1), its progress on the card and
   //: in the running panel; when it ends the transcript is saved as a note and
   //: a notification says so, with Open.
   async function transcribeRecording(rec) {
+    const done = async () => {
+      const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => null);
+      if (!body) return toast(voiceLine("failed", "read that transcript"), true, { action: ["Try again", done] });
+      const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
+      if (!text) return toast(`Nothing was heard in “${rec.title || "Recording"}”.`, "info");
+      const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true, from_note_id: rec.entry_id }) });
+      const binned = meetingBinPair("note", made.id);
+      pushUndo("Saved a transcript as a note", binned.undo, binned.redo);
+      await refreshEntries([made.id]).catch(() => {});
+    };
     try {
-      await startRecordingTranscription(rec, {
-        done: async () => {
-          const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => ({ segments: [] }));
-          const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
-          if (!text) return toast(`Nothing was heard in “${rec.title || "Recording"}”.`, "info");
-          const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true }) });
-          const binned = meetingBinPair("note", made.id);
-          pushUndo("Saved a transcript as a note", binned.undo, binned.redo);
-          await refreshEntries([made.id]).catch(() => {});
-        },
-      });
+      await startRecordingTranscription(rec, { done });
       toast("Transcribing in the background; you will be told when it is done.", "info");
     } catch (error) {
       toast(error.message || voiceLine("failed", "transcribe that recording"), true);
@@ -325,22 +325,22 @@
     if (run.task === "voices") {
       if (run.state === "done" && run.speakers) {
         recordNotification({ kind: "task", title: `Speakers labelled: “${name}”`, detail: nounCount(run.speakers, "speaker"), key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Speakers labelled: “${name}”.`, "Open", () => openRecordings(rec.id));
+        toastAction(`Speakers labelled: “${name}”.`, "Open it", () => openRecordings(rec.id));
       } else if (run.state === "done") toast(`“${name}” sounds like one voice, so nothing was labelled.`, "info");
       else {
         recordNotification({ kind: "error", title: `Couldn't label the speakers in “${name}”`, detail: run.error, key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(voiceLine("failed", `label the speakers in “${name}”`, run.error), "Open", () => openRecordings(rec.id));
+        toastAction(voiceLine("failed", `label the speakers in “${name}”`, run.error), "Open it", () => openRecordings(rec.id));
       }
     } else if (run.state === "done") {
       await hooks.done?.(run);
       if (!here) {
         recordNotification({ kind: "task", title: `Transcript ready: “${name}”`, detail: nounCount(run.words, "word"), key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Transcript ready: “${name}”.`, "Open", () => openRecordings(rec.id));
+        toastAction(`Transcript ready: “${name}”.`, "Open it", () => openRecordings(rec.id));
       }
     } else if (run.state === "failed") {
       hooks.ended?.(run);
       recordNotification({ kind: "error", title: `Couldn't transcribe “${name}”`, detail: run.error, key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-      if (!here) toastAction(voiceLine("failed", `transcribe “${name}”`, run.error), "Open", () => openRecordings(rec.id));
+      if (!here) toastAction(voiceLine("failed", `transcribe “${name}”`, run.error), "Open it", () => openRecordings(rec.id));
     } else {
       hooks.ended?.(run);
       if (!here) toast(`Stopped transcribing “${name}”.`, "info");
@@ -348,24 +348,27 @@
     if (!$("library-view-recordings")?.classList.contains("hidden")) renderRecordings();
   }
 
-  //: Every card of the recording, told how its run is going: the facts line,
-  //: and a bar with Stop while it runs.
+  //: The recording's row, and its page when that is drawn, told how its run is going: the facts line, and a bar with Stop.
   function recordingCardsRun(id, run) {
     for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(id)}"]`)) {
       if (!li.recording) continue;
-      li.recording.rec.transcription = run;
-      li.recording.facts.textContent = recordingFacts(li.recording.rec);
+      const { rec, facts, headFacts } = li.recording;
+      rec.transcription = run;
+      recordingFacts(rec, facts);
+      if (headFacts) recordingFacts(rec, headFacts);
       recordingRunLine(li);
     }
   }
 
   function recordingRunLine(li) {
-    const { rec } = li.recording;
+    const { rec, act, untold } = li.recording;
+    if (!act) return;
     const running = rec.transcription?.state === "running";
-    let line = li.querySelector(".recording-run");
-    if (!running) return line?.remove();
+    untold?.classList.toggle("hidden", running);
+    let { run: line } = li.recording;
+    if (!running) return (delete li.recording.run, line?.remove());
     if (!line) {
-      line = document.createElement("div");
+      line = li.recording.run = document.createElement("div");
       line.className = "recording-run";
       const bar = document.createElement("progress");
       bar.className = "recording-run-bar";
@@ -378,7 +381,7 @@
         stop.classList.add("quiet");
         line.append(stop);
       }
-      li.querySelector(".recording-player").after(line);
+      act.after(line);
     }
     const bar = line.querySelector("progress");
     if (rec.transcription.progress == null) bar.removeAttribute("value");
@@ -426,7 +429,7 @@
             const made = await trimRecording(rec, recordingTrimAt(start), recordingTrimAt(end));
             close();
             await renderRecordings();
-            toastAction(`Saved “${made.title}”. The original is kept.`, "Show", () => openRecordings(made.id));
+            toastAction(`Saved “${made.title}”. The original is kept.`, "Show it", () => openRecordings(made.id));
           } catch (error) {
             say(error.message || "Couldn't trim that recording.", true);
             save.disabled = false;
@@ -506,5 +509,5 @@
     }
     return new Blob([view], { type: "audio/wav" });
   }
-  Object.assign(kit, { recordingMenu, recordingRunLine, recordingTranscript, recordingWatches, recordingWav, startRecordingTranscription, stopRecordingTranscription, watchRecordingTranscription });
+  Object.assign(kit, { askTranscribe, recordingMenu, recordingRunLine, recordingTranscript, recordingWatches, recordingWav, startRecordingTranscription, stopRecordingTranscription, watchRecordingTranscription });
 })();

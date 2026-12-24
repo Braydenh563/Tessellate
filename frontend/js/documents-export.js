@@ -2,16 +2,15 @@
 // documents.js, audit 1031 DC13).
 //
 // What is here: the one-file HTML export (its shell, stylesheet, inlined
-// images and the run), and Print or save as PDF (the page-setup step, the
-// listing a code file prints, and the run). Nothing else reads any of it.
+// images and the run), and the run of the print and export dialog. Nothing
+// else reads any of it.
 // What stayed in documents.js is what other code shares: `docExportClean`
 // (the note exporters call it), the markdown, zip and Word exports, and the
-// print state a plain Ctrl+P needs before this file could ever have loaded
-// (`docPrintBegin`, the `beforeprint` and `afterprint` listeners, the page
-// setup read and apply).
+// text a print is drawn from (documents-print.js), which a plain Ctrl+P needs
+// before this file could ever have loaded.
 //
 // **Loaded on the first press** of either export, by the two stand-ins in
-// documents.js (`exportDocumentHtml`, `exportDocumentPdf`), the way
+// documents.js (`exportDocumentSlides`, `exportDocumentPdf`), the way
 // documents-word.js is. Its top level is declarations only.
 
 // DOC-EXPORT-HTML-BEGIN
@@ -380,7 +379,18 @@ main { max-width: none; margin: 0; }
     for (let tries = 0; tries < 30 && waiting(); tries++) await new Promise((resolve) => setTimeout(resolve, 100));
   };
 
-  async function docExportHtmlRun(slides = false) {
+  //: `columns: 2` or 3 in the properties (L-documents-1104): the saved page sets the body in that many columns, the same rules
+  //: as Read (headings stay with their lines, the wide blocks take the full width). One column, or none, adds nothing.
+  function docExportColumnsCss(text) {
+    const count = docColumnsField.apply.ofText(text);
+    if (count < 2) return "";
+    return "main { column-count: " + count + "; column-gap: 2em; }\n" +
+      "main :is(h1, h2, h3, h4, h5, h6) { break-inside: avoid; break-after: avoid; }\n" +
+      "main > :is(.doc-preview-title, .doc-export-meta, .doc-props-read, table, pre, .doc-cols, .md-toc, .md-footnotes, .md-page-break) { column-span: all; }\n" +
+      "@media (max-width: 600px) { main { column-count: 1; } }\n";
+  }
+
+  async function docExportHtmlRun(slides = false, setup = null) {
     if (!currentDoc || (slides && !docFileType().previewable)) return;
     const status = $("doc-status");
     //: No rendered form means the preview is empty: the page came out as the
@@ -419,7 +429,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss);
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + printPages.styleCss(setup?.style, "main") + docExportColumnsCss(docText()) + docColumnsField.headings.css(docText()));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
@@ -439,166 +449,43 @@ main { max-width: none; margin: 0; }
     return finished;
   }
 
-  //: The one step before the browser's dialog: four choices and Print.
-  function docPrintSetupDialog() {
-    return new Promise((resolve) => {
-      const setup = docPrintSetupRead();
-      const overlay = document.createElement("div");
-      overlay.className = "modal-overlay confirm-overlay";
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-label", "Print or save as PDF");
-      const card = document.createElement("div");
-      card.className = "card modal-card space-dialog doc-print-card";
-      const returnFocus = document.activeElement;
-      let settled = false;
-      const close = (go) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        if (!go) returnFocus?.focus?.();
-        resolve(go ? setup : null);
-      };
-      const onKey = (event) => {
-        if (event.key === "Escape") {
-          event.stopPropagation();
-          close(false);
-        } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
-          event.preventDefault();
-          event.stopPropagation();
-          close(true);
-        }
-      };
-      const seg = (label, key, options) => {
-        const row = document.createElement("div");
-        row.className = "doc-print-row";
-        const name = document.createElement("span");
-        name.className = "doc-print-label";
-        name.textContent = label;
-        const group = document.createElement("div");
-        group.className = "seg";
-        group.setAttribute("role", "group");
-        group.setAttribute("aria-label", label);
-        for (const [value, words] of options) {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = words;
-          b.dataset.value = value;
-          b.setAttribute("aria-pressed", String(setup[key] === value));
-          b.classList.toggle("active", setup[key] === value);
-          b.addEventListener("click", () => {
-            setup[key] = value;
-            for (const other of group.children) {
-              other.setAttribute("aria-pressed", String(other === b));
-              other.classList.toggle("active", other === b);
-            }
-          });
-          group.appendChild(b);
-        }
-        row.append(name, group);
-        return row;
-      };
-      const numbers = document.createElement("label");
-      numbers.className = "setting-check doc-print-numbers";
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.id = "doc-print-numbers";
-      const can = docPrintMarginBoxes();
-      box.checked = setup.numbers && can;
-      box.disabled = !can;
-      box.addEventListener("change", () => { setup.numbers = box.checked; });
-      const words = document.createElement("span");
-      words.textContent = "Page numbers and the title";
-      const small = document.createElement("small");
-      small.className = "muted";
-      small.textContent = can
-        ? "The number at the foot of each page, the title at the head."
-        : "This browser cannot print them; your print dialog's own headers and footers can.";
-      words.append(document.createElement("br"), small);
-      numbers.append(box, words);
-      const foot = document.createElement("div");
-      foot.className = "row space-dialog-actions";
-      const cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.className = "ghost";
-      cancel.textContent = "Cancel";
-      cancel.addEventListener("click", () => close(false));
-      const go = document.createElement("button");
-      go.type = "button";
-      go.id = "doc-print-go";
-      setLabel(go, "ph:printer Print");
-      go.addEventListener("click", () => close(true));
-      foot.append(cancel, go);
-      const body = document.createElement("div");
-      body.className = "doc-print-body";
-      body.append(
-        seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),
-        seg("Orientation", "orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]]),
-        seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
-        numbers,
-      );
-      card.append(dialogHead("Print or save as PDF", () => close(false)), body, foot);
-      overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(false));
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
-      go.focus();
-    }).then((setup) => {
-      if (!setup) return null;
-      try {
-        prefs.set(DOC_PRINT_KEY, JSON.stringify(setup));
-      } catch {
-        /* this print still uses it */
-      }
-      return setup;
-    });
+  //: The dialog's Word choice: the writer is fetched here, on the first press, and the file is made with the dialog's page and style.
+  async function docWordVia(setup) {
+    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => docWordVia(setup)] });
+    return docWordExport(setup);
   }
 
-  //: The menu's print of a code file: the listing in the preview pane, the
-  //: print class on for as long as the browser's dialog is open.
-  function docCodePrintNow() {
-    docCodePrintFill();
-    document.body.classList.add("printing-doc");
-    const cleanup = () => {
-      document.body.classList.remove("printing-doc");
-      docCodePrintClear();
-      window.removeEventListener("afterprint", cleanup);
-    };
-    window.addEventListener("afterprint", cleanup);
-    setTimeout(() => window.print(), 150);
-  }
-
-  // PDF via the browser's own print dialog: it renders the preview exactly as
-  // shown and every platform already has "Save as PDF" there. Bundling a PDF
-  // engine would add a heavy dependency to produce a worse-looking result.
-  async function docExportPdfRun() {
+  //: **One dialog, five formats** (L-documents-316): the Download as and Print rows of the menu and the palette all
+  //: land here with their format chosen, and the dialog (print-dialog.js) can change it and prints by itself. A code file has no
+  //: styles or headings, so it keeps its direct routes and only Print opens the dialog.
+  async function docExportDialogRun(format = "pdf") {
     if (!currentDoc) return;
-    const setup = await docPrintSetupDialog();
-    if (!setup) return;
-    docApplyPrintSetup(setup);
-    //: A code file has no rendered form to show: it prints its listing.
-    if (docIsCodeFile()) return docCodePrintNow();
-    //: Set *before* `withDocPreviewShown`, which renders the pane on the way in:
-    //: the whole point of the flag is that the render it triggers is the one that
-    //: carries the footnotes (DOCUMENTS_PLAN Phase 5 item 1, "exported as
-    //: footnotes"). Cleared in the same place the print class is, and the pane is
-    //: drawn once more on the way out so what is left on screen after the dialog
-    //: closes is Read view again, without the remarks in it.
-    docPrintComments = true;
-    withDocPreviewShown((restore) => {
-      document.body.classList.add("printing-doc");
-      const cleanup = () => {
-        document.body.classList.remove("printing-doc");
-        docPrintComments = false;
-        restore();
-        renderDocPreview();
-        window.removeEventListener("afterprint", cleanup);
-      };
-      window.addEventListener("afterprint", cleanup);
-      //: A diagram still being drawn would print as its placeholder.
-      docMermaidWhenDrawn().then(() => setTimeout(() => window.print(), 150));
+    const code = docIsCodeFile();
+    if (code && format !== "pdf") return format === "html" ? docExportHtmlRun() : downloadDocumentExport("export.md", "document.md");
+    const picked = docPaper.picked();
+    if (!(await ensureModule("printer"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => docExportDialogRun(format)] });
+    const setup = await printDialog({
+      format,
+      picked: !!picked,
+      formats: code ? ["pdf"] : ["pdf", "docx", "html", "md", "txt"],
+      without: code ? DOC_CODE_WITHOUT : [],
+      relive: ["comments", "suggestions"],
+      live: (now, only) => docPaper(now, only ? picked : null),
+      facts: docPaper.facts,
     });
+    window.docViewSize?.applyPage?.();
+    if (!setup) return;
+    if (setup.format === "md" || setup.format === "txt") return downloadDocumentExport(`export.${setup.format}`, `document.${setup.format}`);
+    return setup.format === "html" ? docExportHtmlRun(false, setup) : docWordVia(setup);
   }
-  Object.assign(window, { docExportHtmlRun, docExportPdfRun });
+  //: **Notes on the same paper** (L-general-4601): the dialog, PDF only, over text that is not a document.
+  docExportHtmlRun.markdown = async (title, markdown) => {
+    if (!(await ensureModule("printer"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => docExportHtmlRun.markdown(title, markdown)] });
+    await printDialog({ format: "pdf", formats: ["pdf"], without: ["comments", "suggestions"], live: () => docPaper.text(markdown), facts: () => ({ title, columns: 1 }) });
+    window.docViewSize?.applyPage?.();
+  };
+  //: What a listing has none of.
+  const DOC_CODE_WITHOUT = ["style", "font", "showTitle", "contents", "h1Page", "numberHeadings", "links", "comments", "suggestions", "images", "tasks"];
+  docExportHtmlRun.dialog = docExportDialogRun;
+  Object.assign(window, { docExportHtmlRun });
 })();

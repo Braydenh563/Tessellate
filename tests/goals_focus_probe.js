@@ -39,12 +39,14 @@ const fs = require("fs");
       return e;
     };
     window.surfaceFailed = () => {};
+    window.showSkeletons = () => {};
     window.promptDialog = async () => null;
     window.offerUndo = () => {};
   });
+  await page.addScriptTag({ content: fs.readFileSync(require("path").join(__dirname, "../frontend/js/list-kit.js"), "utf8") });
   await page.addScriptTag({ content: fs.readFileSync(process.argv[2], "utf8") });
   await page.evaluate(() => document.dispatchEvent(new Event("goals:show")));
-  await page.waitForSelector(".goal-item input");
+  await page.waitForSelector(".task-row input");
   const out = {};
   await page.focus('[data-item="2"] input');
   await page.keyboard.press("Space");
@@ -53,15 +55,15 @@ const fs = require("fs");
     checked: document.querySelector('[data-item="2"] input').checked,
     active: document.activeElement.closest("[data-item]")?.dataset.item,
     tag: document.activeElement.tagName,
-    progress: document.querySelector(".goal-bar").value,
+    progress: document.querySelector(".task-bar").value,
   }));
-  await page.focus(".goal-add input");
+  await page.click(".list-add-open");
   await page.keyboard.type("hat");
   await page.keyboard.press("Enter");
   await page.waitForSelector('[data-item="9"]');
   out.add = await page.evaluate(() => ({
-    active: document.activeElement.closest(".goal-add") ? "add-line" : document.activeElement.tagName,
-    items: document.querySelectorAll(".goal-item").length,
+    active: document.activeElement.closest(".list-add-form") ? "add-line" : document.activeElement.tagName,
+    items: document.querySelectorAll(".task-row").length,
   }));
   console.log(JSON.stringify(out));
   await browser.close();

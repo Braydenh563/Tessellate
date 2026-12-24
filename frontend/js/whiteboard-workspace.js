@@ -129,23 +129,23 @@
     if (!found) return false;
     applyPanels(found.panels);
     current = name;
-    wbAnnounce(`Workspace ${name}.`);
+    wbAnnounce(`Panel layout ${name}.`);
     mountWorkspaces();
     return true;
   }
 
   async function saveWorkspace(name) {
-    const clean = String(name ?? (await promptDialog("Name this workspace", current || "", { confirmLabel: "Save" })) ?? "").trim().slice(0, 40);
+    const clean = String(name ?? (await promptDialog("Name this layout", current || "", { confirmLabel: "Save" })) ?? "").trim().slice(0, 40);
     if (!clean) return false;
     const list = saved().filter((w) => w.name !== clean);
     if (list.length >= MAX) {
-      toast(`Keep at most ${MAX} workspaces; delete one first.`, "info");
+      toast(`Keep at most ${MAX} layouts; delete one first.`, "info");
       return false;
     }
     list.push({ name: clean, panels: panelSnapshot() });
     store(list);
     current = clean;
-    wbAnnounce(`Workspace ${clean} saved.`);
+    wbAnnounce(`Panel layout ${clean} saved.`);
     mountWorkspaces();
     return true;
   }
@@ -160,22 +160,96 @@
   function workspaceRows() {
     const list = saved();
     return [
-      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open the panels this workspace was saved with", current: w.name === current, run: () => useWorkspace(w.name) })),
-      { label: "ph:floppy-disk Save the open panels as a workspace…", group: "manage", run: () => saveWorkspace() },
+      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open this layout's panels", description: "Open the panels this layout was saved with", radio: true, current: w.name === current, run: () => useWorkspace(w.name) })),
+      { label: "ph:floppy-disk Save the open panels as a layout…", group: "manage", run: () => saveWorkspace() },
       ...list.map((w) => ({ label: `ph:trash Delete ${w.name}`, group: "manage", danger: true, run: () => removeWorkspace(w.name) })),
     ];
   }
 
-  //: The View menu's Workspaces row holds a ⋯ menu (the shared kebab recipe), built again when the list changes.
+  //: The View menu's Panel layouts row is one button the row's width that opens beside it (the menus' own group recipe;
+  //: L-whiteboard-2506: it was words with a small ⋯ at the far end), built again when the list changes.
   function mountWorkspaces() {
     const slot = document.getElementById("wb-workspaces");
-    if (!slot || typeof kebabMenu !== "function") return;
-    slot.querySelector(".menu-wrap")?.remove();
-    slot.append(kebabMenu(workspaceRows(), "Workspaces"));
+    if (!slot || typeof buildMenuGroupButton !== "function") return;
+    const group = buildMenuGroupButton("ph:layout Panel layouts", workspaceRows(), "Save or switch panel layouts");
+    group.querySelector(".submenu").classList.add("wb-board-menu");
+    //: A row pressed closes the View menu too (whiteboard-menus.js), not only its own list.
+    for (const row of group.querySelectorAll(".submenu .menu-item")) row.dataset.wbCloses = "";
+    slot.replaceChildren(group);
   }
 
   onSurface("board", mountWorkspaces);
 
   wbFmtState.isolate = { outside, depth: () => prefix.length, enter: enterGroup, leave: leaveGroup, paint: paintIsolation, enterSelection, active: () => prefix.length > 0, onKey: onGroupKey };
   wbFmtState.workspaces = { snapshot: panelSnapshot, apply: applyPanels, save: saveWorkspace, use: useWorkspace, remove: removeWorkspace, rows: workspaceRows, saved };
+  //: Folded in from whiteboard-layers-more.js (the boards pack is one request per file); its own closure.
+  (() => {
+    // whiteboard-layers-more.js: the last of draw.io's layer rows (WHITEBOARD_PLAN section 10, "Layer order" and
+    // "Named layers: duplicate"). A layer's menu gains Bring the layer to the front, Send the layer to the back and
+    // Duplicate the layer. Show, hide, lock, current layer, move the selection here and select what is on it were
+    // built before (whiteboard-library.js, `wbNamedLayerMenu`); this adds three rows to the same menu and nothing else.
+
+    //: The layer's items, bottom first, as `{ kind, item }`, by the board's one stacking order.
+    function inStackOrder(layerId) {
+      return wbNamedLayerItems(layerId)
+        .map(([kind, item]) => ({ kind, item }))
+        .sort(wbStackCompare);
+    }
+
+    //: The whole layer to the front or back of the stack, its own order kept: to the front the lowest goes first
+    //: (each lands on top of the last), to the back the highest goes first. One Undo step, one save.
+    async function sendLayer(layer, toFront) {
+      const items = inStackOrder(layer.id);
+      if (!items.length) {
+        toast(`${layer.name} has nothing on it.`, "info");
+        return 0;
+      }
+      const entries = [];
+      const rows = [];
+      for (const { kind, item } of toFront ? items : items.reverse()) {
+        const entry = wbSetZOrder(kind, item, toFront, rows);
+        if (entry) entries.push(entry);
+      }
+      await wbCommitMoves(rows, entries);
+      const said = `${layer.name} ${toFront ? "brought to the front" : "sent to the back"}.`;
+      wbAnnounce(said);
+      toast(said);
+      return items.length;
+    }
+
+    //: A copy of the layer and what is on it, drawn a grid step across and down and put on a layer of its own named
+    //: "<name> copy": the items are copied by the board's own Duplicate, which selects the copies.
+    async function duplicateLayer(layer) {
+      const items = wbNamedLayerItems(layer.id);
+      if (!items.length) {
+        toast(`${layer.name} has nothing on it to copy.`, "info");
+        return 0;
+      }
+      //: The copy, the layer and the move are three Undo entries as the board makes them; they are bundled into the
+      //: one step the person took (a batch replays them back to front).
+      const mark = wbStacks.undo.length;
+      clearWbSelection();
+      for (const [kind, item] of items) wbMultiSelection.add(wbMultiKey(kind, item.id));
+      await wbDuplicateSelection();
+      let moved = 0;
+      if (wbMultiSelection.size || wbSelectedItem) {
+        const copy = { id: `l${Date.now().toString(36)}`, name: `${layer.name} copy`.slice(0, 60), hidden: false, locked: false };
+        if (await wbSaveNamedLayers([...(wbState.layers || []), copy], { said: `Layer ${copy.name} added.` })) moved = await wbMoveSelectionToLayer(copy.id);
+      }
+      const steps = wbStacks.undo.splice(mark);
+      if (steps.length) wbPushUndo(steps.length === 1 ? steps[0] : { action: "batch", entries: steps });
+      return moved;
+    }
+
+    //: The menu rows, spread into `wbNamedLayerMenu`'s list after Select what is on it.
+    function rows(layer) {
+      return [
+        { label: "ph:arrow-line-up Bring the layer to the front", title: "Its items over everything else", run: () => sendLayer(layer, true) },
+        { label: "ph:arrow-line-down Send the layer to the back", title: "Its items under everything else", run: () => sendLayer(layer, false) },
+        { label: "ph:copy Duplicate the layer", title: "A copy of what is on it, on a new layer", run: () => duplicateLayer(layer) },
+      ];
+    }
+
+    wbFmtState.layersMore = { rows, sendLayer, duplicateLayer, inStackOrder };
+  })();
 })();

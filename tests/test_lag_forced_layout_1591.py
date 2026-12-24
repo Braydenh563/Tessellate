@@ -54,8 +54,8 @@ def test_the_card_observer_is_the_first_sizing_not_a_second_one_beside_it() -> N
 def test_the_loading_outline_is_placed_in_a_frame_not_in_the_notes_cascade() -> None:
     body = DASH.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     place = body.index("outline = dashFillingSkeleton(grid, drawing.length)")
-    assert "afterFrames(() => {" in body[place - 200 : place], "its box reads wait for the frame"
-    assert "}, 1);" in body[place : place + 200]
+    assert "afterFrames(() => pageArrives.with(grid, () => {" in body[place - 200 : place], "its box reads wait for the frame"
+    assert "}), 1);" in body[place : place + 200]
     assert 'grid.classList.contains("dash-filling")' in body[place - 200 : place], "and it is not placed once the grid has settled"
     assert body.index("let outline = null;") < place < body.index("dashFillingSkeletonDone(outline)")
 

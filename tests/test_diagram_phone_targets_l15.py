@@ -21,7 +21,7 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "diagram-lazy.
 
 def test_the_zoom_readout_is_44_px_wide_on_a_touch_screen() -> None:
     rule = re.search(r"@media \(pointer: coarse\) \{\s*\.dgm-zoom \.dgm-zoom-level \.value-field-input \{([^}]*)\}", CSS)
-    assert rule and "min-inline-size: 2.75rem" in rule.group(1)
+    assert rule and "min-inline-size: var(--target-min)" in rule.group(1)
 
 
 def test_a_join_handle_keeps_its_44_px_hit_area() -> None:

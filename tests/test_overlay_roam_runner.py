@@ -172,6 +172,7 @@ def test_a_wanted_scan_caps_the_wake_so_the_next_read_is_on_time() -> None:
     assert r._scan_wake(8000) <= 1000
     r.set_roam(False)
     assert r._scan_wake(8000) == 8000
+    r.stop()
 
 
 def test_a_reminder_is_queued_for_the_engine_and_a_click_on_its_card_comes_back() -> None:

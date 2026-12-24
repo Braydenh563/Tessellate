@@ -196,37 +196,30 @@ function docStickyScroll(CM) {
         //: padding (the reading measure's inset) is not the line's.
         const face = getComputedStyle(view.contentDOM);
         const firstLine = view.contentDOM.querySelector(".cm-line");
+        const gutters = view.dom.querySelector(".cm-gutters")?.getBoundingClientRect().right || scroller.left;
+        const numbers = view.dom.querySelector(".cm-lineNumbers")?.getBoundingClientRect().right || 0;
         const lineBox = firstLine ? firstLine.getBoundingClientRect() : content;
         return {
           headers,
           top: scroller.top - outer.top,
-          left: lineBox.left - outer.left,
-          width: Math.min(lineBox.width, scroller.right - lineBox.left),
+          left: scroller.left - outer.left,
+          width: scroller.right - scroller.left,
+          //: Over the gutter too, with the line's own number: the numbers of the lines underneath stood beside it.
+          vars: { gutter: gutters - scroller.left, after: numbers ? gutters - numbers : 0, shift: lineBox.left - gutters },
           font: face.font,
           lineHeight: `${lineHeight}px`,
           pad: firstLine ? getComputedStyle(firstLine).paddingLeft : "0px",
         };
       }
-      write({ headers, top, left, width, font, lineHeight, pad }) {
+      write({ headers, top, left, width, font, lineHeight, pad, vars }) {
         const key = headers.map((h) => h.line).join(",");
         this.dom.classList.toggle("hidden", !headers.length);
         Object.assign(this.dom.style, { top: `${top}px`, left: `${left}px`, width: `${width}px`, font, lineHeight });
         this.dom.style.setProperty("--sticky-pad", pad);
+        for (const [name, px] of Object.entries(vars)) this.dom.style.setProperty(`--sticky-${name}`, `${px}px`);
         if (key === this.key) return;
         this.key = key;
-        this.dom.replaceChildren(
-          ...headers.map((h) => {
-            const row = document.createElement("div");
-            row.className = "cm-sticky-line";
-            row.textContent = this.view.state.doc.line(h.line + 1).text;
-            row.title = `Go to line ${h.line + 1}`;
-            row.addEventListener("mousedown", (event) => {
-              event.preventDefault();
-              jumpToDocLine(h.line);
-            });
-            return row;
-          })
-        );
+        this.dom.replaceChildren(...headers.map((h) => docStickyScroll.line(h.line, this.view.state.doc, vars.gutter > 0)));
       }
       destroy() {
         this.measureDead = true;
@@ -238,6 +231,39 @@ function docStickyScroll(CM) {
   return docStickyCache;
 }
 
+//: One pinned line: its number, and its words indented as the lines under it are drawn, 2em a step (`docIndentGuides`).
+docStickyScroll.line = (at, doc, numbered) => {
+  const row = document.createElement("div");
+  row.className = "cm-sticky-line";
+  const number = document.createElement("span");
+  number.className = "cm-sticky-number";
+  number.textContent = numbered ? at + 1 : "";
+  const said = doc.line(at + 1).text;
+  const unit = docFileType().indent || "  ";
+  const steps = unit === "\t" ? 0 : Math.floor(/^ */.exec(said)[0].length / unit.length);
+  const words = document.createElement("span");
+  words.className = "cm-sticky-text";
+  words.textContent = said.slice(steps * unit.length);
+  words.style.setProperty("--sticky-steps", steps);
+  row.append(number, words);
+  row.title = `Go to line ${at + 1}`;
+  row.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    jumpToDocLine(at);
+  });
+  return row;
+};
+
+//: What a jump leaves clear: the pinned lines at the top, and the panel at the foot where it is a sheet over the code (a phone):
+//: "Line 7" in the output went to a line behind the output.
+docStickyScroll.margins = (view) => {
+  const panel = docRun?.view === view ? docRun.dom : null;
+  return {
+    top: view.dom.querySelector(":scope > .cm-sticky:not(.hidden)")?.offsetHeight || 0,
+    bottom: panel && getComputedStyle(panel).position === "absolute" ? panel.offsetHeight : 0,
+  };
+};
+
 //: The identifier at `pos`, as `{ from, to, name }`, or null.
 function docWordAt(state, pos) {
   const line = state.doc.lineAt(pos);
@@ -248,6 +274,13 @@ function docWordAt(state, pos) {
   if (!name || /^\d/.test(name)) return null;
   return { from: pos - before.length, to: pos + after.length, name };
 }
+//: The whole top-level statement the caret is in: its line alone (`function add(a, b) {`) is not code that runs.
+docWordAt.statement = ({ doc, selection }, tree = window.CM6.language.syntaxTree(docCmView.state)) => {
+  const at = selection.main.head;
+  let node = tree.resolveInner(at + /^\s*/.exec(doc.sliceString(at, doc.lineAt(at).to))[0].length, 1);
+  while (node.parent?.parent) node = node.parent;
+  return node.parent ? node : { from: at, to: at };
+};
 
 //: Every use of `name` as a whole word in code, as `{ from, to }`.
 function docReferencesOf(CM, state, name) {
@@ -351,27 +384,8 @@ function docGoToDefinition() {
   return true;
 }
 
-function docShowReferences() {
-  const CM = window.CM6;
-  const view = docCmView;
-  if (!CM || !view || typeof openMenuAtPoint !== "function") return false;
-  const pos = view.state.selection.main.head;
-  const word = docWordAt(view.state, pos);
-  if (!word) return false;
-  const refs = docReferencesOf(CM, view.state, word.name);
-  const items = refs.slice(0, 200).map((ref) => {
-    const line = view.state.doc.lineAt(ref.from);
-    return {
-      label: `ph:arrow-right Line ${line.number}: ${line.text.trim().slice(0, 70)}`,
-      title: `Go to this use of ${word.name}`,
-      run: () => {
-        view.dispatch({ selection: { anchor: ref.from, head: ref.to }, scrollIntoView: true });
-        view.focus();
-      },
-    };
-  });
-  const at = view.coordsAtPos(pos) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, `${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name}`, at.left, at.bottom);
+function docShowReferences(act = (names) => names.list()) {
+  lazyScript("/js/documents-code-names.js").then((ok) => (ok ? act(window.docNames) : toast("That did not load. Try again.", "info")));
   return true;
 }
 
@@ -400,7 +414,7 @@ const DOC_RUN_KINDS = { js: "main", ts: "main", sql: "main", html: "main", css: 
 docRunSyncAvailability.shown = {
   css: { word: "Preview", title: "Preview this stylesheet on a sample page" },
   svg: { word: "Preview", title: "Preview this drawing" },
-  csv: { word: "Table", title: "Show this file as a table" },
+  csv: { word: "Preview", title: "Preview this file as a table" },
 };
 
 //: Preview live (D6): how long after the last keystroke a preview refreshes.
@@ -450,15 +464,28 @@ async function docSetRunTimeout() {
 //: bounds the load.
 const DOC_RUN_START_MS = 60000;
 
+//: Output's rows: the first and the newest halves of this many are kept (`runTrimOutput`).
 const DOC_RUN_MAX_ROWS = 500;
 
-//: Why a type shows Run and cannot run, in the panel, in one line. Empty
-//: since TypeScript runs (D4); kept for the next type that cannot.
-const DOC_RUN_CANNOT = {};
+//: A true flood, stopped rather than left to run out its time.
+function docRunFloodCheck() {
+  const DOC_RUN_FLOOD_ROWS = 500000;
+  if (docRun.rows >= DOC_RUN_FLOOD_ROWS) docRunStop(`Stopped after ${DOC_RUN_FLOOD_ROWS.toLocaleString("en-US")} lines of output.`);
+}
+
+//: Run selection (Shift+Enter) and Run cell (Ctrl+Enter), on the keys notebooks and VS Code use, only where they
+//: apply, so Enter still breaks a line with nothing selected or no `# %%` marker in the file (L-documents-284).
+function docRunKeys() {
+  const cell = /^\s*(?:#|\/\/|--)\s*%%/m;
+  return [
+    { key: "Shift-Enter", run: () => !docRunnable(docFileType()) || docCmView.state.selection.main.empty ? false : (docRunSelection(), true) },
+    { key: "Mod-Enter", run: () => !docRunnable(docFileType()) || !cell.test(docStr(docCmView.state.doc)) ? false : (docRunCell(), true) },
+  ];
+}
 
 //: Whether a type shows Run: the three that run, and the one that says why not.
 function docRunnable(type) {
-  return Boolean(DOC_RUN_KINDS[type.ext] || DOC_RUN_CANNOT[type.ext]);
+  return Boolean(DOC_RUN_KINDS[type.ext]);
 }
 
 //: Is the Pyodide extra installed? Asked on each Python run (one small
@@ -466,7 +493,7 @@ function docRunnable(type) {
 //: reload.
 async function docRunPythonReady() {
   if (typeof apiJson !== "function") return false;
-  const body = await apiJson("/extras", { silent: true }).catch(() => null);
+  const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
   return Boolean(body?.extras?.find((e) => e.id === "pyodide")?.installed);
 }
 
@@ -482,7 +509,8 @@ const DOC_PY_HOST = { frame: null, warm: false };
 
 function docPyHost() {
   let frame = DOC_PY_HOST.frame;
-  if (frame && frame.isConnected) return frame;
+  if (frame && frame.isConnected && !docRunSelectFrame.stale(frame)) return frame;
+  frame?.remove();
   frame = document.createElement("iframe");
   frame.hidden = true;
   frame.setAttribute("aria-hidden", "true");
@@ -491,6 +519,7 @@ function docPyHost() {
   frame.title = "The Python runner";
   frame.dataset.runner = DOC_RUN_SANDBOX_PY_URL;
   frame.mmReady = false;
+  frame.mmAsked = performance.now();
   frame.src = DOC_RUN_SANDBOX_PY_URL;
   document.body.appendChild(frame);
   DOC_PY_HOST.frame = frame;
@@ -517,59 +546,55 @@ function docRunSelectFrame(runner) {
   }
   const own = docRun.ownFrame;
   docRun.frame = own;
-  if (own.dataset.runner !== runner) {
+  if (own.dataset.runner !== runner || docRunSelectFrame.stale(own)) {
     own.mmReady = false;
+    own.mmAsked = performance.now();
     own.dataset.runner = runner;
     own.src = runner;
   }
 }
 
+//: A runner's page that never said it was ready (the app was out of reach) is asked for again by the next run: it was waited on
+//: until a reload, every run ending as a script that ran too long (blind test, 2026-12-22).
+docRunSelectFrame.stale = (frame) => !frame.mmReady && performance.now() - (frame.mmAsked || 0) > 5000;
+docRunSelectFrame.lost = () => {
+  docRunRow("error", "The runner did not load. Check the connection to the app and run again.", null);
+  docRunStop("Not run.");
+  docRun.pending = null;
+};
+//: A promise nobody caught ends a script as an error does, though the browser lets its timers go on.
+docRunSelectFrame.ended = () => (docRun.rejected === docRun.id ? "Stopped by an error." : "Finished.");
+docRunSelectFrame.rejected = () => {
+  docRun.rejected = docRun.id;
+  if (!docRun.running && !docRun.tests) docRunSetStatus(docRunSelectFrame.ended(), false);
+};
+
+$("doc-py-chip")?.addEventListener("click", () => revealFeature("extra-row", "pyodide"));
+
 //: Run's state for the open type (25 row 2): a .py document with no Python
-//: installed shows Run disabled and the one line that leads to the install.
+//: installed shows Run disabled; the one prompt is the card's notice (L-documents-294).
 //: Asked again on every open, so an install counts at the next document.
 async function docRunSyncAvailability(type) {
   const run = $("doc-code-run");
-  const why = $("doc-code-run-why");
-  if (!run || !why) return;
+  if (!run) return;
   const python = DOC_RUN_KINDS[type.ext] === "python";
   const ready = python ? await docRunPythonReady() : true;
   //: Another document opened while that was asked: its own call decides.
   if (docFileType().ext !== type.ext) return;
   if (python && ready) docPyWarm();
-  //: The one optional-package notice (extra-notice.js), on the document card.
-  const card = document.querySelector(".doc-main");
-  if (python && !ready) extraNoticeMount(card, "pyodide", { fresh: true });
-  else card?.querySelector(':scope > .extra-notice[data-extra="pyodide"]')?.remove();
-  run.disabled = !ready;
+  //: A chip in the status bar, not a 59px banner above the code (L-documents-1545); it opens Settings at the package's row.
+  const chip = $("doc-py-chip");
+  if (chip) chip.hidden = !(python && !ready);
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
   const shown = docRunSyncAvailability.shown[type.ext];
-  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run this file in a sandbox and show its output (Ctrl+Shift+Enter)") : "Running Python needs the Python package: install it in Settings, Packages";
+  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run in a sandbox (Ctrl+Shift+Enter)") : "Needs the Python package";
+  if (!ready) run.setAttribute("aria-description", "Running Python needs the Python package: install it in Settings, Packages");
+  else run.removeAttribute("aria-description");
   const word = shown ? shown.word : "Run";
   run.setAttribute("aria-label", word);
   const wordEl = run.querySelector(".toolbar-word");
   if (wordEl) wordEl.textContent = ` ${word}`;
-  why.classList.toggle("hidden", ready || !docRunnable(type));
-  const showWhy = !why.classList.contains("hidden");
-  //: A disabled Run says why to a screen reader too (L-documents-231).
-  if (showWhy) run.setAttribute("aria-describedby", "doc-code-run-why");
-  else run.removeAttribute("aria-describedby");
-  //: A class the dock wears while the line shows, so its CSS needs no `:has()`.
-  why.closest(".doc-dock")?.classList.toggle("doc-run-why", showWhy);
-}
-
-//: Settings, Packages, with the Python row in view and its button focused.
-async function docRunOpenPythonExtra() {
-  if (typeof openSettingsModal !== "function") return;
-  await openSettingsModal("extras");
-  for (let i = 0; i < 30; i += 1) {
-    const row = document.getElementById("extra-row-pyodide");
-    if (row) {
-      row.scrollIntoView({ block: "center" });
-      row.querySelector("button")?.focus();
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
+  run.removeAttribute("aria-describedby");
 }
 
 // --- Debug (DOCUMENTS_PLAN 23, I2: D2 Python, D3 JavaScript) ---------------
@@ -587,14 +612,11 @@ function docDebugOn() {
 //: JavaScript and TypeScript through JS-Interpreter (D3).
 const DOC_DEBUG_KINDS = new Set(["js", "ts", "py"]);
 
-//: Why Debug does not start where Run can, in one line (DOC_RUN_CANNOT's shape).
+//: Why Debug does not start where Run can, in one line.
 const DOC_DEBUG_CANNOT = {
   kind: "Debug steps JavaScript, TypeScript and Python files; this one runs with Run.",
   isolation: "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.",
 };
-
-//: How a stop's reason reads in the Debug tab's head.
-const DOC_DEBUG_REASONS = { breakpoint: "on a breakpoint", step: "after a step", exception: "on an exception" };
 
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the
 //: stack and the watches. The line is lit and brought into view; the caret
@@ -607,7 +629,6 @@ function docDebugStopped(data) {
   //: One word in the head: the line and why are the Debug tab's first row.
   docRunSetStatus("Paused", true);
   docRunShowTab("debug");
-  docDebugRender();
 }
 
 //: A run is about to start: a debug one turns the session on, any other
@@ -625,7 +646,6 @@ function docDebugBegin(prepared) {
   }
   if (prepared.message?.dom) docRunRow("info", "This script uses the page: Debug runs it against a stand-in document, so nothing is drawn.", null);
   docRunShowTab("debug");
-  docDebugRender();
 }
 
 //: The session is over: finished, stopped or ended by an error. `quiet`
@@ -648,6 +668,7 @@ function docDebugAct(cmd) {
       docRunCode({ mode: "debug" });
       return true;
     }
+    if (cmd === "stop" && docRun?.running) return docRunStop("Stopped."), true;
     return false;
   }
   const paused = DOC_DEBUG.stop;
@@ -674,7 +695,7 @@ function docDebugKey(event) {
   const keys = { F5: event.shiftKey ? "stop" : "continue", F10: "over", F11: event.shiftKey ? "out" : "in" };
   const cmd = keys[event.key];
   if (!cmd || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (!docRun?.debug && cmd !== "continue") return;
+  if (!docRun?.debug && cmd !== "continue" && !(cmd === "stop" && docRun?.running)) return;
   event.preventDefault();
   docDebugAct(cmd);
 }
@@ -730,33 +751,41 @@ function docDebugKeepBreaks(id, rows) {
   } catch { /* storage refused: kept for this tab only */ }
 }
 
-//: Words a rename may not produce: the reserved words of JavaScript and Python.
-docRenameSymbol.reserved = new Set(("break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof var void while with yield await "
-  + "def del elif except from global is lambda nonlocal not or pass raise and as assert None True False").split(" "));
+//: F2, VS Code's rename symbol: every use of the name at the caret becomes the new one, in one undo step.
+docShowReferences.rename = () => docShowReferences((names) => names.rename());
 
-//: F2, VS Code's rename symbol: every use of the name at the caret in this file becomes the new name, as one undo step. Same reach as
-//: Shift+F12 (the file, not a scope), so the dialog says how many places change before anything does.
-async function docRenameSymbol() {
-  const CM = window.CM6;
-  const view = docCmView;
-  if (!CM || !view || typeof promptDialog !== "function") return false;
-  const word = docWordAt(view.state, view.state.selection.main.head);
-  if (!word) return false;
-  //: A member after a dot (`obj.alpha`) is another name unless the caret is on one (L-documents-217).
-  const text = docStr(view.state.doc);
-  const member = (ref) => text[ref.from - 1] === ".";
-  const onMember = text[word.from - 1] === ".";
-  const refs = docReferencesOf(CM, view.state, word.name).filter((ref) => member(ref) === onMember);
-  if (!refs.length) return false;
-  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, { required: true,
-    confirmLabel: "Rename",
-    check: (name) => (!/^[A-Za-z_$][\w$]*$/.test(name)
-      ? "A name starts with a letter, _ or $ and holds only letters, digits, _ and $."
-      : docRenameSymbol.reserved.has(name) ? `${name} is a reserved word.` : ""),
-  })) || "").trim();
-  if (!next || next === word.name) return true;
-  view.dispatch({ changes: refs.map((ref) => ({ from: ref.from, to: ref.to, insert: next })), userEvent: "input.rename" });
-  view.focus();
-  toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`);
-  return true;
+//: What a run says before it starts: the runner's own notice, else that Run does not stop at a breakpoint,
+//: only Debug does (L-documents-2129), so the dots do not look broken. A property, not a global (the scope ratchet).
+docDebugBreaks.notice = function (prepared, type) {
+  if (prepared.notice) return prepared.notice;
+  const breaks = !prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length;
+  return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
+};
+docDebugBreaks.before = (prepared, type, id) => {
+  const note = docDebugBreaks.notice(prepared, type);
+  if (note) docRunRow("info", note, null);
+  return window.docRunData?.give(prepared.message, id);
+};
+
+//: The line just said gets the button that goes to the package's row.
+function docRunOfferPython(list) {
+  const row = list.lastElementChild;
+  if (!row || row.querySelector("button")) return;
+  row.classList.add("is-offer");
+  row.append(smallButton("ph:download-simple Get the Python runner", "Open Settings, Packages at Run Python files", () => revealFeature("extra-row", "pyodide")));
+}
+
+//: Run pressed with no Python: the panel says so and offers the package (the
+//: owner, 2026-12-22, L-documents-2684; Run was grey, its reason a tooltip).
+function docRunPythonMissing() {
+  if (!docRun) return;
+  const text = "Running Python files needs the Python runner.";
+  docRunRow("info", text, null);
+  docRunOfferPython(docRun.log);
+  docRunSetStatus("", false);
+  //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
+  if (docRun.debug) {
+    DOC_DEBUG.said = text;
+    docDebugEnded("done", true);
+  } else docRunShowTab("output");
 }

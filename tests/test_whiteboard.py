@@ -537,12 +537,18 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         #: inside it (INBOX 715, the board templates); None on a plain text.
         "tint": None,
         "hint": None,
+        # A frame's speaker notes (L-general-727); None on a plain text.
+        "notes": None,
         # And with the sticky note's corner flap, per note (INBOX 792).
         "fold": None,
         # Added with the reference node caption (INBOX 904 B38); None until set.
         "caption": None,
         # Added with a picture's or text box's own keep-proportions switch (INBOX 1313, plan row 5).
         "keep_ratio": None,
+        # Added with a picture's alt text, a boundary's fill and a topic's sticky words (wb_model.py); None on a text box.
+        "alt": None,
+        "boundary_fill": None,
+        "topic_sticky": None,
         # And with a picture's crop to a shape (INBOX 1313, plan row 13).
         "crop": None,
         # And with a picture's rectangle crop (Trim edges).
@@ -560,6 +566,8 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         "tags": None, "fold_h": None, "stack": None,
         # And with a PDF page's file (L-whiteboard-2) and a frame's property binding (L-whiteboard-12).
         "pdf": None, "pdf_name": None, "binds": None,
+        # And with the synced thing a map card waits for (L-general-5405).
+        "ref_sid": None,
     }
     #: L-general-491: an object goes out without its unset fields (each was an explicit
     #: null: 578 KB for 300 cards), so what was set comes back as written, and every

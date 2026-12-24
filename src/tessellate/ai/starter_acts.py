@@ -22,10 +22,12 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_steps, commands, day_digest, lexical_filing, realise, tagging, utilities
+from tessellate.core import first_line
+from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: Each starter's reading, first match wins. The text is folded to lower case
 #: with the closing punctuation off before it is matched.
@@ -47,7 +49,10 @@ _READS = (
     ("tag_untagged", re.compile(r"^tag (?:my |all |all my |the )?untagged notes$")),
     #: The other tabs' starters (palette.js AGENT_TAB_STARTERS, OPEN row 562).
     ("tag_open", re.compile(r"^(?:suggest tags for|tag) (?:the|this) note(?: i have open| i've got open| on screen)?$")),
-    ("save_answer", re.compile(r"^(?:save|file|keep) (?:the|that|your) (?:last )?(?:answer|summary|reply)(?: as a note)?$")),
+    #: "now save that as a note" too (L-chat-1460: with that wording it went to the model, which saved nothing in 4 of 4).
+    ("save_answer", re.compile(
+        r"^(?:(?:now|please|ok|okay|and|then|can you|could you)[ ,]+)*(?:save|file|keep) "
+        r"(?:(?:the|that|your) (?:last )?(?:answer|summary|reply)(?: as a note)?|(?:that|this|it) (?:as|in|into) a (?:new )?note)$")),
     ("open_links", re.compile(r"^what(?:'s| is) linked to (?:the|this) note(?: i have open| on screen)?$")),
     ("open_board", re.compile(r"^what(?:'s| is) (?:in|on) (?:the|this) (?:board|map|board or map|mind map)(?: i have open| on screen)?$")),
     ("open_note", re.compile(
@@ -55,6 +60,11 @@ _READS = (
         r"(?: i have open| on screen)?$")),
     ("link_related", re.compile(r"^link (?:the )?(?:related notes|notes that (?:belong|go) together)$")),
 )
+
+#: Acts the app does even with a model up: saving the last answer copies it
+#: word for word, which the app holds and a model would have to retype
+#: (L-chat-1460: Qwen2.5-1.5B saved nothing in 4 of 4 "save that as a note").
+APP_HELD = frozenset({"save_answer"})
 
 LINK_PAIRS = 8
 LINK_FLOOR = 0.35
@@ -166,7 +176,7 @@ def _outline_answer(title: str, text: str) -> str:
     heads = [h["text"] for h in utilities.outline(text, max_level=3, limit=7) if h["text"] != title][:6]
     if heads:
         rows.append("Sections: " + ", ".join(heads))
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"^#.*$", "", text, flags=re.M).strip()) if s.strip()]
+    sentences = [s.strip() for s in re.split(SENTENCE_END + r"\s+", re.sub(r"^#.*$", "", text, flags=re.M).strip()) if s.strip()]
     rows.extend(f"“{realise.cut_title(s, 140)}”" for s in sentences[:2])
     return _list_answer(f"“{title}”:", rows)
 
@@ -264,7 +274,7 @@ def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
     if not steps:
         return f"{realise.count_noun(len(bare), 'note').capitalize()} without a tag, and none has a word that matches a tag you use.", None
     label = f"Tag {realise.count_noun(len(steps), 'untagged note')} with tags you already use"
-    return commands._confirm(label) + left, commands._card(label, steps, items=items)
+    return commands._confirm(label) + left, commands._card(label, steps, items=items, pick=True)
 
 
 def _tag_open(session: Session, *, note_ids: list[int], **_: object) -> tuple[str, dict | None]:
@@ -315,19 +325,27 @@ def _best_pairs(entries: list[Entry], vectors: dict[int, dict[str, float]], link
             key = frozenset((first.id, second.id))
             if key in linked:
                 continue
+            shared = filing_noise.telling_shared(vectors[first.id], vectors[second.id])
+            if len(shared) < filing_noise.PAIR_WORDS:
+                continue
             score = lexical_filing._cosine(vectors[first.id], vectors[second.id])
             if score >= LINK_FLOOR:
-                pairs.append((score, first, second))
+                pairs.append((score, first, second, shared))
     pairs.sort(key=lambda p: -p[0])
     chosen, used = [], set()
-    for score, first, second in pairs:
+    for score, first, second, shared in pairs:
         if first.id in used or second.id in used:
             continue
-        chosen.append((score, first, second))
+        chosen.append((score, first, second, [filing_noise.said_as(word, first.content or "") for word in shared[:3]]))
         used.update((first.id, second.id))
         if len(chosen) >= LINK_PAIRS:
             break
     return chosen
+
+
+def pair_line(_score: float, first: Entry, second: Entry, shared: list[str]) -> str:
+    """The two notes and the words that pair them, so a wrong pair can be seen."""
+    return f"{commands._item(first)} and {commands._item(second)} (both mention {realise.join_items(shared)})"
 
 
 def _link_related(session: Session, **_: object) -> tuple[str, dict | None]:
@@ -335,10 +353,10 @@ def _link_related(session: Session, **_: object) -> tuple[str, dict | None]:
     chosen = _best_pairs(entries, _vectors(entries), _linked(session))
     if not chosen:
         return "No two unlinked notes share enough words to link them.", None
-    steps = [{"name": "link_notes", "arguments": {"note_id": a.id, "other_note_id": b.id}} for _, a, b in chosen]
-    items = [f"{commands._item(a)} and {commands._item(b)}" for _, a, b in chosen]
+    steps = [{"name": "link_notes", "arguments": {"note_id": a.id, "other_note_id": b.id}} for _, a, b, _shared in chosen]
+    items = [pair_line(*pair) for pair in chosen]
     label = f"Link {realise.count_noun(len(chosen), 'pair')} of notes that share the most words"
-    return commands._confirm(label), commands._card(label, steps, items=items)
+    return commands._confirm(label), commands._card(label, steps, items=items, pick=True)
 
 
 def _today_note(session: Session, now: datetime) -> Entry | None:
@@ -363,7 +381,7 @@ def _referred_notes(session: Session, words: str, note_ids: list[int], history: 
         attached = commands._attached(session, note_ids)
         if attached:
             return attached
-        turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in history[-reading.FOLLOW_TURNS:]]
+        turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in history[-reading.FOLLOW_TURNS:]]
         titles = reading._cited_titles(turns)
         entry = commands._resolve_one(session, titles[0], None, False)[0] if titles else None
         return [entry] if entry is not None else []
@@ -391,7 +409,7 @@ def _own_journal(session: Session, slots: dict, words: str) -> tuple[str, dict |
     (today's note takes it): a journal the person keeps is theirs, not the daily note."""
     own = str(slots["own"])
     rows = session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500))
-    entry = next((e for e in rows if (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip().lower() == own), None)
+    entry = next((e for e in rows if first_line.unmarked(e.content).lower() == own), None)
     if entry is None:
         return None
     name = note_title(entry.content, size=48)

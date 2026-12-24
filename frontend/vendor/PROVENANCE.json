@@ -61,8 +61,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/build.sh",
-  "sha256": "32873da309b1f499bb7fe3a69ab9a4a90ac4a58c5ad07da6eeed798ca260807d",
-  "size": 3718,
+  "sha256": "a1802bb192a11015eabf171c9a6ad31d6605a1897b59b86fb207e86d74a7f8f2",
+  "size": 3879,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -71,8 +71,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/codemirror.min.js",
-  "sha256": "48084303f13965dd115c3ef97103788068356faedbf71e53b46ddd2a2325a341",
-  "size": 852197,
+  "sha256": "8c0dd40322d89adde46747782e660eb4efee2e54665d56ee14981c263caf8d77",
+  "size": 931941,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -101,8 +101,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/entry.js",
-  "sha256": "de4dee5eda5cfd49c83f8a37f401e21079bdfb548c3e78d63c99a43a313a0365",
-  "size": 3283,
+  "sha256": "4394496ecf93e0978faa4e9c303474dfe3defaaedcd5a6a2da89a358baff4568",
+  "size": 4042,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -240,6 +240,26 @@
   "notice": "frontend/vendor/emmet/LICENSE"
  },
  {
+  "path": "frontend/vendor/emoji/LICENSE",
+  "sha256": "5c4e1582dcae9429a5d00ec0a64185c3a711f9757b2308fdf275d90b120f6149",
+  "size": 1075,
+  "library": "Emoji data",
+  "version": "emojibase-data 18.0.0, emoji 15.0 (emoji.json: 1,870 emoji with their CLDR names and keywords, GitHub shortcodes and skin tones, built by scripts/build_emoji_data.py)",
+  "upstream": "https://github.com/milesj/emojibase",
+  "licence": "MIT",
+  "notice": "frontend/vendor/emoji/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/emoji/emoji.json",
+  "sha256": "dde5b8871ae5230b9278950ba6a328ae52394567eb4d79e98265596b3afeea1e",
+  "size": 131316,
+  "library": "Emoji data",
+  "version": "emojibase-data 18.0.0, emoji 15.0 (emoji.json: 1,870 emoji with their CLDR names and keywords, GitHub shortcodes and skin tones, built by scripts/build_emoji_data.py)",
+  "upstream": "https://github.com/milesj/emojibase",
+  "licence": "MIT",
+  "notice": "frontend/vendor/emoji/LICENSE"
+ },
+ {
   "path": "frontend/vendor/harper/BinaryModule-BmeyZWwZ.js",
   "sha256": "8728c2c143a4437929401149390170372874d1aa4376dc0f517dd3518aa88015",
   "size": 97235,
@@ -370,9 +390,99 @@
   "notice": "frontend/vendor/js-interpreter/LICENSE"
  },
  {
+  "path": "frontend/vendor/lexend/LICENSE",
+  "sha256": "cdfed8f91b0660b004befb744757918b7c7d40dc2201b6c6d0a86b2fab9408f8",
+  "size": 4384,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/lexend/lexend-latin-ext-wght-normal.woff2",
+  "sha256": "b5d815d42066da25e5894bdfe47a415e1f79ef436486e3f843b475806d2e613c",
+  "size": 34476,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/lexend/lexend-latin-wght-normal.woff2",
+  "sha256": "b7e7538f59bff1812841d7627f8e49e70fe86438f9f7b397a028c0d05301c874",
+  "size": 39680,
+  "library": "Lexend",
+  "version": "1.007 variable, latin and latin-ext subsets (woff2, unchanged from @fontsource-variable/lexend 5.3.1)",
+  "upstream": "https://github.com/googlefonts/lexend",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/lexend/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/LICENSE",
+  "sha256": "9895ebc015226accf416b758ac1ca02a2fb4f83a89d316791ef697c3dc0852aa",
+  "size": 4506,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-ext-wght-italic.woff2",
+  "sha256": "ba0e6a12e2f0a1f5d455c23c47068b71f9898c571dcb92dab385294ebdae3e74",
+  "size": 43256,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-ext-wght-normal.woff2",
+  "sha256": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
+  "size": 42656,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-wght-italic.woff2",
+  "sha256": "ab198d6616c7cc966f26a4a5b28a3977dc47439640f09d9b3361226bd465c404",
+  "size": 53728,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/literata/literata-latin-wght-normal.woff2",
+  "sha256": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
+  "size": 52496,
+  "library": "Literata",
+  "version": "3.103 variable, latin and latin-ext subsets with their italics (woff2, unchanged from @fontsource-variable/literata 5.3.1)",
+  "upstream": "https://github.com/googlefonts/literata",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/literata/LICENSE"
+ },
+ {
   "path": "frontend/vendor/mammoth/LICENSE",
   "sha256": "6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1",
   "size": 1307,
+  "library": "Mammoth",
+  "version": "1.13.0 (mammoth.browser.min.js)",
+  "upstream": "https://github.com/mwilliamson/mammoth.js",
+  "licence": "BSD-2-Clause",
+  "notice": "frontend/vendor/mammoth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/mammoth/VERSION.txt",
+  "sha256": "071795f171e802413204d23918d0547e7eab1aed7c71f04fb3cbd1000c851e5c",
+  "size": 312,
   "library": "Mammoth",
   "version": "1.13.0 (mammoth.browser.min.js)",
   "upstream": "https://github.com/mwilliamson/mammoth.js",
@@ -624,30 +734,60 @@
   "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
   "size": 1089,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
   "path": "frontend/vendor/mermaid/VERSION.txt",
-  "sha256": "75846c589a7e4b7b7a0a89bec318a11e8006f849e65f6375b9530dedb296066f",
+  "sha256": "cae6e25c3ed1e64536288693705ad2e290c832b37569196f7e42857ddabf6a8e",
   "size": 485,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
   "path": "frontend/vendor/mermaid/mermaid.min.js",
-  "sha256": "a8a6a6f805b074a8261a2825c86f99c8054acb3b35f50bb7e24a4f9f2c3c3b9f",
-  "size": 5494801,
+  "sha256": "9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820",
+  "size": 5757583,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/opendyslexic/LICENSE",
+  "sha256": "797cb441b593b3326a69fcf83d84264301d89e8871a75b38bae1d101e922e10c",
+  "size": 4452,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/opendyslexic/opendyslexic-latin-400-normal.woff2",
+  "sha256": "f007004af3cda5d8076e57c943f8cc8d00a0da25988b1ae1048683d60e7cac1a",
+  "size": 115280,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/opendyslexic/opendyslexic-latin-700-normal.woff2",
+  "sha256": "dd9fa9c7991113b0dddefe9506a30ad26b48e302b7a8fb91719a4726e8fde85b",
+  "size": 120356,
+  "library": "OpenDyslexic",
+  "version": "0.910.12, 400 and 700 (woff2, unchanged from @fontsource/opendyslexic 5.3.1: the name is reserved, so never subset it)",
+  "upstream": "https://github.com/antijingoist/opendyslexic",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/opendyslexic/LICENSE"
  },
  {
   "path": "frontend/vendor/p5.LICENSE.txt",
@@ -721,8 +861,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor-fill.woff2",
-  "sha256": "19003295a4905315fb1547c5fb87d53524ccb59bcae95acbab009e6ad5fed63e",
-  "size": 1472,
+  "sha256": "fe4efcb5eb28e29c3ec09c688a8d0807787f748b941fc558ede3568610a8b80f",
+  "size": 1168,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
@@ -761,8 +901,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "1d3897a5504febb8c46a24d25afe856538f9f413acfbf9eef3b2b796321738ca",
-  "size": 56420,
+  "sha256": "d160abfd67e3f2a68c7b00bf65850890968c58bc5a3824da68b7248df4fb0c28",
+  "size": 68572,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

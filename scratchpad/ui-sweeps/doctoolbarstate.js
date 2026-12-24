@@ -99,7 +99,8 @@ const STOPS = [
   );
 
   const gone = await page.evaluate(() =>
-    ["h1", "h2", "h3", "quote"].filter((m) => document.querySelector(`#doc-toolbar button[data-md="${m}"]`)));
+    ["h1", "h2", "h3", "quote"].filter((m) => document.querySelector(`#doc-toolbar button[data-md="${m}"]:not(.doc-dock-menu-item)`)));
+  //: The Style menu's Heading 1 to 3 rows are menu items, not strip buttons (L-documents-1354 put them there).
   ok("the strip has no heading or quote button (Turn into owns those)", gone.length === 0, JSON.stringify(gone));
 
   for (const stop of STOPS) {

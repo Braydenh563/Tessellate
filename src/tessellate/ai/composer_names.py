@@ -7,7 +7,8 @@ and only a subject word is read (after about, is, of, for, ..., or last)."""
 from __future__ import annotations
 
 
-from tessellate.ai import common_words, common_words_more, question_noise
+from tessellate.core import first_line
+from tessellate.ai import common_words, common_words_more, question_noise, typo_context
 from tessellate.core.lazyre import lazy_compile
 
 #: A word after one of these (or the last word) can be the subject asked about.
@@ -30,7 +31,7 @@ def _opens_a_sentence(text: str, at: int) -> bool:
 
 def _heading(note: dict) -> str:
     """The note's one-word name, lower case: its title, or the "# " line it opens with."""
-    first = str(note.get("title") or "").strip() or str(note.get("content") or "").lstrip().split("\n", 1)[0]
+    first = str(note.get("title") or "").strip() or first_line.of(note.get("content"))
     return first.lstrip("# ").strip().lower()
 
 
@@ -64,6 +65,7 @@ def respell(question: str, names: frozenset[str], fixed: list | None = None, kno
     if not names or not question:
         return question
     tokens = question.split(" ")
+    known = known | typo_context.GIVEN.get()
     for i, token in enumerate(tokens):
         word = token.strip("?.!,;:").lower()
         if len(word) < 4 or not word.isalpha() or word in names or word in known or word in _ORDINARY or not _subject_slot(tokens, i):

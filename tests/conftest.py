@@ -12,14 +12,20 @@ import importlib
 from contextvars import Context, ContextVar
 import shutil
 import sys
+import tempfile
+import traceback
+import warnings
 from pathlib import Path
 from datetime import date
 
 import pytest
+
+from tests import _own_data  # noqa: F401 (first: the app reads its data folder from here on)
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
-from tessellate.core import deps, extras, jobs, taskhistory, vault
+from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
+from tests import _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
 wiring.register()
@@ -103,6 +109,37 @@ _share_route_dependants()
 
 def pytest_addoption(parser):
     parser.addoption("--shard", default=None, help="i/n: run only the test files of leg i of n (tests/_shard.py), for parallel CI legs")
+    parser.addoption("--named-files", action="append", default=None, help="filled in by _one_scan: the test files the command line named")
+
+
+def _one_scan(config) -> None:
+    """Several test files named on the command line are found in one reading of their folder.
+
+    pytest lists the whole folder again for each file named (5,475 entries, 0.7 s): 200 files took 145 s to find, and
+    the gate's few thousand never started (L-general-3701). A test id (`::`) or a name that is not there is left to pytest."""
+    here = Path(__file__).parent
+    named = [Path(config.invocation_params.dir, arg).resolve() for arg in config.args]
+    if len(named) > 1 and all("::" not in str(path) and path.is_relative_to(here) and path.is_file() for path in named):
+        config.option.named_files = [path.relative_to(here).as_posix() for path in named]
+        config.args[:] = [str(here)]
+
+
+def pytest_ignore_collect(collection_path, config):
+    names = config.getoption("named_files")
+    if not names:
+        return None
+    if not hasattr(config, "_named_files"):
+        config._named_files = frozenset(str(Path(__file__).parent / name) for name in names)
+    return True if collection_path.suffix == ".py" and str(collection_path) not in config._named_files else None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    """A test module's long texts become the one copy the others hold, as soon as it is imported."""
+    report = yield
+    if isinstance(collector, pytest.Module) and report.passed:
+        _one_copy.share(collector.obj)
+    return report
 
 
 def pytest_collection_modifyitems(config, items):
@@ -115,10 +152,24 @@ def pytest_collection_modifyitems(config, items):
         items[:] = kept
 
 
+#: pytest names its failures at the end, and a runner shut down at 94% (run 51124709772) never got there: forty-three red
+#: marks and no names. On CI each failure's name goes out as it happens.
+def pytest_runtest_logreport(report):
+    said = report.failed and _CI_RUN and _CI_RUN[0].pluginmanager.get_plugin("terminalreporter")
+    if said:
+        said.write_line(f"\nFAILED NOW {report.nodeid} ({report.when})")
+
+
+_CI_RUN: list = []
+
+
 def pytest_configure(config):
+    _one_scan(config)
+    if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
+        _CI_RUN[:] = [config]
+    _test_map.register(config)
     if os.environ.get("TESSELLATE_SIM_CACHE") or os.environ.get("PYTEST_XDIST_WORKER"):
         return
-    import tempfile
 
     os.environ["TESSELLATE_SIM_CACHE"] = tempfile.mkdtemp(prefix="tessellate-sim-")
     config._tessellate_sim_cache = os.environ["TESSELLATE_SIM_CACHE"]
@@ -212,6 +263,23 @@ def _parse_in_place(monkeypatch):
     monkeypatch.setenv("TESSELLATE_PARSE_INLINE", "1")
 
 
+@pytest.fixture(autouse=True)
+def _no_tracer_left_behind():
+    """A test that leaves a tracer, a profiler or tracemalloc on slows every later test in its worker (the CPU-budget
+    tests read thread time: L-general-570). The state before is the baseline, so a coverage run's own tracer stays."""
+    import tracemalloc
+
+    before = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing())
+    yield
+    after = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing())
+    if after != before:
+        sys.settrace(before[0])
+        sys.setprofile(before[1])
+        if before[2] is False and after[2]:
+            tracemalloc.stop()
+        pytest.fail("the test left a tracer, profiler or tracemalloc changed: put it back in a finally", pytrace=False)
+
+
 #: The suite's fixed day (a Saturday, the same day `_frozen_clock.FIXED_NOW` uses).
 SUITE_DAY = date(2026, 8, 1)
 
@@ -266,6 +334,15 @@ def _no_repo_data_folder():
 
 
 @pytest.fixture()
+def unlocked_vault(app_state):
+    """A key loaded, for a test that writes a private row: its tags and text
+    are sealed at the flush (L-general-779), so a locked vault refuses the
+    write (SealedWriteRefused). `app_state` closes the vault after the test."""
+    vault.set_key(crypto.new_dek())
+    yield
+
+
+@pytest.fixture()
 def app_state(tmp_path, monkeypatch):
     """Fresh singletons pointed at a temp dir. Yields the ConfigManager."""
     # Make sure a developer's real .env can't leak into tests.
@@ -315,7 +392,9 @@ def app_state(tmp_path, monkeypatch):
     # caption job after an attach) would otherwise rebuild the app state from
     # the repo's `data/` once it is reset.
     jobs.shutdown(2.0)
-    jobs.join_threads()
+    for late in jobs.join_threads():
+        at = "".join(traceback.format_stack(sys._current_frames().get(late.ident), 6)) if late.is_alive() else "ended"
+        warnings.warn(f"the thread {late.name!r} outlived its test; it is at:\n{at}", stacklevel=1)
     extras.reset_for_tests()
     vault.close()
     deps.reset_app_state()
@@ -365,10 +444,17 @@ def fake_embeddings(app_state):
 
 @pytest.fixture()
 def ai_client(app_state, fake_ollama, fake_embeddings):
-    """TestClient with working (fake) AI: full Phase 2 behaviour."""
+    """TestClient with working (fake) AI: full Phase 2 behaviour.
+
+    The categories the fake model names exist already: since L-general-600 a name the notebook
+    lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
+    that has the category."""
     from tessellate.api.app import create_app
 
-    return TestClient(create_app())
+    client = TestClient(create_app())
+    for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
+        client.post("/categories", json={"name": name})
+    return client
 
 
 # --- a fake OpenAI-compatible transport (§6) ---------------------------------
@@ -594,6 +680,20 @@ def _forget_span_reviews():
 
 
 @pytest.fixture(autouse=True)
+def _forget_greeting_flights():
+    """`routes_insights._GREETING_FLIGHT` keeps a model greeting that ran past
+    `GREETING_WAIT` for the next request of its block: on a slow runner one
+    test's late flight answered the next test's greeting (CI 3.11, a night
+    greeting read "Lunchtime already", a composed one read "ai")."""
+    module = sys.modules.get("tessellate.api.routes_insights")
+    if module is not None:
+        module._GREETING_FLIGHT.clear()
+    yield
+    if module is not None:
+        module._GREETING_FLIGHT.clear()
+
+
+@pytest.fixture(autouse=True)
 def _reset_the_librarian():
     """The librarian's Quit flag and hold are module level (one scheduler per
     process), so a test that pressed Quit left them set for every test after
@@ -612,6 +712,9 @@ def _reset_the_librarian():
     autonomous.stop()
     autonomous._working.clear()
     autonomous.reset_state()
+    from tessellate.ai import briefing
+
+    briefing.stop()
 
 
 @pytest.fixture(autouse=True)
@@ -670,3 +773,31 @@ def _fresh_digest_context():
                     # A variable with no default has nothing an earlier test could
                     # have left behind, so there is nothing to reset.
                     continue
+
+
+@pytest.fixture(autouse=True)
+def _interpreter_state_guard():
+    """L-general-570: a test that leaves a tracer, a profiler, tracemalloc or
+    the collector changed makes every later test of the worker slower (a CPU
+    budget test billed 5.8 s for 0.1 s of work on one CI worker). Record the
+    state before the test (coverage installs its own tracer at session start,
+    so the baseline is whatever is there, not None) and fail the test that
+    leaves any of it different, naming what changed and restoring it so the
+    next test starts clean."""
+    import gc
+    import tracemalloc
+
+    before = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing(), gc.isenabled(), gc.get_threshold())
+    yield
+    after = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing(), gc.isenabled(), gc.get_threshold())
+    if after == before:
+        return
+    names = ("sys.gettrace()", "sys.getprofile()", "tracemalloc.is_tracing()", "gc.isenabled()", "gc.get_threshold()")
+    changed = [f"{n}: {b!r} -> {a!r}" for n, b, a in zip(names, before, after) if b != a]
+    sys.settrace(before[0])
+    sys.setprofile(before[1])
+    if before[2] != after[2]:
+        tracemalloc.start() if before[2] else tracemalloc.stop()
+    (gc.enable if before[3] else gc.disable)()
+    gc.set_threshold(*before[4])
+    pytest.fail("test left interpreter state changed (" + "; ".join(changed) + "); restore it in a finally", pytrace=False)

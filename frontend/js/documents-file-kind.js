@@ -70,6 +70,13 @@
     return docFileTypes.find((t) => t.ext === ext) || DEFAULT_FILE_TYPE;
   }
 
+  //: How long a document may be, by what it is (L-documents-291): prose 500,000, a code file 2,000,000.
+  //: The server's pair is `filetypes.MAX_PROSE_CHARS` and `MAX_CODE_CHARS` (tests/test_document_limits_291.py keeps them equal).
+  const DOC_MAX_CHARS = { prose: 500000, code: 2000000 };
+  function docMaxChars(type = docFileType()) {
+    return type.previewable || type.ext === "mmd" ? DOC_MAX_CHARS.prose : DOC_MAX_CHARS.code;
+  }
+
   //: What the foot's button does: on an open document the type changes and is
   //: saved at once (a mode that has visibly switched but not persisted is one
   //: reload away from silently reverting); on a blank page it is the type the
@@ -84,16 +91,20 @@
     const before = currentDoc.file_type || "md";
     if (before === ext) return;
     currentDoc = { ...currentDoc, file_type: ext };
+    //: A file nobody has named takes its new kind's name.
+    if (docNextName.unnamed($("doc-title").value)) $("doc-title").value = docNextName(ext);
     syncDocFileType();
     await saveDocument({ silent: true });
     //: A type change swaps the editor, the toolbar and the run panel, so it says so and can be taken back (L-documents-163).
     if (!quiet) offerUndo(`Changed the file type to .${ext}`, `Now a .${ext} file.`, () => docTypeChoose(before, true), () => docTypeChoose(ext, true));
   }
 
+  docTypeState.choose = docTypeChoose;
+
   function docBlankPlaceholder() {
     return docTypeState.pending
       ? `Start typing and a new .${docTypeState.pending} file is created for you.`
-      : "Start typing and a new document is created for you.\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+      : "Start typing and a new document is created for you.\n\nType / for headings, lists and tables. Markdown works too.";
   }
 
   //: Both pickers are built once the table has arrived (`loadDocFileTypes`).
@@ -137,11 +148,92 @@
     }
   }
 
+  //: **Every way to run, behind Run's own caret** (the owner, 2026-12-22): tests and Debug were rows two levels down in More,
+  //: and running some lines or one cell had a key and no control. A row's icon, key and act are the command's own.
+  function docRunMenuRow(id, label, group) {
+    const command = DOC_COMMANDS.find((row) => row.id === id);
+    return { label: `${command.icon} ${label}`, keys: command.keys === "none" ? "" : command.keys, group, run: command.run };
+  }
+
+  //: documents-code-data.js, on its first use.
+  async function docRunDataLoad(then) {
+    if (await lazyScript("/js/documents-code-data.js")) return then(window.docRunData);
+    toast("Notebook data did not load. Try again.", "info");
+  }
+
+  //: A name a run or the console did not find: the console's own line goes with it, so it can be asked again.
+  function docRunNameHint(text, log) {
+    const typed = log === docRun.consoleLog ? DOC_PANEL.history[docConsoleLang()].at(-1) || "" : "";
+    setTimeout(() => docRunDataLoad((data) => data.hint(text, log, typed)));
+  }
+
+  function docRunMenuRows() {
+    const { ext } = docFileType();
+    const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
+    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
+    input.run = () => {
+      if (!docRun) docPanelToggle("output");
+      docRunShowStdin(docRun?.stdinWrap.classList.contains("hidden"));
+    };
+    return [
+      //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
+      !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
+      cells && docRunMenuRow("run-cell", "Run this cell", "run"),
+      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
+      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      docRunReads() && input,
+      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
+      docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
+    ].filter(Boolean);
+  }
+
+  function docRunMenuMount() {
+    const slot = $("doc-run-more-slot");
+    if (!slot || slot.firstChild) return;
+    const wrap = kebabMenu([], "More ways to run");
+    const opener = wrap.firstElementChild;
+    const menu = opener.nextElementSibling;
+    opener.id = "doc-run-more";
+    opener.classList.remove("icon-only", "ghost", "kebab-opener");
+    opener.classList.add("split-button-caret");
+    setLabel(opener, "ph:caret-down");
+    //: Read at the press: the file's kind, its cells, the limit and the panel all change under the menu.
+    opener.addEventListener("click", () => {
+      menu.replaceChildren();
+      kebabMenu.rows(menu, docRunMenuRows());
+    }, true);
+    slot.replaceChildren(wrap);
+  }
+
+  //: **How many problems, with the panel closed** (VS Code's own corner): the status bar's count, which opens the list.
+  function docProblemsChip(count, errors, unchecked) {
+    let chip = $("doc-problems-chip");
+    if (!chip) {
+      chip = Object.assign(document.createElement("button"), { id: "doc-problems-chip", type: "button", className: "doc-statusbar-item doc-statusbar-button" });
+      chip.title = `Problems (${DOC_PANEL_TABS.find((tab) => tab.id === "problems").keys})`;
+      chip.hidden = true;
+      chip.setAttribute("aria-expanded", "false");
+      chip.addEventListener("click", () => docPanelToggle("problems"));
+      $("doc-py-chip")?.before(chip);
+    }
+    chip.classList.toggle("is-clear", !count);
+    chip.dataset.tone = !count ? "" : errors ? "error" : "warn";
+    setLabel(chip, unchecked ? "ph:minus-circle Not checked" : count ? `ph:${errors ? "x-circle" : "warning"} ${nounCount(count, "problem")}` : "ph:check-circle No problems");
+    return chip;
+  }
+  docProblemsChip.type = (type) => {
+    docProblemsChip(0).hidden = type.previewable || ["txt", "csv", "mmd"].includes(type.ext);
+    docProblemsRender();
+  };
+
   //: The foot's button names the type and its row wears the check. Only when the
   //: type changed: opening one more document of the same type writes nothing.
   function docTypeSync(type) {
     const opener = docTypeState.opener;
     if (!opener || opener.dataset.ext === type.ext) return;
+    if (opener.dataset.ext) document.dispatchEvent(new Event("doc-typed")); //: a split editor carries its language (documents-ide.js)
     opener.dataset.ext = type.ext;
     setLabel(opener, `ph:${type.icon || "file-code"} ${type.label}`);
     opener.title = `File type: ${type.label} (.${type.ext}). Press to change it`;
@@ -164,9 +256,18 @@
   // so a type change and opening a document of that type cannot diverge.
   //: `prose: false` from `openDocument`, whose queued `renderDocTools` runs
   //: the same check a frame later (DOCUMENTS 25 row 7).
+  //: The prose-only rows of the ⋯ menu: the image bundle, the Word file (`docCodeExportRefused`) and the heading map, which
+  //: read `#` lines. Print stays: a code file prints its own listing (documents-print.js). A slide deck is made from headings,
+  //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
+  function docSyncExportRows(type) {
+    for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
+    $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
+    $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+  }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
     docTypeSync(type);
+    window.docViewSize?.applyPage?.();
     docSetPlaceholder(docPlaceholderFor(type));
 
     // A code file has no rendered form. Offering Live and Split for one is
@@ -185,13 +286,16 @@
       button.disabled = !docViewState.allows(type, button.dataset.docView);
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
+      //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
       button.title = button.disabled
-        ? type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`
-        : button.dataset.docTitle || button.title;
+        ? (button.setAttribute("aria-description", why), "Not for this file")
+        : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);
     }
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
     if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
     //: A file with no rendered form has one view, so Edit and Read are not drawn (a phone gave its name 10 px, L-documents-210).
+    docViewState.syncCluster(type.ext);
     //: A diagram opens in Blocks the first time its type is synced after another type.
     const toDiagram = type.ext === "mmd" && docViewState.type !== "mmd";
     docViewState.type = type.ext;
@@ -205,24 +309,25 @@
     // The formatting toolbar is markdown syntax. In a .py file every button on
     // it inserts something wrong.
     $("doc-toolbar")?.classList.toggle("hidden", !type.previewable);
-    if (typeof docSyncFormatShow === "function") docSyncFormatShow();
+    docSyncFormatShow();
     //: And the other way round: Format lays out code, and has nothing to say
     //: to prose, plain text or a CSV. The pair swap in one place, so a
     //: document never shows both or neither.
     $("doc-code-format")?.classList.toggle("hidden", type.previewable || ["txt", "csv"].includes(type.ext));
-    //: And the prose-only rows of the ⋯ menu: the image bundle, the Word file
-    //: (`docCodeExportRefused`) and the heading map, which reads `#` lines. Print
-    //: stays: a code file prints its own listing (`docCodePrintFill`).
-    for (const id of ["doc-export-zip", "doc-export-docx", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
-    $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile());
+    docSyncExportRows(type);
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-code-run")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    docRunMenuMount();
+    docProblemsChip.type(type);
     docRunSyncAvailability(type);
     //: Wrapping and whitespace are about a file that does not wrap by itself:
     //: every type but prose, plain text and CSV included (INBOX 402).
     for (const id of ["doc-code-wrap-row", "doc-whitespace-row", "doc-minimap-row"]) $(id)?.classList.toggle("hidden", type.previewable);
+    //: Text size, line spacing and the formatting toolbar act on prose only (a code file's gutter is measured from its font, and the toolbar
+    //: is markdown): hidden, not left to do nothing (L-documents-280).
+    for (const id of ["doc-text-size", "doc-line-spacing", "doc-toolbar-mode"]) $(id)?.classList.toggle("hidden", !type.previewable);
 
     // Line numbers, and the monospace/tab behaviour that goes with them.
     //: On the fallback textarea only. CodeMirror owns its own `class` and
@@ -236,6 +341,9 @@
     //: A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus go (library-lazy.css), and the
     //: preview, which holds the builder, is no tab stop of its own, so Tab runs title, the seg, About, More, Add box, first block.
     $("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");
+    //: The help popover is moved to <body> while it is open, out from under #tab-documents, so it carries the kind itself (L-documents-1546).
+    $("doc-dock-help").classList.toggle("doc-is-code", code);
+    $("doc-dock-help").classList.toggle("doc-is-diagram", type.ext === "mmd");
     if ($("doc-preview")) $("doc-preview").tabIndex = type.ext === "mmd" ? -1 : 0;
     //: The code panel (INBOX 788) comes back with a code file if it was open,
     //: and the sections tab with a prose document (INBOX 904 B18); its words
@@ -243,8 +351,8 @@
     const opener = $("doc-code-snippets-open");
     if (opener) {
       opener.title = code
-        ? "Snippets: insert one at the caret, or save the selection as one"
-        : "Sections: insert a ready-made block at the caret, or save the selection as one";
+        ? "Snippets: insert or save one"
+        : "Sections: insert or save one";
       opener.setAttribute("aria-label", code ? "Snippets" : "Sections");
     }
     //: Two prefs, because a code file left with its panel open must not open
@@ -267,7 +375,7 @@
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
     //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
-    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-goal-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -327,9 +435,13 @@
   //: Delete and Print settle after their dialogs, so they say when with `doc-menu-done`.
   const docMenuDone = () => {
     const at = document.activeElement;
-    if (!at || at === document.body || !at.checkVisibility()) document.querySelector("#doc-dock-menu > summary")?.focus();
+    if (!at || at === document.body || !at.checkVisibility() || at.closest("#doc-history-dialog")) document.querySelector("#doc-dock-menu > summary")?.focus();
   };
   document.addEventListener("doc-menu-done", docMenuDone);
+  //: A dialog a row opened gives the focus back to the menu's button: its own row is hidden again.
+  //: Heard on the way down (`close` does not bubble), while the history sheet still
+  //: holds the focus it is about to drop.
+  document.addEventListener("close", (event) => ["doc-history-dialog", "doc-word-goal-dialog"].includes(event.target.id) && docMenuDone(), true);
   document.getElementById("doc-dock-menu")?.addEventListener("click", (event) => {
     //: Except the switches. Every other row here does one thing and is finished,
     //: so closing is right; a switch has a state, and a menu that shuts on the
@@ -341,9 +453,12 @@
     }
     //: A phone's row for a button the dock drops there (`data-click-proxy`, index.html) presses it,
     //: a task later: pressed inside this click, the page's outside-click close shut the help it opened.
+    docMenuProxy(event);
+  });
+  const docMenuProxy = (event) => {
     const proxy = event.target.closest("[data-click-proxy]")?.dataset.clickProxy;
     if (proxy) setTimeout(() => (document.getElementById(proxy) || document.querySelector(proxy))?.click());
-  });
+  };
   //: The card's `.card:has(details.dock-menu[open])`, as a class (07-whiteboard-misc.css says why).
   //: Both of the dock's menus (View, More): one opening as the other closes leaves the class on.
   for (const dockMenu of [document.getElementById("doc-view-menu"), document.getElementById("doc-dock-menu")]) {
@@ -373,6 +488,9 @@
       if (event.target.closest(".doc-dock-menu-check")) return;
       if (!event.target.closest(".menu-item") || event.target.closest(".has-submenu")) return;
       menu.open = false;
+      docMenuProxy(event);
+      //: The flyout is on `<body>`, so closing the details left it drawn over the dialog the row opened (L-documents-1353).
+      closeActionMenus();
       return;
     }
     if (menu.contains(event.target)) return;
@@ -428,10 +546,13 @@
   //:
   //: Built once, at load, rather than per open: these rows are static markup
   //: and the groups are not rebuilt by anything.
+  //: A row by its own id, or by the button it presses.
+  const docMenuRow = (key) => (key instanceof HTMLElement ? key : document.getElementById(key) || document.querySelector(`#doc-dock-menu [data-click-proxy="${key}"]`));
+
   function foldDocMenuGroup(label, ids) {
     const list = document.querySelector("#doc-dock-menu .doc-dock-menu-list");
     if (!list) return;
-    const rows = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const rows = ids.map(docMenuRow).filter(Boolean);
     if (rows.length < 2 || typeof buildMenuGroupButton !== "function") return;
     //: Already folded: this is called once at load, but a second call would
     //: otherwise wrap a group inside a group.
@@ -529,24 +650,25 @@
     }
   })();
 
-  //: A code file's phone rows (L-documents-211): Find, Go to line and Go to symbol have a key and no button, so a
+  //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a
   //: phone with no keyboard could not reach them. Made here for the boot document's element cap; shown by `.doc-code-only`.
   const DOC_CODE_PHONE_ROWS = [
-    ["ph:magnifying-glass", "Find in file", () => toggleDocFindBar(true)],
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
-    ["ph:bug", "Debug", () => docPanelToggle("debug")],
-    ["ph:test-tube", "Tests", () => docPanelToggle("tests")],
+    ["ph:list-magnifying-glass", "Find uses", () => docShowReferences()],
+    ["ph:pencil-simple", "Rename this name", () => docShowReferences.rename()],
   ];
-  const anchor = document.querySelector('[data-click-proxy="doc-code-format"]');
+  //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
+  const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');
+  const docCodeRows = [];
   for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
     const row = document.createElement("button");
-    //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.
-    row.className = `menu-item doc-dock-menu-item doc-code-only${["Debug", "Tests"].includes(label) ? "" : " doc-phone-only"}`;
+    row.className = "menu-item doc-dock-menu-item doc-code-only doc-phone-only";
     row.type = "button";
     setLabel(row, `${icon} ${label}`);
     row.addEventListener("click", () => setTimeout(act));
     anchor?.before(row);
+    docCodeRows.push(row);
   }
 
   //: **Three groups, because fourteen rows do not fit on a laptop.** Reported
@@ -570,16 +692,98 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-html", "doc-export-slides", "doc-export-zip", "doc-export-docx", "doc-export-pdf",
+    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
-  syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [
-    "doc-format-toggle", "doc-width-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
-    "doc-minimap-row",
+  //: The goal's one door: the status bar shows a goal only while one is set (library-lazy.css).
+  const docGoalRow = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title: "Set a word goal for this document" });
+  docGoalRow.id = "doc-goal-row";
+  docGoalRow.dataset.clickProxy = "doc-word-goal";
+  setLabel(docGoalRow, "ph:flag Word goal");
+  document.getElementById("doc-delete").before(docGoalRow);
+  syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
-    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-complete-row",
+    docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
+    "doc-vim-row", "doc-paste-special",
   ])];
+  //: What is made from, or done across, the words themselves. The model row is last: it is Atlas's, for all of these.
+  const docTextGroup = foldDocMenuGroup("ph:text-t Text tools", ["doc-extract", "doc-map-headings", "doc-read-aloud", "doc-replace-everywhere", "doc-ai-model"]);
+  //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the app
+  //: link, the tags and the bin keep the rows the dock already has. By the words of the row: the list said "Copy app
+  //: link" and this looked for "Copy link", so the menu had it twice.
+  const docObjectRows = libraryNewDocument.actions({ id: 0, title: "" })
+    .filter((item) => !/Download|Copy app link|Move to bin|Tags, category/.test(item.label))
+    .map(({ label, title }) => {
+      const row = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title });
+      setLabel(row, label);
+      row.addEventListener("click", () => {
+        if (!currentDoc) return toast("Write something first, and the page becomes a document.", "info");
+        libraryNewDocument.actions(currentDoc, () => loadDocuments(currentDoc?.id)).find((item) => item.label === label).run();
+      });
+      document.getElementById("doc-delete").before(row);
+      return row;
+    });
+  const docObjectGroup = foldDocMenuGroup("ph:folder-open Organise", ["doc-filed-menu", "doc-connections", ...docObjectRows]);
+  //: How to edit, where the dock has no chevron for it: a phone, and a file with one view.
+  const docViewsGroup = foldDocMenuGroup("ph:eye Editing view", ["live", "source", "split", "plain"].map((view) => `#doc-view-menu [data-doc-view=${view}]`));
+  docViewsGroup?.classList.add("doc-edit-views");
+
+  //: **Ten rows on a desktop, from seventeen that scrolled at 1024x720** (DOCUMENTS_PLAN 29): the tools a phone's bar
+  //: leaves out and the versions, the file itself, how it is worked on (three flyouts), and the bin on its own. The rows
+  //: are moved, never rebuilt.
+  (() => {
+    const list = docDownloadGroup?.parentElement;
+    if (!list) return;
+    const [layout, writing] = syncDocFileType.groups;
+    const groups = [
+      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", ...docCodeRows, "doc-csv-grid", "doc-focus-toggle"],
+      ["doc-code-snippets-open", "doc-history", "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all"],
+      [docDownloadGroup, "doc-copy-link", docObjectGroup],
+      [docViewsGroup, layout, writing, docTextGroup, "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
+      ["doc-delete"],
+    ];
+    groups.forEach((keys, index) => {
+      if (index) {
+        const rule = document.createElement("div");
+        rule.className = `menu-sep${index === 1 ? " doc-phone-only" : ""}`;
+        rule.setAttribute("role", "separator");
+        list.append(rule);
+      }
+      //: `doc-ai` and its like name the dock's button; here the row that presses it is meant.
+      for (const key of keys) {
+        const row = typeof key === "string" ? list.querySelector(`[data-click-proxy="${key}"]`) || document.getElementById(key) : key;
+        if (row) list.append(row);
+      }
+    });
+  })();
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docTypeState, loadDocFileTypes, docFileType, docBlankPlaceholder, syncDocFileType });
+  //: **The file's own indent** (L-documents-281): a tab when more lines open with one than with spaces, else the step
+  //: most often seen between one indented line and the next (2, 3, 4 or 8 spaces); the type's unit when the file has no
+  //: indented lines to read, so Enter in a 4-space file inserts 4.
+  function docDetectIndent(text, fallback) {
+    let tabs = 0;
+    let spaces = 0;
+    let before = 0;
+    const steps = {};
+    for (const line of String(text || "").split("\n", 3000)) {
+      if (!line.trim()) continue;
+      if (line[0] === "\t") {
+        tabs += 1;
+        continue;
+      }
+      const width = line.length - line.trimStart().length;
+      if (width > 0) spaces += 1;
+      const step = Math.abs(width - before);
+      if (step >= 2 && step <= 8) steps[step] = (steps[step] || 0) + 1;
+      before = width;
+    }
+    if (tabs > spaces) return "\t";
+    const best = Object.entries(steps).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    return best ? " ".repeat(Number(best[0])) : fallback;
+  }
+
+  Object.assign(window, { docRunBits: { problems: docProblemsChip, nameHint: docRunNameHint, data: docRunDataLoad }, docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();

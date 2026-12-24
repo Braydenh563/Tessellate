@@ -11,7 +11,9 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
+from tests._things import table_kinds
 from tests._css_paths import css_glob_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css_glob_text()
@@ -232,12 +234,12 @@ def test_a_board_in_the_results_is_drawn_and_opened_as_a_board():
     board, Board" (title "Open it"), Sources read "1 board", and pressing it
     opened #/library/board/3. Backend: test_library_boards.py."""
     cards = frontend_text("note-cards.js")
-    assert '"ph:tree-structure Mind map" : "ph:pencil-circle Board"' in cards
+    assert '`${thingIcon("map")} Mind map` : `${thingIcon("board")} Board`' in cards
     ask = frontend_text("capture-ask.js")
-    assert "entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => flashEntry(entry.id)" in ask
+    assert "entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => openBeside(\"note\", entry.id)" in ask
     agent = frontend_text("chat-agent.js")
     assert 'kind: board === "map" ? "map" : board ? "board" : "note",' in agent
-    assert '{ key: "board", icon: "ph:pencil-circle", one: "board", many: "boards" },' in agent
+    assert "board" in table_kinds(agent.split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
 
 
 def test_the_ask_wait_is_on_screen():
@@ -294,8 +296,8 @@ def test_web_pieces_of_the_owners_list():
     #: The web-first order now feeds the first-mention numbering (audit 1029
     #: rank 49), which keeps a web page's place: the intent is unchanged.
     assert '[...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],' in agent
-    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:200]
-    assert groups.index('key: "web"') < groups.index('key: "note"')
+    groups = agent[agent.index("const CHAT_SOURCE_GROUPS = [") :][:600]
+    assert groups.index('key: "web"') < groups.index('"note"')
     #: The web panel's search code moved to the lazy web-results.js (AI6); the
     #: composer's status line stays in chat.js. The intent is unchanged.
     web = frontend_text("web-results.js")
@@ -371,7 +373,7 @@ def test_every_help_button_has_the_icon_button_corner():
         rule = css[css.index(selector) :]
         rule = rule[: rule.index("\n}")]
         assert "border-radius: var(--radius-md);" in rule and "border-radius: 50%" not in rule, selector
-    assert "Some tooltip buttons are circles" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "Some tooltip buttons are circles" in design_text()
 
 
 def test_packages_progress_stays_with_the_bundle_pressed_and_a_blocked_file_offers_install():
@@ -384,8 +386,9 @@ def test_packages_progress_stays_with_the_bundle_pressed_and_a_blocked_file_offe
     pkgs = frontend_text("settings-packages.js")
     assert "packagesUi.bulkBundle = bundleId;" in pkgs
     assert "shownIn(item.id) === bundle.id" in pkgs
-    view = frontend_text("lightbox-view.js")
-    assert 'revealFeature("extra-row", payload.extra);' in view
+    #: The note's own file since the viewer's body became `lightbox-doc.js` (2026-12-22): same two steps, in order.
+    view = frontend_text("lightbox-doc.js")
+    assert 'lb.close(), revealFeature("extra-row", extra)' in view
 
 
 def test_quick_access_has_its_own_menu_on_its_title_line():
@@ -393,8 +396,9 @@ def test_quick_access_has_its_own_menu_on_its_title_line():
     quick access title". Measured: the ⋯ centred on the title's line (320 and
     320 px at 1440; 317 and 317 at 390), at the row's right (1424 of 1428),
     no fill at rest, holding Edit quick access and Reset quick access."""
-    dash = frontend_text("dashboard.js")
-    assert 'kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options")' in dash
+    #: Its rows are here alone since 2026-12-22 (the owner: an overloaded menu); Customise held them too.
+    assert 'kebabMenu(dashQuickItems(), "Quick access options")' in frontend_text("app-features.js")
+    assert "quick access" not in _function(frontend_text("dashboard.js"), "dashCustomiseItems").lower().split("//:")[0]
 
 
 def test_a_finished_task_opens_its_log():

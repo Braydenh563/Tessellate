@@ -1,0 +1,175 @@
+// toast-place.js: a toast never covers what is being worked with: the focused control, an open menu or popover, an
+// open dialog's controls, Chat's composer or the last answer's buttons, a note's Save row, a phone's
+// formatting bar or a surface's title
+// (L-ui-modernisation-2866, L-general-3360). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on
+// every toast, tab change and Notes section. `toastYield` still fades a toast when there is no free space at all.
+(() => {
+  const GAP = 8;
+  //: What opens over the page and holds rows to press. A toast lay on a note's menu at 1024 and on the Timeline's Options at 390.
+  const OPEN = ".action-menu:not(.hidden), .dock-menu[open] > .dock-menu-list, .select-menu:not(.hidden), .note-picker-panel:not(.hidden), .help-popover:not(.hidden)";
+  const over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+  //: Where the toast's top goes: the free place nearest its own, above or below what it covered.
+  //: Rects are [left, top, right, bottom]; null leaves it where the page put it.
+  function top([left, y, right, bottom], keep, [min, max], gap = GAP) {
+    const height = bottom - y;
+    const free = (at) => !keep.some((r) => over([left, at, right, at + height], r));
+    if (free(y)) return null;
+    const near = keep.flatMap((r) => [r[3] + gap, r[1] - gap - height]).filter((at) => at >= min && at + height <= max && free(at));
+    return near.length ? Math.round(near.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a))) : null;
+  }
+
+  const rect = (el) => {
+    const r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+    return r && r.width && r.height ? [r.left, r.top, r.right, r.bottom] : null;
+  };
+
+  //: The control in use: a field, or the button just pressed. An editor is most of the page, so there it is the caret's
+  //: line; a drawing area or a row landed on after a tap hides nothing a toast could cover.
+  function focused() {
+    const el = document.activeElement;
+    if (el?.isContentEditable) {
+      const caret = getSelection().rangeCount ? getSelection().getRangeAt(0).getBoundingClientRect() : null;
+      if (caret?.height) return [0, caret.top, innerWidth, caret.bottom];
+    }
+    if (!el?.matches("textarea, select, input, button, a, summary, [contenteditable=true], [role=button]")) return null;
+    const r = rect(el);
+    return r && r[3] - r[1] < innerHeight / 2 ? r : null;
+  }
+
+  const all = (sel, root = document) => [...root.querySelectorAll(sel)].map(rect);
+  //: The open dialog, the last one opened: every control in it that is drawn.
+  const dialog = () => [...document.querySelectorAll(".modal-overlay[aria-modal=true]:not(.hidden, [data-panel-min])")].pop() || null;
+
+  //: An open note editor's Cancel and Save row, all of them where two are open.
+  const editRows = () => all(".note-edit-foot");
+
+  //: The page's own list, or the dialog's.
+  function keepClear(modal) {
+    if (modal) return [focused(), ...all(OPEN), ...all("button:not(.panel-grip), select, input, textarea, a", modal)];
+    const page = document.querySelector(".tab-page:not(.hidden)");
+    //: The named title first: a page's screen-reader heading is an h2 too, 1px square.
+    const title = page?.querySelector("#chat-title, #doc-title") || [...(page?.querySelectorAll("h2") || [])].find((h) => h.offsetWidth > 1);
+    const open = all(OPEN).filter(Boolean);
+    //: Under an open menu the floating button only closes the menu, so there the toast may stand on it.
+    return [focused(), ...open, ...(open.length ? [] : all(".dock-fab")), rect(title), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), rect(document.getElementById("doc-phone-bar")), ...editRows()];
+  }
+
+  //: **In Settings a notice stays by its corner.** The page there is one long column of controls: stepping over every one
+  //: of them put it half way up the window (the owner, 2026-12-23). One step up is taken; past that only what cannot be
+  //: scrolled clear of it counts: the window's own controls, the one in use and an open menu.
+  function inSettings(modal, card, band, at) {
+    const page = at !== null && modal?.id === "settings-modal" && modal.querySelector(".modal-content");
+    if (!page || Math.abs(at - card[1]) <= card[3] - card[1] + 2 * GAP) return at;
+    const fixed = [...modal.querySelectorAll("button:not(.panel-grip), select, input, textarea, a")].filter((el) => !page.contains(el));
+    return top(card, [focused(), ...all(OPEN), ...fixed.map(rect)].filter(Boolean), band);
+  }
+
+  //: **A toast that had to fade keeps its time**: it cannot be read or pressed, so its life starts when it is drawn again.
+  function hold(box) {
+    const faded = box.classList?.contains("is-yielding");
+    for (const note of box.children) {
+      if (!note.toastTimer || faded === Boolean(note.toastFaded)) continue;
+      note.toastFaded = faded;
+      clearTimeout(note.toastTimer);
+      if (!faded) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
+    }
+  }
+
+  //: **Beside a floating panel, not on it.** With the panel's own switches under it a toast was ghosted there, its words
+  //: lying over the panel's (the owner, 2026-12-23, the Appearance panel). No room to the left: it stays, and yields.
+  //: A minimised panel is hidden but keeps its box, so it no longer counts: the toast goes home to its corner.
+  function beside(box, card) {
+    const lefts = all("[role=dialog]:not(.modal-overlay, [aria-modal=true], .hidden, [data-panel-min])").filter((r) => r && over(card, r)).map((r) => r[0]);
+    const to = Math.min(...lefts) - GAP;
+    if (!lefts.length || to - (card[2] - card[0]) < GAP) return card;
+    box.dataset.placed = "1";
+    box.style.right = `${innerWidth - to}px`;
+    return card.map((v, i) => (i % 2 ? v : v - card[2] + to));
+  }
+
+  function place() {
+    const box = document.getElementById("toast-box");
+    //: A mouse resting on a toast is about to press it: it is not moved from under the pointer.
+    if (!box || (box.matches?.(":hover") && matchMedia("(hover: hover)").matches)) return;
+    if (box.dataset.placed) {
+      delete box.dataset.placed;
+      for (const side of ["top", "right"]) box.style.removeProperty(side);
+      if (box.style.bottom === "auto") box.style.removeProperty("bottom");
+    }
+    //: A phone's sheet and the tour have their own rules (`toastYield`, `.is-above`); a native dialog has its own box (`toastHost`).
+    const modal = dialog();
+    const elsewhere = modal ? innerWidth < 600 : document.querySelector("dialog:modal, [data-sheet][role=dialog]");
+    const cards = elsewhere ? [] : [...box.children].map(rect).filter(Boolean);
+    if (cards.length) {
+      const card = beside(box, [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...cards.map((r) => r[i]))));
+      const foot = modal ? [] : [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
+      const head = modal ? null : rect(document.querySelector("header"));
+      const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
+      const at = inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
+      if (at !== null) {
+        box.dataset.placed = "1";
+        box.style.top = `${at - (card[1] - box.getBoundingClientRect().top)}px`;
+        box.style.bottom = "auto";
+      }
+    }
+    window.toastYield?.();
+    hold(box);
+  }
+
+  //: Two frames on: the arriving card, or the page that just showed, is laid out.
+  let due = false;
+  function soon() {
+    if (due) return;
+    due = true;
+    afterFrames(() => {
+      due = false;
+      place();
+    });
+  }
+
+  //: Focus on the toast's own button leaves it where it is.
+  const asked = (event) => {
+    const box = document.getElementById("toast-box");
+    if (!box?.childElementCount || box.contains(event.target)) return;
+    soon();
+    //: Once more when a panel the press closed has faded out, or the toast stayed beside nothing.
+    if (event.type === "click") setTimeout(soon, 400);
+  };
+  //: And focus that goes nowhere: a menu closing under its own Move to bin fires no focusin, and the toast that had
+  //: stepped aside for the row stayed unseen, its Undo out of reach (blind test 2026-12-23, 390).
+  document.addEventListener("focusout", (event) => !event.relatedTarget && asked(event));
+  //: A menu opened by a press may leave the focus on its button, and a `details` says `toggle`, which does not bubble.
+  for (const kind of ["focusin", "click", "toggle"]) document.addEventListener(kind, asked, kind === "toggle");
+
+  //: **The key that reaches a toast** (L-general-3300): Tab writes a tab in an editor, so a toast's Undo could not be
+  //: reached from the note being written. The `toast` shortcut lands on the newest toast's first button; the key again,
+  //: Escape, or a press on it goes back to where the typing was.
+  let from = null;
+  const inToast = (el) => el?.closest?.("#toast-box, .toast-host");
+  function back() {
+    const to = from;
+    from = null;
+    if (to?.isConnected && inToast(document.activeElement)) to.focus({ preventScroll: true });
+  }
+  function go() {
+    if (inToast(document.activeElement)) return back(), true;
+    const note = [...document.querySelectorAll(".toast:not(.is-leaving)")].sort((a, b) => (b.toastBorn || 0) - (a.toastBorn || 0)).find((t) => t.getClientRects().length);
+    const button = note?.querySelector(".toast-action, .toast-close");
+    if (!button) return false;
+    from = document.activeElement;
+    button.focus({ preventScroll: true });
+    return true;
+  }
+  document.addEventListener("click", (event) => from && inToast(event.target) && back());
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !inToast(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    back();
+    const note = event.target.closest(".toast");
+    if (note) dismissToast(note);
+  }, true);
+  addEventListener("resize", () => document.getElementById("toast-box")?.childElementCount && soon());
+  window.toastPlace = Object.assign(soon, { top, go });
+})();

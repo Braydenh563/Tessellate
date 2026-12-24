@@ -60,8 +60,10 @@ ALLOWED = {
     ("max", 1216.0): 2,
     ("max", 544.0): 2,
     ("max", 1200.0): 1,
+    # The top bar answers for its own width (L-ui-modernisation-2030): these two replace the window's 1439.98 and 1499.
+    ("max", 1423.98): 1,
+    ("max", 1483.0): 1,
     ("max", 940.0): 1,
-    ("max", 1439.98): 1,
     ("max", 1023.0): 1,
     ("max", 288.0): 1,
     ("max", 860.0): 1,
@@ -70,11 +72,9 @@ ALLOWED = {
     ("max", 959.98): 1,
     ("max", 1279.98): 1,
     ("max", 1500.0): 1,
-    ("max", 449.98): 1,
     ("max", 480.0): 1,
     ("max", 340.0): 1,
     ("min", 768.16): 1,
-    ("max", 1499.0): 1,
     ("max", 359.98): 1,
     ("min", 360.0): 1,
     ("max", 479.98): 1,
@@ -85,8 +85,8 @@ ALLOWED = {
     ("max", 1152.0): 1,
     ("max", 560.0): 1,
     ("max", 927.84): 1,
-    # The Documents sidebar's Recent head (16rem of sidebar): sheds the New word and folds its icons.
-    ("max", 256.0): 1,
+    # The Documents sidebar's Recent head (18.25rem of sidebar): folds its icons into one ⋯.
+    ("max", 292.0): 1,
 }
 
 

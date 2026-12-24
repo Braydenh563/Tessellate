@@ -21,11 +21,11 @@ from fastapi import HTTPException, Request
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import embedmodels, jobruns, spacelock, stream_steps
+from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, sealed_files, vault
 from tessellate.core.database import Entry
-from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.database_manager import DatabaseManager, from_newer_version
 
 _ModelT = TypeVar("_ModelT")
 
@@ -162,8 +162,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
-        from tessellate.core import selfcheck
+        from tessellate.core import selfcheck, start_check
 
+        start_check.ready(Path(_config.data_dir), Path(_config.db_path))
         selfcheck.observe_start(Path(_config.db_path))
         try:
             _db = DatabaseManager(_config.db_path)
@@ -173,6 +174,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             from tessellate.core import backup, startup_status
 
             if backup.check_at_boot(_config.db_path)["ok"]:
+                if from_newer_version(Path(_config.db_path)):
+                    startup_status.fail(start_check.NEWER)
+                    raise start_check.CannotOpenError(start_check.NEWER) from exc
                 raise
             # With a backup that holds notes, the damaged file is kept aside
             # and the lock screen offers the backup (INBOX 1573); without
@@ -184,7 +188,7 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
                 _db = DatabaseManager(_config.db_path)
             else:
                 words = backup.damaged_notebook_words(Path(_config.db_path), Path(_config.data_dir))
-                startup_status.set_phase(words)
+                startup_status.fail(words)
                 logging.getLogger("tessellate.startup").error("%s", words)
                 raise backup.DamagedNotebookError(words) from exc
     if _ollama is None:
@@ -204,6 +208,7 @@ def reload_db() -> None:
         stream_steps.drain()
         _db.engine.dispose()
     _db = DatabaseManager(_config.db_path)
+    text_memo.forget()  # read from the notebook just replaced; no write was counted
 
 
 #: Caches that have to be emptied when the singletons are thrown away.
@@ -361,6 +366,8 @@ def _embedding_model_in_use(repo: str) -> bool:
 
 
 embedmodels.set_in_use_check(_embedding_model_in_use)
+embedmodels.set_token_source(lambda: get_config().get_preference("hf_token", ""))
+bundled.set_off_source(lambda: get_config().get_preference("bundled_off", []))
 
 
 #: The ids of the spaces that exist, so a request header is checked without a
@@ -411,12 +418,18 @@ _UNSEALED_PATHS = ("/auth/", "/spaces", "/private-spaces/")
 #: The chat and the model's other readers: a private space is out of them
 #: unless the chat is opened inside it (INBOX 1727).
 _AI_PATHS = ("/chat", "/insights", "/questions", "/help/", "/night", "/editor")
+#: Sync between computers reads every space, locked or not. It sends nothing of what is in a private one but that it is
+#: shut away now (`sync_segments.closed`): with the row left out, the other computer was told nothing and kept its
+#: readable copy, and a pull that could not see its own copy here made a second one (2026-12-23).
+_SYNC_PATHS = "/sync/"
 
 
 def _still_sealed(session: Session, request: Request, workspace_id: str | None, private: list[str]) -> list[str]:
     """Which private spaces stay out of this request's reads."""
     from tessellate.core import private_turn
 
+    if request.url.path.startswith(_SYNC_PATHS):
+        return []
     # Idle is the person's, not the app's polls: only their own activity
     # (`/private-spaces/touch`) keeps the private spaces open.
     if not spacelock.opened(request.headers.get("X-Auth-Token")):

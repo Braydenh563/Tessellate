@@ -10,7 +10,7 @@
   const CAPTURE_DRAFT_KEY = "captureCardDraft";
   const CAPTURE_TASK_LINE = /^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?)?/;
 
-  const captureCard = { root: null, host: null, returning: false, saving: false, mode: "note", colour: null, due: null, pictures: [], files: [], made: null, discardOnClose: false, suggestTimer: 0, suggestSeq: 0, sketchHost: null, buddyTimer: 0 };
+  const captureCard = { root: null, host: null, returning: false, saving: false, mode: "note", colour: null, category: "", due: null, pictures: [], files: [], made: null, discardOnClose: false, suggestTimer: 0, suggestSeq: 0, sketchHost: null, buddyTimer: 0 };
 
 
   //: **One card, two bars** (INBOX 1592): methods on the state, not more globals. `place` moves the card
@@ -60,7 +60,11 @@
   //: Built with the extras (`mountCaptureExtras`), into the foot before Close.
   //: The two calls are quick-note.js's `createNoteSafely.lock` (`mountLock` loads that file; the desk shell has no toggle).
   captureCard.lockSync = (on) => captureCardField("private") && createNoteSafely.lock.sync(captureCardField("private"), on);
-  captureCard.lockAsk = () => (captureCardField("private") ? createNoteSafely.lock.ask(captureCardField("private")) : {});
+  //: With no toggle the draft's own choice, made in the app's window, still goes with it.
+  captureCard.lockAsk = () => {
+    if (captureCardField("private")) return createNoteSafely.lock.ask(captureCardField("private"));
+    return prefs.has("captureCardPrivate") ? { private: prefs.get("captureCardPrivate") === "true" } : {};
+  };
 
   captureCard.mountLock = async () => {
     if (captureCardField("private")) return;
@@ -68,6 +72,7 @@
     const button = captureCardEl("button", "ghost small lock-toggle", { type: "button", "data-cc": "private", "aria-pressed": "false" });
     button.append(captureCardEl("i", "ph ph-lock-open ph-lead", { "aria-hidden": "true" }), " ", captureCardEl("span", "lock-toggle-label"));
     button.addEventListener("click", () => createNoteSafely.lock.flip(button, "captureCardPrivate"));
+    button.addEventListener("lock-toggled", () => keepCaptureDraft());
     captureCardField("close").before(button);
     //: The card's draft keeps the lock too (a reload puts it back).
     captureCard.lockSync(prefs.has("captureCardPrivate") ? prefs.get("captureCardPrivate") === "true" : undefined);
@@ -127,12 +132,12 @@
     close.textContent = "Close";
     const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter or Ctrl+S)" });
     save.textContent = "Save";
-    foot.append(captureModeSeg(), captureCardEl("span", "capture-card-spacer"), close, save);
+    //: The status is the foot's spacer: a row of its own left a 33px blank band under the swatches (chatpass).
+    foot.append(captureModeSeg(), status, close, save);
     root.append(
       composer,
       captureCardEl("div", "recent hidden", { "data-cc": "suggest", "aria-live": "polite" }),
       captureCardEl("div", "capture-card-colours", { "data-cc": "colours" }),
-      status,
       foot,
     );
     captureCard.root = root;
@@ -162,6 +167,8 @@
   function captureCardCovers(event) {
     const { root, host } = captureCard;
     if (!root || root.hidden || !host || host.contains(event.target) || !event.target.getBoundingClientRect) return;
+    //: A dialog opened from the card lies over it and gives the focus back: what is chosen there is written here.
+    if (event.target.closest(".modal-overlay")) return;
     const a = root.getBoundingClientRect();
     const b = event.target.getBoundingClientRect();
     if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) closeCaptureCard(false);
@@ -291,13 +298,21 @@
   }
 
   //: Switching carries the words over: the body's lines become items, and the
-  //: items become checklist lines in the body, so neither way loses anything.
+  //: items become checklist lines in the body, so neither way loses anything. The body is emptied as its
+  //: lines go (they came back twice), and a list left as it was gives the same words back.
   function setCaptureMode(mode, focus = true) {
     const next = mode === "todo" ? "todo" : "note";
     const body = captureCardField("body");
     if (next !== captureCard.mode) {
-      if (next === "todo") fillCaptureItems(captureLinesToItems(body.value));
-      else body.value = [body.value.trim(), captureItemsToLines(captureCardItems())].filter(Boolean).join("\n");
+      if (next === "todo") {
+        fillCaptureItems(captureLinesToItems(body.value));
+        captureCard.asWords = { words: body.value, lines: captureItemsToLines(captureCardItems()) };
+        body.value = "";
+      } else {
+        const lines = captureItemsToLines(captureCardItems());
+        const { asWords } = captureCard;
+        body.value = [body.value.trim(), asWords?.lines === lines ? asWords.words : lines].filter(Boolean).join("\n");
+      }
     }
     captureCard.mode = next;
     body.hidden = next === "todo";
@@ -336,6 +351,7 @@
       items: captureCardItems(),
       tags: captureCardField("tags").value,
       colour: captureCard.colour,
+      category: captureCard.category,
       due: captureCard.due,
     };
   }
@@ -343,25 +359,47 @@
   function keepCaptureDraft() {
     const draft = captureCardDraft();
     const words = draft.title.trim() || draft.body.trim() || draft.tags.trim() || draft.items.some((item) => item.trim());
-    if (words) prefs.set(CAPTURE_DRAFT_KEY, JSON.stringify(draft));
-    else prefs.remove(CAPTURE_DRAFT_KEY);
+    draft.files = captureCard.pictures.length + captureCard.files.length; // held beside it (held-files.js): the bar's line says a draft waits
+    prefs.words(CAPTURE_DRAFT_KEY, words || draft.files ? JSON.stringify(draft) : "", Boolean(globalThis.noteBoxPrivate?.(captureCardField("private"), "captureCardPrivate")));
     captureDraftCue();
   }
 
+  captureCard.keepDraft = keepCaptureDraft; // capture-stage.js: a picture alone is a draft too
+
+  //: A private one is sealed at rest and read from memory (kept-words.js).
+  const heldCaptureDraft = () => globalThis.keepWords?.read?.(CAPTURE_DRAFT_KEY);
+  document.addEventListener("words-open", () => captureDraftCue());
+  //: An open card with words keeps them and the sealed ones wait; an open, empty one takes them.
+  document.addEventListener("words-back", (event) => {
+    if (event.detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root || captureCard.root.hidden) return;
+    const { title, body, tags, items } = captureCardDraft();
+    if ([title, body, tags, ...items].some((words) => words.trim())) return event.preventDefault();
+    queueMicrotask(() => restoreCaptureDraft() && setCaptureMode(captureCard.mode));
+  });
+  //: Its private space was left: the words stay there, and the card is empty for the next space.
+  document.addEventListener("words-away", ({ detail }) => {
+    if (detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root) return;
+    restoreCaptureDraft();
+    captureCardStatus("");
+    if (!captureCard.root.hidden) closeCaptureCard(false);
+  });
+
   //: A held draft is said where it will reopen: the bar's own line (L-general-487).
   function captureDraftCue() {
-    const held = Boolean(prefs.get(CAPTURE_DRAFT_KEY, ""));
+    const held = Boolean(heldCaptureDraft() || prefs.get(CAPTURE_DRAFT_KEY, ""));
     for (const input of document.querySelectorAll(".capture-bar-input")) input.placeholder = held ? "Draft kept: open to carry on" : "Add a note";
   }
 
   function restoreCaptureDraft() {
-    const draft = prefs.json(CAPTURE_DRAFT_KEY, {});
+    const shut = heldCaptureDraft();
+    const draft = (shut ? JSON.parse(shut) : prefs.json(CAPTURE_DRAFT_KEY, {})) || {};
     captureCardField("title").value = typeof draft.title === "string" ? draft.title : "";
     captureCardField("body").value = typeof draft.body === "string" ? draft.body : "";
     captureCardField("tags").value = typeof draft.tags === "string" ? draft.tags : "";
     fillCaptureItems(Array.isArray(draft.items) ? draft.items.filter((item) => typeof item === "string") : []);
     captureCard.mode = draft.mode === "todo" ? "todo" : "note";
     captureCard.colour = typeof draft.colour === "string" ? draft.colour : null;
+    captureCard.category = typeof draft.category === "string" ? draft.category : "";
     captureCard.due = typeof draft.due === "string" ? draft.due : null;
     const restored = Boolean(draft.title || draft.body || draft.tags || draft.items?.some?.((item) => item));
     captureCardStatus(restored ? "Your unsaved words are back." : "");
@@ -373,7 +411,7 @@
   //: the picker too, even when the press's focus has already opened the card.
   //: One card, two bars (the Notes tab's and the dashboard's Quick capture): the
   //: card moves into the bar that was used, and the draft is the one draft.
-  function openCaptureCard(from, type) {
+  function openCaptureCard(from) {
     //: Closing hands the focus back to the bar, whose focusin would reopen the card.
     if (captureCard.returning) return;
     const host = from?.closest?.(".capture-bar");
@@ -381,11 +419,10 @@
     if (!captureCard.root) buildCaptureCard();
     captureCard.place(host);
     if (captureCard.root.hidden) showCaptureCard(from);
-    const pick = type === "click" && Boolean(from?.closest?.(".capture-bar-picture"));
     //: Pictures and files waiting for Save are the first lazy file (the desk's window has it too);
     //: the colour dots, the bell, Draw and the tag suggestions are the second (the app's alone).
-    Promise.all([lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]).then((ok) => ok.every(Boolean) && mountCaptureStage(pick));
-    lazyScript("/js/capture-card-more.js").then((ok) => ok && mountCaptureExtras());
+    Promise.all([lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]).then((ok) => ok.every(Boolean) && mountCaptureStage());
+    Promise.all([lazyScript("/js/sheets-selects-late.js"), lazyScript("/js/capture-card-more.js")]).then((ok) => ok.every(Boolean) && mountCaptureExtras());
   }
 
   function showCaptureCard(from) {
@@ -397,6 +434,8 @@
     if (typedInto) from.value = "";
     captureCard.root.hidden = false;
     captureCard.host.classList.add("is-open");
+    //: The view's chip (notes-sidebar.js), only in the Notes tab's bar.
+    if (captureCard.host.closest("#tab-notes")) globalThis.drawSidebar?.viewChip?.(captureCardField("status"));
     //: A bar's To-do icon opens the card as a list; anything else keeps the mode the draft was in.
     setCaptureMode(from?.closest?.(".capture-bar-list") ? "todo" : captureCard.mode);
   }
@@ -426,10 +465,11 @@
     fillCaptureItems([]);
     captureCardField("tags").value = "";
     captureCard.colour = null;
+    captureCard.category = "";
     captureCard.due = null;
     prefs.remove("captureCardPrivate");
     captureCard.lockSync();
-    prefs.remove(CAPTURE_DRAFT_KEY);
+    prefs.words(CAPTURE_DRAFT_KEY, "", false);
     captureDraftCue();
     captureCardStatus("");
   }
@@ -442,10 +482,27 @@
     return withTitle(words, draft.title).trim();
   }
 
+  //: What the card holds beside what was `sent`: it takes keys while the save is away, so words added after the
+  //: sent ones, a field changed since and a file staged since stay as the next note. Null when there is nothing.
+  captureCard.late = (sent) => {
+    const latest = captureCardDraft();
+    const words = (draft) => (draft.mode === "todo" ? captureItemsToLines(draft.items) : draft.body.trim());
+    const plain = (draft) => captureLinesToItems(words(draft)).join("\n");
+    const [was, is] = [words(sent), latest.mode !== sent.mode && plain(latest) === plain(sent) ? words(sent) : words(latest)];
+    const late = {
+      words: is.startsWith(was) ? is.slice(was.length).trim() : is,
+      title: latest.title === sent.title ? "" : latest.title,
+      tags: latest.tags === sent.tags ? "" : latest.tags,
+      files: [...captureCard.pictures.filter((picture) => !picture.uploaded).map((picture) => picture.file), ...captureCard.files],
+    };
+    return late.words || late.title || late.tags || late.files.length ? late : null;
+  };
+
   async function saveCaptureCard() {
     if (captureCard.saving) return;
     //: A note made whose files did not all go: Save sends those again, it never writes a second note.
     if (captureCard.made) return retryCaptureFiles();
+    const draft = captureCardDraft();
     const text = captureCardContent();
     const held = captureCard.pictures.length + captureCard.files.length;
     if (!text && !held) {
@@ -459,12 +516,16 @@
     captureCardStatus("Saving…");
     try {
       await ensureModule("quickNote");
-      const draft = captureCardDraft();
       const pictures = captureCard.pictures.length ? await uploadCapturePictures() : "";
       //: A note of files alone is named by them: a note cannot be empty.
       const names = captureCard.files.map((file) => file.name).join(", ");
       const body = { content: [text, pictures].filter(Boolean).join("\n\n") || names, tags: captureTagList(draft.tags) };
       if (draft.colour) body.colour = draft.colour;
+      const view = (captureCard.host.closest("#tab-notes") && globalThis.drawSidebar?.viewTaken?.(captureCardField("status"))) || {};
+      if (view.category) body.category = view.category;
+      if (draft.category) body.category = draft.category; // picked on the card, over the view's
+      if (view.pinned) body.pinned = true;
+      if (view.tag && !body.tags.includes(view.tag)) body.tags.push(view.tag);
       Object.assign(body, captureCard.lockAsk());
       //: Files need the note's id, so a note with files is not held for later: it fails whole and stays staged.
       const result = await createNoteSafely(body, { online: captureCard.files.length > 0 });
@@ -508,10 +569,23 @@
 
   //: What follows a save that was answered: the reminder the bell set goes on
   //: the saved note (a held note has no id yet, so it says so), then the card
-  //: is emptied and closed.
+  //: is emptied and closed, or left open on what was typed meanwhile. The focus
+  //: goes back to the bar only from the card: it may have moved on during the save.
   async function finishCaptureSave(result, draft) {
+    const late = captureCard.late(draft);
+    const { root } = captureCard;
+    const at = document.activeElement;
+    const focused = !at || at === document.body || root.contains(at);
     resetCaptureCard();
-    closeCaptureCard();
+    if (late) {
+      captureCardField("title").value = late.title;
+      captureCardField("tags").value = late.tags;
+      if (captureCard.mode === "todo") fillCaptureItems(captureLinesToItems(late.words));
+      else captureCardField("body").value = late.words;
+      if (late.files.length) addCaptureFiles(late.files);
+      keepCaptureDraft();
+      if (focused && !root.hidden) focusCaptureCard();
+    } else if (!root.hidden) closeCaptureCard(focused);
     if (captureCard.root.dataset.extras) syncCaptureExtras();
     if (result.queued) {
       toast(`Saved on this device. It goes into your notebook as soon as the server answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);

@@ -21,6 +21,29 @@ def test_child_changes_in_a_tab_queue_a_look():
     assert "nmbContentLookAt + 300" in src, "the look must be throttled"
 
 
+def test_typing_in_an_editor_is_not_content_that_needs_a_look():
+    """L-general-671: CodeMirror rewrites its line and cursor nodes on every key; each childList record queued a full
+    look (elementsFromPoint and a box per control), 28 of them in 40 keys on a 190k-character document at 4x."""
+    src = (JS / "avatars-views.js").read_text()
+    assert "records.some(nmbContentMoved)" in src
+    moved = src.split("const nmbContentMoved = ", 1)[1].split(";\n", 1)[0]
+    assert "!r.target.closest?.(NMB_NOT_CONTENT)" in moved
+    assert "n.nodeType === 1" in moved, "a status or count rewritten as text is not content"
+    assert '".tab-page.hidden"' in moved, "a hidden tab's build is under nothing"
+    sel = src.split("const NMB_NOT_CONTENT = ", 1)[1].split(";", 1)[0]
+    assert "#nm-buddy" in sel and ".cm-editor" in sel and "[contenteditable]" in sel
+
+
+def test_an_editor_key_does_not_undo_the_clear_look():
+    """L-general-671: every key stamped `pageAt`, which the clear guard and the glued poll read as a changed page, so
+    each look scanned again (472 ms of a 7.4 s typing profile at 4x). They read `contentAt`, which editor text skips."""
+    views = (JS / "avatars-views.js").read_text()
+    assert "if (records.some(nmbContentWrite)) nmb.contentAt = nmb.pageAt;" in views
+    assert "!r.target.closest?.(NMB_NOT_CONTENT) : nmbContentMoved(r)" in views
+    assert "nmb.contentAt <= clear.at" in (JS / "avatars-place.js").read_text()
+    assert "if (nmb.contentAt <= nmbFollow.pollAt" in (JS / "avatars-travel.js").read_text()
+
+
 def test_a_look_dropped_on_a_walk_is_asked_again():
     src = (JS / "avatars-place.js").read_text()
     body = src[src.index("function nameMarkBuddyCheck()"):]
@@ -42,7 +65,8 @@ def test_a_face_scan_is_not_repeated_over_a_page_being_written():
     # Stricter since perchall's stuck hang: only a look that found nothing under the face AND nothing under the legs
     # stands in for the next one (a face-only empty answer kept a figure on the Timeline's buttons).
     clear = body.index("nmb.faceScan = scanned;")
-    assert "!nameMarkBuddyHits(" in body[clear - 260:clear], "only a wholly clear look stands in for the next look"
+    assert "!under.length && !nameMarkBuddyCoversOne(" in body[clear - 260:clear], "only a wholly clear look stands in for the next look"
+    assert "nameMarkBuddyHits(" in src[src.index("function nameMarkBuddyCoversOne("):][:400], "which asks the legs too"
     assert 'nmb.faceScan = "";' in body[clear:clear + 300]
 
 

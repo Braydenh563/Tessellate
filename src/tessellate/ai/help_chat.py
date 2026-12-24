@@ -52,9 +52,11 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
+from tessellate.ai.ask_chips import with_asks  # the chips under an answer
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
+from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
 from tessellate.ai.help_leads import TOPIC_LEADS
 from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
@@ -244,24 +246,6 @@ def _keyword_pattern(keyword: str) -> re.Pattern[str]:
     return re.compile(rf"{start}{stem}{end}")
 
 
-#: A chord as people type it ("ctrl shift f", "Cmd-K", "control k") spelt the
-#: way the entries spell it ("ctrl+shift+f"), so a chord keyword can match.
-#: The lookahead insists on a key after the modifier, so "shift and drag" and
-#: "the control panel" are left alone. The separator is one bounded choice
-#: (CodeQL 426: `\s*(?:\+|-|\s)\s*` let a run of tabs split three ways).
-_MODIFIER = lazy_compile(
-    r"\b(ctrl|control|cmd|shift|alt|option)(?:\s{0,3}[+\-]\s{0,3}|\s{1,3})"
-    r"(?=(?:ctrl|control|cmd|shift|alt|option)\b|f\d{1,2}\b|enter\b|tab\b|up\b|down\b|"
-    r"left\b|right\b|[a-z0-9](?![a-z0-9])|[/.,=\-\[\]])"
-)
-_MODIFIER_NAMES = {"control": "ctrl", "cmd": "ctrl", "option": "alt"}
-
-
-@functools.lru_cache(maxsize=8192)  # 3,100 keywords a question: 1.5 million calls a 600-turn eval (CI time 1102)
-def _normalise_keys(lowered: str) -> str:
-    return _MODIFIER.sub(lambda m: _MODIFIER_NAMES.get(m.group(1), m.group(1)) + "+", lowered)
-
-
 #: The chord keywords, added here rather than beside `_CHORD` because they are
 #: compared in `_normalise_keys`'s spelling. **A chord an entry already names
 #: in its own keywords is that entry's**: "ctrl k" is the command palette's,
@@ -283,7 +267,7 @@ for _topic in HELP_TOPICS:
 _KEYWORDS_ADD_GUIDE: dict[str, tuple[str, ...]] = {
     "performance": ("so slow", "is slow", "running slow", "takes ages", "sluggish"),
     "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete", "undo after reload"),
-    "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes"),
+    "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes", "export my notes"),
     "meetings": ("record a meeting", "record meetings", "record the meeting"),
     "notes-controls": ("lots of notes", "many notes", "notes at once", "all at once"),
     "tag-manager": ("rename a tag", "rename tags", "merge tags", "delete a tag"),
@@ -345,14 +329,14 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 
 #: The asking frame of a how-to, taken off before the rest is read as a
 #: sentence ("how do I pin a note" reads "pin a note").
-_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
+_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to|do i need (?:a |an |the )?|what(?:.s| is) the difference between)\s+", re.I)
 
 
 #: Words naming a surface other than a note ("download a model" is the Models pane's, not Export): "rename a category" or "add a
 #: branch to a mind map" is that surface's own how-to, not a note act.
 _OTHER_SURFACE = lazy_compile(
     r"\b(?:graph|board|whiteboard|canvas|sticky|map|mind ?map|branch|document|chat|category|categories|timeline|"
-    r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart|model)s?\b", re.I)
+    r"library|palette|tab|task|to[- ]?do|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart|model)s?\b", re.I)
 
 
 def _act_of(question: str) -> tuple[str, bool] | None:
@@ -391,6 +375,13 @@ def _reading_topics(question: str) -> list[dict]:
     if topics and (not whole or topics[0]["id"] in act_registry.ACT_HELP_TOPICS.get(act, ())):
         return [topics[0], own, *topics[1:]][:MAX_TOPICS]
     return [own, *topics][:MAX_TOPICS]
+
+
+def names_a_topic_hard(question: str) -> bool:
+    """Whether the words name one Guide topic and nothing else (`guide_aliases.HARD`), for the composer's own check."""
+    from tessellate.ai import guide_aliases
+
+    return any(name in guide_aliases.HARD for name, _ids in guide_aliases.intents(question))
 
 
 def _aliased_topics(question: str) -> list[dict]:
@@ -561,7 +552,7 @@ def topic_title(topic: dict) -> str:
 #: link inside the Markdown could only be a URL, and a URL cannot open a
 #: settings row. The same text is the offline answer, so the Guide with no
 #: model answers exactly as the toggle's other side does.
-def system_answer(topics: list[dict], said: str = "") -> dict:
+def system_answer(topics: list[dict], said: str = "", question: str = "") -> dict:
     """The topic as written; `said` is the line that says how a misspelt question was read ("I took that to mean ...", L53)."""
     if not topics:
         return {"content": "", "open": None}
@@ -570,18 +561,19 @@ def system_answer(topics: list[dict], said: str = "") -> dict:
     lines = ([said.strip()] if said.strip() else []) + [f"### {topic_title(first)}"]
     if meta.get("path"):
         lines.append(f"**Where:** {meta['path']}")
-    lines.append(first["body"])
+    lines.append(help_page.as_markdown(first["page"]))
     steps = meta.get("steps") or ()
     if steps:
         lines.append("\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1)))
-    related = [topic_title(topic) for topic in topics[1:]]
+    related = guide_lead.related_titles(topics, "", topic_title, question) if question else [topic_title(topic) for topic in topics[1:]]
     if related:
         lines.append("**Related:** " + ", ".join(related))
     return {"content": "\n\n".join(lines), "open": first.get("badge")}
 
 
 def source_names(topics: list[dict]) -> list[str]:
-    return [topic["id"].replace("-", " ").capitalize() for topic in topics]
+    #: An act's topic is named by its title ("Change a template"), not its id ("Act template_section", L-chat-806).
+    return [topic_title(t) if t["id"].startswith("act-") else t["id"].replace("-", " ").replace("_", " ").capitalize() for t in topics]
 
 
 def help_listing() -> dict:
@@ -603,8 +595,8 @@ def help_listing() -> dict:
                     "title": topic_title(topic),
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
-                    "body": topic["body"],
-                    "find": " ".join(topic["keywords"]),
+                    "body": topic["page"],  # drawn as a page (help-page.js)
+                    "find": help_words.find_words(topic["keywords"], topic_title(topic)),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }
@@ -697,7 +689,7 @@ def topics_for(question: str, tab: str | None = None) -> list[dict]:
     of its own ("the person asking has the notes tab open"), which is the part
     of the context that was worth having.
     """
-    about_guide = _about_the_guide(question) or guide_titles.topic(question, HELP_TOPICS)
+    about_guide = _about_the_guide(question) or guide_titles.topic(question, HELP_TOPICS) or guide_table.topics(question, HELP_TOPICS)
     if about_guide:
         return about_guide
     if social_reply(question):
@@ -955,16 +947,18 @@ def _place(path: str) -> str:
 
 
 def _second_sentence(question: str, body: str, said: str) -> str:
-    """One more sentence of the topic that shares a word with the question
-    and is not the one already said, else ""."""
+    """One more sentence of the topic, the one sharing most words with the question
+    (the first of equals) and not the one already said, else ""."""
     wanted = {w for w in _WORD.findall(question.lower()) if w not in _STOP and len(w) > 2}
+    best, most = "", 0
     for line in help_sentences(body):
         if line == said or said.startswith(line) or line in said or len(line.split()) > SECOND_SENTENCE_WORDS:
             continue
         have = set(_WORD.findall(line.lower()))
-        if any(h == w or (min(len(h), len(w)) >= 5 and (h.startswith(w) or w.startswith(h))) for w in wanted for h in have):
-            return line
-    return ""
+        shared = sum(any(h == w or (min(len(h), len(w)) >= 5 and (h.startswith(w) or w.startswith(h))) for h in have) for w in wanted)
+        if shared > most:
+            best, most = line, shared
+    return best
 
 
 def _guide_lead(question: str, topics: list[dict]) -> str:
@@ -1041,17 +1035,16 @@ def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | Non
     led = led or guide_lead.Led(_lead_topic_first(question, topics))
     topics, first = led.topics, led.topics[0]
     meta = TOPIC_META.get(first["id"], {})
-    path = str(meta.get("path") or "").rstrip(".")
+    path = str(led.extra.get("where") or meta.get("path") or "").rstrip(".")
     steps = tuple(meta.get("steps") or ()) if led.steps else ()
     lead = led.lead or _stated_lead(question, topics)
     lines, where, walk = _guide_opening(question, path, steps, lead)
-    more = "" if steps else _second_sentence(question, guide_lead.own_topic(topics, lead, help_sentences)["body"], lead)
-    lines += ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))] if steps else [more] if more else []
+    lines += guide_lead.under_lead(question, led, steps, lead, help_sentences, _second_sentence)
     #: The click path comes right under the lead sentence (the owner, 2026-11-12,
     #: L725): a question naming an act is still led by the sentence naming it.
     if path and not where and not walk:
         lines.insert(min(1, len(lines)), f"**Where:** {path}")
-    related = guide_lead.related_titles(topics, " ".join(lines), topic_title)
+    related = guide_lead.related_titles(topics, " ".join(lines), topic_title, question)
     return "\n\n".join(lines + (["**Related:** " + ", ".join(related)] if related else []))
 
 
@@ -1072,17 +1065,6 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
     )
     #: Beside the answer, not in it (audit 1028 E52), as Chat's `tip` event.
     return with_asks({**reply, "tip": line}) if line else reply
-
-
-def with_asks(reply: dict) -> dict:
-    """`reply` with every question its text suggests as a chip that asks the
-    Guide (INBOX 1497: "if it suggests a next question, I want a button
-    to one click ask"). The sentence may stay; the chip is the action. A reply
-    that already carries its own asks (what to ask in Chat) is left alone."""
-    from tessellate.ai import ask_chips
-
-    lifted = [] if reply.get("asks") else ask_chips.lift(f"{reply.get('content') or ''}\n\n{reply.get('tip') or ''}")
-    return {**reply, "asks": lifted, "asks_to": "guide"} if lifted else reply
 
 
 def composed_only(question: str) -> dict | None:
@@ -1113,9 +1095,12 @@ def _early_reply(question: str, tab: str | None) -> dict | None:
     return None
 
 
-def _unplaced(question: str, context: str | None, *, missed: bool) -> dict:
-    """A question this could not place is still asked *from somewhere*, and
-    that somewhere describes itself (its help text, when there is any); the world's are outside the app (L-chat-38)."""
+def _unplaced(question: str, tab: str | None, context: str | None, *, missed: bool) -> dict:
+    """A button by that name in the app's own pages (L-general-3111); else the place it was asked from
+    describes itself (its help text, when there is any); the world's are outside the app (L-chat-38)."""
+    if (named := guide_labels.find(question, tab)) is not None:
+        used = [topic for topic in HELP_TOPICS if topic["id"] == named[1]]
+        return {"content": named[0], "badges": badges_for(used), "sources": source_names(used)}
     if (outside := _outside_the_app(question)) and not missed and guide_outside.about_the_world(question):
         return {"content": guide_outside.outside_reply(question), "badges": [], "sources": [], "social": True}
     on_screen = (context or "").strip()[:MAX_CONTEXT_CHARS]
@@ -1138,31 +1123,27 @@ def offline_answer(
     Reminders tab" into a way to get there, and they are exactly as true with
     the model off.
     """
-    from tessellate.ai import guide_intent
-
     question = (question or "").strip()[:MAX_MESSAGE_CHARS]
     if (fixed := composed_only(question)) is not None:
         return fixed
+    typed = question
     question, said = _read_as(question)
     if (fixed := composed_only(question) or _early_reply(question, tab) or guide_outside.summed(question)) is not None:
         return fixed
-    #: Understood by its words, so "Taking that as" is not said.
-    said = "" if guide_intent.read(question) else said
-    topics = topics_for(question, tab) if question else []
-    #: "where do they show up" names nothing: it is about the last question's topic (G5 e).
-    topics = topics or guide_lead.follow_topics(question, history, topics_for)
+    topics = guide_lead.topics_of(question, tab, history, topics_for)
     led = guide_lead.lead_for(question, tab, topics, {t["id"]: t for t in HELP_TOPICS}, topic_title) if topics else None
-    if not topics or (led and led.miss):
-        return _unplaced(question, context, missed=bool(topics))
+    if not topics or (led and led.miss) or guide_labels.unsaid(question, topics):
+        return _unplaced(guide_labels.named(typed) or question, tab, context, missed=bool(topics))
     #: **Composed by default, the help text a tap away** (INBOX 787). The
     #: composed answer is the content; `system` is the topic as written
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
+        "as_typed": said and typed,
         "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics, said),
+        "system": system_answer(topics, said, question),
     })
 
 
@@ -1171,13 +1152,17 @@ def _read_as(question: str) -> tuple[str, str]:
     so ("Reading that as ..."), as the composer's answers open (ledger row
     404): "hwo do i set a remnder" gets the steps "how do I set a reminder"
     gets, not the topic's first sentence."""
-    from tessellate.ai import composer_ack, question_noise
+    from tessellate.ai import composer_ack, guide_intent, line_reading, question_noise
 
+    if (given := line_reading.as_typed(question)) is not None:
+        return given, ""
     fixed: list = []
     repaired = question_noise.repair(question_noise.tidy(" ".join(question.split())), fixed=fixed) if question else question
     #: A repair that breaks one of the help's own phrases is no repair: "note history" is not "not history" (L-chat-1).
     if not fixed or any(_keyword_in(k, question.lower()) and not _keyword_in(k, repaired.lower()) for k in _KEYWORD_TOPICS):
         return question, ""
+    if guide_intent.read(repaired):
+        return repaired, ""  # understood by its words, so "Taking that as" is not said
     said = "".join(part[1] for part in composer_ack.acknowledge(repaired, voice="natural", seed=question))
     return repaired, said
 
@@ -1210,7 +1195,8 @@ def answer_stream(
     if not question:
         yield {"type": "done", "content": "", "badges": [], "sources": []}
         return
-    if (fixed := composed_only(question)) is not None:
+    read = _read_as(question)[0]
+    if (fixed := composed_only(read)) is not None:
         yield {"type": "delta", "text": fixed["content"]}
         yield {"type": "done", **fixed, "composed": True}
         return
@@ -1225,7 +1211,7 @@ def answer_stream(
         yield {"type": "done", **offline, "composed": True}
         return
 
-    messages, topics = _prompt_for(question, history, tab, context)
+    messages, topics = _prompt_for(read, history, tab, context)
     pieces: list[str] = []
     #: `GUIDE_MODE` rather than `"quick"`: same brevity, same temperature,
     #: but thinking is not turned off, so the `thinking` events below are
@@ -1255,7 +1241,7 @@ def answer_stream(
         **with_asks({"content": content}),
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics),
+        "system": system_answer(topics, "", question),
     }
 
 
@@ -1279,12 +1265,13 @@ def answer(
     question = question.strip()[:MAX_MESSAGE_CHARS]
     if not question:
         return {"content": "", "badges": [], "sources": []}
-    if (fixed := composed_only(question)) is not None:
+    read = _read_as(question)[0]
+    if (fixed := composed_only(read)) is not None:
         return {**fixed, "composed": True}
     if not ollama.is_running():
         return {**_aware(offline_answer(question, tab, context, history), question, tab, actions), "composed": True}
 
-    messages, topics = _prompt_for(question, history, tab, context)
+    messages, topics = _prompt_for(read, history, tab, context)
     #: Still `"quick"`, not `GUIDE_MODE`: this is the one-shot fallback, taken
     #: only when a stream could not be opened, and it returns one object at the
     #: end. There is nowhere for thinking to be shown on this path, so paying
@@ -1298,7 +1285,7 @@ def answer(
         **with_asks({"content": content}),
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics),
+        "system": system_answer(topics, "", question),
     }
 
 

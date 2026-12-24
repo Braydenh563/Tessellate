@@ -335,6 +335,10 @@ and every run ends with a verification line and an Undo.
    keys (`agent._tidied_arguments`); a one-option ask is never shown and
    takes ask_user away for the turn.
 
+55c. **The area's arrangement** (the owner, 2026-12-22, L-chat-3248): an answer is one soft box with nothing framed in
+   it; one row a source; only Ask or Agent and Send are filled in the composer; Skills is a list, a press runs one;
+   the Agent shows this tab's own, then one kind at a time. What each replaced: HISTORY.md.
+
 ## 5. Phases
 
 ### Phase 1: grounding and marks (one session; Brief 12)
@@ -476,8 +480,12 @@ What follows is the architecture that gets there; each decision is a step.
 42. **No archive verb in acts.** Archiving stays a UI action; the acts grammar
     has pin, delete (confirmed) and file. Fewer verbs, each certain.
 43. **A dated, editable currency table.** Offline rates with their date, said
-    in the answer ("at the rates from 1 October"), editable in Settings,
-    Search and index; never fetched without the web toggle.
+    in the answer ("at the built-in rates from 1 June 2025", "at your rate
+    from 1 October": a date only for a rate the person changed), editable in
+    Settings, Search and index. **Superseded in part (the owner, 2026-12-22):**
+    "never fetched" now has one exception, Update rates: the European Central
+    Bank's daily rates, only on the person's press, under the ones they typed
+    (`ai/currency_update.py`). No timer, no fetch at start.
 44. **The playful voice** follows natural and professional, not before; the
     owner reads samples first (decision 26 stands).
 45. **The model picks among the engine's readings, never writes its own.**
@@ -1876,9 +1884,17 @@ B2 and B7 built; moved to HISTORY.md ("Moved from the plans, 2026-11-05 (CHAT_PL
 1691. **Found 2026-11-07 (session, from the 2026-11-05a "/chat/followups 15 s deadline" line; the owner's log line itself is not in the repo):** every background call to the utility model runs in the default preset, so a reasoning model reasons before a job whose reasoning nobody reads. Follow-ups now run in Quick (`think: false`, 256 tokens; `tests/test_followups.py`). The same holds for meeting_summary.py:150, reminder_parser.py:143, speakers.py:75, skill_runner.py:660, entities.py:83, drafter.py:531 and 592, captioning.py:144, passive_capture.py:197 and tensions.py:232 (all `src/tessellate/ai/`). Recommendation (taken when a real-model check can run, `scratchpad/llama-dev.sh serve` then `pytest -m evals`): an internal `BACKGROUND_MODE` in presets.py (`think: False`, Normal's 1024 cap, temperature unset) for each of those whose output is short, measured before and after on one reasoning model. Owner: paste the log line for the 15 s failure if it comes back.
 1692. **Decided 2026-11-11 (web-search store; no earlier decision was recorded, smallest privacy-safe design taken):** pages the agent or composer fetches in a chat are kept in the local `web_pages` table (URL, title, text, links, fetch time; `search/webstore.py`) for 7 days, capped at 200, never sent anywhere. Setting `web_store_enabled` (default on, Settings, Web search) and "Clear kept pages". A web source in the Sources panel says "fetched 2 days ago" with Fetch again (`/websearch/stored/refetch`, needs web search on). Stored text is not served in place of a live fetch. A failed `web_search` or `read_url` chip (not SearXNG down) has its own Try again. Tests: `tests/test_web_store_1111.py`.
 1693. **Decided 2026-11-14 (L-chat-259):** no downloadable checker pack for Japanese or Chinese (no Hunspell list, no licence-clean source); `Intl.Segmenter` counts their words for per-word logic (`segmentedWordCount`, documents.js), spelling stays off for CJK, and `POST /spelling/check` reads `variants.english(variants.variant_of_lang(lang))` server-side. Tests: `tests/test_spelling_check_route_l259.py`, `tests/test_word_count_cjk.py`.
+1694. **Decided 2026-12-21 (L-chat-842):** guided material is "writing guides", never "Guides" (the help chat is the Guide, decision 15); stored as the `writing_guides` preference (no table, Settings history gives Undo); four built-ins a stored guide of the same name replaces; examples are per guide and sent only with `use_examples` (they cost window); the block is cut to `context.guide_chars` (10% of the window); Chat offers a guide by its `when` cues and never on a question; up to three attach as chips; the doc AI panel and the writing room pick one.
 
 ## Placed from W34, 2026-11-11 (gap5: model-facts rows, sized)
 
 - **A negative-claim check (M, a design call; model-facts-1027:6).** "Nothing matched" with a model and no tools (`_no_notes_events`, routes_chat.py) stays the engine's because the figure check cannot catch a model claiming a find. First step: a reader that marks a reply as claiming a find or a none, tested against the facts' note list, before `_no_notes_events` may hand over. Done when a reply claiming a note the search did not return is refused (fake transport test).
 - **Find rows as carried facts for Ask-mode search acts (M; model-facts-1027:10).** "Find my gym notes" (a search act, `_act_events`, routes_chat.py) stays the engine's with a model up because it is no read tool. First step: carry the find rows as facts, then let the model word them under the figure check.
 - **Date and time wording in `fact_check` (design; model-facts-1027:14, :15).** `_moments` (fact_check.py, docstring at :522) checks a span only to the nearest unit and gives a year-less date the year nearest now; "by 10" counts as a time only when the facts or the question state hour 10. Both are the stated design: widening needs real-model checks (`scratchpad/llama-dev.sh serve`, then `pytest -m evals`), so it stays open until an owner run.
+
+## Agent drives the screen, 2026-12-20 (L-chat-990, the owner: border, cancel, audit log)
+
+Brief. Decisions (do not re-decide): (1) the agent drives through the app's own catalogue, never a selector or a click of its own: tool `find_on_screen(places)` names up to six Tools and features rows, the server resolves each to that row's `tab` or `reveal` key (`ai/screen_places.py` reads `app-features.js`; `act` rows, which run code, are out), and the page lands there with `revealFeature`, the same path a person's click takes; (2) it moves and points, it never presses, types or submits: every write stays a tool with its consent card, so the tool is a read and needs no card; (3) while it drives, a frame rings the window and a bar names who is driving with a Stop button; (4) Stop, Escape and any click, key or wheel of the person's end the run before the next step, the frame comes down in a `finally`, and a step that hangs is dropped after 8 seconds; (5) every step is one `audit_log` row (`ai_screen`, `screen`, actor `ai:find_on_screen`, outcome shown, missing or stopped) written by `POST /screen-acts/steps`, which accepts only catalogue places, and the tool call keeps its own `ai_tool` row; (6) chat only: not offered to MCP clients (no page to drive), offered by cue (`skill_only`), switched off in Settings, Tools like any tool. Files: `ai/screen_places.py`, `ai/tools/screen_tool.py`, `api/routes_screen_acts.py`, `frontend/js/screen-driver.js` (lazy `screenDriver`), `chat.js` (`client.screen`), `05-*.css` frame. Recipe: new DESIGN row "The frame while the AI drives the screen" (`.drive-frame`, `.drive-bar`) with its lint. Tests: `tests/test_screen_places.py`, `tests/test_screen_driver.py`. Review: independent security review before closing.
+- Follow-ups without re-sent notes (L-chat-825), past chats by meaning (838), the welcome's model suggestion (834) and Run again on a skill run (831): built 2026-12-20, moved to HISTORY.md ("Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-825, 831, 834, 838)").
+- The agent tools batch (L-chat-827, 843, 844): built 2026-12-20, moved to HISTORY.md ("Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-827, 843, 844)").
+- Tiered memory (L-chat-845): built 2026-12-20, moved to HISTORY.md ("Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-845)").

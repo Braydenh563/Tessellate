@@ -12,7 +12,8 @@ Any Ollama model works. **Settings, Models** switches between them without a
 restart. Its Suggested downloads are grouped by job (chat and filing, bigger
 machines, search, images, reading text), and each card says how much memory the
 model asks for and whether that fits this computer: Fits is up to 60% of your
-memory, Tight fit is up to 85%, Too big here is more. Download another model takes an Ollama name or a
+memory, Tight fit is up to 85%, Too big here is more. Download another model
+takes an Ollama name or a
 Hugging Face GGUF link. The model's own metadata says whether it can use
 tools, think or see images.
 
@@ -156,8 +157,10 @@ Sizes below are the real file sizes in those repositories.
 | [Qwen3.6 35B 1M + MTP](https://huggingface.co/braydenh563/Qwen3.6-35B-Uncensored-HauhauCS-1M-MTP-Ollama) | 21.7 GB | | | 899 MB mmproj | A 1M context ceiling |
 
 Text-only mirrors exist for the
-[Gemma 4 E2B](https://huggingface.co/braydenh563/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Ollama-Text),
-[Gemma 4 E4B](https://huggingface.co/braydenh563/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Ollama-Text),
+[Gemma 4
+E2B](https://huggingface.co/braydenh563/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Ollama-Text),
+[Gemma 4
+E4B](https://huggingface.co/braydenh563/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Ollama-Text),
 [26B-A4B](https://huggingface.co/braydenh563/Gemma4-26B-A4B-Uncensored-HauhauCS-Bal-Ollama-Text)
 and
 [35B-A3B](https://huggingface.co/braydenh563/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggr-Ollama-Text)
@@ -250,6 +253,10 @@ is the only one that lets the app *ask* for a context window. Elsewhere the
 window is whatever the server was started with, so Tessellate reads it and
 rations the prompt to fit.
 
+With no server installed at all, the command palette's **Local engine
+llama-server** can fetch and run llama.cpp's server on a `.gguf` file you name.
+It downloads only what a release file you supply pins by address and hash.
+
 Pulling a GGUF from Hugging Face into Ollama needs a compatible
 architecture, a tokenizer, a chat template, and the projector if it sees.
 `Q4_K_M` is the usual compromise, `Q5_K_M` and `Q6_K` buy quality for size,
@@ -259,14 +266,21 @@ licence while you are there.
 ## Embeddings
 
 The **embedding** model for search by meaning (`BAAI/bge-small-en-v1.5`) runs
-inside Tessellate and downloads after your yes, along with the `fastembed`
-package it needs (ONNX Runtime, no PyTorch; about 130 MB in all). The first saved note asks once; Settings, Search and
-index, Download search by meaning turns it on later, and search uses keywords
-until then. Settings, Search and index, Search engine
+inside Tessellate, on ONNX Runtime with no PyTorch. The installers and the Docker
+image carry it, so it works from the first launch with no network. A copy run
+from source downloads it after your yes (about 130 MB with the `fastembed`
+package): the first saved note asks once, Settings, Search and index, Download
+search by meaning turns it on later, and search uses keywords until then. A weekly
+check looks for a newer version of the model (see [RELEASING.md](RELEASING.md));
+Check for a newer version in Settings, Packages offers one when you ask.
+Settings, Search and index, Search engine
 names whichever one is actually loaded. No Ollama pull is required, and you can
 switch to an Ollama embedding model (`nomic-embed-text` is the usual choice)
 later, with an automatic re-index. The built-in model holds about 300 MB in
 memory while the app is open; with Ollama it lives in Ollama instead.
+
+Settings, Search and index, Embedding models offers other built-in models to
+download once, lists ones already on this computer, and pulls one by name.
 
 An embedding model is not a chat model, and changing one does not change
 the other. A bigger instruct model will not improve search.
@@ -288,6 +302,8 @@ computer.
   installed with the sherpa-onnx engine by the Speakers bundle. Good for a
   few people taking turns in clear audio; overlapping talk and similar voices
   can be merged or split wrongly.
+- **Natural voice** (Piper) reads notes and answers aloud: an engine and a US
+  English voice of about 64 MB.
 
 ## If you want a path rather than a table
 

@@ -25,6 +25,13 @@ def _read() -> str:
     return DASH[start : DASH.index("\n};\n", start) + 4]
 
 
+def _let_go() -> str:
+    """`sizeDashWidgets.letGo = ...;` (L-ui-modernisation-477: a new grid width lets the placements go for the read)."""
+    widgets = frontend_text("dashboard-widgets.js")
+    start = widgets.index("sizeDashWidgets.letGo = ")
+    return widgets[start : widgets.index("\n};\n", start) + 4]
+
+
 def test_each_card_is_placed_in_a_kept_column() -> None:
     body = _fn("sizeDashWidgets")
     assert "card.style.gridColumn = " in body and "card.style.gridRowStart = " in body
@@ -71,9 +78,12 @@ def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
     2 s late). The key is drawn from the counts the card was drawn from, in the same pass."""
     art = frontend_text("dash-art.js")
     start = art.index("async function renderArtWidget(body) {")
-    body = art[start : art.index("return startArt(holder);", start)]
+    body = art[start : art.index("async function artOpenView(", start)]
     assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
-    assert "stats.categories || []).slice(0, 8)" in body[body.index('legend.className = "art-legend"') :]
+    # The key holds only what the sky could not name since 2026-12-22, from the same counts.
+    assert "const counts = (stats.categories || [])" in body and "groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)" in body
+    legend = art[art.index("function artLegend(") :][:2600]
+    assert "...artRest" in legend and "fetchDashStats" not in legend.split("\n  }\n", 1)[0]
 
 
 def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
@@ -93,6 +103,7 @@ def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
         _fn("sizeDashWidgetSpan")
         + _fn("sizeDashWidgets")
         + _read()
+        + _let_go()
         + """
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();

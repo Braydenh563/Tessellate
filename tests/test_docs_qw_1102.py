@@ -89,17 +89,18 @@ def test_dx4_the_tab_hatch_is_disarmed_before_any_keymap_can_swallow_the_key():
     # Before (p/dx4.js, 8791): Escape, ArrowLeft, Tab left the editor for the status bar and
     # indented nothing, because the arrow was handled by the keymap before the disarming
     # handler (default precedence) was asked. The handler is now Prec.highest.
-    start = DOCS.index("//: The disarming half of the Escape-then-Tab hatch.")
-    body = DOCS[start : DOCS.index("//: Ahead of the markdown language's own paste-a-URL", start)]
-    assert "CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({" in body
-    assert 'event.key !== "Tab" && event.key !== "Shift" && event.key !== "Escape"' in body
-    assert "mousedown: () => {\n        docTabEscapes = false;" in body
-    assert "docTableCellClick(event, view)" in body
+    # It is one piece now (`docCmHands.disarm`), taken by both halves of a split code file and by a note box.
+    assert "docCmHands.disarm(CM)," in DOCS[DOCS.index("function docCmHands(CM) {") :].split("\n}\n", 1)[0]
+    hands = DOCS[DOCS.index("docCmHands.disarm = (CM) =>") :].split("\n  }));\n", 1)[0]
+    body = hands[hands.index("CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({") :]
+    assert 'if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;' in body
+    assert "mousedown: () => (docTabEscapes = false)," in body
+    assert "docTableCellClick(event, view)" in DOCS
 
 
 def test_dx4_an_escape_that_closes_a_menu_does_not_arm_the_hatch():
-    start = DOCS.index('      key: "Escape",')
-    body = DOCS[start : DOCS.index('key: "Tab",', start)]
+    assert '{ key: "Escape", run: docCmKeymap.arm }' in DOCS
+    body = DOCS[DOCS.index("docCmKeymap.arm = () => {") :].split("\n};\n", 1)[0]
     assert "docTabEscapes = ![...document.querySelectorAll('[role=\"menu\"], .cm-tooltip')]" in body
 
 
@@ -112,6 +113,8 @@ EDITOR = frontend_text("editor.js")
 def test_dx7_a_slash_command_runs_on_past_a_space_while_a_row_holds_the_words():
     token = _slice(EDITOR, "function editorTokenAt(textarea, trigger) {", "\n}\n")
     phrase = _slice(EDITOR, "editorTokenAt.phrase = ", "\n};\n")
+    # editorTokenAt now asks `.closed` (the "[[" / "@" rules) first, so it is part of the harness.
+    closed = _slice(EDITOR, "editorTokenAt.closed = ", ");\n")
     stubs = (
         "const rows=[{label:'Page break',keywords:['new page']},{label:'Heading 4',keywords:['h4']},"
         "{label:'Link to a note',keywords:['wiki']}];"
@@ -133,7 +136,7 @@ def test_dx7_a_slash_command_runs_on_past_a_space_while_a_row_holds_the_words():
             word: at("/page"),
           };
         })()""",
-        stubs + token + phrase,
+        stubs + token + closed + phrase,
     )
     assert out["pageBreak"]["fragment"] == "page break"
     assert out["heading4"]["fragment"] == "heading 4"

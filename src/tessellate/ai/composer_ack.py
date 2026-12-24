@@ -10,6 +10,8 @@ repaired questions in a row do not hear the same sentence twice.
 from __future__ import annotations
 
 import hashlib
+import json
+from collections.abc import Iterable, Iterator
 
 #: What an acknowledgement opens with, per voice; the repaired question
 #: follows in quotes, then `END`. Every variant is a fixed phrase
@@ -78,3 +80,61 @@ def reading_of(repaired: str) -> str:
     while text and (text[-1] in "?.!" or text[-1].isspace()):
         text = text[:-1]
     return text
+
+
+# --- a whole turn's lines (L-chat-3247) -------------------------------------------
+
+_EVERY = tuple(start for starts in STARTS.values() for start in starts)
+_LONGEST = max(map(len, _EVERY))
+
+
+def _with_chip(offer: dict | None, chip: str) -> dict:
+    mine = {"kind": "ask", "label": "", "asks": [chip]}
+    if not isinstance(offer, dict):
+        return mine
+    if offer.get("kind") == "ask":
+        return {**offer, "asks": [chip, *(offer.get("asks") or [])][:4]}
+    return {**offer, "also": [*(offer.get("also") or []), mine]}
+
+
+def _event(raw: str) -> dict:
+    try:
+        event = json.loads(raw)
+    except (TypeError, ValueError):
+        return {}
+    return event if isinstance(event, dict) else {}
+
+
+def _says_it_itself(meta: dict) -> bool:
+    """A model's own words, and an act's card, which shows what it will change."""
+    return not meta.get("composed") and meta.get("search_mode") != "stats"
+
+
+def _may_open(held: str) -> bool:
+    """Whether what has come of an answer may still turn out to say its own reading."""
+    return len(held) < _LONGEST and any(start.startswith(held) for start in _EVERY)
+
+
+def opened(lines: Iterable[str], line: str, typed: str, chip: str, history: list[dict]) -> Iterator[str]:
+    """A turn's NDJSON lines, its answer opened by how the question was read (`line`, from `typed`) when the app wrote
+    it, and `chip`, which asks again as typed, among its offers. An answer that says its own reading is left as it is;
+    a model's words are its own, with the chip."""
+    lead: str | None = "".join(text for _, text in acknowledge(line, voice="natural", seed=typed.lower(), history=history))
+    held, offered = "", False
+    for raw in lines:
+        event = _event(raw)
+        kind = event.get("type")
+        if kind == "meta":
+            lead = None if _says_it_itself(event) else lead
+        elif kind == "answer" and lead is not None:
+            held += event.get("delta") or ""
+            if _may_open(held):
+                continue
+            raw, lead = json.dumps({**event, "delta": held if held.startswith(_EVERY) else lead + held}) + "\n", None
+        elif kind == "offer":
+            raw, offered = json.dumps({**event, "offer": _with_chip(event.get("offer"), chip)}) + "\n", True
+        elif kind == "done":
+            if lead is not None and held:
+                yield json.dumps({"type": "answer", "delta": lead + held}) + "\n"
+            yield from () if offered else (json.dumps({"type": "offer", "offer": _with_chip(None, chip)}) + "\n",)
+        yield raw

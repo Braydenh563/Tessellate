@@ -20,7 +20,7 @@ def test_a_name_saved_or_renamed_with_a_broken_bar_reads_and(session):
     assert session.get(Category, made.id).name == "Arts & crafts"
 
 
-def test_a_name_stored_before_is_mended_at_start_and_a_clash_merges(tmp_path):
+def test_a_name_stored_before_is_mended_at_start_and_a_clash_merges(app_state, tmp_path):
     db = DatabaseManager(tmp_path / "notes.db")
     with db.engine.begin() as connection:
         connection.exec_driver_sql(

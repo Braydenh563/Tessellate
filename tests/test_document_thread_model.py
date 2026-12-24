@@ -202,6 +202,8 @@ def thread_checks(tmp_path_factory) -> list[dict]:
         threads, "// DOC-THREADS-BEGIN", "// DOC-THREADS-END"
     )
     script = tmp_path_factory.mktemp("docthreads") / "run.js"
+    # The panel file wires the mask onto the strip outside the region (documents-comments.js, end of the file).
+    model += "\ndocCommentStrip.skipMask = docCommentSkipMask;\n"
     script.write_text(model + DRIVER, encoding="utf-8")
     out = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=60, check=False)
     assert out.returncode == 0, out.stderr
@@ -231,8 +233,7 @@ def test_reply_form_offers_attach_and_replies_draw_markdown() -> None:
     """L332: the board's Attach, on a document reply (the picker's pick written as markdown)."""
     text = JS.read_text(encoding="utf-8")
     form = text.split("function docCommentReplyForm(")[1].split("function docCommentRow")[0]
-    assert 'smallButton("ph:paperclip", "Attach a bookmark, note, document or board"' in form
-    assert "pickLibraryItemDialog(" in form and "docReplyAttachMarkdown(chosen)" in form
-    assert "function docReplyAttachMarkdown(" in text
+    assert 'smallButton("ph:paperclip", "Attach something you keep, or a web link"' in form
+    assert "pickLibraryItemDialog.markdown(await pickLibraryItemDialog.link(" in form
     replies = text.split("function docThreadReplies(")[1].split("function docCommentReplyForm")[0]
     assert "renderMarkdown(said, reply.text)" in replies

@@ -40,7 +40,8 @@ def test_rect_hits_measures_the_whole_box() -> None:
 
 def test_a_peek_that_meets_a_control_is_skipped_then_relaxed() -> None:
     assert re.search(r'perch\.legs === "peek" && nmb\.rectHits\(perch\.x, perch\.y, obstacles\)\) continue;', AV)
-    assert "!nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits)" in AV
+    #: `tucks` holds only spots clear of every control, so relaxing gives up the margin, never a button (2026-12-23).
+    assert "!nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || tucks.find(fits)" in AV
     assert "fallbacks.filter((f) => !nmb.rectHits(f.x, f.y, obstacles)), ...fallbacks" in AV
 
 

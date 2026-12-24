@@ -5,7 +5,7 @@
 //: The glyph is for any item (the type's, else the kind's); the preview says whether it took the item (L-documents-165).
 libraryCard.glyph = function (icon, item, meta) {
   const code = item.kind === "document" ? loadDocTypeTable.codeKind(item) : null;
-  setLabel(icon, code ? `ph:${code.icon}` : meta ? meta.icon : "•");
+  setLabel(icon, code ? `ph:${code.icon}` : item.icon || (meta ? meta.icon : "•"));
 };
 libraryCard.codePreview = function (preview, item) {
   if (item.kind !== "document" || !loadDocTypeTable.codeKind(item)) return false;
@@ -45,49 +45,6 @@ function libraryTitleAndPreview(title, preview, mayBeClipped = true) {
   const shownTitle = at === bare.length ? title : `${bare.slice(0, at).trim()}…`;
   return { title: shownTitle, preview: rest ? `…${rest}` : "" };
 }
-
-//: **A settings change, said in words.** The log records a preference edit
-//: as the server wrote it, `key=value` with the value in Python's own
-//: spelling (routes_settings.py `update_preferences`): `disabled_tools=[
-//: 'find_contradictions']`, `avatar_style={'variant': 14, ...}`. A reader
-//: of their own notebook's history should see "Tools switched off: find
-//: contradictions". Rows already in the log are read the same way, so
-//: this is done here rather than when the row is written. Anything that
-//: is not one `key=value` is returned as it came.
-const ACTIVITY_SETTING_NAMES = {
-  notifications_muted_except_reminders: "Mute notifications except reminders",
-  disabled_tools: "Tools switched off",
-  avatar_style: "Your look",
-  user_profile: "About me",
-  display_name: "Your name",
-};
-
-function activitySettingValue(raw) {
-  const value = raw.trim();
-  if (value === "True") return "on";
-  if (value === "False") return "off";
-  if (value === "None" || value === "" || value === "[]" || value === "{}") return "none";
-  if (value === "…") return "changed";
-  //: A dict is a whole group of choices (a look, a layout): which of them
-  //: moved is not in the record, so it says only that it changed.
-  if (value.startsWith("{")) return "changed";
-  if (value.startsWith("[")) {
-    const items = value.slice(1, -1).split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, ""));
-    return items.filter(Boolean).map((s) => s.replace(/_/g, " ")).join(", ") || "none";
-  }
-  return value.replace(/^['"]|['"]$/g, "");
-}
-
-function activityDetailText(detail) {
-  const text = String(detail || "").trim();
-  const match = /^([a-z][a-z0-9_]*)=([\s\S]*)$/.exec(text);
-  if (!match) return text;
-  const [, key, raw] = match;
-  const words = key.replace(/_/g, " ");
-  const name = ACTIVITY_SETTING_NAMES[key] || words.charAt(0).toUpperCase() + words.slice(1);
-  return `${name}: ${activitySettingValue(raw)}`;
-}
-
 //: **A kind whose label does not make a sentence** (libtl-0926, measured
 //: on every chip at zero): the Archived chip said "No archived yet.". One
 //: short sentence, as the recipe asks (DESIGN.md, empty state); how a thing
@@ -96,6 +53,32 @@ const LIBRARY_EMPTY_SAYS = {
   shelved: "Nothing archived yet.",
 };
 
+//: The foot's first fact: the category or what the file is, and the note a file is on, which opens it (L-general-3325).
+libraryCard.footDetail = function libraryFootDetail(item, isNoteKind) {
+  //: **"Uncategorised" is not a fact.** It was printed on the foot of every
+  //: note card that has no category, eleven identical copies on one seeded
+  //: screen, each as loud as a real category on the card beside it. An
+  //: unset property is left out, which is how Linear and Notion draw one; a
+  //: real category is drawn the way the note's own meta row draws it (a dot
+  //: in the category's colour, then its name in ink), so a note reads the
+  //: same in the Library as in the list.
+  const detail = document.createElement("span");
+  if (item.detail === "Uncategorised") {
+    detail.classList.add("library-card-detail-none");
+  } else {
+    setLabel(detail, item.detail);
+    if (isNoteKind && item.detail) {
+      detail.className = "library-card-category";
+      paintCategoryDot(detail, item.detail);
+    }
+  }
+  if (item.note_title && item.entry_id) {
+    detail.append(" · in ", thingKind.link("note", item.entry_id, item.note_title));
+  }
+  return detail;
+};
+
+//: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
 function libraryCard(item) {
   // An `<article>` rather than a `<button>`: the card carries its own ⋯ menu,
   // and a button inside a button is invalid markup that browsers resolve by
@@ -109,6 +92,11 @@ function libraryCard(item) {
   // Lets a caller (flashLibraryItem) find one specific card to scroll to and
   // highlight, the same way #entry-list li[data-id] already works for notes.
   card.dataset.id = item.id;
+  //: A card that is a note says which (`noteIdOf`).
+  const markNote = () => {
+    if (["note", "shelved", "archived", "draft"].includes(item.kind)) card.dataset.noteId = item.id;
+  };
+  markNote();
   const meta = LIBRARY_KINDS.find((k) => k.key === item.kind);
 
   // A thumbnail where there is one to show. A grid of picture files that shows
@@ -121,15 +109,13 @@ function libraryCard(item) {
   // Tick to select. Only for the kinds a bulk action can actually do something
   // to: an activity row is a record of the past and a tag is not a file, so
   // offering either a checkbox would be offering a Delete that does nothing.
-  if (item.kind !== "activity" && item.kind !== "tag" && item.kind !== "highlight") {
+  if (!["activity", "tag", "highlight", "contact"].includes(item.kind)) {
     const tick = document.createElement("input");
     tick.type = "checkbox";
     tick.className = "library-card-tick";
     tick.title = "Select";
     tick.checked = librarySelection.has(libraryKeyOf(item));
     tick.setAttribute("aria-label", `Select ${item.title}`);
-    tick.addEventListener("click", (event) => event.stopPropagation());
-    tick.addEventListener("change", () => toggleLibrarySelection(item, tick.checked));
     top.appendChild(tick);
   }
   const icon = document.createElement("span");
@@ -143,12 +129,10 @@ function libraryCard(item) {
   }
   const title = document.createElement("strong");
   title.className = "library-card-title";
-  // A note's title is its first line, so it carries the note's own markup too.
-  // Everything else has a real title and renders as plain text through the
-  // same call, which is harmless.
-  // Strip block markdown (like headings) from the title before inline rendering,
-  // so a note starting with `# Title` doesn't show the raw `# `.
-  let cleanTitle = item.title.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  // A note's title is its first line, markup and all, so block markdown comes off before inline
+  // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
+  const said = libraryCard.called(item);
+  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -159,7 +143,6 @@ function libraryCard(item) {
   // The 2-line clamp above cuts a long title off mid-word with no way to read
   // the rest short of opening the card, a native tooltip costs nothing.
   title.title = cleanTitle;
-  top.append(icon, title);
   if (item.pinned) {
     //: **The same flag means two different things here**, and this card is
     //: the one place both kinds land side by side. A pinned *chat* is kept at
@@ -171,38 +154,25 @@ function libraryCard(item) {
     setLabel(pin, isChat ? "ph:push-pin" : "ph:star");
     if (!isChat) pin.firstElementChild?.classList.add("star-fill");
     pin.title = isChat ? "Pinned" : "Favourite";
-    top.appendChild(pin);
+    pin.className = "library-card-pin";
+    //: Inside the title, before its words, so a card and a row both keep it beside the name they are about.
+    title.prepend(pin);
   }
+  top.append(icon, title);
   card.appendChild(top);
 
-  // A chat's title *is* its first question, so its preview would be the same
-  // sentence again one line down and one shade greyer, a card that looks like
-  // a bug rather than one with more metadata on it.
-  //
-  // **But "starts with the title" was the wrong test**, and it is what was
-  // behind "I can't see a lot of the response in the cards": a *note's* title
-  // is the first 60 characters of the note, so every note card matched and
-  // every note card lost its preview entirely, leaving 60 characters of a
-  // 420-character card. The question is not whether the preview begins with
-  // the title, it is whether it goes on to say anything more.
-  //: The repeat itself is now taken out by `libraryTitleAndPreview` above:
-  //: what reaches here is only what the preview says beyond the title. A
-  //: card whose words are all in its title gets two more lines of title
-  //: (`.library-card-whole`), so a one-sentence note is read to its end.
-  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== item.title);
+  //: `shownPreview` is only what the preview says beyond the title (`libraryTitleAndPreview`): "starts with the
+  //: title" was the wrong test, as a note's title is its first 60 characters, so every note card lost its preview.
+  //: A card whose words are all in its title gets two more lines of title, so a one-sentence note is read to its end.
+  card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== said);
+  //: In Rows a title with no preview takes the preview's column too.
+  card.classList.toggle("library-card-bare", !shownPreview);
   if (shownPreview) {
     const preview = document.createElement("p");
     preview.className = "library-card-preview";
-    // Inline markdown, the same renderer the note list uses (§22): a note
-    // written with **bold** and `code` in it was showing its asterisks and
-    // backticks here, which is the Library rendering the *source* of a note
-    // while every other surface renders the note. Inline only: block elements
-    // would turn a card into a document, which is what the clamp is for.
-    //: **An activity row's detail is a record, never markdown** (INBOX 426
-    //: z, image 90): `notifications_muted_except_reminders=False` went
-    //: through the inline renderer, which read `_muted_except_` as italics
-    //: and printed "notificationsmutedexcept_reminders". It is plain text,
-    //: and a settings change is said in words (`activityDetailText`).
+    // Inline markdown, as the note list draws it; blocks would turn a card into a document.
+    //: **An activity row's detail is a record, never markdown** (INBOX 426 z): the inline renderer read
+    //: `notifications_muted_except_reminders` as italics. A settings change is said in words (`activityDetailText`).
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
     } else if (!libraryCard.codePreview(preview, item)) {
@@ -214,30 +184,11 @@ function libraryCard(item) {
 
   const foot = document.createElement("div");
   foot.className = "library-card-meta";
-  //: **"Uncategorised" is not a fact.** It was printed on the foot of every
-  //: note card that has no category, eleven identical copies on one seeded
-  //: screen, each as loud as a real category on the card beside it. An
-  //: unset property is left out, which is how Linear and Notion draw one; a
-  //: real category is drawn the way the note's own meta row draws it (a dot
-  //: in the category's colour, then its name in ink), so a note reads the
-  //: same in the Library as in the list.
   const isNoteKind = item.kind === "note" || item.kind === "shelved" || item.kind === "archived";
-  const detail = document.createElement("span");
-  if (item.detail === "Uncategorised") {
-    detail.classList.add("library-card-detail-none");
-  } else {
-    setLabel(detail, item.detail);
-    if (isNoteKind && item.detail) {
-      detail.className = "library-card-category";
-      paintCategoryDot(detail, item.detail);
-    }
-  }
+  const detail = libraryCard.footDetail(item, isNoteKind);
   const when = document.createElement("span");
   when.className = "library-card-when";
-  //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
-  const shownAt = item.last_at || item.updated_at;
-  when.textContent = relativeTime(shownAt);
-  when.title = whenText(shownAt);
+  libraryCard.when(when, item);
   foot.append(detail, when);
   card.appendChild(foot);
 
@@ -247,32 +198,31 @@ function libraryCard(item) {
   //: reader lands on, and it says the kind and the category as the card did.
   //: The visible words first, then the kind and the category (SH4): the name
   //: has to contain what is on the card, or voice control cannot say it.
-  cardOpener(title, () => openLibraryItem(item), `${title.textContent}, ${kindWord.toLowerCase()}${item.detail ? `, ${item.detail}` : ""}`);
+  cardOpener(title, null, `${title.textContent}, ${kindWord.toLowerCase()}${item.detail ? `, ${item.detail}` : ""}`);
 
   const actions = withLibraryCopyActions(libraryActions(item), item.kind, item.title, item.id);
+  //: **A card holds no listeners and no menu** (L-general-673: 8 listeners and a prebuilt `.action-menu` a card). Its
+  //: ⋯ is the stub opener (`kebabMenu(null)`), filled in place on the first press (`kebabMenu.fill`) (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
+  const label = `Actions for ${item.title}`;
   if (actions.length) {
-    //: The rows are built on the first open, in the capture phase so before `objKebabRows` counts them (audit 1029
-    //: X15: 43 of a card's 55 nodes). `rowMenu` keeps the items for a right-click and F2.
-    const label = `Actions for ${item.title}`;
-    const menu = kebabMenu([], label);
-    menu.rowMenu = { items: actions, ariaLabel: label };
-    menu.addEventListener("click", () => kebabMenu.rows(menu.lastChild, actions), { capture: true, once: true });
-    menu.classList.add("library-card-menu");
-  // The menu is inside the card and the card is a click target, so every click
-  // in the menu would also open the thing. Stopped here rather than on each
-  // item: the opener, the popup's padding and its backdrop are all inside this
-  // element, and only one of the three is a button.
-    menu.addEventListener("click", (event) => event.stopPropagation());
-    card.appendChild(menu);
+    const stub = kebabMenu(null, label);
+    stub.rowMenu = { items: actions, ariaLabel: label };
+    stub.classList.add("library-card-menu");
+    card.appendChild(stub);
   }
-
-  //: A press on the title's overlay bubbles here, as one on the thumbnail
-  //: or a preview link does; the tick and the ⋯ stop theirs.
-  card.addEventListener("click", () => openLibraryItem(item));
+  libraryCard.records.set(card, { item, actions, label });
   card.dataset.stopKey = libraryKeyOf(item);
   setLibraryCardStop(card, false);
   return card;
 }
+//: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
+libraryCard.when = (when, item) => {
+  const shownAt = item.last_at || item.updated_at;
+  when.textContent = item.clock || relativeTime(shownAt);
+  when.title = whenText(shownAt);
+};
+//: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
+libraryCard.called = (item) => (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;
 //: A card's picture, split from `libraryCard`.
 libraryCard.thumb = (card, item) => {
   if (item.kind === "image") {
@@ -281,12 +231,13 @@ libraryCard.thumb = (card, item) => {
     thumb.src = mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
     thumb.alt = "";
     thumb.loading = "lazy";
-    thumb.addEventListener("error", () => thumb.remove());
+    //: A sealed picture gets the "Locked picture" tile in its place, not a card with nothing (media.js).
+    thumb.addEventListener("error", async () => (await keptAsLockedPicture(thumb)) || thumb.remove());
     card.appendChild(thumb);
   } else if (item.kind === "file" && (item.mime || "").startsWith("image/")) {
     const thumb = document.createElement("img");
     thumb.className = "library-card-thumb";
-    thumb.src = mediaSrc(`/files/${item.id}`);
+    thumb.src = mediaSrc(libraryActions.door(item).get);
     thumb.alt = "";
     thumb.loading = "lazy";
     // A file whose bytes have gone leaves a broken-image glyph, which reads as
@@ -297,17 +248,8 @@ libraryCard.thumb = (card, item) => {
     (item.kind === "note" || item.kind === "shelved" || item.kind === "archived") &&
     (item.thumb_attachment_id || (item.thumb_url && !isRemoteImage(item.thumb_url)))
   ) {
-    // A sketch is a note whose actual content is a file attachment, not
-    // text: without this a sketch card in the Library was a bare title
-    // with nothing under it, indistinguishable from any empty note.
-    //
-    // `thumb_url` is the other half of the same fix: a pasted or dropped
-    // image lives as inline markdown in the note's own content, never as an
-    // Attachment, so it needed its own source, a sketch's card showed its
-    // drawing and a pasted-image note's card showed nothing at all, which
-    // is the inconsistency this closes. Already an absolute URL
-    // (`/media/...` or `https://...`, whatever the note itself renders it
-    // as), so it goes to mediaSrc() as-is rather than through `/files/{id}`.
+    // A sketch's content is a file attachment (`thumb_attachment_id`); a pasted picture is inline markdown in the
+    // note, never an Attachment, so it has `thumb_url`, already an address the note renders, used as it is.
     const thumb = document.createElement("img");
     thumb.className = "library-card-thumb";
     thumb.src = item.thumb_attachment_id
@@ -320,16 +262,9 @@ libraryCard.thumb = (card, item) => {
   }
 };
 
-//: **One Tab stop for the whole grid** (libtl-0926). Every card was three
-//: stops (itself, its tick, its ⋯), and the grid keeps growing as it
-//: scrolls, so Tab from the search went through 400 presses without leaving
-//: the grid on a thousand-note notebook: the pages, the bin's bar and
-//: everything after the grid could not be reached from the keyboard. Now one
-//: card is the grid's stop, with its own tick and ⋯ after it, the arrow keys
-//: move between cards (navigation.js, `ARROW_NAV_LISTS`), and whichever card
-//: takes the focus, by key or by click, becomes the stop. The same pattern
-//: as the Notes list and the Timeline's rows.
-//: The card itself is not a stop (INBOX 433): its title is (`cardOpener`).
+//: **One Tab stop for the whole grid** (libtl-0926), as in the Notes list: with three stops a card, Tab from the search
+//: took 400 presses to leave a thousand-note grid. The arrow keys move between cards (navigation.js,
+//: `ARROW_NAV_LISTS`), and whichever takes the focus becomes the stop: its title (`cardOpener`), then its tick and ⋯.
 const LIBRARY_CARD_STOPS = ".card-open, .library-card-tick, .library-card-menu > button";
 function setLibraryCardStop(card, on) {
   for (const control of card.querySelectorAll(LIBRARY_CARD_STOPS)) control.tabIndex = on ? 0 : -1;
@@ -346,16 +281,47 @@ document.addEventListener("documents-undone", () => {
   if ($("library-grid")?.offsetParent) loadLibrary();
 });
 //: `onSurface`: a bare `$` here built the whole Library page (589 elements) at the load of a Documents open.
-onSurface("library", () => $("library-grid").addEventListener("focusin", (event) => {
-  const card = event.target.closest?.(".library-card");
-  if (!card || card.querySelector(".card-open")?.tabIndex === 0) return;
-  const grid = event.currentTarget;
-  for (const open of grid.querySelectorAll(".library-card .card-open[tabindex='0']")) {
-    setLibraryCardStop(open.closest(".library-card"), false);
-  }
-  setLibraryCardStop(card, true);
-  grid.dataset.stopKey = card.dataset.stopKey || "";
-}));
+//: **One set of listeners for every card** (L-general-673; the focus stop, the press, the tick, the title's keys and the
+//: ⋯). A press on the tick or the ⋯ is that control's own and never opens the card, as the listeners it replaces stopped it.
+libraryCard.records = new WeakMap();
+onSurface("library", () => {
+  const grid = $("library-grid");
+  grid.addEventListener("click", (event) => {
+    const card = event.target.closest?.(".library-card");
+    const rec = card && libraryCard.records.get(card);
+    if (!rec) return;
+    const menu = event.target.closest(".library-card-menu");
+    if (menu || event.target.closest(".library-card-tick")) {
+      event.stopPropagation();
+      //: Built once: an open menu leaves its wrap for the page (`wireEscapedActionMenu`), so the wrap is no test of it.
+      if (menu && !rec.built) {
+        rec.built = true;
+        kebabMenu.fill(menu, rec.actions, rec.label).press();
+      }
+      return;
+    }
+    openLibraryItem(rec.item);
+  });
+  grid.addEventListener("change", (event) => {
+    const rec = libraryCard.records.get(event.target.closest?.(".library-card"));
+    if (rec && event.target.classList.contains("library-card-tick")) toggleLibrarySelection(rec.item, event.target.checked);
+  });
+  grid.addEventListener("keydown", (event) => {
+    const rec = libraryCard.records.get(event.target.closest?.(".library-card"));
+    if (!rec || !event.target.classList.contains("card-open") || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    openLibraryItem(rec.item);
+  });
+  grid.addEventListener("focusin", (event) => {
+    const card = event.target.closest?.(".library-card");
+    if (!card || card.querySelector(".card-open")?.tabIndex === 0) return;
+    for (const open of grid.querySelectorAll(".library-card .card-open[tabindex='0']")) {
+      setLibraryCardStop(open.closest(".library-card"), false);
+    }
+    setLibraryCardStop(card, true);
+    grid.dataset.stopKey = card.dataset.stopKey || "";
+  });
+});
 
 // Each kind opens where it is actually worked on. The Library finds things; it
 // is not a fifth editor.
@@ -364,36 +330,12 @@ function openLibraryItem(item) {
     //: A quiz or deck opens in Chat, taken again from its notes (decision 82).
     switchTab("chat");
     sendChatMessage(item.retake || `Quiz me on ${item.title}`);
-  } else if (libraryIsDoc(item.kind)) {
-    openDocumentFromNote(item.id); // the Documents page, on this document
-  } else if (item.kind === "chat") {
-    switchTab("chat");
-    openConversation(item.id, item.turn);
-  } else if (item.kind === "image") {
-    //: A picture on a note opens the note it was attached to; an upload opens in the Images sub-tab.
-    if (item.entry_id) flashEntry(item.entry_id);
-    else window.open(mediaSrc(item.thumb_url), "_blank", "noopener");
-  } else if (item.kind === "recording") {
-    ensureModule("meetings").then(() => openRecordings(item.id));
   } else if (item.kind === "link") {
     if (item.url) window.open(item.url, "_blank", "noopener");
-  } else if (item.kind === "file") {
-    // The note, not the raw file: a download is one click further and the note
-    // is the thing that says why the file was kept.
-    flashEntry(item.entry_id);
-  } else if (item.kind === "board" || item.kind === "map") {
-    //: The board, not the entry behind it. Opening the note would show the
-    //: row a board happens to be stored in, which is an empty note, and is
-    //: the same class of mistake as drawing it with a pencil icon.
-    if (typeof openWhiteboardBoard === "function") openWhiteboardBoard(item.id);
-    else flashEntry(item.id);
-  } else if (item.kind === "note" || item.kind === "draft") {
-    // Drafts open exactly like notes. flashEntry already knows how, it turns
-    // the Drafts filter on when its target is one, because drafts are excluded
-    // from every other view. What was missing was this branch: the "draft"
-    // kind arrived with the Library's new Drafts chip and nothing routed it,
-    // so selecting a draft and pressing Open did nothing at all.
-    flashEntry(item.id);
+  } else if (thingKind(item.kind)) {
+    //: As every other list opens it (things.js): a file and a picture their own page, the note that holds one behind its
+    //: name on the card (L-general-3325); a chat at the turn that was searched for (L-library-78).
+    openThing(libraryIsDoc(item.kind) ? "document" : item.kind, item.id, item);
   } else if (item.kind === "tag") {
     // A tag's job is finding the notes that carry it, so opening one does
     // exactly that rather than opening a tag editor nobody asked for.
@@ -411,33 +353,27 @@ function openLibraryItem(item) {
     // The note the entry in the log is about, when it still exists.
     flashEntry(item.entry_id);
   } else if (item.kind === "activity") {
-    // No related note to jump to (a preference change, a tag merge, a
-    // password change): the click's only useful job left is showing the
-    // whole record. `item.preview` is what the card already shows, clipped
-    // to ACTIVITY_DETAIL_CHARS server-side; re-fetching by id gets the
-    // record's real, un-clipped `detail` for anything long enough to have
-    // lost the end of it.
-    apiJson(`/audit?id=${item.id}&limit=1`)
-      .then((rows) => showDetailDialog(item.title, rows[0]?.detail || item.preview || "(no detail recorded)"))
-      .catch(() => showDetailDialog(item.title, item.preview || "(no detail recorded)"));
+    // Nowhere to go: the whole record, re-fetched because `preview` is clipped.
+    const record = () =>
+      apiJson(`/audit?id=${item.id}&limit=1`)
+        .then((rows) => showDetailDialog(item.title, rows[0]?.detail || item.preview || "(no detail recorded)"))
+        .catch(() => showDetailDialog(item.title, item.preview || "(no detail recorded)"));
+    //: What it is about opens first (L-ui-modernisation-3254).
+    if (item.thing === "preferences") openSettingsModal();
+    else if (item.thing_id != null && ["document", "reminder", "bookmark", "goal", "contact", "recording", "conversation", "space"].includes(item.thing)) {
+      openThing(item.thing, item.thing_id).then((opened) => opened === false && record());
+    } else record();
   } else if (item.kind === "archived") {
     // Restore and permanent delete are both on this card's own ⋯ menu, and
     // reading the note in full is the one thing a card cannot do, so that is
     // all this opens. It used to send the user to #bin-panel, which is the
     // only reason that panel outlived the Library's Bin chip. A binned
-    // document or reminder has nothing to read that its card does not show,
+    // thing of any other kind has nothing to read that its card does not show,
     // so opening one offers to bring it back (WORLD_CLASS_PLAN 5 item 10).
-    if (item.subtype === "document" || item.subtype === "reminder" || item.subtype === "reading") {
-      const bin = binRoutes(item);
+    if (item.subtype !== "note") {
       confirmDialog(`“${item.title}” is in the bin. Restore it?`, { confirmLabel: "Restore" }).then(async (yes) => {
         if (!yes) return;
-        const back = await apiJson(bin.restore, { method: "POST" }).catch((e) => toast(e.message, true));
-        if (back && item.subtype !== "reading") {
-          pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
-        }
-        loadLibrary();
-        bin.reload();
-        if (item.subtype === "document") openDocumentFromNote(item.id);
+        if ((await bringBack([item])) && item.subtype === "document") openDocumentFromNote(item.id);
       });
     } else {
       openBinnedNote(item.id);
@@ -462,7 +398,7 @@ async function openBinnedNote(entryId) {
   const overlay = $("binned-overlay");
   const body = $("binned-body");
   body.replaceChildren();
-  $("binned-meta").textContent = "Loading…";
+  setLabel($("binned-meta"), "ph:spin Loading the note…");
   overlay.classList.remove("hidden");
   $("binned-close").focus();
   let entry;
@@ -479,7 +415,7 @@ async function openBinnedNote(entryId) {
   const binned = entry.deleted_at ? relativeTime(entry.deleted_at) : "recently";
   $("binned-meta").textContent =
     `Deleted ${binned} · written ${relativeTime(entry.created_at)} · ` +
-    `kept for ${nounCount(days, "day")} from deletion, then cleared automatically.`;
+    `kept for ${nounCount(days, "day")} from deletion, then cleared automatically. Read-only until restored.`;
   // The note's own markdown, as the notebook renders it everywhere else. A
   // binned note is still a note, and showing it as flat text here would make
   // it look like a different, lesser thing than the one you deleted.
@@ -508,7 +444,7 @@ onSurface("library", () => {
     }
     closeBinnedReader();
     loadLibrary();
-    loadEntries();
+    refreshEntries([id]);
   });
 });
 onSurface("library", () => {
@@ -540,6 +476,7 @@ onSurface("library", () => {
 // actually lives (routes_library.py's _archive(), kind "archived").
 async function flashLibraryItem(kind, id) {
   switchTab("library"); // already kicks off its own loadLibrary() in the background
+  flashLibraryItem.all();
   libraryKind = kind;
   const showBinned = $("library-show-binned");
   if (kind === "archived" && showBinned) showBinned.checked = true;
@@ -572,6 +509,13 @@ async function flashLibraryItem(kind, id) {
   flashLibraryItem.timer = setTimeout(() => card.classList.remove("flash"), 2700);
 }
 
+//: The All sub-tab, where the kinds are: the Library opens on the one it was left on, and the bin's
+//: address over Images or Documents showed that sub-tab's live things (L-general-4659).
+flashLibraryItem.all = () => {
+  const all = $("library-subtab-all");
+  if (all?.getAttribute("aria-selected") !== "true") all?.click();
+};
+
 // "+ New Skill" on the Library's AI Skills page. Reported as doing nothing,
 // and it did nothing: the button was in the markup and no handler was ever
 // attached to it. The skill editor lives in Settings, Skills, so this opens
@@ -579,8 +523,7 @@ async function flashLibraryItem(kind, id) {
 // have to be kept in step with the first.
 onSurface("library", () => $("skills-add-new")?.addEventListener("click", async () => {
   await openSettingsModal("skills");
-  await skillEditor("stop");           // clears the form and resets the button label
-  $("skill-name")?.focus();
+  document.querySelector('[data-opens="skill-name"]')?.click();
 }));
 
 // The Library (§4, §36F). Filter and sort are first-class here rather than an
@@ -593,7 +536,7 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
   //: The kinds the box's own text cannot read are asked of the server too (L-general-178).
-  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link"])];
+  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link", "contact"])];
   if (!query) {
     if (libraryServerQuery) libraryItems = libraryBaseItems;
     libraryServerQuery = "";
@@ -601,6 +544,7 @@ async function refreshLibraryServerSearch() {
   }
   if (query === libraryServerQuery) return;
   const body = await apiJson(`/library?q=${encodeURIComponent(query)}`).catch(() => null);
+  refreshLibraryServerSearch.failed = body ? "" : query;
   // A later keystroke has already moved on; its own call will land.
   if (!body || ($("library-search")?.value || "").trim() !== query) return;
   const matches = (body.items || [])
@@ -641,7 +585,6 @@ async function runLibrarySearch() {
 }
 onSurface("library", () => {
   $("library-semantic-toggle").addEventListener("change", () => {
-    syncLibraryFilterButton();
     runLibrarySearch();
   });
 });
@@ -674,18 +617,10 @@ onSurface("library", () => {
     renderLibrary();
   });
 });
-//: The Filter menu's button says when a filter is on (Phase 8): a menu that
-//: hides "Include bin" must not also hide that the bin is being shown.
-function syncLibraryFilterButton() {
-  const on = Boolean($("library-semantic-toggle")?.checked || $("library-show-binned")?.checked);
-  const summary = document.querySelector("#library-filter-menu > summary");
-  summary?.classList.toggle("is-on", on);
-  summary?.setAttribute("aria-pressed", String(on));
-}
 onSurface("library", () => {
   $("library-show-binned").addEventListener("change", () => {
     libraryCurrentPage = 1;
-    syncLibraryFilterButton();
+    renderLibraryFilters();
     renderLibrary();
   });
 });
@@ -708,7 +643,7 @@ onSurface("library", () => {
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
     const ok = await confirmDialog(
-      `Permanently delete ${nounCount(count, "note")} in the bin?\n\n` +
+      `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
         "This cannot be undone."
     );
     if (!ok) return;

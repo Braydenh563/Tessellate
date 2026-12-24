@@ -6,6 +6,7 @@ measurements are in `scratchpad/ui-sweeps/ui1017-*.js`.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 
@@ -16,19 +17,18 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
 
 
-def test_b01_first_steps_stay_reachable_in_a_menu_and_the_bell():
-    """A setup popup was closed by accident with no way back. The dashboard dock
-    has a Get started menu and the bell's first row is the same checklist."""
+def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
+    """A setup popup was closed by accident with no way back. Customise brings the
+    card back and the bell's first row is the same checklist. Intent moved
+    2026-12-22: the dock's own menu, a second list of the steps the card under it
+    already showed, is gone; the ways back are not."""
     first = frontend_text("first-run.js")
     assert "function getStartedSteps(" in first
-    assert "function getStartedItems(" in first
     assert "function firstStepsBellRow(" in first
-    assert "async function renderGetStarted(" in first
-    steps = first[first.index("async function renderFirstSteps(") :]
-    assert steps.index("renderGetStarted();") < steps.index("firstStepsState()"), "drawn whether or not the card is"
-    assert "renderFirstSteps(host, skip)" in frontend_text("dashboard.js")
-    assert 'id="dash-start"' in INDEX
-    assert INDEX.index('id="dash-start"') < INDEX.index('id="dash-customise"')
+    dash = frontend_text("dashboard.js")
+    items = dash[dash.index("function dashCustomiseItems(") :].split("\n}\n")[0]
+    assert "Show first steps" in items and "getStartedShow()" in items
+    assert 'id="dash-start"' not in INDEX and "renderGetStarted" not in first + dash
     notif = frontend_text("notifications.js")
     assert "firstStepsBellRow" in notif
 
@@ -114,6 +114,9 @@ def test_the_ocr_workspace_base_rules_load_with_the_library_bundle():
     styles of the workspace's 139 elements were identical at 1440, 1024 and
     390 (`scratchpad/ui-sweeps/computeddump.js`)."""
     boot = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert "\n.ocr-head-right {" in lazy and "\n.ocr-head-right {" not in boot
-    assert "\n.ocr-head-top {" in boot, "shares an element with .dialog-head: moving it flipped the gap"
+    # The rebuilt workspace (OCR brief, 2026-12-22) has one sheet of its own,
+    # loaded with its scripts: no `.ocr-head` rule is left in either.
+    lazy = (ROOT / "frontend" / "css" / "ocr-lazy.css").read_text(encoding="utf-8")
+    library = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "\n.ocr-head-right" in lazy
+    assert not re.search(r"\n\.ocr-(?:head|panes|page|rail|text|region)\b(?!-popover)", boot + library)

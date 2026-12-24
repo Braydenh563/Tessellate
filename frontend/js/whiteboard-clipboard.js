@@ -55,6 +55,73 @@
     return /"type"\s*:\s*"link-/.test(sketch.data || "");
   }
 
+  //: A connector's parsed data; null when damaged (it is still a connector).
+  function wbLinkData(sketch) {
+    try {
+      return JSON.parse(sketch.data);
+    } catch {
+      return null;
+    }
+  }
+
+  //: A diagram's own title (L-whiteboard-139): `accTitle:`, front matter, or the `title` line of a
+  //: kind that has one. A flowchart, state, class or sequence diagram has no such line: there
+  //: `title --> b` is a node.
+  function wbMermaidTitle(source) {
+    let lines = String(source || "").split("\n").map((l) => l.trim());
+    let front = "";
+    if (lines[0] === "---") {
+      const end = lines.indexOf("---", 1);
+      if (end > 0) {
+        front = (lines.slice(1, end).map((l) => /^title:\s*(.+)$/.exec(l)).find(Boolean) || [])[1] || "";
+        lines = lines.slice(end + 1);
+      }
+    }
+    lines = lines.filter((l) => l && !l.startsWith("%%"));
+    const acc = lines.map((l) => /^accTitle\s*:\s*(.+)$/.exec(l)).find(Boolean);
+    const named = wbMermaidKind(lines.join("\n")) ? null
+      : lines.map((l) => /^title\s+(.+)$/.exec(l)).find(Boolean) || /^\w+\s+title\s+(.+)$/.exec(lines[0] || "");
+    return ((acc && acc[1]) || front || (named && named[1]) || "").replace(/^["']|["']$/g, "").trim().slice(0, 60);
+  }
+
+  //: One end of a connector in words (L-whiteboard-139): the joined thing's own text, or its
+  //: kind when it has none. "" for a free end, or one whose item is gone.
+  function wbLinkEndWords(kind, id) {
+    const item = id == null ? null : wbLinkItem(kind || "node", id);
+    if (!item) return "";
+    if (kind === "sketch" && wbIsLinkSketch(item)) return "Connector";
+    const said = wbItemSpokenName(kind || "node", item);
+    const at = said.indexOf(": ");
+    return (at < 0 ? said : said.slice(at + 2)).slice(0, 40);
+  }
+
+  wbLinkData.spokenName = wbLinkSpokenName;
+  function wbLinkSpokenName(data) {
+    if (!data) return "Connector";
+    const label = String(data.label || "").slice(0, 60);
+    const from = wbLinkEndWords(data.sourceKind, data.sourceId);
+    const to = wbLinkEndWords(data.targetKind, data.targetId);
+    return `Connector${from ? ` from ${from}` : ""}${to ? ` to ${to}` : ""}${label ? `: ${label}` : ""}`;
+  }
+
+  //: A card that points at something is named for what it points at: a file's was read out as "Topic: shot-list.csv".
+  function wbCardWord(item, isTopic) {
+    const points = { note: "Linked note", document: "Document", file: "File", link: "Link" }[item.kind];
+    return points || (isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box");
+  }
+
+  //: A picture in words: the words the `<img>` itself carries (`wbBuildObjectImage`).
+  function wbPictureWords(data) {
+    const alt = String(data?.alt || data?.name || data?.title || "").trim().slice(0, 60);
+    return alt ? `Picture: ${alt}` : "Picture";
+  }
+
+  function wbDiagramWords(source) {
+    const title = wbMermaidTitle(source);
+    const what = `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " ");
+    return title ? `${what}: ${title}` : what;
+  }
+
   //: The links that go with a copy: every link between two copied things (the
   //: owner, 2026-10-26: copying several things lost the links between them),
   //: and a selected link with one free end whose attached end is copied. A
@@ -165,7 +232,12 @@
   //: default ink is remapped only while a shape renders (`wbDefaultInk`), so a board open
   //: across a switch kept white ink on white (1.00:1). Heard as `appearance-changed`, which settings.js
   //: fires after a theme or preset change (an observer here was one more wake source at rest).
-  document.addEventListener("appearance-changed", () => {
+  document.addEventListener("appearance-changed", ({ detail }) => {
+    //: Another face: a shape's words are wrapped and fitted by the widths they had in the last one (whiteboard-sketch-text.js).
+    if (detail === "face") {
+      wbBoardBgCache.faces = (wbBoardBgCache.faces || 0) + 1;
+      for (const label of wbInstances.container()?.querySelectorAll(".sketch-label") || []) label.__wbKey = label.__wbFit = null;
+    }
     if (window.currentBoardId != null && wbInstances.container()) wbScheduleRender();
   });
 
@@ -305,8 +377,67 @@
 
   function wbStableDragContainer(itemSelector) {
     return function () {
-      return this.closest(itemSelector)?.parentNode || this.parentNode;
+      return this.closest(itemSelector)?.parentNode || this.closest(".wb-handle-frame")?.parentNode || this.parentNode;
     };
+  }
+
+  //: **The selected item's grips draw on their own top layer** (L-whiteboard-121).
+  //: A grip lives inside its item, and an item is a stacking context (its
+  //: `transform`), so an item later in the layer covered the grips of an
+  //: earlier selected one: measured on a 200 by 150 box overlapped by a later
+  //: one, 5 of the 8 sizes and none of the turn grip were the topmost thing at
+  //: their centre. While one card or text box is selected alone, its built
+  //: grips move into `.wb-handle-frame`, the last child of the layer, which
+  //: mirrors the item's box (transform, size, the cull classes). No observer:
+  //: `wbArmHandles.mirror` runs from the places that change the box
+  //: (`wbItemTransform`, the height fits, the cull classes, the crop frame,
+  //: the selection pass).
+  //: Handles keep their datum, so their drags run unchanged; they find the item
+  //: by id, or through `wbArmHandles.owner`.
+  const WB_FRAME_MIRROR = ["wb-tiny", "wb-thin-grips"];
+  wbArmHandles.owner = function owner(node, selector) {
+    return node.closest(selector) || node.closest(".wb-handle-frame")?.__owner || null;
+  }
+  wbArmHandles.frame = function frame(solo) {
+    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, mirror: null });
+    const handlesOf = (el) => [...el.children].filter((c) => c.classList.contains("wb-resize-handle") || c.classList.contains("wb-rotate-handle"));
+    if (state.frame && (solo !== state.owner || !state.owner?.isConnected)) {
+      const home = state.owner?.isConnected ? state.owner : null;
+      for (const handle of [...state.frame.children]) home ? home.append(handle) : handle.remove();
+      state.frame.remove();
+      state.frame = state.owner = state.mirror = null;
+    }
+    if (solo && state.frame) state.mirror();
+    if (!solo || state.frame || !solo.isConnected || !(solo.classList.contains("wb-object") || solo.classList.contains("node-card"))) return;
+    wbEnsureHandles(solo);
+    const handles = handlesOf(solo);
+    if (!handles.length) return;
+    const frame = document.createElement("div");
+    frame.className = "wb-handle-frame";
+    frame.__owner = solo;
+    //: One above the highest stack rank among the layer's items (they are ranked 1..n, `wbStackRanks`).
+    let top = 0;
+    for (const sibling of solo.parentNode.children) top = Math.max(top, Number(sibling.style.zIndex) || 0);
+    frame.style.zIndex = String(top + 1);
+    const mirror = () => {
+      frame.style.transform = solo.style.transform;
+      frame.style.width = solo.style.width;
+      frame.style.height = solo.style.height;
+      for (const name of WB_FRAME_MIRROR) frame.classList.toggle(name, solo.classList.contains(name));
+      frame.classList.toggle("wb-cropping", Boolean(solo.querySelector(":scope > .wb-crop-frame")));
+      frame.classList.toggle("wb-in-group", solo.classList.contains("wb-in-group"));
+    };
+    mirror();
+    for (const handle of handles) frame.append(handle);
+    solo.parentNode.append(frame);
+    Object.assign(state, { frame, owner: solo, mirror });
+  }
+  //: Cheap no-op unless a frame is up. `item` (a node or its data) limits it to the selected one.
+  wbArmHandles.mirror = function mirror(item) {
+    const state = wbArmHandles.frame.state;
+    if (!state?.frame) return;
+    if (item && item !== state.owner && item !== state.owner.__data__) return;
+    state.mirror();
   }
 
   function wbPlaceBox(start, x, y) {
@@ -420,11 +551,11 @@
       toast(err.message || voiceLine("failed", "delete that board"), true);
       return false;
     }
-    const action = pushUndo(`Deleted "${title}"`, () => wbBinBoard(id, false), () => wbBinBoard(id, true));
-    toastAction(`Moved "${title}" to the bin.`, "Undo", async () => {
+    const action = pushUndo(`Deleted “${title}”`, () => wbBinBoard(id, false), () => wbBinBoard(id, true));
+    toastAction(`Moved “${title}” to the bin.`, "Undo", async () => {
       await wbBinBoard(id, false);
       settleUndoFromToast(action);
-    });
+    }, { also: GO_TO_BIN });
     return true;
   }
 
@@ -436,7 +567,7 @@
     }
     const ok = await confirmDialog(
       `Clear this board? ${nounCount(total, "item")} will be removed. ` +
-      "One Ctrl+Z puts them all back."
+      `One ${keysOr("undo", "Undo")} puts them all back.`
     );
     if (!ok) return;
     //: One Undo step (INBOX 537), read off the board before and after; and an
@@ -629,8 +760,6 @@
   }
 
   function wbStampMenuRoles(menu) {
-    //: The View menu's two column wrappers hold the groups; a wrapper is `none`, not a generic child of a menu.
-    for (const column of menu.querySelectorAll(":scope > .wb-menu-col")) column.setAttribute("role", "none");
     for (const section of menu.querySelectorAll(".wb-menu-section")) {
       section.setAttribute("role", "group");
     }
@@ -641,7 +770,7 @@
     //: group label, a file input. `role="none"` is what makes the container a
     //: valid menu, and it is the honest answer for each of them: none of them
     //: is a command.
-    for (const row of menu.querySelectorAll(".wb-menu-col, .wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
+    for (const row of menu.querySelectorAll(".wb-menu-row, .wb-panel-group-label, input[type=\"file\"]")) {
       if (!row.hasAttribute("role")) row.setAttribute("role", "none");
     }
     //: A switch row's box is the row's control, so the arrows walk it like a
@@ -653,5 +782,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbPictureWords, wbDiagramWords, wbCardWord, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

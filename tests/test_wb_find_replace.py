@@ -5,7 +5,7 @@ nothing could be replaced. Find now reads labels; Replace all rewrites text
 boxes, shape labels and connector labels in one undo step (a card is a note,
 edited in the note). The browser half is `scratchpad/ui-sweeps/wbreplace.js`."""
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import shutil
 import subprocess
@@ -27,7 +27,7 @@ def _replace(text, find, to):
     if not node:
         pytest.skip("node is not installed")
     #: `wbReplaceText` builds its pattern with `wbSearchPattern`, so both are cut out.
-    script = _function("wbSearchPattern") + _function("wbReplaceText") + f"console.log(JSON.stringify(wbReplaceText({json.dumps(text)}, {json.dumps(find)}, {json.dumps(to)})));"
+    script = shared_js() + _function("wbSearchPattern") + _function("wbReplaceText") + f"console.log(JSON.stringify(wbReplaceText({json.dumps(text)}, {json.dumps(find)}, {json.dumps(to)})));"
     return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
@@ -61,7 +61,7 @@ def test_replace_all_rewrites_data_values_that_find_matches():
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = (
+    script = shared_js() + (
         _function("wbSearchPattern") + _function("wbReplaceText") + _function("wbReplaceInProps")
         + 'console.log(JSON.stringify(wbReplaceInProps({Owner: "Ship team", n: 3}, "ship", "send")));'
     )
@@ -77,7 +77,7 @@ def test_the_find_bar_sits_above_the_format_panel():
     import re
 
     # The Format panel's rules moved to the board's lazy sheet (INBOX 1510a).
-    css = "".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("07-whiteboard-misc.css", "library-lazy.css"))
+    css = "".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("07-whiteboard-misc.css", "board-lazy.css", "library-lazy.css"))
 
     # A level is a number or `calc(var(--layer-raised) +/- n)` (L-ui-modernisation-263).
     raised = int(re.search(r"--layer-raised:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))

@@ -18,8 +18,8 @@ INDEX = index_html_text()
 
 
 def _settings_nav() -> dict[str, str]:
-    nav = INDEX[INDEX.index('data-section="models" class="active"') - 200 :]
-    nav = nav[: nav.index('data-section="about"') + 200]
+    nav = INDEX[INDEX.index('id="settings-nav" ') :]
+    nav = nav[: nav.index("</nav>")]
     return {
         section: html.unescape(label).strip()
         for section, label in re.findall(r'<button[^>]*? data-section="([a-z]+)"[^>]*>([^<]+)</button>', nav)
@@ -96,6 +96,6 @@ def test_the_create_dialog_shows_browser_reserved_chords_only_in_the_desktop_win
     library = frontend_text("library.js")
     picker = library[library.index("function openLibraryCreatePicker(") :]
     picker = picker[: picker.index("\n}\n")]
-    keys = next(line for line in picker.splitlines() if line.strip().startswith("keys:"))
+    keys = next(line for line in picker.splitlines() if line.strip().startswith("keys:") and "=>" not in line)
     assert "window.pywebview" in keys
 

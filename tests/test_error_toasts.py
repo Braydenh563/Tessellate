@@ -36,9 +36,6 @@ JS = ROOT / "frontend" / "js"
 #: Calls whose message is an expected situation: each must be an "info" toast.
 #: Keyed by file, then the first argument's source text (whitespace folded).
 EXPECTED = {
-    'improve-panel.js': [
-        '"Write something first, then improve it."',
-    ],
     'ai-tools.js': [
     ],
     'app.js': [
@@ -60,11 +57,9 @@ EXPECTED = {
         '"Name the new category first."',
         '"Tick the notes to move first."',
     ],
-    'chat-turn.js': [
-        # Moved with `askSkillInputs` from skills.js (the boot gzip cap); the same toast.
-        '`“${skill.name}” needs ${item.label || item.name}.`',
-    ],
     'chat-turn-after.js': [
+        # `askSkillInputs` moved here from chat-turn.js (its line cap, L-chat-831); the same toast.
+        '`“${skill.name}” needs ${item.label || item.name}.`',
         '"The model returned nothing that time. Try again."',
     ],
     'web-panel.js': [
@@ -78,7 +73,7 @@ EXPECTED = {
         'result.error',
     ],
     'documents-code-emmet.js': [
-        '`Emmet cannot read "${abbr}" as an abbreviation.`',
+        '`Emmet cannot read “${abbr}” as an abbreviation.`',
     ],
     'documents-code.js': [
         '"That fix no longer applies: the text has changed since it was offered."',
@@ -100,7 +95,7 @@ EXPECTED = {
         '"Drop a note from the Library onto the board. That was not a note."',
     ],
     'documents-embeds.js': [
-        '`Nothing called "${name}" yet.`',
+        '`Nothing called “${name}” yet.`',
     ],
     'documents-history.js': [
         '"Open a document first."',
@@ -137,17 +132,15 @@ EXPECTED = {
     'library-render.js': [
         '"A note can\'t be linked to itself."',
     ],
-    'library-ocr-edit.js': [
-        'chosen.said',
+    'library-ocr-actions.js': [
         '"There is nothing to ask about yet. Read the page first."',
-        '"There is nothing to copy yet."',
         '"There is nothing to save yet."',
     ],
     'library.js': [
         'updated.message || (image._isImage ? "No description was written. Check that a vision model is running in Settings, Models." : "No description was written. Check a model is running in Settings, Models.")',
     ],
-    'library-contents.js': [
-        '"A bookmark needs a URL."',
+    'library-bookmark-page.js': [
+        '"A bookmark needs an address."',
     ],
     'lightbox-actions.js': [
         '"Nothing in the Library gallery yet, upload one from Library → Files & Images first."',
@@ -165,7 +158,7 @@ EXPECTED = {
         'shape.full || "That\'s as many as one message can carry."',
     ],
     'questions-view.js': [
-        '"Reading is paused in Settings, What it learned."',
+        '"Reading is paused in Settings, What it knows about you."',
     ],
     'settings-controls.js': [
         '"No skills found in that file."',
@@ -186,9 +179,6 @@ EXPECTED = {
         'body.running ? busy : "Nothing here is installed yet."',
         'body.running ? busy : extra.unavailable',
         'busy',
-    ],
-    'settings-wiring.js': [
-        '"Only images can be attached to a chat message right now."',
     ],
     'quick-note.js': [
         'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
@@ -229,7 +219,6 @@ EXPECTED = {
         '"That topic\'s link is not a web address."',
     ],
     'whiteboard-map-strip.js': [
-        '"A topic\'s link has to be an http, https or mailto address."',
         '"That file is not a picture."',
     ],
     #: Moved with their commands out of whiteboard-map.js (L-whiteboard-49).
@@ -238,7 +227,7 @@ EXPECTED = {
     ],
     #: The cross-link commands moved on (L624), folded into whiteboard-map-stamps.js (L-general-111).
     'whiteboard-map-stamps.js': [
-        '`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`',
+        '`“${wbMapLabel(source)}” is already under “${wbMapLabel(target)}”: turn the cross-link around first.`',
     ],
     'whiteboard-map.js': [
         '"A summary covers topics side by side under one parent."',
@@ -267,7 +256,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -275,20 +264,58 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'meetings-recordings-more.js': {
+        'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
+    },
+    'diagram-embed.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'sketch-host.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'mermaid-figure-menu.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'chat-attach.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'whiteboard-map-more.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'ask-chart.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'navigation.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'table-block.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'citation-peek.js': {
+        'voiceLine("failed", "load the Library")': "the list of uploads was not read, so a file's absence is unknown",
+    },
+    'mention.js': {
+        '"Your contacts could not be read. Try again."': 'the contacts request failed',
+    },
+    'dash-hero.js': {
+        'voiceLine("failed", "write a new greeting", "the old one stays")': 'the greeting request failed',
+        '"The clock\'s look was not saved. Try again."': 'the preferences write failed',
+        '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
+    },
     'graph-popup-more.js': {
         'voiceLine("failed", "load the similar notes")': "the read of a note's nearest notes by meaning failed (a server error, not an empty result)",
     },
     'goals-view.js': {
         'voiceLine("failed", "load that history")': "the read of a repeating list's past periods failed (L-chat-303)",
     },
-    'reminder-edit.js': {
-        'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
-    },
     'shared-intake.js': {
         'voiceLine("failed", "take the shared image", "share it again")': 'the share target\'s cached files could not be read back or uploaded',
     },
     'whiteboard-format.js': {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
+    },
+    'kept-numbers.js': {
+        'voiceLine("failed", "read the numbers in your notes")': 'the numbers request failed',
     },
     'entity-page.js': {
         'voiceLine("failed", "load the people and things in your notes")': 'the entities request failed',
@@ -298,23 +325,30 @@ FAULTS = {
     },
     'statistics.js': {
         'voiceLine("failed", "open that")': 'opening what a chart point or tile counts failed',
-        'voiceLine("failed", "change the range")': 'the growth chart request for a new range failed',
+        'voiceLine("failed", "read the rest")': 'the next fifty rows of a counted list failed to load',
+    },
+    'statistics-ask.js': {
         'voiceLine("failed", "answer that")': 'the Statistics Ask request failed',
     },
     'skills.js': {
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'app.js': {
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
         'voiceLine("failed", "delete that message")': 'delete request failed',
+        '"The picture could not be added to the Library."': "the request filing a chat picture failed (a server error); Try again repeats it",
     },
     'chat-turn-after.js': {
         'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
     },
-    'chat-attach.js': {
+    'chat-undo.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
+    },
+    'whiteboard-pdf.js': {
+        'voiceLine("failed", "open that file")': 'reading the Library\'s list to open a linked file failed; it offers Try again',
     },
     'documents-code-emmet.js': {
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
@@ -326,12 +360,20 @@ FAULTS = {
         'voiceLine("failed", "open that version")': 'fetching a saved version failed',
     },
     'documents-export-ops.js': {
-        '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
-    'documents-surface.js': {
-        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
+    'print-lists.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The reminders could not be read."': 'the reminders request failed',
+    },
+    'manual.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'documents-export.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-md-actions.js': {
         'voiceLine("failed", "upload that picture", "add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',
@@ -363,6 +405,7 @@ FAULTS = {
     },
     'graph-canvas-select.js': {
         '"The pins were not saved."': 'the selection bar\'s Pin or Unpin write failed: the pins shown are not the pins kept',
+        '"Those notes could not be tagged."': 'every note refused the tag: none of the picked notes carries it',
         '"Those notes could not be linked."': 'every Link to one write failed: the map shows no new link and none was made',
     },
     'graph-canvas-regions.js': {
@@ -376,7 +419,10 @@ FAULTS = {
         '`${nounCount(failed, "item")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
     'library-docs-images.js': {
-        '`${nounCount(failed, "document")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+        '`${nounCount(failed, "document")} couldn\'t be moved to the bin.`': 'a bulk delete partly failed',
+    },
+    'library-ocr-actions.js': {
+        'words': 'a read that failed after its file was closed',
     },
     'library-ocr-regions.js': {
         '"That region couldn\'t be cut out of the page."': 'cutting the region out of the page image failed',
@@ -399,7 +445,6 @@ FAULTS = {
     },
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
-        '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
         '(status && status.textContent) || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
         'status.textContent || voiceLine("failed", "install that version")': "the install step failed; the text is the step's own error",
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
@@ -428,6 +473,8 @@ FAULTS = {
         'voiceLine("failed", "delete that")': 'the bulk delete request failed (it offers Try again)',
     },
     'whiteboard-export.js': {
+        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The export dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
     #: Moved with `wbDeleteFailed` out of whiteboard.js (L-whiteboard-52).
@@ -449,7 +496,7 @@ FAULTS = {
 #: Calls whose second argument is computed. Each is pinned to what it computes.
 DYNAMIC = {
     "status.js": {"isError"},  # agentActivityNotice and toast(): passes the caller's flag through
-    "media.js": {"isError"},  # the sketch pad's host toast: passes the pad's flag through (a failed save is red)
+    "sketch-host.js": {"isError"},  # the sketch pad's host toast: passes the pad's flag through (a failed save is red)
     "status-settings.js": {'!/already running/i.test(error.message || "")'},  # a 409 "already running" is plain
     #: A failed request is red; the server's own refusal (started or removed false) is a plain notice.
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},
@@ -457,7 +504,6 @@ DYNAMIC = {
     #: The re-read's closing line (L-general-129): "no model" is a plain notice, a done job no flag.
     "lightbox-actions.js": {'result.outcome === "no_model" ? "info" : false'},
     "whiteboard-clipboard.js": {"Boolean(left)"},  # a clear that left items behind
-    'library-ocr-edit.js': {'described?.caption ? false : "info"'},
 }
 
 

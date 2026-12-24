@@ -12,6 +12,8 @@ import re
 
 from tessellate.ai import composer_frame, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 #: "Rent 650", "- Groceries: $140.50", "Eating out 90".
 _LINE = re.compile(r"^\s*(?:[-*]\s*)?(?P<label>[A-Za-z][A-Za-z '&/-]{0,40}?)\s*[:=]?\s*[$£€]?\s*(?P<n>\d[\d,]*(?:\.\d+)?)\s*$")
@@ -147,21 +149,20 @@ def _compare_notes(first: dict, second: dict, runs: bool = False) -> Reply:
     return Reply("\n".join(out))
 
 
-_MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 _WHICH = re.compile(
     r"^(?:which|what)(?:'s|\s+is|\s+are)?(?:\s+one)?(?:\s+is)?\s+(?P<cmp>cheaper|dearer|pricier|more expensive|less expensive|costs? more|costs? less)\W+"
     r"(?:the\s+)?(?P<a>[a-z][a-z '&/-]{0,30}?)\s+(?:or|vs\.?|versus)\s+(?:the\s+)?(?P<b>[a-z][a-z '&/-]{0,30}?)\W*$",
     re.I,
 )
 _MORE = re.compile(
-    rf"^how much (?P<dir>more|less) did (?:i|we) (?:spend|pay) (?:on |for |at )?(?P<label>.+?) in (?P<m1>{_MONTHS})"
-    rf"(?: (?:than|compared (?:to|with)|vs\.?|versus) (?:in )?(?P<m2>{_MONTHS}))?\W*$",
+    rf"^how much (?P<dir>more|less) did (?:i|we) (?:spend|pay) (?:on |for |at )?(?P<label>.+?) in (?P<m1>{MONTH_ALT_LOWER})"
+    rf"(?: (?:than|compared (?:to|with)|vs\.?|versus) (?:in )?(?P<m2>{MONTH_ALT_LOWER}))?\W*$",
     re.I,
 )
 #: "how much more is cheese than milk", "how much more rent than groceries in november": two labels of one note (G11).
 _GAP = re.compile(
     r"^how much (?P<dir>more|less) (?:(?:is|was|are|does|do|did) )?(?:the |a )?(?P<a>[a-z][a-z '&/-]{0,30}?)(?: cost| costs)? than (?:the |a )?"
-    rf"(?P<b>[a-z][a-z '&/-]{{0,30}}?)(?: in (?P<m>{_MONTHS}))?\W*$",
+    rf"(?P<b>[a-z][a-z '&/-]{{0,30}}?)(?: in (?P<m>{MONTH_ALT_LOWER}))?\W*$",
     re.I,
 )
 _LESS_WORDS = ("cheaper", "less expensive", "cost less", "costs less")
@@ -221,7 +222,7 @@ def _more(ctx: Ctx, found: re.Match) -> Reply | None:
     other = rest[0]
     gap = first[2] - other[2]
     asked_more = found.group("dir").lower() == "more"
-    title_month = re.search(_MONTHS, composer_frame.note_title(other[0]), re.I)
+    title_month = re.search(MONTH_ALT_LOWER, composer_frame.note_title(other[0]), re.I)
     m1, m2 = found.group("m1").capitalize(), (found.group("m2") or (title_month.group(0) if title_month else "")).capitalize() or composer_frame.note_title(other[0])
     facts = f"{first[1]} was {_amount(first[2])} in {m1} ({composer_study._link(first[0])}) and {_amount(other[2])} in {m2} ({composer_study._link(other[0])})."  # noqa: SLF001
     if gap == 0:
@@ -245,7 +246,7 @@ _FILLER = frozenset({"plan", "plans", "subscription", "price", "cost", "cost", "
 def _monthly_price(ctx: Ctx, subject: list[str]) -> tuple[dict, re.Match] | None:
     """The first note sentence naming the subject with a price per month, and that price."""
     for note in ctx.notes:
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", str(note.get("content") or "")):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", str(note.get("content") or "")):
             monthly = _MONTHLY.search(sentence)
             if monthly and set(subject) <= set(study.content_stems(sentence)):
                 return note, monthly

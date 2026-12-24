@@ -28,6 +28,10 @@
 // message; and `lagSnapshot` is the "why is it heavy" page of the report
 // (diag-report.js builds the text).
 //
+// - a frame that came late while the page was free (`screen`): the window was
+//   covered or throttled, or the graphics card was busy. Counted, one line a
+//   ten minutes, so it does not read as the app's lag.
+//
 // Written twice: a WARN line in Settings, Logs at once, and a batch every 10
 // seconds to POST /logs/lag, which keeps them in `<data dir>/logs/lag.log`
 // (core/lagwatch.py) across restarts. Nothing is sent anywhere but this app's
@@ -38,7 +42,7 @@
 (() => {
   LAZY_MODULES.diagnostics = ["/js/lag-watch.js", "/js/diag-report.js"];
 
-  const LAG = { queue: [], timer: 0, lastInput: "", lastInputAt: 0, lastAt: {}, bare: {}, byCause: new Map(), recent: [], errors: new Map() };
+  const LAG = { queue: [], timer: 0, lastInput: "", lastInputAt: 0, lastAt: {}, bare: {}, byCause: new Map(), recent: [], errors: new Map(), screen: { n: 0, ms: 0, at: 0 } };
   //: The frame sampler: a loop that spends more than `LAG_RAF_BUDGET_MS` of
   //: every second for `LAG_RAF_SECONDS` seconds running is reported once.
   const LAG_RAF_BUDGET_MS = 120;
@@ -88,8 +92,11 @@
     return LAG_EXT.test(String(url || ""));
   }
 
+  //: A bundle is named by its first file too: "bundle.js" is every lazy surface (the owner's log, 2026-12-22).
   function lagFile(url) {
-    return String(url || "").split("?")[0].split("/").pop() || "inline";
+    const [path, query = ""] = String(url || "").split("?");
+    const file = path.split("/").pop() || "inline";
+    return file === "bundle.js" ? `${file}[${/(?:^|&)f=([^,&]+)/.exec(query)?.[1] || "?"}]` : file;
   }
 
   //: The scripts that ran in a long frame, longest first: "documents.js
@@ -100,7 +107,8 @@
       .slice(0, 3)
       .map((s) => {
         if (lagIsExtension(s.sourceURL)) return `a browser extension ${Math.round(s.duration)}ms`;
-        const name = s.sourceFunctionName || s.invoker || s.invokerType || "?";
+        //: A callback with no name of its own is placed by its character in that file.
+        const name = s.sourceFunctionName || `${s.invoker || s.invokerType || "?"}${s.sourceCharPosition > 0 ? `@${s.sourceCharPosition}` : ""}`;
         const layout = s.forcedStyleAndLayoutDuration >= 20 ? ` (forced layout ${Math.round(s.forcedStyleAndLayoutDuration)}ms)` : "";
         //: The sampler's own wrapper runs every animation callback, so LoAF names this file for
         //: them: say what they are and which loop cost most this second.
@@ -215,8 +223,29 @@
     return api("/logs/lag", { method: "POST", body: JSON.stringify({ events }), readOnly: true }).catch(() => {});
   }
 
+  //: **A late frame is not always a busy page** (the owner's log, 2026-12-22: 600 to 1229 ms on every surface, nobody
+  //: touching the app). The entry counts from the task that asked for a frame until it was drawn. Held back 800 ms by
+  //: the browser with the page asleep it reads 814 ms, blocked 0, no script: a covered or throttled window, a screen
+  //: capture or a busy graphics card. How long the page only waited, or 0 when it was busy.
+  function lagScreenWait(e) {
+    const before = e.renderStart - e.startTime;
+    const free = !e.scripts?.length && e.blockingDuration < LAG_BLOCK_MS && before > e.duration / 2;
+    return free ? Math.round(before) : 0;
+  }
+
+  //: One line at most every ten minutes, with how many there were: the screen's own pace, not the app's lag.
+  function lagScreenLate(ms) {
+    const seen = LAG.screen;
+    seen.n += 1;
+    seen.ms = Math.max(seen.ms, ms);
+    if (Date.now() - seen.at < 600000) return;
+    lagNote("screen", seen.ms, `the screen was late and the page was free (a covered or throttled window, a screen capture or a busy graphics card)${lagBuddy()}`, { times: seen.n });
+    LAG.screen = { n: 0, ms: 0, at: Date.now() };
+  }
+
   function lagFrame(e) {
     if (e.duration < LAG_FRAME_MS && !(e.blockingDuration >= LAG_BLOCK_MS)) return;
+    if (lagScreenWait(e)) return lagScreenLate(Math.round(e.duration));
     const layout = e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
     const cause = lagScriptCause(e.scripts, e) || (layout >= 50 ? "style and layout" : "") || lagFrameWhy(e);
     lagNote("frame", e.duration, cause && cause + lagBuddy(), { blocking_ms: Math.round(e.blockingDuration || 0), layout_ms: Math.round(layout) });
@@ -253,14 +282,17 @@
   //: (13 of 46 rows in one walk, audit 2026-12-06 perf #11), so they are not logged twice.
   const LAG_HOVER_RUN_MS = 16;
   const LAG_HOVER = new Set(["pointerout", "pointerleave", "pointerover", "pointerenter", "mouseout", "mouseover"]);
-  //: Extension scripts in the long frames that overlap the span after an input's handlers.
+  //: What the long frames that overlap the span after an input's handlers say of it: extension scripts, or a late screen.
   function lagInputExtension(from, to) {
     let ms = 0;
+    let wait = 0;
     for (const f of performance.getEntriesByType?.("long-animation-frame") || []) {
       if (f.startTime > to || f.startTime + f.duration < from) continue;
       for (const s of f.scripts || []) if (lagIsExtension(s.sourceURL)) ms += s.duration;
+      wait += lagScreenWait(f);
     }
-    return ms >= 1 ? `a browser extension ran ${Math.round(ms)}ms of it` : "";
+    if (ms >= 1) return `a browser extension ran ${Math.round(ms)}ms of it`;
+    return wait ? `the page was free for ${wait}ms of it, waiting for the screen` : "";
   }
 
   function lagInput(e) {
@@ -431,22 +463,31 @@
   //: spell lasts, so a quiet page pays nothing for them), and the animations running, by the element that holds them.
   const LAG_IDLE = { quiet: 10000, budget: 100, seconds: 10, inputAt: Date.now(), on: false, free: 0, busy: [], raf: new Map(), timers: null };
   //: **One idle callback per beat, not one per idle period** (audit 2026-12-06 perf #15: 4,556 callbacks in 60 s, 76 a
-  //: second, the page never slept). The beat re-arms it, and each sample counts as the idle share it saw (of the 50 ms
-  //: the browser offers at most) times the time since the last sample.
-  LAG_IDLE.last = null;
-  LAG_IDLE.armed = false;
+  //: second, the page never slept). A whole idle period (50 ms) offered is a free page. A shorter one is cut by the next
+  //: frame or timer, not by work: read as busy, a page at rest was 144 ms a second (9 of real task time) and a light
+  //: 60-frame loop 720 (90), the owner's "400 ms on every page". So the next 100 ms of idle periods are summed instead.
+  Object.assign(LAG_IDLE, { last: null, armed: false, seen: null });
   LAG_IDLE.arm = () => {
     if (!LAG_IDLE.on || LAG_IDLE.armed) return;
     LAG_IDLE.armed = true;
     requestIdleCallback(LAG_IDLE.loop);
   };
   LAG_IDLE.loop = (deadline) => {
-    LAG_IDLE.armed = false;
-    if (!LAG_IDLE.on) return;
+    const I = LAG_IDLE;
+    I.armed = false;
+    if (!I.on) return void (I.seen = null);
     const now = performance.now();
-    const gap = LAG_IDLE.last !== null ? Math.min(now - LAG_IDLE.last, 2 * LAG_IDLE.beatMs) : 0;
-    LAG_IDLE.last = now;
-    LAG_IDLE.free += (Math.min(50, deadline.timeRemaining()) / 50) * gap;
+    const left = Math.min(50, deadline.timeRemaining());
+    const span = I.seen ? now - I.seen.at : 0;
+    if (I.seen ? span < 100 : left < 45) {
+      I.seen ||= { at: now, free: 0 };
+      I.seen.free += left;
+      return I.arm();
+    }
+    const share = I.seen ? Math.min(1, I.seen.free / span) : 1;
+    I.free += share * (I.last !== null ? Math.min(now - I.last, 2 * I.beatMs) : 0);
+    I.last = now;
+    I.seen = null;
   };
   //: **A second cross-check** (L463 report: 986 to 1000 ms a second every time, while the same page measured 4 to 30 ms of
   //: real task time under DevTools): idle callbacks that a browser withholds (an occluded or unfocused window, a throttled
@@ -470,7 +511,7 @@
     const idle = !document.hidden && Date.now() - I.inputAt >= I.quiet && "requestIdleCallback" in globalThis;
     if (!idle || !I.on) {
       I.end();
-      if (idle) (I.on = true), (I.free = 0), (I.late = 0), (I.last = performance.now()), I.arm(), I.beat(0);
+      if (idle) (I.on = true), (I.free = 0), (I.late = 0), (I.seen = null), (I.last = performance.now()), I.arm(), I.beat(0);
       return;
     }
     let busy = Math.max(0, 1000 - I.free);

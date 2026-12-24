@@ -1,0 +1,287 @@
+{
+ "about": "The 30 everyday notes of the Fable audit 2026-12-20 (L-general-870) and a 40-note seeded notebook in its 13 categories, written to match it (the audit's own notebook was not kept). A note's want is one category, or several joined by a bar when the audit judged each acceptable.",
+ "seeded": [
+  {
+   "category": "Courses & Study",
+   "content": "Lecture 3 notes: accounting equation, assets equal liabilities plus equity. Tutorial sheet due Friday."
+  },
+  {
+   "category": "Courses & Study",
+   "content": "Stats lab: mean, median and standard deviation in Python. Assignment 2 is worth 20 percent of the semester mark."
+  },
+  {
+   "category": "Courses & Study",
+   "content": "Exam revision: past papers for micro economics, focus on elasticity and supply curves."
+  },
+  {
+   "category": "Work",
+   "content": "Rostered Tuesday 9 to 5 and Thursday 12 to 8 at the trade desk. Karen is the shift supervisor."
+  },
+  {
+   "category": "Work",
+   "content": "Team meeting Monday: quarterly targets, new client onboarding checklist, handover notes from Priya."
+  },
+  {
+   "category": "Work",
+   "content": "Manager feedback: good with clients, work on the end of day reconciliation report."
+  },
+  {
+   "category": "Hobbies",
+   "content": "Golf at Riverside, shot 96. Putting was the problem, three putts on the back nine."
+  },
+  {
+   "category": "Hobbies",
+   "content": "New driver shaft arrived, trying it at the range on Saturday. Swing speed 98."
+  },
+  {
+   "category": "Hobbies",
+   "content": "Guitar practice: learned the first verse of Wonderwall, barre chords still buzz."
+  },
+  {
+   "category": "Money",
+   "content": "Groceries 84.20. Electricity bill 132. Phone plan 45 a month."
+  },
+  {
+   "category": "Money",
+   "content": "Savings goal: 5000 by June. Put 200 a fortnight into the savings account."
+  },
+  {
+   "category": "Money",
+   "content": "Tax return: need the payment summary from work and the bank interest statement."
+  },
+  {
+   "category": "People",
+   "content": "Sarah's birthday is 3 May. She likes gardening and tea, get her a nice mug."
+  },
+  {
+   "category": "People",
+   "content": "Dad called about the weekend. Uncle Mick is visiting from Perth on Sunday."
+  },
+  {
+   "category": "People",
+   "content": "Catch up with Jess and Tom for dinner, they are back from their trip on the 20th."
+  },
+  {
+   "category": "Travel",
+   "content": "Flights to Sydney booked for 12 March, Qantas, 340 return. Hotel near Circular Quay."
+  },
+  {
+   "category": "Travel",
+   "content": "Bali trip ideas: Ubud for a few days, then the coast. Need passport renewed before then."
+  },
+  {
+   "category": "Travel",
+   "content": "Packing list for the trip: adapter, sunscreen, passport, travel insurance."
+  },
+  {
+   "category": "Health",
+   "content": "Dentist appointment 14 April, check up and clean. Ask about the sore tooth."
+  },
+  {
+   "category": "Health",
+   "content": "Doctor said to take vitamin D daily and get bloods done in three months."
+  },
+  {
+   "category": "Health",
+   "content": "Running 5km three times a week, resting heart rate down to 58. Sleep 8 hours helps."
+  },
+  {
+   "category": "Home",
+   "content": "Fix the leaking tap in the bathroom. Call the plumber if the washer does not work."
+  },
+  {
+   "category": "Home",
+   "content": "Landlord inspection on the 9th. Clean the oven, mop floors, replace the light globe in the hall."
+  },
+  {
+   "category": "Home",
+   "content": "Bin night is Wednesday. Rent is due every Friday, 420."
+  },
+  {
+   "category": "Ideas",
+   "content": "Idea: an app that turns recipes into a shopping list grouped by aisle."
+  },
+  {
+   "category": "Ideas",
+   "content": "Idea for a side project: a budgeting tool that reads bank exports and flags subscriptions."
+  },
+  {
+   "category": "Ideas",
+   "content": "Could write a short story about a lighthouse keeper who collects lost things."
+  },
+  {
+   "category": "Reading",
+   "content": "Finished The Remains of the Day. Stevens and his loyalty, the ending hit hard."
+  },
+  {
+   "category": "Reading",
+   "content": "Reading list: Dune, Educated, The Martian. Library has two of them."
+  },
+  {
+   "category": "Reading",
+   "content": "Atomic Habits chapter 4 notes: make it obvious, habit stacking, the two minute rule."
+  },
+  {
+   "category": "Personal",
+   "content": "Journal: felt anxious about the exams today. A walk helped. Want to be kinder to myself."
+  },
+  {
+   "category": "Personal",
+   "content": "Goals for the year: read 20 books, run a 10k, save a deposit, call Mum every Sunday."
+  },
+  {
+   "category": "Personal",
+   "content": "Grateful for a quiet weekend. Slept in, made pancakes, no screens until noon."
+  },
+  {
+   "category": "Cooking",
+   "content": "Pasta bake: 500g penne, jar of tomato sauce, mozzarella, bake at 190 for 25 minutes."
+  },
+  {
+   "category": "Cooking",
+   "content": "Chicken curry: onion, garlic, ginger, curry paste, coconut milk, simmer 30 minutes."
+  },
+  {
+   "category": "Cooking",
+   "content": "Pancakes: 1 cup flour, 1 egg, 1 cup milk, pinch of salt. Rest the batter 10 minutes."
+  },
+  {
+   "category": "Decisions",
+   "content": "Decided to switch to the cheaper phone plan. Same data, saves 15 a month."
+  },
+  {
+   "category": "Decisions",
+   "content": "Decided against the second car for now. Keep the savings for the deposit."
+  },
+  {
+   "category": "Decisions",
+   "content": "Chose Monday for the gym, Wednesday for study group. Keep Fridays free."
+  },
+  {
+   "category": "Decisions",
+   "content": "Decision: take the Melbourne job offer, start 1 July. Talked it over with Dad first."
+  }
+ ],
+ "notes": [
+  {
+   "want": "Courses & Study",
+   "content": "Lecture 5 notes: depreciation. Straight line versus reducing balance. Residual value matters."
+  },
+  {
+   "want": "Work",
+   "content": "Roster next week: Saturday 7 to 3, Sunday off. Karen approved leave for 9 January."
+  },
+  {
+   "want": "Hobbies",
+   "content": "Shot 91 at Riverside, new best. Driver finally straight."
+  },
+  {
+   "want": "Money",
+   "content": "Coffee 5. Lunch 13.50. Petrol 58."
+  },
+  {
+   "want": "People",
+   "content": "Tom's birthday is 14 February. He wants a new putter."
+  },
+  {
+   "want": "Travel",
+   "content": "Booked flights to Tokyo, 1 July, Jetstar, 780 dollars return."
+  },
+  {
+   "want": "Health",
+   "content": "Physio said to stretch hamstrings twice a day for the next two weeks."
+  },
+  {
+   "want": "Home",
+   "content": "Landlord is coming Thursday to fix the oven. Smoke alarm battery needs replacing."
+  },
+  {
+   "want": "Ideas",
+   "content": "Idea: a study timer that locks my phone for 25 minutes."
+  },
+  {
+   "want": "Reading",
+   "content": "Started reading Project Hail Mary. 80 pages in, great so far."
+  },
+  {
+   "want": "Personal",
+   "content": "Felt flat today. Skipped the gym and watched TV. Need an earlier night."
+  },
+  {
+   "want": "Cooking",
+   "content": "Banana bread: 3 ripe bananas, 2 cups flour, 1 egg, half a cup of sugar. 180 degrees for 50 minutes."
+  },
+  {
+   "want": "Decisions|Money",
+   "content": "Decided to buy the Corolla. Dad is right about safety."
+  },
+  {
+   "want": "Home|Personal",
+   "content": "- [ ] buy milk\n- [ ] post Mum's card\n- [ ] renew rego"
+  },
+  {
+   "want": "Money",
+   "content": "https://www.ato.gov.au/calculators tax return due 31 October"
+  },
+  {
+   "want": "Courses & Study",
+   "content": "def mean(xs): return sum(xs)/len(xs)  # for stats lab"
+  },
+  {
+   "want": "People",
+   "content": "0412 555 198 Raj mobile"
+  },
+  {
+   "want": "Personal|Ideas|Reading|Uncategorised",
+   "content": "\"The best time to plant a tree was 20 years ago.\""
+  },
+  {
+   "want": "Courses & Study",
+   "content": "Meeting with group Monday 4pm library level 2. Agenda: split the ratio section, pick a slides template."
+  },
+  {
+   "want": "Work",
+   "content": "KPMG interview Tuesday 10am, level 12, 727 Collins St. Bring ID."
+  },
+  {
+   "want": "Uncategorised",
+   "content": "ok"
+  },
+  {
+   "want": "Money|Home",
+   "content": "The car rego is due 3 March, 890 dollars."
+  },
+  {
+   "want": "Courses & Study",
+   "content": "Dr Marsh office hours Wednesday 2 to 4, building N room 3.12"
+  },
+  {
+   "want": "Health",
+   "content": "Sleep 7.5 hours, felt great. No caffeine after 2pm works."
+  },
+  {
+   "want": "Travel",
+   "content": "Kyoto: book the ryokan before March. Budget 250 a night."
+  },
+  {
+   "want": "Courses & Study",
+   "content": "Password for the uni portal is maple-river-88"
+  },
+  {
+   "want": "Hobbies|Money",
+   "content": "Bought new golf shoes, 140 dollars at Drummond."
+  },
+  {
+   "want": "People|Health",
+   "content": "Mum called. Nonna is in hospital for a hip replacement, visiting Saturday."
+  },
+  {
+   "want": "Home",
+   "content": "The plumber is coming on Tuesday between 8 and 12."
+  },
+  {
+   "want": "Work|Personal",
+   "content": "Tired after the Sunday shift. Trade desk was flat out and I missed lunch."
+  }
+ ]
+}

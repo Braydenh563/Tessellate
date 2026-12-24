@@ -68,7 +68,7 @@ def put_properties(
         raise HTTPException(status_code=422, detail=f"A note holds {MAX_PROPERTIES} properties at most.")
     clean: dict[str, object] = {}
     for key, value in body.properties.items():
-        name = " ".join(str(key).split())[:60]
+        name = " ".join(str(key).replace("\x00", " ").split())[:60]
         if not name or ":" in name:
             raise HTTPException(status_code=422, detail="A property's name can't be empty or hold a colon.")
         if isinstance(value, list):
@@ -101,7 +101,8 @@ class FieldIn(BaseModel):
 
 class NoteTypeIn(BaseModel):
     name: str = Field(max_length=60)
-    icon: str | None = Field(default=None, max_length=30)
+    #: An emoji, or `ph-` and a Phosphor name (the longest is 30 characters).
+    icon: str | None = Field(default=None, max_length=40)
     colour: str | None = Field(default=None, max_length=16)
     fields: list[FieldIn] = Field(default_factory=list, max_length=30)
     #: Undo's door (undo-1005): a deleted type made again with its own id,
@@ -112,7 +113,8 @@ class NoteTypeIn(BaseModel):
 
 class NoteTypePatch(BaseModel):
     name: bounds.name_of(60) | None = None
-    icon: str | None = Field(default=None, max_length=30)
+    #: An emoji, or `ph-` and a Phosphor name (the longest is 30 characters).
+    icon: str | None = Field(default=None, max_length=40)
     colour: str | None = Field(default=None, max_length=16)
     fields: list[FieldIn] | None = Field(default=None, max_length=30)
 

@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from tessellate.ai import acts, commands
+from tessellate.ai import acts, commands, tools
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -78,7 +78,7 @@ def test_the_reminder_labels_name_the_words_not_the_number(session):
     session.commit()
     from tessellate.ai import task_acts
 
-    binned = commands._bin_reminder(session, {"reminder_id": row.id})
+    binned = tools.execute_tool(session, "delete_reminder", {"reminder_id": row.id})
     assert "Call the dentist" in binned["label"] and not ID.search(binned["label"]), binned["label"]
     restored = task_acts.run_step(session, "restore_reminder", {"reminder_id": row.id})
     assert "Call the dentist" in restored["label"] and not ID.search(restored["label"]), restored["label"]

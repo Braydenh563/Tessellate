@@ -57,6 +57,14 @@
           side: "bottom",
           title: "Your tabs",
           text: "Every part of Tessellate is one of these. Notes is where you write, the others read what you wrote.",
+          media: "(min-width: 600px)",
+        },
+        {
+          target: "#phone-tab-dock",
+          side: "top",
+          title: "Your tabs",
+          text: "Notes is where you write, and the others read what you wrote. The rest of Tessellate is under More.",
+          media: "(max-width: 599.98px)",
         },
         {
           target: "#space-switcher-btn",
@@ -68,7 +76,7 @@
           target: "#ai-status",
           side: "top",
           title: "Atlas, on this machine",
-          text: "This dot says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
+          text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
           target: "#settings-btn",
@@ -100,12 +108,14 @@
           text: "Search your notes, documents, files and the app itself from one box.",
         },
         {
-          target: "#dash-grid > .dash-widget:not(.dash-hidden)",
-          side: "top",
+          target: "#dash-grid > .dash-widget:not(.dash-hidden) > .row",
+          side: "bottom",
           tab: "dashboard",
           title: "Widgets",
-          //: One widget, not the grid: the grid is every widget at once (2,684px
-          //: tall at 390), so no side had room and the card covered its own cut-out.
+          //: The first widget's title row, not the widget or the grid: the grid is
+          //: every widget at once (2,684px tall at 390), and one widget filled with
+          //: notes is taller than the window too (CI sweeps-b on b833bff4), so no
+          //: side had room and the card covered its own cut-out. The head is one line.
           text: "Each card is a widget. Customise lets you add, move and remove them.",
           or: "#dash-customise",
           orText: "With no widgets shown, Customise adds them back, and moves and removes them.",
@@ -140,6 +150,9 @@
           notes: "browse",
           title: "Your notes",
           text: "Every note you have saved is listed here. Type to filter the list as you go.",
+          //: A new notebook has no search box, and the step was dropped (L-ui-modernisation-3245).
+          or: "#empty-message",
+          orText: "Every note you save is listed here, with a box to filter the list as you go.",
         },
         {
           target: "#draft-thoughts",
@@ -325,11 +338,11 @@
           title: "Notes on a board",
           //: The button reads Sidebar now (shapes, icons, frames, notes, layers).
           text: "Sidebar opens your notes beside the board, so you can drag any note on as a card.",
-          //: Below 600 the Sidebar button is gone and View's sidebar switch is
+          //: Below 600 the Sidebar button is gone and Insert's All shapes row is
           //: the way in (WHITEBOARD_PLAN decision 39); without this the card was
           //: dropped mid-section on a phone (4 planned, 3 shown at 390x844).
-          or: '#wb-topbar [aria-controls="wb-view-menu"]',
-          orText: "On a small screen View opens the sidebar, so you can drag any note on as a card.",
+          or: '#wb-topbar [aria-controls="wb-insert-menu"]',
+          orText: "On a small screen Insert puts a note from your library on the board as a card.",
         },
         {
           target: "#wb-back-to-boards",
@@ -483,15 +496,14 @@
           text: "Everything you have set is listed below. These show what is open, done or all of it.",
         },
         {
-          target: "#reminder-view-toggle",
+          target: "#reminder-view-calendar",
           side: "bottom",
           tab: "reminders",
-          title: "List or calendar",
-          text: "Your reminders as a list here, or Calendar for the Timeline's calendar, where a reminder drags to another day.",
-          // Below 1100 the dock folds its arrange zone into More (app.js,
-          // `foldDockArrange`).
+          title: "Calendar",
+          text: "The Timeline's calendar with only your reminders, where one drags to another day.",
+          // Below 600 it is a row of the ⋯ (`foldDockActions`).
           or: "#reminders-more-menu",
-          orText: "More holds the list and calendar buttons on a smaller window, with the sorting.",
+          orText: "More holds Calendar on a smaller window.",
         },
       ],
     },
@@ -585,5 +597,24 @@
       ],
     },
   ];
-  Object.assign(kit, { TOUR_SECTIONS });
+  //: **Left part way, taken up where it was left** (L-ui-modernisation-3005: left at step 2 of 4, it began at 1
+  //: again). The step is kept as its section and its place in it, which a phone and a desktop both have; it is
+  //: taken up by a run of that section, or of the whole tour. Finishing forgets it, and Back reaches the start.
+  function tourRemember(run, finished) {
+    const at = !finished && run.index && run.steps[run.index]?.sectionId;
+    try {
+      prefs.set("tourAt", at ? `${at}:${run.index - run.steps.findIndex((s) => s.sectionId === at)}` : "");
+    } catch {}
+  }
+
+  function tourResumeAt(steps, sectionId) {
+    const [at, nth] = String(prefs.get("tourAt", "") || "").split(":");
+    if (!at || (sectionId && sectionId !== at && sectionId !== TOUR_SECTIONS[0].id)) return 0;
+    const first = steps.findIndex((s) => s.sectionId === at);
+    if (first < 0) return 0;
+    const inSection = steps.filter((s) => s.sectionId === at).length;
+    return first + Math.min(Number(nth) || 0, inSection - 1);
+  }
+
+  Object.assign(kit, { TOUR_SECTIONS, tourRemember, tourResumeAt });
 })();

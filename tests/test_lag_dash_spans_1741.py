@@ -30,7 +30,8 @@ def test_the_settle_sizes_once_before_the_veil_lifts() -> None:
     body = _body("async function renderDashboard(")
     lift = body[body.index("settled.then(() => afterFrames(() => {") :]
     assert lift.index("sizeDashWidgets();") < lift.index('grid.classList.remove("dash-filling")')
-    assert lift.index('if (window.dashSettled !== settled) return;') < lift.index("sizeDashWidgets();"), "a newer render sizes for itself"
+    assert "const mine = () => window.dashSettled === settled" in body
+    assert lift.index("if (!mine()) return") < lift.index("sizeDashWidgets();"), "a newer render sizes for itself"
 
 
 def test_the_settle_timer_has_a_name() -> None:

@@ -28,6 +28,7 @@ import io
 import re
 from pathlib import Path
 
+from tests._design import design_text
 from tests._js_scope import unwrapped
 
 from tests._app_js import LAZY_PIECES, app_js_files
@@ -43,7 +44,7 @@ NOTES_LIST = frontend_text("notes-list.js")
 NOTE_CARDS = unwrapped((FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8"))
 SETTINGS_WIRING = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
 ACTIONS = FRONTEND / "js" / "attachment-actions.js"
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _all_js() -> str:
@@ -157,7 +158,7 @@ def test_the_card_is_one_button_then_one_menu():
 
 def test_the_menu_offers_what_the_owner_listed():
     body = _function_body(NOTES_LIST, "attachmentCard")
-    for label in ("Open", "Download", "Rename", "Describe with AI", "Annotate", "Copy as a link", "Remove"):
+    for label in ("Open", "Download", "Rename", "Describe with AI", "Annotate", "Copy as a link", "Save as a document", "Remove"):
         assert label in body, f"the menu has no {label}"
     # Describe is disabled with a reason when the AI is off, never hidden.
     assert "aiIsOff()" in body
@@ -241,3 +242,13 @@ def test_the_card_keeps_the_list_conventions():
 def test_the_recipe_is_written_down():
     assert "attachmentCard(" in DESIGN
     assert "tests/test_attachment_cards.py" in DESIGN
+
+
+def test_a_file_becomes_a_linked_document_in_one_click():
+    """L-documents-303: the card's menu imports the file (`POST /documents/import`) and, in a note being
+    edited, writes a wiki link to it into the text."""
+    actions = ACTIONS.read_text(encoding="utf-8")
+    body = actions.split('"to-document"', 1)[1].split('"copy-image"', 1)[0]
+    assert "/documents/import" in body
+    assert "[[${made.title}]]" in body
+    assert "to-document" in _function_body(NOTES_LIST, "attachmentCard")

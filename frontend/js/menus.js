@@ -103,11 +103,8 @@
       return;
     }
 
-    if (target instanceof Node) {
-      for (const open of openMenus) {
-        if (open.contains(target)) return;
-      }
-    }
+    //: Its own scroll, or a box that does not hold the opener, moves no menu off its row.
+    if (target instanceof Node && openMenus.some((menu) => menu.contains(target) || (menu._escapedOpener?.isConnected && !target.contains(menu._escapedOpener)))) return;
     closeActionMenus();
   }
   window.addEventListener("scroll", closeActionMenusOnScroll, true);
@@ -139,6 +136,10 @@
       menu.classList.remove("menu-nested");
       for (const open of menu.querySelectorAll(".menu-group-open")) open.classList.remove("menu-group-open");
       restoreEscapedMenuAfterExit(menu);
+      //: A flyout stacked in a dock's own list: the list is not an `.action-menu`, so its rows came back without this group.
+      const wrap = menu.closest(".menu-group-open");
+      wrap?.classList.remove("menu-group-open");
+      wrap?.parentElement.classList.remove("menu-nested");
       // `menu._escapedOpener` (set by wireEscapedActionMenu) wins when
       // present: a menu reparented to <body> has no useful `.parentElement`
       // to search: `document.body.querySelector` would find the *first*
@@ -184,10 +185,12 @@
   // Reported on the Documents subtab: the last row's ⋯ menu appeared cut off
   // *and* a scrollbar showed up in a panel that fit without one a moment
   // before opening it.
+  //: `.scrolls`: is this a box of its own to scroll in (its style, whatever it holds now)?
+  nearestScrollParent.scrolls = (el) => /auto|scroll/.test(getComputedStyle(el).overflowY);
   function nearestScrollParent(el) {
     let node = el.parentElement;
     while (node && node !== document.body) {
-      if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+      if (nearestScrollParent.scrolls(node)) return node;
       node = node.parentElement;
     }
     return document.documentElement;
@@ -216,10 +219,12 @@
     title.setAttribute("role", "button");
     title.tabIndex = 0;
     if (name) title.setAttribute("aria-label", name);
-    title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      open();
+    //: A list that delegates its keys (the Library's grid) passes no `open`.
+    if (open) title.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open();
+      }
     });
     return title;
   }
@@ -227,9 +232,17 @@
 
   //: The window's usable foot for a menu: the status bar's top when it is on screen, else the window's edge (the
   //: owner, 2026-10-06; a blind tester, 2026-12-13: the Documents new-type menu ran 29px under the bar at 900 high).
+  //: And on a phone, the top of whichever bottom bar is drawn: the tab dock, the documents thumb bar, or the
+  //: keyboard (L-documents-1349: the document ⋯ list ran to y 836 under the tab dock at 786, 390x844).
   function menuFoot() {
-    const bar = document.getElementById("status-bar")?.getBoundingClientRect();
-    return bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+    //: The keyboard as `initKeyboardInset` wrote it (its one reader of the visual viewport, DESIGN.md thumb bar).
+    const keys = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--keyboard-inset")) || 0;
+    let foot = window.innerHeight - Math.max(0, keys);
+    for (const el of document.querySelectorAll("#status-bar, #phone-tab-dock, .thumb-bar")) {
+      const bar = el.getBoundingClientRect();
+      if (bar.height && bar.top > 0 && bar.top < foot && el.checkVisibility()) foot = bar.top;
+    }
+    return foot;
   }
 
   //: **One vertical rule for every menu that hangs from its opener** (INBOX 712:
@@ -294,21 +307,13 @@
   function openActionMenu(menu, opener) {
     closeActionMenus(); // only one open at a time
     window._menuOpenedAt = performance.now();
-    //: **Measured while invisible, revealed once.** Reported alongside the
-    //: collapsed menu above: "the popup sitll has the left corner screen flicker
-    //: before it shows in the right place". Everything below this line needs the
-    //: menu laid out to do its job (the flip test reads its rect, and
-    //: `escapeMenuIfClipped` reparents it to `<body>` and writes a `top` only
-    //: after measuring), and `hidden` is `display: none`, so the menu has to be
-    //: shown before any of it can run. That leaves at least one painted frame
-    //: where a menu about to be moved is visible where it started, which for an
-    //: escaped menu is wherever `<body>` puts an unpositioned child.
-    //:
-    //: `visibility: hidden` is the difference: the box is laid out and
-    //: measurable, and it paints nothing until the last line puts it back. The
-    //: same two-step `showSelectionPopupAt` uses, and for the same reason.
-    const wasVisibility = menu.style.visibility;
-    menu.style.visibility = "hidden";
+    //: **Opened where it ends, styled once** (the owner's lag log, 2026-12-22). A menu wired to escape was shown at home,
+    //: measured, focused, moved to `<body>` and measured again, and hidden with `visibility` meanwhile, which every row
+    //: inherits: three style passes over its rows in each press (the hero's 349 elements, 77 of 128 ms at 4x CPU). It moves
+    //: while it is still `display: none` now. All of this is one task, so nothing is painted before it is placed.
+    //: Reads first (L-general-554): a read after a write restyled again, five forced passes a click.
+    const openerBox = opener.getBoundingClientRect();
+    const bound = nearestScrollParent(opener).getBoundingClientRect();
     //: A cap `fitActionMenuInWindow` wrote on the last open is this open's
     //: measurement error, so it goes before anything is measured.
     if (menu._fitCap) {
@@ -323,23 +328,24 @@
     //: min-width would otherwise win over it.
     menu.style.minWidth = "";
     if (opener.getAttribute("aria-haspopup") === "menu" && !opener.classList.contains("icon-only")) {
-      const match = Math.min(Math.round(opener.getBoundingClientRect().width), 384);
+      const match = Math.min(Math.round(openerBox.width), 384);
       if (match > 200) menu.style.minWidth = `${match}px`;
     }
     menu._openedBy = opener;
-    menu.classList.remove("hidden", "action-menu-flip");
-    opener.setAttribute("aria-expanded", "true");
     // Whichever ancestor is the stacking context this menu is trapped in. On a
     // note card that is `.entry-actions` (positioned, z-index 1); on a Library
     // card it is the card itself, because `backdrop-filter` creates a stacking
     // context too: which is why the same "menu behind the next card" bug turned
     // up again on a surface with no z-index in sight.
     menu.closest(".entry-actions, .library-card")?.classList.add("menu-open");
+    const escaped = menu._escapeOut?.();
+    menu.classList.remove("hidden", "action-menu-flip", "action-menu-start");
+    opener.setAttribute("aria-expanded", "true");
     // Opens downward by default; flip upward only when that would spill past
     // the nearest clipping ancestor, so a menu near the top of a short list
     // still opens the normal way.
-    const bound = nearestScrollParent(opener).getBoundingClientRect();
-    if (menu.getBoundingClientRect().bottom > bound.bottom) {
+    if (escaped) menu._placeEscaped(); // which picks the side a select opens from as well
+    else if (menu.getBoundingClientRect().bottom > bound.bottom) {
       menu.classList.add("action-menu-flip");
     }
     //: **A select's list starts under its own box** (the owner, with a
@@ -349,9 +355,7 @@
     //: down from the value it replaces, so it takes the opener's left edge
     //: whenever it fits that way, and keeps the right edge only when it
     //: would otherwise run past its container.
-    menu.classList.remove("action-menu-start");
-    if (opener.closest(".select-shell")) {
-      const openerBox = opener.getBoundingClientRect();
+    if (!escaped && opener.closest(".select-shell")) {
       const width = menu.getBoundingClientRect().width;
       if (openerBox.left + width <= Math.min(bound.right, window.innerWidth) - 4) {
         menu.classList.add("action-menu-start");
@@ -374,9 +378,6 @@
     if (!menu._escapedHome && !menu._escapeWired && !menu.classList.contains("submenu")) {
       fitActionMenuInWindow(menu, opener);
     }
-    //: Placed, so it can be seen. Restored rather than cleared, in case a caller
-    //: had its own reason to hide this menu.
-    menu.style.visibility = wasVisibility;
     focusMenuItem(menu.querySelector("button"), menu);
   }
 
@@ -609,7 +610,8 @@
     //: Put back rather than left in <body>: a page that never restores an
     //: escaped menu accumulates stray fixed nodes forever, and the next
     //: `openActionMenu` expects to find it where it was built.
-    home.parent.insertBefore(menu, home.next);
+    //: The list may have been redrawn meanwhile: the neighbour it stood before is then somewhere else.
+    home.parent.insertBefore(menu, home.next?.parentNode === home.parent ? home.next : null);
     menu.classList.remove("action-menu-escaped");
     menu.style.left = "";
     menu.style.top = "";
@@ -617,27 +619,9 @@
   }
 
   //: **Escape a clipping ancestor, then cap to the room really left below.**
-  //: The second of this file's two menu recipes, and the one for a menu whose
-  //: ordinary position comes from the stylesheet rather than from us:
-  //: `details.dock-menu`'s panel (INBOX 31) and the whiteboard's five top-bar
-  //: menus (INBOX 43). It was written twice, once in each place, with the same
-  //: margin, the same floor and the same order; the second copy's own comment
-  //: said it was "the same recipe ... not a third scheme", which is exactly the
-  //: state in which a reader improves one of them and leaves the other behind.
-  //: Measured identical before and after on the whiteboard's own menus at
-  //: 1440x900, 1280x640 and 1024x560 (View: escaped at the two smaller sizes,
-  //: capped to 576px and 496px, 20px and 100px of scroll inside it).
-  //:
-  //: **Not** folded into `wireEscapedActionMenu`'s `place()`, this file's other
-  //: recipe, and the difference is not a detail: `place()` *positions* the menu
-  //: itself, fixed and right-aligned under its opener, every time it opens,
-  //: because the `.action-menu` it is wired to has no position of its own once
-  //: it is a child of <body>. These menus do have one. A dock menu that nothing
-  //: clips is still anchored by CSS under its own summary, and a whiteboard menu
-  //: under its own toolbar button, so running them through `place()` would move
-  //: menus that were never in the wrong place to satisfy a shared function. Here
-  //: the escape stays conditional (a no-op when nothing clips) and only the
-  //: height is decided.
+  //: For a menu the stylesheet places: `details.dock-menu`'s panel (INBOX 31) and the whiteboard's five top-bar menus
+  //: (INBOX 43). Not `wireEscapedActionMenu`'s `place()`, which positions a menu that has no place of its own once it
+  //: is a child of <body>; here the escape is a no-op when nothing clips, and only the height is decided.
   function escapeAndCapMenu(menu, opener) {
     //: **Measured with every cap off, not just this function's own.**
     //: The inline cap is cleared before the measurement rather than after the
@@ -758,6 +742,36 @@
     return menu;
   }
 
+  //: **Escaping a clipping ancestor can drop the menu below the surface it
+  //: belongs to, and that is a second bug wearing the first one's clothes**
+  //: (INBOX 239). `<body>` is a lower place to stand than some of the things
+  //: this app draws: the escaped menu is `z-index: 1020` from the
+  //: stylesheet, and a table block in full view is a fixed panel at 2400, so
+  //: the ⋯ menu opened *inside* that panel drew underneath it. Measured on
+  //: :8802: the menu's Back row at 1166,248 with `elementFromPoint` at its
+  //: centre returning `DIV.md-table-wrap`, and a real click at that point
+  //: leaving the panel open, which is the "no way to close it" report.
+  //:
+  //: The honest rule is the one this reparenting broke: a menu belongs above
+  //: the surface it was opened from. So the opener's own positioned
+  //: ancestors are read and the highest of them wins, once, at open time.
+  //: Nothing is written when the stylesheet's own tier is already higher,
+  //: which is every other caller in the app, so this is inert until a menu
+  //: is opened inside a surface that outranks it.
+  //: Cleared (by `place`) before it is read, or the second pass (a resize, the
+  //: retry frame) measures the lift this one wrote and decides it is already high
+  //: enough, which alternates between the two values on every resize. Read with
+  //: the menu's box, so both come from one style pass.
+  function escapedMenuLift(menu, opener) {
+    const ownZ = Number(getComputedStyle(menu).zIndex) || 0;
+    let over = 0;
+    for (let el = opener.parentElement; el && el !== document.body; el = el.parentElement) {
+      const z = Number(getComputedStyle(el).zIndex);
+      if (Number.isFinite(z) && z > over) over = z;
+    }
+    return over >= ownZ ? String(over + 1) : "";
+  }
+
   function wireEscapedActionMenu(wrap) {
     const menu = wrap.querySelector(".action-menu");
     const opener = wrap.querySelector("[aria-haspopup]");
@@ -833,8 +847,10 @@
       //: `placeEscapedMenu`, which is the site a reader is more likely to reach
       //: first.
       menu.style.maxHeight = "none";
+      menu.style.zIndex = ""; // before it is read (`escapedMenuLift`)
       sizeEscapedSelect(menu, opener, anchor, margin);
       const box = menu.getBoundingClientRect();
+      const lift = escapedMenuLift(menu, opener);
       let left = menuLeftFor(opener, anchor, box);
       let top = anchor.bottom + 4;
       if (left < margin) left = margin;
@@ -882,41 +898,21 @@
         //: with the cut row visible rather than sliced, which is the
         //: affordance. `--space-*` is not reachable from here, so the eight
         //: pixels are the same `margin` the placement already uses.
+        //: A menu at a point has no button to hang from or to cover, so it slides until it fits (audit
+        //: 2026-12-22: a note held at 390 showed 474 px of its 688 px menu on an 844 px screen).
         const takeBelow = roomBelow >= roomAbove;
-        const room = Math.max(120, takeBelow ? roomBelow : roomAbove);
-        top = takeBelow ? anchor.bottom + 4 : margin;
+        const span = opener.classList.contains("pointer-menu-anchor") && menuFoot() - 2 * margin;
+        const room = span || Math.max(120, takeBelow ? roomBelow : roomAbove);
+        top = span ? margin + Math.max(0, span - box.height) : takeBelow ? anchor.bottom + 4 : margin;
         menu.style.maxHeight = `${Math.round(room)}px`;
         menu.style.overflowY = "auto";
       }
       menu.style.left = `${Math.round(left)}px`;
       menu.style.top = `${Math.round(top)}px`;
-      //: **Escaping a clipping ancestor can drop the menu below the surface it
-      //: belongs to, and that is a second bug wearing the first one's clothes**
-      //: (INBOX 239). `<body>` is a lower place to stand than some of the things
-      //: this app draws: the escaped menu is `z-index: 1020` from the
-      //: stylesheet, and a table block in full view is a fixed panel at 2400, so
-      //: the ⋯ menu opened *inside* that panel drew underneath it. Measured on
-      //: :8802: the menu's Back row at 1166,248 with `elementFromPoint` at its
-      //: centre returning `DIV.md-table-wrap`, and a real click at that point
-      //: leaving the panel open, which is the "no way to close it" report.
-      //:
-      //: The honest rule is the one this reparenting broke: a menu belongs above
-      //: the surface it was opened from. So the opener's own positioned
-      //: ancestors are read and the highest of them wins, once, at open time.
-      //: Nothing is written when the stylesheet's own tier is already higher,
-      //: which is every other caller in the app, so this is inert until a menu
-      //: is opened inside a surface that outranks it.
-      //: Cleared before it is read, or the second pass (a resize, the retry
-      //: frame) measures the lift this one wrote and decides it is already high
-      //: enough, which alternates between the two values on every resize.
-      menu.style.zIndex = "";
-      const ownZ = Number(getComputedStyle(menu).zIndex) || 0;
-      let over = 0;
-      for (let el = opener.parentElement; el && el !== document.body; el = el.parentElement) {
-        const z = Number(getComputedStyle(el).zIndex);
-        if (Number.isFinite(z) && z > over) over = z;
+      menu.style.zIndex = lift;
+      if (opener.closest(".select-shell")) {
+        menu.classList.toggle("action-menu-start", anchor.left + box.width <= window.innerWidth - 4);
       }
-      menu.style.zIndex = over >= ownZ ? String(over + 1) : "";
       //: Placed, so it may be seen (see the guard at the top of this
       //: function for what this is undoing).
       menu.style.visibility = "";
@@ -932,16 +928,24 @@
     //: appending inside it keeps the menu in the same painting layer as its
     //: own opener.
     const escapeTarget = () => opener.closest("dialog[open]") || document.body;
-    const observer = new MutationObserver(() => {
-      // A menu shown as a phone's action sheet (`openKebabSheet`) is already
-      // out of every clipping ancestor; escaping it would take it back out of
-      // the sheet.
-      if (menu._inSheet) return;
-      const open = !menu.classList.contains("hidden");
+    //: Out to where it is drawn, without placing it: `openActionMenu` asks while the menu is still `display: none`, so the
+    //: move restyles nothing; the observer below asks for a menu something else showed. False in a phone's action sheet
+    //: (`openKebabSheet`), which is out of every clipping ancestor already.
+    menu._escapeOut = () => {
+      if (menu._inSheet) return false;
       const target = escapeTarget();
-      if (open && menu.parentElement !== target) {
+      if (menu.parentElement !== target) {
         homeParent = menu.parentElement;
         homeNext = menu.nextSibling;
+        escapeMenuInto(menu, target);
+        menu.classList.add("action-menu-escaped");
+      }
+      return true;
+    };
+    const observer = new MutationObserver(() => {
+      if (menu._inSheet) return;
+      const open = !menu.classList.contains("hidden");
+      if (open && menu.parentElement !== escapeTarget()) {
         //: **Moving a node takes the focus out of it**, and this runs after the
         //: open has already put the focus on the first row (`openActionMenu`,
         //: the select's chosen option): the observer is a microtask, so the
@@ -951,9 +955,8 @@
         //: on `body`, so ArrowDown did nothing and Escape gave the focus to
         //: nobody. Held across the move and handed back.
         const held = menu.contains(document.activeElement) ? document.activeElement : null;
-        escapeMenuInto(menu, target);
+        menu._escapeOut();
         if (held && held.isConnected) held.focus({ preventScroll: true });
-        menu.classList.add("action-menu-escaped");
         // openActionMenu() may have already set `.action-menu-flip` (`bottom:
         // calc(100% + 4px)`) based on the menu's *pre-escape* position. `place()`
         // below sets its own inline `top` to open up-or-down as needed, left
@@ -1112,11 +1115,9 @@
     //: which leaves a menu wired here alone.
     menu.dataset.menuKeys = "1";
     menu.addEventListener("keydown", (event) => {
-      //: The board's two-column View menu holds its groups in columns and its rows are switches,
-      //: selects and a ⋯ as well as menuitems: the list below found none, so ArrowDown stuck on
-      //: the first row and Escape returned before closing it (menus.js at 1440). It walks every
-      //: control it shows, as the delegated walker does for markup menus.
-      const menuItems = menu.querySelector(":scope > .wb-menu-col") ? menuRowsOf(menu) : [
+      //: A board menu with switch rows (View) holds a select and a ⋯ as well as menuitems: it walks
+      //: every control it shows, as the delegated walker does for markup menus.
+      const menuItems = menu.querySelector(":scope > [role=group] > .wb-menu-row") ? menuRowsOf(menu) : [
         ...menu.querySelectorAll(
           //: `role="option"` too: an enhanced select's listbox is wired here, and
           //: with menuitems alone its arrow keys found nothing and returned,
@@ -1136,9 +1137,7 @@
           ':scope > [role="group"] > [role="menuitem"], ' +
           //: and a group inside a layout column (the board's View menu).
           ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
-          //: The board's two-column View menu holds its groups in columns, and
-          //: its switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
-          ':scope > .wb-menu-col > [role="group"] > [role="menuitem"], ' +
+          //: A board menu's switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
           ':scope [role="group"] > .wb-menu-row > [role="menuitemcheckbox"]'
         ),
       ]
@@ -1205,7 +1204,9 @@
     button.setAttribute("role", item.radio ? "menuitemradio" : "menuitem");
     button.className = "menu-item" + (item.danger ? " menu-danger" : "") + (item.disabled ? " menu-item-unavailable" : "");
     setLabel(button, item.label);
+    if (typeof item.lead === "function") button.prepend(item.lead()); //: a drawn mark before the words (a voice's face), as `kebabMenu.rows` takes it
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description); //: the long sentence a title of 40 characters at most may not carry
     //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does. A row with
     //: `radio` is one of a set of which exactly one is on (a goal's term): `menuitemradio`, `aria-checked` says which.
     if (item.radio) button.setAttribute("aria-checked", item.current ? "true" : "false");
@@ -1219,6 +1220,8 @@
   buildMenuItemButton.run = async (button, run) => {
     const keep = menuFocusAnchor(button);
     closeActionMenus();
+    //: On the button before the row runs, so a dialog it opens knows where to give the focus back.
+    if (document.activeElement === document.body || button.closest(".action-menu")?.contains(document.activeElement)) keep.opener?.focus({ preventScroll: true });
     try {
       await run();
     } finally {
@@ -1232,7 +1235,10 @@
   //: else the card now at that place in the list. Nothing moves if focus already sits somewhere real.
   function menuFocusAnchor(button) {
     const menu = button.closest(".action-menu");
-    const opener = menu?._escapedOpener || menu?.parentElement?.querySelector("[aria-haspopup]") || null;
+    const openerOf = (list) => list?._escapedOpener || list?.parentElement?.querySelector("[aria-haspopup]") || null;
+    let opener = openerOf(menu);
+    //: A flyout's opener is a row of a menu that is about to close: the button that opened that menu takes the focus.
+    if (opener?.classList.contains("has-submenu")) opener = openerOf(opener.closest(".action-menu, .wb-board-menu"));
     const card = opener?.closest("li[data-id]") || null;
     const list = card?.parentElement || null;
     return { opener, id: card?.dataset.id || "", list, index: card && list ? [...list.children].indexOf(card) : -1 };
@@ -1310,9 +1316,8 @@
     setLabel(labelSpan, label);
     labelSpan.className = "menu-item-words";
     const arrow = document.createElement("span");
-    arrow.className = "menu-submenu-arrow";
+    arrow.className = "ph ph-caret-right menu-submenu-arrow";
     arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "›";
     trigger.append(labelSpan, arrow);
 
     const submenu = document.createElement("div");
@@ -1547,6 +1552,7 @@
       setLabel(button, option.label);
       button.dataset.value = option.value;
       button.title = option.title || "";
+      if (option.description) button.setAttribute("aria-description", option.description);
       button.addEventListener("click", () => {
         chosen = option.value;
         paint();

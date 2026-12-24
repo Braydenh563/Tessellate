@@ -39,7 +39,9 @@ def test_a_build_is_dropped_when_the_camera_moves_or_the_frame_repaints():
     assert "requestAnimationFrame" not in build and "gcRequestDraw" not in build
     # a band frame that owes the screen nothing does not compose the layer again
     composed = _between("function gcDrawComposed(s) {", "const hovering")
-    assert "sh.k === t.k" in composed and "settle(0)" in composed
+    # the camera check moved into gcShownAsIs (complexity ratchet); same check, same place
+    assert "gcShownAsIs(s, t)" in composed and "settle(0)" in composed
+    assert "sh.k !== t.k" in _between("function gcShownAsIs(s, t) {", "function gcWarmLeftToBands(")
     assert "|| Boolean(s.restBuild)" in JS
 
 
@@ -48,3 +50,15 @@ def test_a_band_is_held_by_a_clip_that_is_dropped_with_the_layer():
     assert "ctx.save();" in paint and "ctx.restore();" in paint
     draw = _between("function gcDraw(s = gcTab) {", "const hl = gcHighlight(s)")
     assert "ctx.clip();" in draw and "s.paintBand" in draw
+
+
+def test_a_first_frame_leaves_a_part_way_rest_warm_to_its_bands():
+    # L-graph-1505: the first frame after a settle finished every rest band at once, a 146 ms task
+    # at 1x on 2,000 notes (first visit, 3 runs: long-task sums 306/283/252 ms before, 211/159/218 after)
+    composed = _between("function gcDrawComposed(s) {", "const hovering")
+    # the check moved into gcWarmLeftToBands (complexity ratchet); the guard and its order are the same
+    guard = "if (!scene && gcWarmLeftToBands(s)) return false;"
+    assert guard in composed
+    helper = _between("function gcWarmLeftToBands(s) {", "function gcWarmStep(")
+    assert "gcSearchOver(s)) return false;" in helper and 'mode === "rest" && gcWarmCurrent(s, s.sceneWarm)' in helper
+    assert composed.index(guard) < composed.index('gcWarmFinish(s, "rest")')

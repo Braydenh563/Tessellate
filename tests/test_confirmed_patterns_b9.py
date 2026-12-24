@@ -20,6 +20,7 @@ from tessellate.core.database import DerivedFact, Entry
 from tests._app_js import MOVED_OUT, frontend_text, with_pieces
 from tests.test_composer_route_688 import _ask
 from tests.test_insight_verdicts import _golf, _golf_notebook
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -204,10 +205,11 @@ def test_settings_lists_them_as_their_own_group_with_the_three_actions():
     # built on first draw in What it remembers, not shipped in index.html; its help stays there.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     section = html[html.index('id="settings-memory"') :][:6000]
-    assert "Confirmed patterns are the Patterns lines you" in section
+    assert "lists every confirmed pattern" in guide("patterns") and 'data-help-for="memory-help"' in section
     js = with_pieces("settings-controls.js")
     built = js[js.index("function confirmedHost() {") :][:1200]
-    assert '$("settings-memory")' in built and '"settings-group"' in built and '"Confirmed patterns"' in built
+    # Intent moved (L-ui-modernisation-2868): a subhead inside What it remembers, on the page that also holds what it learned.
+    assert '$("memory-list")?.closest(".settings-group")' in built and '"Confirmed patterns"' in built
     assert 'host.id = "memory-confirmed-list"' in built and "const host = confirmedHost();" in js
     body = js[js.index("async function drawConfirmed() {") :][:2600]
     # Intent moved (PR 216 review): the list is read page by page to its end (`confirmedPages`), not
@@ -221,7 +223,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "confirmed-patterns.js" not in MOVED_OUT["status.js"]
     status = frontend_text("confirmed-patterns.js")
     items = status[status.index("function confirmedPatternItems(") :][:3600]
-    #: Not right is the pair's own item (one wording, `INSIGHT_VERDICT_ITEMS`).
+    #: Not right is the pair's own item (one wording, `insightVerdictItems`).
     for label in ("ph:pencil-simple Edit", 'item.verdict === "dismiss").label', "ph:trash Remove"):
         assert label in items, label
     #: Remove and Not right each go on the undo stack (the history menu).
@@ -236,7 +238,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "kebabMenu([...done, ...confirmedPatternItems(" in patterns
     assert 'pattern.rule !== "drift"' not in patterns
     day = with_pieces("dash-day.js")
-    assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") :][:1600]
+    assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") : day.index("function dashPatternSettled(")]
     #: Lazy (the boot gzip budget): each caller loads it before drawing one.
     for caller in ("settings-controls.js", "tidy.js", "dash-day.js"):
         text = with_pieces(caller)
@@ -294,7 +296,8 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     js = with_pieces("settings-controls.js")
     body = js[js.index("async function drawConfirmed() {") :][:2600]
     #: A failed list or menu says so; it is never "None yet".
-    assert "Couldn't load your confirmed patterns." in body
+    #: Now the shared "Couldn't load ..." state, which has a Try again.
+    assert 'listFailed(host, "your confirmed patterns", drawConfirmed);' in body
     items = frontend_text("confirmed-patterns.js")
     items = items[items.index("function confirmedPatternItems(") :][:3200]
     #: The wording and the subject both go on the undo stack.
@@ -305,7 +308,7 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     assert 'const managed = body?.patterns.some((p) => p.confirmed_id) && (await lazyScript("/js/confirmed-patterns.js"));' in tidy
     assert "if (pattern.confirmed_id && managed)" in tidy
     day = with_pieces("dash-day.js")
-    assert ".then((ready) =>" in day[day.index("function dashPatternBit(") :][:1800]
+    assert ".then((ready) =>" in day[day.index("function dashPatternBit(") : day.index("function dashPatternSettled(")]
 
 
 def test_confirming_the_same_habit_under_a_second_tag_is_the_first_confirmation(client, session):

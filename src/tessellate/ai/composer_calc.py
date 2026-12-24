@@ -29,27 +29,28 @@ from pathlib import Path
 
 from tessellate.ai import arithmetic, realise, recognise, study, utilities
 from tessellate.ai import recognise_questions
+from tessellate.ai.utilities import NUMBER
 from tessellate.core import cjk
+from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.ai import composer_compose as compose
 from tessellate.ai.composer_study import Ctx, Reply, topic_notes
 from tessellate.core.lazyre import lazy_compile
 
-_NUM = r"(-?\d+(?:[.,]\d+)?)"
 _LEAD = r"^(?:(?:so|ok|okay|hey|please|pls|can you|could you|quick question|tell me)[, ]+)*"
-_PCT_OF_WHAT = re.compile(rf"{_LEAD}(?:what|how much)(?:'s| is)? (?:percent(?:age)?|%) (?:is |of )?{_NUM}(?: out)? (?:of|out of|in|over|from) {_NUM}\W*$|"
-                          rf"{_LEAD}(?:what(?:'s| is) )?{_NUM} (?:out of|over|/) {_NUM} (?:as|is what|in) (?:a )?(?:percent(?:age)?|%)\W*$|"
-                          rf"{_LEAD}(?:what )?percent(?:age)? (?:is|was) {_NUM} (?:of|out of|over) {_NUM}\W*$|"
-                          rf"{_LEAD}{_NUM}\s*/\s*{_NUM} as a (?:percent(?:age)?|%)\W*$", re.I)
-_PCT_CHANGE = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:the )?(?:percent(?:age)?|%)(?: (?:change|increase|decrease|difference|rise|drop|growth))? (?:change )?(?:from|between) {_NUM} (?:to|and) {_NUM}\W*$|"
-                         rf"{_LEAD}(?:how much)? (?:percent(?:age)? )?(?:did|has|have) .{{0,30}}?(?:go|gone|grow|grown|rise|risen|fall|fallen|drop|dropped|change|changed|increase|increased|decrease|decreased) from {_NUM} to {_NUM}\W*$", re.I)
-_DISCOUNT = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:{_NUM}\s*%\s*(?:off|discount(?:ed)?(?: from| on| off)?)\s*(?:of |on |from )?\$?£?€?{_NUM}|{_NUM} with (?:a )?{_NUM}\s*%\s*(?:off|discount)|"
-                       rf"\$?£?€?{_NUM}\s*(?:minus|less|-)\s*{_NUM}\s*%|(?:take|knock|reduce|discount)\s*{_NUM}\s*%\s*(?:off|from|of)\s*\$?£?€?{_NUM})\W*$", re.I)
-_RISE = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:(?:add|plus|increase|raise)\s*{_NUM}\s*%\s*(?:to|on|onto)\s*\$?£?€?{_NUM}|\$?£?€?{_NUM}\s*(?:plus|\+|with)\s*{_NUM}\s*%|\$?£?€?{_NUM} increased by {_NUM}\s*%|increase \$?£?€?{_NUM} by {_NUM}\s*%)\W*$", re.I)
-_TIP = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:a |the )?{_NUM}\s*%\s*tip (?:on|for|of)\s*\$?£?€?{_NUM}\W*$|{_LEAD}tip (?:of )?{_NUM}\s*%\s*(?:on|for)\s*\$?£?€?{_NUM}\W*$|{_LEAD}(?:what(?:'s| is) )?(?:the )?tip (?:on|for|of)\s*\$?£?€?{_NUM}\s*(?:at|with|of)\s*{_NUM}\s*%\W*$", re.I)
-_SPLIT = re.compile(rf"{_LEAD}(?:split|divide|share)\s*\$?£?€?{_NUM}\s*(?:between|among|by|across|into|over)\s*(\d+)(?: people| ways)?\W*$|{_LEAD}\$?£?€?{_NUM}\s*(?:split|divided|shared)\s*(?:between|among|by|across)\s*(\d+)(?: people| ways)?\W*$", re.I)
+_PCT_OF_WHAT = re.compile(rf"{_LEAD}(?:what|how much)(?:'s| is)? (?:percent(?:age)?|%) (?:is |of )?{NUMBER}(?: out)? (?:of|out of|in|over|from) {NUMBER}\W*$|"
+                          rf"{_LEAD}(?:what(?:'s| is) )?{NUMBER} (?:out of|over|/) {NUMBER} (?:as|is what|in) (?:a )?(?:percent(?:age)?|%)\W*$|"
+                          rf"{_LEAD}(?:what )?percent(?:age)? (?:is|was) {NUMBER} (?:of|out of|over) {NUMBER}\W*$|"
+                          rf"{_LEAD}{NUMBER}\s*/\s*{NUMBER} as a (?:percent(?:age)?|%)\W*$", re.I)
+_PCT_CHANGE = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:the )?(?:percent(?:age)?|%)(?: (?:change|increase|decrease|difference|rise|drop|growth))? (?:change )?(?:from|between) {NUMBER} (?:to|and) {NUMBER}\W*$|"
+                         rf"{_LEAD}(?:how much)? (?:percent(?:age)? )?(?:did|has|have) .{{0,30}}?(?:go|gone|grow|grown|rise|risen|fall|fallen|drop|dropped|change|changed|increase|increased|decrease|decreased) from {NUMBER} to {NUMBER}\W*$", re.I)
+_DISCOUNT = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:{NUMBER}\s*%\s*(?:off|discount(?:ed)?(?: from| on| off)?)\s*(?:of |on |from )?\$?£?€?{NUMBER}|{NUMBER} with (?:a )?{NUMBER}\s*%\s*(?:off|discount)|"
+                       rf"\$?£?€?{NUMBER}\s*(?:minus|less|-)\s*{NUMBER}\s*%|(?:take|knock|reduce|discount)\s*{NUMBER}\s*%\s*(?:off|from|of)\s*\$?£?€?{NUMBER})\W*$", re.I)
+_RISE = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:(?:add|plus|increase|raise)\s*{NUMBER}\s*%\s*(?:to|on|onto)\s*\$?£?€?{NUMBER}|\$?£?€?{NUMBER}\s*(?:plus|\+|with)\s*{NUMBER}\s*%|\$?£?€?{NUMBER} increased by {NUMBER}\s*%|increase \$?£?€?{NUMBER} by {NUMBER}\s*%)\W*$", re.I)
+_TIP = lazy_compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:a |the )?{NUMBER}\s*%\s*tip (?:on|for|of)\s*\$?£?€?{NUMBER}\W*$|{_LEAD}tip (?:of )?{NUMBER}\s*%\s*(?:on|for)\s*\$?£?€?{NUMBER}\W*$|{_LEAD}(?:what(?:'s| is) )?(?:the )?tip (?:on|for|of)\s*\$?£?€?{NUMBER}\s*(?:at|with|of)\s*{NUMBER}\s*%\W*$", re.I)
+_SPLIT = re.compile(rf"{_LEAD}(?:split|divide|share)\s*\$?£?€?{NUMBER}\s*(?:between|among|by|across|into|over)\s*(\d+)(?: people| ways)?\W*$|{_LEAD}\$?£?€?{NUMBER}\s*(?:split|divided|shared)\s*(?:between|among|by|across)\s*(\d+)(?: people| ways)?\W*$", re.I)
 _NEED = re.compile(
-    rf"{_LEAD}(?:what|how much|how many|which)\b.*\b(?:need|require|have to (?:get|score|make)|must (?:get|score))\b.*?(?:to (?:get|reach|pass with|score|make|finish with|end with|hit)|for|so that i (?:get|have|end up with))\s*{_NUM}\s*%?\s*(?:overall|in total|total|for the (?:module|unit|course|class)|in the (?:module|unit|course|class)|final|on average)?"
-    rf".*?(?:if|when|given|with|and)\s+(?:i(?:'ve| have| got| scored)?|my\b.*?\bis|so far)?\s*(?:got|scored|have|on|of|is)?\s*{_NUM}\s*%?\s*(?:so far|already)?.*?(?:worth|weighted|weighting|counts? for|which is|being|is)\s*{_NUM}\s*%", re.I)
+    rf"{_LEAD}(?:what|how much|how many|which)\b.*\b(?:need|require|have to (?:get|score|make)|must (?:get|score))\b.*?(?:to (?:get|reach|pass with|score|make|finish with|end with|hit)|for|so that i (?:get|have|end up with))\s*{NUMBER}\s*%?\s*(?:overall|in total|total|for the (?:module|unit|course|class)|in the (?:module|unit|course|class)|final|on average)?"
+    rf".*?(?:if|when|given|with|and)\s+(?:i(?:'ve| have| got| scored)?|my\b.*?\bis|so far)?\s*(?:got|scored|have|on|of|is)?\s*{NUMBER}\s*%?\s*(?:so far|already)?.*?(?:worth|weighted|weighting|counts? for|which is|being|is)\s*{NUMBER}\s*%", re.I)
 
 _DAYQ = lazy_compile(
     rf"{_LEAD}what(?:'s| is| was| will be| would be)? (?:the )?(?P<kind>day|date|weekday)\b(?: of the week)?"
@@ -182,7 +183,26 @@ def _weekday_of(rest: str, target: date, today: date) -> Reply:
     return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {target.day} {target:%B}._"))
 
 
+#: "is 14 March 2027 a Sunday", "when is 14 March 2027": the calendar's, not what was written then (audit 1222 c1).
+_IS_A_DAY = lazy_compile(r"^\W*(?:(?:is|was|will) (?P<rest>.+?) (?:be )?(?:on )?an? (?P<day>[a-z]+day)|when(?:'s|’s| is| was) (?P<when>.+?))\W*$", re.I)
+
+
+def _is_a_day(text: str, today: date) -> Reply | None:
+    m = _IS_A_DAY.match(text)
+    rest = (m["rest"] or m["when"]).strip() if m else ""
+    target = _resolve(rest, today) if _PLAIN_DATE.match(rest) else None
+    if target is None:
+        return None
+    said = _weekday_of(rest, target, today)
+    if m["when"]:
+        return said
+    asked = m["day"].capitalize()
+    return Reply(f"{'Yes' if WEEKDAYS[target.weekday()] == asked else 'No'}. {said.text}") if asked in WEEKDAYS else None
+
+
 def _day_question(text: str, today: date) -> Reply | None:
+    if said := _is_a_day(text, today):
+        return said
     found = _DAYQ.match(text)
     if not found:
         return None
@@ -273,8 +293,8 @@ def _offset_question(text: str, today: date) -> Reply | None:
 
 # --- word counts and definitions ---------------------------------------------------------
 
-_READ_TIME = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:the )?reading time (?:for|of) {_NUM} words\W*$|{_LEAD}how long (?:to read|does it take to read) {_NUM} words\W*$", re.I)
-_AS_DECIMAL = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?{_NUM}\s*/\s*{_NUM} (?:as a decimal|in decimals?|as decimal)\W*$", re.I)
+_READ_TIME = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?(?:the )?reading time (?:for|of) {NUMBER} words\W*$|{_LEAD}how long (?:to read|does it take to read) {NUMBER} words\W*$", re.I)
+_AS_DECIMAL = re.compile(rf"{_LEAD}(?:what(?:'s| is) )?{NUMBER}\s*/\s*{NUMBER} (?:as a decimal|in decimals?|as decimal)\W*$", re.I)
 
 
 def _reading(match: re.Match) -> Reply:
@@ -299,7 +319,26 @@ def _pasted_count(text: str, mood: compose.Mood) -> Reply | None:
                                  read=utilities.reading_time(words) or "a few seconds"), "the text you gave")
 
 
+def _document_count(ctx: Ctx, topic: str) -> Reply | None:
+    """"How many words is test-checklist": the live document whose title is the topic (hyphens are spaces), measured as a note is (L-chat-744)."""
+    if not callable(ctx.documents_read) or not topic:
+        return None
+    wanted = study.content_stems(re.sub(r"[-_]+", " ", topic))
+    for d in ctx.documents_read():
+        title = study.content_stems(re.sub(r"[-_]+", " ", d["title"]))
+        if wanted and title and wanted == title:
+            counted = utilities.counts(d["content"])
+            words = counted["words"]
+            read = f", {_read_said(counted['read'])}" if counted["read"] else ""
+            label = str(d["title"]).replace("[", "(").replace("]", ")")
+            return Reply(f"Your document [**{label}**](#/docs/{d['id']}) has {words} word{'s' if words != 1 else ''}, {counted['chars']} characters{read}.")
+    return None
+
+
 def _note_count(ctx: Ctx, topic: str) -> Reply | None:
+    said = _document_count(ctx, topic)
+    if said is not None and not any(study.content_stems(re.sub(r"[-_]+", " ", study.title_of(str(n.get("content") or "")))) == study.content_stems(re.sub(r"[-_]+", " ", topic)) for n in ctx.notes):
+        return said  # a document titled as asked outranks a note that only mentions the words
     if re.match(r"^(?:my notes|all my notes|everything|the notebook|my notebook)$", topic, re.I) or not topic and not ctx.open_ids:
         return None
     notes = topic_notes(topic, ctx)

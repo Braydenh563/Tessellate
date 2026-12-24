@@ -72,7 +72,7 @@ def test_the_help_says_the_new_gestures():
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-builder"))
-    assert "drag on empty space" in body and "Shift adds" in body and "Space and drag" in body
+    assert "Drag on empty space" in body and "Shift adds" in body and "Space and drag" in body
     sheet = (JS / "diagram-style.js").read_text(encoding="utf-8")
     for row in ("Drag on empty picture", "Space + drag on the picture", "Ctrl + arrows on the picture", "Shift + click on a block"):
         assert row in sheet

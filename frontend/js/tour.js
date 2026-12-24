@@ -35,8 +35,7 @@
 // design tokens: they are arguments to `getBoundingClientRect` arithmetic,
 // which is why they live here and not in the stylesheet.
 (() => {
-  const kit = window.TourKit;
-  const { TOUR_SECTIONS } = kit;
+  const { TOUR_SECTIONS, tourRemember, tourResumeAt } = window.TourKit;
   const TOUR_GAP = 12; // between the highlighted control and the card
   const TOUR_EDGE = 12; // the closest the card may come to the window's edge
   const TOUR_PAD = 6; // how far the bright cut-out is held off the control
@@ -529,8 +528,7 @@
     const vh = document.documentElement.clientHeight;
     let scroller = null;
     for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+      if (nearestScrollParent.scrolls(node) && node.scrollHeight > node.clientHeight + 1) {
         scroller = node;
         break;
       }
@@ -839,10 +837,9 @@
   //: these closers do more than hide (the settings modal and the palette hand
   //: focus back to whatever opened them, the notifications panel marks what it
   //: showed as read), and running them when nothing is open would move focus
-  //: or state for no reason.
-  //:
-  //: Measured before this existed, one tour per overlay, basics section at
-  //: 1440x900: with the Atlas guide, the command palette, the features browser
+  //: or state for no reason. Notices go too, as the tour opens: they stack over
+  //: its card (70 over 62), so a phone drew the tour's own offer across it.
+  //: Measured before this existed, basics section at 1440x900: with the Atlas guide, the command palette, the features browser
   //: or the shortcut sheet open, every step's target was under the overlay
   //: (`elementFromPoint` at its centre answered the overlay, 4 of 4 steps each),
   //: so the hole in the dim showed the overlay rather than the control.
@@ -867,6 +864,7 @@
     if (shown("features-overlay")) call("closeFeatures");
     if (shown("shortcuts-overlay")) call("closeShortcuts");
     if (shown("notif-panel")) call("closeNotifications");
+    if (!step) document.querySelectorAll("#toast-box .toast").forEach((note) => dismissToast(note));
     // The agent's palette has no closer of its own; hiding it is what its own
     // Escape and backdrop handlers do (app.js, `toggleAgentPalette`).
     if (shown("command-palette-overlay")) {
@@ -909,6 +907,7 @@
     }
     if (step.tab) {
       if (tourActiveTab() !== step.tab) await switchTab(step.tab);
+      tourOpenFoldsAround(step, "parent");
     }
     if (step.notes) showNotesSection(step.notes);
     if (step.library) tourLibraryView(step.library);
@@ -952,13 +951,11 @@
   //: only where the reader happened to have opened "Atlas and faces". The
   //: folds the tour opens are closed again when it ends (`tourClose`), so
   //: the reader's own choice of what is open is what they come back to.
-  function tourOpenFoldsAround(step) {
+  //: `around: "parent"` leaves a tab step's own menu shut, opening only the fold round it (Quick set, L-ui-modernisation-603).
+  function tourOpenFoldsAround(step, around = "self") {
     let el = null;
-    try {
-      el = document.querySelector(step.target);
-    } catch {
-      return;
-    }
+    try { el = document.querySelector(step.target); } catch { return; }
+    if (around === "parent") el = el?.parentElement;
     for (let fold = el?.closest("details:not([open])"); fold; fold = fold.parentElement?.closest("details:not([open])")) {
       fold.open = true;
       if (tourRun) (tourRun.openedFolds ||= []).push(fold);
@@ -1147,9 +1144,8 @@
   //: **A wait shows as a wait** (L-general-14). A walk that has to load a tab
   //: (Next: Graph at 1440, measured 2.8 s) left the last step's card, title
   //: and ring up over a page whose control had already gone: the toursteps
-  //: sweep read "Your conversations" over a 0x0 list. Past a beat, so a
-  //: same-tab step never flickers, the ring clears and Next carries the
-  //: spinner recipe (DESIGN.md, "Something is working on it").
+  //: sweep read "Your conversations" over a 0x0 list. Past a beat, so a same-tab step never flickers, the ring
+  //: clears and Next carries the spinner recipe (DESIGN.md, "Something is working on it").
   const TOUR_BUSY_BEAT_MS = 200;
   function tourBusy(run, on) {
     const card = document.getElementById("tour-card");
@@ -1165,6 +1161,7 @@
       if (tourRun !== run || card?.getAttribute("aria-busy") !== "true") return;
       run.el = null;
       tourClearSpotlight();
+      if (document.activeElement === next) card.focus({ preventScroll: true }); // a disabled button cannot hold it
       setBusy(next, true, "Opening…");
     }, TOUR_BUSY_BEAT_MS);
   }
@@ -1317,7 +1314,7 @@
     }
     tourRun = {
       steps,
-      index: 0,
+      index: tourResumeAt(steps, sectionId),
       direction: 1,
       el: null,
       step: null,
@@ -1347,6 +1344,7 @@
   function tourClose(finished) {
     if (!tourRun) return;
     const run = tourRun;
+    tourRemember(run, finished);
     tourRun = null;
     tourWatch.stop?.();
     tourBusy(run, false);
@@ -1546,7 +1544,8 @@
   //: says why rather than just refusing.
   function tourDisable(button) {
     button.disabled = true;
-    button.title = "The guided tour is being fixed and is turned off for now.";
+    button.title = "Guided tour is turned off for now";
+    button.setAttribute("aria-description", "The guided tour is being fixed and is turned off for now.");
     button.setAttribute("aria-label", button.title);
   }
 

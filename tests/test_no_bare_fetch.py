@@ -47,7 +47,7 @@ ALLOWED = {
     # Pages of their own with no app.js and so no `api()`: the quick capture
     # window (capture.html) and the web clipper (clip.html), one request each,
     # carrying the token themselves.
-    "capture.js": 1,
+    "capture-env.js": 1,
     "clip.js": 1,
     # The desktop companion's window (desktop-companion.html): a page of its
     # own as well, one `call` carrying the token.
@@ -67,8 +67,9 @@ ALLOWED = {
     "documents-export.js": 1,
     # The first document open's warm (L-world-class-40): the Library bundle's
     # stamped /js files and the /vendor editor read into the HTTP cache at low
-    # priority, static files from open mounts, not an API request.
-    "library-contents-more.js": 1,
+    # priority, static files from open mounts, not an API request. The fetch is
+    # `lazyFiles.fetchWarm`, so a script asked for meanwhile waits for it (L-whiteboard-145).
+    "lazy-entries.js": 1,
 }
 
 #: `fetch(` as a call: not `.fetch(` (a method), not a word ending in fetch.

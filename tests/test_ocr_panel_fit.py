@@ -25,12 +25,13 @@ def _rule(file: str, selector: str) -> str:
 
 def test_the_section_list_keeps_a_floor() -> None:
     """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
-    body = _rule("library-lazy.css", ".ocr-region-list")
-    m = re.search(r"min-height:\s*(\d+(?:\.\d+)?)%", body)
-    assert m and float(m.group(1)) >= 35, "the list may be crushed to nothing again (0px at 1366x768)"
+    #: The floor was a share of the column (35%) while the list could shrink. Nothing in the
+    #: column shrinks since 2026-12-22, so the list is always as tall as its text.
+    assert "flex: none" in _rule("ocr-lazy.css", ".ocr-regions > :not(.hidden)"), "the list may be crushed to nothing again (0px at 1366x768)"
+    assert "overflow" not in _rule("ocr-lazy.css", ".ocr-region-list")
 
 
 def test_the_column_scrolls_as_one_when_it_overflows() -> None:
     """Source text: overflow, clipping and sizes are only measured in a running browser (the sweeps); this pins the CSS rule that gives them."""
-    body = _rule("library-lazy.css", ".ocr-regions")  # moved to the library bundle with the rest of the OCR column
+    body = _rule("ocr-lazy.css", ".ocr-regions")
     assert re.search(r"overflow-y:\s*auto", body), "the column's overflow was cut off, not scrolled"

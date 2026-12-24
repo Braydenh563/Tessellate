@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 
+from tessellate.core import crypto, vault
 from tessellate.core.database import Attachment, Conversation, Document, Entry
 
 # `client` and `session` come from tests/conftest.py: one throwaway data
@@ -85,6 +86,16 @@ def test_the_overview_agrees_with_the_grid_beneath_it(client, session):
     assert overview["documents"] == len(_of_kind(body, "document")) == 2
     assert overview["notes"] == len(_of_kind(body, "note"))
     assert overview["words"] == 5  # 3 + 2, the two documents' own word counts
+
+
+def test_a_document_has_one_word_count_in_both_lists(client, session):
+    """A checklist read "7 words" on All and "2 words" on Documents (2026-12-22): one counted the marks."""
+    session.add(Document(title="Packing", content="# Packing\n\n- [ ] Passport\n- [x] Charger"))
+    session.commit()
+
+    card = _of_kind(client.get("/library").json(), "document")[0]
+    row = next(d for d in client.get("/documents").json() if d["title"] == "Packing")
+    assert card["size"] == row["words"]
 
 
 def test_a_private_note_is_counted_but_never_quoted(client, session):
@@ -206,6 +217,7 @@ def test_a_private_note_keeps_its_attachments_out_of_the_library(client, session
     """The Library is a browsing surface over everything you made, which makes
     it exactly the place a private note's contents would otherwise turn up in
     plain sight: as a filename and a preview of the note's own text."""
+    vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     entry = Entry(content="the private one")
     entry.is_private = True
     session.add(entry)
@@ -289,7 +301,7 @@ def test_a_draft_note_does_not_appear_in_the_library(client, session):
 
 
 def test_a_sketch_note_carries_a_thumbnail(client, session):
-    """A sketch (saveSketch() in app.js) is a note whose real content is a
+    """A sketch (saveSketch() in sketch-host.js) is a note whose real content is a
     PNG Attachment, not text, the note card had nothing to show but the
     caption, which is what made a sketch unrecognisable in the Library."""
     sketch = Entry(content="Sketch: a doodle", tags="[]")
@@ -370,12 +382,17 @@ def test_a_sketchs_own_drawing_wins_over_its_caption_markdown(client, session):
     assert item["thumb_url"] is None
 
 
-def test_a_private_note_never_leaks_a_thumbnail(client, session):
+def test_a_private_note_never_leaks_a_thumbnail(client, session, unlocked_vault):
     """Hiding a private note's text but showing a thumbnail of what it's a
     photo of would be the same encryption bypass showing the preview text
     already isn't allowed to be. Covers both thumbnail sources, an
     Attachment (a private sketch) and inline content (a private pasted
-    image): since only checking one would leave the other leaking."""
+    image): since only checking one would leave the other leaking.
+
+    The row is written with the vault open, since a private row is sealed as
+    it is written (a locked vault refuses the write), and listed with it
+    locked again: the state a thumbnail would leak in."""
+    vault.set_key(crypto.new_dek())
     entry = Entry(
         content="secret photo ![leak](/media/should-never-show.png)",
         tags="[]",
@@ -393,6 +410,7 @@ def test_a_private_note_never_leaks_a_thumbnail(client, session):
         )
     )
     session.commit()
+    vault.close()
 
     body = client.get("/library").json()
     item = next(i for i in _of_kind(body, "note") if i["entry_id"] == entry.id)
@@ -462,7 +480,7 @@ def test_counts_are_totals_and_a_search_reaches_past_the_page(client, session):
     ciphertext is never matched."""
     from datetime import datetime, timedelta
 
-    from tessellate.api.routes_library import PER_KIND_LIMIT
+    from tessellate.api.library_found import PER_KIND_LIMIT
 
     start = datetime(2020, 1, 1)
     for i in range(PER_KIND_LIMIT + 5):
@@ -488,3 +506,11 @@ def test_counts_are_totals_and_a_search_reaches_past_the_page(client, session):
 
     wild = client.get("/library", params={"q": "100%"}).json()
     assert _of_kind(wild, "note") == []  # % is literal, not a wildcard
+
+
+def test_a_link_says_its_site_and_an_untitled_one_its_address() -> None:
+    from tessellate.api.library_found import _address
+
+    assert _address("https://www.shop.example.com/tea/?p=2") == ("shop.example.com", "shop.example.com/tea/?p=2")
+    assert _address("https://example.com/") == ("example.com", "example.com")
+    assert _address("mailto:a@example.com") == ("mailto:a@example.com", "mailto:a@example.com")

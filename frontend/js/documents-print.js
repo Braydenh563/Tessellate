@@ -1,44 +1,15 @@
-// documents-print.js: a plain Ctrl+P and the page a document prints on (split
-// out of documents.js, audit 1031 DC13 remainder).
+// documents-print.js: a document made ready for paper (split out of documents.js, audit 1031 DC13 remainder).
 //
-// What is here: the print state a plain Ctrl+P needs before documents-export.js
-// could ever have loaded (`docPrintBegin`, the `beforeprint` and `afterprint`
-// listeners, the rows a code file prints) and the page setup (`docPrintSetupRead`,
-// `docApplyPrintSetup`, the constructed stylesheet). What stayed in
-// documents.js: `docPhase2State.printSheet`, the one sheet the setup writes, and
-// `docPrintComments`, which documents-export.js sets; documents-export.js reads
-// the exports at the foot from inside functions.
+// The pages themselves are print-pages.js's, for every surface; this file gives it the document: the text drawn by Read's own
+// renderer into a box of its own (`docPaper`), a code file's listing, the part that is selected, and the print a browser starts by
+// itself (its menu, or its own shortcut), which leaves no time to fetch anything. `docPrintComments`, the remarks as footnotes, is
+// what the HTML export sets while it draws the pane.
 //
-// **Loaded in the Library bundle, before documents.js**, the way
-// documents-props.js is: this file's own top level declares functions and binds
-// the two print listeners, whose handlers reach `setDocView` and the surface
-// only when a print starts. One closure; what other files call is the
-// `Object.assign` at the foot.
+// **Loaded in the Library bundle, before documents.js**, the way documents-props.js is: this file's own top level declares
+// functions and binds the two print listeners.
 (() => {
   //: State that moved here from documents.js (L-documents-118).
-  // =============================================================================
   let docPrintComments = false;
-  //: **A plain Ctrl+P prints the document, not the application**
-  //: (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet).
-  //:
-  //: The Export menu's "Print or save as PDF" already did the right thing: it
-  //: shows the preview, sets `printing-doc` and calls `window.print()`. Nothing
-  //: covered the other door, which is the one most people use. Measured on the
-  //: branch head with `emulateMedia({ media: "print" })`, a plain print from the
-  //: editor put the tab bar (693x44), the sidebar (260x767), the dock (1082x78)
-  //: and the status bar (1082x38) on the page around the text.
-  //:
-  //: So the class is set for *any* print of an open document, and the same
-  //: stylesheet governs both routes. Two things it deliberately does not do:
-  //: it does not set `docPrintComments`, because a plain print was not asked for
-  //: footnotes, and it does not touch a print started from anywhere else in the
-  //: app, which is somebody printing a different surface.
-  //:
-  //: `withDocPreviewShown` cannot be used here: it takes a callback and restores
-  //: on the way out, and `beforeprint` has to leave the pane shown until
-  //: `afterprint`. The same two calls are made by hand, which is why the restore
-  //: is remembered rather than derived.
-  let docPrintRestore = null;
 
   function docPrintIsOurs() {
     if (!currentDoc) return false;
@@ -61,131 +32,141 @@
     return rows;
   }
 
-  //: **A code file prints as code** (the owner's dogfood, 2026-10-26: "no print
-  //: or export path for code files"). It has no rendered form, so the preview
-  //: pane that every prose print goes through is filled with a listing instead:
-  //: one row per line, the line number in a column of its own, the text
-  //: monospaced and wrapping inside its row. The same pane, the same page setup
-  //: and the same `printing-doc` rules (the editor, the dock and the panels go),
-  //: so Ctrl+P and the menu's Print or save as PDF put the same page on paper.
-  //: Measured before: a plain Ctrl+P printed the live editor, 1408px wide and
-  //: only as much of a long file as the editor had drawn.
-  function docCodePrintFill() {
-    const rows = docCodePrintRows(docText());
-    const listing = document.createElement("div");
-    listing.className = "doc-code-print";
-    //: The number column is as wide as the last number, set on each row (the
-    //: stylesheet's own 3ch is the width before it is known).
-    const columns = `${String(rows.length).length}ch minmax(0, 1fr)`;
-    const frame = document.createDocumentFragment();
-    rows.forEach((line, index) => {
+  //: **A code file prints as code** (the owner's dogfood, 2026-10-26: "no print or export path for code files"): one row per line,
+  //: the line number in a column of its own, the text monospaced and wrapping inside its row. Each row is a block of its own, so a
+  //: long file is cut between two lines and a sheet copies only the lines it shows. `first` is the number of the first line.
+  function docCodePrintLines(text, first = 1) {
+    const rows = docCodePrintRows(text);
+    //: The number column is as wide as the last number, set on each row (the stylesheet's own 3ch is the width before it is known).
+    const columns = `${String(rows.length + first - 1).length}ch minmax(0, 1fr)`;
+    return rows.map((line, index) => {
       const row = document.createElement("div");
       row.className = "doc-code-print-line";
       row.style.gridTemplateColumns = columns;
       const number = document.createElement("span");
       number.className = "doc-code-print-no";
-      number.textContent = String(index + 1);
-      const text = document.createElement("span");
-      text.className = "doc-code-print-text";
-      text.textContent = line;
-      row.append(number, text);
-      frame.appendChild(row);
+      number.textContent = String(index + first);
+      const words = document.createElement("span");
+      words.className = "doc-code-print-text";
+      words.textContent = line;
+      row.append(number, words);
+      return row;
     });
-    listing.appendChild(frame);
-    $("doc-preview").replaceChildren(listing);
-    document.body.classList.add("printing-code");
   }
 
-  function docCodePrintClear() {
-    document.body.classList.remove("printing-code");
-    $("doc-preview").replaceChildren();
+  //: A diagram's source is a property of its figure, which a copy does not take.
+  function sourcesOver(from, to, within = () => true) {
+    const figures = [...from.querySelectorAll("figure.md-mermaid")].filter(within);
+    [...to.querySelectorAll("figure.md-mermaid")].forEach((figure, at) => { figure.mermaidSource = figures[at]?.mermaidSource; });
   }
 
-  //: The start of a plain Ctrl+P: the page the print will show, and the class
-  //: that lets the print stylesheet take the application away.
-  function docPrintBegin() {
-    if (docIsCodeFile()) {
-      docCodePrintFill();
-      docPrintRestore = docCodePrintClear;
-    } else {
-      const wasView = docView;
-      if (docView !== "rendered") {
-        setDocView("rendered");
-        docPrintRestore = () => setDocView(wasView);
+  //: **What is selected now**, or null: the text itself while writing, a copy of the drawn page in Read. Taken when the dialog
+  //: opens, since the dialog takes the selection away.
+  function docPaperPicked() {
+    const pane = $("doc-preview");
+    const range = getSelection()?.rangeCount ? getSelection().getRangeAt(0) : null;
+    if (range && !range.collapsed && pane.contains(range.commonAncestorContainer)) {
+      let part = range.cloneContents();
+      sourcesOver(pane, part, (figure) => range.intersectsNode(figure));
+      //: Some items of a list, or some rows of a table, stay in one: the elements round the selection come with it.
+      for (let node = range.commonAncestorContainer; node !== pane; node = node.parentNode) {
+        if (node.nodeType !== 1) continue;
+        const shell = node.cloneNode(false);
+        if (node.matches("ol")) shell.start = node.start + [...node.children].findIndex((item) => range.intersectsNode(item));
+        shell.append(part);
+        part = document.createDocumentFragment();
+        part.append(shell);
       }
-      renderDocPreview();
+      return { part };
     }
-    //: A plain Ctrl+P prints on the page last chosen (decision 7).
-    docApplyPrintSetup();
-    document.body.classList.add("printing-doc");
+    const surface = docSurface();
+    if (docView === "rendered" || !surface || surface.selectionStart === surface.selectionEnd) return null;
+    const text = docText();
+    const picked = text.slice(surface.selectionStart, surface.selectionEnd);
+    return picked.trim() ? { text: picked, line: docCodePrintRows(text.slice(0, surface.selectionStart)).length || 1 } : null;
   }
 
+  //: The text drawn into `host`, all but what is fetched.
+  function docPaperFill(host, setup, picked) {
+    const text = picked?.text ?? docText();
+    //: A diagram file is its picture, the part chosen of one the lines chosen (half a diagram draws nothing).
+    if (docFileType().ext === "mmd" && !picked) renderDocPreview.fill(host, `\`\`\`mermaid\n${text}\n\`\`\``);
+    else if (docIsCodeFile()) host.replaceChildren(...docCodePrintLines(text, picked?.line));
+    else if (picked?.part) {
+      host.replaceChildren(picked.part.cloneNode(true));
+      sourcesOver(picked.part, host);
+    }
+    else renderDocPreview.fill(host, text, { comments: setup.comments, suggestions: setup.suggestions, ...(picked ? { title: "" } : {}) });
+    //: What comes into view is fetched, and nothing here ever does.
+    for (const img of host.querySelectorAll("img")) img.loading = "eager";
+  }
+
+  function docPaperHost() {
+    const host = document.createElement("div");
+    host.className = "print-live markdown-body";
+    host.setAttribute("aria-hidden", "true");
+    document.body.append(host);
+    return host;
+  }
+
+  //: Everything that arrives later is in: the diagrams (in the paper's colours), the tables of notes, the notes a document shows
+  //: inside it, the pictures. Four seconds at most, so one slow picture never holds the page back.
+  async function docPaperSettled(host) {
+    if (host.querySelector('code[data-lang="mermaid"], figure.md-mermaid') && await ensureModule("mermaid")) await mermaidDrawIn(host);
+    let last = -1;
+    for (let tries = 0; tries < 40; tries += 1) {
+      const waiting = [...host.querySelectorAll(".db-empty")].some((node) => node.textContent === "Reading the notes") || host.querySelector(".md-mermaid-pending");
+      if (!waiting && last === host.innerHTML.length) break;
+      last = host.innerHTML.length;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    for (const figure of host.querySelectorAll("figure.md-mermaid")) if (figure.mermaidSource) await mermaidFill(figure, figure.mermaidSource);
+    const drawn = Promise.all([...host.querySelectorAll("img")].map((img) => ((img.loading = "eager"), img.decode().catch(() => {}))));
+    await Promise.race([drawn, new Promise((done) => setTimeout(done, 4000))]);
+  }
+
+  //: **The document as paper's source** (print-dialog.js asks for it again when a choice changes what the text says): a box the pages
+  //: are built from, never the pane on the screen, so the view that is open and the theme it wears change nothing.
+  async function docPaper(setup, picked = null) {
+    const host = docPaperHost();
+    try {
+      docPaperFill(host, setup, picked);
+      await docPaperSettled(host);
+      return docExportClean.paper(host);
+    } finally {
+      host.remove();
+    }
+  }
+  docPaper.picked = docPaperPicked;
+  //: **Markdown that is not the open document** (a note, or several): the same paper, filled from the text itself.
+  docPaper.text = async (markdown) => {
+    const host = docPaperHost();
+    try {
+      renderDocPreview.fill(host, markdown, { title: "" });
+      await docPaperSettled(host);
+      return docExportClean.paper(host);
+    } finally {
+      host.remove();
+    }
+  };
+  //: What the pages are told about it.
+  docPaper.facts = () => ({ title: ($("doc-title").value || currentDoc?.title || "").trim(), columns: docIsCodeFile() ? 1 : docColumnsField.apply.ofText(docText()) });
+
+  //: **A print the browser starts by itself prints the document, not the application** (DOCUMENTS_PLAN Phase 5 item 4), on the
+  //: page last chosen (decision 7). There is no time to fetch: a diagram seen before is there, one never drawn prints as its text.
+  //: A print started from anywhere else in the app is somebody printing a different surface, and is left alone.
   window.addEventListener("beforeprint", () => {
-    //: Already set means the Export menu started this print and has its own
-    //: cleanup, including the footnotes it asked for. Left alone entirely.
-    if (document.body.classList.contains("printing-doc")) return;
-    if (!docPrintIsOurs()) return;
-    docPrintBegin();
+    if (document.body.classList.contains("printing-pages") || !docPrintIsOurs()) return;
+    const setup = printPages.read();
+    const host = docPaperHost();
+    docPaperFill(host, setup, null);
+    if (typeof mermaidDrawIn === "function") mermaidDrawIn(host);
+    printPages.mount(printPages.build(docExportClean.paper(host), setup, docPaper.facts()));
+    host.remove();
+    window.addEventListener("afterprint", printPages.unmount, { once: true });
   });
 
-  window.addEventListener("afterprint", () => {
-    if (!docPrintRestore && !document.body.classList.contains("printing-doc")) return;
-    document.body.classList.remove("printing-doc");
-    const restore = docPrintRestore;
-    docPrintRestore = null;
-    restore?.();
-  });
-
-  //: **The page a document prints on** (DOCUMENTS_PLAN decision 7, the audit's
-  //: D4): size, orientation, margins, and the page number and title in the
-  //: page's own margin, chosen in one step before the browser's print dialog and
-  //: remembered on this computer. Written as a constructed stylesheet
-  //: (`adoptedStyleSheets`), because the CSP refuses a `<style>` element and an
-  //: `@page` rule has no element to put a class on. The number and the title are
-  //: CSS page-margin boxes (`@bottom-center`, `@top-center`), which Chromium
-  //: draws from version 131; where the browser has no `CSSMarginRule` the
-  //: switch says it cannot, rather than printing nothing silently.
-  const DOC_PRINT_KEY = "docPrintSetup";
-  const DOC_PRINT_MARGINS = { narrow: "12mm", normal: "20mm", wide: "28mm" };
-
-  function docPrintSetupRead() {
-    const saved = prefs.json(DOC_PRINT_KEY, {});
-    //: Letter where the reader's own locale says it (the US and Canada print on
-    //: it), A4 everywhere else, until they choose.
-    const letter = /-(US|CA)$/i.test(navigator.language || "");
-    return {
-      size: saved.size === "Letter" || saved.size === "A4" ? saved.size : letter ? "Letter" : "A4",
-      orientation: saved.orientation === "landscape" ? "landscape" : "portrait",
-      margin: DOC_PRINT_MARGINS[saved.margin] ? saved.margin : "normal",
-      numbers: saved.numbers !== false,
-    };
-  }
-
-  function docPrintMarginBoxes() {
-    return typeof window.CSSMarginRule === "function";
-  }
-
-  //: A title as a CSS string: quotes and backslashes escaped, line breaks gone.
-  function docPrintCssString(text) {
-    return `"${String(text || "").replace(/[\\"]/g, "\\$&").replace(/[\r\n]+/g, " ").slice(0, 120)}"`;
-  }
-
-  function docApplyPrintSetup(setup = docPrintSetupRead(), title = currentDoc?.title || "") {
-    if (typeof CSSStyleSheet !== "function" || !("adoptedStyleSheets" in document)) return false;
-    if (!docPhase2State.printSheet) {
-      docPhase2State.printSheet = new CSSStyleSheet();
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, docPhase2State.printSheet];
-    }
-    const boxes = setup.numbers && docPrintMarginBoxes()
-      ? ` @top-center { content: ${docPrintCssString(title)}; font: 9pt system-ui, sans-serif; color: #555; }` +
-        ` @bottom-center { content: counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #555; }`
-      : "";
-    docPhase2State.printSheet.replaceSync(`@media print { @page { size: ${setup.size} ${setup.orientation}; margin: ${DOC_PRINT_MARGINS[setup.margin]};${boxes} } }`);
-    return true;
-  }
-
-  //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup });
+  Object.assign(window, { docPaper });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

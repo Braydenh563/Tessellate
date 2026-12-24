@@ -19,10 +19,118 @@
     return select;
   }
 
-  function reminderEditForm(reminder) {
-    const wrap = document.createElement("div");
-    wrap.className = "inline-action";
+  //: The open forms by reminder, dropped on Save and Cancel: a list drawn again (a filter, a search, a reminder come due)
+  //: or Edit pressed on another row gives the form back with the words typed in it.
+  const forms = new Map();
+
+  //: A control under its name, the add form's own field.
+  function editField(name, control, width = "is-half") {
+    const field = document.createElement("label");
+    field.className = `field ${width}`;
+    const said = document.createElement("span");
+    said.textContent = name;
+    field.append(said, control);
+    return field;
+  }
+
+  //: What it is about, and the way there: the row behind the form names it, the form hid it.
+  function addAbout(wrap, reminder) {
+    const target = reminderTarget(reminder);
+    const about = target && (reminder.target_title || reminder.entry_preview);
+    if (!about) return;
+    const go = smallButton(`${target.icon} ${about}`, target.label.replace(/^ph:\S+ /, ""), target.open);
+    go.className = "linklike reminder-about";
+    wrap.append(editField("About", go, "is-whole"));
+  }
+
+  //: The form gone, focus is on what opened it (the ⋯ where a finger has only that), never the row's tick: Space there completes it.
+  function backToEdit(id) {
+    const openers = document.querySelectorAll(`#reminder-groups li[data-id="${id}"] :is([title="Edit this reminder"], .kebab-opener)`);
+    [...openers].find((button) => button.checkVisibility())?.focus({ preventScroll: true });
+  }
+
+  function repeatSelect(rule = "none", words = "") {
+    const known = [["none", "Once"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+    //: A rule the menu has no word for (every weekday) is kept, not dropped to Once by a Save that only changed the text.
+    if (!known.some(([value]) => value === (rule || "none"))) known.push([rule, words || "Custom repeat"]);
+    const select = buildSelect(known, rule || "none");
+    select.title = "Repeat";
+    return select;
+  }
+
+  //: The early alert was only ever settable when a reminder was made (the quick add reads "1 day before"); the edit form
+  //: had no way to change or clear it. 0 is the API's word for "no alert".
+  function alertChoice(now = 0, words = "") {
+    const presets = [[0, "No alert"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"], [10080, "1 week before"]];
+    if (!presets.some(([minutes]) => minutes === now)) presets.push([now, words || `${now} minutes before`]);
+    const select = buildSelect(presets.map(([minutes, label]) => [String(minutes), label]), String(now));
+    select.title = "Alert";
+    select.setAttribute("aria-label", "Alert");
+    return select;
+  }
+
+  //: **When an event is** (L-general-4715, 4723): its start, its end and whether it is all day. The form had no End, so a
+  //: later start was refused as past an end nobody could see. A start moved takes the end with it, and the length stays.
+  function eventTimes(reminder, dueInput) {
+    const input = (type, value, name) => {
+      const field = Object.assign(document.createElement("input"), { type, value });
+      field.setAttribute("aria-label", name);
+      return field;
+    };
+    const from = new Date(reminder.due_at);
+    const to = reminder.end_at ? new Date(reminder.end_at) : null;
+    const end = input("datetime-local", to ? toLocalInputValue(to) : "", "Ends");
+    const tick = Object.assign(input("checkbox", "on", "All day"), { checked: reminderDueText.whole(from, to) });
+    const last = tick.checked ? new Date(to - 60000) : to || from;
+    const firstDay = input("date", toLocalInputValue(from).slice(0, 10), "First day");
+    const lastDay = input("date", toLocalInputValue(last).slice(0, 10), "Last day");
+    const keepLength = (start, stop) => {
+      let was = start.value;
+      start.addEventListener("input", () => {
+        const by = new Date(start.value) - new Date(was);
+        if (by && stop.value) stop.value = toLocalInputValue(new Date(new Date(stop.value).getTime() + by)).slice(0, stop.value.length);
+        if (start.value) was = start.value;
+      });
+    };
+    keepLength(dueInput, end);
+    keepLength(firstDay, lastDay);
+    const toggle = document.createElement("label");
+    toggle.className = "row align-center checkbox-label small reminder-event-toggle";
+    toggle.append(tick, Object.assign(document.createElement("span"), { textContent: "All day" }));
+    const timed = [editField("When", dueInput, "is-pair"), editField("Ends", end, "is-pair")];
+    const whole = [editField("First day", firstDay, "is-pair"), editField("Last day", lastDay, "is-pair")];
+    const show = () => {
+      for (const field of timed) field.classList.toggle("hidden", tick.checked);
+      for (const field of whole) field.classList.toggle("hidden", !tick.checked);
+    };
+    //: The days follow the tick, so what was set before it is what the other pair opens on.
+    tick.addEventListener("change", () => {
+      if (tick.checked) [firstDay.value, lastDay.value] = [dueInput.value.slice(0, 10), (end.value || dueInput.value).slice(0, 10)];
+      else {
+        const at = presetDate.time();
+        const later = at < "23" ? `${String(+at.slice(0, 2) + 1).padStart(2, "0")}${at.slice(2)}` : "23:59";
+        [dueInput.value, end.value] = [`${firstDay.value}T${at}`, `${lastDay.value}T${later}`];
+      }
+      show();
+    });
+    show();
+    //: As the API takes them, or an Error whose words say what is wrong.
+    const read = () => {
+      const [start, stop] = tick.checked ? [`${firstDay.value}T00:00`, `${lastDay.value}T23:59`] : [dueInput.value, end.value];
+      if (stop && new Date(stop) < new Date(start)) throw Object.assign(new Error("The event ends before it starts."), { field: tick.checked ? lastDay : end });
+      return { due_at: new Date(start).toISOString(), end_at: stop ? new Date(stop).toISOString() : null };
+    };
+    return { fields: [...timed, ...whole, toggle], read, was: read() };
+  }
+
+  //: `leave`: called once the form is done with (saved or left), when it stands in a sheet and not in its own row (the calendar's card).
+  function reminderEditForm(reminder, leave = null) {
+    if (forms.has(reminder.id)) return Object.assign(forms.get(reminder.id), { leave });
+    const wrap = Object.assign(document.createElement("div"), { leave });
+    wrap.className = "reminder-edit";
+    forms.set(reminder.id, wrap);
     const textInput = document.createElement("input");
+    textInput.dataset.mention = "";
     textInput.type = "text";
     textInput.maxLength = 500;
     textInput.value = reminder.text;
@@ -32,61 +140,76 @@
     dueInput.type = "datetime-local";
     dueInput.value = toLocalInputValue(reminder.due_at);
     dueInput.setAttribute("aria-label", "Due");
+    const times = reminder.kind === "event" ? eventTimes(reminder, dueInput) : null;
     const prioritySelect = buildSelect(
       [
         ["normal", "Normal"],
-        ["low", "Low priority"],
-        ["high", "High priority"],
+        ["low", "Low"],
+        ["high", "High"],
       ],
       reminder.priority || "normal"
     );
     prioritySelect.title = "Priority";
-    const recurringSelect = buildSelect(
-      [
-        ["none", "Once"],
-        ["daily", "Daily"],
-        ["weekly", "Weekly"],
-        ["monthly", "Monthly"],
-        //: A rule the menu has no word for (every weekday) is kept, not
-        //: dropped to Once by a Save that only changed the text.
-        ...(["none", "daily", "weekly", "monthly"].includes(reminder.recurring || "none") ? [] : [[reminder.recurring, reminder.repeat_words || reminder.recurring]]),
-      ],
-      reminder.recurring || "none"
-    );
-    recurringSelect.title = "Repeat";
-    //: The early alert was only ever settable when a reminder was made (the
-    //: quick add reads "1 day before"); the edit form had no way to change or
-    //: clear it. 0 is the API's word for "no alert".
-    const alertPresets = [[0, "No alert"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"], [10080, "1 week before"]];
+    const recurringSelect = repeatSelect(reminder.recurring, reminder.repeat_words);
     const alertNow = Number(reminder.alert_minutes) || 0;
-    if (!alertPresets.some(([minutes]) => minutes === alertNow)) alertPresets.push([alertNow, reminder.alert_words || `${alertNow} minutes before`]);
-    const alertSelect = buildSelect(alertPresets.map(([minutes, label]) => [String(minutes), label]), String(alertNow));
-    alertSelect.title = "Alert";
-    alertSelect.setAttribute("aria-label", "Alert");
+    const alertSelect = alertChoice(alertNow, reminder.alert_words);
+    //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.rows = 2;
+    descriptionInput.maxLength = 2000;
+    descriptionInput.value = reminder.description || "";
+    descriptionInput.dataset.autocorrect = "";
+    descriptionInput.setAttribute("aria-label", "Reminder details");
+    const placeInput = document.createElement("input");
+    placeInput.type = "text";
+    placeInput.maxLength = 200;
+    placeInput.value = reminder.location || "";
+    placeInput.setAttribute("aria-label", "Place");
+    const peopleInput = document.createElement("input");
+    peopleInput.type = "text";
+    peopleInput.maxLength = 500;
+    peopleInput.value = (reminder.people || []).join(", ");
+    peopleInput.placeholder = "Names, separated by commas";
+    peopleInput.setAttribute("aria-label", "People");
+    const importanceSelect = buildSelect([["normal", "Normal"], ["important", "Important"], ["critical", "Critical"]], reminder.importance || "normal");
+    importanceSelect.title = "Importance";
+    importanceSelect.setAttribute("aria-label", "Importance");
+    const peopleOf = (text) => text.split(",").map((name) => name.trim()).filter(Boolean);
+    const written = () => JSON.stringify([...wrap.querySelectorAll("input, select, textarea")].map((field) => (field.type === "checkbox" ? field.checked : field.value)));
     const row = document.createElement("div");
     row.className = "row";
-    //: One gap under the fields (INBOX 1468: Save sat flush under them, 0px).
-    row.style.marginTop = "var(--space-2)";
     row.appendChild(
       smallButton("Save", "", async () => {
         const text = textInput.value.trim();
-        if (!text || !dueInput.value) {
+        if (!text || !(times || dueInput.value)) {
           toast("A reminder needs text and a time.", "info");
           return;
+        }
+        let moved = null;
+        try {
+          moved = times?.read();
+        } catch (error) {
+          //: "Invalid time value" is an emptied start; the other words are ours.
+          toast(error.field ? error.message : "An event needs a start.", "info");
+          return (error.field || dueInput).focus();
         }
         //: **The time goes only when it changed** (INBOX 1468). An overdue
         //: reminder's own past time was sent back on every Save and refused as a
         //: past date, so no overdue or repeating-overdue reminder could be edited.
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
-        const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow };
-        const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value) };
-        if (timeChanged) {
+        const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
+        const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
+        if (moved) {
+          if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
+        } else if (timeChanged) {
           before.due_at = reminder.due_at;
           after.due_at = new Date(dueInput.value).toISOString();
         }
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          forms.delete(reminder.id);
+          if (wrap.leave) wrap.leave(); else backToEdit(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
             settleUndoFromToast(action);
@@ -95,7 +218,7 @@
           });
         } catch (error) {
           //: A refusal (a new time already gone) says why and keeps the form.
-          editingReminderId = reminder.id;
+          if (!wrap.leave) editingReminderId = reminder.id;
           if (error.isLockout) return;
           toast(error.message || voiceLine("failed", "save that reminder"), true);
           dueInput.setAttribute("aria-invalid", "true");
@@ -103,22 +226,31 @@
         }
       }, false)
     );
+    //: Escape on a changed form keeps what was typed for the next Edit, as the meeting's wrap-up does; Cancel drops it.
+    const close = async (keep) => {
+      if (keep) toast(`Not saved yet. Edit ${toastName(reminder.text, "the reminder")} again to go on.`, "info");
+      else forms.delete(reminder.id);
+      editingReminderId = null;
+      if (wrap.leave) return wrap.leave();
+      await loadReminders();
+      backToEdit(reminder.id);
+    };
     row.appendChild(
-      smallButton("Cancel", "", () => {
-        editingReminderId = null;
-        loadReminders();
-      })
+      smallButton("Cancel", "", () => close(false))
     );
-    const fields = document.createElement("div");
-    fields.className = "row";
-    fields.style.flexWrap = "wrap";
-    for (const field of [dueInput, prioritySelect, recurringSelect, alertSelect]) {
-      //: The buttons beside them take the touch band's 44px floor below 820px;
-      //: the fields take it too, or the due field sat 12px short (L193).
-      field.style.height = "max(var(--control-h), var(--target-min))";
-      fields.append(field);
-    }
-    wrap.append(textInput, fields, row);
+    addAbout(wrap, reminder);
+    wrap.append(
+      editField(times ? "Event" : "Reminder", textInput, "is-whole"),
+      ...(times ? times.fields : [editField("When", dueInput, "is-pair")]),
+      editField("Repeat", recurringSelect),
+      editField("Alert", alertSelect),
+      editField("Priority", prioritySelect),
+      editField("Importance", importanceSelect),
+      editField("Place", placeInput, "is-pair"),
+      editField("People", peopleInput, "is-whole"),
+      editField("Details", descriptionInput, "is-whole"),
+      row
+    );
     //: Enter saves and Escape cancels, from any field in the form: the two
     //: keys every inline editor answers. Only the buttons did before.
     wrap.addEventListener("keydown", (event) => {
@@ -126,7 +258,7 @@
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        row.querySelectorAll("button")[1]?.click();
+        close(written() !== asOpened);
       } else if ((event.key === "Enter" && event.target.tagName === "INPUT") || (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey))) {
         //: Ctrl+S saves the form too (L-world-class-102), before the global chord says "nothing here".
         event.preventDefault();
@@ -134,114 +266,21 @@
         row.querySelector("button")?.click();
       }
     });
+    const asOpened = written();
     setTimeout(() => textInput.focus(), 0);
     return wrap;
-  }
-
-  //: Ticking a reminder asks how it went and appends that to its note
-  //: (L-general-10), with the hash it read, so a meanwhile edit is a 409.
-  async function askReminderOutcome(reminder) {
-    if (!reminder.entry_id || (reminder.target_kind || "note") !== "note") return;
-    const said = await promptDialog("How did it go? One line, or skip", "", { confirmLabel: "Add to note" });
-    const line = String(said || "").replace(/\s+/g, " ").trim().slice(0, 300);
-    if (!line) return;
-    const write = async () => {
-      try {
-        const note = await apiJson(`/entries/${reminder.entry_id}`);
-        if (typeof note.content !== "string") throw new Error("locked");
-        const day = new Date().toLocaleDateString("en-CA");
-        const content = `${note.content.replace(/\s+$/, "")}\n\nOutcome (${day}): ${line}`;
-        const put = (text) => async () => { await apiJson(`/entries/${reminder.entry_id}`, { method: "PUT", body: JSON.stringify({ content: text }) }); };
-        await apiJson(`/entries/${reminder.entry_id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: note.content_hash }) });
-        const action = pushUndo("Added an outcome to a note", put(note.content), put(content));
-        toastAction("Added the outcome to its note.", "Undo", async () => {
-          settleUndoFromToast(action);
-          await put(note.content)();
-        });
-      } catch (e) {
-        toast(voiceLine("failed", "add the outcome to its note", e.message), true, { action: ["Try again", write] });
-      }
-    };
-    await write();
-  }
-
-  //: L-general-12: the overdue ones, one decision each (Still matters leaves it
-  //: as it is, Drop moves it to the bin, Reschedule takes tomorrow 9am), or one
-  //: decision for all of them. Applied together, with one Undo.
-  function openOverdueTriage(items) {
-    const choice = new Map(items.map((r) => [r.id, "keep"]));
-    openSheet({
-      label: "Overdue reminders",
-      sub: "Decide each one, or apply one choice to all.",
-      name: "reminder-triage",
-      build: (card, close) => {
-        const list = document.createElement("ul");
-        list.className = "entry-list";
-        const options = [["keep", "Still matters"], ["drop", "Drop"], ["move", "Reschedule"]];
-        const paint = () => {
-          for (const pick of list.querySelectorAll("select")) pick.value = choice.get(Number(pick.dataset.id));
-        };
-        for (const reminder of items) {
-          const li = document.createElement("li");
-          li.dataset.id = reminder.id;
-          const text = document.createElement("span");
-          text.className = "reminder-text";
-          text.textContent = `${reminder.text} · ${relativeWhen(reminder.due_at)}`;
-          const pick = buildSelect(options, "keep");
-          pick.setAttribute("aria-label", `Decide: ${reminder.text}`);
-          pick.dataset.id = reminder.id;
-          pick.addEventListener("change", () => choice.set(reminder.id, pick.value));
-          li.append(text, pick);
-          list.appendChild(li);
-        }
-        const bulk = document.createElement("div");
-        bulk.className = "row";
-        const all = document.createElement("span");
-        all.className = "muted";
-        all.textContent = "Apply to all:";
-        bulk.appendChild(all);
-        for (const [value, label] of options) {
-          bulk.appendChild(smallButton(label, `${label} for every overdue reminder`, () => {
-            for (const r of items) choice.set(r.id, value);
-            paint();
-          }));
-        }
-        const apply = document.createElement("button");
-        apply.type = "button";
-        apply.textContent = "Apply";
-        apply.addEventListener("click", async () => {
-          const drops = items.filter((r) => choice.get(r.id) === "drop");
-          const moves = items.filter((r) => choice.get(r.id) === "move");
-          close();
-          if (!drops.length && !moves.length) return;
-          const when = presetDate("tomorrow").toISOString();
-          const put = (r, body) => apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-          const forward = async () => {
-            await Promise.all([...drops.map((r) => api(`/reminders/${r.id}`, { method: "DELETE" })), ...moves.map((r) => put(r, { due_at: when }))]);
-            loadReminders();
-          };
-          const back = async () => {
-            await Promise.all([...drops.map((r) => api(`/reminders/${r.id}/restore`, { method: "POST" })), ...moves.map((r) => put(r, { due_at: r.due_at }))]);
-            loadReminders();
-          };
-          await forward().catch((e) => { toast(e.message, true); loadReminders(); });
-          const action = pushUndo("Sorted overdue reminders", back, forward);
-          toastAction(`Dropped ${drops.length}, rescheduled ${moves.length}.`, "Undo", async () => {
-            settleUndoFromToast(action);
-            await back();
-          });
-        });
-        card.append(list, bulk, apply);
-        paint();
-      },
-    });
   }
 
   async function snoozeReminderTo(reminder, when) {
     const before = { due_at: reminder.due_at, done: Boolean(reminder.done) };
     const put = (body) =>
-      apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-    await put({ due_at: when.toISOString(), done: false });
+      apiJson(`/reminders/${reminder.id}?tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+    //: `snoozed`: only the snooze itself teaches the suggested times, not its undo or redo (L-chat-2238).
+    try {
+      await put({ due_at: when.toISOString(), done: false, snoozed: true });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     //: Undo puts the old time and state back (WORLD_CLASS_PLAN row 32, from
     //: the world-class branch's 2d867a1); `restore` lets a time already past
@@ -260,9 +299,35 @@
     });
   }
 
+  //: Completing a repeating reminder rolls it on to its next time, read by the server from
+  //: the rule (every weekday, the last Friday of the month) in this person's own days; its
+  //: undo puts the due time back.
+  loadReminders.roll = async function (reminder, before) {
+    const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch((error) => void (error.status === 409 || toast(error.message, true)));
+    //: A 409 means another tab or press already rolled this occurrence: show the new time, roll nothing.
+    if (!rolled) {
+      //: Nothing rolled, so the box is not ticked; an unchanged row is not rebuilt by the reload.
+      const box = document.querySelector(`#reminder-groups li[data-id="${reminder.id}"] input[type="checkbox"]`);
+      if (box) box.checked = false;
+      return loadReminders();
+    }
+    const put = (body) => async () => {
+      await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+      loadReminders();
+    };
+    pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: rolled.done }));
+    loadReminders();
+    toast(rolled.done ? "Reminder done." : voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
+    if (reminder.entry_id) loadReminders.act("outcome", reminder);
+  };
+
   //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
   loadReminders.binOne = async function (reminder) {
-    await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    try {
+      await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     const restore = async () => {
       await apiJson(`/reminders/${reminder.id}/restore`, { method: "POST" });
@@ -277,15 +342,55 @@
       settleUndoFromToast(action);
       await restore().catch((e) => toast(e.message, true));
       toast(`Restored ${toastName(reminder.text, "the reminder")}.`);
-    });
+    }, { also: GO_TO_BIN });
   };
+
+  //: **Duplicate** (L-timeline-1722): the same reminder made again, every detail kept
+  //: (note or document, priority, repeat, alert, place, people, an event's length).
+  //: Its time is kept while it is still ahead; a past or done one's copy is due at the
+  //: next whole hour, since a new reminder may not be due in the past. Undo bins the copy.
+  loadReminders.duplicate = async function (reminder) {
+    const now = Date.now();
+    const was = new Date(reminder.due_at).getTime();
+    const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
+    const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
+    const keep = ["entry_id", "document_id", "priority", "recurring", "alert_minutes", "description", "location", "people", "importance", "kind"];
+    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end };
+    for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
+    try {
+      const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });
+      await loadReminders();
+      reminderMadeUndo(made);
+      toastAction(`Duplicated ${toastName(reminder.text, "the reminder")}.`, "Show it", () => flashReminder(made.id), { go: { open: "reminder", id: made.id } });
+    } catch (e) {
+      toast(e.message, true);
+    }
+  };
+
+  //: Opens a reminder in Google Calendar's or Outlook's add-event page, in a new
+  //: tab that cannot reach back. The tab is opened on the press, before the
+  //: address is fetched, or a pop-up blocker refuses it; `noopener` in the
+  //: features would return no handle to point at the address, so the link back
+  //: is cut by hand.
+  async function calendarPage(id, provider) {
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const links = await apiJson(`/reminders/${id}/calendar-links`);
+      if (tab) tab.location.href = links[provider];
+      else window.open(links[provider], "_blank", "noopener,noreferrer");
+    } catch (error) {
+      tab?.close();
+      toast(error.message || voiceLine("failed", "open the calendar page"), true);
+    }
+  }
 
   //: The new-reminder form as a sheet below 1100 (wiring.js `openReminderCompose` fetches this file first).
   function reminderComposeOpen() {
     const form = $("reminder-compose");
     if (!form) return;
-    // The sentence box: its times need no model (UX-01).
-    const field = () => $("reminder-magic") || $("reminder-text");
+    // The sentence box (its times need no model, UX-01), or the Reminder field while More options is open.
+    const field = () => ($("reminder-more").open ? $("reminder-text") : $("reminder-magic"));
     if (!window.matchMedia(REMINDER_SHEET).matches) {
       field()?.focus();
       return;
@@ -309,9 +414,258 @@
     field()?.focus();
   }
 
+  //: **The event fold** of the compose form (L-timeline-22, 23): the checkbox shows an end, a place (`location`) and people (names,
+  //: by commas); an event may start in the past, so the date's floor goes while it is on. Loaded on the first tick.
+  const EVENT_IDS = ["reminder-end-date", "reminder-end-time"];
+  const DETAIL_IDS = ["reminder-description", "reminder-location", "reminder-people"];
+  const eventFold = {
+    toggle() {
+      const on = $("reminder-is-event").checked;
+      $("reminder-event-fields").classList.toggle("hidden", !on);
+      if (on) $("reminder-date").removeAttribute("min"); else $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
+    },
+    //: The one builder (the calendar add sheet's Event tab calls it too): `startValue` is a local "YYYY-MM-DDTHH:MM", `people` names by commas.
+    //: `allDay` runs from the start's midnight to 23:59 of the last day (ai/event_times.py).
+    build(startValue, { endDate = "", endTime = "", place = "", people = "", allDay = false }) {
+      const [day, clock] = startValue.split("T");
+      if (allDay) [endDate, endTime] = [endDate || day, "23:59"];
+      const endClock = endTime || (clock && endDate ? clock : "");
+      const end = endClock ? new Date(`${endDate || day}T${endClock}`) : null;
+      if (end && end < new Date(startValue)) throw new Error("The event ends before it starts.");
+      const names = people.split(",").map((name) => name.trim()).filter(Boolean);
+      return { kind: "event", end_at: end ? end.toISOString() : null, location: place.trim(), people: names };
+    },
+    //: The detail any reminder carries (L-general-1565): details, place, people, importance; an empty field is not sent.
+    detail() {
+      const names = $("reminder-people").value.split(",").map((name) => name.trim()).filter(Boolean);
+      return { description: $("reminder-description").value.trim(), location: $("reminder-location").value.trim(), people: names, alert_minutes: Number($("reminder-alert").value) || null, importance: $("reminder-importance").value };
+    },
+    fields(startValue) {
+      return { ...eventFold.detail(), ...eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value }) };
+    },
+    reset() {
+      for (const id of DETAIL_IDS) $(id).value = "";
+      $("reminder-importance").value = "normal";
+      $("reminder-alert").value = "0";
+      $("reminder-is-event").checked = false;
+      for (const id of EVENT_IDS) $(id).value = "";
+      eventFold.toggle();
+    },
+  };
+
+  //: The hours reminders are usually acted on, offered under the fixed Quick set times (Adapt to me, L-chat-2238).
+  async function usualTimes() {
+    if (!$("reminder-presets-menu").open) return;
+    //: The named times as this person's clock and usual time say them: "Tomorrow 8:30am", "Tonight 19:00".
+    for (const button of document.querySelectorAll("#reminder-presets [data-preset]")) button.textContent = presetDate.label(button.dataset.preset) || button.textContent;
+    const { hours } = await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({ hours: [] }));
+    for (const old of document.querySelectorAll("#reminder-presets [data-usual]")) old.remove();
+    for (const hour of hours) {
+      const when = new Date();
+      if (when.getHours() >= hour) when.setDate(when.getDate() + 1);
+      when.setHours(hour, 0, 0, 0);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "doc-dock-menu-item";
+      button.textContent = `Usual time ${String(hour).padStart(2, "0")}:00`;
+      button.dataset.usual = hour;
+      button.addEventListener("click", () => {
+        setDue(toLocalInputValue(when.toISOString()));
+        if (!$("reminder-text").value.trim()) $("reminder-text").focus();
+      });
+      $("reminder-presets").append(button);
+    }
+  }
+
+  //: A half-typed reminder outlives a reload, as a note's words do. Written as the page goes, so a box
+  //: emptied by any path leaves nothing; sealed at a lock (vault-unlock.js KEPT_TEXT_KEYS).
+  function keepComposeDraft(boxes) {
+    const words = () => boxes.map((box) => box.value);
+    const kept = prefs.get("reminder-draft", "");
+    if (kept && !words().some(Boolean)) {
+      JSON.parse(kept).forEach((value, i) => {
+        boxes[i].value = value;
+        boxes[i].dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      if (boxes[1].value) $("reminder-more").open = true;
+    }
+    prefs.remove("reminder-draft");
+    addEventListener("pagehide", () => (words().some((word) => word.trim()) ? prefs.set("reminder-draft", JSON.stringify(words())) : prefs.remove("reminder-draft")));
+  }
+  keepComposeDraft([$("reminder-magic"), $("reminder-text")]);
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  //: The outcome prompt and the triage sheet ride on `snoozeReminderTo`, which is
-  //: already global: two more names would break the shared-scope cap.
-  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage });
+  //: The event fold and the usual times ride on `snoozeReminderTo`, which is already
+  //: global: more names would break the shared-scope cap. The outcome line and the
+  //: triage sheet are `reminder-triage.js`'s.
+  Object.assign(snoozeReminderTo, { event: eventFold, usualTimes, calendarPage, repeatSelect, alertChoice });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
+
+  //: The next page of done reminders when the end of the list scrolls into view
+  //: (a button too, for a keyboard and for a browser with no observer).
+  remindersDone.watch = function (ul) {
+    const mine = remindersDone.token;
+    if (!remindersDone.cursor) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small reminders-done-more";
+    more.textContent = "Show more completed";
+    ul.after(more);
+    let busy = false;
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) next(); }, { rootMargin: "200px" })
+      : null;
+    async function next() {
+      if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
+      busy = true;
+      try {
+        const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}${remindersDone.q || ""}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
+        const rows = await response.json();
+        if (mine !== remindersDone.token) return;
+        remindersDone.cursor = response.headers.get("X-Next-Cursor");
+        for (const reminder of rows) ul.appendChild(reminderItem(reminder, "Done"));
+      } catch {
+        return;
+      } finally {
+        busy = false;
+      }
+      if (!remindersDone.cursor) {
+        observer?.disconnect();
+        more.remove();
+      }
+    }
+    more.addEventListener("click", next);
+    observer?.observe(more);
+  };
+
+  //: `loadReminders.tick`, once the file is in.
+  loadReminders.ticked = async (reminder, checkbox) => {
+    const before = { due_at: reminder.due_at, done: reminder.done };
+    //: A repeating one rolls on to its next time instead (`roll`).
+    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return loadReminders.roll(reminder, before);
+    if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
+    //: A reminder ticked off: Atlas looks proud (INBOX 742).
+    if (checkbox.checked) {
+      atlasOn("done");
+      reminder.entry_id && loadReminders.act("outcome", reminder);
+    }
+  };
+
+  //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.
+  matchMedia(REMINDER_SHEET).addEventListener("change", ({ matches }) => {
+    if (matches ? !$("reminder-compose")?.contains(document.activeElement) : !reminderComposeSheetClose) return;
+    if (!matches) reminderComposeSheetClose();
+    openReminderCompose();
+  });
+  //: Settings, Import & export offers the same import (L-general-4741): the
+  //: Reminders page is built first, so its file box is wired and listening.
+  const pickCalendar = () => {
+    surfaceBuild("reminders");
+    $("reminders-import-ics-file").click();
+  };
+  onSurface("settings-data", () => $("import-calendar").addEventListener("click", pickCalendar));
+  //: "Add all to calendar (.ics)" in the Reminders dock's More menu: every open
+  //: reminder in this space, one file. The menu closes first so the save
+  //: dialog (or the desktop's saved-to toast) is not drawn under it.
+  // Shift the due time by a number of minutes, from whatever is there now.
+  function nudgeDue(minutes) {
+    const raw = $("reminder-due").value;
+    const base = raw && !Number.isNaN(new Date(raw).getTime()) ? new Date(raw) : new Date();
+    base.setMinutes(base.getMinutes() + minutes);
+    setDue(toLocalInputValue(base.toISOString()));
+  }
+
+  // Nudges: adjusting an existing time is far quicker than retyping one.
+  //: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
+  //: where it lands. Arrow keys on a focused stepper nudge too (DESIGN.md
+  //: "Stepper"): up or right later, down or left earlier, by 15 minutes, and
+  //: by a day with Shift. Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
+  let dueNudgeNet = 0;
+  const dueNudgeReset = document.createElement("button");
+  dueNudgeReset.type = "button";
+  dueNudgeReset.className = "ghost small stepper-reset hidden";
+  dueNudgeReset.title = "Put the time back";
+  dueNudgeReset.setAttribute("aria-description", "Put the time back to where it was before the steppers");
+  setLabel(dueNudgeReset, "ph:arrow-counter-clockwise Reset");
+
+  function clearDueNudges() {
+    dueNudgeNet = 0;
+    dueNudgeReset.classList.add("hidden");
+  }
+  function nudgeDueShown(minutes) {
+    nudgeDue(minutes);
+    dueNudgeNet += minutes;
+    dueNudgeReset.classList.toggle("hidden", dueNudgeNet === 0);
+    const readout = $("reminder-due-readout");
+    readout.classList.remove("stepper-fresh");
+    void readout.offsetWidth;
+    readout.classList.add("stepper-fresh");
+  }
+  onSurface("reminders", () => {
+    dueNudgeReset.addEventListener("click", () => {
+      if (dueNudgeNet) nudgeDue(-dueNudgeNet);
+      dueNudgeNet = 0;
+      dueNudgeReset.classList.add("hidden");
+    });
+    document.querySelector("#reminder-due-row .stepper-pair")?.after(dueNudgeReset);
+    $("reminder-due-nudge-down").addEventListener("click", () => nudgeDueShown(-15));
+    $("reminder-due-nudge-up").addEventListener("click", () => nudgeDueShown(15));
+    $("reminder-due-day-down").addEventListener("click", () => nudgeDueShown(-60 * 24));
+    $("reminder-due-day-up").addEventListener("click", () => nudgeDueShown(60 * 24));
+    for (const stepper of document.querySelectorAll("#reminder-due-row .stepper")) {
+      stepper.addEventListener("keydown", (event) => {
+        const sign = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
+        if (!sign || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        nudgeDueShown(sign * (event.shiftKey ? 60 * 24 : 15));
+      });
+    }
+    for (const id of ["reminder-date", "reminder-time"]) $(id).addEventListener("input", clearDueNudges);
+    //: Adding the reminder ends the nudging (delegated: #reminder-add has its own handler).
+    $("reminder-add").parentElement.addEventListener("click", (event) => {
+      if (event.target.closest("#reminder-add")) clearDueNudges();
+    });
+    $("reminders-export-ics").addEventListener("click", () => {
+      $("reminders-more-menu").removeAttribute("open");
+      downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");
+    });
+
+    $("reminders-print").addEventListener("click", () => {
+      $("reminders-more-menu").removeAttribute("open");
+      printList("reminders");
+    });
+
+    //: "Import a calendar (.ics)" (TIMELINE_PLAN decision 17): every event a
+    //: reminder can hold comes in, a bad one is named by its line and the rest
+    //: kept, and Undo bins exactly the reminders it added.
+    $("reminders-import-ics").addEventListener("click", () => {
+      $("reminders-more-menu").removeAttribute("open");
+      $("reminders-import-ics-file").click();
+    });
+    $("reminders-import-ics-file").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file);
+      form.append("tz_offset_minutes", String(-new Date().getTimezoneOffset()));
+      let result;
+      try {
+        result = await (await api.upload("/reminders/import.ics", form)).json();
+      } catch (error) {
+        toast(error.message, true);
+        return;
+      }
+      loadReminders();
+      const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
+      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const each = (path, method) => async () => {
+        for (const id of result.added) await apiJson(path(id), { method });
+        loadReminders();
+      };
+      if (!result.added.length) return void toast(message, "info");
+      offerUndo("Imported reminders", message, each((id) => `/reminders/${id}`, "DELETE"), each((id) => `/reminders/${id}/restore`, "POST"));
+    });
+  });
+  setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

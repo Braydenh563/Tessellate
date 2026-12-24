@@ -45,6 +45,8 @@ CALLED_FLOOR = {
     #: 24 since VC6: import_words, clear_words, ignore_lints, clear_ignored_lints and the dialects.
     "harper": 24,
     "phosphor": 260,
+    #: L-ui-modernisation-1375: the picker's groups, search, skin tones and the document shortcodes.
+    "emoji": 4,
     #: 3 since VC8: search_manager._one_edit_words asks `variants.is_english` (search typo tolerance).
     "wordlist": 3,
     #: INBOX 1731: check, suggest, both dictionaries, frequency ranking, own words.
@@ -53,6 +55,9 @@ CALLED_FLOOR = {
     "pystdlib": 2,
     #: Every face shipped is declared by an @font-face (row 1595).
     "atkinson": 4,
+    "lexend": 2,
+    "literata": 4,
+    "opendyslexic": 2,
     #: 26 since the Timeline strip's labels (timeline-ticks.js: scaleTime, timeFormat,
     #: timeDay, timeMonday, timeMonth, timeYear) and the Treemap layout (`treemap`,
     #: `treemapSquarify`; GRAPH_PLAN VC11). 22 since the SVG graph renderer was
@@ -65,7 +70,9 @@ CALLED_FLOOR = {
     #: 10 since INBOX 1530 d: with background art off the sky is a still picture
     #: drawn without p5, so a category's hue is read from its hex (`artHexHue`)
     #: and not through `p.color` and `p.hue`.
-    "p5": 10,
+    #: 55 since 2026-12-22, and a different count: the constellation is plain canvas now, so p5 is only for a person's
+    #: own sketch, and what is counted is the names the code editor offers in one.
+    "p5": 55,
     "flashtext": 2,
     #: L-chat-394: `polarity_scores` read through ai/sentiment.py (compound, and both lexicons).
     "vader": 3,
@@ -94,6 +101,10 @@ FULLY_USED = {
     "stencils": "every board-library set is offered in the shape library",
     "jsbeautify": "its three formatters and the selection are all reached from Format",
     "atkinson": "only the four faces the Readable font draws were vendored",
+    "lexend": "only the files Font and Note text draw were vendored",
+    "literata": "only the files Font and Note text draw were vendored",
+    "opendyslexic": "only the files Font and Note text draw were vendored",
+    "emoji": "a table built for the picker: only the columns it reads were kept (scripts/build_emoji_data.py)",
 }
 
 

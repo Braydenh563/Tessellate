@@ -63,6 +63,7 @@ function renderLibrary(options) {
         : items.filter(wordMatch);
   }
   items = librarySorted(items);
+  toggleLibrarySelection.keep(librarySelection, items, libraryKeyOf);
   libraryDockCount(items.length, query);
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
@@ -100,6 +101,7 @@ function renderLibrary(options) {
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }
 
+  items = renderLibrary.log(items);
   //: **A render that was overtaken never draws** (tests/test_library_render_race.py).
   //: A cross-fade runs `updateDOM` a frame later, with the `items` it
   //: filtered now; Ctrl+K "Open the bin" ticked the bin before `/library`
@@ -116,7 +118,7 @@ function renderLibrary(options) {
     const cols = libraryColumnCount(grid);
     renderLibrary.rows.begin(`${libraryKind}|${query}|${libraryCurrentPage}|${libraryView()}`, grid);
     grid.replaceChildren();
-    grid.classList.toggle("library-list", libraryView() === "list");
+    grid.classList.toggle("library-list", libraryView() === "list" || libraryKind === "activity");
     libraryColumnsShown = cols;
     grid.classList.toggle("library-columns", cols > 1);
     const columns = [];
@@ -131,7 +133,7 @@ function renderLibrary(options) {
     //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a
     //: chunk that lands later still deals its cards across the same columns in the same order.
     renderIncrementally(grid, items, (item, i) => {
-      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => libraryCard(item));
+      const card = renderLibrary.rows.row(libraryKeyOf(item), "", () => (item.day ? libraryLog.heading(item) : libraryCard(item)));
       if (!columns.length) return card;
       columns[i % columns.length].appendChild(card);
       return document.createDocumentFragment();
@@ -148,56 +150,7 @@ function renderLibrary(options) {
     });
 
     renderLibrary.rows.end(grid, items.map(libraryKeyOf));
-    const empty = $("library-empty");
-    empty.classList.toggle("hidden", items.length > 0);
-    $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
-    //: **An empty state says the next step, and offers it** (INBOX 266 part
-    //: 1). Measured on a new notebook: the Library's first screen said
-    //: "Nothing of this kind yet." under an "Everything 0" chip, because the
-    //: test for a new notebook was `!libraryItems.length` and the log counts
-    //: as items: 35 activity rows (the unlock, the first settings) on a
-    //: notebook with nothing in it, so the one message written for a new
-    //: person never showed. Activity is a record about the notebook, not a
-    //: thing in it, so it does not count as having made anything. And the
-    //: state now carries the create action beside it, the same one the dock's
-    //: Create button runs for this kind, so the next step is one press from
-    //: the sentence that suggests it rather than a hunt for the dock.
-    const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
-    const createBtn = $("library-empty-create");
-    const dockCreate = $("library-new-doc");
-    //: Not on the archive either (libtl-0926): nothing is made archived, a
-    //: thing is archived from its own menu, and a Create beside "Nothing
-    //: archived" offered to make something that would not appear here.
-    const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
-    if (createBtn) {
-      createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
-      if (offerCreate && dockCreate) {
-        createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
-        createBtn.title = dockCreate.title;
-      }
-      //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-      dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
-    }
-    const fresh = !items.length && !query && !madeAnything;
-    const freshText = $("library-empty-text");
-    if (freshText) {
-      freshText.textContent = fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
-      freshText.classList.toggle("hidden", !fresh);
-    }
-    if (!items.length) {
-      const kindName = LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
-      $("library-empty-title").textContent = query
-        ? `Nothing matching “${$("library-search").value.trim()}”.`
-        : !madeAnything
-          ? "Nothing here yet"
-          : libraryKind === "archived"
-            ? "The bin is empty."
-            : LIBRARY_EMPTY_SAYS[libraryKind]
-              ? LIBRARY_EMPTY_SAYS[libraryKind]
-              : kindName && libraryKind !== "all"
-                ? `No ${kindName.toLowerCase()} yet.`
-                : "Nothing of this kind yet.";
-    }
+    renderLibrary.empty(items, query);
   };
 
   //: A cross-fade when somebody changed what the grid shows (a kind chip, the sort, cards and rows). **Not while
@@ -220,6 +173,62 @@ function renderLibrary(options) {
     for (const done of [fading.ready, fading.finished, fading.updateCallbackDone]) done?.catch?.(() => {});
   }
 }
+
+//: The server did not answer this search: that is not a search that found nothing.
+renderLibrary.failed = (query) => Boolean(query) && refreshLibraryServerSearch.failed === $("library-search").value.trim();
+
+renderLibrary.nothing = (query, bin, madeAnything) => {
+  if (renderLibrary.failed(query)) return "The search did not finish";
+  if (query) return `Nothing matches “${$("library-search").value.trim()}”`;
+  if (bin) return "The bin is empty";
+  if (!madeAnything) return "Nothing here yet";
+  const kindName = libraryKind === "all" ? "" : LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
+  return LIBRARY_EMPTY_SAYS[libraryKind] || (kindName ? `No ${kindName.toLowerCase()} yet.` : "Nothing of this kind yet.");
+};
+
+renderLibrary.log = (items) => (libraryKind === "activity" ? libraryLog(items) : items);
+
+//: What the page says when it has nothing to show, and the one press that starts it.
+renderLibrary.empty = (items, query) => {
+  const empty = $("library-empty");
+  empty.classList.toggle("hidden", items.length > 0);
+  $("library-empty-clear")?.classList.toggle("hidden", !(query && !items.length));
+  //: **An empty state says the next step, and offers it** (INBOX 266 part
+  //: 1). Measured on a new notebook: the Library's first screen said
+  //: "Nothing of this kind yet." under an "Everything 0" chip, because the
+  //: test for a new notebook was `!libraryItems.length` and the log counts
+  //: as items: 35 activity rows (the unlock, the first settings) on a
+  //: notebook with nothing in it, so the one message written for a new
+  //: person never showed. Activity is a record about the notebook, not a
+  //: thing in it, so it does not count as having made anything. And the
+  //: state now carries the create action beside it, the same one the dock's
+  //: Create button runs for this kind, so the next step is one press from
+  //: the sentence that suggests it rather than a hunt for the dock.
+  const madeAnything = libraryItems.some((i) => i.kind !== "activity" && i.kind !== "highlight");
+  const createBtn = $("library-empty-create");
+  const dockCreate = $("library-new-doc");
+  //: Not on the archive either (libtl-0926): nothing is made archived, a
+  //: thing is archived from its own menu, and a Create beside "Nothing
+  //: archived" offered to make something that would not appear here.
+  const offerCreate = !query && !items.length && !["activity", "archived", "shelved", "highlight"].includes(libraryKind);
+  if (createBtn) {
+    createBtn.classList.toggle("hidden", !offerCreate || !dockCreate);
+    if (offerCreate && dockCreate) {
+      createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
+      createBtn.title = dockCreate.title;
+    }
+    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
+    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
+  }
+  const bin = libraryKind === "archived" && !query;
+  const fresh = !items.length && !query && !madeAnything && !bin;
+  const freshText = $("library-empty-text");
+  setLabel(empty.querySelector(".empty-icon"), query ? "ph:magnifying-glass" : bin ? "ph:trash" : "ph:books");
+  freshText.textContent = renderLibrary.failed(query) ? "The app could not read everything just now. Change the words to try again." : query ? "Try fewer words, or clear the search." : bin ? `What you delete stays here for ${nounCount(renderLibrary.binDays(), "day")}, then it is cleared.` : fresh ? "Make a document, a diagram, a board or a map, or upload a file." : "";
+  freshText.classList.toggle("hidden", !freshText.textContent);
+  empty.querySelector(".help-atlas")?.classList.toggle("hidden", !fresh); // it asks what the Library is for
+  if (!items.length) $("library-empty-title").textContent = renderLibrary.nothing(query, bin, madeAnything);
+};
 
 //: A card whose id was not drawn last time fades in (L462), never on the first draw or a changed view.
 renderLibrary.rows = windowRows.keyed(true);
@@ -296,77 +305,20 @@ function libraryActions(item) {
   }
   if (libraryIsDoc(item.kind)) {
     return [...libraryActions.retake(item),
-      makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-        const next = await promptDialog("Rename this document", item.title, { required: true });
-        if (!next) return;
-        await renameDocumentWithUndo(item, next).catch((e) => toast(e.message, true));
-        reload();
-      }),
-      makeMenuItem(`ph:download-simple Download .${item.kind === "diagram" ? "mmd" : "md"}`, item.kind === "diagram" ? "Save a copy as a Mermaid file" : "Save a copy as a markdown file", () => {
-        downloadFromApi(`/documents/${item.id}/export.md`, item.kind === "diagram" ? "document.mmd" : "document.md");
-      }),
+      ...libraryNewDocument.actions(item, reload),
       //: A diagram's picture (DOCUMENTS_PLAN 22, R10): drawn in the frame on the press, by the lazy export file.
       ...(item.kind === "diagram" ? [["ph:file-svg Save as SVG", "svg"], ["ph:file-png Save as PNG", "png"], ["ph:image Copy as picture", "picture"]].map(([label, how]) =>
         makeMenuItem(label, "", async () => {
           //: diagram-embed.js hangs itself on `diagramModel` (documents-mermaid.js, the library bundle), so that bundle comes first; opened from the Library on a fresh boot it is not there yet.
           if ((await ensureModule("library")) && (await ensureModule("diagramEmbed"))) diagramModel.embed.outDoc(item.id, how);
         })) : []),
-      //: The shared "act on this" rows (INBOX 393): every object can be taken
-      //: to the chat that answers about it.
-      makeMenuItem("ph:graph Show in graph", "Open the graph centred on this document", () =>
-        showNoteInGraph(item.id, { document: true })
-      ),
-      makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () =>
-        askAtlasAboutThing("document", item.title)
-      ),
-      //: The rest of the "act on this" vocabulary (WORLD_CLASS_PLAN 1.3,
-      //: row 15): a reminder can point at a document.
-      makeMenuItem("ph:alarm Remind me", "Set a reminder about this document", () =>
-        remindAbout({ title: item.title, documentId: item.id })
-      ),
-      //: A document is joined to a note by attaching it (`POST /documents/{id}/notes`).
-      //: Inline, not a named function: the shared scope is on a ratchet (7406 names).
-      makeMenuItem("ph:link Link to…", "Attach a note to this document", async () => {
-        const other = await pickEntryDialog("Link to which note?");
-        if (!other) return;
-        try {
-          await apiJson(`/documents/${item.id}/notes`, { method: "POST", body: JSON.stringify({ entry_id: other.id }) });
-        } catch (error) {
-          toast(error.message, true);
-          return;
-        }
-        pushRoutePairUndo("Linked a note to a document", [`/documents/${item.id}/notes/${other.id}`, "DELETE"], [`/documents/${item.id}/notes`, "POST", { entry_id: other.id }]);
-        toast(voiceLine("done", "Linked"));
-      }),
-      makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
-        await archiveDocumentWithUndo(item).catch((e) => toast(e.message, true));
-        reload();
-      }),
-      makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-        if (
-          !(await confirmDialog(`Delete “${item.title}”? You can undo this straight after.`))
-        ) {
-          return;
-        }
-        //: The same helper the Documents tab's own two delete buttons use
-        //: (`documents.js`), so all three doors offer the same Undo rather
-        //: than one of them being permanent because it was written later.
-        await deleteDocumentWithUndo(item).catch((e) => toast(e.message, true));
-        reload();
-      }),
     ];
   }
   if (item.kind === "archived") {
     const bin = binRoutes(item);
     return [
       makeMenuItem("ph:arrow-u-up-left Restore", `Put this ${bin.noun} back`, async () => {
-        const back = await apiJson(bin.restore, { method: "POST" }).catch((e) => toast(e.message, true));
-        if (back && item.subtype !== "reading") {
-          pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
-        }
-        toast(voiceLine("done", "Restored"));
-        reload();
-        bin.reload();
+        if (await bringBack([item])) toast(voiceLine("done", "Restored"));
       }),
       // The bin's other half. Without it the Library can show you a binned
       // note and take you back to the old panel to get rid of it, which is the
@@ -398,8 +350,8 @@ function libraryActions(item) {
           if (done !== undefined) {
             const archive = target.url.replace(/unarchive$/, "archive");
             pushRoutePairUndo(`Unarchived a ${target.noun}`, [archive, target.method], [target.url, target.method], () => Promise.all([loadLibrary(), target.reload()]));
+            toast(voiceLine("done", "Unarchived"));
           }
-          toast(voiceLine("done", "Unarchived"));
           reload();
           target.reload();
         }
@@ -412,9 +364,10 @@ function libraryActions(item) {
   if (item.kind === "note") {
     return [
       makeMenuItem("ph:arrow-square-out Open in Notes", "Show this note in the list", () => flashEntry(item.id)),
+      makeMenuItem("ph:columns Open beside", "Read it beside the page you are on", () => openBeside("note", item.id)),
       makeMenuItem("ph:graph Show in graph", "Open the graph centred on this note", () => showNoteInGraph(item.id)),
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this note", () =>
-        askAtlasAboutThing("note", item.title)
+        askAtlasAboutThing("note", item.title, item.id)
       ),
       //: The two rows the Notes card's menu has and this twin did not
       //: (WORLD_CLASS_PLAN 1.3, row 15). Link to is a picker here: the Notes
@@ -423,6 +376,7 @@ function libraryActions(item) {
         remindAbout({ title: item.title, entryId: item.id })
       ),
       makeMenuItem("ph:link Link to…", "Connect this note to another one", () => linkNoteFromLibrary(item)),
+      makeMenuItem("ph:copy Duplicate", "Make a copy of this note, opens ready to edit", () => ensureModule("entryMenu").then((ok) => ok && fillEntryMenu.duplicate({ id: item.id }))),
       // BACKLOG.md §95 item D.14: "Full export exists. There is no way to
       // hand one note to someone." Same route shape and menu placement as
       // the Document kind's own "Download .md" a few lines up.
@@ -430,15 +384,13 @@ function libraryActions(item) {
         downloadFromApi(`/entries/${item.id}/export.md`, "note.md");
       }),
       makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not the bin", async () => {
-        const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) =>
-          toast(e.message, true)
-        );
+        const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) => toast(e.message, true));
         if (archived !== undefined) {
           pushRoutePairUndo("Archived a note", [`/entries/${item.id}/unarchive`, "POST"], [`/entries/${item.id}/archive`, "POST"], () => Promise.all([loadLibrary(), refreshEntries([item.id])]));
+          toast(voiceLine("done", `Archived “${item.title}”`));
         }
-        toast(voiceLine("done", `Archived “${item.title}”`));
         reload();
-        loadEntries();
+        refreshEntries([item.id]);
       }),
       makeMenuItem("ph:trash Move to bin", "Bin this note: recoverable", async () => {
         try {
@@ -448,19 +400,19 @@ function libraryActions(item) {
           return;
         }
         reload();
-        loadEntries();
+        refreshEntries([item.id]);
         //: The one bin action in the app without Undo on its toast: the
         //: Notes tab's had it (pushUndo, the undo bar and the toast agree),
         //: the Library's card menu did not. Same recipe, same words.
         const restoreIt = async () => {
           await apiJson(`/entries/${item.id}/restore`, { method: "POST" });
           reload();
-          loadEntries();
+          refreshEntries([item.id]);
         };
         const binIt = async () => {
           await apiJson(`/entries/${item.id}`, { method: "DELETE" });
           reload();
-          loadEntries();
+          refreshEntries([item.id]);
         };
         const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
         toastAction(`Moved ${toastName(item.title, "the note")} to the bin.`, "Undo", async () => {
@@ -479,13 +431,11 @@ function libraryActions(item) {
         if (!(await ensureModule("tagManager"))) return;
         await runTagEdit(`Renamed “${item.title}” to “${next}”`, "/tags/rename", { old: item.title, new: next }, { [item.title]: next });
         reload();
-        loadEntries();
       }),
       makeMenuItem("ph:trash Remove everywhere", "Take this tag off every note", async () => {
         if (!(await ensureModule("tagManager"))) return;
         await removeTagsEverywhere([item.title]);
         reload();
-        loadEntries();
       }),
     ];
   }
@@ -494,7 +444,8 @@ function libraryActions(item) {
   if (item.kind === "activity") return [];
   // A passage is part of its note: opening the card is the one thing to do.
   if (item.kind === "highlight") return [];
-  if (item.kind === "file") {
+  if (item.kind === "file" || item.kind === "image") {
+    const door = libraryActions.door(item);
     return [
       // `window.open` never attaches the `X-Auth-Token` header a plain
       // navigation can't carry: the same gap `mediaSrc` already exists to
@@ -505,13 +456,13 @@ function libraryActions(item) {
         //: window goes to the system browser, which holds neither the header
         //: nor the media cookie (WORLD_CLASS_PLAN §12, S1), and this app's
         //: own save path is the one that works in both shells.
-        downloadFromApi(`/files/${item.id}`, item.title || "file");
+        downloadFromApi(door.get, item.title || "file");
       }),
       //: The same way into a chat every other object's menu offers (INBOX
       //: 393's vocabulary); a file's read text and caption are searchable by
       //: the agent, so the question has something to answer from.
       makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this file", () =>
-        askAtlasAboutThing("file", item.title)
+        askAtlasAboutThing("file", item.title, (door.get || "").split("?")[0])
       ),
       //: A file is not a note, so its reminder is the words alone (no jump back).
       makeMenuItem("ph:alarm Remind me", "Set a reminder about this file", () => remindAbout({ title: item.title })),
@@ -519,17 +470,25 @@ function libraryActions(item) {
       // own ⋯ menu specifically; bulk-select delete already worked
       // (`library-bulk-delete` already has a `file` branch), but nothing
       // offered it from the one place someone looks first.
-      makeMenuItem("ph:trash Delete", "Remove this file permanently", async () => {
-        if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
-        const gone = await apiJson(`/files/${item.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-        if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [`/files/${item.id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], reload);
-        toast(voiceLine("done", `Deleted “${item.title}”`));
+      makeMenuItem("ph:trash Delete", "Move this file to the bin", async () => {
+        if (!(await confirmDialog(`Delete “${item.title}”?\n\n${GO_TO_BIN.promise()}`))) return;
+        const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
+        if (gone) {
+          pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
+            `Moved “${item.title}” to the bin.`, { also: GO_TO_BIN });
+        }
         reload();
       }),
     ];
   }
   return [];
 }
+//: Where a file's bytes, its delete and its way back are. A file on a note and one uploaded to the Library are two
+//: tables whose ids meet, so an upload asked for as `/files/5` would be somebody else's file (L-general-3341).
+libraryActions.door = (item) => {
+  if (item.source !== "media") return { get: `/files/${item.id}`, del: `/files/${item.id}`, restore: "/files/restore" };
+  return { get: item.url || item.thumb_url, del: `/media/${item.id}`, restore: "/media/restore" };
+};
 //: The chat row's menu, split from `libraryActions`.
 libraryActions.chat = (item, reload) => {
   return [
@@ -566,7 +525,7 @@ libraryActions.chat = (item, reload) => {
       if (archived) chatWriteRecord("chatArchiveUndo", item.id, item.title);
     }),
     makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
-      if (!(await confirmDialog("Delete this saved chat?"))) return;
+      if (!(await confirmDialog(`Delete the chat “${item.title || "Untitled"}”?`))) return;
       const gone = await apiJson(`/conversations/${item.id}`, { method: "DELETE" }).catch((e) => {
         toast(e.message, true);
         return null;
@@ -579,8 +538,8 @@ libraryActions.chat = (item, reload) => {
   ];
 };
 
-//: **The bin holds five kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with
-//: boards and maps), documents, reminders, OCR readings and recordings, told apart by `subtype`
+//: **The bin holds ten kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with boards and maps), documents, reminders,
+//: OCR readings, recordings, pictures, files, bookmarks, goals and contacts (L-general-3330), told apart by `subtype`
 //: (`routes_library._archive`). Restore is one route for every kind with a
 //: bin mark (`POST /bin/{kind}/{id}/restore`, audit 1031 row 2a); `bin` is
 //: the kind's own DELETE (Undo of a restore), and purge stays per kind.
@@ -593,10 +552,18 @@ function binRoutes(item) {
   if (kind === "reading") {
     return { noun: "reading", restore: `/reading-bin/${item.id}/restore`, purge: `/reading-bin/${item.id}/purge`, reload: () => renderLibraryImagesGallery() };
   }
+  //: A deleted picture or file (L-general-4623): its id is its token in the bin, and it goes back by that.
+  if (kind === "picture" || kind === "file") {
+    const base = item.source === "attachment" ? "/files" : "/media";
+    return { noun: kind, restore: `${base}/restore`, base, token: item.id, purge: `/file-bin/${item.id}`, reload: () => renderLibraryImagesGallery() };
+  }
   if (kind === "document") return { ...one, noun: "document", bin: `/documents/${item.id}`, purge: `/documents/${item.id}/purge` };
   if (kind === "reminder") return { ...one, noun: "reminder", bin: `/reminders/${item.id}`, purge: `/reminders/${item.id}/purge`, reload: () => loadReminders() };
   //: A deleted recording (WORLD_CLASS_PLAN 28.5 row 6), its audio kept.
   if (kind === "recording") return { ...one, noun: "recording", bin: `/recordings/${item.id}`, purge: `/recordings/${item.id}/purge` };
+  //: What a person keeps: the list it left is drawn again when it is there to draw.
+  const kept = { bookmark: () => renderBookmarks(), goal: () => document.dispatchEvent(new CustomEvent("goals:show")), contact: () => window.renderContacts?.() }[kind];
+  if (kept) return { ...one, noun: kind, bin: `/${kind}s/${item.id}`, purge: `/${kind}s/${item.id}/purge`, reload: kept, redraw: kept };
   return { ...one, noun: "note", bin: `/entries/${item.id}`, purge: `/entries/${item.id}/purge`, reload: () => refreshEntries([item.id]) };
 }
 
@@ -617,32 +584,30 @@ async function linkNoteFromLibrary(item) {
     return;
   }
   toast(voiceLine("done", "Linked"));
-  loadEntries();
+  refreshEntries([item.id, other.id]);
 }
 
+renderLibrary.binDays = () => (prefsCache ? prefsCache.recycle_bin_days : 30);
 // The two strips that only appear when they have something to say.
 function renderLibraryContextBars() {
   // The bin's own controls, where the bin now is. "Empty now" used to live in
   // a panel behind a sidebar button; a Bin filter you can look at but not
   // empty is half a move, and half a move leaves the user with two places.
   const binBar = $("library-binbar");
-  const showingBin = libraryKind === "archived";
+  const count = libraryCounts.archived || 0;
+  //: An empty bin has nothing to empty and says so once, in the empty state (`renderLibrary`).
+  const showingBin = libraryKind === "archived" && count > 0;
   binBar.classList.toggle("hidden", !showingBin);
   if (showingBin) {
-    const count = libraryCounts.archived || 0;
     // "Kept for N days" came down from the deleted #bin-panel, which is the
     // one thing it said that this bar did not. It is the difference between a
     // bin you can trust to clear itself and one you assume you have to empty.
-    const days = prefsCache ? prefsCache.recycle_bin_days : 30;
-    $("library-bin-note").textContent = count
-      ? `${nounCount(count, "note")} in the bin, kept for ${days} days ` +
-        "then cleared automatically. Open one to read it, or use its ⋯ menu."
-      : `The bin is empty. Deleted notes are kept here for ${nounCount(days, "day")} ` +
-        "(change that in Preferences) before they clear.";
-    $("library-bin-empty").disabled = !count;
+    $("library-bin-note").textContent =
+      `Each is kept for ${nounCount(renderLibrary.binDays(), "day")}, then cleared. Open one to read it, or restore it from its ⋯ menu.`;
   }
   // The audit trail's one action, on its own screen (BACKLOG 115 row 11).
   $("library-activitybar").classList.toggle("hidden", libraryKind !== "activity");
+  $("library-view").classList.toggle("hidden", libraryKind === "activity"); // a log is always rows
 
   const bar = $("library-selectbar");
   const chosen = [...librarySelection];
@@ -682,6 +647,21 @@ function toggleLibrarySelection(item, on) {
   else librarySelection.delete(key);
   renderLibraryContextBars();
 }
+
+//: **A selection is of what the list shows** (the Notes list's rule, INBOX 432):
+//: a row that a search, a filter or a sub-tab hides leaves it, so Delete never
+//: acts on what is out of sight, and a kept row is the fresh one. Every Library
+//: list asks here; the answer is whether any row left.
+toggleLibrarySelection.keep = (selection, rows, keyOf) => {
+  if (!selection.size) return false;
+  const held = selection.size;
+  const shown = new Map(rows.map((row) => [keyOf(row), row]));
+  for (const key of [...selection.keys()]) {
+    if (!shown.has(key)) selection.delete(key);
+    else if (selection instanceof Map) selection.set(key, shown.get(key));
+  }
+  return selection.size < held;
+};
 
 // **A title and a preview that say the same words twice.** A note with no
 // heading is titled by its own first 60 characters, and its preview is the

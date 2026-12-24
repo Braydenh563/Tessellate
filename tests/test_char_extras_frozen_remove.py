@@ -29,7 +29,7 @@ def _dist(root: Path, name: str, files: list[str], extra_record: tuple[str, ...]
 
 
 def _extra(*packages: str):
-    return SimpleNamespace(packages=packages, label="PDF pages")
+    return SimpleNamespace(packages=packages, former=(), label="PDF pages")
 
 
 def test_the_named_project_goes_and_others_stay(tmp_path):

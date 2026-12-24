@@ -1,4 +1,4 @@
-// The Tesseract engine's one control (INBOX 443 (3), the owner: "using
+// The local readers' one control (INBOX 443 (3), the owner: "using
 // tesseract and how it operates in the ocr workspace is still annoying to use
 // and manage").
 //
@@ -13,8 +13,8 @@
 //  * the OCR workspace (`#ocr-engine`, mounted by library.js): can it read,
 //    which language, and when it cannot, one Install button that follows the
 //    install to the end;
-//  * the Packages row for "Search inside images" (settings-packages.js `renderExtras`):
-//    the language choice only, because that row already owns Install,
+//  * Tesseract's Packages row (settings-packages.js `renderExtras`): which engine
+//    reads new pictures and Tesseract's language only, because that row already owns Install,
 //    Reinstall, Remove and the progress bar, and a second set would be the
 //    duplicate this was told not to build.
 //
@@ -27,33 +27,40 @@
   let ocrEngineTimer = null;
   //: One install at a time, process-wide, like the server's: `running` follows
   //: `GET /extras`, `failed` is the sentence to show until the next try.
-  //: `extra` is which one: "ocr" (Tesseract) or "rapidocr".
-  const ocrEngineInstall = { running: false, step: "", failed: "", extra: "ocr" };
+  //: `extra` is which one: "rapidocr", or "ocr" (Tesseract, started in Packages).
+  const ocrEngineInstall = { running: false, step: "", failed: "", extra: "rapidocr" };
   const OCR_ENGINE_EXTRAS = {
-    ocr: { name: "Tesseract", ask: "Install Tesseract OCR?\n\nAbout 10 MB is downloaded from PyPI, then your system's package manager (winget, Homebrew, apt) is asked for the Tesseract program. It reads text in images on this computer, and nothing is sent anywhere. No restart is needed." },
-    rapidocr: { name: "RapidOCR", ask: "Install RapidOCR?\n\nAbout 140 MB is downloaded from PyPI (about 113 MB of it new), with no system program to fetch. It reads text in images on this computer (English and Chinese), and nothing is sent anywhere. No restart is needed." },
+    ocr: { name: "Tesseract" },
+    rapidocr: { name: "RapidOCR" },
   };
+  //: The size is the Packages row's own, through the status (`rapidocr_size`), never typed here.
+  const ocrEngineAsk = (engine) =>
+    `Install RapidOCR?\n\nIt is downloaded from PyPI (${engine?.rapidocr_size || "size not known"}), with no other program to install. It reads ${engine?.rapidocr_reads || "print and neat handwriting"} in pictures on this computer, and nothing is sent anywhere. No restart is needed.`;
 
   //: Mount the status line into `host` and keep it current. `readers` is the
   //: `/ocr-readers` answer when the caller already has it (the workspace asked
   //: just before); without it this asks. `settings` draws the Packages row's
   //: smaller version. `onChange` runs after something here changed the engine
   //: (an install finished, a language was chosen).
-  async function ocrEngineMount(host, { readers = null, settings = false, popover = false, onChange = null, onPaint = null } = {}) {
+  async function ocrEngineMount(host, { readers = null, settings = false, popover = false, onChange = null, onPaint = null, onLeave = null } = {}) {
     if (!host) return null;
-    host._ocrEngine = { settings, popover, onChange, onPaint };
+    host._ocrEngine = { settings, popover, onChange, onPaint, onLeave };
     host.classList.add("ocr-engine");
     ocrEngineHosts.add(host);
     if (readers && readers.engine) {
       ocrEngineLatest = readers;
     } else {
       ocrEngineLatest = await apiJson("/ocr-readers", { silent: true }).catch(() => ocrEngineLatest);
+      //: The last answer, with the server still looking: painted now, and again when it has looked.
+      if (ocrEngineLatest?.checking) {
+        apiJson("/ocr-readers?settled=1", { silent: true }).then((now) => ((ocrEngineLatest = now), ocrEnginePaintAll())).catch(() => {});
+      }
     }
     ocrEnginePaintAll();
     //: An install started in Settings, or before this window was opened, is
     //: still running: pick it up rather than offering a second Install button.
     if (!settings && !ocrEngineInstall.running) {
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       if (body && body.running && OCR_ENGINE_EXTRAS[body.installing]) {
         ocrEngineInstall.extra = body.installing;
         ocrEngineInstall.running = true;
@@ -103,12 +110,8 @@
       return;
     }
     //: The Packages row already says "Not installed" and offers Install; this
-    //: adds only what it could not say, so a missing engine paints nothing there.
-    //: Settings mounts this under Tesseract's own row, so a ready RapidOCR
-    //: (`engine.engine`, op4-1005) is that row's news only to the workspace.
-    const local = engine.engine_name || "Tesseract";
-    const isTesseract = !engine.engine || engine.engine === "tesseract";
-    if (opts.settings && (!engine.ready || !isTesseract)) {
+    //: adds only what it could not say, so a missing Tesseract paints nothing there.
+    if (opts.settings && !engine.tesseract) {
       host.hidden = true;
       return;
     }
@@ -138,17 +141,15 @@
       //: **In the workspace this is a popover now** (INBOX 717): the state is a
       //: dot on the reader button and a quiet line here, not a filled badge in a
       //: row of its own, and Manage is a row of the tool row's ⋯ menu.
-      if (opts.popover) {
-        line.appendChild(ocrEngineStatusLine(`${local}${isTesseract && engine.version ? ` ${engine.version}` : ""} is ready`, "is-ok"));
-      } else if (!opts.settings) {
-        line.appendChild(
-          chip(`ph:check-circle ${local}${isTesseract && engine.version ? ` ${engine.version}` : ""} is ready`, "item-label is-ok ocr-engine-chip")
-        );
-      }
-      //: The language is Tesseract's; RapidOCR's models read what they read.
-      if (isTesseract) line.appendChild(ocrEngineLanguagePicker(engine, opts));
+      const version = engine.engine === "tesseract" && engine.version ? ` ${engine.version}` : "";
+      const ready = `${engine.engine_name}${version} is ready`;
+      if (opts.popover) line.appendChild(ocrEngineStatusLine(ready, "is-ok"));
+      else if (!opts.settings) line.appendChild(chip(`ph:check-circle ${ready}`, "item-label is-ok ocr-engine-chip"));
+      if (opts.settings && engine.rapidocr) line.appendChild(ocrEngineChoice(engine, opts));
+      //: The language is Tesseract's; RapidOCR finds the language of a page itself.
+      if (engine.tesseract) line.appendChild(ocrEngineLanguagePicker(engine, opts));
       host.appendChild(line);
-      if (engine.language_note) {
+      if (engine.tesseract && engine.language_note) {
         const note = document.createElement("p");
         note.className = "muted ocr-engine-note";
         note.textContent = engine.language_note;
@@ -157,66 +158,30 @@
       return;
     }
 
-    //: **Nothing reads at all** (WORLD_CLASS_PLAN 28.4 row 5): no engine and
-    //: no model. One line, RapidOCR first because it is pip alone with no
-    //: system program to fetch (the half a Tesseract install most often fails
-    //: on), each with its download size; Tesseract second. Not in Settings,
-    //: whose Packages row already owns both installs.
-    const noModel = !(readers.vision ? readers.vision_model : "");
-    if (noModel && !engine.rapidocr && !opts.settings) {
-      line.appendChild(
-        opts.popover
-          ? ocrEngineStatusLine("Nothing can read pages yet", "is-warn")
-          : chip("ph:warning Nothing can read pages yet", "item-label is-warn ocr-engine-chip")
-      );
-      const offer = document.createElement("span");
-      offer.className = "muted ocr-engine-detail";
-      const rapidSize = engine.rapidocr_size ? `, ${engine.rapidocr_size}` : "";
-      const tessSize = engine.tesseract_size ? `${engine.tesseract_size} plus a system program` : "plus a system program";
-      offer.textContent = `Install RapidOCR (nothing else to install${rapidSize}) or Tesseract (${tessSize}) to read on this computer, or start an AI model in Settings.`;
-      const again = (extra) => ocrEngineInstall.failed && ocrEngineInstall.extra === extra;
-      line.append(
-        offer,
-        smallButton(
-          again("rapidocr") ? "ph:arrow-clockwise Try RapidOCR again" : "ph:download-simple Install RapidOCR",
-          "Install RapidOCR on this computer",
-          () => ocrEngineStartInstall("rapidocr"),
-          false
-        ),
-        smallButton(
-          again("ocr") ? "ph:arrow-clockwise Try Tesseract again" : "ph:download-simple Install Tesseract",
-          "Install Tesseract OCR on this computer",
-          () => ocrEngineStartInstall("ocr"),
-          false
-        )
-      );
-      host.appendChild(line);
-      ocrEnginePaintFailure(host);
-      return;
-    }
-
-    //: Not ready: say which half is missing, what still works, and give the one
-    //: action. The sentence about the AI reader is the fallback the owner asked
-    //: for, stated before the failure rather than after it.
+    //: Not ready: what is wrong, what still reads, and the one action. **RapidOCR alone is offered**
+    //: (the owner, 2026-12-22, L-general-3390: no Tesseract to go and find); Tesseract's install is
+    //: its Packages row's. Turned off or damaged, it is not a download, so the way is that row.
+    const ai = readers.vision ? readers.vision_model : "";
+    const install = engine.fix === "install";
+    const words = ai ? engine.reason.replace(/\.$/, "") : "Nothing can read pages yet";
     line.appendChild(
-      opts.popover
-        ? ocrEngineStatusLine("Tesseract can't read yet", "is-warn")
-        : chip("ph:warning Tesseract can't read yet", "item-label is-warn ocr-engine-chip")
+      opts.popover ? ocrEngineStatusLine(words, "is-warn") : chip(`ph:warning ${words}`, "item-label is-warn ocr-engine-chip")
     );
     const detail = document.createElement("span");
     detail.className = "muted ocr-engine-detail";
-    const ai = readers.vision ? readers.vision_model : "";
-    detail.textContent = ai
-      ? `${engine.reason} ${shortModelName(ai)} reads pages until it is installed.`
-      : `${engine.reason} Install it here, or start an AI model in Settings, to read pages.`;
-    line.appendChild(detail);
-    line.appendChild(
-      smallButton(
-        ocrEngineInstall.failed ? "ph:arrow-clockwise Try again" : "ph:download-simple Install Tesseract",
-        "Install Tesseract OCR on this computer",
-        () => ocrEngineStartInstall(),
-        false
-      )
+    const size = engine.rapidocr_size ? ` (${engine.rapidocr_size}, no other program)` : "";
+    const how = install ? `Install RapidOCR${size} to read on this computer` : `${engine.reason} Open its row in Packages`;
+    detail.textContent = ai ? `${shortModelName(ai)} reads pages until then. ${how}.` : `${how}, or start an AI model in Settings.`;
+    line.append(
+      detail,
+      install
+        ? smallButton(
+            ocrEngineInstall.failed ? "ph:arrow-clockwise Try again" : "ph:download-simple Install RapidOCR",
+            "Install RapidOCR on this computer",
+            () => ocrEngineStartInstall(),
+            false
+          )
+        : smallButton("ph:package Open Packages", "Open RapidOCR in Packages", () => (host._ocrEngine?.onLeave?.(), revealFeature("extra-row", "rapidocr")), false)
     );
     host.appendChild(line);
     ocrEnginePaintFailure(host);
@@ -245,6 +210,43 @@
     return line;
   }
 
+  //: Which engine reads a picture by itself, shown only where both can (Tesseract's row in Packages).
+  function ocrEngineChoice(engine, opts) {
+    const wrap = document.createElement("label");
+    wrap.className = "ocr-engine-lang-wrap";
+    const label = document.createElement("span");
+    label.className = "muted ocr-engine-lang-label";
+    label.textContent = "New pictures are read with";
+    const select = document.createElement("select");
+    select.className = "ocr-engine-lang ocr-engine-choice";
+    select.setAttribute("aria-label", "Reader for new pictures");
+    for (const [value, name] of [["", OCR_ENGINE_EXTRAS.rapidocr.name], ["tesseract", OCR_ENGINE_EXTRAS.ocr.name]]) {
+      select.append(Object.assign(document.createElement("option"), { value, textContent: name }));
+    }
+    select.value = engine.prefer === "tesseract" ? "tesseract" : "";
+    const choose = async (value) => {
+      const status = await apiJson("/ocr/engine", { method: "POST", body: JSON.stringify({ engine: value }) });
+      if (ocrEngineLatest) ocrEngineLatest.engine = status;
+      opts.onChange?.(status);
+      ocrEnginePaintAll();
+      return status;
+    };
+    const before = select.value;
+    select.addEventListener("change", async () => {
+      const after = select.value;
+      select.disabled = true;
+      try {
+        const status = await choose(after);
+        offerUndo("Reader for new pictures", `${status.engine_name} reads new pictures from now on.`, () => choose(before), () => choose(after));
+      } catch (error) {
+        toast(error.message || "That reader could not be chosen.", true);
+        ocrEnginePaintAll();
+      }
+    });
+    wrap.append(label, select);
+    return wrap;
+  }
+
   function ocrEngineLanguagePicker(engine, opts) {
     const wrap = document.createElement("label");
     //: In the popover the label stands over its select, the dock menu's own
@@ -253,12 +255,12 @@
     wrap.className = opts.popover ? "ocr-engine-lang-wrap is-stacked" : "ocr-engine-lang-wrap";
     const label = document.createElement("span");
     label.className = opts.popover ? "dock-menu-label ocr-engine-lang-label" : "muted ocr-engine-lang-label";
-    label.textContent = opts.popover ? "Tesseract reads in" : "Reads in";
+    label.textContent = "Tesseract reads in";
     const select = document.createElement("select");
     select.className = "ocr-engine-lang";
     select.setAttribute("aria-label", "Language Tesseract reads in");
     select.title =
-      "The language Tesseract reads in. It applies to every read, here and in the background, and is remembered.";
+      "Tesseract's reading language";
     const options = [{ code: "", name: "Default" }, ...(engine.languages || [])];
     //: A saved combination such as "eng+deu" is not one pack, so it has no row
     //: of its own in the list; show it rather than silently showing "Default".
@@ -296,8 +298,8 @@
     return wrap;
   }
 
-  async function ocrEngineStartInstall(extra = "ocr") {
-    const ok = await confirmDialog(OCR_ENGINE_EXTRAS[extra].ask);
+  async function ocrEngineStartInstall(extra = "rapidocr") {
+    const ok = await confirmDialog(ocrEngineAsk(ocrEngineLatest?.engine));
     if (!ok) return;
     ocrEngineInstall.failed = "";
     ocrEngineInstall.extra = extra;
@@ -321,7 +323,7 @@
   //: answer, never the installer's exit code, decides whether it worked.
   async function ocrEngineFollow() {
     clearTimeout(ocrEngineTimer);
-    const body = await apiJson("/extras", { silent: true }).catch(() => null);
+    const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
     if (body && body.running && body.installing === ocrEngineInstall.extra) {
       ocrEngineInstall.step = body.step || "Installing…";
       ocrEnginePaintAll();
@@ -329,9 +331,9 @@
       return;
     }
     ocrEngineInstall.running = false;
-    ocrEngineLatest = await apiJson("/ocr-readers", { silent: true }).catch(() => ocrEngineLatest);
+    ocrEngineLatest = await apiJson("/ocr-readers?settled=1", { silent: true }).catch(() => ocrEngineLatest);
     const rapid = ocrEngineInstall.extra === "rapidocr";
-    if (rapid ? ocrEngineLatest?.engine?.rapidocr : ocrEngineLatest?.engine?.ready) {
+    if (ocrEngineLatest?.engine?.[rapid ? "rapidocr" : "tesseract"]) {
       ocrEngineInstall.failed = "";
       toast(`${OCR_ENGINE_EXTRAS[ocrEngineInstall.extra].name} is ready.`);
     } else {

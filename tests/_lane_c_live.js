@@ -307,10 +307,10 @@ const SCENARIOS = {
         window.getComputedStyle = style;
         Object.defineProperty(HTMLCanvasElement.prototype, 'width', width);
       }
-      const painted = [...document.querySelectorAll('#recordings-list .recording-wave')].map((c) => c.width);
+      const painted = [...document.querySelectorAll('.recording-wave')].filter((c) => c.offsetParent).map((c) => c.width);
       // A read after a write makes the browser lay out again: one per pass is the floor.
       const forced = log.filter((op, i) => op === 'read' && log.slice(0, i).includes('write') && log[i - 1] === 'write').length;
-      return { rows: painted.length, painted, writes: log.filter((op) => op === 'write').length, forced };
+      return { rows: document.querySelectorAll('#recordings-list .recording-row').length, painted, writes: log.filter((op) => op === 'write').length, forced };
     });
   },
   async libraryActivity(page) {
@@ -337,16 +337,34 @@ const SCENARIOS = {
   async targets(page) {
     const live = await page.evaluate(() => ['tour-title', 'tour-text'].map((id) => Boolean(document.getElementById(id)?.closest('[aria-live]'))));
     if (process.env.VIEW === 'phone') {
+      //: A chart needs two days with something on them: three notes, each a day further back, whichever scenario ran first.
+      const ids = await page.evaluate(async () => {
+        const made = [];
+        for (let i = 0; i < 3; i += 1) made.push((await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `Chart row ${i}.`, defer_filing: true }) })).id);
+        return made;
+      });
+      const backdate = 'import sqlite3, sys\ndb = sqlite3.connect(sys.argv[1], timeout=10)\nfor n, one in enumerate(sys.argv[2:]):\n    db.execute("UPDATE entries SET created_at = datetime(created_at, ?) WHERE id = ?", (f"-{n} days", one))\ndb.commit()';
+      require('child_process').execFileSync('python3', ['-c', backdate, require('path').join(process.env.SCRATCH, 'tessellate.db'), ...ids.map(String)]);
       await page.evaluate(() => openStatistics());
+      //: Under a page of charts the buttons wait behind "Show each" (askChartEach): pressed, as a reader would.
+      await page.waitForSelector('.ask-chart-each > summary', { timeout: 15000 });
+      const each = await page.evaluate(() => [...document.querySelectorAll('.ask-chart-each > summary')].filter((s) => s.offsetParent).map((s) => Math.round(s.getBoundingClientRect().height)));
+      for (const summary of await page.locator('.ask-chart-each > summary:visible').all()) await summary.click();
       await page.waitForSelector('.ask-chart-chip', { timeout: 15000 });
       await page.waitForTimeout(500);
       const chips = await page.evaluate(() => [...document.querySelectorAll('.ask-chart-chip')].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().height)));
       const marks = await page.evaluate(() => [...new Set([...document.querySelectorAll('.stats-chart .ask-chart-pt')].map((g) => getComputedStyle(g).pointerEvents))]);
       await page.keyboard.press('Escape');
+      //: The verdict links to the list only when the list has a row, so the record names one place.
+      await page.route('**/privacy/receipt', async (route) => {
+        const receipt = await (await route.fetch()).json();
+        receipt.destinations = [{ host: 'example.com', port: 443, scope: 'internet', purposes: ['web search'], count: 1 }];
+        await route.fulfill({ json: receipt });
+      });
       await page.evaluate(() => openSettingsModal('privacy'));
       await page.waitForSelector('#privacy-verdict .linklike', { timeout: 15000 });
       const links = await page.evaluate(() => [...document.querySelectorAll('#settings-modal .linklike')].filter((b) => b.offsetParent).map((b) => ({ text: b.textContent.trim().slice(0, 30), h: Math.round(b.getBoundingClientRect().height * 10) / 10 })));
-      return { live, chips, marks, links };
+      return { live, chips, marks, links, each };
     }
     await page.evaluate(() => ensureModule('chartMaker'));
     const host = await page.evaluateHandle(() => {

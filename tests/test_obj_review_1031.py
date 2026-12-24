@@ -6,6 +6,8 @@ and a drop that changes nothing on screen."""
 from __future__ import annotations
 
 from pathlib import Path
+
+from tests._guide import guide
 from tests._js_scope import unwrapped
 
 from tests._objmove_node import JS, needs_node, run
@@ -19,6 +21,7 @@ globalThis.Event = class { constructor(type) { this.type = type; } };
 const toasts = []; const undos = []; const said = [];
 globalThis.toast = (text) => toasts.push(text);
 globalThis.announce = (text) => said.push(text);
+globalThis.keysOr = (action) => ({ undo: "Ctrl+Z" })[action];
 globalThis.offerUndo = (...args) => undos.push(args);
 const select = { value: "newest", dispatchEvent() {} };
 globalThis.$ = (id) => (id === "note-sort" ? select : null);
@@ -224,7 +227,7 @@ def test_a_key_move_is_announced_and_undone_by_ctrl_z_without_a_toast_per_press(
     __out({ pushed, undos: undos.length, said });
     """)
     assert out["pushed"] == ["Move Three"] and out["undos"] == 0
-    assert out["said"] == ["Moved Three to place 3 of 4. Ctrl+Z undoes it."]
+    assert out["said"] == ["Moved Three to place 3 of 4. Ctrl+Z takes it back."]
 
 
 @needs_node
@@ -312,11 +315,13 @@ def test_carry_outlines_the_composer_box_and_the_gap_is_one_slot_everywhere() ->
 
 
 def test_the_four_lists_help_and_the_shortcut_sheet_name_the_drag_the_copy_and_the_tray() -> None:
-    html = (JS.parent / "index.html").read_text(encoding="utf-8")
-    sentence = "Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order."
-    assert html.count(sentence) == 4
-    assert "Move the focused card one place up or down in its list" in html
-    assert "Copy the focused card" in html
+    #: The lists' cards hold what a new person needs; the four lists and the keys are in the Guide (standing order 13).
+    page = guide("object-move")
+    assert "Notes, and Library's Documents, Boards and maps, Images and Files" in page
+    assert "Focus a card and press Alt+Up or Alt+Down" in page and "Ctrl+C" in page and "tray" in page
+    sheet = (JS / "shortcut-fixed.js").read_text(encoding="utf-8")  # the fixed keys are one table, drawn in both lists
+    assert "Move the focused card one place up or down in its list" in sheet
+    assert "Copy the focused card" in sheet
     features = (JS / "app-features.js").read_text(encoding="utf-8")
     assert 'name: "Tray"' in features and 'name: "Your own order"' in features
 

@@ -49,8 +49,8 @@ ALLOWED = {
     # A negative pull-back that cancels a list's own indent exactly.
     1.1,
     # The chat's reading column (`#chat-messages`, 04-chat-dock-appearance.css): a width a pane is padded in to,
-    # 54rem's assistant measure over its 82% share, not a gap between things.
-    66.0,
+    # an answer line of about 92 characters over the card's 82% share, not a gap between things.
+    56.0,
 }
 
 SPACING = re.compile(
@@ -116,6 +116,26 @@ def _px_offenders() -> Counter:
             if float(raw) not in PX_HAIRLINE:
                 found[f"{raw}px"] += 1
     return found
+
+
+#: The steps of the scale, in rem: a literal one of these is a token written out.
+STEPS = {0.25: 1, 0.4: 2, 0.5: 3, 0.6: 4, 0.8: 5, 1.0: 6, 1.25: 7, 1.5: 8, 2.0: 9}
+
+
+def test_a_spacing_step_is_written_as_its_token():
+    """A step written as its rem (`padding: 0.8rem`) is on the scale but deaf to
+    the density setting: 457 such literals stayed comfortable under compact
+    (UI pass 2026-12-21). Inside calc/min/max/clamp the rem is a size (a control
+    height, a chip), not a gap, and stays a literal."""
+    found: Counter = Counter()
+    for declaration in SPACING.findall(_stylesheet()):
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in VALUE.findall(declaration):
+            step = STEPS.get(abs(float(raw)))
+            if step:
+                found[f"{raw}rem is var(--space-{step})"] += 1
+    assert not found, f"spacing steps written as rem literals: {dict(found)}"
 
 
 def test_no_gap_is_a_positive_px_literal():
@@ -420,6 +440,7 @@ FALLBACK_ALLOWED = {
     "--wb-map-edge-colour",
     "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
     "--pane-stick-h",  # same writer: dock plus jump row
+    "--grip-gap",  # set per grip by panelGripRoom (panel-movable.js) as minus the panel's own row gap; 0px is a panel with none
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 
@@ -485,9 +506,20 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     # with `setProperty` on an element, so the sheet never declares it. `--sw-*` (L-general-173, paying for
     # `--layer-stuck`): every `.theme-preview` that draws them gets all three from its palette
     # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
-    # `:root` defaults never rendered.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
-    missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
+    # `:root` defaults never rendered. `--stay-*`: `pageArrives` (navigation-tabs.js) sets the four on the page being
+    # left, in the line before the class that reads them.
+    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--stay-top", "--stay-left", "--stay-width", "--stay-height", "--sw-card", "--sw-border", "--sw-accent"}
+    #: The late sheets and the scripts read tokens too: `var(--danger)` and `var(--text-color)` hid there.
+    from tests._css_paths import CSS_DIR
+
+    late = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    scripts = "\n".join(
+        line for p in (CSS_DIR.parent / "js").rglob("*.js")
+        for line in p.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//")
+    )
+    declared |= set(re.findall(r"(--[\w-]+)\s*:", late + scripts)) | set(re.findall(r"""["'`](--[\w-]+)["'`]""", scripts))
+    used = set(VAR_NO_FALLBACK.findall(text + late + scripts))
+    missing = sorted({n for n in used if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
         "and can override a rule that worked:\n  " + "\n  ".join(missing)
@@ -781,7 +813,12 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
     `rgba(31, 36, 48, 0.07)`. Light's field is now the deeper of the two, by
     alpha over the same ink, and deeper than every light palette's chip."""
     css = _stylesheet()
-    alpha = lambda v: float(re.search(r",\s*([0-9.]+)\)\s*$", v).group(1))  # noqa: E731
+
+    def alpha(value: str) -> float:
+        """A share of the look's own ink, or Classic's pinned `rgba()` (tests/test_theme_pins.py)."""
+        share = re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", value)
+        return float(share.group(1)) / 100 if share else float(re.search(r",\s*([0-9.]+)\)$", value).group(1))
+
     # The first declaration of each is the light `:root` one (00-tokens-shell.css).
     light_field = re.search(r"--field-inset:\s*([^;]+);", css).group(1).strip()
     light_chip = re.search(r"--chip-bg:\s*([^;]+);", css).group(1).strip()
@@ -856,11 +893,14 @@ def test_the_nested_surfaces_are_concentric():
 #: sheet set to what it serves, 250 to 240.
 #: 2026-12-05 (L-ui-modernisation-282): eight 1.5rem hit squares read `--control-h-hit` (which replaced `--cal-head` and
 #: `--swatch-dot`, both 1.5rem): 04 22 to 21, 05 28 to 27, 06 21 to 19, 07 40 to 38, library 31 to 29.
+#: 2026-12-20 (L-world-class-1041): 99 board-only rules moved from 07 to board-lazy.css and one literal went with
+#: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
-    "07-whiteboard-misc.css": 38, "09-editor.css": 3,
-    "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
+    "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
+    # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
+    "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
@@ -1012,7 +1052,8 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
-TOKEN_BUDGET = 405
+#: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
+TOKEN_BUDGET = 404
 
 
 def test_the_token_count_only_falls():
@@ -1240,14 +1281,14 @@ IMPORTANT_LEFT = 9
 #: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
 #: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
 IMPORTANT_ALLOWED = [
-    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion", 49,
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion", 47,
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
     ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
-    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
+    ("print", r"printing-pages|^@media print", 6,
      "print hides the app around the page and must beat every screen rule"),
-    ("hidden utility", r"^\.hidden$|^\[hidden\]$", 2,
-     "the utility that hides an element has to win over any display a component sets"),
+    ("hidden utility", r"^\.hidden:where\(:not\(#settings-modal\)\)$|^\[hidden\]$", 2,
+     "the utility that hides an element has to win over any display a component sets; closed Settings is skipped by content-visibility instead (L-general-1108)"),
     ("glass off", r"data-glass=\"off\"", 2,
      "the glass switch removes every blur, whatever the component asked for"),
     ("perch inline style", r"nm-viewer-figure > #nm-buddy$", 3,
@@ -1312,7 +1353,7 @@ PX_ALLOWED = {
     # and its rule, which the card's margin has to equal.
     ("07-whiteboard-misc.css", "margin-bottom: calc(44px + 2 * var(--space-1) + 1px)"),
     # Scroll room under a list, a share of the window capped in px.
-    ("library-lazy.css", "padding-bottom: min(24dvh, 220px)"),
+    ("library-lazy.css", "padding-bottom: min(34dvh, 290px)"),
     ("library-lazy.css", "padding-bottom: min(52dvh, 460px)"),
 }
 PX = re.compile(r"(?<![\w.-])(-?[0-9]*\.?[0-9]+)px\b")
@@ -1348,3 +1389,125 @@ def test_every_px_exception_is_still_there():
         for declaration in PX_SPACING.findall(text):
             seen.add((path.name, " ".join(declaration.split())))
     assert not PX_ALLOWED - seen, PX_ALLOWED - seen
+
+
+def test_a_shell_paragraph_takes_a_scale_step_not_the_browsers_em():
+    """Settings drew about 60 paragraphs on the browser's 1em margin (13.6 and
+    14.7px, deaf to density; UI pass 2026-12-21). The shell panes set one step
+    at (0,0,1), so a paragraph's own class still wins."""
+    rule = re.search(r":where\(([^)]*)\) p \{\s*margin-block: var\(--space-3\);", _stylesheet())
+    assert rule, "the shell paragraph rule is gone"
+    for pane in ("#settings-modal", "#tab-library", "#tab-dashboard", "#lock-overlay", "#onboarding-overlay"):
+        assert pane in rule.group(1), pane
+
+
+#: The rem values under the first --space-* step (0.25rem): sub-step nudges
+#: (a chip's 0.1rem lift, a 0.15rem inner pad) that are drawing geometry, so
+#: the density setting does not move them.
+SUB_STEP = {0.05, 0.1, 0.15}
+
+
+def test_an_on_scale_gap_is_a_token_not_a_literal():
+    """L-ui-modernisation-484: 458 on-scale rem literals (0.4rem x105, 0.25rem
+    x103, ...) sat in margin, padding and gap, so the density setting never
+    moved them; the scale test above accepted them because they were on the
+    scale. A gap on the scale is `var(--space-N)`; calc/min/max/clamp mix a
+    length with a measurement and are read by the scale test only."""
+    found: Counter = Counter()
+    for declaration in SPACING.findall(_stylesheet()):
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in VALUE.findall(declaration):
+            size = abs(float(raw))
+            if size and size not in SUB_STEP and size not in ALLOWED:
+                found[size] += 1
+    assert not found, (
+        "These margin/padding/gap values are rem literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}rem: used {n}x" for size, n in sorted(found.items()))
+    )
+
+
+def test_every_tab_column_takes_the_one_page_width():
+    """L-ui-modernisation-479: at 2560 the dashboard's hero ran 8 to 2552 (its
+    `.dash-head` was `display: contents`, so `.tab-page > *` missed it; since
+    2026-12-22 the head is a panel and that rule holds it) and the
+    Timeline's table gave Title about 2,000px. The page's one cap holds
+    both, and since L-general-3131 (the owner, 2026-12-22) the Timeline's
+    feed too (rows ran 40 to 2510 at 2560); only the Graph stays a canvas."""
+    text = _stylesheet()
+    assert re.search(r"\.tab-page > \* \{\s*max-width: var\(--content-max\);", text)
+    assert not re.search(r"\.dash-head \{[^}]*display: contents", text)
+    assert re.search(r"(?m)^#tab-graph \{\s*--content-max: none;", text)
+    assert not re.search(r"#tab-timeline[^{}]*\{[^}]*--content-max", text)
+
+
+def _no_comments(text: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
+def test_a_labels_case_is_a_token() -> None:
+    """A group label is sentence case in the default look and capitals in Classic, through `--label-case`. Nineteen
+    selectors once undid the capitals for one look, and every label the list forgot shouted."""
+    from tests._css_paths import CSS_DIR
+
+    for path in sorted(CSS_DIR.glob("*.css")):
+        text = _no_comments(path.read_text(encoding="utf-8"))
+        assert not re.search(r"text-transform:\s*uppercase", text), f"{path.name}: use var(--label-case)"
+    tokens = (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8")
+    assert "--label-case: uppercase;" in tokens and "--text-xs" not in tokens
+    for path in sorted((CSS_DIR.parent / "js").rglob("*.js")):
+        assert "--text-xs" not in path.read_text(encoding="utf-8"), f"{path.name}: --text-sm is the smallest size"
+
+
+def test_the_dark_palette_is_written_once() -> None:
+    """The system's dark, before any script, repeats only what the splash draws, at the same values."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    dark = re.search(r':root\[data-mode="dark"\] \{\s*--page(.*?)\n\}', text, re.S).group(0)
+    system = re.search(r"prefers-color-scheme: dark\) \{\s*:root:not\(\[data-mode\]\) \{(.*?)\n  \}", text, re.S).group(1)
+    pairs = re.findall(r"(--[\w-]+): ([^;]+);", system)
+    assert 0 < len(pairs) <= 12
+    for name, value in pairs:
+        assert f"{name}: {value};" in dark, name
+
+
+def test_type_keeps_three_weights_and_four_line_heights() -> None:
+    """400, 500, 600, and line heights 1, 1.3, 1.4, 1.5 (docs/DESIGN.md, Type). What is left off the scale is a
+    document's own type, a diagram's measured label or a clock's digits: these caps only fall."""
+    from tests._css_paths import CSS_DIR
+
+    css = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    leading = [v for v in re.findall(r"line-height:\s*(1\.\d+)\s*;", css) if v not in ("1.3", "1.4", "1.5")]
+    # A face's file names its own weight in its `@font-face`; that is no rule for a title.
+    bold = re.findall(r"font-weight:\s*700\s*;", re.sub(r"@font-face\s*\{[^}]*\}", "", css))
+    assert len(leading) <= 47, f"{len(leading)} line heights off the scale: use 1.3, 1.4 or 1.5"
+    assert len(bold) <= 11, f"{len(bold)} bold rules: a title is 600"
+
+
+def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
+    """Hover, chip, divider and edge tints were a fixed blue-grey, cold on every warm look. A look that sets its ink
+    now gets its own greys."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    # `--border` and `--chip-bg` are not here: every look sets its own, and Classic's are pinned (test_theme_pins.py).
+    for name in ("row-hover-bg", "surface-2", "surface-3", "divider", "field-inset", "ghost-btn-border"):
+        first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
+        assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)
+
+
+def test_every_native_control_takes_the_accent_from_the_page():
+    """Hub list 2026-12-22: 10 radios, sliders and ticks drew in the browser's blue; `accent-color` is inherited,
+    so it is set once on `html`."""
+    sheet = (FRONTEND_DIR / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    page = sheet[sheet.index("\nhtml {") :]
+    assert "accent-color: var(--accent);" in page[: page.index("}")]
+
+
+def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
+    tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
+    assert 'add.className = "ghost small";' in goals
+    assert 'first.classList.add("accent")' not in tasks

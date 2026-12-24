@@ -54,17 +54,16 @@ numpy>=2.4.6,<3.0; python_version < "3.12"   # 2.5 needs Python 3.12; CI still r
 # the CPU instead of PyTorch. Measured 2026-10-27: 57 MB of wheels with
 # onnxruntime where torch and sentence-transformers were about 1.4 GB
 # installed, and one embed in 14 ms instead of 257. No per-OS torch build,
-# no extra package index.
-# Below 0.10, as the release lock (requirements/extras/semantic.txt: 0.9.1,
-# huggingface-hub 1.33.0): 0.10 brings huggingface-hub 2 and with it httpx2,
-# which Starlette's TestClient then takes over httpx, and the suite was not
-# run on it (PR 381: a 3.5 MB grounding line passed its 1 MB line limit).
-fastembed>=0.9.1,<0.10
+# no extra package index. The installers carry it at the versions
+# requirements/extras/semantic.txt pins (core/bundled.py).
+# 0.10 brings huggingface-hub 2 and httpx2, which Starlette's TestClient takes
+# over httpx; the suite was moved to both 2026-12-21 (L-general-1568).
+fastembed>=0.10.0,<0.11
 
 fsspec[http]<=2026.9.0,>=2026.9.0
 
 # The composer's word and date helpers (L-chat-64), all MIT, each added with its first use:
-holidays>=0.108,<1.0       # holiday dates: Easter, Thanksgiving, Anzac Day, Diwali and others (recognise_holidays.py)
+holidays>=0.109,<1.0       # holiday dates: Easter, Thanksgiving, Anzac Day, Diwali and others (recognise_holidays.py)
 inflect>=7.6.0,<8.0        # plurals and a/an by the sound (realise.count_noun)
 rapidfuzz>=3.14.6,<4.0     # close names by WRatio (object_acts._close)
 
@@ -95,10 +94,12 @@ defusedxml>=0.7.1,<1.0
 
 # Tests
 pytest>=9.2.0,<10.0
-httpx>=0.29.0,<1.0  # FastAPI's TestClient needs this
+httpx2>=2.18.1,<3.0  # Starlette's TestClient (FastAPI's) takes httpx2 over httpx
 # Runs the suite across every core (`pytest -n auto`): 25 minutes serial,
 # under 9 on four cores. Every test already has its own data dir.
 pytest-xdist>=3.8.0,<4.0
+# Property-based tests (L-general-558): invariants over generated inputs, fixed seed (derandomize).
+hypothesis>=6.100.0,<7.0
 
 # Optional extras (Wave H) — NOT installed automatically. These are plain
 # comments so pip skips them; install by hand only if you want the feature:
@@ -109,11 +110,13 @@ pytest-xdist>=3.8.0,<4.0
 #     — also needs the `tesseract` system binary on PATH, which pip cannot
 #     install (apt/brew/choco install tesseract-ocr, or see INSTALL.md);
 #     without it this degrades to "no OCR text", never a failed upload.
-#   pip install rapidocr_onnxruntime   # a second OCR reader with no system
-#     program to install; used only when Tesseract isn't ready (core/ocr.py).
+#   pip install rapidocr onnxruntime   # the default OCR reader (core/ocr_rapid.py),
+#     with no system program to install; Tesseract above reads when you choose it.
 #   pip install pypdfium2 Pillow # read scanned PDFs (core/pdfpages.py): turns
 #     pages with no text layer into images a vision/OCR model can read;
 #     without it a scanned PDF is only ever reported as one.
+#   pip install curl_cffi  # read bot-walled sites like a browser (search/browser_reads.py);
+#     used only when Settings, Web search, "Read walled sites like a browser" is on.
 #   pip install "markitdown[pdf,docx,pptx]"  # import PDF/Word/PowerPoint as notes
 #   pip install sherpa-onnx   # label who speaks in a recording (speaker
 #     labels); its two small voice models are a download in Settings.

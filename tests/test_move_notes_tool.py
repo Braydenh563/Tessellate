@@ -129,3 +129,13 @@ def test_the_agent_loop_parks_a_move_for_the_users_yes_and_never_runs_it(monkeyp
     confirms = [e for e in events if e.get("type") == "confirm"]
     assert len(confirms) == 1
     assert "Move 2 notes (#1, #2) to the category “Travel”" in str(confirms[0])
+
+
+def test_the_undo_names_each_note_so_the_change_can_show_where_it_came_from(client):
+    """L-general-758: the review's diff reads the note's title and old category from the Undo."""
+    from tessellate.ai.plan_writes import change_diff
+
+    a = _note(client, "Beans in May", "Garden")
+    done = _run(client, {"ids": [a["id"]], "category": "Plans"})
+    diff = change_diff("move_notes", {"ids": [a["id"]], "category": "Plans"}, done["undo"])
+    assert diff["removed"] == ["Beans in May: Garden"] and diff["added"] == ["Beans in May: Plans"]

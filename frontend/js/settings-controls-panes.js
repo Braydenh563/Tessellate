@@ -8,11 +8,8 @@
 
   // ---- B56: Auto says what it resolved to (settings-controls.js is lazy, off the boot budget) ----
 
-  //: **Auto says what it resolved to** (INBOX 904 B56: "when settings are on auto,
-  //: I can't tell what it autoed to"). Each Appearance select that has an Auto
-  //: option names the answer in the option itself, so the closed face reads
-  //: "Auto (compact now)" and the open list shows the same. The long form of what
-  //: Auto means stays in the option's title and the row's own words.
+  //: **Auto says what it resolved to** (INBOX 904 B56): each Appearance select with an Auto option names the
+  //: answer in the option itself ("Auto (compact now)"); what Auto means stays in its title.
   function renderAutoChoices() {
     const word = (id, resolved, meaning) => {
       const option = document.getElementById(id)?.querySelector('option[value="auto"]');
@@ -46,13 +43,14 @@
     if (option.textContent !== text) option.textContent = text;
     option.title =
       small === true
-        ? `${modelStatus.chat_model} reads as a small model, so each step is offered one tool`
+        ? `Small model: one tool per step`
         : small === false
-          ? `${modelStatus.chat_model} does not read as a small model, so each step is offered the whole toolbox`
-          : `The name ${modelStatus.chat_model} carries no size, which counts as not small`;
+          ? `Not small: the whole toolbox`
+          : `No size in the name: counts as not small`;
   }
   settingsReadouts.auto = renderAutoChoices;
   settingsReadouts.smallModel = renderSmallModelAuto;
+  settingsReadouts.featureRows = renderFeatureModelRows;
 
   //: **Expand all / Collapse all in a pane's dock** (INBOX 904 B14: "each settings
   //: page should have an expand and collapse all sections button at the top").
@@ -101,36 +99,78 @@
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
   //: `.pane-tabs` nav in the markup whose buttons name a section by
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
-  //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
-  //: still reach everything); a fold opened by anything else marks its tab.
+  //: one scroll, so nothing is hidden and Find and Expand all still reach
+  //: everything); a scroll marks the section it stops in (`paneTabsFollow`).
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
-    const tabs = [...nav.querySelectorAll("button[data-target]")];
-    const aim = (tab) => box.querySelector(tab.dataset.target);
-    const mark = (on) => tabs.forEach((tab) => {
-      tab.classList.toggle("active", tab === on);
-      tab.setAttribute("aria-current", String(tab === on));
-    });
-    for (const tab of tabs) {
-      //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
-      tab.title ||= tab.textContent.trim();
-      tab.addEventListener("click", () => {
-        const el = aim(tab);
-        if (!el) return;
-        if (el.matches("details")) el.open = true;
-        mark(tab);
-        el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-        if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
+    //: Where the row and the sections are now: the pane, or the Appearance panel while the page's own nodes are in it.
+    const home = () => nav.closest("#appearance-panel") || box;
+    const centre = paneTabsStrip(nav);
+    //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
+    //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
+    //: summary. The markup writes the row too (`test_every_folding_settings_pane_has_a_jump_row` keeps the two equal), so
+    //: this only adds a tab for a fold a script drew after the row was written and fixes a label that drifted.
+    //: Reads text only: no layout is asked for.
+    function syncPaneTabs() {
+      const folds = [...home().querySelectorAll("details.settings-group.settings-fold:not([data-fold-exempt])")].filter(
+        (fold) => !fold.parentElement.closest("details") && !fold.classList.contains("help-group-fold"),
+      );
+      const tabs = [...nav.querySelectorAll("button[data-target]")];
+      folds.forEach((fold, i) => {
+        const head = fold.querySelector(":scope > summary")?.cloneNode(true);
+        if (!head) return;
+        head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
+        const title = head.textContent.replace(/\s+/g, " ").trim();
+        let tab = tabs.find((t) => home().querySelector(t.dataset.target) === fold);
+        if (!tab && (fold.dataset.foldKey || fold.id)) {
+          tab = document.createElement("button");
+          tab.type = "button";
+          tab.dataset.target = fold.dataset.foldKey ? `[data-fold-key="${fold.dataset.foldKey}"]` : `#${fold.id}`;
+          const glyph = document.createElement("i");
+          glyph.className = "ph ph-caret-circle-right pop-tab-glyph ph-lead";
+          glyph.setAttribute("aria-hidden", "true");
+          tab.append(glyph, title);
+          tab.title = title;
+          tabs.push(tab);
+        }
+        if (!tab) return;
+        const word = [...tab.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+        if (word && word.nodeValue !== title) word.nodeValue = title;
+        if (nav.children[i] !== tab) nav.insertBefore(tab, nav.children[i] || null);
       });
     }
-    box.addEventListener("toggle", (event) => {
-      const hit = tabs.find((tab) => aim(tab) === event.target);
-      if (hit && event.target.open) mark(hit);
-    }, true);
-    mark(tabs[0]);
+    syncPaneTabs();
+    //: A fold drawn later (hello-unlock.js, Account) asks for the same pass.
+    nav.addEventListener("pane-tabs-sync", syncPaneTabs);
+    //: Live, not a snapshot: a fold drawn later (`syncPaneTabs`) brings its tab after this runs.
+    const tabs = () => [...nav.querySelectorAll("button[data-target]")];
+    const aim = (tab) => home().querySelector(tab.dataset.target);
+    let marked = null;
+    const mark = (on) => {
+      if (on === marked) return;
+      if (marked) centre(on);
+      marked = on;
+      for (const tab of tabs()) {
+        tab.classList.toggle("active", tab === on);
+        tab.setAttribute("aria-current", String(tab === on));
+      }
+    };
+    for (const tab of tabs()) tab.title ||= tab.textContent.trim();
+    nav.addEventListener("click", (event) => {
+      const tab = event.target.closest("button[data-target]");
+      if (!tab || !nav.contains(tab)) return;
+      const el = aim(tab);
+      if (!el) return;
+      if (el.matches("details")) el.open = true;
+      choose(tab);
+      el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
+      if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
+    });
+    const choose = paneTabsFollow(box, { nav, home, tabs, aim, mark });
+    mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
     //: On the shared observer (`observeSize`, prefs.js), whose jobs are `{read, write}` pairs: reads
@@ -143,20 +183,80 @@
           watched = dock;
           observeSize(dock, stick);
         }
-        const dockH = dock ? dock.offsetHeight : 0;
+        //: A dock that scrolls away (a phone's actions line) takes no room above the stuck row.
+        const dockH = dock && getComputedStyle(dock).position === "sticky" ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        return [dockH, dockH + nav.offsetHeight, tabs.map((tab) => !!aim(tab)?.getClientRects().length)];
+        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
       write: ([dockH, stickH, shown]) => {
-        tabs.forEach((tab, i) => { tab.hidden = !shown[i]; });
-        box.style.setProperty("--pane-dock-h", `${dockH}px`);
-        box.style.setProperty("--pane-stick-h", `${stickH}px`);
+        tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
+        observeSize.vars(box, { "--pane-dock-h": `${dockH}px`, "--pane-stick-h": `${stickH}px` });
       },
     };
     observeSize(nav, stick);
     //: A target shown or hidden changes its size from or to nothing, which re-runs the job and brings its tab back.
-    for (const tab of tabs) observeSize(aim(tab), stick);
-    stick.write(stick.read());
+    for (const tab of tabs()) observeSize(aim(tab), stick);
+    //: **No read here** (L-general-1108: the first measure and write in the Settings press laid the opening pane out, 71ms of
+    //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
+  }
+
+  //: **The tab says where the page is** (the owner, 2026-12-22: "when Im on general settings, and I press expand all, the
+  //: quick nav selection goes to the last section on what you use even though it is still scrolled to the top"). Each fold
+  //: that opened used to mark its own tab, so the last of them won, and a scroll marked nothing. Now the section in view is
+  //: the last one whose head has reached the row, the last of all at the foot of the page. A tab pressed or a section opened by
+  //: hand is the person's own choice and stays marked until they scroll: a short last section can never reach the row.
+  //: Returns `choose(tab)`, which marks a tab that way.
+  function paneTabsFollow(box, { nav, home, tabs, aim, mark }) {
+    let held = false;
+    let frame = 0;
+    let scroller = null;
+    const place = () => {
+      frame = 0;
+      if (held || !nav.getClientRects().length) return;
+      const shown = tabs().filter((tab) => !tab.hidden && aim(tab));
+      if (!shown.length) return;
+      scroller = aim(shown[0]).closest(".modal-content, .appearance-panel-body");
+      if (!scroller) return;
+      const top = scroller.scrollTop;
+      //: In the panel the row stands over the scroller, not in it.
+      const stuck = scroller.contains(nav) ? parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0 : 0;
+      const line = scroller.getBoundingClientRect().top + stuck + 16;
+      const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
+      const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);
+      mark(foot ? shown.at(-1) : reached.at(-1) || shown[0]);
+    };
+    const later = () => { frame ||= afterFrames(place, 1) || 1; };
+    const choose = (tab) => {
+      held = true;
+      mark(tab);
+    };
+    //: A pane left and come back to opens at its top, so a tab pressed the last time is no longer the choice.
+    document.addEventListener("settings-section-shown", () => {
+      held = false;
+      later();
+    });
+    const own = (event) => {
+      if (!event.target.contains?.(home()) && !home().contains(event.target)) return;
+      if (event.type === "pointerdown" && event.target !== scroller) return;
+      if (event.type === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
+      held = false;
+    };
+    for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) document.addEventListener(type, own, { capture: true, passive: true });
+    //: Captured, because the pane's scroller is the dialog's, or the pop-out panel's while Appearance is in it.
+    document.addEventListener("scroll", (event) => {
+      if (event.target === document || !(event.target.contains(box) || (home() !== box && event.target.matches(".appearance-panel-body")))) return;
+      later();
+    }, { capture: true, passive: true });
+    //: On the document, because the sections leave the pane for the panel and come back.
+    document.addEventListener("click", (event) => {
+      const head = home().contains(event.target) && event.target.closest("summary");
+      const hit = head && !event.target.closest("button") && tabs().find((tab) => aim(tab) === head.parentElement);
+      if (hit && !head.parentElement.open) choose(hit);
+    });
+    document.addEventListener("toggle", (event) => {
+      if (home().contains(event.target)) later();
+    }, true);
+    return choose;
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in
@@ -168,7 +268,8 @@
     button.type = "button";
     button.className = "ghost small";
     button.dataset.popOut = "appearance";
-    button.title = "Open Appearance in a panel beside the app, so you see each change without closing Settings";
+    button.title = "Open Appearance beside the app";
+    button.setAttribute("aria-description", "See each change without closing Settings");
     setLabel(button, "ph:arrow-square-out Pop out");
     button.addEventListener("click", () => openAppearancePanel());
     actions.insertBefore(button, actions.firstChild);
@@ -276,16 +377,16 @@
   onSurface("settings-tools", renderSmallModelAuto);
 
   async function renderAccount() {
+    //: A later visit keeps the last facts until the answer lands: cleared first, they flashed grey each time.
     const facts = $("account-facts");
-    facts.replaceChildren();
     showSkeletons(facts, 3, "li");
     const info = await apiJson("/auth/account").catch(() => null);
     clearSkeletons(facts);
     if (!info) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent = "Couldn't read the account state.";
-      facts.appendChild(li);
+      const li = Object.assign(document.createElement("li"), { className: "muted" });
+      const said = Object.assign(document.createElement("span"), { textContent: "Couldn't read the account state." }); //: One span, so the column does not stretch the button.
+      said.append(" ", smallButton("ph:arrow-clockwise Try again", "Read the account again", () => renderAccount()));
+      (li.append(said), facts.replaceChildren(li));
       return;
     }
     const rows = [
@@ -298,8 +399,8 @@
         "Private notes",
         info.vault_exists
           ? info.vault_open
-            ? "Encryption key loaded: private notes are readable"
-            : "Locked: unlock to read private notes"
+            ? "Unlocked in this window. On disk they stay sealed"
+            : "Locked. Unlock to read them"
           : "No encrypted notes yet",
       ],
       ["Open sessions", String(info.active_sessions)],
@@ -314,7 +415,7 @@
     if (info.hello) privateSpaces("hello", "settings", info.hello);
     renderLanAccess().catch(() => {});
     renderSessions().catch(() => {});
-    for (const [label, value] of rows) {
+    facts.replaceChildren(...rows.map(([label, value]) => {
       //: A label column and a value column (`.account-facts`), not "Label: value"
       //: in bold run-in: four facts read as a table, so they are laid out as one.
       const li = document.createElement("li");
@@ -324,8 +425,8 @@
       const text = document.createElement("span");
       text.textContent = value;
       li.append(name, text);
-      facts.appendChild(li);
-    }
+      return li;
+    }));
   }
 
   //: "PIN for this computer" (owner, 2026-10-12): the fields show only where a
@@ -381,10 +482,17 @@
     const list = $("tool-list");
     showSkeletons(list, 4, "li");
     const [catalog, prefs] = await Promise.all([
-      apiJson("/chat/tools").catch(() => []),
-      apiJson("/preferences").catch(() => ({ disabled_tools: [] })),
+      apiJson("/chat/tools").catch(() => null),
+      apiJson("/preferences").catch(() => null),
     ]);
     clearSkeletons(list);
+    //: Never drawn from a guess: every switch read on, and the first press saved that over the real list.
+    if (!catalog || !prefs) {
+      const failed = document.createElement("li");
+      list.replaceChildren(failed);
+      delete list.dataset.drawn;
+      return surfaceFailed(failed, "the tools", renderToolSettings);
+    }
     prefsCache = prefs;
     //: `#pref-mcp-writes` sits here (Other apps) and was filled only by `renderAutonomousSettings`,
     //: so after a reload it read off over a preference that was on (L-ui-modernisation-82, deepflows).
@@ -417,7 +525,11 @@
       const fold = document.createElement("button");
       fold.type = "button";
       fold.className = "linklike tool-group-fold";
-      fold.textContent = `${title}, ${members.length}`;
+      const size = document.createElement("span");
+      size.className = "muted";
+      size.textContent = String(members.length);
+      setLabel(fold, `ph:caret-right ${title}`);
+      fold.append(" ", size);
       fold.setAttribute("aria-expanded", String(!shut));
       fold.addEventListener("click", () => {
         const open = fold.getAttribute("aria-expanded") !== "true";
@@ -453,7 +565,7 @@
       radio.onchange = async () => {
         if (!radio.checked) return;
         const status = $("tool-focus-status");
-        status.textContent = "Saving…";
+        setLabel(status, "ph:spin Saving…");
         prefsCache = await apiJson("/preferences", {
           method: "PUT",
           body: JSON.stringify({ tool_focus: radio.value }),
@@ -604,7 +716,7 @@
     check.addEventListener("change", () => saveToolSwitch(check, tool.name));
     const text = document.createElement("span");
     const name = document.createElement("strong");
-    name.textContent = tool.name.replace(/_/g, " ");
+    name.textContent = tool.title;
     text.append(name);
     // The chips sit on their own line under the name, not after it on the
     // same one: the switch is centred on the name's line (the grid in
@@ -690,5 +802,6 @@
     return Boolean(row);
   }
 
-  Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderFeatureModelRows, renderToolSettings });
+  ensureSettingsFoldAll.tabs = ensurePaneTabs;
+  Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderToolSettings });
 })();

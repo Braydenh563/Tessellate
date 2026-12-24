@@ -14,11 +14,29 @@
 // Env: BASE, BUDDY (me|atlas, default both), ONLY (outcomes, comma list). Prints one JSON line each.
 const { boot } = require('./lib.js');
 
+//: A fate that is not seen costs 40 seeds of 9 s each (6 minutes), and the run printed nothing between 'found me hang' and
+//: its end, so a missing fate read as a hang (2026-12-20: 280 s of silence). Each fate now has its own budget (FATE_MS, default
+//: 100 s), each seed says how it ended, a step that does not come back in STEP_MS (default 45 s) names itself and exits 1,
+//: and a fate not seen sets exit 1.
+const FATE_MS = Number(process.env.FATE_MS || 100000);
+const STEP_MS = Number(process.env.STEP_MS || 45000);
+let missing = 0;
+function guarded(page, what) {
+  const real = page.evaluate.bind(page);
+  page.evaluate = (...args) => {
+    let timer;
+    const stuck = new Promise((_, rej) => { timer = setTimeout(() => { console.log(`STEP TIMEOUT after ${STEP_MS} ms: ${what()}`); process.exit(1); rej(new Error('step timeout')); }, STEP_MS); });
+    return Promise.race([real(...args), stuck]).finally(() => clearTimeout(timer));
+  };
+}
+
 async function pass(buddyKind, reduced) {
   const opts = { viewport: { width: 1440, height: 900 } };
   if (reduced) opts.reducedMotion = 'reduce';
   const { browser, page } = await boot(opts);
   const errors = [];
+  let step = 'boot';
+  guarded(page, () => step);
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
   await page.evaluate((kind) => { const b = $('avatar-buddy'); if (b) { b.value = kind; b.dispatchEvent(new Event('change', { bubbles: true })); } }, buddyKind);
   await page.evaluate(() => { localStorage.removeItem('nm-buddy-spots'); revealTab('dashboard'); });
@@ -51,7 +69,14 @@ async function pass(buddyKind, reduced) {
     if (!c) { out.seen[want] = { skipped: 'no ledge' }; continue; }
     const tally = {};
     let found = null;
-    for (let seed = 1; seed <= 40 && !found; seed += 1) {
+    const began = Date.now();
+    //: The throw's speed is not one number for every page: a climb needs to arrive at the ledge slowly enough to be caught, and
+    //: the dashboard's ledge height changes with what it holds (at 2.4 px/ms from 344 px under the ledge it always went past
+    //: and landed on the floor, 5 seeds of 5). The seeds cycle through five speeds.
+    //: With Reduce motion no fate is played at all, so there nothing is searched for: three seeds each, and a fate seen is the fault.
+    for (let seed = 1; seed <= (reduced ? 3 : 40) && !found && Date.now() - began < FATE_MS; seed += 1) {
+      step = `${buddyKind}${reduced ? ' reduced' : ''} ${want} seed ${seed}`;
+      const cfg = want === 'climb' ? { ...c, vy: c.vy * [1, 0.85, 0.75, 0.65, 0.55][seed % 5] } : c;
       const r = await page.evaluate(async ([cfg, sd]) => {
         await ensureModule('companionThrow');
         const buddy = document.getElementById('nm-buddy');
@@ -91,13 +116,14 @@ async function pass(buddyKind, reduced) {
           end: { x: Math.round(nmb.x), y: Math.round(nmb.y), pose: buddy.dataset.pose, act: nmb.act || '' }, inside: nmb.x >= 0 && nmb.x <= innerWidth - 64 && nmb.y >= 0 && nmb.y <= innerHeight,
           coversControl: !!hits, boxMax: rec.boxMax, topBarBottom: Math.round(document.getElementById('top-bar')?.getBoundingClientRect().bottom || 0),
         };
-      }, [c, seed]);
+      }, [cfg, seed]);
       tally[r.fate] = (tally[r.fate] || 0) + 1;
       if (r.fate === want) found = { seed, ...r };
     }
     out.seen[want] = { found, tally };
+    if (reduced ? found : !found) missing += 1;
     // One line per fate as it ends, so a run cut short still says how far it got.
-    console.log(`${found ? 'found' : 'MISSING'} ${buddyKind}${reduced ? ' reduced' : ''} ${want}: ${JSON.stringify(tally)}`);
+    console.log(`${reduced ? (found ? 'PLAYED' : 'none played') : (found ? 'found' : 'MISSING')} ${buddyKind}${reduced ? ' reduced' : ''} ${want}: ${JSON.stringify(tally)}`);
   }
   // At rest, nothing of the throw runs: no flight, and the page's frames
   // over a second counted against the same second before any throw.
@@ -111,4 +137,6 @@ async function pass(buddyKind, reduced) {
   const kinds = process.env.BUDDY ? [process.env.BUDDY] : ['me', 'atlas'];
   for (const k of kinds) await pass(k, !!process.env.REDUCED);
   if (!process.env.REDUCED) await pass(kinds[0], true);
+  if (missing) console.log(`${missing} fate(s) not seen`);
+  process.exitCode = missing ? 1 : 0;
 })();

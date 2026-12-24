@@ -56,3 +56,26 @@ def test_a_missing_holidays_package_is_no_holidays_not_a_500(client, monkeypatch
     reply = client.get("/timeline/holidays", params={"start": "2026-10-01", "end": "2026-10-31", "locale": "en-NZ"})
     assert reply.status_code == 200
     assert reply.json()["holidays"] == [] and reply.json()["unavailable"] is True
+
+
+def test_a_missing_holidays_package_is_no_regions_not_a_500(client, monkeypatch):
+    """L-general-648: the regions route 500ed where its sibling `/holidays` answered `unavailable`; Settings reads either."""
+    import builtins
+
+    real = builtins.__import__
+
+    def no_holidays(name, *a, **k):
+        if name == "holidays":
+            raise ModuleNotFoundError("No module named 'holidays'")
+        return real(name, *a, **k)
+
+    from tessellate.ai import recognise_holidays
+
+    if hasattr(recognise_holidays._book, "cache_clear"):
+        recognise_holidays._book.cache_clear()
+    monkeypatch.setattr(builtins, "__import__", no_holidays)
+    reply = client.get("/timeline/holidays/regions", params={"locale": "en-NZ"})
+    assert reply.status_code == 200
+    assert reply.json()["regions"] == [] and reply.json()["unavailable"] is True
+    sibling = client.get("/timeline/holidays", params={"start": "2026-10-01", "end": "2026-10-31", "locale": "en-NZ"})
+    assert sibling.json()["unavailable"] is True

@@ -57,7 +57,7 @@
   gap: var(--space-2);
   min-width: 0;
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .link-suggestion-facts > .link-suggestion-why {
   flex: 1 1 auto;
@@ -135,6 +135,23 @@
   align-items: center;
   margin-bottom: var(--space-3);
 }
+.inbox-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.inbox-line > .inbox-desc {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.inbox-line > .inbox-tools {
+  margin: 0 0 0 auto;
+}
+.inbox-status:empty {
+  display: none;
+}
 .inbox-status {
   flex: 1 1 12rem;
   min-width: 0;
@@ -145,7 +162,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .inbox-row-title {
   margin: 0;
@@ -166,6 +183,12 @@
 }
 .entity-section .inbox-row-title {
   align-self: flex-start;
+  min-block-size: var(--target-min);
+
+  & > i {
+    margin-inline-end: var(--space-1);
+  }
+
   text-align: start;
 }
 .entity-related {
@@ -180,7 +203,7 @@
 /* B4: a row's quiet second line (where a task is, a reminder's day), and a
    month of the timeline with its newest notes under it. */
 .entity-row-sub {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .entity-month + .entity-month {
@@ -203,6 +226,11 @@
 .relation-type-name {
   flex: 1 1 auto;
   min-width: 0;
+}
+/* A note type's emoji or icon: one fixed cell, so the names line up. */
+.note-type-icon {
+  flex: 0 0 1.25em;
+  text-align: center;
 }
 /* The query's table: the note, then its properties, one scroller. */
 .query-table-wrap {
@@ -278,7 +306,7 @@
 }
 .tension-gap {
   margin: 0 0 var(--space-3);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .tension-pair {
   display: grid;
@@ -305,7 +333,7 @@
   margin: 0;
 }
 .tension-date {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .tension-excerpt {
   margin: 0;
@@ -319,4 +347,260 @@
 .tension-done {
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
+}
+
+/* Numbers you keep (kept-numbers.js): the box that adds today's, then every
+   reading as one row: its day, the number, the words it was written in. */
+.kept-add {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: var(--space-4) 0;
+}
+.kept-add input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.kept-add-status {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.kept-add-status:empty {
+  display: none;
+}
+.kept-add + .entity-section {
+  margin-top: var(--space-5);
+}
+.kept-readings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kept-reading {
+  display: grid;
+  grid-template-columns: 7rem minmax(4.5rem, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2);
+  text-align: start;
+  font-size: var(--text-sm);
+}
+.kept-said {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kept-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kept-away {
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+  min-height: var(--target-min);
+}
+@media (max-width: 599.98px) {
+  .kept-reading {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .kept-words {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The contact book (L-general-747, contacts.js): the Library tab's rows are a
+   mark, the person over a line about them, the first way to reach them and
+   the last time you did, in columns the eye runs down; below 820px one under
+   the other. A contact's sheet is the entity page's sections, with a section
+   head that can carry one action (Log). */
+.contacts-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contacts-row {
+  border-bottom: 1px solid var(--divider);
+}
+.contacts-row-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: var(--space-1) var(--space-4);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: start;
+}
+.contacts-row-open:hover,
+.contacts-row-open:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
+}
+.contacts-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* Room for both lines on every row, so a person with only a name is as tall as the rest. */
+.contacts-row-who {
+  display: grid;
+  align-content: center;
+  min-block-size: 3rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (hover: hover) {
+  .contacts-row-open:hover {
+    background: var(--surface-3);
+  }
+}
+
+.contacts-row-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.contacts-row-sub {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  margin-bottom: var(--space-2);
+}
+.contact-section-head > .entity-section-title {
+  margin: 0;
+}
+/* Facts under a heading, a hairline between them, not a box round each. */
+.contact-section > .inbox-row {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
+}
+.contact-section > .inbox-row:not(:last-child) {
+  border-bottom: 1px solid var(--divider);
+}
+.contact-section > .contact-detail {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.contact-section > .contact-detail > .entity-row-sub {
+  flex: 0 0 9rem;
+  overflow-wrap: anywhere;
+}
+/* The day leads and "In 72 days" follows: a kind's word leads the rows above, and this is not one. */
+.contact-section > .contact-born {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+.contact-section > .contact-born > .entity-row-sub {
+  flex: 0 1 auto;
+}
+.contact-description,
+.contact-log-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-detail-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-min);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.contact-field {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.contact-field-label {
+  flex: 0 0 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-field-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-log-row .entity-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.contact-log-notes {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.contact-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.contact-note > .linklike {
+  text-align: start;
+
+  & > i {
+    margin-inline-end: var(--space-1);
+  }
+}
+.contact-form-about {
+  width: 100%;
+  resize: vertical;
+}
+.contact-form-detail > .select-shell,
+.contact-form-detail > select {
+  flex: 0 0 9rem;
+}
+.contact-form-detail > .contact-form-label {
+  flex: 0 1 8rem;
+}
+/* The private switch sat flush under the Fields section's add button (owner report 2026-12-21): a section gap above it. */
+.contact-form .setting-check {
+  margin-top: var(--space-3);
+}
+
+/* "Also called" (other-names.js): the names a person also goes by, what their notes offer, and the field for one more. */
+.other-name-chips,
+.other-name-offer {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.other-name-said {
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.other-names > .other-name-add {
+  margin-block: 0;
 }

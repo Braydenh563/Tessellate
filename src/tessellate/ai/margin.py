@@ -31,13 +31,12 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import OrderedDict
 from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
+from tessellate.core import clock, first_line, text_memo
 from tessellate.ai import facts
 from tessellate.ai import presets
 from tessellate.ai.fence import FENCE_RULE, fence
@@ -59,8 +58,7 @@ RELATED_AT = 0.2
 
 #: The paragraph's vector, by text: the editor asks again for the same
 #: paragraph whenever the caret comes back to it.
-_VECTORS: "OrderedDict[str, object]" = OrderedDict()
-_VECTOR_CACHE = 128
+_VECTORS = text_memo.Rows(128)
 
 JUDGE_SYSTEM = (
     "Two passages from the user's own notes. Say how the first relates to "
@@ -71,14 +69,8 @@ _JUDGED = {"contradicts", "repeats", "answers", "unrelated"}
 
 
 def _vector(embeddings, text: str):  # noqa: ANN001, ANN202
-    if text in _VECTORS:
-        _VECTORS.move_to_end(text)
-        return _VECTORS[text]
-    vector = embeddings.embed_text(text)
-    _VECTORS[text] = vector
-    while len(_VECTORS) > _VECTOR_CACHE:
-        _VECTORS.popitem(last=False)
-    return vector
+    held = _VECTORS.get(text)
+    return held if held is not None else _VECTORS.put(text, embeddings.embed_text(text))
 
 
 def _alike(a: str, b: str) -> float:
@@ -188,7 +180,7 @@ def _candidate_card(entry_id_: int, row: dict, paragraph: str) -> dict | None:
     sentence, start, end, words = _best_sentence(content, paragraph, row["span"])
     if not sentence:
         return None
-    title = (entry.title if getattr(entry, "title", None) else content.strip().split("\n", 1)[0])[:80]
+    title = (entry.title if getattr(entry, "title", None) else first_line.of(content))[:80]
     base = {
         "source_entry_id": entry_id_,
         "source_title": title,

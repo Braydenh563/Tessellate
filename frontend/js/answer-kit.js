@@ -88,12 +88,13 @@
     documentIds,
     fileIds,
     mediaFileIds,
-    boardIds,
+    boardIds, guides,
     skill,
     skillInputs,
     skillFromStep,
     skillOnlyStep,
     skillStepText,
+    skillCleanSig,
     skillManual,
     skillManualNote,
     plan,
@@ -132,7 +133,7 @@
     onWhy, onWaiting,
     onOffer, onTip,
     peek,
-    attempt,
+    attempt, continueFrom,
     isPrivate,
     oneModel,
   }) {
@@ -143,6 +144,7 @@
     body.turn_id = crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
     //: "Try again" (CHAT_PLAN decision 34): an answer from the notes reworded.
     if (attempt) body.attempt = attempt;
+    if (continueFrom) body.continue_from = continueFrom;
     if (isPrivate) body.private = true;
     if (persona) Object.assign(body, { persona }, personaAsked ? { persona_asked: true } : {}); // Regenerate as <persona>: an edit is written in it too (`persona_scope`).
     //: Regenerate with (L165): a model name for this answer, or "composer" for the app's own words.
@@ -174,26 +176,11 @@
     // answering a pending `ask` event, so it says so rather than making the
     // classifier guess from three letters.
     if (answeringAgent) body.answering_agent = true;
-    if (noteIds?.length) body.note_ids = noteIds;
-    // Vision-capable models (ROADMAP.md's largest open item): ids from
-    // /media/upload, the same endpoint the note/document editors already use
-    // for drag-and-drop images: see `_resolve_chat_images` (routes_chat.py)
-    // for how an id becomes a data URI the provider actually sends.
-    if (imageMediaIds?.length) body.image_media_ids = imageMediaIds;
-    //: Documents and files must be sent here too: `/chat/stream` is the path the Chat tab uses, and a chip that never reached the model was a shipped bug.
-    if (documentIds?.length) body.document_ids = documentIds;
-    if (fileIds?.length) body.file_ids = fileIds;
-    if (mediaFileIds?.length) body.media_file_ids = mediaFileIds;
-    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own
-    //: field, not folded into `note_ids`, because a board's `content` is the
-    //: single line `# My map`, sent as a note the model would get a heading
-    //: and be told it was a map. `_attached_boards` (routes_chat.py) turns the
-    //: id into the outline instead.
-    if (boardIds?.length) body.board_ids = boardIds;
+    streamChatEvents.attachmentsBody(body, { noteIds, imageMediaIds, documentIds, fileIds, mediaFileIds, boardIds, guides });
     // Running a skill sends its name, not its prompt: the server owns what a
     // skill is, the steps, the values, the tools it may use, so the two
     // definitions can't drift apart.
-    streamChatEvents.skillBody(body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote });
+    streamChatEvents.skillBody(body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, skillCleanSig, plan, skillManual, skillManualNote });
     // NDJSON over a plain POST, deliberately, not a WebSocket. A WebSocket was
     // tried here and reverted: it needed the session on a second thread (a
     // SQLAlchemy Session is not thread-safe), it had to be mounted outside the
@@ -301,8 +288,35 @@
       idleMessage: "The model stopped responding. It may still be loading a large model, or Ollama may have stalled, try again, or check Settings, Models.",
     });
   }
+  //: The held list as the server takes it: a map by its number, any other thing as "goal:3" (`chat_items.THINGS`).
+  streamChatEvents.heldBody = (held) => {
+    const maps = (held || []).filter((id) => typeof id === "number");
+    const things = (held || []).filter((id) => typeof id === "string");
+    return { ...(maps.length && { board_ids: maps }), ...(things.length && { thing_refs: things }) };
+  };
+
+  //: What the person attached, by id (split out of `streamChatEvents` by job): each field only when something is attached.
+  streamChatEvents.attachmentsBody = (body, { noteIds, imageMediaIds, documentIds, fileIds, mediaFileIds, boardIds, guides }) => {
+    if (noteIds?.length) body.note_ids = noteIds;
+    // Vision-capable models (ROADMAP.md's largest open item): ids from
+    // /media/upload, the same endpoint the note/document editors already use
+    // for drag-and-drop images: see `_resolve_chat_images` (routes_chat.py)
+    // for how an id becomes a data URI the provider actually sends.
+    if (imageMediaIds?.length) body.image_media_ids = imageMediaIds;
+    //: Documents and files must be sent here too: `/chat/stream` is the path the Chat tab uses, and a chip that never reached the model was a shipped bug.
+    if (documentIds?.length) body.document_ids = documentIds;
+    if (fileIds?.length) body.file_ids = fileIds;
+    if (mediaFileIds?.length) body.media_file_ids = mediaFileIds;
+    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own field, not folded
+    //: into `note_ids`, because a board's `content` is the single line `# My map`, sent as
+    //: a note the model would get a heading and be told it was a map.
+    //: `_attached_boards` (routes_chat.py) turns the id into the outline instead.
+    Object.assign(body, streamChatEvents.heldBody(boardIds));
+    if (guides?.length) body.guides = guides; // L-chat-842: by name; the server owns what each says.
+  };
+
   //: The skill and plan fields of the request, split from `streamChatEvents`.
-  streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote }) => {
+streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, skillCleanSig, plan, skillManual, skillManualNote }) => {
     if (skill) {
       body.skill = skill;
       if (skillInputs && Object.keys(skillInputs).length) body.skill_inputs = skillInputs;
@@ -314,6 +328,7 @@
       //: D). `!= null` rather than truthiness: step 0 is a step.
       if (skillOnlyStep != null) body.skill_only_step = skillOnlyStep;
       if (skillStepText) body.skill_step_text = skillStepText;
+      if (skillCleanSig) body.skill_clean_sig = skillCleanSig;
     }
     // A plan the model just made. Carries its own steps because nothing saved
     // it: that is the only way it differs from a skill run, here and on the
@@ -350,7 +365,7 @@
     const waiting = [...$("chat-messages").querySelectorAll(".tool-confirm[data-pending-act]")];
     const open = waiting.at(-1);
     for (const card of waiting) delete card.dataset.pendingAct;
-    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}) }] : chatConv.turns;
+    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}), ...(open.picks?.() ? { pending_only: open.picks() } : {}) }] : chatConv.turns;
     //: The answer's note offer (Gather them, Track your lifts) is held by the server under an id; the last turn
     //: carries it until the button is pressed, so a typed yes makes that note (`composer_talk.held_offer`).
     //: A card confirmed on the last turn tells the next one what ran, so a goodbye can name it (`done_act`).
@@ -358,7 +373,8 @@
     //: Only onto a turn that exists: a card confirmed while the chat was empty (the popup Agent) left `ran.turns` at 0,
     //: and `{ ...undefined, done_act }` went as a turn with no question, so every send was refused (422, "The question
     //: is missing.") until a reload (the owner, 2026-12-06: "hello", "test" all answered that way).
-    if (ran && turns.length && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), done_act: ran.label }];
+    //: What the act made or changed is that turn's frame (`made`, the run's reply), so "tag it home" next is that note (L-chat-944).
+    if (ran && turns.length && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), ...(ran.made ? { frame: ran.made } : {}), done_act: ran.label }];
     if (chatHistoryToSend.heldOffer && turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), offer_id: chatHistoryToSend.heldOffer }];
     if (!chatSummary || chatSummary.covered <= 0) {
       return turns.slice(-MAX_CLIENT_HISTORY);
@@ -373,15 +389,33 @@
     ];
   }
 
-  chatHistoryToSend.settle = (card, event, outcome, extra = {}) => {
-    chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length } : null;
+  //: **A settled card's line stops asking** (2026-12-22 audit, c1): "Press Confirm to do it, or Cancel."
+  //: and "Add another? Confirm below and I'll add it." stood above "All set" with only Undo left. The sentence
+  //: that asks goes, wherever in the line it stands; what was asked about stays.
+  const ASKS_CONFIRM = /([.?!”])(?: Add another\?)?\s+[^.?!:“”]*\bConfirm\b[^.?!:“”]*\.(?: Cancel drops it\.)?(?![^“]*”)/g;
+  function askSettled(answer) {
+    const words = answer && document.createTreeWalker(answer, NodeFilter.SHOW_TEXT);
+    while (words?.nextNode()) if (words.currentNode.data.includes("Confirm")) words.currentNode.data = words.currentNode.data.replace(ASKS_CONFIRM, "$1");
+  }
+  chatHistoryToSend.asked = askSettled;
+  chatHistoryToSend.settle = (card, event, outcome, { made, ...extra } = {}) => {
+    askSettled(card.closest(".msg.assistant, #chat-results") || card.parentElement);
     const msg = card.closest(".msg.assistant");
+    if (!msg) return; // the Ask page keeps no thread: there is no turn to save the outcome to
+    const framed = made && (made.note_ids?.length || made.refs?.length) ? made : null;
+    chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length, ...(framed ? { made: framed } : {}) } : null;
     const send = () => {
-      const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant")].indexOf(msg);
+      const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(msg);
       if (chatConv.id === null || index < 0 || !Number.isInteger(event.act_slot)) return;
       return apiJson(`/conversations/${chatConv.id}/turns/${index}/acts/${event.act_slot}`, { method: "PUT", silent: true, body: JSON.stringify({ outcome, consent_id: event.consent_id || event.offer_id || "", label: event.label, ...extra }) }).catch((e) => toast(e.message));
     };
     return msg.saving ? void msg.saving.push(send) : send();
+  };
+  //: The turn is saved: what waited goes out, and a card pressed from here on is saved at once.
+  chatHistoryToSend.saved = (msg) => {
+    const waiting = msg.saving || [];
+    msg.saving = null;
+    for (const send of waiting) send();
   };
 
   // The persona name to label assistant bubbles with (falls back to "Assistant").
@@ -394,6 +428,9 @@
     actions = actions.filter(Boolean);
     const row = document.createElement("div");
     row.className = "msg-actions";
+    //: One Tab stop per message (L-chat-2425): the arrows walk it, by the app's one toolbar helper (the file holding it only declares).
+    row.setAttribute("role", "toolbar");
+    row.setAttribute("aria-label", "Message actions");
     const make = (action) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -439,6 +476,7 @@
       if (spoken >= 0) more.querySelectorAll(":scope > .action-menu > .menu-item, :scope > .action-menu > .menu-group > .menu-item")[spoken].dataset.speak = "1";
       row.appendChild(more);
     }
+    lazyScript("/js/documents-mermaid.js").then((ok) => ok && wireToolbarRoving(row));
     return row;
   }
 
@@ -450,7 +488,7 @@
   // tooltip, can be styled by what it *is* rather than by where it sits, and a
   // new field added later cannot silently change the meaning of the separator
   // beside it.
-  function metaItem(text, { title = "", kind = "", icon = "" } = {}) {
+  function metaItem(text, { title = "", detail = "", kind = "", icon = "" } = {}) {
     const item = document.createElement("span");
     item.className = `msg-meta-item${kind ? ` msg-meta-${kind}` : ""}`;
     if (icon) {
@@ -468,6 +506,7 @@
     }
     item.appendChild(document.createTextNode(text));
     if (title) item.title = title;
+    if (detail) item.setAttribute("aria-description", detail);
     return item;
   }
 
@@ -488,7 +527,7 @@
     const row = document.createElement("div");
     row.className = "msg-meta muted";
     //: 0. Stopped, first (W1).
-    if (stopped) row.appendChild(metaItem("Stopped"));
+    if (stopped) row.appendChild(metaItem("Stopped", { kind: "stopped" }));
 
     // 1. What it cost. First, because it is the only field anyone looks for
     //    while actually using the app.
@@ -525,7 +564,8 @@
           `Notes + question: ~${compactTokens(c.notes)} tok`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title:
+        title: `${approx}${fill}% of the context window`,
+        detail:
           `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
           "context window was used by this turn." +
           (fill >= 80
@@ -584,9 +624,9 @@
       row.appendChild(
         metaItem(usedTools ? "Agent" : "Ask", {
           icon: usedTools ? "ph:strategy" : "ph:sparkle",
-          title: usedTools
-            ? `Answered in Agent mode, ${aiNameNow()} could use tools.`
-            : "Answered in Ask mode, read-only, no tools used.",
+          ...(usedTools
+            ? { title: "Answered in Agent mode", detail: `Answered in Agent mode, ${aiNameNow()} could use tools.` }
+            : { title: "Answered in Ask mode", detail: "Answered in Ask mode, read-only, no tools used." }),
           kind: "mode",
         })
       );
@@ -642,8 +682,12 @@
   //: answer is exactly the thing a local-first notebook should not do.
   //: `said` is what the bubble reads (AI22): the person's own act ("Make it shorter"),
   //: not the long instruction and not a repeat of the first question.
-  function rewriteAnswerWith(instruction, said) {
-    if (chatController) return toast("Wait for the current answer to finish.");
+  //: Pressed on an answer further up, that one is quoted and named: "your last answer" rewrote another one.
+  function rewriteAnswerWith(instruction, said, bubble = null) {
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
+    const last = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
+    const words = bubble && bubble !== last ? String(bubble.answerText || "").slice(0, 8000) : "";
+    if (words) instruction = `${instruction.replace("your last answer", "this earlier answer of yours")}\n\n<<<\n${words}\n>>>`;
     sendChatMessage(instruction, { displayText: said });
   }
 
@@ -690,7 +734,7 @@
     if (typeof el.animate !== "function" || root.motion === "reduced" || root.progressMotion === "still") return;
     const from = rise ? { opacity: 0, transform: "translateY(2px)" } : { opacity: 0 };
     progressFades.get(el)?.cancel(); // not `getAnimations()`: that settles style first
-    progressFades.set(el, el.animate([from, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }));
+    progressFades.set(el, el.animate([from, { opacity: 1, transform: "none" }], uiTiming("slow")));
   }
 
   function progressLine(initial = null, opts = {}) {
@@ -736,7 +780,7 @@
     musing.className = "progress-musing";
     musing.hidden = true;
     wrap.appendChild(musing);
-    let at = Math.floor(Math.random() * PROGRESS_MUSINGS.length);
+    let at = Math.floor(Math.random() * 10);
     const showMusing = () => {
       //: Skipped, not fatal: `livingInterval` below decides when this indicator
       //: is actually finished with, and a node mid-re-parent is not.
@@ -749,7 +793,8 @@
       //: restarts a CSS transition on an element that is already on screen;
       //: without the reflow the browser coalesces both writes and nothing
       //: animates at all.
-      musing.textContent = PROGRESS_MUSINGS[at % PROGRESS_MUSINGS.length];
+      const lines = progressMusings();
+      musing.textContent = lines[at % lines.length];
       musing.hidden = false;
       musing.classList.add("is-shown");
       progressFadeIn(musing, true);
@@ -786,11 +831,18 @@
     if (!saved || !pane) return chatScrollToEnd();
     requestAnimationFrame(() => {
       pane.dataset.stuck = "0";
-      pane.scrollTop = Math.min(saved.top, pane.scrollHeight);
+      //: Kept from the end, which holds with the older messages undrawn (`openConversation.earlier`) or drawn.
+      const end = saved.end ?? Infinity;
+      while (end > pane.scrollHeight && pane.querySelector(":scope > .chat-earlier")) openConversation.earlier.show();
+      pane.scrollTop = saved.end === undefined ? Math.min(saved.top, pane.scrollHeight) : pane.scrollHeight - end;
       syncChatJumpLatest();
     });
   }
 
+  // Coalesce scroll-to-end into one write per animation frame. It used to run
+  // on every streamed token, forcing a synchronous reflow each time, a big
+  // source of jank on long answers.
+  let chatScrollQueued = false;
   function chatScrollToEnd() {
     if (chatScrollQueued) return;
     chatScrollQueued = true;
@@ -808,7 +860,7 @@
     mark.className = "msg-user-mark";
     mark.setAttribute("aria-hidden", "true");
     mark.dataset.userMark = "18";
-    afterCharacters(() => mark.appendChild(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
+    afterCharacters(() => mark.replaceChildren(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
     return mark;
   }
 
@@ -866,6 +918,7 @@
     avatar.className = "msg-avatar";
     avatar.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
+    name.className = "msg-role-name";
     name.textContent = writer;
     label.append(avatar, name);
     bubble.appendChild(label);
@@ -930,7 +983,7 @@
     //: One line of the note itself, so a card says what it *is* rather than
     //: only what it is called. Asked for: "dropdown previews".
     const preview = (text) => {
-      const flat = String(text || "").replace(/\s+/g, " ").trim();
+      const flat = plainText(text);
       return flat.length > 180 ? `${flat.slice(0, 180)}…` : flat;
     };
     const linked = new Set(meta?.connected_ids || []);
@@ -942,7 +995,7 @@
         if (grounded?.size && ["document", "diagram", "code"].includes(entry.kind) && !quotes.has(entry.id)) continue;
         const doc = ["document", "diagram", "code"].includes(entry.kind) && entry.kind_source !== "snippets";
         const key = doc ? null : `${entry.kind}:${entry.kind_source}:${entry.id}`;
-        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry) });
+        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry), record: entry });
         continue;
       }
       if (grounded?.size && !grounded.has(entry.id)) continue;
@@ -971,12 +1024,13 @@
         //: 0 a direct match, 1 one link away, 2 two (`sourcesByFirstMention`).
         tier: linked.has(entry.id) ? (meta.match_info?.[entry.id]?.type === "connected_2hop" ? 2 : 1) : 0,
         label,
-        snippet: board ? "" : preview(rest),
+        //: The sentence the answer cited from this note leads (L-chat-1651), else the note's own next words.
+        snippet: board ? "" : preview((sentences || []).find((g) => g.note_id === entry.id && !Kit.isItemRow(g) && g.sentence)?.sentence || rest),
         //: The note itself rides along, so the card can show its picture and its
         //: attached files rather than only a line of its text. Reported: "the
         //: sources in the chat responses dont render inline md, images or files."
         entry,
-        open: board ? () => openWhiteboardBoard(entry.id) : (event) => openNoteAtPassage(entry.id, event?.currentTarget),
+        open: board ? () => openWhiteboardBoard(entry.id) : (event) => openBeside("note", entry.id, event?.currentTarget),
       });
     }
     //: A document the composed answer quoted is a source too (INBOX 1466): the
@@ -1012,6 +1066,18 @@
         open: () => opener.open(item.id),
       });
     }
+    chatToolSources(toolEvents, add, preview, sources);
+    //: Web pages first (the owner, 2026-10-10): a page the turn went out to
+    //: read is the newest thing in it. One order, so the numbers in the answer
+    //: and on the cards stay the same.
+    return sourcesByFirstMention(
+      [...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],
+      sentences
+    );
+  }
+
+  //: A read tool's sources (web pages, files), split out of `chatSourcesFrom` by job.
+  function chatToolSources(toolEvents, add, preview, sources) {
     for (const event of toolEvents || []) {
       const kind = SOURCE_TOOLS[event?.tool || event?.name];
       if (!kind || event.ok === false) continue;
@@ -1039,13 +1105,6 @@
       const label = String(event.label || "").replace(/^ph:[\w-]+\s*/, "");
       add({ kind, id: `${event.tool || event.name}-${sources.length}`, label, snippet: "" });
     }
-    //: Web pages first (the owner, 2026-10-10): a page the turn went out to
-    //: read is the newest thing in it. One order, so the numbers in the answer
-    //: and on the cards stay the same.
-    return sourcesByFirstMention(
-      [...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],
-      sentences
-    );
   }
 
   //: Numbered by first mention (audit 1029 rank 49): the cited notes take the
@@ -1133,11 +1192,41 @@
     return mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
   }
 
+  //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
+  function chatSourceMeta(entry) {
+    const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
+    if (!facts) return [];
+    const line = Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts });
+    if (entry.category) paintCategoryDot(line, entry.category);
+    return [line];
+  }
+
+  //: A source note's own files, three named and the rest counted; null with none.
+  function chatSourceFiles(entry) {
+    const files = (entry?.attachments || []).filter((file) => !file.is_image);
+    if (!files.length) return null;
+    const strip = document.createElement("span");
+    strip.className = "chat-source-files";
+    for (const file of files.slice(0, 3)) {
+      const chip = document.createElement("span");
+      chip.className = "chip chat-source-file";
+      setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
+      chip.title = file.filename || "";
+      strip.appendChild(chip);
+    }
+    if (files.length > 3) {
+      const more = document.createElement("span");
+      more.className = "chip chat-source-file muted";
+      chipWords(more, `+${files.length - 3}`);
+      strip.appendChild(more);
+    }
+    return strip;
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
-    //: numbers on these rows are the same numbers the inline citations used.
-    //: Two derivations of "the same" order is how they drift apart, which is
-    //: what INBOX 81's second half is about.
+    //: numbers on these rows are the numbers the inline citations used (two
+    //: derivations of "the same" order drift apart: INBOX 81's second half).
     const sources = input.sources || chatSourcesFrom(input);
     if (!sources.length) return null;
     //: **The number on a card is the number in the answer**, which stops being
@@ -1152,18 +1241,28 @@
     const row = input.row;
     const details = document.createElement("details");
     details.className = "chat-sources";
+    details.again = () => chatSourcesPanel(input); // the same cards, for the panel beside the chat (chat-aside.js)
     const summary = document.createElement("summary");
     summary.className = "chat-sources-summary";
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    const counts = CHAT_SOURCE_GROUPS.map((g) => {
+    //: The kinds a search can match beyond the boot table's (which has no room), said here in lazy code: a kind missing
+    //: from both left "Sources:" with nothing after it, over a chat drawn as a note. The finder's words and glyphs.
+    const groups = [...CHAT_SOURCE_GROUPS, ...[
+      ["contact", "address-book", "contact", "contacts"], ["chat", "chat-circle", "chat", "chats"], ["meeting", "users-three", "meeting", "meetings"],
+      ["study", "cards", "study set", "study sets"], ["space", "circles-four", "space", "spaces"], ["view", "funnel", "saved search", "saved searches"],
+      ["template", "file-dashed", "template", "templates"],
+    ].map(([key, icon, one, many]) => ({ key, icon: `ph:${icon}`, one, many }))];
+    const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
+    if (!counts.length) return null; // never a bare "Sources:" (it stood under a consent card)
     const how = sourcesFoundBy(input, sources);
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
-    summary.title = "What this answer drew on, click to see each source";
+    summary.title = "What this answer drew on";
+    summary.setAttribute("aria-description", "What this answer drew on, click to see each source");
     details.appendChild(summary);
 
     const body = document.createElement("div");
@@ -1176,7 +1275,7 @@
       grid.setAttribute("role", "region");
       grid.setAttribute("aria-label", "Sources");
     }
-    const icons = Object.fromEntries(CHAT_SOURCE_GROUPS.map((g) => [g.key, g.icon]));
+    const icons = Object.fromEntries(groups.map((g) => [g.key, g.icon]));
     sources.forEach((source, index) => {
       if (row) return grid.appendChild(row(source, icons, numbering.indexOf(source) + 1));
       //: Three shapes, one card. A web source is an anchor, a local one that
@@ -1202,6 +1301,7 @@
         card = document.createElement("div");
       }
       card.className = `chat-source-card${source.url || source.open ? " is-openable" : ""}`;
+      card.dataset.cite = source.key || Kit.citeKey(source.kind, source.id);
       //: Which note this card is, so a citation marker in the answer can find
       //: its own card and show the passage it came from (`showCitedPassage`).
       //: An id rather than the index, because the panel caps its rows and the
@@ -1223,7 +1323,7 @@
       title.className = "chat-source-title";
       setLabel(title, `${icons[source.kind] || "ph:note"} ${source.label}`);
       head.append(number, title);
-      card.appendChild(head);
+      card.append(head, ...chatSourceMeta(source.entry));
       //: **A source card is a note preview, and every other note preview in this
       //: app renders.** Reported: *"the sources in the chat responses dont render
       //: inline md, images or files etc."*, the snippet was `textContent`, so a
@@ -1258,7 +1358,7 @@
         //: the note's own title, which is the card's title line already, starts
         //: after it instead of saying it twice.
         let text = source.snippet
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+          .replace(wikiLinks.shown, "$1")
           .replace(/(^|\s)#{1,6}\s+/g, "$1")
           .replace(/(^|\s)>\s+/g, "$1")
           .trim();
@@ -1275,25 +1375,8 @@
         Kit.deactivateControls(snippet);
         if (text) card.appendChild(snippet);
       }
-      const files = (source.entry?.attachments || []).filter((file) => !file.is_image);
-      if (files.length) {
-        const strip = document.createElement("span");
-        strip.className = "chat-source-files";
-        for (const file of files.slice(0, 3)) {
-          const chip = document.createElement("span");
-          chip.className = "chip chat-source-file";
-          setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
-          chip.title = file.filename || "";
-          strip.appendChild(chip);
-        }
-        if (files.length > 3) {
-          const more = document.createElement("span");
-          more.className = "chip chat-source-file muted";
-          chipWords(more, `+${files.length - 3}`);
-          strip.appendChild(more);
-        }
-        card.appendChild(strip);
-      }
+      const files = chatSourceFiles(source.entry);
+      if (files) card.appendChild(files);
       //: A web card says where it is from; a note's kind is its icon already, and
       //: the bare word "note" under it was a line of its own (INBOX 1496).
       if (source.url) {
@@ -1304,6 +1387,7 @@
       }
       grid.appendChild(card);
     });
+    clickableResult.amongSources(grid, sources, numbering, row);
     body.appendChild(grid);
     chatKeptPagesRow(body, sources);
     details.appendChild(body);
@@ -1448,9 +1532,9 @@
     return chain;
   }
 
-  //: True when the conversation being opened is the one still being written to.
+  //: The turn still being written into the conversation being opened, or nothing.
   function isStreamingConversation(id) {
-    return Boolean(chatController && chatStreaming && chatStreaming.conv.id === id);
+    return [...chatQueue.live.values()].find((turn) => turn.conv.id === id);
   }
 
   //: Put the in-flight turn back on screen, still streaming.
@@ -1460,14 +1544,20 @@
   //: stream has written since is already in them and whatever it writes next
   //: lands in front of the reader. That is the difference between the reported
   //: "the response only shows after it is completed" and watching it arrive.
-  function reattachStreamingTurn() {
-    if (!chatStreaming) return false;
+  //: The composer goes with it: Stop is this turn's again, a message sent now waits in the queue, and Try again asks
+  //: this question. Without that the answer could not be stopped and a second one started over it.
+  function reattachStreamingTurn(live) {
     const host = $("chat-messages");
     clearChatEmptyState();
-    for (const node of chatStreaming.nodes) host.appendChild(node);
-    if (chatController) host.setAttribute("aria-busy", "true"); // streaming again in view
+    for (const node of live.nodes) host.appendChild(node);
+    chatStreaming = live;
+    chatController = live.controller;
+    lastChatQuestion = live.question;
+    host.setAttribute("aria-busy", "true"); // streaming again in view
+    hide("chat-send");
+    show("chat-stop");
+    ChatTurnKit.mountChatTimer(live.nodes.at(-1));
     chatScrollToEnd();
-    return true;
   }
 
   // A plan the model drew for the last request, run the way a skill is run
@@ -1603,7 +1693,8 @@
     // now (search_manager.graph_expansion carries it through).
     connected: (info) => ({
       text: info.reason ? `ph:link Linked (${info.reason})` : "ph:link Linked to a match",
-      title: info.reason
+      title: "Linked to a match",
+      detail: info.reason
         ? `This note didn't match your question, it's here because it's linked to one that did: ${info.reason}.`
         : "This note didn't match your question, it's here because it is linked to one that did.",
     }),
@@ -1613,13 +1704,15 @@
     // connection; both look as bright as a match.
     connected_2hop: (info) => ({
       text: info.reason ? `ph:link Two steps away (${info.reason})` : "ph:link Two steps from a match",
-      title: info.reason
+      title: "Two steps from a match",
+      detail: info.reason
         ? `This note is linked to a note that's linked to a match, not to the match itself: ${info.reason}.`
         : "This note is linked to a note that's linked to a match, not to the match itself, weaker evidence than a direct connection.",
     }),
     semantic: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar`,
-      title: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
+      title: `Matched by meaning, ${Math.round(info.score * 100)}%`,
+      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
     }),
     keyword: (info) => ({
       text: `ph:magnifying-glass Matched “${info.terms.join("”, “")}”`,
@@ -1627,11 +1720,14 @@
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
+      title: `Matched by meaning and words`,
+      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
     }),
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
+  //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
+  Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

@@ -42,9 +42,12 @@ OUTBOUND = {
     # library's two ways out, httpx's, and Hugging Face's are named now, with
     # the call matched by its dotted name however it was imported.
     "urllib.request.urlopen", "urlopen", "urllib.request.urlretrieve", "urlretrieve",
+    "urllib.request.build_opener", "build_opener", "urllib.request.OpenerDirector", "OpenerDirector",
     "http.client.HTTPConnection", "http.client.HTTPSConnection",
     "httpx.get", "httpx.post", "httpx.put", "httpx.request", "httpx.stream",
     "httpx.Client", "httpx.AsyncClient",
+    "httpx2.get", "httpx2.post", "httpx2.put", "httpx2.request", "httpx2.stream",
+    "httpx2.Client", "httpx2.AsyncClient",
     "snapshot_download", "hf_hub_download",
 }
 
@@ -73,11 +76,17 @@ REACHES_THE_NETWORK = {
     # Configured: the two clients above go through this, which is `requests`
     # with a redirect off the configured host and port refused (S6).
     "ai/provider_http.py": "configured",
+    # Configured: a model download asked of the person's own model server (`/api/pull` at the
+    # address they set), through `provider_http` like the two clients; split out of ollama_client.
+    "ai/ollama_pull.py": "configured",
     "ai/captions.py": "configured",
     "api/routes_bench.py": "configured",  # this server over 127.0.0.1 only (the live budgets)  # TESSELLATE_CAPTIONS_URL, refused unless loopback
     # Configured: the captions helper the app starts itself (INBOX 1777): a
     # health check over 127.0.0.1 at the port its own child process printed.
     "ai/captions_process.py": "configured",
+    # Configured: the model engine the app starts itself (L-chat-873): `/health` over a direct connection to 127.0.0.1
+    # at the port the app gave it, no proxy and no redirect. Its download goes through `core/extra_downloads.py`.
+    "ai/llama_server.py": "configured",
     # The other computer the person paired: the address they typed in Settings, on their own network, and from
     # the second press on only to the certificate they checked (sync_link.pair).
     "entry/sync_link.py": "configured",
@@ -90,6 +99,9 @@ REACHES_THE_NETWORK = {
     # the app ships with a pinned SHA-256, fetched over https or from this
     # machine (`url_allowed`), and refused unless the bytes match the hash.
     "core/extra_downloads.py": "configured",
+    # Configured: this computer only. The app asks its own running copy, and the LanguageTool server it started, over
+    # 127.0.0.1 with no proxy (seen since the opener they build counts as a fetch).
+    "core/netbind.py": "configured",
     # Configured: an embedding model from the list the app offers, by its
     # Hugging Face repo id, through `huggingface_hub`.
     "core/embedmodels.py": "configured",

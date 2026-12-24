@@ -9,7 +9,7 @@
 // That is this file.
 //
 //   BASE=http://127.0.0.1:8793 node scratchpad/ui-sweeps/notesurface.js
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 
 let failures = 0;
 const ok = (name, condition, detail) => {
@@ -28,21 +28,21 @@ const ok = (name, condition, detail) => {
   // than through a guessed endpoint.
   await page.evaluate(() => switchTab("notes"));
   await page.waitForTimeout(600);
-  // Capture is a sub-tab of Notes, not the tab's first pane.
-  await page.evaluate(() => {
-    const tab = [...document.querySelectorAll("#notes-subtabs button")]
-      .find((b) => b.dataset.section === "capture");
-    if (tab) tab.click();
-  });
-  await page.waitForTimeout(600);
   const before = await page.evaluate(() => {
     const box = document.getElementById("entry-content");
     return { exists: !!box, mounted: !!box.closest(".note-surface") };
   });
-  ok("capture starts as the textarea it always was", before.exists && !before.mounted,
+  ok("the box is a bare textarea until Capture is shown", before.exists && !before.mounted,
     JSON.stringify(before));
+  // Capture is a sub-tab of Notes, not the tab's first pane. Choosing it with a
+  // mouse focuses the box (navigation-scroll.js), so the engine is mounted by
+  // the time a person can type.
+  await page.click('#notes-subtabs button[data-section="capture"]');
+  await page.waitForTimeout(1800);
+  ok("showing Capture puts the caret in the box", await page.evaluate(
+    () => !!document.activeElement.closest(".note-surface")));
 
-  await page.click("#entry-content");
+  await clickNoteBox(page);
   await page.waitForTimeout(1800);
   const mounted = await page.evaluate(() => {
     const box = document.getElementById("entry-content");
@@ -253,13 +253,15 @@ const ok = (name, condition, detail) => {
   for (const box of others) {
     // The page's CSP forbids `unsafe-eval`, so an opener cannot be shipped in
     // as a function string: the branch goes inside the evaluate instead.
-    await page.evaluate((id) => {
+    await page.evaluate(async (id) => {
       if (id.startsWith("draft")) {
         switchTab("notes");
         if (typeof showNotesSection === "function") showNotesSection("writing-room");
         return;
       }
-      switchTab("graph");
+      // Awaited: the Graph tab shuts an open popup as it arrives.
+      await switchTab("graph");
+      await new Promise((done) => setTimeout(done, 600));
       const panel = document.getElementById(
         id === "graph-popup-content" ? "graph-popup" : "graph-new"
       );

@@ -4,8 +4,7 @@ Phrases moved out of the data files into code (L-chat-243) still match.
 
 The data files (`memorymap_taxonomy.json`, `memorymap_facets.json`,
 `study_terms.json`) hold no work-marker words; the phrases they once held live
-in `taxonomy.RELOCATED_PHRASES`, `taxonomy.facet_actions` and
-`composer_calc._CODE_ALIASES`, and match exactly as before.
+in `taxonomy.RELOCATED_PHRASES` and `composer_calc._CODE_ALIASES`, and match exactly as before.
 """
 
 from __future__ import annotations
@@ -49,13 +48,6 @@ def test_a_relocated_phrase_still_reaches_its_topic(text: str, topic: str) -> No
     #: "follow-up meeting", "open question" and "todo" are in the map (above) but a
     #: sentence with them reaches no topic, before and after the move alike.
     assert topic in taxonomy.topic_hits(text)
-
-
-def test_the_facets_action_keeps_its_name_and_phrases() -> None:
-    actions = taxonomy.facet_actions()
-    assert actions["Follow Up"] == ["follow up", "follow-up", "check back"]
-    assert "Check Back" not in actions
-    assert list(actions).index("Follow Up") == list(json.loads((DATA / "taxonomy" / "memorymap_facets.json").read_text(encoding="utf-8"))["actions"]).index("Check Back")
 
 
 def test_the_glossary_still_answers_the_relocated_alias() -> None:

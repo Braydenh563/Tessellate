@@ -232,31 +232,22 @@ function showSourceUpdatedDialog(result) {
   const text = document.createElement("p");
   text.className = "confirm-text";
   text.textContent = result.from
-    ? `Your checkout auto-updated from ${result.from} to ${result.to} when you started it just now.`
-    : `Your checkout auto-updated to ${result.to} when you started it just now.`;
+    ? `This is version ${result.to}. You had ${result.from}.`
+    : `This is version ${result.to}.`;
   const row = document.createElement("div");
   row.className = "row confirm-actions";
 
-  let dismissed = false;
-  const dismiss = () => {
-    if (dismissed) return;
-    dismissed = true;
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      dismiss();
-    }
-  };
+  const { close, open } = dialogLife(overlay);
+  const dismiss = () => close();
   const ok = smallButton("Got it", "Got it", dismiss, false);
-  row.appendChild(ok);
+  const news = smallButton("What's new", "What changed in each version", () => {
+    dismiss();
+    revealFeature("whats-new");
+  });
+  row.append(news, ok);
 
   card.append(heading, text, row);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => dismiss());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   ok.focus();
 }

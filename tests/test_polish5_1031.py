@@ -48,7 +48,7 @@ def test_a_spilling_tidy_fits_the_map_on_desktop_and_frames_only_a_narrow_canvas
     assert "wbFrameSpilledMap()" in tidy and "wbFrameMapOnOpen" not in tidy
     helper = src[src.index("function wbFrameSpilledMap()") :]
     helper = helper[: helper.index("\n}\n")]
-    assert "wbMapFrameScales(container).open < 1" in helper
+    assert "WB_MAP_PHONE_MAX_WIDTH" in helper
     assert "wbFrameMapOnOpen()" in helper
     assert "wbZoomToFit({ animate: false })" in helper
 

@@ -20,11 +20,11 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "learned", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "filing", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
-let currentSettingsSection = "models";
+let currentSettingsSection = "general";
 
 //: **Every pane opens with its own name** (the owner's de-vibecoding pass:
 //: seven panes began with a title and eleven began mid-thought, with a
@@ -76,6 +76,13 @@ function settingsScroller(name) {
     if (overflow === "auto" || overflow === "scroll") {
       host._scroller = el;
       host._scrollerAt = innerWidth;
+      //: Where it sits, read in its own scroll event (layout is clean there), so a pane switch
+      //: resets it only when it has moved: writing `scrollTop` on every open laid out the
+      //: just-shown window inside the press (79 ms style and 17 layout at 4x, L-general-1108).
+      if (!el._topWatched) {
+        el._topWatched = true;
+        el.addEventListener("scroll", () => { el._top = el.scrollTop; }, { passive: true });
+      }
       return el;
     }
   }
@@ -109,17 +116,41 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (Math.abs(delta) >= 1) box.scrollTo({ top: box.scrollTop + (delta > 0 ? Math.ceil(delta) : Math.floor(delta)), behavior: smooth ? "smooth" : "auto" });
   return delta;
 };
+//: A row just added takes the focus (when a field is given) and is brought into view; every add-row list calls this one.
+nearestScrollParent.revealAdded = function revealAdded(row, field = null) {
+  field?.focus();
+  nearestScrollParent.reveal(row);
+};
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
+  //: In the next frame, as the Settings nav's is: straight after the redraw it laid the window out inside the press (96ms at 4x CPU).
+  $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
+
+//: The list's rows for the pane shown, written first, on the page the press left clean: moving the Tab stop off the
+//: focused button asks whether it can still take focus, which lays the page out (57 to 157ms in the click at 4x when
+//: it came after the pane's writes).
+showSettingsSection.markNav = (name) => {
+  for (const button of document.querySelectorAll("#settings-nav button")) {
+    const on = button.dataset.section === name;
+    button.classList.toggle("active", on);
+    //: One Tab stop for the list, on the open page; the arrows walk the rest (L-ui-modernisation-3122).
+    button.tabIndex = on ? 0 : -1;
+    button.ariaCurrent = on ? "page" : null;
+  }
+};
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
+  showSettingsSection.markNav(name);
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
+  //: The pane's controls leave the form state the browser saves into each history entry: `pushState` (the
+  //: switch's own `recordTabVisit`) walks every control in the document on the click's frame, 13 to 15 ms
+  //: at 4x for Settings' 580 (L-ui-modernisation-1366). The panes are filled by script, so a restore was never wanted.
+  for (const control of $(`settings-${name}`)?.querySelectorAll("input:not([autocomplete]):not([type=password]), select:not([autocomplete]), textarea:not([autocomplete])") || []) control.setAttribute("autocomplete", "off");
   //: The companion's one-time nudge (avatars.js) may show when Appearance
   //: is first opened.
   if (name === "appearance") nameMarkBuddyHint(true);
@@ -128,11 +159,16 @@ function showSettingsSection(name, settle = false) {
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
   //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
   if (name === "help") window.renderHelpTopics?.(true);
+  const arrival = pageArrives.part($(`settings-${name}`), SETTINGS_SECTIONS.map((section) => `settings-${section}`));
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
   const scroller = settingsScroller(name);
-  if (scroller) scroller.scrollTop = 0;
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
+  document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
@@ -153,22 +189,14 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
-  for (const button of document.querySelectorAll("#settings-nav button")) {
-    button.classList.toggle("active", button.dataset.section === name);
-    if (button.dataset.section) {
-      if (button.dataset.section === name) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
-  }
-  //: A long section gets its own index (settings-find.js, loaded on the first
-  //: open of Settings).
-  if (typeof settingsIndexWatchSection === "function") settingsIndexWatchSection(name);
-  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e), after its "On this page" list is drawn.
+  //: Loaded on the first open of Settings (settings-find.js).
+  if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
+  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
-  afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
+  if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
-  fillSettingsSection(name);
+  arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
   if (!settle) return refreshJobRuns();
@@ -205,12 +233,23 @@ function updatePeekAvailability(section) {
   if (!appearance) setSettingsPeek(false);
 }
 
+//: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
+function settingsLanding(section, scrollToId) {
+  //: No panel is out, so a line that says one is goes, however it came to be left (the owner, 2026-12-23).
+  if (!document.body.classList.contains("appearance-open")) {
+    document.querySelector(".appearance-popped")?.remove();
+    $("settings-appearance")?.classList.remove("appearance-popped-out");
+  }
+  const named = $(`settings-${section}`);
+  return scrollToId || (named?.matches("details") ? named.id : null);
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
-async function openSettingsModal(section = "models", scrollToId = null) {
+async function openSettingsModal(section = "general", scrollToId = null) {
   //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
   //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
   if (SURFACES.pending("settings")) await SURFACES.load("settings");
@@ -225,6 +264,7 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
+  scrollToId = settingsLanding(section, scrollToId);
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
@@ -232,7 +272,7 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.
-  const popped = $("settings-appearance")?.classList.contains("appearance-popped-out");
+  const popped = document.body.classList.contains("appearance-open");
   if (popped && section === "appearance") {
     const found = scrollToId && $(scrollToId);
     if (found && (await ensureModule("settingsUi"))) openSettingRow({ el: found, section });
@@ -247,15 +287,12 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   if (typeof SETTINGS_CONTROLS_READY === "undefined") {
     await ensureModule("settingsControls");
   }
+  window.uiSettlingUntil = performance.now() + 400; // again: a first open's files outlast the first mark, and the companion's reaction read the window half built (60 to 90ms at 4x)
+  const arrival = pageArrives($("settings-modal").querySelector(".modal-card, .card"));
   $("settings-modal").classList.remove("hidden");
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
-  // Runs on open rather than once at load: several sections are built
-  // lazily, and a pass that ran before they existed would leave exactly the
-  // rows a user is most likely to be reading uncollapsed. Idempotent, so
-  // reopening costs nothing.
-  collapseLongSettingHints();
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
@@ -273,19 +310,10 @@ async function openSettingsModal(section = "models", scrollToId = null) {
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
   window.settingRowsScan?.warmSoon?.(1500);
-  if (typeof renderCredits === "function") onSurface("settings-help", renderCredits);
+  if (window.helpPage) onSurface("settings-help", helpPage.credits);
   showSettingsSection(section);
-  if (!suggestedCatalog) {
-    suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
-  }
-  //: The Models pane opens on the page's own "Checking the models…" and
-  //: `renderSettings` only ran once the refresh below answered, so a status
-  //: already known (the poll has run since boot) is painted at once, and one
-  //: not yet known gets the pane's placeholders, which `renderSettings` takes
-  //: off when it has an answer.
-  if (modelStatus) renderSettings();
-  else showSkeletons($("models-skeleton"), 2);
-  refreshModelStatus();
+  arrival?.ready();
+  await openSettingsModal.models();
   if (scrollToId) {
     requestAnimationFrame(() => {
       const found = $(scrollToId);
@@ -311,23 +339,27 @@ async function openSettingsModal(section = "models", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
-      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
-      //: when it began, and the pane grows under it; the end is checked and finished instantly.
-      const settle = () => {
-        const at = target.getBoundingClientRect();
-        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
-      };
-      document.addEventListener("scrollend", settle, { once: true, capture: true });
-      setTimeout(settle, 2500);
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
 }
+openSettingsModal.models = async () => {
+  if (!suggestedCatalog) {
+    suggestedCatalog = await apiJson("/models/suggested").catch(() => null);
+  }
+  //: The Models pane opens on the page's own "Checking the models…" and
+  //: `renderSettings` only ran once the refresh below answered, so a status
+  //: already known (the poll has run since boot) is painted at once, and one
+  //: not yet known gets the pane's placeholders, which `renderSettings` takes
+  //: off when it has an answer.
+  if (modelStatus) renderSettings();
+  else showSkeletons($("models-skeleton"), 2);
+  refreshModelStatus();
+};
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,
-//: Rediscover) into Settings, What it learned, kept to `kind` when the surface
+//: Rediscover) into Settings, Learned from your notes, kept to `kind` when the surface
 //: has one, so a wrong fact is fixed where it is met. The list is already
 //: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
 openSettingsModal.learnedLink = function learnedLink(kind = "") {
@@ -359,6 +391,9 @@ function closeSettingsModal() {
   //: Focus first, then hide (INBOX 1726: 123ms, 105 forced layout at 4x): the reads find a clean page.
   focusBackTo(overlayReturnFocus, "#settings-btn");
   overlayReturnFocus = null;
+  //: The page is arriving as it is when Settings opens (L-general-1106): the companion's timers read after this hide
+  //: (`getAnimations` flushes all style), and held 105ms of it at 4x on the Dashboard; they wait out the window.
+  window.uiSettlingUntil = performance.now() + 400;
   $("settings-modal").classList.add("hidden");
   document.body.classList.remove("settings-open");
 }
@@ -448,7 +483,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since you last looked at the logs, click to show just those`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -589,14 +624,20 @@ function activeAccent() {
 //: INBOX 1534), and a class, the motion or the density says nothing about the
 //: colour. Keyed on those values, not watched: a change made in this same task
 //: is seen at once.
-function currentAccentHex() {
-  if (!currentAccentHex.watched) {
-    currentAccentHex.watched = true;
-    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => (currentAccentHex.kept = null));
-  }
+//: What decides every colour token, `more` naming the tokens set on the root itself.
+currentAccentHex.system = matchMedia("(prefers-color-scheme: dark)");
+currentAccentHex.worn = (...more) => {
   const root = document.documentElement;
-  const key = ["data-palette", "data-mode", "data-theme", "data-accent"].map((n) => root.getAttribute(n)).join("|")
-    + root.style.getPropertyValue("--accent") + prefs.get("custom-css", "");
+  return [
+    ...["palette", "mode", "theme", "accent", "contrast"].map((one) => root.dataset[one]),
+    ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
+    prefs.get("custom-css", ""),
+    currentAccentHex.system.matches,
+  ].join("|");
+};
+function currentAccentHex() {
+  const root = document.documentElement;
+  const key = currentAccentHex.worn();
   if (currentAccentHex.kept?.key !== key) {
     currentAccentHex.kept = { key, value: getComputedStyle(root).getPropertyValue("--accent").trim() };
   }
@@ -636,7 +677,11 @@ function currentAccentHex() {
 // visible after "clear my changes".
 function applyEffectiveAccent() {
   const root = document.documentElement;
-  const custom = prefs.get("accent-custom", null);
+  //: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
+  //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
+  const tab = prefs.get("activeTab", null);
+  const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
+  const custom = (typeof own === "string" && hexRgb(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -645,6 +690,8 @@ function applyEffectiveAccent() {
   const preset = chosen && chosen !== "indigo" ? ACCENTS.find((a) => a.name === chosen) : null;
   if (preset) root.dataset.accent = preset.name;
   else delete root.dataset.accent;
+  //: The opening wears the notebook's own pick, as picked: it takes only the hue (`--opening-hue`).
+  root.style.setProperty("--opening-hue", prefs.get("accent-custom", null) || preset?.swatch || "");
   if (custom) return applyCustomAccent(custom); // a picked hex wins outright
   applyCustomAccent(preset ? preset.swatch : null);
 }
@@ -656,6 +703,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
+  "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
+  "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
   "read-measure": "standard", // narrow | standard | wide: how long a line of reading text runs
   glass: "on",
@@ -746,7 +795,7 @@ const APPEARANCE_DEFAULTS = {
   // stronger visual statement than the blur/opacity dials above, worth
   // opting into rather than imposing. Turning glass on from off auto-sets
   // this to "on" (see #glass-toggle's own listener), so the full look shows
-  // up without a second trip to Settings; unchecking #glass-sheen-toggle
+  // up without a second trip to Settings; the Shine dial at 0
   // afterward turns just the sheen back off without touching glass itself.
   "glass-sheen": "off",
   // Icon buttons in the same glass (css/glass-controls-lazy.css, fetched only
@@ -758,6 +807,7 @@ const APPEARANCE_DEFAULTS = {
   // from whether it's on at all.
   "glass-sheen-strength": "100",
   zoom: "100", // §37E: interface-wide scale, percent: multiplies the root font-size
+  "bg-turn": "never", "bg-mix": "", "bg-hour": "look", "bg-pace": "calm", "bg-colours": "look", "bg-sky": "any", "bg-year": "now", "bg-face": "any",
   "bg-style": "aurora", // aurora | constellation | waves | bubbles | mesh | microbes | mycelium | dusk | ripples | fireflies | rain | wander | drift
   palette: "default", // which curated colour set; themes select one
   // No accent by default: the palette supplies the colour until you pick one
@@ -951,13 +1001,8 @@ function appearancePref(key, fallback) {
 // rest of the appearance settings understand.
 
 function hexToHsl(hex) {
-  const clean = String(hex || "").replace("#", "");
-  if (clean.length !== 6) return null;
-  const n = Number.parseInt(clean, 16);
-  if (Number.isNaN(n)) return null;
-  const r = ((n >> 16) & 255) / 255;
-  const g = ((n >> 8) & 255) / 255;
-  const b = (n & 255) / 255;
+  const [r, g, b] = (hexRgb(hex) || []).map((v) => v / 255);
+  if (r === undefined) return null;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const l = (max + min) / 2;
@@ -989,15 +1034,6 @@ function hslToHex(h, s, l) {
 }
 
 
-// "#rrggbb" -> "r, g, b" so a custom colour can drive rgba() softs.
-function hexToRgbParts(hex) {
-  const clean = String(hex || "").replace("#", "");
-  if (clean.length !== 6) return null;
-  const n = Number.parseInt(clean, 16);
-  if (Number.isNaN(n)) return null;
-  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
-}
-
 // **A picked accent, made safe for the mode showing** (Brief 95, INBOX 858).
 // The accent is a fill under `--on-accent` (white in light, near-black in
 // dark), and one hex cannot be right in both: measured over the fifteen
@@ -1015,8 +1051,8 @@ function bgLuma(rgb) {
 
 function hexRatio(a, b) {
   const lum = (hex) => {
-    const parts = hexToRgbParts(hex);
-    return parts ? bgLuma(parts.split(", ").map(Number)) : 0;
+    const rgb = hexRgb(hex);
+    return rgb ? bgLuma(rgb) : 0;
   };
   const [lo, hi] = [lum(a), lum(b)].sort((x, y) => x - y);
   return (hi + 0.05) / (lo + 0.05);
@@ -1053,8 +1089,8 @@ function accentTone(hex, dark) {
 function applyCustomAccent(hex) {
   const root = document.documentElement;
   const dark = root.dataset.mode === "dark";
-  const tone = hex && hexToRgbParts(hex) ? accentTone(hex, dark) : null;
-  const parts = tone ? hexToRgbParts(tone) : null;
+  const tone = hexRgb(hex) ? accentTone(hex, dark) : null;
+  const parts = hexRgb(tone)?.join(", ");
   if (!parts) {
     for (const name of ["--accent", "--accent-soft", "--accent-surface", "--blob-a"]) {
       root.style.removeProperty(name);
@@ -1168,10 +1204,17 @@ function effectiveDensity() {
 }
 
 //: A window that crosses 700px tall changes Auto's answer.
-DENSITY_SHORT.addEventListener("change", () => {
-  if (!prefs.get("density", null)) applyAppearance();
+//: Its reads run after the frame that drew the resize (`resizeNextFrame`), not as the first reader of its restyle
+//: (L-general-555: 111 to 116ms forced style on the graph at 4x CPU).
+//: The density alone: the whole of `applyAppearance` applied the palette again, which built the dashboard's art
+//: and the graph's colours anew for a window made shorter (47 to 116ms of forced style each time at 4x CPU).
+DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
+  if (!prefs.get("density", null)) {
+    document.documentElement.dataset.density = effectiveDensity();
+    applyDashDensity(dashDensity(), { persist: false });
+  }
   settingsReadouts.auto?.();
-});
+} }));
 
 //: **Where a label's icon sits: on its words' cap-height centre** (INBOX
 //: 592, after 494 and 503). A flex row centres boxes, and a line of words'
@@ -1197,9 +1240,17 @@ DENSITY_SHORT.addEventListener("change", () => {
 //: this file's eval (75 of its 99 ms at 4x CPU). Until the first frame has
 //: painted a call does nothing; the frame's own layout is then done, and the
 //: probe costs only itself.
-const labelOptics = { key: "", booted: false };
+const labelOptics = { key: "", booted: false, due: false };
 function measureLabelOptics() {
-  if (!labelOptics.booted) return;
+  if (!labelOptics.booted || labelOptics.due) return;
+  //: A frame on, never in the press: read at once it laid out the window the press was still changing (877 of a
+  //: 2,237 ms "Reset 13 changes" at 4x CPU; the owner's took 1,896 ms, 2026-12-23). The key too: reading the fonts settles the style.
+  labelOptics.due = true;
+  afterFrames(labelOpticsProbe, 1);
+}
+
+function labelOpticsProbe() {
+  labelOptics.due = false;
   const key = `${document.documentElement.dataset.font}${document.fonts?.size}${document.fonts?.status}`;
   if (key === labelOptics.key) return;
   labelOptics.key = key;
@@ -1232,14 +1283,17 @@ function measureLabelOptics() {
   const ascent = base - line.top;
   const descent = line.bottom - base;
   const dy = ((ascent - descent) / 2 - capHeight / 2) / 100;
-  document.documentElement.style.setProperty("--ph-cap-dy", String(Math.round(dy * 1000) / 1000));
+  //: Into a rule on the icons that read it, not onto the root, which restyled the whole window a second time after a font change (3,062 elements, 204ms at 4x).
+  if (!labelOptics.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (labelOptics.sheet = new CSSStyleSheet())];
+  labelOptics.sheet.replaceSync(`.ph-lead, .ph-trail, .dash-hint-item::before { --ph-cap-dy: ${Math.round(dy * 1000) / 1000} }`);
 }
 
 afterFrames(() => setTimeout(function labelOpticsFirst() {
   labelOptics.booted = true;
   measureLabelOptics();
 }, 0), 1);
-document.fonts?.ready?.then(measureLabelOptics);
+//: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {
@@ -1253,9 +1307,14 @@ function applyAppearance() {
   measureLabelOptics();
   root.dataset.density = effectiveDensity();
   //: A stored value the lists do not offer reads as the middle one, never as an invalid token.
-  for (const [key, field, list] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]]]) {
-    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[1];
+  for (const [key, field, list, at = 1] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]],
+    ["note-font", "noteFont", ["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
+    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[at];
   }
+  refreshArtForTheme.faces.chosen(root.dataset);
+  //: Every code rule reads `var(--mono, <its stack>)`: Courier New is that one value, unset for the default.
+  if (root.dataset.codeFont === "courier") root.style.setProperty("--mono", '"Courier New", Courier, "Liberation Mono", monospace');
+  else root.style.removeProperty("--mono");
   //: The dashboard's own level follows the app's Compact (dashboard.js).
   applyDashDensity(dashDensity(), { persist: false });
   const perf = perfModeOn();
@@ -1266,6 +1325,7 @@ function applyAppearance() {
   root.dataset.glassSheen = appearancePref("glass-sheen");
   root.dataset.glassControls = appearancePref("glass-controls");
   if (appearancePref("glass-controls") === "on") ensureModule("glassControls");
+  if (root.dataset.glass === "on") ensureModule("glassBars");
   root.dataset.pageWash = appearancePref("page-wash");
   root.style.setProperty("--glass-sheen-strength", Number(appearancePref("glass-sheen-strength")) / 100);
   root.dataset.themePreset = activeThemePreset(), document.dispatchEvent(new Event("appearance-changed"));
@@ -1286,6 +1346,8 @@ function applyAppearance() {
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
+  //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
+  root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily
@@ -1342,9 +1404,9 @@ function renderThemeToggle() {
   if (!button) return;
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
-  const next = dark ? "light" : "dark";
-  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
-  button.setAttribute("aria-label", `Switch to ${next} mode`);
+  const swap = `Switch to ${dark ? "light" : "dark"} mode`;
+  button.title = shortcutTitle(`${swap}. Right-click for Appearance`, "toggleTheme");
+  button.setAttribute("aria-label", swap);
 }
 
 function applyResolvedMode() {
@@ -1537,7 +1599,7 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1586,12 +1648,13 @@ function startBgArt() {
     bgMotion === "still" ||
     perfModeOn() ||
     batteryModeOn() ||
+    !Power.allows("art") ||
     (bgMotion !== "moving" && reducedMotionWanted());
   if (typeof bgArtRun !== "function") {
     ensureModule("bgArt").then((ok) => ok && startBgArt());
     return;
   }
-  const bgStyle = bgArtStyle();
+  const bgStyle = (startBgArt.style = window.BgArtKit.turn(bgArtStyle(), BG_ART_STYLES, startBgArt));
   //: No p5: the art draws on its own canvas (bg-art.js) and mounts at once. Intensity drives how much is on screen.
   const intensity = Number(appearancePref("bg-intensity")) || 90;
   const run = {
@@ -1604,6 +1667,7 @@ function startBgArt() {
     seedText: bgArtSeedText(),
     still: reduceMotion,
     requested: bgMotion === "moving",
+    how: Object.fromEntries(["hour", "pace", "colours", "sky", "year", "face"].map((one) => [one, appearancePref(`bg-${one}`)])),
     restart: () => { if (bgArtOn()) startBgArt(); },
   };
   //: **A slider restyles; it never regenerates the picture** (the owner, 2026-12-01: every move of an Appearance slider
@@ -1679,9 +1743,6 @@ $("settings-search")?.addEventListener("keydown", (e) => {
   } else if (e.key === "Enter") {
     document.querySelector("#settings-results .settings-result")?.click();
   }
-});
-$("settings-results")?.addEventListener("keydown", (e) => {
-  if (typeof settingResultsKey === "function" && settingResultsKey(e)) e.preventDefault();
 });
 // Cross-links between settings screens ("web search lives over there").
 // Delegated, so a link added to the markup later needs no wiring.
@@ -1829,9 +1890,8 @@ function jobDurationWords(ms) {
 // the "Last run" lead for the overview, where the row's own name leads.
 function jobRunLine(run, bare) {
   if (!run || !run.ran) {
-    // Beside a control the line has to say which job it is about: the import
-    // line sits under three different importers.
-    const text = bare || !run ? "Not run yet." : `${run.label}: not run yet.`;
+    // Beside a control a job that has never run has nothing to say; only the overview names it.
+    const text = bare ? "Not run yet." : "";
     return { text, title: "", failed: false, running: false };
   }
   if (run.status === "running") {
@@ -1895,11 +1955,11 @@ async function refreshJobRuns() {
     jobRunsInFlight = false;
   }
   window.renderJobOverview?.(); // settings-sections.js, with the Settings bundle; the list is only in the page once Settings is open
-  const lines = [...document.querySelectorAll("[data-job-line]")];
+  //: A live class list, not a document walk (13ms of a 4x switch); no layout read (L-ui-modernisation-505).
+  const lines = [...document.getElementsByClassName("job-line")];
   for (const el of lines) paintJobLine(el);
   clearTimeout(jobRunsTimer);
-  //: Layout is read only for a running line: after the paint above, the first `offsetParent` laid out the page (INBOX 1696 f).
-  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.offsetParent);
+  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.checkVisibility());
   if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);
 }
 

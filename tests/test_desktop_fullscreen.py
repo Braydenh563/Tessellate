@@ -61,4 +61,4 @@ def test_the_page_prefers_the_window_where_there_is_one():
     docs = documents_text()
     toggle = docs[docs.index("async function docFocusToggleFullscreen"):]
     toggle = toggle[: toggle.index("\n}\n")]
-    assert toggle.index("docDesktopFs().available") < toggle.index("requestFullscreen")
+    assert toggle.index("docDesktopFs().available") < toggle.index("appFullscreen.browserFull()")

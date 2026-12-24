@@ -35,7 +35,9 @@ SETTLE_SECONDS = 1.5
 #: model's load and the housekeeping landed on it. The work starts once no
 #: request has held a session for `QUIET_SECONDS`, and at the latest after
 #: `QUIET_CAP_SECONDS`, so a page that polls cannot hold it off for ever.
-QUIET_SECONDS = 1.0
+#: 2.5 s, as the search model's own wait: the boot asks in two waves with about
+#: a second between them, and at 1.0 the work began just before the second.
+QUIET_SECONDS = 2.5
 QUIET_CAP_SECONDS = 12.0
 QUIET_POLL_SECONDS = 0.1
 

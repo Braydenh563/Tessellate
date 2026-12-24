@@ -14,7 +14,6 @@ need a real migration tool, so don't do those casually.
 from __future__ import annotations
 
 import json
-import threading
 from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import datetime
@@ -42,24 +41,28 @@ from sqlalchemy.orm import (
     Session,
     column_property,
     mapped_column,
+    object_session,
     with_loader_criteria,
 )
 from sqlalchemy.orm.attributes import flag_modified
 
+from tessellate.core import changed
+from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
-
+from tessellate.core.photo_marks import PhotoMarks
+from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total  # noqa: F401  (re-exported)
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
     Base,
     DateTime,
     LinkReason,
     PackedText,
-    SealMe,
     SealedText,
-    SealedTitle,
-    PermanentIds,
+    SealedTitle, readable_name,
+    PermanentIds, EventFields,
     WorkspaceMixin,
-    _SEALED_COLUMNS,
-    _SPACE_SEALED,
+    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
+    logged_thread, note_private,
+    seal_mark,
     plain_reason,
     stamp,
     utcnow,
@@ -224,16 +227,14 @@ INCLUDE_BINNED = "include_binned"
 
 @event.listens_for(Session, "do_orm_execute")
 def _hide_binned(execute_state):
-    """A binned document, reminder or recording is out of every read (WORLD_CLASS_PLAN
+    """A binned document, reminder, recording, bookmark, goal or contact is out of every read (WORLD_CLASS_PLAN
     5 item 10): the bin's own routes ask for them with `including_binned`.
     Selects only: a bulk UPDATE or DELETE that names them by id still reaches
     them, which is what a purge's clean-up needs."""
     if not execute_state.is_select or execute_state.session.info.get(INCLUDE_BINNED):
         return
     execute_state.statement = execute_state.statement.options(
-        with_loader_criteria(Document, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
-        with_loader_criteria(Reminder, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
-        with_loader_criteria(Recording, lambda cls: cls.deleted_at.is_(None), include_aliases=True),
+        *(with_loader_criteria(kind, kind.deleted_at.is_(None), include_aliases=True) for kind in (Document, Reminder, Recording, Bookmark, Goal, Contact))
     )
 
 
@@ -277,70 +278,35 @@ def _stamp_edited_at(session, flush_context, instances):
             obj.edited_at = utcnow()
 
 
-#: Flushes that wrote each model, for this process. A cache keyed on
-#: `max(updated_at)` alone serves a stale answer when two writes share a clock
-#: tick (a pinned clock always does), so every such fingerprint carries this.
-#: The count moves at the flush (this session reads its own write) and again at
-#: the commit: a reader in another session that fingerprinted between the two
-#: cached the old rows under the flush's count, which the commit retires
-#: (review of PR 222). Request threads share it, hence the lock.
-_writes: dict[type, int] = {}
-_writes_lock = threading.Lock()
-_WRITTEN = "tessellate_written_models"
+def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) -> bool:
+    """A row its space seals, or its own flag, or the private note it is kept in."""
+    # Before `_set_workspace` has stamped a new row: the request's space.
+    space = obj.workspace_id or session.info.get("workspace_id") or "default"
+    private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
+    flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
+    if flag:
+        return private or bool(getattr(obj, flag))
+    #: A reminder can be set on a private note while locked (it rings either way): the unlock seals it.
+    keyed = isinstance(obj, Attachment) or (isinstance(obj, Reminder) and LinkReason.key_source() is not None)
+    return private or (keyed and note_private(session, obj.entry_id))  # L-general-643
 
 
-def writes(model: type) -> int:
-    """How many flushes and commits so far added, changed or deleted a `model` row."""
-    return _writes.get(model, 0)
-
-
-def writes_total() -> int:
-    """Flushes and commits that wrote any model: moves whenever the notebook does."""
-    return sum(_writes.values())
-
-
-def _bump_writes(models) -> None:  # noqa: ANN001
-    with _writes_lock:
-        for model in models:
-            _writes[model] = _writes.get(model, 0) + 1
-
-
-@event.listens_for(Session, "before_flush")
-def _count_writes(session, flush_context, instances):
-    models = {type(obj) for obj in (*session.new, *session.dirty, *session.deleted)}
-    _bump_writes(models)
-    session.info.setdefault(_WRITTEN, set()).update(models)
-
-
-@event.listens_for(Session, "after_commit")
-def _count_committed_writes(session):
-    _bump_writes(session.info.pop(_WRITTEN, ()))
-
-
-@event.listens_for(Session, "after_rollback")
-def _forget_uncommitted_writes(session):
-    session.info.pop(_WRITTEN, None)
-
-
-def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str] | None = None) -> bool:
+def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
     if isinstance(obj, tuple(_SPACE_SEALED)):
-        # Before `_set_workspace` has stamped a new row: the request's space.
-        space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        return space in (_private_space_ids(session) if private_spaces is None else private_spaces)
-    if isinstance(obj, Document):
+        return _sealed_by_space(session, obj, private_spaces)
+    if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
-    if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
-        owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
-        return bool(owner is not None and owner.is_private)
-    owner = session.get(Entry, obj.board_id) if getattr(obj, "board_id", None) is not None else None
-    return bool(owner is not None and owner.is_private)
-
-
-def _already_sealed(value: str) -> bool:
-    """A value written back already sealed (a replay of a logged state)."""
-    from tessellate.core import crypto
-
-    return crypto.is_encrypted(value)
+    if isinstance(obj, (PageRead, BinnedReading)):  # a file's words go where the file goes
+        model = Attachment if obj.kind == "attachment" else MediaUpload
+        with impersonate_workspace(session, ""):
+            owner = session.get(model, obj.source_id)
+        return owner is not None and _sealed_by_space(session, owner, private_spaces)
+    link = _SEALED_BY_OWNER.get(type(obj))  # a document's revision, a contact's interaction (its space found here if not given)
+    if link is not None:
+        owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
+        return owner is not None and _sealed_owner_private(session, owner, private_spaces, boards)
+    owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
+    return any(note_private(session, owner, boards) for owner in owners)
 
 
 def seal_row(obj: object, *, every_column: bool = False) -> None:
@@ -348,25 +314,47 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     ones that changed, or all of them (`every_column`, when the row itself
     is being sealed and nothing in it changed)."""
     state = sa_inspect(obj)
+    closed = unopenable(obj) if every_column else set()
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = state.dict.get(name) if not every_column else getattr(obj, name)
-        if not isinstance(value, str) or isinstance(value, SealMe) or _already_sealed(value):
+        marked = seal_mark(value)
+        if marked is None:
             continue
         if not every_column and not state.attrs[name].history.has_changes() and state.has_identity:
             continue
-        setattr(obj, name, SealMe(value))
+        setattr(obj, name, marked)
         if every_column:
             flag_modified(obj, name)
+    if every_column:
+        for reading in _readings_of(obj):
+            seal_row(reading, every_column=True)
+
+
+def _readings_of(obj: object) -> list:
+    """The page readings and binned readings of a file (`PageRead`, `BinnedReading`): sealed and unsealed with it."""
+    session = object_session(obj)
+    if session is None or not isinstance(obj, (Attachment, MediaUpload)) or obj.id is None:
+        return []
+    kind = "attachment" if isinstance(obj, Attachment) else "upload"
+    with session.no_autoflush:
+        return [row for model in (PageRead, BinnedReading) for row in session.scalars(select(model).where(model.kind == kind, model.source_id == obj.id))]
 
 
 def unseal_row(obj: object) -> None:
     """Write `obj`'s sealed columns back as plain text (its owner was made
     ordinary): what is loaded is the plain text, so rewrite it as it is."""
+    closed = unopenable(obj)
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = getattr(obj, name)
-        if isinstance(value, str):
-            setattr(obj, name, str(value))
+        if isinstance(value, (str, list)):
+            setattr(obj, name, list(value) if isinstance(value, list) else str(value))
             flag_modified(obj, name)
+    for reading in _readings_of(obj):
+        unseal_row(reading)
 
 
 @event.listens_for(Session, "before_flush")
@@ -374,9 +362,10 @@ def _seal_private_writes(session, flush_context, instances):
     """Every write to a row whose owner is private goes in encrypted."""
     with session.no_autoflush:
         rows = [obj for obj in list(session.new) + list(session.dirty) if type(obj) in _SEALED_COLUMNS]
-        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else set()
+        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else None
+        boards: dict = {}
         for obj in rows:
-            if _sealed_owner_private(session, obj, private_spaces):
+            if _sealed_owner_private(session, obj, private_spaces, boards):
                 seal_row(obj)
 
 
@@ -414,8 +403,7 @@ def _note_private_space_joins(session, flush_context, instances):
         for obj in list(session.new) + list(session.dirty)
         if isinstance(obj, (Entry, Document)) and (not obj.is_private or getattr(obj, "is_board", False))
     ]
-    joined = [(obj, new) for obj, new in joined if _joined_space(obj, new)]
-    if not joined:
+    if not (joined := [(obj, new) for obj, new in joined if _joined_space(obj, new)]):
         return
     with session.no_autoflush:
         private = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))
@@ -500,6 +488,10 @@ class Vault(Base):
     recovery_created_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+#: Where notes land when no AI is available or it cannot decide: the lack of a filing, kept as a category's name.
+UNCATEGORISED = "Uncategorised"
+
+
 class Category(Base, WorkspaceMixin):
     """A filing category. **Unique per space, not globally.**
 
@@ -524,8 +516,8 @@ class Category(Base, WorkspaceMixin):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str | None] = mapped_column(Text, default=None)
+    name: Mapped[str] = readable_name(100)  # sealed in a private space, with the description (L-general-4760)
+    description: Mapped[str | None] = mapped_column(SealedText, default=None)
     #: The colour the person chose for this category (INBOX 441 (4)): a palette
     #: key the swatch picker offers ("teal") or a `#rrggbb` hex, validated in
     #: `routes_categories.py`. NULL is "automatic": every surface then draws
@@ -533,6 +525,13 @@ class Category(Base, WorkspaceMixin):
     #: rename keeps it, a merge keeps the target's and a delete drops it with
     #: no clean-up pass. `_rebuild_categories_unique_constraint` copies it.
     colour: Mapped[str | None] = mapped_column(String(16), default=None)
+    #: Its icon (L-ui-modernisation-1379): one emoji, or `ph-` and a Phosphor
+    #: name, validated in `routes_categories.py`, or `dot` when the person asked
+    #: for the colour dot. NULL leaves it to `auto_icon`.
+    icon: Mapped[str | None] = mapped_column(String(40), default=None)
+    #: The app's own choice, kept so it never moves (`entry/category_icons.py`
+    #: names its states). Drawn only while `icon` is NULL.
+    auto_icon: Mapped[str | None] = mapped_column(String(40), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -560,7 +559,7 @@ class NoteGroup(Base, WorkspaceMixin):
     __table_args__ = (UniqueConstraint("workspace_id", "name", name="uq_note_groups_workspace_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = readable_name(100)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -583,14 +582,14 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
         ForeignKey("categories.id"), default=None
     )
     # JSON string array, e.g. '["joke", "dad"]' (plan §5).
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     # 0–100. How sure the AI was when it filed this (0 = no AI involved).
     ai_confidence: Mapped[int] = mapped_column(Integer, default=0)
     #: Tags offered when the note was filed, kept for the person to take or
     #: discard (INBOX 440), and the ones they discarded, never offered again.
     #: JSON string arrays like `tags`; additive, so old rows backfill to [].
-    suggested_tags: Mapped[str] = mapped_column(Text, default="[]")
-    discarded_tags: Mapped[str] = mapped_column(Text, default="[]")
+    suggested_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    discarded_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: "Don't suggest tags for this note" (brief 89): no suggestion is made,
     #: kept or shown while it is set, and what was kept comes back when it is
     #: cleared. Additive scalar, so old rows backfill to false.
@@ -612,17 +611,17 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     filing_state: Mapped[str] = mapped_column(String(10), default="done")
     #: The note this one turned out to be a near-duplicate of, found by the
     #: same background pass that files it. Only ever set on a background-filed save:
-    #: a synchronous one still returns its `similar` in the create response,
-    #: because it has already paid for the search by then. NULL is the
-    #: overwhelmingly common case and means "no duplicate, or not looked for
-    #: yet", the two are not worth distinguishing, since a warning nobody
-    #: has been shown yet and a warning there is nothing to show lead to
-    #: exactly the same UI.
+    #: a synchronous one returns its `similar` in the create response. NULL (most notes) is "no duplicate, or not
+    #: looked for yet": not worth telling apart, as both lead to the same UI.
     #:
     #: Not a ForeignKey on purpose: the note it points at can be deleted,
     #: and an advisory pointer going stale must never take a `DELETE` down
     #: with it. `filing_status` resolves it and shrugs when it is gone.
     filing_similar_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: The model's proposed new category (L-general-600), kept for the chip; "" is none.
+    filing_proposal: Mapped[str] = mapped_column(SealedTitle(80), default="", server_default="")
+    #: Filing's title and related notes for the card, JSON (`entry/filing_offer.py`, L-general-604); "" is none.
+    filing_offer: Mapped[str] = mapped_column(SealedText(), default="", server_default="")
     # Bumped every time this entry is opened or returned by a chat
     # question: feeds the "most used" dashboard.
     access_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -667,6 +666,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     )
     # Pinned entries float to the top of lists and the dashboard.
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Kept in every chat and agent turn until unpinned (L-chat-846), read by `api/chat_pinned.py`; not `pinned` (Favourites).
+    pinned_context: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     #: The colour a person gave this note (INBOX 1479): a swatch key such as
     #: "teal" (`schemas.NOTE_COLOURS`), never a hex, so the theme picks the
     #: shade. Null is no colour. Additive scalar: old rows read as null.
@@ -717,8 +718,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     # "show me everything I clipped from this site" filter, without parsing
     # markdown to find out. Null means "not a clipping", same convention as
     # every other optional column here.
-    source_url: Mapped[str | None] = mapped_column(String(2000), default=None)
-    source_title: Mapped[str | None] = mapped_column(String(300), default=None)
+    source_url: Mapped[str | None] = mapped_column(SealedTitle(2000), default=None)
+    source_title: Mapped[str | None] = mapped_column(SealedTitle(300), default=None)
     # A note that has ever been used as a whiteboard, created as one via
     # "+ New board", or drawn on directly (routes_whiteboard.py's own
     # "a board is just a note" design). Reported live: a board vanished from
@@ -763,7 +764,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: Nothing queries *inside* it in SQL: `list_boards` already materialises
     #: every board to build its preview, so the `?type=map` filter reads this
     #: in Python over a list that is tens of rows long, not thousands.
-    board_settings: Mapped[str | None] = mapped_column(Text, default=None)
+    board_settings: Mapped[str | None] = mapped_column(SealedText(locked=""), default=None)
 
     @property
     def board_kind(self) -> str | None:
@@ -805,15 +806,10 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: Nullable and additive, a plain integer so a deleted document leaves the
     #: note intact (the chip then says "a document").
     origin_document_id: Mapped[int | None] = mapped_column(default=None)
-    # ROADMAP §87.1's own audit: "double-click pin exists but is never
-    # persisted", a node held in place with a double-click on the Graph
-    # tab (`d.fx`/`d.fy` in graph.js) only ever lived on the in-memory D3
-    # node object, gone the moment `/graph` was refetched. Both null or
-    # both set, never one alone (`routes_graph.py`'s own setter enforces
-    # this): a lone x with no y is a coordinate nobody asked for. Distinct
-    # names from `pinned` above on purpose: that one means "float to the
-    # top of lists", this means "hold still at this point on the map", 
-    # unrelated concepts that happen to share the English word.
+    # ROADMAP §87.1: a node held in place with a double-click on the Graph tab (`d.fx`/`d.fy`)
+    # lived only on the in-memory D3 node, gone when `/graph` was refetched. Both null or both
+    # set (`routes_graph.py`'s setter enforces it). Distinct from `pinned` (floats in lists)
+    # and `pinned_context` (kept in chat): "hold still at this point on the map".
     graph_pin_x: Mapped[float | None] = mapped_column(Float, default=None)
     graph_pin_y: Mapped[float | None] = mapped_column(Float, default=None)
 
@@ -915,21 +911,21 @@ class LinkProps(TypeDecorator):
 #: embedding pass touches bookkeeping) is the app's own and must not move the
 #: time the Library shows. Reported 2026-10-10: "idk why it says just now on
 #: the mindmap when I hadnt been on it". `Entry.updated_at` has
-#: `onupdate=stamp`, so *any* UPDATE moved it; opening the map's entry from
-#: an Ask result was enough. Boards only: notes have `edited_at` for the same
-#: question, and `lexical_filing` keys its stamps on a note's `updated_at`.
+#: `onupdate=stamp`, so *any* UPDATE moved it. A note keeps its time for the
+#: reading columns alone (sync: an opened copy beat a later edit made elsewhere).
 _BOARD_EDIT_COLUMNS = frozenset(
     {"content", "board_settings", "tags", "category_id", "is_deleted", "deleted_at", "archived_at"}
 )
+_READING_COLUMNS = frozenset({"access_count", "last_opened_at", "entities_extracted_at"})
 
 
 @event.listens_for(Entry, "before_update")
-def _only_a_person_moves_a_boards_time(mapper, connection, target):  # noqa: ANN001
-    if not target.is_board:
-        return
+def _only_an_edit_moves_the_time(mapper, connection, target):  # noqa: ANN001
     state = sa_inspect(target)
     changed = {attr.key for attr in state.attrs if attr.history.has_changes()}
-    if not changed or changed & _BOARD_EDIT_COLUMNS or "updated_at" in changed:
+    if not (changed.isdisjoint(_BOARD_EDIT_COLUMNS) if target.is_board else changed <= _READING_COLUMNS):
+        return
+    if not changed or "updated_at" in changed:
         return
     held = state.dict.get("updated_at")
     if held is None:
@@ -1207,7 +1203,7 @@ class StagedEmbedding(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Attachment(Base, WorkspaceMixin, PermanentIds):
+class Attachment(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     """A file the user attached to an entry. The bytes live in
     the uploads/ folder under a random stored_name; the original
     filename is kept for downloads."""
@@ -1216,7 +1212,8 @@ class Attachment(Base, WorkspaceMixin, PermanentIds):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
-    filename: Mapped[str] = mapped_column(String(255))
+    #: Sealed with its private note: a name says what the file is about (`biopsy.pdf`).
+    filename: Mapped[str] = mapped_column(SealedTitle(255, locked="A private file"))
     stored_name: Mapped[str] = mapped_column(String(80), unique=True)
     mime: Mapped[str] = mapped_column(String(100), default="application/octet-stream")
     size: Mapped[int] = mapped_column(Integer, default=0)
@@ -1276,12 +1273,16 @@ class Conversation(Base, WorkspaceMixin, PermanentIds):
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A named group the chat sits in ("Trips"), blank for none (L-world-class-180): the
     #: sidebar's Group by folder, and the agent's `edit_chats`. Added by the auto-migrator.
-    folder: Mapped[str] = mapped_column(String(60), default="")
+    folder: Mapped[str] = mapped_column(SealedTitle(60), default="")
     # Kept, but out of the way, same shape as Entry.archived_at (BACKLOG
     # §30b), extended here to chats as that item's own named remaining
     # scope. Never implies deletion; added by the auto-migrator, defaulting
     # to NULL (not archived) on every existing row.
     archived_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: Parent chat and last turn kept (L-chat-1654). No foreign key: a deleted parent
+    #: leaves its forks a tree of their own; its Undo, same id, rejoins them.
+    forked_from_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    forked_at_turn: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=stamp, onupdate=stamp
@@ -1308,12 +1309,12 @@ class AskTurn(Base, WorkspaceMixin):
     answer: Mapped[str] = mapped_column(SealedText())
     raw_result_ids: Mapped[str] = mapped_column(Text, default="[]")
     search_mode: Mapped[str] = mapped_column(String(40), default="")
-    when_phrase: Mapped[str] = mapped_column(String(120), default="")
+    when_phrase: Mapped[str] = mapped_column(SealedTitle(120), default="")
     # Same provenance the live Ask box shows as a badge on each result
     # (similarity score, matched keyword(s), or "linked to a match"), kept
     # so browsing back through history shows the same explanation the
     # answer originally had, not results with no reason attached.
-    match_info: Mapped[str] = mapped_column(Text, default="{}")
+    match_info: Mapped[str] = mapped_column(SealedText(locked="{}"), default="{}")
     connected_ids: Mapped[str] = mapped_column(Text, default="[]")
     # The sentence-level citations the answer was drawn with: the rows
     # `ground_answer_sentences` produced, each a sentence, a note id, the
@@ -1327,7 +1328,7 @@ class AskTurn(Base, WorkspaceMixin):
     # week later would silently get different numbers against the same
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
-    grounding: Mapped[str] = mapped_column(Text, default="[]")
+    grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).
@@ -1347,8 +1348,8 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     favourite websites" (§30, directly requested) actually needs. Deliberately
     its own small table rather than bolted onto Entry: a bookmark has no
     body text to search or file, and forcing it through the note pipeline
-    (auto-categorisation, embeddings, the recycle bin) would be solving a
-    problem this doesn't have."""
+    (auto-categorisation, embeddings) would be solving a problem this doesn't
+    have."""
 
     __tablename__ = "bookmarks"
 
@@ -1365,14 +1366,12 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     # enforce) gets most of real folders' value: grouping *and* a visual
     # hierarchy: without a second data model. Scalar default so the
     # additive auto-migrator backfills existing rows to "" (ungrouped).
-    group_name: Mapped[str] = mapped_column(String(120), default="")
+    group_name: Mapped[str] = mapped_column(SealedTitle(120), default="")
     #: Tags, comma-joined (`repo/bookmarks.py` `clean_tags` writes it and `tag_list` reads it): a link in many
     #: places at once, which a single group cannot be. Scalar default so the additive auto-migrator backfills "".
-    tags: Mapped[str] = mapped_column(String(400), default="")
-    #: A link you have been through. Set when it is opened from the list or
-    #: ticked by hand; an "Unread" filter is the reading list a saved link is
-    #: usually for. Scalar default so the additive auto-migrator backfills
-    #: existing rows to unread.
+    tags: Mapped[str] = mapped_column(SealedTitle(400), default="")
+    #: A link you have been through: set when it is opened from the list or ticked by hand; an "Unread" filter is
+    #: the reading list a saved link is usually for. Scalar default, so existing rows backfill to unread.
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     #: The look of the card (INBOX 827 L5). `icon` is "" (the site's own, else its kind's glyph), a Phosphor
     #: name as "ph:star" or an emoji; `color` is "" or a palette key (`repo/bookmarks.COLORS`). Scalar defaults,
@@ -1380,15 +1379,20 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     icon: Mapped[str] = mapped_column(String(80), default="")
     color: Mapped[str] = mapped_column(String(20), default="")
     #: What the last fetch found (L3, and the stale-icon bug): the site's own icon as a `data:` address (nothing
-    #: is requested from the site to draw it), a two-line excerpt and the page's text. Written only by
+    #: is requested from the site to draw it), the `og:image` it offers, made small, an excerpt and its text. Written only by
     #: `POST /bookmarks/{id}/refresh`, which needs the web switch; "" until then.
     #: Loaded on first read (PR 226 review): an icon is up to 60 KB and the text 20 KB, so a list of links loads
     #: neither; the list reads the two flags below, worked out in SQL, and the icon has its own route.
-    favicon: Mapped[str] = mapped_column(Text, default="", deferred_group="favicon")
-    excerpt: Mapped[str] = mapped_column(String(400), default="")
-    page_text: Mapped[str] = mapped_column(Text, default="", deferred_group="page_text")
+    favicon: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="favicon")
+    excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
+    page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
+    picture: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="picture")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
+    has_picture: Mapped[bool] = column_property(func.length(func.coalesce(picture, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
+    #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1408,7 +1412,10 @@ class Goal(Base, PermanentIds):
     repeat: Mapped[str] = mapped_column(String(8), default="")
     period_start: Mapped[str] = mapped_column(String(10), default="")
     history: Mapped[str] = mapped_column(Text, default="")
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)  # in the bin since (`entry/kept_bin.py`)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    #: When the goal, a step or a note of it last changed (`core/changed.py`); None before that.
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
 class GoalItem(Base):
@@ -1423,18 +1430,6 @@ class GoalItem(Base):
     #: The reminder this step is (L-chat-292); ticking that reminder ticks the step (`repo/goal_reminders.py`).
     #: Additive: `_add_missing_columns` puts it on an existing database.
     reminder_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
-
-
-class GoalNote(Base):
-    """A note a goal, or one of its steps (`item_id`, null for the goal), points to (L-chat-279)."""
-
-    __tablename__ = "goal_notes"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    goal_id: Mapped[int] = mapped_column(ForeignKey("goals.id", ondelete="CASCADE"), index=True)
-    item_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -1474,7 +1469,7 @@ class DocumentBookmark(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Reminder(Base, WorkspaceMixin, PermanentIds):
+class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
     """A reminder, optionally attached to an entry."""
 
     __tablename__ = "reminders"
@@ -1498,18 +1493,17 @@ class Reminder(Base, WorkspaceMixin, PermanentIds):
     #: An early alert, minutes before `due_at` ("1 day before"); None for none.
     #: Additive: `_add_missing_columns` puts it on an existing database.
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: The day of the month a monthly or yearly repeat means (29 to 31), kept
-    #: when a short month clamps `due_at` to the 28th, so the next long month
-    #: goes back to the 31st. Null: the due day is the day. Cleared when the
-    #: person moves the due time (Brief 101b).
+    #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
+    description: Mapped[str] = mapped_column(SealedText(locked=""), default="")
+    location: Mapped[str] = mapped_column(SealedTitle(200, locked=""), default="")
+    people: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    importance: Mapped[str] = mapped_column(String(10), default="normal")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live.
-    #: Hidden from every read by `_hide_binned`.
+    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live, hidden by `_hide_binned`.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    #: When it was ticked off, for the weekly review's "reminders done"
-    #: (UI_MODERNISATION statistics row 2). Stamped by `_stamp_done_at` below,
-    #: so the four places that tick a reminder need not each remember to.
+    #: When it was ticked off, for the weekly review's "reminders done"; stamped by `_stamp_done_at` below, not by each of the four places that tick one.
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
@@ -1703,7 +1697,7 @@ class EntryRevision(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"), index=True)
     content: Mapped[str] = mapped_column(PackedText)
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # sealed with a private note (L-general-779)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1807,16 +1801,17 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun, JobRunLog  # noqa: E402, F401
+from tessellate.core.database_models_promises import PromiseMark  # noqa: E402, F401
+from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402, F401
+from tessellate.core.database_models_review import ReviewCard  # noqa: E402, F401
 from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
     AuditLog,
     BinnedReading,
     Document,
-    DocumentAiEdit,
+    DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
-    DocumentRevision,
-    DurableJob,
-    JobRun,
-    JobRunLog,
+    DocumentRevision, DocumentVector,
     MediaUpload,
     PageRead,
     Recording,
@@ -1825,30 +1820,35 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402  (L-general-747; exported below)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
-__all__ = ["AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
-           "PageRead", "UserPreference", "WhiteboardNode", "plain_reason",
+__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
+           "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
            "ENTITY_KINDS", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS"]  # fmt: skip
 
 
 _SEALED_COLUMNS.update(
     {
-        Document: ("title", "content", "threads"),
-        DocumentRevision: ("title", "content"),
-        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
-        WhiteboardSketch: ("data",),
-        WhiteboardObject: ("data",),
-        Conversation: ("title", "messages"),
-        AskTurn: ("question", "answer"),
-        Reminder: ("text",),
-        Bookmark: ("url", "title", "note"),
-        Recording: ("title", "segments"),
-        MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),
-        Attachment: ("ocr_text", "caption", "vision_ocr_text"),
+        Document: ("title", "content", "threads", *FILED),
+        DocumentRevision: ("title", "content", "name"),
+        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
+        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
+        WhiteboardNode: ("comments",),  # L-whiteboard-204
+        Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
+        AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
+        Reminder: ("text", "description", "location", "people"),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text", "picture"),
+        PageRead: ("text", "caption", "regions"),
+        BinnedReading: ("text", "caption", "regions", "label"),
+        Recording: ("title", "segments", "markers", *FILED),
+        MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text", *FILED),
+        Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text", *FILED),
     }
 )
 
 
-_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
+_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))
+
+changed.listen(Goal, GoalItem, GoalNote)  # what a sync has to know of a change

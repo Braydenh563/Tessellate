@@ -12,7 +12,7 @@
 // a decade in years. Without d3 (the file blocked or offline), the strip is
 // what it was: a shape with no labels.
 
-//: A label's line (`--text-xs`, about 11 px) and some air; the months of a
+//: A label's line (`--text-sm`, about 11 px) and some air; the months of a
 //: 28-day February against a 31-day July differ by 10%, so the gap is chosen
 //: with that already taken off: the closest two ticks still clear 12 px.
 (() => {
@@ -146,6 +146,26 @@
     );
   }
 
+  //: **One soft shape down the right edge** (the owner, 2026-12-24: the strip was "looking worse"): a bar per slot was
+  //: a ladder of hard blocks with gaps, an outlined step chart before it a broken line. Each slot leans on its
+  //: neighbours (the highest of them, faded by distance, so a busy day keeps its full reach) and the edge is a curve
+  //: through the slots over a thin rail. `shares` are square roots, so one busy day does not flatten the rest.
+  const LEAN = [1, 0.72, 0.3, 0.08];
+  function timelineStripShape(shares, step) {
+    const x = shares.map((_, at) => {
+      let reach = 0;
+      for (let by = 1 - LEAN.length; by < LEAN.length; by += 1) reach = Math.max(reach, (shares[at + by] || 0) * LEAN[Math.abs(by)]);
+      return 39 - reach * 35;
+    });
+    const mid = (at) => (at + 0.5) * step;
+    let d = `M 40 0 H ${x[0].toFixed(1)}`;
+    //: Each slot is the curve's handle and the points between slots are on it, so a slope is a slope, not a stair.
+    for (let at = 0; at < x.length - 1; at += 1) {
+      d += ` Q ${x[at].toFixed(1)} ${mid(at).toFixed(1)} ${((x[at] + x[at + 1]) / 2).toFixed(1)} ${((at + 1) * step).toFixed(1)}`;
+    }
+    return `${d} V ${(x.length * step).toFixed(1)} H 40 Z`;
+  }
+
   //: The density strip (`drawTimelineScrubber`, timeline.js, asks for this
   //: file and then this): moved from the boot with its labels, for the boot
   //: JS cap (INBOX 1316).
@@ -177,16 +197,7 @@
     strip.classList.toggle("hidden", !show);
     if (!show) return;
     const step = TIMELINE_SCRUBBER_HEIGHT / TIMELINE_SCRUBBER_SLOTS;
-    // A step chart drawn from the strip's right edge, closed along it, so the
-    // shape reads as a profile of the writing rather than as a line drawing.
-    const parts = ["M 40 0"];
-    slots.forEach((count, index) => {
-      const x = 40 - (count / peak) * 34;
-      parts.push(`L ${x.toFixed(1)} ${(index * step).toFixed(1)}`);
-      parts.push(`L ${x.toFixed(1)} ${((index + 1) * step).toFixed(1)}`);
-    });
-    parts.push(`L 40 ${TIMELINE_SCRUBBER_HEIGHT}`, "Z");
-    $("timeline-density-path").setAttribute("d", parts.join(" "));
+    $("timeline-density-path").setAttribute("d", timelineStripShape(slots.map((count) => Math.sqrt(count / peak)), step));
     timelineTicks();
     drawTimelineWindow();
   }

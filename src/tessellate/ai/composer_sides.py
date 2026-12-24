@@ -13,6 +13,7 @@ from __future__ import annotations
 import functools
 import re
 
+from tessellate.ai import realise
 from tessellate.ai.composer_stem import _stem
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search import query as query_understanding
@@ -157,7 +158,7 @@ def _shared_words(first, second) -> list[str]:  # noqa: ANN001  (two NoteViews)
 
 
 def _day(view) -> str:  # noqa: ANN001
-    return f"{view.written.day} {view.written.strftime('%B')}" if view.written else ""
+    return realise.day_and_month(view.written) if view.written else ""
 
 
 def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bool:  # noqa: ANN001  (the composer's answer)
@@ -170,6 +171,9 @@ def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bo
     out.name(a, cap=True).t("and").name(b)
     if shared:
         out.m(" both speak of " + (" and ".join(shared) if len(shared) < 3 else f"{shared[0]}, {shared[1]} and {shared[2]}"))
+    elif common := [w for w in _title_words(a.title) if w in _title_words(b.title)]:
+        #: "Spanish" and "Spanish verbs" share their subject; they are not strangers (audit 1221 C-08).
+        out.m(" share the subject " + " ".join(w for w in re.findall(r"[A-Za-z0-9']+", a.title) if w.lower() in common))
     else:
         out.m(" have no subject in common")
     old = None
@@ -181,7 +185,7 @@ def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bo
 
 
 #: "Rent 1800.", "Groceries: 420", "Eating out 160": a label and the amount it is given, one a line or sentence.
-_AMOUNT = re.compile(r"(?m)^\s*(?:[-*]\s+)?([A-Za-z][A-Za-z ]{1,30}?):?\s+[$£€]?(\d[\d,]*(?:\.\d+)?)\.?\s*$")
+_AMOUNT = re.compile(r"(?m)^[^\S\n]*(?:[-*]\s+)?([A-Za-z][A-Za-z ]{1,30}?):?\s+[$£€]?(\d[\d,]*(?:\.\d+)?)\.?\s*$")
 
 
 def amounts(out, own: list[list]) -> bool:  # noqa: ANN001  (the composer's answer)
@@ -196,10 +200,68 @@ def amounts(out, own: list[list]) -> bool:  # noqa: ANN001  (the composer's answ
     if len(shared) < 2:
         return False
     said = [f"{k} {first[k]} in both" if first[k] == second[k] else f"{k} {first[k]} against {second[k]}" for k in shared]
-    out.name(a, cap=True).m(" against ").name(b).m(": " + (", ".join(said[:-1]) + f" and {said[-1]}"))
+    out.name(a, cap=True).m(" against ").name(b).m(": " + realise.listed(said))
     return True
 
 
 def _amounts(view) -> list[tuple[str, str]]:  # noqa: ANN001
     text = re.sub(r"(?<=\.)\s+(?=[A-Z])", "\n", str(view.note.get("content") or ""))
     return _AMOUNT.findall(text)
+
+
+def under_the_side_named(only: list[list], stems: list[set[str]]) -> list[list]:
+    """Among three or more sides, a line that names one other side and not its own ("pasteis in Lisbon" in the
+    Food note) is listed there, so each heading holds the notes the lead counted for it (L-chat-2421). Two sides
+    keep it: "cheaper than Lisbon" is about Porto."""
+    for i, side in enumerate(only if len(only) > 2 else []):
+        for s in list(side):
+            named = [j for j in range(len(stems)) if stems[j] & set(s.words)]
+            if len(named) == 1 and named[0] != i and len(side) > 1:
+                side.remove(s)
+                only[named[0]].append(s)
+    return only
+
+
+def of_several(picks: list[list], others: list[set[str]], said: set[int]) -> list:
+    """Sentences, under three or more sides, that mention another side than
+    the one they were picked for."""
+    seen: list = []
+    for i, side in enumerate(picks):
+        seen += [s for s in side if others[i] & set(s.words) and id(s) not in said and s not in seen]
+    return seen[:2]
+
+
+_LEADING_ARTICLE = lazy_compile(r"^(?:the|a|an|my|our|your)\s+(?=\S)", re.I)
+
+
+def heading_name(label: str) -> str:
+    """A side's name where a sentence or a heading starts with it: "the Lisbon
+    trip" is "Lisbon trip" there (mid-sentence it keeps its "the")."""
+    return _LEADING_ARTICLE.sub("", label.strip(), count=1)
+
+
+def held_by(views: list, stems: list[set[str]], holds) -> list[list]:  # noqa: ANN001
+    """The notes that name each side (a two-word side where a note holds both words)."""
+    return [[v for v in views if all(holds(t, v.words | v.title_words) for t in st)] for st in stems]
+
+
+def lead_counts(out, sides: tuple[str, ...], held: list[list], say) -> None:  # noqa: ANN001
+    """Each side's note count, and why the counts can exceed the notes: one naming two sides is counted for each (L-chat-2421)."""
+    counts = [len(side) for side in held]
+    say(out, sides, counts)
+    ids = [v.id for side in held for v in side]
+    shared = len({i for i in ids if ids.count(i) > 1})
+    if shared and all(counts):
+        word = out.count(shared)
+        out.t("stop", "gap").m(word[:1].upper() + word[1:]).t("side_note" if shared == 1 else "side_notes")
+        out.t(("overlap_one_" if shared == 1 else "overlap_many_") + ("two" if len(sides) == 2 else "more"))
+
+
+def told_away(sides: tuple[str, ...], only: list[list], held: list[list]) -> list[list[tuple]]:
+    """For each side, (a note the lead counted for it, the other side its line is told under): with these each
+    heading holds as many notes as the lead says, however few lines there are (L-chat-2421)."""
+    told: dict[int, str] = {}
+    for label, side in zip(sides, only):
+        for s in side:
+            told.setdefault(s.note_id, label)
+    return [[(v, told[v.id]) for v in mine if v.id in told and v.id not in {s.note_id for s in side}] for side, mine in zip(only, held)]

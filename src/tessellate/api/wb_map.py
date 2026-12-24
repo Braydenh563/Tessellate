@@ -482,6 +482,8 @@ def move_map_nodes(
         out[0].id,
         _move_detail(out, board_id),
         payload={
+            #: Which state is whose: Board History plays each topic's own (L-general-3180).
+            "ids": [node.id for node in out],
             "after": [_object_state(node) for node in out],
             "before": before_states,
         },
@@ -509,7 +511,7 @@ class MapClearStyleOut(BaseModel):
 #: not list because a node has carried `color` as a key of its own since
 #: before any of this existed.
 MAP_CONTENT_FIELDS = frozenset({
-    "image", "task", "note", "boundary", "boundary_label", "boundary_set", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps",
+    "image", "task", "note", "boundary", "boundary_label", "boundary_fill", "topic_sticky", "boundary_set", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps",
     "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording",
 })
 MAP_CLEARABLE_FIELDS = frozenset(MAP_STYLE_FIELDS) - MAP_CONTENT_FIELDS | {"color"}
@@ -537,17 +539,20 @@ def clear_map_node_styles(
     """
     _require_board(db, board_id)
     objects = _map_objects(db, board_id)
-    cleared = 0
+    changed: list = []
+    before_states: list[dict] = []
     for obj in objects:
         data = _object_data(obj)
         dropped = {key: value for key, value in data.items() if key in MAP_CLEARABLE_FIELDS}
         if not dropped:
             continue
+        before_states.append(_object_state(obj))
         for key in dropped:
             data.pop(key, None)
         obj.data = json.dumps(data)
-        cleared += 1
-    if cleared:
+        changed.append(obj)
+    cleared = len(changed)
+    if changed:
         #: One event for the whole press, the reason `move-many` gives: a
         #: person pressed one thing once, and a row per topic is a history
         #: nobody can read.
@@ -555,10 +560,15 @@ def clear_map_node_styles(
             db,
             "edited",
             "whiteboard_object",
-            objects[0].id,
+            changed[0].id,
             f"cleared the look of {cleared} topic" + ("" if cleared == 1 else "s")
             + f" on map {board_id}",
-            payload={"after": {"cleared": cleared}, "before": {"board_id": board_id}},
+            #: Every topic's own before and after, so Board History replays them (L-general-3180).
+            payload={
+                "ids": [obj.id for obj in changed],
+                "after": [_object_state(obj) for obj in changed],
+                "before": before_states,
+            },
         )
         db.commit()
     return MapClearStyleOut(cleared=cleared)

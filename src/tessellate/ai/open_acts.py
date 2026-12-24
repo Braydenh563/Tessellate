@@ -16,6 +16,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ACT_LEAD
+
 INTENTS = frozenset({"open_object"})
 
 #: How many buttons one answer offers.
@@ -24,10 +26,9 @@ MAX_BUTTONS = 5
 _KINDS = {"note": "note", "document": "document", "doc": "document", "board": "board", "whiteboard": "board",
           "mind map": "map", "mindmap": "map", "map": "map"}
 _KIND_WORD = r"(?:note|document|doc|whiteboard|board|mind ?map|map)"
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _VERB = r"(?P<verb>open up|open|go to|take me to|pull up|bring up|jump to|find|show me)"
 _ARTICLE = r"(?:(?:the|my|a|an)\s+)?"
-_ASK = re.compile(rf"{_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
+_ASK = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
 _KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
 _KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
 _QUOTES = " '\"“”‘’"
@@ -60,14 +61,20 @@ def _unarticled(text: str) -> str:
     return re.sub(r"^(?:the|my|a|an)\s+", "", text, flags=re.I)
 
 
+#: "my" and one to four words, the last not a plural ("my tasks", "my notes" are lists, not titles) or a question word.
+_OWN_TITLE = re.compile(r"^my\s+(?:(?!(?:about|everything|anything|all|what|where|how|who|when|why|which|more|less)\b)[\w'-]+\s+){0,3}(?![\w'-]*(?<!s)s\b)[\w'-]+$", re.I)
+
+
 def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
-    if kind == "note" and re.match(r"about\b", rest, re.I):
-        return True  # "open the note about the boiler": the note search's
+    if kind == "note" and re.match(r"(?i:about|where|which|that|mentioning|containing)\b|(?:on|with|from|of|for)\b", rest):
+        return True  # "open the note about the boiler", "find my note on blood pressure": the note search's
     if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:
         return not rest
+    if _OWN_TITLE.match(rest) and verb in _OPEN_VERBS:
+        return False  # "open my resume": a title said with "my", looked up in documents and notes before any note's words (L-chat-947)
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
 
 
@@ -135,7 +142,7 @@ def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
     from tessellate.core.database import Entry
 
     entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
-    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "is_board", False)]
 
 
 def _candidates(session: Session, kind: str | None) -> list[dict]:

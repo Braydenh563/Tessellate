@@ -420,7 +420,6 @@ def _rows_by_id(db: Session, model, ids: list[int], noun: str) -> dict[int, obje
 
 
 @router.put("/items/save-many")
-@events.writes("whiteboard_object", "edited")
 def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     """Save a whole selection's move in one request and one transaction.
 
@@ -430,8 +429,9 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     request per item, each its own transaction, and a half-saved selection
     for as long as they took. This takes the same bodies the three `PUT`s take
     and applies them through the same helpers; the batch is all or nothing,
-    every id and board and note checked before anything is written, and
-    whatever it records folds into the one event `events.writes` opens.
+    every id and board and note checked before anything is written. Not
+    `events.writes`: the board's History replays one row per item, and one
+    folded row kept the first item's move alone.
     """
     nodes = _rows_by_id(db, WhiteboardNode, [n.id for n in body.nodes], "node")
     sketches = _rows_by_id(db, WhiteboardSketch, [n.id for n in body.sketches], "sketch")
@@ -443,11 +443,13 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     for item in body.objects:
         _require_object_data(item)
         _require_diagram_row(db, item)
-    for item in body.nodes:
-        _save_node(db, nodes[item.id], item)
-    for item in body.sketches:
-        _save_sketch(db, sketches[item.id], item)
+    # Every kind inside the one guard (L-whiteboard-136): a card or a drawing
+    # deleted under the batch is the same 404 an object is, never a 500.
     try:
+        for item in body.nodes:
+            _save_node(db, nodes[item.id], item)
+        for item in body.sketches:
+            _save_sketch(db, sketches[item.id], item)
         for item in body.objects:
             _save_object(db, objects[item.id], item)
         for item in body.places:

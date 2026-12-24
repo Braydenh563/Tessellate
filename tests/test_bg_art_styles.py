@@ -26,7 +26,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, shared_js
 
 from tests._app_js import joined_file
 
@@ -48,8 +48,11 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    #: The styles carved into bg-art-microbes.js and bg-art-webs.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
-    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + text[text.index("Object.assign(BG_ART_BUILDERS, {") :]
+    #: The styles carved into bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    #: Each sibling's block ends at its own close (`joined_file` takes the wrapper and its indent off): the next file's sprite makers belong to no style.
+    siblings = re.findall(r"Object\.assign\(BG_ART_BUILDERS, \{.*?\n\}\);", text, flags=re.S)
+    assert len(siblings) == 3, "bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js each add their styles once"
+    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + "\n".join(siblings)
 
 
 def _builders() -> list[str]:
@@ -78,8 +81,17 @@ def _costs() -> dict[str, float]:
     return {k: float(v) for k, v in re.findall(r"([a-z]+): ([\d.]+)", body)}
 
 
+def _scenes() -> list[str]:
+    """The screensaver's places that are backgrounds too (INBOX 1926): one list, bg-art-scenes.js reads it."""
+    text = (FRONTEND / "js" / "screensaver-list.js").read_text(encoding="utf-8")
+    return [scene["id"] for scene in json.loads(text[text.index("= [") + 2 : text.rindex("]") + 1]) if scene.get("behind")]
+
+
 def test_the_three_lists_agree():
-    styles = _styles_const()
+    scenes = _scenes()
+    assert scenes and not set(scenes) & set(_builders()), "a scene is built by bg-art-scenes.js alone"
+    assert _styles_const()[-len(scenes) :] == scenes, "a saved choice of a scene is taken, and the scenes come last"
+    styles = _styles_const()[: -len(scenes)]
     # the moved builders are appended after the object, so the key order differs; the names are the same
     assert sorted(styles) == sorted(_builders()), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
     assert sorted(styles) == sorted(_picker()), "the background cards (BG_ART_INFO) offer a different list"
@@ -93,7 +105,8 @@ def test_every_style_has_a_measured_cost_under_two_milliseconds():
     from it (Light under 0.5ms, Medium under 1.2ms, Heavy above), and no
     style may cost more than 2ms a frame (bgartcpu.js at 1440x900)."""
     costs = _costs()
-    assert sorted(costs) == sorted(_styles_const())
+    #: The scenes' own costs are in their list and over this rule, which the setting says beside them.
+    assert sorted([*costs, *_scenes()]) == sorted(_styles_const())
     assert all(0 < ms <= 2 for ms in costs.values()), costs
     tiers = {"Light", "Medium", "Heavy"}
     text = BG_ART.read_text(encoding="utf-8")
@@ -200,7 +213,7 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"]' in entries
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"]' in entries
     settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings
@@ -216,7 +229,7 @@ const fs = require("fs");
 const vm = require("vm");
 // bgLuma is boot code in settings.js; the lazy bg-art.js calls it.
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = {
   document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop,
@@ -254,7 +267,7 @@ def genome(tmp_path_factory):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path_factory.mktemp("bgart") / "genome.js"
-    script.write_text(_GENOME_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_GENOME_SCRIPT}", encoding="utf-8")
     out = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
@@ -427,7 +440,7 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
     text = BG_ART.read_text(encoding="utf-8")
     pick = lambda name: text[text.index(name) :].split("\n}\n")[0] + "\n}\n"  # noqa: E731
     source = (
-        "let bgArtOnBattery = false, NOW = 0;\nconst bgArtPaused = { pointerAt: 0 };\n"
+        "let bgArtOnBattery = false, NOW = 0, bgArtLastInput = 0;\nconst bgArtPaused = { pointerAt: 0 };\n"
         "const performance = { now: () => NOW };\n"
         "const BG_ART_SMALL_MACHINE = false;\n"
         + re.search(r"const BG_ART_CALM_MS = \d+;", text).group(0) + "\n"
@@ -436,10 +449,11 @@ def test_the_art_drops_to_12_frames_after_30_seconds_without_a_pointer():
         + pick("function bgArtFrameRate(")
         + "const at = (t) => { NOW = t; return bgArtFrameRate(); };\n"
         "bgArtPaused.pointerAt = 1000;\n"
-        "console.log(JSON.stringify([at(1000), at(30999), at(31001), (bgArtPaused.pointerAt = 40000, at(40001))]));\n"
+        "console.log(JSON.stringify([at(1000), at(30999), at(31001), (bgArtPaused.pointerAt = 40000, at(40001)),"
+        " (bgArtLastInput = Infinity, at(99999))]));\n"
     )
     result = subprocess.run([node, "-e", source], capture_output=True, text=True, check=True)
-    assert json.loads(result.stdout) == [30, 30, 12, 30]
+    assert json.loads(result.stdout) == [30, 30, 12, 30, 30], "View background: somebody is looking at it"
     assert 'type !== "keydown"' in text and "bgArtPaused.pointerAt = performance.now()" in text
 
 
@@ -447,7 +461,7 @@ _FLOW_SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
@@ -473,7 +487,7 @@ def test_a_run_of_noise_is_the_same_numbers_as_one_call_at_a_time(tmp_path):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path / "flow.js"
-    script.write_text(_FLOW_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_FLOW_SCRIPT}", encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
@@ -485,7 +499,7 @@ _CONSTELLATION_SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
 const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
-const src = luma + fs.readFileSync(process.argv[2], "utf8");
+const src = shared + luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const bad = [];
 const g = {};
@@ -518,10 +532,70 @@ def test_constellation_hands_the_canvas_boxed_numbers_inside_its_bounds(tmp_path
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path / "constellation.js"
-    script.write_text(_CONSTELLATION_SCRIPT, encoding="utf-8")
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_CONSTELLATION_SCRIPT}", encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(BG_ART), str(SETTINGS)], capture_output=True, text=True, timeout=60, check=False
     )
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
     assert out["bad"] == [] and out["ends"] > 1000 and out["alphas"] > 1000, out
+
+
+_STARTS_SCRIPT = r"""
+const fs = require("fs");
+const vm = require("vm");
+const files = process.argv.slice(3).map((name) => fs.readFileSync(name, "utf8"));
+const luma = fs.readFileSync(process.argv[2], "utf8").match(/function bgLuma[\s\S]*?\n}\n/)[0];
+//: One opening of the page: `luck` is where its chance starts, `draw(name)` a hash of all a style hands the canvas.
+function opening(luck) {
+  let [s, h] = [luck, 0];
+  const said = (...all) => { for (const v of all) { const k = String(typeof v === "number" ? v.toFixed(3) : typeof v === "string" ? v : ""); for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) | 0; } };
+  const fill = { addColorStop: () => {} };
+  const pixels = [];
+  const own = { createRadialGradient: () => fill, createLinearGradient: () => fill, measureText: () => ({ width: 9 }),
+    createImageData: (w, n) => { const data = new Uint8ClampedArray(w * n * 4); pixels.push(data); return { data, width: w, height: n }; }, putImageData: (one) => { for (let i = 0; i < one.data.length; i += 41) said(one.data[i]); } };
+  own.getImageData = (x, y, w, n) => ({ data: new Uint8ClampedArray(w * n * 4) });
+  const g = new Proxy(own, { get: (t, k) => t[k] || said, set: (t, k, v) => { said(v); return true; } });
+  const canvas = () => ({ width: 300, height: 150, style: {}, classList: { add() {} }, setAttribute() {}, getContext: () => g, toDataURL: () => "" });
+  const box = { document: { addEventListener() {}, createElement: canvas }, onViewportResize() {}, navigator: {}, performance: { now: () => 0 }, console, addEventListener() {} };
+  box.window = box;
+  vm.createContext(box);
+  box.luck = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  vm.runInContext("Math.random = luck;" + shared + luma, box);
+  for (const text of files) vm.runInContext(text + ";Object.assign(window, { BG_ART_BUILDERS, bgArtContext });", box);
+  const names = vm.runInContext("Object.keys(BG_ART_BUILDERS)", box);
+  const draw = (name) => {
+    h = 0;
+    const p = { width: 960, height: 600, frameCount: 0, canvas: canvas(), drawingContext: g, random: (a, b) => (a === undefined ? box.luck() : b === undefined ? box.luck() * a : a + box.luck() * (b - a)), noise: () => 0.5, quarter() {}, clear() {}, circle: said, rect: said, line: said, twin: null };
+    Object.assign(p.canvas, { width: 480, height: 300 });
+    const ctx = vm.runInContext("bgArtContext", box)({ dark: true, accent: "#4060c0", density: 0.6, seedText: "x", still: false });
+    const style = box.BG_ART_BUILDERS[name](p, ctx);
+    style.init();
+    style.settle?.();
+    for (let i = 1; i < 4; i++) { p.frameCount = i; style.frame(i * 0.03); }
+    return h;
+  };
+  return { names, draw };
+}
+const [one, two] = [opening(7), opening(90210)];
+const out = {};
+for (const name of one.names) out[name] = [one.draw(name) !== two.draw(name), name in { dusk: 1, bubbles: 1, mesh: 1, fireflies: 1, drift: 1 } ? one.draw(name) === one.draw(name) : true];
+console.log(JSON.stringify(out));
+"""
+
+
+def test_every_background_is_another_picture_each_time_the_app_is_opened(tmp_path):
+    """The owner (2026-12-23): "they dont procedurally generate". Nine of them grew from the accent alone, so one accent
+    had one set of hills, one meadow, one fall of rain for ever. Each now has a number of its own for the opening; a change
+    of theme or of the window's size within it draws the same place again."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "starts.js"
+    script.write_text(f"const shared = {json.dumps(shared_js())};{_STARTS_SCRIPT}", encoding="utf-8")
+    run = subprocess.run(
+        [node, str(script), str(SETTINGS), str(BG_ART)], capture_output=True, text=True, timeout=100, check=False
+    )
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert len(out) >= 12 and out == {name: [True, True] for name in out}

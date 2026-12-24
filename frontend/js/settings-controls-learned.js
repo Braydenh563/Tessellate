@@ -1,30 +1,26 @@
-// settings-controls-learned.js: what the AI learned, its switches, list and the check pass.
+// settings-controls-learned.js: what the AI learned, its switches and list (the check pass: settings-controls-adapt.js).
 // Split out of settings-controls.js (L-world-class-914): wrapped, sharing `window.SettingsControlsKit` (`SC`) with its siblings, loaded after it in the `settingsControls` bundle (lazy-entries.js), in the order that list gives.
 
 (() => {
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
   // =============================================================================
-  // What it learned (WORLD_CLASS_PLAN I9)
+  // Learned from your notes (WORLD_CLASS_PLAN I9)
   // =============================================================================
   //
   // **The backend has been complete since 2026-09-13 and nothing called it.**
   // Found by scanning all 319 routes against every path the frontend fetches:
   // `GET /learned`, `GET|PUT /learned/switches`, `PATCH|DELETE /learned/{id}`,
   // `POST /learned/{id}/reset`, `GET /learned/export` and `DELETE /learned` had
-  // no caller anywhere. The plan's own words for why that matters: "a model
-  // that is wrong quietly is worse than no model", and every one of those
-  // routes exists so a person can see the model being wrong and say so. With
-  // no screen, `derived_facts` grew where nobody could read it.
+  // no caller anywhere, so a person could not see the model being wrong and say so.
   //
   // Built against what the backend ships rather than against the whole spec.
   // The bulk actions waited for `POST /learned/bulk` (2026-09-23) rather than
   // being a client-side loop over N rows, which is N requests that can half
   // fail: the route changes every selected row in one transaction.
 
-  //: One page. 50 rather than the route's 100 default: this is a settings
-  //: panel inside a modal, and a hundred rows is a scroll nobody finishes.
-  const LEARNED_PAGE = 50;
+  //: One page: read, not scrolled past (50 rows were 8,000px on a phone).
+  const LEARNED_PAGE = 20;
 
   //: What each switch is, in the words a person would use. The keys are
   //: `ai/facts.py`'s `SWITCHES`, and a key that appears there and not here
@@ -64,6 +60,9 @@
     wrong: "Marked wrong",
   };
 
+  //: `ai/facts.py` `VERDICT_KINDS`: the kinds that are a sentence of the note.
+  const LEARNED_VERDICT_KINDS = ["claim", "date"];
+
   let learnedOffset = 0;
   let learnedTotal = 0;
   //: The filter typing debounce, so a search box does not fire a request per
@@ -73,6 +72,34 @@
   function learnedKindLabel(kind) {
     return LEARNED_KIND_COPY[kind] || String(kind || "").replace(/_/g, " ") || "Fact";
   }
+
+  //: **Learn about me** (L-ui-modernisation-2930): stopping all of it took two switches. This one is read
+  //: from the two under it and writes both, so nothing new is stored and neither can disagree with it.
+  let learnedPaused = false;
+
+  function paintLearnAll() {
+    const all = $("pref-learn-all");
+    if (all) all.checked = $("pref-adapt-on").checked || !learnedPaused;
+  }
+
+  wire("pref-learn-all").addEventListener("change", async (event) => {
+    const on = event.target.checked;
+    const put = async (you, notes) => {
+      await Promise.all([
+        api("/adapt/switch", { method: "PUT", body: JSON.stringify({ on: you }) }),
+        apiJson("/learned/switches", { method: "PUT", body: JSON.stringify({ [LEARNED_MASTER]: !notes }) }),
+      ]);
+      await Promise.all([renderAdapt(), renderLearnedSwitches()]);
+    };
+    const was = [$("pref-adapt-on").checked, !learnedPaused];
+    try {
+      await put(on, on);
+      offerUndo("Learn about me", on ? "Learning is on." : "Nothing new is learned about you.", () => put(...was), () => put(on, on));
+    } catch (error) {
+      toast(error.message, true);
+      renderAdapt().then(paintLearnAll);
+    }
+  });
 
   async function renderLearnedSwitches() {
     const host = $("learned-switches");
@@ -87,17 +114,11 @@
     }
     const paused = Boolean(switches[LEARNED_MASTER]);
     host.replaceChildren();
+    learnedPaused = paused;
+    paintLearnAll();
 
     //: **`.setting-check`, the app's own on/off recipe** (DESIGN.md's index:
     //: "An on/off setting: `label.setting-check` with the switch first").
-    //: These were built as `.checkbox-label row align-center`, which is the
-    //: recipe for a checkbox *beside a word*, and it has no opinion about a
-    //: hint: the `<small>` stayed inline, so every row read "Night shiftReads
-    //: notes you have added or changed". Reported as "messy and not consistent
-    //: with the design.md rules and the rest of the application", which is
-    //: exactly what standing order 11 says happens when a new surface builds
-    //: its own shape instead of taking one from the index.
-    //:
     //: `.setting-check` is a three-column grid whose label column is a flex
     //: column, so the hint lands under its own title with the switch centred
     //: beside both, and the row fills with `--accent-soft` when it is on.
@@ -127,14 +148,15 @@
     //: this now" and a person looking for that is not going to read seven rows
     //: to find it.
     const master = learnedRow(
-      "Pause all learning",
-      "Nothing below runs while this is on. What has already been worked out is kept.",
+      "Learn from your notes",
+      "Off, nothing more is worked out from them. What already was is kept.",
     );
     master.row.classList.add("learned-master");
-    master.box.id = "learned-pause-all";
-    master.box.checked = paused;
+    master.box.id = "learned-from-notes-on";
+    //: On is learning, like every switch beside it; the server stores the same thing the other way up, as `paused`.
+    master.box.checked = !paused;
     master.box.addEventListener("change", async () => {
-      await learnedSetSwitch(LEARNED_MASTER, master.box.checked);
+      await learnedSetSwitch(LEARNED_MASTER, !master.box.checked);
     });
     host.appendChild(master.row);
 
@@ -152,7 +174,7 @@
     host.appendChild(stack);
 
     for (const [name, value] of Object.entries(switches)) {
-      if (name === LEARNED_MASTER) continue;
+      if (name === LEARNED_MASTER || name === "model_bench") continue; // the bench has its switch on Models, Test my models
       const [title, hint, needs] = LEARNED_SWITCH_COPY[name] || [name.replace(/_/g, " "), "", ""];
       //: A switch that needs a model says so, and with none connected it is greyed with the reason, as the chat picker does.
       const noModel = needs === "needs" && aiIsOff();
@@ -175,7 +197,7 @@
     if (banner) {
       banner.classList.toggle("hidden", !paused);
       banner.textContent = paused
-        ? `Paused. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable below.`
+        ? `Off. ${learnedTotal ? `${nounCount(learnedTotal, "thing")} already worked out ${learnedTotal === 1 ? "is" : "are"} kept, and can be edited above.` : "Nothing has been worked out yet."}`
         : "";
     }
   }
@@ -229,8 +251,8 @@
     if (!ids.length) return;
     if (action === "delete") {
       const ok = await confirmDialog(
-        `Delete ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. Each deletion is remembered, so the next run will not derive the same things.`,
-        { confirmLabel: "Delete" }
+        `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. That is remembered, so the next run will not derive the same things.`,
+        { confirmLabel: "Forget" }
       );
       if (!ok) return;
     }
@@ -242,7 +264,7 @@
       });
       const bulk = (what) => ["/learned/bulk", "POST", { ids, action: what }];
       if (action === "delete") {
-        pushRoutePairUndo(`Deleted ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
+        pushRoutePairUndo(`Forgot ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
       } else {
         //: A reset puts the model's words back; Undo writes each edited text again.
         const edited = picked.filter((fact) => fact.edited_by_user);
@@ -258,7 +280,7 @@
           }
         );
       }
-      const verb = action === "delete" ? "Deleted" : "Reset";
+      const verb = action === "delete" ? "Forgot" : "Reset";
       const gone = reply.missing?.length ? `, ${reply.missing.length} already gone` : "";
       toast(`${verb} ${reply.done}${gone}.`);
       if (action === "delete" && learnedOffset > 0 && learnedTotal - reply.done <= learnedOffset) {
@@ -274,32 +296,19 @@
     const li = document.createElement("li");
     li.className = "entry-item learned-row";
     li.dataset.factId = String(fact.id);
+    rowEdit.row(li, fact.id);
 
-    const head = document.createElement("div");
-    head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "learned-select select-check";
-    pick.setAttribute("aria-label", "Select this");
+    pick.setAttribute("aria-label", `Select: ${fact.text.slice(0, 60)}`);
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {
       if (pick.checked) learnedSelected.set(fact.id, fact);
       else learnedSelected.delete(fact.id);
       syncLearnedSelectbar();
     });
-    head.appendChild(pick);
-    const kind = document.createElement("span");
-    kind.className = "chip";
-    chipWords(kind, learnedKindLabel(fact.kind));
-    head.appendChild(kind);
-    if (fact.edited_by_user) {
-      const edited = document.createElement("span");
-      edited.className = "chip";
-      chipWords(edited, "Edited by you");
-      edited.title = "No later run overwrites this";
-      head.appendChild(edited);
-    }
-    li.appendChild(head);
+    li.appendChild(pick);
 
     const text = document.createElement("p");
     text.className = "learned-text";
@@ -310,7 +319,9 @@
     //: can check and a sentence an app asserted at you.
     const meta = document.createElement("p");
     meta.className = "muted learned-meta";
-    const parts = [];
+    //: What it is leads the line in words: a "Claim" pill stood on every row of a list that is nearly all claims.
+    const parts = [learnedKindLabel(fact.kind)];
+    if (fact.edited_by_user) parts.push("Edited by you");
     if (fact.model) parts.push(fact.model);
     if (typeof fact.confidence === "number") parts.push(`${Math.round(fact.confidence * 100)}% sure`);
     if (fact.computed_at) parts.push(relativeTime(fact.computed_at));
@@ -322,11 +333,21 @@
       acts.push({
         label: "ph:arrow-square-out Open the note",
         title: "Open the note this came from",
+        description: fact.text.slice(0, 80),
         run: () => {
           closeSettingsModal();
           flashEntry(fact.entry_id);
         },
       });
+    }
+    if (LEARNED_VERDICT_KINDS.includes(fact.kind) && fact.entry_id && !fact.edited_by_user) {
+      for (const item of insightVerdictItems()) {
+        acts.push({
+          label: item.label,
+          title: item.verdict === "confirm" ? "Right: answers say it as your word" : "Not right: answers leave it out",
+          run: () => learnedVerdict(fact, item.verdict === "confirm" ? "pinned" : "wrong"),
+        });
+      }
     }
     acts.push({ label: "ph:pencil-simple Edit", title: "Correct what this says", run: () => learnedEdit(fact) });
     if (fact.edited_by_user) {
@@ -337,12 +358,14 @@
       });
     }
     acts.push({
-      label: "ph:trash Delete",
-      title: "Delete this, and never work it out again",
+      label: "ph:trash Forget",
+      title: "Forget this, and never work it out again",
       run: () => learnedDelete(fact),
       danger: true,
     });
-    const actions = rowActions(acts, "More for this fact");
+    //: On a phone all of them are in the ⋯, so a row is its words and one button beside them, not three storeys.
+    const more = `More for: ${fact.text.slice(0, 40)}`;
+    const actions = window.matchMedia(PHONE_ACTION_SHEET).matches ? kebabMenu(acts, more) : rowActions(acts, more);
     actions.classList.add("learned-acts");
     li.appendChild(actions);
     return li;
@@ -362,53 +385,77 @@
     const data = await apiJson(`/learned?${query}`).catch(() => null);
     clearSkeletons(list);
     if (!data) {
-      list.replaceChildren();
-      if (count) count.textContent = "Couldn't load what it learned.";
+      if (count) count.textContent = "";
+      SC.listFailed(list, "what it learned", renderLearnedList);
       return;
     }
     learnedTotal = Number(data.total) || 0;
     learnedSelected.clear();
     syncLearnedSelectbar();
-    list.replaceChildren(...data.items.map(learnedRow));
-    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || Boolean(q) || Boolean(kind));
-    if (count) {
-      if (!learnedTotal) count.textContent = q || kind ? "Nothing matches." : "";
-      else {
-        const from = learnedOffset + 1;
-        const to = learnedOffset + data.items.length;
-        count.textContent = `${from} to ${to} of ${learnedTotal}`;
-      }
-    }
+    rowEdit.fill(list, data.items.map(learnedRow));
+    const narrowed = Boolean(q || kind);
+    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || narrowed);
+    learnedAround(count, data.items.length, narrowed);
+    //: The check's marks follow every draw (settings-controls-adapt.js).
+    await SC.learnedCheckDrawn?.();
+  }
+
+  //: What stands around the list: how many, the filter, the check and the pager.
+  function learnedAround(count, shown, narrowed) {
+    const none = narrowed ? "Nothing matches." : "";
+    if (count) count.textContent = learnedTotal ? `${learnedOffset + 1} to ${learnedOffset + shown} of ${learnedTotal}` : none;
     const prev = $("learned-prev");
     const next = $("learned-next");
     if (prev) prev.disabled = learnedOffset <= 0;
     if (next) next.disabled = learnedOffset + LEARNED_PAGE >= learnedTotal;
     //: The pager disappears rather than sitting there greyed out when one page
     //: is the whole table, which is every notebook until it is not.
+    //: With nothing worked out there is nothing to filter or to check.
+    const bare = !learnedTotal && !narrowed;
+    for (const id of ["learned-kind", "learned-check"]) $(id)?.closest(".row, .setting-row").classList.toggle("hidden", bare);
     $("learned-pager")?.classList.toggle("hidden", learnedTotal <= LEARNED_PAGE);
   }
 
-  async function learnedEdit(fact) {
-    //: `promptDialog`, the app's one text dialog, rather than an inline
-    //: textarea grown in the row: standing order 11, new UI comes from the
-    //: recipe index. Its field is one line, which suits a derived claim (20 to
-    //: 300 characters by `facts.MIN_SENTENCE_CHARS`/`MAX_SENTENCE_CHARS`).
-    const next = await promptDialog("What should this say?", fact.text, { confirmLabel: "Save" });
-    //: Empty is Cancel here, the way it is at every other `promptDialog` call
-    //: site in the app: the dialog resolves with `""` for Cancel, for Escape
-    //: and for a backdrop click alike, so a caller that treated empty as a
-    //: value would answer a cancelled dialog with an error toast. Clearing the
-    //: box and pressing Save therefore also does nothing, which is right:
-    //: deleting a fact is the button next to this one.
-    if (!next.trim() || next.trim() === fact.text.trim()) return;
+  function learnedEdit(fact) {
+    rowEdit.open({
+      list: $("learned-list"),
+      key: fact.id,
+      label: "this claim",
+      title: "Correct what this says",
+      fields: [
+        { name: "text", label: "What it should say", value: fact.text, rows: 2, max: 300, required: "Write what it should say, or cancel and press Forget.", hint: "No later run overwrites words you wrote." },
+      ],
+      save: async ({ text }) => {
+        const path = `/learned/${fact.id}`;
+        await apiJson(path, { method: "PATCH", body: JSON.stringify({ text }) });
+        //: A first edit is undone by the reset, so the row is the model's again and not its old words marked as yours.
+        pushRoutePairUndo("Edited a learned claim", fact.edited_by_user ? [path, "PATCH", { text: fact.text }] : [`${path}/reset`, "POST"],
+          [path, "PATCH", { text }], () => renderLearnedList(), voiceLine("done", "Saved. No later run will overwrite it"));
+        await renderLearnedList();
+      },
+    });
+  }
+
+  //: Confirm or Not right on a row (L-ui-modernisation-2932): the verdict a cited line of an answer takes, so the
+  //: filter's "Pinned as true" and "Marked wrong" can be reached from the list that offers them.
+  async function learnedVerdict(fact, verdict) {
+    const mark = () => apiJson(`/learned/${fact.id}/verdict`, { method: "POST", body: JSON.stringify({ verdict }) });
     try {
-      await apiJson(`/learned/${fact.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ text: next.trim() }),
-      });
-      pushRequestUndo("Edited a learned claim", `/learned/${fact.id}`, "PATCH", { text: fact.text }, { text: next.trim() }, () => renderLearnedList());
-      toast(voiceLine("done", "Saved. No later run will overwrite it"));
-      renderLearnedList();
+      let made = await mark();
+      offerUndo(
+        verdict === "pinned" ? "Confirmed a learned claim" : "Marked a learned claim not right",
+        verdict === "pinned" ? "Confirmed: your answers say it as your word from now on." : "Marked not right: your answers leave it out from now on.",
+        async () => {
+          await api(`/learned/${made.id}`, { method: "DELETE" });
+          await api(`/learned/${fact.id}/restore`, { method: "POST" });
+          await renderLearnedList();
+        },
+        async () => {
+          made = await mark();
+          await renderLearnedList();
+        }
+      );
+      await renderLearnedList();
     } catch (error) {
       toast(error.message, true);
     }
@@ -436,31 +483,35 @@
   }
 
   async function learnedDelete(fact) {
-    const ok = await confirmDialog(
-      "Delete this and never work it out again?\n\nYour note is not touched. The deletion is remembered, so the next run will not derive the same thing.",
-      { confirmLabel: "Delete" }
-    );
-    if (!ok) return;
+    const at = [...$("learned-list").children].findIndex((li) => li.dataset.factId === String(fact.id));
     try {
       await api(`/learned/${fact.id}`, { method: "DELETE" });
-      pushRoutePairUndo("Deleted a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], () => { renderLearnedList(); renderLearnedSwitches(); });
+      const show = async () => {
+        await renderLearnedList();
+        renderLearnedSwitches();
+        const rows = $("learned-list").children;
+        (rows[Math.min(at, rows.length - 1)]?.querySelector(".kebab-opener") || $("memory-new")).focus();
+      };
+      pushRoutePairUndo("Forgot a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], show, "Forgotten, and never worked out again. Your note is not touched.");
       //: The page can be left holding nothing if the last row of the last page
       //: went, which reads as a bug ("it deleted everything"). Step back one
       //: page first, exactly as the note list does.
       if (learnedOffset > 0 && learnedTotal - 1 <= learnedOffset) {
         learnedOffset = Math.max(0, learnedOffset - LEARNED_PAGE);
       }
-      renderLearnedList();
-      renderLearnedSwitches();
+      await show();
     } catch (error) {
       toast(error.message, true);
     }
   }
 
+  //: The corrections go with it, and what they taught is listed on the same page.
+  const learnedAndFromYou = () => Promise.all([renderLearned(), renderAdapt()]);
+
   async function learnedForget() {
     const ok = await confirmDialog(
-      "Forget everything the notebook has worked out?\n\nEvery derived claim, question and learned preference goes. Your notes, their history and everything you told it to remember are untouched. Undo brings it all back.",
-      { confirmLabel: "Forget it all" }
+      "Forget what it learned?\n\nEvery claim and question it worked out from your notes goes, and your corrections with them. Your notes, their history and what it remembers are untouched. Undo brings it all back until the app is reloaded or closed.",
+      { confirmLabel: "Forget what it learned" }
     );
     if (!ok) return;
     try {
@@ -468,10 +519,9 @@
         method: "DELETE",
         body: JSON.stringify({ confirm: true }),
       });
-      pushTokenUndo("Forgot everything learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], renderLearned);
+      pushTokenUndo("Forgot what it learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], learnedAndFromYou, "Forgotten. Your notes are exactly as they were.");
       learnedOffset = 0;
-      toast("Forgotten. Your notes are exactly as they were.");
-      renderLearned();
+      learnedAndFromYou();
     } catch (error) {
       toast(error.message, true);
     }
@@ -562,6 +612,7 @@
     $("learned-run-now")?.addEventListener("click", learnedRunNow);
     $("learned-export")?.addEventListener("click", learnedExport);
     $("learned-forget")?.addEventListener("click", learnedForget);
+    $("knows-forget")?.addEventListener("click", () => SC.forgetEverything());
     $("learned-bulk-delete")?.addEventListener("click", () => learnedBulk("delete"));
     $("learned-bulk-reset")?.addEventListener("click", () => learnedBulk("reset"));
     $("learned-bulk-done")?.addEventListener("click", () => {
@@ -618,180 +669,6 @@
   }
 
 
-  // ---- Check what it learned (CHAT_PLAN decision 68) ----
-  //
-  // The button on What it learned's bar runs `POST /learned/audit/run`: every
-  // open claim and question is re-read against its note, what no longer holds is
-  // retired (a tombstone, with its reason) or flagged. Here, and not in the boot
-  // files, because the panel cannot be seen before Settings opens. What a check
-  // retired, a scheduled one included, is read back from `GET /learned/audit/last`
-  // so its Undo is in the panel whoever ran it; a flag is a mark on the list's row.
-  const LEARNED_CHECK = { flags: {}, loaded: false };
-
-  function learnedCheckSentence(words) {
-    const text = String(words || "").trim();
-    return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : "";
-  }
-
-  function learnedCheckLine(item) {
-    const li = document.createElement("li");
-    li.className = "entry-item learned-row";
-    const text = document.createElement("p");
-    text.className = "learned-text";
-    text.textContent = item.text;
-    const why = document.createElement("p");
-    why.className = "muted learned-meta";
-    why.textContent = `Retired: ${item.reason}`;
-    li.append(text, why);
-    return li;
-  }
-
-  //: The box: the sentence, what the last check retired, and its Undo.
-  function learnedCheckShow(last, summary) {
-    const box = $("learned-check-result");
-    if (!box) return;
-    const retired = last?.retired || [];
-    const flagged = Object.keys(LEARNED_CHECK.flags).length;
-    let words = summary;
-    if (!words && retired.length) words = `The last check retired ${nounCount(retired.length, "thing")}.`;
-    if (!words && flagged) words = `${nounCount(flagged, "thing is", "things are")} flagged below for your eye.`;
-    box.classList.toggle("hidden", !words);
-    $("learned-check-summary").textContent = words || "";
-    $("learned-check-list").replaceChildren(...retired.map(learnedCheckLine));
-    const undo = $("learned-check-undo");
-    undo.classList.toggle("hidden", !retired.length);
-    undo.dataset.run = last?.run || "";
-    undo.dataset.count = String(retired.length);
-  }
-
-  //: A flagged row says why, beside its own words.
-  function learnedCheckMark() {
-    for (const li of document.querySelectorAll("#learned-list [data-fact-id]")) {
-      const reason = LEARNED_CHECK.flags[li.dataset.factId];
-      if (!reason || li.querySelector(".learned-flag")) continue;
-      const note = document.createElement("p");
-      note.className = "muted learned-meta learned-flag";
-      note.textContent = `Check this: ${reason}`;
-      //: Keep it (L584): the flag goes and no later check raises it again.
-      const keep = document.createElement("button");
-      keep.type = "button";
-      keep.className = "ghost small";
-      keep.textContent = "Keep it";
-      keep.title = "This one stands: clear the flag and do not flag it again";
-      keep.addEventListener("click", async () => {
-        keep.disabled = true;
-        const body = JSON.stringify({ fact_id: Number(li.dataset.factId) });
-        const post = (path) => apiJson(path, { method: "POST", body });
-        const refresh = () => learnedCheckRefresh().then(renderLearnedList);
-        try {
-          await post("/learned/audit/keep");
-          offerUndo(
-            "Keep a flagged item",
-            "Kept. It will not be flagged again.",
-            async () => {
-              await post("/learned/audit/unkeep");
-              await refresh();
-            },
-            async () => {
-              await post("/learned/audit/keep");
-              await refresh();
-            }
-          );
-          await learnedCheckRefresh();
-          li.querySelector(".learned-flag")?.remove();
-        } catch {
-          keep.disabled = false;
-        }
-      });
-      note.append(" ", keep);
-      li.appendChild(note);
-    }
-  }
-
-  async function learnedCheckRefresh(summary = "") {
-    const last = await apiJson("/learned/audit/last").catch(() => null);
-    const flags = await apiJson("/learned/audit/flags").catch(() => null);
-    LEARNED_CHECK.flags = flags?.flags || {};
-    learnedCheckShow(last, summary);
-    learnedCheckMark();
-  }
-
-  async function learnedCheckRun() {
-    const button = $("learned-check");
-    button.disabled = true;
-    const refresh = () => {
-      renderLearnedList();
-      return learnedCheckRefresh();
-    };
-    try {
-      const done = await apiJson("/learned/audit/run", { method: "POST" });
-      const run = { run: done.run };
-      if (done.retired.length) {
-        pushRoutePairUndo(
-          `Check what it learned, ${nounCount(done.retired.length, "thing")} retired`,
-          ["/learned/audit/undo", "POST", run],
-          ["/learned/audit/redo", "POST", run],
-          refresh
-        );
-      }
-      await learnedCheckRefresh(learnedCheckSentence(done.summary));
-      renderLearnedList();
-    } catch (error) {
-      toast(error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  //: The box's Undo: put back what the last check retired, whoever ran it, and
-  //: leave a step on the stack that retires it again.
-  async function learnedCheckPutBack() {
-    const button = $("learned-check-undo");
-    const run = { run: button.dataset.run };
-    const count = Number(button.dataset.count) || 0;
-    const post = (path) => apiJson(path, { method: "POST", body: JSON.stringify(run) });
-    const refresh = () => {
-      renderLearnedList();
-      return learnedCheckRefresh();
-    };
-    try {
-      await post("/learned/audit/undo");
-    } catch (error) {
-      toast(error.message, true);
-      return;
-    }
-    pushUndo(
-      `Put back ${nounCount(count, "thing")} the check retired`,
-      async () => {
-        await post("/learned/audit/redo");
-        await refresh();
-      },
-      async () => {
-        await post("/learned/audit/undo");
-        await refresh();
-      }
-    );
-    toast(`Put back ${nounCount(count, "thing")}.`);
-    await refresh();
-  }
-
-  wire("learned-check").addEventListener("click", learnedCheckRun);
-  wire("learned-check-undo").addEventListener("click", learnedCheckPutBack);
-  //: The list is drawn on every filter, page and edit (`renderLearnedList`, a
-  //: boot file that cannot know this one): the draw is wrapped, so the marks
-  //: follow it, and the first draw reads what the last check did (a scheduled
-  //: one too). A wrapper and not a MutationObserver: nothing here may add a wake source.
-  const learnedListDrawn = renderLearnedList;
-  renderLearnedList = async function renderLearnedListMarked() {
-    const drawn = await learnedListDrawn();
-    if (LEARNED_CHECK.loaded) learnedCheckMark();
-    else {
-      LEARNED_CHECK.loaded = true;
-      await learnedCheckRefresh();
-    }
-    return drawn;
-  };
-
-  Object.assign(SC, { wireLearnedSection });
+  Object.assign(SC, { renderLearnedList, paintLearnAll, wireLearnedSection, renderLearnedFromYou });
   Object.assign(window, { renderLearned });
 })();

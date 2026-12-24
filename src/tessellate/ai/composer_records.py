@@ -93,16 +93,21 @@ _LIMIT = re.compile(rf"\b(?P<end>next|last|latest|newest|most recent|recent|firs
                     rf"|\b(?P<n2>{_NUM})\s+(?P<end2>most recent|newest|latest|recent|oldest|earliest|biggest|largest|longest|shortest|smallest)\b"
                     rf"|\blimit(?: to| it to)?\s+(?P<n3>{_NUM})\b|\b(?:show|list|give) me\s+(?P<n4>{_NUM})\b(?!\s+(?:of|in)\b)", re.I)
 _OFFSET = re.compile(rf"\b(?:skip(?:ping)?|after|ignoring|leave out|leaving out) the (?:first|top) (?P<n>{_NUM})\b|\boffset (?P<n2>{_NUM})\b", re.I)
-_HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most|maximum|max|top|heaviest|greatest)\b", re.I)
+#: "most" is the high end of a measure, never the "most" of "most recent" (the twelve most recent notes are the newest, not the longest).
+_HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most(?! recent)|maximum|max|top|heaviest|greatest)\b", re.I)
 _LOW = re.compile(r"\b(?:smallest|shortest|lowest|least|minimum|min|fewest|bottom|lightest)\b", re.I)
 _SUM = re.compile(r"\b(?:in total|total(?:led)?|sum(?! up)(?: of)?|altogether|combined)\b", re.I)  # "sum up" is a summary
 _AVG = re.compile(r"\b(?:average|mean|on average|typical)\b", re.I)
-_SORT = re.compile(r"\b(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?)\s+(?:them\s+)?(?:by|on)\s+(?P<c>[\w ]{2,30}?)(?:\s+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
+#: How a sort is said as a range ("from highest to lowest", "most to fewest"): the first end leads (L-chat-708).
+_RANGE = r"(?:from\s+)?(?:(?:the\s+)?(?:high|most|big|large|long)\w*\s+(?:\w+\s+)?to\s+(?:the\s+)?(?:low|least|fewest|small|short)\w*|(?:the\s+)?(?:low|least|fewest|small|short)\w*\s+(?:\w+\s+)?to\s+(?:the\s+)?(?:high|most|big|large|long)\w*)"
+_SORT = re.compile(r"\b(?:(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?|list)\s+(?:them\s+)?(?:(?:my|the|all|all my|all the)\s+)?(?:[a-z]+\s+)?(?:by|on|in))\s+(?:the\s+)?(?:number of\s+)?(?P<c>[\w ]{2,30}?)(?:[\s,]+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first|" + _RANGE + r"))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
+#: "my documents from most words to fewest": a sort said as a range with its measure inside and no verb (L-chat-1604).
+_FROM_RANGE = re.compile(r"\bfrom\s+(?:the\s+)?(?P<a>most|highest|biggest|largest|longest|fewest|least|lowest|smallest|shortest)\s+(?P<c>[a-z]+)\s+to\s+(?:the\s+)?(?:most|highest|biggest|largest|longest|fewest|least|lowest|smallest|shortest)\b", re.I)
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|for every|each|every|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
                    r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by|say|says|said)\b)", re.I)
-_CMP = re.compile(rf"\b(?P<op>more than|longer than|farther than|further than|bigger than|larger than|over|above|greater than|at least|less than|shorter than|smaller than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
+_CMP = re.compile(rf"\b(?P<op>more than|longer than|farther than|further than|bigger than|larger than|over|above|greater than|at least|less than|shorter than|smaller than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"
                     r"|\b(?:in|filed under) (?!(?:each|every|all|any|which|what|this|that|a|the)\b)(?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
@@ -155,6 +160,8 @@ class Source:
     when: str = "date"
     measure: str = ""
     text: tuple[str, ...] = ()
+    #: Where a question of this kind says its subject (group "s") before the verb: "which database did we choose".
+    leading: re.Pattern[str] | None = None
     flags: dict[str, re.Pattern[str]] = field(default_factory=dict)
     say: Callable[..., str | None] | None = None
     #: Optional: (query) -> True for the queries the kind's own readers answer, not the engine ("total spending" is
@@ -275,7 +282,7 @@ def read(question: str, today: date, *, kind: re.Pattern[str], words: dict[str, 
     only = "changes" if _CHANGES.search(rest) else "reversed" if _REVERSED.search(rest) else ""
     return Query(
         subject=subject(rest, kind), start=start, end=end, period=period, order=order, pick=_pick(rest, order),
-        count=bool(_COUNT.search(rest)), only=only, source="meeting" if _MEETING.search(rest) else "",
+        count=bool(_COUNT.search(_SORT.sub(" ", rest))), only=only, source="meeting" if _MEETING.search(rest) else "",
         shape="table" if table else "list", columns=columns(rest, words or {}) if table else (), listed=bool(_LIST.search(rest)),
     )
 
@@ -309,9 +316,16 @@ def _sort(text: str, src: Source) -> tuple[str, str]:
     if found:
         col = _named(found.group("c"), src.words())
         said = (found.group("d") or "").lower()
-        way = "desc" if said.startswith(("desc", "z to", "high", "big")) else "asc" if said else ""
+        #: A range leads with the end it starts at ("from highest to lowest" is descending).
+        way = "desc" if said.startswith(("desc", "z to", "high", "big")) or _HIGH.match(said.removeprefix("from ").removeprefix("the ")) else "asc" if said else ""
         if col:
-            return col, way or ("asc" if src.columns[col].type in ("text", "word") else "desc")
+            #: A sort with no direction reads a name or a date from the start (a-z, oldest first, as "list my notes by date" does
+            #: in `composer_lists`) and a count from the top; the widening of `_SORT` (L-chat-708) had sent "sort my notes by date" here, newest first.
+            return col, way or ("asc" if src.columns[col].type in ("text", "word", "date") else "desc")
+    if found := _FROM_RANGE.search(text):
+        col = _named(found.group("c"), src.words())
+        if col:
+            return col, "desc" if _HIGH.match(found.group("a")) else "asc"
     return "", ""
 
 
@@ -372,7 +386,7 @@ def _compares(text: str, src: Source) -> list[Where]:
     for found in _CMP.finditer(text):
         col = _named(found.group("c") or "", src.words()) if found.group("c") else src.measure
         col = col if col and src.columns[col].type == "number" else src.measure
-        said = found.group("v")
+        said = found.group("v").replace(",", "")
         value = float(said) if re.fullmatch(r"\d+(?:\.\d+)?", said) else number(said)
         if col and value is not None:
             out.append(Where(col, _OPS[found.group("op").lower()], value))
@@ -417,6 +431,12 @@ def _sorting(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, 
     return sort, direction
 
 
+def _leading(text: str, src: Source) -> str:
+    """The subject said before the verb, for a source that reads one there."""
+    found = src.leading.match(text) if src.leading else None
+    return found.group("s") if found else ""
+
+
 def _subject(said: str, wheres: list[Where], rest: str) -> str:
     """The subject, unless a like filter or a compare said it ("amounts over $200" is about nothing, L-chat-628)."""
     if wheres and (any(w.op in ("like", "starts", "ends") for w in wheres) or any(said in m.group(0) for m in _CMP.finditer(rest))):
@@ -440,7 +460,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     pick = one_by or ("" if (limit or sort) else base.pick)
     agg = _agg(rest)
     wheres = _wheres(rest, src)
-    subject_said = _subject(base.subject, wheres, rest)
+    subject_said = _subject(base.subject or _leading(text, src), wheres, rest)
     listed = base.listed or bool(re.search(rf"\b{src.noun[1]}\b", rest, re.I))
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),

@@ -58,7 +58,7 @@ def parse_names(reply: str, count: int) -> dict[int, str]:
         if not found:
             continue
         turn = int(found.group(1))
-        name = " ".join(_NAME.sub("", found.group(2)).split())[: transcript.MAX_SPEAKER]
+        name = " ".join(_NAME.sub("", found.group(2)).split()).strip(" .")[: transcript.MAX_SPEAKER]
         if 1 <= turn <= count and name and len(name.split()) <= 3:
             names.setdefault(turn, name)
     return names
@@ -70,6 +70,10 @@ def label(segments: list[dict], people: list[str], model_manager, ollama) -> lis
     Raises what the client raises; the caller keeps the segments as they
     were."""
     groups = transcript.turns(segments)
+    #: A quick conversation has no pause to cut at: each line is then asked about on its own.
+    by_line = len(groups) < 2 and len(segments) > 1
+    if by_line:
+        groups = [[index] for index in range(len(segments))]
     if len(groups) < 2:
         return segments
     reply = ollama.chat(
@@ -78,7 +82,8 @@ def label(segments: list[dict], people: list[str], model_manager, ollama) -> lis
         mode=presets.BACKGROUND_MODE,
     )
     names = parse_names(reply.get("content", ""), len(groups))
-    if len(names) * 2 < len(groups):
+    #: Line by line, one name for everything is a person talking alone: nothing to tell apart.
+    if len(names) * 2 < len(groups) or (by_line and len(set(names.values())) < 2):
         return segments
     out = [dict(seg) for seg in segments]
     for n, group in enumerate(groups, 1):

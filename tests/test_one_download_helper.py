@@ -41,5 +41,7 @@ def test_the_helper_is_the_browser_half_of_save_file():
 
 def test_the_markdown_export_is_the_shared_export():
     text = documents_text()
+    #: The row downloads in one click through the shared downloader; the print and export dialog's Markdown choice (L-documents-316) uses the same one.
     body = text[text.index("function exportDocumentMarkdown()") :][:200]
     assert 'downloadDocumentExport("export.md", "document.md")' in body
+    assert "downloadDocumentExport(`export.${setup.format}`" in documents_text()

@@ -1,11 +1,12 @@
 """Local OCR text extraction for uploaded images (ROADMAP.md item 30d).
 
-A whiteboard photo or a scanned page attached via `POST /media/upload`
-attaches today as an opaque file nothing reads, "what was on that
-whiteboard photo from March" is unanswerable by search. This reads the
-image once, in the background, and stores what it found on
-`MediaUpload.ocr_text`, so the Library's Image Gallery search (client-side,
-same as the rest of the Library's own search box) can find it.
+"What was on that whiteboard photo from March" is answerable by search because this reads an
+uploaded picture once, in the background, and stores what it found on `MediaUpload.ocr_text`.
+
+**Two engines, RapidOCR first** (the owner, 2026-12-22; L-general-3390). RapidOCR (`core/ocr_rapid.py`)
+comes with the Windows app and is one install elsewhere, with no other program. Tesseract stays for
+people who have it: chosen in Settings (`ENGINE_PREFERENCE`), named for one read, or used by itself
+where RapidOCR is missing or cannot read the saved language. The rest of this note is Tesseract's.
 
 `pytesseract`/Pillow (the thin Python wrapper this module imports) are
 listed as the "ocr" entry in `core/extras.py`'s installable-extras
@@ -39,7 +40,8 @@ import threading
 import time
 from pathlib import Path
 
-from tessellate.core import jobs, ocr_prep, parse_guard
+from tessellate.core import jobs, ocr_packs, ocr_prep, ocr_rapid, parse_guard
+from tessellate.core.picture_kinds import READABLE
 from tessellate.core.subproc import NO_WINDOW
 
 logger = logging.getLogger("tessellate.ocr")
@@ -48,7 +50,7 @@ logger = logging.getLogger("tessellate.ocr")
 #: excludes PDF (`MEDIA_SUFFIXES` in routes_files.py allows it too), which
 #: would need page rasterisation (a poppler/pdf2image dependency this
 #: feature doesn't pull in) before Tesseract could see anything at all.
-OCR_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
+OCR_SUFFIXES = READABLE
 
 #: Where the Windows installers put `tesseract.exe` when they do not put
 #: it on PATH. Each entry is (environment variable, the rest of the path).
@@ -280,15 +282,7 @@ def tesseract_version() -> str:
 
 def saved_language() -> str:
     """The language the person chose, or "" for Tesseract's own default."""
-    deps = importlib.import_module("tessellate.core.deps")
-    config = deps.peek_config()  # never starts the app (and its data folder) to ask
-    if config is None:
-        return ""
-    try:
-        value = str(config.get_preference(LANGUAGE_PREFERENCE, "") or "")
-    except Exception:  # noqa: BLE001  # settings not readable: the default
-        logger.debug("saved_language: settings not readable: the default", exc_info=True)
-        return ""
+    value = _preference(LANGUAGE_PREFERENCE)
     return value if _LANGUAGE_PATTERN.match(value) else ""
 
 
@@ -326,13 +320,6 @@ def effective_language() -> str:
     return code if have and all(part in have for part in code.split("+")) else ""
 
 
-def _language_kwargs() -> dict:
-    """`{"lang": code}` only when a language is chosen, so the default call is
-    exactly the call it always was."""
-    code = effective_language()
-    return {"lang": code} if code else {}
-
-
 def packages_available() -> bool:
     """Whether `pytesseract` and Pillow can be imported (a look, not an import)."""
     try:
@@ -344,66 +331,83 @@ def packages_available() -> bool:
         return False
 
 
-#: **RapidOCR, the second local reader** (WORLD_CLASS_PLAN row 31 item 97, the
-#: owner asking for an OCR alternative to pytesseract). PaddleOCR's models on
-#: onnxruntime: pip-installable whole, no system program, better than
-#: Tesseract on photographs and mixed layouts, Apache-2.0. **An optional extra,
-#: never a dependency**: `core/extras.py`'s "rapidocr" row installs it on the
-#: person's own press, like faster-whisper, and nothing here imports it at
-#: module level. Two package names have shipped the same `RapidOCR` class:
-#: `rapidocr_onnxruntime` (1.x, the one the extra installs) and `rapidocr`
-#: (2.x and later); either is read.
-RAPIDOCR_MODULES = ("rapidocr_onnxruntime", "rapidocr")
-
 #: The readers' names as a person reads them. `"tesseract"` stays the *id* of
-#: the local reader in stored readings, page reads and the API (`source`,
-#: the reader picker's value), whichever engine did the reading: rows written
-#: before RapidOCR existed say it, and renaming a stored id to say which
-#: program ran would split one reader in two everywhere it is read back.
+#: the local reader in stored readings, page reads and the API (`source`),
+#: whichever engine did the reading: rows written before RapidOCR existed say
+#: it, and renaming a stored id to say which program ran would split one reader
+#: in two everywhere it is read back.
 ENGINE_NAMES = {"tesseract": "Tesseract", "rapidocr": "RapidOCR"}
-
-
-def rapidocr_available() -> bool:
-    """Whether a RapidOCR package can be imported (a look, not an import)."""
-    for name in RAPIDOCR_MODULES:
-        try:
-            if importlib.util.find_spec(name) is not None:
-                return True
-        except (ImportError, ValueError):
-            continue
-    return False
-
 
 #: The local engines a reader may name outright (INBOX 717, the owner: "does
 #: the ocr worspace give rapidocr as an alternative??"). `""` is the automatic
 #: pick below, and stays what every caller that names nothing gets.
 LOCAL_ENGINES = ("tesseract", "rapidocr")
 
+#: The engine the person picked for every read that names none: "" (automatic)
+#: or "tesseract", which stays a choice for people who have it.
+ENGINE_PREFERENCE = "ocr_engine"
+
+
+def rapidocr_available() -> bool:
+    """Whether RapidOCR can read here (`core/ocr_rapid.py`)."""
+    return ocr_rapid.available()
+
+
+def _tesseract_ready() -> bool:
+    return tesseract_available() and packages_available()
+
+
+def _preference(name: str) -> str:
+    deps = importlib.import_module("tessellate.core.deps")
+    config = deps.peek_config()  # never starts the app (and its data folder) to ask
+    try:
+        return "" if config is None else str(config.get_preference(name, "") or "")
+    except Exception:  # noqa: BLE001  # settings not readable: the default
+        logger.debug("%s: settings not readable: the default", name, exc_info=True)
+        return ""
+
+
+def _prefers_tesseract() -> bool:
+    """Whether a read that names no engine is Tesseract's when it is ready: the
+    person picked it, or the language they saved for it is one RapidOCR cannot
+    read with the packs that are here."""
+    if _preference(ENGINE_PREFERENCE) == "tesseract":
+        return True
+    language = saved_language()
+    return bool(language) and not ocr_packs.reads(language, {pack.key for pack in ocr_rapid.packs_here()})
+
+
+def set_engine(name: str) -> str:
+    """Remember the engine for reads that name none. "" goes back to automatic."""
+    if name not in ("", "tesseract"):
+        raise ValueError("Pick RapidOCR or Tesseract.")
+    importlib.import_module("tessellate.core.deps").get_config().set_preference(ENGINE_PREFERENCE, name)
+    return name
+
 
 def engine(choice: str = "") -> str:
-    """Which local reader reads: `"tesseract"` when both of its halves are
-    here (the default whenever it is present, as it always was),
-    `"rapidocr"` when Tesseract is not ready and RapidOCR is installed, and
-    `""` when neither can read.
+    """Which local reader reads: `"rapidocr"` when it is here, which needs
+    nothing else installed (the owner, 2026-12-22), `"tesseract"` when it is not
+    or the person prefers Tesseract, and `""` when neither can read.
 
-    `choice="rapidocr"` is the workspace's explicit pick: RapidOCR reads even
-    when Tesseract is ready, and `""` comes back when it is not installed (the
-    caller says so; nothing is substituted for an engine somebody named)."""
+    A `choice` is the workspace's explicit pick. `"rapidocr"` is `""` when it is
+    not installed (the caller says so; nothing is substituted for an engine
+    somebody named). `"tesseract"` falls back to the automatic pick, because it
+    is also the local reader's stored id."""
     if choice == "rapidocr":
         return "rapidocr" if rapidocr_available() else ""
-    if tesseract_available() and packages_available():
-        return "tesseract"
-    if rapidocr_available():
+    rapid = rapidocr_available()
+    if rapid and choice != "tesseract" and not _prefers_tesseract():
         return "rapidocr"
-    return ""
+    if _tesseract_ready():
+        return "tesseract"
+    return "rapidocr" if rapid else ""
 
 
 def engine_name(choice: str = "") -> str:
-    """The reading engine's name for a sentence, "Tesseract" when none is
+    """The reading engine's name for a sentence, "RapidOCR" when none is
     installed (it is the one an install suggestion names first)."""
-    if choice == "rapidocr":
-        return "RapidOCR"
-    return ENGINE_NAMES.get(engine(), "Tesseract")
+    return ENGINE_NAMES.get(engine(choice), "RapidOCR")
 
 
 def local_available() -> bool:
@@ -412,207 +416,13 @@ def local_available() -> bool:
     return bool(engine())
 
 
-@functools.lru_cache(maxsize=1)
-def _rapidocr_reader():
-    """One RapidOCR instance per process: building it loads three ONNX models
-    (about a second), which a reader built per page would pay every time.
-    `lru_cache` rather than a module global, the same shape as
-    `_log_binary_missing` (CodeQL's unused-global note)."""
-    for name in RAPIDOCR_MODULES:
-        try:
-            module = importlib.import_module(name)
-        except ImportError:
-            continue
-        return module.RapidOCR()
-    raise ImportError("no RapidOCR package is installed")
-
-
-def _rapidocr_lines(image_path: Path) -> list[tuple[list, str, float]] | None:
-    """`(box, text, score)` per line RapidOCR found, in its reading order, or
-    None when it cannot run. A box is four `[x, y]` corners; a score 0 to 1.
-
-    The 1.x call returns `(result, elapse)` with `result` a list of
-    `[box, text, score]` or None for a page with no text; 2.x returns an
-    object with `boxes`, `txts` and `scores`. Both are read."""
-    try:
-        reader = _rapidocr_reader()
-    except Exception:
-        logger.warning("RapidOCR failed for %s", image_path.name, exc_info=True)
-        return None
-    prepared = _rapidocr_prepared(image_path)
-    if prepared is not None:
-        array, scale = prepared
-        try:
-            lines = _rapidocr_read(reader(array))
-        except Exception:  # noqa: BLE001  # the plain read below is the old behaviour
-            logger.info("RapidOCR prepared read failed for %s", image_path.name, exc_info=True)
-            lines = []
-        if lines:
-            return [([[x / scale, y / scale] for x, y in box], text, score) for box, text, score in lines]
-    try:
-        return _rapidocr_read(reader(str(image_path)))
-    except Exception:
-        logger.warning("RapidOCR failed for %s", image_path.name, exc_info=True)
-        return None
-
-
-def _rapidocr_prepared(image_path: Path):
-    """`(grey array, scale)` for RapidOCR (L703: a dark ground inverted, small
-    text enlarged, as Tesseract's read gets), or None to read the file as it
-    is: the picture needs neither, or Pillow or numpy is missing or fails.
-    A preparation fault costs the improvement, never the read."""
-    try:
-        import numpy  # noqa: PLC0415  # RapidOCR's own dependency, imported where it is used
-        from PIL import Image  # noqa: PLC0415
-
-        with Image.open(image_path) as img:
-            prepared = ocr_prep.prepare_for_detector(img)
-        if prepared is None:
-            return None
-        return numpy.asarray(prepared.image), prepared.scale
-    except Exception:  # noqa: BLE001
-        logger.info("RapidOCR preparation skipped for %s", image_path.name, exc_info=True)
-        return None
-
-
-def _rapidocr_read(out) -> list[tuple[list, str, float]]:
-    """One RapidOCR call's result as `(box, text, score)` lines."""
-    if isinstance(out, tuple):
-        out = out[0]
-    if out is None:
-        return []
-    if hasattr(out, "txts"):
-        boxes = list(getattr(out, "boxes", None) if getattr(out, "boxes", None) is not None else [])
-        texts = list(out.txts or [])
-        scores = list(getattr(out, "scores", None) or [1.0] * len(texts))
-        rows = zip(boxes, texts, scores)
-    else:
-        rows = ((row[0], row[1], row[2]) for row in out if len(row) >= 3)
-    lines = []
-    for box, text, score in rows:
-        text = str(text).strip()
-        if not text:
-            continue
-        try:
-            corners = [[float(x), float(y)] for x, y in box]
-        except (TypeError, ValueError):
-            continue
-        lines.append((corners, text, float(score)))
-    return lines
-
-
-def _rapidocr_text(image_path: Path) -> str:
-    lines = _rapidocr_lines(image_path)
-    return "\n".join(text for _, text, _ in lines or []).strip()
-
-
-def _image_size(image_path: Path, lines: list[tuple[list, str, float]]) -> tuple[float, float]:
-    """The page's pixel size, from Pillow (RapidOCR's own dependency), or
-    failing that the furthest corner any line reached."""
-    try:
-        from PIL import Image
-
-        with Image.open(image_path) as img:
-            return float(img.size[0]), float(img.size[1])
-    except Exception:  # noqa: BLE001  # Pillow missing or the file unreadable: the boxes still say something
-        # A PNG says its size in its first 24 bytes, so a RapidOCR install
-        # without Pillow still gets the true page size for the commonest
-        # screenshot format; anything else falls back to the boxes.
-        try:
-            head = image_path.read_bytes()[:24]
-            if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
-                return float(int.from_bytes(head[16:20], "big")), float(int.from_bytes(head[20:24], "big"))
-        except OSError:
-            pass  # unreadable here too: the boxes below are what is left
-        xs = [x for corners, _, _ in lines for x, _ in corners] or [0.0]
-        ys = [y for corners, _, _ in lines for _, y in corners] or [0.0]
-        return max(xs), max(ys)
-
-
-def _line_boxes(lines) -> list[dict]:  # noqa: ANN001
-    boxes = []
-    for corners, text, score in lines:
-        xs = [x for x, _ in corners]
-        ys = [y for _, y in corners]
-        boxes.append({"x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys), "text": text, "score": score})
-    return boxes
-
-
-def _join_line_blocks(boxes: list[dict], width, height) -> list[dict]:  # noqa: ANN001
-    blocks: list[dict] = []
-    for b in boxes:
-        last = blocks[-1] if blocks else None
-        line_h = b["y1"] - b["y0"]
-        joins = (
-            last is not None
-            and 0 <= b["y0"] - last["y1"] <= max(line_h, last["line_h"]) * 0.6
-            and b["x0"] < last["x1"]
-            and b["x1"] > last["x0"]
-        )
-        if joins:
-            last["lines"].append(b["text"])
-            last["words"] += _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height)
-            last["scores"].append(b["score"])
-            last["heights"].append(line_h)
-            last["x0"], last["y0"] = min(last["x0"], b["x0"]), min(last["y0"], b["y0"])
-            last["x1"], last["y1"] = max(last["x1"], b["x1"]), max(last["y1"], b["y1"])
-            last["line_h"] = line_h
-        else:
-            blocks.append({
-                **b, "lines": [b["text"]], "scores": [b["score"]], "heights": [line_h], "line_h": line_h,
-                "words": _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height),
-            })
-    return blocks
-
-
-def _block_regions(blocks: list[dict], median_height, width, height) -> list[dict]:  # noqa: ANN001
-    regions = []
-    for block in blocks:
-        block_heights = sorted(block["heights"])
-        block_median = block_heights[len(block_heights) // 2]
-        kind = "heading" if median_height and block_median >= median_height * REGION_HEADING_RATIO else "text"
-        regions.append(
-            {
-                "index": len(regions),
-                "kind": kind,
-                "text": "\n".join(block["lines"]),
-                "confidence": round(100 * sum(block["scores"]) / len(block["scores"]), 1),
-                "box": {
-                    "x": round(block["x0"] / width, 5),
-                    "y": round(block["y0"] / height, 5),
-                    "w": round((block["x1"] - block["x0"]) / width, 5),
-                    "h": round((block["y1"] - block["y0"]) / height, 5),
-                },
-                "words": block["words"],
-            }
-        )
-    return regions
-
-
-def _rapidocr_regions(image_path: Path) -> dict | None:
-    """`extract_regions`' shape from RapidOCR's lines. RapidOCR finds lines,
-    not blocks, so lines are joined into a block while each starts within
-    about half a line's height of the last one's foot and overlaps it
-    sideways: a paragraph comes back as one region, a new column or a gap as
-    another, which is what Tesseract's block numbering gives."""
-    lines = _rapidocr_lines(image_path)
-    if lines is None:
-        return None
-    width, height = _image_size(image_path, lines)
-    if not width or not height:
-        return None
-    boxes = _line_boxes(lines)
-    heights = sorted(b["y1"] - b["y0"] for b in boxes)
-    median_height = heights[len(heights) // 2] if heights else 0.0
-    blocks = _join_line_blocks(boxes, width, height)
-    regions = _block_regions(blocks, median_height, width, height)
-    return {
-        "width": int(width),
-        "height": int(height),
-        "regions": regions,
-        "source": "tesseract",
-        "engine": "rapidocr",
-    }
+def _language_note(saved: str, chosen: str, binary: bool, reader: str) -> str:
+    """What the saved language is doing that the lists beside it do not show."""
+    if saved and not chosen and binary:
+        return f"The saved language ({saved}) is no longer installed, so the default is used."
+    if reader == "tesseract" and _preference(ENGINE_PREFERENCE) != "tesseract" and rapidocr_available():
+        return f"Tesseract reads, because RapidOCR cannot read the language saved for it ({LANGUAGE_NAMES.get(saved, saved)})."
+    return ""
 
 
 def engine_status() -> dict:
@@ -620,29 +430,22 @@ def engine_status() -> dict:
 
     `binary` and `package` are Tesseract's two halves, reported separately
     because they are fixed by different things (`attempt_binary_install` for
-    one, pip for the other) and "not installed" names neither. `engine` is
-    the one that reads (`engine()`), `rapidocr` whether RapidOCR is
-    installed; Tesseract's languages apply to Tesseract only. `fix` is the
-    one action that mends it, which the workspace and Settings both offer.
+    one, pip for the other) and "not installed" names neither; `tesseract` is
+    both. `engine` is the one that reads (`engine()`), `prefer` the person's own
+    pick, `rapidocr` whether RapidOCR is here; Tesseract's languages apply to
+    Tesseract only. `fix` is the one action that mends it, which the workspace
+    and Settings both offer.
     """
     binary = tesseract_available()
     package = packages_available()
     reader = engine()
     ready = bool(reader)
-    if ready:
-        reason = ""
-    elif not binary and not package:
-        reason = "Tesseract isn't installed."
-    elif not binary:
-        reason = "The Tesseract program isn't installed, though the part that connects it to Tessellate is."
-    else:
-        reason = "The part that connects Tesseract to Tessellate isn't installed."
+    reason, _step, fix = ocr_rapid.missing()
+    if binary != package:
+        reason += " The Tesseract program isn't here either." if package else " The part that connects Tesseract to Tessellate isn't here either."
     languages = installed_languages() if binary else []
     saved = saved_language()
     chosen = effective_language()
-    note = ""
-    if saved and not chosen and binary:
-        note = f"The saved language ({saved}) is no longer installed, so the default is used."
     return {
         "ready": ready,
         "binary": binary,
@@ -652,12 +455,16 @@ def engine_status() -> dict:
             {"code": code, "name": LANGUAGE_NAMES.get(code, code)} for code in languages
         ],
         "language": chosen,
-        "language_note": note,
-        "reason": reason,
-        "fix": "" if ready else "install",
+        "language_note": _language_note(saved, chosen, binary, reader),
+        "reason": "" if ready else reason,
+        "fix": "" if ready else fix,
         "engine": reader,
         "engine_name": ENGINE_NAMES.get(reader, ""),
         "rapidocr": rapidocr_available(),
+        #: What it reads here, in words: the languages it has by itself, then each one added.
+        "rapidocr_reads": ", ".join((*ocr_packs.READS_BY_ITSELF, *(pack.name for pack in ocr_rapid.packs_here()))),
+        "tesseract": binary and package,
+        "prefer": _preference(ENGINE_PREFERENCE),
         #: The download each install costs, from the one list that installs
         #: them (`core/extras.py`), so the workspace's offer says it without
         #: a second copy of the number (WORLD_CLASS_PLAN 28.4 row 5).
@@ -685,14 +492,12 @@ def unavailable_reason(choice: str = "") -> str:
     if choice == "rapidocr":
         if rapidocr_available():
             return ""
-        return "RapidOCR isn't installed. Install it in Settings, Packages, or pick another reader."
+        reason, step, _fix = ocr_rapid.missing()
+        return f"{reason} {step}, or pick another reader."
     status = engine_status()
     if status["ready"]:
         return ""
-    return (
-        f"{status['reason']} Install it in Settings, Packages (Search inside images), "
-        "or RapidOCR beside it, or read this with the AI vision model instead."
-    )
+    return f"{status['reason']} {ocr_rapid.missing()[1].replace(' it ', ' RapidOCR ')}, or read this with the AI vision model instead."
 
 
 def _one_thread_for_tesseract() -> None:
@@ -717,9 +522,8 @@ def _log_binary_missing() -> None:
     flag at all (CodeQL flagged the plain-bool version of this as an
     unused-global-variable note: `py/unused-global-variable`)."""
     logger.info(
-        "the 'tesseract' binary isn't on PATH: uploaded images won't "
-        "get searchable OCR text until Tesseract OCR is installed "
-        "separately (see INSTALL.md); this is not an error"
+        "the 'tesseract' program isn't on PATH, so Tesseract can't read pictures; "
+        "RapidOCR (Settings, Packages) reads them without it. This is not an error"
     )
 
 
@@ -739,34 +543,88 @@ def _log_package_missing() -> None:
 OCR_TIMEOUT_SECONDS = 180
 
 
-@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=str)
-def extract_text(image_path: Path, choice: str = "") -> str:
-    """Best-effort OCR text for one image file. Never raises: a missing
-    binary, a corrupt image, or an unsupported format all just mean no text
-    was found, exactly as if the image genuinely had none. RapidOCR reads
-    when Tesseract is not ready and it is installed (`engine()`), or when it
-    was chosen (`choice`)."""
+def _settle(choice: str) -> tuple[str, str]:
+    """`(engine, Tesseract language)` for one read, "" when nothing can.
+
+    Settled here, in the app's own process, and handed to the reader: the child
+    that parses the picture (`parse_guard`) has no settings, so a language saved
+    in Settings was asked for there and never found."""
     picked = engine(choice)
-    if picked == "rapidocr":
-        return _rapidocr_text(image_path)
-    if choice == "rapidocr":
-        return ""
-    if not tesseract_available():
+    if not picked and choice != "rapidocr":
+        if tesseract_available():
+            picked = "tesseract"  # its Python half is missing: the read says so in the log
+        else:
+            _log_binary_missing()
+    return picked, effective_language() if picked == "tesseract" else ""
+
+
+def _tesseract_modules():  # noqa: ANN202
+    """`(pytesseract, PIL.Image)`, or None. The program can be on PATH while the
+    Python packages aren't installed: a different gap than the missing program,
+    worth its own message."""
+    if not tesseract_available():  # also puts a Windows install on this process's PATH
         _log_binary_missing()
-        return ""
+        return None
     try:
         import pytesseract
         from PIL import Image
     except ImportError:
-        # The tesseract *binary* is on PATH (checked above) but the
-        # `pytesseract`/`Pillow` Python packages aren't installed: a
-        # different gap than the binary-missing one, worth its own message.
         _log_package_missing()
-        return ""
+        return None
     _one_thread_for_tesseract()
+    return pytesseract, Image
+
+
+def forget_load_failure() -> None:
+    ocr_rapid.forget_load_failure()
+
+
+def _read(read_with, image_path: Path, choice: str, *extra):  # noqa: ANN001, ANN202
+    """One read by the settled engine, None when it failed. A RapidOCR that cannot load is
+    remembered (`available`), and an installed Tesseract reads instead unless RapidOCR was named."""
+    picked, language = _settle(choice)
+    if not picked:
+        return None
     try:
-        with Image.open(image_path) as img:
-            return _read_with_fallbacks(pytesseract, img, _PAGE_MODES)
+        return read_with(image_path, picked, language, *extra)
+    except ocr_rapid.LoadFailed:
+        ocr_rapid.load_failed()
+        if choice == "rapidocr" or not _tesseract_ready():
+            return None
+        return read_with(image_path, "tesseract", effective_language(), *extra)
+
+
+def extract_text(image_path: Path, choice: str = "") -> str | None:
+    """OCR text for one image file, "" when there is none in it and **None when
+    it could not be read** (no engine, a corrupt image, a reader that failed):
+    a caller stores the first and never the second. Never raises. `choice`
+    names an engine (`engine()`)."""
+    return _read(_read_text, image_path, choice, _PAGE_MODES)
+
+
+def failed_read_reason(choice: str = "") -> str:
+    """What to tell a person whose read returned None."""
+    return unavailable_reason(choice) or f"{engine_name(choice)} couldn't read that picture. Try again, or pick another reader."
+
+
+def extract_region_text(image_path: Path, choice: str = "") -> str | None:
+    """`extract_text` for a drawn region: a crop is one block, so Tesseract is
+    asked for a single uniform block first and for sparse text second. Another
+    engine reads exactly as `extract_text` does."""
+    return _read(_read_text, image_path, choice, _REGION_MODES)
+
+
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
+def _read_text(image_path: Path, picked: str, language: str, modes: tuple[int | None, ...]) -> str | None:
+    if picked == "rapidocr":
+        return ocr_rapid.text(image_path)
+    modules = _tesseract_modules()
+    if modules is None:
+        return None
+    pytesseract, image = modules
+    try:
+        with image.open(image_path) as img:
+            return _read_with_fallbacks(pytesseract, img, modes, language)
     except Exception:
         # A single unreadable image (corrupt file, an animated GIF Tesseract
         # chokes on, a format Pillow can't decode) must never take down the
@@ -774,7 +632,7 @@ def extract_text(image_path: Path, choice: str = "") -> str:
         # missing: logged with the traceback so a real recurring failure is
         # still diagnosable, just not surfaced to the person who uploaded it.
         logger.warning("OCR failed for %s", image_path.name, exc_info=True)
-        return ""
+        return None
 
 
 #: Page-segmentation modes tried in order. `None` is Tesseract's own default
@@ -797,48 +655,27 @@ def _prepared(img) -> ocr_prep.Prepared:
         return ocr_prep.Prepared(img, 1.0)
 
 
-def _read_string(pytesseract, img, mode: int | None) -> str:
-    """One `image_to_string`; the default mode is the call it always was."""
-    kwargs = _language_kwargs()
+def _read_string(pytesseract, img, mode: int | None, language: str = "") -> str:
+    """One `image_to_string`. The language goes only when one is chosen, so the
+    default is the call it always was."""
+    kwargs = {"lang": language} if language else {}
     if mode is not None:
         kwargs["config"] = f"--psm {mode}"
     return str(pytesseract.image_to_string(img, **kwargs) or "").strip()
 
 
-def _read_with_fallbacks(pytesseract, img, modes: tuple[int | None, ...]) -> str:
+def _read_with_fallbacks(pytesseract, img, modes: tuple[int | None, ...], language: str = "") -> str:
     """The text of `img` from the first mode that finds any, read from the
     prepared picture (`ocr_prep`), and from the picture as it came as the last
     resort, so preparing can only add reads, never remove one that worked."""
     prepared = _prepared(img)
     for mode in modes:
-        text = _read_string(pytesseract, prepared.image, mode)
+        text = _read_string(pytesseract, prepared.image, mode, language)
         if text:
             return text
     if prepared.image is not img:
-        return _read_string(pytesseract, img, modes[0])
+        return _read_string(pytesseract, img, modes[0], language)
     return ""
-
-
-@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=str)
-def extract_region_text(image_path: Path, choice: str = "") -> str:
-    """`extract_text` for a drawn region: a crop is one block, so Tesseract is
-    asked for a single uniform block first and for sparse text second. Another
-    engine reads exactly as `extract_text` does."""
-    if engine(choice) != "tesseract" or choice == "rapidocr" or not tesseract_available():
-        return extract_text(image_path, choice) if choice else extract_text(image_path)
-    try:
-        import pytesseract
-        from PIL import Image
-    except ImportError:
-        _log_package_missing()
-        return ""
-    _one_thread_for_tesseract()
-    try:
-        with Image.open(image_path) as img:
-            return _read_with_fallbacks(pytesseract, img, _REGION_MODES)
-    except Exception:
-        logger.warning("OCR failed for region %s", image_path.name, exc_info=True)
-        return ""
 
 
 #: A word Tesseract is less than this sure of is dropped from a region's
@@ -848,26 +685,16 @@ def extract_region_text(image_path: Path, choice: str = "") -> str:
 #: it invents at the edges of a photograph.
 REGION_MIN_CONFIDENCE = 30
 
-#: A word taller than this multiple of the page's median word height is read
-#: as a heading rather than body text. Purely a *presentation* hint for the
-#: region list: nothing downstream depends on it being right, which is why a
-#: ratio is honest here and a "table"/"formula" classifier would not be:
-#: Tesseract reports boxes and confidences, not semantic structure, and
-#: labelling a region "table" from box geometry alone would be a guess
-#: presented as a fact.
-REGION_HEADING_RATIO = 1.45
 
-
-def _region_data(pytesseract, img) -> tuple[dict, float]:
+def _region_data(pytesseract, img, language: str = "") -> tuple[dict, float]:
     """Tesseract's word table for `img`, read from the prepared picture, and the
     scale between that picture and `img` (its boxes are in the larger one). A
     table with no words is read again as sparse text."""
     prepared = _prepared(img)
+    said = {"lang": language} if language else {}
 
     def table(**extra) -> dict:
-        return pytesseract.image_to_data(
-            prepared.image, output_type=pytesseract.Output.DICT, **_language_kwargs(), **extra
-        )
+        return pytesseract.image_to_data(prepared.image, output_type=pytesseract.Output.DICT, **said, **extra)
 
     data = table()
     if prepared.image is not img and not any(str(w).strip() for w in data.get("text", [])):
@@ -875,7 +702,6 @@ def _region_data(pytesseract, img) -> tuple[dict, float]:
     return data, (prepared.scale if prepared.scale > 0 else 1.0)
 
 
-@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
 def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     """Text laid out as Tesseract found it: one entry per block, with the
     box it occupies on the page.
@@ -893,27 +719,23 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     thing that draws them is an `<img>` scaled to whatever width the panel
     happens to be; sending pixels would make every overlay wrong at every
     size but one. RapidOCR's lines are grouped into the same blocks when it
-    is the engine (`_rapidocr_regions`).
+    is the engine (`ocr_rapid.regions`).
     """
-    picked = engine(choice)
+    return _read(_read_regions, image_path, choice)
+
+
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
+def _read_regions(image_path: Path, picked: str, language: str) -> dict | None:
     if picked == "rapidocr":
-        return _rapidocr_regions(image_path)
-    if choice == "rapidocr":
+        return ocr_rapid.regions(image_path)
+    modules = _tesseract_modules()
+    if modules is None:
         return None
-    if not tesseract_available():
-        _log_binary_missing()
-        return None
+    pytesseract, image = modules
     try:
-        import pytesseract
-        from PIL import Image
-    except ImportError:
-        _log_package_missing()
-        return None
-    _one_thread_for_tesseract()
-    try:
-        with Image.open(image_path) as img:
+        with image.open(image_path) as img:
             width, height = img.size
-            data, scale = _region_data(pytesseract, img)
+            data, scale = _region_data(pytesseract, img, language)
     except Exception:
         logger.warning("OCR regions failed for %s", image_path.name, exc_info=True)
         return None
@@ -947,19 +769,22 @@ def _group_blocks(data: dict, scale: float, width: float, height: float) -> tupl
         left, top = float(data["left"][i]) / scale, float(data["top"][i]) / scale
         word_w, word_h = float(data["width"][i]) / scale, float(data["height"][i]) / scale
         heights.append(word_h)
+        #: Tesseract counts lines from one again in each paragraph, so a list
+        #: of one-line paragraphs was line 1 throughout and ran together.
+        line = (int(data["par_num"][i]) if "par_num" in data else 0, int(data["line_num"][i]))
         block = blocks.setdefault(
             key,
             {"words": [], "confidences": [], "x0": left, "y0": top, "x1": left, "y1": top,
-             "line": int(data["line_num"][i]), "heights": [], "boxes": []},
+             "line": line, "heights": [], "boxes": []},
         )
         #: A newline where Tesseract says the line changed, so a paragraph
         #: comes back as a paragraph. Joining every word with a space turned
         #: an address block into one run-on line.
-        if int(data["line_num"][i]) != block["line"]:
+        if line != block["line"]:
             block["words"].append("\n")
-            block["line"] = int(data["line_num"][i])
+            block["line"] = line
         block["words"].append(word)
-        block["boxes"].append(_word_box(word, left, top, word_w, word_h, width, height))
+        block["boxes"].append(ocr_rapid.word_box(word, left, top, word_w, word_h, width, height, confidence))
         block["confidences"].append(confidence)
         block["heights"].append(word_h)
         block["x0"] = min(block["x0"], left)
@@ -982,7 +807,7 @@ def _regions_from_blocks(blocks: dict, heights: list[float], width: float, heigh
         block_median = sorted(block_heights)[len(block_heights) // 2] if block_heights else 0.0
         kind = (
             "heading"
-            if median_height and block_median >= median_height * REGION_HEADING_RATIO
+            if median_height and block_median >= median_height * ocr_rapid.REGION_HEADING_RATIO
             else "text"
         )
         regions.append(
@@ -1002,35 +827,6 @@ def _regions_from_blocks(blocks: dict, heights: list[float], width: float, heigh
             }
         )
     return regions
-
-
-def _word_box(text: str, left: float, top: float, w: float, h: float, width: float, height: float) -> dict:
-    """One word where it sits, normalised like a region's box: what the
-    workspace's Live Text layer positions over the page (WORLD_CLASS_PLAN 28.4
-    row 7), so a drag across the picture selects the words themselves."""
-    return {
-        "text": text,
-        "x": round(left / width, 5),
-        "y": round(top / height, 5),
-        "w": round(w / width, 5),
-        "h": round(h / height, 5),
-    }
-
-
-def _line_words(text: str, x0: float, y0: float, x1: float, y1: float, width: float, height: float) -> list[dict]:
-    """RapidOCR boxes lines, not words: each word gets the slice of its line
-    its characters take, which is close for the proportional text of a page
-    and keeps a selection in reading order."""
-    words = str(text or "").split()
-    chars = sum(len(word) for word in words) + max(0, len(words) - 1)
-    if not words or not chars:
-        return []
-    out, at = [], x0
-    per = (x1 - x0) / chars
-    for word in words:
-        out.append(_word_box(word, at, y0, per * len(word), y1 - y0, width, height))
-        at += per * (len(word) + 1)
-    return out
 
 
 #: A line this many characters or fewer, with no closing punctuation, is a
@@ -1155,7 +951,7 @@ def _hand_set_count(upload_id: int) -> int:
 
 def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = None) -> None:
     """Runs OCR synchronously and writes the result onto the `MediaUpload`
-    row if any text was found. Split out from `extract_in_background` below
+    row, "" for a picture with no words and nothing for a failed read. Split out from `extract_in_background` below
     so tests can call this directly without waiting on a real thread.
 
     **Once per picture, by one engine** (owner: "the vision captioning and
@@ -1168,10 +964,12 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     """
     deps = importlib.import_module("tessellate.core.deps")
     from tessellate.core.database import MediaUpload
+    from tessellate.core.sealed_writes import seal_values
 
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
-        if upload is None or upload.ocr_text:
+        #: `""` is a read that found nothing (L-general-2054); only NULL is a read never made.
+        if upload is None or upload.ocr_text is not None:
             return
     try:
         if deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
@@ -1179,9 +977,11 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
         logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
     text = extract_text(image_path)
-    if not text:
+    #: A picture read and found wordless is stored as "" (L-general-2054): only NULL means unread,
+    #: so a restart does not read it again. A failed read (None) stores nothing, so it is retried.
+    if text is None:
         return
-    jobs.check_stop()  # Stop pressed while Tesseract read: the text is not stored
+    jobs.check_stop()  # Stop pressed while it was read: the text is not stored
     # Imported here, not at module level: this file has to stay importable
     # (for `tesseract_available()`/`extract_text()` alone) without pulling
     # in the whole app's dependency graph just to check whether a binary
@@ -1205,12 +1005,17 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     with deps.get_db().session() as session:
         if queued_at is not None and _hand_set_count(upload_id) != queued_at:
             return  # typed or cleared by hand while this pass ran: that stands too
+        upload = session.get(MediaUpload, upload_id)
+        if upload is None:
+            return
         session.execute(
             update(MediaUpload)
             .where(MediaUpload.id == upload_id)
             .where(or_(MediaUpload.ocr_text.is_(None), MediaUpload.ocr_text == ""))
-            .values(ocr_text=text)
+            .values(seal_values(session, upload, {"ocr_text": text}))
         )
+        # The index hears of ORM writes only: without this the picture's words were in no search.
+        importlib.import_module("tessellate.search.index").touch(session, "media", upload_id)
         session.commit()
 
 

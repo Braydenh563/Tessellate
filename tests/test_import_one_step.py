@@ -74,3 +74,13 @@ def test_no_native_file_input_is_drawn():
             continue
         hidden = re.search(r'class="[^"]*\b(hidden|visually-hidden)\b', tag) or re.search(r"\shidden[\s>]", tag)
         assert hidden, f"a visible file input: {' '.join(tag.split())[:120]}"
+
+
+def test_a_text_file_imports_without_the_add_on(client, monkeypatch):
+    from tessellate.api import routes_settings_transfer
+
+    monkeypatch.setattr(routes_settings_transfer.importer, "markitdown_available", lambda: False)
+    body = client.post("/import/document", files={"file": ("t.txt", b"plain words here", "text/plain")})
+    assert body.status_code == 201 and body.json()["imported"] == 1
+    off = client.post("/import/document", files={"file": ("d.pdf", b"x", "application/pdf")})
+    assert off.status_code == 503

@@ -101,6 +101,8 @@
     input.addEventListener("click", mine(chatGhostPlace));
     input.addEventListener("blur", mine(chatGhostHide));
     input.addEventListener("keydown", mine((event) => {
+      //: Enter sends and the box empties without an `input` event, so the word stood over an empty box until the next blur.
+      if (event.key === "Enter") return chatGhostHide();
       if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Tab" || event.key === "ArrowRight") chatGhostAccept(event);
       else if (event.key === "Escape" && chatGhost.rest) {
@@ -116,5 +118,7 @@
     if (event.target.matches?.(CHAT_GHOST_BOXES)) openChatGhost(event.target);
   });
   if (document.activeElement?.matches?.(CHAT_GHOST_BOXES)) openChatGhost(document.activeElement);
+  //: The stepped panel for a bare /made, /edited or /list (L-chat-1110) rides this bundle's load, so app.js's capped list stays as it was.
+  window.lazyScript?.("/js/chat-steps.js")?.catch(() => {});
   if (typeof window.__chatGhostTest === "object") window.__chatGhostTest.rest = chatGhostRest;
 })();

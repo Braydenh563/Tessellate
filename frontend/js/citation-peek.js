@@ -37,6 +37,8 @@
       const opening = plainText(text.slice(lead));
       return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
     }
+    //: A passage that opens with the title line starts under it (L-ui-modernisation-3106): the card has said the title.
+    if (start < lead && end > lead) start = lead;
     const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
     const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
     //: `plainText` trims, so the spacing at each join is put back from the
@@ -64,6 +66,16 @@
     return [`made ${relativeTime(made)}`, `edited ${relativeTime(edited)}`];
   }
 
+  //: "Work · made 3 days ago", a note's category wearing its mark.
+  function citationPeekFacts(entry, source) {
+    const category = entry?.category;
+    const meta = document.createElement("span");
+    meta.className = "library-file-meta citation-peek-meta";
+    meta.textContent = [category, ...citationPeekWhen(entry)].filter(Boolean).join(" · ");
+    if (category && !source.what) paintCategoryDot(meta, category);
+    return meta;
+  }
+
   function openCitationPeek(link, source, { pinned }) {
     clearTimeout(citationPeekState.openTimer);
     clearTimeout(citationPeekState.closeTimer);
@@ -75,7 +87,7 @@
     closeCitationPeek();
     //: A source from another table, a document cited by number (the owner, 2026-12-13: "A note", a blank
     //: body and "Open note"), is read by its address first, as a link's peek reads it; its number stays.
-    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph }, { pinned }), () => {});
+    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph, ...citedDocumentDoor(source.address), ...(source.openAt ? { open: source.openAt } : {}) }, { pinned }), () => {});
     const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
     //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
@@ -83,12 +95,13 @@
     const panel = document.createElement("div");
     panel.className = "help-popover citation-peek";
     panel.id = "citation-peek";
+    panel.dataset.noteId = source.noteId; // `noteIdOf` reads anything but a number as none
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", `Source ${source.number}`);
     const go = () => {
       closeCitationPeek();
       if (source.open) return source.open();
-      openNoteAtPassage(source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
+      openBeside("note", source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
     };
     //: The whole preview is the way in (INBOX 80: "clicking the preview panel
     //: itself goes there"), as one button: one tab stop and one target, not a
@@ -130,11 +143,7 @@
     preview.addEventListener("click", go);
     const foot = document.createElement("div");
     foot.className = "citation-peek-foot";
-    const meta = document.createElement("span");
-    meta.className = "library-file-meta citation-peek-meta";
-    const facts = [entry?.category, ...citationPeekWhen(entry)].filter(Boolean);
-    meta.textContent = facts.join(" · ");
-    foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
+    foot.append(citationPeekFacts(entry, source), smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Read this note beside the answer", go));
     panel.append(preview, foot);
     ensureModule("askCompose").then(() => {
       const verdictRow = citationVerdictRow(source, content);
@@ -273,27 +282,73 @@
   //: note hyperlinks in chats the popup for the note shows, but that doesnt happen for anything else").
   //: One wiring for every link: hover after the mark's wait, focus, and Escape (the panel's own). A note
   //: link passes its own `open` (reply-kit.js); any other address is read here, once, on first show.
-  const KIND_PEEK = {
-    note: ["ph-note", "note", "Note"],
-    board: ["ph-squares-four", "board", "Board"], map: ["ph-tree-structure", "mind map", "Mind map"],
-    document: ["ph-file-text", "document", "Document"], diagram: ["ph-flow-arrow", "diagram", "Diagram"],
-    code: ["ph-code", "code file", "Code file"], image: ["ph-image", "image", "Image"],
-    file: ["ph-file", "file", "File"], recording: ["ph-waveform", "recording", "Recording"],
-  };
+  const KIND_PEEK = Object.fromEntries(
+    ["note", "board", "map", "document", "diagram", "code", "image", "file", "recording"].map((kind) => {
+      const word = thingKind(kind).one;
+      return [kind, [thingIcon.glyph(kind), word, word.charAt(0).toUpperCase() + word.slice(1)]];
+    })
+  );
   const PROSE_TYPES = ["", "md", "markdown", "txt", "csv", "html"];
+
+  //: "minutes.pdf, page 3": the words of a link to one page of a file.
+  const UPLOAD_PAGE = /, page (\d+)$/;
 
   //: The library item an address names: the Library's own search on the link's words, matched on kind and
   //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
   async function kindLibraryItem(kind, id, title) {
     const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
-      : kind === "image" ? item.kind === "image" && item.source === "media"
-        : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
-    for (const q of [title, ""]) {
+      : kind === "image" ? item.source === "media"
+        : kind === "file" ? (item.kind === "file" && item.source !== "media") || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
+    for (const q of [(title || "").replace(UPLOAD_PAGE, ""), ""]) {
       const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
       if (found) return found;
     }
     if (kind === "recording") return apiJson(`/recordings/${id}`).then((r) => ({ ...r, kind, updated_at: r.created_at }), () => null);
     return null;
+  }
+
+  //: The list it was in, and why nothing opens over it.
+  function itemGone(word) {
+    openHistoryEntry(routeEntry(`#/library/${word}s`));
+    toast(`That ${word === "image" ? "file" : word} is no longer in the Library.`, "info");
+    return false;
+  }
+
+  //: An upload opens in the app, never as a bare file in another tab: beside its text when it is a document or has been
+  //: read (the link a saved reading carries leads back to where it was read, at the page its words name), else in the viewer.
+  async function openUpload(id, label) {
+    await ensureModule("library");
+    const files = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => null);
+    if (!files) return toast(voiceLine("failed", "load the Library"), true, { action: ["Try again", () => openUpload(id, label)] }); // not read is not gone
+    const row = files.find((one) => one.id === id);
+    if (!row) return itemGone("image");
+    row._isImage = isImageUrl(row.url);
+    if (row._isImage && !mediaHasBeenRead(row)) return openLightbox([{ filename: row.original_name, getUrl: () => mediaSrc(row.url), id }], 0);
+    const page = UPLOAD_PAGE.exec(label || "");
+    return openOcrWorkspace(row, [], page ? page[1] - 1 : undefined);
+  }
+
+  //: The topics of a mind map, joined: its opening words.
+  async function mapWords(id) {
+    const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
+    const topics = [];
+    const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
+    walk(tree?.roots || []);
+    return topics.join(" · ");
+  }
+
+  const itemThumb = (item) => (item?.kind !== "image" ? "" : item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
+
+  //: What pressing the card's Open does for an address in the Library.
+  function itemDoor(word, id, label, item) {
+    if (word === "image") return () => openUpload(id, label);
+    return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
+  }
+
+  //: A cited document is read beside its answer, as a cited note is; a link's own peek opens it (`kindPeekSource`).
+  function citedDocumentDoor(address) {
+    const id = Number(/^#\/docs\/(\d+)$/.exec(address)?.[1]);
+    return id ? { open: () => openBeside("document", id) } : {};
   }
 
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
@@ -308,18 +363,10 @@
       return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
     }
     const item = await kindLibraryItem(word, id, label);
-    const kind = item?.kind === "map" ? "map" : word;
+    const kind = item?.kind === "map" || item?.kind === "file" ? item.kind : word;
     let content = item?.preview || "";
-    if (kind === "map") {
-      const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
-      const topics = [];
-      const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
-      walk(tree?.roots || []);
-      content = topics.join(" · ") || content;
-    }
-    const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
-    const open = item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
-    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
+    if (kind === "map") content = (await mapWords(id)) || content;
+    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb: itemThumb(item), open: itemDoor(word, id, label, item) };
   }
 
   //: A read address as the peek's own fields: its tile, title, words, facts and door.
@@ -377,8 +424,27 @@
     });
   }
   //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
-  const linkPeekOpen = async (href) => (await kindPeekSource(href, ""))?.open();
+  //: A reminder, a goal, a saved link or a contact has no peek: its own list opens at it (`flashReminder.one`).
+  //: A link just pressed still has the focus, and its words may name a page (`openUpload`).
+  const linkPeekOpen = async (href) => {
+    const own = /(reminder|goal|bookmark|contact)\/(\d+)$/.exec(href);
+    const from = document.activeElement;
+    if (!own) return (await kindPeekSource(href, from?.getAttribute("href") === href ? from.textContent.trim() : ""))?.open();
+    await ensureModule("captureAskMore");
+    return flashReminder.one(own[1], own[2]);
+  };
+  //: The page opened at one item's address (a reload, a bookmark; router.js `routerRestore`): the Library list that
+  //: holds it goes under it, where the Dashboard was, and the address stays the item's, so a second reload finds it
+  //: too (L-general-3343). An item that is gone leaves the list's own address.
+  const linkPeekRestore = async (kind, id) => {
+    const address = `#/library/${kind}/${id}`;
+    if (!["image", "file", "recording"].includes(kind)) return linkPeekOpen(address);
+    const item = await kindLibraryItem(kind, Number(id), "");
+    const list = kind === "recording" ? "recordings" : (item?.kind || kind) === "image" ? "images" : "files";
+    await openHistoryEntry(routeEntry(`#/library/${list}`));
+    if ((await linkPeekOpen(address)) !== false) history.replaceState(history.state, "", address);
+  };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
-  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
+  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
 })();

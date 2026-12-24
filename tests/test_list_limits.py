@@ -41,6 +41,10 @@ BOUNDED = {
     "/mcp-clients",
     "/mcp-oauth/requests",
     "/skills",
+    # The built-in writing guides (code) plus at most MAX_GUIDES saved ones
+    # (ai/writing_guides.py); outside servers: at most MAX_SERVERS (ai/mcp_tools.py).
+    "/guides",
+    "/mcp-servers",
     "/extras",
     # The document file types the importer accepts: also a literal.
     "/documents/file-types",

@@ -109,6 +109,9 @@ def test_the_wiki_picker_puts_the_exact_title_before_titles_that_start_with_it()
 const allEntries = {json.dumps(entries)};
 const editorDocumentCache = [];
 const editorFileCache = [];
+const editorMenuState = {{}};
+const editorServed = () => null;
+const stripFrontmatter = (content) => String(content || '');
 const mapBoardRows = () => [];
 const loadMapBoardIndex = () => {{}};
 const noteNamePlain = (content, limit = 0) => {{ const name = String(content).split('\\n').find((l) => l.trim()).replace(/^#+\\s*/, '').trim(); return limit ? name.slice(0, limit) : name; }};

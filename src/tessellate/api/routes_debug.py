@@ -24,13 +24,14 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate import __version__
-from tessellate.api import routes_tasks
-from tessellate.core import deps, jobs, logbuffer, selfcheck, taskhistory
+from tessellate.api import routes_activity, routes_tasks
+from tessellate.api.this_computer import without_folders
+from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory, undo_bin
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
@@ -97,7 +98,7 @@ def db_footprint(db_path: Path) -> dict:
 
 
 @router.get("/health")
-def debug_health(session: Session = Depends(get_session)) -> dict:
+def debug_health(request: Request, session: Session = Depends(get_session)) -> dict:
     """One page's worth of "is this notebook okay", Settings › About reads
     this to draw its Health block, and it is meant to be safe to hit from a
     bug report too: nothing here is note content, nothing here writes.
@@ -118,11 +119,12 @@ def debug_health(session: Session = Depends(get_session)) -> dict:
     }
 
     running_jobs = routes_tasks.collect()
-    error_lines = [
+    #: Log lines hold whole paths: another device reads them as the Logs page shows them.
+    error_lines = without_folders(request, [
         record
         for record in logbuffer.recent(limit=logbuffer.MAX_RECORDS)
         if record.get("level") in _ERROR_LEVELS
-    ][-ERROR_TAIL:]
+    ][-ERROR_TAIL:])
 
     return {
         "app_version": __version__,
@@ -240,7 +242,7 @@ def _trust(config, error_lines: list[dict]) -> dict:  # noqa: ANN001
         "checked_at": clock.utc().isoformat(),
         "last_backup": {"at": newest["created_at"], "name": newest["name"]} if newest else {"at": None, "name": ""},
         "last_error": {"at": last_error.get("time"), "line": str(last_error.get("message", ""))[:300]} if last_error else {"at": None, "line": ""},
-        "running": routes_tasks.activity_rows(),
+        "running": routes_activity.activity_rows(),
         "data_dir_bytes": data_dir_bytes,
         "data_dir_bytes_partial": data_dir_partial,
         "integrity": dict(_last_integrity),
@@ -254,9 +256,9 @@ def _trust(config, error_lines: list[dict]) -> dict:  # noqa: ANN001
 def self_check(session: Session = Depends(get_session)) -> dict:
     """Settings, About, Health's "Check and repair": the start's data folder
     check run again now (`core/selfcheck.py`). It makes missing folders and
-    lists missing files; it restores nothing, and deletes only recording
-    audio that no recording names (L-world-class-938)."""
-    return selfcheck.run(deps.get_config(), session, sweep=True)
+    lists missing files; it restores nothing, and bins only recording
+    audio and attached files that no row names (L-world-class-938)."""
+    return selfcheck.run(deps.get_config(), session, sweep=undo_bin.stash)
 
 
 @router.post("/health/integrity")
@@ -267,7 +269,7 @@ def integrity_check(session: Session = Depends(get_session)) -> dict:
 
     from tessellate.search import engine
 
-    rows = diagnostics_repo.integrity_rows(session)
+    damage, _index = filecheck.split(diagnostics_repo.integrity_rows(session))
     try:
         index = engine.stats(session).get("index", {})
     except Exception:  # noqa: BLE001  # an unreadable index is a finding, not a 500
@@ -275,8 +277,8 @@ def integrity_check(session: Session = Depends(get_session)) -> dict:
     notes = diagnostics_repo.note_count(session)
     result = {
         "at": clock.utc().isoformat(),
-        "ok": rows == ["ok"],
-        "result": "ok" if rows == ["ok"] else "; ".join(rows[:5]),
+        "ok": not damage,
+        "result": "; ".join(damage[:5]) or "ok",
         "index": {"notes": notes, **{str(k): v for k, v in (index.items() if isinstance(index, dict) else [])}},
     }
     _last_integrity.update(result)

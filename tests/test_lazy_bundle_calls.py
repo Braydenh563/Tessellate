@@ -111,7 +111,9 @@ def _entry_points() -> dict[str, set[str]]:
     #: lazy-entries.js's own stand-ins: `installStandIns({...})` blocks, and
     #: `installCharacterStandIns([...])` for the characters bundle.
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    for text in re.findall(r"installStandIns\(\{(.*?)\n\}\);", extra, re.S):
+    #: The board sidebar's doors, installed by the board bundle.
+    extra += (FRONTEND / "js" / "whiteboard-library-state.js").read_text(encoding="utf-8")
+    for text in re.findall(r"^ *installStandIns\(\{(.*?)\}\);$", extra, re.S | re.M):
         for name, names in re.findall(r"^\s*(\w+):\s*\[(.*?)\]", text, re.M | re.S):
             out.setdefault(name, set()).update(re.findall(r'"(\w+)"', names))
     for names in re.findall(r"installCharacterStandIns\(\[(.*?)\]", extra, re.S):
@@ -144,6 +146,14 @@ def _top_level_functions(path: Path) -> set[str]:
     return set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)", source, re.M)) | _window_exports(source)
 
 
+def _own_values(source: str) -> set[str]:
+    """The names one file gives an arrow function of its own (`const paint = () => ...`) or takes as an arrow's only
+    parameter (`forEach((paint) => ...)`), or loops over (`for (const paint of ...)`): a call to one in that file is no other file's function. Kept to the file it
+    is in, where `_declared_anywhere` is for every boot file. Four files' own `paint` read as graph.js's once the heat
+    map's nested `function paint` was gone (2026-12-22)."""
+    return set(re.findall(r"\b(?:const|let) ([A-Za-z_$][\w$]*) (?:of |= (?:async )?(?:\(|[A-Za-z_$][\w$]* =>))", source)) | set(re.findall(r"\(([A-Za-z_$][\w$]*)\) =>", source))
+
+
 def _declared_anywhere(path: Path) -> set[str]:
     """Every function declaration in the file, nested ones included.
 
@@ -161,7 +171,14 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "notes-list-load.js:fitNoteMetas": "called with the lines of cards on the page, which entry-card.js drew, and every bundle with it loads note-cards-late.js, the file it is in, first",
+    "notes-list.js:swapNoteRows": "guarded by `globalThis.entryItem`, which entry-card.js sets, and the entryCard bundle loads notes-list-late.js, the file it is in, before it (2026-12-22)",
+    "settings-wiring.js:captureShortcutKey": "asked only while `capturingShortcut` is set, which only a key row drawn by shortcut-sheet.js, the file it is in, sets",
+    "phone-shell.js:ocrArrangeActions": "ocrPhonePage is called by the open workspace, or by a band change while it is open (initOcrPhonePage's check), and only the libraryOcr bundle opens it",
+    "chat.js:compressChatContext": "the menu row awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
+    "usage-ledger.js:compressChatContext": "the size popover's button awaits the same file the same way (bug hunt 2026-12-22)",
     "navigation-tabs.js:docIsOpen": "read only when leaving the Documents tab (`from === \"documents\"`), which shows only after openDocumentsTab loaded the library bundle; a tab change before that is not from Documents (L-documents-184)",
+    "editor-boot.js:editorTokenAt": "takeBack returns at once unless `editorMenuState.byButton` is set, which editorOpenMenuByShortcut sets only after the menu opened, and the menu is editor.js's (L-documents-1352)",
     "editor-boot.js:editorHandleInput": "called only when `typeof editorHandleInput` says the bundle is in, or after editorEnsureSurfaceModule awaited it (L-general-153)",
     "editor-selection-bar.js:editorCloseMenu": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
     "editor-selection-bar.js:editorGroupStarts": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
@@ -224,7 +241,6 @@ REACHED_AFTER_LOAD = {
     "palette.js:messageMetaLine": "called only inside cmdPaletteAsk, which awaits ensureModule('chatTurn') first (answer-kit.js rides in it)",
     "settings-panes.js:atlasAvatar": "a palette row's optional face: typeof-guarded, and the row's icon is the designed fallback (face null)",
     "settings-panes.js:ownNameMarkStyle": "the save payload: without the bundle the look controls were never mounted, so there is no change to send and undefined omits the field",
-    "settings-wiring.js:improveReady": "a click on .improve-mode, which is inside #improve-overlay; that is hidden until openImprove (improve-panel.js:18) shows it",
     "settings.js:bgArtSeedText": "bgArtRefreshSeed returns early unless bgArtSeedUsed is defined, and that is declared in bg-art.js",
     "settings.js:bgArtHalt": "halts what bgArtRun mounted, and bgArtRun runs only once bg-art.js is in (startBgArt's typeof gate)",
     #: INBOX 1301 D6: the release calls it only when `typeof nameMarkBuddyThrow
@@ -234,7 +250,8 @@ REACHED_AFTER_LOAD = {
     #: === "function"`; the mind's first tick fetches the bundle, and until
     #: it is here a far move walks.
     "popupToolMaths": "POPUP_TOOLS' open, which waits on ensureModule('appPalette') before the call",
-    "renderShortcutList": "settings.js asks for it in the .then of ensureModule('reveal'); settings-wiring's resetShortcuts and captureShortcutKey run only once a list built by this bundle is on screen",
+    "captureShortcutKey": "the global keydown, only while capturingShortcut is set, which the shortcut list of this bundle does",
+    "renderShortcutList": "settings.js asks for it in the .then of ensureModule('reveal'); settings-wiring's resetShortcuts runs only once a list built by this bundle is on screen",
     "renderToolShortcutList": "openShortcuts, which waits on ensureModule('appPalette') before the call",
     "docDropIfUntouched": "confirmLeavingUnsavedWork, past its `typeof docDirty` return: docDirty is declared by the same library bundle, so the call is reached only once it has loaded",
     "docTurnIntoMenu": "the selection bar's Turn into button, which selectionBarShow hides until the library bundle defines it",
@@ -329,6 +346,7 @@ REACHED_AFTER_LOAD = {
     "askAgainMenu": "askHistory, called in the .then of ensureModule('askHistory') in loadRecentQuestions",
     "answerSuggestedTags": "tagSuggest, called in the .then of ensureModule('tagSuggest') by answerTags",
     "openNoteTagPopover": "tagSuggest, called in the .then of ensureModule('tagSuggest') by the \"+ Tag\" chip (note-cards.js)",
+    "liftScrollTop": "navLate, called in the .then of ensureModule('navLate') when the page scrolls (navigation-scroll.js)",
     "settingsPrefsSeen": "settingsData, called in the .then of ensureModule('settingsData') by the apiJson wrapper (status.js)",
     "clearRecentSearches": "searchSuggest, called in the .then of ensureModule('searchSuggest') by the web panel's Clear (chat.js)",
     "renderSettingsHistory": "settingsData, called in the .then of ensureModule('settingsData') when Data opens (settings.js)",
@@ -395,11 +413,10 @@ REACHED_AFTER_LOAD = {
     #: before it shows any section, and every call below runs from a section
     #: that is on screen or a search field inside the open dialog. With the
     #: bundle absent (a failed fetch) Settings keeps its nav, the section filter
-    #: and the arrow keys, and these index and result extras are simply not
+    #: and the arrow keys, and these row and result extras are simply not
     #: drawn, which is the intended degradation.
-    "settingsIndexWatchSection": "settingsUi, awaited by openSettingsModal before a section is shown",
+    "settingsSectionOpened": "settingsUi, awaited by openSettingsModal before a section is shown",
     "renderHelpTopics": "settingsUi, called when Help is shown or Settings is first searched, both inside the open dialog that awaited the bundle",
-    "renderCredits": "settingsUi, awaited by openSettingsModal two lines before the call",
     "openSettingRow": "settingsUi, awaited on the line of the call in openSettingsModal's popped-out Appearance branch",
     "renderSettingResults": "settingsUi, called from the search field inside the open dialog",
     "settingQueryAlts": "settingsUi, called from filterSettings, the search field inside the open dialog (an empty query returns before it)",
@@ -480,6 +497,9 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "settings-controls-appearance.js:nameMarkBuddyActions": "fillBuddyBehaviour is called only as an afterCharacters callback",
+    "mention.js:editorSplice": "putMention and swapMention, run by a row of the \"@\" menu, which editor.js opens and holds",
+    "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",
     "documents-mermaid.js:editorBlock": "awaits ensureModule('editor') on the line before (L-general-153)",
     "documents-subpages.js:editorSplice": "awaits ensureModule('editor') on the line before (L-general-153)",
     "editor.js:renderDocPreview": "editorNotifyHost reaches it only for a document surface, which exists once the library bundle (documents-preview.js) is in (L-general-153)",
@@ -498,7 +518,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-math.js:docText": "the Section links stand-in (`docMathRender.sections.links`) is called only by documents-commands.js `renderDocOutline`, an open document's facts pass, so documents.js is in",
     "documents-csvgrid.js:docSurface": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "documents-csvgrid.js:docCmView": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
-    "documents-csvgrid.js:docFileType": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "documents-csvgrid.js:docViewState": "fetched only by documents.js's Grid button (`ensureModule(\"docCsvGrid\")`), so documents.js has loaded",
     "reveal-targets.js:wbToggleNavigator": "the `board-overview` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
     "reveal-targets.js:wbOpenBoardSearch": "the `board-find` target runs it after `await revealBoard()`, which awaits ensureModule(\"boards\") first (D22)",
@@ -508,6 +527,10 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "answer-kit.js:nameMark": "inside the afterCharacters callback (avatarHead and chatHead paths) or reached from it",
     "settings-prefs.js:nameMark": "the same line is the afterCharacters callback (the profile head preview, moved from settings-panes.js)",
     "settings-prefs.js:setOwnNameMarkStyle": "inside the afterCharacters callback (renderPrefs, moved from settings-panes.js)",
+    "pick-things.js:editorSplice": "pickLibraryItemDialog.insert, which only the / menu calls (`editorInsertThing`, editor.js itself)",
+    "pick-things.js:editorBlock": "pickLibraryItemDialog.insert, called from editor.js alone",
+    "pick-things.js:editorInsertBlock": "pickLibraryItemDialog.insert, called from editor.js alone",
+    "pick-things.js:editorRefreshMenu": "pickLibraryItemDialog.linkRows, called by editorLinkMatches (editor.js) while its [[ list is open",
     "app-palette.js:quickAddPaletteRow": "typeof-guarded optional first row; null is the designed answer without it (the act row only exists once quickadd.js or the board is loaded)",
     "app-palette.js:wbPaletteActRow": "typeof-guarded optional first row; null is the designed answer without it (the act row only exists once quickadd.js or the board is loaded)",
     "appearance-panel.js:paintSettingRow": "the panel is opened only by openAppearancePanel, which awaits settingsControls and settings-rows.js (line 265) before it sets APPEARANCE_PANEL.open, and this returns while it is not open",
@@ -527,7 +550,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "categories-panel.js:manageCountButton": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageRecent": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageSorted": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
-    "chat-turn.js:commitStagedDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-turn.js:docSurfaceById": "typeof-guarded with a designed fallback (the textarea's own text) when documents.js has never loaded",
     "chat-turn.js:setAtlasMood": "typeof-guarded cue: a mood is stale a moment later, and there is no face to move before the characters arrive",
     "doc-agent-review.js:docCmView": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",
@@ -535,12 +557,15 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "doc-agent-review.js:docStr": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",
     "doc-agent-review.js:setDocView": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",
     "documents-history.js:docCmView": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
-    "documents-history.js:docFileType": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docIdeCall": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:docSurface": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-history.js:restoreDocVersionWithUndo": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-codekit.js:docDiffLines": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "documents-codekit.js:docRenderDiff": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
+    "improve-panel.js:docDiffWords": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docDiffHunks": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docRenderWordDiff": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docDiffApply": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
     "documents-export.js:mermaidInlineForExport": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",
     "documents-mermaid.js:renderDocList": "behind `if ($(\"doc-list\"))`: the list exists only once the documents page is built, which loads documents-surface.js (where renderDocList lives) before it; the Diagram builder door loads this file alone, with no page",
     "documents-mermaid.js:mermaidSettled": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",
@@ -593,12 +618,12 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "obj-reorder.js:libraryMediaSort": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-images-grid holds tiles only after library.js ran)",
     "quickadd.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "reveal-targets.js:libraryKind": "a reveal target's `open` runs after `module: \"library\"` has loaded the library bundle (the target table's own rule)",
-    "shortcut-sheet.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:renderLibrary": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:renderLibraryFilters": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "shortcut-sheet.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:setDocView": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "shortcut-sheet.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:wbExportBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:wbNewUntitledBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "run-core.js:docCsvTableHtml": "the run bundle is fetched only by documents-code.js (`ensureModule(\"run\")`, runDocument), which defines it",
@@ -653,12 +678,15 @@ def test_no_boot_file_silently_depends_on_a_lazy_bundle():
     unaccounted: list[str] = []
     still_known: set[str] = set()
     for name in boot:
-        lines = (FRONTEND / "js" / name).read_text(encoding="utf-8").split("\n")
+        source = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        lines, own = source.split("\n"), _own_values(source)
         for number, line in enumerate(lines, 1):
             if line.lstrip().startswith(("//", "*", "/*")):
                 continue
             for match in call.finditer(line):
                 symbol = match.group(1)
+                if symbol in own:
+                    continue
                 bundle = candidates[symbol]
                 if any(symbol in entries.get(b, set()) for b in arrives_with[symbol]):
                     continue
@@ -1432,3 +1460,19 @@ def test_a_wrapped_file_s_window_exports_are_its_globals():
     assert "docMathRender" in _top_level_functions(FRONTEND / "js" / "documents-math.js")
     funcs, _ = _top_level_bindings(FRONTEND / "js" / "documents-history.js")
     assert "docDiffLines" in funcs
+
+
+def test_no_bundle_is_named_twice() -> None:
+    """The later of two entries with one name wins, and the files only the
+    earlier one listed never load: two branches each gave `contacts` an entry,
+    and the merged contact sheet called a function no script had brought."""
+    import re
+    from collections import Counter
+
+    names: Counter[str] = Counter()
+    for name in ("app.js", "lazy-entries.js", "documents-mermaid.js"):
+        source = re.sub(r"^\s*//.*$", "", (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8"), flags=re.M)
+        for block in re.findall(r"LAZY_MODULES(?:, | = )\{(.*?)^\s*\}|LAZY_MODULES, \{(.*)\}\);", source, re.S | re.M):
+            names.update(re.findall(r"(?:^|[,{]|\s)(\w+): \[", "".join(block)))
+    assert len(names) > 60, names
+    assert not [name for name, count in names.items() if count > 1]

@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
+  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcForceReturn, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
 
   // --- the render ------------------------------------------------------------------
 
@@ -42,19 +42,30 @@
     empty.style.display = show ? "grid" : "none";
     empty.classList.toggle("hidden", !show);
     const isFiltered = Boolean(show && filtered);
+    const people = Boolean(window.graphPeople?.on);
     //: Nothing to map means nothing to key or zoom (graph-lazy.css, `.graph-bare`); a map the filters emptied keeps both, they are how it comes back.
     document.getElementById("tab-graph")?.classList.toggle("graph-bare", Boolean(show && !filtered));
-    document.getElementById("graph-empty-fresh")?.classList.toggle("hidden", isFiltered);
+    document.getElementById("graph-empty-fresh")?.classList.toggle("hidden", isFiltered || people);
+    document.getElementById("graph-empty-people")?.classList.toggle("hidden", isFiltered || !people);
     document.getElementById("graph-empty-filtered")?.classList.toggle("hidden", !isFiltered);
-    if (!isFiltered) return;
-    const { data, s, groups } = filtered;
+    //: This page's markup comes after the boot's drawing of the app's mark: its slot stayed an empty box.
+    const mark = document.getElementById("graph-empty-emblem");
+    if (show && mark && !mark.querySelector(".emblem-art")) renderEmblemWhenShown(mark, 52, true);
+    if (isFiltered) gcWhyEmpty(filtered, people);
+  }
+
+  //: What hid them all, and of what.
+  function gcWhyEmpty({ data, s, groups }, people) {
     const reasons = [];
     if (graphHiddenCategories.size || graphHiddenKeys.size) reasons.push("the legend");
     if ((groups || []).some((g) => g && g.hiddenOnMap)) reasons.push("a group");
     if (s.hiddenIds.size) reasons.push(`${s.hiddenIds.size} ${s.hiddenIds.size === 1 ? "note" : "notes"} you hid from the node menu`);
     if (document.getElementById("graph-hide-orphans")?.checked) reasons.push("Hide unlinked");
     const count = data.nodes.filter((n) => !n.isGroup).length;
-    const what = count === 1 ? "Your one note is" : `All ${count} notes are`;
+    const [one, many] = people ? ["person", "people"] : ["note", "notes"];
+    const what = count === 1 ? `Your one ${one} is` : `All ${count} ${many} are`;
+    const title = document.querySelector("#graph-empty-filtered .empty-title");
+    if (title) title.textContent = `Every ${one} is hidden`;
     const why = document.getElementById("graph-empty-filtered-why");
     if (why) {
       why.textContent = reasons.length
@@ -63,9 +74,23 @@
     }
   }
 
+  function gcColourStart(data) {
+    window.graphPeople?.prepare(data);
+    graphColourMode.first(data.nodes);
+  }
+
+  //: The notes' line, ring and size keys say nothing about people: the ways are the key there.
+  function gcLegendKeys(data) {
+    if (window.graphPeople?.on) return;
+    gcLegendEdgeKey(data);
+    gcLegendSizeKey();
+  }
+
   //: The notes Hide unlinked takes off, and the switch says how many (1031 GR8: 141 of 506 went with
   //: nothing on the control to say so). Lifted out of `renderGraphCanvas` for the size cap.
   function gcHideOrphans(visibleNodes, visibleEdges) {
+    //: Someone nobody is linked to is still someone you know: Hide unlinked is the notes' own.
+    if (window.graphPeople?.on) return graphPeople.arrange(visibleNodes, visibleEdges);
     const hideOrphans = document.getElementById("graph-hide-orphans");
     const connected = new Set();
     for (const edge of visibleEdges) {
@@ -173,6 +198,88 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
+  //: The room a shape is laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501), a tree
+  //: picks its columns for the part of the map its fit frames it in (`frameTree`).
+  function gcLayoutRoom(s, width, height) {
+    if (s.layoutKind === "treemap" || s.layoutKind === "tessellation") return [GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)), height];
+    if (s.layoutKind !== "tree") return [width, height];
+    const ins = GC.gcFitInsets(s, true);
+    return [Math.max(1, width - ins.left - ins.right), Math.max(1, height - ins.top - ins.bottom)];
+  }
+
+  //: A layout switch holds the busy line to its own end (`renderGraphCanvas.held`); a fetch's clearing leaves it.
+  function gcStatsIdle(stats) {
+    if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy");
+  }
+
+  //: A render the busy line is held over: set ahead of the work, and past the fetch's own clearing, until the drawing has landed.
+  renderGraphCanvas.held = async () => {
+    const stats = document.getElementById("graph-stats");
+    if (stats) {
+      stats.dataset.layoutBusy = "1";
+      stats.setAttribute("aria-busy", "true");
+    }
+    try {
+      await renderGraph();
+    } finally {
+      if (stats) {
+        delete stats.dataset.layoutBusy;
+        gcStatsIdle(stats);
+      }
+    }
+  };
+
+  //: What each note is drawn as: its links, size, colour, cluster and whether it is a hub.
+  function gcDressNodes(s, nodes, visibleEdges, adj) {
+    //: **A dot's size counts the notebook's links, not the lines drawn**
+    //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
+    //: size, should they be different??"). A treemap draws no lines, so every
+    //: note counted 0 and drew at 5px. The other layouts draw their links (a
+    //: tree also draws its filing), so they keep the drawn count.
+    const linkDegree = new Map();
+    if (s.tree && s.tree.treemap) {
+      for (const edge of visibleEdges) {
+        for (const end of [edge.source, edge.target]) {
+          const id = end && end.id != null ? end.id : end;
+          linkDegree.set(id, (linkDegree.get(id) || 0) + 1);
+        }
+      }
+    }
+    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
+    let maxDegree = 0;
+    for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
+    //: Which category's cluster a note stands in, in the Clusters shape; null
+    //: otherwise. Read by `gcBowPoint` and the line pass: a line between
+    //: clusters is straight and quiet. `_straight`: every line is drawn
+    //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
+    //: crossing "through the middle of the hub"; the worker's `clearCurve`).
+    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
+    for (const node of nodes) {
+      node._links = degreeOf(node);
+      node.r = gcRadius(node, node._links, maxDegree);
+      //: A treemap cell is only so big: the dot stays inside it.
+      if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
+      node.colour = s.colourOf(node);
+      node._cluster = shape === "clusters" ? node.category || "" : null;
+      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
+      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
+      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
+      node._straight = Boolean(shape) && shape !== "organic";
+    }
+    const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
+    for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+  }
+
+  //: Glided back to where the map was, framed on where it is going.
+  function gcGlideBack(s, nodes, prior, frame) {
+    if (frame) {
+      s.fittedOnce = true;
+      gcSetAutoFitDone(s, true);
+      fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h);
+    }
+    gcTweenFromPrior(s, nodes, prior);
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -190,7 +297,6 @@ function gcKeepStraight(s, nodes) {
     //: force's k 0.79. Captured here, the old simulation can spend the flag
     //: and this render still frames what it draws.
     const reframe = !gcAutoFitDone(s);
-    const wantSimilarity = document.getElementById("graph-similarity").checked;
     const wantEntities = document.getElementById("graph-entities")
       ? document.getElementById("graph-entities").checked
       : false;
@@ -213,9 +319,9 @@ function gcKeepStraight(s, nodes) {
     const stats = s.shown ? document.getElementById("graph-stats") : null;
     const slow = stats && setTimeout(() => stats.setAttribute("aria-busy", "true"), 400);
     gcSpawnWorker(s);
-    const data = await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
+    const data = await (endpoint === "/graph?slim=1" ? tabFirstRead.take("graph", () => fetchDashGraph(true)).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
     clearTimeout(slow);
-    stats?.removeAttribute("aria-busy");
+    gcStatsIdle(stats);
     s.refitPending = false;
     if (!data) {
       GC.gcArriving(s, false);
@@ -254,8 +360,9 @@ function gcKeepStraight(s, nodes) {
     //: rectangle in a corner.
     graphMinimapShown(data.nodes.length > 0);
 
-    const colour = graphCategoryScale(data.categories);
-    const clusterColour = d3.scaleOrdinal(graphCalmScheme());
+    const colour = categoryDotColour;
+    const clusterColour = d3.scaleOrdinal(graphCalmScheme(12, 5));
+    gcColourStart(data);
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
       ? await apiJson(`/graph/structure${colourMode === "topic" ? "?topics=1" : ""}`).catch(() => null)
@@ -271,6 +378,8 @@ function gcKeepStraight(s, nodes) {
       if (node.type === "unresolved" || node.type === "private") return GC.s.gcTokens.muted;
       const groupIndex = graphGroupOf.get(node.id);
       if (groupIndex !== undefined && !node.isGroup) return graphGroupColour(groupIndex);
+      const own = window.graphPeople?.nodeColour(node);
+      if (own) return own;
       if (node.isGroup) return colour(node.category);
       if (colourMode === "category") return colour(node.category);
       if (colourMode === "cluster" || colourMode === "topic") {
@@ -281,9 +390,8 @@ function gcKeepStraight(s, nodes) {
       return ruleColour(gcRuleKey(colourMode, node));
     };
     graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour, groups, s);
-    graphLegendRove(document.getElementById("graph-legend"));
-    gcLegendEdgeKey(data);
-    gcLegendSizeKey();
+    graphLegendWire(document.getElementById("graph-legend"));
+    gcLegendKeys(data);
     gcSelectionChanged(s);
     await gcYield();
     if (sequence !== s.renderSeq) return;
@@ -320,6 +428,7 @@ function gcKeepStraight(s, nodes) {
       graphMinimapShown(false);
       s.nodes = [];
       s.edges = [];
+      s.restEdges = [];
       s.adj = new Map();
       s.byId = new Map();
       graphNodesRef = s.nodes;
@@ -328,15 +437,15 @@ function gcKeepStraight(s, nodes) {
       return;
     }
 
-    const width = s.dims.w;
-    const height = s.dims.h;
+    const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
+    const room = gcLayoutRoom(s, width, height);
     s.tree =
       s.layoutKind === "force"
         ? null
-        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s));
-    //: The Map of meaning draws its links faintly, with each note's nearest by meaning under them.
-    if (s.tree?.map) s.tree.links = graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges, visibleNodes, graphSizeMode.share(s.layoutKind)), gcWorkerParams(s));
+    //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
+    if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 
     // A note already on screen keeps the spot it had settled into, so a legend
     // toggle or a slider change does not replay the whole "explode outward"
@@ -361,7 +470,10 @@ function gcKeepStraight(s, nodes) {
     if (focusing && !s.focusAt && prior.size) {
       s.focusAt = Object.fromEntries([...prior].filter(([, at]) => Number.isFinite(at.x) && Number.isFinite(at.y)));
     }
-    const back = !focusing && s.focusAt && prior.size ? s.focusAt : null;
+    //: And coming back to Force from another layout or shape, the same way (`gcForceReturn`).
+    const returning = gcForceReturn(s, prior);
+    const drawn = { kind: s.layoutKind, shape: s.tree ? null : gcShape(s) };
+    const back = !focusing && s.focusAt && prior.size ? s.focusAt : returning?.at || null;
     if (!focusing) s.focusAt = null;
     const viewPositions =
       graphPendingViewPositions || back || (s.layoutKind === "force" && !prior.size ? gcCachedPositions(s) : null);
@@ -383,7 +495,7 @@ function gcKeepStraight(s, nodes) {
     const nodes = s.tree
       ? s.tree.nodes
       : visibleNodes.map((n) => {
-          const was = prior.get(n.id);
+          const was = returning ? null : prior.get(n.id);
           const built = was && Number.isFinite(was.x) ? { ...n, ...was } : { ...n };
           const saved = viewPositions && viewPositions[n.id];
           if (saved) {
@@ -402,46 +514,12 @@ function gcKeepStraight(s, nodes) {
     await gcYield();
     if (sequence !== s.renderSeq) return;
     //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
-    const { byId, adj } = gcIndex(nodes, edges);
-    //: **A dot's size counts the notebook's links, not the lines drawn**
-    //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
-    //: size, should they be different??"). A treemap draws no lines, so every
-    //: note counted 0 and drew at 5px. The other layouts draw their links (a
-    //: tree also draws its filing), so they keep the drawn count.
-    const linkDegree = new Map();
-    if (s.tree && s.tree.treemap) {
-      for (const edge of visibleEdges) {
-        for (const end of [edge.source, edge.target]) {
-          const id = end && end.id != null ? end.id : end;
-          linkDegree.set(id, (linkDegree.get(id) || 0) + 1);
-        }
-      }
-    }
-    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
-    let maxDegree = 0;
-    for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
-    //: Which category's cluster a note stands in, in the Clusters shape; null
-    //: otherwise. Read by `gcBowPoint` and the line pass: a line between
-    //: clusters is straight and quiet. `_straight`: every line is drawn
-    //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
-    //: crossing "through the middle of the hub"; the worker's `clearCurve`).
-    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
-    for (const node of nodes) {
-      node._links = degreeOf(node);
-      node.r = gcRadius(node, node._links, maxDegree);
-      //: A treemap cell is only so big: the dot stays inside it.
-      if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
-      node.colour = s.colourOf(node);
-      node._cluster = shape === "clusters" ? node.category || "" : null;
-      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
-      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
-      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
-      node._straight = Boolean(shape) && shape !== "organic";
-    }
-    const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
-    for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+    const { byId, adj } = gcIndex(nodes, edges, s.tree?.tess?.near);
+    gcDressNodes(s, nodes, visibleEdges, adj);
     //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
     if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
+    //: The Force map is drawn, and pulled together, by its main lines; `adj`, a dot's size and the counts keep every link.
+    const lines = GC.gcDrawnLines(edges, byId, s);
     await gcYield();
     if (sequence !== s.renderSeq) return;
     s.byId = byId;
@@ -458,8 +536,10 @@ function gcKeepStraight(s, nodes) {
     gcMarkLeaving(s, graphNodesRef, nodes);
     s.epoch += 1;
     s.nodes = nodes;
+    s.drawn = drawn;
     gcKeepStraight(s, nodes);
-    s.edges = edges;
+    s.edges = lines.main;
+    s.restEdges = lines.rest;
     graphNodesRef = nodes;
     graphAdjacency = s.adj;
     s.quadtreeDirty = true;
@@ -474,6 +554,7 @@ function gcKeepStraight(s, nodes) {
       //: The positions a tree leaves behind are the tree's, not a force
       //: layout's, so nothing may be held from them afterwards.
       s.settledSig = null;
+      GC.gcFillRoom(s, width, height); // a camera the person set stays, and the notes still keep to the map's room
       if (gcTreeRefits(s, reframe)) {
         gcSetAutoFitDone(s, true);
         //: From the default camera (the first frame of a page load) the
@@ -489,16 +570,17 @@ function gcKeepStraight(s, nodes) {
       //: The stale simulation could still have spent the flag during the
       //: awaits above (it is only cut off by the epoch bump, just now).
       if (reframe) gcSetAutoFitDone(s, false);
-      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height), s, {
+      gcStartWorker(nodes, lines.main, gcWorldFor(nodes.length, width, height, 120), s, {
         alpha: heldForAdd ? GC_ADD_ALPHA : viewPositions && !unplacedByView ? 0 : 1,
         freezeIds: heldForAdd || seededUnpinnedIds,
         restore: restoring,
         addition: Boolean(heldForAdd),
         //: Every note is where the last layout left it: see the hold in
         //: `gcStartWorker`. A saved view's own seeding is its own decision.
-        holdIfSettled: !viewPositions && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
+        holdIfSettled: !viewPositions && !returning && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
       });
       if (fromCache && !unplacedByView && reframe) gcFrameSaved(s, nodes);
+      if (returning?.at) gcGlideBack(s, nodes, prior, reframe && !unplacedByView);
     }
     await gcYield();
     if (sequence !== s.renderSeq) return;
@@ -528,7 +610,9 @@ function gcKeepStraight(s, nodes) {
   }
 
   //: Which note is linked to which, and the lines' ends resolved to the node objects once, here, rather than on every frame.
-  function gcIndex(nodes, edges) {
+  //: `near`: the Tessellation view draws no lines, so its neighbours are the notebook's links (`gcTess.info`):
+  //: a hovered cell lights the cells it links to, and the arrow keys walk them (L-graph-131).
+  function gcIndex(nodes, edges, near = null) {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const adj = new Map(nodes.map((n) => [n.id, new Set()]));
     for (const edge of edges) {
@@ -540,6 +624,7 @@ function gcKeepStraight(s, nodes) {
       edge.target = byId.get(to) || edge.target;
       edge._path2d = null;
     }
+    for (const [id, set] of near || []) if (adj.has(id)) for (const other of set) if (adj.has(other)) adj.get(id).add(other);
     return { byId, adj };
   }
 

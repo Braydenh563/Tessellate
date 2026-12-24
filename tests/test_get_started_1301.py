@@ -36,18 +36,21 @@ def _body(text: str, head: str) -> str:
 
 def test_the_card_is_one_head_row_over_the_steps():
     card = _body(FIRST, "function firstStepsCard(")
-    for part in ('"first-steps-head"', '"first-steps-progress"', '"progressbar"', '"aria-valuenow"', "kebabMenu(", '"aria-expanded"'):
+    for part in ('"first-steps-head"', '"first-steps-progress"', "kebabMenu(", '"aria-expanded"'):
         assert part in card, part
-    #: The fill moves by transform through the CSSOM: the CSP refuses style=.
-    assert "fill.style.transform = `scaleX(${done / 3})`" in card
+    #: The count is the one progress bar (DESIGN.md, "How far it has got"): a native
+    #: <progress>, a progressbar to a screen reader, no hand-built fill (it was a span
+    #: with role and aria-value attributes and a scaleX fill).
+    assert 'document.createElement("progress")' in card and "bar.value = done" in card
     #: The row of doors under the steps came and went with the sample notes.
     assert "first-steps-more" not in FIRST and "first-steps-more" not in LAZY
     assert "firstStepsDoor" not in FIRST
 
 
 def test_every_tile_has_one_height_so_a_tick_moves_nothing():
-    steps = CSS05[CSS05.index(".start-steps {") :].split("}")[0]
-    assert "grid-auto-rows: minmax(3.75rem, auto);" in steps
+    #: 60px rows since 2026-12-22, measured alike at 390 to 2000; they were 82 to 106px tiles.
+    steps = LAZY[LAZY.index(".start-steps {") :].split("}")[0]
+    assert "grid-auto-rows: minmax(3.5rem, auto);" in steps
     form = LAZY[LAZY.index(".start-step-form input {") :].split("}")[0]
     assert "margin: 0;" in form, "the field's own bottom margin was the extra 10px"
     assert ".dash-getting-started" not in CSS05, "the centred 2rem panel is gone"
@@ -60,12 +63,10 @@ def test_the_fold_is_remembered_and_turns_the_caret():
     assert ".first-steps.is-folded .first-steps-fold .ph {\n  transform: rotate(-90deg);" in LAZY
 
 
-def test_hide_and_mark_all_done_are_in_both_menus():
+def test_hide_and_mark_all_done_are_in_the_cards_menu():
     card_menu = _body(FIRST, "function firstStepsMenuItems(")
-    dock_menu = _body(FIRST, "function getStartedItems(")
-    for menu in (card_menu, dock_menu):
-        assert "Mark all as done" in menu and "getStartedMarkDone" in menu
-        assert "Hide first steps" in menu and "getStartedHide" in menu
+    assert "Mark all as done" in card_menu and "getStartedMarkDone" in card_menu
+    assert "Hide first steps" in card_menu and "getStartedHide" in card_menu
 
 
 def test_the_choices_persist_and_are_honoured_everywhere():
@@ -77,7 +78,6 @@ def test_the_choices_persist_and_are_honoured_everywhere():
     #: wrapper) into `firstStepsRead`; the "marked done" check lives in the read.
     state = _body(FIRST, "async function firstStepsRead(")
     assert 'prefs.get("getStartedDone", "") === "1"' in state
-    assert 'prefs.get("getStartedHidden", "") === "1"' in _body(FIRST, "async function renderGetStarted(")
     assert 'prefs.get("getStartedHidden", "") === "1"' in _body(FIRST, "async function firstStepsBellRow(")
     lazy = _body(DASH, "function renderFirstStepsLazy(")
     assert lazy.index('"getStartedHidden"') < lazy.index('lazyScript("/js/first-run.js")'), "hidden: nothing to load"
@@ -97,8 +97,6 @@ def test_help_names_the_new_controls():
     topic = next(t for t in MORE_TOPICS if t["id"] == "first-steps")
     for words in ("Mark all as done", "Hide first steps", "Show first steps"):
         assert words in topic["body"], words
-    popover = INDEX[INDEX.index('id="dash-help"') :].split("</div>")[0]
-    assert "Show first steps" in popover
 
 
 def test_an_unchanged_card_is_not_rebuilt():

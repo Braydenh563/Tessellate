@@ -31,7 +31,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("first-steps", ("Try a sample notebook", "Remove the sample notes"), "how do I get rid of the sample notes"),
     # Writing notes
     ("quick-note", ("Alt+N", "Quick note"), "keyboard shortcut for quick note"),
-    ("offline-outbox", ("kept on this device", "Try now"), "what happens if I save a note while the server is down"),
+    ("offline-outbox", ("kept on this device", "Try again"), "what happens if I save a note while the server is down"),
     ("paste-drop", ("paste", "drop"), "how do I paste a picture into a note"),
     ("inline-tags", ("#word",), "how do I tag a note with a hashtag"),
     ("web-clip", ("bare link", "web clipper"), "save a web page as a note"),
@@ -45,7 +45,8 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("addresses", ("Copy app link", "same window"), "how do I copy a link to a note to open it in the app"),
     # Filing, tags and categories
     ("suggested-tags", ("+ tag",), "what are the plus tags on my note"),
-    ("filing-confidence", ("83%",), "what does the percentage mean on a note"),
+    # Intent moved (the owner, L-general-3201): a card shows Check this, not the number; the percentage is in the category's menu.
+    ("filing-confidence", ("Check this beside the category", "percentage"), "what does the percentage mean on a note"),
     ("filing-no-ai", ("notebook's words",), "how are notes filed without ai"),
     ("filing-stop", ("File it myself", "File by meaning"), "a note is stuck on filing"),
     ("tag-manager", ("Manage tags", "merge"), "how do I rename a tag everywhere"),
@@ -67,6 +68,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("board-mermaid", ("Mermaid",), "import a mermaid flowchart onto the whiteboard"),
     # Library
     ("bookmarks", ("Unread", "Pinned", "By site"), "where are my bookmarks"),
+    ("contacts", ("Contact details", "Interactions", "Make private"), "where do I keep a phone number for someone"),
     ("bookmark-link", ("Bookmark link",), "insert a bookmark into a note"),
     ("contents-tree", ("Contents", "headings", "Expand all"), "an outline of my whole notebook"),
     ("ai-skills-library", ("Yours", "Built-in", "Duplicate"), "copy a built-in skill"),

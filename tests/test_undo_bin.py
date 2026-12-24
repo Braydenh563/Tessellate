@@ -265,18 +265,39 @@ def test_a_deleted_attachment_comes_back_on_its_note(ai_client, session):
     assert ai_client.get(f"/files/{attachment_id}").content == b"%PDF-1.4 fake"
 
 
-def test_the_bin_forgets_old_stashes(app_state):
-    data_dir = deps.get_config().data_dir
-    token = undo_bin.stash(data_dir, "media", {"row": {}}, {})
-    folder = data_dir / undo_bin.FOLDER / token
-    assert folder.is_dir()
-    import os
-    import time
+def test_the_bin_forgets_old_stashes(app_state, monkeypatch):
+    """A picture is the exception: it is in the Library's bin, which keeps it as
+    long as a binned note (L-general-4623, tests/test_file_bin_1222.py)."""
+    from datetime import timedelta
 
-    old = time.time() - (undo_bin.KEEP_DAYS + 1) * 86400
-    os.utime(folder, (old, old))
+    from tests._clock import SUITE_NOW, pin_clock
+
+    data_dir = deps.get_config().data_dir
+    pin_clock(monkeypatch, SUITE_NOW)
+    question = undo_bin.stash(data_dir, "ask-turns", {"turns": []}, {})
+    picture = undo_bin.stash(data_dir, "media", {"row": {}}, {})
+    folder = data_dir / undo_bin.FOLDER
+    assert (folder / question).is_dir()
+    pin_clock(monkeypatch, SUITE_NOW + timedelta(days=undo_bin.KEEP_DAYS + 1))
     undo_bin.prune(data_dir)
-    assert not folder.exists()
+    assert not (folder / question).exists()
+    assert (folder / picture).is_dir()
+
+
+def test_a_clock_years_ahead_empties_no_undo_bin(ai_client, app_state, session, monkeypatch):
+    """L-general-4759: one wrong day took every way back at the next delete."""
+    from datetime import timedelta
+
+    from tests._clock import SUITE_NOW, pin_clock
+
+    data_dir = deps.get_config().data_dir
+    pin_clock(monkeypatch, SUITE_NOW)
+    ai_client.post("/entries", json={"content": "written on a day the clock was right"})
+    question = undo_bin.stash(data_dir, "ask-turns", {"turns": []}, {})
+    folder = data_dir / undo_bin.FOLDER
+    pin_clock(monkeypatch, SUITE_NOW + timedelta(days=3000))
+    undo_bin.stash(data_dir, "ask-turns", {"turns": []}, {})
+    assert (folder / question).is_dir()
 
 
 # What the notebook learned can be put back (INBOX 898).

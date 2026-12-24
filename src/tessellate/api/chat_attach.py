@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 
+from tessellate.api import document_sources
+from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import deps, docview, sealed_files
+from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
@@ -25,7 +26,6 @@ from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.documents import Document
 from tessellate.core.imagesize import image_size
-from tessellate.entry import manager
 from tessellate.entry import manager_text
 
 
@@ -66,7 +66,7 @@ def _grounding_candidates(
         if note.get("id") is None or kind in ("note", "board", "map"):
             rows.append(note)
         elif kind == "document" or note.get("source"):
-            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note)}})
+            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note), "row": note}})
         else:
             rows.append({**note, "id": None})
     seen = {note["id"] for note in rows}
@@ -86,7 +86,7 @@ _KEYED_APART = -10_000_000
 
 
 def _title_of(note: dict) -> str:
-    return str(note.get("title") or "").strip() or str(note.get("content") or "").strip().split("\n", 1)[0].lstrip("# ").strip()
+    return str(note.get("title") or "").strip() or first_line.unmarked(note.get("content"))
 
 
 def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
@@ -100,6 +100,8 @@ def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
             row.update(note_id=own["id"], kind=own["kind"], title=own["title"])
             if own["source"]:
                 row["kind_source"] = own["source"]
+            if own["kind"] == "document" and (line := document_sources.line_of(own["row"], row)):
+                row["line"] = line
         elif row.get("note_id") in boards:
             row["kind"] = boards[row["note_id"]]
     return grounding
@@ -130,23 +132,20 @@ def _attached_notes(session: Session, note_ids: list[int]) -> list[dict]:
     found = []
     for note_id in dict.fromkeys(note_ids):  # de-duplicate, keep order
         entry = notes_repo.find(session, note_id)
-        if entry is None or entry.is_deleted or entry.is_private:
+        if entry is None or entry.is_deleted or ai_reads.kept_out(session, entry):
             continue
         found.append(entry)
     return found
 
 
 def _attached_documents(session: Session, document_ids: list[int]) -> list[Document]:
-    """The documents the user attached by hand, in the order picked.
-
-    No privacy/soft-delete filter here, unlike Entry, Document has neither
-    field (core/database.py's own Document docstring: it's the long-form
-    editor, not the notebook), so there's nothing to check beyond existing.
-    """
+    """The documents the user attached by hand, in the order picked, a
+    private one left out as a private note is (`_attached_notes`; the bin is
+    already out of every read)."""
     found = []
     for document_id in dict.fromkeys(document_ids):
         document = documents_repo.find(session, document_id)
-        if document is not None:
+        if document is not None and not ai_reads.kept_out(session, document):
             found.append(document)
     return found
 
@@ -218,7 +217,7 @@ def _attached_files(session: Session, file_ids: list[int]) -> list[dict]:
     uploads = deps.get_config().uploads_dir
     for file_id in dict.fromkeys(file_ids):
         attachment = uploads_repo.attachment(session, file_id)
-        if attachment is None:
+        if attachment is None or _on_a_private_note(session, attachment):
             continue
         body = ""
         try:
@@ -247,16 +246,16 @@ def _attached_files(session: Session, file_ids: list[int]) -> list[dict]:
     return found
 
 
-def _upload_is_sealed(session: Session, upload: MediaUpload, used: dict | None) -> bool:
-    """A file only a locked private note holds, or one from another space."""
-    from tessellate.core import media_gc
+def _on_a_private_note(session: Session, attachment) -> bool:  # noqa: ANN001
+    """A file attached to a private note is part of that note, locked or not."""
+    entry = notes_repo.find(session, attachment.entry_id) if attachment.entry_id else None
+    return bool(entry is not None and ai_reads.kept_out(session, entry))
 
+
+def _upload_is_sealed(session: Session, upload: MediaUpload) -> bool:
+    """A file a private note holds, or one from another space."""
     space = session.info.get("workspace_id")
-    if space and space != "all" and upload.workspace_id != space:
-        return True
-    if not (upload.in_private_note and manager.note_is_sealed(True)):
-        return False
-    return not (used if used is not None else media_gc.usage_map(session)[0]).get(upload.filename)
+    return bool(space and space != "all" and upload.workspace_id != space) or ai_reads.kept_out(session, upload)
 
 
 def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:
@@ -268,7 +267,7 @@ def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:
     media_dir = deps.get_config().data_dir / "media"
     for media_id in dict.fromkeys(media_ids):
         upload = uploads_repo.get(session, media_id)
-        if upload is None or _upload_is_sealed(session, upload, None):
+        if upload is None or _upload_is_sealed(session, upload):
             continue
         try:
             with sealed_files.readable(media_dir / upload.filename) as plain:
@@ -325,7 +324,7 @@ def _attached_boards(session: Session, board_ids: list[int]) -> list[dict]:
     found: list[dict] = []
     for board_id in dict.fromkeys(board_ids):
         entry = notes_repo.find(session, board_id)
-        if entry is None or entry.is_deleted or entry.is_private:
+        if entry is None or entry.is_deleted or ai_reads.kept_out(session, entry):
             continue
         board_type, _layout = _board_settings(entry)
         title = manager_text.extract_title(entry.content) or f"Board {board_id}"
@@ -471,8 +470,7 @@ def _note_dates(entry, zone) -> str:  # noqa: ANN001
     def day(when):  # noqa: ANN001, ANN202
         if when is None:
             return ""
-        if when.tzinfo is None:
-            when = when.replace(tzinfo=timezone.utc)
+        when = clock.aware_utc(when)
         when = when.astimezone(zone)
         #: With the time: notes written the same day are told apart only by
         #: it (measured: the model picked the wrong one of two on one day).
@@ -590,7 +588,7 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
     return out
 
 
-_FILE_PICTURE = re.compile(r"^(.+\.(?:png|jpe?g|gif|webp|heic|avif|bmp)) \((.+)\)$", re.I)
+_FILE_PICTURE = re.compile(rf"^(.+\.(?:{PICTURE_ALT})) \((.+)\)$", re.I)
 
 
 def _file_pictures(files: list[str]) -> str:

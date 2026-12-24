@@ -6,13 +6,23 @@ const W = +(process.env.W || 1440), H = +(process.env.H || 900);
 (async () => {
   const phone = W < 600;
   const { browser, page } = await boot({ viewport: { width: W, height: H }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
+  // A page that cannot scroll offers no button (L-general-715), even straight after a long one was
+  // left. Run before the seeding, so on a fresh data directory every tab here is short.
+  const tabs = ['dashboard', 'chat', 'notes', 'library', 'graph', 'timeline', 'reminders', 'documents'];
+  const stray = [];
+  for (const tab of tabs) {
+    await page.evaluate((t) => switchTab(t), tab);
+    await page.waitForTimeout(1200);
+    const short = await page.evaluate(() => { const t = scrollTopTargetEl(); return { still: !t || t.scrollHeight <= t.clientHeight + 4, shown: document.getElementById('scroll-top').classList.contains('visible') }; });
+    console.log('short ' + tab + ' cannotScroll=' + short.still + ' shown=' + short.shown);
+    if (short.still && short.shown) stray.push('short:' + tab);
+  }
   await page.evaluate(async () => {
     if ((await (await fetch('/api/entries?limit=1')).json()).length === 0 || true) {
       const words = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu'.split(' ');
       for (let i = 0; i < 80; i++) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `# Note ${i}\n\n` + words.join(' ') + `\n- [ ] todo ${i}`, defer_filing: true }) });
     }
   });
-  const tabs = ['dashboard', 'notes', 'library', 'timeline', 'reminders', 'settings'];
   const rows = [];
   for (const tab of tabs) {
     await page.evaluate((t) => switchTab(t), tab);
@@ -69,6 +79,7 @@ const W = +(process.env.W || 1440), H = +(process.env.H || 900);
   console.table(rows);
   const bad = rows.filter((r) => r.sh > r.ch + 800 && (!r.visible || r.hit !== 'button' || r.after > 5));
   if (docBad) bad.push({ tab: 'documents' });
+  for (const tab of stray) bad.push({ tab });
   console.log(bad.length ? 'FAIL ' + JSON.stringify(bad.map((r) => r.tab)) : 'PASS');
   await browser.close();
   process.exit(bad.length ? 1 : 0);

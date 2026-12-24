@@ -26,7 +26,7 @@ INDEX = index_html_text()
 
 def test_the_phone_add_row_is_the_floating_plus_and_its_sheet():
     assert '"reminders-new"' in frontend_text("phone-shell.js")
-    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*#tab-reminders > #reminder-compose\s*\{\s*display: none;", CSS)
+    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*#tab-reminders > \.reminders-rail\s*\{\s*display: none;", CSS)
     wiring = (JS / "wiring.js").read_text(encoding="utf-8")
     assert 'const REMINDER_SHEET = "(max-width: 1099.98px)";' in wiring
     assert "function openReminderCompose()" in wiring
@@ -51,7 +51,7 @@ def test_a_reminder_row_in_the_bell_can_be_completed():
     assert "reminderId: reminder.early ? null : reminder.id," in status
     body = bell.split("function reminderDoneButton(item) {", 1)[1].split("\n}\n", 1)[0]
     assert "/reminders/${item.reminderId}/complete?tz_offset_minutes=" in body
-    assert "row.reminderDone = true" in body
+    assert "Object.assign(row, { reminderDone: true, waiting: item.detail, detail })" in body
     assert 'item.kind === "reminder" && item.reminderId && !item.reminderDone' in bell
     # Review on #222: Done names the occurrence it was raised for, so a repeat ticked elsewhere
     # since is refused (409) rather than rolled twice, and the row says where it is now.

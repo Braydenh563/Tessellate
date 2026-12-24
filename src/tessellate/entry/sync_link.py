@@ -32,7 +32,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from tessellate.core import egress, sync_state
-from tessellate.entry import sync_keys
+from tessellate.entry import sync_facts, sync_keys
 from tessellate.entry.sync_segments import SAME_ID, SegmentError
 
 WRONG_PASSWORD = "That password is wrong for the other computer."
@@ -202,6 +202,9 @@ def pair(data_dir: Path, address: str, password: str) -> dict:
 class LanLink:
     """The transport `sync_pull` uses (decisions 9 and 13): `name`, `fetch`, `manifest`, `items` and `file`."""
 
+    #: Ask for this computer's own notes too: a backup was put back here (`sync_state.restored`).
+    whole = False
+
     def __init__(self, stored: dict) -> None:
         self.name = stored["peer"]
         self._wire = _Wire(stored["host"], stored["port"], stored["authority"])
@@ -221,7 +224,8 @@ class LanLink:
         return raw
 
     def fetch(self, since: int, me: str) -> dict:
-        return _json(self._get("/sync/segment", [("since", since), ("peer", me)]))
+        return _json(self._get("/sync/segment", [("since", since), ("peer", me), ("reads", sync_facts.CARRIES),
+                                                  *([("whole", 1)] if self.whole else [])]))
 
     def manifest(self, me: str) -> dict:
         return _json(self._get("/sync/manifest", [("peer", me)]))

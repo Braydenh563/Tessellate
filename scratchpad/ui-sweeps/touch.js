@@ -147,6 +147,12 @@ const SURFACES = [
     // loaded machine against the 600ms above, which read "did not open" for
     // the Graph and Library rows in dark, then light, at random (uxfix3 item 3).
     await page.waitForSelector(surface.sel, { state: 'visible', timeout: 6000 }).catch(() => {});
+    //: "Visible" there ignores opacity, and a page arrives on a fade: the measuring below counts what can be seen,
+    //: so it starts once the surface has fully arrived. One that never does still measures nothing and fails.
+    await page.waitForFunction((sel) => {
+      for (let el = document.querySelector(sel); el; el = el.parentElement) if (getComputedStyle(el).opacity !== '1') return false;
+      return true;
+    }, surface.sel, { timeout: 6000 }).catch(() => {});
     //: A due reminder in the notebook (the seeded "Send the weekly summary") raises its alert toast
     //: whenever it falls due; a toast is passing, so it is cleared before each surface is measured.
     await page.evaluate(() => document.querySelectorAll('#toast-stack .toast, .toast').forEach((t) => t.remove()));

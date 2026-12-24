@@ -453,7 +453,10 @@
     box.dataset.atlTail = "live";
     atlasTailWake(box);
   }
+  //: `happy` and the `hem_kick` it spells for 2.5 s of every 12 are one gladness to the tail: it keeps its act (L-world-class-1562).
+  atlasTailPick.same = (a, b) => a === b || ((a === "happy" || a === "hem_kick") && (b === "happy" || b === "hem_kick"));
   function atlasTailPick(tail, state, now) {
+    if (state !== tail.state && now < tail.until && atlasTailPick.same(state, tail.state)) return void (tail.state = state);
     const moody = state === "idle" || state === "sit" ? atlasTailPick.byMood[tail.box.dataset.atlasMood] : null;
     const list = moody || ATLAS_TAIL_BY_STATE[state] || ATLAS_TAIL_BY_STATE.idle;
     const choices = list.length > 1 ? list.filter(([name]) => name !== tail.act) : list;
@@ -461,10 +464,9 @@
     let act = choices[0][0];
     for (const [name, w] of choices) {
       r -= w;
-      if (r <= 0) {
-        act = name;
-        break;
-      }
+      if (r > 0) continue;
+      act = name;
+      break;
     }
     //: Each time a behaviour is taken up it is its own: its swing, its speed
     //: and how far it curls vary a little about the table's (INBOX 601, the
@@ -473,8 +475,7 @@
     const base = ATLAS_TAIL_ACTS[act];
     const jit = (lo, hi) => lo + Math.random() * (hi - lo);
     tail.goal = { curl: base.curl + jit(-0.18, 0.18), amp: base.amp * jit(0.8, 1.25), period: base.period * jit(0.85, 1.2), k: base.k * jit(0.85, 1.15), tip: base.tip || 0, env: base.env || 1.5 };
-    tail.act = act;
-    tail.state = state;
+    Object.assign(tail, { act, state });
     const calm = !base.ms && atlasTailCalm(tail, tail.box);
     tail.until = now + (base.ms || (calm ? 5000 + Math.random() * 4000 : 4000 + Math.random() * 5000));
     tail.settle = now + ATLAS_TAIL_SETTLE_MS;
@@ -497,7 +498,7 @@
   //: already on sheds to the rest (`atlasTailCalm.rest.shed`, for the visit, as lite is): the loops hold as under "still",
   //: and the first input plays them. A machine that runs the full figure well never sees either.
   const atlasBudget = { at: 0, last: null, born: 0 };
-  const ATLAS_MOVING = '#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]';
+  const ATLAS_MOVING = (b = document.getElementById("nm-buddy")) => !!b && /\bnmb-(walking\b|act-)/.test(b.className); //: By id and class (L-mindmap-35: a selector list has no id fast path; 34 ms of a 200-topic pan at 4x).
   //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
   //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
   //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
@@ -513,7 +514,7 @@
     //: next one a minute back, so a walk that began after it ran unmeasured (L-world-class-771: 49.7 fps at 4x, lite not engaged).
     //: An idle one is timed only while it is not resting (above); the lite set judges the walk once, the idle look twice.
     const lite = root.hasAttribute("data-atlas-lite");
-    const idle = !document.querySelector(ATLAS_MOVING);
+    const idle = !ATLAS_MOVING();
     if (idle ? !atlasIdleTimed() : lite) return;
     //: The entrance's five seconds run from the figure's first frame, not from the first look at it moving.
     const wait = Math.max(0, 5000 - (now - atlasBudget.born));
@@ -523,7 +524,7 @@
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
       //: A frame counts while the figure moves (or idles). **A look ends when that does** (companionperf, CI 0f37f1b69: atlas
       //: idle +0.265 ms a frame against 0.2): the entrance's act ended mid-look and the loop ran on into the rest's quiet.
-      const on = idle ? atlasIdleTimed() : !!document.querySelector(ATLAS_MOVING);
+      const on = idle ? atlasIdleTimed() : !!ATLAS_MOVING();
       if (run.last && on) {
         run.n += 1;
         run.sum += t - run.last;
@@ -590,7 +591,7 @@
     //: are all this beat does.
     //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
     const desk = document.body.classList.contains("desk-page");
-    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasTailPick.same(atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box), tail.state) && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
@@ -709,7 +710,7 @@
   //: `box.atlasRide`: the calm tail's next beat, run by the morph's next live step (`atlasRigLower.morph.run`).
   atlasTailFrame.ride = true;
   function atlasTailCalm(tail, box) {
-    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy, #desk-pet") && !box.closest(".nm-viewer-figure");
+    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy, #desk-pet") && !box.closest(".nm-viewer-figure:not(.screensaver-figure)");
   }
   //: **Two seconds without input and not walking: the drawn loops stop** (owner decision Q10; the lag log: 21 rig calls a
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
@@ -743,9 +744,9 @@
         }, () => {});
       }
     }
-    return r.mode === "still" || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    return r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
   };
-  //: At rest: a corner companion, in a calm lower-body state, not walking, doing no act, and two seconds from the last input.
+  //: At rest: a corner companion, in a calm lower-body state, not walking, no act (carried, `nmb-poofing`, is none), 2 s from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
   //: rest and played its loops by script, which a CSS pause cannot hold (mapperf, 500 topics: worst pan frame 114 to 151ms).
   atlasTailCalm.resting = (box, state) => {
@@ -754,7 +755,7 @@
     //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
     //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
     if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
-    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
   };
   //: **A presence spell rests as idle does** (L-general-438, the owner's lag log: the stars act pegged the dashboard at
   //: 1000 ms/s for its 150 to 420 s, 101 to 133 animations running on `#nm-buddy`). Any act ended the rest, so a spell
@@ -792,6 +793,9 @@
     if (!head || !Number.isFinite(head[0])) return false;
     return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
   };
+  //: **A key wakes it only when it is its own** (the owner's lag log, 2026-12-22: a list opened by key 536 ms): each arrow or
+  //: Escape played its hundred loops for two seconds (900 ms at 4x CPU, 10 without it). Enter in a field may send what it answers.
+  atlasTailCalm.rest.mine = ({ key, target }) => !!(target?.closest?.("#nm-buddy") || (key === "Enter" && target?.closest?.("input, textarea, select, [contenteditable]")));
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
   //: Entering a rest pauses the loops that never end (the sway, the breath, the glow: on SVG parts they are drawn on the main
@@ -799,16 +803,14 @@
   //: in flight) is left to finish; one that has since been cancelled is idle, not paused, and stays so.
   atlasTailCalm.rest.sync = (box, state) => {
     const r = atlasTailCalm.rest;
-    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own
-    //: `atl-ds-*` keyframes, which are the act itself (L-general-438).
+    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own `atl-ds-*` keyframes (L-general-438).
     const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
     const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
-      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
-      //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
+      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
       const board = host.hasAttribute?.("data-board-moving");
       r.held = loops(host, board);
       r.heldActs = acts(host);
@@ -818,6 +820,8 @@
       //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
       const host = box.closest("#nm-buddy, #desk-pet");
       const now = acts(host);
+      //: A gesture over, the eased looks it held play on (not frozen mid-crossfade, L-general-1780); the endless loops stay held.
+      if (!host.hasAttribute?.("data-board-moving")) r.held = r.held.filter((a) => !a.transitionProperty || a.effect?.getComputedTiming().iterations === Infinity || (a.play(), false));
       if (now !== r.heldActs) {
         r.heldActs = now;
         const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
@@ -832,24 +836,21 @@
     }
     return resting;
   };
-  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass
-  //: restyled its two loops beside the figure's (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll
-  //: holds it (`.is-held`), by one attribute on the root, until the pointer has been still a second: let go after the
-  //: figure's wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x, where moves come further apart (pass still 40 ms).
+  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass restyled its
+  //: two loops too (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll holds it (`.is-held`) until the pointer
+  //: has been still a second: after the figure's own wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x (pass still 40 ms).
   atlasTailCalm.pass = () => {
     const root = document.documentElement;
     clearTimeout(atlasTailCalm.pass.timer);
     atlasTailCalm.pass.timer = setTimeout(() => root.removeAttribute("data-atlas-pass"), 1000);
     if (!root.hasAttribute("data-atlas-pass")) root.setAttribute("data-atlas-pass", "");
   };
-  //: Typing in a field is not the companion's business (B54: typing with it on made 3.4 times the layouts, the keydown
-  //: 712 ms in the pacer): a key in an input, a textarea or an editor does not wake it, any other input does.
+  //: Typing in a field is not the companion's business (B54: 3.4 times the layouts), nor is a key elsewhere (`rest.mine`).
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
-      if (type === "keydown" && event.key !== "Enter" && event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       const r = atlasTailCalm.rest;
-      //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
-      //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
+      //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
       //: Only near a figure: with no companion shown every move would hold it.
@@ -934,7 +935,9 @@
   //: Every waker, now: input, or the desk window leaving its rest (desk-companion.js `show`).
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
-  atlasTailCalm.states = new Set(["idle", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: A float is the idle of a figure in open air (L-general-1778: out of this set it drew every frame at rest, 59 calls a second at 4x);
+  //: the glad states' wag sways on the compositor too (L-world-class-1560: drawn at 30 Hz, 60 paints a second).
+  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy", "flutter", "happy", "hem_kick"]);
   //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
   //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
   //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
@@ -946,17 +949,13 @@
       if (!globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) atlasTailCalm.rest.stir();
     }, atlasTailCalm.rest.wakeMs);
   };
-  //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2;
-  //: decision 7, under 1ms a minute beyond the face): fifteen path draws a
-  //: second were about 770 layouts and 2s of script a minute at rest in the
-  //: corner. A calm act now draws for `ATLAS_TAIL_SETTLE_MS` while its springs
-  //: ease into it (no snap), then holds that drawn shape and sways the tail's
-  //: own layer root about its root, a Web Animation of `transform` only (the
-  //: companion's pacer leaves layer roots alone), the act's swing and period
-  //: from its table, so a curl sways slow and small and a sway wide. Calm acts
-  //: hold 5 to 9s (9 to 18 read as never changing, INBOX 1659), the sway 4 to 10 degrees; a new act, a new
-  //: state, the large view or a walk takes the live loop back, the layer
-  //: easing home from wherever its sway was. `data-atl-tail` says which.
+  //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2; decision 7, under 1ms a minute beyond the face): fifteen path
+  //: draws a second were about 770 layouts and 2s of script a minute at rest in the corner. A calm act now draws for `ATLAS_TAIL_SETTLE_MS`
+  //: while its springs ease into it (no snap), then holds that drawn shape and sways the tail's own layer root about its root, a Web
+  //: Animation of `transform` only (the companion's pacer leaves layer roots alone), the act's swing and period from its table, so a curl
+  //: sways slow and small and a sway wide. Calm acts hold 5 to 9s (9 to 18 read as never changing, INBOX 1659), the sway 4 to 10 degrees; a
+  //: new act, a new state, the large view or a walk takes the live loop back, the layer easing home from wherever its sway was.
+  //: `data-atl-tail` says which.
   const ATLAS_TAIL_SETTLE_MS = 1600;
   //: The resting beat still carries the motion gates for the chest (`atlasBreathFrame`),
   //: which is a compositor animation now and writes nothing per beat.
@@ -969,11 +968,13 @@
     const vb = svg.viewBox?.baseVal;
     const [rx, ry] = tail.rest[0];
     if (vb?.width) svg.style.transformOrigin = `${atlasFix(((rx - vb.x) / vb.width) * 100)}% ${atlasFix(((ry - vb.y) / vb.height) * 100)}%`;
-    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * 0.6)));
+    //: **A glad wag keeps its quick beat and its tip's arc** (L-world-class-1560): a fifth of the swing, 11 degrees a beat.
+    const wag = tail.act === "wag";
+    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * (wag ? 0.2 : 0.6))));
     const at = ([d, k]) => ({ transform: `rotate(${d}deg) scale(${k})` });
     tail.swayKeys = [[0, 1], [deg, 1.015], [0, 1], [-deg, 0.99], [0, 1]];
     tail.sway = svg.animate(tail.swayKeys.map(at), {
-      duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
+      duration: Math.round((wag ? p.period : Math.max(2.4, p.period)) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
     });
     //: Settled after the rest began, it starts held with the rest's other loops (L744).
     //: Through `globalThis`: the function is also run on its own, without the rest's table (test_atlas_cover_1587).

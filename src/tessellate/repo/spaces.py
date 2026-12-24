@@ -14,8 +14,9 @@ from sqlalchemy import select as sa_select
 from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Base, Category, Document, Entry, Space, workspace_scoped_models
+from tessellate.core.database import Base, Category, Document, Entry, NoteGroup, Space, workspace_scoped_models
 from tessellate.core.database import impersonate_workspace
+from tessellate.core.filed import Filed
 
 
 def ids(session: Session) -> set[str]:
@@ -111,7 +112,7 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
     foreign key into a row that is about to go. Each is the table a plain
     DELETE of its parent tripped over (real FKs, enforced)."""
     from tessellate.core.database import (
-        DocumentAiEdit, DocumentBookmark, DocumentLink, DocumentRevision, EmbeddingRecord,
+        DocumentAiEdit, DocumentAskTurn, DocumentBookmark, DocumentLink, DocumentRevision, DocumentVector, EmbeddingRecord,
         EntityMention, EntryBookmark, EntryDate, EntryOpen, EntryProperty, EntryRevision, PageRead,
     )
 
@@ -130,7 +131,9 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
         (DocumentBookmark, DocumentBookmark.document_id),
         (DocumentLink, DocumentLink.document_id),
         (DocumentAiEdit, DocumentAiEdit.document_id),
+        (DocumentAskTurn, DocumentAskTurn.document_id),
         (DocumentRevision, DocumentRevision.document_id),
+        (DocumentVector, DocumentVector.document_id),
     ):
         purge_ids(session, model, column, ids["document"])
     purge_ids(session, EntryBookmark, EntryBookmark.bookmark_id, ids["bookmark"])
@@ -243,6 +246,21 @@ def _stored(row) -> bool:  # noqa: ANN001
     return bool(getattr(row, "stored_name", None) or getattr(row, "filename", None))
 
 
+def _refile_everything_else(session: Session, was: int, now: int, only: dict | None = None) -> dict[str, list[int]]:
+    """The documents, files and recordings of one category filed under another; `only` keeps to the ids it names by table.
+    They used to lose their category when a space's was merged away. Answers the ids it moved, by table."""
+    done = {}
+    for table in (model.__table__ for model in Filed.__subclasses__()):
+        ids = list(session.scalars(sa_select(table.c.id).where(table.c.category_id == was)))
+        if only is not None:
+            ids = [i for i in ids if i in set(only.get(table.name) or ())]
+        for start in range(0, len(ids), 500):
+            session.execute(sa_update(table).where(table.c.id.in_(ids[start:start + 500])).values(category_id=now))
+        if ids:
+            done[table.name] = ids
+    return done
+
+
 def move_contents(session: Session, source: str, target: str) -> dict:
     """Every row of `source` becomes `target`'s. Categories are the one
     per-space unique name: a category the target already has is merged
@@ -272,9 +290,10 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             ]
             merged.append({
                 "id": category.id, "name": category.name, "description": category.description,
-                "colour": category.colour,
+                "colour": category.colour, "icon": category.icon, "auto_icon": category.auto_icon,
                 "created_at": category.created_at.isoformat() if category.created_at else None,
                 "into": existing[category.name], "entry_ids": pointing,
+                "filed": _refile_everything_else(session, category.id, existing[category.name]),
             })
             session.execute(
                 sa_update(entries)
@@ -283,6 +302,7 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             )
             detach_references(session, Category.__table__, [category.id])
             session.execute(sa_delete(Category.__table__).where(Category.__table__.c.id == category.id))
+    _tell_groups_apart(session, source, target)
     moved: dict[str, list[int]] = {}
     for model in workspace_scoped_models():
         table = model.__table__
@@ -293,6 +313,23 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             sa_update(table).where(table.c.workspace_id == source).values(workspace_id=target)
         )
     return {"moved": moved, "merged": merged}
+
+
+def _tell_groups_apart(session: Session, source: str, target: str) -> None:
+    """A group the target has one of the same name as becomes "Name (2)": names are single in a space, so
+    the whole delete failed on it. Not merged: a group is a set gathered by hand."""
+    with impersonate_workspace(session, ""):
+        taken = set(session.scalars(sa_select(NoteGroup.name).where(NoteGroup.workspace_id.in_((source, target)))))
+        theirs = set(session.scalars(sa_select(NoteGroup.name).where(NoteGroup.workspace_id == target)))
+        for group in session.scalars(sa_select(NoteGroup).where(NoteGroup.workspace_id == source)):
+            if group.name not in theirs:
+                continue
+            count = 2
+            while (name := f"{group.name[:90]} ({count})") in taken:
+                count += 1
+            taken.add(name)
+            group.name = name
+    session.flush()
 
 
 def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]], move_to: str, sid: str) -> None:
@@ -306,7 +343,7 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
         created = item.get("created_at")
         session.execute(categories.insert().values(
             id=cid, name=str(item["name"])[:100], description=item.get("description"),
-            colour=item.get("colour"), workspace_id=sid,
+            colour=item.get("colour"), icon=item.get("icon"), auto_icon=item.get("auto_icon"), workspace_id=sid,
             **({"created_at": datetime.fromisoformat(created)} if created else {}),
         ))
         ids = [int(i) for i in item.get("entry_ids") or []]
@@ -316,6 +353,7 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
                 .where(entries.c.id.in_(ids[start:start + 500]), entries.c.category_id == int(item["into"]))
                 .values(category_id=cid)
             )
+        _refile_everything_else(session, int(item["into"]), cid, item.get("filed") or {})
     for name_, ids in moved.items():
         table = tables.get(name_)
         if table is None:
@@ -326,3 +364,16 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
                 .where(table.c.id.in_(ids[start:start + 500]), table.c.workspace_id == move_to)
                 .values(workspace_id=sid)
             )
+
+
+def erase_derived(session: Session, names: tuple[str, ...]) -> None:
+    """Empty the named tables, dependents before parents by the schema's own order."""
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in names:
+            session.execute(sa_delete(table))
+
+
+def delete_all_but(session: Session, kept_ids) -> None:  # noqa: ANN001
+    """Delete every space row whose id is not in `kept_ids`; contents are purged first."""
+    for space in session.query(Space).filter(Space.id.notin_(kept_ids)).all():
+        session.delete(space)

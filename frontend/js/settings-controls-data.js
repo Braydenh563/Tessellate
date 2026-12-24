@@ -4,9 +4,55 @@
 (() => {
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
-  wire("skill-add").addEventListener("click", addSkill);
+  wire("skill-add").addEventListener("click", () => skillEditor("add"));
 
   wire("profile-delete").addEventListener("click", deleteProfile);
+
+  //: Delete everything (L-general-991): a copy offered first, then the word and the password; the
+  //: server takes its own copy before it deletes. The page reloads on an empty notebook.
+  wire("erase-backup").addEventListener("click", () => {
+    const now = $("backup-now");
+    $("erase-backup-status").textContent = now ? "Saving a copy. It is listed in Backups." : "Open Backups to save a copy.";
+    if (now) now.click();
+  });
+  wire("erase-submit").addEventListener("click", async () => {
+    const status = $("erase-status");
+    status.textContent = "";
+    if ($("erase-word").value.trim().toUpperCase() !== "DELETE") {
+      status.textContent = "Type DELETE to confirm.";
+      return $("erase-word").focus();
+    }
+    if (!$("erase-password").value) {
+      status.textContent = "Enter your password.";
+      return $("erase-password").focus();
+    }
+    const button = $("erase-submit");
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const done = await apiJson("/notebook/erase", {
+        method: "POST",
+        body: JSON.stringify({ password: $("erase-password").value, word: $("erase-word").value }),
+        ownsAuthErrors: true,
+      });
+      $("erase-password").value = $("erase-word").value = "";
+      button.disabled = false;
+      status.textContent = "Deleted. A copy was saved first.";
+      //: Undo restores that copy, files and all; redo points back here, as it needs the password again.
+      offerUndo("Deleted everything", "Everything was deleted. Undo brings it all back from the copy.",
+        async () => {
+          await ensureModule("settingsData");
+          toast(BackupsKit.restored(await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) })));
+          location.reload();
+        },
+        async () => toast("To delete everything again, use Delete everything in Settings.", "info"));
+      loadEntries().catch(() => {});
+    } catch (error) {
+      $("erase-password").value = "";
+      button.disabled = false;
+      status.textContent = error.message || "Nothing was deleted.";
+    }
+  });
 
   // ---- from wiring.js (search-boot-1005): renderDuplicateGroups ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
@@ -20,7 +66,7 @@
 
       const head = document.createElement("p");
       head.className = "muted";
-      head.textContent = `${nounCount(group.entries.length, "note")} · ${Math.round(group.similarity * 100)}% alike`;
+      head.textContent = `${nounCount(group.count || group.entries.length, "note")} · ${Math.round(group.similarity * 100)}% alike`;
       card.appendChild(head);
 
       // Every note ticked by default: the whole point is merging the group.
@@ -100,27 +146,10 @@
     ));
     if (!ok) return;
 
-    //: The kept note's words and tags as they were, for Undo (INBOX 537): the
-    //: others went to the bin, so Undo also brings them back.
-    const keeper = await fullEntry(ids[0]).catch(() => null);
     try {
-      const result = await apiJson("/duplicates/merge", {
-        method: "POST",
-        body: JSON.stringify({ ids, use_ai: useAi }),
-      });
+      if (!(await ensureModule("skills"))) return;
+      await batchEach.merge(ids, useAi);
       card.remove();
-      const binned = result.binned_ids || [];
-      const swap = (back) => async () => {
-        if (keeper) await api(`/entries/${result.id}`, { method: "PUT", body: JSON.stringify(back ? { content: keeper.content, tags: keeper.tags } : { content: result.content }) });
-        for (const id of binned) await api(back ? `/entries/${id}/restore` : `/entries/${id}`, { method: back ? "POST" : "DELETE" });
-        await refreshEntries([result.id, ...binned]);
-      };
-      const action = pushUndo(`Merged ${nounCount(result.merged_count, "note")}`, swap(true), swap(false));
-      toastAction(`Merged ${nounCount(result.merged_count, "note")}${result.used_ai ? " with Atlas" : ""}.`, "Undo", async () => {
-        settleUndoFromToast(action);
-        await swap(true)();
-      });
-      await refreshEntries([result.id, ...binned]);
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;
@@ -156,8 +185,9 @@
       const response = await api.upload("/backups/bundle/restore", form);
       const result = await response.json();
       $("restore-bundle-password").value = "";
-      status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. Reloading to unlock it.`;
-      setTimeout(() => location.reload(), 1200);
+      const held = result.held ? `${result.held} ` : "";
+      status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
+      setTimeout(() => location.reload(), held ? 8000 : 1200);
     } catch (error) {
       status.textContent = error.message || "The restore did not work. Nothing was changed.";
     }
@@ -204,17 +234,14 @@
   // Moved from settings.js (boot gzip): a listener inside the Settings window.
   //: **A pane's "New ..." in its bar** (design-rows-1005): Personas, Skills and
   //: Templates carry it in their dock, `data-opens` naming the form's first
-  //: field and `data-cancel` the form's Cancel edit. One listener for all
-  //: three: it ends an edit in progress (a New that filled the form with the
-  //: skill being edited would be a second Edit), opens the form's fold, brings
-  //: the form into view under the sticky dock, and puts the cursor in Name.
+  //: field. One listener for all three: it opens the form's fold, brings the
+  //: form into view under the sticky dock, and puts the cursor in Name. An
+  //: edit in progress is in its own row (row-edit.js), so it is left alone.
   document.getElementById("settings-modal")?.addEventListener("click", (event) => {
     const opener = event.target.closest("[data-opens]");
     if (!opener) return;
     const field = document.getElementById(opener.dataset.opens);
     if (!field) return;
-    const cancel = opener.dataset.cancel && document.getElementById(opener.dataset.cancel);
-    if (cancel && !cancel.classList.contains("hidden")) cancel.click();
     const fold = field.closest("details");
     if (fold) fold.open = true;
     //: The field, not its group: on a phone the Skills form is taller than
@@ -222,75 +249,6 @@
     field.scrollIntoView({ block: "center" });
     field.focus({ preventScroll: true });
   });
-
-  // Moved from skills.js (boot gzip): Settings, Skills' Add is its only caller.
-  async function addSkill() {
-    const name = $("skill-name").value.trim();
-    const promptText = $("skill-prompt").value.trim();
-    const status = $("skill-status");
-    status.classList.remove("error");
-    if (!name || !promptText) {
-      status.textContent = "Both a name and a request are needed.";
-      return;
-    }
-    // Drop any skill with the new name AND (when editing) the one being edited,
-    // so saving updates in place and even a rename doesn't leave a duplicate.
-    const custom = customSkills().filter(
-      (s) => s.name !== name && s.name !== editingSkillName
-    );
-    const verify = chosenSkillVerify();
-    custom.push({
-      name,
-      prompt: promptText,
-      description: $("skill-description").value.trim(),
-      steps: SC.textToSteps($("skill-steps").value),
-      tools: chosenSkillTools(),
-      inputs: SC.textToInputs($("skill-inputs").value),
-      ...(verify ? { verify } : {}),
-    });
-    const wasEditing = editingSkillName;
-    try {
-      await saveSkillList(custom);
-    } catch (error) {
-      // The server validates both ways in, so this is the same message the AI
-      // would get for the same mistake, an undeclared {{placeholder}}, say.
-      status.classList.add("error");
-      status.textContent = error.message;
-      return;
-    }
-    await skillEditor("stop");
-    status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
-  }
-
-  //: The block the editor sends, or null. Built here rather than assembled in
-  //: `addSkill` so the shape has one home: the server validates it again
-  //: (`skills.verify_spec`) and its complaint is what the status line shows.
-  function chosenSkillVerify() {
-    const tool = $("skill-verify-tool").value;
-    if (!tool) return null;
-    const predicate = $("skill-verify-expect").value;
-    const block = {
-      tool,
-      expect: {
-        [predicate]: predicate === "unchanged" ? true : Number($("skill-verify-value").value) || 0,
-      },
-    };
-    if ($("skill-verify-untagged").checked) {
-      block.args = { untagged: true };
-      //: `count_notes` answers a filtered question in `count` and an unfiltered
-      //: one in `total`, and the verifier tries `total` first, so a filtered
-      //: block that did not name its field would read the number it is
-      //: filtering away from.
-      block.field = "count";
-    }
-    return block;
-  }
-
-  function chosenSkillTools() {
-    const box = $("skill-tool-list");
-    if (!box) return [];
-    return [...box.querySelectorAll("input:checked")].map((input) => input.value);
-  }
 
   // ---- from spaces-find.js: the status bar's slots, drawn only in Settings ----
 
@@ -315,7 +273,7 @@
     { key: "reminders", label: "Reminders", hint: "Open and due reminders" },
     { key: "nav", label: "Back and forward", hint: "Move between the pages you have visited" },
     { key: "undo", label: "Undo and redo", hint: "The same undo the rest of the app uses" },
-    { key: "command", label: "Command palette hint", hint: "The Ctrl-K reminder" },
+    { key: "command", label: "Command palette hint", hint: "The keys that open the command palette" },
     {
       key: "agent",
       label: "Ask the agent",
@@ -355,15 +313,10 @@
     const box = $("status-bar-items");
     if (!box) return;
     const hidden = hiddenStatusSlots();
-    // The clock's own row lives inside this same container now (index.html): 
-    // moved there so it wraps as one more compact chip alongside STATUS_SLOTS'
-    // instead of stretching full-width as a lone sibling after the flex box.
-    // `replaceChildren()` below is only ever meant to clear the *generated*
-    // rows this loop is about to rebuild; without pulling the static clock
-    // label out first, it would delete that markup along with them on every
-    // call and silently orphan `#status-bar-clock-toggle` for the rest of
-    // this function.
-    const clockLabel = document.getElementById("status-bar-clock-toggle")?.closest("label");
+    // The clock's row is static markup in this same container (settings.html),
+    // wrapping as a chip alongside STATUS_SLOTS'. `replaceChildren()` below
+    // clears only the *generated* rows: it is pulled out first and put back.
+    const fixedLabels = [$("status-bar-clock-toggle")?.closest("label")].filter(Boolean);
     //: The clock's own opt-in toggle, not one of STATUS_SLOTS (it is off by default, so it is wired apart).
     const wireClock = () => {
       const clockToggle = $("status-bar-clock-toggle");
@@ -376,7 +329,7 @@
       };
     };
     //: Drawn once; a later open only sets the ticks (perf audit 1108 P12: 11 listeners and their rows per open).
-    const drawn = box.querySelectorAll(".status-bar-item");
+    const drawn = [...box.querySelectorAll(".status-bar-item")].filter((el) => !fixedLabels.includes(el));
     if (drawn.length === STATUS_SLOTS.length) {
       STATUS_SLOTS.forEach((slot, at) => { drawn[at].querySelector("input").checked = !hidden.has(slot.key); });
       wireClock();
@@ -404,10 +357,8 @@
       label.append(box_, text);
       box.appendChild(label);
     }
-    // Put the clock's row back: see the comment above `clockLabel`'s
-    // declaration. Appended last, so it reads as the odd one out it actually
-    // is (off by default) without visually separating from its siblings.
-    if (clockLabel) box.appendChild(clockLabel);
+    // The static rows go back last (see `fixedLabels`): off by default, they read as the odd ones out.
+    box.append(...fixedLabels);
     wireClock();
   }
 
@@ -427,7 +378,7 @@
       $("mcp-skill-row").classList.add("hidden");
       note.textContent = mcp?.reason || "This install cannot start the tool server.";
       note.classList.remove("hidden");
-      return;
+      return renderMcpClients(); // the links already made are still listed, and can be revoked
     }
     pre.classList.remove("hidden");
     copy.classList.remove("hidden");
@@ -452,15 +403,93 @@
     renderMcpClients();
   }
 
+  //: An empty list here says nothing has access, so a list that was not read says that instead.
+  function mcpRows(rows, draw, what) {
+    if (rows) return rows.map(draw);
+    const said = document.createElement("li");
+    said.className = "muted";
+    said.textContent = voiceLine("failed", what);
+    return [said];
+  }
+
   //: The apps given a link (INBOX 1860, routes_mcp.py): one row each with when it was
   //: last used and Revoke (`rowActions`); Make a link shows the token once.
   async function renderMcpClients() {
     const list = $("mcp-client-list");
     if (!list) return;
     $("mcp-client-create").onclick = makeMcpLink;
-    const { clients = [] } = await apiJson("/mcp-clients").catch(() => ({}));
-    list.replaceChildren(...clients.map(mcpClientRow));
+    const { clients } = await apiJson("/mcp-clients").catch(() => ({}));
+    list.replaceChildren(...mcpRows(clients, mcpClientRow, "read which apps have a link"));
     renderMcpSignIns();
+    renderMcpServers();
+  }
+
+  //: Outside MCP servers Atlas may call (routes_mcp_servers.py, L-chat-2033): each tool off until ticked.
+  async function renderMcpServers() {
+    const list = $("mcp-use-list");
+    if (!list) return;
+    $("mcp-use-add").onclick = addMcpServer;
+    const { servers, offline_lock: locked = false } = await apiJson("/mcp-servers").catch(() => ({}));
+    $("mcp-use-lock").classList.toggle("hidden", !locked);
+    list.replaceChildren(...mcpRows(servers, mcpServerRow, "read your outside programs"));
+  }
+
+  async function addMcpServer() {
+    const body = JSON.stringify({ name: $("mcp-use-name").value, command: $("mcp-use-command").value });
+    try {
+      const made = await apiJson("/mcp-servers", { method: "POST", body });
+      $("mcp-use-name").value = "";
+      $("mcp-use-command").value = "";
+      const drop = async () => { await apiJson(`/mcp-servers/${encodeURIComponent(made.name)}`, { method: "DELETE" }); renderMcpServers(); };
+      const again = async () => { await apiJson("/mcp-servers", { method: "POST", body }); renderMcpServers(); };
+      offerUndo("Add an outside program", `${made.name} added. Its tools are all off until you tick them.`, drop, again);
+    } catch (error) {
+      toast(error.message, true);
+    }
+    renderMcpServers();
+  }
+
+  function mcpServerRow(server) {
+    const li = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "entry-meta";
+    const name = document.createElement("strong");
+    name.textContent = server.name;
+    const facts = document.createElement("span");
+    facts.className = "muted";
+    facts.textContent = server.tools.length ? `${server.enabled.length} of ${server.tools.length} tools on` : "No tools listed yet. Press Refresh.";
+    const call = (path, init) => async () => {
+      try {
+        await apiJson(`/mcp-servers/${encodeURIComponent(server.name)}${path}`, init);
+      } catch (error) {
+        toast(error.message, true);
+      }
+      renderMcpServers();
+    };
+    const actions = rowActions([
+      { label: "Refresh", title: "Start it and list its tools", run: call("/refresh", { method: "POST" }) },
+      { label: "Remove", title: "Take it off the list", danger: true, run: call("", { method: "DELETE" }) },
+    ], `${server.name} actions`);
+    row.append(name, facts, actions);
+    li.append(row);
+    const tools = document.createElement("div");
+    for (const tool of server.tools) {
+      const label = document.createElement("label");
+      label.className = "setting-check";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = server.enabled.includes(tool.name);
+      box.onchange = () => {
+        const on = server.tools.map((t, i) => [t.name, tools.querySelectorAll("input")[i].checked]).filter(([, v]) => v).map(([n]) => n);
+        call("/tools", { method: "PUT", body: JSON.stringify({ tools: on }) })();
+      };
+      const text = document.createElement("span");
+      text.textContent = tool.description ? `${tool.name}: ${tool.description}` : tool.name;
+      label.append(box, text);
+      tools.append(label);
+    }
+    li.append(tools);
+    return li;
   }
 
   //: The scope the two fields give (core/mcp_scope.py): comma-separated names.
@@ -474,7 +503,7 @@
     return parts.length ? `only ${parts.join(", ")}` : "all notes";
   }
 
-  //: OAuth sign-ins waiting for this computer (routes_mcp_oauth.py, L-world-class-560),
+  //: OAuth sign-ins waiting for an approval (routes_mcp_oauth.py, L-world-class-560),
   //: polled while the list is on screen: the person approves the one whose code matches.
   async function renderMcpSignIns() {
     const list = $("mcp-oauth-list");
@@ -483,7 +512,7 @@
     $("mcp-oauth-head").classList.toggle("hidden", !requests.length);
     list.replaceChildren(...requests.map(mcpSignInRow));
     clearTimeout(settingsControlState.signInPoll);
-    if (list.offsetParent) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
+    if (list.checkVisibility()) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
   }
 
   function mcpSignInRow(request) {
@@ -495,21 +524,36 @@
     const facts = document.createElement("span");
     facts.className = "muted";
     facts.textContent = `${request.redirect_host}, ${request.asks_writes ? "asks to read and change notes" : "asks to read notes"}`;
-    const answer = (verb) => async () => {
+    const send = (verb, body) => apiJson(`/mcp-oauth/requests/${encodeURIComponent(request.id)}/${verb}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      ownsAuthErrors: true,
+    });
+    //: Approve asks for the password every time, from any signed-in device (owner 2026-12-23); Deny asks nothing.
+    const approve = async () => {
+      const writes = $("mcp-client-writes").checked && request.asks_writes;
+      const scope = mcpScope();
+      const done = await askPasswordPrompt({
+        title: `Approve ${request.client_name}`,
+        message: `It will be able to read ${writes ? "and change " : ""}${mcpScopeWords(scope)} until you revoke it.`,
+        submitLabel: "Approve",
+        submit: (password) => send("approve", { writes, scope, current_password: password }),
+      });
+      if (done) toast(`${request.client_name} approved. Its page moves on by itself.`);
+      renderMcpClients();
+    };
+    const deny = async () => {
       try {
-        await apiJson(`/mcp-oauth/requests/${encodeURIComponent(request.id)}/${verb}`, {
-          method: "POST",
-          body: JSON.stringify(verb === "approve" ? { writes: $("mcp-client-writes").checked, scope: mcpScope() } : {}),
-        });
-        toast(verb === "approve" ? `${request.client_name} approved. Its page moves on by itself.` : `${request.client_name} was refused.`);
+        await send("deny", {});
+        toast(`${request.client_name} was refused.`);
       } catch (error) {
         toast(error.message, true);
       }
       renderMcpClients();
     };
     const actions = rowActions([
-      { label: "Approve", title: "Let this app in with the notes chosen above", run: answer("approve") },
-      { label: "Deny", title: "Refuse this sign-in", danger: true, run: answer("deny") },
+      { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: approve },
+      { label: "Deny", title: "Refuse this sign-in", danger: true, run: deny },
     ], `${request.client_name} sign-in actions`);
     row.append(name, facts, actions);
     li.append(row);
@@ -521,8 +565,9 @@
     try {
       const made = await apiJson("/mcp-clients", {
         method: "POST",
-        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope() }),
+        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope(), current_password: $("mcp-client-password").value || null }),
       });
+      $("mcp-client-password").value = "";
       const text = JSON.stringify({ mcpServers: { tessellate: { type: "http", url: `${location.origin}/mcp`, headers: { Authorization: `Bearer ${made.token}` } } } }, null, 2);
       $("mcp-client-snippet").textContent = text;
       $("mcp-client-copy").onclick = () => copyToClipboard(text, $("mcp-client-copy"));
@@ -578,6 +623,45 @@
     renderMcpClients();
   }
 
-  Object.assign(SC, { exportFullBackup, mergeNamedPrompts, renderDuplicateGroups, renderMcpSnippet, restoreFullBackup });
+  // Open a picker, parse the chosen file, hand the object to `apply`.
+  function pickJsonFile(inputId, apply) {
+    const input = $(inputId);
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        return toast("That file isn't valid JSON.", "info");
+      }
+      //: The apply step is awaited: a refused save (a prompt over its limit)
+      //: used to be an unhandled rejection, so an import said nothing at all
+      //: (audit 1031 HR12).
+      try {
+        await apply(data);
+      } catch (error) {
+        toast(error?.message || voiceLine("failed", "import that file"), "info");
+      }
+    };
+    input.click();
+  }
+
+  function textToSteps(text) {
+    return text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+
+  function textToInputs(text) {
+    return textToSteps(text).map((line) => {
+      const [name, ...rest] = line.split(":");
+      return { name: name.trim(), label: rest.join(":").trim(), required: true };
+    });
+  }
+
+  Object.assign(SC, { exportFullBackup, mergeNamedPrompts, pickJsonFile, renderDuplicateGroups, renderMcpSnippet, restoreFullBackup, textToInputs, textToSteps });
   Object.assign(window, { renderStatusBarSettings });
 })();

@@ -133,4 +133,17 @@ out.enter = {
   sentence: ent("A. Smith wrote this"),
   lonelyA: ent("a. only"),
 };
+//: L-documents-244: Tab nests a numbered item and moves it down 1, a, i; Shift+Tab moves it back and carries on the sibling.
+const tab = (out2, ...lines) => L.tab(lines, out2);
+out.tab = {
+  nest: tab(false, "1. x", "2. y"),
+  nestAgain: tab(false, "1. x", "  a. y", "  b. z"),
+  letterToRoman: tab(false, "1. x", "  a. y"),
+  outCarries: tab(true, "1. x", "  a. y", "    i. z", "  b. w"),
+  outTop: tab(true, "1. x"),
+  outToNumbered: tab(true, "1. x", "  a. y", "  b. z"),
+  bullet: tab(false, "- x"),
+  paren: tab(false, "1) x"),
+  gapRun: L.enter(["1. x", "  a. y", "    i. z", "  b. w"]),
+};
 console.log(JSON.stringify(out));

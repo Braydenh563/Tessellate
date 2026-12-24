@@ -9,7 +9,7 @@
     if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
     const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
     if (!label) return;
-    //: A pane whose first group is already named the same (Packages) would
+    //: A pane whose first group is already named the same (Logs) would
     //: say it twice, one heading straight over the other.
     const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
     if (firstHeading === label.toLowerCase()) return;
@@ -28,8 +28,7 @@
 
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
-  //: Asked on every scroll event of a section (navigation.js) and every frame
-  //: of one ("On this page", settings-find.js), so the walk, a computed style
+  //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
   //: per ancestor and a forced style recalculation straight after a scroll,
   //: is done once per pane and window width (the phone band moves it).
   //: Kept on the panes' shared parent, not on each pane: the walk starts above the pane, so sibling panes
@@ -39,18 +38,28 @@
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
   function fillSettingsSection(name) {
+    const pane = $(`settings-${name}`);
+    //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
+    const comes = (work) => {
+      const drawn = Promise.resolve(work).catch(() => {});
+      pageArrives.over(pane)?.wait(drawn);
+    };
+    //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
+    //: stood open until the next visit. Idempotent, so coming back costs nothing.
+    collapseLongSettingHints(pane);
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
-    const read = ["preferences", "general", "searchindex", "personas"].includes(name) && renderPrefs().catch(() => {});
-    if (name === "websearch") renderWebSearch().catch(() => {});
+    const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
+    renderPrefs.arrives(name, read);
+    if (name === "websearch") comes(renderWebSearch());
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
-    if (name === "personas") renderPersonas(read).catch(() => {});
-    if (name === "skills") renderSkillSettings();
-    if (name === "templates") renderTemplateSettings();
+    if (name === "personas") comes(renderPersonas(read));
+    if (name === "skills") comes(renderSkillSettings());
+    if (name === "templates") comes(renderTemplateSettings());
     if (name === "tools") {
-      renderToolSettings();
+      comes(renderToolSettings());
       //: `#pref-mcp-writes` sits in Tools and was filled only by
       //: `renderAutonomousSettings`, so Tools opened first showed it unchecked
       //: over a preference that was on (L523, the Models case below over again). Through `setPreference.read`,
@@ -62,15 +71,21 @@
         })
         .catch(() => {});
     }
-    if (name === "memory") renderMemorySettings().catch(() => {});
-    //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
-    if (name === "learned") {
-      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for Learned opened first.
+    //: What it knows about you (L-ui-modernisation-2868): the three lists draw from the lazy bundle.
+    if (name === "memory") {
+      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for this page opened first.
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
-      ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
+      comes(ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])));
+    }
+    if (name === "filing") {
+      comes(setPreference.read().then((prefs) => {
+        prefsCache = prefs;
+        renderAutonomousSettings.filing();
+      }));
     }
     if (name === "tasks") {
-      renderAutonomousReview().catch(() => {});
+      comes(renderTasks()); // fill it in now, then poll
+      comes(renderAutonomousReview());
       setPreference.read()
         .then((prefs) => {
           prefsCache = prefs;
@@ -93,20 +108,21 @@
           $("pref-pick-model-by-task").checked = Boolean(prefs.pick_model_by_task);
         })
         .catch(() => {});
-      renderModelBench();
+      comes(renderModelBench());
     }
     if (name === "general") {
-      renderUsage();
-      //: Search suggestions are kept on this device (search-suggest.js).
-      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
+      comes(renderUsage());
     }
     if (name === "appearance") renderAppearance();
     if (name === "shortcuts") {
       renderShortcutList();
       renderCaptureCommand();
     }
-    if (name === "account") renderAccount().catch(() => {});
-    if (name === "privacy") renderPrivacyReceipt().catch(() => {});
+    if (name === "account") comes(renderAccount());
+    if (name === "privacy") {
+      comes(renderPrivacyReceipt());
+      comes(ensureModule("privateCheck"));
+    }
     //: After the pane has painted: the first show of Data loaded and ran three lazy files and read layout, 195 ms
     //: of the arrow key at 4x CPU (scratchpad/ui-sweeps/handlerlag.js); the pane's rows fill a frame later.
     if (name === "data") {
@@ -122,18 +138,19 @@
         });
       });
     }
-    if (name === "tasks") renderTasks(); // fill it in now, then poll
-    if (name === "extras") renderExtras();
+    if (name === "extras") comes(renderExtras());
     if (name === "searchindex") {
-      renderEmbedChoices();
-      showSettingsSection.loadCurrencyRates();
+      //: Search suggestions are kept on this device (search-suggest.js).
+      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
+      comes(renderEmbedChoices());
+      comes(showSettingsSection.loadCurrencyRates());
     }
     //: The Atlas row's starter chips, with the chat's bundle (help-chat.js).
     if (name === "help") renderAtlasStarters();
     //: Settings, About, Maintenance: settings-controls.js, the window's lazy file.
     if (name === "about") {
-      renderHealthBlock().catch(() => {});
-      ensureModule("settingsControls").then(() => renderMaintenance());
+      comes(renderHealthBlock());
+      comes(ensureModule("settingsControls").then(() => renderMaintenance()));
     }
   }
 
@@ -202,7 +219,7 @@
   //: before. This puts the button over its slot. Measured, because the slot
   //: moves with the head's height, which differs by surface and by pointer
   //: (36px, 44, 46, 50 measured; `scratchpad/ui-sweeps/foldhelp.js`); a
-  //: `ResizeObserver` on the wrapper and the summary re-places it whenever
+  //: shared size observer on the wrapper and the summary re-places it whenever
   //: either changes size, which is also when a hidden pane is first shown.
   //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
   //: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
@@ -214,36 +231,33 @@
   function placeFoldHelp(wrap) {
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
-    if (!help || !slot || !slot.offsetParent) return;
+    if (!help || !slot || !slot.checkVisibility()) return null;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
     const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-    help.style.top = `${(at.top - box.top) / scale}px`;
-    help.style.left = `${(at.left - box.left) / scale}px`;
-    help.style.right = "auto";
+    //: **Reads for every wrap, then the writes** (L-general-1108: a write and the next wrap's rect read, one style and layout
+    //: of the opening pane each, 56ms at 4x): the function reads, and returns the write for the caller to run after the last read.
+    const top = `${(at.top - box.top) / scale}px`;
+    const left = `${(at.left - box.left) / scale}px`;
+    return () => {
+      help.style.top = top;
+      help.style.left = left;
+      help.style.right = "auto";
+    };
   }
 
   const foldHelpsSeen = new WeakSet();
-  let foldHelpObserver = null;
+  //: **On the shared observer** (`observeSize`, prefs.js; L-general-1106): an observer of this file's own ran after the shared
+  //: one, whose jobs write `--pane-dock-h` on the pane, and its first rect read paid the restyle of the whole opening pane
+  //: (52ms median at 4x). A job's read runs with every other job's reads, then the writes: `placeFoldHelp` reads, its closure writes.
   function wireFoldHelps() {
     const wraps = [...document.querySelectorAll("#settings-modal .fold-help-wrap")].filter((wrap) => !foldHelpsSeen.has(wrap));
-    if (!wraps.length || typeof ResizeObserver !== "function") return;
-    const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
-      const seen = new Set();
-      for (const entry of entries) {
-        const wrap = entry.target.closest(".fold-help-wrap");
-        if (wrap && !seen.has(wrap)) {
-          seen.add(wrap);
-          placeFoldHelp(wrap);
-        }
-      }
-    }));
     for (const wrap of wraps) {
       foldHelpsSeen.add(wrap);
-      observer.observe(wrap);
-      const summary = wrap.querySelector(":scope > details > summary");
-      if (summary) observer.observe(summary);
+      const place = { read: () => placeFoldHelp(wrap), write: (write) => write?.() };
+      observeSize(wrap, place);
+      observeSize(wrap.querySelector(":scope > details > summary"), place);
     }
   }
 
@@ -262,11 +276,15 @@
     //: Background tasks is built on its first visit (L675), and showing it fetches these again.
     const list = document.getElementById("job-runs-list");
     if (!list || !jobRunsList) return;
-    const reports = jobRunsList.map((run) => run.report || "").join();
-    if (list.children.length === jobRunsList.length && list.dataset.reports === reports) return;
-    list.dataset.reports = reports;
+    //: A kind that has never run and has nothing to press is a name in one closing line, not a row of its own: fifteen
+    //: rows of "Not run yet." buried the four that had run.
+    const rows = jobRunsList.filter((run) => run.ran || run.can_run || run.report);
+    const never = jobRunsList.filter((run) => !rows.includes(run)).map((run) => run.label);
+    const drawn = rows.map((run) => `${run.kind}:${run.report || ""}`).join();
+    if (list.children.length && list.dataset.drawn === drawn) return;
+    list.dataset.drawn = drawn;
     list.replaceChildren();
-    for (const run of jobRunsList) {
+    for (const run of rows) {
       const li = document.createElement("li");
       const name = document.createElement("strong");
       name.textContent = run.label;
@@ -276,13 +294,16 @@
       line.dataset.jobLine = run.kind;
       line.dataset.jobBare = "1";
       li.append(name, line);
+      //: One place for a row's presses, at its end.
+      const acts = document.createElement("div");
+      acts.className = "job-runs-acts";
       //: The last import's page of counts and skipped items (ledger 1406).
       if (run.report) {
         const page = smallButton("ph:file-text Report", `Open the report of the last ${run.label.toLowerCase()}`, async () => {
           if (await ensureModule("appImport")) openImportReport(run.report);
         });
         page.classList.add("quiet");
-        li.append(page);
+        acts.append(page);
       }
       //: A scheduled pass says when it runs and has Run now (INBOX 713, the
       //: owner: "is it possible to manually run them").
@@ -299,38 +320,85 @@
           refreshBackgroundTasks();
         });
         go.classList.add("job-run-now", "quiet");
-        li.append(when, go);
+        li.append(when);
+        acts.append(go);
       }
+      if (acts.childElementCount) li.append(acts);
+      list.appendChild(li);
+    }
+    if (never.length) {
+      const li = document.createElement("li");
+      li.className = "job-runs-never muted";
+      li.textContent = `Not run yet: ${never.join(", ")}.`;
       list.appendChild(li);
     }
   }
 
-  // --- currency rates (decision 43, L519) ----------------------------------------
-  //: The dated table currency answers use, as "EUR 0.88" lines: read from and
-  //: saved to `/utilities/rates`. Undo puts the table that was there back.
-  //: One IIFE hung on `showSettingsSection`, so the shared scope does not grow.
-  (() => {
-    function currencyRatesText(rates) {
-      return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
+  // --- currency rates (L519; Update rates, the owner 2026-12-22) -------------------
+  //: The table currency answers use, as "EUR 0.88" lines: read from and saved to
+  //: `/utilities/rates`, which keeps whose each rate is (the person's, the European
+  //: Central Bank's, the built-in one) and its day. Undo puts the whole table back.
+  //: The bank is asked only by a press: the button here or the palette's row.
+  function currencyRatesText(rates) {
+    return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
+  }
+
+  const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+
+  //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the European Central Bank's rates from 21 December 2026."
+  function currencyRatesSaid(body) {
+    const byDay = {};
+    for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
+    const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
+    const every = Object.keys(body.rates).length - 1;
+    const banks = (body.bank?.codes || []).filter((code) => !(code in body.own)).length;
+    const left = every - Object.keys(body.own).length - banks;
+    const said = (n, last, whose, day) => n ? `${n === every ? `All ${n}` : last ? `The other ${n}` : n} ${n === 1 ? "is" : "are"} ${whose} from ${saidDay(day)}.` : "";
+    return [
+      yours.length ? `Yours: ${yours.join("; ")}.` : "",
+      said(banks, !left, "the European Central Bank's", body.bank?.date),
+      said(left, true, "built-in", body.built_in_date),
+    ].filter(Boolean).join(" ");
+  }
+
+  //: The person's own rates the bank has one for too: what "Use the bank's" would drop.
+  const currencyRatesOver = (body) => (body.bank?.codes || []).filter((code) => code in body.own);
+
+  //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
+  function currencyRatesParse(text) {
+    const rates = {};
+    for (const raw of text.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
+      if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
+      rates[match[1].toUpperCase()] = Number(match[2]);
     }
+    return { rates };
+  }
+
+  //: The form: one IIFE hung on `showSettingsSection`, so the shared scope does not grow.
+  (() => {
+    //: The table on show, so Save can tell a changed line from one that was there.
+    let shown = null;
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
     function currencyRatesPaint(body) {
-      $("currency-rates-date").value = body.date;
+      shown = { ...body, day: today() };
+      $("currency-rates-date").value = shown.day;
       $("currency-rates-text").value = currencyRatesText(body.rates);
-      $("currency-rates-status").textContent = body.built_in ? `The built-in table, dated ${body.date}.` : `Your table, dated ${body.date}.`;
+      $("currency-rates-status").textContent = currencyRatesSaid(body);
+      const over = currencyRatesOver(body);
+      $("currency-rates-bank").classList.toggle("hidden", !over.length);
+      $("currency-rates-bank").textContent = `Use the bank's for ${over.length > 3 ? `your ${over.length}` : over.join(", ")}`;
     }
 
-    //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
-    function currencyRatesParse(text) {
-      const rates = {};
-      for (const raw of text.split("\n")) {
-        const line = raw.trim();
-        if (!line) continue;
-        const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
-        if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
-        rates[match[1].toUpperCase()] = Number(match[2]);
-      }
-      return { rates };
+    //: True when Save has something to keep: a line that differs, or a new day for rates that are already the person's.
+    function currencyRatesChanged(rates, day) {
+      const codes = Object.keys(shown.rates).filter((code) => code !== "USD");
+      if (codes.some((code) => code in rates ? rates[code] !== shown.rates[code] : code in shown.own)) return true;
+      if (Object.keys(rates).some((code) => !(code in shown.rates))) return true;
+      return day !== shown.day && !shown.built_in;
     }
 
     async function loadCurrencyRates() {
@@ -338,6 +406,8 @@
       if (!$("currency-rates-group").dataset.wired) {
         $("currency-rates-group").dataset.wired = "1";
         $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
+        $("currency-rates-update").addEventListener("click", () => updateCurrencyRates());
+        $("currency-rates-bank").addEventListener("click", () => saveCurrencyRates({ bank: true }));
         $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
       }
       try {
@@ -347,38 +417,87 @@
       }
     }
 
-    async function writeCurrencyRates(table) {
-      const body = table
-        ? await apiJson("/utilities/rates", { method: "PUT", body: JSON.stringify(table) })
-        : await apiJson("/utilities/rates", { method: "DELETE" });
-      currencyRatesPaint(body);
+    //: Every write: what came back is drawn when the form is on the page (the palette's press may come before it is).
+    async function writeCurrencyRates(path, method, sent) {
+      const body = await apiJson(`/utilities/rates${path}`, { method, body: sent && JSON.stringify(sent) });
+      if ($("currency-rates-group")) currencyRatesPaint(body);
       return body;
     }
 
-    async function saveCurrencyRates({ reset = false } = {}) {
+    function currencyRatesUndo(label, message, before, after) {
+      const put = (body) => () => writeCurrencyRates("/table", "PUT", { table: body.table });
+      offerUndo(label, message, put(before), put(after));
+    }
+
+    //: What is wrong, in the error colour, with the caret in the field it is about; "" clears it.
+    function currencyRatesWrong(sentence, field) {
       const status = $("currency-rates-status");
-      const parsed = reset ? { rates: null } : currencyRatesParse($("currency-rates-text").value);
-      if (parsed.error) {
-        status.textContent = parsed.error;
-        return;
+      status.classList.toggle("error", Boolean(sentence));
+      if (sentence) status.textContent = sentence;
+      $("currency-rates-text").setAttribute("aria-invalid", String(field === "currency-rates-text"));
+      if (field) $(field).focus();
+    }
+
+    //: Update rates. Lines typed and not saved are the person's too, so the press waits for them.
+    async function updateCurrencyRates() {
+      const button = $("currency-rates-update");
+      const form = button && shown;
+      //: Said beside the button, or in a notice when the press came from the palette with this pane out of sight.
+      const refuse = (sentence, field) => (button?.checkVisibility() ? currencyRatesWrong(sentence, field) : toast(sentence, "info"));
+      if (form && $("currency-rates-text").value.trim() !== currencyRatesText(shown.rates)) {
+        return refuse("Save the rates you changed in Settings first, or put them back, then update.", "currency-rates-text");
       }
-      if (!reset && !$("currency-rates-date").value) {
-        status.textContent = "Say the date these rates are from.";
+      if (form) currencyRatesWrong("");
+      if (button) setBusy(button, true, "Updating…");
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const after = await writeCurrencyRates("/update", "POST");
+        if (after.changed) currencyRatesUndo("Update exchange rates", after.message, before, after);
+        else toast(after.message);
+      } catch (error) {
+        refuse(error.message);
+      } finally {
+        if (button) setBusy(button, false);
+      }
+    }
+
+    //: Save rates; `reset` is Back to built-in rates, `bank` drops the person's own where the bank has one.
+    async function saveCurrencyRates({ reset = false, bank = false } = {}) {
+      const status = $("currency-rates-status");
+      const typed = !reset && !bank;
+      const parsed = typed ? currencyRatesParse($("currency-rates-text").value) : {};
+      if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
+      if (typed && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
+      currencyRatesWrong("");
+      if (typed && shown && !currencyRatesChanged(parsed.rates, $("currency-rates-date").value)) {
+        status.textContent = `No rate changed, so there is nothing to save. ${currencyRatesSaid(shown)}`;
         return;
       }
       try {
         const before = await apiJson("/utilities/rates", { silent: true });
-        const after = reset ? null : { date: $("currency-rates-date").value, rates: parsed.rates };
-        await writeCurrencyRates(after);
-        const was = before.built_in ? null : { date: before.date, rates: before.rates };
-        offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in table." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
+        const over = currencyRatesOver(before);
+        const rates = bank ? Object.fromEntries(Object.keys(before.own).filter((code) => !over.includes(code)).map((code) => [code, before.rates[code]])) : parsed.rates;
+        const after = reset
+          ? await writeCurrencyRates("", "DELETE")
+          : await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
+        const [label, message] = reset
+          ? ["Back to built-in rates", "Currency rates are the built-in ones."]
+          : bank ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`] : ["Save currency rates", "Saved the currency rates."];
+        currencyRatesUndo(label, message, before, after);
       } catch (error) {
-        status.textContent = error.message;
+        currencyRatesWrong(error.message);
       }
     }
 
     showSettingsSection.loadCurrencyRates = loadCurrencyRates;
+    showSettingsSection.updateCurrencyRates = updateCurrencyRates;
   })();
+
+  //: Runs `run` as each Settings pane is built. Settings is one surface per pane (L675), so a hook on "settings"
+  //: alone ran before any pane existed: About's logo, the Logs buttons and the remembered folds (2026-12-07).
+  function onSettingsPanes(run) {
+    onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
+  }
 
   Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
 })();

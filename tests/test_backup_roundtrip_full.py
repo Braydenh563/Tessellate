@@ -26,8 +26,17 @@ def _dump(db_path):
         # Process-local state the restore legitimately resets: sessions, the
         # job ledger and the audit trail of the restore itself.
         skip = {"job_runs", "jobs", "audit_log", "users"}
-        return {t: sorted(map(repr, con.execute(f"SELECT * FROM {t}").fetchall()))
-                for t in tables if t not in skip}
+        #: How a search table splits its words into segments is its own affair, and a backup merges them
+        #: (L-general-3095): what must match is what a search finds, every word at every place in every row.
+        searched = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE sql LIKE '%USING fts5(%'")]
+        assert len(searched) == 2, searched
+        skip |= {f"{name}_{part}" for name in searched for part in ("data", "idx")}
+        rows = {t: sorted(map(repr, con.execute(f"SELECT * FROM {t}").fetchall())) for t in tables if t not in skip}
+        for name in searched:
+            con.execute(f"CREATE VIRTUAL TABLE temp.found_{name} USING fts5vocab(main, {name}, instance)")
+            rows[f"words of {name}"] = sorted(map(repr, con.execute(f"SELECT * FROM found_{name}")))
+            assert len(rows[f"words of {name}"]) > 500, "the index holds nothing to compare"
+        return rows
     finally:
         con.close()
 

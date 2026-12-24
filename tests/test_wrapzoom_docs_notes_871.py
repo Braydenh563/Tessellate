@@ -54,7 +54,7 @@ def test_the_board_find_bar_gives_its_tag_filter_a_width_the_shell_keeps():
     lazy = (CSS_DIR / "library-lazy.css").read_text(encoding="utf-8")
     rule = _rule(lazy, ".wb-search-tag,\n.wb-search-bar .select-shell:has(> .wb-search-tag)")
     assert "flex: 0 0 auto" in rule and "width: 7rem" in rule
-    misc = (CSS_DIR / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    misc = (CSS_DIR / "board-lazy.css").read_text(encoding="utf-8")
     assert "max-width: min(38rem, 80vw)" in _rule(misc, ".wb-search-bar")
 
 

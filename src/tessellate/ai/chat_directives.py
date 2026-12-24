@@ -34,8 +34,9 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-from tessellate.ai import directive_scope, meaning, variants
-from tessellate.ai.chat_directives_render import local, whole
+from tessellate.core.listing import listed
+from tessellate.ai import answer_brevity, directive_scope, meaning, style_asks, variants
+from tessellate.ai.chat_directives_render import clock_pairs, local, short, whole
 from tessellate.core.lazyre import lazy_compile
 
 log = logging.getLogger(__name__)
@@ -55,14 +56,15 @@ class Spec:
 
 SPECS: dict[str, Spec] = {s.key: s for s in (
     Spec("pirate", "pirate talk", "Arr, I'll talk like a pirate", "Talk like a pirate.", "talk like a pirate (ahoy, aye, ye, matey)"),
-    Spec("brief", "short answers", "I'll keep my answers short", "Keep answers short.", "keep every answer to one or two sentences"),
-    Spec("formal", "a formal tone", "I'll keep a formal tone", "Use a formal tone.", "use a formal tone with no contractions"),
+    Spec("brief", "short answers", "I'll keep my answers short", "Keep answers short.", "keep every answer to one or two sentences", "detailed normal"),
+    Spec("formal", "a formal tone", "I'll keep a formal tone", "Use a formal tone.", "use a formal tone with no contractions", "friendly"),
     Spec("clock24", "the 24 hour clock", "I'll give times on the 24 hour clock", "Use 24 hour time.", "write every clock time on the 24 hour clock, as 19:30", "clock12"),
     Spec("clock12", "the 12 hour clock", "I'll give times on the 12 hour clock", "Use 12 hour time.", "write every clock time on the 12 hour clock, as 7:30pm", "clock24"),
     Spec("uk", "British spelling", "I'll use British spelling", "Use British spelling.", "use British spelling (colour, organise, centre)", "us"),
     Spec("us", "American spelling", "I'll use American spelling", "Use American spelling.", "use American spelling (color, organize, center)", "uk"),
     Spec("metric", "metric units", "I'll give measurements in metric units", "Use metric units.", "give measurements in metric units (km, kg, °C)", "imperial"),
     Spec("imperial", "imperial units", "I'll give measurements in imperial units", "Use imperial units.", "give measurements in imperial units (miles, lb, °F)", "metric"),
+    *(Spec(*row) for row in style_asks.SPECS),
     Spec("dayfirst", "dates day first", "I'll write dates day first", "Write dates day first.", "write dates day first, as 7 December", "monthfirst"),
     Spec("monthfirst", "dates month first", "I'll write dates month first", "Write dates month first.", "write dates month first, as December 7", "dayfirst"),
 )}
@@ -80,14 +82,15 @@ def spec(key: str) -> Spec:
 
 _TARGETS = {
     "pirate": r"\b(?:like|as) an? pirate\b|\bpirate (?:mode|talk|speak|voice|style|accent|lingo)\b|\bbe a pirate\b|\bin pirate\b",
-    "brief": r"\b(?:be|keep it|stay|answer|reply|talk|write) (?:more |very )?(?:brief|briefer|briefly|concise|terse|succinct)\b|\b(?:brief|briefer|concise|terse|succinct|short(?:er)?) (?:answers|replies|responses)\b|\bkeep (?:it|things|them|answers|replies|your answers) (?:short|brief)\b|\bless wordy\b|\bin fewer words\b",
-    "formal": r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |very )?formal(?:ly)?\b|\bformal (?:tone|voice|style|register|english|language)\b|\bmore formal(?:ly)?\b",
+    "brief": r"\b(?:be|keep it|stay|answer|reply|talk|write) (?:more |very )?(?:brief|briefer|briefly|concise|terse|succinct)\b|\b(?:brief|briefer|concise|terse|succinct|short(?:er)?) (?:answers|replies|responses)\b|\bkeep (?:it|things|them|answers|replies|your answers) (?:short|brief)\b|\bless wordy\b|\bin fewer words\b" + style_asks.BRIEF_MORE,
+    "formal": r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |very )?formal(?:ly)?\b|\bformal (?:tone|voice|style|register|english|language)\b|\bmore formal(?:ly)?\b" + style_asks.FORMAL_MORE,
     "clock24": r"\b(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bmilitary time\b|\b(?:use|switch to|in) (?:the )?(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)\b(?!s)(?:[ -]?(?:time|times|clock|format|notation)\b)?",
     "clock12": r"\b(?:12|twelve)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bam (?:and |or |/ ?)pm\b",
     "uk": r"\b(?:british|uk|english|proper|aussie|australian) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?british(?: way)?\b|\bbritish english\b",
     "us": r"\b(?:american|us) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?american(?: way)?\b",
     "metric": r"\bmetric (?:system|units?|measurements?)\b|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bthis )(?<!\bthat )(?<!\byour )\bmetric\b(?! tons?\b)",
     "imperial": r"\bimperial (?:units|measurements|system)\b|\b(?:use|in|switch to) imperial\b",
+    **style_asks.TARGETS,
     "dayfirst": r"\b(?:dates? )?day first\b|\bday before (?:the )?month\b|\b(?:british|uk) dates?\b",
     "monthfirst": r"\b(?:dates? )?month first\b|\bmonth before (?:the )?day\b|\b(?:american|us) dates?\b",
 }
@@ -118,6 +121,7 @@ _OBJECT = lazy_compile(
     r"|files?|lists?|pages?|entry|entries|articles?|reports?|projects?|ideas?|party|tours?|recipes?|lessons?|worksheets?"
     r"|charts?|tables?|letters?|emails?|dinners?|templates?|membership|number|chats? (?:log|history))\b"
 )
+_TOLD = lazy_compile(style_asks.TOLD)
 _ANYWHERE = lazy_compile(r"\bfrom now on\b|\bgoing forward\b|\bfor the rest of (?:this|the) (?:chat|conversation|session)\b|\bin this (?:chat|conversation|session)\b|\buntil i say\b|\bfrom here on\b")
 _ALWAYS = lazy_compile(r"\b(?:always|every (?:chat|conversation|time)|all (?:my )?chats|permanently|for good|forever|everywhere|by default)\b")
 _REMEMBER = lazy_compile(r"^(?:please )?(?:remember|note|save|keep in mind)(?: that)?\b")
@@ -125,6 +129,7 @@ _FORGET = lazy_compile(r"^(?:please )?(?:forget|unlearn)(?: that)?\b")
 _STOP = lazy_compile(r"\b(?:stop|quit|drop|cancel|no more|enough|cut out|don'?t|do not|no longer|no need to|turn off|switch off)\b")
 _NAMES = {
     "pirate": r"pirat\w*|\barr+\b", "brief": r"\bbrief\w*|\bshort\w*|\bconcise|\bterse", "formal": r"\bformal\w*",
+    **style_asks.NAMES,
     "clock24": r"\b24\b|twenty[ -]?four|military", "clock12": r"\b12\b|twelve", "uk": r"british|\buk\b|english spelling",
     "us": r"american|\bus spelling", "metric": r"metric|celsius|kilomet\w*", "imperial": r"imperial|fahrenheit",
     "dayfirst": r"day first", "monthfirst": r"month first", "name": r"call(?:ing)? me|my name|nickname",
@@ -136,6 +141,7 @@ _ALL = lazy_compile(
     r"(?:\s+(?:please|now|thanks|thank you))*$"
 )
 #: The one question asked of a new directive, and the two one-tap answers.
+_HELD_END = " in this chat until you say stop."
 ASK_LINE = "Just this chat, or always?"
 CHOICES = ["Just this chat", "Always"]
 _JUST = lazy_compile(r"^(?:just |only )?(?:(?:for |in )?(?:this|the) (?:chat|conversation|session|one)|here|for now|temporar(?:y|ily))(?: please| only)?$")
@@ -183,7 +189,7 @@ def _called(low: str, original: str) -> str:
 
 
 def _is_told(low: str) -> bool:
-    return bool(_CUE.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low))
+    return bool(_CUE.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low) or _TOLD.search(low))
 
 
 def _shaped(low: str, key: str) -> bool:
@@ -196,7 +202,7 @@ def _shaped(low: str, key: str) -> bool:
     if _OBJECT.match(low, found.end()):
         return False
     manner = bool(_SHAPE_BEFORE.search(low, 0, found.start()) or _SHAPE_AT.match(low, found.start()))
-    return manner or bool(_ANYWHERE.search(low) or _MODE_ON.search(low) or not _ASKS.search(low, 0, found.start()) and _CUE.search(low))
+    return manner or bool(_TOLD.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low) or not _ASKS.search(low, 0, found.start()) and _CUE.search(low))
 
 
 def _rest(low: str) -> str:
@@ -230,8 +236,7 @@ def _family(key: str) -> str:
 
 
 def _add(keys: list[str], key: str) -> list[str]:
-    opposite = SPECS[key].opposite if key in SPECS else ""
-    drop = {key, opposite, "-" + key}
+    drop = {key, "-" + key, *(SPECS[key].opposite.split() if key in SPECS else ())}
     return [k for k in keys if k not in drop and not (key.startswith("name=") and _family(k.lstrip("-")) == "name")] + [key]
 
 
@@ -284,7 +289,9 @@ def _saved(session) -> list[tuple[object, list[str]]]:  # noqa: ANN001
     from tessellate.core import private_turn
     from tessellate.repo import preferences
 
-    if session is None or private_turn.active():
+    from tessellate.ai import adapt
+
+    if session is None or private_turn.active() or adapt.ignoring():
         return []
     try:
         rows = preferences.active(session)
@@ -311,7 +318,7 @@ def _save(session, keys: list[str]) -> str:  # noqa: ANN001
     from tessellate.repo import preferences
 
     rows = list(session.scalars(select(UserPreference)))
-    _unsave(session, [SPECS[k].opposite for k in keys if k in SPECS and SPECS[k].opposite])
+    _unsave(session, [o for k in keys if k in SPECS for o in SPECS[k].opposite.split()])
     room = MAX_ACTIVE_PREFERENCES - len(preferences.active(session))
     saved = []
     for key in keys:
@@ -357,6 +364,9 @@ class Turn:
     question: str | None = None  # what is left to answer, when it also asked something
     tail: str = ""  # said after that answer
     once: list[str] = field(default_factory=list)  # for this answer only ("in 24 hour time")
+    asked: str = ""  # the message as typed, for the clock example the model is shown (`_line`)
+    learned: list[str] = field(default_factory=list)  # in force from the learned default, told to the model
+    again: bool = False  # the turn before asked again: its own answer is not history to it
 
 
 @dataclass
@@ -383,7 +393,7 @@ def _last(history) -> tuple[str, str]:  # noqa: ANN001
 
 def _labels(keys: list[str]) -> str:
     names = [spec(k).label for k in keys]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return listed(names)
 
 
 def _saved_line(words: str) -> str:
@@ -428,8 +438,28 @@ def _again(turn: Turn, r: _Read) -> bool:
     extra = targets(m.group("how")) if m.group("how") else ["brief"]
     if not extra:
         return False
-    turn.reply = whole(r.last_a.replace(ASK_LINE, "").strip(), [*effective(turn.held, r.saved_keys), *extra], r.last_q)
+    last = r.last_a.replace(ASK_LINE, "").strip()
+    if "brief" in extra and short(last)[1] == 0:
+        #: A list keeps every row under the rule, so asked to be shorter it is said in one line.
+        last = answer_brevity.shape_text(last, frozenset({answer_brevity.SHORT}))
+    turn.reply = whole(last, [*effective(turn.held, r.saved_keys), *extra], r.last_q)
     return True
+
+
+#: The one tap under an answer the short-answers rule cut: the question again, the rule off for that answer.
+WHOLE_ASK = "Show the whole answer"
+
+
+def _uncut(turn: Turn, r: _Read) -> bool:
+    if r.low != WHOLE_ASK.lower() or not r.last_q.strip() or plain(r.last_q) == r.low:
+        return False
+    turn.question, turn.once, turn.again = r.last_q, ["-brief"], True
+    return True
+
+
+def cut_line(left: int) -> str:
+    """Said under an answer the rule cut: a short answer never passes for the whole one."""
+    return f"Kept short: {left} more {'paragraph' if left == 1 else 'paragraphs'} left out."
 
 
 def _cancel_all(turn: Turn, r: _Read) -> bool:
@@ -514,7 +544,7 @@ def _ack(turn: Turn, r: _Read, keys: list[str]) -> str:
         return f"{said}. {_saved_line(words)}"
     for key in keys:
         turn.held = _add(list(turn.held or []), key)
-    ack = f"{said} in this chat until you say stop."
+    ack = f"{said}{_HELD_END}"
     if words == "":
         return f"{ack} {_saved_line('')}"
     #: A name kept for good is the Settings name ("call me Sam", `ai/address.py`), so it is not asked.
@@ -541,7 +571,46 @@ def _without(text: str) -> str:
     return out.strip(" ,;") or text
 
 
-def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False) -> Turn:  # noqa: ANN001
+def _asked_key(r: _Read) -> str | None:
+    """The length or plainness this message asks for ("make it shorter", "more detail"), or None."""
+    again = _AGAIN.match(r.low)
+    if again:
+        keys = targets(again.group("how")) if again.group("how") else ["brief"]
+    elif _is_told(r.low) and not _STOP.search(r.low):
+        keys = [k for k in targets(r.text) if _shaped(r.low, k)]
+    else:
+        return None
+    return next((k for k in keys if k in ("brief", "detailed", "plain", "normal")), None)
+
+
+def _learn(turn: Turn, r: _Read) -> None:
+    """One ask counted toward the default (Chat, L-chat-2238): the third alike moves it, said once with its undo."""
+    from tessellate.ai import adapt_answers_use as learned
+
+    key = None if r.private else _asked_key(r)
+    say = learned.asked(key) if key else None
+    if not say:
+        return
+    #: The default just moved for good, so "until you say stop" and "just this chat, or always?" are answered already.
+    kept = [line.replace(_HELD_END, ".").replace(ASK_LINE, "").strip() for line in (turn.reply or "", turn.tail)]
+    if turn.reply is not None:
+        turn.reply = f"{kept[0]} {say}"
+    else:
+        turn.tail = f"{kept[1]} {say}".strip()
+    turn.asks = [*(a for a in turn.asks if a not in CHOICES), learned.UNDO_ASK]
+
+
+def _undo_default(turn: Turn, r: _Read) -> bool:
+    from tessellate.ai import adapt_answers_use as learned
+
+    if r.private or r.low != learned.UNDO_ASK.lower():
+        return False
+    learned.undo_default()
+    turn.reply = "Put back. Answers are a normal length again."
+    return True
+
+
+def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False, learns: bool = False) -> Turn:  # noqa: ANN001
     """One message read against its conversation: the held list after it, the
     keys in force, and the app's own reply when it was a directive, a cancel,
     a choice or a reshaping of the last answer. Any other message is answered
@@ -551,22 +620,37 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     saved = [] if private else _saved(session)
     last_q, last_a = _last(history)
     r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
-    turn = Turn(held=held_from(history))
-    for step in (_choice, _again, _cancel_all, _cancel_named, _remember, _hold):
+    turn = Turn(held=held_from(history), asked=str(question or ""))
+    for step in (_undo_default, _choice, _uncut, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):
             break
-    turn.keys = effective(turn.held, r.saved_keys) + [k for k in turn.once if k not in effective(turn.held, r.saved_keys)]
+    if learns:
+        _learn(turn, r)
+    from tessellate.ai import adapt_answers_use, adapt
+
+    learned = [] if private or adapt.ignoring() else adapt_answers_use.learned_keys()
+    held = effective(turn.held, [*learned, *r.saved_keys])
+    turn.learned = [k for k in learned if k in held and k not in (turn.held or [])]
+    turn.keys = effective(turn.once, held)
     return turn
 
 
 # The model -----------------------------------------------------------------
 
-def _line(told: tuple, off: tuple) -> str:
+def _prompt(key: str, asked: str) -> str:
+    """One directive's instruction; a clock's example is the asked time worked out (`clock_pairs`)."""
+    pairs = clock_pairs(asked, key)
+    if not pairs:
+        return spec(key).prompt
+    return f"{spec(key).prompt.split(', as ')[0]} ({'; '.join(pairs)})"
+
+
+def _line(told: tuple, off: tuple, asked: str = "") -> str:
     """The model's line for the conversation's own directives (the saved ones
     already reach it as USER PREFERENCE lines, `memory.persona_with_memory`)."""
     if not told and not off:
         return ""
-    said = [f"In this conversation, {'; '.join(spec(k).prompt for k in told)}." if told else ""]
+    said = [f"In this conversation, {'; '.join(_prompt(k, asked) for k in told)}." if told else ""]
     if off:
         said.append(f"Ignore the saved preference for {_labels(list(off))} here.")
     said.append("This shapes your replies only, never text you write into notes, documents or edits.")
@@ -579,9 +663,10 @@ prompt_line = directive_scope.prompt_line
 @contextmanager
 def scope(turn: Turn | None):
     """The turn's own directives in force for a model call made inside it."""
-    told = tuple(k for k in [*(turn.held or []), *turn.once] if not k.startswith("-")) if turn else ()
-    off = tuple(k[1:] for k in (turn.held or []) if k.startswith("-")) if turn else ()
-    with directive_scope.live(_line(told, off)):
+    said = [*turn.learned, *(turn.held or []), *turn.once] if turn else []
+    off = tuple(k[1:] for k in said if k.startswith("-"))
+    told = tuple(k for k in said if not k.startswith("-") and k not in off)
+    with directive_scope.live(_line(told, off, turn.asked if turn else "")):
         yield
 
 

@@ -29,10 +29,10 @@ def test_saved_searches_row_is_marked_built_with_its_evidence():
     assert not row.startswith("**Next:**"), "saved searches are built; the row still says Next"
     assert "Built" in row.split("|")[0]
     # The evidence the row cites must still exist in the frontend.
-    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    wiring = "".join((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("settings-wiring.js", "notes-lazy.js"))
     for name in re.findall(r"`(renderSavedSearches|persistSavedSearches|saveCurrentSearch)`", row):
         assert f"function {name}(" in wiring
-    assert "settings-wiring.js" in row
+    assert "settings-wiring.js" in row and "notes-lazy.js" in row
     assert 'id="saved-searches"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
@@ -69,14 +69,15 @@ def test_no_sweep_reads_the_retired_textarea_editor():
     assert not offenders, "sweeps reading retired editor names: " + "; ".join(offenders)
 
 
-def test_quickaccess_sweep_uses_the_dashboard_docks_customise_menu():
-    """INBOX 488 moved Quick access's row menu to the dock's Customise; INBOX
-    524 made adding a checklist dialog. The sweep must not drive the old ones."""
+def test_quickaccess_sweep_uses_the_rows_own_menu():
+    """The owner, 2026-10-10, put the menu on the title's line, and on 2026-12-22 its
+    rows left Customise; INBOX 524 made adding a checklist dialog. The sweep must
+    not drive the old ones."""
     code = (ROOT / "scratchpad" / "ui-sweeps" / "quickaccess.js").read_text(encoding="utf-8")
-    assert "#dash-quicklinks .launch-head', '" not in code
-    assert "#dash-customise" in code
+    assert "#dash-quicklinks .launch-head', 'Edit quick access'" in code
+    assert "#dash-customise" not in code and ".launch-done" not in code
     assert "rich-picker-row" not in code
-    dashboard = frontend_text("dashboard.js")
+    dashboard = frontend_text("dashboard-focus.js")
     # The two menu rows the sweep presses exist under those words.
     for row in ("Edit quick access", "Reset quick access"):
         assert row in code and row in dashboard

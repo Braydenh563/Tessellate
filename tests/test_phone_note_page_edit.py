@@ -37,6 +37,10 @@ const requestAnimationFrame = (fn) => fn();
 const scrollEditingEntryIntoView = () => order.push('scroll');
 const renderEntries = () => order.push('render');
 const swapNoteRows = () => false; // the row swap is a fast path; these cases are the full redraw
+let shown = {{ closest: () => null }};
+const noteRowFor = () => shown;
+const refreshEntries = async (ids) => order.push(`fetch ${{ids}}`);
+const flashEntry = async (id) => order.push(`bring ${{id}}`);
 const noteFormMayClose = async () => {str(may_close).lower()};
 {setup}
 {match.group(0)}
@@ -70,3 +74,15 @@ def test_a_refused_switch_leaves_the_page_where_it_was():
     assert got["result"] is False
     assert got["order"] == []
     assert got["editingId"] == 3
+
+
+def test_a_note_the_list_does_not_show_is_brought_there_first():
+    """Filtered out, or on another tab: the form was made where nobody sees it (scripts/soak.js, 2026-12-22)."""
+    got = _run("let notePageClose = null; shown = null;", "openNoteEditor(7)")
+    assert got["order"] == ["render", "fetch 7", "bring 7", "scroll"]
+    hidden = _run("let notePageClose = null; shown = { closest: () => ({}) };", "openNoteEditor(7)")
+    assert hidden["order"] == ["render", "fetch 7", "bring 7", "scroll"]
+
+
+def test_a_note_on_screen_is_left_where_it_is():
+    assert _run("let notePageClose = null;", "openNoteEditor(7)")["order"] == ["render", "scroll"]

@@ -14,7 +14,7 @@
   }
 
   const NIGHT_ACCEPT = {
-    date: { icon: "ph:bell", title: "Remind me on this date", undo: "Made a reminder", done: "Reminder made", fail: "make that reminder" },
+    date: { icon: "ph:alarm", title: "Remind me on this date", undo: "Made a reminder", done: "Reminder made", fail: "make that reminder" },
     duplicate: { icon: "ph:arrows-merge", title: "Merge into the earlier note", undo: "Merged a repeated note", done: "Merged into the earlier note", fail: "merge those notes" },
   };
 
@@ -194,18 +194,44 @@
   }
 
   //: The card, then the open questions count and the oldest one (I3).
+  //: L-general-697: the day's forgotten connection, two old unlinked notes; none without a pair.
+  async function renderForgottenConnection(body, asked) {
+    const found = await asked;
+    if (!found || !found.pair) return;
+    const lead = Object.assign(document.createElement("p"), { className: "muted night-connection", textContent: "Two notes you never linked, written months apart:" });
+    const list = Object.assign(document.createElement("ul"), { className: "dash-list" });
+    for (const card of found.pair) {
+      const li = Object.assign(document.createElement("li"), { title: "Open this note", tabIndex: 0 });
+      li.dataset.obj = `note:${card.id}`;
+      const open = (e) => {
+        if (e.type === "click" || ((e.key === "Enter" || e.key === " ") && e.target === li)) {
+          e.preventDefault();
+          flashEntry(card.id);
+        }
+      };
+      li.addEventListener("click", open);
+      li.addEventListener("keydown", open);
+      const year = new Date(card.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
+      list.append(li);
+    }
+    const head = Object.assign(document.createElement("div"), { className: "row align-center" });
+    head.append(lead, adaptPace.menu("resurface", "this pair of notes"));
+    body.append(head, list);
+  }
+
   async function renderNightWidget(body) {
-    await renderNightCard(body);
-    //: I9: the card's own way into Settings, What it learned (all kinds); the
+    //: **The three reads leave together** (dashstay): one after another, the card grew a row three round trips
+    //: after its first paint, past the first snapshot when a server answers each in 2s.
+    const latest = apiJson("/night/latest", { silent: true });
+    const connection = apiJson("/resurface/connection?unprompted=1", { silent: true }).catch(() => null);
+    const questions = apiJson("/questions/summary", { silent: true }).catch(() => null);
+    await renderNightCard(body, latest);
+    await renderForgottenConnection(body, connection);
+    //: I9: the card's own way into Settings, Learned from your notes (all kinds); the
     //: open-questions line below has its own, kept to questions.
     const manageAll = () => body.appendChild(openSettingsModal.learnedLink(""));
-    let summary;
-    try {
-      summary = await apiJson("/questions/summary", { silent: true });
-    } catch {
-      manageAll();
-      return;
-    }
+    const summary = await questions;
     if (!summary || !summary.open) {
       manageAll();
       return;
@@ -232,10 +258,10 @@
     manageAll();
   }
 
-  async function renderNightCard(body) {
+  async function renderNightCard(body, latest) {
     let card;
     try {
-      card = await apiJson("/night/latest", { silent: true });
+      card = await latest;
     } catch {
       surfaceFailed(body, "what Atlas found", () => renderNightWidget(body));
       return;
@@ -253,7 +279,7 @@
         run.disabled = true;
         try {
           const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({}) });
-          if (reply.paused) toast("Reading on its own is switched off in Settings, What it learned.");
+          if (reply.paused) toast("Reading on its own is switched off in Settings, What it knows about you.");
         } catch (error) {
           toast(error.message, true);
         }

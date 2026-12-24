@@ -98,7 +98,8 @@ def _turn(monkeypatch, answer, **kwargs):
 
 def test_an_invented_time_is_flagged_without_another_round(monkeypatch, app_state):
     fake, text = _turn(monkeypatch, "Your note says Tuesday at 10:15.")
-    assert "Heads up: I could not find 10:15 in your notes" in text
+    #: "in your notes" was claimed of notes never read (2026-12-24).
+    assert "Heads up: I did not see 10:15 in what I read for this answer" in text
     assert fake.rounds == 2, "no second model round for the check"
 
 

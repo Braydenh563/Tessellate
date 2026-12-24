@@ -25,10 +25,10 @@
   // A rough character-count wrap, no live font metrics are available while
   // building a string that isn't in the DOM yet. Good enough for a legible
   // label in an export, not typeset text. `maxLines` caps height (a card's
-  // own export label is deliberately short; a text box gets more room).
+  // own export label is deliberately short; a text box gets more room). A [[link]] is its words, as on screen.
   function wbSvgWrapLines(text, maxWidth, maxLines = 6, charWidth = 7) {
     const charsPerLine = Math.max(10, Math.floor(maxWidth / charWidth));
-    const words = String(text).split(/\s+/).filter(Boolean);
+    const words = wikiLinks.words(String(text)).split(/\s+/).filter(Boolean);
     const lines = [];
     let line = "";
     for (const word of words) {
@@ -45,7 +45,10 @@
     return lines;
   }
 
-  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = "sans-serif", fontWeight, fontStyle } = {}) {
+  //: The face the board is written in, so a picture of it is in the same one.
+  const wbSvgFace = () => (typeof document === "undefined" ? "" : getComputedStyle(document.body).fontFamily) || "sans-serif";
+
+  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = wbSvgFace(), fontWeight, fontStyle } = {}) {
     const dy = lineHeight || fontSize + 3;
     const tspans = lines
       .map((l, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : dy}">${wbSvgEscape(l)}</tspan>`)
@@ -62,9 +65,9 @@
   //: and fill; a highlight is a rect behind it, at the position that count
   //: gives. `x`, `y` are the first line's left and baseline.
   function wbSvgRunLines(text, { x, y, maxWidth, maxLines, fontSize, fill, lineHeight, charWidth }) {
-    const words = [];
-    let word = null;
-    for (const c of wbFmtState.textMore?.markScripts(wbRunChars(text)) ?? wbRunChars(text)) {
+    let words = [], word = null;
+    const mark = wbFmtState.textMore?.markScripts ?? ((chars) => chars);
+    for (const c of mark(wbRunChars(wikiLinks.words(String(text))))) {
       if (/\s/.test(c.ch)) {
         word = null;
       } else {
@@ -114,7 +117,27 @@
         }
       });
     });
-    return `${rects.join("")}<text font-family="sans-serif" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+    return `${rects.join("")}<text font-family="${wbSvgEscape(wbSvgFace())}" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+  }
+
+  //: A text box's or sticky's words: where the screen put each line, else the rough wrap.
+  function wbSvgBoxWords(el, obj, fill) {
+    const { content = "", md, pad = 10 } = obj.data;
+    const fontSize = obj.data.font_size || 16;
+    if (new RegExp(MD_RUN.source).test(content) || (md && wbFmtState.textMore?.hasScripts(content))) {
+      return wbSvgRunLines(content, {
+        x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
+        fontSize, fill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
+      });
+    }
+    const lines = wbFmtState.textMore?.screenLines(el);
+    if (!lines) {
+      const rough = wbSvgWrapLines(content, obj.width - 2 * pad, 20, fontSize * 0.55);
+      return wbSvgText(rough, pad, fontSize + pad - 2, { fontSize, fill, lineHeight: fontSize * 1.25 });
+    }
+    return lines
+      .map((l) => wbSvgText([l.text], l.left, l.top + l.height * 0.79, { fontSize: l.size, fill, fontWeight: l.weight, fontStyle: l.slant }))
+      .join("");
   }
 
   //: **An export is painted in the colours on screen** (the owner, 2026-09-24:
@@ -131,6 +154,13 @@
   //: takes that form is the browser's business. A canvas pixel is plain sRGB
   //: in every engine, and it is what the picture ends up as anyway.
   let wbExportColourCtx = null;
+  //: The first baseline of a topic's words: centred in the card unless a picture or a callout fixes where they start
+  //: (L-mindmap-1910: they sat at the top of every box).
+  function wbExportLabelTop(topic, callout, height, count, size, fixed) {
+    if (topic.pictureBox || callout?.wordsY != null) return fixed;
+    return height / 2 - ((count - 1) * Math.round(size * 1.2)) / 2 + size * 0.35;
+  }
+
   function wbExportColour(value) {
     if (!value) return null;
     const srgb = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)$/.exec(value.trim());
@@ -182,6 +212,20 @@
       ink: wbExportColour(getComputedStyle(inkEl || el).color) || "#1f2430",
     };
   }
+
+  //: **A culled item's style is worked out when first read** (content-visibility), so the first
+  //: export forced all of them in one task (477ms at 4x on 250 topics, 92 once read). The
+  //: thumbnail reads them first, twenty to an idle slice (L-whiteboard-2131).
+  wbExportPaint.warm = async function warm(container) {
+    const items = container.querySelectorAll(".wb-object, .wb-card");
+    for (let i = 0; i < items.length; i += 20) {
+      await new Promise((resolve) => (window.requestIdleCallback || setTimeout)(resolve, { timeout: 500 }));
+      for (let k = i; k < Math.min(i + 20, items.length); k++) {
+        const words = items[k].querySelector(".wb-map-text");
+        void (getComputedStyle(items[k]).color + (words ? getComputedStyle(words).color : ""));
+      }
+    }
+  };
 
   //: A map topic's effect in the exported picture: a filter attribute for its
   //: box, with the filter defined once in `parts`. The glow's ring is a rect
@@ -413,12 +457,12 @@
           //: the border wider than the rim, on the left, or on top in a map that
           //: grows down; none on a root or a "None" spine. Every topic used to
           //: export a 4px left bar, so a pill-shaped root came out with a stray
-          //: stripe across its rounded end. An undrawn topic keeps the old bar.
+          //: stripe across its rounded end. An undrawn topic has none.
           spine: el ? (({ borderLeftWidth: l, borderTopWidth: t, borderLeftStyle: ls, borderTopStyle: ts }) => {
             const left = parseFloat(l) || 0, top = parseFloat(t) || 0;
             if (Math.abs(left - top) < 1) return null;
             return left > top ? { side: "left", width: left, dashed: ls === "dashed" } : { side: "top", width: top, dashed: ts === "dashed" };
-          })(getComputedStyle(el)) : { side: "left", width: 4, dashed: false },
+          })(getComputedStyle(el)) : null,
           glyph: wbExportTopicGlyph(el),
           ...topicExtras(el, size),
         };
@@ -431,7 +475,7 @@
         return {
           ink: textEl ? wbExportColour(getComputedStyle(textEl).color) : null,
           backdrop: wbSvgBoxBackdrop(el, obj.data, obj.width, obj.height),
-          fold: wbSvgStickyFold(el, obj.width, obj.height),
+          fold: wbSvgStickyFold(el, obj.width, obj.height), words: (fill) => wbSvgBoxWords(el, obj, fill),
         };
       },
       //: A table's cells, as markup.
@@ -441,12 +485,17 @@
     };
   }
 
-  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null } = {}) {
+  //: The part of the board an export takes: the file and the size the dialog says before it is made read this one.
+  function wbExportBox(scope, pad = 0) {
     //: A selection export is the selection plus 24px, not the bar's 40.
     const bounds = scope === "selection" ? wbSelectionBounds(24) : scope === "visible" ? wbVisibleBounds() : wbBoardBounds();
     //: `pad`: the PNG dialog's border, board units of ground all round the content.
     const box = bounds || wbBoardBounds();
-    const minX = box.minX - pad, minY = box.minY - pad, width = box.width + pad * 2, height = box.height + pad * 2;
+    return { minX: box.minX - pad, minY: box.minY - pad, width: box.width + pad * 2, height: box.height + pad * 2 };
+  }
+
+  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null } = {}) {
+    const { minX, minY, width, height } = wbExportBox(scope, pad);
     const onlyKeys = scope === "selection" ? wbSelectedKeys() : null;
     //: Everything read off the drawn page comes through this one object, once a drop's held links are drawn.
     wbMapDragLayer.settle();
@@ -509,7 +558,7 @@
     // way real SVG does, a simplified rect + label stands in for the live
     // card, matching what the live card itself shows (raw content, truncated;
     // it has no private-note masking of its own to match either).
-    const exportEntriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+    const exportEntriesById = wbBoardNotes();
     const drawNode = (node) => {
       if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node)) return;
       const entry = exportEntriesById.get(String(node.entry_id));
@@ -695,9 +744,6 @@
         //: once from the font the topic is showing it in, before the label.
         const glyph = topic.glyph;
         const textLeft = glyph ? 34 : 14;
-        if (glyph) {
-          parts.push(`<image href="${glyph}" x="14" y="${labelTop - 13}" width="16" height="16" />`);
-        }
         //: In the map's own face when it has one (§13e's remainder): the file is
         //: the second place a map's text is drawn, and a serif map exported in
         //: sans-serif is two pictures of one map.
@@ -710,6 +756,8 @@
         //: a letter fitted 14px words, so a 22px root title ran on one line past
         //: its box and was cut ("Export colours lig"). 0.55em a letter, as a text box.
         const lines = wbSvgWrapLines(box + (place ? `${place} ` : "") + icon + wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55);
+        labelTop = wbExportLabelTop(topic, callout, size.h, lines.length, level, labelTop);
+        if (glyph) parts.push(`<image href="${glyph}" x="14" y="${labelTop - 13}" width="16" height="16" />`);
         parts.push(wbSvgText(lines, textLeft, labelTop, {
           fontSize: level, fill: topicPaint?.ink || "#1f2430", lineHeight: Math.round(level * 1.2),
           fontFamily: wbMapFontStack() || "sans-serif",
@@ -723,23 +771,10 @@
             `dominant-baseline="central">${wbSvgEscape(obj.data.content || "")}</text>`
         );
       } else if (obj.kind === "text") {
-        const fontSize = obj.data.font_size || 16;
-        const pad = obj.data.pad ?? 10;
-        const lines = wbSvgWrapLines(obj.data.content || "", obj.width - 2 * pad, 20, fontSize * 0.55);
         //: A text box with no colour of its own writes in the theme's ink, which
         //: is near-white on a dark board: read it off the box, as above.
         const paper = look.text(obj);
-        parts.push(paper.backdrop);
-        parts.push(paper.fold);
-        const inkFill = obj.data.color || paper.ink || "#1f2430";
-        parts.push(
-          new RegExp(MD_RUN.source).test(obj.data.content || "") || (obj.data.md && wbFmtState.textMore?.hasScripts(obj.data.content))
-            ? wbSvgRunLines(obj.data.content, {
-                x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
-                fontSize, fill: inkFill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
-              })
-            : wbSvgText(lines, pad, fontSize + pad - 2, { fontSize, fill: inkFill, lineHeight: fontSize * 1.25 })
-        );
+        parts.push(paper.backdrop, paper.fold, paper.words(obj.data.color || paper.ink || "#1f2430"));
       } else if (obj.kind === "table") {
         parts.push(look.table(obj));
       }
@@ -770,6 +805,7 @@
   //: a data URL; one that cannot be fetched keeps its address, so a missing
   //: picture costs that picture and never the export.
   async function wbInlineSvgImages(svg) {
+    if (!(await ensureModule("pictureFrame"))) throw new Error("The picture writer could not be loaded. Try again.");
     const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     const urls = [...new Set([...svg.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]))].filter((u) => !u.startsWith("data:"));
     let out = svg;
@@ -777,53 +813,21 @@
       try {
         // `api()` (F5), silent: a picture that will not load keeps its address.
         const res = await api(unescapeAttr(escaped), { silent: true });
-        const blob = await res.blob();
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(blob);
-        });
+        const dataUrl = await saveFile.picture.dataUrl(await res.blob());
         out = out.split(`<image href="${escaped}"`).join(`<image href="${dataUrl}"`);
       } catch {
         // Keep the address: this picture is missing from the export, the rest is not.
       }
     }
-    return out;
+    const face = await saveFile.picture.faceStyle(svg);
+    //: A function, so a `$` in it is a `$`.
+    return face ? out.replace(/<svg\b[^>]*>/, (open) => open + face) : out;
   }
 
   //: `quality` (0 to 1) only means something to the lossy types; PNG ignores it.
   async function wbRasterizeSvg(svgInput, width, height, mime, quality) {
-    //: The root's own size set to the canvas's, so a 2x or 3x export
-    //: (FEAT-14) is drawn at that size from the vectors rather than drawn at
-    //: 1x and stretched.
-    const svgString = (await wbInlineSvgImages(svgInput)).replace(
-      /^(<svg\b[^>]*?) width="[^"]*" height="[^"]*"/,
-      `$1 width="${Math.max(1, Math.round(width))}" height="${Math.max(1, Math.round(height))}"`
-    );
-    return new Promise((resolve, reject) => {
-      const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width));
-        canvas.height = Math.max(1, Math.round(height));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        canvas.toBlob(
-          (result) => (result ? resolve(result) : reject(new Error("Couldn't rasterize the board."))),
-          mime,
-          quality
-        );
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error("Couldn't rasterize the board."));
-      };
-      img.src = url;
-    });
+    const svg = await wbInlineSvgImages(svgInput); // it brings `saveFile.picture` in: a kept board picture is drawn before any press
+    return saveFile.picture.raster(svg, width, height, { scale: 1, mime, quality });
   }
 
   //: Markdown outline / OPML, straight from `GET /boards/{id}/export` (§9.3).
@@ -849,12 +853,8 @@
     // strip `renameCurrentBoard` already does, and the only place the open
     // board's title exists on the client.
     const title = document.getElementById("wb-board-select")?.selectedOptions?.[0]
-      ?.dataset.title || "mindmap";
-    // The extension the format actually is, a `.md` file holding OPML is a
-    // file nothing will open. The name is reduced to word characters, spaces and
-    // hyphens because a map may be called anything at all and this becomes a
-    // filename on someone's disk.
-    const safe = title.replace(/[^\w -]+/g, "").trim() || "mindmap";
+      ?.dataset.title;
+    //: The extension the format actually is: a `.md` file holding OPML is a file nothing will open.
     //: One table, so the extension and the sentence can never disagree about
     //: which format was actually asked for: which is what a pair of ternaries
     //: here would have turned into the moment a third format arrived.
@@ -863,10 +863,12 @@
       opml: { suffix: "opml", said: "OPML" },
       freemind: { suffix: "mm", said: "a FreeMind map" },
       text: { suffix: "txt", said: "a plain-text outline" },
+      mermaid: { suffix: "mmd", said: "a Mermaid mindmap" },
       xmind: { suffix: "xmind", said: "an XMind map" },
     };
     const chosen = formats[format] || formats.markdown;
-    await saveFile(`${safe}.${chosen.suffix}`, blob);
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => wbExportMapText(format)] });
+    await saveFile(saveFile.picture.name(title, chosen.suffix, "Mind map"), blob);
     //: `saveFile` says where it went; a second "exported" toast said the same again (L-whiteboard-116).
   }
 
@@ -915,7 +917,9 @@
           ? "opml"
           : /\.txt$/i.test(file.name)
             ? "text"
-            : "markdown";
+            : /\.(mmd|mermaid)$/i.test(file.name)
+              ? "mermaid"
+              : "markdown";
     let content = "";
     try {
       //: An XMind file is a zip: it travels as base64 and the server unpacks
@@ -951,7 +955,7 @@
       window.wbLastCreatedBoard = board;
       renderLibraryBoardsGallery();
       toast(
-        `Imported “${board.title}”: ${nounCount(board.object_count, "node")}.`
+        `Imported “${board.title}”: ${nounCount(board.object_count, "topic")}.`
       );
       await openWhiteboardBoard(board.id);
       await wbMapTidyFresh();
@@ -964,7 +968,7 @@
   }
 
   async function wbExportSvg(scope) {
-    let { svg } = wbBuildExportSvg(scope);
+    let { svg } = wbFmtState.exporters.titled(wbBuildExportSvg(scope), scope);
     //: **The board rides inside the picture** (W5, draw.io's re-editable SVG):
     //: its rows in `<metadata>`, which Insert, Diagram, Mermaid, draw.io or board SVG brings back
     //: as shapes and connectors. A map's topics are a tree, not rows to drop.
@@ -1019,6 +1023,7 @@
     return {
       scale: WB_EXPORT_SCALES.includes(saved.scale) ? saved.scale : 2,
       transparent: saved.transparent === true,
+      title: saved.title !== false,
       //: Off until asked (1031 BD12: every PNG export also added a copy to the
       //: image library, two exports, two copies); "Save to the library" is its
       //: own row for a copy on purpose.
@@ -1097,13 +1102,19 @@
     return uploaded;
   }
 
-  async function wbExportPng(scope) {
-    const { scale, transparent, library, border, dpi, embed } = wbExportPngPrefs();
-    const { svg, width, height } = wbBuildExportSvg(scope, { transparent, pad: border });
+  //: The PNG as the dialog's rows set it, for a file, the image library or both.
+  async function wbPngBlob(scope) {
+    const { scale, transparent, border, dpi, embed } = wbExportPngPrefs();
+    const { svg, width, height } = wbFmtState.exporters.titled(wbBuildExportSvg(scope, { transparent, pad: border }), scope);
     const raster = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png");
     //: A map's topics are a tree, not rows to bring back, so only a free board carries its copy (as an SVG does).
     const rows = embed && !wbIsMap() ? wbExportRows(scope) : null;
-    const blob = new Blob([wbFmtState.exporters.pngWith(new Uint8Array(await raster.arrayBuffer()), { dpi, rows })], { type: "image/png" });
+    return new Blob([wbFmtState.exporters.pngWith(new Uint8Array(await raster.arrayBuffer()), { dpi, rows })], { type: "image/png" });
+  }
+
+  async function wbExportPng(scope) {
+    const { library } = wbExportPngPrefs();
+    const blob = await wbPngBlob(scope);
     const filename = wbExportFileName(scope, "png");
     await saveFile(filename, blob);
     if (!library) {
@@ -1133,11 +1144,8 @@
   //: is the missing half that turns a region of the board into a real image
   //: the gallery, the captioner and semantic search can all see.
   async function wbSaveToLibrary(scope) {
-    const { scale, transparent } = wbExportPngPrefs();
-    const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
-    const blob = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png");
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    await uploadToLibrary(`whiteboard-${scope}-${stamp}.png`, blob, wbExportDescription(scope));
+    const blob = await wbPngBlob(scope);
+    await uploadToLibrary(wbExportFileName(scope, "png"), blob, wbExportDescription(scope));
     toast(voiceLine("done", "Added to your image library"));
   }
 
@@ -1151,7 +1159,7 @@
   async function wbExportPicture(scope, kind) {
     const spec = WB_EXPORT_PICTURES[kind];
     const { scale, transparent } = wbExportPngPrefs();
-    const { svg, width, height } = wbBuildExportSvg(scope, { transparent: transparent && spec.alpha });
+    const { svg, width, height } = wbFmtState.exporters.titled(wbBuildExportSvg(scope, { transparent: transparent && spec.alpha }), scope);
     const blob = await wbRasterizeSvg(svg, width * scale, height * scale, spec.mime, spec.quality);
     //: A browser that cannot encode a type hands back a PNG; a ".webp" that is
     //: really a PNG would open nowhere, so say so instead.
@@ -1165,7 +1173,7 @@
   //: write, not lost while the board is drawn.
   async function wbExportCopyImage(scope) {
     const { scale, transparent } = wbExportPngPrefs();
-    const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
+    const { svg, width, height } = wbFmtState.exporters.titled(wbBuildExportSvg(scope, { transparent }), scope);
     const picture = wbRasterizeSvg(svg, width * scale, height * scale, "image/png");
     //: No clipboard for pictures (an older browser, or a refused permission):
     //: the same PNG is downloaded instead, and the toast says so.
@@ -1197,8 +1205,7 @@
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
       if (!navigator.clipboard?.writeText) throw new Error("This browser cannot copy text. Export an SVG instead.");
-      const { svg } = wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent });
-      await navigator.clipboard.writeText(svg);
+      await navigator.clipboard.writeText(wbFmtState.exporters.titled(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }), scope).svg);
       toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the SVG"), true);
@@ -1235,69 +1242,66 @@
   const WB_EXPORT_FORMATS = [
     {
       //: `picture: true` rows share the dialog's Size and ground rows.
-      value: "png", label: "PNG", scopes: ["selection", "visible", "whole"], picture: true,
-      note: "An image file, and a copy in your image library.",
+      value: "png", label: "PNG", scopes: ["selection", "visible", "whole"], titled: true, picture: true, copies: true,
+      group: "Picture", about: "Any use",
+      note: "A sharp picture that opens anywhere.",
       run: (scope) => wbExportPng(scope),
     },
     {
-      value: "jpg", label: "JPG", scopes: ["selection", "visible", "whole"], picture: true, noAlpha: true,
+      value: "jpg", label: "JPG", scopes: ["selection", "visible", "whole"], titled: true, picture: true, noAlpha: true,
+      group: "Picture", about: "Smaller file",
       note: "A smaller image file, on the board's colour (it cannot be transparent).",
       run: (scope) => wbExportPicture(scope, "jpg"),
     },
     {
-      value: "webp", label: "WebP", scopes: ["selection", "visible", "whole"], picture: true,
+      value: "webp", label: "WebP", scopes: ["selection", "visible", "whole"], titled: true, picture: true, copies: true,
+      group: "Picture", about: "For the web",
       note: "A small image file for the web; it can be transparent.",
       run: (scope) => wbExportPicture(scope, "webp"),
     },
     {
-      value: "copy", label: "Copy image", scopes: ["selection", "visible", "whole"], picture: true,
-      note: "Puts the picture on the clipboard, to paste into another app.",
-      run: (scope) => wbExportCopyImage(scope),
-    },
-    {
-      value: "library", label: "Image library", scopes: ["selection", "visible", "whole"], picture: true,
-      note: "Straight into the gallery, with no file saved to disk.",
-      run: (scope) => wbSaveToLibrary(scope),
-    },
-    {
-      //: The pen strokes drawn back in order, one frame per step (whiteboard-ink-replay.js; the writer is whiteboard-gif.js).
-      value: "gif", label: "GIF", scopes: ["selection", "whole"], board: true,
-      note: "An animated picture of the pen drawing, stroke by stroke.",
-      run: (scope) => wbFmtState.inkReplay.exportGif(scope),
-      //: Off, with the reason on the button, when no pen stroke would be in it (L-whiteboard-116).
-      unavailable: () => (wbFmtState.inkReplay?.strokes?.().length ? "" : "Needs pen strokes: this board has none."),
-    },
-    {
-      //: One file for anyone with a browser: the board's SVG in a page that pans and zooms (whiteboard-export-more.js).
-      value: "html", label: "HTML", scopes: ["selection", "whole"],
-      note: "One web page that opens in any browser, offline: the board to zoom and drag.",
-      run: async (scope) => {
-        const { svg } = wbBuildExportSvg(scope);
-        const name = wbExportFileName(scope, "html");
-        await saveFile(name, new Blob([wbFmtState.exporters.htmlPage(await wbInlineSvgImages(svg), name.replace(/\.html$/, ""))], { type: "text/html" }));
-      },
-    },
-    {
-      value: "svg", label: "SVG", scopes: ["selection", "whole"],
+      value: "svg", label: "SVG", scopes: ["selection", "whole"], titled: true,
+      group: "Picture", about: "Sharp at any size",
       note: "Vector, so it stays sharp at any size.",
       run: (scope) => wbExportSvg(scope),
     },
     {
-      //: A free board's own text formats (W5). `board: true`, the mirror of
-      //: `map`: a map has its own outline below.
-      value: "outline", label: "Outline", scopes: ["whole"], board: true, drawsCards: false,
-      note: "Markdown: each frame a heading over what is in it, in reading order.",
-      run: () => wbExportOutline(),
+      //: The pen strokes drawn back in order, one frame per step (whiteboard-ink-replay.js; the writer is whiteboard-gif.js).
+      value: "gif", label: "GIF", scopes: ["selection", "whole"], board: true,
+      group: "Picture", about: "Pen strokes replayed",
+      note: "An animated picture of the pen drawing, stroke by stroke.",
+      run: (scope) => wbFmtState.inkReplay.exportGif(scope),
+      //: Off, with the reason in place of its word, when no pen stroke would be in it (L-whiteboard-116).
+      unavailable: () => (wbFmtState.inkReplay?.strokes?.().length ? "" : "Needs pen strokes: this board has none."),
     },
     {
-      value: "mermaid", label: "Mermaid", scopes: ["whole"], board: true, drawsCards: false,
-      note: "A flowchart of what the connectors join, for docs and other diagram apps.",
-      run: () => wbExportMermaid(),
+      value: "copy", label: "Copy image", scopes: ["selection", "visible", "whole"], titled: true, picture: true,
+      //: No `group`: the dialog's Copy image button, a place to put the picture rather than a kind of file.
+      note: "Puts the picture on the clipboard, to paste into another app.",
+      run: (scope) => wbExportCopyImage(scope),
     },
     {
-      value: "drawio", label: "draw.io", scopes: ["whole"], board: true, drawsCards: false,
-      note: "Shapes, text, frames and connectors as a .drawio file; pictures, tables, notes and drawn lines are left out.",
-      run: () => wbExportDrawio(),
+      value: "library", label: "Image library", scopes: ["selection", "visible", "whole"], titled: true, picture: true,
+      //: No `group`: a choice in a PNG's Save to row, for the same reason.
+      note: "Straight into the gallery, with no file saved to disk.",
+      run: (scope) => wbSaveToLibrary(scope),
+    },
+    {
+      value: "pdf", label: "PDF", scopes: ["selection", "visible", "whole"], titled: true,
+      group: "Document", about: "For printing",
+      note: "A PDF file: pick the page size, the direction and how the board is cut into pages.",
+      run: (scope) => wbExportPdf(scope),
+    },
+    {
+      //: One file for anyone with a browser: the board's SVG in a page that pans and zooms (whiteboard-export-more.js).
+      value: "html", label: "HTML", scopes: ["selection", "whole"], titled: true,
+      group: "Document", about: "One web page",
+      note: "One web page that opens in any browser, offline: the board to zoom and drag.",
+      run: async (scope) => {
+        const { svg } = wbFmtState.exporters.titled(wbBuildExportSvg(scope), scope);
+        const name = wbExportFileName(scope, "html");
+        await saveFile(name, new Blob([wbFmtState.exporters.htmlPage(await wbInlineSvgImages(svg), name.replace(/\.html$/, ""))], { type: "text/html" }));
+      },
     },
     {
       //: **A folder with its notes** (WORLD_CLASS_PLAN decision 66,
@@ -1306,19 +1310,18 @@
       //: the Notes selection's Export writes. Inline so the shared scope does
       //: not grow; the server only packs what the browser drew.
       //: "Folder with notes" was 4px wider than its tile in a 438px dialog (mapdepth2 mapxmind); tiles do not wrap.
-      value: "folder", label: "Notes folder", scopes: ["selection", "whole"], picture: true,
-      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
+      value: "folder", label: "Notes folder", scopes: ["selection", "whole"], titled: true, picture: true,
+      group: "Document", about: "Picture and notes",
+      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown. Private notes are left out.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
-        const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
-        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
         const keys = scope === "selection" ? wbSelectedKeys() : null;
         const ids = [...new Set(wbState.nodes.filter((n) => n.entry_id && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
-        const name = wbBoardTitleForExport() || "Board";
-        //: Uploads, not JSON: a board with its pictures inlined passes the
-        //: 16 MB JSON cap, and an upload keeps the large one.
-        const form = new FormData();
-        form.append("name", name);
+        const { svg, width, height } = wbFmtState.exporters.titled(wbBuildExportSvg(scope, { transparent }), scope);
+        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
+        //: An upload: pictures inlined pass the 16 MB JSON cap.
+        const form = new FormData(); //: below, ids are all cards: the server leaves the private ones out
+        form.append("name", wbBoardTitleForExport() || "Board");
         form.append("ids", ids.join(","));
         form.append("svg", new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }), "board.svg");
         if (png) form.append("png", png, "board.png");
@@ -1327,9 +1330,12 @@
       },
     },
     {
-      value: "pdf", label: "PDF", scopes: ["selection", "visible", "whole"],
-      note: "A PDF file: pick the page size, the direction and how the board is cut into pages.",
-      run: (scope) => wbExportPdf(scope),
+      //: A free board's own text formats (W5). `board: true`, the mirror of
+      //: `map`: a map has its own outline below.
+      value: "outline", label: "Outline", scopes: ["whole"], board: true, drawsCards: false,
+      group: "Document", about: "Text as Markdown",
+      note: "Markdown: each frame a heading over what is in it, in reading order.",
+      run: () => wbExportOutline(),
     },
     {
       //: `drawsCards: false`: these three read the notes themselves rather
@@ -1339,36 +1345,59 @@
       //: `map`, which happens to select the same three today and means
       //: something else.
       value: "markdown", label: "Markdown", scopes: ["whole"], map: true, drawsCards: false,
+      group: "Document", about: "Indented outline",
       note: "The map as an indented outline.",
       run: () => wbExportMapText("markdown"),
     },
     {
+      value: "text", label: "Plain text", scopes: ["whole"], map: true, drawsCards: false,
+      group: "Document", about: "One topic a line",
+      note: "One topic per line, a tab per level, for anything that reads plain text.",
+      run: () => wbExportMapText("text"),
+    },
+    {
+      value: "mermaid", label: "Mermaid", scopes: ["whole"], board: true, drawsCards: false,
+      group: "For other apps", about: "Flowchart as text",
+      note: "A flowchart of what the connectors join, for docs and other diagram apps.",
+      run: () => wbExportMermaid(),
+    },
+    {
+      value: "drawio", label: "draw.io", scopes: ["whole"], board: true, drawsCards: false,
+      group: "For other apps", about: "Diagram file",
+      note: "Shapes, text, frames and connectors as a .drawio file; pictures, tables, notes and drawn lines are left out.",
+      run: () => wbExportDrawio(),
+    },
+    {
       value: "opml", label: "OPML", scopes: ["whole"], map: true, drawsCards: false,
+      group: "For other apps", about: "Most mind mappers",
       note: "The interchange format every mind mapper reads.",
       run: () => wbExportMapText("opml"),
     },
     {
       value: "freemind", label: "FreeMind", scopes: ["whole"], map: true, drawsCards: false,
+      group: "For other apps", about: "Freeplane too",
       note: "For FreeMind and Freeplane.",
       run: () => wbExportMapText("freemind"),
     },
     {
       value: "xmind", label: "XMind", scopes: ["whole"], map: true, drawsCards: false,
+      group: "For other apps", about: "Map file",
       note: "For XMind: topics, notes, labels, callouts and each branch's structure.",
       run: () => wbExportMapText("xmind"),
     },
     {
-      value: "text", label: "Plain text", scopes: ["whole"], map: true, drawsCards: false,
-      note: "One topic per line, a tab per level, for anything that reads plain text.",
-      run: () => wbExportMapText("text"),
+      value: "mindmap", label: "Mermaid", scopes: ["whole"], map: true, drawsCards: false,
+      group: "For other apps", about: "Mind map as text",
+      note: "A Mermaid mindmap, for docs and other diagram apps. Indentation only: notes and looks are left out.",
+      run: () => wbExportMapText("mermaid"),
     },
   ];
 
   //: One `.seg` on the app's own recipe (`promptDialog`'s, down to the
-  //: `aria-pressed` pair), built twice here rather than once in app.js because
-  //: this pair talk to each other: picking a format that cannot answer the
-  //: current scope has to move the scope.
-  function wbExportSegment(label, options, chosen, onPick) {
+  //: `aria-pressed` pair), here rather than in app.js because these talk to
+  //: each other: picking a format that cannot answer the current scope has to
+  //: move the scope.
+  function wbExportSegment(label, options, onPick) {
     const seg = document.createElement("div");
     seg.className = "seg seg-compact wb-export-seg";
     seg.setAttribute("role", "group");
@@ -1379,8 +1408,6 @@
       button.textContent = option.label;
       button.dataset.value = option.value;
       if (option.title) button.title = option.title;
-      const why = option.unavailable?.();
-      if (why) Object.assign(button, { title: why }).dataset.blocked = "1";
       button.addEventListener("click", () => onPick(option.value));
       seg.appendChild(button);
     }
@@ -1395,9 +1422,93 @@
       // Disabled, not hidden: a scope that vanishes and comes back as the format
       // changes makes the row jump under the pointer, and "SVG cannot do what is
       // on screen" is worth saying rather than hiding.
-      const usable = !allowed || allowed.has(button.dataset.value);
-      button.disabled = !usable || button.dataset.blocked === "1";
+      button.disabled = Boolean(allowed) && !allowed.has(button.dataset.value);
     }
+  }
+
+  //: **The formats, by what they are for** (owner, 2026-12-22): thirteen in one grid of boxes said nothing about which to
+  //: pick. A list under plain names on the choice-row recipe, a word beside each; the arrows walk it, one tab stop.
+  function wbExportFormatList(formats, onPick) {
+    const list = document.createElement("div");
+    list.className = "wb-export-formats";
+    list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-label", "Format");
+    for (const group of new Set(formats.map((f) => f.group))) {
+      const box = document.createElement("div");
+      box.className = "wb-export-group";
+      box.setAttribute("role", "presentation");
+      const name = document.createElement("span");
+      name.className = "wb-export-group-name";
+      name.textContent = group;
+      box.append(name, ...formats.filter((f) => f.group === group).map((format) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ghost doc-template-choice wb-export-format";
+        button.setAttribute("role", "radio");
+        button.dataset.value = format.value;
+        const why = format.unavailable?.() || "";
+        button.disabled = Boolean(why);
+        if (why) button.title = why;
+        const word = document.createElement("strong");
+        word.textContent = format.label;
+        const about = document.createElement("span");
+        about.className = "muted";
+        about.textContent = why ? why.split(":")[0] : format.about;
+        const check = document.createElement("i");
+        check.className = "ph ph-check doc-template-check";
+        check.setAttribute("aria-hidden", "true");
+        button.append(word, " ", about, check);
+        button.addEventListener("click", () => onPick(format.value));
+        return button;
+      }));
+      list.append(box);
+    }
+    list.addEventListener("keydown", (event) => {
+      const rows = [...list.querySelectorAll("button:not(:disabled)")];
+      const at = rows.indexOf(document.activeElement);
+      const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: rows.length - 1 }[event.key];
+      if (to === undefined || at < 0) return;
+      event.preventDefault();
+      const next = rows[(to + rows.length) % rows.length];
+      next.click();
+      next.focus();
+    });
+    return list;
+  }
+
+  //: One option: its name at the left, its control at the right and, where the choice is a number, what it comes to.
+  function wbExportRow(name, ...controls) {
+    const row = document.createElement("div");
+    row.className = "wb-export-row";
+    const label = document.createElement("span");
+    label.className = "wb-export-label";
+    label.textContent = name;
+    const side = document.createElement("div");
+    side.className = "wb-export-control";
+    side.append(...controls);
+    row.append(label, side);
+    return row;
+  }
+
+  function wbExportSaid(className) {
+    const said = document.createElement("span");
+    said.className = className;
+    return said;
+  }
+
+  //: An on or off option: the bare switch and its word (DESIGN.md's inline toggle), named in full for a screen reader.
+  function wbExportSwitch({ id, word, name, title = "", on, set }) {
+    const label = document.createElement("label");
+    label.className = "checkbox-label wb-export-switch";
+    if (title) label.title = title;
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = id;
+    box.checked = on;
+    box.setAttribute("aria-label", name);
+    box.addEventListener("change", () => set(box.checked));
+    label.append(box, word);
+    return label;
   }
 
   //: How many note cards in this scope are hiding text behind their clamp.
@@ -1432,6 +1543,12 @@
     wbUpdateSelectionBar();
     wbExportBoard();
   }
+  //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
+  wbExportFrame.rows = (frame, item) => {
+    item("ph:frame-corners Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
+    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frame));
+    item("ph:export Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
+  };
 
   //: A menu row that opened the dialog is hidden by now: the focus goes to the menu's own button, else the canvas (L-whiteboard-100).
   function wbExportReturnFocus(from) {
@@ -1441,16 +1558,18 @@
   }
 
   function wbExportBoard({ branch = false } = {}) {
+    //: The frame every picture is saved in is in hand before the dialog is: its size line counts the title's room.
+    if (!window.saveFile?.picture) return void ensureModule("pictureFrame").then((ok) => (ok ? wbExportBoard({ branch }) : toast("The export dialog could not be loaded.", true, { action: ["Try again", () => wbExportBoard({ branch })] })));
     //: Opened from a map branch's menu (the branch is the selection): the dialog says so.
     const heading = branch ? "Export this branch" : "Export this board";
     const hasSelection = wbMultiSelection.size > 0 || Boolean(wbSelectedItem);
-    const isMap = wbIsMap();
-    const formats = WB_EXPORT_FORMATS.filter((f) => (!f.map || isMap) && (!f.board || !isMap));
+    const isMap = wbIsMap(), formats = WB_EXPORT_FORMATS.filter((f) => f.group && (!f.map || isMap) && (!f.board || !isMap));
     let format = formats[0];
     //: The whole board when nothing is selected (audit 1028 U48): "On screen" put "(view)" in a first export's
     //: file name and cut off what was past the edge; it stays one press away.
     let scope = hasSelection ? "selection" : "whole";
 
+    wbFmtState.hints?.dropToolHints(); //: a tool hint still up sat over the dialog (L-whiteboard-2132)
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay wb-export-overlay";
     overlay.setAttribute("role", "dialog");
@@ -1458,187 +1577,149 @@
     overlay.setAttribute("aria-label", heading);
 
     const card = document.createElement("div");
-    card.className = "card modal-card confirm-card wb-export-card";
+    card.className = "card modal-card space-dialog wb-export-card";
 
-    const formatLabel = document.createElement("span");
-    formatLabel.className = "wb-export-label";
-    formatLabel.textContent = "Format";
-    const scopeLabel = document.createElement("span");
-    scopeLabel.className = "wb-export-label";
-    scopeLabel.textContent = "How much";
-    //: The picture's size and ground (FEAT-14), shown only while the format
-    //: is a picture: an outline has neither.
-    const pngPrefs = wbExportPngPrefs();
-    const sizeLabel = document.createElement("span");
-    sizeLabel.className = "wb-export-label";
-    sizeLabel.textContent = "Size";
-    const sizeSeg = wbExportSegment(
-      "Picture size",
-      WB_EXPORT_SCALES.map((n) => ({ value: String(n), label: `${n}x`, title: n === 1 ? "One pixel per board unit" : `${n} pixels per board unit, sharper on a high-resolution screen or in print` })),
-      String(pngPrefs.scale),
-      (value) => {
-        pngPrefs.scale = Number(value);
-        wbSetExportPngPrefs(pngPrefs);
-        sync();
-      }
-    );
-    //: A PDF's page size, direction and cut (L270), one labelled row each.
-    const pdfPrefs = wbPdf.boardChoice(wbBoardBackground(), wbPdf.savedChoice());
-    const pdfRows = ["size", "orientation", "layout"].map((key) => {
-      const label = document.createElement("span");
-      label.className = "wb-export-label";
-      label.textContent = { size: "Page size", orientation: "Direction", layout: "Pages" }[key];
-      const seg = wbExportSegment(label.textContent, wbPdf.choices[key], pdfPrefs[key], (value) => {
-        pdfPrefs[key] = value;
-        wbPdf.saveChoice(pdfPrefs);
-        sync();
-      });
-      return { key, label, seg };
-    });
-    const clearRow = document.createElement("label");
-    clearRow.className = "setting-check wb-export-clear";
-    const clearBox = document.createElement("input");
-    clearBox.type = "checkbox";
-    clearBox.id = "wb-export-transparent";
-    clearBox.checked = pngPrefs.transparent;
-    clearBox.addEventListener("change", () => {
-      pngPrefs.transparent = clearBox.checked;
-      wbSetExportPngPrefs(pngPrefs);
-    });
-    const clearText = document.createElement("span");
-    clearText.textContent = "Transparent background";
-    clearRow.append(clearBox, clearText);
-    const libraryRow = document.createElement("label");
-    libraryRow.className = "setting-check wb-export-clear";
-    const libraryBox = document.createElement("input");
-    libraryBox.type = "checkbox";
-    libraryBox.id = "wb-export-library";
-    libraryBox.checked = pngPrefs.library;
-    libraryBox.addEventListener("change", () => {
-      pngPrefs.library = libraryBox.checked;
-      wbSetExportPngPrefs(pngPrefs);
-    });
-    const libraryText = document.createElement("span");
-    libraryText.textContent = "Also add to the image library";
-    libraryRow.append(libraryBox, libraryText);
-    //: The PNG's border, resolution and embedded copy (wbformat2); shown for a PNG only.
-    const borderLabel = document.createElement("span");
-    borderLabel.className = "wb-export-label";
-    borderLabel.textContent = "Border";
-    const borderInput = document.createElement("input");
-    borderInput.type = "number";
-    borderInput.id = "wb-export-border";
-    borderInput.min = "0";
-    borderInput.max = "100";
-    borderInput.step = "1";
-    borderInput.value = String(pngPrefs.border);
-    borderInput.setAttribute("aria-label", "Border width, board units, round the picture");
-    borderInput.title = "Space round the picture, in board units; 0 is none";
-    borderInput.addEventListener("change", () => {
-      pngPrefs.border = Math.max(0, Math.min(100, Math.round(Number(borderInput.value) || 0)));
-      borderInput.value = String(pngPrefs.border);
-      wbSetExportPngPrefs(pngPrefs);
-    });
-    const dpiLabel = document.createElement("span");
-    dpiLabel.className = "wb-export-label";
-    dpiLabel.textContent = "Resolution";
-    const dpiSeg = wbExportSegment(
-      "Resolution, dots per inch",
-      wbFmtState.exporters.dpis.map((n) => ({ value: String(n), label: String(n), title: `${n} dots per inch written into the file, for the size it prints at` })),
-      String(pngPrefs.dpi),
-      (value) => {
-        pngPrefs.dpi = Number(value);
-        wbSetExportPngPrefs(pngPrefs);
-        sync();
-      }
-    );
-    const embedRow = document.createElement("label");
-    embedRow.className = "setting-check wb-export-clear";
-    const embedBox = document.createElement("input");
-    embedBox.type = "checkbox";
-    embedBox.id = "wb-export-embed";
-    embedBox.checked = pngPrefs.embed;
-    embedBox.addEventListener("change", () => {
-      pngPrefs.embed = embedBox.checked;
-      wbSetExportPngPrefs(pngPrefs);
-    });
-    const embedText = document.createElement("span");
-    embedText.textContent = "Include a copy of the diagram";
-    embedRow.append(embedBox, embedText);
-    const note = document.createElement("p");
-    note.className = "confirm-text wb-export-note";
-    const warning = document.createElement("p");
-    warning.className = "confirm-text wb-export-note status wb-export-warning";
-    warning.hidden = true;
-
-    const scopeSeg = wbExportSegment("How much to export", WB_EXPORT_SCOPES, scope, (value) => {
-      scope = value;
-      sync();
-    });
-    const formatSeg = wbExportSegment("Format", formats, format.value, (value) => {
+    const formatList = wbExportFormatList(formats, (value) => {
       format = formats.find((f) => f.value === value) || formats[0];
       // The scope follows the format when the format cannot answer it, rather
       // than the Export button refusing a pair the dialog let you make.
       if (!format.scopes.includes(scope)) scope = format.scopes.find((s) => s !== "selection" || hasSelection) || format.scopes[0];
       sync();
     });
+    const scopeSeg = wbExportSegment("How much to export", WB_EXPORT_SCOPES, (value) => {
+      scope = value;
+      sync();
+    });
+    const scopeRow = wbExportRow("Area", scopeSeg);
+
+    //: The picture's size and ground (FEAT-14), shown only while the format
+    //: is a picture: an outline has neither.
+    const pngPrefs = wbExportPngPrefs();
+    const setPng = (change) => {
+      wbSetExportPngPrefs(Object.assign(pngPrefs, change));
+      sync();
+    };
+    const sizeSeg = wbExportSegment(
+      "Picture size",
+      WB_EXPORT_SCALES.map((n) => ({ value: String(n), label: `${n}x`, title: n === 1 ? "One pixel per board unit" : `${n} pixels per board unit, sharper in print` })),
+      (value) => setPng({ scale: Number(value) })
+    );
+    const pixels = wbExportSaid("wb-export-said");
+    const sizeRow = wbExportRow("Size", sizeSeg, pixels);
+    //: The PNG's border, print resolution and embedded copy (wbformat2); shown for a PNG only.
+    const borderInput = document.createElement("input");
+    Object.assign(borderInput, { type: "number", id: "wb-export-border", min: "0", max: "100", step: "1", value: String(pngPrefs.border) });
+    borderInput.setAttribute("aria-label", "Border width, board units, round the picture");
+    borderInput.title = "Space round the picture"; borderInput.setAttribute("aria-description", "Space round the picture, in board units; 0 is none");
+    borderInput.addEventListener("change", () => {
+      setPng({ border: Math.max(0, Math.min(100, Math.round(Number(borderInput.value) || 0))) });
+      borderInput.value = String(pngPrefs.border);
+    });
+    const borderUnit = wbExportSaid("wb-export-said");
+    borderUnit.textContent = "px at 1x, all round";
+    const borderRow = wbExportRow("Border", borderInput, borderUnit);
+    //: The dots per inch change no pixel, only the size a printer gives the picture, so the row says that size.
+    const dpiSeg = wbExportSegment(
+      "Print resolution, dots per inch",
+      wbFmtState.exporters.dpis.map((n) => ({ value: String(n), label: String(n), title: `${n} dots per inch, for the printed size` })),
+      (value) => setPng({ dpi: Number(value) })
+    );
+    const printed = wbExportSaid("wb-export-said");
+    const dpiRow = wbExportRow("Print dpi", dpiSeg, printed);
+    const clearRow = wbExportRow("Background", wbExportSwitch({
+      id: "wb-export-transparent", word: "Transparent", name: "Transparent background", on: pngPrefs.transparent, set: (transparent) => setPng({ transparent }),
+    }));
+    const titleRow = wbExportRow("Title", wbExportSwitch({
+      id: "wb-export-title", word: "Above the picture", name: "Title above the picture", on: pngPrefs.title, set: (title) => setPng({ title }),
+    }));
+    const embedRow = wbExportRow("Editable copy", wbExportSwitch({
+      id: "wb-export-embed", word: "Inside the picture", name: "Editable copy inside the picture", title: "Bring in a diagram can open it again",
+      on: pngPrefs.embed, set: (embed) => setPng({ embed }),
+    }));
+    //: Where a PNG goes. "Both" is remembered; the library alone is for this one export, since it saves no file and a
+    //: remembered one would leave the next person looking for theirs.
+    let saveTo = pngPrefs.library ? "both" : "file";
+    const librarySeg = wbExportSegment(
+      "Save to",
+      [{ value: "file", label: "A file" }, { value: "library", label: "Image library", title: "No file saved to disk" }, { value: "both", label: "Both" }],
+      (value) => {
+        saveTo = value;
+        setPng({ library: value === "both" });
+      }
+    );
+    const libraryRow = wbExportRow("Save to", librarySeg);
+    //: A PDF's page size, direction and cut (L270), one labelled row each.
+    const pdfPrefs = wbPdf.boardChoice(wbBoardBackground(), wbPdf.savedChoice());
+    const pdfRows = Object.entries({ size: "Page size", orientation: "Direction", layout: "Pages" }).map(([key, name]) => {
+      const seg = wbExportSegment(name, wbPdf.choices[key], (value) => {
+        pdfPrefs[key] = value;
+        wbPdf.saveChoice(pdfPrefs);
+        sync();
+      });
+      return { key, seg, row: wbExportRow(name, seg) };
+    });
+    const note = document.createElement("p");
+    note.className = "wb-export-note";
+    note.setAttribute("aria-live", "polite");
+    const warning = document.createElement("p");
+    warning.className = "wb-export-note wb-export-warning";
+    warning.setAttribute("role", "status");
 
     function sync() {
       const allowed = new Set(format.scopes.filter((s) => s !== "selection" || hasSelection));
       if (!allowed.has(scope)) scope = [...allowed][0];
-      wbSyncExportSeg(formatSeg, format.value, null);
-      wbSyncExportSeg(scopeSeg, scope, allowed);
-      const picture = Boolean(format.picture);
-      sizeLabel.hidden = !picture;
-      sizeSeg.hidden = !picture;
-      //: A JPEG has no alpha, so the ground choice is not offered for it.
-      clearRow.hidden = !picture || Boolean(format.noAlpha);
-      libraryRow.hidden = format.value !== "png";
-      borderLabel.hidden = borderInput.hidden = dpiLabel.hidden = dpiSeg.hidden = format.value !== "png";
-      embedRow.hidden = format.value !== "png" || wbIsMap();
-      wbSyncExportSeg(dpiSeg, String(pngPrefs.dpi), null);
-      for (const row of pdfRows) {
-        row.label.hidden = row.seg.hidden = format.value !== "pdf";
-        wbSyncExportSeg(row.seg, pdfPrefs[row.key], null);
+      for (const button of formatList.querySelectorAll("button")) {
+        const on = button.dataset.value === format.value;
+        button.setAttribute("aria-checked", on ? "true" : "false");
+        button.tabIndex = on ? 0 : -1;
       }
-      if (picture) wbSyncExportSeg(sizeSeg, String(pngPrefs.scale), null);
-      const chosenScope = WB_EXPORT_SCOPES.find((s) => s.value === scope);
-      // Two sentences, the format's and the scope's, so the line reads the same
-      // way round whichever of the two was changed last.
-      note.textContent = [format.note, chosenScope ? `${chosenScope.title}.` : ""].filter(Boolean).join(" ");
+      note.textContent = format.note;
+      wbSyncExportSeg(scopeSeg, scope, allowed);
+      sizeRow.hidden = !format.picture;
+      //: A JPEG has no alpha, so the ground choice is not offered for it.
+      clearRow.hidden = !format.picture || Boolean(format.noAlpha);
+      borderRow.hidden = dpiRow.hidden = libraryRow.hidden = format.value !== "png";
+      embedRow.hidden = format.value !== "png" || isMap;
+      titleRow.hidden = !format.titled || scope === "selection" || !wbBoardTitleForExport() || (format.value === "pdf" && pdfPrefs.layout === "frames");
+      copyBtn.hidden = !format.copies;
+      if (format.picture) {
+        const { width, height } = wbFmtState.exporters.sized(wbExportBox(scope, borderRow.hidden ? 0 : pngPrefs.border), scope);
+        const across = Math.round(width * pngPrefs.scale), down = Math.round(height * pngPrefs.scale);
+        pixels.textContent = `${across.toLocaleString()} × ${down.toLocaleString()} px`;
+        const cm = (n) => Math.round((n / pngPrefs.dpi) * 2.54);
+        printed.textContent = `${cm(across)} × ${cm(down)} cm on paper`;
+      }
+      wbSyncExportSeg(sizeSeg, String(pngPrefs.scale), null);
+      wbSyncExportSeg(dpiSeg, String(pngPrefs.dpi), null);
+      wbSyncExportSeg(librarySeg, saveTo, null);
+      for (const { key, seg, row } of pdfRows) {
+        row.hidden = format.value !== "pdf";
+        wbSyncExportSeg(seg, pdfPrefs[key], null);
+      }
       //: Only for the formats that draw the cards. A mind map's outline and its
       //: text exports read the notes themselves, so nothing is clipped out of
       //: those and saying otherwise would be a warning about nothing.
       const clipped = format.drawsCards === false ? 0 : wbClippedCardCount(scope);
       warning.hidden = clipped === 0;
-      warning.textContent = clipped
-        ? `${clipped} note${clipped === 1 ? " is" : "s are"} collapsed, so only the ` +
-          `text you can see on ${clipped === 1 ? "it" : "them"} will be in the picture. ` +
-          `Open ${clipped === 1 ? "it" : "them"} with "Show more" first to export the whole note.`
-        : "";
+      setLabel(warning, clipped
+        ? `ph:warning ${clipped} collapsed note${clipped === 1 ? " exports" : "s export"} as you see ${clipped === 1 ? "it" : "them"}. Press Show more on ${clipped === 1 ? "it" : "them"} first for the full text.`
+        : "");
     }
 
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      wbExportReturnFocus(returnFocus);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
+    const returnFocus = document.activeElement;
+    const life = dialogLife(overlay, () => wbExportReturnFocus(returnFocus), {
+      keys(event) {
+        //: A focused button answers Enter itself: Cancel and Copy image exported a file before this.
+        if (event.key !== "Enter" || event.target.closest?.("button:not([role='radio'])")) return false;
         event.preventDefault();
         event.stopPropagation();
-        close();
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        event.stopPropagation();
+        event.target.blur?.(); //: a typed border is taken on leaving the field
         go();
-      }
-    };
-    const go = async () => {
-      const chosen = format;
+        return true;
+      },
+    });
+    const close = () => life.close();
+    const send = async (chosen) => {
       const where = scope;
       close();
       try {
@@ -1647,18 +1728,25 @@
         toast(err.message || voiceLine("failed", "export the board"), true);
       }
     };
+    const row = (value) => WB_EXPORT_FORMATS.find((f) => f.value === value);
+    const go = () => send(saveTo === "library" && !libraryRow.hidden ? row("library") : format);
 
-    const returnFocus = document.activeElement;
-    const row = document.createElement("div");
-    row.className = "row confirm-actions";
+    const copyBtn = smallButton("ph:copy Copy image", row("copy").note, () => send(row("copy")));
+    copyBtn.classList.add("quiet");
     const exportBtn = smallButton("Export", "Export", go, false);
     exportBtn.id = "wb-export-go";
-    row.append(smallButton("Cancel", "Cancel", close), exportBtn);
-    card.append(dialogHead(heading, close), formatLabel, formatSeg, scopeLabel, scopeSeg, sizeLabel, sizeSeg, borderLabel, borderInput, dpiLabel, dpiSeg, clearRow, embedRow, libraryRow, ...pdfRows.flatMap((r) => [r.label, r.seg]), note, warning, row);
+    const foot = document.createElement("div");
+    foot.className = "row space-dialog-actions";
+    foot.append(copyBtn, smallButton("Cancel", "Cancel", close), exportBtn);
+    const options = document.createElement("div");
+    options.className = "wb-export-options";
+    options.append(note, scopeRow, titleRow, sizeRow, clearRow, borderRow, dpiRow, embedRow, libraryRow, ...pdfRows.map((r) => r.row), warning);
+    const body = document.createElement("div");
+    body.className = "wb-export-body";
+    body.append(formatList, options);
+    card.append(dialogHead(heading, close), body, foot);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    life.open();
     sync();
     exportBtn.focus();
   }

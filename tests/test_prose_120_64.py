@@ -33,7 +33,10 @@ def test_the_not_installed_line_is_one_sentence_and_the_alternative_is_a_tooltip
 
 
 def test_the_composer_note_is_a_tooltip_not_a_second_sentence():
-    assert 'ollamaLine.title = "Until a model is connected' in STATUS
+    #: The tooltip became a short name (L-ui-modernisation-600: a title is at most 40 characters); the sentence
+    #: that says what answers instead is kept, as the line's description, still not a second visible sentence.
+    assert 'ollamaLine.title = "Built-in composer, no AI"' in STATUS
+    assert '"aria-description", "Until a model is connected' in STATUS
 
 
 def test_a_built_in_skill_description_is_one_line():

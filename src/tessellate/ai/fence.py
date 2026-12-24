@@ -171,3 +171,8 @@ class AnswerScrubber:
     def flush(self) -> str:
         held, self._held = self._held, ""
         return held
+
+
+def pinned_block(texts: list[str]) -> str:
+    """The pinned notes (L-chat-846, already clipped and fenced) as one block for a turn that is not about the notebook (L-chat-1462)."""
+    return "\n\nPinned notes (use only when they bear on the message):\n" + "\n".join(texts) if texts else ""

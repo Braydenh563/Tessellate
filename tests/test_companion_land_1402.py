@@ -151,7 +151,8 @@ def test_escape_with_the_onboarding_overlay_gone_does_not_throw():
     # A page that removed the overlay (a test harness, a sweep) threw on every
     # Escape: "Cannot read properties of null (reading 'classList')".
     text = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
-    assert '$("onboarding-overlay")?.classList.contains("hidden") === false' in text
+    assert "const inFront = (id) => Boolean(document.getElementById(id)?.matches(" in text
+    assert 'e.key === "Escape" && inFront("onboarding-overlay")' in text
 
 
 @needs_node

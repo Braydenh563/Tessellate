@@ -42,16 +42,16 @@
      may add to it: no floor, no vertical padding, the plate's type size. */
   min-height: 0;
   padding: 0 var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1;
   box-sizing: border-box;
 }
 
 /* A topic's card (KG6): the trace result's shell (02-chat-graph.css),
    right-aligned at a reading width like the options it sits under. The head is
-   a grid so the count can sit under the name and the name's cell can become
-   the rename field without moving anything else: the dot, the name (or field)
-   and the tools on one row, the muted count under the name. */
+   a grid so the name's cell can become the rename field without moving anything
+   else: the dot, the name (or field) and the tools on one row. The count under
+   it starts where every line below does, at the card's edge. */
 .graph-overlay .graph-topic {
   align-self: flex-end;
   width: min(24rem, 100%);
@@ -63,7 +63,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "dot name tools"
-    ". count .";
+    "count count count";
   align-items: center;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
@@ -120,58 +120,150 @@
 }
 .graph-topic-actions {
   gap: var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-5));
   margin-top: var(--space-3);
   flex-wrap: wrap;
 }
 
-/* A note's topic in its panel: the chip and its pencil on one line; while
-   renaming, the field takes the row and Save and Cancel sit at its end. */
-.graph-popup-topic {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
+/* A note's topic in its panel: its name and the pencil; while renaming, the
+   field takes the row and Save and Cancel sit at its end. */
 .graph-popup-topic > .graph-topic-rename {
   flex: 1 1 auto;
 }
 .graph-popup-topic > .graph-topic-tools {
   flex: none;
 }
-/* The topic chip is a button: a finger gets the touch floor (audit 1029 G20: 24px). */
+
+/* **The words are the card's page, not a field on it**: no border, ground or padding of their own, so the text starts on
+   the title's edge, and one scroller (the body), where the editor used to scroll inside a box inside the card. */
+#graph-popup-content,
+#graph-popup .note-surface {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+}
+#graph-popup .note-surface:focus-within {
+  outline-offset: 2px;
+}
+#graph-popup .note-surface .cm-editor .cm-content {
+  padding: 0;
+}
+#graph-popup .note-surface .cm-editor .cm-scroller {
+  min-height: var(--control-h-lg);
+  max-height: none;
+  overflow: visible; /* the card's body is the one scroller: 3px of give here caught a finger's swipe */
+}
+/* A heading inside the words stays under the card's own title. */
+#graph-popup .note-surface .cm-md-h1,
+#graph-popup .note-surface .cm-md-h2,
+#graph-popup .note-surface .cm-md-h3 {
+  font-size: var(--text-md);
+}
+.graph-popup-body > .graph-popup-media {
+  margin: var(--space-3) 0 0;
+}
+
+/* What is known about the note, after its words: rows of the note's own table (`.note-props`), one height each, with
+   Add property as the last, its words on the label column. */
+.graph-popup-about {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.graph-popup-about > .note-props {
+  margin: 0;
+}
+.graph-popup-about .hidden {
+  display: none;
+}
+.graph-popup-about :is(.tag-pair > button),
+.graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .tag-pair > button),
+.graph-popup-about :is(.graph-popup-topic button),
+.graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .tag-pair > button) {
+  min-height: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.graph-popup-about :is(.tag-pair > button):is(:hover, :focus-visible),
+.graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .tag-pair > button):is(:hover, :focus-visible),
+.graph-popup-about :is(.graph-popup-topic button):is(:hover, :focus-visible),
+.graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .tag-pair > button):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.graph-popup-about .graph-popup-addprop {
+  margin-top: var(--space-1);
+  padding: 0;
+}
+.graph-popup-about > .note-props > dd {
+  gap: var(--space-1) var(--space-2);
+}
+.graph-popup-about .graph-popup-addprop > .ph {
+  color: inherit;
+}
+/* A tag is its word, which opens it, and an x that takes it off: two buttons in one chip. */
+.graph-popup-about .tag-pair {
+  padding: 0;
+  height: var(--control-h-hit);
+}
+.graph-popup-about .tag-pair::after {
+  content: none;
+}
+.graph-popup-about .tag-pair-open {
+  padding: 0 var(--space-1) 0 var(--space-3);
+}
+.graph-popup-about .tag-pair-drop {
+  width: var(--control-h-hit);
+  padding: 0;
+}
+.graph-popup-about .tag-field-plus {
+  padding: 0 var(--space-2);
+}
+.graph-popup-about .note-edit-tag-input,
+.graph-popup-about .graph-topic-rename {
+  flex: 1 1 7rem;
+  min-width: 0;
+  height: var(--control-h-hit);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+/* A finger gets the touch floor in every row (audit 1029 G20: 24px). A tag's chip keeps its size and its two halves
+   reach past it, as a suggested tag's do. */
 @media (pointer: coarse) {
-  .graph-popup-topic > .chip-interactive {
+  .graph-popup-about :where(.tag-pair > button):is(.tag-pair > button, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-popup-topic button):is(.graph-popup-topic button, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :is(.graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.note-edit-tag-input):is(.note-edit-tag-input, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-topic-rename):is(.graph-topic-rename, .graph-popup-topic > .chip-interactive) {
+    min-height: var(--target-min);
+    height: var(--target-min);
+  }
+  .graph-popup-about .tag-pair {
+    overflow: visible;
+  }
+  .graph-popup-about .tag-pair > button {
+    margin-block: calc((var(--control-h-hit) - var(--target-min)) / 2);
+  }
+  .graph-popup-about .tag-pair-drop {
+    width: var(--target-min);
+  }
+  .graph-popup-about > .note-props > dt {
+    line-height: var(--target-min);
+  }
+  .graph-popup-about > .note-props > dd {
     min-height: var(--target-min);
   }
-}
-
-/* A note's properties in its panel (INBOX 1300 C27): a section, the
-   small-caps head with its count and its one action at the row's end, then
-   the card's table, spaced off the note's text below it. */
-.graph-popup-props {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
-}
-
-.graph-popup-props-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.graph-popup-props-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.graph-popup-props .note-props {
-  margin: 0;
 }
 
 /* **The first map's wait** (Brief 100, `gcArriving` in graph-canvas.js): a
@@ -184,7 +276,7 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity calc(var(--ui-slow) * 2) var(--ease-out);
+  transition: opacity var(--ui-slow) var(--ease-out);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 12%, transparent), transparent) center / min(70%, 32rem) min(70%, 32rem) no-repeat;
 }
 #graph-box.graph-arriving::after {
@@ -212,15 +304,12 @@
 
 /* A slow reload of a map already shown (audit 1029 G30, `renderGraphCanvas`):
    a thin accent line runs under the count from 400 ms until the data is in.
+   The indeterminate bar's own sweep (`progress-sweep`, DESIGN.md "How far it
+   has got"), drawn as a hairline because it underlines words.
    Less motion: the line holds still. */
 #graph-stats[aria-busy="true"] {
-  background: linear-gradient(90deg, transparent, var(--accent), transparent) -40% 100% / 40% 2px no-repeat;
-  animation: graph-reloading 1.2s linear infinite;
-}
-@keyframes graph-reloading {
-  to {
-    background-position: 140% 100%;
-  }
+  background: linear-gradient(var(--accent) 0 0) -60% 100% / 35% 2px no-repeat;
+  animation: progress-sweep 1.4s var(--ease-out) infinite;
 }
 :where(:root[data-motion="reduced"]) #graph-stats[aria-busy="true"] {
   animation: none;
@@ -236,15 +325,69 @@
   stroke-width: 1.2;
   stroke: var(--accent);
 }
+/* A line's peek (`openGraphLinkPeek`, graph-popup.js): the popover shell at the pointer, parked on a one-pixel
+   anchor where the click was. The kind, the two notes as quiet rows, the reason, then a link's actions under a
+   hairline as one quiet row: as three bordered buttons they were the loudest thing here, and two of them wrapped. */
+.graph-link-peek-anchor {
+  position: fixed;
+  width: 1px;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.help-popover.graph-link-peek {
+  width: min(22rem, calc(100vw - var(--space-8)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 .graph-link-peek > p {
   margin: 0;
 }
 .graph-link-peek-kind {
   font-weight: 600;
 }
+.graph-link-peek-notes,
 .graph-link-peek-actions {
   display: flex;
-  gap: var(--space-2);
+  /* A row's icon stands under the words above it, and its hover fill reaches past them. */
+  margin-inline: calc(-1 * var(--space-2));
+}
+.graph-link-peek-notes {
+  flex-direction: column;
+}
+.graph-link-peek-actions {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+.graph-link-peek-notes > button.ghost,
+.graph-link-peek-actions > button.danger {
+  background: transparent;
+  border-color: transparent;
+}
+.graph-link-peek-actions > button.ghost:not(.danger, [aria-pressed="true"]) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent-text);
+}
+.graph-link-peek-notes > button.ghost,
+.graph-link-peek-actions > button.ghost {
+  justify-content: flex-start;
+  padding-inline: var(--space-2);
+  text-align: left;
+  font-weight: 400;
+}
+.graph-link-peek-actions > button.ghost {
+  white-space: nowrap;
+}
+.graph-link-peek-actions > button.danger {
+  margin-inline-start: auto;
+}
+.graph-link-peek-notes > button.ghost:hover,
+.graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)),
+.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):hover,
+.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--hover-veil);
 }
 .graph-link-panel-reason {
   width: 100%;
@@ -264,12 +407,74 @@
 /* The switcher above the path. `role="tablist"` in the markup, so these are
    tabs and read as a choice between views of one thing, which is what they
    are: rather than as six unrelated buttons. */
+/* **The Trace bar**: as wide as what it says, one row until a route needs more. Its ground is the overlay's one shell
+   (02-chat-graph.css). It was two stacked cards, the ends and the result, and both said which note to click. */
+.graph-trace {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  font-size: var(--text-md);
+}
+.graph-trace.is-found {
+  align-items: flex-start;
+}
+.graph-trace-label {
+  flex: none;
+  font-weight: 600;
+  line-height: var(--control-h-lg);
+}
+.graph-trace-ends:empty,
+.graph-trace.is-found .graph-trace-ends {
+  display: none;
+}
+.graph-trace-ends,
+.graph-trace-result,
+.graph-trace-tools,
 .graph-trace-routes {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  min-width: 0;
+}
+.graph-trace-ends {
+  flex: none;
+}
+.graph-trace-result,
+.graph-trace-tools,
+.graph-trace-routes {
+  flex-wrap: wrap;
+}
+.graph-trace-result {
+  gap: var(--space-2) var(--space-4);
+}
+.graph-trace-tools > button {
+  margin: 0;
+  padding-inline: var(--space-2);
+}
+.graph-trace > .graph-trace-close {
+  flex: none;
+  margin-inline-start: auto;
+}
+.graph-trace.is-found > .graph-trace-close {
+  align-self: flex-start;
+}
+/* A phone's bar is the map's width, its words on the row under the picked notes. */
+@media (max-width: 599.98px) {
+  .graph-trace {
+    align-self: stretch;
+    flex-wrap: wrap;
+  }
+  .graph-trace:has(> .graph-trace-ends:not(:empty)) > .graph-trace-result {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .graph-trace-ends {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+  }
 }
 .legend-line {
   display: inline-block;
@@ -277,14 +482,30 @@
   height: 0;
   border-top: 2px solid var(--muted);
 }
+/* A way people are linked: a short solid line in its own colour (set where the entry is made). */
+.legend-line-people {
+  border-top-width: 3px;
+}
+/* The kinds follow the base in this one file: from the boot sheet they came before it, so every key line drew grey. */
+.legend-line-reasoned {
+  border-top-width: 4px;
+}
+.legend-line-similar {
+  border-top-style: dashed;
+  border-top-color: var(--accent);
+}
+.legend-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* INBOX 693: a line between two category clusters, thinner than a link and
+   as dark as the map draws it: no fainter than 3:1 (`gcLineInk`). */
+.legend-line-cross {
+  border-top-width: 1px;
+}
 .graph-trace-arrow {
   color: var(--muted);
-}
-.graph-trace-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
 }
 /* Arrow + reason, one unit between two note chips, quiet relative to the
    chips, because the chips are what you clicked for. `white-space: nowrap`
@@ -325,42 +546,25 @@
   background: var(--border);
 }
 
-/* Filing edges (category → note) are quieter than a link the user made. */
-.graph-edge-filing {
-  stroke-dasharray: 3 3;
-  opacity: 0.45;
-}
-/* The two ends, read back as chips. An unset end says what the next click
-   does rather than sitting empty, the mode's whole job is to be legible
-   halfway through. */
-.trace-chip {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 14rem;
-}
+/* The ends picked so far, read back as chips; the line beside them says what
+   the next press does. */
 .trace-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  max-width: min(100%, 14rem);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .trace-chip-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.trace-chip.is-set {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.trace-chip.is-empty {
-  border-style: dashed;
-  color: var(--muted);
 }
 
 /* **A note's hover card** (INBOX 1300 C11, "hover over ... graph nodes and
@@ -394,12 +598,22 @@
 }
 .graph-hovercard[hidden] {
   display: none;
+  opacity: 0;
+  pointer-events: none;
 }
-/* --- motion: a note's hover card fades in (INBOX 1462) -------------------
-   `opacity` only: the card is placed by its own `transform`, which a rise
-   would fight, and it leaves at once. */
+/* --- motion: a note's hover card fades and grows from its dot ------------
+   The menus' way in (ui-reveal-lazy.css): `ui-fade` over `--ui-base`, `ui-grow`
+   over `--ui-slow`, eased out, no spring for a card that follows the pointer
+   (the owner, 2026-12-21: "it kinda just appears there"; it was a 120 ms fade).
+   `scale` is its own property, so it composes with the `transform` that places
+   the card; the origin is the dot (`gcHoverCardFrame`). It leaves faster, over
+   `--ui-fast` on `--ease-in`, `display` held as a discrete transition with no pointer on it.
+   Opacity and scale only: composited, no layout or repaint per frame. */
+.graph-hovercard {
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
+}
 .graph-hovercard:not([hidden]) {
-  animation: ui-fade var(--ui-fast) var(--ease-out);
+  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;
 }
 .graph-hovercard-head {
   display: flex;
@@ -411,10 +625,12 @@
   flex: none;
 }
 
+/* In the corner however many lines the title takes (the owner, 2026-12-24: a four-line one pushed it down). Pulled out
+   by its own padding, so the X itself lines up with the title's first line and the card's edge. */
 .graph-hovercard-close {
   flex: none;
-  align-self: center;
-  margin-left: auto;
+  align-self: flex-start;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 auto;
 }
 .graph-hovercard-sub,
 .graph-hovercard-hint {
@@ -423,7 +639,7 @@
   white-space: pre-line;
 }
 .graph-hovercard-hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Its tags: chips that light their notes on the map (`gcCardTagChip`). */
 .graph-hovercard-tags {
@@ -466,6 +682,28 @@
    The note's own panel (`#graph-popup`) needs no sticky row: it is a column
    whose body scrolls and whose Save row is a fixed row above the dock
    (04-chat-dock-appearance.css, INBOX 1630). */
+/* One gap between every field, the text and its tags included (the owner, 2026-11-09, wanted them apart). */
+#graph-new:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+#graph-new > * {
+  flex: none;
+  margin-block: 0;
+}
+/* The resize corner shares the foot's bottom margin instead of standing in a row of its own under it. */
+#graph-new > .panel-grip {
+  margin-top: calc(-2 * var(--space-4));
+}
+/* The words start on the line the title's and the tags' do. */
+#graph-new .note-surface .cm-editor .cm-content {
+  padding-inline: var(--space-5);
+}
+#graph-new-status {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 #graph-new .row:has(#graph-new-save) {
   position: sticky;
   bottom: 0;
@@ -515,13 +753,17 @@
   min-height: 0;
 }
 
-/* **Actions that pair up share a row** (INBOX 1400): Trace with Legend, Suggest
-   links with Reset to defaults, so the panel fits its cap with every fold closed. */
+/* **Actions that pair up share a row** (INBOX 1400): Suggest links with
+   Reset to defaults, so the panel fits its cap with every fold closed. */
 .graph-options .graph-view-tools,
 .graph-options .graph-options-foot {
   display: flex;
   flex-direction: row;
   gap: var(--space-4);
+}
+/* An action row reads at a setting row's size: at the menus' own size it was the loudest thing on the panel. */
+.graph-options .doc-dock-menu-item {
+  font-size: var(--text-md);
 }
 .graph-options .graph-view-tools > .doc-dock-menu-item,
 .graph-options .graph-options-foot > .doc-dock-menu-item {
@@ -530,65 +772,186 @@
   white-space: nowrap;
 }
 
-/* The match count beside the graph's search box (audit 1029 G11): a quiet
-   line that keeps its place, so the dock does not shift as it fills. */
-.dock[data-dock-name="graph"] .graph-search-count {
-  min-width: 5.5rem;
+/* A highlight box, not a filter: it stays short beside the title, with its match count inside it. */
+.dock[data-dock-name="graph"] .dock-search {
+  max-width: 18rem;
+}
+.graph-search-count {
+  flex: none;
   white-space: nowrap;
 }
-.dock[data-dock-name="graph"] .graph-search-count:empty {
+/* The gear wears the pressed ghost's ground while its panel is up. */
+#graph-options-toggle.is-on {
+  background: var(--ghost-btn-bg);
+}
+/* A phone's bar is one row that never moves: search takes the width, then Options and the ⋯. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="graph"] > .dock-find {
+    flex: 1 1 0;
+    order: 0;
+    flex-wrap: wrap;
+  }
+  .dock[data-dock-name="graph"] .dock-search {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+  /* While it is typed in, the search has the whole row ("sourdough" showed its last four letters). */
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-arrange,
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-actions {
+    display: none;
+  }
+  /* The number alone beside the words typed; "matches" is still read aloud. */
+  .graph-search-word {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .dock[data-dock-name="graph"] .graph-search-hidden:not(:empty) {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .dock[data-dock-name="graph"] > .dock-actions {
+    --dock-gap: var(--space-1);
+    flex: none;
+  }
+  .dock[data-dock-name="graph"] #graph-options-toggle {
+    padding-inline: var(--space-2);
+  }
+  /* The gear alone, named by its label, so Layout keeps its place in the row. */
+  .graph-options-word {
+    display: none;
+  }
+  /* One row on a phone: search takes what Layout, the gear and the menu leave, and the map keeps the second row. */
+  .dock[data-dock-name="graph"] > .dock-arrange {
+    flex: none;
+  }
+  .dock[data-dock-name="graph"] > .dock-arrange > .select-shell {
+    width: 6.5rem;
+    min-width: 0;
+  }
+  .dock[data-dock-name="graph"] > .dock-group.dock-find {
+    flex: 1 1 5rem;
+  }
+  .dock[data-dock-name="graph"] > .dock-identity {
+    flex: 0 0 auto;
+  }
+  .dock[data-dock-name="graph"] > .dock-identity:not(:has(> .graph-focus-chip)) {
+    display: none;
+  }
+}
+
+/* **The key is one row; what wraps past it folds behind "N more"** (`gcLegendFold`, graph-canvas-key.js;
+   the owner, 2026-12-22: two full rows of key under a busy map). The chips still wrap, so the fold is read off
+   where each one landed; the row's height is the bound. */
+.graph-legend-key {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.graph-legend-row.legend-folds {
+  width: 100%;
+}
+.graph-legend-row #graph-legend {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  overflow: hidden;
+  font-size: var(--text-base);
+  min-width: 0;
+  max-height: max(var(--control-h-lg), var(--target-min));
+}
+.graph-legend-row .legend-facts {
+  display: contents;
+}
+.graph-legend-row .legend-item,
+#graph-legend-more {
+  flex: 0 0 auto;
+}
+.graph-legend-row .legend-folded {
+  visibility: hidden;
+}
+.legend-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.graph-legend-row:not(.legend-open) .legend-count:not(.is-said) {
+  display: none;
+}
+#graph-legend-more {
+  /* One width for "N more" and "Fewer", so opening does not move where the chips wrap. */
+  min-width: 6rem;
+  justify-content: center;
+  color: var(--muted);
+}
+/* **Open, one compact surface** (owner, 2026-12-22: three loose rows, an empty right side and "Fewer" in a box of its
+   own): the categories in a tight grid with how many notes each has, the lines and the dot size as one quiet last
+   row, the button at that row's end. The row keeps its box, bare, so the fit's room does not change; the key stands on
+   it and the map slides clear (`gcKeySlide`). */
+.graph-legend-row.legend-open {
+  height: calc(max(var(--control-h-lg), var(--target-min)) + 2 * var(--space-1) + 2px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.legend-open > .graph-legend-key {
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  display: block;
+  width: min(100% + 2px, 42rem);
+  padding: var(--space-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+  pointer-events: auto;
+}
+.legend-open #graph-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-1) var(--space-2);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.legend-open .legend-item {
+  min-height: max(var(--control-h-dense), var(--target-min));
   min-width: 0;
 }
-
-/* **The legend wraps to two rows, then scrolls** (audit 1029 G9). It was one
-   row that scrolled sideways (a legend of three rows had eaten the canvas, when
-   it sat in the page's flow); it floats over the map now and is bounded, so it
-   wraps to two rows and scrolls down past them. Measured at 1440x900 with 17
-   entries: scrollWidth 2088 in 1308, five of them out of sight. A chip keeps
-   its size; the row's height is the bound. */
-.graph-legend-row #graph-legend {
-  flex: 0 0 auto;
+.legend-open .legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend-open .legend-count {
+  margin-left: auto;
+}
+.legend-open .legend-facts {
+  display: flex;
   flex-wrap: wrap;
-  overflow-x: hidden;
-  overflow-y: auto;
-  font-size: var(--text-base);
-  max-height: 5.2em;
-  min-height: 0;
-  scrollbar-width: thin;
+  grid-column: 1 / -1;
+  gap: 0 var(--space-3);
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--space-1);
+  padding: var(--space-1) calc(3 * var(--space-9)) 0 var(--space-1);
+  border-top: 1px solid var(--divider);
+  background: var(--modal-bg-opaque);
 }
-.graph-legend-row #graph-legend > * {
-  flex: 0 0 auto;
+.legend-open .legend-edge-key {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  min-width: 0;
+  gap: 0 var(--space-3);
+  font-size: var(--text-sm);
 }
-
-/* A cue that the legend scrolls (L-ui-modernisation-444: 3 of 9 entries showed
-   at 390 with nothing to say so). The bottom edge fades while there is more
-   below and the top edge once it has been scrolled; an element that does not
-   scroll has no scroll timeline, so the animation does not run and nothing is masked. */
-@keyframes legend-fade {
-  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 1.1em), transparent); }
-  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
-  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
+.legend-open .legend-size-key {
+  gap: var(--space-2);
 }
-@supports (animation-timeline: scroll()) {
-  .graph-legend-row #graph-legend {
-    animation: legend-fade linear both;
-    animation-timeline: scroll(self);
-  }
+.legend-open #graph-legend-more {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
 }
-/* **On a phone, two whole rows** (L-graph-68: at 390x844 the chips are
-   `--target-min`, 44 px, so 5.2em showed one row and half of the next, three
-   categories of ten). The bound is two chip rows and their gap, and a scroll
-   stops on a row, so no row is ever shown cut. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .graph-legend-row #graph-legend {
-    max-height: calc(2 * var(--target-min) + 0.4rem);
-    scroll-snap-type: y mandatory;
-  }
-  .graph-legend-row #graph-legend > * {
-    scroll-snap-align: start;
-  }
-}
-
 /* The Generate from path menu's chevron turns open, as the Library's Insert
    menu's does (library-lazy.css; the transition is 03-dashboard-widgets.css's
    `.ph-caret-down`). The graph does not load the Library's sheet. */
@@ -607,9 +970,34 @@
    19): the legend said "Bigger dot, more links" and the zoom strip floated
    over "Nothing to map yet". `gcShowEmpty` sets the class for that case only;
    a map the filters emptied keeps both, because they are how it comes back. */
+.graph-bare .dock[data-dock-name="graph"] > .dock-find,
+.graph-bare .dock[data-dock-name="graph"] .select-shell:has(> #graph-layout),
+.graph-bare #graph-options-toggle,
 .graph-bare .graph-legend-row,
 .graph-bare .graph-zoom {
   display: none;
+}
+/* **The contacts web** (graph-contacts.js): what reads only notes steps back while people are mapped, and the
+   grouping is offered only then. The choice itself stays on a map with nothing on it: it is the way back. */
+#tab-graph:not(.graph-people) .select-shell:has(> #graph-people-group),
+.graph-bare .select-shell:has(> #graph-people-group),
+#tab-graph.graph-people .select-shell:has(> #graph-layout),
+#tab-graph.graph-people .graph-option-row:has(#graph-colour),
+#tab-graph.graph-people #graph-shape-row,
+#tab-graph.graph-people #graph-lines-row,
+#tab-graph.graph-people #graph-toggle-group,
+#tab-graph.graph-people #graph-filter-section,
+#tab-graph.graph-people #graph-groups-section,
+#tab-graph.graph-people #graph-trace-toggle,
+#tab-graph.graph-people #link-suggest-btn {
+  display: none;
+}
+/* The layout select's place is free here, so the grouping keeps its words: two halves of a phone's row cut it. */
+#tab-graph.graph-people .select-shell:has(> #graph-people-group) {
+  min-width: 17ch;
+}
+.graph-empty-variant > .empty-actions {
+  justify-content: center;
 }
 
 /* The detail panel scrolls its body only (INBOX 1630): head, Save row and dock are fixed rows. */
@@ -674,4 +1062,43 @@
    opacity slider, so its buttons read over the map at the minimum (L-ui-modernisation-464). */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .graph-fullscreen .dock[data-dock-name="graph"] {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
+}
+
+/* In its phone sheet the panel is the sheet's own content: no edge, ground or cap of its own (a card on a card). */
+.sheet-card .graph-controls-body .graph-options {
+  position: static;
+  visibility: visible;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The sheet pads its own content, so a section's inset was a second left edge (the head at 15, the rows at 30). */
+.sheet-card .graph-options .dock-menu-section {
+  padding-inline: 0;
+}
+
+/* The time filter: its read-out ends the label's line, and the slider has the next line to itself beside Play. */
+.graph-time-label {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.graph-options .graph-time-row > .graph-time-slider {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 4rem;
+}
+
+/* A short window (200% zoom on a laptop) has no corner left: with Trace open the overview sat on the key. The map
+   itself is already small enough to see whole there, as at the 420px rule in 09-editor.css. */
+@media (max-height: 520px) {
+  #graph-minimap {
+    display: none;
+  }
 }

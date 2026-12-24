@@ -1,10 +1,14 @@
-"""The Linux overlay (INBOX 1670, row D): the X11 host, the EWMH readers and the runner on a fake X
+"""Source text: one test reads which calls the runner makes on its host, because a call only one platform lacks
+shows up as a crash on that platform alone. The rest runs the code.
+
+The Linux overlay (INBOX 1670, row D): the X11 host, the EWMH readers and the runner on a fake X
 connection. The same runner and engine drive both platforms; what is checked here is the Linux
 half. A real X server (Xvfb) is used where one is installed (`test_on_a_real_server...`)."""
 
 from __future__ import annotations
 
 import os
+import re
 import sys
 import shutil
 import subprocess
@@ -17,7 +21,7 @@ import pytest
 pytest.importorskip("PIL")
 
 from tessellate.core.overlay import runner as runner_mod  # noqa: E402
-from tessellate.core.overlay import x11, xlib  # noqa: E402
+from tessellate.core.overlay import win32, x11, xlib  # noqa: E402
 from tests._clock import wall_time  # noqa: E402
 from tests._x11_fake import FakeX  # noqa: E402
 from tests.test_desk_companion import prefs  # noqa: E402,F401
@@ -325,7 +329,6 @@ def make(w: FakeX | None = None, **kw: Any):
 
 
 def test_the_runner_picks_the_backend_from_the_connection_it_is_given() -> None:
-    from tessellate.core.overlay import win32
     from tests._overlay_fake import FakeWin32
 
     assert runner_mod.default_backend(FakeWin32()) is win32
@@ -525,6 +528,47 @@ def test_on_a_real_server_the_window_is_placed_shaped_to_the_figure_and_the_desk
         proc.wait()
 
 
+def test_over_the_size_handle_the_host_shows_the_diagonal_and_off_it_the_parents_arrow() -> None:
+    """The runner tells its host the cursor on every move over the handle: the Linux host had no such call, so a
+    hover over the handle raised instead of resizing (L-ui-modernisation-534)."""
+    h, w, _sink = host()
+    assert h.start()
+    for idc in (win32.IDC_SIZENESW, win32.IDC_SIZENWSE, 0):
+        h.cursor(idc)
+    wait_for(lambda: w.names().count("cursor") == 3)
+    assert [c[2] for c in w.calls if c[0] == "cursor"] == [136, 14, None]
+    h.stop()
+
+
+def test_every_call_the_runner_makes_on_its_host_is_there_on_both_platforms() -> None:
+    from tessellate.core.overlay import host as windows_host
+
+    source = Path(runner_mod.__file__).read_text(encoding="utf-8")
+    called = set(re.findall(r"self\.host\.([a-z_]+)\(", source))
+    assert {"cursor", "wake", "stop"} <= called
+    for cls in (x11.X11Host, windows_host.OverlayHost):
+        assert sorted(name for name in called if not callable(getattr(cls, name, None))) == [], cls.__name__
+
+
+def test_on_a_real_server_the_window_takes_both_diagonals_and_gives_the_arrow_back() -> None:
+    proc, conn = _server()
+    try:
+        win = conn.create_window("t")
+        conn.map(win)
+        before = len(conn.errors)
+        for shape in (136, 14, 136, None):
+            conn.set_cursor(win, shape)
+        conn.x.XSync(conn.dpy, 0)
+        assert len(conn.errors) == before and sorted(conn._cursors) == [14, 136]
+        conn.destroy(win)
+        conn.x.XSync(conn.dpy, 0)
+        assert len(conn.errors) == before and conn._cursors == {}
+        conn.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+
+
 def test_on_a_real_server_a_destroyed_window_is_an_error_value_not_a_process_exit() -> None:
     """Xlib's default error handler calls exit(); the runner scans windows that can close at any moment."""
     code = (
@@ -609,7 +653,6 @@ def test_the_work_area_on_linux_is_read_from_the_x_server_in_logical_pixels(monk
 
 
 def _windows_side():
-    from tessellate.core.overlay import win32
     from tests._overlay_fake import FakeWin32
 
     fake = FakeWin32()

@@ -24,7 +24,7 @@ def _function(source: str, head: str) -> str:
     return source[start:end]
 
 
-def _run(said: str, steps: str = "") -> dict:
+def _run(said: str | None, steps: str = "") -> dict:
     source = documents_text()
     body = "\n".join(_function(source, head) for head in ("async function docImagePasteAsk(", "async function docImageUpload("))
     script = (
@@ -37,6 +37,8 @@ function docUndoBreak() {}
 function finishMarkdownEdit() { wrote.push(box.value); }
 function authHeaders() { return {}; }
 function toast() {}
+async function ensureModule() { return true; }
+const heldFilesKeep = Object.assign((slot, file, send) => send(), { hold() {}, letGo(file) { prompts.push(["let go", file.name]); } });
 async function apiJson() { return { url: "/media/x.png" }; }
 globalThis.FormData = class { append() {} };
 """
@@ -64,6 +66,14 @@ def test_the_words_typed_become_the_alt_text():
 def test_an_empty_answer_still_adds_the_picture_with_the_default_alt():
     got = _run("")
     assert got["value"] == "abc![image](/media/x.png)"
+
+
+@needs_node
+def test_cancel_adds_nothing_and_lets_the_picture_go():
+    """Cancel and an emptied field both answered "", so cancelling the question still added the picture."""
+    got = _run(None)
+    assert got["value"] == "abc" and got["prompts"][-1] == ["let go", "image.png"]
+    assert "leave: null" in documents_text().split('"Describe this picture (optional)"', 1)[1][:80]
 
 
 def test_the_paste_is_taken_ahead_of_the_note_upload_only_inside_a_markdown_document():

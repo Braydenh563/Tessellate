@@ -7,9 +7,6 @@
     // available on held space and the middle mouse button regardless.
     selectWbTool("select"); // the initial state
 
-    // Drawing event handlers on the SVG itself or container
-    const svgCanvas = wbInstances.layer("wb-svg-layer");
-
     function getLogicalMouse(e) {
       return wbClientToBoard(e.clientX, e.clientY);
     }
@@ -50,19 +47,20 @@
     //: One swipe, one Undo step (L-whiteboard-35): each delete pushes its own
     //: entry as it lands, and the swipe's end folds them into one batch.
     let wbEraseHad = null;
-    function wbEraseSettle() {
-      if (!wbEraseHad) return;
+    //: `back`: the swipe was taken away (it was the start of a pinch), so what it took is put back.
+    function wbEraseSettle(back) {
+      wbErasing = false;
       const had = wbEraseHad;
       wbEraseHad = null;
-      const mine = wbStacks.undo.filter((entry) => !had.has(entry) && entry.action === "delete");
-      if (mine.length < 2) return;
-      for (const entry of mine) wbStacks.undo.splice(wbStacks.undo.indexOf(entry), 1);
-      wbPushUndo({ action: "batch", entries: mine });
+      const mine = had ? wbStacks.undo.filter((entry) => !had.has(entry) && entry.action === "delete") : [];
+      if (mine.length > 1) {
+        for (const entry of mine) wbStacks.undo.splice(wbStacks.undo.indexOf(entry), 1);
+        wbPushUndo({ action: "batch", entries: mine });
+      }
+      if (back && mine.length) wbUndo();
     }
-    window.addEventListener("pointerup", () => {
-      wbErasing = false;
-      wbEraseSettle();
-    });
+    window.addEventListener("pointerup", () => wbEraseSettle(false));
+    window.addEventListener("pointercancel", () => wbEraseSettle(true));
     function wbEraseAt(clientX, clientY) {
       const el = document.elementFromPoint(clientX, clientY);
       const sketchEl = el?.closest(".sketch-group");
@@ -103,7 +101,8 @@
       //: click, and it deselected the shape: the grips vanished under the
       //: pointer, and the second half of a double-click on the rotate grip
       //: landed on bare canvas (measured: the reset never ran).
-      if (e.target.closest?.(".wb-sketch-handle-group")) return;
+      //: The same for a lone card's or text box's grips in `.wb-handle-frame` (L-whiteboard-121).
+      if (e.target.closest?.(".wb-sketch-handle-group, .wb-handle-frame")) return;
       if (window.currentTool === "select" || window.currentTool === "lasso") {
         if (wbInitPointerState.wbMarqueeJustSelected) {
           wbInitPointerState.wbMarqueeJustSelected = false;
@@ -210,6 +209,7 @@
       wbInitPointerState.wbMarqueeFrame = 0;
       wbInitPointerState.wbMarqueeAt = null;
     }
+    const wbArmLongPress = wbInitPointerPart2.longPress({ getLogicalMouse, wbInitPointerState });
     wbInstances.on("pointerdown", (e) => {
       //: A new press is a new gesture: a one-shot left by a drag released off
       //: the board (no click ever reached the canvas to spend it) must not
@@ -229,7 +229,14 @@
       if ((window.currentTool !== "select" && !place) || !wbIsEmptyCanvasTarget(e.target)) return;
       //: A finger on bare canvas with Select pans (`wbZoomFilter`), so it is
       //: not also the start of an area select.
-      if (!place && e.pointerType === "touch") return;
+      if (!place && e.pointerType === "touch") {
+        //: **Long-press, then drag, draws the marquee on touch** (the owner's
+        //: call on LEDGER 134: one finger pans, a held finger selects). The
+        //: press waits 450ms without travelling 8px; then the zoom's own
+        //: touchmove is swallowed so the same finger draws instead of panning.
+        wbArmLongPress(e);
+        return;
+      }
       // Primary button only. A right-click opens the context menu and a middle
       // click pans; neither ends with the pointerup this drag is waiting for,
       // so both used to start a rectangle that nothing would ever remove.
@@ -285,6 +292,37 @@
     }
     return { rectsIntersect, wbBeginMarqueeRect, wbEndMarqueeDrag, wbIsEmptyCanvasTarget };
   }
+  //: The long-press timer lives on `wbInitPointerState` (no new globals); out of
+  //: `wbInitPointerPart2` for the function-size cap.
+  wbInitPointerPart2.longPress = function longPress({ getLogicalMouse, wbInitPointerState }) {
+    function wbDisarmLongPress() {
+      const lp = wbInitPointerState.wbLongPress;
+      if (!lp) return;
+      clearTimeout(lp.timer);
+      if (lp.block) window.removeEventListener("touchmove", lp.block, true);
+      wbInitPointerState.wbLongPress = null;
+    }
+    function wbArmLongPress(e) {
+      wbDisarmLongPress();
+      const lp = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: 0, block: null };
+      lp.timer = setTimeout(() => {
+        if (wbInitPointerState.wbLongPress !== lp || wbInitPointerState.wbMarqueeStart) return;
+        const [x, y] = getLogicalMouse({ clientX: lp.x, clientY: lp.y });
+        wbInitPointerState.wbMarqueeStart = { x, y, shiftKey: false, pointerId: lp.id, pending: true, place: null, move: false, touch: true };
+        //: Passive: the board is `touch-action: none`, so the page never scrolls; stopping d3-zoom's own handlers is enough.
+        lp.block = (ev) => ev.stopImmediatePropagation();
+        window.addEventListener("touchmove", lp.block, { capture: true, passive: true });
+        navigator.vibrate?.(8);
+      }, 450);
+      wbInitPointerState.wbLongPress = lp;
+    }
+    window.addEventListener("pointermove", (ev) => {
+      const lp = wbInitPointerState.wbLongPress;
+      if (lp && !lp.block && ev.pointerId === lp.id && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8) wbDisarmLongPress();
+    }, true);
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => wbDisarmLongPress(), true);
+    return wbArmLongPress;
+  };
 
   function wbInitPointerPart3({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbEndMarqueeDrag, wbInitPointerState }) {
     //: The rectangle itself, made on the first movement past the threshold the
@@ -544,16 +582,22 @@
       e.stopPropagation();
       //: A frame fits what it holds, not its own text: the edge named by the
       //: handle, or the two of a corner (INBOX 821).
-      const frameEl = handle.closest(".wb-object-frame");
+      //: A lone item's grips live in its handle frame (L-whiteboard-121): the item is its owner.
+      const owner = wbArmHandles.owner(handle, ".wb-object, .node-card");
+      const frameEl = owner?.classList.contains("wb-object-frame") ? owner : null;
       if (frameEl && handle.dataset.handle) {
         wbFrameFit((wbState.objects || []).find((o) => o.id === Number(frameEl.dataset.id)), handle.dataset.handle);
         return;
       }
-      const owner = handle.closest(".wb-object, .node-card");
       if (owner?.classList.contains("wb-object-image")) wbFitImage(owner);
       else wbFitToText(owner);
     });
     return {};
+  }
+
+  //: One row of either canvas menu: its group (a hairline stands between two) and its key, shown on the row.
+  function wbCanvasMenuRow(group, label, title, run, keys = "") {
+    return { ...makeMenuItem(label, title, run), group, keys: keys && chordLabel(keys) };
   }
 
   function wbInitPointerPart5({ boardEl, getLogicalMouse, wbInitPointerState, wbIsEmptyCanvasTarget }) {
@@ -580,14 +624,15 @@
       if (window.currentTool !== "select") return;
       if (!wbIsEmptyCanvasTarget(e.target) || wbIsEditingTarget(e.target)) return;
       if (e.target.closest?.(".wb-map-edge-group, .sketch-group")) return;
+      //: Not the end of the double-click that opened the board from its card (L-general-4688).
+      if (performance.now() - window.drawLibraryBoardsGallery?.openedAt < 600) return;
       e.preventDefault();
       const [x, y] = getLogicalMouse(e);
       if (wbIsMap()) wbMapAddRootAt(x, y);
       else wbCreateTextBox(x, y);
     });
 
-    //: One builder for the canvas menu, because the right-click and the hold
-    //: are the same menu and a second copy is how the two come to disagree
+    //: One builder for the canvas menu: the right-click and the hold are the same menu
     //: (DESIGN.md: every `contextmenu` listener is counted against a
     //: `wireLongPress` call in the same file, and `tests/test_ui_recipes.py`
     //: fails a right-click menu with no long-press twin).
@@ -598,28 +643,30 @@
       const open = wbMapFoldToLevel.open(index);
       //: One more or one less level, each greyed unless it changes something (INBOX 1774).
       const hiddenByFold = wbMapHidden(index);
-      const moreLevel = makeMenuItem("ph:plus-circle Show one more level", "Open the shallowest folded branches (Alt+=)", () => wbMapFoldToLevel({ by: 1 }));
-      const lessLevel = makeMenuItem("ph:minus-circle Show one less level", "Fold the deepest open branches (Alt+-)", () => wbMapFoldToLevel({ by: -1 }));
+      const moreLevel = wbCanvasMenuRow("fold", "ph:plus-circle Show one more level", "Open the shallowest folded branches (Alt+=)", () => wbMapFoldToLevel({ by: 1 }), "Alt+=");
+      const lessLevel = wbCanvasMenuRow("fold", "ph:minus-circle Show one less level", "Fold the deepest open branches (Alt+-)", () => wbMapFoldToLevel({ by: -1 }), "Alt+-");
       moreLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, 1).ids.length;
       lessLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, -1).ids.length;
       const items = [
-        makeMenuItem("ph:plus-circle Add a topic here", "A new trunk, where you pressed: or double-click the canvas", () => wbMapAddRootAt(x, y)),
-        makeMenuItem("ph:broom Tidy the map", "Lay every unpinned topic out again", () => wbMapTidy()),
-        makeMenuItem(
+        wbCanvasMenuRow("add", "ph:plus-circle Add a topic here", "A new trunk, where you pressed: or double-click the canvas", () => wbMapAddRootAt(x, y)),
+        wbCanvasMenuRow("add", "ph:broom Tidy the map", "Lay every unpinned topic out again", () => wbMapTidy()),
+        wbCanvasMenuRow(
+          "fold",
           folded ? `ph:arrows-out-line-vertical Open every folded branch (${folded})` : "ph:arrows-out-line-vertical Open every folded branch",
           folded ? "This map has folded branches" : "Nothing is folded on this map",
           () => wbMapExpandAll()
         ),
-        makeMenuItem(
+        wbCanvasMenuRow(
+          "fold",
           `ph:arrows-in-line-vertical Fold every branch${open ? ` (${open})` : ""}`,
           open ? "Show the trunks only (Alt+1)" : "Every branch is already folded",
-          () => wbMapFoldToLevel(1)
+          () => wbMapFoldToLevel(1),
+          "Alt+1"
         ),
         moreLevel,
         lessLevel,
-        makeMenuItem("ph:frame-corners Fit everything", "Show the whole map (Shift+1)", () =>
-          document.getElementById("wb-zoom-fit")?.click()
-        ),
+        wbCanvasMenuRow("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Ctrl+0"),
+        wbCanvasMenuRow("view", "ph:palette How this map looks…", "Colours, fonts, spacing, lines, background, grid and page", () => wbMapThemeDialog()),
       ];
       openMenuAtPoint(items, "This map", clientX, clientY, boardEl());
     };
@@ -634,34 +681,39 @@
       const items = [];
       if (wbClipboard) {
         const count = wbClipboard.things;
-        items.push(makeMenuItem(
+        items.push(wbCanvasMenuRow(
+          "paste",
           count > 1 ? `ph:clipboard-text Paste ${nounCount(count, "item")} here` : "ph:clipboard-text Paste here",
           "Ctrl+V pastes beside the original, Ctrl+Shift+V in place", () => wbPasteClipboard({ at: [x, y] })
         ));
-        items.push(makeMenuItem("ph:clipboard Paste here without comments", "Ctrl+Alt+Shift+V", () => wbPasteClipboard({ at: [x, y], noComments: true })));
+        items.push(wbCanvasMenuRow("paste", "ph:clipboard Paste here without comments", "", () => wbPasteClipboard({ at: [x, y], noComments: true }), "Ctrl+Alt+Shift+V"));
       }
-      items.push(makeMenuItem("ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()));
       items.push(
-        makeMenuItem("ph:text-t Add a text box here", "Or double-click the canvas", () => wbCreateTextBox(x, y)),
-        makeMenuItem("ph:note Add a sticky note here", "N", () => wbCreateSticky(x, y)),
-        makeMenuItem("ph:frame-corners Add a frame here", "F", () => wbCreateFrame(x, y)),
-        makeMenuItem("ph:selection-all Select all", "Ctrl+A", () => wbSelectAllItems()),
-        makeMenuItem("ph:magnifying-glass Zoom to 100%", "Ctrl+1", wbZoomTo100),
-        makeMenuItem("ph:frame-corners Fit everything", "Shift+1", () => wbZoomToFit()),
+        wbCanvasMenuRow("paste", "ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()),
+        wbCanvasMenuRow("add", "ph:text-t Add a text box here", "Or double-click the canvas", () => wbCreateTextBox(x, y), "T"),
+        wbCanvasMenuRow("add", "ph:note Add a sticky note here", "", () => wbCreateSticky(x, y), "N"),
+        wbCanvasMenuRow("add", "ph:hash Add a frame here", "", () => wbCreateFrame(x, y), "F"),
+        wbCanvasMenuRow("view", "ph:selection-all Select all", "", () => wbSelectAllItems(), "Ctrl+A"),
+        wbCanvasMenuRow("view", "ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"),
+        wbCanvasMenuRow("view", "ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"),
+        wbCanvasMenuRow("look", wbGridType() === "none" ? "ph:grid-four Show the grid" : "ph:grid-four Hide the grid", "", () => wbFmtState.look.grid(), "Ctrl+'"),
+        wbCanvasMenuRow("look", "ph:sliders-horizontal Background, grid and page…", "This board's settings", () => wbFmtState.look.settings()),
       );
       //: The way back to a locked item (decision 15): it lets the pointer
       //: through, so a right-click on it lands here, on the board.
       //: Right-click on the locked item itself unlocks that one, first.
       const lockedHere = wbLockedItemAt(x, y);
       if (lockedHere) {
-        items.unshift(makeMenuItem(
+        items.unshift(wbCanvasMenuRow(
+          "lock",
           "ph:lock-simple-open Unlock this item", "It is locked, so the pointer passes through it",
           () => wbSetLocked([[lockedHere.kind, lockedHere.item]], false)
         ));
       }
       const locked = wbLockedItems().length;
       if (locked) {
-        items.push(makeMenuItem(
+        items.push(wbCanvasMenuRow(
+          "lock-all",
           `ph:lock-simple-open Unlock ${locked} locked item${locked === 1 ? "" : "s"}`,
           "Ctrl+Shift+L with nothing selected", () => wbUnlockAll()
         ));
@@ -675,9 +727,9 @@
     const wbCanvasMenuWanted = (target) =>
       wbIsEmptyCanvasTarget(target) && !wbIsEditingTarget(target)
       && !target.closest?.(".wb-map-edge-group, .sketch-group");
-    const openCanvasMenu = (clientX, clientY) => (wbIsMap()
-      ? openMapCanvasMenu(clientX, clientY)
-      : openBoardCanvasMenu(clientX, clientY));
+    const openCanvasMenu = (clientX, clientY) => {
+      if (!wbFmtState.look?.looking()) (wbIsMap() ? openMapCanvasMenu : openBoardCanvasMenu)(clientX, clientY);
+    };
 
     //: **Right-drag pans, a plain right-click opens the menu** (C03, the owner:
     //: "hard to move around the whiteboard with a mouse, copy draw.io and have

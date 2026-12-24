@@ -80,7 +80,12 @@ def test_every_mini_entry_list_with_a_sentence_names_its_action():
 def test_every_run_named_is_one_the_listener_knows():
     runs = set(re.findall(r'run:\s*"([a-z-]+)"', DASH))
     assert runs, "no actions found"
-    handled = set(re.findall(r'action === "([a-z-]+)"', NAV))
+    acts = NAV[NAV.index("  const acts = {"):]
+    handled = set(re.findall(r'^    "?([a-z-]+)"?: (?:async )?\(\) =>', acts[: acts.index("\n  };")], re.M))
+    assert len(handled) > 10, "the listener's table was not read"
+    #: The actions that press a button of the tab are one table (`clicks`), read by the same listener.
+    table = re.search(r"const clicks = \{([^}]*)\}", NAV)
+    handled |= set(re.findall(r'"?([a-z-]+)"?\s*:', table.group(1))) if table else set()
     assert runs <= handled, f"runs nobody handles: {sorted(runs - handled)}"
 
 

@@ -16,13 +16,8 @@ NAV = frontend_text("navigation.js")
 CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
 
 
-def test_the_switch_sets_and_clears_the_mark():
-    body = NAV[NAV.index("function showNotesSection(") :][:6000]
-    assert 'classList.add("section-switch")' in body
-    assert 'classList.remove("section-switch")' in body
-
-
-def test_the_fade_needs_the_mark():
-    at = CSS.index("#tab-notes.section-switch")
-    block = CSS[at - 200 : at + 900]
-    assert "@starting-style" in block and "opacity: 0.4" in block
+def test_the_switch_fades_with_the_apps_one_fade():
+    """2026-12-22: its own mark on the whole page (`section-switch`) and a second class gave way to `pageArrives.fade`."""
+    body = NAV.split("function showNotesSection(", 1)[1].split("\n}\n", 1)[0]
+    assert "if (fades) pageArrives.fade(arriving);" in body
+    assert "section-switch" not in NAV + CSS and "section-arriving" not in NAV + CSS

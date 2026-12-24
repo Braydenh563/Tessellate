@@ -17,6 +17,8 @@ from tessellate.ai.tools.board_edit import _add_board_shape, _delete_board_item,
 from tessellate.ai.tools.categories import _create_category, _delete_category, _merge_categories, _rename_category
 from tessellate.ai.tools.documents import _create_document, _delete_document, EDIT_DOCUMENT_SPEC, _get_document, _list_documents
 from tessellate.ai.tools.archiving import ARCHIVE_SPEC
+from tessellate.ai.tools.reminder_bin import DELETE_REMINDER_SPEC
+from tessellate.ai.tools.mermaid_tool import RENDER_MERMAID_SPEC
 from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
 from tessellate.ai.tools.action_specs import ACTION_SPECS
 from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
@@ -34,9 +36,14 @@ from tessellate.ai.tools.tag_write import _delete_tag, _rename_tag
 from tessellate.ai.tools.tool_write import _complete_reminder, _create_note, _delete_note, _edit_note, _link_notes, _list_reminders, _pin_note, _restore_note, _set_reminder, _tag_note, _unlink_notes, link_type_description
 from tessellate.ai.tools.chats import _search_chat_history
 from tessellate.ai.tools.tool_chats import EDIT_CHATS
+from tessellate.ai.tools.tool_contacts import EDIT_CONTACTS
 from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
+from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
 from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
 from tessellate.ai.tools.tool_browser import BROWSER_SPECS
+from tessellate.ai.tools.tool_entities import ENTITY_SPECS
+from tessellate.ai.tools.tool_events import EVENT_SPECS
+from tessellate.ai.tools.screen_tool import SCREEN_SPECS
 from tessellate.ai.tools.tool_web import _read_url, _web_search
 
 def _tool_group(name: str) -> str:
@@ -193,6 +200,7 @@ def _save_skill(session: Session, args: dict) -> dict:
 
 #: No description: under `note_id` it only restated the key, 13 times over the schema budget.
 _NOTE_ID = {"type": "integer"}
+_START = {"type": "integer", "description": "Optional: the character to read on from"}
 
 
 TOOLS: dict[str, ToolSpec] = {
@@ -238,6 +246,7 @@ TOOLS: dict[str, ToolSpec] = {
                 "type": "object",
                 "properties": {
                     "preference": {"type": "string", "description": "A clear, concise rule or fact to remember."},
+                    "tier": {"type": "string", "enum": ["core", "recall", "archive"], "description": "core: always in mind (default). recall: only when it bears on a question. archive: kept, read only when asked."},
                 },
                 "required": ["preference"],
             },
@@ -260,8 +269,13 @@ TOOLS: dict[str, ToolSpec] = {
                         "items": {"type": "string"},
                         "description": "2-6 short answers",
                     },
+                    "fields": {
+                        "type": "array",
+                        "items": {"type": "object"},
+                        "description": "Form: {label, type, options}",
+                    },
                 },
-                "required": ["question", "options"],
+                "required": ["question"],
             },
             _ask_user,
             ends_turn=True,
@@ -324,10 +338,10 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "get_note",
-            "Read one note in full, by id. search_notes and list_notes give previews only: read it before quoting.",
+            "Read one note by id before quoting it. search_notes and list_notes give previews. A long one comes in parts.",
             {
                 "type": "object",
-                "properties": {"note_id": _NOTE_ID},
+                "properties": {"note_id": _NOTE_ID, "start": _START},
                 "required": ["note_id"],
             },
             _get_note_tool,
@@ -340,13 +354,11 @@ TOOLS: dict[str, ToolSpec] = {
                 "type": "object",
                 "properties": {
                     "category": {
-                        "type": "string",
-                        "description": "Only this category",
+                        "type": "string"
                     },
-                    "tag": {"type": "string", "description": "Only notes with this tag"},
+                    "tag": {"type": "string"},
                     "untagged": {
-                        "type": "boolean",
-                        "description": "Only untagged notes",
+                        "type": "boolean"
                     },
                     "since": {"type": "string", "description": "'this week', a date, or days back"},
                     "until": {"type": "string"},
@@ -370,16 +382,13 @@ TOOLS: dict[str, ToolSpec] = {
                 "type": "object",
                 "properties": {
                     "category": {
-                        "type": "string",
-                        "description": "Only this category",
+                        "type": "string"
                     },
                     "tag": {
-                        "type": "string",
-                        "description": "Only notes with this tag",
+                        "type": "string"
                     },
                     "untagged": {
-                        "type": "boolean",
-                        "description": "Only notes with no tags",
+                        "type": "boolean"
                     },
                     "since": {"type": "string", "description": "'this week', a date, or days back"},
                     "until": {"type": "string"},
@@ -443,7 +452,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "read_file",
-            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text is capped: pass query.",
+            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text comes in parts: pass query or start.",
             {
                 "type": "object",
                 "properties": {
@@ -457,6 +466,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: a word or phrase to find; returns "
                         "the text around it, not only the start.",
                     },
+                    "start": _START,
                 },
                 "required": ["kind", "file_id"],
             },
@@ -495,7 +505,7 @@ TOOLS: dict[str, ToolSpec] = {
         EDIT_DOCUMENT_SPEC,
         ToolSpec(
             "get_document",
-            "Read one document in full, by id, after list_documents (previews only).",
+            "Read one document by id, after list_documents (previews only). A long one comes in parts.",
             {
                 "type": "object",
                 "properties": {
@@ -505,6 +515,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: what to look for; returns the "
                         "most relevant paragraphs.",
                     },
+                    "start": _START,
                 },
                 "required": ["document_id"],
             },
@@ -584,10 +595,10 @@ TOOLS: dict[str, ToolSpec] = {
                         "items": {
                             "type": "object",
                             "properties": {
-                                "ref": {"type": "string", "description": "Short local id, e.g. 'a'"},
+                                "ref": {"type": "string"},
                                 "title": {"type": "string", "description": "Content for a new note"},
                                 "note_id": {"type": "integer", "description": "An existing note's id"},
-                                "parent_ref": {"type": "string", "description": "Omit for the root"},
+                                "parent_ref": {"type": "string"},
                             },
                             "required": ["ref"],
                         },
@@ -673,7 +684,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "integer",
                         "description": "The node this one hangs off. Omit for a new root.",
                     },
-                    "text": {"type": "string", "description": "The node's text"},
+                    "text": {"type": "string"},
                     "kind": {
                         "type": "string",
                         "description": "'topic' (default) or 'note'/'document'/'file'/'link'",
@@ -782,9 +793,9 @@ TOOLS: dict[str, ToolSpec] = {
                     "y": {"type": "number"},
                     "width": {"type": "number"},
                     "height": {"type": "number"},
-                    "text": {"type": "string", "description": "Words in it, or the frame's title"},
+                    "text": {"type": "string"},
                     "color": {"type": "string", "description": "Line colour, like #335599"},
-                    "fill": {"type": "string", "description": "Fill colour"},
+                    "fill": {"type": "string"},
                 },
                 "required": ["shape"],
             },
@@ -912,7 +923,7 @@ TOOLS: dict[str, ToolSpec] = {
             {
                 "type": "object",
                 "properties": {
-                    "name": {"type": "string", "description": "Short name"},
+                    "name": {"type": "string"},
                     "prompt": {
                         "type": "string",
                         "description": "What it should do, in one instruction",
@@ -928,8 +939,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Tools it needs, e.g. tag_note",
                     },
                     "when_to_use": {
-                        "type": "string",
-                        "description": "When it applies",
+                        "type": "string"
                     },
                     #: **The postcondition, on the wire** (CHAT_PLAN decision
                     #: 10b). It was readable and writable through `normalise`
@@ -947,12 +957,10 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "min, max, equals or unchanged",
                     },
                     "verify_value": {
-                        "type": "integer",
-                        "description": "Number to compare",
+                        "type": "integer"
                     },
                     "verify_untagged": {
-                        "type": "boolean",
-                        "description": "Count only untagged notes",
+                        "type": "boolean"
                     },
                 },
                 "required": ["name", "prompt"],
@@ -972,8 +980,11 @@ TOOLS: dict[str, ToolSpec] = {
             destructive=True,
         ),
         EDIT_CHATS,
+        EDIT_CONTACTS,
         LIST_GOALS,
         EDIT_GOALS,
+        LIST_TASKS_SPEC,
+        EDIT_TASKS_SPEC,
         ToolSpec(
             "search_help",
             #: Short on purpose: every tool's schema must fit a 32k window
@@ -1136,10 +1147,13 @@ TOOLS: dict[str, ToolSpec] = {
             _pin_note,
         ),
         ARCHIVE_SPEC,
+        DELETE_REMINDER_SPEC,
+        RENDER_MERMAID_SPEC,
         *LOOKBACK_SPECS,
         *EVERYTHING_SPECS,
         *RECORDS_SPECS,
         *ACTION_SPECS,
+        *SCREEN_SPECS,
         ToolSpec(
             "link_notes",
             "Connect a note to one or more related notes.",
@@ -1222,15 +1236,19 @@ TOOLS: dict[str, ToolSpec] = {
             {
                 "type": "object",
                 "properties": {
-                    "text": {"type": "string", "description": "What to remind about"},
+                    "text": {"type": "string"},
                     "when": {
                         "type": "string",
                         "description": "The user's words, e.g. 'tomorrow 9am'",
                     },
                     "due_at": {"type": "string", "description": "An exact ISO date-time"},
-                    "note_id": {"type": "integer", "description": "The note it came out of"},
-                    "priority": {"type": "string", "enum": ["low", "normal", "high"], "description": "Defaults to normal"},
-                    "recurring": {"type": "string", "enum": ["none", "daily", "weekly", "monthly"]},
+                    "note_id": {"type": "integer"},
+                    "priority": {"type": "string", "enum": ["low", "normal", "high"]},
+                    "recurring": {"type": "string", "description": "none, daily, weekly, monthly, or a rule: FREQ=WEEKLY;BYDAY=MO,WE"},
+                    "description": {"type": "string", "description": "More detail than the reminder's words, only if the user said it"},
+                    "location": {"type": "string", "description": "Where, only if the user said it"},
+                    "people": {"type": "array", "items": {"type": "string"}, "description": "Who it involves, only if the user named them"},
+                    "importance": {"type": "string", "enum": ["normal", "important", "critical"], "description": "How much it matters; apart from priority. Defaults to normal"},
                 },
                 "required": ["text"],
             },
@@ -1362,6 +1380,8 @@ TOOLS: dict[str, ToolSpec] = {
             _read_url,
         ),
         *BROWSER_SPECS,
+        *EVENT_SPECS,
+        *ENTITY_SPECS,
         ToolSpec(
             "delete_tag",
             "Remove a tag from every note. The app asks the user to confirm "
@@ -1419,7 +1439,8 @@ def call_example(name: str) -> str:
     for key in properties:
         if len(wanted) >= EXAMPLE_ARG_LIMIT:
             break
-        if key in wanted or _is_plural_variant(key, wanted):
+        #: Not `start`: a model that copies the example would skip the head of the text.
+        if key in wanted or key == "start" or _is_plural_variant(key, wanted):
             continue
         wanted.append(key)
     arguments = {key: _example_value(properties.get(key) or {}) for key in wanted}

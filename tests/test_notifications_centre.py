@@ -84,7 +84,7 @@ def test_the_save_waits_for_the_unlock():
     server's log as an auth failure worth investigating. Reintroduced by the
     settings mirror, the tab restore writes `activeTab` at module level, and
     caught by watching the network in a browser."""
-    saver = APP_JS.split("function saveUiState()", 1)[1][:900]
+    saver = APP_JS.split("function saveUiState(", 1)[1][:1100]
     assert "if (!authToken()) return;" in saver
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._design import design_text
 from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
@@ -118,11 +119,11 @@ def test_an_opener_resolves_its_target_by_id_when_pressed():
 
 
 def test_already_recorded_notices_do_not_record_twice():
-    assert 'toastAction(message, "Open", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
+    assert 'toastAction(message, "Open it", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
     assert '"Fix it", () => openSettingsModal("searchindex", "embedding-model-select"), { record: false })' in STATUS
     skills = _read("skills.js")
-    assert '"Open folder", () => {' in skills
-    assert re.search(r'"Open folder", \(\) => \{.*?\}, \{ record: false \}\);', skills, re.S)
+    assert '"Open folder", async () => {' in skills
+    assert re.search(r'"Open folder", async \(\) => \{.*?\}, \{ record: false \}\);', skills, re.S)
 
 
 #: Openers that name a target the app can find again after a reload. Each
@@ -131,7 +132,8 @@ OPENERS = {
     "chat-turn.js": ['go: { open: "conversation", id: fork.id }'],
     #: Save an answer (ask-compose.js) or a chat (quick-note.js, e4b220e) as a document.
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
-    "wiring.js": ['go: { open: "conversation", id: fork.id }'],
+    #: L-chat-1654 moved the fork toast from wiring.js into chat-forks.js; the opener is unchanged.
+    "chat-forks.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
     "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
@@ -139,8 +141,10 @@ OPENERS = {
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
     "capture-save.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
     #: With the reminder from a chat answer, moved here from chat.js (boot budget).
-    "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }', 'go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
-    "selection.js": ['go: { open: "entry", id: created.id }', 'go: { open: "entry", id: entry.id }'],
+    "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }'],
+    "chat-keep.js": ['go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
+    #: Moved to the lazy selection-popup.js (boot bytes, 21977ca8); intent unchanged.
+    "selection-popup.js": ['go: { open: "entry", id: created.id }', 'go: { open: "entry", id: entry.id }'],
     "graph-canvas-card.js": ['go: { open: "entry", id: created.id }'],
     "settings.js": ['go: { settings: "appearance", focus: "perf-mode" }'],
 }
@@ -194,7 +198,7 @@ def test_the_controls_are_the_rows_centred_right_column_and_always_drawn():
 # The corner's toast stack: identical notices merge with a count, three show and the rest fold into the bell (owner 2026-10-11).
 _STACK_JS = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
 _STACK_CSS = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
-_STACK_DESIGN = (ROOT / "docs/DESIGN.md").read_text(encoding="utf-8")
+_STACK_DESIGN = design_text()
 
 
 def _stack_fn(name: str) -> str:

@@ -27,7 +27,7 @@ def _run(steps: str) -> dict:
     source = frontend_text("documents.js")
     body = "\n".join(
         _function(source, head)
-        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(", "function docTakeTheirs(")
+        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(", "function docMergeTicks(", "function docTakeTheirs(", "function docEolApply(")
     )
     script = (
         """
@@ -36,6 +36,7 @@ let docs = [currentDoc];
 let docDirty = true, docEditSeq = 0, docConflictOpen = false, docSaveTimer = null, docConflictPending = null;
 const docSaveQueue = { inFlight: null, again: null };
 const docsMadeThisSession = new Set(); // documents.js state docSaveOnce reads since audit 1028 U38
+let docEol = "\\n"; // the file's own line ending; the real docEolApply below reads it (4c71a170b0, L-documents-2125)
 const document = { dispatchEvent() {} }; // a save announces "doc-saved" for query blocks (L-documents-43)
 function renderDocComments() {} // the comments panel (documents-comments.js): what a save sends beside the text
 const reloads = [], sentThreads = [{ id: "t1" }];
@@ -44,18 +45,24 @@ renderDocComments.reload = () => { reloads.push(1); };
 const surface = { text: "" };
 function docSurface() { return surface; }
 function renderDocPreview() {}
+const renderMarkdown = { tasks: { rebase: () => null } }; // these conflicts are words, not ticks (read-tasks.js; test_read_mode_acts_1222.py has the ticks)
 let text = "mine", conflict = true;
 const puts = [], prompts = [], kept = [];
 const saved = { textContent: "", children: [], append(n) { this.children.push(n); } };
-const el = { value: "T", textContent: "", classList: { add() {} } };
+const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } } }; // contains/remove: a good save clears a failure line (L-documents-272)
 function $(id) { return id === "doc-saved" ? saved : el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
+function docEolApply(t) { return t; } // LF in, LF out (L-documents-2125)
 function docFillBlankTitle() { return false; }
 let docSaveFailedSaid = false;
 function docSetStatusText(node, t) { node.textContent = t; }
 function toast() {}
+toast.over = () => {};
 function docRunAfterSave() {}
+function docMaxChars() { return 1e9; } // the type's own limit (documents-file-kind.js, L-documents-291)
+function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds
+function docStampSaved() {} // the status bar's saved-at stamp (documents-scroll-status.js)
 function renderDocList() {}
 function keepDocEditLocally() { kept.push(text); }
 function forgetDocEditLocally() {}

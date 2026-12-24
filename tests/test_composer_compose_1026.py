@@ -186,23 +186,16 @@ def test_a_seed_reproduces_a_turn_and_another_seed_changes_it():
 def test_voice_names_and_personas():
     assert cc.voice_for("natural") == "warm" and cc.voice_for("professional") == "formal"
     assert cc.voice_for("plain") == "terse" and cc.voice_for("playful") == "playful" and cc.voice_for("nonsense") == "warm"
-    assert cc.voice_for_persona("A witty pirate who loves jokes") == "playful"
-    assert cc.voice_for_persona("A precise, formal archivist") == "formal"
-    assert cc.voice_for_persona("Blunt and brief") == "terse"
-    assert cc.voice_for_persona("A gentle, supportive coach") == "warm"
-    assert cc.voice_for_persona("an ordinary helper", fallback="professional") == "formal"
+    assert cc.persona_cue("A witty pirate who loves jokes") == "playful"
+    assert cc.persona_cue("A precise, formal archivist") == "formal"
+    assert cc.persona_cue("Blunt and brief") == "terse"
+    assert cc.persona_cue("A gentle, supportive coach") == "warm"
+    assert not cc.persona_cue("an ordinary helper")
 
 
 def test_a_frame_that_cannot_hold_the_facts_is_refused():
     with pytest.raises(KeyError):
         cc.frame("due", cc.mood_of("x"), count="1 thing", span="today", extra="nope")
-
-
-def test_join_facts_changes_rhythm_not_items():
-    items = ["“A”", "“B”", "“C”"]
-    out = {v: cc.join_facts(items, cc.mood_of("x", voice=v)) for v in cc.VOICES}
-    assert out["terse"] == "“A”, “B”, “C”" and out["warm"] == "“A”, “B” and “C”" and out["playful"].endswith("plus “C”")
-    assert cc.join_facts(["“A”"], cc.mood_of("x")) == "“A”"
 
 
 def test_the_copy_rules_hold_for_every_surface():

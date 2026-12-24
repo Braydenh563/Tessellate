@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.realise import count_noun
-from tessellate.ai.tool_say_links import _chips, _number, board_at, document_at, link, note_at
+from tessellate.ai.tool_say_links import GRAPH, NOTES, _chips, _number, _table, board_at, document_at, link, note_at
 
 Said = tuple[str, str, str]
 
@@ -72,3 +72,29 @@ def _studying(result: dict, args: dict) -> Said:
     quiz = bool(result.get("questions"))
     lead = f"{'Quiz' if quiz else 'Flashcards'} on {result.get('source') or 'your notes'}: {count_noun(len(rows), 'question' if quiz else 'card')}."
     return lead, f"**Q:** {first.get('question')}" if first else "", ""
+
+
+_KIND_WORDS = {"person": ("person", "people", "people"), "place": ("place", "places", "places"), "project": ("project", "projects", "projects"),
+               "organisation": ("organisation", "organisations", "organisations"), "": ("name", "names", "names")}
+
+
+def _entities(result: dict, args: dict) -> Said:
+    """The names the notebook found across notes (`list_entities`), most mentioned first."""
+    one, many, plural = _KIND_WORDS.get(str(result.get("kind") or ""), _KIND_WORDS[""])
+    rows = [r for r in result.get("entities") or [] if isinstance(r, dict)]
+    if not rows:
+        #: Only a model picks names out (`entities.suggest_entities`): with none, the notes may still name people (L-chat-993).
+        return f"No {plural} have been picked out of your notes yet. The AI finds them as it reads each note.", "", _chips(("Open your notes", NOTES))
+    lead = f"Your notes name {count_noun(len(rows), one) if len(rows) != 1 else 'one ' + one}, most mentioned first."
+    table = _table([one.capitalize(), "Notes"], [[r.get("name"), r.get("notes")] for r in rows[:15]])
+    return lead, table + (f"\n\nAnd {len(rows) - 15} more." if len(rows) > 15 else ""), _chips(("Open the graph", GRAPH))
+
+
+_KIND_ASKED = (("person", r"\b(?:people|persons?|friends|colleagues|contacts)\b"), ("place", r"\bplaces\b"), ("project", r"\bprojects\b"), ("organisation", r"\b(?:organi[sz]ations|companies)\b"))
+
+
+def read_args(tool: str, asked: str) -> dict:
+    """The arguments a model-off read runs with: the kind of name the question lists ("my people" is persons)."""
+    if tool != "list_entities":
+        return {}
+    return next(({"kind": kind} for kind, pattern in _KIND_ASKED if re.search(pattern, asked, re.I)), {})

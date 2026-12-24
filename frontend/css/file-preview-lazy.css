@@ -1,0 +1,209 @@
+/* The page of the chosen row beside its list (side-pane.js): a file (file-preview.js), a bookmark (library-bookmark-page.js), a
+   contact (contacts.js). The lists' own column rules are in library-lazy.css, so the room is there before this arrives. */
+.file-pane {
+  display: none;
+}
+
+/* Under the bar, which is sticky itself. A hairline from the list, not a box: the page's card is round both. */
+.file-pane:not(.hidden) {
+  position: sticky;
+  top: 3.5rem;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  /* As tall as the window leaves it, so the hairline runs the page and not the words. */
+  height: max(24rem, calc(100dvh - 17rem));
+  /* Room at every edge for a focus ring, which the scroller would cut. */
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-5);
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--divider);
+  container: file-pane / inline-size;
+}
+
+.file-pane-head {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.file-pane-head > h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+/* The buttons start on the edge of the words above them: pulled out so their own words met it, their hover fill
+   ran to the pane's border (the owner, 2026-12-22). */
+.file-pane-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.file-pane-body,
+.file-pane-words {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.file-pane-words section {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+.file-pane-words section > button.ghost {
+  text-align: start;
+}
+.file-pane-words h4,
+.file-pane-words p {
+  margin: 0;
+}
+.file-pane-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* The page as it is on paper: a hairline round it, nothing cropped. */
+.file-pane-page.ghost {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: none;
+}
+.file-pane-page > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@container file-pane (min-width: 600px) {
+  .file-pane-body:is(:has(> .file-pane-page), .is-split) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* The facts of a thing: their names in one column, what they say in the other. */
+.file-pane-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.file-pane-facts > dt {
+  color: var(--muted);
+}
+.file-pane-facts > dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.file-pane-facts .linklike {
+  min-inline-size: var(--target-min);
+}
+.file-pane-title {
+  margin: 0;
+}
+/* A part of a page is headed the same whichever page it is. */
+.file-pane :where(h4):is(h4, .entity-section-title),
+.file-pane .entity-section-title {
+  font-size: var(--text-md);
+}
+
+/* A bookmark's page: the site drawn from its own icon, name and colour, then the page. */
+.bookmark-page {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.bookmark-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--swatch) 14%, transparent);
+}
+/* The page's own picture is the cover's top, edge to edge; the site stays its caption. */
+.bookmark-cover:has(> .bookmark-cover-picture) {
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.bookmark-cover-picture {
+  flex: none;
+  inline-size: calc(100% + 2 * var(--space-4));
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  aspect-ratio: 1.91;
+  max-block-size: 18rem;
+  object-fit: cover;
+}
+.bookmark-cover > .bookmark-mark {
+  flex: none;
+  inline-size: var(--control-h-lg);
+  block-size: var(--control-h-lg);
+  font-size: var(--text-h2);
+}
+.bookmark-cover-site {
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bookmark-page-url {
+  min-block-size: var(--target-min);
+  align-content: center;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.bookmark-page-says.is-whole > .bookmark-page-excerpt,
+.bookmark-page-says:not(.is-whole) > .bookmark-page-text {
+  display: none;
+}
+
+/* A contact's page: the person on one side, what is between you on the other. */
+.contact-pane-head {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.contact-pane-head > .contacts-avatar {
+  grid-row: 1 / 3;
+}
+.contact-pane-facts {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.contact-pane-head > .file-pane-acts {
+  grid-column: 1 / -1;
+  margin-top: var(--space-2);
+}
+.inbox-body > .file-pane-acts {
+  margin-bottom: var(--space-3);
+}
+.contact-page-body {
+  display: grid;
+  gap: 0 var(--space-5);
+  align-items: start;
+}
+.contact-field-next {
+  display: block;
+}
+
+@container file-pane (min-width: 600px) {
+  .contact-page-body:has(> .contact-page-side) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* The row the pane is showing. */
+.library-file-rows > .library-image-tile.is-shown,
+.bookmark-row.is-shown,
+.recording-row.is-shown,
+.contacts-row.is-shown > .contacts-row-open {
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}

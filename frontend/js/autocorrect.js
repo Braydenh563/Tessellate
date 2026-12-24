@@ -194,7 +194,7 @@
     mark.type = "button";
     mark.className = "autocorrect-mark";
     mark.tabIndex = -1;
-    mark.title = `Corrected from “${entry.typed}”. Click to keep it, put it back or edit it.`;
+    mark.title = "Corrected: click to review";
     mark.setAttribute("aria-label", `Corrected “${entry.typed}” to “${entry.fixed}”: keep, put back or edit`);
     mark.style.zIndex = autocorrectLayer(entry.box.el);
     mark.addEventListener("mousedown", (event) => event.preventDefault());
@@ -235,7 +235,7 @@
     openMenuAtPoint(
       [
         { label: `ph:check Keep “${entry.fixed}”`, title: "Leave the corrected word as it is", run: () => autocorrectForget(entry) },
-        { label: `ph:arrow-counter-clockwise Put back “${entry.typed}”`, title: "Restore what you typed, and leave it alone from now on", run: () => autocorrectUndo(entry) },
+        { label: `ph:arrow-counter-clockwise Put back “${entry.typed}”`, title: "Restore what you typed", description: "Restore what you typed, and leave it alone from now on", run: () => autocorrectUndo(entry) },
         { label: "ph:pencil-simple Edit the word", title: "Select it so you can type over it", run: () => autocorrectEdit(entry) },
       ],
       `Autocorrected “${entry.typed}”`,
@@ -432,9 +432,19 @@
       autocorrectState.key = Date.now();
       const entry = autocorrectLast;
       if (!entry || event.altKey || event.isComposing) return;
-      //: The document's own correction keeps its own Ctrl+Z; only the underline
-      //: needs to hear that the text moved.
+      //: The document's own correction keeps its own Ctrl+Z; the underline hears that the text moved.
       if (entry.native) {
+        //: L-documents-242: straight after the correction, Backspace puts the typed word back and Ctrl+Z
+        //: (the document's own step) is learnt: either way the word is not corrected again this session.
+        if (autocorrectFresh(entry, event.target)) {
+          if (event.key === "Backspace" && !event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            autocorrectUndo(entry);
+            return;
+          }
+          if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z") autocorrectRefused.add(entry.typed.toLowerCase());
+        }
         setTimeout(() => autocorrectMoved(entry.box.el), 50);
         return;
       }

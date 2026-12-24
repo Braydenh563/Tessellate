@@ -31,6 +31,7 @@ from datetime import datetime
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import recognise_reminders
 from tessellate.ai import when as when_words
+from tessellate.core.calendar_words import localised_days
 
 #: The acts the composer decides on its own, by the words that ask for them.
 _ACTS: tuple[tuple[str, re.Pattern], ...] = (
@@ -79,6 +80,8 @@ def _reminder(args: dict, text: str, now: datetime, mood: compose.Mood) -> Verdi
     #: A sentence that was only a time keeps itself as its text: no subject.
     if read and read["text"].lower().strip(" .") == request.lower().strip(" ."):
         read = {**read, "text": ""}
+    if read and read.get("ask"):
+        return Verdict(say=read["ask"])
     call: dict = {}
     if said:
         if when_words.resolve(said, now) is None:
@@ -126,7 +129,7 @@ def _reminder_what(result: dict, args: dict) -> str:
     due = result.get("due_at")
     try:
         at = datetime.fromisoformat(str(due))
-        when = f"{at:%A} {at.day} {at:%B} at {at:%H:%M}"
+        when = localised_days(f"{at:%A} {at.day} {at:%B} at {at:%H:%M}")
     except ValueError:
         when = str(result.get("due") or "the time you gave")
     return f"set a reminder to {text} for {when}"

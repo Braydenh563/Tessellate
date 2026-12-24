@@ -59,20 +59,16 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 
-from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
+from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin, run_about
 
 logger = logging.getLogger("tessellate.jobs")
 
 
 def _cpu_width() -> int:
-    """Workers for the Tesseract and extractor lane.
-
-    Capped at four: past that the contention on one SQLite file and the
-    memory each Tesseract process holds cost more than the extra parallelism
-    returns, and this app runs on laptops.
-    """
+    """Workers for the Tesseract and extractor lane: capped at four, past which SQLite contention and each
+    Tesseract process's memory cost more than the parallelism returns on a laptop."""
     return max(1, min(4, os.cpu_count() or 1))
 
 
@@ -112,6 +108,8 @@ KIND_LANES: dict[str, str] = {
     #: An edited note's new vector (filing_background `_queue_embedding`).
     "embed-entry": "model",
     "maintenance": "cpu",
+    #: The file rewritten after a note is sealed (`core/backup_tidy.py`): disk work, behind nobody's.
+    "clear-copies": "batch",
     "bench": "model",
     #: Loading the search model on a pause in typing (`search_manager.warm`).
     #: Not `model`: that lane is one wide, and a first launch's load (a
@@ -139,9 +137,9 @@ KIND_LANES: dict[str, str] = {
     #: Tidy's whole-notebook link reason pass (INBOX 691): no model, but a
     #: notebook-wide walk, so it waits behind nothing a person is waiting on.
     "tidy-link-reasons": "batch",
-    #: Reading the dates in notes saved before `timewords` read written-out
-    #: ones (`entry/redate.py`): a notebook-wide walk, once.
+    #: The dates in notes saved before `timewords` read written-out ones (`entry/redate.py`).
     "redate": "batch",
+    "names": "batch",  # notes already written, matched to an other name just given (`entry/name_matching.py`)
     #: The reminder notifier's loop (`core/reminder_notifier.py`).
     "reminder-notifier": "notify",
     #: Brief 9: a model download, and an autonomous pass (see the lanes).
@@ -173,7 +171,7 @@ PENDING_ROWS_PER_KIND = 10
 #: `pull` and `autonomous` (Brief 9) have their own rows too
 #: (`model_manager.pull_statuses`, `autonomous.is_running`).
 QUIET_KINDS = frozenset({
-    "ledger", "maintenance", "warm", "model-info", "model-poll", "reindex", "extras", "embed-switch", "reminder-notifier",
+    "ledger", "maintenance", "clear-copies", "warm", "model-info", "model-poll", "reindex", "extras", "embed-switch", "reminder-notifier",
     "pull", "autonomous",
 })
 
@@ -195,11 +193,9 @@ LEDGER_KINDS = {"vision": "vision_ocr", "vision-pdf": "vision_ocr"}
 
 
 def _start_heartbeat(target):  # noqa: ANN001, ANN202
-    """The durable store's lease heartbeat (`jobstore._beat`), started here so
-    job threads have one home. It ends itself once no lease is held."""
+    """The durable store's lease heartbeat (`jobstore._beat`), started here (one home); ends once no lease is held."""
     beater = threading.Thread(target=target, name="mm-job-heartbeat", daemon=True)
-    beater.start()
-    return beater
+    return beater.start() or beater
 
 
 jobstore.start_beater = _start_heartbeat
@@ -222,6 +218,8 @@ LABELS: dict[str, str] = {
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
+    "names": "Finding a person's other names",
+    "clear-copies": "Clearing old copies of private text",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",
     "import": "Importing a folder of notes",
@@ -293,7 +291,7 @@ class Job:
 
     __slots__ = (
         "seq", "kind", "func", "args", "kwargs", "name", "lane", "owner", "cancel", "run", "stopper", "seat",
-        "queued_at", "started_at", "dedupe_key", "durable_id", "durable_db", "detail", "thread",
+        "queued_at", "started_at", "dedupe_key", "durable_id", "durable_db", "detail", "thread", "waited_out",
     )
 
     def __init__(
@@ -315,6 +313,7 @@ class Job:
         self.kwargs = kwargs or {}
         self.name = name
         self.seat = seat
+        self.waited_out = False
         #: Read off the row kind, as `/tasks` reads it: a pool job's `job-ocr`
         #: is background even though a person's own `ocr` run is not.
         self.lane = jobruns.lane_of(self.row_kind)
@@ -363,11 +362,11 @@ class Job:
         if self.kind in OWN_RUN_KINDS:
             return None
         label = LABELS.get(self.kind, self.kind.replace("-", " ").capitalize())
-        run = jobruns.Run(
-            LEDGER_KINDS.get(self.kind, self.kind), None, title=f"{label}: {self.name}" if self.name else label
-        )
-        #: Its row on the running list is the pool's own; the run adds lines.
-        run.listed = True
+        about = run_about.of_job(self.kind, self.args)  # named when it is drawn, never here
+        title = f"{label}: {self.name}" if self.name and not about else label
+        run = jobruns.Run(LEDGER_KINDS.get(self.kind, self.kind), None, title=title)
+        #: Listed: its row on the running list is the pool's own; the run adds lines.
+        run.about, run.listed = about, True
         run.start()
         self.run = run
         return run
@@ -715,6 +714,7 @@ class Pool:
                     "lane": job.lane,
                     "owner": job.owner,
                     "name": job.name,
+                    "about": run_about.of_job(job.kind, job.args),
                     "label": label,
                     "detail": f"{job.name} (queued)" if waiting and job.name else (job.name or ("queued" if waiting else "")),
                     #: A single model call reports no progress, and a queued
@@ -857,10 +857,9 @@ def readings() -> list[dict]:
 
 # -- jobs off the pool: a thread of its own (WORLD_CLASS_PLAN 26.2, decision 58)
 #
-# A thread nobody can list or stop is the bug behind "the app would not quit" and "a second embedding pass started
-# under the first". Work with progress goes through the pool and `jobruns`; a one-shot or a watcher is a `thread` Job:
-# `thread(name, target, stop=...)` keeps the Job until `target` returns, so the Tasks panel and a shutdown can ask
-# what runs and ask it to stop. `stop` is optional: a thread that ends within seconds (a DNS probe) has nothing to stop.
+# A thread nobody can list or stop is the bug behind "the app would not quit". Work with progress goes through the pool
+# and `jobruns`; a one-shot or a watcher is a `thread` Job, kept until `target` returns, so the Tasks panel and a
+# shutdown can ask what runs and ask it to stop (`stop` is optional: a DNS probe has nothing to stop).
 
 
 def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | None = None) -> threading.Thread:
@@ -880,10 +879,20 @@ def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | Non
     return job.thread
 
 
+def timer(seconds: float, fn: Callable[..., object], *args: object, **kwargs: object) -> threading.Timer:
+    """`fn(*args, **kwargs)` once after `seconds` on a started, cancellable daemon timer (the one home, L-general-1631)."""
+    pending = threading.Timer(seconds, fn, args=args, kwargs=kwargs)
+    pending.daemon = True
+    return pending.start() or pending
+
+
+def executor(workers: int, prefix: str) -> ThreadPoolExecutor:
+    """A named thread pool for blocking calls that are not jobs (a socket's head, prefetches; L-general-1631)."""
+    return ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix=prefix)
+
+
 def future(name: str, fn: Callable, *args) -> Future:  # noqa: ANN002
-    """`fn(*args)` on a listed daemon thread, its result in a Future: a call
-    that may hang (a model, a web page) waits under a deadline and is then
-    left to finish, never holding the app open when it quits."""
+    """`fn(*args)` on a listed daemon thread, its result in a Future: a call that may hang waits under a deadline."""
     out: Future = Future()
 
     def run() -> None:
@@ -920,15 +929,21 @@ def stop_threads() -> list[str]:
     return asked
 
 
-def join_threads(timeout: float = 5.0) -> None:
-    """Wait up to `timeout` seconds for the one-shot thread Jobs (no stopper,
-    they end by themselves): a test that tears the app state down must not
-    leave one to rebuild it (and a `./data` folder) from the thread. A
-    long-lived watcher names its own stop and is skipped."""
+def join_threads(timeout: float = 5.0) -> list[threading.Thread]:
+    """Wait up to `timeout` s for the one-shot thread Jobs (no stopper): a torn-down test state must not be rebuilt
+    from one (a `./data` folder). A long-lived watcher names its own stop and is skipped. Returns the threads still
+    running: one that sat out a wait is not waited for again, since one stuck thread cost every later test its five
+    seconds (two CI legs cancelled at 90 minutes, 2026-12-23)."""
     deadline = time.time() + timeout
+    late = []
     for job in _seated("thread"):
-        if job.thread is not None and not job.stoppable:
-            job.thread.join(max(0.0, deadline - time.time()))
+        if job.thread is None or job.stoppable or job.waited_out:
+            continue
+        job.thread.join(max(0.0, deadline - time.time()))
+        if job.thread.is_alive():
+            job.waited_out = True
+            late.append(job.thread)
+    return late
 
 
 # -- stopping a kind, or everything at quit (was core/bgtasks.py) -------------
@@ -1086,6 +1101,7 @@ def stop_running(kind: str, name: str = "", durable_id: int | None = None) -> tu
 
 jobstore.set_forget(forget)
 jobstore.set_stop_running(stop_running)
+jobstore.set_timer(timer)
 
 
 def shutdown(deadline: float = 5.0) -> bool:

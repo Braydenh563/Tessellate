@@ -20,6 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = _js_scope.unwrapped_copy(ROOT / "frontend" / "js" / "panel-movable.js")
+EDGES = ROOT / "frontend" / "js" / "panel-edges.js"
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 
@@ -31,7 +32,7 @@ const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), se
 // The app's storage door (prefs.js), over the same store.
 ctx.prefs = { get: (k, f = "") => ctx.localStorage.getItem(k) ?? f, setJSON: (k, v) => { ctx.localStorage.setItem(k, JSON.stringify(v)); return true; } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], "utf8") + "\n;globalThis.api = { panelClampMove, panelClampSize, panelKeyDelta, panelStoreRead, panelStoreWrite, panelSnapZone, panelZoneRect, panelRestoreOn, panelStoreFits };", ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], "utf8") + "\n;globalThis.api = { panelClampMove, panelClampSize, panelKeyDelta, panelStoreRead, panelStoreWrite, panelSnapZone, panelZoneRect, panelSpanAxis, panelRestoreOn, panelStoreFits };", ctx);
 const a = ctx.api;
 const rect = { left: 300, top: 100, width: 500, height: 400 };
 const out = {
@@ -67,6 +68,12 @@ out.zones = {};
 for (const [n, x, y] of [["mid", 500, 400], ["l", 3, 400], ["r", 997, 400], ["t", 500, 2], ["b", 500, 799], ["tl", 5, 5], ["tr", 995, 5], ["bl", 5, 795], ["br", 995, 795], ["edgeIn", 48, 400], ["edgeOut", 49, 400], ["edge0", 0, 400], ["rEdge", 999, 400], ["bEdge", 500, 799], ["rBand", 951, 400], ["rOut", 950, 400], ["cornerSq", 47, 752], ["topThirdL", 200, 2], ["topThirdR", 800, 2], ["topMidEdge", 340, 2]]) out.zones[n] = a.panelSnapZone(x, y, 1000, 800);
 out.rects = {};
 for (const z of ["left", "right", "max", "bottom", "tl", "tr", "bl", "br"]) out.rects[z] = a.panelZoneRect(z, 1000, 800, 12);
+out.span = {
+  left: a.panelZoneRect("left", 1000, 800, 12, null, 300), right: a.panelZoneRect("right", 1000, 800, 12, null, 300),
+  bottom: a.panelZoneRect("bottom", 1000, 800, 12, null, 200), over: a.panelZoneRect("right", 1000, 800, 12, null, 5000),
+  under: a.panelZoneRect("left", 1000, 800, 12, null, 10), max: a.panelZoneRect("max", 1000, 800, 12, null, 300), corner: a.panelZoneRect("tl", 1000, 800, 12, null, 300),
+  axes: ["left", "right", "bottom", "max", "tl", ""].map(a.panelSpanAxis),
+};
 out.noRect = a.panelZoneRect("", 1000, 800, 12);
 out.safe = a.panelZoneRect("left", 1000, 800, 12, { left: 60, top: 50, right: 1000, bottom: 770 });
 // INBOX 1454: an entry stored before the panel's layout changed, or one that no
@@ -179,7 +186,7 @@ def test_a_press_on_a_head_keeps_the_focus_and_selects_nothing() -> None:
 def test_the_module_is_lazy_and_loads_its_stylesheet() -> None:
     app = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     # panel-stacking.js was carved out of panel-movable.js (L624, d9db49da3) and loads with it.
-    assert 'panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js"]' in app
+    assert 'panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js", "/js/panel-edges.js"]' in app
     assert 'ensureModule("panelMovable")' in (ROOT / "frontend" / "js" / "drag-edge.js").read_text(encoding="utf-8")
     assert (ROOT / "frontend" / "css" / "panel-movable-lazy.css").is_file()
 
@@ -244,11 +251,36 @@ def test_the_setting_row_is_wired_like_its_neighbours() -> None:
     assert '["panel-restore-toggle", "panel-pos"]' in rows
 
 
-def test_the_reset_button_and_the_snap_preview_are_recipe_shaped() -> None:
+@node
+def test_a_dock_keeps_the_depth_its_inner_edge_was_dragged_to(maths) -> None:
+    """The owner, 2026-12-22 (panels refurbished): a dragged inner edge used to undock the bottom
+    and store pixels. `span` sets the depth and the outer edges stay against the window."""
+    span = maths["span"]
+    assert span["axes"] == ["w", "w", "h", "", "", ""]
+    assert span["left"] == {"left": 12, "top": 12, "width": 300, "height": 776}
+    assert span["right"] == {"left": 688, "top": 12, "width": 300, "height": 776}
+    assert span["bottom"] == {"left": 12, "top": 588, "width": 976, "height": 200}
+    assert span["over"]["width"] == 976 and span["under"]["width"] == 280
+    assert span["max"] == maths["rects"]["max"] and span["corner"] == maths["rects"]["tl"]
+
+
+def test_a_dock_is_stored_as_its_zone_and_depth_never_the_pixels_it_filled() -> None:
     js = SRC.read_text(encoding="utf-8")
+    save = js[js.index("function panelSave(") :][:900]
+    assert 'w: axis === "w" ? st.span : null, h: axis === "h" ? st.span : null' in save
+    assert "span: saved[panelSpanAxis(saved.dock)] || null" in js
+
+
+def test_the_position_menu_and_the_snap_preview_are_recipe_shaped() -> None:
+    #: The head's reset and move-aside buttons became one "Panel position" menu (the owner, 2026-12-22), built
+    #: by `kebabMenu` in panel-edges.js; what is held is the same: both acts in the head, named, with their glyphs.
+    js = SRC.read_text(encoding="utf-8")
+    edges = EDGES.read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "css" / "panel-movable-lazy.css").read_text(encoding="utf-8")
-    assert 'aria-label", "Put back in the middle"' in js
-    assert "dialog-head-btn" in js and "ph-arrow-counter-clockwise" in js
+    assert 'kebabMenu(null, "Panel position")' in edges and '"dialog-head-btn", "ghost"' in edges
+    assert "ph:arrow-counter-clockwise Put back in the middle" in edges
+    for place in ("Dock to the left", "Dock to the right", "Dock to the bottom", "Fill the window"):
+        assert place in edges
     assert "panel-snap-preview" in js and "pointer-events: none" in css
     assert "backdrop-filter" not in css
 
@@ -275,9 +307,8 @@ def test_a_side_dock_pushes_the_app_aside_with_one_pref_and_two_controls() -> No
     #: so Blink does not try it on every element, at the same specificity (1,0,0); the declarations are unchanged.
     assert '#app-main > :where([role="tabpanel"])' in css and "#app-main > *" not in css and "margin-inline: var(--dock-push-left, 0px) var(--dock-push-right, 0px)" in css
     assert "transition: margin-inline var(--ui-base)" in css and ':where(:root[data-motion="reduced"]) #app-main > :where([role="tabpanel"])' in css
-    # the head button and the Settings row
-    assert 'push.className = "icon-only ghost small dialog-head-btn panel-push"' in js
-    assert 'push.setAttribute("aria-label", "Move the app aside while docked")' in js
+    # the head menu's row and the Settings row
+    assert 'label: "ph:columns Move the app aside", group: "app", current: panelPushOn()' in EDGES.read_text(encoding="utf-8")
     assert 'id="panel-push-toggle"' in html
     assert '{ key: "panel-push", id: "panel-push-toggle", on: "on", off: "off", base: "on" }' in rows
     assert '["panel-push-toggle", "panel-push"]' in rows
@@ -290,7 +321,7 @@ def test_a_pinned_panel_minimises_to_a_pill_above_the_composer() -> None:
     css = (ROOT / "frontend" / "css" / "panel-movable-lazy.css").read_text(encoding="utf-8")
     # the button sits before Close, named for the panel
     assert 'min.className = "icon-only ghost small dialog-head-btn panel-min"' in js
-    assert "close.parentElement.insertBefore(min, close)" in js
+    assert "closeBtn.parentElement.insertBefore(min, closeBtn)" in js  # the variable was renamed, the button still sits before Close
     assert 'st.min.setAttribute("aria-label", `Minimise ${label}`)' in js
     # the pill: glyph, name, a small x that closes; the button restores
     assert 'chip.className = "minimised-pill"' in js and "minimised-pill-open" in js and "minimised-pill-x" in js
@@ -456,12 +487,13 @@ def test_the_free_area_asks_what_the_panel_draws_above() -> None:
 
 
 def test_the_switch_for_remembering_panels_is_findable_from_the_panel_and_the_palette() -> None:
-    """INBOX 1505, the owner asked for a switch that already existed: the reset
-    button in a panel's head names it, the row carries the words people use for
+    """INBOX 1505, the owner asked for a switch that already existed: the
+    "Remember places and sizes" row of a head's position menu is it and names it, the row carries the words people use for
     it (`data-synonyms`, so "remember panel" and "panel position" find it in
     Find anything), and the Guide topic names it."""
-    js = SRC.read_text(encoding="utf-8")
-    assert "Settings, Appearance, Panels open where you left them, turns remembering off." in js
+    edges = EDGES.read_text(encoding="utf-8")
+    assert "Remember places and sizes" in edges and "Also in Settings, Appearance" in edges
+    assert 'prefs.set("panel-pos"' in edges
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('id="panel-restore-row"') : html.index('id="panel-restore-row"') + 400]
     synonyms = re.search(r'data-synonyms="([^"]*)"', row)
@@ -472,7 +504,7 @@ def test_the_switch_for_remembering_panels_is_findable_from_the_panel_and_the_pa
         e for v in vars(help_topics_more).values() if isinstance(v, (list, tuple)) for e in v
         if isinstance(e, dict) and e.get("id") == "movable-panels"
     )
-    assert "Panels open where you left them" in topic["body"] and "names it" in topic["body"]
+    assert "Panels open where you left them" in topic["body"] and "Panel position" in topic["body"]
     assert {"remember panel position", "panel position"} <= set(topic["keywords"])
 
 
@@ -494,5 +526,5 @@ def test_a_dock_zone_keeps_clear_of_both_bars_whatever_the_panel_draws_above():
     assert 'function panelSafe(vw, vh, except, ignore = "", bars = false)' in src
     assert 'const bar = bars ? barBox("top-bar") : seen("top-bar");' in src
     assert 'const foot = bars ? barBox("status-bar") : seen("status-bar");' in src
-    assert 'panelPushSide(panel, st.dock) : "", true));' in src  # panelFit
+    assert 'panelPushSide(panel, st.dock) : "", true);' in src  # panelFit
     assert "sideSafe[z] || dockSafe" in src  # the zone shown while dragging

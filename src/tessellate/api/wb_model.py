@@ -11,11 +11,12 @@ from __future__ import annotations
 import json
 import math
 import re
-import unicodedata
 
 from typing import Annotated, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints, field_serializer, field_validator, model_serializer
 from fastapi import HTTPException
+from tessellate.core.picture_kinds import DRAWN
+from tessellate.core.emoji import is_one_emoji
 from tessellate.core.validation_copy import Said
 from tessellate.core.database import WhiteboardObject
 
@@ -28,9 +29,8 @@ from tessellate.core.database import WhiteboardObject
 #: door; the purge (`manager`) checks containment again.
 #:
 #: **And it ends in a picture or PDF suffix** (L-whiteboard-39): `/media/` serves only `MEDIA_SUFFIXES`
-#: (`routes_files.py`, no `.svg`), so a `/media/x.svg` object could never draw; it is refused here too, so
-#: no SVG image object exists to be recoloured. `tests/test_wb_no_svg_images.py` keeps the two lists equal.
-MEDIA_PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf")
+#: (`routes_files.py`); an `.svg` is one since L-whiteboard-202. `tests/test_wb_no_svg_images.py` keeps them equal.
+MEDIA_PICTURE_SUFFIXES = (*sorted(DRAWN), ".pdf")
 MEDIA_URL_RE = re.compile(r"^/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}(?:" + "|".join(re.escape(s) for s in MEDIA_PICTURE_SUFFIXES) + ")$")
 #: One rendered page of an uploaded PDF (`GET /media/pdf-page/{name}/{n}`), the picture a PDF placed as pages shows.
 PDF_PAGE_URL_RE = re.compile(r"^/media/pdf-page/[A-Za-z0-9][A-Za-z0-9._-]{0,115}\.pdf/\d{1,3}$")
@@ -122,7 +122,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "bold": bool,
     "italic": bool,
     "shape": frozenset({"pill", "rect", "ellipse", "none", "circle", "hexagon", "diamond", "cloud", "chevron", "underline"}),
-    "spine": frozenset({"dashed", "none"}),
+    "spine": frozenset({"dashed", "none", "solid"}),
     "edge_style": frozenset({"curve", "elbow", "straight"}),
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
@@ -189,7 +189,7 @@ MAP_APP_DEFAULT_PINS: dict[str, object] = {
     "font_size": 0,
     "align": "auto",
     "shape": "rounded",
-    "spine": "solid",
+    "spine": "none",
     "edge_width": "normal",
     "edge_style": "curve",
 }
@@ -210,29 +210,9 @@ MAP_REFERENCE_KINDS = {"note", "document", "file", "link"}
 #: emoji (MINDMAP_PLAN.md decision 45).
 ICON_NAME_RE = re.compile(r"^[a-z0-9-]{1,40}$")
 
-#: The joiners and selectors an emoji sequence is made of beside its
-#: pictographs: the zero-width joiner, the variation selectors and the keycap.
-_EMOJI_JOINERS = {0x200D, 0xFE0E, 0xFE0F, 0x20E3}
-
-
-def _is_one_emoji(value: str) -> bool:
-    """Whether `value` is one emoji (pictographs and what joins them), not text.
-
-    Short (16 code points covers the longest family or flag sequence), with no
-    ASCII and no control, format or private character but the joiners an
-    emoji uses: so a label, markup or an invisible run cannot ride in as an
-    "icon". The glyph is drawn with `textContent`, so this guards meaning
-    rather than being the only thing between a value and the page."""
-    if not value or len(value) > 16:
-        return False
-    for char in value:
-        point = ord(char)
-        if point in _EMOJI_JOINERS or 0x1F3FB <= point <= 0x1F3FF or 0xE0020 <= point <= 0xE007F:
-            continue
-        pictograph = 0x2100 <= point <= 0x2BFF or 0x1F000 <= point <= 0x1FAFF or point in (0x203C, 0x2049, 0x3030, 0x303D, 0x3297, 0x3299)
-        if not pictograph or unicodedata.category(char) in {"Cc", "Cf", "Co", "Cn"}:
-            return False
-    return True
+#: One emoji, the check the map's icons, a category's icon and the picker's
+#: data share (core/emoji.py).
+_is_one_emoji = is_one_emoji
 
 #: A topic is text that exists only in the map. It is the one node kind with
 #: nothing behind it, which is why deleting the map deletes it.
@@ -516,6 +496,7 @@ class WhiteboardObjectData(BaseModel):
     #: Hidden by the Layers tab's eye, and its own name there (decision 27).
     hidden: bool | None = None
     name: str | None = Field(default=None, max_length=80)
+    alt: str | None = Field(default=None, max_length=200)
     #: **A table's cells** (canvasdepth2), row by row, every row as long as
     #: the first (`_require_object_data`); and whether its first row is a
     #: header, drawn bold on a tint.
@@ -553,8 +534,7 @@ class WhiteboardObjectData(BaseModel):
     #: **Tags** (WHITEBOARD_PLAN structure rows): short words on an item, filtered by in the find bar
     #: (`wbFmtState.structure`). A sketch's own JSON carries the same list (`_bad_sketch_field`).
     tags: list[Annotated[str, StringConstraints(min_length=1, max_length=MAX_TAG_CHARS)]] | None = Field(default=None, max_length=MAX_TAGS_PER_ITEM)
-    #: A folded frame (`collapsed`, below, also a map branch's flag) keeps its height from before the fold here, so
-    #: Expand puts it back; the items wholly inside that full box are out of sight while it is folded.
+    #: A folded frame (`collapsed`, below, also a map branch's flag) keeps its height from before the fold here, so Expand puts it back; the items wholly inside that full box are out of sight while it is folded.
     fold_h: int | None = Field(default=None, ge=20, le=4000)
     #: The named layer it is on (canvasdepth); the board's settings hold them.
     #: `""` is "on no layer, said on purpose": an item brought back by Undo
@@ -639,6 +619,8 @@ class WhiteboardObjectData(BaseModel):
     #: this node stands for. Only meaningful for `MAP_REFERENCE_KINDS`; a
     #: topic has nothing to point at and leaves it None.
     ref_id: int | None = Field(default=None, ge=1)
+    #: In place of `ref_id` while what it stands for has not come from the other computer (`entry/sync_refs.py`).
+    ref_sid: str | None = Field(default=None, max_length=120)
     #: What a reference node says on the map in place of the item's own name
     #: (B38: "a node that I cant edit"). The tree still resolves the item's
     #: name, so renaming the note renames every node that has no caption; one
@@ -690,7 +672,6 @@ class WhiteboardObjectData(BaseModel):
     #: **A sticky note** (the owner, 2026-10-10: "there's no real way to
     #: visually distinguish between a text box and a note"): a text object
     #: drawn as paper, lifted, with a folded corner. Its colour is `bg`.
-    sticky: bool | None = None
     #: A sticky note's own say on its folded corner (INBOX 792), over the
     #: board's default (`background.sticky_fold`). `None` follows the board.
     fold: bool | None = None
@@ -734,16 +715,18 @@ class WhiteboardObjectData(BaseModel):
     #: plain text, shown on demand from a marker on the topic. Content, like
     #: `task`: no theme sets it and no reset clears it (`MAP_CONTENT_FIELDS`).
     note: str | None = Field(default=None, max_length=MAX_TOPIC_NOTE_CHARS)
-    #: **A frame drawn as a panel** (INBOX 715): a named tint for its ground
-    #: and edge, which turns the title inside its top, and one line under the
-    #: title saying what goes in it. A name rather than a colour so the
-    #: panel is drawn from the theme's own mix in light and dark alike.
+    #: **A frame drawn as a panel** (INBOX 715): a named tint (not a colour, so the theme mixes it in
+    #: light and dark) for its ground and edge, and one hint line under the title.
     tint: str | None = Field(default=None, pattern="^(neutral|red|amber|green|teal|blue|violet|pink)$")
     hint: str | None = Field(default=None, max_length=120)
-    #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19)
-    #: and the words over it. Content, like `note`.
+    notes: str | None = Field(default=None, max_length=4000)  # a frame's speaker notes (L-general-727)
+    #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19), its words; content like `note`.
     boundary: str | None = Field(default=None, pattern="^(rounded|dashed|cloud)$")
     boundary_label: str | None = Field(default=None, max_length=80)
+    #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46), named apart from a sticky note's own `sticky` flag.
+    boundary_fill: str | None = Field(default=None, pattern="^(red|amber|green|teal|blue|violet|pink)$")
+    topic_sticky: str | None = Field(default=None, max_length=200)
+    sticky: bool | Annotated[str, StringConstraints(max_length=200)] | None = None  # the flag on a board's sticky, words on one stored before topic_sticky
     #: **A frame's binding to a note property** (L-whiteboard-12, `FrameBinds`).
     binds: FrameBinds | None = None
     #: **A boundary round a lasso'd set** (MINDMAP_PLAN 12.2 item 1): the ids of
@@ -1114,6 +1097,13 @@ def _require_table_merges(data: WhiteboardObjectData) -> None:
         taken |= spots
 
 
+def _require_table(data: WhiteboardObjectData) -> None:
+    _require_table_cells(data.cells)
+    if data.col_widths is not None and len(data.col_widths) != len(data.cells[0]):
+        raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
+    _require_table_merges(data)
+
+
 def _require_object_data(body: WhiteboardObjectBase) -> None:
     if body.kind == "image":
         if not body.data.url or not (MEDIA_URL_RE.match(body.data.url) or PDF_PAGE_URL_RE.match(body.data.url)):
@@ -1128,11 +1118,8 @@ def _require_object_data(body: WhiteboardObjectBase) -> None:
     elif body.kind == DIAGRAM_KIND and not (body.data.mermaid or "").strip():
         raise HTTPException(status_code=422, detail="A diagram needs its Mermaid source.")
     elif body.kind == TABLE_KIND:
-        _require_table_cells(body.data.cells)
-        if body.data.col_widths is not None and len(body.data.col_widths) != len(body.data.cells[0]):
-            raise HTTPException(status_code=422, detail="A table needs one width for each of its columns.")
-        _require_table_merges(body.data)
-    elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None:
+        _require_table(body.data)
+    elif body.kind in MAP_REFERENCE_KINDS and body.data.ref_id is None and body.data.ref_sid is None:
         # A reference node with nothing to reference is the map equivalent of
         # a card pointing at note 9999 (this module's own opening comment): it
         # stores fine, draws as an empty box, and there is no way to tell from

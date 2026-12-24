@@ -63,6 +63,8 @@
 // from *any* tool; a plain left-drag pans only with Pan, so the Select drag
 // on bare canvas stays the marquee and drawing and the lasso are untouched.
 let wbSpaceHeld = false;
+//: A tool that owns the drag, so no item takes it: a brush draws, the lasso loops, the hand moves the view (audit b2).
+const wbToolTakesDrag = () => WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso" || window.currentTool === "pan";
 //: **Tab on a map adds a topic only after the person has engaged the map**
 //: (MINDMAP_PLAN, decisions: "Tab adds only when armed"). Set by a pointer
 //: press on the canvas, a selection or any map key, cleared when focus lands
@@ -256,6 +258,8 @@ window.addEventListener(
 
 function wbEndPanShield() {
   wbInstances.container()?.classList.remove("wb-hand-pan");
+  //: The companion's board mark ends with the gesture, not a timer from its last frame (avatars-travel.js, L-mindmap-35).
+  if (charactersLoaded) window.nameMarkBuddyBoardMoves?.(true);
   //: The bar was placed from held measurements all through the pan; place it
   //: once with real ones when the pan has been idle, so its clearance from the
   //: handle is exact again. **Not at every gesture end:** a wheel gesture ends
@@ -419,7 +423,10 @@ window.addEventListener("pointermove", (e) => {
     if (!el) return;
     wbTrashSetHot(false);
     el.classList.remove("hidden");
-    wbTrash.rect = el.getBoundingClientRect();
+    //: Its box as the next frame lays it out, not a layout forced now (L-mindmap-49: 11ms of a 200-topic
+    //: pick-up at 4x); until then nothing is over it.
+    wbTrash.rect = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    new IntersectionObserver(([entry], io) => { io.disconnect(); if (wbTrash.rect) wbTrash.rect = entry.boundingClientRect; }).observe(el);
   }
   const r = wbTrash.rect;
   const pad = 8;
@@ -431,14 +438,15 @@ window.addEventListener("pointermove", (e) => {
   }
 }, true);
 //: A sidebar drag ends the pointer stream with a pointercancel the moment the browser takes the drag over, so that one leaves the target up.
-window.addEventListener("pointercancel", () => { if (!wbTrash.drop) wbTrashHide(); }, true);
+window.addEventListener("pointercancel", () => { if (!wbTrash.el) return; if (!wbTrash.drop) wbTrashHide(); }, true);
 //: Any drag whose end returns before its own `wbTrashTake` and
 //: `wbEndGesture` would leave the target up and the move live until the next
 //: drag (INBOX 1405), so after every release, once the drags' own end
 //: handlers have run, a move still carried is let go and the target hidden.
 window.addEventListener("pointerup", () => setTimeout(() => {
   if (wbGesture?.move) wbGesture = null;
-  wbTrashHide();
+  //: Until a drag has made the target there is nothing to hide, and a press while the board loads comes before the file that hides it.
+  if (wbTrash.el) wbTrashHide();
 }), true);
 
 
@@ -530,6 +538,66 @@ let wbRenderFrame = 0;
 
 //: The pieces of one render, by job. Properties of the function so they add no names to the shared scope.
 renderWhiteboard.parts = {};
+//: **A large map opens in steps** (L-whiteboard-2131: one 620ms task at 4x on 250 topics).
+//: While `collect` is set, a render's later steps (measure, lines, chrome) are held instead of
+//: run; a render arriving in a wait runs them first, so none is lost. The canvas is hidden
+//: (still laid out, so it measures) until the last: no frame shows topics without their lines.
+renderWhiteboard.parts.phases = {
+  collect: false,
+  pending: [],
+  from: 80,
+  //: **A large board is built a slice at a time** (1,501 items at 4x: one 1,359ms task): a render draws the first
+  //: `upTo` objects, and the join adds the next slice to them. Not a map, whose layout and levels need every topic.
+  slice: 200,
+  upTo: Infinity,
+  opening: null,
+  //: A board is on its way to `open`: a scheduled draw before it drew all of it in one task, then `open` drew it again.
+  coming: null,
+  async slices(count) {
+    const mine = (this.opening = {});
+    try {
+      for (this.upTo = this.slice; this.upTo < count && this.opening === mine; this.upTo += this.slice) {
+        renderWhiteboardNow();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    } finally {
+      if (this.opening === mine) this.upTo = Infinity;
+    }
+  },
+  step(run) {
+    if (this.collect) this.pending.push(run);
+    else run();
+  },
+  rest() {
+    if (!this.collect) while (this.pending.length) this.pending.shift()();
+  },
+  async open() {
+    this.coming = null;
+    this.pending.length = 0; // another board's steps, if one was still opening: this draw replaces what they were for
+    const count = (wbState.objects || []).length;
+    if (count < this.from) return renderWhiteboardNow();
+    const box = wbInstances.container();
+    //: Hidden by a class (opacity and a cover), never `visibility`: that is inherited, so dropping it restyled every
+    //: element on the board a second time.
+    box.classList.add("wb-drawing");
+    try {
+      if (!wbIsMap()) await this.slices(count);
+      this.collect = true;
+      try {
+        renderWhiteboardNow();
+      } finally {
+        this.collect = false;
+      }
+      while (this.pending.length) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        this.pending.shift()?.();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    } finally {
+      box.classList.remove("wb-drawing");
+    }
+  },
+};
 
 //: Card resize: asked for directly ("resizing... cards"). `width`/`height`
 //: are nullable (unset means "auto", the CSS-sized default every card used
@@ -563,12 +631,12 @@ renderWhiteboard.parts.nodeResizeDrag = function nodeResizeDrag(handle) {
       const startH = d._resizeStartH ?? (d._resizeStartH = d.height || WB_CARD_DEFAULT_SIZE.h);
       const startX = d._resizeStartX ?? (d._resizeStartX = d.x);
       const startY = d._resizeStartY ?? (d._resizeStartY = d.y);
-      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH }, handle, rawDX, rawDY,
+      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH, turn: d.rotation || 0 }, handle, rawDX, rawDY,
         event.sourceEvent.shiftKey, event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
       let width = box.w, height = box.h, x = box.x, y = box.y;
       //: Guided, never preset (INBOX 825 item 2): a neighbour's edge, width
-      //: or height, the grid, or the text's own height; Alt and Shift hold them off.
-      if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+      //: or height, the grid, or the text's own height; Alt, Shift and a turned card hold them off.
+      if (!d.rotation && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
         ({ width, height } = wbGuidedResize("node", d, handle, { x: startX, y: startY, w: startW, h: startH }, width, height, { fit: d._fitH }));
         if (handle.includes("w")) x = startX + (startW - width);
         if (handle.includes("n")) y = startY + (startH - height);
@@ -691,7 +759,7 @@ renderWhiteboard.parts.wbNodeDrag = function wbNodeDrag() {
     // exclusion its pointerdown started a card drag the same way a resize
     // handle's did before it was excluded (see that comment above), so the
     // click never registered and the toggle silently did nothing.
-    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more"))
+    .filter((event) => !wbIsSecondTouch(event) && !wbToolTakesDrag() && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
     .on("start", dragStart)
     .on("drag", dragging)
     .on("end", dragEndNode);
@@ -723,10 +791,25 @@ renderWhiteboard.parts.wbCardExpandHeight = function wbCardExpandHeight(el, d) {
   }
 };
 
+//: **A note on a board says so, and opens** (L-whiteboard-127): the note's icon as a link-looking button.
+//: Pressed or reached by Enter it opens the note with a way back; the drag filter in `wbNodeDrag` leaves it be.
+renderWhiteboard.parts.wbCardOpen = function wbCardOpen(card, d) {
+  card.append("button")
+    .attr("type", "button")
+    .attr("class", "ghost small icon-button wb-card-open")
+    .attr("title", "Open the note")
+    .attr("aria-label", "Open the note")
+    .each(function () { setLabel(this, "ph:note"); })
+    .on("click", (event) => { event.stopPropagation(); wbMapOpenReference.card(d.id); });
+};
+
 //: A new card's note, drawn through the markdown renderer with its Show more control.
 renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   const card = d3.select(this);
+  renderWhiteboard.parts.wbCardOpen.call(this, card, d);
   const entry = entriesById.get(String(d.entry_id));
+  this.dataset.note = String(d.entry_id);
+  this.dataset.private = String(Boolean(entry?.is_private));
   if (!entry) {
     // **"Loading…" with nothing loading.** `entriesById` is built from
     // `allEntries`, the app's in-memory note list, so a card whose note
@@ -761,9 +844,8 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   const contentEl = card.append("div").attr("class", "wb-card-content").node();
   const text = entry.content || entry.preview || "";
   if (!text) {
-    // The thumbnail above IS the content for a sketch/image-only note, 
-    // "Empty note" next to a picture would read as a bug, not a note.
-    if (!thumbSrc) contentEl.textContent = "Empty note";
+    // The thumbnail or the files ARE the content here: "Empty note" beside them would read as a bug.
+    if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
     return;
   }
   renderMarkdown(contentEl, text);
@@ -798,6 +880,7 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     .attr("class", "entry-more wb-card-more")
     .attr("hidden", "")
     .text(expanded() ? "Show less" : "Show more");
+  renderWbLibrary.cardFiles(this, entry);
   toggle.on("click", (event) => {
     event.stopPropagation();
     if (expanded()) wbExpandedNodes.delete(d.id);
@@ -865,12 +948,48 @@ renderWhiteboard.parts.wbUpdateCards = function wbUpdateCards(nodeSelection, nod
     });
 };
 
+//: **A private note's words are never drawn on a board or written out of one**, the vault
+//: open or not (owner, 2026-12-22): a board is shown, projected and sent to people. Every
+//: card, export and search reads its note through these two.
+function wbBoardNote(entry) {
+  return entry?.is_private ? { id: entry.id, is_private: true, content: "Private note", title: "Private note" } : entry;
+}
+
+function wbBoardNotes() {
+  return new Map((typeof allEntries !== "undefined" ? allEntries : []).map((e) => [String(e.id), wbBoardNote(e)]));
+}
+
+//: A card's words are built once; one whose note has changed privacy since is built again.
+renderWhiteboard.parts.wbDropStaleCards = function wbDropStaleCards(notes) {
+  for (const card of wbInstances.queryAll("#wb-html-layer .wb-card.node-card")) {
+    if (Boolean(notes.get(card.dataset.note)?.is_private) !== (card.dataset.private === "true")) card.remove();
+  }
+};
+
+//: A note sealed or unsealed while a board is loaded: its title leaves what is held, and the
+//: board is drawn again, since a return to the tab draws nothing.
+renderWhiteboard.parts.wbForgetPrivate = function wbForgetPrivate(notes) {
+  const sealed = new Set((notes || []).filter((e) => e.is_private).map((e) => e.id));
+  const key = [...sealed].sort().join();
+  if (key === renderWhiteboard.parts.sealedKey) return;
+  const first = renderWhiteboard.parts.sealedKey === undefined;
+  renderWhiteboard.parts.sealedKey = key;
+  for (const obj of wbState.objects) {
+    if (obj.kind !== "note" || !sealed.has(obj.data?.ref_id)) continue;
+    obj.data.content = "";
+    window.wbMapState?.labels?.delete(obj.id);
+  }
+  if (!first && (wbState.nodes.length || wbState.objects.length)) renderWhiteboard();
+};
+appState.subscribe("notes", renderWhiteboard.parts.wbForgetPrivate);
+
 //: A render places every topic from its data; a dragged branch's layer would carry them a
 //: second time, so it is undone first (the first line below).
 function renderWhiteboard() {
   if (wbMapDragLayer.live) wbMapDragLayer.close();
   wbPruneSelection();
   wbMapDragLayer.release();
+  renderWhiteboard.parts.phases.rest();
   //: A render replaces every map node's element, so every measurement taken
   //: from the previous set is about to describe something that is gone.
   wbClearMapNodeSizeCache();
@@ -885,7 +1004,7 @@ function renderWhiteboard() {
   // whiteboard update, not just once. A note's id never changes shape
   // (string vs number) across a session, so this Map stays valid for the
   // whole render pass below.
-  const entriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+  const entriesById = wbBoardNotes();
 
   renderWhiteboard.parts.wbSyncEmptyHint();
 
@@ -906,7 +1025,7 @@ function renderWhiteboard() {
 
   renderWhiteboard.parts.wbClassSketches(sketchUpdate);
 
-  const { strokePaintKey, linkEnds } = renderWhiteboard.parts.wbSketchPaintKeys();
+  const { strokePaintKey, linkEnds, late } = renderWhiteboard.parts.wbSketchPaintKeys();
   sketchUpdate.each(function (d) { renderWhiteboard.parts.wbPaintSketch.call(this, d, strokePaintKey, linkEnds); });
 
   sketchSelection.exit().remove();
@@ -929,6 +1048,7 @@ function renderWhiteboard() {
   const canvas = d3.select(wbInstances.layer("wb-html-layer"));
   //: One sort of the board's items serves the bands above, the cards here and the objects below (W30).
   const stackRank = new Map(stackOrder.map((e, i) => [e.key, i + 1]));
+  renderWhiteboard.parts.wbDropStaleCards(entriesById);
   const nodeSelection = canvas.selectAll(".wb-card.node-card")
     .data(wbState.nodes, d => d.id);
     
@@ -937,6 +1057,7 @@ function renderWhiteboard() {
     .append("div")
     .attr("class", (d) => `wb-card node-card${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
     .attr("data-id", (d) => d.id)
+    .attr("data-note-id", (d) => d.entry_id)
     .style("transform", wbItemTransform)
     .style("width", (d) => (d.width ? `${d.width}px` : ""))
     .style("height", (d) => (d.height ? `${d.height}px` : ""))
@@ -978,36 +1099,39 @@ function renderWhiteboard() {
   wbScheduleCardClampSync();
 
   renderWbObjects(canvas, stackRank);
-  if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
+  renderWhiteboard.parts.phases.step(() => {
+    renderWhiteboard.parts.wbSettleLinks(late, sketchGroups, painted);
+    if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
 
-  // After the nodes, never before: an edge is drawn between two *measured*
-  // boxes (`wbMapNodeSize` reads `offsetHeight`, since a map node's height is
-  // its text's), so running this first would measure the previous render's
-  // sizes and leave every edge one frame stale, visible as edges that lag
-  // behind a node the moment its text changes length.
-  //: Held while an add opens its topic (`wbAddGate.renderHold`): written right after.
-  if (wbAddGate.renderHold) wbAddGate.renderHold.edges = true;
-  else {
-    wbRenderMapEdges();
-    //: A map's boundaries and summaries, from the boxes just measured.
-    wbRenderMapStructure();
-  }
+    // After the nodes, never before: an edge is drawn between two *measured*
+    // boxes (`wbMapNodeSize` reads `offsetHeight`, since a map node's height is
+    // its text's), so running this first would measure the previous render's
+    // sizes and leave every edge one frame stale, visible as edges that lag
+    // behind a node the moment its text changes length.
+    //: Held while an add opens its topic (`wbAddGate.renderHold`): written right after.
+    if (wbAddGate.renderHold) wbAddGate.renderHold.edges = true;
+    else {
+      wbRenderMapEdges();
+      //: A map's boundaries and summaries, from the boxes just measured.
+      wbRenderMapStructure();
+    }
 
-  // Every element above was just rebuilt, so any `.wb-selected` class set
-  // before this render is gone with it, re-apply from the state that
-  // actually persists (`wbSelectedItem`), not the DOM.
-  wbApplySelectionHighlight();
-  wbPaintLocks();
-  wbPaintHidden();
-  wbFmtState.isolate?.paint();
-  wbFmtState.structure?.paint();
-  wbPaintCommentMarks();
-  wbCloseOrphanedPopovers();
+    // Every element above was just rebuilt, so any `.wb-selected` class set
+    // before this render is gone with it, re-apply from the state that
+    // actually persists (`wbSelectedItem`), not the DOM.
+    wbApplySelectionHighlight();
+    wbPaintLocks();
+    wbPaintHidden();
+    wbFmtState.isolate?.paint();
+    wbFmtState.structure?.paint();
+    wbPaintCommentMarks();
+    wbCloseOrphanedPopovers();
 
-  //: A frame later, not now: a fresh element has to be drawn once before it
-  //: is culled, which is what gives `contain-intrinsic-size: auto` a size to
-  //: remember it by (see `wbCullNow`).
-  wbScheduleCull();
+    //: A frame later, not now: a fresh element has to be drawn once before it
+    //: is culled, which is what gives `contain-intrinsic-size: auto` a size to
+    //: remember it by (see `wbCullNow`).
+    wbScheduleCull();
+  });
 }
 
 //: Min size a resize can shrink an object to, small enough for a sticky
@@ -1090,7 +1214,7 @@ function dragging(event, d) {
     const step = wbTouchSlopStep(d._gesture, event);
     if (!step) return;
     if (d._bulkOrigin === undefined) {
-      d._bulkOrigin = wbDragIsBulkMove("node", d.id)
+      d._bulkOrigin = wbDragIsBulkMove.starts("node", d.id, event.sourceEvent)
         ? wbCaptureBulkMoveOrigin(wbMultiKey("node", d.id))
         : null;
     }
@@ -1236,18 +1360,20 @@ function wbCanvasOpenClass(view) {
   if (!document.body.classList.toggle("wb-canvas-open", Boolean(view) && !view.classList.contains("hidden"))) SURFACES.idleArm();
 }
 
-function wbShowCanvasView() {
+function wbShowCanvasView(opening = false) {
   surfaceBuild("board");
-  $("wb-boards-landing")?.classList.add("hidden");
+  const landing = $("wb-boards-landing");
   const view = $("wb-canvas-view");
-  //: Whiteboards and mind maps both draw here. Fade in once the board has
-  //: had its first frames, as the graph does, so the shapes are not seen
-  //: arriving mid-layout (owner, 2026-10-12).
-  view?.classList.add("wb-entering");
+  //: Whiteboards and mind maps both draw here, and arrive as any page does (`pageArrives`): shown once the board has had
+  //: its first frames, so the shapes are not seen arriving mid-layout (owner, 2026-10-12). `opening`: the caller waits for the board it opens,
+  //: and the canvas's own first read (the scratch board, then the picker's list) is not waited for.
+  const arrival = view && (pageArrives.over(view) || pageArrives(view, landing?.classList.contains("hidden") ? null : landing));
+  landing?.classList.add("hidden");
   view?.classList.remove("hidden");
   wbCanvasOpenClass(view);
-  setTimeout(initWhiteboard, 50);
-  setTimeout(() => view?.classList.remove("wb-entering"), 250);
+  const begun = new Promise((done) => setTimeout(() => done(initWhiteboard()), 50));
+  arrival?.ready(opening ? null : begun, view);
+  return arrival;
 }
 
 function wbShowBoardsLanding() {
@@ -1260,7 +1386,9 @@ function wbShowBoardsLanding() {
   wbLeaveFullscreen();
   $("wb-canvas-view")?.classList.add("hidden");
   wbCanvasOpenClass($("wb-canvas-view"));
-  $("wb-boards-landing")?.classList.remove("hidden");
+  const landing = $("wb-boards-landing");
+  if (landing?.classList.contains("hidden")) pageArrives.fade(landing);
+  landing?.classList.remove("hidden");
   renderLibraryBoardsGallery();
   if (typeof scheduleUndoBar === "function") scheduleUndoBar();
 }
@@ -1329,78 +1457,99 @@ async function openWhiteboardBoard(boardId, opts = null) {
   await ensureModule("boards");
   //: Opening a board is the page board's; an embed that was live gives its globals back first (L-whiteboard-53).
   wbInstances.activate(wbInstances.page);
+  //: A presentation ends with its board: it puts back the camera it took, which would land on the next board.
+  wbStopPresenting();
   wbRememberBoardView();
   //: `stay`: the caller has put `#library-view-whiteboard` where the board is wanted (a document's board panel, documents-board.js).
   if (!opts?.stay) {
     openWhiteboardBoard.at = performance.now(); // read by boards-gallery.js `show`: its landing must not hide this board
+    //: Another board than the last one open has not been seen: it arrives, with its page when that is not on screen.
+    if ((boardId ?? null) !== (window.currentBoardId ?? null)) {
+      delete $("wb-canvas-view")?.dataset.arrived;
+      if ($("tab-library").classList.contains("hidden")) delete $("tab-library").dataset.arrived;
+    }
     switchTab("library");
     //: Not pressed when it is already the chosen sub-tab: that press draws the boards list on a promise, which landed after
     //: `wbShowCanvasView` below and hid the board just opened (a second open from a board, seen in wbtrash660.js).
     const sub = document.querySelector('#library-subtabs button[data-target="library-view-whiteboard"]');
     if (!sub?.classList.contains("active")) sub?.click();
   }
-  wbShowCanvasView();
-  const nudgeSaved = wbCancelBoardTimers();
-  wbLinkParseCache.clear(); // the next board's sketches are other ids
-  //: **What the last board's renders left behind is dropped here** (audit 1028 B39:
-  //: render state lived at module level with no reset). A frame queued for the old
-  //: board is called off, and the element, size, colour and overview caches are
-  //: emptied, so nothing measured on one board answers for the next.
-  if (wbRenderFrame) cancelAnimationFrame(wbRenderFrame);
-  wbRenderFrame = 0;
-  wbRenderQueued = false;
-  wbItemElCache.clear();
-  wbItemElIndex.count = -1;
-  wbClearMapNodeSizeCache();
-  Object.assign(wbBoardBgCache, { sig: "", pass: false });
-  wbNavState.stale = true;
-  //: Asked now, before the settle, and answered during it (`fetchWhiteboardState`).
-  //: Not for the board already open: its unsaved nudge is written first.
-  const id = boardId ?? null;
-  const state = id === (window.currentBoardId ?? null) ? null : apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/");
-  state?.catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  await nudgeSaved;
-  window.currentBoardId = boardId ?? null;
-  wbUpdateUndoRedoButtons();
-  // Anything a previous board's selection drag left behind goes now. The
-  // rectangle lives in `#wb-zoom-group`, which the render joins by data and
-  // never empties, so without this a stray one followed you from board to
-  // board and read as "a permanent selection box on my mindmap".
-  wbClearSelectionOverlays();
+  const arrival = wbShowCanvasView(true);
   const listed = {};
-  await fetchWhiteboardState({ state, stateFor: id, list: listed });
-  //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
-  if (id && window.currentBoardId == null) return;
-  wbScheduleRender();
-  await wbMigrateBackground();
-  wbApplyBackground();
-  //: Linked library copies whose source changed since the board was last open are brought up to date (library-more.js).
-  wbFmtState.libraryMore?.copies.refresh();
-  //: Bound frames (L-whiteboard-12): a card whose note changed elsewhere moves to its column.
-  if (boardId != null && (wbState.objects || []).some((o) => o.kind === "frame" && o.data?.binds)) {
-    apiJson(`/whiteboard/boards/${boardId}/binds/sync`, { method: "POST" }).then((got) => got?.moved?.length && fetchWhiteboardState().then(wbScheduleRender))
-      .catch(() => toast("The bound frames could not check their cards; they are checked again when the board opens.", "info"));
-  }
-  renderWbGestureHints();
-  //: Rendered now rather than on the next frame, because the framing below
-  //: measures the nodes it is about to fit (a map node is `height: auto`, so
-  //: its real size only exists once it is in the document).
-  if (wbIsMap()) renderWhiteboardNow();
-  wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
-  await listed.wait;
-  //: **A board is a place, so opening one is a navigation.** Asked as part of
-  //: "is everythign wired to the nav history and universal undo/redo": it was
-  //: not. `switchTab("library")` above records "library", and then opening
-  //: board after board recorded nothing at all, so Back from the fourth board
-  //: you looked at left the Library entirely rather than returning to the
-  //: third. Documents, graph focus and chat conversations all already record
-  //: their own identity this way (`doc:{id}`, `focus:{id}`, `conv:{id}`); this
-  //: is the same key for the same reason.
-  if (typeof recordTabVisit === "function" && !opts?.stay) {
-    //: `mapBoardById` (note-cards.js) is the one board index every surface shares.
-    const boardTitle = boardId ? mapBoardById(boardId)?.title : "";
-    recordTabVisit("library", boardId ? `board:${boardId}` : "library-view-whiteboard", boardTitle || "");
+  let drawn = false;
+  const opening = fetchWhiteboardState.opening(boardId ?? null, opts?.board, async () => {
+    const nudgeSaved = wbCancelBoardTimers();
+    wbLinkParseCache.clear(); // the next board's sketches are other ids
+    //: **What the last board's renders left behind is dropped here** (audit 1028 B39).
+    //: A frame queued for the old board is called off, and the element, size, colour and
+    //: overview caches are emptied, so nothing measured on one board answers for the next.
+    if (wbRenderFrame) cancelAnimationFrame(wbRenderFrame);
+    wbRenderFrame = 0;
+    wbRenderQueued = false;
+    wbItemElCache.clear();
+    wbItemElIndex.count = -1;
+    wbClearMapNodeSizeCache();
+    Object.assign(wbBoardBgCache, { sig: "", pass: false });
+    wbNavState.stale = true;
+    //: Asked now, before the settle, and answered during it (`fetchWhiteboardState`).
+    //: Not for the board already open: its unsaved nudge is written first.
+    const id = boardId ?? null;
+    //: The board and its tree together, and the board with the press when an address named it (`tabFirstRead`): one after
+    //: another they were three round trips before anything was drawn.
+    const asked = id !== (window.currentBoardId ?? null);
+    const state = asked ? tabFirstRead.take(`board:${id}`, () => apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/")) : null;
+    const tree = asked && id ? apiJson(`/whiteboard/boards/${id}/tree`, { silent: true }) : null;
+    for (const read of [state, tree]) read?.catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await nudgeSaved;
+    window.currentBoardId = boardId ?? null;
+    wbUpdateUndoRedoButtons();
+    // Anything a previous board's selection drag left behind goes now. The
+    // rectangle lives in `#wb-zoom-group`, which the render joins by data and
+    // never empties, so without this a stray one followed you from board to
+    // board and read as "a permanent selection box on my mindmap".
+    wbClearSelectionOverlays();
+    await fetchWhiteboardState({ state, tree, stateFor: id, list: listed });
+    //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
+    if (id && window.currentBoardId == null) return;
+    await wbMigrateBackground();
+    wbApplyBackground();
+    //: Linked library copies whose source changed since the board was last open are brought up to date (library-more.js).
+    wbLibCopiesWarm();
+    //: Bound frames (L-whiteboard-12): a card whose note changed elsewhere moves to its column.
+    if (boardId != null && (wbState.objects || []).some((o) => o.kind === "frame" && o.data?.binds)) {
+      apiJson(`/whiteboard/boards/${boardId}/binds/sync`, { method: "POST" }).then((got) => got?.moved?.length && fetchWhiteboardState().then(wbScheduleRender))
+        .catch(() => toast("The bound frames could not check their cards; they are checked again when the board opens.", "info"));
+    }
+    renderWbGestureHints();
+    wbFmtState.look?.sync();
+    //: Rendered now rather than on the next frame, because the framing below
+    //: measures the nodes it is about to fit (a map node is `height: auto`, so
+    //: its real size only exists once it is in the document).
+    await renderWhiteboard.parts.phases.open();
+    if (wbIsMap()) await wbMapTidyFresh({ onlyStacked: true });
+    wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
+    drawn = true;
+  });
+  arrival?.wait(opening);
+  await opening;
+  //: After the board is on screen: the picker's list is a round trip nothing on the canvas reads, and the board stood
+  //: hidden under its opening line until it was back.
+  if (drawn) {
+    await listed.wait;
+    //: **A board is a place, so opening one is a navigation.** Asked as part of
+    //: "is everythign wired to the nav history and universal undo/redo": it was
+    //: not. `switchTab("library")` above records "library", and then opening
+    //: board after board recorded nothing at all, so Back from the fourth board
+    //: you looked at left the Library entirely rather than returning to the
+    //: third. Documents, graph focus and chat conversations all already record
+    //: their own identity this way (`doc:{id}`, `focus:{id}`, `conv:{id}`); this
+    //: is the same key for the same reason.
+    if (typeof recordTabVisit === "function" && !opts?.stay) {
+      //: `mapBoardById` (note-cards.js) is the one board index every surface shares.
+      const boardTitle = boardId ? mapBoardById(boardId)?.title : "";
+      recordTabVisit("library", boardId ? `board:${boardId}` : "library-view-whiteboard", boardTitle || "");
+    }
   }
 }
 
@@ -1525,7 +1674,7 @@ document.addEventListener("keydown", (event) => {
   if (!host || !host.classList.contains("wb-fullscreen")) return;
   //: A document's board panel is the board's own window, so its overlay is not a dialog over the board.
   if (document.querySelector(".modal-overlay:not(.hidden):not(.doc-board-overlay), .lightbox")) return;
-  toggleWhiteboardFullscreen(false);
+  appFullscreen.morph(() => toggleWhiteboardFullscreen(false));
 });
 
 // whiteboard-present.js: whiteboard-present.js: presenting a board's frames: the slide walk, the laser po (moved out, L286).
@@ -1595,7 +1744,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
     const shape = {
       label: (row) => noteLabel(row, 200),
       icon: () => "ph:note",
-      meta: notePickerShape("notes").meta,
+      meta: openNotePicker.shape("notes").meta,
       isOn: (row) => chosen.has(row.id),
       add: (row) => {
         if (chosen.size >= limit) return false;
@@ -1611,7 +1760,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
         .filter((entry) => !term || noteLabel(entry, 200).toLowerCase().includes(term.toLowerCase()))
         .slice(0, 60);
       if (!rows.length) {
-        const empty = pickerEmpty("notes", term, "ph:note", LIBRARY_PICK_SOURCES[0].hint);
+        const empty = pickerEmpty("notes", term, "ph:note", NOTE_PICK_HINT);
         return pickerListState(list, empty.text, empty);
       }
       list.replaceChildren(
@@ -1622,7 +1771,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
           return li;
         })
       );
-      notePickerRoving(list, 0);
+      openNotePicker.roving(list, 0);
     };
     //: The keys: Down from the field enters the list, Up and Down walk it
     //: (Up from the first row goes back), Space ticks, Enter confirms.
@@ -1643,7 +1792,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
       if (to === undefined) return;
       event.preventDefault();
       if (to < 0) return shell.search.focus();
-      notePickerRoving(list, Math.min(to, boxes.length - 1))[Math.min(to, boxes.length - 1)].focus();
+      openNotePicker.roving(list, Math.min(to, boxes.length - 1))[Math.min(to, boxes.length - 1)].focus();
     });
     shell.search.addEventListener("input", paint);
     paint();
@@ -1663,6 +1812,7 @@ async function addBoardToNote(board) {
   }
   const isMap = board.type !== "board";
   await appendSelectionToNote(boardEmbedMarkdown(board), {
+    from: board.id, // a private board's name is its own words
     jump: false,
     what: isMap ? "that map" : "that board",
     message: `Add \u201c${board.title || (isMap ? "this map" : "this board")}\u201d to which note?`,

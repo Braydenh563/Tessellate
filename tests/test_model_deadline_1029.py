@@ -7,6 +7,7 @@ request has no response object to close and only the socket can end it.
 
 from __future__ import annotations
 
+import traceback
 import json
 import socket
 import threading
@@ -16,7 +17,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.ai import ollama_client, provider_http
-from tessellate.core import activity, deadline, deps
+from tessellate.core import activity, deadline, deps, jobs
 
 
 class HangingModel:
@@ -125,15 +126,17 @@ def causes(monkeypatch):
     fired: list[float] = []
     cut: list[str] = []
 
-    class Timer(threading.Timer):
-        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
-            def go():
-                fired.append(seconds)
-                fn()
+    real_timer = jobs.timer
 
-            super().__init__(seconds, go, *args, **kwargs)
+    def timer(seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        def go():
+            fired.append(seconds)
+            fn()
 
-    monkeypatch.setattr(deadline.threading, "Timer", Timer)
+        return real_timer(seconds, go, *args, **kwargs)
+
+    #: The deadline's timer comes from `jobs.timer` (L-general-1631, the one home for timers).
+    monkeypatch.setattr(jobs, "timer", timer)
     real = provider_http._send
 
     def send(method, url, kwargs):  # noqa: ANN001, ANN202
@@ -326,7 +329,11 @@ def test_the_tensions_route_answers_while_the_backend_probe_is_still_held(app_st
     held = _HeldProbe()
     deps.override_ai(ollama=held)
     readied = []
-    deps.get_embeddings().is_ready = lambda: readied.append(1) or True
+    # Counted only from the route: the after-unlock tidy warm-up (L-general-1112) reads the same
+    # flag on its own thread, and that read is not the route running past its probe.
+    deps.get_embeddings().is_ready = lambda: readied.extend(
+        1 for f in traceback.extract_stack() if f.filename.endswith("routes_entries_relations.py")
+    ) or True
     api = TestClient(create_app())
     try:
         for _ in range(2):
@@ -421,18 +428,17 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     # calls, not before: on a slow runner /chat's own setup can outlast 0.6 s,
     # and the cut then lands before any call reaches the model (PR 333 CI,
     # py3.11, held == 0). The budget is unchanged; only its start is fixed.
-    counting = deadline.threading.Timer
+    counting = jobs.timer
 
-    class ChatHeldFirst(counting):
-        def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
-            def go(*a, **k):  # noqa: ANN002, ANN003, ANN202
-                if seconds == 0.6:
-                    _seen(hanging.holding)
-                return fn(*a, **k)
+    def chat_held_first(seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        def go(*a, **k):  # noqa: ANN002, ANN003, ANN202
+            if seconds == 0.6:
+                _seen(hanging.holding)
+            return fn(*a, **k)
 
-            super().__init__(seconds, go, *args, **kwargs)
+        return counting(seconds, go, *args, **kwargs)
 
-    monkeypatch.setattr(deadline.threading, "Timer", ChatHeldFirst)
+    monkeypatch.setattr(jobs, "timer", chat_held_first)
     # Which answer calls the route itself made (not the app's mm- jobs, nor the
     # status probe): under load the route can answer from the notes alone after
     # its deadline fired, with no model call to cut (PR 333 CI, py3.12).

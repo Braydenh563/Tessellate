@@ -22,7 +22,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 #: The nudge itself loads on demand from chat-nudge.js (drawChatNudge, behind skills.js's
 #: renderChatNudge stand-in); the menu and run functions stay in skills.js.
 SRC = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("skills-boot.js", "skills.js", "chat-nudge.js"))
-WANTED = ("skillMatchingDraft", "drawChatNudge", "fillSkillSelect", "runSkill", "allSkills", "looksLikeAnAgentRequest")
+WANTED = ("skillMatchingDraft", "drawChatNudge", "fillSkillList", "runSkill", "allSkills", "looksLikeAnAgentRequest")
 
 SKILLS = [
     {"name": "Weekly review", "description": "summarise recent notes", "composer": True, "builtin": True},
@@ -52,11 +52,11 @@ const els = {{ "chat-nudge": {{ classList: {{ toggle(c, v) {{ this.hidden = v; }
 const $ = (id) => els[id];
 const aiIsOff = () => off;
 const toasts = []; const toast = (m, k) => toasts.push([m, k]);
-const mk = () => {{ const e = {{ kids: [], classList: {{ add() {{}}, toggle() {{}} }}, appendChild(c) {{ this.kids.push(c); }}, replaceChildren() {{ this.kids = []; }}, setAttribute() {{}}, closest: () => null }};
-  Object.defineProperty(e, "options", {{ get() {{ return this.kids.flatMap((k) => (k.kids.length ? k.kids : [k])); }} }}); return e; }};
+const mk = () => ({{ kids: [], dataset: {{}}, classList: {{ add() {{}}, toggle() {{}} }}, append(...k) {{ this.kids.push(...k); }},
+  replaceChildren(...k) {{ this.kids = k; }}, setAttribute(k, v) {{ this[k] = v; }}, addEventListener() {{}}, closest: () => null }});
 const document = {{ createElement: mk }};
 const setLabel = () => {{}}; const smallButton = (l) => ({{ classList: {{ add() {{}} }}, label: l }});
-const skillsCache = {json.dumps(SKILLS)}; const SKILL_MANAGE_VALUE = "__manage";
+const skillsCache = {json.dumps(SKILLS)};
 const skillSummary = (s) => s.name; const started = [];
 const askSkillInputs = () => {{}}; const startSkill = (s) => started.push(s.name);
 {consts}
@@ -64,11 +64,12 @@ const chatNudgeDismissed = new Set();
 {"".join(_fn(n) + chr(10) for n in WANTED)}
 drawChatNudge();
 const nudge = els["chat-nudge"];
-const select = document.createElement("select"); select.value = ""; fillSkillSelect(select);
-const opts = select.options.filter((o) => o.value);
+runSkill.why = "why";
+const list = document.createElement("div"); fillSkillList(list);
+const rows = list.kids.flatMap((group) => group.kids).filter((row) => row.dataset.skill);
 runSkill(skillsCache.find((s) => s.name === {json.dumps(pick)}) || skillsCache[0]);
 console.log(JSON.stringify({{ offered: (nudge.kids || []).some((k) => /You have a skill/.test(k.textContent || "")), started, toasts: toasts.map((t) => t[1]),
-  disabled: opts.filter((o) => o.disabled).map((o) => o.value) }}));
+  disabled: rows.filter((row) => row["aria-disabled"]).map((row) => row.dataset.skill), rows: rows.length }}));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
@@ -82,7 +83,7 @@ def test_no_model_tools_on_offers_no_skill_and_runs_no_model_skill_never():
     got = run(off=True, tools=True, draft=DRAFT, pick="Tidy categories")
     assert got["offered"] is False
     assert got["started"] == [] and got["toasts"] == ["info"]
-    assert got["disabled"] == ["Tidy categories"]
+    assert got["disabled"] == ["Tidy categories"] and got["rows"] == 2
 
 
 def test_no_model_tools_off_offers_no_skill():
@@ -127,3 +128,10 @@ def test_research_caps_are_three_searches_and_five_pages():
     assert spend.refusal("count_notes") == ""
     shipped = next(s for s in skills.builtins() if s["name"] == "Research a question")
     assert shipped["budget"] == {"searches": 3, "pages": 5}
+
+
+def test_pointing_at_a_skill_says_what_it_does_and_not_its_whole_prompt():
+    """The tooltip was the skill's steps and tool names, a dozen lines (the owner: tooltips are walls of text)."""
+    skill = {"name": "Archive", "description": "Lists old notes.", "changes": True, "steps": ["Call find_stale_notes"], "tools": ["archive_note"], "inputs": [{"name": "span"}]}
+    out = subprocess.run([shutil.which("node") or "node", "-e", f"{_fn('skillSummary')}; console.log(skillSummary({json.dumps(skill)}))"], capture_output=True, text=True, check=True)
+    assert out.stdout.strip().split("\n") == ["Lists old notes.", "Changes your notes; a delete still asks first.", "Asks you for: span."]

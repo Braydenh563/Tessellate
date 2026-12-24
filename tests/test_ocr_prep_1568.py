@@ -244,12 +244,14 @@ def test_the_three_entries_all_prepare_before_they_read():
     a fourth entry added without it would put the old failure back."""
     source = Path(ocr.__file__).read_text(encoding="utf-8")
     assert source.count("_prepared(img)") >= 2  # `_read_with_fallbacks` and `_region_data`
+    # Why changed: the entries settle the engine and language here and read in `_read_text` and `_read_regions` (L-general-3390).
     for name in ("extract_text", "extract_region_text"):
         body = source.split(f"def {name}(")[1].split("\ndef ")[0]
-        assert "_read_with_fallbacks(" in body, name
-    regions = source.split("def extract_regions(")[1].split("\ndef ")[0]
+        assert "_read(_read_text," in body, name  # through `_read`, which falls back on a load failure
+    assert "_read_with_fallbacks(" in source.split("def _read_text(")[1].split("\ndef ")[0]
+    regions = source.split("def _read_regions(")[1].split("\ndef ")[0]
     # Why changed: the box rescale moved with the grouping into _group_blocks (L-world-class-916).
-    assert "_region_data(pytesseract, img)" in regions and "_group_blocks(data, scale" in regions
+    assert "_region_data(pytesseract, img, language)" in regions and "_group_blocks(data, scale" in regions
     assert "/ scale" in source.split("def _group_blocks(")[1].split("\ndef ")[0]
     assert "_prepared(img)" in source.split("def _region_data(")[1].split("\ndef ")[0]
 

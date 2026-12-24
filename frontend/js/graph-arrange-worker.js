@@ -341,3 +341,75 @@ function shuffleStep() {
     }
   }
 }
+
+//: **The settled map takes the free canvas's own shape** (owner, 2026-12-22: "my graph looks really busy again").
+//: The pulls lean that way (`landscapePull`), but the links and the round of unlinked notes hold the cloud near a
+//: circle: 42 notes used 34% of a 1280 map's free width and 89% of its height, so the names shared a third of the
+//: room. Once, at the end of a settle, the short axis is drawn out about the middle until the cloud has the frame's
+//: ratio (`world.frame`, height over width). Only ever outward, along one axis: no gap shrinks, no line crosses a new
+//: one, and a map already that shape asks for nothing, so a second settle does not stretch it again. A pinned note
+//: stays, and the rest are drawn out from the pins; a map mostly held (notes added to a settled one) is left alone.
+const FRAME_STRETCH_MAX = 2.2;
+//: **The drawn-out map keeps its shape while it moves.** The forces rest at the undrawn one, so each drag let the cloud
+//: slide back toward a circle (1,365 units wide to 1,063 after four). A live tick runs where the forces are at rest:
+//: the drawn axis is folded back for the tick and drawn out again after it (`frameTick`), so what moves is the drag.
+let frameShape = null;
+//: A map laid out afresh has no drawn-out shape yet; one mostly held (notes added to it) keeps the one it has.
+function frameForget() {
+  if (nodes.filter((n) => n.fx != null).length * 4 <= nodes.length) frameShape = null;
+}
+//: **A map restored at rest gets its shape back** (L-graph-2750): only a settle drew one out, so in a fresh worker the
+//: first drag let a saved view contract toward a circle (42 notes, 1,061 units wide to 599). The forces rest near a
+//: circle, so what the cloud is longer by, one axis to the other, is what it was drawn out by. Only for a cloud that
+//: has the frame's own ratio: one the person arranged another way is theirs.
+function frameRecall() {
+  if (frameShape || !world || !(world.frame > 0) || nodes.length < 4) return;
+  const span = (key) => [Math.min(...nodes.map((n) => n[key])), Math.max(...nodes.map((n) => n[key]))];
+  const [x, y] = [span("x"), span("y")];
+  const ratio = (y[1] - y[0]) / (x[1] - x[0]);
+  if (!(ratio > 0) || !Number.isFinite(ratio) || Math.abs(Math.log(ratio / world.frame)) > 0.3) return;
+  const wide = ratio < 1;
+  const factor = Math.min(wide ? 1 / ratio : ratio, FRAME_STRETCH_MAX);
+  if (factor > 1.02) frameShape = { key: wide ? "x" : "y", middle: (wide ? x[0] + x[1] : y[0] + y[1]) / 2, factor };
+}
+function frameTick(tick) {
+  const { key, middle, factor } = frameShape || {};
+  if (!key) return tick();
+  const other = key === "x" ? { v: "vx", f: "fx", d: "dx" } : { v: "vy", f: "fy", d: "dy" };
+  const draw = (by) => {
+    const at = (value) => middle + (value - middle) * by;
+    for (const node of nodes) {
+      node[key] = at(node[key]);
+      node[other.v] *= by;
+      if (node[other.f] != null) node[other.f] = at(node[other.f]);
+    }
+    for (const f of nudge.held) f[key] = at(f[key]);
+    for (const f of carry.followers) f[other.d] *= by;
+  };
+  draw(1 / factor);
+  tick();
+  draw(factor);
+}
+function frameStretch() {
+  if (!world || !(world.frame > 0) || nodes.length < 4) return 1;
+  const held = nodes.filter((n) => n.fx != null);
+  if (held.length * 4 > nodes.length) return 1;
+  const span = (key) => {
+    const at = nodes.map((n) => n[key]);
+    return [Math.min(...at), Math.max(...at)];
+  };
+  const [x0, x1] = span("x");
+  const [y0, y1] = span("y");
+  const ratio = (y1 - y0) / (x1 - x0) / world.frame;
+  if (!Number.isFinite(ratio) || !ratio) return 1;
+  const wide = ratio > 1;
+  const [low, high] = wide ? [x0, x1] : [y0, y1];
+  const key = wide ? "x" : "y";
+  const middle = held.length ? held.reduce((sum, n) => sum + n[key], 0) / held.length : (low + high) / 2;
+  const half = (wide ? world.right - world.left : world.bottom - world.top) / 2 - 40;
+  const factor = Math.min(wide ? ratio : 1 / ratio, FRAME_STRETCH_MAX, half / Math.max(high - middle, middle - low, 1));
+  frameShape = factor > 1.02 ? { key, middle, factor } : null;
+  if (!frameShape) return 1;
+  for (const node of nodes) if (node.fx == null) node[key] = middle + (node[key] - middle) * factor;
+  return factor;
+}

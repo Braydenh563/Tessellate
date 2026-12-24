@@ -31,7 +31,7 @@ class SpaceCreate(BaseModel):
     # "default" could be created and break the reserved sentinels, so the
     # server no longer trusts it at all rather than merely validating it.
     id: str | None = None
-    name: str = Field(min_length=1)
+    name: str  # an empty name gets routes_spaces' one sentence (L-general-634)
     icon: str = Field(min_length=1, default="ph-circles-four")
     #: A private space (INBOX 1727): made sealed, so it needs the vault key.
     is_private: bool = False
@@ -40,7 +40,7 @@ class SpaceUpdate(BaseModel):
     # Optional: update_space only writes fields the caller actually sent,
     # so omitting one (e.g. renaming without touching the icon) can't
     # blank out the other with None (see routes_spaces.update_space).
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = None
     icon: str | None = Field(default=None, min_length=1)
     #: None means "leave as it is", the same convention as the two above.
     hidden_from_all: bool | None = None
@@ -60,7 +60,7 @@ class SpaceResponse(BaseModel):
 #:
 #: Measured 2026-09-12: a 5 MB note was accepted and took 2.26 s of blocking
 #: handler time, while a 5 MB *document* was refused, because
-#: `routes_documents` has had `MAX_CONTENT` since it was written and capture
+#: a document has had a cap (`filetypes.MAX_PROSE_CHARS`) from the start and capture
 #: never grew one. The same app said yes and no to the same paste depending
 #: on which box it went in. This is that number, not a new opinion about how
 #: long a note may be: 500,000 characters is a hundred times the longest note
@@ -71,9 +71,10 @@ class SpaceResponse(BaseModel):
 MAX_NOTE_CONTENT = 500_000
 
 
-#: The swatch keys a note's colour may be (INBOX 1479): the ones the category
-#: picker draws (`routes_categories.CATEGORY_PALETTE_KEYS`, which a test keeps
-#: equal), so one palette serves both.
+#: The swatch keys a note's colour (INBOX 1479) and a category's may be, in the order the pickers draw them
+#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and `tests/test_category_colour.py` compares
+#: the two). Twelve hues picked so each reads at 3:1 or better as a dot on both the lightest and the darkest surface of
+#: either theme, so one hex serves light and dark.
 NOTE_COLOURS = (
     "red", "orange", "amber", "lime", "green", "teal",
     "cyan", "blue", "indigo", "violet", "magenta", "pink",
@@ -86,11 +87,27 @@ def known_note_colour(value: str | None) -> str | None:
     return value
 
 
-class EntryCreate(BaseModel):
+class FromDesk(BaseModel):
+    """Where the words of a new or rewritten note came from, for the server to decide whether they are private
+    (`entry/private_words`)."""
+
+    from_note_id: int | None = None  #: the note these words were taken from
+    from_ids: list[int] = Field(default_factory=list, max_length=20)  #: other notes they were written from
+    from_desk: bool = False  #: written at the writing desk: the words themselves are looked at
+
+
+class EntryCreate(FromDesk):
     content: str = Field(min_length=1, max_length=MAX_NOTE_CONTENT, description="The thought to store")
     tags: list[str] = Field(default_factory=list, max_length=200)
+    pinned: bool = False  #: Written in the Favourites view (L-general-4653).
+    #: The picture or file these words were read from ("/files/12", "/media/x.png"): private, and so is this.
+    from_file: str | None = Field(default=None, max_length=500)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
+
+    #: Capture-default chips still showing at save: `entry/capture.py` takes a "category:X" that still holds, unless
+    #: the person chose their own, and does not learn it again (L-general-2322). A "tag:y" is an offer, never taken.
+    guessed: list[str] = Field(default_factory=list, max_length=20)
 
     #: Set by `_answer_the_input`: a tag was cut to the tag limit, said in a response header.
     tags_clipped: bool = Field(default=False, exclude=True)
@@ -192,8 +209,14 @@ class EntryCreate(BaseModel):
         return known_note_colour(value)
 
 
-class EntryUpdate(BaseModel):
-    """Manual override: only provided fields change."""
+class EntryUpdate(FromDesk):
+    """Manual override: only provided fields change.
+
+    A field the note cannot take is refused (422), not dropped: `{"properties": ...}` answered 200 and wrote nothing
+    (L-general-2069, audit N-16). Properties are written at `PUT /entries/{id}/properties`.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     #: The same two limits `EntryCreate` carries, for the same reason. A cap
     #: that only guards the create path is not a cap: every note in the
@@ -216,6 +239,8 @@ class EntryUpdate(BaseModel):
             return None
         return normalise_tags(tags)
     pinned: bool | None = None
+    #: Keep it in every chat turn (L-chat-846).
+    pinned_context: bool | None = None
     #: A swatch key to set the colour, null to clear it; left out, it stays.
     colour: str | None = None
 
@@ -322,6 +347,8 @@ class EntryOut(BaseModel):
     #: Only on `/entries/{id}/related`: why this note is offered beside the
     #: one asked about (a shared tag, name or week, else "similar in meaning").
     link_reason: str | None = None
+    #: A writing desk save with the vault shut: its words could not be compared with private ones (left out otherwise).
+    private_unchecked: bool = False
     #: `content` is the first part only (`GET /entries?preview=`).
     content_truncated: bool = False
     #: A long note's one-line gist for its card (`ai/composer_gist`); "" for a short one.
@@ -357,6 +384,9 @@ class EntryOut(BaseModel):
     groups: list[str] = []
     tags: list[str]
     ai_confidence: int
+    #: The app is not sure where it filed this and nobody has settled it (`manager.needs_check`, L-general-3201): the
+    #: card's "Check this". The page holds no line of its own. Left out when false (the byte budget).
+    filing_check: bool = False
     #: Offered at filing, not yet taken or discarded (INBOX 440).
     suggested_tags: list[str] = []
     #: Each offered tag's why, the words in the note that back it
@@ -374,6 +404,7 @@ class EntryOut(BaseModel):
     edited_at: datetime | None = None
     parent_id: int | None = None
     pinned: bool = False
+    pinned_context: bool = False
     #: The note's own colour, a swatch key (INBOX 1479); null for none.
     colour: str | None = None
     user_filed: bool = False
@@ -397,6 +428,8 @@ class EntryOut(BaseModel):
     kind_source: str | None = None
     #: A space's, saved search's or template's own text id (`search/extras.py`), where `id` can only be a number.
     kind_ref: str | None = None
+    #: A reminder's "open" or "done", so its record card can offer what the list offers.
+    state: str | None = None
     #: A topic a map gesture made (`Entry.map_topic`, audit UX-06).
     map_topic: bool = False
     # Where a web-reader clipping came from, when it was one (BACKLOG §65).
@@ -425,8 +458,10 @@ class EntryOut(BaseModel):
     deleted_at: datetime | None = None  # set only in the recycle-bin view
     archived_at: datetime | None = None  # set only when archived (BACKLOG §30b)
     links: list[LinkOut] = Field(default_factory=list)
-    #: Set only by `GET /entries/{id}`, which caps `links` at 100 (L-general-120); None means all are listed.
+    #: Set by `GET /entries/{id}`, which caps `links` at 100 (L-general-120), and on a `trimmed` row; None means all are listed.
     links_total: int | None = None
+    #: A list row that left its links and its filing offer out (`GET /entries?light=1`): `?ids=` has them.
+    trimmed: bool = False
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
@@ -441,6 +476,10 @@ class EntryOut(BaseModel):
     filing_state: str = "done"
     # Near-duplicate warning: only present on the create response.
     similar: SimilarOut | None = None
+    #: What filing offers beside the category and the tags (L-general-604):
+    #: {"title", "links": [{"id", "name", "type", "type_label", "why"}]}; left
+    #: out of the reply when it offers nothing (most notes, once answered).
+    filing_offer: dict | None = None
     # GRAPH_PLAN 518: on an edit that renamed the note while other notes
     # still write `[[old]]`: {"old", "new", "notes"}, for the offer to
     # rewrite them (`POST /entries/{id}/wiki-rename`).
@@ -449,14 +488,18 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
         if "links_total" in out and out["links_total"] is None:
             del out["links_total"]
-        for key in ("kind", "kind_source", "kind_ref"):
+        for key in ("kind", "kind_source", "kind_ref", "state"):
             if key in out and out[key] is None:
+                del out[key]
+        #: "" on every note written here (the page reads each as `|| ""`): about 50 bytes a row against the byte budget.
+        for key in ("source_path", "source_kind", "source_label"):
+            if key in out and out[key] == "":
                 del out[key]
         return out
 
@@ -466,7 +509,7 @@ class EntryOut(BaseModel):
 class TurnFrame(BaseModel):
     """What a composed answer showed (`composer_dialogue.turn_frame`), echoed back by the page so
     the next turn binds to it before searching (fable-composer-1110 F1). Client input: bounded
-    here, and its note ids are read only through `chat_turn._cited_scope`, which checks each."""
+    here, and its note ids are read only through `chat_service_scope._cited_scope`, which checks each."""
 
     note_ids: list[int] = Field(default_factory=list, max_length=5)
     subject: str = Field(default="", max_length=80)
@@ -475,8 +518,40 @@ class TurnFrame(BaseModel):
     ask: str = Field(default="", max_length=200)
     dates: list[Annotated[str, Field(max_length=10)]] = Field(default_factory=list, max_length=5)
     items: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=12)
+    #: The reminders, goals and documents the answer used, as {"kind", "id"} (L-chat-734); not note ids.
+    refs: list[dict] = Field(default_factory=list, max_length=5)
+    #: The open note the answer offered to pick up, and where a walk through its open items stands (`chat_service_walk`, L-chat-700).
+    pickup: dict = Field(default_factory=dict)
+    walk: dict = Field(default_factory=dict)
+
+    def _real_walk(self) -> None:
+        """Only the fields `chat_service_walk` writes come back in: a client cannot plant others."""
+        self.pickup = {k: v for k, v in self.pickup.items() if k == "note_id" and type(v) is int and v > 0}
+        self.walk = {k: v for k, v in self.walk.items() if (k in ("note_id", "skip") and type(v) is int and v >= 0) or (k == "editing" and v is True)}
 
     @model_validator(mode="after")
     def _real_days(self):  # noqa: ANN202
+        self._real_walk()
+        self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self
+
+
+class WikiRenameIn(BaseModel):
+    old: str = Field(min_length=1, max_length=300)
+    #: Count the links that would change, and change nothing.
+    preview: bool = False
+
+
+class WikiRestoreIn(BaseModel):
+    id: int
+    revision_id: int
+    #: A hash of the text the rewrite wrote: a holder changed since is left.
+    wrote: str = Field(max_length=64)
+
+
+class WikiUndoIn(BaseModel):
+    """What a `[[name]]` rewrite answered with, handed back to undo it."""
+
+    notes: list[WikiRestoreIn] = Field(default_factory=list, max_length=20000)
+    documents: list[WikiRestoreIn] = Field(default_factory=list, max_length=20000)

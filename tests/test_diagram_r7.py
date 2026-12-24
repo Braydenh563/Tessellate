@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from scripts import by_month
 from tests._app_js import documents_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ def test_canvas_and_blocks_are_two_layouts_of_the_one_rendered_view():
     setter = DOCS[DOCS.index("function setDocView(") :]
     setter = setter[: setter.index("\n}\n")]
     assert "docViewState.layout" in setter
-    preview = DOCS[DOCS.index("function renderDocPreview() {") :]
+    preview = DOCS[DOCS.index("function docPreviewDiagram(") :]
     preview = preview[: preview.index("\n}\n")]
     assert "dgmLayout" in preview
     assert '[data-dgm-layout="canvas"]' in CSS and '[data-dgm-layout="blocks"]' in CSS
@@ -47,7 +48,9 @@ def test_canvas_and_blocks_are_two_layouts_of_the_one_rendered_view():
 
 def test_the_dialog_seg_is_picture_list_source_too():
     # Intent moved (INBOX 1661 i): the labels say what the views are; the ids "canvas" and "blocks" are kept.
-    assert re.search(r'\[\["canvas", "Picture"\], \["blocks", "List"\], \["source", "Source"\]\]', EMBED)
+    # Each entry may carry its icon after the label (L-whiteboard-130 merge): the ids, labels and order are what is pinned.
+    icon = r'(?:, "[\w-]+")?'
+    assert re.search(rf'\[\["canvas", "Picture"{icon}\], \["blocks", "List"{icon}\], \["source", "Source"{icon}\]\]', EMBED)
 
 
 def test_done_from_the_door_inside_an_editor_makes_a_row_and_inserts_a_link():
@@ -60,5 +63,5 @@ def test_done_from_the_door_inside_an_editor_makes_a_row_and_inserts_a_link():
 
 
 def test_the_retraction_of_1546_d9_is_recorded():
-    history = (ROOT / "docs" / "roadmap" / "HISTORY.md").read_text(encoding="utf-8")
+    history = by_month.whole(by_month.HISTORY)
     assert "DOCUMENTS_PLAN 22, R7" in history and "1546 D9" in history

@@ -115,13 +115,13 @@ function richPickerGroup(text, { tag = "li", className = "" } = {}) {
 //: says whether it is the chosen one. `role: null` with `tag: "button"` is
 //: the same row as a plain button, for a dialog whose choices are walked by
 //: Tab rather than by arrows (the Library's Create picker).
-function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li", id, className = "", role = "option" }) {
+function richPickerRow({ icon, tint, face, label, about, category, keys, query, tag = "li", id, className = "", role = "option" }) {
   const row = document.createElement(tag);
   row.className = `rich-picker-row${className ? ` ${className}` : ""}`;
   if (tag === "button") row.type = "button";
   if (role) {
     row.setAttribute("role", role);
-    row.setAttribute("aria-selected", "false");
+    if (role === "option") row.setAttribute("aria-selected", "false");
   }
   if (id) row.id = id;
   row.appendChild(richPickerTile({ icon, tint, face }));
@@ -136,6 +136,8 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
     const line = document.createElement("span");
     line.className = "rich-picker-about";
     line.textContent = about;
+    //: A line that starts with a category's name wears its mark.
+    if (category) paintCategoryDot(line, category);
     //: A space between the two, so the row's text reads "Heading 1 The title"
     //: and not "Heading 1The title": axe compares the visible text with the
     //: name and found the run-together word (audit 1102 DX22). Both spans are
@@ -150,12 +152,12 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
   //: ("Numbered list Steps, in order 1.") with the name, and the keycap was
   //: missing from it. The keycap is last, so the name still starts with the
   //: label and reads as a phrase.
-  if (about) row.setAttribute("aria-label", [title.textContent, about, keys].filter(Boolean).join(", "));
+  if (about && role !== "presentation") row.setAttribute("aria-label", [title.textContent, about, keys].filter(Boolean).join(", "));
 
   if (keys) {
     const cap = document.createElement("kbd");
     cap.className = "rich-picker-keys";
-    cap.textContent = keys;
+    cap.textContent = keys.split(" or ").map(chordLabel).join(" or ");
     //: The space keeps "in order1." from running together in the row's text.
     row.append(" ", cap);
   }
@@ -205,7 +207,7 @@ function richPickerPreview(pane, { icon, tint, face, label, about, sample, keys,
     syntax.className = "rich-picker-preview-keys";
     syntax.append(`${keysLead} `);
     const code = document.createElement("code");
-    code.textContent = keys;
+    code.textContent = keys.split(" or ").map(chordLabel).join(" or ");
     syntax.append(code, ` ${keysTail}`);
     pane.appendChild(syntax);
   }

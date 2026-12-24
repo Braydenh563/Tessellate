@@ -9,20 +9,20 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from sqlalchemy import func, or_, select, text, update
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Category,
     Conversation,
-    Entity,
     Entry,
     MediaUpload,
     User,
     like_escape,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import people_names
 
 
 def glossary_key(session: Session) -> tuple:
@@ -159,7 +159,7 @@ def word_known(session: Session, word: str) -> bool:
         text("SELECT 1 FROM entries_fts WHERE entries_fts MATCH :w LIMIT 1"), {"w": f'"{word}"'}
     ).first() is not None:
         return True
-    return session.scalar(select(Entity.id).where(func.lower(Entity.name) == word).limit(1)) is not None
+    return people_names.holder(session, word) is not None
 
 
 def newest_contents(session: Session, filters: tuple, limit: int) -> list[tuple]:
@@ -209,16 +209,6 @@ def ask_log(session: Session, actions: tuple[str, ...], surface: str, limit: int
             .order_by(AuditLog.id.desc())
             .limit(limit)
         )
-    )
-
-
-def count_reads(session: Session, ids: list[int]) -> None:
-    """Count one read on each note without moving its edit time (the caller commits)."""
-    session.execute(
-        update(Entry)
-        .where(Entry.id.in_(ids))
-        .values(access_count=Entry.access_count + 1, updated_at=Entry.updated_at)
-        .execution_options(synchronize_session=False)
     )
 
 

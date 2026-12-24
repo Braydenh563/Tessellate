@@ -30,3 +30,37 @@ def test_search_total_counts_past_the_page(client) -> None:
     assert second["total"] is None
     last = client.get("/search", params={"q": "zebrafinch", "kind": "note", "limit": 10}).json()
     assert last["more"] is False and last["total"] == 5
+
+
+def test_first_page_ranks_once_and_writes_up_only_its_own_hits(client, monkeypatch) -> None:
+    """L-general-797: the count came from a second whole search, and every candidate got a snippet and an
+    explanation; the page and its total now come from one ranking, and only the returned rows are written up."""
+    from tessellate.search import engine
+
+    for i in range(6):
+        client.post("/entries", json={"content": f"kingfisher sighting {i}", "defer_filing": True})
+    calls = {"ranked": 0, "hits": 0}
+    ranked, hit_for = engine._ranked, engine._hit_for
+
+    def counting_ranked(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        calls["ranked"] += 1
+        return ranked(*args, **kwargs)
+
+    def counting_hit(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        calls["hits"] += 1
+        return hit_for(*args, **kwargs)
+
+    monkeypatch.setattr(engine, "_ranked", counting_ranked)
+    monkeypatch.setattr(engine, "_hit_for", counting_hit)
+    found = client.get("/search", params={"q": "kingfisher", "kind": "note", "limit": 2}).json()
+    assert found["more"] is True and found["total"] == 6
+    assert calls == {"ranked": 1, "hits": 3}, calls  # the page plus the one row that says there is a next page
+
+
+def test_a_filter_alone_still_counts_every_match(client) -> None:
+    """A filter with no words reads as deep as it is asked to, so its total is counted at the deepest page's depth."""
+    for i in range(5):
+        client.post("/entries", json={"content": f"plover note {i}", "defer_filing": True})
+    found = client.get("/search", params={"q": "kind:note", "limit": 2}).json()
+    assert len(found["hits"]) == 2 and found["more"] is True
+    assert found["total"] == 5

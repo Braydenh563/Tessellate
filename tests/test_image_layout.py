@@ -75,15 +75,15 @@ def test_the_align_menu_offers_what_the_document_editor_offered():
 
 
 def test_the_live_editor_hands_the_shared_control_its_own_write():
-    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:1800]  # indented two spaces in the closure (doc23-1102)
-    assert "imageWireEdit(frame, options, { write, widest })" in live
+    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:4600]  # indented two spaces in the closure (doc23-1102); remove added by L-documents-253
+    assert "imageWireEdit(frame, options, { write, widest, remove })" in live
     # the grip or the align button that had the keys keeps them (WCAG 2.4.3)
     assert "held.kind" in live and "controls.align" in live
     assert "imageAltWith(" in live
 
 
 def test_the_center_and_right_rules_exist_for_a_picture_read_in_a_card():
-    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     assert ".cm-md-figure.cm-md-figure-center > :is(.md-picture, .thumb-wrap)" in css
     assert ".cm-md-figure.cm-md-figure-right > :is(.md-picture, .thumb-wrap)" in css
 
@@ -107,7 +107,7 @@ def test_the_control_exists_before_the_pointer_does():
 
 
 def test_the_picture_control_is_visible_over_a_picture_and_big_enough_to_hit():
-    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     grip = css[css.index(".cm-md-image-grip {") :][:400]
     # 24px hit area (WCAG 2.5.8) with the 12px drawing on the ::before
     assert "width: 24px" in grip and "height: 24px" in grip

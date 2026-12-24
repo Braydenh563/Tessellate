@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
-from tests._app_js import frontend_text, script_file_text
+from tests._app_js import frontend_text, script_file_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
@@ -28,7 +28,7 @@ def _node(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    return json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
 #: A square outline, 100 wide, drawn from its top-left corner round clockwise, as the page's measuring path reports it.
@@ -66,6 +66,7 @@ def test_a_shape_without_a_drawn_outline_keeps_the_port_as_it_was():
 
 def _fractions(ports, snap="(q, d) => ({ ...q, x: 0.9 })"):
     return _node(
+        "const wbItemBBox = { frame: () => null, framedPorts: (item, list) => list };"  # an unframed item (whiteboard-groups.js, L-whiteboard-1576)
         "const WB_FIXED_ANCHORS = [{ x: 0, y: 0 }]; const WB_FILLABLE_SHAPES = new Set(['custom']);"
         "const wbPortCache = new Map(); const wbSketchParsedData = (i) => JSON.parse(i.data);"
         f"const wbFmtState = {{ drawMore: {{ snapToOutline: {snap} }} }}; function wbPortsForPath() {{ return [{{ x: 9, y: 9 }}]; }}"
@@ -89,7 +90,8 @@ def test_ports_with_no_flag_never_touch_the_outline():
 def test_an_offset_moves_the_port_in_pixels_and_turns_with_the_item():
     got = _node(
         "const wbItemBBox = () => ({ minX: 0, minY: 0, maxX: 100, maxY: 50 }); let rotation = 0;"
-        "const wbItemRotation = () => rotation; const wbBoxCenter = (b) => ({ x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 });"
+        "const wbItemRotation = () => rotation; wbItemBBox.turned = (k, i) => ({ box: wbItemBBox(k, i), rot: wbItemRotation(k, i) }); wbItemBBox.anchorBox = (k, i) => wbItemBBox.turned(k, i);"  # an unframed item (whiteboard-groups.js)
+        "const wbBoxCenter = (b) => ({ x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 });"
         "const wbPortFractions = () => [{ x: 1, y: 0.5, dx: 10, dy: -5 }, { x: 0, y: 0 }, { x: 0.5, y: 0.5, dx: 'x' }];"
         + _function("wbRotatePoint") + _function("wbAnchorPositions") + _function("wbAnchorPoint")
         + "const flat = wbAnchorPositions('sketch', {}).map((p) => [p.x, p.y]); const point = wbAnchorPoint('sketch', {}, { x: 1, y: 0.5, dx: 10, dy: -5 });"

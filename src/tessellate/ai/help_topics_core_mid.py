@@ -30,17 +30,19 @@ MID_TOPICS: list[dict] = [
             "make it formal",
         ),
         "body": (
-            "The Writing room (Notes tab) drafts, rewrites and translates: pick what to write (draft a note, "
-            "continue or rewrite the draft, bullets to prose, prose to bullets, "
-            "a diagram, or translate), add notes as sources if you want it grounded in "
-            "them (a note dropped or pasted from the Tray into Your thoughts is added "
-            "as one), and press Draft (the pill in the bar names the model; press it to pick another). The draft stays in the box to edit; save it "
-            "as a note when it reads right. Which model writes is set on the "
-            "same row, or in Settings, Models. With no model Atlas does it by "
-            "rule, marked From your words, and offers only what that does well: tidy and "
-            "spellcheck, write up your notes by date, plain or formal words, bullets "
-            "either way and a diagram. Refine takes shorter, add a summary, as bullets, "
-            "as a list, formal or tidy up; Carry on and Translate come back with a model."
+            "The Writing room (Notes tab) drafts, rewrites and translates.\n"
+            "## Make a draft\n- Pick draft a note, continue or rewrite, bullets to prose, prose to bullets, a diagram or translate.\n"
+            "- Choose a voice and length too.\n"
+            "- Add notes as sources to ground it. A note dropped or pasted from the Tray into Your thoughts counts.\n"
+            "- Press Draft. The pill in the bar names the model, so press it to pick another.\n"
+            "- The model is also set on that row, or in Settings, Models.\n"
+            "## Keep or undo a draft\n- The draft stays in the box to edit; save it as a note when it reads right.\n"
+            "- Your words are never overwritten. Undo steps back, and every draft stays under the box.\n"
+            "- The draft is kept for you, sealed once the notebook has a password; the line under it says when it could not be.\n- Saving words from a private note files a private note.\n## Without a model\n- With no model Atlas works by rule, marked From your words.\n"
+            "- It offers tidy and spellcheck, your notes by date, plain or formal words, bullets and a diagram.\n"
+            "- Refine takes shorter, add a summary, as bullets, as a list, as prose, formal or tidy up.\n"
+            "- It can also make it plain words or a diagram.\n"
+            "- Carry on and Translate need a model."
         ),
         "badge": {"label": "Writing room", "tab": "notes"},
     },
@@ -69,34 +71,27 @@ MID_TOPICS: list[dict] = [
             "unsaved words after lock",
         ),
         "body": (
-            "Settings, Account & security: set a password and the notebook "
-            "asks for it when it opens (typed twice the first time). The lock button in the top bar locks it "
-            "now, and it locks itself after the idle time you choose there. "
-            "Sessions lists each open one with an End button. "
-            "After a few wrong passwords the lock screen says how long to wait and "
-            "Unlock counts it down. "
-            "While it is locked, an open dialog or popover is put away, and "
-            "it comes back as it was after you unlock, and the lock screen takes focus. "
-            "Words you typed and had not saved are sealed with your password when it locks, "
-            "emptied from the page, and put back after you unlock; Where you left off, in the "
-            "toast that follows and in the Ctrl+K palette, lists each box that holds them and jumps to it. "
-            "To make a note private, open its ... menu and press Make private; Make readable undoes it. "
-            "Private notes are encrypted with that password and are never sent "
-            "to the AI, so a private note's menu has no Tag and file, Improve writing or title acts. Forgot it? "
-            "Press Forgot your password? on the lock screen, on this computer: "
-            "with a recovery key (made at setup or in Account & security) you "
-            "set a new one and keep private notes; without it, a reset keeps "
-            "everything else and leaves private notes sealed. PIN for this "
-            "computer: Set up a PIN for this computer (your password, then a "
-            "PIN of 4 to 12 digits twice) lets the lock screen take the PIN "
-            "or your password, on this computer only; phones always need the "
-            "password. The computer's own protected store keeps it, never the "
-            "notebook or a backup. Five wrong PINs, a password change or "
-            "Forget PIN remove it. Unlock with Windows Hello, under the PIN, "
-            "lets the lock screen and private spaces take your face, finger "
-            "or Windows PIN on this computer only, with Unlock with Windows "
-            "Hello on the lock card; a password change, re-encrypting or a "
-            "restore turns it off, and your password always works."
+            "Settings, Account & security sets a password, typed twice the first time.\n"
+            "## Lock and sessions\n- The lock button in the top bar locks it now, and it locks itself after the idle time you choose there.\n"
+            "- Sessions lists each open one with an End button.\n"
+            "- After a few wrong passwords the lock screen counts down the wait.\n"
+            "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
+            "- Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
+            "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
+            "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
+            "- Private notes are never sent to the AI, so their menu has no Tag and file, Improve writing or Ask Atlas.\n"
+            "- Private documents too; a chat inside an open private space reads it.\n"
+            "## Forgot the password\n- Press Forgot your password? on the lock screen, on this computer.\n"
+            "- With a recovery key you set a new one and keep private notes.\n"
+            "- Without it, a reset keeps everything else and leaves private notes sealed.\n"
+            "## PIN and Windows Hello\n- Set up a PIN for this computer takes your password, then 4 to 12 digits twice.\n"
+            "- The lock screen then takes the PIN or password, on this computer only; phones need the password.\n"
+            "- The computer's own protected store keeps it, never the notebook or a backup.\n"
+            "- Five wrong PINs, a password change or Forget PIN remove it.\n"
+            "- Unlock with Windows Hello, under the PIN, takes face, finger or Windows PIN on this computer only.\n"
+            "- A password change, re-encrypting or a restore turns it off; your password always works.\n"
+            "- Windows keeps its key, so nothing in your notebook or backups gets easier to open.\n"
+            "- It needs a browser with Hello's PRF extension at a localhost address, else the switch hides."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -117,28 +112,24 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the search box on the dashboard) looks "
-            "through notes, documents, boards, mind maps, files, links, reminders, "
-            "chats and recordings (by title and by what was said) at once, by your words and by meaning; each result wears "
-            "its kind, and the chips narrow it to one. Operators: tag:work, "
-            "in:work for a space or category, cat:work (or -cat:work), tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
-            "has:image, is:pinned, title:budget for titles only, is:deleted to look in the bin "
-            '(otherwise left out), a "quoted phrase", and -word or -tag:work (also -kind:, -is:, -title:) to leave something '
-            "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
-            "finds nothing is searched as the nearest word your notes use, "
-            'and the line says "showing results for" it. When nothing matches, '
-            "it says what was searched and offers one way on: every kind, "
-            "Maybe you mean (a title), a spelling, or a feature. To narrow only the "
-            "notes list, use Filter notes on the Your notes tab. Every search box "
-            "suggests as you type: your recent searches first, then note titles, "
-            "tags and categories that start with your words (a Library list's box: "
-            "that list's own titles), with the best match in grey (Tab or Right takes it, Down and Up walk the list; Esc or a click outside closes it). "
-            'Chat answers "notes mentioning test" or "notes with test in them" from every note the search finds, one line each with a link, '
-            'and says the same count the greeting offers. A language named as a property of a note ("japanese note", "notes written in French") '
-            "finds notes by their script or everyday words, with no web search. "
-            "A recent search has its own x, the list's foot clears them, Settings, "
-            "Import & export, Clear and forget clears every box's at once, and Settings, "
-            "General, Search turns the suggestions off."
+            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
+            "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
+            "- Each result wears its kind, and the chips narrow to one.\n"
+            "- A document is matched by meaning a section at a time, and opens at that section.\n"
+            "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
+            "- Point at a result for its handle, then drag it onto the chat, a board, a document or the tray.\n"
+            "## Narrow and save\n- Operators such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"
+            "- is:deleted looks in the bin, which is otherwise left out.\n"
+            "- The star saves a search as a row in the Notes sidebar.\n"
+            "- To narrow only the notes list, use Filter notes on the Your notes tab; the Filter button beside it picks category, tag, date, kind, has a file and favourite.\n"
+            "- A small typo that finds nothing is searched as the nearest word your notes use, with \"showing results for\".\n"
+            "- When nothing matches, it says what was searched and offers one way on: every kind, Maybe you mean, a spelling or a feature.\n"
+            "## Suggestions as you type\n- Every search box suggests recent searches, then titles, tags and categories that start with your words.\n"
+            "- Tab or Right takes the grey text, Down and Up walk the list, and Esc or a click outside closes it.\n"
+            "- A recent search has its own x. Settings, Search and index, Search boxes turns suggestions off.\n"
+            "- Settings, Import & export, Clear and forget clears every box's recent searches.\n"
+            "## From Chat\n- Chat answers \"notes mentioning test\" from every matching note, one line and link each, with the same count the greeting offers.\n"
+            "- Name a note's language (\"japanese note\", \"notes written in French\") to find it by script or everyday words, with no web search."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -166,34 +157,24 @@ MID_TOPICS: list[dict] = [
             "link properties",
         ),
         "body": (
-            "Link one note to another by typing [[ and picking its title "
-            "from the list. Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
-            "connection, with a menu to add a reason, open or remove it. Atlas "
-            "also suggests links as you write, and a note's menu has Link "
-            "to. The Graph draws them; a note's popup there has Link to… and Suggest links. A note's menu also has Copy wiki "
-            "link (a [[link]] for another note) and Copy app link (an address "
-            "that opens the note). Delete the [[name]] and its link "
-            "goes with it; rename a note and a toast offers to rename the "
-            "[[links]] other notes have to it. A note's Connections show the "
-            'sentence each linking note says it in, and "Mentioned, not '
-            'linked" with a Link button (greyed out, with the reason, for a '
-            "note whose opening line has a square bracket). Suggestions (Find links to add on the "
-            "Dashboard's Loose ends, Suggest links in the Graph's options, or "
-            "the command palette) is one sheet of four kinds: Links lists pairs "
-            "worth connecting with every reason (similar wording, people or "
-            "things both name, a note both link with, a shared rare tag) "
-            "and how sure it is (Link all above 70% over the list links every pair at "
-            "least that sure, after asking, and the More menu has Suggest reasons "
-            "and Explain your existing links); Tensions, notes that may disagree; Names, one "
-            "person or thing named two ways, with Merge; and Link types, a link whose own "
-            'sentence says "for example" or "continues". Accepting or '
-            "dismissing one teaches it which reasons to trust, "
-            "and a dismissed one stays gone. A link's ⋮ has "
-            "Kind and properties: a kind says what the link is (Supports, Part "
-            "of, your own) and reads from the other note by its other name "
-            "(Supported by, Has part); Supersedes marks the newer note, the older shows Superseded by. Kinds of link in the command palette "
-            "adds, renames and deletes your own. The assistant can link two "
-            "notes with these kinds."
+            "Link one note to another by typing [[ and picking its title (goals, meetings and files too).\n"
+            "## Make and use links\n- Hover or focus a [[link]] to preview its note.\n"
+            "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
+            "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
+            "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
+            "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a toast offers to update links (not in code).\n"
+            "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
+            "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
+            "- Link N above 70% links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
+            "- Accepting or dismissing one teaches it which reasons to trust, and a dismissed one stays gone.\n"
+            "- The sheet's list picks the kind, and each row says how many wait, as in Links (3).\n"
+            "- Tensions reads likely pairs with your local model only after Start the review, showing both sides with dates.\n"
+            "- Merge in Names keeps the fuller name, moves every mention and keeps the other as an alias.\n"
+            "- Link types reads words like \"for example\" or \"evidence\" in a link's sentence. Accepting sets that type.\n"
+            "## Kinds of link\n- A link's ⋮ has Kind and properties: Supports, Part of or your own, read back as Supported by or Has part.\n"
+            "- Supersedes marks the newer note, and the older shows Superseded by.\n"
+            "- Kinds of link in the command palette adds, renames and deletes your own.\n"
+            "- The assistant can link two notes with these kinds."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -226,22 +207,22 @@ MID_TOPICS: list[dict] = [
             "after an update",
         ),
         "body": (
-            "If Atlas does not answer, the message says why and has Try again and "
-            "Settings, Models beside it: Models says whether a "
-            "model is connected. Start Ollama (or LM Studio, or a llama.cpp "
-            "server), pick a model and press Connect. Everything except Chat, "
-            "drafting and skills works without one, and Notes, Ask answers from "
-            "your notes. Settings, Logs shows the last errors (a finished task's "
-            "Logs, in Background tasks, opens them filtered to it), which is what to "
-            "send if you report a problem. If something looks out of date or "
-            "broken after an update, open Settings, Import & export and press "
-            "Clear app cache: it reloads the app with fresh files and touches "
-            "nothing in your notebook. Just below it, Clear and forget removes "
-            "the recent searches in every search box, the saved previews, the "
-            "Guide's conversation and the suggestions you dismissed, each with "
-            "an Undo for ten seconds. Under the dismissed suggestions, Review them "
-            "one by one lists each with its own Restore, which offers just that one again. Every setting you change, here or from a switch in the dock, is undoable too, from "
-            "the toast, Ctrl+Z and Recent changes in the same section (the last twenty)."
+            "If Atlas does not answer, the message says why, with Try again and Settings, Models. Models there says whether a model is connected.\n"
+            "## First steps\n- Start Ollama (or LM Studio, or a llama.cpp server), pick a model and press Connect.\n"
+            "- With no model, Ask and Chat still answer from your notes.\n"
+            "- Drafting, needs a model skills and Agent mode without the Needle extra wait for one.\n"
+            "- Settings, Logs shows last errors; this is what to send when you report a problem.\n"
+            "- A finished task's Logs, in Background tasks, opens them filtered to it.\n"
+            "- After an update, if something looks broken, open Settings, Import & export, Clear app cache.\n"
+            "- It forgets saved copies of pages and scripts, reloads them, and deletes nothing in your notebook.\n"
+            "## Clear and undo\n- Clear and forget removes recent searches in every search box, saved previews, the Atlas guide's conversation.\n"
+            "- And dismissed suggestions, each with Undo for ten seconds.\n"
+            "- What this browser keeps is a list there: searches, previews, drawn diagrams, undo steps, how you left each page, the app's files.\n"
+            "- Previews, diagrams and the app's files come back by themselves; words you have not saved are only counted.\n"
+            "- Dismissed suggestions are merges, links, link types, contradictions, old-note reminders and insights.\n"
+            "- Under the dismissed suggestions, Review them one by one lists each with its own Restore, which offers just that one again.\n"
+            "- Every setting change is undoable: the toast, {keys:undo} and Recent changes (the last twenty).\n"
+            "- Recent changes also lists clears, stays on this device, and leaves out notes (status bar and bin)."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -259,13 +240,18 @@ MID_TOPICS: list[dict] = [
             "freezes",
         ),
         "body": (
-            "If the app feels slow, turn on Performance mode in Settings, "
-            "Appearance: it switches off the glass, the background art and most "
-            "animation. If the AI is slow, the model is the cause, not the app: it runs on "
-            "this computer, so a smaller model answers faster (Settings, Models, Test my models times yours). "
-            "The built-in search engine uses about 300 MB of memory "
-            "while the app is open; choosing Ollama's nomic-embed-text for "
-            "embeddings in Settings, Search and index keeps Tessellate itself near 100 MB."
+            "If the app feels slow, turn on Performance mode in Settings, Appearance: it switches off the glass, the background art and most animation. It switches off the glass, the background art and most animation.\n"
+            "## The app itself\n- Settings, Appearance also has the glass and Animated background switches on their own.\n"
+            "## A slow AI\n- If the AI is slow, the model is the cause, not the app, as it runs on this computer.\n"
+            "- A smaller model answers faster. Settings, Models, Test my models times yours.\n"
+            "- The built-in search engine uses about 300 MB of memory while the app is open.\n"
+            "- Ollama's nomic-embed-text in Settings, Search and index keeps Tessellate itself near 100 MB.\n"
+            "## On battery\n- Low power (Settings, Background tasks) ticks what may run on battery and when plugged in.\n"
+            "- An unticked item rests until the power source changes.\n"
+            "- Animations are the companion and Atlas loops, and background jobs are the tidying passes.\n"
+            "- Model warm-up loads the search and filing models early.\n"
+            "- Unticking Animations makes the companion rest, whatever Motion at rest says.\n"
+            "- A computer that cannot say whether it is on battery counts as plugged in."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
@@ -284,14 +270,11 @@ MID_TOPICS: list[dict] = [
             "search help",
         ),
         "body": (
-            "The guided tour walks through the whole app a section at a time, "
-            "pointing at the real controls. Start it from Settings, Help and "
-            "guide: Start the tour for all of it, or a part's row, its name over "
-            "what it covers, to start there and carry on to the "
-            "next; Back and Next move through it, and Finish ends it whenever you "
-            "like. The search box under Welcome and tours in Settings, Help keeps "
-            "only the topics that hold every word you type, with the words marked; Esc "
-            "clears it."
+            "The guided tour walks through the whole app a section at a time, pointing at the real controls.\n"
+            "- Start it from Settings, Help and guide, with Start the tour for all of it.\n"
+            "- Or press a part's row to start there and carry on to the next.\n"
+            "- Back, Next and Finish move through it; left part way, it starts there again.\n"
+            "- Search under Welcome and tours narrows the help topics to your words. Esc clears it."
         ),
         "badge": {"label": "Help", "section": "help"},
     },
@@ -314,29 +297,22 @@ MID_TOPICS: list[dict] = [
             "response style",
         ),
         "body": (
-            "A persona changes how Atlas talks, not what it knows: answers stay "
-            "grounded in your notes whichever one is active. Pick one from the "
-            "persona and length pill in the chat's composer bar; "
-            "edit the built-ins or write your own in Settings, "
-            "Personas (New persona in the pane's bar), where {ai_name} in "
-            "your text becomes Atlas's name. The dashboard greeting follows the "
-            "persona's words and name: with no model running, any persona greets "
-            "you in its own voice, a role and a mood read from them (a grumpy sea "
-            "captain, a warm grandmother, a sarcastic robot, Gandalf; typos, "
-            "slang and words that mean the same count too), a tone "
-            "(gentle, strict) when no role is named, and a voice of its own, the "
-            "same every time, for a name with nothing to read. Its lines are "
-            "put together from the voice's own words, so two personas rarely "
-            "say the same thing. Regenerate "
-            "greeting in Settings, Personas picks another line. "
-            "An answer from no model opens and closes in that voice too, "
-            "around the same facts and sources, with a new line each turn; "
-            "Ask again picks other lines. In a narrow window the pill shows only the persona's mark. "
-            "A persona never touches your text: spelling fixes, rewrites, "
-            "document edits, titles and tags stay plain unless you name one "
-            "(rewrite this as the pirate). "
-            "Each persona also has thinking words, one per line, shown while an "
-            "answer runs; change them in the persona's editor."
+            "A persona changes how Atlas talks, not what it knows: answers stay grounded in your notes whichever one is active.\n"
+            "## Choose or write one\n- Pick one from the persona and length pill in the chat's composer bar.\n"
+            "- Edit built-ins or write your own in Settings, Personas (New persona).\n"
+            "- {ai_name} in your text becomes Atlas's name.\n"
+            "- In a narrow window the pill shows only the persona's mark.\n"
+            "- Each persona also has thinking words, one per line, shown while an answer runs.\n"
+            "- Change them in the persona's editor.\n"
+            "## With no model\n- With no model running, any persona greets you on the Dashboard in its own voice.\n"
+            "- A role and mood are read from its words (a grumpy sea captain, a warm grandmother, Gandalf).\n"
+            "- Failing a role, a tone (gentle, strict) is read, or its name gets a lasting voice of its own.\n"
+            "- Its lines are put together from the voice's own words, so two personas rarely say the same thing.\n"
+            "- The ... beside the dashboard greeting writes it again or changes its voice.\n"
+            "- An answer from no model opens and closes in that voice too, around the same facts.\n"
+            "- Each turn has a new line, and Ask again picks others.\n"
+            "## What stays plain\n- A persona never touches your text: spelling fixes, rewrites, edits, titles and tags stay plain.\n"
+            "- Name one to use it (rewrite this as the pirate)."
         ),
         "badge": {"label": "Personas", "section": "personas"},
     },
@@ -355,14 +331,13 @@ MID_TOPICS: list[dict] = [
             "japanese",
         ),
         "body": (
-            "The Writing room translates: put the text in the box and press "
-            "Translate, or pick a language under Translate into in the menu "
-            "beside Draft. The local model keeps every fact, name, number and "
-            "the markdown, and leaves code and links alone. It needs a model "
-            "connected. With no model, Translate this in the command palette "
-            "turns a selected passage from English into Spanish, French, German, "
-            "Italian or Portuguese, or back, on this computer once Translate "
-            "offline (and the language's package) is installed in Settings, Packages."
+            "The Writing room translates what you put in the box.\n"
+            "## In the Writing room\n- Press Translate, or pick a language under Translate into, beside Draft.\n"
+            "- The local model keeps facts, names, numbers and markdown, and leaves code and links alone.\n"
+            "- It needs a model connected.\n"
+            "## Without a model\n- With no model, Translate this in the command palette translates a selected passage on this computer.\n"
+            "- It goes between English and Spanish, French, German, Italian or Portuguese.\n"
+            "- It needs Translate offline, and that language's package, from Settings, Packages."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -380,21 +355,20 @@ MID_TOPICS: list[dict] = [
             "starter",
         ),
         "body": (
-            "Capture has templates: pick one from No template above the box and "
-            "the note starts with its outline. Save your own from Settings, "
-            "Templates (New template in the pane's bar), where Draft with Atlas writes a template from its name "
-            "and one line (press it again for another version; nothing is saved "
-            "until you add it). The picker's Manage templates opens that page. Chat "
-            "makes and changes them too, model or none: “make a template called Lab report with sections Aim, "
-            "Method and Results”, “add a section called Discussion to the Lab report template”, “show the Lab "
-            "report template”, “delete the Lab report template”, each after you confirm, with Undo. A "
-            "new document offers its own gallery of templates too: writing ones (a "
-            "letter, report, essay, CV and one-page proposal), planning ones, "
-            "and code ones that open in the code view (a Python script, a command "
-            "line tool, a FastAPI endpoint, JavaScript with tests, an HTML page, a "
-            "SQL schema, a README, a notebook of cells and a p5.js sketch). The Today "
-            "button in Library, Documents opens today's document, or starts it from the Daily template. In a "
-            'document, the "/" menu\'s Templates group inserts the writing and planning ones.'
+            "Capture has templates. Template above the box lists them, previewing the note.\n"
+            "## Use and make them\n- Use this template starts the note with its outline, never replacing typed text without asking.\n"
+            "- Save your own in Settings, Templates (New template).\n"
+            "- There Draft with Atlas writes one from its name and one line. Press again for another, nothing saves until added.\n"
+            "- The picker's Manage templates opens that page.\n"
+            "## Ask in Chat\n- Chat makes and changes them, model or none, after you confirm, with Undo.\n"
+            "- Say “make a template called Lab report with sections Aim, Method and Results”.\n"
+            "- Or “add a section called Discussion to the Lab report template”.\n"
+            "- Or “show the Lab report template” or “delete the Lab report template”.\n"
+            "## Document templates\n- A new document offers a gallery: letter, report, essay, CV, proposal and planning templates.\n"
+            "- Code ones (Python, FastAPI, JavaScript tests, HTML, SQL, README, notebook, p5.js) open in the code view.\n"
+            "- New code file starts on Blank file. Pick a language to make untitled.py, .js and so on.\n"
+            "- The Today button in Library, Documents opens today's document, or starts it from the Daily template.\n"
+            "- In a document, the \"/\" menu's Templates group inserts the writing and planning ones."
         ),
         "badge": {"label": "Templates", "section": "templates"},
     },
@@ -406,6 +380,8 @@ MID_TOPICS: list[dict] = [
             "hashtag",
             "add a tag",
             "tag a note",
+            "tag many notes",
+            "tag several notes",
             "category",
             "categories",
             "categorise",
@@ -420,21 +396,22 @@ MID_TOPICS: list[dict] = [
             "organise",
         ),
         "body": (
-            "Atlas files each note into a category and suggests tags. Type "
-            "#word anywhere in a note to tag it as you write, and the tags "
-            "field completes from the tags you use (the arrows, then Enter or "
-            "Tab, take one). Change "
-            "either from the note's own row (press the category or Add tags), or "
-            "choose a category yourself in Capture's Filing menu; while you type, "
-            "Capture offers File under a category (with the reason on hover) "
-            "beside the suggested tags, and pressing it sets the Filing menu. Move a note to "
-            "another category from its ... menu (Move to category) or its category chip, "
-            "and to another space from the selection bar's ... menu (Move to space). The categories "
-            "are the sidebar of Your notes, with Most used and Saved searches as smaller "
-            "groups under its title: the arrow beside Categories, Most used "
-            "or Saved searches folds that section (it stays folded), and "
-            "Show empty reveals categories with no notes. Settings, Skills has Reorganise my "
-            "categories and Clean up my tags for a bigger tidy."
+            "Atlas files each note into a category and suggests tags; #word adds your own.\n"
+            "## Tag a note\n- Type #word in a note to tag it, anywhere in the words. The tags field completes from your tags (arrows, then Enter or Tab).\n"
+            "- Change tags from the note's own row (press Add tags), or press the category there.\n"
+            "- Press a tag chip to show the notes with that tag. Right-click it (or the menu key) to rename or remove it.\n"
+            "## Tag many notes\n- To add a tag to many notes at once, press Select in Notes, tick them, then press Tags.\n"
+            "## Change a category\n- In Capture, choose one in the Filing menu, or press the File under suggestion (hover for the reason) to set it.\n"
+            "- Move a note to another category from its ... menu (Move to category) or its category chip.\n"
+            "- Move it to another space from the same menu (Move to space).\n"
+            "- Documents, pictures, files and recordings are filed the same way, from Tags, category and space in their ⋯ menu.\n"
+            "- A card's category chip shows why it is there and offers to move it. Or drag the card to a sidebar category.\n"
+            "## The sidebar\n- Categories are the sidebar of Your notes, with Most used and Saved searches as smaller groups.\n"
+            "- The arrow beside each folds that section, and it stays folded. Show empty reveals categories with no notes.\n"
+            "- Uni/Biology sits under Uni, whose arrow folds it, and pressing Uni shows both. The Tags row opens to your most used tags.\n"
+            "- The calendar chip lists the dates a note mentions, which is not a reminder.\n"
+            "## Bigger tidy-ups\n- Settings, Skills has Reorganise my categories and Clean up my tags for a bigger tidy.\n"
+            "- Tidy, in the Notes bar, reviews weak links, stray tags, uncategorised and duplicate notes and old reminders."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -445,28 +422,28 @@ MID_TOPICS: list[dict] = [
             "updates",
             "upgrade",
             "new version",
-            "latest version",
+            "latest version", "newer version",
             "release",
-            "changelog",
             "auto update",
             "version",
             "port",
             "address",
         ),
         "body": (
-            "Settings, About says which version you have and has the Check for updates button, with the build and when it started, the address and port "
-            "the app runs at, and whether the data folder is writable, as a grid of facts; Copy details puts them on the clipboard for a bug report. When a check finds one, a bar appears at the top with an "
-            "Update button and a close; the Windows app installs it when you "
-            "press Update, and nothing installs before that. Closing the bar "
-            "hides it for that version, and Show the update bar turns it off. "
-            "Choose Stable (releases only) or Main. The first start asks once "
-            "whether to check for updates, and nothing is checked until you "
-            "answer. A copy started with start.sh or start.bat pulls the "
-            "latest code when it starts only if you turn on Pull the latest "
-            "code in Settings, About. The Check for updates "
-            "button checks once, whatever the switch says. Also tell me about "
-            "beta versions (off by default) makes a check offer a beta or "
-            "release candidate when it is the highest version."
+            "Settings, About says which version you have and has the Check for updates button.\n"
+            "## What About shows\n- The grid has build, start time, address and port, and where the data folder is.\n"
+            "- Copy details puts them on the clipboard for a bug report.\n"
+            "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
+            "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"
+            "- The first start asks once whether to check for updates, and nothing is checked until you answer.\n"
+            "- The Check for updates button checks once, whatever the switch says.\n"
+            "## Which versions\n- Follow the newest changes instead of finished releases is off by default.\n"
+            "- Finished releases are numbered, built and tested, a few a month, each saying what changed.\n"
+            "- The newest changes are the code day by day: new things sooner, and their mistakes too.\n"
+            "- Also tell me about beta versions (off by default) offers a beta when it is the highest.\n"
+            "- A final release always outranks its own betas.\n"
+            "- A start.sh or start.bat copy pulls new code at launch only with Pull the latest code on.\n"
+            "- The packaged app always installs releases, whatever the newest changes switch says."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -483,10 +460,9 @@ MID_TOPICS: list[dict] = [
             "called before",
         ),
         "body": (
-            "Tessellate, formerly MemoryMap AI, is the same app under a new "
-            "name. Only the name changed: your notes, settings, password and "
-            "the folder they are kept in stay where they were, and an update "
-            "keeps all of it. Settings, About shows the name and the version."
+            "Tessellate, formerly MemoryMap AI, is the same app under a new name.\n"
+            "- Only the name changed. Your notes, settings, password and their folder stayed, and an update keeps all of it.\n"
+            "- Settings, About shows the name and the version."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -494,21 +470,18 @@ MID_TOPICS: list[dict] = [
         "id": "notifications",
         "keywords": ("notification", "bell", "alert", "unread", "pop up", "popup", "dismiss"),
         "body": (
-            "The bell in the top bar collects what happened while you were "
-            "busy: reminders coming due, background jobs you started that finished, and "
-            "Atlas's suggestions. The number on it is what you have not seen; "
-            "the app's own jobs (a backup, housekeeping, reading a picture) stay in "
-            "Settings, Background tasks unless one fails. "
-            "A pop-up with a button (Undo, Open it, Show it) is kept here with "
-            "the same button: an opener still works after a restart, an Undo "
-            "only while it can still be undone, then its line says Undo expired. "
-            "Each row has two controls at its right edge: the circle "
-            "marks it read or unread, the cross removes just that one; the bin at the bottom "
-            "clears them all. "
-            "A reminder's row also has Done, which completes it here (a repeating "
-            "one moves to its next time). "
-            "Reminders also pop up on their own while a tab or the "
-            "desktop app is open."
+            "The bell in the top bar collects reminders coming due, finished background jobs and Atlas's suggestions.\n"
+            "## In the list\n- The number on it is what you have not seen.\n"
+            "- The app's own jobs stay in Settings, Background tasks unless one fails.\n"
+            "- A pop-up with a button (Undo, Open it, Show it) is kept here with the same button.\n"
+            "- An opener still works after a restart. An Undo only while it can still work, then says Undo expired.\n"
+            "- The circle marks a row read or unread, the cross removes it and the bin at the bottom clears all.\n"
+            "- A reminder's row also has Done, which completes it here (a repeating one moves to its next time).\n"
+            "## Quieten it\n- Reminders also pop up on their own while a tab or the desktop app is open.\n"
+            "- To quiet them, turn on Mute notifications except reminders in Settings, General.\n"
+            "- It is under Notifications and briefing, and a due reminder still gets through.\n"
+            "- Quiet hours, beside it, hold reminders until a time you pick. Alarms still ring.\n"
+            "- It quiets toasts and the panel for background jobs, agent runs and general activity."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -537,35 +510,25 @@ MID_TOPICS: list[dict] = [
         #: `DOC_COMMANDS` (documents.js) and `docCodeEditing`'s keymap
         #: (documents-code.js); the chords are checked against the first.
         "body": (
-            "A document can be code: give it the extension (fix.py, index.html). "
-            "You get syntax colours (PHP loads on first open), error underlines listed in the Problems "
-            "panel, hover notes, colour swatches, indent guides and self-closing "
-            "brackets. Completions and snippets open as you type "
-            "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
-            "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
-            "wrap and balance inward or outward. Keys: Shift+Alt+F formats, "
-            "Ctrl+/ toggles a line comment, Shift+Alt+A a block comment, Alt+Z "
-            "wraps long lines, Ctrl+G goes to a line, "
-            "F8 and Shift+F8 step through problems, "
-            "Alt+Enter offers quick fixes, F12 goes to a definition, Shift+F12 "
-            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, Ctrl+Alt+O goes "
-            "to a symbol. Alt+Up and Alt+Down move a line, Shift+Alt+Up and Shift+Alt+Down copy it, "
-            "Ctrl+Shift+K deletes it, Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes. Ctrl+Shift+Enter runs the file in a sandbox, its "
-            "output in a panel under the editor; F5 debugs it (the Debugging "
-            "code topic: F9 a breakpoint, F10 steps over, F11 while debugging "
-            "steps in (Focus mode otherwise), Shift+F11 steps out, Shift+F5 "
-            "stops); Stop ends it. "
-            "Blocks fold from the "
-            "gutter (Ctrl+Shift+[ and Ctrl+Shift+] fold and unfold, Ctrl+Alt+. toggles one, Ctrl+Alt+[ "
-            "and Ctrl+Alt+] all of them). "
-            "Its tabs: Output, Problems, Tests, Console (Python or JavaScript, "
-            "in what the run left) and Debug. Ctrl+J shows it, Ctrl+Shift+M "
-            "Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug; "
-            "Ctrl+Shift+P or F1 runs a command by name (words that match none offer Search notes for), Ctrl+\\ splits the "
-            "editor, Ctrl+K Ctrl+S lists the keys here, and Outline follows the "
-            "caret. Minimap "
-            "maps the whole file; Compare with a saved version or another document "
-            "(palette) shows changes inline."
+            "A document can be code: give it the extension (fix.py, index.html).\n"
+            "## What you get\n- You get syntax colours (PHP loads on first open), errors in the Problems panel, hover notes, swatches, guides and closing brackets.\n"
+            "- Completions and snippets open as you type (the Code completions topic).\n"
+            "- HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type an exclamation mark or ul>li*3, then Enter or Tab.\n"
+            "- The command palette (Ctrl+K) has Emmet wrap and balance inward or outward.\n"
+            "## Editing keys\n- Shift+Alt+F formats or trims, Ctrl+/ comments a line, Shift+Alt+A a block, Alt+Z wraps lines.\n"
+            "- Ctrl+G goes to a line, F8 and Shift+F8 step through problems, Alt+Enter offers quick fixes.\n"
+            "- F12 goes to a definition, Shift+F12 lists uses, F2 renames them (that name only, not another spelled alike). Ctrl+Shift+F finds in every document.\n"
+            "- Ctrl+Alt+O or Ctrl+Shift+O goes to a symbol.\n"
+            "- Alt+Up and Alt+Down move a line, Shift+Alt+Up and Shift+Alt+Down copy it, Ctrl+Shift+K deletes it.\n"
+            "- Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes.\n"
+            "- Ctrl+Shift+[ and ] fold and unfold, Ctrl+Alt+. toggles one, Ctrl+Alt+[ and Ctrl+Alt+] do all.\n"
+            "## Run, panel and compare\n- Ctrl+Shift+Enter runs the file in a sandbox.\n"
+            "- The arrow beside Run holds the other ways: selected lines (or the caret's statement), tests, Debug, input lines, the time limit.\n"
+            "- Panel tabs: Output, Problems, Tests, Console (Python or JavaScript) and Debug (F5; see Debugging code).\n"
+            "- The status line counts the problems; press the count for the list.\n"
+            "- Ctrl+J shows it, Ctrl+Shift+M Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
+            "- Ctrl+Shift+P or F1 runs a command by name, else offers Search notes. Ctrl+\\ splits; Ctrl+K Ctrl+S lists keys.\n"
+            "- Minimap maps the file. Compare with a saved version or another document (palette) shows changes inline."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -586,15 +549,13 @@ MID_TOPICS: list[dict] = [
         ),
         #: Written from `documents-tabs.js` (audit 1028 D52).
         "body": (
-            "Documents you open, of any kind (writing, plain text, CSV, diagrams, "
-            "code), stay as tabs above the editor once two are open "
-            "(up to eight, kept in this browser only). Click a tab, or use the "
-            "left and right arrows on one, to switch; the file you leave is saved "
-            "first and reopens where you were. The x on a tab closes it (it shows "
-            "on the open tab and when you point at one), as do Delete on a "
-            "focused tab and a middle-click; closing the open tab shows the "
-            "one to its right (the one to its left when it was last). A new "
-            "empty page gets its tab at once."
+            "Documents you open stay as tabs above the editor once two are open.\n"
+            "## Use tabs\n- Any kind gets a tab: writing, plain text, CSV, diagrams and code. Up to eight, kept in this browser only.\n"
+            "- Click a tab, or use the left and right arrows on one, to switch; the file you leave is saved first and reopens where you were.\n"
+            "- A new empty page gets its tab at once.\n"
+            "## Close a tab\n- The x on a tab closes it, shown on the open tab and when you point at one.\n"
+            "- Delete on a focused tab and a middle-click close it too.\n"
+            "- Closing the open tab shows the one to its right, or to its left when it was last."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -613,10 +574,10 @@ MID_TOPICS: list[dict] = [
         ),
         #: Written from `documents-ide.js` (L-documents-41).
         "body": (
-            "Vim keys, in the document's ... menu, gives the editor Vim's modes and keys in "
-            "code and in documents (not on a touch screen). It is off until you turn it on, and the choice is kept in "
-            "this browser. Esc goes to Normal, i inserts, v selects, dd deletes a line, u undoes, "
-            ":w saves. The bar shows the mode while it is on: NORMAL, INSERT or VISUAL."
+            "Vim keys, in the document's ... menu, gives the editor Vim's modes and keys in code and in documents (not on a touch screen).\n"
+            "- It is off until you turn it on, and the choice is kept in this browser.\n"
+            "- Esc goes to Normal, i inserts, v selects, dd deletes a line, u undoes, :w saves.\n"
+            "- The bar shows the mode while it is on: NORMAL, INSERT or VISUAL."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -639,16 +600,11 @@ MID_TOPICS: list[dict] = [
         #: Split from `code-files` when that entry passed the Guide's reply
         #: cap; written from `docCodeEditing`'s sources (documents-code.js).
         "body": (
-            "Completions open as you type in a code document: Enter or Tab "
-            "takes one, and the grey ghost text is taken with Tab. Snippets "
-            "expand short words such as for, if, try, class, main or sout, and "
-            "Tab walks their stops. In Python, a standard library module the "
-            "file imports offers its names after the dot (math., os.path.), "
-            "each with its signature, and pointing at one shows it. In "
-            "JavaScript, a dot after console, Math, JSON or an object the file "
-            "declares offers its members. In a p5.js "
-            "sketch (a file with setup or draw), p5's own names are offered "
-            "with their arguments."
+            "Completions open as you type in a code document: Enter or Tab takes one, and the grey ghost text is taken with Tab.\n"
+            "## Take a completion\n- Snippets expand short words such as for, if, try, class, main or sout, and Tab walks their stops.\n"
+            "## Languages\n- In Python, a standard library module the file imports offers its names after the dot (math., os.path.), each with its signature, and pointing at one shows it.\n"
+            "- In JavaScript, a dot after console, Math, JSON or an object the file declares offers its members.\n"
+            "- In a p5.js sketch (a file with setup or draw), p5's own names are offered with their arguments."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -676,29 +632,19 @@ MID_TOPICS: list[dict] = [
             "map from a note",
         ),
         "body": (
-            "Mind maps live in the Library, under Boards & maps; New's arrow, then Mind "
-            "map, opens Untitled map N with its central topic ready to type over "
-            "(what you type names the map too). A note's ⋮ menu, under Atlas, Make a mind map, "
-            "builds one from that note: its title in the centre, its headings and "
-            "lists as branches. In Chat, an answer's Mind map this and the chat menu's "
-            "Make a mind map of this chat do the same for the answer or the whole "
-            "conversation. Tab adds a child, Enter a sibling (the board's copy and join, Alt+Shift and an arrow, only says so here), and dragging a topic "
-            "onto another moves its whole branch (onto Drop here to delete, at "
-            "the foot, deletes the topic and its branch); let go between two of "
-            "its siblings, at the line that shows, and it takes that place. Right-click a topic for the "
-            "ring of actions, where Cross-link joins any two topics. View, How this "
-            "map looks sets its branch colours (eight palettes, classic first), its "
-            "font, its spacing (Compact, Normal or Roomy) and the look every topic follows "
-            "unless it was given its own; a "
-            "topic's pickers can still pull it back to the app's own default. "
-            "A topic's Add, From the library… points a new topic at a note, "
-            "document, file or bookmark: a tab for each with its count (the "
-            "arrows move between them; it opens on the one you used last), "
-            "type to narrow the list, Down and Enter to choose. A map template "
-            "(Library, Templates) dropped on a map with no central topic gets "
-            "one: a template with several top-level topics goes under a new "
-            "central topic named after it, and one with a single top-level "
-            "topic makes that topic the centre."
+            "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
+            "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
+            "- A note's ⋮ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
+            "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
+            "## Build it\n- Tab adds a child and Enter a sibling. The board's copy and join, Alt+Shift and an arrow, only says so here.\n"
+            "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
+            "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
+            "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"
+            "## Look, attach and templates\n- Format, in the top bar, sets branch colours (eight palettes, classic first), font and spacing (Compact, Normal or Roomy).\n"
+            "- It also sets the look every topic follows unless given its own. A topic's pickers can pull it back to default.\n"
+            "- A topic's Add, From the library… points a new topic at a note, document, file or bookmark.\n"
+            "- Each has a tab with its count, typing narrows the list, and Down and Enter choose.\n"
+            "- A map template dropped on a map with no central topic gets one, named after the template or its only topic."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

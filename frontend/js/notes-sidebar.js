@@ -68,16 +68,12 @@ function drawSidebar() {
     if (!category) setLabel(name, `ph:stack ${label}`);
     else {
       name.textContent = label;
-      const dot = document.createElement("i");
-      dot.className = "ph category-row-dot ph-lead";
-      dot.setAttribute("aria-hidden", "true");
-      paintCategoryDot(dot, category);
-      name.prepend(dot);
+      name.prepend(categoryMark(category, "ph category-row-dot ph-lead"));
     }
     name.title = label;
     const badge = document.createElement("span");
     badge.className = "count";
-    badge.textContent = count;
+    badge.textContent = drawSidebar.counted(count);
     li.append(name, badge);
     li.addEventListener("click", () => sidebarPickCategory(category));
 
@@ -127,10 +123,10 @@ function drawSidebar() {
     filterRow(label, allEntries.filter((e) => keep(e) && noteListed(e)).length, noteSearch === query && !draftsOnly && !favouritesOnly, title, () => filterNotesBy(query));
   queryRow("ph:users-three Meetings", (e) => e.tags.includes("meeting"), "tag:meeting", "").classList.add("category-meetings-row");
   queryRow("ph:lock Private", (e) => e.is_private, "is:private", "");
-  //: Tags, beside Drafts and Favourites (INBOX 432): a sheet of every tag
-  //: (categories-panel.js `openTagsSheet`), not a second long list here.
+  //: Tags, beside Drafts and Favourites (INBOX 432): a place like them, so a press opens it to the tags most used
+  //: (sidebar-more.js, L-general-4620); its last row is the manager, the sheet of every tag.
   const sheetRow = (...args) => drawSidebar.sheetRow(ul, ...args);
-  sheetRow("ph:hash Tags", "Every tag: see its notes, rename, merge or remove it", () => openTagsSheet());
+  sheetRow("ph:hash Tags", "Your most used tags, and every tag to rename, merge or remove", () => foldSide("tags")).dataset.row = "tags";
   //: Groups of notes gathered by hand (L-world-class-172), a sheet too.
   sheetRow("ph:folders Groups", "Notes you gathered by hand, apart from categories and tags", () => openNoteGroupsSheet());
 
@@ -142,7 +138,39 @@ function drawSidebar() {
   }
   sidebarRovingRows(ul);
   foldSide();
+  for (const anchor of [$("capture-defaults"), document.querySelector('#tab-notes #capture-card [data-cc="status"]')]) if (anchor) drawSidebar.viewChip(anchor);
 }
+
+//: **A new note belongs where you are looking** (L-general-4653): the open category, `tag:` search or Favourites is
+//: preset on both composers as a chip after `anchor`; pressing it takes it off until the view changes.
+drawSidebar.viewChip = (anchor) => {
+  const tag = /^tag:"?([^"]+?)"?$/.exec(noteSearch.trim())?.[1];
+  const view = activeCategory && activeCategory !== "Uncategorised" ? { category: activeCategory }
+    : favouritesOnly ? { pinned: true } : tag ? { tag } : null;
+  const key = view ? JSON.stringify(view) : "";
+  if (drawSidebar.viewOff !== key) drawSidebar.viewOff = null;
+  let item = anchor.previousElementSibling;
+  if (!item?.classList.contains("note-view-chip")) item = null;
+  if (!key || drawSidebar.viewOff === key) return item?.remove();
+  if (item?.dataset.view === key) return;
+  item?.remove();
+  const name = view.category ? `In ${view.category}` : view.tag ? `Tagged ${view.tag}` : "In Favourites";
+  item = chip(`ph:x ${name}`, "tag note-view-chip", () => {
+    drawSidebar.viewOff = key;
+    item.remove();
+  });
+  item.dataset.view = key;
+  item.title = "From the open view. Press to remove.";
+  item.setAttribute("aria-label", `${name}. Remove`);
+  anchor.before(item);
+};
+
+//: What the chip says a save should carry. Off the Notes tab (the dashboard's bar) there is none.
+drawSidebar.viewTaken = (anchor) => {
+  const item = anchor.previousElementSibling;
+  if ($("tab-notes").classList.contains("hidden") || !item?.classList.contains("note-view-chip")) return {};
+  return JSON.parse(item.dataset.view);
+};
 
 //: **One shape for the rows that are not categories** (Drafts, Favourites,
 //: Meetings): a glyph and a name, a count, the current one marked, a press
@@ -158,13 +186,15 @@ drawSidebar.filterRow = (ul, label, count, current, title, run) => {
   setLabel(name, label);
   const badge = document.createElement("span");
   badge.className = "count";
-  badge.textContent = count;
+  badge.textContent = drawSidebar.counted(count);
   li.append(name, badge);
   if (title) li.title = title;
   li.addEventListener("click", run);
   ul.appendChild(li);
   return li;
 };
+//: Notes that could not be read are not none (L-general-4810): no number, while the list beside it offers Try again.
+drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count);
 drawSidebar.toggleFilter = (drafts) => () => {
   clearSidebarQuery(false);
   if (drafts) draftsOnly = !draftsOnly;
@@ -188,7 +218,10 @@ drawSidebar.sheetRow = (ul, label, title, open) => {
   row.addEventListener("click", open);
   wireSidebarRowKeys(row);
   ul.appendChild(row);
+  return row;
 };
+drawSidebar.pick = sidebarPickCategory;
+drawSidebar.queries = SIDEBAR_QUERIES;
 
 //: **One tab stop for the whole category list** (UX1: 62 stops for 31
 //: categories, every name and then its ⋯, before the first note). The row that

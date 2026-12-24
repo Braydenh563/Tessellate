@@ -60,7 +60,8 @@ const timers = [];
 const removed = [];
 globalThis.settingsOpen = () => open;
 globalThis.toastAction = (message, label, run, opts) => toasts.push({{ message, label, opts }});
-globalThis.toastHost = () => ({{ querySelectorAll: () => [{{ getAnimations: () => [{{ currentTime: 100 }}], remove: () => removed.push(1) }}] }});
+//: L-general-649: a toast is "its own" by its stamp (`toastAt`, raised under 700 ms ago), no longer by a running animation.
+globalThis.toastHost = () => ({{ querySelectorAll: () => [{{ toastAt: Date.now() - 100, remove: () => removed.push(1) }}] }});
 globalThis.settingsHistoryUndo = () => {{}};
 globalThis.settingsHistoryApply = () => {{}};
 globalThis.undoStack = [];
@@ -248,7 +249,8 @@ def test_undoing_the_avatar_look_updates_the_copy_every_autosave_sends() -> None
     """The look is held in memory (`nameMarkOwn`) and `savePrefs` re-sends it, so an
     Undo that only PUT the old value was put back by the next unrelated save
     (L-world-class-32: profile-look-look and profile-look-mood stayed NOT UNDONE)."""
-    apply_fn = _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
+    apply_fn = _slice(DATA, "const settingItemKey", "//: A list setting says")
+    apply_fn += _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
     out = _node(
         """
 const calls = [];
@@ -285,9 +287,9 @@ def test_a_look_change_reaches_the_history_and_its_undo_leaves_the_next_change_a
     `noHistory`, instead of holding `settingsHistoryBusy` for 2.5 s: that window
     swallowed whatever the person changed next."""
     tools = (JS / "ai-tools.js").read_text(encoding="utf-8")
-    mirror = _slice(tools, "function saveUiState() {", "// Mirror every write to a watched key")
+    mirror = _slice(tools, "function saveUiState(key) {", "// Mirror every write to a watched key")
     assert 'apiJson("/preferences"' in mirror and "noHistory" not in mirror
-    apply_fn = _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
+    apply_fn = _slice(DATA, "const settingItemKey", "//: A list setting says") + _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
     assert "settingsHistoryBusy = false), " not in apply_fn, "no time window: the Undo's own write is marked"
     out = _node(
         """
@@ -334,3 +336,17 @@ console.log(JSON.stringify({ toasts: toasts.length, dropped: dropped.length }));
     got = json.loads(out)
     assert got["toasts"] == 0, "no offer to undo a change that nets to nothing"
     assert got["dropped"] == 1, "the first tick's entry leaves the list"
+
+
+def test_what_the_word_suggestions_learn_while_typing_is_not_a_settings_change() -> None:
+    """L-documents-2122: `word_tune` is PUT from the editor while typing; it raised a "Word tune" toast,
+    a history row and an undo step for a change nobody made. The reset button raises its own Undo."""
+    out = _run(
+        """
+await answer("GET", { word_tune: {}, recycle_bin_days: 30 });
+await answer("PUT", { word_tune: { words: -3.3 }, recycle_bin_days: 30 });
+await tick();
+console.log(JSON.stringify({ n: added.length, undo: undoStack.length, toasts: toasts.length }));
+"""
+    )
+    assert json.loads(out) == {"n": 0, "undo": 0, "toasts": 0}

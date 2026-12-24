@@ -19,10 +19,11 @@ def test_export_job_result_does_not_repeat_the_label():
     assert 'run.result = f"exported' not in _read("src/tessellate/api/routes_import.py")
 
 
-def test_settings_count_counts_the_sections_of_the_settings_found():
+def test_settings_count_counts_the_settings_found_not_the_pages_that_name_them():
+    """Reworded with w-dsgn-settings-1222: the line gives the matches themselves ("First 8 of 36 matches"), no sections."""
     src = _read("frontend/js/settings-pane-tools.js")
     assert 'nounCount(matches, "section")}`' not in src
-    assert "renderSettingResults.found.map((row) => row.section)" in src
+    assert "renderSettingResults.words(settingsFound)" in src
 
 
 def test_onboarding_does_not_claim_fully_offline():
@@ -93,9 +94,10 @@ def test_the_pager_says_when_the_server_cut_the_list_431():
     assert ", newest only" in _read("frontend/js/library-render.js")
 
 
-def test_the_graph_legend_fades_where_it_scrolls_444():
-    css = _read("frontend/css/graph-lazy.css")
-    assert "animation-timeline: scroll(self)" in css and "@keyframes legend-fade" in css
+def test_the_graph_legend_says_what_it_folds_444():
+    """It faded where its second row scrolled; one row since 2026-12-22, and a button counts what is folded."""
+    js = _read("frontend/js/graph-canvas-key.js")
+    assert "${folded} more" in js and 'id="graph-legend-more"' in _read("frontend/surfaces/graph.html")
 
 
 def test_a_burst_of_keys_is_one_suggestion_rebuild_419():

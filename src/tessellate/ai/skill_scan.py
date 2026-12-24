@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from tessellate.core import first_line
 from tessellate.ai import tools
 from tessellate.ai.agent_events import _tool_event
 from tessellate.ai.tools._common import _readable
@@ -51,11 +52,13 @@ def _clip(line: str, width: int) -> str:
 
 
 def _first_line(text: str) -> str:
-    return _clip(next((part.strip() for part in text.splitlines() if part.strip()), ""), LINE_CHARS)
+    return _clip(first_line.of(text), LINE_CHARS)
 
 
 def _call(session, run, name: str, args: dict) -> tuple[dict, dict]:
     result = tools.execute_tool(session, name, args)
+    #: An imported note read here speaks in the next step's prompt, as one a model's call read does.
+    run.seen.outside |= bool(result.pop("from_outside", False))
     event = _tool_event(name, args, result)
     run.kit.absorb(run.known, event)
     return result, event

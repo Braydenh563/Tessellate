@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import documents_text
+from tests._app_js import documents_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 BODY = "Packed the tent and the stove for the coast trip on Friday. We leave at dawn and drive north."
@@ -50,6 +50,8 @@ def test_an_empty_document_has_nothing_to_name_it_from(client):
 
 
 def test_the_documents_menu_offers_it_and_renames_with_undo():
-    js = documents_text()
+    # The row is in the one list of a document's actions (documents-actions.js), which every menu draws from.
+    js = frontend_text("documents-actions.js")
     item = js[js.index('"ph:sparkle Suggest a name"'):].split("appLinkMenuItem", 1)[0]
+    assert "libraryNewDocument.actions(" in documents_text()
     assert "/suggest-title" in item and "renameDocumentWithUndo(doc" in item

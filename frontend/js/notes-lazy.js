@@ -47,18 +47,23 @@ fullEntry.send = async () => {
   }));
 };
 
+//: "Save filter" in the search bar's menu (`saved_searches`, settings-wiring.js draws them).
+async function saveCurrentSearch() {
+  const query = $("note-search").value.trim();
+  if (!query) return;
+  const name = await promptDialog("Name this filter", query.slice(0, 40), { confirmLabel: "Save filter" });
+  if (!name) return;
+  // Re-saving an existing name updates it rather than adding a duplicate you
+  // then have to hunt down and remove.
+  const next = savedSearches().filter((s) => s.name !== name);
+  next.push({ name, query });
+  await persistSavedSearches(next);
+  toast(voiceLine("done", `Saved “${name}”`));
+}
+
+
 function toggleRowExpanded(id) {
-  const open = !expandedRows.has(id);
-  if (open) {
-    expandedRows.add(id);
-    notesRailId = id;
-  } else {
-    expandedRows.delete(id);
-    //: Closing the note the rail is about closes the rail's subject with it:
-    //: a column describing a note nobody has open is the chrome-with-nothing
-    //: the local map already learned not to be.
-    if (notesRailId === id) notesRailId = null;
-  }
+  const open = toggleRowExpanded.flip(id);
   const li = noteRowFor(id);
   if (!li) return renderEntries();
   //: **In place, and animated** (INBOX 676, the owner: "the dropdown and
@@ -66,36 +71,86 @@ function toggleRowExpanded(id) {
   //: was a full list redraw: a new row in one frame (49.6 to 237.8px) and a
   //: new chevron, so its glyph could not turn. The row is the same DOM open
   //: or closed (CSS hides what a closed row does not show), so the class
-  //: alone is the change. The height runs from where the row *is*, read
-  //: before the previous animation is cancelled, so a second press mid-way
-  //: turns back from there instead of snapping; what the change reveals
-  //: fades in over the same time. `--ui-slow` is the Interface animations
-  //: switch's token: 0s with it off, and then nothing animates.
-  const from = li.getBoundingClientRect().height;
+  //: alone is the change. **It moves on the compositor** (the motion pass,
+  //: 2026-12-21; it animated `height`, about 21 layouts a press): the row
+  //: takes its new size at once, an opening row is revealed by a `clip-path`
+  //: that runs from its old bottom edge down, and the rows below slide from
+  //: where they were by `translate`. It starts from where the row *looks* to
+  //: end, read before the previous animation is cancelled, so a second press
+  //: mid-way turns back from there instead of snapping; what the change
+  //: reveals fades in over the same time. `uiTiming("slow")` is 0 with
+  //: Interface animations off, and then nothing animates.
+  const running = li.getAnimations().find((a) => a.id === "row");
+  const p = running && li.rowSpan ? running.effect.getComputedTiming().progress : null;
+  const from = p != null ? li.rowSpan.from + (li.rowSpan.to - li.rowSpan.from) * p : li.getBoundingClientRect().height;
   const parts = [...li.querySelectorAll(":scope > :not(.row-expand, .entry-title)")];
   const seen = parts.map((el) => (el.getAnimations().length ? +getComputedStyle(el).opacity : 0));
-  for (const el of [li, ...parts]) for (const a of el.getAnimations()) if (a.id === "row") a.cancel();
+  const below = [];
+  for (let n = li.nextElementSibling; n && below.length < 40; n = n.nextElementSibling) below.push(n);
+  for (const el of [li, ...parts, ...below]) for (const a of el.getAnimations()) if (a.id === "row") a.cancel();
+  const { duration, easing } = uiTiming("slow");
+  //: A closing row is measured shut and then held open while it closes, so it
+  //: mirrors the opening (a clip from its bottom edge up, the rows below
+  //: sliding with it) and takes its closed layout in the frame the motion ends.
   li.classList.toggle("row-expanded", open);
   //: An opened-out row shows the whole note: its card fills itself in place (`fillWhole`, entry-card.js), so its
   //: Show more stays bound to the text it shows and a list redraw does not cut the opening short (INBOX 1525 review).
   if (open) li.querySelector(".entry-content")?.fillWhole?.();
-  const button = li.querySelector(":scope > .row-expand");
-  if (button) {
-    button.title = open ? "Show less of this note" : "Show the whole note here";
-    button.setAttribute("aria-label", button.title);
-    button.setAttribute("aria-expanded", String(open));
-  }
   const to = li.getBoundingClientRect().height;
-  const style = getComputedStyle(li);
-  const duration = parseFloat(style.getPropertyValue("--ui-slow")) * 1000 || 0;
-  const easing = style.getPropertyValue("--ease-in-out").trim() || "ease-in-out";
+  const held = !open && duration && Math.abs(to - from) > 1;
+  if (held) li.classList.add("row-expanded");
+  const tall = held ? li.getBoundingClientRect().height : to;
+  toggleRowExpanded.label(li, open);
   if (duration && Math.abs(to - from) > 1) {
-    li.animate({ height: [`${from}px`, `${to}px`], overflow: ["hidden", "hidden"] }, { id: "row", duration, easing });
-    parts.forEach((el, i) => el.animate({ opacity: [seen[i], 1] }, { id: "row", duration, easing }));
+    li.rowSpan = { from, to };
+    // The clip keeps a 16px outset at the top and sides for the row's shadow
+    // and focus ring, none at the bottom: its bottom edge sits where the row
+    // looks to end, so it moves exactly with the rows below (same distance,
+    // same curve), and the row's own bottom border never shows through them.
+    // `tall` is the row's laid-out height: the open one while it closes.
+    const edge = "-16px";
+    const timing = { id: "row", duration, easing, fill: held ? "forwards" : "auto" };
+    const clip = li.animate({ clipPath: [`inset(${edge} ${edge} ${tall - from}px ${edge})`, `inset(${edge} ${edge} ${tall - to}px ${edge})`] }, timing);
+    const fold = window.innerHeight + Math.abs(to - from);
+    for (const n of below) {
+      if (n.getBoundingClientRect().top > fold) break;
+      n.animate({ translate: [`0 ${from - tall}px`, `0 ${to - tall}px`] }, timing);
+    }
+    // A closing row's content stays drawn and the clip closes over it (fading it
+    // too left an empty band mid-way: its one-line title shows only once shut).
+    parts.forEach((el, i) => el.animate({ opacity: [seen[i], 1] }, timing));
+    if (held) clip.onfinish = () => {
+      if (expandedRows.has(id)) return;
+      li.classList.remove("row-expanded");
+      for (const el of [li, ...parts, ...below]) for (const x of el.getAnimations()) if (x.id === "row") x.cancel();
+    };
   }
   scheduleNotesRail();
   updateExpandAllButton();
 }
+//: The open set and the rail's subject, flipped; returns whether the row is now open. Kept on the
+//: function, as `label` is, so the split adds no shared-scope name (complexity ratchet, 25).
+toggleRowExpanded.flip = function flipRowExpanded(id) {
+  const open = !expandedRows.has(id);
+  if (open) {
+    expandedRows.add(id);
+    notesRailId = id;
+    return true;
+  }
+  expandedRows.delete(id);
+  //: Closing the note the rail is about closes the rail's subject with it:
+  //: a column describing a note nobody has open is the chrome-with-nothing
+  //: the local map already learned not to be.
+  if (notesRailId === id) notesRailId = null;
+  return false;
+};
+toggleRowExpanded.label = function labelRowExpand(li, open) {
+  const button = li.querySelector(":scope > .row-expand");
+  if (!button) return;
+  button.title = open ? "Show less of this note" : "Show the whole note here";
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-expanded", String(open));
+};
 
 //: Only with a model running (`modelStatus` is the status poll's, status.js).
 function reviewNudgeWanted() {
@@ -109,7 +164,7 @@ async function nudgeReviewQueue() {
   //: (blind test 2026-10-31).
   if (!reviewNudgeWanted()) return;
   const queue = await apiJson("/review-queue?limit=1", { silent: true, cacheMs: 60000 }).catch(() => null);
-  if (!queue || queue.count < UNTAGGED_NUDGE_MIN) return;
+  if (!queue || queue.count < UNTAGGED_NUDGE_MIN || (await adaptPace.quiet())) return;
   const now = new Date();
   const week = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
   recordNotification({
@@ -128,9 +183,9 @@ async function nudgeReviewQueue() {
 //: handful: three untagged notes is a Tuesday, not a backlog.
 const UNTAGGED_NUDGE_MIN = 5;
 
-function nudgeUntaggedNotes() {
+async function nudgeUntaggedNotes() {
   const untagged = allEntries.filter((e) => !e.is_board && !e.is_draft && !e.map_topic && !(e.tags || []).length);
-  if (untagged.length < UNTAGGED_NUDGE_MIN) return;
+  if (untagged.length < UNTAGGED_NUDGE_MIN || (await adaptPace.quiet())) return;
   const now = new Date();
   const week = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
   recordNotification({
@@ -188,7 +243,7 @@ async function refreshNoteSearchWhy() {
   //: ("showing results for") lists other notes when nothing matched, or stops
   //: doing so; only then does the list redraw.
   const noRows = !$("entry-list").querySelector(":scope > li[data-id]");
-  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries();
+  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries.again();
   else paintSearchWhy();
 }
 
@@ -207,13 +262,29 @@ function paintSearchWhy() {
 
 function noMatchHint(box) {
   const line = box.querySelector(".muted");
-  const bad = noteSearch && parseNoteQuery(noteSearch).flags.find((flag) => !NOTE_FLAGS.includes(flag));
-  line.dataset.was ??= line.textContent;
+  //: A category or Favourites with nothing in it is not a filter that missed (L-general-4657).
+  const place = !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
+  const title = box.querySelector(".empty-title");
+  title.dataset.was ??= title.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
+  //: A search the server did not answer is not a search that found nothing.
+  const failed = parsed && [noteEngine.body, parsed.engine.length ? noteEngine : null].some((slot) => slot?.failed && slot.q);
+  title.textContent = place ? `Nothing in ${place} yet` : failed ? "The search did not finish" : title.dataset.was;
+  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
+  const bad = parsed?.flags.find((flag) => !NOTE_FLAGS.includes(flag));
+  line.dataset.was ??= line.textContent;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
-  line.textContent = bad
+  const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
+  line.textContent = place
+    ? "Add a note and it goes here."
+    : failed
+    ? "The app could not read every note just now. Change the words to try again."
+    : odd
+    ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
+    : bad
     ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
 
@@ -345,7 +416,7 @@ onSurface("notes", () => {
     // The toast says it landed and offers the trip to it; the status line is
     // not written here because this returns before the picker has been
     // answered, and a line saying it was added is a lie until it was.
-    appendSelectionToNote(text, { jump: false });
+    appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId, ...draftSources.map((s) => s.id)] });
   });
   $("draft-add-source").addEventListener("click", async () => {
     if (draftSources.length >= DRAFT_MAX_SOURCES) {
@@ -362,6 +433,7 @@ onSurface("notes", () => {
     if ($("draft-text").value.trim()) pushDraftUndo();
     $("draft-text").value = entry.content || "";
     draftNoteId = entry.id;
+    if (entry.is_private) draftFromNote = entry.id;
     draftNoteLabel = clipText(entry.title || notePreviewText(entry.content) || "a note", 40);
     $("draft-kind").value = "continue";
     window.markDraftQuickstart?.("continue");
@@ -375,3 +447,38 @@ onSurface("notes", () => {
     $("draft-thoughts").focus();
   });
 });
+
+//: **A card or a category takes the mouse's usual presses** (L-general-4654, 4658): a double-click on a note's words
+//: edits it, on a category renames it; Ctrl or Shift+click starts selecting with that note.
+(() => {
+  const noteCard = (event) => (event.target.closest?.("a, button, input, textarea, summary, .chip, img, .unlink") ? null : event.target.closest?.("#entry-list > li[data-id]"));
+  const modified = (event) => event.ctrlKey || event.metaKey || event.shiftKey;
+  //: Or the browser paints the text between two such clicks.
+  document.addEventListener("mousedown", (event) => {
+    if (event.button === 0 && modified(event) && noteCard(event)) event.preventDefault();
+  });
+  document.addEventListener("click", async (event) => {
+    //: The first press on a category redraws the list, so no `dblclick` is raised: the second press says so itself.
+    const row = event.detail === 2 && event.target.closest?.("#category-list > li");
+    const rename = row && row.querySelector(".menu-wrap")?.rowMenu?.items.find((it) => /^ph:\S+ Rename\b/.test(it.label || ""));
+    if (rename) return rename.run();
+    const card = !selectMode && modified(event) && noteCard(event);
+    if (!card) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = card.dataset.id;
+    await enterSelectMode(); //: a stand-in until its file arrives
+    //: Ticked through the set, not the box: the list redraws a frame later. It anchors a Shift+click's range.
+    selectedIds.add(Number(id));
+    rangeAnchor = card;
+    updateBatchCount();
+    renderEntries();
+  }, true);
+  document.addEventListener("dblclick", (event) => {
+    const card = !selectMode && !modified(event) && noteCard(event);
+    if (card?.querySelector(".entry-actions")) {
+      window.getSelection()?.removeAllRanges();
+      openNoteEditor(Number(card.dataset.id));
+    }
+  });
+})();

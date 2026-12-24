@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai import slash
+from tessellate.ai import slash, slash_chain
 from tessellate.api.chat_request import _StreamRequest, _composed
 from tessellate.api.chat_said import _composed_lines, _slash_chart, reply_panel
 from tessellate.core import deps
@@ -29,6 +29,16 @@ def _guarded_slash_lines(req: _StreamRequest) -> list[str] | None:
         return None
 
 
+def _joined_lines(req: _StreamRequest, question: str, now) -> list[str] | None:
+    """Several commands in one question, or one with other readings, said and offered (L-chat-1111)."""
+    joined = slash_chain.answer(req.session, question, now)
+    if joined is None:
+        return None
+    said, others = joined
+    offer = [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": others}}] if others else []
+    return _composed_lines(req, [{"type": "answer", "delta": said}, *offer])
+
+
 def _slash_lines(req: _StreamRequest) -> list[str] | None:
     """**A slash command answers exactly, before any search** (O6,
     `ai/slash.py`): the stream's lines for a typed `/command`, or for an
@@ -38,16 +48,27 @@ def _slash_lines(req: _StreamRequest) -> list[str] | None:
         return None
     typed_only = req.ollama.is_running() and not _composed(req, True)
     now = user_now(deps.get_config()).replace(tzinfo=None)
-    said = slash.answer(req.session, req.body.question or "", now, typed_only=typed_only)
+    question = req.body.question or ""
+    joined = None if typed_only or slash.parse(question) else _joined_lines(req, question, now)
+    if joined is not None:
+        return joined
+    said = slash.answer(req.session, question, now, typed_only=typed_only)
     if said is None:
         return None
-    events = [{"type": "answer", "delta": said}]
-    typed = slash.parse(req.body.question or "")
-    drawn = _slash_chart(req.session, typed[0]) if typed else None
+    typed = slash.parse(question)
+    return _composed_lines(req, [{"type": "answer", "delta": said}, *(_typed_extras(req, typed, question, now) if typed else [])])
+
+
+def _typed_extras(req: _StreamRequest, typed: tuple[str, str], question: str, now) -> list[dict]:
+    """What a typed command carries under its words: its chart, its timeline strip, the lines to tap, its panel."""
+    events = []
+    drawn = _slash_chart(req.session, typed[0])
     if drawn is not None:
         events.append({"type": "chart", "chart": drawn})
-    strip = slash.timeline(req.session, typed[0], typed[1], now) if typed else None
+    strip = slash.timeline(req.session, typed[0], typed[1], now)
     if strip is not None:
         events.append(strip)
-    panel = reply_panel(typed[0], typed[1]) if typed else None
-    return _composed_lines(req, events + ([panel] if panel else []))
+    if asks := slash.chips(req.session, question, now):
+        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}})
+    panel = reply_panel(typed[0], typed[1])
+    return events + ([panel] if panel else [])

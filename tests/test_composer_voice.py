@@ -94,9 +94,13 @@ def test_today_line_with_untitled_notes_never_says_the_latest_your_note():
 
 
 def test_headline_does_not_repeat_the_sub_line_count():
-    from tessellate.ai import greeting_compose as g
+    from datetime import datetime, timezone
 
-    phrases = [p for p, _ in g._context_phrases(g.NotebookFacts(total=40, today=12), "morning")]
+    from tessellate.ai import greeting_compose as g
+    from tessellate.ai import greeting_voice as gv
+
+    facts = g.NotebookFacts(total=40, today=12)
+    phrases = {gv.compose(datetime(2026, 11, d, 9, tzinfo=timezone.utc), facts, gv.Voice())[0] for d in range(1, 29)}
     assert not any("12" in p and "today" in p for p in phrases)
 
 

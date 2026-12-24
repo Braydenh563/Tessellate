@@ -13,6 +13,7 @@
 const PREFS_FILLS = [
   ["pref-display-name", "value", () => prefsCache.display_name || ""],
   ["pref-semantic-auto-install", "checked", () => prefsCache.semantic_auto_install ?? false],
+  ["pref-search-rerank", "checked", () => prefsCache.search_rerank_enabled ?? false],
   ["pref-bin-days", "value", () => prefsCache.recycle_bin_days],
   ["pref-chat-retention", "value", () => prefsCache.conversation_retention_days ?? 0],
   ["pref-search-min-sim", "value", () => prefsCache.search_min_similarity],
@@ -21,6 +22,8 @@ const PREFS_FILLS = [
   ["pref-voice", "value", () => prefsCache.composer_voice],
   ["pref-writing-style", "value", () => prefsCache.writing_style || "notes"],
   ["pref-week-start", "value", () => prefsCache.week_start || "auto"],
+  ["pref-briefing-frequency", "value", () => prefsCache.briefing_frequency || "off"],
+  ["pref-briefing-time", "value", () => prefsCache.briefing_time || "08:00"],
   ["pref-season-hemisphere", "value", () => prefsCache.season_hemisphere || "auto"],
   ["pref-birthday", "value", () => prefsCache.birthday || ""],
   ["pref-date-order", "value", () => prefsCache.date_order || "auto"],
@@ -40,6 +43,31 @@ const PREFS_FILLS = [
   ["prefs-status", "textContent", () => ""],
 ];
 
+//: Asked beside the preferences by the General pane (settings-sections.js), whose row it shows: after them, it came a
+//: round trip late and pushed the rows under it down.
+renderPrefs.regions = () =>
+  (renderPrefs.regions.asked ||= apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch((error) => {
+    renderPrefs.regions.asked = null; // asked again on the next open
+    throw error;
+  }));
+//: The window arrives with its switches as they are saved, not on the page's own defaults for a moment.
+renderPrefs.arrives = (name, read) => {
+  if (read) pageArrives.over(document.getElementById(`settings-${name}`))?.wait(Promise.all([read, name === "general" && renderPrefs.regions().catch(() => {})]));
+};
+//: When reminders ring (L-general-4740), drawn again after a change, its Undo and its Redo.
+renderPrefs.ring = () => {
+  const quiet = prefsCache.quiet_hours;
+  const [from, until] = (quiet || "22:00-07:00").split("-");
+  for (const [id, value] of [["pref-reminder-time", presetDate.time()], ["pref-snooze-minutes", presetDate.snooze()], ["pref-quiet-from", from], ["pref-quiet-until", until]]) SURFACES.fill(id, (el) => (el.value = value));
+  SURFACES.fill("pref-quiet-hours", (el) => (el.checked = Boolean(quiet)));
+  SURFACES.fill("quiet-hours-row", (el) => el.classList.toggle("hidden", !quiet));
+};
+//: After a change, its Undo or its Redo (settings-data.js): the rows' words, what quiet hours held or let go, the next time to look.
+renderPrefs.ringChanged = () => {
+  renderPrefs.ring();
+  loadReminders();
+  checkDueReminders();
+};
 async function renderPrefs() {
   //: The optional-package notices for what this pane's switches use (extra-notice.js).
   SURFACES.fill("xn-documents", (el) => extraNoticeMount(el, "documents", { fresh: true }));
@@ -60,6 +88,7 @@ async function renderPrefs() {
       if (id === "pref-profile") updateProfileCount();
     });
   }
+  renderPrefs.ring();
   //: The saved look, and its controls (avatars.js, once it is in).
   const savedLook = prefsCache.avatar_style || {};
   afterCharacters(() => setOwnNameMarkStyle(savedLook));
@@ -82,9 +111,12 @@ async function renderPrefs() {
   //: saved one chosen; the row stays hidden for a country with none, and a pick saved under another country shows as
   //: Most states (the server reads it as unset there too).
   SURFACES.fill("pref-holiday-region", async (el) => {
-    const body = await apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch(() => ({ regions: [] }));
+    const body = await renderPrefs.regions().catch(() => ({ regions: [] }));
     const regions = body.regions || [];
-    el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
+    //: The list is rebuilt when it differs: Settings fills on every open, and 59 new options restyled 200 elements.
+    if (el.options.length !== regions.length + 1 || regions.some((r, i) => el.options[i + 1].value !== r.value)) {
+      el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
+    }
     el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
     el.onchange = (event) => setPreference("holiday_region", event.target.value);
     el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
@@ -118,10 +150,36 @@ async function renderPrefs() {
 // getting deleted": not one bad field, but a whole section's worth of
 // settings reset the moment anything on it was touched without the
 // Web-search tab having been opened first in the same session.
-function renderAutonomousSettings() {
-  $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
+//: Settings, Filing and pictures: what happens to a note or a picture when it is saved.
+renderAutonomousSettings.filing = function () {
+  //: **The standing rules a held topic files by** (L-general-599), under the switch they are the
+  //: narrow form of: "Health notes file into Health & Fitness", each with a way to stop it.
+  function renderSensitiveRules() {
+    const row = $("pref-auto-file-sensitive").closest("label");
+    let list = row.parentNode.querySelector(".sensitive-rules");
+    if (!list) {
+      list = document.createElement("div");
+      list.className = "sensitive-rules";
+      row.after(list);
+    }
+    const rules = Object.entries(prefsCache.sensitive_filing || {});
+    list.hidden = !rules.length;
+    list.replaceChildren(...rules.map(([topic, category]) => {
+      const line = document.createElement("p");
+      line.className = "muted";
+      line.textContent = `${topic} notes file into ${category}. `;
+      line.appendChild(smallButton("Stop", `${topic} notes wait for you to choose again`, async () => {
+        const kept = { ...(prefsCache.sensitive_filing || {}) };
+        delete kept[topic];
+        await setPreference("sensitive_filing", kept);
+        renderSensitiveRules();
+      }));
+      return line;
+    }));
+  }
   $("pref-ai-first-filing").checked = prefsCache.ai_first_filing ?? true;
   $("pref-auto-file-sensitive").checked = Boolean(prefsCache.auto_file_sensitive);
+  renderSensitiveRules();
   $("pref-ask-when-unsure").checked = Boolean(prefsCache.ask_when_unsure);
   $("pref-filing-style").value = prefsCache.filing_style || "topic";
   $("pref-background-filing").checked = prefsCache.background_filing ?? true;
@@ -129,6 +187,12 @@ function renderAutonomousSettings() {
   $("pref-filing-wait").value = prefsCache.filing_wait_seconds || 15;
   $("pref-auto-caption-images").checked = prefsCache.auto_caption_images ?? true;
   $("pref-auto-read-image-text").checked = prefsCache.auto_read_image_text ?? true;
+  $("pref-file-pasted-pictures").checked = prefsCache.file_pasted_pictures ?? false;
+  $("pref-category-icons").checked = prefsCache.category_icons_auto ?? true;
+};
+
+function renderAutonomousSettings() {
+  $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
   $("pref-auto-tag").checked = prefsCache.auto_tag_enabled ?? true;
   $("pref-auto-link").checked = prefsCache.auto_link_enabled ?? true;
   $("pref-auto-dedupe").checked = prefsCache.auto_dedupe_enabled ?? true;
@@ -139,15 +203,19 @@ function renderAutonomousSettings() {
   $("pref-autonomous-interval").value = prefsCache.autonomous_tasks_interval_hours || 6;
   $("pref-autonomous-model").value = prefsCache.autonomous_tasks_model || "";
   $("pref-battery-mode").checked = Boolean(prefsCache.battery_efficient_mode);
+  for (const [item, source] of Power.switches) $(`pref-power-${item}-${source}`).checked = prefsCache[`power_${item}_${source}`] !== false;
   $("pref-smart-model-routing").checked = prefsCache.smart_model_routing_enabled ?? true;
   toggleAutonomousPanel();
 }
 
 async function renderWebSearch() {
-  extraNoticeMount($("searxng-host-state")?.closest(".searxng-host"), "searxng", { fresh: true });
+  //: With the engines, not in the SearXNG card: the card has its own Install & start (2026-12-22).
+  SURFACES.fill("xn-searxng", (el) => extraNoticeMount(el, "searxng", { fresh: true }));
   prefsCache = await setPreference.read();
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;
+  $("pref-web-browser-reads").checked = Boolean(prefsCache.web_browser_reads);
+  $("pref-web-expand").checked = prefsCache.web_search_expand === true;
   $("pref-searxng").value = prefsCache.searxng_url || "";
   renderAutonomousSettings();
   $("searxng-autostart").checked = Boolean(prefsCache.searxng_autostart);
@@ -166,6 +234,7 @@ async function renderWebSearch() {
     const radio = document.createElement("input");
     radio.type = "radio";
     radio.name = "search-provider";
+    radio.id = `search-provider-${provider.id}`; // the row reset (settings-rows.js) finds the default by it
     radio.value = provider.id;
     radio.checked = provider.id === info.selected;
     radio.addEventListener("change", () => saveSearchProvider(provider.id));
@@ -263,10 +332,10 @@ function syncEmbeddingPickerState(offline) {
     option.textContent = note;
   }
   picker.title = down
-    ? "Ollama is not running, so there are no embedding models to choose from"
+    ? "Ollama is not running"
     : usingOllama
       ? "The model used for semantic search"
-      : "Only used when the backend above is set to Ollama. The built-in one is in use";
+      : "Only used with the Ollama backend";
   const apply = $("embedding-apply");
   if (!apply) return;
   //: **Enabled for the built-in choice too.** It was disabled whenever
@@ -276,7 +345,7 @@ function syncEmbeddingPickerState(offline) {
   apply.disabled = usingOllama && down;
   apply.title = usingOllama
     ? "Re-read every note with this model"
-    : "Switch to the built-in model and re-read every note with it";
+    : "Switch to built-in and re-read all";
 }
 
 //: The profile box's count (moved from settings-panes.js, L611: its callers are here).
@@ -308,3 +377,28 @@ function numberFieldFine(input, status, name) {
   if (!fine) status.textContent = `${name} a whole number from ${low} to ${high}.`;
   return fine;
 }
+
+//: A number of days as typed, or, when it is not a whole number the field allows, the one already saved, said:
+//: 2.5 used to become 3 and an empty box 30, without a word (blind test, w-dsgn-settings-1222).
+savePrefs.days = (id, saved) => {
+  const input = $(id);
+  const value = Number(input.value);
+  if (input.value.trim() !== "" && Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max)) return value;
+  toast(`Days are a whole number from ${input.min} to ${input.max}. Kept ${saved}.`, "info");
+  input.value = saved;
+  return saved;
+};
+
+//: **A change made while the server is away is kept and saved when it is back** (blind test: it stayed on screen
+//: and was gone after a reload). Only a request that got no answer; a refusal is said as it is.
+window.keepPreferences = (error, fields) => {
+  if (error.status || error.isLockout) return "";
+  const first = !keepPreferences.held;
+  keepPreferences.held = { ...keepPreferences.held, ...fields };
+  if (first) document.addEventListener("server-back", () => {
+    const { held } = keepPreferences;
+    keepPreferences.held = null;
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify(held) }).then((saved) => (prefsCache = saved), (error) => toast(error.message, true));
+  }, { once: true });
+  return "Not saved yet. It is saved when Tessellate is back.";
+};

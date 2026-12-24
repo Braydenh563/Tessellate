@@ -30,7 +30,9 @@ def _ports(d, shaped=False):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = "".join(_function(n) for n in ("wbPathBBox", "wbPathPolyline", "wbPortsForPath")) + (
+    flat_at = SOURCE.index("wbRoundedPathD.flat = function")
+    flat = "const wbRoundedPathD = {};\n" + SOURCE[flat_at : SOURCE.index("\n};\n", flat_at) + 4]
+    script = flat + "".join(_function(n) for n in ("wbPathBBox", "wbPortsForPath")) + (
         f"console.log(JSON.stringify(wbPortsForPath({json.dumps(d)}, {json.dumps(shaped)})));"
     )
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)

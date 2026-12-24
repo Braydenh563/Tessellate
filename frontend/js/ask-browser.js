@@ -197,7 +197,7 @@
       if (!note || seen.has(note.id)) return;
       seen.add(note.id);
       const name = note.is_private ? "Private note" : note.preview || note.title || `Note ${note.id}`;
-      const sub = [how, note.category].filter(Boolean).join(" · ");
+      const sub = { fact: how, category: note.category };
       rows.push(connectionRowEl(note.is_private ? "ph:lock" : "ph:note", name, `Open this note\n${note.reason || ""}`.trim(), sub, () => flashEntry(note.id)));
     };
     for (const note of joined.outgoing || []) add(note, "Linked");
@@ -217,4 +217,29 @@
   }).catch(() => {});
 
   digestMore.threads = drawThreads;
+
+  //: **How a question that did not finish leaves the screen** (Stop, or an error): what had streamed stays, a
+  //: search that never answered stops saying it is searching, and Regenerate is there to ask it again. After
+  //: New chat the answer belongs to a talk that is gone, so nothing of it is kept. True when it was stopped.
+  askQuestion.ended = (error, { talk, answerBox, answerRaw, renderLive }) => {
+    //: An armed paint outlives the turn it belongs to.
+    renderLive.stop();
+    //: Stop hides with the focus: the box takes it once it is open again.
+    setTimeout(() => document.activeElement?.offsetParent || $("question").focus());
+    if (talk !== conversation) {
+      answerBox.replaceChildren();
+      return true;
+    }
+    const stopped = error.name === "AbortError";
+    renderMarkdown(answerBox, answerRaw);
+    if (document.querySelector("#raw-results > .ask-searching")) {
+      $("raw-results").replaceChildren();
+      document.querySelector(".chat-half:last-child")?.classList.add("hidden");
+    }
+    $("ask-status").textContent = stopped ? "Stopped." : error.message;
+    $("ask-status").classList.toggle("error", !stopped);
+    show("retry-btn", "new-chat-btn");
+    if (answerRaw) show("copy-btn", "speak-btn");
+    return stopped;
+  };
 })();

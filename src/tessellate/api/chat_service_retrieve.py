@@ -6,12 +6,12 @@ read back through `_cs()` at call time so the patch still takes effect.
 from __future__ import annotations
 
 import sys
-from datetime import date, timezone
+from datetime import date
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
+from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
 from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
     intent,
@@ -19,15 +19,15 @@ from tessellate.ai import (
     skills,
     tools,
 )
-from tessellate.core import deps
-from tessellate.core.config import user_now
+from tessellate.core import clock, deps
+from tessellate.core.config import user_now, week_first_day
 from tessellate.entry import manager, private_space
 from tessellate.search import search_manager
 from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
 from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
-from tessellate.api import chat_turn
+from tessellate.api import chat_pinned, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -122,6 +122,16 @@ def _runs(session: Session, question: str):
     return StatAnswer("runs", said) if said else None
 
 
+def _counted(session: Session, question: str):
+    """**A count, read as the Statistics page's ask box reads it** (`ai/stats_say.reply`), so the two give one number
+    (owner, 2026-12-22). Only where the question asks for a number: one that asks to see things is still answered
+    with the things."""
+    from tessellate.ai import composer_lists, stats_say
+
+    config = deps.get_config()
+    return stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
+
+
 def _activity(session: Session, question: str):
     """**What the person did in a window, every kind** (owner-1026b K20):
     notes, documents, boards, maps and reminders made, edited, binned or
@@ -146,7 +156,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
     #: is never read as a question about what was done.
     if detected == intent.SMALLTALK and _social_line(question):
         return detected, None
-    stats = (_runs(session, question) or _activity(session, question)) if as_of is None and not attached else None
+    stats = (_runs(session, question) or _counted(session, question) or _activity(session, question)) if as_of is None and not attached else None
     if stats is not None:
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None
@@ -256,7 +266,7 @@ def _local_day(when, zone) -> str:  # noqa: ANN001
     """The person's day of a stored UTC instant, as an ISO date ("" for none)."""
     if when is None:
         return ""
-    return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).astimezone(zone).date().isoformat()
+    return clock.aware_utc(when).astimezone(zone).date().isoformat()
 
 
 def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
@@ -274,6 +284,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         "also_in": ctx.also_in.get(entry.id, []),
         # Marked so the prompt can say which notes the user chose.
         "attached": entry.id in ctx.attached_ids,
+        "pinned": entry.id in ctx.pinned_ids,
         # Clipped from the web or imported (SEC-02): the agent starts the turn
         # tainted, so writes and reaching out ask first.
         "from_outside": manager.came_from_outside(entry) or _holds_read_text(content),
@@ -328,7 +339,8 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         attached = _attached_then(session, attached, as_of, found)
     attached_ids = {entry.id for entry in attached}
     found.entries = attached + [e for e in found.entries if e.id not in attached_ids]
-    if attached:
+    pinned_ids = chat_pinned.lead(session, found, attached, as_of)
+    if [*attached, *attached_docs, *attached_files, *attached_boards]:
         found.mode = "attached" if found.mode == "none" else f"attached + {found.mode}"
     now = user_now(deps.get_config())
     ids = [entry.id for entry in found.entries]
@@ -337,12 +349,13 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         manager.entry_dates_bulk(session, ids), _files_on(session, ids), as_of,
         manager.bulk_category_names(session, found.entries),
         memberships.also_in_bulk(session, found.entries),
+        pinned_ids=pinned_ids,
     )
     notes = [_context_note(ctx, entry) for entry in found.entries]
     #: Listed newest first for "my last note": said on the first, which a small
     #: model otherwise ignores the order of (measured on a 1.5B model).
     if found.mode == "recent" and notes:
-        notes[0]["newest"] = True
+        next((n for n in notes if not n["pinned"]), notes[0])["newest"] = True
     notes.extend(_document_row(document, session) for document in attached_docs)
     # Library files, already shaped as context rows by `_attached_files`; mind
     # maps likewise (`_attached_boards` builds the outline).
@@ -351,8 +364,15 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
     return notes
 
 
-def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: bool = False, widen: int = 0) -> None:
-    _cs()._retrieve_for(session, question, found, attached, attached_notes_only, as_of, locale, composed, held, widen)
+def _texts(rows: list) -> list[str]:
+    """The words of what is attached: a note, a document, or a file's or a map's row."""
+    return [row["content"] if isinstance(row, dict) else manager.readable_content(row) if hasattr(row, "is_board") else f"{row.title} {row.content}" for row in rows]
+
+
+def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: list | None = None, widen: int = 0) -> None:
+    #: What is attached by hand (`held`: a document, a file or a map) is read first, and alone where it is what the question is about (audit 1222 A1).
+    alone = attached_notes_only or bool(attached or held) and attached_ask.only(question, composer_ask.subject_terms(question), _texts([*attached, *(held or [])]))
+    _cs()._retrieve_for(session, question, found, attached, alone, as_of, locale, composed, bool(held), widen)
     _rewind_as_of(session, question, found, as_of, locale)
     #: One ranker for every shape (audit 1029 C19): the note the subject
     #: names, then the one that defines it, then the rest as retrieved.

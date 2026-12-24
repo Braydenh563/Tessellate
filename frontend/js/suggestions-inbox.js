@@ -18,21 +18,12 @@
     ["types", "Link types", "Links whose own words say what kind of link they are."],
   ];
 
-  const INBOX_HELP = [
-    "The list at the top picks the kind of suggestion; each row says how many are waiting, as in Links (3).",
-    "Links: pairs worth connecting, with every reason: similar wording, people or things both name, a note both link with, a rare tag both carry. Add a reason before Link, or leave it to Atlas; Link all above 70% links every pair at least that sure, and the More menu beside it has Suggest reasons and Explain your existing links.",
-    "Tensions: Start the review reads likely pairs with your local model and shows the two sides with their dates. Nothing runs until you start it.",
-    "Names: \"Sam\" and \"Sam Lee\", or one name spelled two ways. Merge keeps the fuller name and moves every mention; the other name is kept as an alias, so it is never found twice.",
-    "Link types: a link whose sentence says \"for example\", \"continues\", \"evidence\", \"contradicts\" or \"background\". Accepting gives the link that type; the graph draws it.",
-    "Every Link, Merge or type you accept, and every one you dismiss, teaches the inbox which reasons to trust in your notebook. A dismissed suggestion does not come back.",
-  ];
-
   //: One element and its class: the inbox builds every row by hand.
   const inboxEl = (tag, className) => Object.assign(document.createElement(tag), { className });
 
   let inboxState = null;
 
-  //: "Link all above 70%": the confidence over every reason (`confidence`, or the
+  //: "Link N above 70%": the confidence over every reason (`confidence`, or the
   //: similarity where a pair has no other signal) at which one click links the lot.
   const LINK_ALL_AT = 0.7;
 
@@ -77,7 +68,10 @@
           const desc = inboxEl("p", "muted inbox-desc");
           desc.textContent = line;
           const list = inboxEl("div", "inbox-list");
-          pane.append(desc, list);
+          //: The pane's tools stand on its one line of words: alone under it the Links ⋯ read as stray.
+          const about = inboxEl("div", "inbox-line");
+          about.append(desc);
+          pane.append(about, list);
           body.appendChild(pane);
           state.options[key] = option;
           state.lists[key] = list;
@@ -100,11 +94,18 @@
   //: The lists, read again: the first open, and an Undo or Redo of a decision.
   async function inboxLoad(state) {
     const [links, rest] = await Promise.all([
-      apiJson("/entries/link-suggestions", { silent: true }).catch(() => []),
-      apiJson("/suggestions", { silent: true }).catch(() => ({ merges: [], types: [] })),
+      apiJson("/entries/link-suggestions", { silent: true }).catch(() => null),
+      apiJson("/suggestions", { silent: true }).catch(() => null),
     ]);
     if (inboxState !== state) return;
-    inboxLinksPane(links || []);
+    const failed = (kind, what) => {
+      const box = inboxEl("div", "");
+      inboxState.lists[kind]?.replaceChildren(box);
+      surfaceFailed(box, what, () => inboxLoad(state));
+    };
+    if (links) inboxLinksPane(links);
+    else failed("links", "the links to suggest");
+    if (!rest) return failed("names", "the names to merge"), failed("types", "the links to type");
     inboxRows("names", rest.merges || [], inboxMergeRow, "No names to merge. Two names for one person or thing show up here.");
     inboxRows("types", rest.types || [], inboxTypeRow, "No links to type. A link whose sentence says \"for example\" or \"continues\" shows up here.");
   }
@@ -129,15 +130,12 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    const helpBody = inboxEl("div", "help-body hidden");
-    helpBody.id = "inbox-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About suggestions");
-    for (const line of INBOX_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("inbox-help", "About suggestions", "Changes the app suggests, and you decide on each one.", [
+      ["Links", "Notes that seem to belong together."],
+      ["Tensions", "Notes that may disagree."],
+      ["Names", "One person written two ways."],
+      ["Not useful", "Dismiss it, and it stays away."],
+    ], "links#Suggested links");
     head.after(helpBody);
   }
 
@@ -195,7 +193,10 @@
 
   async function inboxCorrection(kind, subject, undoLabel) {
     const body = { kind, subject };
-    const made = await apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify(body) }).catch(() => null);
+    const made = await apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify(body) }).catch((error) => {
+      if (undoLabel) toast(`That suggestion may come back: ${error.message}`, true);
+      return null;
+    });
     //: A verdict that dismisses is a step of its own; one that accompanies a
     //: link or a merge rides on that act's step.
     if (made && undoLabel) pushCorrectionUndo(undoLabel, body, made, () => (inboxState ? inboxLoad(inboxState) : null));
@@ -241,7 +242,7 @@
     return made;
   }
 
-  function inboxGridRow(pair, signals, confidence, actions, label) {
+  function inboxGridRow(pair, signals, confidence, actions, label, kind) {
     const row = inboxEl("div", "link-suggestion inbox-row");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", label);
@@ -262,6 +263,7 @@
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");
+    if (kind) wrap.appendChild(adaptPace.menu(kind, label));
     row.append(text, facts, wrap);
     return row;
   }
@@ -274,7 +276,7 @@
     let row = null;
     const merge = {
       label: "ph:arrows-merge Merge",
-      title: `Fold “${m.merge_name}” into “${m.keep_name}”: every mention moves, and the old name is kept as an alias`,
+      title: `Fold “${m.merge_name}” into “${m.keep_name}”`,
       run: async () => {
         const done = await apiJson("/suggestions/merges/accept", {
           method: "POST",
@@ -292,7 +294,7 @@
     };
     const dismiss = {
       label: "ph:x",
-      title: "Not the same: never suggest this pair again",
+      title: "Not the same: never suggest again", description: "Not the same: never suggest this pair again",
       run: () => {
         inboxCorrection("dismiss_merge", { a: m.keep_id, b: m.merge_id, signals }, "Dismissed a name merge");
         inboxDone("names", row);
@@ -303,7 +305,8 @@
       m.signals,
       m.confidence,
       [merge, dismiss],
-      `Merge ${m.merge_name} into ${m.keep_name}`
+      `Merge ${m.merge_name} into ${m.keep_name}`,
+      "merge"
     );
     return row;
   }
@@ -348,7 +351,7 @@
     };
     const dismiss = {
       label: "ph:x",
-      title: "Not this type: never suggest it for this link again",
+      title: "Not this type: never suggest again", description: "Not this type: never suggest it for this link again",
       run: () => {
         inboxCorrection("dismiss_link_type", { link_id: t.link_id, link_type: t.link_type, signals: [t.link_type] }, "Dismissed a link type suggestion");
         inboxDone("types", row);
@@ -359,7 +362,8 @@
       t.signals,
       t.confidence,
       [set, dismiss],
-      `${t.source_label} to ${t.target_label}: ${t.type_label}`
+      `${t.source_label} to ${t.target_label}: ${t.type_label}`,
+      "link_type"
     );
     //: The sentence the type was read from, under the facts, the row's full width.
     if (t.context) {
@@ -481,7 +485,7 @@
       }
       tensionResolve(card, "Dismissed: this pair won't come back.");
     });
-    actions.append(accept, dismiss);
+    actions.append(accept, dismiss, adaptPace.menu("tension", "this contradiction"));
     card.append(why, gap, pair, actions);
     return card;
   }
@@ -560,7 +564,7 @@
     };
     const backfill = {
       label: "ph:lightbulb Explain your existing links",
-      title: "For links you've already made elsewhere: work out why each one exists, first from how alike the notes are, then by asking Atlas to name the actual connection. Doesn't touch the suggestions below, which aren't links yet.",
+      title: "Explain your existing links", description: "For links you've already made elsewhere: work out why each one exists, first from how alike the notes are, then by asking Atlas to name the actual connection. Doesn't touch the suggestions below, which aren't links yet.",
       run: async () => {
         working("Explaining your links…");
         const result = await apiJson("/entries/links/backfill-reasons", { method: "POST", body: JSON.stringify({ ai: true }) }).catch((e) => {
@@ -606,7 +610,7 @@
     };
     const suggestReasons = {
       label: "ph:sparkle Suggest reasons",
-      title: "Ask Atlas to guess why each note pair below might be connected, and fill in any empty reason with its answer, still yours to edit or clear before linking.",
+      title: "Ask Atlas to guess the reasons", description: "Ask Atlas to guess why each note pair below might be connected, and fill in any empty reason with its answer, still yours to edit or clear before linking.",
       run: async () => {
         const targets = rowReasons.filter((r) => r.input.isConnected && !r.input.value.trim());
         if (!targets.length) {
@@ -625,8 +629,9 @@
     //: **Every sure one at once** (WORLD_CLASS_PLAN, Placed 2026-09-09 item
     //: 92): the rows at 70% or more, linked through each row's own Link, so a
     //: typed reason and the learning go with each as they would one by one.
+    const sureCount = suggestions.filter((s) => (s.confidence ?? s.similarity ?? 0) >= LINK_ALL_AT).length;
     const linkSure = smallButton(
-      "ph:link Link all above 70%",
+      `ph:link Link ${sureCount} above 70%`,
       "Link every suggestion below that is at least 70% sure, each with its reason; a link can be removed from either note.",
       async () => {
         const sure = rowReasons.filter((r) => r.input.isConnected && (r.s.confidence ?? r.s.similarity ?? 0) >= LINK_ALL_AT);
@@ -645,8 +650,11 @@
     const more = kebabMenu([suggestReasons, backfill], "More ways to fill in reasons");
     const tools = inboxEl("div", "row inbox-tools");
     //: When "Explain your existing links" last ran (INBOX 438); settings.js.
+    linkSure.hidden = !sureCount;
     tools.append(linkSure, more, status);
-    list.appendChild(tools);
+    const line = list.previousElementSibling;
+    line.querySelector(".inbox-tools")?.remove();
+    line.append(tools);
     for (const s of suggestions) list.appendChild(inboxLinkRow(s, rowReasons));
     inboxCount("links", suggestions.length);
     if (!suggestions.length) inboxEmpty(list, list.dataset.empty);
@@ -758,7 +766,7 @@
     //: edge (the row's one accept), the dismiss a quiet cross.
     dismiss.classList.add("quiet");
     const actions = inboxEl("span", "link-suggestion-actions");
-    actions.append(addReason, link, dismiss);
+    actions.append(addReason, link, dismiss, adaptPace.menu("link", "this link"));
     row.append(text, facts, actions, reason);
     return row;
   }

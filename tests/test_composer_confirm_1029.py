@@ -74,7 +74,7 @@ def test_an_add_keeps_the_notes_structure(content, added, want):
     ],
 )
 def test_a_rename_replaces_the_title_line(content, want):
-    assert commands.retitled(content, "Atlas wishlist") == want
+    assert act_steps.retitled(content, "Atlas wishlist") == want
 
 
 def _seed(session):

@@ -118,7 +118,7 @@ def test_an_unknown_id_is_still_404_for_every_kind(client):
 def test_every_kind_is_one_adapter_behind_one_guard():
     from tessellate.repo import content
 
-    assert set(content.KINDS) == {"note", "board", "document", "file", "reminder", "recording"}
+    assert set(content.KINDS) == {"note", "board", "document", "file", "reminder", "recording", "bookmark", "goal", "contact"}
     for adapter in content.KINDS.values():
         assert isinstance(adapter, content.Content)
 
@@ -138,6 +138,15 @@ def _recording(client) -> int:
     return r.json()["id"]
 
 
+def _kept(path, body):
+    def make(client) -> int:
+        r = client.post(path, json=body)
+        assert r.status_code in (200, 201), r.text
+        return r.json()["id"]
+
+    return make
+
+
 #: kind: (make, the route that bins it).
 BINNABLE = {
     "note": (_note, "/entries/{}"),
@@ -145,6 +154,9 @@ BINNABLE = {
     "document": (_document, "/documents/{}"),
     "reminder": (_reminder, "/reminders/{}"),
     "recording": (_recording, "/recordings/{}"),
+    "bookmark": (_kept("/bookmarks", {"url": "https://example.org/seeds"}), "/bookmarks/{}"),
+    "goal": (_kept("/goals", {"title": "Run a marathon", "items": [{"text": "Buy shoes"}]}), "/goals/{}"),
+    "contact": (_kept("/contacts", {"name": "Priya Shah"}), "/contacts/{}"),
 }
 
 
@@ -171,10 +183,10 @@ def test_the_one_route_answers_404_for_no_row_and_no_kind(client):
     assert unknown.json()["detail"] == "Nothing of that kind goes in the bin."
 
 
-@pytest.mark.parametrize("kind", ["note", "board", "document", "reminder", "recording"])
+@pytest.mark.parametrize("kind", ["note", "board", "document", "reminder", "recording", "bookmark", "goal", "contact"])
 def test_restore_flushes_and_never_commits(session, kind):
     """The undo table is a repository verb: the caller's commit decides."""
-    from tessellate.core.database import Document, Entry, Recording, Reminder, utcnow
+    from tessellate.core.database import Bookmark, Contact, Document, Entry, Goal, Recording, Reminder, utcnow
     from tessellate.repo import content
 
     if kind in ("note", "board"):
@@ -183,6 +195,12 @@ def test_restore_flushes_and_never_commits(session, kind):
         row = Document(title="binned", content="", deleted_at=utcnow())
     elif kind == "reminder":
         row = Reminder(text="binned", due_at=utcnow(), deleted_at=utcnow())
+    elif kind == "bookmark":
+        row = Bookmark(url="https://example.org/", deleted_at=utcnow())
+    elif kind == "goal":
+        row = Goal(title="binned", deleted_at=utcnow())
+    elif kind == "contact":
+        row = Contact(name="binned", deleted_at=utcnow())
     else:
         row = Recording(title="binned", deleted_at=utcnow())
     session.add(row)
@@ -282,10 +300,10 @@ def test_the_exports_read_the_walker():
     walk `repo/content.walk` rather than each selecting its own rows."""
     import inspect
 
-    from tessellate.api import routes_settings_transfer
+    from tessellate.api import export_rows
     from tessellate.entry import export_folder
 
-    for fn in (export_folder.snapshot, export_folder.export, export_folder._write_documents, routes_settings_transfer._export_rows):
+    for fn in (export_folder.snapshot, export_folder.export, export_folder._write_documents, export_rows.export_rows):
         source = inspect.getsource(fn)
         assert "walk(session" in source, fn.__name__
         assert "select(Entry)" not in source and "select(Document)" not in source, fn.__name__

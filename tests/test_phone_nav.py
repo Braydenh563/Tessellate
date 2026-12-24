@@ -37,19 +37,18 @@ def _strip_comments(css: str) -> str:
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
 
-def test_the_bar_holds_dashboard_notes_chat_library_and_more():
-    """Simple mode's four (Settings, General) are the four columns; the rest
-    are rows of More."""
+def test_the_bar_holds_the_first_four_tabs_and_more():
+    """The four columns are the first four tabs in the person's order
+    (owner 2026-12-23); the rest are not on the bar and are rows of More."""
     hidden = set()
     for path in CSS_DIR.glob("*.css"):
         for block in _phone_blocks(_strip_comments(path.read_text(encoding="utf-8"))):
             for rule in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", block):
                 if re.search(r"display:\s*none", rule.group(2)):
-                    hidden |= set(re.findall(r"#tab-bar #tab-btn-(\w+)", rule.group(1)))
-    assert hidden == {"graph", "timeline", "reminders"}, hidden
-    app = app_js_text()
-    tabs = re.search(r"const PHONE_MORE_TABS = \[([^\]]*)\]", app).group(1)
-    assert re.findall(r'"(\w+)"', tabs) == ["graph", "timeline", "reminders"]
+                    hidden |= {sel.strip() for sel in rule.group(1).split(",") if "#tab-bar button" in sel and ".tab-label" not in sel}
+    assert hidden == {':root:not([data-simple="on"]) #tab-bar button:nth-of-type(n+5)'}, hidden
+    bar = (JS_DIR / "navigation-tabs.js").read_text(encoding="utf-8")
+    assert "names().slice(4)" in bar  # behind: the tabs past the fourth
 
 
 def test_more_is_the_last_column_not_the_first():
@@ -76,7 +75,7 @@ def test_more_sheet_is_lazy_and_grouped():
     assert re.search(r'phoneMore: \["/js/phone-shell-late\.js", "/js/phone-more\.js"\]', loader)
     assert re.search(r'phoneMore: \["openPhoneMoreSheet"\]', loader)
     body = lazy.split("function openPhoneMoreSheet", 1)[1]
-    assert body.index("PHONE_MORE_TABS") < body.index('"Ask the agent"')
+    assert body.index("tabBarOrder.behind()") < body.index('"Ask the agent"')
     assert '"menu-sep"' in body and 'role", "separator"' in body
 
 

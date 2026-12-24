@@ -267,6 +267,8 @@
   const DGM_CLASSDEF = /^classDef\s+([\w-]+)\s+(\S.*)$/;
   const DGM_CLASS = /^class\s+([\w-]+(?:\s*,\s*[\w-]+)*)\s+([\w-]+)$/;
   const DGM_CLICK = /^click\s+([\w-]+)\s+(?:href\s+)?"([^"]*)"(?:\s+"([^"]*)")?$/;
+
+  //: Where a block may lead: a web address or a `[[note]]`, never `javascript:`. The one rule, for every reader of a click.
   const dgmSafeTarget = (url) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url);
 
   const DGM_LINKSTYLE = /^linkStyle\s+(\d+)\s+stroke:(#[0-9a-f]{6}),stroke-width:2px$/;
@@ -472,7 +474,7 @@
   }
 
   //: `decode`, `front` and `statements` are the readers the other kinds share (diagram-kinds.js).
-  const diagramModel = { MAX_NODES: DGM_MAX_NODES, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence, title: dgmTitle, fresh: dgmFreshTitle, clean: dgmCleanTitle };
+  const diagramModel = { MAX_NODES: DGM_MAX_NODES, safeTarget: dgmSafeTarget, parse: dgmParse, print: dgmPrint, decode: dgmDecode, front: dgmFront, statements: dgmStatements, fence: dgmFence, title: dgmTitle, fresh: dgmFreshTitle, clean: dgmCleanTitle };
   // DIAGRAM-MODEL-END
 
   //: Read (and so the print and the HTML export, which are drawn from it): each
@@ -483,7 +485,7 @@
   function docRenderMermaidIn(container) {
     if (!container.querySelector('.code-block code[data-lang="mermaid"]')) return;
     docPhase2State.mermaidDrawn = ensureModule("mermaid")
-      .then((ok) => (ok ? mermaidDrawIn(container) : null))
+      .then((ok) => (ok ? mermaidDrawIn(container, { lazy: true }) : null))
       .catch(() => null);
   }
 
@@ -491,7 +493,10 @@
   async function docMermaidWhenDrawn() {
     await docPhase2State.mermaidDrawn;
     //: Only a page that loaded the module has pictures to wait for.
-    if (await lazyModuleLoads.get("mermaid")) await mermaidSettled();
+    if (await lazyModuleLoads.get("mermaid")) {
+      await mermaidDrawIn.rest();
+      await mermaidSettled();
+    }
   }
 
   //: Live: a mermaid fence the caret is outside of is its figure, through a
@@ -545,6 +550,10 @@
         ensureModule("mermaid").then((ok) => {
           if (!ok) return;
           docPhase2State.mermaidReady = true;
+          //: Copy or save the picture (L-documents-308), beside Edit as blocks and Save to Library.
+          const menu = wrap.querySelector(".md-mermaid-menu") || wrap.appendChild(mermaidFill.menu(this.source, null, currentDoc?.title));
+          menu.classList.add("md-mermaid-edit");
+          menu.addEventListener("mousedown", (event) => event.stopPropagation());
           mermaidFill(figure, this.source, (result) => {
             if (result.svg) view.requestMeasure();
             else view.dispatch({ effects: recheck.of(this.source) });
@@ -722,20 +731,22 @@
   };
   diagramModel.madeKnown = diagramMadeKnown;
 
-  //: A toolbar is one Tab stop; Left and Right move between its visible controls. Here because the builder opens without the Library bundle.
+  //: A toolbar is one Tab stop; Left and Right move between its visible controls, Home and End jump to the ends; a button added later joins (L-chat-2425). Here because the builder opens without the Library bundle.
   function wireToolbarRoving(bar) {
-    const all = () => [...bar.querySelectorAll("button, select, summary")];
+    //: A ⋯ menu's rows, while the menu is inside the bar, keep the menu's own keys.
+    const all = () => [...bar.querySelectorAll("button, select, summary")].filter((el) => !el.closest(".action-menu"));
     const rove = (to) => all().forEach((el) => { el.tabIndex = el === to ? 0 : -1; });
-    rove(bar.querySelector("button"));
+    rove(all()[0]);
+    //: Read live, so a button added later joins: whichever is focused first becomes the one stop.
     bar.addEventListener("focusin", (event) => {
       if (all().includes(event.target)) rove(event.target);
     });
     bar.addEventListener("keydown", (event) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!step || event.target.tagName === "SELECT") return;
+      if (event.target.tagName === "SELECT") return;
       const shown = all().filter((el) => !el.disabled && el.getClientRects().length);
-      const next = shown[shown.indexOf(event.target) + step];
-      if (!next) return;
+      const at = shown.indexOf(event.target);
+      const next = shown[{ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: shown.length - 1 }[event.key]];
+      if (at < 0 || !next) return;
       event.preventDefault();
       next.focus();
     });

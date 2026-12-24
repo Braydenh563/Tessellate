@@ -79,13 +79,13 @@ GitHub and the docs site draw these fences; any mermaid viewer does too.
 ```mermaid
 flowchart TB
   subgraph Browser["Browser: frontend/, vanilla JS, no build step"]
-    Shell["42 classic scripts, one global scope<br/>index.html order: app, status, library, chat ..."]
+    Shell["45 classic scripts, one global scope<br/>index.html order: app, status, library, chat ..."]
     Lazy["Lazy modules<br/>LAZY_MODULES + ensureModule:<br/>board, graph, docs, code, meetings, mermaid"]
     SW["sw.js: offline cache, hash-stamped assets"]
     Shell -- "first use" --> Lazy
   end
 
-  subgraph API["FastAPI: src/tessellate/api/, about 60 route files"]
+  subgraph API["FastAPI: src/tessellate/api/, 135 route files"]
     Gate["Unlock gate, session, CSP and origin checks"]
     Routes["routes_entries, routes_chat, routes_search,<br/>routes_boards, routes_tasks, routes_settings ..."]
     Events["/events stream: job progress, toasts, live updates"]
@@ -265,8 +265,9 @@ flags any line it cannot trace back, and tests pin each answer shape
 
 ## 5. Directory map
 
-Checked against the tree on 2026-10-05. One line per module; the first
-line of each module's docstring says the same thing at greater length.
+Checked against the tree on 2026-12-24. This names the main modules of each
+package, not every file; each module's docstring says what it holds, and
+`python scripts/codemap.py` lists every function.
 
 ```
 Tessellate/
@@ -300,8 +301,12 @@ Tessellate/
 │   │   │                    #   Background tasks
 │   │   ├── media_process.py # where OCR, captioning and vision OCR are
 │   │   │                    #   triggered for an upload
-│   │   ├── ocr.py           # local Tesseract OCR; `engine_status` reports
-│   │   │                    #   program, Python part, version and language
+│   │   ├── ocr.py           # reading text in pictures on this computer: which
+│   │   │                    #   engine reads, and `engine_status` for the UI
+│   │   ├── ocr_rapid.py     # RapidOCR, the default engine: its models, the
+│   │   │                    #   turned page, the added languages
+│   │   ├── extras_bundles.py # the bundles Settings, Packages offers (data)
+│   │   ├── ocr_packs.py     # the reading languages fetched on a press (data)
 │   │   ├── pdfpages.py      # a PDF page -> a PNG (optional `pdfpages` extra)
 │   │   ├── parse_guard.py   # uploads parsed in a child process with a time
 │   │   │                    #   and memory limit (SECURITY.md T19)
@@ -341,6 +346,8 @@ Tessellate/
 │   │   ├── secrets_store.py # secret settings (the model API key, the MCP
 │   │   │                    #   token): the OS keyring, else a 0600 file
 │   │   ├── crypto.py        # scrypt key derivation, encrypt/decrypt
+│   │   ├── file_drop.py     # deletes a file once the row that named it is gone on disk
+│   │   ├── zipread.py       # reads a zip against the bytes it unpacks to, not the size it claims
 │   │   ├── atomic_io.py     # temp-file + fsync + rename for preferences.json
 │   │   ├── logbuffer.py     # in-memory log capture + safe_value()
 │   │   ├── subproc.py       # spawn a child process without a console
@@ -366,7 +373,11 @@ Tessellate/
 │   │   ├── mentions.py      # backlinks with their sentence, unlinked mentions (KG1)
 │   │   ├── paths.py         # the shortest chain between two notes
 │   │   ├── topics.py        # named subjects inside each cluster (KG6)
+│   │   ├── private_space.py # a space sealed with its own key
+│   │   ├── sync_*.py        # sync between two computers: segments of the event
+│   │   │                    #   log out (`sync_segments`) and in (`sync_pull`)
 │   │   └── staleness.py     # notes nobody has touched, nothing points at
+│   ├── repo/                # one module per resource: the only queries (§2)
 │   ├── ai/                  # everything that talks to a model
 │   │   ├── provider.py      # what every backend must answer (§6)
 │   │   ├── ollama_client.py # Ollama's native /api dialect
@@ -385,6 +396,9 @@ Tessellate/
 │   │   ├── lexical_filing.py# filing with no model: the notebook's own words
 │   │   │                    #   pick the category (`suggest_categories`) and
 │   │   │                    #   the tags (`suggest_tags`)
+│   │   ├── composer*.py     # the answers written with no model (§4b)
+│   │   ├── stats_*.py       # the Statistics page and its questions, counted
+│   │   │                    #   from rows with no model
 │   │   ├── librarian.py     # prompt: answer from retrieved notes
 │   │   ├── grounding.py · intent.py · drafter.py · followups.py
 │   │   │                    #   what is being asked, grounding the answer,
@@ -417,6 +431,7 @@ Tessellate/
 │   │   ├── extractor.py     # free text -> AI-drafted, linked notes
 │   │   ├── links.py         # the reason two notes are linked
 │   │   ├── relations.py     # pairs worth linking, every reason with its confidence (KG2)
+│   │   ├── kept_numbers.py  # numbers written down again and again, read as series (no model)
 │   │   ├── entities.py      # people, places, things (opt-in)
 │   │   ├── reminder_parser.py # "call mum tomorrow evening" -> a due_at
 │   │   ├── captioning.py · vision_ocr.py · docreader.py # an image read
@@ -461,14 +476,15 @@ Tessellate/
 │   ├── js/                  # every script named below, except sw.js (a service
 │   │                        #   worker only controls pages under its own path,
 │   │                        #   so it stays here at the root)
-│   ├── capture.html · clip.html # two small pages: `--capture`'s one-line
-│   │                        #   window and the web clipper's window (their
-│   │                        #   scripts are js/capture.js and js/clip.js)
+│   ├── capture.html · clip.html # two small pages: the quick capture
+│   │                        #   window (`--capture`, and always on top from the
+│   │                        #   tray and the shortcut, core/capture_window.py) and
+│   │                        #   the web clipper's (js/capture.js, js/clip.js)
 │   ├── board-library/       # the whiteboard's built-in object library data
 │   ├── theme-boot.js · boot-guard.js # before first paint: theme, perf mode,
 │   │                        #   and the guard that reports a boot failure
 │   ├── app.js … agent-activity.js # the shell, notes, chat and settings
-│   │                        #   glue: 42 classic scripts, one file until
+│   │                        #   glue: 45 classic scripts, one file until
 │   │                        #   2026-09-26, in index.html's order (app.js
 │   │                        #   first: api, auth, the lazy loader;
 │   │                        #   agent-activity.js, Agent Activity's list of
@@ -476,6 +492,12 @@ Tessellate/
 │   │                        #   holds
 │   ├── icon-picker.js       # the one emoji and icon picker (with
 │   │                        #   css/icon-picker.css); lazy, on first use
+│   ├── screensaver*.js      # the screensavers and their scenes
+│   ├── statistics*.js · contacts*.js · graph-contacts.js # the Statistics
+│   │                        #   page; Contacts, and their web in the Graph
+│   ├── run-core.js · run-debug.js · run-tests.js · documents-code-*.js
+│   │                        #   running, debugging and testing a code document
+│   ├── surfaces/            # (in frontend/) the tabs' markup, one file each
 │   ├── nav-history.js       # the rows of the status bar's Back and Forward
 │   │                        #   list (with css/nav-history-lazy.css); lazy
 │   ├── chord-guide.js · batch-space.js · note-templates.js · companion-menu.js
@@ -505,7 +527,7 @@ Tessellate/
 │   ├── lightbox-view.js · edit-conflict.js · attachment-actions.js
 │   │                        #   lazy: the image viewer, the two-windows edit
 │   │                        #   check, an attachment card's click
-│   ├── ocr-engine.js        # the OCR workspace's Tesseract status line; lazy
+│   ├── ocr-engine.js        # the OCR workspace's reader status line; lazy
 │   ├── settings-data.js · settings-find.js · settings-models.js # lazy parts
 │   │                        #   of Settings (data, search, model cards)
 │   ├── settings-controls.js # every listener inside the Settings window; the first
@@ -524,8 +546,8 @@ Tessellate/
 │   ├── library.js           # Library: files, images, the OCR workspace
 │   ├── undo-store.js · margin-reader.js # lazy with the Library: the stored undo
 │   │                        #   histories both editors read; the margin reader
-│   ├── suggestions-inbox.js · entity-page.js · link-types.js · note-properties.js
-│   │                        #   lazy: the suggestions inbox, an entity's page,
+│   ├── suggestions-inbox.js · entity-page.js · other-names.js · link-types.js · note-properties.js
+│   │                        #   lazy: the suggestions inbox, an entity's page, "Also called" (contacts too),
 │   │                        #   kinds of link, a note's properties
 │   ├── model-bench.js · web-clip.js · app-import.js · usage-ledger.js
 │   │                        #   lazy Settings groups: the model bench, the web
@@ -554,11 +576,11 @@ Tessellate/
 │   ├── css/                 # ten boot files, 00-tokens-shell to 10-responsive (no 08;
 │   │                        #   10 holds only the shell bands, UI plan 13b);
 │   │                        #   index.html's <link> order is load-bearing; and
-│   │                        #   about 65 lazy sheets (`*-lazy.css` and a few
+│   │                        #   about 100 lazy sheets (`*-lazy.css` and a few
 │   │                        #   others: icon-picker, sketch-pad, value-field)
 │   │                        #   fetched with their scripts
-│   └── vendor/              # d3 v7, p5, CodeMirror, Mermaid 12.2.0, Phosphor icons, the
-│                            #   spelling wordlist: local, never a CDN
+│   └── vendor/              # d3 v7, p5, CodeMirror, Mermaid, Phosphor icons and the
+│                            #   rest in docs/THIRD_PARTY.md: local, never a CDN
 ├── tests/                   # pytest; every AI call faked (tests/fakes.py)
 ├── tests-e2e/               # the Playwright smoke suite CI runs
 ├── migrations/              # Alembic's chain, behind the additive migrator
@@ -588,6 +610,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_auth` | `/auth` | first-run password setup, unlock, lock, change password, account state |
 | `routes_hello` | `/auth/hello` | Unlock with Windows Hello on this computer: enrol, forget, begin and unlock (a WebAuthn PRF wrap of the vault key, `core/webauthn.py` and `core/hellostore.py`) |
 | `routes_origin_handoff` | `/origin-handoff` | a one-shot carry of the page's saved browser settings from `127.0.0.1` to `localhost`, since the desktop window opens `localhost` for Windows Hello |
+| `routes_kept_numbers` | `/kept-numbers`, `/kept-numbers/one`, `/line`, `/away` | the numbers written down again and again (`ai/kept_numbers.py`, no model): the list, one with its readings and chart, a new reading worded as the person words it, and which are put away |
 | `routes_kept_words` | `/kept-words` | the fields typed but not saved when the notebook locks, sealed with the vault key and handed back after the next unlock |
 | `routes_entries` | `/entries` | create/read/edit/soft-delete notes, links, related, restore. `POST /entries` takes an optional `client_key`: the offline outbox's resend of a save whose answer was lost returns the first note instead of making a second (`_already_delivered`, in memory, 512 keys). `POST /entries/{id}/suggested-tags` takes or discards the tags filing suggested |
 | `routes_entries_links` · `routes_entries_history` · `routes_entries_relations` · `routes_entries_reevaluate` | `/entries` | split out of `routes_entries` (K24), same paths: a note's Connections and link routes; references, then-and-now and history; link suggestions and tensions; re-evaluate. `routes_entries_refs` holds the referenced-by scan they share |
@@ -619,8 +642,11 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_help` | `/help` | the Guide's chat (`POST /help/ask`), app guidance only, no persisted history |
 | `routes_timeline` | `/timeline` | the notebook on a time axis, in bands |
 | `routes_tasks` | `/tasks` | what is running in the background right now (`GET /tasks`), and `GET /jobs/last-runs`: when each kind of job last ran and how it went, one entry per kind in `jobruns.KINDS`, from the database so it survives a restart; `GET /jobs` and the server-sent `GET /jobs/stream`, the durable job rows (`core/jobstore.py`), and `POST /jobs/{id}/cancel` for a queued one |
+| `routes_activity` | `/activity` | the Activity panel: `GET /activity` (what runs now, what ended in the last half hour, the model's state), `GET /activity/history` (every run kept), `POST /activity/{id}/stop`. `activity_names.dressed` names what each run worked on at the request, so a private note's name is never stored with a run or shown while locked |
 | `routes_library` | `/library` | **everything you have made, in one list**: notes, documents, chats, files, tags, bin, activity, assembled server-side |
 | `routes_whiteboard` | `/whiteboard` | note cards and freehand sketches on a pannable canvas (§39C). A *board* is itself an entry, so it is searchable and filable like anything else; `board_id IS NULL` is the unnamed scratch board |
+| `routes_statistics` | `/statistics` | the Statistics page: the figures for a stretch of days, the things behind any figure, and a question over the same counts, all with no model |
+| `routes_contacts` | `/contacts` | contacts, each with an interaction log and linked notes (`repo/contacts.py`) |
 | `routes_debug` | `/debug` | `GET /debug/health`: one cheap, under-20ms read across data that already exists elsewhere (running jobs, task history, the log), for "is this notebook okay" in one glance |
 | `routes_search` | `/search` | one search over every kind of thing (WORLD_CLASS_PLAN B3) |
 | `routes_learned` · `routes_learned_audit` · `routes_night` · `routes_resurface` | `/learned`, `/learned/audit`, `/night`, `/resurface` | what the notebook worked out for itself (facts you can correct), the night pass on demand, three notes a day slipping out of reach |
@@ -642,6 +668,9 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_privacy` | `/privacy` | the privacy receipt: what left this machine, from the app's own egress record |
 | `routes_webclip` | `/links` | `POST /links/clip`: keep a web page as a note, only while the web is allowed |
 | system | `/health` | liveness + version (open, no unlock) |
+
+The table names the routers a reader is likely to want; there are 135
+`routes_*.py` files, and `ls src/tessellate/api/routes_*.py` is the full list.
 
 There is no interactive API explorer: FastAPI's `/docs` and `/redoc` load their
 scripts from a CDN, which the app's own Content-Security-Policy refuses, and the
@@ -684,9 +713,9 @@ job is not a task, and a screen that accumulates them is the Logs screen.
 ## 7. The agent's tools (Wave G)
 
 `ai/tools/` (a package now: `__init__.py` plus `categories.py`,
-`documents.py`, `files.py`, `whiteboard.py`, `_common.py`, split out once the
-registry outgrew one file) defines a registry the chat model can call:
-**87 tools**. Read-only tools run inline; the **destructive** ones (marked
+`documents.py`, `files.py`, `whiteboard.py`, `_common.py` and more, split out
+once the registry outgrew one file) defines a registry the chat model can call:
+**107 tools**. Read-only tools run inline; the **destructive** ones (marked
 ⚠️ below) emit a confirmation event to the UI instead of executing. The
 registry's `destructive` flag is the one list: a change after a turn has read
 text from outside (a web page, a clipped or imported note) waits for the same
@@ -751,9 +780,21 @@ way the app does; `check_answer`: a draft answer against its sources, naming any
 name they do not contain
 
 *Proposing a change:* `propose_act` (one change in the person's words, shown as a card they
-confirm) and `move_notes` (into a category or a space; the app asks first)
+confirm) and `move_notes` ⚠️ (into a category or a space; the app asks first)
 
-*Online (opt-in, off by default):* `web_search` · `read_url`
+*Boards, lists and history:* `list_boards` · `rename_board` ·
+`duplicate_board` · `list_goals` · `edit_goals` · `list_tasks` · `edit_tasks` ·
+`list_events` · `add_event` · `delete_reminder` ⚠️ · `object_history` ·
+`list_everything` · `read_records` · `list_entities` · `edit_contacts` ·
+`edit_chats` · `edit_document` · `export_note` · `export_notes` ·
+`restore_link_reasons` · `check_learned`
+
+*The app itself:* `find_on_screen` · `set_setting` · `read_text` ·
+`render_mermaid` · `start_quiz` · `start_flashcards`
+
+*Online (opt-in, off by default):* `web_search` · `read_url` ·
+`browser_open` · `browser_read` · `browser_find` · `browser_follow` ·
+`browser_back`
 
 ### The context budget
 
@@ -768,8 +809,8 @@ model that overflowed simply stopped knowing it had tools.
 window  ──┬── reply reserve (15%)      kept back; num_ctx covers both
           ├── system prompt            measured, not assumed (persona is editable)
           └── the rest, split:
-                tool schemas  30%      what the agent needs to act at all
-                tool results  30%      capped by TOOL_RESULT_BUDGET_CHARS
+                tool schemas  32%      what the agent needs to act at all
+                tool results  28%      capped by TOOL_RESULT_BUDGET_CHARS
                 notes         25%   ┐  recoverable: the model can ask for
                 history       15%   ┘  more (get_note, the visible thread)
 ```
@@ -783,13 +824,14 @@ twice the user's own notes:
   touching no name, type or required-ness. `within_budget` tries this
   **before dropping any tool**, because dropping one changes what the app can
   *do* while trimming prose only changes how verbosely it is explained.
-- `agent.tools_guide(window)` swaps the 2,807-char guide for a 1,034-char
+- `agent.tools_guide(window)` swaps the 2,767-char guide for a 1,010-char
   rewrite at or below 8k. That guide is re-sent every round, so on a 4k model
   it was 17% of the whole context per round.
 
-Result: 23%. `tests/test_prompt_budget.py` pins the fixed half under 20% and
-asserts at least eight tools survive, so the saving cannot come from quietly
-handing the model an empty toolbox.
+`tests/test_prompt_budget.py` holds what reaches a 4,096-token model, after
+the trim, under 85% of the window, and checks that `search_notes` and
+`get_note` survive it, so the saving cannot come from quietly handing the model
+an empty toolbox.
 
 ### Which tools are offered
 
@@ -823,7 +865,7 @@ and the number requested are the same one.
 is a fixed number:
 
 1. **Relevance**: `tools.focus_for(question)` reads the question for what it
-   plausibly needs and returns ~8–12 tools. Keyword-driven rather than another
+   plausibly needs and returns about a dozen tools. Keyword-driven rather than another
    model call: a round-trip to decide what to send would cost more than it
    saves, and a deterministic rule can be read, tested and argued with.
    Settings → Tools it can use can switch this off (`tool_focus: "all"`).
@@ -840,10 +882,11 @@ front, and a model that overflows stops knowing it has tools at all.
 
 | Model window | Tools sent (whole registry offered) |
 | --- | --- |
-| 2,048 | 4 (core only) |
-| 4,096 | 9 |
-| 8,192 | 19 |
-| 16,384 and up | all of them |
+| 2,048 | 5 |
+| 4,096 | 12 |
+| 8,192 | 22 |
+| 16,384 | 40 |
+| 32,768 and up | all of them |
 
 A skill's declared tool list is exempt from step 2: it asked for exactly those,
 and silently dropping one would break the run rather than trim it.
@@ -872,10 +915,9 @@ the one CodeQL flagged as stack-trace exposure.
 ### The per-round budget
 
 Everything in this registry is serialised into the `tools` field on **every
-round of every turn**, alongside the system prompt. That fixed overhead is
-~3,050 tokens, and **77% of it is these schemas, not the prose in
-`TOOLS_GUIDE`**: so a verbose new tool description costs more than a verbose
-new paragraph.
+round of every turn**, alongside the system prompt. The whole registry is about
+35,000 characters of schema, far more than the prose in `TOOLS_GUIDE`, so a
+verbose new tool description costs more than a verbose new paragraph.
 
 `tools.within_budget` caps it against the window the model reported, per turn,
 and `tests/test_prompt_budget.py` asserts what reaches a 4,096-token model
@@ -896,9 +938,8 @@ working; either trim, or raise the constant deliberately and say why.
 **Not every turn is offered every tool.** `tools.focus_for(question)` reads the
 message and returns the reading core plus whatever the words ask for:
 `set_reminder` for "remind me…", `tag_note` for "tag my…". An ordinary
-question therefore carries ~3,340 characters of schema instead of 10,215,
-which halves the fixed overhead a 3B model reads before it reaches the
-question. Two rules keep it honest: a request that sounds like a job but does
+question therefore carries about 4,700 characters of schema instead of
+35,000. Two rules keep it honest: a request that sounds like a job but does
 not say which one ("tidy up my notes") gets **everything**, and the focus is
 an *economy, not a policy*: unlike a skill's allowlist it never stops a tool
 from running, so a cue that fails to fire costs tokens, not abilities.
@@ -939,8 +980,9 @@ Three things are worth knowing before changing anything here:
 1. **The declared tools are the only ones offered for the run.**
    `ollama_tools(allowed)` narrows the wire and `run_agent(allowed_tools=…)`
    refuses execution of anything outside the list, a safety property,
-   not only a prompt. It is also §11a's win: the full registry is ~10,200
-   characters of schema on *every round*; "Auto-tag my notes" ships 1,963.
+   not only a prompt. It is also §11a's win: the full registry is ~35,000
+   characters of schema on *every round*; "Auto-tag my notes" ships about
+   2,300.
    The user's own switches still win, so a skill can't re-enable a tool turned
    off in Settings → Tools it can use.
 2. **Naming the tools in the instruction text is deliberate**, on top of
@@ -1028,15 +1070,19 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   on a note's links and redacts the old "linked" rows, un-private restores them
   unless the other end is still private, and `/rotate-vault-key` moves them with
   the notes (`manager.rekey_private_extras`, which also moves the version
-  snapshots and event payloads, left under the old key before).
-  **Decision, 2026-10-04: a private note's tags stay in the clear**, in
-  `entries.tags` and in `entry_revisions.tags` (a copy of the same list). The
-  note list, the filter chips and the tag cloud show a private note's tags by
-  design, so hiding them in the database would hide nothing a reader of the
-  app cannot already see and would break tag filtering; what the privacy
-  promises cover is the *text*, the embedding and the dates. Anyone who wants a
-  tag kept out should not put it on a private note. `tests/test_private_link_reason.py`
-  pins this.
+  snapshots and event payloads, left under the old key before); the sealed
+  files on disk follow after the commit from a marker written before it
+  (`core/sealed_rekey.py`, L-general-850), so a rotation cut off is finished
+  at the next unlock.
+  **Decision, 2026-12-20 (L-general-779, replacing 2026-10-04): a private
+  note's tags are sealed with its text.** `entries.tags`, `suggested_tags`,
+  `discarded_tags` and `entry_revisions.tags` are `SealedText` columns (read as
+  `[]` while locked), the audit payloads seal their `tags` list as they seal
+  `content` (`events.tags_in` reads either form), and the search index,
+  vocabulary and backups follow because they copy the column. A tag is found
+  in SQL only on ordinary notes; a private one is read in Python while the key
+  is loaded. `entry/private_tags.py` seals on make-private and at unlock for
+  what an older version left plain; `tests/test_private_note_tags_779.py`.
 - **derived_facts**: what the app worked out about a note rather than what
   anybody wrote (`ai/facts.py`, WORLD_CLASS_PLAN 15 I1 and I9): a claim the
   note makes or a question it leaves open, with the span it came from, the
@@ -1057,7 +1103,7 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
 - **user_preferences**: the memory stream (§39B): standing instructions the
   model wrote for itself with `save_user_preference`, replayed into its system
   prompt on every later turn. `active` exists so one can be switched off, and
-  Settings → What it remembers lists the rows, says how much of them reaches the
+  Settings → What it knows about you lists the rows (its first group, What it remembers), says how much of them reaches the
   model, and lets each be edited, switched off or forgotten (`/memory`).
 - **embeddings**: per-entry vectors, stored as raw `float32` bytes.
 - **attachments**: uploaded files, kept in `data/uploads/`.
@@ -1100,10 +1146,11 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   the entity layer, kinds of link, and a note's properties and types (the
   knowledge-graph plan, KG3 to KG5).
 - **ask_turns · page_reads · document_ai_edits · document_revisions ·
-  note_scores · tensions · night_runs · media_uploads · chunk_vectors**: the Ask
+  note_scores · tensions · night_runs · media_uploads · chunk_vectors · document_vectors**: the Ask
   tab's history, the OCR workspace's page reads, a document's AI edits and its
   revisions, what the night pass computed, and the upload and paragraph-vector
-  indexes.
+  indexes, a document's by section (`search/document_vectors.py`: an edit marks its rows stale, the
+  background job `ai/embeddings_documents.py` embeds them; a private document has none).
 - **job_runs**: one row per *kind* of job (not per run): `kind` (primary
   key), `started_at`, `finished_at`, `status` (running, ok, failed,
   cancelled), a one-line `result` or `error`, and `duration_ms`. Written
@@ -1131,18 +1178,10 @@ columns are added to existing databases in place. You never delete your data to
 upgrade. A new table (like `job_runs`) is made by `create_all`. Alembic
 (`migrations/versions/`) sits behind that for a rename or a drop: a database
 with no `alembic_version` is stamped to head, one already stamped is upgraded.
-One linear chain, a single head: `8a8a14407cc0` (baseline) → `b2f1c9d4e7a3`
-(audit actor and payload) → `c7e4a1f60b58` (audit entity index) →
-`d3b7c2a91e45` (ask turn grounding) → `e6f2a9c4b1d7` (`entries.edited_at`) →
-`e5a9d1c3b7f2` (`categories.colour`) → `f4c8a2d6b1e9` (`bookmarks.is_read`) →
-`a7d3e9c1f5b4` (link origin) → `b8e4f2a6c9d1` (entity kinds and aliases) →
-`c3f7a9e2d5b8` (relation types and link properties) → `d9b2e6f4a1c7` (note
-properties and types) → `e5a1c8f3b7d2` (locked board items) → `f3c7a9e1d5b8`
-(board comments) → `a7d3e9c1f5b2` (`entries.client_key`) → `b7e3d1f9a2c4`
-(the board library) → `a4c9e2f7b1d3` (`reminders.document_id`) → `b7e3d1a9c5f2`
-(the bin for documents and reminders) → `c2f8a6d4e9b1` (`entry_opens`) →
-**`b4e8d2a6f1c9`** (`entries.map_topic`, the head). `tests/test_alembic_baseline.py`
-holds it; the stamp step is skipped under pytest.
+One linear chain with a single head, from the baseline `8a8a14407cc0` to
+`b3d8f1a6c2e4` (`document_vectors`, the head); `alembic history` prints every
+step. `tests/test_alembic_baseline.py` holds it; the stamp step is skipped
+under pytest.
 
 **Which schema path a change takes (owner 2026-11-12, LEDGER L794: keep both):**
 a new nullable column or one with a constant default goes through the additive
@@ -1244,6 +1283,21 @@ compressed**: `entries_fts` is an external-content index that reads
 private note's text is already ciphertext, which does not compress.
 `entry_revisions.content` could be (its readers are ORM, but
 `ai/timetravel.py` searches it with SQL `LIKE`), a possible next step.
+
+**The search index keeps no second copy of note text (L-general-1564).**
+`search_index` is a contentless FTS5 table (positions, no text) beside
+`search_docs` (filters, title, tags, and only the words a row adds to its
+note's own text) and the `search_rows` view that reads a row back whole
+(`search/index_store.py`; migration d4e6f8a0b2c4, startup converts too).
+Rows leave through FTS5's 'delete' command fed by the view, and two triggers
+on `entries` take a note's rows out before its text changes or it goes, so
+the view and the indexed text never disagree. Not `contentless_delete=1`:
+its tombstones stay in the idf count and moved scores as notes were edited.
+Measured on a seeded 4,000-note notebook with 500 edits, vacuumed: 33.65 MB
+to 26.38 MB (index tables 12.17 MB to 4.89 MB), 202 queries returning the
+same 3,684 hits with the same scores and snippets, and keyword-only search
+30.5 ms to 2.8 ms a query (the old shape read every matched row's stored
+columns before ranking).
 
 **What doesn't fit this rate, and isn't bounded by it:**
 
@@ -1368,7 +1422,8 @@ its JSON API, and `websearch.probe_searxng` returns True against it.
   (default `llama3.2`). Talked to over the local REST API via
   `ai/ollama_client.py`. Used by the janitor, librarian, and agent.
 - **Embeddings:** default `BAAI/bge-small-en-v1.5` via `fastembed` (its ONNX
-  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, downloaded after a yes). **Nothing user-facing may hard-code that
+  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, carried by the installers and the
+  Docker image (`core/bundled.py`), downloaded after a yes from source). **Nothing user-facing may hard-code that
   name**: it was `all-MiniLM-L6-v2` once, and the Models screen went on
   saying so long after it changed, so the only way to find out what was
   really running was to watch it download in the log. Ask
@@ -1413,10 +1468,10 @@ fetched by `ensureP5` the first time something draws: the dashboard's art asks f
 is ever loaded from a CDN, consistent with the offline-first rule. The
 JavaScript is split by surface (`dashboard.js`, `timeline.js`,
 `library.js`, `documents.js`, `graph.js`, `whiteboard.js`, `settings.js`); `app.js`
-and the 41 files after it hold the shell and everything shared, cut on
+and the 44 files after it hold the shell and everything shared, cut on
 2026-09-26 from one 50,000-line file into contiguous ranges kept in the old
 order, so a file may call into the ones above it while the page loads and
-never into one below (`tests/test_frontend_load_order.py`; tests read the 42
+never into one below (`tests/test_frontend_load_order.py`; tests read the 45
 as one text through `tests/_app_js.py`). The two biggest lazy surfaces are split
 further by concern: `documents-code.js` and `documents-prose.js` hold the
 document editor's code and prose tools, and `whiteboard-map.js` the mind map
@@ -1433,13 +1488,13 @@ stripped (`api/asset_strip.py`); the files on disk keep them
 
 ### The scripts, their order, and the one scope they share
 
-285 JavaScript files in `frontend/js/`, in five kinds (38 load at boot; `d3` is fetched from `vendor/` with the Graph bundle, not at boot; checked 2026-11-11, and `scripts/codemap.py`'s Counts line carries the numbers):
+807 JavaScript files in `frontend/js/`, in five kinds (60 load at boot; `d3` is fetched from `vendor/` with the Graph bundle, not at boot; checked 2026-12-24, and `scripts/codemap.py`'s Counts line carries the numbers):
 
 | Kind | Files | Loaded |
 | --- | --- | --- |
 | Before first paint | `boot-guard.js`, `theme-boot.js` | in `<head>`, so the theme and the boot-failure guard apply before anything draws |
-| The app's own code | `settings-body.js` first (it keeps the surfaces the page shows only on request as raw `<script type="text/x-surface">` text and builds each on first need), then the 32: `app.js`, `prefs.js`, `store.js`, `lazy-entries.js` (the rest of `LAZY_MODULES` and `LAZY_ENTRY_POINTS`), `att-chip.js`, `note-cards.js`, `menus.js`, `lightbox.js`, `selection.js`, `notes-list.js`, `capture-ask.js`, `chat.js`, `chat-web.js`, `chat-model-panel.js`, `chat-progress.js`, `chat-agent.js`, `chat-attach.js`, `sheets-selects.js`, `skills.js`, `shell-reminders.js`, `markdown.js`, `navigation.js`, `router.js`, `settings-panes.js`, `media.js`, `status.js`, `ai-tools.js`, `phone-shell.js`, `wiring.js`, `settings-wiring.js`, `spaces-find.js`, `agent-activity.js` | at the end of `<body>`, in this order |
-| The boot surfaces | `rich-picker.js`, `editor.js`, `dashboard.js`, `timeline.js`, `palette.js`, `settings.js` | straight after, in this order (`bg-art.js` left the boot list: it is the lazy `bgArt`, fetched only when the art is on) |
+| The app's own code | `settings-body.js` first (it keeps the surfaces the page shows only on request as raw `<script type="text/x-surface">` text and builds each on first need), then the 45 in `index.html`'s order, from `app.js`, `prefs.js` and `store.js` to `spaces-find.js` and `agent-activity.js` | at the end of `<body>`, in this order |
+| The boot surfaces | `rich-picker.js`, the three `editor-*.js` boot files, the five `dashboard*.js` files, `timeline-boot.js`, `palette-boot.js`, `settings.js` | straight after, in this order (`bg-art.js` left the boot list: it is the lazy `bgArt`, fetched only when the art is on) |
 | Lazy bundles | `graph.js` and `graph-canvas.js` (the Graph tab); `undo-store.js`, `documents-code.js`, `documents-prose.js`, `documents.js`, `margin-reader.js`, `whiteboard-map.js`, `whiteboard.js`, `whiteboard-commands.js`, `whiteboard-library.js`, `whiteboard-format.js`, `whiteboard-interchange.js`, `library.js` (Library and Documents; the bundle has grown many more `documents-*.js` and `whiteboard-*.js` files since, and its exact list is `LAZY_MODULES.library`); `boards-gallery.js` (`boardsGallery`: the Boards & maps cards, painted from the library code before the 2.6 MB board code has run, which then loads in idle time) | on the first visit to the tab, by `ensureModule` from `LAZY_MODULES` in `app.js` and `lazy-entries.js` |
 | Lazy pieces | one entry each in `LAZY_MODULES` (the earliest moves are named here; the tables in `app.js` and `lazy-entries.js` are the full list): `panel-movable.js` (`panelMovable`, with `panel-movable-lazy.css`), `lightbox-view.js`, `edit-conflict.js`, `categories-panel.js`, `tag-manager.js`, `chip-menus.js`, `note-history.js`, `ask-history.js`, `settings-data.js`, `settings-find.js` + `settings-models.js` (`settingsUi`), `tag-suggest.js`, `attachment-actions.js`, `ocr-engine.js`, `quick-note.js`, `field-clear.js`, `assistant-avatar.js`, `quick-access.js`, `notes-rail-spy.js`, `dash-boards.js`, `suggestions-inbox.js` + `entity-page.js` + `link-types.js` + `note-properties.js` (`inbox`), `model-bench.js`, `web-clip.js`, `app-import.js`, `usage-ledger.js`, and (2026-10-05) `reveal-targets.js`, `onboarding.js`, `update-dialogs.js`, `app-palette.js`, `note-panels.js` + `note-edit-panels.js` (`notePanels`), `attach-to.js`, `settings-controls.js` (no entry points: `openSettingsModal` awaits it on the first open), and, from the boot-budget moves, `tour.js` (the guided tour, when one starts or Settings, Help opens), `icon-picker.js` (the one emoji and icon picker), `nav-history.js` (the Back and Forward list's rows), `settings-packages.js`, `help-chat.js` (the Guide), `chord-guide.js`, `batch-space.js`, `note-templates.js`, `companion-menu.js`, `avatars.js` + `atlas.js` + `characters-ready.js` (`characters`: the faces, the companion and Atlas, fetched once the app is open and idle; `afterCharacters` and the stand-ins in `lazy-entries.js` carry what the boot files ask of them meanwhile), `vault-unlock.js`, `pick-row.js`, `drag-edge.js`, `atlas-life.js` and `atlas-motion.js`, `ask-chart.js` (with `ask-history.js`), and `whiteboard-history.js` (with the boards) | on first use through `LAZY_ENTRY_POINTS`, to keep the boot scripts under their gzip budget; `quick-note.js` is fetched a few seconds after boot, because its outbox is for the moment the server is gone and a script cannot be fetched then |
 
@@ -1458,8 +1513,8 @@ the next begins.
 
 **Scope-wrapped scripts.** A file may instead be wrapped whole in one closure
 (`(() => {` on its first code line, `})();` on its last) and put on `window`
-only the names its foot lists (`Object.assign(window, { ... })`); about 159
-of the 285 are, `lag-watch.js` and `agent-activity.js` among the latest. Its
+only the names its foot lists (`Object.assign(window, { ... })`); about 620
+of the 807 are, `lag-watch.js` and `agent-activity.js` among the latest. Its
 other names stay its own, so the shared scope shrinks
 (`tests/test_global_scope_ratchet.py` holds the count of shared names as a
 ratchet that only goes down). Tests that slice a wrapped file read it
@@ -1495,7 +1550,7 @@ top-level read of a later file's constant, and on a lazy name read at load
 with no stand-in; `tests/test_lazy_bundle_calls.py` covers the lazy bundles.
 `scratchpad/appjs-map.js --check FROM TO [AFTER]` answers the same question
 for a range of lines before it moves. The app's own code was one 50,000-line
-`app.js` until 0.3.3; it was cut into the 42 files above as contiguous
+`app.js` until 0.3.3; it was cut into the 45 files above as contiguous
 ranges in their old order, so every reference that was backward stayed
 backward (git history: appjs-split.md). A test
 that means "the app's code" reads all of them as one text through
@@ -1623,8 +1678,8 @@ there moves out on the next start (`core/secrets_store.py`).
 
 ## 12. Testing & CI
 
-- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 3,800 files, 29,000+ tests,
-  under nine minutes on four cores and about 25 serially). Uses a throwaway database and fakes every AI call
+- **Run locally:** `PYTHONPATH=src pytest -n auto` (about 5,600 files and 82,000
+  tests; CI runs them in two legs). Uses a throwaway database and fakes every AI call
   (`tests/fakes.py` + `tests/conftest.py`), so it is fully offline. The
   routine local gate is `bash scripts/gate.sh --changed` (the lint set,
   `node --check`, ruff, and the tests that name the files you changed);
@@ -1652,11 +1707,15 @@ there moves out on the next start (`core/secrets_store.py`).
   `tests/test_skills_evals.py::test_the_evals_seam_is_the_only_thing_that_reaches_the_runner`
   asserts rather than trusting.
 - **CI** (`.github/workflows/ci.yml`): lint with ruff, then run the full test
-  suite on Python 3.11 / 3.12 / 3.13, the tests that need the PDF rasteriser in
+  suite (on Python 3.13 for a pull request; on 3.11, 3.12 and 3.13 for every
+  merge into main and nightly), the tests that need the PDF rasteriser in
   their own job, and the Playwright smoke suite in `tests-e2e/`. No GPU, no
   Ollama, no models required. `package-check.yml` builds and smoke-tests the
   frozen Windows app and the installer before release day, and `release.yml`
   publishes them ([RELEASING.md](RELEASING.md)).
+- **Other workflows:** `ui-sweeps.yml` (the browser sweeps),
+  `performance.yml`, `complexity.yml`, `reach.yml`, `secrets.yml`,
+  `dependency-audit.yml`, `model-pins.yml` and `stale.yml`.
 - **CodeQL** (`.github/workflows/codeql.yml`): static security analysis on push,
   PR, and weekly.
 - **Dependabot** (`.github/dependabot.yml`): weekly dependency + Action bumps.
@@ -1691,7 +1750,7 @@ other 22, which is 0.13% of one core. Nothing here spins. The background
 pieces are all blocked rather than polling: `core/jobs.py`'s workers sit on
 a queue, `ai/autonomous.py`'s scheduler waits on a `threading.Event` with
 its whole interval as the timeout (it used to wake 21,600 times a night to
-check a flag), and the heavy pieces (the embedding model, Tesseract,
+check a flag), and the heavy pieces (the embedding model, RapidOCR,
 SearXNG) are not loaded until something asks for them.
 
 **The cost is the open tab, and it is small but it was not nothing.** Every
@@ -1805,7 +1864,7 @@ thread; a plain save and an edit still embed on the request (corrected
 | Add a preference | `DEFAULT_PREFERENCES` in `core/config.py`, then `PreferencesBody` + `get_preferences()` in `routes_settings.py` |
 | Add a Settings screen | §10 invariant 11: three places, all three needed |
 | Change which search engine answers | `websearch.PROVIDERS` + `settings_from()`; never read the preference directly |
-| Add an agent tool | `ai/tools/`, then run `tests/test_prompt_budget.py`: schemas are 77% of the per-round cost |
+| Add an agent tool | `ai/tools/`, then run `tests/test_prompt_budget.py`: schemas are most of the per-round cost |
 | Change what a skill can be | `ai/skills.py`: `normalise` is the one validator both the editor and `save_skill` go through |
 | Add a built-in skill | `skills.BUILTIN_SKILLS`, not `app.js`; name its tools (§7b) |
 | Log something a user or a website typed | `logbuffer.safe_value()` at the call site; `sanitise` only protects the in-app viewer |
@@ -1838,7 +1897,7 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - Licence rule for taking code in: MIT, ISC, BSD, Apache-2.0 and GPL-3.0 may come in with notices; EPL-2.0 (ELK.js), CC share-alike and non-commercial licences are refused; tldraw (own licence) and a ProseMirror/Tiptap swap are refused; model weights and voices are licensed per file. (was ANALYSIS.md:4420; topic: CLAUDE.md section 3 licence line / docs/THIRD_PARTY.md header)
 - Library verdicts: drop networkx, Whoosh, NLTK, textblob, snips-nlu, adapt-parser, hunspell, pyspellchecker, rapidfuzz, transformers.js, ruff-wasm, KaTeX; Pyodide, sql.js and eslint-linter stay optional downloads, never vendored; Harper's 16 MB stays lazy and off the boot gzip budget; model2vec potion is the torch-free embedding candidate, unmeasured against bge-small. (was ANALYSIS.md:4112; topic: ARCHITECTURE.md vendoring section or docs/THIRD_PARTY.md)
 - Algorithm verdicts: build bigram LLR collocations, pair-count co-occurrence, Naive Bayes (only if it beats TF-IDF on the filing eval), SimHash, K-means; skip BK-tree; drop t-SNE/UMAP/HMM/CRF/SVM. (was ANALYSIS.md:4096; topic: BACKLOG.md filing section)
-- Architecture review verdicts: keep FastAPI+SQLite in one process, the no-build frontend, imperative DOM helpers, the event log and job runtime as the spine (finish B2 before new background features); change to cascade layers, ES modules (rejected as of CLAUDE.md: 42 classic scripts stay), and move the 20 stable sweeps into CI. (was ANALYSIS.md:3676; topic: ARCHITECTURE.md decisions)
+- Architecture review verdicts: keep FastAPI+SQLite in one process, the no-build frontend, imperative DOM helpers, the event log and job runtime as the spine (finish B2 before new background features); change to cascade layers, ES modules (rejected as of CLAUDE.md: 45 classic scripts stay), and move the 20 stable sweeps into CI. (was ANALYSIS.md:3676; topic: ARCHITECTURE.md decisions)
 - Vendor shortlist ranked: Silero VAD via faster-whisper plus browser audio constraints and language/initial_prompt (built), then Piper, Kokoro-82M via kokoro-onnx (no code yet), perfect-freehand, model2vec potion; rbush, dagre, MiniSearch, chrono-node, GLiNER, lingua-py, DeepFilterNet left until a measurement asks. (was ANALYSIS.md:4488; topic: BACKLOG.md voice/whiteboard sections)
 - A tool argument is either intent (the model's) or a fact the app can compute (never asked of the model): reminder arithmetic, dates, offsets are computed by the harness. (was AGENT_SKILLS_REFORM.md:134; topic: ARCHITECTURE.md agent harness section)
 - Real-model reach for tests is two env vars, TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL, read at import by the eval module; no pytest option or conftest hook, so 'every eval skipped' is the default. (was AGENT_SKILLS_REFORM.md:143; topic: CLAUDE.md section 4 / WORKING.md evals)
@@ -1850,3 +1909,39 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - Tessellate's notification history lives in localStorage while reminders are rows, so a reminder notification's Done cannot complete the reminder (AUDIT A15/B13, MODERNISATION H2c); W7-3 is the fix. (was MODERNISATION_AUDIT.md:803; topic: WORLD_CLASS_PLAN.md reminders section)
 - OpenAPI/docs/redoc are disabled (docs_url, redoc_url, openapi_url None in create_app) so the route surface is not served; do not re-raise. (was MODERNISATION_AUDIT.md:611; topic: ARCHITECTURE.md security section)
 - Assets are content-hash stamped (`app.asset_hash`): a `?v=` URL is served `public, max-age=31536000, immutable`, an unstamped one `no-cache` with an ETag. (was MODERNISATION_AUDIT.md:536; topic: ARCHITECTURE.md static assets)
+- **No whole-notebook compression** (L-general-763, measured 2026-12-20 on a scratch notebook of 1,800 notes, 500 of them edited one to four times, 40 small pictures; folder 44.9 MB). SQLite is 28.6 MB of it, media 7.2 MB, the static gzip cache 3.3 MB, one backup 0.8 MB. By table (after a `VACUUM`, 27.2 MB): `audit_log` 45.6% (its payloads alone 8.5 MB: whole note bodies in `created.after`, `edited.before/after`, `revised.before`), `search_index_*` 24.1%, `entries` with indexes 16.1%, `entries_fts_*` 7.0%, `entry_revisions` 4.5%, the rest 2.7%. Running `events.compact` with every event 200 days old moved `audit_log` only from 12.4 to 11.3 MB, since each entity keeps its newest five events whole. Packed vectors are not in this split (no embedder in the scratch run). Text is far over the 30% line, but there is no cheap lever: SQLite has no page compression in the standard build; gzip of the whole file is 3.0x (26.1 to 8.6 MB) and is only possible for a backup copy, not the live file; zlib on `audit_log.payload` saves 4.3 of 8.5 MB (about 10% of the folder) and would turn the column into a blob that `json_extract`, `payload["private"]` and the compaction query (`core/events.py`, `repo/whiteboard.py`, `repo/audit.py`, `entry/manager_purge.py`) cannot read; `entry_revisions` is 4.5%, too small to matter. Decision: no compression. The lever that does pay is not storing a note body in the log twice over (L-general-1571). Reproduce: seed through `POST /entries` and `PUT /entries/{id}`, `VACUUM INTO` a copy, then `select name, sum(pgsize) from dbstat group by name`. **Built 2026-12-21 (w-general13, L-general-1571 and 1563):** not a reference (a hash or revision id would need a hash column on `entry_revisions`, a chain to find an `after` that only the next edit or the live note holds, and 14 readers changed) and not a blob column; `core/packed_payload.py` packs each long string inside the payload (`{"~tz1": base64 of zlib}`, an `after` primed with its `before` so a small edit costs the edit), keeps `payload["private"]` and every top-level key queryable, reads old plain rows unchanged, and Alembic `e6b3a9d1c4f8` converts the rows already there (downgrade unpacks). Measured on 300 created and once-edited notes of real prose: payload bytes 2,412,870 to 1,136,521 (47%).
+
+### Reading text in pictures: why RapidOCR, and which models (2026-12-22, L-general-3390)
+
+Characters read wrong, of the pictures `scripts/ocr_bench.py` draws. Tesseract is 5.3.4, RapidOCR 3.10.0 with
+PP-OCRv6 tiny:
+
+| Picture | Tesseract | RapidOCR |
+| --- | ---: | ---: |
+| print | 0.0% | 0.0% |
+| print, small | 0.0% | 0.0% |
+| print, accents | 13.8% | 0.0% |
+| photographed page | 0.0% | 0.0% |
+| photographed, steep | 31.7% | 0.0% |
+| receipt | 33.8% | 0.0% |
+| screenshot | 0.0% | 0.5% |
+| screenshot, dark | 0.0% | 0.0% |
+| page turned 90 | 84.7% | 0.0% |
+| page upside down | 84.8% | 0.0% |
+| page turned 270 | 0.0% | 0.0% |
+| page askew 6 | 0.9% | 0.2% |
+| handwriting, Caveat | 1.3% | 0.0% |
+| handwriting, Kalam | 0.0% | 0.0% |
+| handwriting, Patrick Hand | 3.3% | 0.0% |
+| handwriting, Reenie Beanie | 20.3% | 0.0% |
+| mean | 17.2% | 0.0% |
+
+- **Real joined-up handwriting is beyond both** (20 lines, not kept here: 79.7% and 68.2% wrong), so the app says
+  "print and neat handwriting" and points to an AI vision model for the rest.
+- **The tiny models ship.** The small pair is 25,557,724 bytes against 5,631,084 and read no better (0.09%).
+- **What it adds to the Windows installer**, compressed with xz as a stand-in for Inno Setup's lzma2: OpenCV
+  19,970,436 bytes, Shapely and pyclipper 1,322,616, pure Python 350,876, the models 5,631,084, the runtime 0 (search by
+  meaning already ships it): about 27.3 MB. OpenCV's film decoder (12,812,008) and the package's own models are left out.
+- **Languages** (wrong before the pack, then with it): Cyrillic 73.3 to 0.0, Greek 61.7 to 0.0, Arabic 92.7 to 3.2,
+  Korean 89.4 to 0.0, Japanese 45.6 to 0.0, Devanagari 100 to 0.9, Thai 89.6 to 0.9, Tamil 92.9 to 0.0, Telugu 98.6 to 1.4.
+- **Only the Windows installer carries it.** The Linux package and the Docker image fetch it on an Install press.

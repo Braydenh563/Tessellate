@@ -247,7 +247,8 @@ docDebugView.parts = {
     add.placeholder = "Add an expression to watch";
     add.setAttribute("aria-label", "Add an expression to watch");
     //: 815: a JavaScript watch is worked out over the paused values, not stepped (api/run_sandbox.py `evaluate`), so the limit is said where it is typed.
-    add.title = "A watch reads the values at this stop. In JavaScript it does not call your own functions or change the program.";
+    add.title = "Read values at this stop";
+    add.setAttribute("aria-description", "A watch reads the values at this stop. In JavaScript it does not call your own functions or change the program.");
     add.spellcheck = false;
     add.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !add.value.trim()) return;
@@ -329,11 +330,28 @@ function docDebugRemoveButton(label, run) {
 
 //: Fill the Debug tab from the session: the stop on show, the watch list,
 //: the open document's breakpoints.
+//: What the open file reads its Input box with, or "" when it has no such call: Python's
+//: `input()`, and `prompt()` in a JavaScript or TypeScript run (L-documents-283).
+function docRunReads() {
+  return { py: "input()", js: "prompt()", ts: "prompt()" }[docFileType().ext] || "";
+}
+
+//: A step pressed on its button disables it until the next stop, which dropped the focus to the page: the button has
+//: it back at that stop, and Start debugging has it once the session is over, unless the person went elsewhere.
+docDebugRender.hold = (parts) => {
+  const at = document.activeElement;
+  if (at !== document.body) parts.held = parts.bar.contains(at) ? at : null;
+};
+docDebugRender.back = ({ held, bar }) => {
+  if (DOC_DEBUG.stop || !docRun.debug) (held?.disabled ? bar.querySelector(".cm-debug-act") : held)?.focus();
+};
+
 function docDebugRender() {
   const parts = docRun?.debugView?.mmParts;
   if (!parts) return;
   const stop = DOC_DEBUG.stop;
   const on = Boolean(docRun.debug);
+  docDebugRender.hold(parts);
   for (const b of parts.bar.querySelectorAll(".cm-debug-act")) {
     const cmd = b.dataset.cmd;
     b.disabled = cmd === "continue" ? on && !stop : cmd === "stop" ? !on : !stop;
@@ -342,29 +360,34 @@ function docDebugRender() {
       const label = on ? "Continue" : "Start debugging";
       b.setAttribute("aria-label", label);
       b.title = `${label} (F5)`;
-    }
+      setLabel(b, on ? "ph:play" : `ph:bug ${label}`);
+      b.classList.toggle("icon-only", on);
+    } else b.classList.toggle("hidden", !on);
   }
+  docDebugRender.back(parts);
   const line = Number(stop?.line) || 0;
   parts.where.textContent = stop
-    ? `Paused at line ${line}, ${DOC_DEBUG_REASONS[stop.reason] || "stopped"}.`
-    : on ? "Running to the next breakpoint." : DOC_DEBUG.said || "Debug (F5) runs to the first breakpoint, then steps.";
+    ? `Paused at line ${line}, ${{ breakpoint: "on a breakpoint", step: "after a step", exception: "on an exception" }[stop.reason] || "stopped"}.`
+    : on ? "Running to the next breakpoint." : DOC_DEBUG.said || "Runs to the first breakpoint, then goes a line at a time.";
   const thrownText = stop?.reason === "exception" ? String(stop.text || "") : "";
   parts.thrown.textContent = thrownText;
   parts.thrown.classList.toggle("hidden", !thrownText);
 
+  //: Nothing to read before a run: Variables comes with the session, the call stack with the first stop.
+  parts.vars.parentElement.classList.toggle("hidden", !on);
+  parts.stack.parentElement.classList.toggle("hidden", !stop);
   parts.vars.replaceChildren();
   if (!stop) docDebugEmpty(parts.vars, "Shown while the run is paused.");
   else {
     const locals = Array.isArray(stop.locals) ? stop.locals : [];
     const globals = Array.isArray(stop.globals) ? stop.globals : [];
-    for (const row of locals) parts.vars.appendChild(docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
+    parts.vars.append(...docDebugRender.rows(locals));
     if (!locals.length) docDebugEmpty(parts.vars, "No local names yet.");
     if (globals.length) {
       const head = document.createElement("li");
       head.className = "cm-debug-sub";
       head.textContent = "Globals";
-      parts.vars.appendChild(head);
-      for (const row of globals) parts.vars.appendChild(docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
+      parts.vars.append(head, ...docDebugRender.rows(globals));
     }
   }
 
@@ -380,7 +403,7 @@ function docDebugRender() {
     }));
     parts.watch.appendChild(row);
   });
-  if (!DOC_DEBUG.watches.length) docDebugEmpty(parts.watch, "An expression typed below is evaluated at every stop.");
+  if (!DOC_DEBUG.watches.length) docDebugEmpty(parts.watch, "A name or sum typed below is worked out at every stop.");
 
   parts.stack.replaceChildren();
   const frames = Array.isArray(stop?.stack) ? stop.stack : [];
@@ -391,7 +414,7 @@ function docDebugRender() {
     li.appendChild(n ? docDebugLineButton(`${frame.name}, line ${n}`, n) : document.createTextNode(String(frame.name)));
     parts.stack.appendChild(li);
   }
-  if (!frames.length) docDebugEmpty(parts.stack, "Shown while the run is paused.");
+  if (!frames.length) docDebugEmpty(parts.stack, "Not in a function.");
 
   parts.breaks.replaceChildren();
   const breaks = docDebugBreaks();
@@ -406,23 +429,7 @@ function docDebugRender() {
   }
   if (!breaks.length) docDebugEmpty(parts.breaks, "Click beside a line number, or press F9, to add one.");
 }
-
-const DOC_RUN_EMPTY = {
-  Output: "Nothing has run yet. Run the file to see what it prints here.",
-  Problems: "No problems found in this file.",
-  Tests: "Run tests to list each one here.",
-  Console: "Type a line below to run it in what the last run left.",
-};
-
-//: The run panel's '?' (the `data-help-for` recipe): what a run is, in
-//: three lines, the Guide's "Running code" topic at length.
-const DOC_RUN_HELP = [
-  "Run sends this file to a sandbox with no network and none of your notes. What it prints and its errors come back in Output; Line N goes to the line.",
-  "JavaScript, TypeScript (types removed, not checked), SQL (a SQLite per run, with any CSV document the query names as a table; on a CSV, Query as SQL starts one) and Python (once installed; Input feeds input()) run. HTML, CSS, SVG and p5.js sketches show as a page, a CSV or TSV as a table; Live refreshes it as you type.",
-  "Problems lists every finding the checks underline. Tests lists each test with its time, a failure underlined on its line. Console evaluates a line in what the last run left: Python for a .py file, JavaScript for the rest, in its own worker apart from any page the file shows.",
-  "Debug (F5, or the Debug tab's first button) runs JavaScript, TypeScript or Python to the first breakpoint (F9, or click beside a line number; right-click for a condition), then steps: F10 over, F11 in, Shift+F11 out, Shift+F5 stop. The tab shows variables, watches, the call stack and the breakpoints.",
-  "The head's buttons are icons; point at one for its name. Ctrl+J shows or hides the panel, Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug; drag the top edge for its height, kept for each tab. A run still going after two seconds is in Activity, where Stop ends it too.",
-];
+docDebugRender.rows = (names) => names.map((row) => docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
 
 //: The panel's tabs (D8), one row each: its words, the chord that shows it
 //: (VS Code's) or "none". A tab is added here and nowhere else: the head,
@@ -504,14 +511,15 @@ function docRunPanel(view) {
     event.stopPropagation();
   });
   const { frame, log } = out;
-  const { status, stopButton, live, stdin, stdinWrap, stdinButton } = chrome;
+  const { status, stopButton, live, tests, query, clear, stdin, stdinWrap } = chrome;
   const { log: consoleLog, input: consoleInput } = consoleTab;
-  docRun = { view, dom, frame: pythonFile ? docPyHost() : frame, ownFrame: frame, log, status, stopButton, live, stdin, stdinWrap, stdinButton, tabs, panes, problemsLog, testsLog, consoleLog, consoleInput, debugView, debug: false, tab: "output", evalId: 0, pending: null, id: 0, rows: 0, timer: null, running: false, preview: false, liveTimer: null, options: {}, job: null, jobWait: null, jobBeat: null };
+  docRun = { view, dom, frame: pythonFile ? docPyHost() : frame, ownFrame: frame, log, status, stopButton, live, testsButton: tests, queryButton: query, clearButton: clear, stdin, stdinWrap, tabs, panes, problemsLog, testsLog, consoleLog, consoleInput, debugView, debug: false, tab: "output", evalId: 0, pending: null, id: 0, rows: 0, timer: null, running: false, preview: false, liveTimer: null, options: {}, job: null, jobWait: null, jobBeat: null };
   //: A new document's panel on the shared page: what the last document's
   //: run left in the console's namespace is not this document's.
   if (pythonFile && docRun.frame.mmReady) docRun.frame.contentWindow?.postMessage({ type: "forget", mmRun: 0 }, "*");
   if (typeof docIdeRunGrip === "function") docIdeRunGrip(dom, view);
-  docRunShowTab(DOC_PANEL.tab); DOC_PANEL.adopt(docRun);
+  docRunShowTab(DOC_PANEL.tab); DOC_PANEL.adopt(docRun); window.docRunData?.show();
+  if (!docRun.running) docRun.stopButton.classList.add("hidden");
   return { dom, top: false, destroy: parts.destroyer(dom) };
 }
 
@@ -519,26 +527,27 @@ function docRunPanel(view) {
 //: row and the end of the panel. They hang on the function, not in the shared scope, so splitting added no global
 //: name. A part is called as `parts.name(...)`, so `this` is `parts`.
 docRunPanel.parts = {
-  //: **Icons, with their words as the tooltip and the accessible name**
-  //: (the owner, 2026-10-10: the head ran onto a second row). Eight actions
-  //: with words need 480px the head does not have beside five tabs; as the
-  //: app's one icon button they are 28px each at every width. `action` is
-  //: left out for a button something else wires (the help question mark).
-  button(label, icon, action, hint) {
+  //: An icon, with its words as the tooltip and the accessible name; `worded` draws the word too (a tab's one action).
+  //: `action` is left out for a button something else wires (the help question mark).
+  button(label, icon, action, hint, worded = false) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "ghost small icon-only";
+    b.className = `ghost small${worded ? "" : " icon-only"}`;
     b.title = hint;
     const i = document.createElement("i");
     i.className = `ph ${icon}`;
     i.setAttribute("aria-hidden", "true");
     b.setAttribute("aria-label", label);
     b.append(i);
+    if (worded) {
+      i.classList.add("ph-lead");
+      b.append(Object.assign(document.createElement("span"), { className: "toolbar-word", textContent: ` ${label}` }));
+    }
     if (action) b.addEventListener("click", action);
     return b;
   },
 
-  //: The head: the tabs and the run's status as its identity, then the actions.
+  //: The head: the tabs as its identity, then the run's status and the actions.
   head() {
     const head = document.createElement("div");
     head.className = "cm-run-head dock";
@@ -551,28 +560,28 @@ docRunPanel.parts = {
     const status = document.createElement("span");
     status.className = "cm-run-status";
     status.setAttribute("role", "status");
-    identity.append(tabList, status);
+    identity.append(tabList);
     const actions = document.createElement("div");
     actions.className = "dock-actions cm-run-actions";
     const made = this.actions();
-    actions.append(made.live, made.stdinButton, made.tests, made.query, made.again, made.stopButton, made.clear, made.help, made.close);
-    head.append(identity, actions);
+    //: What the tab on show can do (`docRunHeadSync`), Stop while something runs, then the icon run. Run itself is the dock's.
+    actions.append(made.tests, made.query, made.live, made.stopButton, made.clear, made.help, made.close);
+    head.append(identity, status, actions);
     return { head, tabList, status, ...made };
   },
 
   //: The run's buttons, the Input box Python's `input()` reads, and the help the question mark opens.
   actions() {
     const { button } = this;
-    const again = button("Run again", "ph-play", () => docRunCode(), "Run the file again (Ctrl+Shift+Enter)");
-    const tests = button("Run tests", "ph-flask", () => docRunCode({ mode: "test" }), "Run the tests in this file and list each one");
+    const tests = button("Run tests", "ph-flask", () => docRunCode({ mode: "test" }), "Run the tests in this file", true);
     tests.classList.add("cm-run-tests-btn");
-    tests.classList.toggle("hidden", !DOC_RUN_TESTS.has(docFileType().ext));
     //: Preview live (D6): shown once a run is a preview; pressed, the preview
     //: refreshes 400 ms after the typing stops, and on every save.
-    const live = button("Live", "ph-lightning", () => docRunSetLive(!docRunLiveOn()), "Preview live: refresh as you type");
-    live.classList.add("cm-run-live", "hidden");
+    const live = button("Live", "ph-lightning", () => docRunSetLive(!docRunLiveOn()), "Preview live: refresh as you type", true);
+    live.classList.add("cm-run-live");
     live.setAttribute("aria-pressed", String(docRunLiveOn()));
-    const stopButton = button("Stop", "ph-stop", () => docRunStop("Stopped."), "Stop the run");
+    const stopButton = button("Stop", "ph-stop", () => docRunStop("Stopped."), "Stop the run (Shift+F5)", true);
+    stopButton.classList.add("cm-run-stop");
     //: A CSV document as a SQL table (L317). The SQL run already loads a CSV document whose name the query uses; this is the
     //: way to it from the CSV itself: a new SQL document asking for its first rows, run at once.
     const query = button("Query as SQL", "ph-database", async () => {
@@ -582,11 +591,10 @@ docRunPanel.parts = {
       await loadDocuments(made.id);
       offerCreateUndo(made);
       docRunCode();
-    }, "Query this table in a new SQL document: its first 50 rows, run now");
+    }, "Query this table in a new SQL document: its first 50 rows, run now", true);
     query.classList.add("cm-run-query");
-    query.classList.toggle("hidden", docFileType().ext !== "csv");
     const clear = button("Clear", "ph-eraser", () => docRunClearTab(), "Clear this tab");
-    const { stdinButton, stdinWrap, stdin } = this.stdinBox();
+    const { stdinWrap, stdin } = this.stdinBox();
     const help = button("About the panel", "ph-question", null, "About the panel");
     help.classList.add("cm-run-help");
     help.setAttribute("data-help-for", "doc-run-help");
@@ -594,32 +602,24 @@ docRunPanel.parts = {
     help.setAttribute("aria-expanded", "false");
     const close = button("Close", "ph-x", () => docRunClose(), "Close the panel (Ctrl+J)");
     close.classList.add("cm-run-close");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "doc-run-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the panel");
-    for (const line of DOC_RUN_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
-    return { again, tests, live, stopButton, query, clear, stdinButton, stdinWrap, stdin, help, close, helpBody };
+    const helpBody = helpCard("doc-run-help", "About the panel", "Run your code here, kept away from your notes and the internet.", [
+      ["Output", "What it printed, and any errors."],
+      ["Problems", "Mistakes found before you run it."],
+      ["Tests", "Which passed and which failed."],
+      ["Debug", "Stops at a line you pick, and shows the values."],
+    ], "code-run-panel#Tabs");
+    return { tests, live, stopButton, query, clear, stdinWrap, stdin, help, close, helpBody };
   },
 
   //: Input (D9): Python's `input()` reads its lines from this box, one
-  //: per call. Shown with its button for Python, and opened by itself when
+  //: per call. A row of the Run menu shows it, and it opens by itself when
   //: the file calls `input(`.
   stdinBox() {
     const stdinWrap = document.createElement("label");
     stdinWrap.className = "cm-run-stdin-wrap hidden";
-    const stdinButton = this.button("Input", "ph-keyboard", () => docRunShowStdin(stdinWrap.classList.contains("hidden")), "Show the lines input() reads");
-    stdinButton.classList.add("cm-run-stdin-btn");
-    stdinButton.classList.toggle("hidden", docFileType().ext !== "py");
-    stdinButton.setAttribute("aria-expanded", "false");
     const stdinLabel = document.createElement("span");
     stdinLabel.className = "cm-run-stdin-label";
-    stdinLabel.textContent = "Input, one line for each input() call";
+    stdinLabel.textContent = `Input, one line for each ${docRunReads() || "input()"} call`;
     const stdin = document.createElement("textarea");
     stdin.className = "cm-run-stdin";
     stdin.rows = 2;
@@ -627,7 +627,7 @@ docRunPanel.parts = {
     stdin.value = (currentDoc && DOC_RUN_STDIN.get(currentDoc.id)) || "";
     stdin.addEventListener("input", () => { if (currentDoc) DOC_RUN_STDIN.set(currentDoc.id, stdin.value); });
     stdinWrap.append(stdinLabel, stdin);
-    return { stdinButton, stdinWrap, stdin };
+    return { stdinWrap, stdin };
   },
 
   logList(name) {
@@ -637,7 +637,12 @@ docRunPanel.parts = {
     list.setAttribute("aria-label", name);
     //: What an empty log says (CSS draws it from this, `:empty::before`), so
     //: a pane with nothing in it is a sentence, not a blank slab.
-    list.dataset.empty = DOC_RUN_EMPTY[name] || "";
+    list.dataset.empty = {
+      Output: "What the file prints shows here.",
+      Problems: "No problems found in this file.",
+      Tests: `Run tests lists each one here. A test looks like this:\n${docFileType().ext === "py" ? "def test_adds():\n    assert 1 + 1 == 2" : 'test("adds", () => {\n  expect(1 + 1).toBe(2);\n});'}`,
+      Console: "Type a line below to run it in what the last run left.",
+    }[name] || "";
     return list;
   },
 
@@ -658,6 +663,7 @@ docRunPanel.parts = {
     //: the shared one (`docPyHost`), and this frame stays blank until a
     //: language that needs it runs.
     frame.mmReady = false;
+    frame.mmAsked = performance.now();
     if (!pythonFile) {
       frame.src = DOC_RUN_SANDBOX_URL;
       frame.dataset.runner = DOC_RUN_SANDBOX_URL;
@@ -744,7 +750,7 @@ docRunPanel.parts = {
       const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: ids.length - 1 }[event.key];
       if (next === undefined) return;
       event.preventDefault();
-      docRunShowTab(ids[(next + ids.length) % ids.length], true);
+      docRunShowTab(ids[(next + ids.length) % ids.length], "tab");
     });
     return tabs;
   },
@@ -776,3 +782,17 @@ docRunPanel.parts = {
     };
   },
 };
+
+//: The head's actions are the tab's own: a button that does nothing here is not drawn.
+function docRunHeadSync() {
+  const { ext } = docFileType();
+  const { tab } = docRun;
+  const log = { output: docRun.log, tests: docRun.testsLog, console: docRun.consoleLog }[tab];
+  docRun.testsButton.classList.toggle("hidden", tab !== "tests" || !DOC_RUN_TESTS.has(ext));
+  docRun.live.classList.toggle("hidden", tab !== "output" || !docRun.preview);
+  docRun.queryButton.classList.toggle("hidden", tab !== "output" || ext !== "csv");
+  docRun.clearButton.classList.toggle("hidden", !log?.childElementCount);
+  //: The Debug tab's own row has Stop while it steps.
+  docRun.stopButton.classList.toggle("hidden", !docRun.running || Boolean(docRun.debug && tab === "debug"));
+  $("doc-problems-chip")?.setAttribute("aria-expanded", String(tab === "problems"));
+}

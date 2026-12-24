@@ -129,6 +129,7 @@ const ROW_MENU_HOSTS = [
   ".doc-snippet-item",
   //: A row with its own ⋯ joins here (tests/test_row_menu_hosts_l103.py).
   "#reminder-groups li",
+  ".task-row",
   ".skill-card",
   ".manage-cat-row",
   ".recording-row",
@@ -402,7 +403,7 @@ function mdAppLinkRow(container, para) {
   return false;
 }
 
-function renderMarkdown(container, text, depth = 0) {
+function renderMarkdown(container, text, depth = 0, base = 0) {
   container.replaceChildren();
   let lines = unlatex(text).replace(/\r\n/g, "\n").split("\n");
   const footnotes = depth === 0 ? mdFootnotePrepare(lines) : null;
@@ -414,9 +415,7 @@ function renderMarkdown(container, text, depth = 0) {
   //: was written, not with `\alpha` already turned into a letter.
   const rawLines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
   let i = 0;
-  let list = null; // the <ul>/<ol> currently being filled, or null
-  let listKey = ""; // its marker style (mdList.item's key) and first indent
-  let listIndent = "";
+  const lists = renderMarkdown.lists();
   const headingIds = new Set(); // so two "Notes" headings get distinct anchors
 
   //: **Which source line each rendered block came from**, written as `data-src-line` so the split document
@@ -437,17 +436,17 @@ function renderMarkdown(container, text, depth = 0) {
   };
 
   const closeList = () => {
-    if (list) {
-      list.dataset.srcLine = String(listLine);
-      container.appendChild(list);
-      stamped = container.childElementCount;
-    }
-    list = null;
+    const list = lists.open[0]?.el;
+    if (!list) return;
+    list.dataset.srcLine = String(listLine);
+    container.appendChild(list);
+    stamped = container.childElementCount;
+    lists.open.length = 0;
   };
 
   while (i < lines.length) {
     stampNewBlocks();
-    blockLine = i;
+    blockLine = base + i;
     const line = lines[i];
 
     // Fenced code block. Gets a header strip with the language (when the
@@ -496,9 +495,10 @@ function renderMarkdown(container, text, depth = 0) {
       //: control. `ph:download-simple` is what the app already puts on a
       //: "Save this to your computer" (the image reader's, app.js ~6328).
       setLabel(save, "ph:download-simple Save");
-      save.title = "Save this code block to the exports folder";
-      save.addEventListener("click", () =>
-        saveFile(`code-${Date.now()}.${language || "txt"}`, new Blob([text], { type: "text/plain" }))
+      save.title = "Save to the exports folder";
+      save.setAttribute("aria-description", "Save this code block to the exports folder");
+      save.addEventListener("click", async () => !(await ensureModule("pictureFrame")) ? toast("The picture writer could not be loaded.", true, { action: ["Try again", () => save.click()] })
+        : saveFile(saveFile.picture.name(saveFile.picture.headingOver(block), language || "txt", "Code"), new Blob([text], { type: "text/plain" }))
       );
       //: Wrap or scroll (the owner, 2026-10-27), one icon beside Copy; the
       //: card's `data-wrap` is what the stylesheet reads.
@@ -593,13 +593,12 @@ function renderMarkdown(container, text, depth = 0) {
     //: and three lines of `:::` in a note or a chat answer. Each column is
     //: rendered by this function, one level deeper, so a column holds lists,
     //: callouts and code like the page around it.
-    const columns = depth < MD_MAX_DEPTH ? mdColumnsFrom(lines, i) : null;
-    if (columns) {
+    //: A `<details>` written as HTML comes the same way, as a toggle.
+    const folds = mdColumnsElement.from(lines, i, depth, blockLine, (host, body, at) => renderMarkdown(host, body, depth + 1, blockLine + 1 + at));
+    if (folds) {
       closeList();
-      container.appendChild(
-        mdColumnsElement(columns.columns, (host, body) => renderMarkdown(host, body, depth + 1))
-      );
-      i = columns.end;
+      container.appendChild(folds.el);
+      i = folds.end;
       continue;
     }
 
@@ -667,11 +666,10 @@ function renderMarkdown(container, text, depth = 0) {
     // Transclusion: a line that is only ![[name]] inlines that note's text.
     // **Notes only**: a document would need a fetch, and renderMarkdown runs
     // on every streamed chat chunk, so a document renders as a labelled link.
-    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
-    if (embedded) {
+    const embedded = wikiLinks.embed(line);
+    if (embedded !== undefined) {
       closeList();
-      const name = embedded[1].trim();
-      container.appendChild(mdEmbedElement(name, depth));
+      container.appendChild(mdEmbedElement(embedded, depth));
       i++;
       continue;
     }
@@ -690,7 +688,7 @@ function renderMarkdown(container, text, depth = 0) {
         i++;
       }
 
-      const box = mdCalloutElement(quoted, depth);
+      const box = mdCalloutElement(quoted, depth, blockLine);
       if (box) {
         container.appendChild(box);
         continue;
@@ -699,28 +697,20 @@ function renderMarkdown(container, text, depth = 0) {
       //: `-- Name` as the quote's last line is its attribution: a figure
       //: with the words and a caption, which is how a pull quote is marked
       //: up, and still a quote with a signature line to any other reader.
-      container.appendChild(mdQuoteElement(quoted, (host, body) => appendInline(host, body.join(" "))));
+      //: A plain quote is one run of words; one that holds a list draws it, or a checklist in it reads "- [ ] a - [ ] b" on one line.
+      container.appendChild(mdQuoteElement(quoted, (host, body) => depth < MD_MAX_DEPTH && body.some((each) => mdList.item(each, false))
+        ? renderMarkdown(host, body.join("\n"), depth + 1, blockLine) : appendInline(host, body.join(" "))));
       continue;
     }
 
-    //: Whether an item continues the open list. A change of marker is a new list (CommonMark, and the
-    //: editor's rule), except an item indented under the list, which stays in it (nesting is drawn flat).
-    const joins = (e) => list && e && e.key[0] === listKey[0] && !e.fresh && (e.key === listKey || e.indent.length > listIndent.length);
-    const at = (l) => mdList.item(l, list ? { key: listKey, count: list.childElementCount, indent: listIndent } : null);
-    const entry = at(line);
+    const entry = lists.item(line);
     if (entry) {
-      if (!joins(entry)) {
+      if (!lists.joins(entry)) {
         closeList();
-        list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
-        list.className = `md-${entry.key}`;
-        listLine = i;
-        listKey = entry.key;
-        listIndent = entry.indent;
-        // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a
-        // paragraph does not restart from 1.
-        if (entry.number > 1) list.start = entry.number;
+        listLine = blockLine;
       }
       const li = document.createElement("li");
+      li.dataset.srcLine = blockLine;
       let itemText = entry.text;
       // GFM task list: "- [ ] item" / "- [x] done" → a real checkbox.
       const task = itemText.match(/^\[([ xX])\]\s+(.*)$/);
@@ -734,7 +724,7 @@ function renderMarkdown(container, text, depth = 0) {
         itemText = task[2];
       }
       appendInline(li, itemText);
-      list.appendChild(li);
+      lists.listFor(entry).appendChild(li);
       i++;
       continue;
     }
@@ -746,7 +736,12 @@ function renderMarkdown(container, text, depth = 0) {
       // numbering at 1 every single time (user-reported).
       let next = i + 1;
       while (next < lines.length && lines[next].trim() === "") next++;
-      if (!(next < lines.length && joins(at(lines[next])))) closeList();
+      if (!(next < lines.length && lists.joins(lists.item(lines[next])))) closeList();
+      i++;
+      continue;
+    }
+
+    if (lists.more(line)) {
       i++;
       continue;
     }
@@ -762,7 +757,7 @@ function renderMarkdown(container, text, depth = 0) {
       !lines[i].match(/^(#{1,6})\s+/) &&
       !lines[i].match(/^\s*>\s?/) &&
       !/^\s*([-*_])(\s*\1){2,}\s*$/.test(lines[i]) &&
-      !MD_COLS_OPEN.test(lines[i]) &&
+      !mdColumnsFrom.opens(lines[i]) &&
       !MD_TOC_LINE.test(lines[i]) &&
       !MD_PAGE_BREAK.test(lines[i]) &&
       lines[i].trim() !== "$$" &&
@@ -774,37 +769,62 @@ function renderMarkdown(container, text, depth = 0) {
     }
     //: A line of only this app's links is a row of ghost buttons.
     if (mdAppLinkRow(container, para)) continue;
-    //: **A link on a line of its own is a card** (CHAT_PLAN.md decision 12,
-    //: INBOX 172: web links the AI writes, "better and more modern cool").
-    //: A link inside a sentence stays inline, because a card in the middle of
-    //: a sentence breaks the sentence; a link a model puts on its own line is
-    //: a thing being handed to you, and it deserves a title, its host and a
-    //: hit area rather than eleven characters of underlined prose.
-    const lone = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
-    if (lone) {
-      const url = lone[2] || lone[3];
-      if (isRenderableUrl(url)) {
-        container.appendChild(linkCard(url, lone[1] || ""));
-        continue;
-      }
-    }
-    const p = document.createElement("p");
-    //: `<br>` is the one tag models write inside prose that means something
-    //: (INBOX 172: "<br> md tags arent rendered properly"): a line break
-    //: within the paragraph, not a paragraph break and not the literal text.
-    para.join(" ").split(/<br\s*\/?>/i).forEach((piece, index) => {
-      if (index) p.appendChild(document.createElement("br"));
-      appendInline(p, piece);
-    });
-    container.appendChild(p);
+    renderMarkdown.paragraph(container, para);
   }
   //: The last iteration's blocks, which no next iteration is coming to stamp,
   //: and then the list the document may have ended in the middle of.
   stampNewBlocks();
   closeList();
   if (footnotes) mdFootnotesFinish(container, footnotes.notes);
-  if (depth === 0) mdFillTocs(container);
+  if (depth === 0) mdFillTocs(container), drawMentions(container, text);
 }
+
+//: The lists open at a line, outermost first. An item two columns past the innermost goes in its own list under the item
+//: above, one further left closes back to its own; a change of marker is a new list (CommonMark, the editor's rule).
+renderMarkdown.lists = () => {
+  const open = [];
+  const wide = (s) => /^\s*/.exec(s)[0].replace(/\t/g, "    ").length;
+  const under = (n) => open.findLast((l) => l.wide < n + 2) || open[0];
+  const same = (l, e) => l.key === e.key && !e.fresh;
+  return {
+    open,
+    item(line) {
+      const at = under(wide(line));
+      return mdList.item(line, at ? { key: at.key, count: at.el.childElementCount, indent: at.indent } : null);
+    },
+    joins: (e) => e && open[0] && (wide(e.indent) > open[0].wide + 1 || same(open[0], e)),
+    listFor(entry) {
+      const n = wide(entry.indent);
+      const last = under(n);
+      const [deeper] = open.splice(open.indexOf(last) + 1);
+      // Less indented than the list under this item, and still under it: that list goes on.
+      if (deeper && n > last.wide + 1 && same(deeper, entry)) {
+        deeper.wide = n;
+        open.push(deeper);
+        return deeper.el;
+      }
+      if (last && n < last.wide + 2) {
+        if (same(last, entry)) return last.el;
+        open.pop();
+      }
+      const list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
+      list.className = `md-${entry.key}`;
+      // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a paragraph goes on.
+      if (entry.number > 1) list.start = entry.number;
+      open.at(-1)?.el.lastElementChild.append(list);
+      open.push({ el: list, key: entry.key, indent: entry.indent, wide: n });
+      return list;
+    },
+    //: An indented line right under an item is more of that item.
+    more(line) {
+      const li = open.findLast((l) => l.wide + 1 < wide(line))?.el.lastElementChild;
+      if (!li) return false;
+      if (!/^[UO]L$/.test(li.lastElementChild?.tagName)) li.append(document.createElement("br"));
+      appendInline(li, line.trim());
+      return true;
+    },
+  };
+};
 
 // --- tabs (Wave A) ----------------------------------------------------------------
 
@@ -817,15 +837,6 @@ const TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "rem
 // is active. No network calls here, so this is safe to run before a token
 // exists: see revealTab("dashboard")'s module-level call below, and why
 // it's this instead of a full switchTab().
-//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
-//: event says so without reading any layout (a capture listener, since a
-//: page's own scroll does not bubble). Kept on the function, not in the
-//: shared scope (tests/test_global_scope_ratchet.py).
-revealTab.scrolled = new WeakSet();
-document.addEventListener("scroll", (event) => {
-  if (event.target instanceof Element && event.target.classList.contains("tab-page")) revealTab.scrolled.add(event.target);
-}, { capture: true, passive: true });
-
 //: A tab's own reads run at its first show (at once when it was shown), after the press (L-general-516); on the function, not in the shared scope.
 revealTab.firsts = new Map();
 revealTab.onFirst = (name, run) => {
@@ -834,6 +845,7 @@ revealTab.onFirst = (name, run) => {
 };
 
 function revealTab(name) {
+  revealTab.toTop?.(); //: navigation-scroll.js
   //: **The tab buttons first, before the pages flip** (the lag log: `BUTTON#tab-btn-reminders.onclick`
   //: 95ms, 83 of it forced layout). A button's `tabIndex` write while it holds focus (it was just
   //: clicked) makes the page settle style to ask whether it is still focusable; after the pages'
@@ -893,8 +905,9 @@ function revealTab(name) {
   //: page's style and layout inside the click (15 to 25 ms of `openDoc`), a
   //: second layout in a frame `openDocument` dirties again. A page that never
   //: moved is already at its top, so it costs nothing.
-  const page = scrollingPage();
-  if (page && revealTab.scrolled.delete(page)) page.scrollTo({ top: 0, behavior: "auto" });
+  //: The page being left was put at its top on the way in here, while it was still laid out; this
+  //: catches one whose last scroll event came after it had gone.
+  revealTab.toTop?.();
   scrollTopUpdate?.();
   // Any autogrow box that was measured while hidden gets its real height now
   // that its page is on screen. See autoGrow() for why a hidden measurement is
@@ -973,33 +986,7 @@ async function openNavHistoryMenu(anchorEl) {
   const menu = $("status-nav-history-menu");
   if (!menu || !(await ensureModule("navHistory"))) return;
   renderNavHistoryMenu();
-  menu.classList.remove("hidden");
-  $("status-nav-history")?.setAttribute("aria-expanded", "true");
-  // `bottom` is fixed in CSS (nav-history-menu's own rule, anchored off the
-  // status bar): only `left` needs computing, and only after the menu is
-  // visible and populated, so its real width is known.
-  const margin = 8;
-  //: **On a phone the opener can be a row in a sheet** (L410): Recent places
-  //: in the bar's sheet clicks a button with no box at 390, which put the menu
-  //: flush on the left edge. It anchors to Back, as the header's long press
-  //: does, so nav-history-lazy.css's phone shift lands it under the header.
-  if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
-  const anchor = anchorEl.getBoundingClientRect();
-  menu.style.left = "0px";
-  const box = menu.getBoundingClientRect();
-  let left = Math.max(margin, anchor.left);
-  if (left + box.width > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - margin - box.width);
-  }
-  menu.style.left = `${Math.round(left)}px`;
-  //: **4px above the button that opened it, like every other menu.** The
-  //: stylesheet's `bottom` is measured from the bar's top edge, and the button
-  //: sits inside the bar, so the menu floated 13px clear of it (menus.js, the
-  //: only menu in the app past 8px from its opener). The bar is at the bottom
-  //: of the window, so this is still "always upward"; it is just from the
-  //: button rather than from the bar.
-  menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
-  openNavHistoryMenu.focusFirst(anchorEl, menu);
+  renderNavHistoryMenu.place(menu, anchorEl);
 }
 
 function paintTabHistory() {
@@ -1097,6 +1084,8 @@ const historyTitles = new Map();
 
 function recordTabVisit(name, section = null, title = "", { refine = false } = {}) {
   if (section && title) historyTitles.set(section, String(title).trim());
+  //: No menu outlives the view it was opened on (L-general-4690): its rows still aim at the hidden item.
+  closeActionMenus();
   // A back/forward press is a move *through* history, not a new entry.
   if (tabHistory.navigating) return;
   const current = tabHistory.stack[tabHistory.index];
@@ -1158,7 +1147,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
   const from = tabHistory.index;
   tabHistory.index = next;
   tabHistory.navigating = true;
-  tabSwitchDeclined = false;
+  tabSwitchDeclined = openHistoryEntry.gone = false;
   const scroll = entry.scroll;
   try {
     await openHistoryEntry(entry, { from: tabHistory.stack[from] });
@@ -1168,6 +1157,7 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
     // the flag on and silently stop recording every later visit.
     tabHistory.navigating = false;
   }
+  if (openHistoryEntry.gone) return ensureModule("navHistory").then(() => renderNavHistoryMenu.skip(next, from)); //: binned since
   //: Declined at "Leave without saving?": the stack stays where it was, and
   //: a step the browser already took (Back) is taken back, so the address,
   //: the history menu and the tab on screen agree again.
@@ -1224,12 +1214,10 @@ function restoreTimelineView(entry) {
 async function openHistoryEntry(entry, { from = null } = {}) {
   if (await window.overlayGo?.(entry)) return;
   // Settings is a modal overlay, not one of the tab-pages switchTab knows
-  // about: asked for directly: "the back and forward buttons should cover
-  // going in and out of settings too", which they didn't, because nothing
-  // ever called recordTabVisit for it. Restoring a settings entry opens the
-  // modal (or moves it to a different section) instead of going through
-  // switchTab at all; restoring anything else closes it first if it was
-  // kept open, the same way clicking Close would.
+  // about: asked for directly ("the back and forward buttons should cover
+  // going in and out of settings too"). Restoring a settings entry opens the
+  // modal (or moves it to another section) and never goes through switchTab;
+  // restoring anything else closes it first, the way clicking Close would.
   if (entry.tab === "settings") {
     await openSettingsModal(entry.section || "models");
     paintTabHistory();
@@ -1243,10 +1231,16 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   //: (`openWhiteboardBoard`, `openDocument`, `graphFocusModeId`), and two of
   //: those are lazily loaded now (A1). `graphFocusModeId` in particular is a
   //: `let` in graph.js, which no stand-in can supply.
+  openHistoryEntry.unseen(entry.section);
   await switchTab(entry.tab);
   if (tabSwitchDeclined) return;
-  // The sub-tab is restored after the tab, because both restore paths below
-  // act on elements the tab switch has just revealed.
+  //: What the entry names inside the tab: a page still on its way comes with it, not before it.
+  const section = openHistoryEntry.section(entry);
+  pageArrives.over($(`tab-${entry.tab}`))?.wait(section);
+  await section;
+}
+openHistoryEntry.section = async (entry) => {
+  // After the tab: both restore paths below act on elements the tab switch has just revealed.
   if (entry.tab === "notes" && entry.section?.startsWith("note:")) {
     //: A note: the list, scrolled to it and lit (`flashEntry`, which every
     //: way to a note already goes through).
@@ -1269,10 +1263,10 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     if (entry.section?.startsWith("board:")) {
       //: Awaited for the same reason chat's `conv:` and documents' `doc:`
       //: branches are: it fetches before it finishes, and returning early
-      //: would clear `tabHistory.navigating` in the `finally` below: turning
-      //: every back/forward through a board into a fresh history entry
-      //: instead of a no-op.
+      //: would clear `tabHistory.navigating` in the `finally` below, and every
+      //: back/forward through a board would be a fresh history entry.
       await openWhiteboardBoard(Number(entry.section.slice("board:".length)));
+      if (entry.at) wbItemLink.show(entry.at); // one thing on it (router.js)
     } else {
       //: `library-view-media:files`: the view and, for the media view, its
       //: kind (library.js records both).
@@ -1306,16 +1300,17 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     await openDocument(Number(entry.section.slice("doc:".length)));
   } else if (restoreTimelineView(entry)) {
     // the timeline's view was a stop in the history
-  } else if (entry.tab === "graph") {
-    // switchTab's own "graph" branch above already rendered once with
-    // whatever graphFocusModeId happened to hold; set it to match this
-    // history entry and render again so Focus Mode itself is part of what
-    // back/forward restores, not just the tab underneath it.
-    graphFocusModeId = entry.section?.startsWith("focus:") ? Number(entry.section.slice("focus:".length)) : null;
-    await renderGraph();
-    if (entry.section?.startsWith("topic:")) await showTopicInGraph(Number(entry.section.slice(6)), true);
-  }
-}
+  } else if (entry.tab === "graph") await openHistoryEntry.graph(entry.section || "");
+};
+//: A sub-tab not seen yet brings its page with it, as one arrival: the page came first, on the sub-tab it was left on.
+//: Another board than the one last open is not seen yet either.
+openHistoryEntry.unseen = (section) => {
+  const [at, id] = (section || "").split(":"), board = at === "board";
+  const part = document.getElementById(board ? "library-view-whiteboard" : at), page = part?.closest(".tab-page.hidden");
+  if (!page || (board ? +id === window.currentBoardId : part.dataset.arrived)) return;
+  delete page.dataset.arrived;
+  if (board) tabFirstRead(section);
+};
 
 //: **A surface whose data did not arrive says so, instead of saying it is
 //: empty.** Measured across seven tabs with every `/api` call failing
@@ -1545,18 +1540,25 @@ document.addEventListener(
     //: the timeline's folded view segment past the edge at 390, the reminder
     //: presets over the Open, All and Done chips). Shown before anything here
     //: measures it.
-    list.hidden = !menu.open;
-    if (!menu.open) {
+    //: A close waits out the leave fade (`.is-leaving`, ui-reveal-lazy.css): moving a node cancels an animation (L-general-1781).
+    const settle = () => {
+      if (menu.open) return;
+      list.hidden = true;
       // Closed: put an escaped list back where it lives in the DOM (a no-op
       // if it was never escaped) and drop this open's inline cap, so the
       // next open starts from the stylesheet's own numbers, not a stale one.
       restoreEscapedMenu(list);
       list.style.maxHeight = "";
       list.style.overflowY = "";
-      menu.classList.remove("doc-dock-menu-up");
+      menu.classList.remove("doc-dock-menu-up", "is-leaving");
       menu._placementWatch?.disconnect();
+    };
+    if (!menu.open) {
+      menu.classList.add("is-leaving");
+      setTimeout(settle, 150);
       return;
     }
+    list.hidden = false;
     if (isDockKebab) {
       placeDockMenuInWindow(menu, list);
       watchDockMenuPlacement(menu, list);
@@ -1711,7 +1713,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     //: The other half of the APG menu button: ↓ on a closed one opens it on the first row, ↑ on the last (Enter and Space already open it).
-    //: Not a closed ⋯ standing as a row of an open menu (the board View's Workspaces): ArrowDown
+    //: Not a closed ⋯ standing as a row of an open menu (a dock menu's own): ArrowDown
     //: walks past it to the next row, as past any row; it opened the ⋯ and trapped the focus
     //: in its one row (menus.js at 1440).
     if (opener.tagName === "BUTTON" && opener.getAttribute("aria-haspopup") === "menu" && opener.getAttribute("aria-expanded") === "false" && !opener.parentElement?.closest('[role="menu"]')) {
@@ -1731,7 +1733,7 @@ document.addEventListener("keydown", (event) => {
   if (list.matches(".doc-dock-menu-list")) {
     const details = list.closest("details") || list._escapedHome?.parent;
     if (!details?.open) return;
-  } else if (!list.id || !document.querySelector(`[aria-controls="${list.id}"][aria-expanded="true"]`)) {
+  } else if (!(list.matches(".action-menu:not(.hidden)") || document.querySelector(`[aria-controls="${list.id}"]:not([aria-controls=""])[aria-expanded="true"]`))) {
     return;
   }
   const rows = menuRowsOf(list);
@@ -1754,51 +1756,46 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   const action = button.dataset.emptyAction;
   const { emptyTab, emptySub } = button.dataset;
+  const clicks = { upload: "library-images-upload", "new-document": "library-docs-new", widgets: "dash-widgets-open" }; // actions that press a button of the tab
   if (emptyTab) await switchTab(emptyTab);
   if (emptySub) document.querySelector(`#library-subtabs button[data-target="${emptySub}"]`)?.click();
-  if (action === "tab") {
-    // Going there was the whole action.
-  } else if (action === "ask") {
-    $("chat-input")?.focus();
-  } else if (action === "new-chat") {
-    newChatConversation();
-    $("chat-input")?.focus(); // from an empty chat a new one changes nothing to see otherwise
-  } else if (action === "untagged") {
-    showNotesFilter("is:untagged");
-  } else if (action === "suggest-links") {
-    openSuggestionsInbox("links");
-  } else if (action === "capture") {
-    startNewNote();
-  } else if (action === "goals") {
-    showNotesSection("goals", { focus: true });
-  } else if (action === "reminder") {
-    // The form is a sheet on a phone; `openReminderCompose` knows which.
-    openReminderCompose();
-  } else if (action === "clear-filter") {
+  const acts = {
+    tab: () => {}, // going there was the whole action
+    ask: () => $("chat-input")?.focus(),
+    "new-chat": () => {
+      newChatConversation();
+      $("chat-input")?.focus(); // from an empty chat a new one changes nothing to see otherwise
+    },
+    untagged: () => showNotesFilter("is:untagged"),
+    "suggest-links": () => openSuggestionsInbox("links"),
+    capture: () => startNewNote(),
+    samples: async () => (await lazyScript("/js/first-run.js")) && renderFirstSteps.addSamples(button),
+    goals: () => showNotesSection("goals", { focus: true }),
+    reminder: () => openReminderCompose(), // the form is a sheet on a phone; it knows which
     // The same path as typing into the box and deleting it: the handler on
     // #note-search owns `noteSearch`, the Save-filter button and the render.
-    const search = $("note-search");
-    if (search) {
+    "clear-filter": () => {
+      const search = $("note-search");
+      if (!search) return;
       search.value = "";
       search.dispatchEvent(new Event("input", { bubbles: true }));
       search.focus();
-    }
-  } else if (action === "search-everything") {
-    openFinder($("note-search")?.value || "", { kind: "" });
-  } else if (action === "upload") {
-    $("library-images-upload")?.click();
-  } else if (action === "new-document") {
-    $("library-docs-new")?.click();
-  } else if (action === "new-board") {
+    },
+    "search-everything": () => openFinder($("note-search")?.value || "", { kind: "" }),
     //: The Library tab loads library.js alone (FE-03(c)); this button's
     //: listener is the boards' bundle's, so it is waited for first
     //: (tests/test_new_document_opens_new.py).
-    await ensureModule("boards");
-    $("wb-boards-new")?.click();
-  } else if (action === "add-link") {
-    $("bookmark-form")?.classList.remove("hidden");
-    $("bookmark-url-input")?.focus();
-  }
+    "new-board": async () => {
+      await ensureModule("boards");
+      $("wb-boards-new")?.click();
+    },
+    "new-contact": () => openContactEditor(),
+    "add-link": () => {
+      $("bookmark-form")?.classList.remove("hidden");
+      $("bookmark-url-input")?.focus();
+    },
+  };
+  await (acts[action] || (() => $(clicks[action])?.click()))();
 });
 
 //: The lazy bundles a tab visit has already waited for (see the `inert` in
@@ -1843,7 +1840,7 @@ function hasUnsavedWork() {
 //: so only a departure from the page itself loses it. `typeof`: the chat
 //: file loads lazily.
 function chatMidStream() {
-  return typeof chatStreaming !== "undefined" && !!chatStreaming;
+  return typeof chatStreaming !== "undefined" && (!!chatStreaming || chatQueue.live.size > 0); // in any chat
 }
 
 //: A recording in hand, live or paused, is lost by a reload or a close (its
@@ -1854,9 +1851,10 @@ function recordingLive() {
 }
 
 window.addEventListener("beforeunload", (event) => {
-  //: A private chat is gone with its tab (chat-private.js).
+  //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
   const privateChat = chatConv.private && chatConv.turns.length;
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat) return;
+  if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });
@@ -1895,6 +1893,8 @@ async function confirmLeavingUnsavedWork(name) {
     await docDropIfUntouched();
     return true;
   }
+  //: The server is gone and the words are kept here until it answers (note-edit-kept.js sends them): nothing to lose, so nothing to ask.
+  if (serverUnreachable && prefs.json("doc-edit-drafts", {})?.[currentDoc?.id]) return true;
   const leave = await confirmDialog(
     "Leave without saving?\n\nWhat you were working on here hasn't been saved yet."
   );

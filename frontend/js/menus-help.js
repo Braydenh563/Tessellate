@@ -29,6 +29,8 @@
     //: A trigger re-rendered away (a card redrawn while its popover was open) has no
     //: place to point at: the popover closes rather than land in the window's corner.
     if (!trigger.isConnected) return [...openHelpPopovers].find((o) => o.panel === panel)?.close();
+    //: The month is taller than the room beside its field on a phone: its stylesheet stands it at the bottom edge.
+    if (panel.classList.contains("date-pop") && window.innerWidth < 600) return void Object.assign(panel.style, { top: "", left: "", maxHeight: "", visibility: "" });
     const margin = 8;
     const anchor = trigger.getBoundingClientRect();
     //: **The other half of the flicker, which this function did not have.**
@@ -59,12 +61,13 @@
     panel.style.visibility = "hidden";
     panel.style.left = "0px";
     panel.style.top = "0px";
-    const box = panel.getBoundingClientRect();
+    //: Layout size, not the scaled rect of the open grow (L-ui-modernisation-1362).
+    const bw = panel.offsetWidth, bh = panel.offsetHeight;
     //: Every read in one place, before the writes below (L-general-501: `scrollHeight` after the
     //: left/top/maxHeight writes laid the tray out a second time, 174 ms forced at 4x). The panel's
     //: border is box minus client, so a capped height's client height is worked out, not re-read.
     const content = panel.scrollHeight;
-    const frame = box.height - panel.clientHeight;
+    const frame = bh - panel.clientHeight;
     // Centred on the trigger, then pulled inside the window, a "?" sitting in
     // a right-hand control cluster would otherwise open half off-screen.
     //: **Clamped to the surface the trigger lives on, not to the window.**
@@ -73,13 +76,13 @@
     //: narrower than the viewport, so "inside the window" let the popover leave
     //: the thing it belongs to while still being technically on screen. The
     //: window is the fallback for a "?" that is not inside a dialog at all.
-    const surface = trigger.closest(".modal-card, .card") || null;
-    const bounds = surface ? surface.getBoundingClientRect() : null;
+    const surface = trigger.closest(".modal-card, .card");
+    const bounds = surface?.getBoundingClientRect();
     const minLeft = bounds ? Math.max(margin, bounds.left + margin) : margin;
     const maxLeft = bounds
-      ? Math.min(window.innerWidth - margin - box.width, bounds.right - margin - box.width)
-      : window.innerWidth - margin - box.width;
-    let left = anchor.left + anchor.width / 2 - box.width / 2;
+      ? Math.min(window.innerWidth - margin - bw, bounds.right - margin - bw)
+      : window.innerWidth - margin - bw;
+    let left = anchor.left + anchor.width / 2 - bw / 2;
     left = Math.min(Math.max(left, minLeft), Math.max(minLeft, maxLeft));
     //: **The window is the hard bound, the surface is the preference** (INBOX
     //: 206, measured at 390x844: the capture popover sat at x=73 with a 358px
@@ -90,19 +93,19 @@
     //: right-hand side leaving the window. Clamping to the viewport last cannot
     //: make the surface fit worse: it only ever pulls the panel back towards
     //: the middle of the screen.
-    left = Math.min(Math.max(left, margin), Math.max(margin, window.innerWidth - margin - box.width));
+    left = Math.min(Math.max(left, margin), Math.max(margin, window.innerWidth - margin - bw));
     //: **Never over its own '?'** (INBOX 718: "this popup covers the ? button").
     //: Below the trigger when the whole panel fits there, above when it fits
     //: there, else on the side with more room with its height capped to that
     //: room and scrolling inside (`menuSidePlan`, the menus' rule). The old last
     //: resort, pinning a too-tall panel to the window's bottom edge, slid it up
     //: over the trigger whenever the trigger sat in the lower half.
-    const plan = menuSidePlan(box.height, anchor, 10, margin);
+    const plan = menuSidePlan(bh, anchor, 10, margin);
     const above = plan.up;
-    let height = box.height;
+    let height = bh;
     if (plan.cap !== null) {
       panel.style.maxHeight = `${plan.cap}px`;
-      height = Math.min(box.height, plan.cap);
+      height = Math.min(bh, plan.cap);
     }
     const top = above ? anchor.top - 10 - height : anchor.bottom + 10;
     panel.style.left = `${Math.round(left)}px`;
@@ -114,7 +117,7 @@
     panel.style.overflow = above && content <= height - frame + 12 ? "visible" : "";
     // The caret is positioned against the panel, but it has to point at the
     // trigger: which is only the panel's own centre when nothing clamped it.
-    const caretX = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 14), Math.max(box.width - 14, 14));
+    const caretX = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 14), Math.max(bw - 14, 14));
     panel.style.setProperty("--help-caret-x", `${Math.round(caretX)}px`);
   }
 
@@ -166,6 +169,17 @@
       for (const entry of openHelpPopovers) placeHelpPopover(entry.panel, entry.trigger);
     },
   });
+  //: "Other browsers" opened inside a popover that fitted (so its overflow was let show): the new lines ran 455px
+  //: out of its box at 200% text. It is placed again for its new height, at the scroll it had. `toggle` does not bubble.
+  document.addEventListener("toggle", (event) => {
+    for (const entry of openHelpPopovers) {
+      if (!entry.panel.contains(event.target)) continue;
+      const at = entry.panel.scrollTop;
+      Object.assign(entry.panel.style, { maxHeight: "", overflow: "" });
+      placeHelpPopover(entry.panel, entry.trigger);
+      entry.panel.scrollTop = at;
+    }
+  }, true);
   // A popover is anchored to a rect that scrolls away underneath it; every
   // other floating thing in this app closes rather than chasing it.
   //
@@ -187,6 +201,46 @@
     }
   }, true);
 
+  //: **The help card** (docs/DESIGN.md, "Words"; owner, 2026-12-22: the "?"s were "walls of text"). A '?' says what the thing
+  //: is for in one sentence, then at most four short rows, then one link into the Guide, which holds the rest. The key caps
+  //: are read from the shortcut table at each open, and an unbound key's cap is hidden (`paintKeys`).
+  //: A card in the page every start parses waits in a `<template>` (tests/test_boot_diet3.py), stamped here.
+  function dressHelpCard(panel) {
+    const kept = panel.querySelector("template");
+    if (kept) kept.replaceWith(kept.content);
+    paintKeys(panel);
+    const { guide } = panel.dataset;
+    if (!guide || panel.querySelector(".help-more")) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "linklike help-more";
+    more.textContent = "More in the manual";
+    more.addEventListener("click", async () => {
+      closeHelpPopovers();
+      if (await lazyScript("/js/manual.js")) openManual(...guide.split("#"));
+    });
+    panel.append(more);
+  }
+
+  //: The same card for a '?' built in JS: `rows` is [lead, text, action whose key it shows]. `guide` is "topic#Heading".
+  function helpCard(id, label, sentence, rows = [], guide = "") {
+    const make = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
+    const card = Object.assign(make("div"), { id, className: "help-body hidden" });
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", label);
+    card.dataset.guide = guide;
+    card.append(make("p", sentence));
+    const list = make("ul");
+    for (const [lead, text, key] of rows) {
+      const row = make("li");
+      row.append(make("b", lead), ` ${text} `);
+      if (key) row.appendChild(make("kbd")).dataset.keys = key;
+      list.append(row);
+    }
+    if (rows.length) card.append(list);
+    return card;
+  }
+
   function wireHelpPopover(trigger, panel) {
     if (!trigger || !panel || panel.dataset.helpPopover) return;
     panel.dataset.helpPopover = "1";
@@ -203,6 +257,8 @@
         panel.classList.add("hidden");
         if (focusInside) trigger.focus({ preventScroll: true });
         trigger.setAttribute("aria-expanded", "false");
+        //: For a trigger that stands in for something else while its panel is open (a quick-add chip's picker).
+        trigger.dispatchEvent(new Event("help:close", { bubbles: true }));
         //: **After the exit, not now** (motion-1005: "Help popovers close at
         //: once"): moving the node home cancelled its fade, so the placement
         //: and the move wait for `.help-popover.hidden`'s transition, as an
@@ -217,7 +273,7 @@
           //: `visibility: hidden` in its home tree is an element some other
           //: feature will one day show and find invisible.
           panel.style.visibility = "";
-          if (homeParent && panel.parentElement !== homeParent) homeParent.insertBefore(panel, homeNext);
+          if (homeParent && panel.parentElement !== homeParent) homeParent.insertBefore(panel, homeNext && homeNext.parentNode === homeParent ? homeNext : null);
         });
       },
     };
@@ -263,6 +319,7 @@
       //: A panel that fills itself when it opens (date-field.js): the shared capture listener below stops the press before
       //: any listener on the trigger runs, so a trigger's own click handler never sees it (INBOX 1742: empty date pickers).
       panel._beforeOpen?.();
+      dressHelpCard(panel);
       //: The panel's own stop is added at its first open: a '?' never opened (most of Settings' hundred) costs no listener.
       if (!panel._helpStop) {
         panel._helpStop = true;
@@ -305,5 +362,5 @@
       return;
     }
   }, true);
-  Object.assign(window, { closeHelpPopovers, openHelpPopovers, placeHelpPopover, wireHelpPopover });
+  Object.assign(window, { closeHelpPopovers, helpCard, openHelpPopovers, placeHelpPopover, wireHelpPopover });
 })();

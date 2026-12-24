@@ -1,17 +1,15 @@
 """The picker carries a Japanese emoticons (kaomoji) group (INBOX 904 B81).
 
-Kaomoji hold commas, equals signs and backslashes, so they cannot live in
-`ICON_EMOJI_SOURCE`'s `name=glyph,name=glyph` strings: they are an array of
-`[name, text, aliases]`. Run in node, like `test_icon_picker_aliases.py`.
+Kaomoji hold commas, equals signs and backslashes, so they are an array of
+`[name, text, aliases]` in the script, not rows of the vendored emoji table.
+Run in node, like `test_icon_picker_aliases.py` (`_icon_picker_node`).
 """
 
-import json
-import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+from tests import _icon_picker_node as node
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,13 +20,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 
 
 def _run(expr: str):
-    table = re.search(r"^const ICON_KAOMOJI = \[.*?^\];", JS, re.S | re.M)
-    aliases = re.search(r"^const ICON_EMOJI_ALIASES = \{.*?^\};", JS, re.S | re.M)
-    hay = re.search(r"^function iconPickerHay\(.*?^\}", JS, re.S | re.M)
-    assert table, "ICON_KAOMOJI must be an array of [name, text, aliases]"
-    assert aliases and hay
-    script = f"{aliases.group(0)}\n{hay.group(0)}\n{table.group(0)}\nconsole.log(JSON.stringify({expr}));"
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    return node.run(expr)
 
 
 def test_the_group_is_a_list_of_names_and_texts() -> None:

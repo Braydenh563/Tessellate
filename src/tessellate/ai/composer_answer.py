@@ -14,20 +14,21 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_subject, composer_tables, grounding, realise, recognise as rec
-from tessellate.ai.composer_ask import _MONTHS, _stem
+from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.ai.realise import NUMBERS
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import day_said
+
+#: The digest's weekday pin, put here by `composer_digest_sentences` when it loads: the digest reads the composer, so an
+#: import from here would close a cycle (tests/test_no_import_cycles.py, test_import_module_cycles.py).
+PIN_WEEKDAYS: list = []
 
 
 # --- composition ------------------------------------------------------------------
-
-
-#: Number words for counts a reader takes in at a glance. Measured values,
-#: spelled the way a sentence spells them; past twelve the digits read better.
-_NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 #: An opener that attributes the quote to the note or its writer.
@@ -104,6 +105,8 @@ class _Answer:
         #: opener that promised their own words (`t`).
         self.shift = True
         self.verbatim = False
+        #: Inside quote marks (“ to ”): the words are the note's, a weekday in them is not pinned (`q`).
+        self.marked = False
 
     def opened_with(self, text: str) -> bool:
         """Whether the answer the turn before gave began with `text`."""
@@ -155,6 +158,8 @@ class _Answer:
             #: An opener that promises the person's own words ("You wrote: ",
             #: "Here is how you put it: ") is kept to: what follows it, to the
             #: next line, is quoted as written, never shifted.
+            if text.endswith("“") or text.endswith("”"):
+                self.marked = text.endswith("“")
             if "\n" in text:
                 self.verbatim = False
             if _CLAIMS_WORDS.search(text):
@@ -178,8 +183,16 @@ class _Answer:
         return self
 
     def asked(self, text: str) -> _Answer:
-        self.parts.append(("asked", text))
+        self.parts.append(("asked", self._as_written(text)))
         return self
+
+    def _as_written(self, text: str) -> str:
+        """The question's lower-case name as the notes write it ("james clear" is "James Clear"), when a note holds it so
+        (the most capitalised spelling when they differ; L-chat-939)."""
+        if not text or text != text.lower() or " " not in text.strip():
+            return text
+        spelt = {m.group(0) for v in self.views.values() for m in re.finditer(rf"\b{re.escape(text)}\b", str(v.note.get("content") or ""), re.I)}
+        return max(sorted(spelt), key=lambda w: sum(c.isupper() for c in w)) if spelt and text not in spelt else text
 
     def term(self, text: str, holder: NoteView) -> _Answer:
         """A word of the notes, as written there: a name or a thread that
@@ -229,6 +242,11 @@ class _Answer:
 
         return composer_frame.name_of(view.note)
 
+    def _end_the_quote(self) -> None:
+        """A quoted line that ends on a bare word gets its stop before the next sentence starts ("ruins your sleep From your")."""
+        if self.parts and re.search(r"[\w)%]$", str(self.parts[-1][1])):
+            self.t("stop")
+
     def cite(self, view: NoteView, again: bool = False, opening: str = "cite_from") -> _Answer:
         """The note an answer rests on, once per note unless `again`. No bracketed
         title follows the quote (decision D25, owner 2026-11-10): the numbered mark
@@ -249,6 +267,7 @@ class _Answer:
         if self._said_before(view.title) or self._opener_names_the_note():
             return self
         bold = view.title
+        self._end_the_quote()
         if again:
             #: A row of a list from several notes: the title, plainly, in a parenthesis.
             self.t("open_paren", "bold")
@@ -277,9 +296,14 @@ class _Answer:
         """The sentence said to the person who wrote it (decision 33): "I
         went" as "you went", a plan whose day has passed in the past tense.
         None when nothing changes or the sentence is not the person's prose."""
-        if not self.shift or s.kind not in ("prose", "item", "task") or self.verbatim:
+        if s.kind not in ("prose", "item", "task") or self.verbatim:
             return None
         note = self.views[s.note_id]
+        #: "Her birthday party is 19 December" quoted alone has no "her": the note's title is who (L-chat-939).
+        if note.titled and (named := composer_subject.with_antecedent(text, note.title)) != text:
+            return named
+        if not self.shift:
+            return None
         shifted = realise.shift_person(text)
         #: "Slept 5 hours, felt awful all day." is the writer's doing: "You slept ..." (L-chat-482).
         shifted = composer_subject.give_subject(shifted) if s.kind == "prose" else shifted
@@ -289,9 +313,20 @@ class _Answer:
         #: a sentence with nothing to shift stays a quote, and a quote keeps its words (L-chat-330).
         shifted = realise.pin_deictic(realise.mend_splice(shifted), note.written, self.today)
         shifted = realise.past_plan(shifted, _due(note.note, s), self.today)
+        shifted = composer_stale.mend_how(shifted)  # the writer's slip, "how busy with assignments you have been relaxing" (L-chat-671)
         if text[:1].isupper():
             shifted = shifted[:1].upper() + shifted[1:]
         return shifted
+
+    def _pinned(self, s: Sentence, said: str) -> str | None:
+        """"on Monday" in a note written Wednesday 4 November is "on Monday 2 November" said now:
+        the day the Mentions chip shows, by the one resolver (owner, 2026-12-21). None when
+        nothing changed."""
+        note_day = self.views[s.note_id].written
+        if not (note_day and self.today):
+            return None
+        pinned = PIN_WEEKDAYS[0](said, note_day, self.today, []) if PIN_WEEKDAYS else said
+        return pinned if pinned != said else None
 
     def q(self, s: Sentence, terms: list[str], shown: str | None = None) -> _Answer:
         """A quote, and its citation row: once per sentence, at its first use.
@@ -302,6 +337,8 @@ class _Answer:
         text = s.text if shown is None else shown
         kind = "picture" if s.kind.startswith("picture") else "quote"
         shifted = None if kind == "picture" else self._shifted(s, text)
+        if kind == "quote" and s.kind in ("prose", "item", "task") and not self.marked:
+            shifted = self._pinned(s, shifted or text) or shifted
         if shifted:
             self.parts.append(("shifted", shifted, s.note_id, text))
             original, text = text, shifted
@@ -309,6 +346,10 @@ class _Answer:
             self.parts.append((kind, text, s.note_id))
             original = None
         self.last_note = s.note_id
+        return self._cite(s, terms, kind, text, original)
+
+    def _cite(self, s: Sentence, terms: list[str], kind: str, text: str, original: str | None) -> _Answer:
+        """The quote's citation row, once per sentence (`q`)."""
         if s.key in self.cited:
             return self
         self.cited.add(s.key)
@@ -361,9 +402,7 @@ class _Answer:
             return "today"
         if delta == 1:
             return "yesterday"
-        if when.year == self.today.year:
-            return f"{when.day} {_MONTHS[when.month - 1]}"
-        return f"{when.day} {_MONTHS[when.month - 1]} {when.year}"
+        return day_said(when, self.today)
 
     def count(self, n: int) -> str:
         return _count_word(n)
@@ -433,7 +472,7 @@ def _due(note: dict, s: Sentence) -> date | None:
 
 
 def _count_word(n: int) -> str:
-    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 #: The conversation's salt and turn, set by `compose` for the length of one

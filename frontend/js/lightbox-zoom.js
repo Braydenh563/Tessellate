@@ -37,8 +37,7 @@
       const w = lb.img.offsetWidth;
       const h = lb.img.offsetHeight;
       if (!w || !h) return 1;
-      const maxH = parseFloat(getComputedStyle(lb.img).maxHeight) || h;
-      return Math.min(1, lb.stage.clientWidth / h, maxH / w);
+      return Math.min(1, lb.stage.clientWidth / h, lb.stage.clientHeight / w);
     };
     //: The zoom at which one picture pixel is one CSS pixel ("actual size").
     lb.actualZoom = () =>
@@ -172,8 +171,8 @@
       scroller.scrollLeft += after.left + fx * after.width - ax;
       scroller.scrollTop += after.top + fy * after.height - ay;
     };
-    //: `where` is the bar a control lives in: the document's own row under the
-    //: page (the default), the top bar, or a zone of the view dock. An
+    //: `where` is the bar a control lives in: the document's own strip above
+    //: its sheet (the default), the top bar, or a zone of the view dock. An
     //: icon-only control takes its title as its name.
     lb.actionBtn = (label, title, fn, where = lb.actions) => {
       const b = document.createElement("button");

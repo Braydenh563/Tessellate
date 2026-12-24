@@ -20,15 +20,16 @@ For when you have done this before and need the commands:
 ```
 # 1. Bump the version everywhere it lives (see the checklist below)
 #    src/tessellate/__init__.py, pyproject.toml, the ?v= stamps in
-#    frontend/index.html, capture.html and clip.html, and the README's
-#    "Version 0.x.y." line
+#    frontend/index.html, offline.html, capture.html, clip.html and
+#    desktop-companion.html, and the README's "Version 0.x.y." line
 
 # 2. Rename the changelog header in CHANGELOG.md:
 #    "## [Unreleased]"  ->  "## [0.4.0] - 2026-10-20"
 
 # 3. Commit
 git add src/tessellate/__init__.py pyproject.toml README.md \
-  frontend/index.html frontend/capture.html frontend/clip.html \
+  frontend/index.html frontend/offline.html frontend/capture.html \
+  frontend/clip.html frontend/desktop-companion.html \
   CHANGELOG.md
 git commit -m "Release 0.4.0" && git push
 
@@ -40,7 +41,7 @@ git push origin v0.4.0
 #    Jobs run as: resolve-version, github-release, then
 #    build-windows-installer and build-linux-package in parallel
 #    (about 10 to 15 minutes each). When all are green, the .exe, the
-#    Linux .tar.gz and the Linux .zip are attached to the release.
+#    installer's .sig, the Linux .tar.gz and the Linux .zip are attached.
 ```
 
 Cannot push a tag from where you are working (a credential without tag-ref
@@ -53,8 +54,8 @@ Nothing else is built or uploaded by hand.
 
 ## Before you tag: the checklist
 
-Three things must be true before the tag, because the pipeline reads them and
-does not set them for you.
+Four things must be true before the tag. The pipeline reads the first three and
+does not set them for you; the fourth only you can run.
 
 ### 1. Bump the version everywhere it lives
 
@@ -67,20 +68,21 @@ the workflow reads the installer's own version from this file too and passes it
 to `installer.iss` as `/DMyAppVersion` (which refuses a `TESSELLATE_VERSION` that
 says otherwise).
 
-The same number is written in four more places. Three have a lint that fails the
-build if they are missed, and one you must remember:
+The same number is written in more places. Some have a lint that fails the build
+if they are missed, and the rest you must remember:
 
 | Place | Checked by |
 | --- | --- |
 | every `?v=` stamp in `frontend/index.html` | `tests/test_asset_cache_busting.py` |
+| every `?v=` stamp in `frontend/offline.html` | `tests/test_version_agreement.py` |
 | the README's "Version 0.x.y." line | `tests/test_readme_freshness.py` |
 | `pyproject.toml`, the `version` line | `tests/test_version_agreement.py` |
-| the same `?v=` stamps in `frontend/capture.html` and `frontend/clip.html` | nothing: do it by hand |
+| the same stamps in `capture.html`, `clip.html` and `desktop-companion.html` | nothing: do it by hand |
 
 The README line is also where the test count, the tool count and the skill count
 are checked, so a release is a good moment to read the README against the app.
 
-### 2. Rename the changelog header, in both copies
+### 2. Rename the changelog header
 
 `CHANGELOG.md` keeps everything not yet released under `## [Unreleased]`. Before
 tagging, rename that header to the version and today's date:
@@ -113,8 +115,29 @@ release workflow does not run the test suite: it trusts that the tagged code
 already passed CI. For a change to the packaging itself (`tessellate.spec`,
 `installer.iss`, the workflow), check that **Package check**
 (`.github/workflows/package-check.yml`) is green too. It builds the frozen Windows
-app and the installer, installs them silently and starts the app, so a packaging
-break shows up before release day. It publishes nothing.
+app and the installer, installs them silently, starts the app, upgrades over the
+previous release and uninstalls, so a packaging break shows up before release
+day. It runs on every merge into main, weekly, and on a pull request that touches
+what the bundle is made of. It publishes nothing.
+
+The release also needs the `UPDATE_SIGNING_KEY` repository secret. The installer
+is signed with it (`packaging/sign_release.py`), the app pins the public key
+(`core/update_verify.py`), and a release without the secret stops at that step.
+
+### 4. The week and the bad days still pass
+
+CI does not run these: they start real servers and a browser, and take about
+half an hour together. Each prints a line for every day or scenario and exits 1
+when a word was lost or the app did not come back by itself. Linux, with the
+project's `.venv`.
+
+```
+node scripts/soak.js 50            # a working week, then its backup restored and compared
+node scripts/soak.js 5000          # the same week in a large notebook
+PYTHONPATH=src:. .venv/bin/python scripts/bad_days.py      # full disk, read-only folder, held file, wrong clock (as root)
+node scripts/bad_days_browser.js   # server gone while typing, two windows and a phone, asleep
+PYTHONPATH=src:. .venv/bin/python scripts/kill_points.py   # killed at every write of a save, import, backup, restore
+```
 
 ## Tagging and pushing
 
@@ -144,21 +167,28 @@ tag, with its description taken from `CHANGELOG.md`'s matching section.
 **3. `build-windows-installer`** (about 10 to 15 minutes, on `windows-latest`),
 after the release exists:
 
-- Installs a trimmed dependency set, deliberately **without** fastembed and
-  ONNX Runtime (about 60 MB, search by meaning). Settings, Packages treats those
-  as an optional post-install, like voice dictation; `tessellate.spec` excludes
-  them, and torch and sentence-transformers (the engine before), by name.
+- Installs a trimmed dependency set, then fastembed and ONNX Runtime from
+  `requirements/extras/semantic.txt`, and fetches the bundled models
+  (`packaging/fetch_bundled.py`) from the commits in
+  `src/tessellate/data/bundled_pins.json`. A file whose size or sha256 is not the
+  pinned one fails the build. `tessellate.spec` leaves out torch and
+  sentence-transformers (the engine before) by name.
 - Runs PyInstaller against `packaging/windows/tessellate.spec`. It is a onedir
   build: a onefile build would re-extract itself on every launch, a poor fit for
   an app meant to open like a normal desktop app.
 - **Smoke-tests the frozen app.** It starts the built executable on a scratch data
-  folder and fails the release unless the app serves its page within a minute.
+  folder and fails the release unless the app serves its page within a minute
+  and, with the Offline lock on, finds a saved note by meaning and reads the words
+  in a picture. Before that it checks the build folder's own file list for every
+  pinned model and everything the picture reader opens
+  (`packaging/frozen_smoke.py --bundle dist/Tessellate`).
 - Runs Inno Setup against `packaging/windows/installer.iss` with
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
-- Uploads `Tessellate-Setup-<version>-windows-x86_64.exe` to the release. The
-  WiX `.msi` steps are present but switched off: its toolkit's licence terms
-  stopped the release build.
+- Signs the installer for the in-app updater, then uploads
+  `Tessellate-Setup-<version>-windows-x86_64.exe` and its `.sig` to the release.
+  The WiX `.msi` steps are present but run only when the repository variable
+  `TESSELLATE_MSI` is `on`: its toolkit's licence terms stopped the release build.
 
 **4. `build-linux-package`** (about 10 to 15 minutes, on `ubuntu-latest`), in
 parallel with the Windows job:
@@ -185,14 +215,54 @@ not as something you `pip install`; the reason is in the comment at the top of
    and confirm:
    - the description matches what you wrote in `CHANGELOG.md`, not GitHub's
      generic notes (a sign the header rename was missed);
-   - `Tessellate-Setup-<version>-windows-x86_64.exe`, the Linux `.tar.gz` and
-     the Linux `.zip` are all attached.
+   - `Tessellate-Setup-<version>-windows-x86_64.exe`, its `.sig`, the Linux
+     `.tar.gz` and the Linux `.zip` are all attached.
 3. **If you can reach a Windows machine, run the installer once.** The pipeline
    proves the build starts and serves its page, and the Package check proves a
    silent install works. Neither is a person double-clicking the installer on a
    real profile, which is the step that is still "should work" rather than
    "verified". It is worth closing on the first release after any packaging
    change.
+
+## The bundled models
+
+`src/tessellate/data/bundled_pins.json` names the search model, the speech model
+and the ONNX Runtime and fastembed versions the installers carry, with each
+file's commit, size, sha256 and licence. It also names the two models that read
+text in pictures; `"only": "windows"` keeps them to the Windows installer, where
+the reader adds about 27 MB. `TESSELLATE_BUNDLE_FOR=windows` makes a build here
+carry what the Windows one does, to try it.
+
+`.github/workflows/model-pins.yml` looks upstream every Tuesday, and when you run
+it from the Actions tab. When something is newer it fetches it, runs the quality
+tests on the new files beside the old, and opens a pull request only if they pass.
+Merging it is your decision and does two things: the next installer carries the new
+files, and Check for a newer version in Settings, Packages offers the model to
+people who press it (the app reads the pins file on `main`).
+
+- **It needs one setting**: Settings, Actions, General, "Allow GitHub Actions to
+  create and approve pull requests".
+- **The other checks don't start by themselves** on a pull request a workflow
+  opened. Close it and reopen it to run them.
+- **ONNX Runtime and fastembed wait 30 days** after a release, like every
+  dependency. Running the workflow by hand with `skip_wait` proposes one sooner. A
+  model is proposed at once.
+- **A newer model of the same family** (a BGE Small v2) is named in the pull
+  request, never switched to: another model means indexing every note again.
+- **A newer model for reading pictures** ends the run red, for a person: no quality
+  test covers those. Try it with `python scripts/ocr_bench.py`, then pin it by hand.
+- **A red run** means something only a person can settle, such as a changed licence
+  or a file that moved. The run's summary names it.
+- **If a newer model needs newer code**, raise `format` in the pins file and
+  `PINS_FORMAT` in `core/bundled_updates.py` together. An app that knows only the
+  older format then offers an app update in place of a model it could not run.
+
+- **Old against new.** The files pinned now are measured with the engine pinned now
+  (`tests/_bundled_evals.py` writes the answers to a file), then the new engine is
+  installed and compared with that file.
+
+To try the quality tests by hand, see the top of
+`tests/test_bundled_model_evals_2907.py`.
 
 ## If something goes wrong
 

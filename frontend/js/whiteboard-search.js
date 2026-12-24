@@ -91,7 +91,7 @@
   function wbSearchPattern(query, { word = false, regex = false } = {}) {
     const q = String(query ?? "");
     if (!q.trim()) return { re: null, has: () => false, error: "" };
-    let source = regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let source = regex ? q : escapeForFind(q);
     if (word) source = `(?<!\\w)(?:${source})(?!\\w)`;
     let re = null;
     try {
@@ -233,12 +233,7 @@
     const pattern = wbSearchPattern(wbBoardSearch.regex ? query : query.trim(), wbBoardSearch);
     wbBoardSearch.error = pattern.error;
     if (pattern.re) {
-      const byId = new Map(
-        (typeof allEntries !== "undefined" && Array.isArray(allEntries) ? allEntries : []).map((e) => [
-          String(e.id),
-          e,
-        ]),
-      );
+      const byId = wbBoardNotes();
       //: "This frame" limits the pass to what the pinned frame holds (whiteboard-structure-more.js); null is the whole board.
       const inScope = wbFmtState.structure?.scope() || (() => true);
       for (const kind of ["node", "object", "sketch"]) {
@@ -373,7 +368,8 @@
     one.id = "wb-replace-one";
     one.className = "small";
     one.textContent = "Replace";
-    one.title = "Replace in the match the bar is on, then go to the next";
+    one.title = "Replace and go to the next";
+    one.setAttribute("aria-description", "Replace in the match the bar is on, then go to the next");
     one.addEventListener("click", () => wbBoardSearch.replaceOne(query(), field.value));
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {

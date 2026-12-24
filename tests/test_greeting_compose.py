@@ -31,28 +31,39 @@ def test_seven_times_of_day_each_with_variety():
     assert all(len(set(p)) >= 7 for p in gc.PHRASES.values())
 
 
+def _voice():
+    from tessellate.ai import greeting_voice as gv
+
+    return gv, gv.Voice()
+
+
 def test_same_hour_same_line_next_hour_new_choices():
+    gv, voice = _voice()
     facts = NotebookFacts(total=30)
-    assert gc.compose(_at(14, 19), facts) == gc.compose(_at(14, 19), facts)
-    seen = {gc.compose(_at(d, 19), facts)[0] for d in range(1, 29)}
+    assert gv.compose(_at(14, 19), facts, voice) == gv.compose(_at(14, 19), facts, voice)
+    seen = {gv.compose(_at(d, 19), facts, voice)[0] for d in range(1, 29)}
     assert len(seen) >= 5, seen
 
 
 def test_lines_are_name_ready_and_plain():
+    gv, voice = _voice()
     facts = NotebookFacts(total=40, today=4, this_week=12, days_since_last=0, streak=5, recent_category="University")
     for day in range(1, 29):
         for hour in range(24):
-            phrase, mark = gc.compose(_at(day, hour), facts)
+            phrase, mark = gv.compose(_at(day, hour), facts, voice)
             assert phrase and phrase[0].isupper() and phrase[-1] not in ".!?" and mark in {".", "?"}
             assert "!" not in phrase and chr(0x2014) not in phrase
 
 
-def test_the_notebook_speaks_when_it_has_something_to_say():
-    facts = NotebookFacts(total=40, today=0, days_since_last=6, recent_category="University")
-    said = {gc.compose(_at(d, h), facts)[0] for d in range(1, 29) for h in (9, 15)}
-    assert "Welcome back" in said and not any(c.isdigit() for line in said for c in line)  # L-chat-302: no count in the headline
-    assert "University on your mind lately" in said
-    assert "A blank page awaits" in {gc.compose(_at(d, 9), NotebookFacts())[0] for d in range(1, 29)}
+def test_the_hello_names_no_count_and_the_return_is_said_only_when_true():
+    """L-chat-302 and L-chat-954: the hello is the clock's; what the notebook holds is the fact's."""
+    gv, voice = _voice()
+    away = NotebookFacts(total=40, today=0, days_since_last=6, recent_category="University")
+    said = {gv.compose(_at(d, h), away, voice)[0] for d in range(1, 29) for h in (9, 15)}
+    assert "Welcome back" in said and not any(c.isdigit() for line in said for c in line)
+    assert "University on your mind lately" not in said
+    here = {gv.compose(_at(d, h), NotebookFacts(total=40, today=3, days_since_last=0), voice)[0] for d in range(1, 29) for h in (9, 15)}
+    assert "Welcome back" not in here and "The page is fresh today" not in here
 
 
 def test_facts_come_from_the_notes(session):

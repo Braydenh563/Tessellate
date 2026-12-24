@@ -3,12 +3,26 @@
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
 Object.assign(LAZY_MODULES, {
-  //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its seven siblings (L-world-class-914), listed here because app.js is at its gzip cap.
-  settingsControls: ["/css/settings-controls-lazy.css", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-about.js"],
+  //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
+  noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
+  //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/chat-keep.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
+  libraryAdd: ["/js/library-add-files.js"],
+  //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
+  settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/status-late.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
-  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
+  graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-contacts.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-lines.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-key.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-row-names.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js", "/js/graph-canvas-bubbles.js"],
+  //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
+  libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
+  //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
+  //: The .vcf preview (contacts-vcf.js), fetched when a file is chosen.
+  contactsVcf: ["/css/inbox-lazy.css", "/js/contacts-vcf.js"],
+  //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
+  typeFocus: ["/js/type-focus.js"],
   //: A background job starting and finishing, said out loud (status-tasks.js, out of status.js; L698). Nobody reads a return value.
   statusTasks: ["/js/status-late.js", "/js/status-tasks.js"],
   //: The Settings pane's model-status draw (status-settings.js, out of status.js; L-world-class-631). Nobody reads a return value.
@@ -23,11 +37,15 @@ Object.assign(LAZY_MODULES, {
   webPanel: ["/js/chat-late.js", "/js/web-panel.js"],
   //: Tags, category and a property for the documents and files a Library selection holds (library-bulk.js).
   libraryBulk: ["/js/phone-shell-late.js", "/js/library-bulk.js"],
+  filed: ["/js/filed.js"],
+  //: A selection's Move to space (batch-space.js's header).
+  batchSpace: ["/js/batch-space.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
   //: document open no longer pays for. A copy by spread so the lists cannot drift; tests/test_lazy_boards_split.py reads every name.
   boards: [
     ...LAZY_MODULES.library,
     "/css/board-lazy.css", //: The board dialogs' rules (export, shape libraries), out of the boot CSS.
+    "/js/boards-gallery.js", //: The Boards & maps gallery, also its own module (`boardsGallery`) and the board code calls it. Not in `library`: a file another module loads alone changes that bundle's url, so the Library's warm fetch and the board's script were two urls and 308 KB came down twice (L-whiteboard-145).
     "/vendor/d3.v7.min.js", //: Before whiteboard.js, whose top level calls `d3.zoom()`.
     "/js/whiteboard-undo.js", //: Before whiteboard-map.js: the undo stacks (`wbStacks`) and the gesture recorder.
     "/js/whiteboard-map.js",
@@ -77,8 +95,11 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-instances.js", //: After whiteboard.js: board state per instance (an embed's own state, selection, undo and zoom); wrapped, reads whiteboard.js's `wbZoom` at load.
     "/js/whiteboard-export.js", //: After whiteboard.js: the export dialog, SVG/PNG/PDF writers and the outline import; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-present.js", //: After whiteboard.js: presenting frames in order; wrapped, names whiteboard.js at run time only.
+    "/js/whiteboard-present-notes.js", //: After whiteboard-present.js: a frame's speaker notes and the presenter panel; wrapped, run time only.
     "/js/whiteboard-frames.js", //: After whiteboard.js: frame creation, painting and turning; wrapped, names whiteboard.js at run time only.
+    "/js/notes-list-late.js", //: `renderNoteInline`, which draws a comment's note links.
     "/js/whiteboard-comments.js", //: After whiteboard.js: item comments and links; wrapped, names whiteboard.js at run time only.
+    "/js/whiteboard-marks.js", //: After whiteboard-comments.js: where each mark sits on its item; wrapped, hangs `shape` and `pass` on wbPaintCommentMarks at load.
     "/js/whiteboard-locks.js", //: After whiteboard.js: locks, hidden items and keep-ratio; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-search.js", //: After whiteboard.js: the find-a-card bar; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-connectors.js", //: After whiteboard.js: anchors, link routing and the connector panel; wrapped, names whiteboard.js at run time only.
@@ -91,8 +112,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-stacking.js", //: After whiteboard.js: stacking order, layer order and bulk move; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-bar.js", //: After whiteboard.js: the selection bar and context strip; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-commands.js",
-    "/js/whiteboard-library.js",
-    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-state.js", //: What the board reads of the sidebar before the `boardSide` bundle is in (L-whiteboard-2500).
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",
@@ -106,38 +126,31 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-hints.js", //: The View switches for the arrow grips and the connection dots; needs the page, `prefs`, `toast` and `wbFmtState`.
     "/js/whiteboard-options.js", //: The Format panel's Board section; reads `wbSetBackground` and `onSurface` at run time only.
     "/js/whiteboard-export-more.js", //: PNG resolution and embedded board, the HTML page; pure, joins `wbFmtState` (whiteboard-format.js).
-    "/js/whiteboard-keys.js",
-    "/js/whiteboard-toolbar.js", //: One tab stop per section of the tool rail, arrows inside it; needs `onSurface` and `wbFmtState`.
+    "/js/whiteboard-keys.js", //: The board's keys, its help sheet, and one tab stop per section of the tool rail.
     "/js/whiteboard-workspace.js", //: Edit inside a group and saved panel layouts; names whiteboard.js, whiteboard-library.js and whiteboard-format.js at run time only.
-    "/js/whiteboard-layers-more.js",
     "/js/whiteboard-draw-more.js",
     "/js/whiteboard-arrange-more.js", //: After whiteboard-draw-more.js: it reads that file's loop sides at run time.
     "/js/whiteboard-layouts-more.js", //: After whiteboard-arrange-more.js: the board Layout menu and the lane stack; names whiteboard.js at run time only.
     "/js/whiteboard-structure-more.js", //: Tags, folded frames, the frame drop highlight and the find bar's frame scope; joins `wbFmtState` and the field lists (whiteboard-format.js).
-    "/js/whiteboard-shape-more.js", //: A table's row ports and the shape's points; names whiteboard.js and whiteboard-format.js at run time only.
-    "/js/whiteboard-shapes-js.js", //: Insert, Polygon and the JS-drawn shape classes; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
+    "/js/whiteboard-shape-more.js", //: A table's row ports and the shape's points, then Insert, Polygon and the JS-drawn shape classes (folded in from whiteboard-shapes-js.js); names whiteboard.js and whiteboard-format.js at run time only.
     "/js/whiteboard-text-more.js", //: Subscript, superscript and `$...$` maths in board words; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
     "/js/whiteboard-effects.js", //: Text shadow, glass, a picture fill, mirroring and the status bar; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
-    "/vendor/perfect-freehand/perfect-freehand.min.js", //: Before whiteboard-ink-more.js: it sets `window.perfectFreehand` (MIT, 5 KB).
-    "/js/whiteboard-ink-more.js", //: Free-line hollow ends, smoothed pen strokes, shape clean-up, replay and the GIF; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
-    "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
-    "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
-    "/js/whiteboard-gif.js", //: The animated-GIF writer; pure, joins `wbFmtState`.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
-    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
+    "/js/whiteboard-thumbs.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
     "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
-    "/js/whiteboard-config.js", //: A board's defaults, palettes and library switches as a checked JSON file; joins `wbFmtState`.
     "/js/whiteboard-history.js",
   ],
   //: A non-image file chosen in the chat: imported as a document, or kept in the Library (chat-docs.js).
   chatDocs: ["/js/chat-docs.js"],
   //: What a keyboard shortcut does, and the shortcuts list's Reset and status line (shortcut-run.js, out of settings-wiring.js; L-world-class-914). Warmed after boot.
-  shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/shortcut-run.js"],
+  shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
-  captureUpload: ["/js/capture-upload.js"],
+  captureUpload: ["/js/attach-accept.js", "/js/capture-upload.js"],
+  //: Files put into something not saved yet, kept through a reload (held-files.js's header; L-general-3340).
+  heldFiles: ["/js/held-files.js", "/js/kept-words.js"],
   //: The offline studio's sheet and the natural voice's reading (studio.js's header; WORLD_CLASS_PLAN rows 35 and 37).
   studio: ["/js/studio.js"],
   //: Sync between computers through a folder, no server (sync-folder.js's header; WORLD_CLASS_PLAN row 36).
@@ -156,38 +169,49 @@ Object.assign(LAZY_MODULES, {
   chatPrivate: ["/css/chat-private-lazy.css", "/js/chat-private.js"],
   //: The plain head's disc, fetched only when the faces failed (`plainHead`).
   plainHead: ["/css/plain-head-lazy.css"],
+  //: The stuck bars, toolbars and hovered sidebars as glass, while glass is on (settings.js).
+  glassBars: ["/css/glass-bars-lazy.css"],
   //: One anatomy for every popup: the head's glyph, the glyph tab row, the bordered card (INBOX 1478).
   popupAnatomy: ["/css/popup-anatomy-lazy.css", "/js/popup-glyph.js"],
   //: Every popup panel draggable by its head and resizable from its corner (INBOX 1427): see panel-movable.js.
-  panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js"],
+  panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js", "/js/panel-edges.js"],
   //: The activity panel and the run folds it shares with Settings, Tasks (task-steps.js).
-  activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/activity-panel.js"],
+  activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/library-log.js", "/js/activity-rows.js", "/js/activity-runs.js", "/js/activity-panel.js"],
+  //: The "/" popup's argument helper: chips and one live line once a command is chosen (L-chat-854).
+  slashArgs: ["/css/slash-args-lazy.css", "/js/slash-args.js"],
   //: Dragging the Activity panel by its header (L-chat-13).
   activityDrag: ["/js/activity-drag.js"],
   //: The Connections sheet (connections.js) and the rows the Notes column shares; its own stylesheet rides with it.
-  connections: ["/css/connections-lazy.css", "/js/connections.js"],
+  connections: ["/css/connections-lazy.css", "/js/picture-name.js", "/js/connections.js"],
   //: Settings, Tasks (chat-tasks.js), About's health block (settings-health.js), Personas (personas-pane.js).
   settingsPanes: ["/js/task-steps.js", "/js/chat-tasks.js", "/js/settings-health.js", "/js/personas-pane.js"],
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
-  noteActions: ["/css/improve-lazy.css", "/js/improve-panel.js", "/js/lightbox-actions.js"],
+  noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/library-pick.js"],
+  libraryPick: ["/js/picture-name.js", "/js/library-pick.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
   modelMenu: ["/css/model-menu-lazy.css", "/js/model-menu.js"],
+  //: Back to top rests beside a small control (navigation-scroll.js calls it as the page scrolls).
+  navLate: ["/js/navigation-late.js"],
   //: The dashboard's Loose ends, While you were away and day digest widgets.
-  dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
+  dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/status-late.js", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).
-  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/css/reply-items-lazy.css", "/js/reply-items.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
+  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/status-bar-late.js", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/css/reply-items-lazy.css", "/js/reply-items.js", "/js/reply-ranking.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
   //: The Settings section jump list, shown below 820 px only (phone-settings-jump.js; L-general-516: loaded at every boot before).
   phoneSettingsJump: ["/js/phone-settings-jump.js"],
   //: The phone bar's More sheet (phone-more.js's header; INBOX 1314).
   phoneMore: ["/js/phone-shell-late.js", "/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
   //: only a notebook with the art on, or an open Appearance grid, needs them.
-  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"],
-  dashArt: ["/js/dash-art-still.js", "/js/dash-art.js"],
+  bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-quiet.js", "/js/bg-art-scenes.js"],
+  //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
+  dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
+  //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
+  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-wrap.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js", "/css/file-preview-lazy.css", "/js/side-pane.js", "/js/meetings-recordings-page.js"],
+  dashBoards: ["/js/notes-list-late.js", "/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/dash-boards.js"],
+  dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
   //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
@@ -198,23 +222,27 @@ Object.assign(LAZY_MODULES, {
   //: the first edit of a rendered `$...$` and the guided equation editor both fetch it.
   mathField: ["/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js"],
   //: The guided equation editor (math-editor.js's header; DOCUMENTS_PLAN 16), on the same field.
-  mathEditor: ["/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
+  mathEditor: ["/js/picture-name.js", "/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet, Clear all (gesture-kit.js's header).
   gestureKit: ["/js/media-late.js", "/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
-  chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js"],
+  chatTurn: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/chat-turn.js", "/js/chat-turn-stream.js", "/js/chat-turn-after.js", "/js/chat-turn-agent.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/chat-aside.js"],
   //: A note card's ... menu rows (entry-menu.js): the first press awaits it, a pointer over a card warms it.
   entryMenu: ["/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/entry-menu.js"],
   //: The Boards & maps gallery on its own (boards-gallery.js; INBOX 1772): it paints before the board code has run.
   boardsGallery: [...LAZY_MODULES.libraryList, "/js/boards-gallery.js"],
   //: A board's miniature (map-preview.js): `mapPreview` returns the empty svg and draws into it once this is in.
-  mapPreview: ["/js/map-preview.js"],
+  mapPreview: ["/js/map-preview.js", "/js/board-picture.js"],
   //: The palette's rows (`paletteCommands`) and the dashboard's Quick access draw (app-features.js): `renderQuickLinks` is its stand-in.
-  featureRows: ["/js/app-features.js"],
+  featureRows: ["/js/screensaver-list.js", "/js/app-features.js"],
   //: A note's card (entry-card.js, `entryItem`): `renderEntries` draws once it is in; fetched when the app goes idle.
-  entryCard: ["/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/entry-card.js"],
+  entryCard: ["/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/shell-reminders-late.js", "/js/entry-card.js"],
   //: The bar a table in a reply or a note wears (table-block.js): the table render (navigation.js) swaps it in when it arrives.
-  tableBlock: ["/js/table-block.js"],
+  tableBlock: ["/js/selection-popup.js", "/js/table-block.js"],
+  //: A web link's card, dressed from its bookmark (link-cards.js): `linkCard` (markdown.js) waits for it.
+  linkCards: ["/css/link-cards-lazy.css", "/js/link-cards.js"],
+  //: Ticking a checkbox where a text is read (read-tasks.js): the document's Read has it in its bundle, a note's reading view asks for it.
+  readTasks: ["/css/read-tasks-lazy.css", "/js/read-tasks.js"],
   //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (markdown.js) waits for it.
   boardEmbed: ["/js/board-embed.js"],
   //: A row's expand chevron and the bell's untagged and review nudges (notes-lazy.js).
@@ -231,12 +259,15 @@ Object.assign(LAZY_MODULES, {
   appReset: ["/js/app-reset.js"],
   //: Every ```mermaid fence, in documents, chat and Ask (mermaid-draw.js). The 5 MB
   //: library is not here: it loads inside the hidden frame mermaid-draw.js creates.
-  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-draw.js"],
+  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-said.js", "/js/mermaid-draw.js", "/js/mermaid-lazy-draw.js", "/js/mermaid-figure-menu.js"],
   //: Colour for a fenced code block that names a language (code-colour.js; the vendored CodeMirror parsers).
   codeColour: ["/css/code-colour-lazy.css", "/js/code-colour.js"],
   //: Settings, Packages, with the package steps it shares with Settings, Tasks
   //: (task-steps.js); named here, not in app.js, whose gzip cap is tight.
   packages: ["/js/task-steps.js", "/js/settings-packages.js"],
+  //: Settings, Data, "What this browser keeps" (browser-kept.js), and Settings, Privacy, "Check my private notes".
+  browserKept: ["/js/undo-store.js", "/js/browser-kept.js"],
+  privateCheck: ["/js/private-check.js"],
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
   //: Atlas's blink and arm rig (atlas-motion.js's header): the drawing is boot's, the motion arrives with the first figure that mounts.
@@ -245,7 +276,7 @@ Object.assign(LAZY_MODULES, {
   //: Atlas's living tail and its rings' loops (the gzip budget): see atlas-life.js; its flat figure and the lower body's morph are carved out of it (L624).
   atlasLife: ["/js/atlas-motion.js", "/js/atlas-toss.js", "/js/atlas-life.js", "/js/atlas-flat.js", "/js/atlas-morph.js", "/js/atlas-props.js"],
   //: The generated faces, the companion and Atlas (see "The characters" below).
-  characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/avatars-mark.js", "/js/avatars-draw.js", "/js/avatars-draw-body.js", "/js/avatars-draw-face.js", "/js/avatars-draw-held.js", "/js/avatars-lines.js", "/js/avatars-acts.js", "/js/avatars-state.js", "/js/avatars-world.js", "/js/avatars-shape.js", "/js/avatars-spots.js", "/js/avatars-ride.js", "/js/avatars-follow.js", "/js/avatars-travel.js", "/js/avatars-go.js", "/js/avatars-place.js", "/js/avatars-views.js", "/js/avatars-act.js", "/js/avatars-mind.js", "/js/avatars-work.js", "/js/avatars-notice.js", "/js/avatars-build.js", "/js/avatars-sync.js", "/js/atlas.js", "/js/atlas-classic.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"],
+  characters: ["/css/characters-lazy.css", "/js/avatars.js", "/js/avatars-mood.js", "/js/avatars-mark.js", "/js/avatars-draw.js", "/js/avatars-draw-body.js", "/js/avatars-draw-face.js", "/js/avatars-draw-held.js", "/js/avatars-lines.js", "/js/avatars-acts.js", "/js/avatars-state.js", "/js/avatars-world.js", "/js/avatars-shape.js", "/js/avatars-spots.js", "/js/avatars-ride.js", "/js/avatars-follow.js", "/js/avatars-travel.js", "/js/avatars-go.js", "/js/avatars-place.js", "/js/avatars-views.js", "/js/avatars-act.js", "/js/avatars-mind.js", "/js/avatars-work.js", "/js/avatars-notice.js", "/js/avatars-build.js", "/js/avatars-sync.js", "/js/atlas.js", "/js/atlas-classic.js", "/js/atlas-geo.js", "/js/atlas-looks.js", "/js/atlas-parts.js", "/js/atlas-body.js", "/js/characters-ready.js"],
   //: What a person does to the companion on purpose: the Settings controls, Show or
   //: hide, Call back, the Look repaint (companion-settings.js's header; audit AI23).
   companionSettings: ["/js/settings-panes-late.js", "/js/companion-settings.js"],
@@ -265,17 +296,58 @@ Object.assign(LAZY_MODULES, {
   docCsvGrid: ["/css/doc-csv-grid-lazy.css", "/js/documents-csvgrid.js"],
   //: Skills, the composer's nudges, saving a file and the selection bar's actions (skills.js; L-general-153): no
   //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
-  skills: ["/js/skills.js"],
+  skills: ["/js/sheets-selects-late.js", "/js/skills.js"],
+  //: The title, key, ground and margins round every picture that is saved (picture-frame.js; L-general-5521), on `saveFile`.
+  pictureFrame: ["/js/sheets-selects-late.js", "/js/skills.js", "/js/picture-frame.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
-  timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
+  timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/timeline-aside.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
-  editor: ["/js/editor.js"],
+  editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
   captureSave: ["/js/capture-save.js"],
+  things: ["/css/inbox-lazy.css", "/js/things-open.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
-  captureAskMore: ["/js/capture-ask-more.js"],
+  captureAskMore: ["/js/picture-name.js", "/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
+  //: The picture controls of a note (image-layout.js), without the Library: a card or the Timeline wants them first.
+  notePicture: ["/css/image-edit-lazy.css", "/js/image-layout.js"],
+  //: The quick sketch (media.js `openSketch`), in load order: each file adds to `window.SketchParts` before the pad reads it.
+  sketchPad: [
+    "/css/sketch-pad.css",
+    "/vendor/perfect-freehand/perfect-freehand.min.js",
+    "/js/ink-shapes.js",
+    "/js/sketch-ink.js",
+    "/js/sketch-file.js",
+    "/js/sketch-colour.js",
+    "/js/sketch-page.js",
+    "/js/sketch-select.js",
+    "/js/sketch-host.js",
+    "/css/value-field.css",
+    "/js/value-field.js",
+    "/js/sketch-pad.js",
+  ],
+});
+Object.assign(LAZY_MODULES, {
+  //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
+  mention: ["/js/mention.js"],
+  //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
+  boardSide: [
+    ...LAZY_MODULES.boards,
+    "/js/whiteboard-library.js",
+    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape.
+  ],
+  //: The board's ink (L-whiteboard-145, owner 2026-12-21): the smoothed pen, shape clean-up and replay, out of the first board open.
+  //: `wbInkWarm` (whiteboard-caps.js) fetches it on a drawing tool, the first ink or hollow-ended line a render meets, and a stroke's end.
+  boardInk: [
+    ...LAZY_MODULES.boards, //: Its own files call the board's: loaded already (the door is in the board code), this is nothing to fetch.
+    "/vendor/perfect-freehand/perfect-freehand.min.js", //: Before whiteboard-ink-more.js: it sets `window.perfectFreehand` (MIT, 5 KB).
+    "/js/ink-shapes.js", //: Before whiteboard-ink-recognise.js: the shape reader it shares with the quick sketch.
+    "/js/whiteboard-ink-more.js", //: Free-line hollow ends, smoothed pen strokes, shape clean-up, replay and the GIF; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
+    "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
+    "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
+  ],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
@@ -288,19 +360,35 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
   });
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
+//: The OCR reader's entry points called from files that stay in the Library list (L-ui-modernisation-2053): a tile or the lightbox opens the reader, the reading badge's bin and clean rows run, the caption edit asks the model. Each is a gesture or awaited, and nobody reads a value other than the promise.
+installStandIns({
+  libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
+});
+//: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
+installStandIns({
+  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote", "mayAskAbout", "askAtlasAboutThing"],
+});
 installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
   editor: ["editorPickGlyph"],
+  things: ["openThing", "referencedBy"],
+  noteHistory: ["undoActorFrom"],
+  mention: ["openMention", "mentionLayer", "mentionSays"],
+  //: Opened or drawn for their effect (the Library tab, the entity page, the palette).
+  contacts: ["openContact", "openContactEditor", "renderContacts", "personMenu"],
+  contactsVcf: ["importContactsFile"],
   //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   //: Callers ignore the value or await it; the ones read at once (`withTitle`, `announce`, `liveMarkdownRenderer`) stay in capture-ask.js.
   captureAskMore: ["loadCaptureDocuments", "createDocumentNamed", "renderCaptureDocuments", "renderCaptureDocumentAdder", "noteTemplateForUse", "openDocumentFromNote", "focusCaptureBox", "resetCaptureForm", "clearCaptureTagSuggestions", "renderCaptureTagSuggestions", "scheduleCaptureTagSuggestions", "scrollEditingEntryIntoView", "flashEntry", "openNoteAtPassage", "flashReminder", "flashCategory", "evidenceSwitchReset", "clearAskAnswerFoot", "stopAnswer", "newChat", "retryAnswer", "copyAnswer", "loadSuggestions", "loadAskHistoryBadge"],
-  palette: ["toggleAgentPalette", "agentStageFiles", "cmdPaletteAsk"],
+  palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
-  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
+  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   libraryBulk: ["libraryMeta"],
+  filed: ["filedLine"],
+  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
   statusSettings: ["renderSettings"],
@@ -325,11 +413,11 @@ installStandIns({
   studio: ["openStudio", "speakNatural"],
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
-  companionRemark: ["nameMarkBuddyRemark"],
+  companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyFiled"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],
-  libraryPick: ["pickLibraryItemDialog", "pickMediaDialog"],
+  libraryPick: ["pickEntryDialog", "pickLibraryItemDialog", "pickMediaDialog"],
   statusPanels: ["renderSearchEngineHealth", "emailSupportReport", "renderBackendPicker", "openUndoHistoryMenu", "openModelOffer"],
   featureModelSheet: ["openFeatureModelSheet"],
   dashLazy: ["renderOrphanNotesWidget", "renderNightWidget", "renderDayDigest", "dashPatternBit", "dashTodayLine", "renderBackupsWidget"],
@@ -338,15 +426,19 @@ installStandIns({
   screenContext: ["screenContext"],
   mathEditor: ["openMathEditor"],
   mathField: ["openMathInPlace"],
-  gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "showAskAsOf", "openKebabSheet", "clearNotifications"],
-  notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar"],
+  gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "recordThought", "pasteHighlight", "showAskAsOf", "openKebabSheet", "clearNotifications"],
+  notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar", "saveCurrentSearch"],
   quickAdd: ["reminderComposeAdd"],
   featureRows: ["renderQuickLinks"],
   loadFailed: ["surfaceFailed"],
   appearancePanel: ["openAppearancePanel"],
   shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
+  heldFiles: ["heldFilesKeep", "keepWords"],
+  libraryAdd: ["addLibraryFiles"],
 });
+//: On their way before the first picture is pasted, as app.js's own list of these is.
+whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);
@@ -500,6 +592,8 @@ function onDomReady(fn) {
 //: Here, not in app.js, whose gzipped size is ratcheted; `ensureModule` resolves the waits once a bundle has run.
 ensureModule.waits = {};
 ensureModule.when = (name) => new Promise((done) => (ensureModule.ready.has(name) ? done(true) : (ensureModule.waits[name] ||= []).push(done)));
+//: After the Library's page, not with it: it holds the page's paste and drop.
+["library", "libraryList"].forEach((page) => ensureModule.when(page).then(() => ensureModule("libraryAdd")));
 
 
 //: One helper for the three "fetch it before it is wanted" doors: `bundle` is
@@ -525,6 +619,7 @@ for (const type of ["pointerover", "focusin"]) {
   warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
   //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
   warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));
+  warmOnFirst(type, "li[data-id], [data-image-edit]", "notePicture");
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
   //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU), then its first mount, which waits for an idle slot (L-general-465).
   warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()).then((CM) => CM && window.mountNoteSurface?.warm()));
@@ -559,25 +654,75 @@ warmOnFirst("pointerover", ".attachment-thumb, .entry-inline-image, .dash-list-t
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.
+//: The phone's ⋯ sheet too, before the server can go away (L-ui-modernisation-2931).
 setTimeout(() => ensureModule("shortcutRun"), 3000);
+setTimeout(() => innerWidth < 600 && ensureModule("gestureKit"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
-LAZY_MODULES.chatList = ["/js/chat-list.js"];
+//: chat-forks-lazy.css rides along: the rows draw the fork mark it styles (L-chat-1654).
+LAZY_MODULES.chatList = ["/css/chat-forks-lazy.css", "/js/chat-list.js"];
 installStandIns({ chatList: ["loadConversationList", "openConversation"] });
+//: Forking a chat and the tree of its forks (chat-forks.js, L-chat-1654): fetched on the first press.
+LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"];
+installStandIns({ chatForks: ["chatForks"] });
+//: Asking about a passage, from the selection bar and the OCR workspace: a press, so not boot bytes.
+installStandIns({
+  askHistory: ["attachSelectionContext"],
+});
+//: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
+LAZY_MODULES.printLists = ["/js/print-lists.js"];
+installStandIns({ printLists: ["printList"] });
+//: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
+LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
+//: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
+//: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
+LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
+//: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/library-bookmark-page.js"];
+//: A note or a document read beside the page (beside.js).
+LAZY_MODULES.beside = ["/css/beside-lazy.css", "/js/beside.js"];
+installStandIns({ beside: ["openBeside"] });
+LAZY_MODULES.fullscreenSoft = ["/js/fullscreen-soft.js"];
+LAZY_MODULES.reminders = ["/css/reminders-lazy.css", "/js/reminder-edit.js"];
+//: The month under the add form: after the page is up (reminder-edit.js asks for it), so the tab press never waits for it.
+LAZY_MODULES.reminderMonth = ["/js/date-field.js", "/js/reminder-month.js"];
+LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
+//: **The screensaver** (screensaver-control.js; L-documents-264, L-general-3386): fetched once the lock screen has stood a
+//: while, or at once when a start locked the app first (`screensaver-now`). The wait and every setting are that file's.
+LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver-list.js", "/js/screensaver-control.js"];
+//: What draws a scene, and each scene's own file, fetched for the one that is to be seen (`screensaverFetch`, screensaver-control.js).
+LAZY_MODULES.screensaverDraw = ["paint", "stage-2d", "stage", "world", "life", "travel", "land", "companion"].map((name) => `/js/screensaver-${name}.js`).concat("/js/screensaver.js");
+LAZY_MODULES.screensaverSettings = ["/js/screensaver-settings.js"];
+installStandIns({ screensaver: ["screensaverDo"] });
+//: The one shortcut a locked notebook answers (settings-wiring.js drops the rest): the scene shows nothing of it.
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey || e.altKey) || !notebookLocked() || !matchesShortcut(e, shortcuts.screensaver.keys)) return;
+  e.preventDefault();
+  screensaverDo("start");
+});
+const screensaverArm = () => {
+  const wait = sessionStorage.getItem("screensaver-now") ? 0 : 20000;
+  setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
+};
 
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
 //: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
+//: **A run is at most `LAZY_RUN_MAX` files (in lazyBundleRuns)** (L-world-class-2073): the characters bundle's 26 files were one script that evaluated
+//: in one long task (43 to 65 ms median at 4x CPU, over the 50 ms bar). Runs of eight evaluate as separate tasks, in order.
 function lazyBundleRuns(files) {
   const runs = [];
+  const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) cur.push(f);
-    else if (cur.length) (runs.push(cur), (cur = []));
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) {
+      cur.push(f);
+      if (cur.length === LAZY_RUN_MAX) (runs.push(cur), (cur = []));
+    } else if (cur.length) (runs.push(cur), (cur = []));
   }
   return runs.filter((js) => js.length >= 4).map((js) => {
     let h = 0;
@@ -585,7 +730,15 @@ function lazyBundleRuns(files) {
     return { js, url: `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}` };
   });
 }
+//: **A bundle the Library's warm is still fetching is not asked for twice** (L-whiteboard-145): a board opened
+//: while `libraryWarmDocEngine`'s `fetch` was in flight inserted the same url as a script, and the cache does not
+//: join the two, so 300 KB came down twice. The insertion waits for that fetch, then reads the cache.
 function lazyFiles(files) {
+  const warm = lazyBundleRuns(files).map((run) => lazyFiles.warm.get(run.url)).filter(Boolean);
+  if (warm.length) {
+    const later = Promise.all(warm).then(() => lazyFiles(files));
+    return files.map((f, i) => later.then((loads) => loads[i]));
+  }
   const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
   return files.map((f) => {
     const run = first.get(f);
@@ -597,3 +750,6 @@ function lazyFiles(files) {
     return lazyScript(f);
   });
 }
+//: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
+lazyFiles.warm = new Map();
+lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);

@@ -19,7 +19,7 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
-from tests._app_js import app_js_text, frontend_text
+from tests._app_js import all_js_text, app_js_text, frontend_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -28,6 +28,10 @@ INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 # browser has refused both clipboard mechanisms, so there is nothing to
 # declare in index.html.
 RUNTIME_IDS = {
+    # The setting search's results, made at the first search (settings-find.js).
+    "settings-results",
+    # The Reminders page's birthday line, made only when there is one (birthdays.js).
+    "reminder-birthdays",
     "user-css",
     "focus-timer-display",
     "focus-timer-toggle",
@@ -42,9 +46,16 @@ RUNTIME_IDS = {
     #: `mount` on the first open (INBOX 1727; the boot element cap).
     "space-create-private",
     "space-edit-private",
+    #: The Features sheet's two columns, built by features-sheet.js
+    #: `featuresColumns` on the first open (the boot element cap).
+    "features-nav",
+    "features-list",
     #: The lock card's Windows Hello button, built by hello-unlock.js `button`
     #: on the first lock screen that offers it (INBOX 1727; the boot element cap).
     "lock-hello",
+    #: The greeting's one-true-fact line, made by dashboard-cards.js `paintFact` on first use
+    #: (L-chat-954; the boot element cap).
+    "dash-fact",
     #: Confirmed patterns, built by settings-controls.js `confirmedHost` on the
     #: first draw of What it remembers (CHAT_PLAN B9; the boot element cap).
     "memory-confirmed-list",
@@ -245,7 +256,7 @@ def test_a_widget_does_not_stack_class_names_on_every_render():
 
 APPEARANCE_KEY = re.compile(r'appearancePref\(\s*"([\w-]+)"')
 DEFAULTS_BLOCK = re.compile(r"const APPEARANCE_DEFAULTS = \{(.*?)\n\};", re.S)
-DEFAULT_KEY = re.compile(r'(?m)^\s*"?([\w-]+)"?\s*:')
+DEFAULT_KEY = re.compile(r'(?m)(?:^|",)\s*"?([\w-]+)"?\s*:')
 
 
 def test_every_appearance_setting_has_a_default():
@@ -441,3 +452,60 @@ def test_a_browser_download_says_so():
     browser_half = save[save.index("downloadBlob(blob, filename)") :]
     assert "toast(voiceLine(\"done\", `Downloaded ${filename}" in browser_half
 
+
+
+_ICON_BUTTON = re.compile(r"<(button|summary)\b([^>]*)>(.*?)</\1>", re.S)
+
+
+def test_every_icon_only_button_in_the_page_has_a_name():
+    """A screen reader says "button" and nothing else for an icon with no name
+    (L-ui-modernisation-608). `title` alone does not count: it is a hint, and
+    not every reader speaks it. Visible text, `aria-label` or `aria-labelledby`
+    names a control. A button with no glyph and no words is one a script fills
+    (the status bar, the model pills): its id must be one a script names, and
+    the a11yname sweep checks the name it ends up with."""
+    html = _markup()
+    scripts = all_js_text()
+    bad = []
+    for tag, attrs, inner in _ICON_BUTTON.findall(html):
+        if re.search(r"aria-label(?:ledby)?\s*=\s*\"[^\"]+\"", attrs):
+            continue
+        text = re.sub(r"<(\w+)\b[^>]*aria-hidden=\"true\"[^>]*>.*?</\1>", "", inner, flags=re.S)
+        text = re.sub(r"<[^>]+>", "", text).strip()
+        if text:
+            continue
+        ident = re.search(r"\bid=\"([^\"]+)\"", attrs)
+        name = ident.group(1) if ident else attrs.strip()[:70]
+        #: An empty `<span id>` a script writes into is words, not a glyph (the Timeline's month).
+        inner = re.sub(r"<span\b[^>]*\bid=\"([^\"]+)\"[^>]*></span>", lambda m: "" if m.group(1) in scripts else m.group(0), inner)
+        glyph = re.search(r"<(i|svg|img)\b", re.sub(r"<i\b[^>]*ph-caret[^>]*></i>", "", inner))
+        filled = ident and (ident.group(1) in scripts or "data-feature-pill" in attrs)
+        if glyph or not filled:
+            bad.append(name)
+    assert not bad, f"icon-only controls with no accessible name: {bad}"
+
+
+def test_the_phone_top_bar_names_what_its_icons_hide():
+    """L-ui-modernisation-608: on a phone (the 599.98 breakpoint; 420 is not
+    one of the app's breakpoints) the space button's name is hidden, so it
+    says what it is. Intent moved 2026-12-22 (design pass): the search doorway
+    was a lone glyph beside three others, so it is a field with its word there
+    too and only the shortcut key, which a phone cannot press, is hidden."""
+    html = _markup()
+    #: The name carries the visible words (WCAG 2.5.3, test_small_fixes_1019), so it is the whole line, not "Search everything".
+    assert re.search(r'id="dash-find"[^>]*aria-label="Search your notes, documents, files and the app"', html)
+    assert re.search(r'id="space-switcher-btn"[^>]*aria-label="Space: All spaces"', html, re.S)
+    assert '`Space: ${current ? current.name : "All spaces"}`' in all_js_text()
+    css = css_text()
+    assert not re.search(r"\.dash-find-text\s*\{\s*display: none", css)
+    assert re.search(r"\.dash-find-keys\s*\{\s*display: none", css)
+    assert 'Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in all_js_text()
+
+
+def test_the_home_search_keys_are_not_muted_ink_on_a_chip():
+    """The hint sits inside the field, so the global kbd chip ground under its
+    muted ink measured 4.36:1 in the light theme: the ground is dropped.
+    Muted ink alone still measured 4.35:1 (L-general-5400), so the hint now takes the button's darker ink."""
+    rule = re.search(r"\n\.dash-find-keys\s*\{([^}]*)\}", css_text()).group(1)
+    assert "color: inherit" in rule
+    assert "background: none" in rule

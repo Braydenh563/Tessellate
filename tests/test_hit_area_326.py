@@ -24,7 +24,8 @@ def test_the_take_half_is_a_touch_floor_and_the_chip_overlay_is_off():
     block = text[head : head + 900]
     assert "min-height: var(--target-min)" in block
     assert "margin-block: calc((1.5rem - var(--target-min)) / 2)" in block
-    assert ".entry-meta > .chip.suggested-tag::after" in block
+    # L-general-604 moved the chip's overlay-off rule out of the phone block to a desktop rule of its own (same effect, every width).
+    assert ".entry-meta > .chip.suggested-tag::after {\n  content: none;" in text
 
 
 def test_the_capture_tags_field_and_link_pill_menu_reach_the_floor():

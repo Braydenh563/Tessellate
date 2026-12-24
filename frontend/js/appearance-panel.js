@@ -19,75 +19,24 @@
 //: through `#settings-modal ...`; `scripts/appearance_panel_css.py` copies those
 //: rules under `#appearance-panel` (appearance-panel-lazy.css).
 //:
-//: **The strip** is outside the scroller, so it is always in view: a press
-//: opens the section's fold and scrolls to it; the section in view is marked;
-//: the last one pressed is remembered on this device. **Peek** fades the
+//: **The strip** is the page's own row of section tabs (`ensurePaneTabs`), moved
+//: with everything else, so it names every section the page has and has the
+//: arrows, the fades and the marking Settings has (the owner, 2026-12-23: "the
+//: top nav bar doesnt have the side scroll arrows" and "no quick nav for the
+//: effects & accessibility section"; the panel had a list of six typed here).
+//: It stands outside the scroller, so it is always in view, and the last one
+//: pressed is remembered on this device. **Peek** fades the
 //: panel's ground to a token mix (never element opacity), as Settings' does.
 //: **Per-control reset** is the page's own `.setting-reset`, painted here with
 //: the same functions Settings uses (`paintSettingRow`).
 (() => {
-  const APPEARANCE_STRIP = [
-    ["theme", "Theme", '[data-fold-key="appearance-themes"]', "palette"],
-    ["colour", "Colour", '[data-fold-key="appearance-colour"]', "drop"],
-    ["text", "Text", "#fontsize-seg", "text-aa"],
-    ["layout", "Layout", "#density-seg", "layout"],
-    ["art", "Background art", '[data-fold-key="appearance-background"]', "image"],
-    ["motion", "Motion", "#progress-motion-row", "wind"],
-  ];
   const APPEARANCE_KEY = "appearance-panel-section";
-  const APPEARANCE_PANEL = { el: null, body: null, strip: null, peek: null, open: false, raf: 0, hold: 0, timers: [], opener: null };
+  const APPEARANCE_PANEL = { el: null, body: null, strip: null, peek: null, open: false, timers: [], opener: null };
 
-  //: Pure, so tests/test_appearance_panel.py runs it in node. `tops` are each
-  //: section's top in the scroller's own coordinates (null when its fold is
-  //: shut); the section in view is the last one that has reached `line`, else
-  //: the first that is there at all.
-  function appearanceSectionAt(tops, line) {
-    let best = -1;
-    tops.forEach((top, i) => {
-      if (top !== null && top <= line && (best < 0 || top >= tops[best])) best = i;
-    });
-    if (best >= 0) return best;
-    return Math.max(0, tops.findIndex((top) => top !== null));
-  }
-
-  function appearanceTarget(sel) {
-    const el = APPEARANCE_PANEL.body?.querySelector(sel);
-    return el ? el.closest("details, .setting-row") || el : null;
-  }
-
-  function appearanceTop(el) {
-    const body = APPEARANCE_PANEL.body;
-    return el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
-  }
-
-  function appearanceMark(index) {
-    APPEARANCE_PANEL.strip.querySelectorAll("button").forEach((button, i) => {
-      button.classList.toggle("active", i === index);
-      if (i === index) button.setAttribute("aria-current", "true");
-      else button.removeAttribute("aria-current");
-    });
-  }
-
-  function appearanceJump(index, smooth = true) {
-    const el = appearanceTarget(APPEARANCE_STRIP[index][2]);
-    if (!el) return;
-    for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-    const body = APPEARANCE_PANEL.body;
-    APPEARANCE_PANEL.hold = performance.now() + 700;
-    body.scrollTo({ top: Math.max(0, appearanceTop(el) - 4), behavior: smooth && !reducedMotionWanted() ? "smooth" : "auto" });
-    appearanceMark(index);
-    prefs.set(APPEARANCE_KEY, APPEARANCE_STRIP[index][0]);
-  }
-
-  //: One read of seven rects per animation frame of a scroll, nothing dirty.
-  function appearanceSpy() {
-    APPEARANCE_PANEL.raf = 0;
-    if (performance.now() < APPEARANCE_PANEL.hold) return;
-    const tops = APPEARANCE_STRIP.map(([, , sel]) => {
-      const el = appearanceTarget(sel);
-      return el && el.getClientRects().length ? appearanceTop(el) : null;
-    });
-    appearanceMark(appearanceSectionAt(tops, APPEARANCE_PANEL.body.scrollTop + 12));
+  //: The tab for a section, by its fold's own key ("glass", or "appearance-glass").
+  function appearanceTab(key) {
+    const name = String(key || "").replace(/^appearance-/, "");
+    return name ? APPEARANCE_PANEL.strip?.querySelector(`button[data-target='[data-fold-key="appearance-${CSS.escape(name)}"]']`) : null;
   }
 
   //: The per-control resets and the "changed" marks, painted for the panel as
@@ -153,7 +102,8 @@
     peek.type = "button";
     peek.className = "ghost small";
     peek.setAttribute("aria-pressed", "false");
-    peek.title = "Fade the panel so you can see your changes on the app behind it";
+    peek.title = "Fade the panel to see the app";
+    peek.setAttribute("aria-description", "Fade the panel so you can see your changes on the app behind it");
     peek.append(appearanceIcon("eye"), " Peek");
     peek.firstChild.classList.add("ph-lead");
     peek.addEventListener("click", () => appearanceSetPeek(!panel.classList.contains("peeking")));
@@ -171,57 +121,31 @@
     tools.append(peek, help, actions);
     head.append(title, tools);
 
-    const strip = document.createElement("nav");
-    strip.className = "appearance-strip tabs-line popup-kinds";
-    strip.setAttribute("aria-label", "Appearance sections");
-    APPEARANCE_STRIP.forEach(([key, label, , glyph], i) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      const icon = appearanceIcon(glyph);
-      icon.classList.add("pop-tab-glyph", "ph-lead");
-      button.append(icon, label);
-      //: The first tab says how many themes it holds.
-      if (key === "theme") {
-        const count = document.createElement("span");
-        count.className = "pop-count";
-        count.textContent = String(Object.keys(THEME_PRESETS).length);
-        button.appendChild(count);
-      }
-      button.addEventListener("click", () => appearanceJump(i));
-      strip.appendChild(button);
-    });
-
     const body = document.createElement("div");
     body.className = "settings-section appearance-panel-body";
-    body.addEventListener("scroll", () => {
-      if (!APPEARANCE_PANEL.raf) APPEARANCE_PANEL.raf = requestAnimationFrame(appearanceSpy);
-    }, { passive: true });
     //: A control's own handler runs first; the marks follow what it saved.
     for (const type of ["change", "input"]) body.addEventListener(type, () => appearanceSchedulePaint([30, 500]));
     body.addEventListener("click", (event) => {
       if (event.target.closest?.(".seg button, .setting-reset")) appearanceSchedulePaint([30, 500]);
     });
 
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "appearance-panel-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the Appearance panel");
-    const words = document.createElement("p");
-    words.textContent =
-      "These are the Appearance settings from Settings, set beside the app so you see each change as you make it. " +
-      "Drag the head to move the panel, a screen edge to dock it, the corner to resize it. " +
-      "The tab row jumps to a section and the panel opens on the last one you used. " +
-      "Peek, in the head, fades the panel so you can judge a colour on the app behind it. " +
-      "An arrow beside a changed setting puts that setting back to its default. Esc closes the panel.";
-    helpBody.appendChild(words);
+    const helpBody = helpCard("appearance-panel-help", "About the Appearance panel", "Change how the app looks and see it straight away.", [
+      ["Move it", "Drag the top. Drop it at a screen edge to fix it there."],
+      ["Peek", "Fades this panel so you can see behind it."],
+      ["Go back", "The arrow beside a setting undoes your change."],
+    ], "appearance-panel");
 
     panel.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !event.defaultPrevented && !event.target.closest?.("select, .help-body")) closeAppearancePanel();
     });
-    panel.append(head, strip, body, helpBody);
+    //: The strip's tabs are the page's own; which one was pressed last is the panel's to keep.
+    panel.addEventListener("click", (event) => {
+      const tab = event.target.closest?.(".pane-tabs button[data-target]");
+      if (tab) prefs.set(APPEARANCE_KEY, tab.dataset.target.match(/"appearance-([a-z-]+)"/)?.[1] || "");
+    });
+    panel.append(head, body, helpBody);
     document.body.appendChild(panel);
-    Object.assign(APPEARANCE_PANEL, { el: panel, body, strip, peek });
+    Object.assign(APPEARANCE_PANEL, { el: panel, body, peek });
     initHelpToggles(panel);
   }
 
@@ -230,10 +154,22 @@
   function appearanceHost() {
     const pane = $("settings-appearance");
     const kept = ".settings-pane-title, .dock";
+    //: Wired before it moves: a panel opened from the palette may be the first use of the page.
+    ensureSettingsFoldAll.tabs(pane);
     for (const node of [...pane.children]) if (!node.matches(kept)) APPEARANCE_PANEL.body.appendChild(node);
+    APPEARANCE_PANEL.strip = APPEARANCE_PANEL.body.querySelector(":scope > .pane-tabs-bar");
+    APPEARANCE_PANEL.body.before(APPEARANCE_PANEL.strip);
+    const themes = appearanceTab("themes");
+    if (!themes.querySelector(".pop-count")) {
+      const count = document.createElement("span");
+      count.className = "pop-count";
+      count.textContent = String(Object.keys(THEME_PRESETS).length);
+      themes.appendChild(count);
+    }
     //: The settings search reads the body as the Appearance section (settings-find.js), afresh each time.
     APPEARANCE_PANEL.body.dataset.rowsAs = "appearance";
     window.settingRowsDrop?.(APPEARANCE_PANEL.body);
+    appearanceNoteGone();
     const note = document.createElement("div");
     note.className = "appearance-popped";
     const line = document.createElement("p");
@@ -243,17 +179,26 @@
     back.type = "button";
     back.className = "small";
     back.textContent = "Bring it back here";
-    back.addEventListener("click", () => closeAppearancePanel());
+    back.addEventListener("click", () => {
+      closeAppearancePanel();
+      appearanceNoteGone();
+    });
     note.append(line, back);
     pane.appendChild(note);
     pane.classList.add("appearance-popped-out");
   }
 
+  //: The line belongs to an open panel only: every one there is goes, wherever it stands. One was left over the page's own
+  //: controls, saying they were elsewhere, and its button did nothing (the owner, 2026-12-23).
+  function appearanceNoteGone() {
+    for (const note of document.querySelectorAll(".appearance-popped")) note.remove();
+    $("settings-appearance").classList.remove("appearance-popped-out");
+  }
+
   function appearanceUnhost() {
     const pane = $("settings-appearance");
-    pane.querySelector(":scope > .appearance-popped")?.remove();
-    pane.classList.remove("appearance-popped-out");
-    for (const node of [...APPEARANCE_PANEL.body.children]) pane.appendChild(node);
+    appearanceNoteGone();
+    pane.append(APPEARANCE_PANEL.strip, ...APPEARANCE_PANEL.body.children);
     window.settingRowsDrop?.(APPEARANCE_PANEL.body);
   }
 
@@ -274,8 +219,7 @@
 
   async function openAppearancePanel(section) {
     if (APPEARANCE_PANEL.open) {
-      const at = APPEARANCE_STRIP.findIndex(([key]) => key === section);
-      if (at >= 0) appearanceJump(at);
+      appearanceTab(section)?.click();
       return;
     }
     APPEARANCE_PANEL.opener = document.activeElement;
@@ -286,32 +230,38 @@
     if (APPEARANCE_PANEL.open) return;
     if (!APPEARANCE_PANEL.el) appearanceBuild();
     APPEARANCE_PANEL.open = true;
+    //: The phone's floating button stands over the panel's tiles (07 css).
+    document.body.classList.add("appearance-open");
     //: Settings is the other way in; the app has to be visible behind the panel.
     if (settingsModalOpen()) closeSettingsModal();
     appearanceHost();
     collapseLongSettingHints(APPEARANCE_PANEL.body);
     renderAppearance();
     APPEARANCE_PANEL.el.hidden = false;
-    const remembered = APPEARANCE_STRIP.findIndex(([key]) => key === (section || prefs.get(APPEARANCE_KEY, "theme")));
-    appearanceMark(Math.max(0, remembered));
-    if (remembered > 0) appearanceJump(remembered, false);
+    //: From the top, or at the section asked for or last used: its own tab is pressed, so its fold opens and it is marked.
+    APPEARANCE_PANEL.body.scrollTop = 0;
+    const tab = appearanceTab(section || prefs.get(APPEARANCE_KEY, "")) || APPEARANCE_PANEL.strip.querySelector("button");
+    if (tab !== APPEARANCE_PANEL.strip.querySelector("button")) tab.click();
     appearanceSchedulePaint([0, 400, 1200]);
-    APPEARANCE_PANEL.strip.querySelector("button[aria-current]")?.focus();
+    tab.focus({ preventScroll: true });
   }
 
   function closeAppearancePanel() {
     if (!APPEARANCE_PANEL.open) return;
     APPEARANCE_PANEL.open = false;
+    document.body.classList.remove("appearance-open");
+    //: The controls go home first: whatever fails after this, Settings holds its own page again.
+    appearanceUnhost();
     APPEARANCE_PANEL.timers.forEach(clearTimeout);
     //: A theme held under its Apply and Cancel notice ends with the panel, as it
     //: does with Settings.
     if (settingsControlState.themeHold) releaseThemeHold();
     appearanceSetPeek(false);
-    appearanceUnhost();
     APPEARANCE_PANEL.el.hidden = true;
     const back = APPEARANCE_PANEL.opener;
     APPEARANCE_PANEL.opener = null;
-    if (back?.isConnected) back.focus();
+    //: Pop out closes Settings under itself, so its own button is gone: the keys go to the Settings button.
+    (back?.checkVisibility() ? back : $("settings-btn"))?.focus();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

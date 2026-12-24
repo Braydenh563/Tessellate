@@ -7,13 +7,17 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import and_, func, select
+import functools
+from collections.abc import Callable
+
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai import loose_match
+from tessellate.ai import loose_match, mermaid_check
 from tessellate.core import cjk
 from tessellate.entry import manager
+from tessellate.search import document_vectors
 
 from ._common import (
     DEFAULT_LIST_LIMIT,
@@ -24,7 +28,9 @@ from ._common import (
     _clip,
     _keyword_context,
     _limit_arg,
+    _page,
     mark_outside,
+    mark_outside_documents,
 )
 
 def _text_filter(session: Session, term: str):  # noqa: ANN202
@@ -42,6 +48,8 @@ def _text_filter(session: Session, term: str):  # noqa: ANN202
     for test in loose_match.tests(term):
         if ids := [row.id for row in texts if test(f"{row.title} {row.content or ''}")]:
             return Document.id.in_(ids)
+    if ids := document_vectors.near_words(session, term):
+        return Document.id.in_(ids)
     return typed
 
 
@@ -60,7 +68,14 @@ def _window_filter(session: Session, args: dict):  # noqa: ANN202
 
 def _document_filters(session: Session, args: dict, term: str) -> list:
     """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
-    filters = [_text_filter(session, term)] if term else []
+    #: A saved quiz or flashcard deck is the Library's own kind, not a document (L-chat-691).
+    import tessellate.ai.tools.everything as everything
+    from tessellate.core.database import Document
+
+    asked_for_decks = everything.kind_of(str(args.get("kind") or "").strip()) == "deck"
+    filters = [] if asked_for_decks else [or_(Document.properties.is_(None), Document.properties.notlike('%"study"%'))]
+    if term:
+        filters.append(_text_filter(session, term))
     if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
         filters.append(_window_filter(session, args))
     return filters
@@ -86,15 +101,13 @@ def _list_documents(session: Session, args: dict) -> dict:
     )
     import tessellate.ai.tools.everything as everything
 
-    # SEC-02: an imported file's words in a preview taint the turn too.
-    if any(manager.document_came_from_outside(session, d.id) for d in rows):
-        mark_outside()
+    mark_outside_documents(session, (d.id for d in rows))
     return {
         "documents": [
             {
                 "id": d.id,
                 "title": d.title,
-                "words": cjk.word_count(d.content),
+                "words": cjk.prose_word_count(d.content),
                 "made": everything.on(d.created_at),
                 "updated_at": d.updated_at.isoformat(),
                 #: **Around the match, not the start of the document.**
@@ -125,7 +138,7 @@ def _list_documents(session: Session, args: dict) -> dict:
     }
 
 
-def _best_snippets(text: str, query: str) -> str | None:
+def _best_snippets(text: str, query: str, stored: Callable | None = None) -> str | None:
     """The three paragraphs nearest the query, or None without a working embedding backend or a match."""
     # A long document blows out the model's context; when the agent
     # already knows what it's looking for, rank paragraph chunks by
@@ -135,6 +148,9 @@ def _best_snippets(text: str, query: str) -> str | None:
     from tessellate.core import deps
 
     embeddings = deps.get_embeddings()
+    #: The sections embedded in the background (L-chat-837): the query is then the one text to embed.
+    if stored is not None and (spans := stored(embeddings, query)):
+        return "\n\n...\n\n".join(text[start:end] for start, end in sorted(spans))
     chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
     if not chunks:
         return None
@@ -149,6 +165,11 @@ def _best_snippets(text: str, query: str) -> str | None:
     return "\n\n...\n\n".join(c for _, c in scored[:3])
 
 
+def _stored_sections(session: Session, document_id: int, embeddings, query: str) -> list[tuple[int, int]]:  # noqa: ANN001
+    vector = embeddings.embed_text(query)
+    return document_vectors.sections(session, document_id, vector, embeddings.backend_id(), 3) if vector is not None else []
+
+
 def _get_document(session: Session, args: dict) -> dict:
     from tessellate.core.database import Document
 
@@ -160,7 +181,7 @@ def _get_document(session: Session, args: dict) -> dict:
     text = document.content
 
     query = args.get("query")
-    clipped = _best_snippets(text, query) if query else None
+    clipped = _best_snippets(text, query, functools.partial(_stored_sections, session, document.id)) if query else None
     used_snippets = clipped is not None
     used_keyword_fallback = False
     if clipped is None and query and query.strip().lower() in text.lower():
@@ -178,21 +199,25 @@ def _get_document(session: Session, args: dict) -> dict:
         #: no model and no embeddings at all.
         clipped = _keyword_context(text, query, radius=900, max_hits=4, length=DOCUMENT_CHARS)
         used_keyword_fallback = True
+    part, how_much = _page(text, None if clipped else args.get("start"), DOCUMENT_CHARS, "get_document", "document_id", document.id)
     if clipped is None:
-        clipped = _clip(text, DOCUMENT_CHARS)
+        clipped = part["content"]
 
     return {
         "id": document.id,
         "title": document.title,
         "content": clipped,
         "truncated": len(clipped) < len(text),
-        "words": len(text.split()),
+        **({"part": part["part"]} if part["truncated"] and not (used_snippets or used_keyword_fallback) else {}),
+        "words": cjk.prose_word_count(text),
         "label": f"ph:file-text Read the document “{_clip(document.title, 40)}”"
         + (
             " (extracted snippets for query)"
             if used_snippets
             else " (text around your search term)"
             if used_keyword_fallback
+            else f", {how_much}"
+            if part["truncated"]
             else ""
         ),
     }
@@ -227,8 +252,9 @@ def _create_document(session: Session, args: dict) -> dict:
     content = str(args.get("content") or "")
     if not title:
         raise ToolError("A document needs a title.")
-    if not content.strip():
-        # A titled empty document is the shape of a model that called the tool
+    if not content.strip() and not args.get("blank"):
+        # `blank` is set only by the typed act ("create a document called X"), never by a model: the
+        # user asked for the empty page, so there is nothing to write first. A titled empty document is the shape of a model that called the tool
         # to announce its intention. Refusing is what makes it write first.
         raise ToolError(
             "A document needs its text in `content`, write the document, then "
@@ -239,7 +265,9 @@ def _create_document(session: Session, args: dict) -> dict:
             f"That document is too long to save in one call "
             f"({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,})."
         )
-    document = Document(title=title, content=content)
+    if bad := mermaid_check.refusal(content):
+        raise ToolError(bad)
+    document = Document(title=title, content="" if args.get("blank") else content)
     session.add(document)
     session.flush()
     manager.log_action(session, "created", "document", document.id, title[:80])
@@ -247,7 +275,7 @@ def _create_document(session: Session, args: dict) -> dict:
     return {
         "id": document.id,
         "title": document.title,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Created the document “{_clip(title, 40)}”",
         # Same contract every other write follows, so the run summary can offer
         # an Undo beside it rather than listing a change nobody can take back.
@@ -282,6 +310,7 @@ def _edit_document(session: Session, args: dict) -> dict:
     skip hunks (`ToolExecuteBody.skip_hunks`, narrowed with `core/linediff` before
     this runs). The old text goes into the document's history first, as a save from
     the editor does, and the Undo is this same tool with the old text."""
+    from tessellate.ai.tools.tool_write import _refuse_stale
     from tessellate.core.database import Document, utcnow
     from tessellate.repo import documents as document_repo
 
@@ -290,15 +319,18 @@ def _edit_document(session: Session, args: dict) -> dict:
         raise ToolError(f"No document with id {args.get('document_id')}")
     if document.is_private:
         raise ToolError(f"Document #{document.id} is private, so it isn't available to the AI")
+    _refuse_stale(document, args, "document")
     content = str(args.get("content") or "")
     if not content.strip():
         raise ToolError("Send the whole new text in `content`; to remove a document use delete_document.")
     if len(content) > MAX_NEW_DOCUMENT_CHARS:
         raise ToolError(f"That text is too long to save in one call ({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,}).")
+    if bad := mermaid_check.refusal(content, document.content):
+        raise ToolError(bad)
     before = document.content
     if content == before:
         return {"id": document.id, "title": document.title, "changed": False, "label": f"ph:file-text “{_clip(document.title, 40)}” already says that"}
-    document_repo.record_revision(session, document, "ai", quiet_seconds=300, keep=40)
+    document_repo.record_revision(session, document, "ai", content, quiet_seconds=300, keep=40)
     document.content = content
     document.updated_at = utcnow()
     manager.log_action(session, "edited", "document", document.id, document.title[:80])
@@ -307,7 +339,7 @@ def _edit_document(session: Session, args: dict) -> dict:
         "id": document.id,
         "title": document.title,
         "changed": True,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Edited the document “{_clip(document.title, 40)}”",
         "undo": {"tool": "edit_document", "arguments": {"document_id": document.id, "content": before}},
     }

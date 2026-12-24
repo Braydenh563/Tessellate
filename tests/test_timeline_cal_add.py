@@ -3,8 +3,8 @@ B72, the owner: "I wanna be able to double click on a date and be able to add an
 event and set a reminder").
 
 A double click on a day (or an hour), the head's Add and N open one sheet with
-the day filled: a reminder, or an event saved as a meeting note with a reminder
-at its start. The day and time it opens with are `timelineCalAddStart`'s, and
+the day filled: a reminder, or an event, a kind-"event" reminder with an end, a
+place and people (L-timeline-1525). The day and time it opens with are `timelineCalAddStart`'s, and
 what the words' chips read moves them (`timelineCalAddFields`), so the saved due
 day is the cell's unless the words name another.
 """
@@ -33,7 +33,7 @@ def _fn(name: str, text: str = ADD) -> str:
 
 
 def _run(expr: str):
-    script = _fn("timelineCalAddStart") + "\n" + _fn("timelineCalAddFields") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = 'const presetDate = { time: () => "09:00" };\n' + _fn("timelineCalAddStart") + "\n" + _fn("timelineCalAddFields") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
@@ -71,11 +71,14 @@ def test_every_door_opens_the_one_sheet():
     keys = _fn("timelineCalKeys", CAL)
     assert re.search(r'"n" \|\| event\.key === "N"\) timelineCalAdd\(key', keys), "N opens the sheet on the day"
     assert "timelineCalNewReminder" not in CAL, "the old N door (the reminders tab) is replaced, not kept beside"
-    assert 'calAct = "add"' in _fn("timelineCalHead", CAL), "the head's Add, for a pointer with no double click"
+    # Intent moved (TIMELINE_PLAN decision 33): the calendar head's Add is the bar's, there in all three views.
+    assert 'calAct = "add"' not in CAL, "one Add on the screen"
+    assert '$("timeline-add").addEventListener("click", () => timelineCalendarCall("timelineCalAdd"))' in (JS_DIR / "timeline-scrubber.js").read_text(encoding="utf-8")
     assert "event.detail" in CAL and "timelineCalAdd(" in CAL, "a double click on a day opens the sheet"
     assert 'lazyScript("/js/timeline-cal-add.js")' in _fn("timelineCalAdd", CAL)
     assert "openSheet(" in _fn("timelineCalAddOpen"), "the sheet recipe (DESIGN.md), not a hand-built dialog"
     sheet = ADD
-    assert '"/reminders"' in sheet and '"/meetings"' in sheet, "a reminder, or an event as a meeting note"
+    # Intent moved (L-timeline-1525): an event is a reminder kind, no longer a meeting note, so the sheet never posts to /meetings.
+    assert '"/reminders"' in sheet and '"/meetings"' not in sheet, "a reminder, or an event as a reminder of kind event"
     assert "quickAddAttach(" in sheet, "the words read as quick add's chips"
-    assert "reminderMadeUndo(" in sheet and "pushRoutePairUndo(" in sheet, "every add is on the undo bar"
+    assert "reminderMadeUndo(" in sheet and "addReminder(" in sheet, "every add is on the undo bar"

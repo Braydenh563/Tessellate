@@ -25,6 +25,7 @@ from tessellate.core.database import Recording
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
 from tessellate.repo import recordings as recordings_repo
+from tessellate.core.calendar_words import localised_days
 
 router = APIRouter(prefix="/voice/captions", tags=["voice"])
 log = logging.getLogger("tessellate.captions")
@@ -41,7 +42,7 @@ def _save(session: captions.Session, db: DbSession) -> dict:
         if not text:
             return {"entry_id": None, "text": ""}
         now = clock.wall()
-        stamp = f"{now.day} {now:%b %Y, %H:%M}"
+        stamp = localised_days(f"{now.day} {now:%b %Y, %H:%M}")
         entry = routes_entries.create_entry(
             EntryCreate(content=f"Live captions, {stamp}\n\n{text}", tags=[TAG], defer_filing=True), db
         )
@@ -58,8 +59,11 @@ def _seal_if_private(db: DbSession, row: Recording, dest) -> None:  # noqa: ANN0
     """A private space's kept audio is sealed as it is saved (L-world-class-52).
     Without the key it raises: a shut door leaves no plain WAV (SECURITY.md T23,
     L-world-class-843); the caller removes the file and keeps the note."""
-    if sealed_files.wanted(db, row.workspace_id):
-        sealed_files.seal(dest)
+    from tessellate.entry import private_files
+
+    with private_files._settling:  # L-general-792: read the privacy and write the file as one step
+        if sealed_files.wanted(db, row.workspace_id):
+            sealed_files.seal(dest)
 
 
 def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: str) -> int | None:

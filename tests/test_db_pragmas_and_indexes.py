@@ -23,6 +23,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select, text
 
+from tessellate.core import concurrency
 from tessellate.core.database import (
     Attachment,
     Category,
@@ -55,7 +56,7 @@ def test_wal_and_synchronous_and_temp_store_are_set_on_a_file_backed_db(db):
     assert _pragma(db, "temp_store") == 2
     # Pre-existing pragmas this item's own instructions said to keep.
     assert _pragma(db, "foreign_keys") == 1
-    assert _pragma(db, "busy_timeout") == 5000
+    assert _pragma(db, "busy_timeout") == concurrency.WRITE_WAIT_MS
 
 
 def test_the_new_indexes_exist_in_sqlite_master(db):

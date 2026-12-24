@@ -54,5 +54,10 @@ def test_a_png_export_adds_to_the_library_only_when_asked():
     assert "library: saved.library === true," in JS
     body = _body(JS, "async function wbExportPng(scope)")
     assert "if (!library) {" in body and body.index("if (!library)") < body.index("uploadToLibrary")
-    assert 'libraryBox.id = "wb-export-library";' in JS
-    assert 'libraryRow.hidden = format.value !== "png";' in JS
+    # The tick box became the Save to row (2026-12-22: "Also add to the image library" stood
+    # beside a format that saved to the library alone): the file is still the choice it opens
+    # on, only Both is remembered, and the row is still a PNG's alone.
+    dialog = _body(JS, "function wbExportBoard({ branch = false } = {})")
+    assert 'let saveTo = pngPrefs.library ? "both" : "file";' in dialog
+    assert 'setPng({ library: value === "both" });' in dialog
+    assert 'libraryRow.hidden = format.value !== "png";' in dialog

@@ -200,13 +200,6 @@
       if (!node) wbCloseMapLinkRadial();
       return node || null;
     };
-    const linkSlot = (id, run) => {
-      $(id)?.addEventListener("click", async () => {
-        const node = linkNode();
-        wbCloseMapLinkRadial();
-        if (node) await run(node);
-      });
-    };
     //: Each slot is two actions, one per kind of line, chosen from the subject
     //: the ring was opened on rather than from what the slot last said: the
     //: words are re-written by `wbSyncMapLinkRadial` on open, and a handler that
@@ -241,7 +234,7 @@
     for (const [id, field] of [["wb-map-bold", "bold"], ["wb-map-italic", "italic"]]) {
       $(id)?.addEventListener("click", () => {
         const node = wbSelectedMapNode();
-        if (node) wbMapSetNodeStyle(node, { [field]: wbMapToggleValue(node, field) });
+        if (node) wbMapSetNodeStyle.look(node, { [field]: wbMapToggleValue(node, field) });
       });
     }
     //: **A core idea, stored as nothing at all when it is off.** `|| null`
@@ -251,7 +244,7 @@
     //: export.
     $("wb-map-core")?.addEventListener("click", () => {
       const node = wbSelectedMapNode();
-      if (node) wbMapSetNodeStyle(node, { core: !node.data?.core || null });
+      if (node) wbMapSetNodeStyle.look(node, { core: !node.data?.core || null });
     });
     $("wb-map-text-size")?.addEventListener("change", (e) => {
       if (wbMapStripSyncing) return;
@@ -259,7 +252,7 @@
       //: "0" is the pin to the app's own size (decision 9), offered only while
       //: the map themes the size; any other empty or zero is no size at all.
       const raw = e.target.value;
-      if (node) wbMapSetNodeStyle(node, { font_size: raw === "0" ? 0 : (Number(raw) || null) });
+      if (node) wbMapSetNodeStyle.look(node, { font_size: raw === "0" ? 0 : (Number(raw) || null) });
     });
     $("wb-map-align")?.addEventListener("change", (e) => {
       if (wbMapStripSyncing) return;
@@ -272,7 +265,7 @@
     $("wb-map-strip-icon")?.addEventListener("change", (e) => {
       if (wbMapStripSyncing) return;
       const node = wbSelectedMapNode();
-      if (node) wbMapSetNodeStyle(node, { icon: e.target.value || null });
+      if (node) wbMapSetNodeStyle.look(node, { icon: e.target.value || null });
     });
     $("wb-map-shape")?.addEventListener("change", (e) => {
       if (wbMapStripSyncing) return;
@@ -280,7 +273,7 @@
       // Empty is rounded, stored as nothing at all, for the same reason "M"
       // stores no font size: a map made before shapes existed and one somebody
       // set back to rounded are the same map, and neither should carry a field.
-      if (node) wbMapSetNodeStyle(node, { shape: e.target.value || null });
+      if (node) wbMapSetNodeStyle.look(node, { shape: e.target.value || null });
     });
     return {};
   }

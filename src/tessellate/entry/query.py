@@ -26,7 +26,8 @@ from dataclasses import dataclass
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entity, EntityMention, Entry, EntryLink, EntryProperty
+from tessellate.core.database import EntityMention, Entry, EntryLink, EntryProperty
+from tessellate.entry import people_names
 
 STRUCTURAL = ("type", "prop", "links", "rel", "entity")
 #: `key<op>"a value"` is one token (2026-10-10): a property's value with a
@@ -160,11 +161,7 @@ def _rel_ids(session: Session, term: Term, _everyone: dict[int, Entry]) -> set[i
 
 
 def _entity_ids(session: Session, term: Term, _everyone: dict[int, Entry]) -> set[int]:
-    want = term.value.casefold()
-    ids = [
-        e.id for e in session.scalars(select(Entity).where(Entity.merged_into.is_(None)))
-        if e.name.casefold() == want or want in {str(a).casefold() for a in (e.aliases or [])}
-    ]
+    ids = [e.id for e in people_names.holders(session, term.value)]
     if not ids:
         return set()
     return set(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(ids))))
@@ -225,13 +222,6 @@ def run(session: Session, raw: str) -> list[int]:
         hits = _ids_for(session, term, everyone)
         ids = ids - hits if term.negate else ids & hits
     return sorted(ids, reverse=True)
-
-
-#: What a table footer can say about one column (GRAPH_PLAN, rollups):
-#: count always; sum, min and max when a value reads as a number; earliest
-#: and latest when one reads as a date. Nothing more, by decision (formulas
-#: beyond these six are on the plan's "not to build" list).
-ROLLUPS = ("count", "sum", "min", "max", "earliest", "latest")
 
 
 def rollups(session: Session, ids: list[int], keys: list[str]) -> dict[str, dict]:

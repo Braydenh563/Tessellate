@@ -30,10 +30,10 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-from tessellate.ai import composer, composer_answer
-from tessellate.ai import composer_ask
+from tessellate.ai import composer, realise
 from tessellate.ai import composer_body
 from tessellate.ai import composer_smalltalk
+from tessellate.core.calendar_words import MONTHS
 
 FIXTURE = Path(__file__).parent / "fixtures" / "composer" / "showcase_725.json"
 
@@ -61,7 +61,7 @@ def _flat(text: str) -> str:
 
 
 def _count_word(n: int) -> str:
-    words = composer_answer._NUMBER_WORDS
+    words = realise.NUMBERS
     return words[n] if 0 <= n < len(words) else str(n)
 
 
@@ -75,7 +75,7 @@ def measured_values(notes: list[dict], on: date) -> set[str]:
     values |= {_count_word(n).capitalize() for n in range(most + 1)}
     for note in notes:
         day = date.fromisoformat(str(note["created_at"])[:10])
-        month = composer_ask._MONTHS[day.month - 1]
+        month = MONTHS[day.month - 1]
         #: A span by month (INBOX 787's overview: "from July to September").
         values |= {f"{day.day} {month}", f"{day.day} {month} {day.year}", month, f"{month} {day.year}"}
         if day == on:
@@ -95,7 +95,15 @@ def _in_note(text: str, content: str) -> bool:
     return body[1:] in flat and (body in flat or body[0].lower() + body[1:] in flat or body[0].upper() + body[1:] in flat)
 
 
-def shifted_failure(part: tuple, content: str, on: date) -> str | None:
+def _written(note: dict) -> date | None:
+    """The day a note was written, as the composer reads it (`created_at`)."""
+    try:
+        return date.fromisoformat(str(note.get("created_at") or "")[:10])
+    except ValueError:
+        return None
+
+
+def shifted_failure(part: tuple, content: str, on: date, written: date | None = None) -> str | None:
     """A sentence said back in the second person (CHAT_PLAN decision 33):
     its original is in the note, and the realiser's rules, run again on it,
     give exactly what was said. None when both hold."""
@@ -107,6 +115,12 @@ def shifted_failure(part: tuple, content: str, on: date) -> str | None:
     #: "You merged behind a flag."); the check still re-runs the rules, now all of them.
     given = composer_subject.give_subject(again)
     forms = {f[:1].lower() + f[1:] for f in (again, realise.past_plan(again, date.min, on), given, realise.past_plan(given, date.min, on))}
+    if written:
+        #: 2026-12-21 (owner): a quoted bare weekday says its day ("until Friday 11 September"), by the one
+        #: resolver the Mentions chip uses; the rules run again include that pin.
+        from tessellate.ai.composer_digest_sentences import _pin_weekdays
+
+        forms |= {f[:1].lower() + f[1:] for f in [_pin_weekdays(x, written, on, []) for x in list(forms)]}
     if not _in_note(original, content):
         return f"shifted: its original is not in note {part[2]}: {original!r}"
     if text[:1].lower() + text[1:] not in forms:
@@ -159,7 +173,7 @@ def trace_failures(result: dict, question: str, notes: list[dict], on: date, ask
             if text.rstrip(".;,: ") not in body:
                 failures.append(f"not in Help topic {part[2]}: {text!r}")
         elif kind == "shifted":
-            problem = shifted_failure(part, by_id[part[2]]["content"], on)
+            problem = shifted_failure(part, by_id[part[2]]["content"], on, _written(by_id[part[2]]))
             if problem:
                 failures.append(problem)
         elif kind == "title":
@@ -173,7 +187,8 @@ def trace_failures(result: dict, question: str, notes: list[dict], on: date, ask
             if text.lower() not in filed:
                 failures.append(f"not a tag of note {part[2]}: {text!r}")
         elif kind == "measure":
-            if text not in measured and text not in rederived_insights(question, notes, on):
+            #: "That was 6 days ago." after a past day the note names: the gap is the clock minus that day (L-chat-941).
+            if text not in measured and not re.fullmatch(r" That was \d+ days? ago\.", text) and text not in rederived_insights(question, notes, on):
                 failures.append(f"not a measured value: {text!r}")
         elif kind == "address":
             #: A link around a note's name: "[" and "](#/notes/<a note found>)".

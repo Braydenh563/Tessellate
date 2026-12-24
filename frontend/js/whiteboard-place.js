@@ -97,10 +97,17 @@
     return Number.isFinite(n) ? n : fallback;
   }
 
-  //: The middle of what the canvas shows, in board units.
-  function wbViewCentre() {
+  //: The middle of what the canvas shows, in board units. With `free` (L-whiteboard-1582) it steps down and right
+  //: by a grid gap while an item covers the point, at most ten times: N then Enter three times no longer stack.
+  function wbViewCentre(free) {
     const r = wbVisibleCanvasRect();
-    return wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    let [x, y] = wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const items = free ? wbSelectableItems().filter(([kind, item]) => !(kind === "sketch" && wbIsLinkSketch(item))) : [];
+    for (let step = 0; step < 10 && items.some(([kind, item]) => { const b = wbItemBBox(kind, item); return b && x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY; }); step++) {
+      x += WB_GRID_SPACING;
+      y += WB_GRID_SPACING;
+    }
+    return [x, y];
   }
 
   // --- Where a placed thing lands (INBOX 664) ---------------------------------
@@ -355,14 +362,14 @@
         ? `New note ${dir.words}, joined (Alt+Shift+Arrow)`
         : `Copy ${dir.words} and join (Alt+Shift+Arrow)`;
       grip.append(title);
-      //: A drag from the arrow to empty space opens the shape picker there (`wbFmtState.libraryMore`); a click copies.
+      //: A drag from the arrow to empty space opens the shape picker there (`wbLibGripPress`); a click copies.
       grip.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node") wbFmtState.libraryMore?.gripPress(e, name);
+        if (source.kind !== "node") wbLibGripPress(e, name);
       });
       grip.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node" && wbFmtState.libraryMore?.dragged()) return;
+        if (source.kind !== "node" && wbLibDragged()) return;
         wbCloneConnect(name);
       });
       at.append(grip);
@@ -398,6 +405,8 @@
     const rot = wbItemRotation(source.kind, item);
     const c = wbBoxCenter(box);
     const hw = (box.maxX - box.minX) / 2, hh = (box.maxY - box.minY) / 2;
+    //: On an item too small to hold its grips (`wb-tiny`) they stood over its neighbours; Alt+Shift+Arrow still copies.
+    group.setAttribute("display", hw * 2 * k < 40 || hh * 2 * k < 28 ? "none" : "inline");
     for (const at of group.children) {
       const name = at.dataset.dir;
       const dir = WB_CLONE_DIRS[name];
@@ -419,6 +428,18 @@
     const topic = wbMultiSelection.size <= 1 ? wbSelectedMapNode?.() : null;
     if (topic) {
       await wbMapDuplicateTopic(topic);
+      return;
+    }
+    //: Several topics too, each after itself: as loose roots their copies lay over the map with no parent.
+    const topics = wbMapMultiTopics();
+    if (topics) {
+      await wbRecordGesture(async () => {
+        const made = [];
+        for (const one of topics) made.push(await wbMapDuplicateTopic(one));
+        clearWbSelection();
+        for (const copy of made) if (copy) wbMultiSelection.add(wbMultiKey("object", copy.id));
+      });
+      renderWhiteboardNow();
       return;
     }
     const copied = wbCopyableSelection();
@@ -510,7 +531,8 @@
       if (wbIsEditingTarget(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
-      wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+      //: A browser's own long-press raises this too, with a touch's pointer type.
+      wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY, event.pointerType === "touch");
     });
     // Touch has no right-click, so a hold stands in for it, same 500ms
     // threshold and cancel-on-release/move shape as the toolbar toggle's own
@@ -522,7 +544,7 @@
       cancelHold();
       holdTimer = setTimeout(() => {
         holdTimer = null;
-        if (item.isConnected) wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+        if (item.isConnected) wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY, true);
       }, 500);
     });
     for (const type of ["pointerup", "pointercancel", "pointermove"]) layer.addEventListener(type, cancelHold, { passive: true });

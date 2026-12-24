@@ -136,7 +136,9 @@ def test_silence_never_reaches_the_helper_and_saves_nothing(client, helper):
 def test_the_window_is_cut_to_the_encoder_context(client, helper):
     sid = client.post("/voice/captions/start").json()["id"]
     _post_all(client, sid, fake.tone_words([1, 2]))
-    assert int(helper.RequestHandlerClass.last["audio_ctx"]) < 400  # not the full 30 s (1500)
+    #: Not the full 30 s (1500), and never under the floor: measured on 43 clips up to 6 s, the bare
+    #: window/20 + 64 read 51% of words wrong and looped, 512 and full context 13% (L-world-class-999).
+    assert int(helper.RequestHandlerClass.last["audio_ctx"]) == 512
     assert helper.RequestHandlerClass.last["response_format"] == "json"
 
 
@@ -205,3 +207,34 @@ def test_live_words_in_the_recorder_are_not_saved_as_a_note(client, helper):
     after = client.get("/entries").json()
     assert done["entry_id"] is None and done["text"].split() == ["this", "is"]
     assert len(after) == len(before)
+
+
+def test_start_answers_while_the_own_helper_loads_l579(monkeypatch):
+    """L-general-579: `begin` took 4.9 s (the model load); it now answers at once and the
+    audio waits (`warming`) until the helper is up, and a failed start shows on the next chunk."""
+    import threading
+
+    monkeypatch.delenv("TESSELLATE_CAPTIONS_URL", raising=False)
+    monkeypatch.setattr(captions, "status", lambda: {"available": True, "hint": None})
+    gate = threading.Event()
+
+    def slow():
+        gate.wait(5)
+        raise captions.CaptionsError("No model.")
+
+    monkeypatch.setattr(captions, "_own_helper", slow)
+    monkeypatch.setattr(captions.captions_process, "url", lambda: "")
+    session = captions.begin()
+    try:
+        assert session.warming
+        out = session.feed(b"\x10\x27" * 800)
+        assert out["warming"] is True
+        gate.set()
+        for _ in range(100):
+            if session.warm_error:
+                break
+            threading.Event().wait(0.02)
+        with pytest.raises(captions.CaptionsError):
+            session.feed(b"\x00\x00" * 160)
+    finally:
+        captions.end(session.id)

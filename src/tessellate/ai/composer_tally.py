@@ -22,6 +22,10 @@ _OUTING_NOUN = {"runs": "run", "run": "run", "walks": "walk", "walk": "walk", "r
 _FASTEST = re.compile(r"^(?:what|which) (?:was|is) (?:my|the) (?P<size>fastest|quickest|slowest|longest|shortest) (?P<noun>run|walk|ride|swim|jog)$")
 _COMPARE_OUTINGS = re.compile(r"^compare (?:my|the) (?:two|2) (?P<noun>runs|walks|rides|swims|jogs)$")
 _BEST_IN = re.compile(r"^which (?P<noun>[a-z]+) (?:is|was|would be) (?:the )?(?:best|better|good|nicest|ideal|great) in (?P<month>[a-z]+)$")
+_BEST_SCORE = re.compile(r"^(?:what(?:'s| was| is)|which (?:was|is)) (?:my|the) (?P<size>best|top|highest|lowest|worst|personal best) (?P<noun>[a-z]+) (?:score|round|result)$")
+_SCORED = re.compile(r"\b(?:shot|scored|carded|got|made|posted)\s+(\d{1,3})\b", re.I)
+#: A low number wins at golf and a high one everywhere else.
+_LOW_WINS = frozenset({"golf"})
 _BEST_CUE = re.compile(r"\b(?:best|better|good|nicest|ideal|great|perfect)\b", re.I)
 
 
@@ -182,6 +186,23 @@ def _fastest(out, q: str, views: list) -> bool:  # noqa: ANN001
     return True
 
 
+def _best_score(out, q: str, views: list) -> bool:  # noqa: ANN001
+    """"What's my best golf score": the best of the scores the notes about that game say, with its line cited."""
+    found = _BEST_SCORE.match(q)
+    if not found:
+        return False
+    noun = re.compile(rf"\b{re.escape(found['noun'])}\b", re.I)
+    scores = [(int(m[1]), v, s) for v in views if noun.search(str(v.note.get("content") or "")) for s in v.sentences if (m := _SCORED.search(s.text))]
+    if not scores:
+        return False
+    low = found["size"] == "lowest" if found["size"] in ("worst", "highest", "lowest") else found["noun"].lower() in _LOW_WINS
+    value, view, sentence = (min if low else max)(scores, key=lambda r: r[0])
+    line = f"Your {found['size']} {found['noun']} score is {value}: {sentence.text.strip().rstrip('.')}."
+    out.lines.append(line)
+    composer_lists._cite(out, view, sentence, line)  # noqa: SLF001
+    return True
+
+
 def _compare_outings(out, q: str, views: list) -> bool:  # noqa: ANN001
     found = _COMPARE_OUTINGS.match(q)
     runs = _outings(views, _OUTING_NOUN[found["noun"]]) if found else []
@@ -224,4 +245,4 @@ def _best_in(out, q: str, views: list) -> bool:  # noqa: ANN001
 def answer(out, asked: str, views: list) -> bool:  # noqa: ANN001
     """Say the superlative, the count or the day's distance; False when `asked` is none of these."""
     q = " ".join(composer_lists._q(asked).lower().split())  # noqa: SLF001
-    return _superlative(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views)
+    return _superlative(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _best_score(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views)

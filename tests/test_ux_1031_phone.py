@@ -1,7 +1,7 @@
 """Audit 1031 class 47 (HR14, SH19, AI16): the phone's long panes, the strip past the edge.
 
-HR14: Settings has a jump list on a phone (`#settings-jump`, group options
-under each long pane) and the Tools pane's 72 switches have one switch a group.
+HR14: the Tools pane's 72 switches have one switch a group (its long panes
+are reached by their own tab rows, test_settings_sections_once.py).
 SH19: the "unnamed button at r=474" was the Notes sub-tab "Questions" inside a
 strip that scrolls; measured at 390 on every tab and every Settings section,
 each strip wider than its box is an `.edge-fade` with a mask. A strip added
@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FITS_AT_390 = {
     "activity-tabs",
     "wb-template-kind",
+    # Two words on the lock's card (2026-12-22): 343 of 343 px at 390, 273 of 273 at 320.
+    "lock-forgot-kinds",
     "note-picker-sources",
     "doc-code-side-tabs",
     "wb-format-tabs",
@@ -32,7 +34,7 @@ FITS_AT_390 = {
     "models-tabs",
     "searchindex-tabs",
     "personas-tabs",
-    "learned-tabs",
+    "knows-tabs",
     "shortcuts-tabs",
     "preferences-tabs",
     "general-tabs",
@@ -42,6 +44,7 @@ FITS_AT_390 = {
     "privacy-tabs",
     "help-tabs",
     "about-tabs",
+    "extras-tabs",
 }
 
 
@@ -66,14 +69,6 @@ def test_a_strip_in_the_page_fades_or_is_measured_to_fit():
 def test_the_off_canvas_sidebar_is_inert_until_it_opens():
     text = frontend_text("sheets-selects.js")
     assert 'aside.inert = phone && !aside.classList.contains("sidebar-sheet-open")' in text
-
-
-def test_settings_has_a_jump_list_with_the_groups_of_a_long_pane():
-    find = _text("frontend", "js", "settings-find.js")
-    assert "function settingsIndexJump(name, heads)" in find
-    assert "row.value = `${name}#${i}`" in find
-    # A pane of three groups or more has one, whatever the window's height.
-    assert "if (heads.length < 3 || !scroller)" in find
 
 
 def test_a_tool_group_turns_all_off_or_all_on_in_one_save():

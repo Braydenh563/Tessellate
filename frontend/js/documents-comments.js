@@ -163,11 +163,11 @@
     const keep = comment.target || "";
     let from = keep ? comment.targetFrom : comment.from;
     let to = comment.to;
-    //: The space the remark was written after it belongs to the remark. Left
-    //: behind it reads as a typo in the sentence the comment was about, which is
-    //: the one thing a resolve must not do to a finished passage.
-    if (!keep && body[from - 1] === " ") from -= 1;
-    else if (!keep && body[to] === " ") to += 1;
+    //: Of the spaces either side of a remark one goes with it, never the one that parts two words or makes `- ` a list and
+    //: `# ` a heading: the space before goes only where a space, the end or closing punctuation comes after.
+    if (!keep && body[from - 1] === " " && /^(?:$|[\s.,;:?)\]}\u2026\u201d\u2019]|!(?!\[))/.test(body.slice(to, to + 2))) from -= 1;
+    //: The one after goes only where the remark opens its line.
+    else if (!keep && body[to] === " " && (!from || body[from - 1] === "\n")) to += 1;
     const lineStart = body.lastIndexOf("\n", Math.max(0, from - 1)) + 1;
     const lineBreak = body.indexOf("\n", to);
     const lineEnd = lineBreak === -1 ? body.length : lineBreak;
@@ -184,7 +184,9 @@
   //: word count has always counted (a comment is not prose you wrote for a
   //: reader). The highlights stay, because a highlight is something the author
   //: did to their own text and renders as one.
-  function docCommentStrip(text) {
+  //: `gone` collects the lines a remark alone on its line takes with it (`{ line, count }`, first to last): from that line of
+  //: what is left, the text is that much further down in the document.
+  function docCommentStrip(text, gone = []) {
     const body = typeof text === "string" ? text : "";
     if (!body) return "";
     const comments = docCommentsParse(body);
@@ -192,6 +194,10 @@
     //: Backwards, so every span is still at the offset it was parsed at.
     for (let index = comments.length - 1; index >= 0; index -= 1) {
       const edit = docCommentResolveEdit(out, { ...comments[index], target: "" });
+      const breaks = (part) => part.split("\n").length - 1;
+      const count = breaks(out.slice(edit.from, edit.to)) - breaks(edit.insert);
+      const starts = !edit.from || out[edit.from - 1] === "\n";
+      if (count > 0) gone.unshift({ line: breaks(out.slice(0, edit.from)) + (starts ? 0 : 1), count });
       out = out.slice(0, edit.from) + edit.insert + out.slice(edit.to);
     }
     return out;
@@ -200,7 +206,7 @@
   //: The document with its remarks as footnotes: what an export carries.
   //: `[^c1]` where the remark was, the remark itself in a definition block at
   //: the foot, in the markdown every renderer this app's exports pass through
-  //: already understands (`docNextFootnote` writes the same shape by hand).
+  //: already understands (`docNotes.footnote` writes the same shape by hand).
   //:
   //: The prefix is a parameter because a document may already have footnotes of
   //: its own; `c1` collides with nothing a person writes, and the caller can
@@ -375,19 +381,6 @@
   //: One line and Enter to post, Escape to cancel: a reply is a sentence. The
   //: field is the app's plain text input, not a second editor.
   //: With an `index` it rewords that reply instead of adding one.
-  //: What the picker handed back, as the markdown a reply draws: a link as `[label](url)`, a note
-  //: or document as `[[title]]`, a board as `[[board:id|title]]` (the board's own shapes).
-  function docReplyAttachMarkdown(chosen) {
-    const row = chosen.row || {};
-    const label = String(chosen.label || row.title || "").replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-    if (chosen.kind === "link") {
-      const url = String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29");
-      return url ? `[${label || url}](${url})` : "";
-    }
-    if (chosen.kind === "board") return `[[${row.type === "board" ? "board" : "map"}:${chosen.id ?? row.id}|${label || "Board"}]]`;
-    return label ? `[[${label}]]` : "";
-  }
-
   function docCommentReplyForm(thread, index = -1) {
     const editing = index >= 0;
     const form = document.createElement("form");
@@ -395,6 +388,7 @@
     const input = document.createElement("input");
     input.type = "text";
     input.className = "doc-comment-reply-input";
+    input.dataset.mention = "";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");
@@ -408,10 +402,10 @@
     });
     const post = smallButton(editing ? "Save" : "Post", editing ? "Save the reply" : "Post the reply", () => {}, false);
     post.type = "submit";
-    //: Attach, as on the board's comments: the app's one-thing picker, written into the field as markdown.
-    const attach = smallButton("ph:paperclip", "Attach a bookmark, note, document or board", async () => {
-      const chosen = await pickLibraryItemDialog("Attach to this reply", { sources: ["link", "note", "document", "board"] });
-      const piece = chosen ? docReplyAttachMarkdown(chosen) : "";
+    //: Attach, as on the board's comments: the app's one-thing picker over every kind, written into the field as markdown.
+    const attach = smallButton("ph:paperclip", "Attach something you keep, or a web link", async () => {
+      await ensureModule("libraryPick");
+      const piece = pickLibraryItemDialog.markdown(await pickLibraryItemDialog.link("Attach to this reply"));
       if (!piece) return;
       const at = input.selectionStart ?? input.value.length;
       const before = input.value.slice(0, at);
@@ -629,6 +623,10 @@
   function docShowComment(offset) {
     const comment = docComments().find((c) => c.from === offset) || null;
     showDocSidebarSection("outline");
+    //: A sheet that is shut, or a sidebar folded to its rail, is opened by its own button: a press on the pin did nothing on a phone.
+    const aside = $("doc-sidebar");
+    const shut = aside?.dataset.deskCollapsed === undefined ? aside?.classList.contains("sidebar-collapsed") : !aside.classList.contains("sidebar-sheet-open");
+    if (shut) aside.querySelector(".sidebar-collapse-toggle")?.click();
     if (!comment) {
       renderDocComments();
       return;
@@ -715,29 +713,25 @@
   //: `MD_ACTIONS` rather than a `pre`/`post` pair, because what it inserts
   //: depends on what is selected: words become `==words== %%|%%` with the caret
   //: in the remark, and nothing selected becomes a standing `%%|%%` on the line.
-  function docAnnotateSelection(box, boxId = "doc-content") {
+  async function docAnnotateSelection(box, boxId = "doc-content") {
     const surface = asSurface(box);
     if (!surface) return;
     const { from, to } = surface.selection();
     const selected = surface.text.slice(from, to);
     //: A remark is on some words; the other selection commands say so too (audit 1212).
     if (!selected) return toast("Select some text first.", "info");
-    const insert = `==${selected}== %%%%`;
+    //: **The remark is typed in a box** (L-ui-modernisation-3080): `==words== %%%%` written into
+    //: the sentence with the caret between the marks showed nowhere to type, and a Cancel left both behind.
+    //: `%%` would end the remark early, so a typed one is opened up.
+    const said = (await promptDialog("Your comment", "", { confirmLabel: "Comment", required: true })).trim().replace(/%%/g, "% %");
+    if (!said || surface.text.slice(from, to) !== selected) return;
+    const insert = `==${selected}== %%${said}%%`;
     docReplaceRange(surface, from, to, insert);
-    //: The caret between the two `%%` pairs, so the first thing typed is the
-    //: remark itself. Counted from the end of what was inserted rather than
-    //: forward from the start: the selection's own length is in the middle of it.
-    const caret = from + insert.length - 2;
-    surface.setSelectionRange(caret, caret);
+    surface.setSelectionRange(from + insert.length, from + insert.length);
     //: Through the same finish every other action in `MD_ACTIONS` uses, rather
-    //: than `markDocDirty` by hand. Two reasons, and the first is a bug this
-    //: avoids: this table is shared with the notes composer, so a remark left in
-    //: a *note* would otherwise mark the open *document* unsaved and autosave it.
-    //: Only `finishMarkdownEdit` knows which box the press came from. The second
-    //: is that the panel needs no nudge from here: the document path ends in
-    //: `markDocDirty` -> `scheduleDocFacts` -> `renderDocComments`, and an empty
-    //: `%%%%` is not a comment yet anyway (`docCommentsParse` skips it), so the
-    //: row is drawn by the first word typed into it rather than before it.
+    //: than `markDocDirty` by hand: this table is shared with the notes composer,
+    //: so a remark left in a *note* would otherwise mark the open *document*
+    //: unsaved, and only `finishMarkdownEdit` knows which box the press came from.
     finishMarkdownEdit(surface, boxId);
   }
 
@@ -770,9 +764,8 @@
   });
 
   //: The file's whole surface: what documents.js, documents-cm.js and documents-prose.js call.
-  //: The markdown an attached thing is written as, shared with the board's comments (whiteboard-comments.js).
-  renderDocComments.attachMarkdown = docReplyAttachMarkdown;
   Object.assign(window, { docCommentStrip, docCommentFootnotes, renderDocComments, docShowComment, docAnnotateSelection });
+  docCommentStrip.skipMask = docCommentSkipMask; //: documents-threads.js reopens a resolved remark with it
   //: What a save sends beside the text; a property of the panel's own entry point so it takes no name in the shared scope (tests/test_global_scope_ratchet.py).
   renderDocComments.threads = docThreadsForSave;
   renderDocComments.edit = docCommentResolveEdit;

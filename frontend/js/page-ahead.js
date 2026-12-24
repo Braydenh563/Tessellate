@@ -1,0 +1,64 @@
+// page-ahead.js: what the first page asked for and loaded the last two times it opened, asked for together as soon as the app starts.
+// Fetched while the lock screen or the splash is up (`showLockScreen`, `curtainShell`), so the boot does not carry it.
+
+//: **The first page's reads leave together** (the owner, 2026-12-22: "it stays like this a couple seconds then progressively
+//: loads after that"). Each was asked for by the code the one before it had drawn: the notes, then the learned order, then the
+//: statistics, then the sky. On a server answering in 300 to 1,500 ms that was four waits end to end, and the page came in six
+//: pieces over 4.6 s. No list of them is kept here: what the page asks for while it arrives is remembered, and what it asked
+//: for twice running goes out at the start; the page then takes the answer already on its way (`apiJson`). One that changes
+//: with the minute is never asked twice, so it is never guessed; the greeting's part of the day and the line's draw are
+//: known here (`TODAY`), so those two are.
+(() => {
+  const MOST = 60; //: remembered for a page, the latest
+  const TWICE = 2;
+  const TODAY = { block: () => greetingBlock(new Date().getHours()), seed: () => dashLineDraw() }; //: called, never read at load: dashboard.js comes after this file
+  const today = (path, held) => path.replace(/\b(block|seed)=[^&]*/g, (_, name) => `${name}=${held ? "" : TODAY[name]()}`);
+  let run = null;
+  const ask = apiJson;
+  const take = (path) => {
+    const early = run.got.get(path);
+    if (run.epoch !== api.epoch) run.got.clear(); //: another space's since
+    return early && run.got.has(path) ? early : null;
+  };
+  apiJson = function apiJson(path, options) {
+    if (!run || options?.signal) return ask(path, options);
+    if (options?.method && options.method !== "GET") {
+      if (!options.readOnly) run.got.clear(); //: a write: what was read before it is old
+      return ask(path, options);
+    }
+    run.reads.set(today(path, true), options?.timeoutMs || 0);
+    const early = take(path);
+    if (!early) return ask(path, options);
+    if (!options?.cacheMs) run.got.delete(path); //: one who may share a read shares this one too
+    return early;
+  };
+
+  const counted = (now, before) => Object.fromEntries([...now].slice(-MOST).map(([key, limit]) => [key, [Math.min(TWICE, (before?.[key]?.[0] || 0) + 1), limit]]));
+  const often = (before) => Object.entries(before || {}).filter(([, [times]]) => times >= TWICE);
+
+  //: `tab` is arriving: ask and fetch what it always wants, and write down what it wanted once it is there.
+  window.pageAhead = (tab) => {
+    const known = prefs.json("pageAhead", {});
+    const mine = known[tab] || {};
+    const had = new Set([...lazyModuleLoads.keys(), ...lazyFileLoads.keys()]);
+    const started = (run = { epoch: api.epoch, got: new Map(), reads: new Map() });
+    for (const [held, [, timeoutMs]] of often(mine.reads)) {
+      const path = today(held);
+      const early = ask(path, { silent: true, ...(timeoutMs && { timeoutMs }) });
+      early.catch(() => started.got.delete(path)); //: the page's own Try again asks anew
+      started.got.set(path, early);
+    }
+    whenScriptsLoaded().then(() => {
+      for (const [name] of often(mine.code)) (LAZY_MODULES[name] ? ensureModule : lazyScript)(name);
+    });
+    pageArrives.after(() => {
+      if (run !== started) return;
+      run = null;
+      const bundled = new Set(Object.values(LAZY_MODULES).flat());
+      const alone = [...lazyFileLoads.keys()].filter((file) => file.startsWith("/js/") && !bundled.has(file));
+      const code = [...lazyModuleLoads.keys(), ...alone].filter((name) => !had.has(name));
+      known[tab] = { reads: counted(started.reads, mine.reads), code: counted(code.map((name) => [name, 0]), mine.code) };
+      prefs.setJSON("pageAhead", known);
+    });
+  };
+})();

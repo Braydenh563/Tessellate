@@ -50,7 +50,7 @@ def _greet(reply, name="Brayden", fallback=FALLBACK, **prefs):
 
 
 def _ai(phrase, append_name, mark="."):
-    return {"greeting": phrase, "punctuation": mark, "append_name": append_name, "source": "ai"}
+    return {"greeting": phrase, "punctuation": mark, "append_name": append_name, "source": "ai", "fact": None}
 
 
 def test_a_named_request_names_the_person_in_the_ask_and_the_prompt(rig):
@@ -75,11 +75,28 @@ def test_an_unnamed_request_when_the_chance_fails_or_no_name_is_saved(rig, monke
     assert ollama.calls[0][1][1]["content"] == "It is morning. Greet me."
 
 
-def test_the_composed_fact_and_the_persona_are_added_in_order(rig):
-    composed = {**FALLBACK, "source": "composed", "greeting": "Day 3 of your streak"}
-    _, ollama = _greet({"content": "Hello there."}, fallback=composed, p=True, dashboard_persona=" Pirate ")
+FACT = {"kind": "overdue", "text": "Standup was due yesterday."}
+
+
+def test_the_true_fact_and_the_persona_are_added_in_order(rig):
+    """L-chat-955: the model is handed the notebook's one fact, not the composed hello."""
+    composed = {**FALLBACK, "source": "composed", "fact": FACT}
+    _, ollama = _greet({"content": "Hello, and standup was due yesterday."}, fallback=composed, p=True, dashboard_persona=" Pirate ")
     system = ollama.calls[0][1][0]["content"]
-    assert system.startswith("PERSONA[Pirate] ") and system.endswith(ri._true_fact(composed)) and "Day 3 of your streak" in system
+    assert system.startswith("PERSONA[Pirate] ") and system.endswith(ri._true_fact(composed)) and "Standup was due yesterday." in system
+
+
+def test_a_reply_is_kept_only_if_it_names_the_fact_and_is_no_question_and_is_short(rig):
+    composed = {**FALLBACK, "source": "composed", "fact": FACT}
+    kept = _greet({"content": "Good morning, and standup was due yesterday."}, fallback=composed)[0]
+    assert kept["source"] == "ai" and kept["fact"] is None
+    for bad in ("Good morning.", "Was standup due yesterday?", "Good morning, and standup was due yesterday so please do look at it now."):
+        assert _greet({"content": bad}, fallback=composed)[0] is composed, bad
+
+
+def test_without_a_fact_the_model_is_asked_for_a_plain_hello(rig):
+    _, ollama = _greet({"content": "Hello there."})
+    assert "plain hello" in ollama.calls[0][1][0]["content"]
 
 
 def test_a_blank_dashboard_persona_is_none(rig):
@@ -102,7 +119,12 @@ def test_a_lowercased_name_is_normalised_and_not_appended(rig):
 
 
 def test_a_misspelt_name_is_repaired_and_not_appended(rig):
-    assert _greet({"content": "Good morning, Braden?"})[0] == _ai("Good morning, Brayden", False, "?")
+    assert _greet({"content": "Good morning, Braden."})[0] == _ai("Good morning, Brayden", False)
+
+
+def test_a_question_reply_is_the_fallback(rig):
+    """L-chat-955: a greeting asks nothing (it was allowed to before)."""
+    assert _greet({"content": "Good morning, Braden?"})[0] is FALLBACK
 
 
 def test_the_name_twice_is_the_fallback(rig):

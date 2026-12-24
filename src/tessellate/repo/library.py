@@ -9,21 +9,25 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+from tessellate.core import events, question_seal
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Attachment,
+    Bookmark,
     Category,
     Conversation,
     Entry,
     MediaUpload,
+    NoteGroup,
     Recording,
+    Reminder,
     like_escape,
 )
-from tessellate.core.database_models_more import AuditLog
+from tessellate.core.database_contacts import Contact
+from tessellate.core.database_models_more import AuditLog, Document
 
 #: The rows the notes list holds, as a where-clause, so its page and its total
 #: can never disagree about what counts as a live note.
@@ -62,8 +66,17 @@ def shelved_chats(session: Session, limit: int) -> list[Conversation]:
     ).all()
 
 
-def chat_count(session: Session) -> int:
-    return int(session.scalar(select(func.count(Conversation.id))) or 0)
+def totals(session: Session) -> tuple[int, int, dict[str, int]]:
+    """How many live notes and chats there are, and how many documents of each file type, in one read."""
+    parts = (
+        select(literal("note").label("kind"), literal("").label("type"), func.count(Entry.id).label("n")).where(*LIVE_NOTE, Entry.is_board == False),  # noqa: E712
+        select(literal("chat").label("kind"), literal("").label("type"), func.count(Conversation.id).label("n")),
+        select(literal("document").label("kind"), Document.file_type.label("type"), func.count(Document.id).label("n")).group_by(Document.file_type),
+    )
+    # Each part is a subquery, so the space and bin rules on its table still reach it.
+    rows = session.execute(union_all(*(part.subquery().select() for part in parts))).all()
+    found = {kind: n for kind, _, n in rows if kind != "document"}
+    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}
 
 
 def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -> list:
@@ -191,17 +204,44 @@ def drafts(session: Session, limit: int) -> list:
     ).all()
 
 
-def live_note_count(session: Session) -> int:
-    return int(
-        session.scalar(select(func.count(Entry.id)).where(*LIVE_NOTE, Entry.is_board == False))  # noqa: E712
-        or 0
-    )
+#: The other logged kinds that live in a space, by `AuditLog.entity_type`.
+_SPACED_KINDS = {
+    "bookmark": Bookmark,
+    "category": Category,
+    "contact": Contact,
+    "conversation": Conversation,
+    "document": Document,
+    "group": NoteGroup,
+    "recording": Recording,
+    "reminder": Reminder,
+}
+
+
+def _in_another_space(session: Session) -> list:
+    """Activity rows about an item whose space this read does not show.
+
+    Asked of the tables, not the models: the space and bin hooks would narrow
+    the very rows being looked for. An item that is gone for good has no space
+    left, so its row stays."""
+    workspace = session.info.get("workspace_id")
+    sealed = session.info.get("sealed_workspaces")
+    hidden = session.info.get("hidden_workspaces") if workspace == "all" else None
+    rows = []
+    for kind, model in _SPACED_KINDS.items():
+        space = model.__table__.c.workspace_id
+        out = [space.in_(ids) for ids in (sealed, hidden) if ids]
+        if workspace and workspace != "all":
+            out.append(space != workspace)
+        if out:
+            ids = select(model.__table__.c.id).where(or_(*out))
+            rows.append(and_(AuditLog.entity_type == kind, AuditLog.entity_id.in_(ids)))
+    return rows
 
 
 def activity(session: Session, q: str, limit: int) -> list:
     """The audit log's rows, columns only, narrowed to the session's space.
 
-    A row about a note follows that note's space, the way the space hook
+    A row about an item follows that item's space, the way the space hook
     narrows every other read; a row about anything else is the notebook's and
     shows in every space."""
     query = (
@@ -220,20 +260,27 @@ def activity(session: Session, q: str, limit: int) -> list:
         .where(AuditLog.action.notin_(sorted(events.QUIET_ACTIONS)))
     )
     workspace = session.info.get("workspace_id")
-    scoped = bool((workspace and workspace != "all") or session.info.get("hidden_workspaces"))
+    scoped = bool(
+        (workspace and workspace != "all")
+        or session.info.get("hidden_workspaces")
+        or session.info.get("sealed_workspaces")
+    )
     if q or scoped:
         query = query.outerjoin(
             Entry, and_(AuditLog.entity_type == "entry", Entry.id == AuditLog.entity_id)
         )
     if scoped:
         query = query.where(or_(AuditLog.entity_type != "entry", Entry.id.is_not(None)))
+        if elsewhere := _in_another_space(session):
+            query = query.where(~or_(*elsewhere))
     if q:
         # A note's own events carry no sentence (its words are the note), so
         # a row about a note matches on the note's text as well.
         pattern = f"%{like_escape(q)}%"
         query = query.where(
             or_(
-                AuditLog.detail.ilike(pattern, escape=LIKE_ESCAPE),
+                and_(AuditLog.detail.ilike(pattern, escape=LIKE_ESCAPE), _plain_words(session)),
+                AuditLog.id.in_(_sealed_questions_matching(session, q)),
                 Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
             )
         )
@@ -242,16 +289,51 @@ def activity(session: Session, q: str, limit: int) -> list:
     ).all()
 
 
-def found_media(session: Session, ids: list[int] | None, limit: int) -> list[MediaUpload]:
-    """Library uploads that are not board-only, newest first; `ids` narrows to what a search found."""
+_QUESTIONS = sorted(question_seal.QUESTION_ACTIONS)
+
+
+def _plain_words(session: Session):  # noqa: ANN202
+    """The rows whose stored `detail` is words a search may match: never
+    ciphertext, never the question placeholder, and no question at all while
+    it is hidden from this caller (an older plain one included, L-general-804)."""
+    sealed = question_seal.sealed(AuditLog.detail)
+    question = AuditLog.action.in_(_QUESTIONS)
+    if question_seal.hiding(session):
+        return and_(~sealed, ~question)
+    return and_(~sealed, ~and_(question, AuditLog.detail == question_seal.QUESTION_HIDDEN))
+
+
+def _sealed_questions_matching(session: Session, q: str) -> list[int]:
+    """Sealed questions match in Python, decrypted by the column on load,
+    the newest `SEARCH_CAP` of them (L-general-637); none while locked."""
+    if question_seal.hiding(session):
+        return []
+    rows = session.execute(
+        select(AuditLog.id, AuditLog.detail)
+        .where(AuditLog.action.in_(_QUESTIONS), question_seal.sealed(AuditLog.detail))
+        .order_by(AuditLog.id.desc())
+        .limit(question_seal.SEARCH_CAP)
+    ).all()
+    return [row_id for row_id, detail in rows if question_seal.matches(detail, q)]
+
+
+def found_media(session: Session, ids: list[int] | None, limit: int, suffixes: frozenset[str], *, having: bool) -> list[MediaUpload]:
+    """Library uploads that are not board-only, newest first; `ids` narrows to what a search found. Only those whose
+    name ends in one of `suffixes`, or with `having` off only the others: each half has its own `limit`, so two
+    hundred pictures leave the PDFs their places."""
     stmt = select(MediaUpload).where(MediaUpload.board_only == False).order_by(MediaUpload.created_at.desc())  # noqa: E712
     if ids is not None:
         stmt = stmt.where(MediaUpload.id.in_(ids or [0]))
-    return list(session.scalars(stmt.limit(limit)))
+    named = or_(*(MediaUpload.filename.iendswith(suffix, autoescape=True) for suffix in sorted(suffixes)))
+    return list(session.scalars(stmt.where(named if having else ~named).limit(limit)))
 
 
-def recordings_by_ids(session: Session, ids: list[int]) -> list[Recording]:
-    return list(session.scalars(select(Recording).where(Recording.id.in_(ids))))
+def recordings_by_ids(session: Session, ids: list[int] | None, limit: int) -> list[Recording]:
+    """The recordings among `ids`, or with None the newest `limit`."""
+    stmt = select(Recording).order_by(Recording.created_at.desc()).limit(limit)
+    if ids is not None:
+        stmt = stmt.where(Recording.id.in_(ids))
+    return list(session.scalars(stmt))
 
 
 def boards_by_ids(session: Session, ids: set[int]) -> list[Entry]:

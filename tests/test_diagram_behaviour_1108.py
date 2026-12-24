@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import shared_js
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 
@@ -72,7 +74,7 @@ const ctx = {
   document: doc, kebabMenu, diagramModel: {}, console, Promise, Math, Number, String, Set, Array, JSON, RegExp, performance: { now: () => 0 },
   setTimeout: (fn, ms) => timers.push({ fn, ms }) && timers.length, clearTimeout: () => {},
 };
-ctx.window = ctx;
+ctx.window = ctx; ctx.escapeForFind = escapeForFind;
 vm.createContext(ctx);
 const load = (file, src) => vm.runInContext(src ?? fs.readFileSync(JS + "/" + file, "utf8"), ctx, { filename: file });
 ctx.El = El; ctx.doc = doc;
@@ -84,7 +86,7 @@ const round = async () => { const now = timers.splice(0); for (const t of now) t
 
 
 def run(body: str):
-    proc = subprocess.run(["node", "-e", HARNESS + "\n(async () => {\n" + body + "\n})();", str(JS)], capture_output=True, text=True)
+    proc = subprocess.run(["node", "-e", shared_js() + HARNESS + "\n(async () => {\n" + body + "\n})();", str(JS)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr[-2500:]
     return json.loads(proc.stdout)
 

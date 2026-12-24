@@ -6,7 +6,10 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
-from tessellate.ai import find_topic, note_recency
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from tessellate.ai import capture_said, find_topic, note_recency, place_acts, spelling
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
@@ -109,16 +112,40 @@ def _note_lead(rest: str) -> tuple[str, bool]:
 
 
 def _is_not_a_note(head: str, rest: str, needs_colon: bool) -> bool:
-    """A head that is not the start of a note: a preference of the person's (act_registry save_user_preference), a
-    colon-less head with no name, or "note to self is a good film" (a verb after the head)."""
-    if head == "remember that" and rest.lower().startswith(("i ", "i'm ", "i’m ", "i've ", "i’ve ")):
-        return True
+    """A head that is not the start of a note: a colon-less head with no name, or "note to self is a good film"
+    (a verb after the head). "remember that I prefer ..." is read before, by `surface_acts`."""
     if needs_colon and not rest.startswith(":") and not rest.lower().startswith((*_NAMED, "about ")):
         return True
+    if head == "remember that" and (verb := re.match(r"i ([a-z]{3,})", rest, re.I)) and spelling.distance(verb.group(1).lower(), "prefer") <= 2:
+        return True  # "I preer short answers" is a preference with a slip in it, put right next
     return head == "note to self" and bool(_NOT_AN_ACT_AFTER_HEAD.match(rest))
 
 
+_TAGGED_END = lazy_compile(r"\s+tagged(?:\s+with)?\s+(?P<t>#?[\w-]+(?:(?:\s*,\s*|\s+and\s+)#?[\w-]+){0,4})\s*$", re.I)
+_IN_END = lazy_compile(r"\s+in\s+(?:the\s+|my\s+)?(?P<c>[\w&' -]{1,40}?)(?:\s+category)?\s*$", re.I)
+
+
+def _with_suffixes(found: dict | None) -> dict | None:
+    """"... tagged idea", "... in Travel": the tags said and the category it may name, off the note's words
+    (L-chat-1112). A category is only a reading here: the plan keeps the words unless one by that name exists."""
+    if not found or found.get("intent") != "new_note" or not found.get("content"):
+        return found
+    content = found["content"]
+    tags: list[str] = []
+    if tagged := _TAGGED_END.search(content):
+        tags = [t.lstrip("#").lower() for t in re.split(r"\s*,\s*|\s+and\s+", tagged.group("t")) if t.lstrip("#")]
+        content = content[:tagged.start()].rstrip(" ,.")
+    found = {**found, "content": content, **({"tags": tags} if tags else {})}
+    if (into := _IN_END.search(content)) and content[:into.start()].strip():
+        found["in"] = into.group("c").strip()
+    return found if content else None
+
+
 def _new_note(text: str) -> dict | None:
+    return _with_suffixes(_new_note_said(capture_said.plain(text)))
+
+
+def _new_note_said(text: str) -> dict | None:
     low = text.lower()
     if low.strip(" .:-") in _BARE_NOTE:
         return {"intent": "new_note", "content": "", "no_subject": True}
@@ -128,7 +155,7 @@ def _new_note(text: str) -> dict | None:
         rest = text[len(head):].lstrip()
         if _is_not_a_note(head, rest, needs_colon):
             return None
-        rest = rest.lstrip(" :-")
+        rest = capture_said.own_words(rest.lstrip(" :-"))
         if (wordless := _wordless_note(head, rest)) is not False:
             return wordless
         rest, named = _note_lead(rest)
@@ -200,7 +227,7 @@ _ASKED_FIND = lazy_compile(
 #: that contain the word test" (INBOX 1487): the notes that hold a word, all
 #: of them, listed by the notes search, never one note's best sentence. A bare
 #: "with" counts only as "with X in them" ("notes with images" is a kind).
-_HOLDERS = r"(?:(?:all|any|some) (?:of )?)?(?:my |the |our )?(?:notes|entries)"
+_HOLDERS = r"(?:(?:all|any|some) (?:of )?)?(?:my |the |our )?(?:notes?|entries)"
 _HOLDING = (
     r"(?:(?:that |which |where i )?(?:mentioning|mentions?|mentioned|containing|contains?|including|includes?|have|has|say|says|use|name|talk about)"
     r"|with(?= (?:the )?(?:words?|phrase|term) | [\w' -]{1,40} in (?:them|it)\W*(?:say\W*)?$))"
@@ -348,7 +375,8 @@ _SURFACES = {
     "graph": "graph", "the graph": "graph", "dashboard": "dashboard", "the dashboard": "dashboard", "home": "dashboard",
     "chat": "chat", "the chat": "chat", "library": "library", "the library": "library", "documents": "library",
     "timeline": "timeline", "the timeline": "timeline", "calendar": "timeline", "the calendar": "timeline", "reminders": "reminders",
-    "my reminders": "reminders", "the reminders": "reminders", "notes": "notes", "my notes": "notes",
+    "my reminders": "reminders", "the reminders": "reminders", "notes": "notes", "my notes": "notes", "the notes": "notes",
+    "goals": "goals",
 }
 
 
@@ -393,6 +421,8 @@ def _navigate(text: str) -> dict | None:
 def _plan_navigate(parsed: dict) -> dict:
     if parsed["surface"] == "clock":
         return _plan_clock(parsed)
+    if placed := place_acts.plan(parsed):
+        return placed
     return {"line": f"Opening {parsed['surface']}.", "navigate": parsed["surface"]}
 
 
@@ -402,7 +432,7 @@ def _plan_clock(parsed: dict) -> dict:
         line = "Opening the Clock on the stopwatch. Press Start when you are ready."
     elif minutes:
         say = f"{minutes:g} minute" + ("" if minutes == 1 else "s")
-        line = f"Opening the Clock with {say} ready. Press Start to begin."
+        line = f"Starting a timer for {say}."
     else:
         #: The page it opens on is named, as the stopwatch's is: "set a timer" gets the timer (composer class B, 1357).
         line = "Opening the Clock on the timer. Pick a length and press Start." if parsed["tab"] == "timer" else "Opening the Clock. Pick a length and press Start."
@@ -449,3 +479,25 @@ def _pin(text: str) -> dict | None:
             found = _one_target(rest, bare=True)
             return {"intent": intent, **found} if found else None
     return None
+
+
+def _existing_category(session: Session, name: str) -> str | None:
+    from tessellate.core.database import Category
+
+    wanted = name.casefold()
+    for existing in session.scalars(select(Category.name)):
+        if existing and existing.casefold() == wanted:
+            return existing
+    return None
+
+
+def _note_arguments(session: Session, parsed: dict) -> dict:
+    """create_note's words, and the tags and the category a trailing "tagged X" or "in X" named
+    (L-chat-1112). "in X" is the category only when one by that name exists; otherwise it is words."""
+    args: dict = {"content": parsed["content"]}
+    if parsed.get("tags"):
+        args["tags"] = parsed["tags"]
+    if parsed.get("in") and (category := _existing_category(session, parsed["in"])):
+        args["category"] = category
+        args["content"] = parsed["content"][:parsed["content"].lower().rfind(" in ")].rstrip(" ,.")
+    return args

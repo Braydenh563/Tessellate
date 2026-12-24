@@ -30,6 +30,7 @@ _GRAPH_FIELDS = (
     EntryLink.reason_confidence,
     EntryLink.link_type,
     EntryLink.two_way,
+    EntryLink.props,
 )
 
 
@@ -95,6 +96,11 @@ def touching_any(session: Session, ids: set[int]) -> list[tuple[int, int]]:
     ]
 
 
+def binned_among(session: Session, ids: set[int]) -> set[int]:
+    """Which of these notes are in the bin: a link to one is not shown, so not counted."""
+    return set(session.scalars(select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted == True)))  # noqa: E712
+
+
 def reasons_touching(session: Session, ids: set[int]) -> list[tuple[int, int, str | None]]:
     """(source, target, stored reason) of every link with an end in `ids`, newest first."""
     query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason)
@@ -116,7 +122,7 @@ def wiki_sources(session: Session, target_id: int) -> list[int]:
 
 def columns(session: Session, *, ordered: bool = False) -> list[Row]:
     """The graph's fields of every link (`id`, ends, `reason`,
-    `reason_confidence`, `link_type`, `two_way`); by id when `ordered`."""
+    `reason_confidence`, `link_type`, `two_way`, `props`); by id when `ordered`."""
     query = select(*_GRAPH_FIELDS)
     if ordered:
         query = query.order_by(EntryLink.id)

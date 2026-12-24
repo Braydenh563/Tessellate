@@ -444,6 +444,52 @@ def test_a_question_is_never_forced_into_a_call(monkeypatch, app_state, openai_c
         capture_post.queue.clear()
 
 
+def test_an_explicit_web_ask_on_a_small_model_requires_the_web_first(monkeypatch, app_state, openai_client, capture_post):
+    """L-chat-826, Qwen2.5-1.5B under llama.cpp: "Google who won the most recent
+    Formula 1 race" and "... Search the internet." were answered from memory,
+    no call, although web search was on and the turn asked for it outright.
+    The first round is forced and offers the web tools alone; a question that
+    does not ask for the web is still never forced."""
+    from tessellate.core import deps
+
+    deps.get_config().set_preference("web_search_enabled", True)
+    for question in ("Google who won the most recent Formula 1 race",
+                     "What is the latest news about the Mars sample return mission? Search the internet.",
+                     "can you search the web for the opening hours of the museum?"):
+        capture_post.sent.clear()
+        capture_post.queue.clear()
+        _small_turn(monkeypatch, openai_client, capture_post, question)
+        first = capture_post.sent[0]["json"]
+        assert first.get("tool_choice") == "required", question
+        assert {t["function"]["name"] for t in first["tools"]} <= {"web_search", "read_url"}, question
+        assert "web_search" in {t["function"]["name"] for t in first["tools"]}, question
+    deps.get_config().set_preference("web_search_enabled", False)
+    capture_post.sent.clear()
+    capture_post.queue.clear()
+    _small_turn(monkeypatch, openai_client, capture_post, "Google who won the most recent Formula 1 race")
+    assert "tool_choice" not in capture_post.sent[0]["json"], "web search off: nothing to force"
+
+
+def test_a_note_attached_by_hand_is_summarised_not_the_last_days(monkeypatch, app_state, openai_client, capture_post):
+    """L-world-class-993, Qwen2.5-1.5B: "Summarise this note." with the note
+    attached called summarize_notes for the last 7 days and summarised nothing.
+    The attached note is in the prompt: the period summary is not offered, and
+    is refused if called. Without an attachment it is offered as before."""
+    from tests.fakes_http import FakeResponse, sse
+
+    note = {"id": 5, "content": "Garden project: twelve volunteers, budget 400 pounds.", "attached": True}
+    for notes, offered in (([note], False), ([], True)):
+        capture_post.sent.clear()
+        capture_post.queue.clear()
+        capture_post.queue.append(FakeResponse(lines=sse({"choices": [{"delta": {"content": "Twelve volunteers, 400 pounds."}}]})))
+        list(agent.run_agent(_Session(), "Summarise this note.", notes, _SmallModels(), openai_client))
+        names = {t["function"]["name"] for t in capture_post.sent[0]["json"].get("tools", [])}
+        assert ("summarize_notes" in names) is offered, (notes, sorted(names))
+        #: Three runs restated the whole note, 369 to 398 chars of a 360-char note: a summary is asked to be shorter.
+        asked = capture_post.sent[0]["json"]["messages"][-1]["content"]
+        assert ("Shorter than the note" in str(asked)) is not offered, asked
+
+
 def test_a_server_that_refuses_tool_choice_is_asked_again_without_it(openai_client, capture_post):
     from tests.fakes_http import FakeResponse, sse
 
@@ -474,13 +520,22 @@ def _call(name, arguments):
     ]}}]}))
 
 
+def _schema_refused():
+    from tests.fakes_http import FakeResponse
+
+    return FakeResponse(status=400, text="Cannot use response_format")
+
+
 def test_a_forced_round_that_comes_back_as_prose_is_asked_once_more(monkeypatch, app_state, openai_client, capture_post):
     """Measured on Qwen2.5-3B (H4): one forced round answered in prose with
     `tool_choice: "required"` on the request. A reply that neither claims nor
     announces anything was the turn's answer; now it is asked once more, with
-    the call required again, and the call it then makes is run."""
+    the call required again, and the call it then makes is run. The server
+    here refuses the provider's call-schema ask (L-chat-1544), the case this
+    re-prompt is left for."""
     capture_post.queue.extend([
         _prose("Oat milk and eggs, noted."),
+        _schema_refused(),
         _call("create_note", '{"content": "buy oat milk and eggs"}'),
         _prose("Saved."),
     ])
@@ -490,17 +545,19 @@ def test_a_forced_round_that_comes_back_as_prose_is_asked_once_more(monkeypatch,
     sent = [request["json"] for request in capture_post.sent]
     assert ran == [] and [e["name"] for e in events if e.get("type") == "confirm"] == ["create_note"]  # parked for consent (owner, 2026-11-10)
     assert sent[0].get("tool_choice") == "required"
-    assert sent[1].get("tool_choice") == "required", "the retry is forced again"
-    assert "tool_choice" not in sent[2], "and only the retry"
-    assert agent.FORCED_PROSE_NUDGE in [m.get("content") for m in sent[1]["messages"]]
+    assert "response_format" in sent[1], "the provider's schema ask, refused"
+    assert sent[2].get("tool_choice") == "required", "the retry is forced again"
+    assert "tool_choice" not in sent[3], "and only the retry"
+    assert agent.FORCED_PROSE_NUDGE in [m.get("content") for m in sent[2]["messages"]]
     assert "Saved." in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
 
 
 def test_the_forced_re_prompt_is_made_once_not_in_a_loop(monkeypatch, app_state, openai_client, capture_post):
-    capture_post.queue.extend([_prose("Noted."), _prose("Noted again."), _prose("Still prose.")])
+    capture_post.queue.extend([_prose("Noted."), _schema_refused(), _prose("Noted again."), _schema_refused(),
+                               _prose("Still prose.")])
     monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"id": 1})
     events = list(agent.run_agent(_Session(), "Make a note: buy oat milk", [], _SmallModels(), openai_client))
-    assert len(capture_post.sent) == 2
+    assert len(capture_post.sent) == 4, "two forced rounds, each with its refused schema ask"
     assert "Noted again." in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
 
 

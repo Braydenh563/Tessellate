@@ -1,7 +1,9 @@
 // Driver for tests/test_chat_dock_live.py: the Thinking fold's chevron and the model picker's height, measured in a browser.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 const NAMES = ['hf.co/unsloth/Qwen3-GGUF:Q4', 'hf.co/bartowski/Llama-GGUF:Q4', 'hf.co/x/Gemma-GGUF:Q4',
-  'gemma3:4b', 'llama3.2:3b', 'qwen3:8b', 'mistral:7b', 'phi4:14b', 'smollm2:1.7b'];
+  'gemma3:4b', 'llama3.2:3b', 'qwen3:8b', 'mistral:7b', 'phi4:14b', 'smollm2:1.7b',
+  // Enough that a 600px window cannot hold them all: nine fit the menu's 528px once its rows tightened (w-uipass-chat).
+  ...Array.from({ length: 15 }, (_, i) => `local-model-${i + 1}:7b`)];
 (async () => {
   const out = { chevron: null, menus: {} };
   for (const height of [600, 768, 1080]) {
@@ -41,6 +43,7 @@ const NAMES = ['hf.co/unsloth/Qwen3-GGUF:Q4', 'hf.co/bartowski/Llama-GGUF:Q4', '
       s.innerHTML = '<option value="">Inherited: gemma3:4b</option>' + names.map((n) => `<option value="${n}">${n}</option>`).join('');
     }, NAMES);
     await page.waitForTimeout(500);
+    await page.locator('#chat-dock-more-btn').click();
     await page.locator('#chat-feature-model ~ button.select-opener').click();
     await page.waitForTimeout(800);
     out.menus[height] = await page.evaluate(() => {

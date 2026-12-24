@@ -9,6 +9,7 @@ from tessellate.ai.tools.notebook_actions import (
     SETTINGS,
     _duplicate_board,
     _export_note,
+    _export_notes,
     _rename_board,
     _set_setting,
     _start_flashcards,
@@ -51,8 +52,23 @@ ACTION_SPECS = (
         skill_only=True,
     ),
     ToolSpec(
+        "export_notes",
+        "Save notes as one markdown zip, by ids, tag, category or topic. Private notes are left out.",
+        {
+            "type": "object",
+            "properties": {
+                "note_ids": {"type": "array", "items": {"type": "integer"}},
+                "tag": {"type": "string"},
+                "category": {"type": "string"},
+                "topic": {"type": "string", "description": "Words the notes hold"},
+            },
+        },
+        _export_notes,
+        skill_only=True,
+    ),
+    ToolSpec(
         "set_setting",
-        "Change an app setting. One of: " + ", ".join(SETTINGS) + ". Value on, off or a persona name. Text size, zoom and theme change on the person's screen.",
+        "Change an app setting. One of: " + ", ".join(SETTINGS) + ". Value on, off or a persona name. Text size, zoom, theme and screensaver (start, on, off, clock, 10 minutes) change on the person's screen.",
         {"type": "object", "properties": {"setting": {"type": "string"}, "value": {"type": "string"}}, "required": ["setting", "value"]},
         _set_setting,
         skill_only=True,

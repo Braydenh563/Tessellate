@@ -30,3 +30,470 @@ function focusNoteRow(id) {
     return row;
   });
 }
+
+//: One piece of a card's text, with the lines it was drawn from: with `noteText`, the text drawn, what its boxes are
+//: paired by when the card is whole (read-tasks.js).
+function notePiece(element, piece, from, to) {
+  piece.dataset.noteLines = `${from} ${to}`;
+  element.appendChild(piece);
+}
+
+//: Where a code fence or a pipe table that starts at line `i` ends (the line
+//: after it), else 0. A note card hands such a block to `renderMarkdown`
+//: whole, so it reads as it does in a document, Chat and the Read view; an
+//: unclosed fence runs to the end, as that renderer reads it.
+function mdBlockEnd(lines, i) {
+  let j = i + 1;
+  if (lines[i].trim().startsWith("```")) {
+    while (j < lines.length && !lines[j].trim().startsWith("```")) j++;
+    return j + 1;
+  }
+  if (!lines[i].includes("|") || j >= lines.length || !isTableSeparator(lines[j])) return 0;
+  while (++j < lines.length && lines[j].includes("|") && lines[j].trim());
+  return j;
+}
+
+//: One task line of a card: the box, its words, and its depth under the list lines above it.
+renderNoteText.taskItem = function noteTaskItem(task, lines, i, terms) {
+  const item = document.createElement("span");
+  item.className = "entry-task";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.disabled = true;
+  box.checked = task[1].toLowerCase() === "x";
+  //: axe `label` (critical, 20 boxes): the box sat beside its words with
+  //: no name of its own. The state comes first so a screen reader says it
+  //: before the sentence, and the words are the task with its markdown
+  //: marks taken off, as the card draws them.
+  box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
+  //: A disabled control says why (vibecheck, "muted disabled"): a clamped card is
+  //: a preview, and a note's tasks are ticked where it is drawn whole (`noteRowGlance`). The words
+  //: carry it, not the box: a disabled box swallows the tap (no click, an
+  //: 18px dead spot in a card that opens on tap), so the box lets it fall
+  //: through (`pointer-events: none`) and the tooltip cannot live on it.
+  item.title = "Open the note to tick this off";
+  item.append(/^\s*(\d+[.)] )?/.exec(lines[i])[1] || "", box);
+  renderNoteInline(item, task[2], terms);
+  //: Its depth among the list lines above it: each shallower one on the way up is a level (L-documents-3289).
+  let at = lines[i].search(/\S/);
+  let depth = 0;
+  for (let k = i - 1; at > 0 && /^\s*([-*+]|\d+[.)])\s/.test(lines[k] || ""); k--) {
+    const above = lines[k].search(/\S/);
+    if (above < at) (at = above), depth++;
+  }
+  if (depth) item.style.marginInlineStart = `${Math.min(depth, 4) * 1.5}em`;
+  return item;
+};
+
+// A note card's text: block constructs first, then the inline pass.
+// Not renderMarkdown: this pass keeps search-term highlighting. Block
+// constructs are handled here; the rest is inline, appended to `element`.
+function renderNoteText(element, text, terms, prose = (s) => s) {
+  element.replaceChildren();
+  const lines = (element.noteText = String(text ?? "")).replace(/\r\n/g, "\n").split("\n");
+  let buffer = [];
+  const flush = () => {
+    if (!buffer.length) return;
+    renderNoteInline(element, prose(buffer.join("\n")), terms);
+    buffer = [];
+  };
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+
+    const embedded = wikiLinks.embed(line);
+    if (embedded !== undefined) {
+      flush();
+      element.appendChild(mdEmbedElement(embedded, 0));
+      i++;
+      continue;
+    }
+
+    //: The structural blocks the "/" menu writes (INBOX 421 b: they had to
+    //: work "in documents and notes"), through the same builders the page
+    //: renderer uses. A column is rendered by this function, so it keeps the
+    //: card's search highlighting.
+    const folds = mdColumnsElement.from(lines, i, 0, 0, (host, body) => renderNoteText(host, body, terms, prose));
+    if (folds) {
+      flush();
+      notePiece(element, folds.el, i, folds.end);
+      i = folds.end;
+      continue;
+    }
+    //: **A table or a code fence draws as it does everywhere else** (audit
+    //: 1029 N8: the card showed `| a | b |` and the fence's backticks as
+    //: text). Search terms are not marked inside the block.
+    const blockEnd = mdBlockEnd(lines, i);
+    if (blockEnd) {
+      flush();
+      const box = document.createElement("div");
+      box.className = "entry-md-block";
+      renderMarkdown(box, lines.slice(i, blockEnd).join("\n"));
+      notePiece(element, box, i, blockEnd);
+      i = blockEnd;
+      continue;
+    }
+    const maths = mdMathBlockFrom(lines, i);
+    if (maths) {
+      flush();
+      element.appendChild(mdMathElement(maths.tex));
+      i = maths.end;
+      continue;
+    }
+    const rule = mdDividerKind(line);
+    if (rule) {
+      flush();
+      element.appendChild(mdRuleElement(rule));
+      i++;
+      continue;
+    }
+    //: The contents block: the note's headings, indented by level.
+    if (MD_TOC_LINE.test(line)) {
+      flush();
+      const toc = mdTocElement();
+      const list = toc.querySelector(".md-toc-list");
+      const entries = mdTocEntries(lines.join("\n"));
+      const top = entries.length ? Math.min(...entries.map((e) => e.level)) : 1;
+      for (const entry of entries) {
+        const item = document.createElement("li");
+        item.className = `md-toc-item md-toc-depth-${Math.min(3, entry.level - top)}`;
+        renderInlineMarkdown(item, entry.text, terms);
+        list.appendChild(item);
+      }
+      if (!entries.length) {
+        const empty = document.createElement("li");
+        empty.className = "md-toc-empty";
+        empty.textContent = "Headings you add appear here.";
+        list.appendChild(empty);
+      }
+      element.appendChild(toc);
+      i++;
+      continue;
+    }
+
+    if (/^\s*>\s?/.test(line)) {
+      const quoted = [];
+      let j = i;
+      while (j < lines.length && /^\s*>\s?/.test(lines[j])) {
+        quoted.push(lines[j].replace(/^\s*>\s?/, ""));
+        j++;
+      }
+      const box = mdCalloutElement(quoted, 0);
+      if (box) {
+        flush();
+        notePiece(element, box, i, j);
+        i = j;
+        continue;
+      }
+      //: A plain quote draws as one (audit 1031 N26); its body goes back through this
+      //: function, so nested quotes nest and search words stay marked.
+      flush();
+      notePiece(element, mdQuoteElement(quoted, (host, body) => renderNoteText(host, body.join("\n"), terms, prose)), i, j);
+      i = j;
+      continue;
+    }
+
+    //: **A task reads as a task** (qa-1005): "- [x] Beta invite list" was the
+    //: card's own text, dash and brackets included, where the note page and a
+    //: document draw the same line as a box (`.md-task`, navigation.js).
+    //: Inline, so the card stays one paragraph and its clamp and highlighting
+    //: work as before; the line breaks either side stay in the text, and the
+    //: empty buffer entry is the break after it (`flush` joins with "\n"). A numbered one keeps its number.
+    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/) || line.match(/^\s*\d+[.)]\s+\[([ xX])\]\s+(.*)$/);
+    if (task) {
+      flush();
+      if (element.childNodes.length) element.append("\n");
+      const item = renderNoteText.taskItem(task, lines, i, terms);
+      notePiece(element, item, i, i + 1);
+      buffer.push("");
+      i++;
+      continue;
+    }
+
+    //: A heading line is a span the Headings row of the ⋯ menu can scroll to
+    //: (S74); drawn as the text it always was, hashes off.
+    const heading = /^#{1,6}[ \t]+(\S.*?)(?:\s+#+)?\s*$/.exec(line);
+    if (heading) {
+      flush();
+      if (element.childNodes.length) element.append("\n");
+      renderNoteInline(element.appendChild(Object.assign(document.createElement("span"), { className: "note-heading" })), heading[1], terms);
+      buffer.push("");
+      i++;
+      continue;
+    }
+
+    buffer.push(line);
+    i++;
+  }
+  flush(); noteRowGlance(element); drawMentions(element, text);
+}
+
+//: The index nearly always names the notes the rows already matched: those are on screen, so nothing is drawn. Until this
+//: file is in, `noteEngine.ask` draws the list instead.
+noteEngine.bodyAnswered = () => {
+  const { shown } = noteEngine;
+  const corrected = noteSearchCorrectionShown;
+  const rows = libraryVisibleRows();
+  const same = shown?.length === rows.length && corrected === noteSearchCorrectionShown && rows.every((entry, i) => entry === shown[i]);
+  if (!same || $("entry-list").dataset.stale) renderEntries.again();
+  else if (!rows.length) noMatchHint($("no-match-message")); // it may have failed
+};
+
+//: The board index is in. Every page of a load asks for it, so one index is looked at once: each look was a whole draw.
+//: Only a link on screen that turns out to name a board draws the list again. This file comes with the card's, so
+//: before it is in no card is drawn, and the first draw reads the index itself.
+ensureMapChipsFor.landed = (generation) => {
+  if (generation !== _entriesLoadGeneration || ensureMapChipsFor.seen === mapBoardIndexCache) return;
+  ensureMapChipsFor.seen = mapBoardIndexCache;
+  const named = (link) => resolveWikiTarget(link.dataset.wiki)?.kind === "board";
+  if ([...$("entry-list").querySelectorAll(".wiki-link")].some(named)) renderEntriesWhenShown();
+};
+
+//: **What a Notes row shows in place of a picture, a table and a code block, in one place** (the owner, 2026-12-13: a
+//: sketch and a PDF showed none, and it sat before the text on one row and after the title on another). With `li` and
+//: `entry` (the card, after every fill, which empties the text): the first picture in the text, else the first picture
+//: attachment (a sketch is one), else a glyph tile for the first file, always first in the row's text cell: the title
+//: when there is one, the text otherwise. Without them, called by `renderNoteText` for a card's own text: a block gets a
+//: one-line brief ("Table, 3 columns") before it, drawn only by the row (`.entry-md-brief`, 01-forms-settings.css).
+function noteRowGlance(content, li, entry) {
+  if (li) {
+    //: A note that can be changed from its card (one with a Bin swipe) and is drawn whole ticks where it stands.
+    if (li.dataset.swipeLeft && !selectMode && content.querySelector("input[type=checkbox]")) {
+      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.card(content, entry));
+    }
+    li.querySelector(".entry-row-thumb")?.remove();
+    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+    const files = entry.attachments || [];
+    const file = files.find((a) => a.is_image) || files[0];
+    let thumb;
+    if (inline || file?.is_image) {
+      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
+      if (inline) thumb.src = inline.currentSrc || inline.src;
+      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+    } else if (file) {
+      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
+    } else return;
+    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
+    return;
+  }
+  if (!content.classList.contains("entry-content")) return;
+  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
+    const table = block.querySelector("table");
+    const brief = document.createElement("span");
+    brief.className = "entry-md-brief";
+    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
+    glyph.setAttribute("aria-hidden", "true");
+    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
+    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
+    block.before(brief);
+  }
+}
+
+//: **An edit opens or closes by swapping its row** (L-ui-modernisation-335): the form is one `<li>`, so the
+//: rows named are redrawn in place and the other few hundred are left alone (a whole redraw was 1.2 s at 221
+//: notes, 1.5 s at 500, at 4x CPU). False when any of them is not on screen as a plain row (a windowed run, a
+//: stale list, a held menu, a card not yet loaded): the caller then redraws the list, as before.
+function swapNoteRows(...ids) {
+  const list = document.getElementById("entry-list");
+  if (!list || list.dataset.stale || window.notesSidebarOwed) return false;
+  if (document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]')) return false;
+  const swaps = [];
+  for (const id of new Set(ids.filter((v) => v != null))) {
+    const old = noteRowFor(id);
+    const entry = allEntries.find((e) => String(e.id) === String(id));
+    if (!old || !entry || old.parentElement !== list || entry.content_truncated && appState.get("note") === id) return false;
+    swaps.push([old, entry]);
+  }
+  for (const [old, entry] of swaps) {
+    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list });
+    if (old.classList.contains("thread-child")) {
+      li.classList.add("thread-child");
+      li.style.marginLeft = old.style.marginLeft;
+    }
+    old.replaceWith(li);
+  }
+  noteWindow.masonry?.changed();
+  applyEntryListTabOrder(list);
+  return true;
+}
+
+// The inline half: [[wiki links]], emphasis, and search-term highlighting.
+// Appends to `parent`; does not clear it.
+function renderNoteInline(element, text, terms) {
+  let cursor = 0;
+  for (const match of text.matchAll(wikiLinks.pattern)) {
+    const name = match[1].trim();
+    //: `![[cell.png]]` names a file on this note: drawn in place, not offered as a note to create (L-general-4630).
+    const wanted = text[match.index - 1] === "!" && name.split("|")[0].trim().toLowerCase();
+    const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+    const upTo = match.index - (file ? 1 : 0);
+    if (upTo > cursor) {
+      const span = document.createElement("span");
+      renderInlineMarkdown(span, text.slice(cursor, upTo), terms);
+      element.appendChild(span);
+    }
+    if (file) {
+      if (!file.is_image) element.appendChild(fileCard(file.filename, `/files/${file.id}`, file.size));
+      else {
+        const img = element.appendChild(Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename }));
+        attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+      }
+      cursor = match.index + match[0].length;
+      continue;
+    }
+    //: **A link that names a map draws as a map chip** (MINDMAP_PLAN.md §5
+    //: item 12: "note bodies"). Resolved here rather than on click, which is
+    //: what every other kind still does, because the *shape* of the control
+    //: depends on the answer: a chip carries the map's icon and node count,
+    //: and neither can be decided after the element is already on screen.
+    //: One `find` over `allEntries` per wiki link, on a list that is already
+    //: in memory: the same lookup the click handler was doing anyway.
+    const mapTarget = resolveWikiTarget(name);
+    if (mapTarget && mapTarget.kind === "board") {
+      const board = mapBoardById(mapTarget.entry.id) || {
+        id: mapTarget.entry.id,
+        title: name,
+        type: "map",
+      };
+      element.appendChild(mapChip(board));
+      cursor = match.index + match[0].length;
+      continue;
+    }
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "wiki-link";
+    link.dataset.wiki = name;
+    const label = wikiLinkLabel(name);
+    link.textContent = label;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
+    const follow = (event) => {
+      event.stopPropagation();
+      const target = resolveWikiTarget(name);
+      //: Ctrl+click and middle-click open it in a window of its own, to read two side by side (L-general-4638).
+      const address = target?.kind === "note" ? `#/notes/${target.entry.id}` : target?.kind === "document" ? `#/docs/${target.doc.id}` : "";
+      if (address && (event.ctrlKey || event.metaKey || event.button === 1)) {
+        event.preventDefault();
+        window.open(location.pathname + address, "_blank", "noopener");
+        return;
+      }
+      if (event.button) return;
+      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
+      else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
+      else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
+      else if (target) openMention(name);
+      // Nothing by that name yet, offer to make it rather than dead-ending.
+      // A link you typed on purpose is the clearest possible statement that
+      // the thing should exist; making the user go and create it by hand, then
+      // come back, is the friction this removes.
+      else offerToCreateWikiTarget(name);
+    };
+    link.addEventListener("click", follow);
+    link.addEventListener("auxclick", follow);
+    element.appendChild(link);
+    //: A link to nothing says so and offers the note (audit 1029 N22).
+    if (!mapTarget) appendMissingLinkChip(element, name);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < text.length) {
+    const span = document.createElement("span");
+    renderInlineMarkdown(span, text.slice(cursor), terms);
+    element.appendChild(span);
+  }
+}
+
+//: The heading a `[[Note#Heading]]` names, brought into view once its note or document is open.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const wanted = heading.toLowerCase();
+  if (kind === "note") {
+    const found = [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => h.textContent.trim().toLowerCase() === wanted);
+    found?.scrollIntoView({ block: "center" });
+    return;
+  }
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus();
+  window.docSurface().setSelectionRange(offset, offset);
+};
+
+//: **The Filter menu's pickers** (L-general-4602): each writes the word the box already reads, so the box shows what is
+//: on, and Save this filter keeps the picks.
+showNotesFilter.menu = () => {
+  const box = $("note-search");
+  const picks = {
+    category: [/(?<!\S)(?:category|cat|in):("[^"]*"|\S*)/gi, (v) => `cat:"${v}"`],
+    tag: [/(?<!\S)(?:tag:|#)("[^"]*"|\S*)/gi, (v) => (/\s/.test(v) ? `tag:"${v}"` : `tag:${v}`)],
+    date: [/(?<!\S)after:(\S*)/gi, (v) => `after:${v}`],
+    kind: [/(?<!\S)kind:(\S*)/gi, (v) => `kind:${v}`],
+    file: [/(?<!\S)has:(file)(?!\S)/gi, () => "has:file"],
+    favourite: [/(?<!\S)is:(favou?rites?|pinned|starred)(?!\S)/gi, () => "is:favourite"],
+  };
+  const listed = allEntries.filter(noteListed);
+  const names = { category: listed.map((e) => e.category), tag: listed.flatMap((e) => e.tags || []) };
+  for (const [key, [word, write]] of Object.entries(picks)) {
+    const control = $(`filter-${key}`);
+    if (names[key]) control.replaceChildren(control.options[0], ...[...new Set(names[key].filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((n) => new Option(n, n)));
+    const now = [...box.value.matchAll(word)][0]?.[1].replace(/"/g, "").toLowerCase();
+    if (control.type === "checkbox") control.checked = now !== undefined;
+    else control.value = [...control.options].find((o) => o.value.toLowerCase() === now)?.value || "";
+    control.onchange = () => {
+      const on = control.type === "checkbox" ? control.checked : control.value;
+      const rest = box.value.replace(word, "").replace(/\s+/g, " ").trim();
+      box.value = [rest, on ? write(control.value) : ""].filter(Boolean).join(" ");
+      box.dispatchEvent(new Event("input"));
+    };
+  }
+};
+
+//: **A map as a chip**: its icon, its title and how many nodes it holds, and
+//: pressing it opens the map. The one control every surface uses to refer to a
+//: map in passing: a note body, the timeline, a dashboard row, the chat
+//: transcript.
+//:
+//: A `<button>`, not a link: opening a map is a tab switch plus a board load
+//: (`openWhiteboardBoard` does both), not a navigation this app has a URL for.
+//: `.map-chip` sits on `.chip`, the app's own recipe, so it inherits the chip
+//: height, radius and hover state rather than inventing a fourth pill shape.
+//:
+//: `board` may be as little as `{id, title}`, the chat transcript has an id
+//: and a label and nothing else. The count line is simply omitted then, rather
+//: than the chip refusing to draw or claiming "0 nodes".
+//:
+//: **`interactive: false` draws the same chip as a `<span>` with no handler**,
+//: for the one context where the thing around it is already the control: the
+//: dashboard's board rows are `role="button"` list items, and a `<button>`
+//: inside one is a nested interactive control, two tab stops that do the same
+//: thing, which is worse for a keyboard user than no chip at all. The chip is
+//: identical to look at either way; only the element and the listener differ.
+function mapChip(board, { onOpen = null, count = true, interactive = true } = {}) {
+  const chip = document.createElement(interactive ? "button" : "span");
+  if (interactive) chip.type = "button";
+  chip.className = "chip map-chip";
+  const isMap = board?.type !== "board";
+  const title = board?.title || "Untitled map";
+  setLabel(chip, `${isMap ? "ph:tree-structure" : "ph:squares-four"} ${title}`);
+  const known = board && (board.object_count != null || board.node_count != null);
+  if (count && known) {
+    const meta = document.createElement("span");
+    meta.className = "map-chip-count";
+    meta.textContent = mapCountLabel(board);
+    chip.appendChild(meta);
+  }
+  chip.title = known
+    ? `${title}: ${mapCountLabel(board)}${interactive ? ". Press to open it." : ""}`
+    : interactive
+      ? `Open “${title}”`
+      : title;
+  if (interactive) {
+    chip.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (onOpen) onOpen(board);
+      else openWhiteboardBoard(board?.id ?? null);
+    });
+  }
+  return chip;
+}

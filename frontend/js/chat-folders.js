@@ -122,7 +122,7 @@
   async function deleteChoice(name, count) {
     const them = count === 1 ? "it" : "them";
     const answer = await confirmDialog(
-      `Delete the folder “${name}”?\n\nIt holds ${plural(count, "chat", "chats")}. They stay in your list unless you delete ${them} too. Undo brings either back.`,
+      `Delete the folder “${name}”?\n\nIt holds ${plural(count, "chat", "chats")}. ${count === 1 ? "It stays" : "They stay"} in your list unless you delete ${them} too. Undo brings either back.`,
       { confirmLabel: "Delete folder", checkbox: { label: `Also delete ${count === 1 ? "its chat" : "its chats"}`, title: "The folder and every chat in it" } },
     );
     return answer.ok ? (answer.checked ? "delete" : "keep") : null;
@@ -255,7 +255,7 @@
     });
   }
 
-  //: The head's new-folder button, beside the new-chat one.
+  //: The head's new-folder button, after the list's view menu.
   function mount() {
     if (document.getElementById("chat-new-folder")) return;
     const head = document.querySelector("#chat-sidebar .sidebar-head-actions");
@@ -264,7 +264,7 @@
     button.id = "chat-new-folder";
     button.classList.add("icon-only");
     button.setAttribute("aria-label", "New folder");
-    head.insertBefore(button, document.getElementById("chat-new"));
+    head.appendChild(button);
   }
 
   //: Manage folders: every folder with Rename and Delete, and a way to make one.

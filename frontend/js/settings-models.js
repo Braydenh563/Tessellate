@@ -102,6 +102,8 @@
       installed,
       pull,
       roles: modelRoles(installed, status),
+      //: The runner's digest is no longer the one it had when the app downloaded it (a Hub tag that moved).
+      changed: !!(status.installed_models || []).find((m) => m.digest_changed && modelSame(m.name, installed)),
       kind: running ? "downloading" : installed ? "installed" : pull && pull.status === "error" ? "failed" : "available",
       //: No backend answering (audit 1028 E38): the cards still show, Download waits.
       offline: !status.ollama_running,
@@ -149,13 +151,14 @@
       const approximate = model.size_source !== "measured";
       const span = document.createElement("span");
       span.textContent = `${approximate ? `~${String(model.size).replace(/^~/, "")}` : model.size} on disk`;
-      span.title = approximate ? "The download size we shipped. It turns exact once the model is installed." : "Measured on this computer.";
+      span.title = approximate ? "Shipped size; exact once installed" : "Measured on this computer.";
       facts.push(span);
     }
     if (model.ram_gb) {
       const span = document.createElement("span");
       span.textContent = `about ${modelGb(model.ram_gb)} of memory`;
-      span.title = "An estimate for a normal conversation length.";
+      span.title = "An estimate for a normal chat";
+      span.setAttribute("aria-description", "An estimate for a normal conversation length.");
       facts.push(span);
     }
     //: The licence the Hub card states (INBOX 1851): a re-upload is not assumed open.
@@ -167,7 +170,8 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = `${model.licence} licence`;
-        link.title = "Open the model card, where the licence is stated.";
+        link.title = "Open the model card";
+        link.setAttribute("aria-description", "The model card is where the licence is stated.");
         span.appendChild(link);
       } else {
         span.textContent = `${model.licence} licence`;
@@ -269,7 +273,7 @@
         if (purpose === "utility") {
           items.push({
             label: "ph:lightning Use for background jobs",
-            title: "Filing, the digest and writing fixes run on this model",
+            title: "Filing, digest and fixes use it", description: "Filing, the digest and writing fixes run on this model",
             group: "use",
             run: async () => {
               try {
@@ -329,6 +333,8 @@
   function modelProgressText(pull) {
     if (!pull || !pull.total) return "Starting…";
     const pct = Math.min(100, Math.round((pull.done / pull.total) * 100));
+    //: A download that has sent nothing for half a minute says so (L-chat-813); Stop still works.
+    if (pull.idle >= 30) return `${pct}% · nothing received for ${pull.idle} s. You can stop it and try again.`;
     return `${pct}% · ${modelBytes(pull.done)} of ${modelBytes(pull.total)}`;
   }
 
@@ -371,12 +377,11 @@
       const stub = button.parentElement;
       const info = modelMenus.get(stub);
       if (!info || !button.classList.contains("kebab-opener")) return;
-      const real = kebabMenu(modelMenuItems(info.model, info.state), `More for ${info.model.name}`);
-      //: Stopped here: this press's target is gone from the page, and a document-level outside-click
-      //: closer would read it as a click away from the menu the nested press just opened.
+      //: Filled once, in place (`kebabMenu.fill`); stopped here so a document-level outside-click closer does not read
+      //: this press as a click away from the menu the nested press just opened.
+      modelMenus.delete(stub);
       event.stopPropagation();
-      stub.replaceWith(real);
-      real.querySelector("button").click();
+      kebabMenu.fill(stub, modelMenuItems(info.model, info.state), `More for ${info.model.name}`).press();
     });
   }
   onSurface("settings", wireModelCards);
@@ -399,23 +404,16 @@
     head.appendChild(name);
     if (model.recommended) {
       const pick = chip("ph:star Our starting pick", "item-label");
-      pick.title = "Chosen for being small and dependable for this job. Not a benchmark.";
+      pick.title = "Small and dependable for this job";
+      pick.setAttribute("aria-description", "Chosen for being small and dependable for this job. Not a benchmark.");
       head.appendChild(pick);
     }
     card.appendChild(head);
 
-    if (model.purpose) {
-      const purpose = document.createElement("p");
-      purpose.className = "model-card-purpose muted";
-      purpose.textContent = model.purpose;
-      card.appendChild(purpose);
-    } else if (model.detail) {
-      const detail = document.createElement("p");
-      detail.className = "model-card-purpose muted";
-      detail.textContent = model.detail;
-      card.appendChild(detail);
-    }
+    const blurb = model.purpose || model.detail;
+    if (blurb) card.appendChild(Object.assign(document.createElement("p"), { className: "model-card-purpose muted", textContent: blurb }));
     if (model.size || model.ram_gb) card.appendChild(modelFacts(model));
+    if (state.changed) card.appendChild(Object.assign(document.createElement("p"), { className: "muted model-card-changed", textContent: "Changed since you downloaded it. Its files differ from the copy you first got." }));
     const good = (model.good_for || []).map((tag) => MODEL_GOOD_FOR[tag] || tag);
     const hf = /^hf\.co\/([^/]+)\//.exec(model.name);
     const about = [];
@@ -695,31 +693,31 @@
     renderCustomCards(status);
   }
 
-  //: The hardware line above the cards (INBOX 904 B67): memory, memory free now,
-  //: the graphics card, and how many models are here, with Edit to correct it.
-  function modelHardwareSentence(hw) {
-    const parts = [`${modelGb(hw.ram_gb)} of memory`];
-    if (hw.free_ram_gb) parts[0] += ` (${modelGb(hw.free_ram_gb)} free now)`;
+  //: The hardware above the cards (INBOX 904 B67), a tile each, with Edit to correct it.
+  function modelHardwareTiles(hw) {
+    const tiles = [[modelGb(hw.ram_gb), `memory${hw.free_ram_gb ? `\n${modelGb(hw.free_ram_gb)} free now` : ""}`]];
     const card = (hw.gpus || [])[0];
-    if (hw.vram_gb) parts.push(`${card && !hw.override ? `${card.name} with ` : ""}${modelGb(hw.vram_gb)} of video memory`);
-    else if (card && card.shared) parts.push(`${card.name}, which shares the memory`);
-    else parts.push("no graphics card with memory of its own");
-    if (hw.cpu_cores) parts.push(`${hw.cpu_cores} processor core${hw.cpu_cores === 1 ? "" : "s"}`);
-    const here = hw.models_installed
-      ? ` ${nounCount(hw.models_installed, "model")} installed${hw.models_loaded ? `, ${hw.models_loaded} loaded now` : ""}.`
-      : "";
-    const fixed = hw.override ? " You corrected these numbers." : "";
-    return `This computer: ${parts.join(", ")}.${here}${fixed}`;
+    if (hw.vram_gb) tiles.push([modelGb(hw.vram_gb), `video memory${card && !hw.override ? `\n${card.name}` : ""}`]);
+    else if (card && card.shared) tiles.push(["Shared", `graphics memory\n${card.name}`]);
+    else tiles.push(["None", "graphics card with memory of its own"]);
+    if (hw.cpu_cores) tiles.push([hw.cpu_cores, "processor core", "processor cores"]);
+    const loaded = hw.models_loaded ? `\n${hw.models_loaded} loaded now` : "";
+    if (hw.models_installed) tiles.push([hw.models_installed, `model installed${loaded}`, `models installed${loaded}`]);
+    return tiles;
   }
 
   function paintModelHardware() {
     const line = $("suggested-hardware");
     if (!line) return;
     const hw = modelHw.data;
-    line.textContent = modelHardwareGb && hw
-      ? modelHardwareSentence(hw)
-      : "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.";
     $("suggested-hardware-edit")?.classList.toggle("hidden", !hw);
+    const known = Boolean(modelHardwareGb && hw);
+    line.classList.toggle("muted", !known);
+    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.");
+    ensureModule("statistics").then(() => {
+      const say = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
+      line.replaceChildren(say("This computer"), statsCard.tiles(modelHardwareTiles(hw)), ...(hw.override ? [say("You corrected these numbers.")] : []));
+    });
   }
 
   async function refreshModelHardware(withCatalog) {
@@ -897,18 +895,21 @@
     //: model's name, so with Ollama in use nothing said which one was working
     //: (owner, 0.3.31: "idk if it is using the built in one or not").
     const builtinName = status.builtin_embedding_model || "the built-in model";
-    $("builtin-model-name").textContent =
-      status.embedding_backend === "ollama"
-        ? `${builtinName}, downloaded once on first use`
-        : `${builtinName}, in use`;
+    //: "In use" only when it is: a missing engine said so here and "not installed" above (audit 1222 b2).
+    const builtinState = status.embedding_backend === "ollama" ? "downloaded once on first use"
+      : status.builtin_embedding_installed === false ? "not installed"
+      : status.semantic_off ? "not in use" : "in use";
+    $("builtin-model-name").textContent = `${builtinName}, ${builtinState}`;
     //: The built-in model needs the fastembed package, which the app installs by itself,
     //: once, after a yes: about 60 MB over the internet. Said here, with the
     //: alternative that needs neither.
     //: On disk, the switch downloads nothing (INBOX 1533, the owner: "it's already been downloaded so why
     //: is it a toggle?"): it says what it still does, the repair `_fetch_again` runs.
-    const ready = status.embedding_ready && status.embedding_backend !== "ollama";
+    const ready = (status.embedding_ready && status.embedding_backend !== "ollama") || status.semantic_turned_off;
     $("semantic-auto-install-label").textContent = ready ? "Repair search by meaning by itself" : "Download search by meaning";
-    $("semantic-auto-install-hint").textContent = ready
+    $("semantic-auto-install-hint").textContent = status.semantic_turned_off
+      ? "Turned off in Settings, Packages, so search uses keywords."
+      : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
       : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
     const note = $("builtin-embed-note");
@@ -916,13 +917,12 @@
       let text = "";
       if (status.builtin_embedding_installing) {
         text =
-          "Installing fastembed for the built-in model. This happens once and " +
-          "takes a minute or so. Prefer not to wait? Pick nomic-embed-text from Ollama below.";
+          "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then.";
+      } else if (status.semantic_turned_off) {
+        text = "Search by meaning is turned off. Turn it on from its menu in Settings, Packages.";
       } else if (status.builtin_embedding_installed === false) {
         text =
-          "The built-in model needs fastembed, which the app installs by itself " +
-          "the first time it is needed if the switch below is on (a one-time download that needs the internet). " +
-          "Or pick nomic-embed-text from Ollama below instead.";
+          "The built-in engine needs one download first: switch on Download search by meaning, below.";
       }
       note.textContent = text;
       note.classList.toggle("hidden", !text);

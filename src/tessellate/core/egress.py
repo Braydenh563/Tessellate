@@ -40,6 +40,7 @@ import functools
 import ipaddress
 import json
 import logging
+import os
 import socket
 import sys
 import threading
@@ -195,6 +196,17 @@ def _now_iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(timespec="seconds")
 
 
+def _numeric_host(text: str) -> str | None:
+    """The dotted address a numeric spelling stands for: 0x7f000001, 2130706433 and 127.1 are addresses
+    to the resolver though not canonical (L-general-624); a name gives None."""
+    if not (text[:1].isdigit() and all(c in "0123456789abcdefx." for c in text)):
+        return None
+    try:
+        return socket.inet_ntoa(socket.inet_aton(text))
+    except OSError:
+        return None
+
+
 def scope_of(host: str) -> str:
     """Where `host` is: this computer, the local network, or the internet.
 
@@ -210,6 +222,9 @@ def scope_of(host: str) -> str:
     try:
         address = ipaddress.ip_address(text)
     except ValueError:
+        packed = _numeric_host(text)
+        if packed is not None:
+            return scope_of(packed)
         if text.endswith((".local", ".lan", ".home.arpa", ".internal")):
             return "local_network"
         return "internet"
@@ -342,9 +357,93 @@ def _on_lookup(args: tuple) -> None:
     _record("lookup", host, port)
 
 
+#: The offline lock (L-general-1892). A one-key dict, as `_flush` is: set
+#: from Settings and read on every watched event, from any thread.
+_lock_state = {"on": False}
+
+
+class OfflineLockError(PermissionError):
+    """Raised inside the interpreter's own connect or lookup: the lock is on."""
+
+
+def set_offline_lock(on: bool) -> None:
+    """Turn the master lock on or off. With it on, `_hook` refuses any
+    connect or name lookup that is not this computer or this network, from
+    any module and any library; the refusal is the one deliberate raise in
+    this file (a lock that only logged would be a courtesy)."""
+    _lock_state["on"] = bool(on)
+    _bypass_proxies(bool(on))
+
+
+#: What NO_PROXY held before the lock took it over (None = unset).
+_saved_no_proxy: dict[str, str | None] = {}
+
+
+def _bypass_proxies(on: bool) -> None:
+    """A system proxy hides the real destination: the interpreter's connect
+    sees only the proxy's address (loopback for a local tunnel), so the lock
+    would wave an internet request through. While locked, every client reads
+    NO_PROXY='*' and connects directly, where the hook sees the real name."""
+    if on and not _saved_no_proxy:
+        _saved_no_proxy["v"] = os.environ.get("NO_PROXY")
+        _saved_no_proxy["l"] = os.environ.get("no_proxy")
+        os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
+    elif not on and _saved_no_proxy:
+        for key, name in (("v", "NO_PROXY"), ("l", "no_proxy")):
+            old = _saved_no_proxy[key]
+            if old is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = old
+        _saved_no_proxy.clear()
+
+
+def offline_lock() -> bool:
+    return _lock_state["on"]
+
+
+def _refuse_if_locked(event: str, args: tuple) -> None:
+    host = None
+    if event == "socket.connect":
+        address = args[1] if len(args) > 1 else None
+        host = address[0] if isinstance(address, tuple) and address else None
+    elif args:
+        host = args[0]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    if isinstance(host, str) and host and scope_of(host) == "internet":
+        raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
+
+
+def lock_words() -> str:
+    """The sentence for a lookup that failed while the lock is on, or ''. L-general-2214."""
+    return "The Offline lock is on, so web addresses aren't looked up. Turn it off in Settings, Privacy." if _lock_state["on"] else ""
+
+
+def refuse_if_locked(what: str) -> None:
+    """For a connection the audit hook cannot see (a child process such as pip or
+    docker, or a native client such as curl_cffi): the same refusal, raised before
+    it starts (L-general-2200)."""
+    if _lock_state["on"]:
+        raise OfflineLockError(f"Offline lock is on: {what} needs the internet. Turn it off in Settings, Privacy.")
+
+
+#: Told of each socket about to connect (`core/fetch_deadline.py`); one that raises refuses the connection.
+_connect_watchers: list = []
+
+
+def on_connect(watcher) -> None:  # noqa: ANN001
+    _connect_watchers.append(watcher)
+
+
 def _hook(event: str, args: tuple) -> None:
     if event not in _WATCHED:
         return
+    if _lock_state["on"]:
+        _refuse_if_locked(event, args)
+    if event == "socket.connect" and args:
+        for watcher in _connect_watchers:
+            watcher(args[0])
     try:
         if event == "socket.connect":
             _on_connect(args)

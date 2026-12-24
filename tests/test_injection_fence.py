@@ -61,6 +61,9 @@ def _no_act_reader(monkeypatch):
 
 
 class _Session:
+    def get(self, *_args, **_kwargs):
+        return None  # no note of that id
+
     def rollback(self):
         return None
 

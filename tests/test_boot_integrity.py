@@ -67,7 +67,7 @@ def test_the_check_is_the_first_housekeeping_step_and_the_page_asks_for_it():
     assert source.index("_check_notebook_file") < source.index("_backup_if_due")
     js = app_js_text()
     assert 'apiJson("/backups/integrity"' in js
-    assert "function noteDamagedNotebook" in js and "sticky: true" in js
+    assert "watchBackups.say = " in js and "sticky: true" in js
 
 
 def test_a_file_too_damaged_to_open_stops_with_the_way_back_named(tmp_path, monkeypatch):

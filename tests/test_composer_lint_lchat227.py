@@ -70,8 +70,8 @@ def test_the_popover_takes_a_host_so_a_textarea_can_use_it():
 
 
 def test_it_rides_the_quick_note_bundle():
-    app = (JS / "app.js").read_text(encoding="utf-8")
-    assert '"/js/composer-lint.js"' in app
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert '"/js/composer-lint.js"' in entries
     from tests._app_js import LAZY_PIECES
     assert "composer-lint.js" in LAZY_PIECES
 
@@ -92,3 +92,15 @@ def test_quick_note_and_the_transcript_are_underlined_too_and_the_desk_is_not_do
     for box in ("#quick-note-text", "#meeting-transcript"):
         assert box in boxes
         assert f'id="{box[1:]}"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_capture_card_is_underlined_and_the_desk_thoughts_by_their_own_editor():
+    """L-chat-848: the capture card's body (built by capture-card.js, so no id in index.html) gets
+    the same mirror and fix popover as Quick note. The writing desk's thoughts box is an editor view
+    over a hidden textarea, so a mirror on the textarea drew its marks above the box (audit b3:
+    y 110 against text at y 291): the view runs the grammar plugin itself."""
+    boxes = SRC.split("COMPOSER_LINT_BOXES = ")[1].split(";")[0]
+    assert "#capture-card-body" in boxes and "#draft-thoughts" not in boxes
+    assert 'id: "capture-card-body"' in (JS / "capture-card.js").read_text(encoding="utf-8")
+    wiring = (JS / "documents-wiring.js").read_text(encoding="utf-8")
+    assert "[docLiveExtensions(CM), CM.language.codeFolding(), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)]" in wiring

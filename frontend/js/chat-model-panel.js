@@ -109,7 +109,11 @@ function fillPersonaMark(holder, name, size = 20) {
   //: draws it for the assistant's name. The chat's reply label keeps the
   //: live logo, so the app's mark and Atlas's face both stay in the app.
   //: The faces arrive after the page (`afterCharacters`, lazy-entries.js).
-  afterCharacters(() => holder.replaceChildren(nameMark(name === aiNameNow() ? "Atlas" : name, size)), () => plainHead(holder, name));
+  const seed = name === aiNameNow() ? "Atlas" : name;
+  //: A face is drawn in a task of its own and cut up in the next (`nameMark` part "draw", as `paintUserMarks`): in
+  //: the caller's task, the pill's mark was 64 ms at 4x inside Chat's idle build (L-general-1627). A cached face skips the draw.
+  const fill = () => holder.replaceChildren(nameMark(seed, size));
+  afterCharacters(() => (seed === "Atlas" ? fill() : setTimeout(() => (nameMark(seed, size, "draw"), setTimeout(fill)))), () => plainHead(holder, name));
 }
 
 function personaOptions() {
@@ -123,10 +127,8 @@ function personaOptions() {
   ];
   // name -> its prompt, so the dropdown can describe each persona on hover.
   const overrides = new Map(custom.map((p) => [p.name, p]));
-  const describe = (name) => {
-    const prompt = (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
-    return prompt.length > 200 ? prompt.slice(0, 199) + "…" : prompt;
-  };
+  const fullPrompt = (name) => (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
+  const describe = (name) => fullPrompt(name).replace(/^([^]{199})[^]{2,}/, "$1…");
   select.replaceChildren();
   for (const name of names) {
     const option = document.createElement("option");
@@ -140,8 +142,6 @@ function personaOptions() {
   select.title = describe(active);
   // The full prompt, not the hover excerpt: the preview panel exists precisely so
   // the instructions the model is given aren't a 200-character preview.
-  const fullPrompt = (name) =>
-    (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
   //: The preview shows the text the model gets, so `{ai_name}` is filled
   //: here the way `librarian.fill_ai_name` fills it on the server.
   const showPrompt = (name) => {
@@ -166,9 +166,9 @@ function personaOptions() {
 //: (`chat_service_composed._in_persona`) and the length cuts or extends it (`composer_tone.fit`).
 //: A property of `personaOptions`, not a global of its own (`tests/test_global_scope_ratchet.py`).
 personaOptions.pill = function chatVoicePill() {
-  const slot = $("chat-voice-slot");
-  const persona = $("persona-select");
-  const length = $("response-mode-select");
+  //: Not `$`: for the unbuilt Chat page's id it builds the whole page, 103 ms at 4x inside the Notes build's idle slot (L-general-653); Chat's own build paints again (`onSurface("chat", paint)`).
+  //: All three are Chat's; `$` for the selects ran before the slot's check and built Chat at boot all the same (L-general-1627: 52 ms at 4x).
+  const [slot, persona, length] = ["chat-voice-slot", "persona-select", "response-mode-select"].map((id) => document.getElementById(id));
   if (!slot || !persona || !length || !persona.options.length) return;
   const pick = (select, value) => () => {
     if (select.value === value) return;
@@ -207,7 +207,8 @@ personaOptions.pill = function chatVoicePill() {
     })),
   ];
   const hadFocus = slot.contains(document.activeElement);
-  const wrap = kebabMenu(items, "Persona and answer length");
+  //: Rows are built on the first press (the Library card's recipe): a persona mark per row was 42 to 91 ms at 4x in the idle slot (L-general-653).
+  const wrap = kebabMenu([], "Persona and answer length");
   const opener = wrap.querySelector(":scope > button");
   opener.id = "chat-voice-pill";
   opener.classList.remove("icon-only", "kebab-opener");
@@ -226,9 +227,17 @@ personaOptions.pill = function chatVoicePill() {
   opener.replaceChildren(mark, words, caret);
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
   //: The whole name where the words are cut (a narrow dock, a long persona name).
-  opener.title = `${named.replace(" · ", ", ")}: who answers, and how long the answers are`;
-  const heading = wrap.querySelector(".menu-heading");
-  wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
+  opener.title = named.replace(" · ", ", ");
+  opener.setAttribute("aria-description", "Who answers, and how long the answers are");
+  //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
+  const gear = $("chat-dock-more-btn");
+  if (gear) gear.title = `Chat options: answering as ${persona.value}`;
+  //: The menu is held here: open, it is moved out of the wrap, and a second press wrote its rows into the pill (the owner, 2026-12-22).
+  const menu = wrap.lastChild;
+  wrap.addEventListener("click", () => {
+    if (!menu.firstChild) kebabMenu.rows(menu, items);
+    menu.querySelector(".menu-heading").textContent = personaHeading();
+  }, true);
   slot.replaceChildren(wrap);
   if (hadFocus) opener.focus();
 };
@@ -248,7 +257,7 @@ function renderChatUsage(tokens) {
   if (!el) return;
   const total = Number(tokens) || 0;
   el.hidden = total === 0;
-  el.textContent = total ? `${formatTokens(total)} tokens` : "";
+  el.textContent = total ? `This whole chat: ${formatTokens(total)} tokens` : "";
   renderChatTurnCount();
 }
 
@@ -275,17 +284,19 @@ function renderChatContextMeter(stats) {
   // percentage answered "how full", which the colour already says at a
   // glance; the two counts answer the question a percentage cannot, how
   // much room is actually left to work with.
-  pill.textContent = `${compactTokens(used)} / ${compactTokens(window)}`;
+  // The word names what the counts are of: "1.8k / 8.2k" alone was a riddle.
+  pill.textContent = `Context ${compactTokens(used)} / ${compactTokens(window)}`;
   pill.classList.toggle("is-warn", pct >= 70 && pct < 85);
   pill.classList.toggle("is-danger", pct >= 85);
   const approx = stats.usage_source === "estimated" ? "about " : "";
-  pill.title = `The last turn used ${approx}${compactTokens(used)} of the model's ${compactTokens(window)} context window. Open for what fills it.`;
+  pill.title = `Context used: ${approx}${compactTokens(used)} of ${compactTokens(window)}`;
+  pill.setAttribute("aria-description", "Open for what fills the context window");
   //: The popover's rows (usage-ledger.js, lazy: the boot gzip ratchet).
   ensureModule("usageLedger").then(() => renderChatContextPop(stats, used, window, pct));
 }
 
 
-//: How long the thread is, beside what it has cost: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
+//: How long the thread is: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
 function renderChatTurnCount() {
   const el = $("chat-turns");
   if (!el) return;

@@ -10,14 +10,14 @@ not import the route module, which imports them back (an import cycle through `a
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core import backup, deps
 from tessellate.core.validation_copy import preference_label, preference_value
 from tessellate.entry import manager
@@ -58,7 +58,7 @@ def _validated_quick_access(value: object) -> list[str]:
 #: The keys a tile's highlight may be: the category swatches (one palette for
 #: every colour a person picks), the theme's accent, and an explicit "none"
 #: (which is how the first tile turns its default accent off).
-QUICK_TINT_KEYS = frozenset(("accent", "none")) | frozenset(CATEGORY_PALETTE_KEYS)
+QUICK_TINT_KEYS = frozenset(("accent", "none")) | frozenset(NOTE_COLOURS)
 
 
 def _validated_quick_tints(value: object) -> dict[str, str]:
@@ -79,6 +79,28 @@ def _validated_quick_tints(value: object) -> dict[str, str]:
         if len(cleaned) >= 32:
             break
     return cleaned
+
+
+#: The dashboard hero's look (dash-hero.js `LOOK`): each choice and the values
+#: that are not its default. Anything else is dropped: the values become data
+#: attributes on the hero.
+_HERO_LOOK = {
+    "style": ("tiles", "dial"),
+    "face": ("atkinson", "mono"),
+    "size": ("s", "m", "l", "xl"),
+    "weight": ("regular",),
+    "colour": ("accent", "muted"),
+    "place": ("left", "below"),
+    "date": ("long", "short", "numeric", "none"),
+    "seconds": ("on",),
+    "next": ("none",),
+}
+
+
+def _validated_hero_look(value: object) -> dict[str, str]:
+    if not isinstance(value, dict):
+        return {}
+    return {key: value[key] for key, allowed in _HERO_LOOK.items() if value.get(key) in allowed}
 
 
 #: Preferences the autonomous loop reads at the top of each pass. Changing
@@ -121,6 +143,7 @@ _QUIET_PREFERENCE_KEYS = frozenset(
         "status_bar_clock",
         "console_view_intro_seen",
         "tray_hide_explained",
+        "word_tune",
     }
 )
 
@@ -184,26 +207,10 @@ def _validated_context_windows(value: object) -> dict[str, int | None]:
 
 
 def _validated_currency_rates(value: object) -> dict:
-    """A dated table of positive rates by three-letter code; a bad date or no usable rate is the empty (built-in) table."""
-    if not isinstance(value, dict) or not isinstance(value.get("rates"), dict):
-        return {}
-    try:
-        when = date.fromisoformat(str(value.get("date")))
-    except ValueError:
-        return {}
+    """The rates a person changed and the bank's, each with its day; no usable one is the empty (built-in) table."""
     from tessellate.ai import currency_rates
 
-    rates: dict[str, float] = {}
-    for code, rate in value["rates"].items():
-        key = str(code).strip().upper()
-        try:
-            number = float(rate)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        #: Only codes the recogniser can name: a rate for any other could never be asked for.
-        if key in currency_rates.RATES and key != "USD" and 0 < number < 1e9:
-            rates[key] = number
-    return {"date": when.isoformat(), "rates": rates} if rates else {}
+    return currency_rates.cleaned(value)
 
 
 def _validated_birthday(value):  # noqa: ANN001, ANN202
@@ -229,6 +236,7 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
         "backup_copy_dir": _validated_backup_copy_dir,
         "dashboard_quick_access": _validated_quick_access,
         "dashboard_quick_tints": _validated_quick_tints,
+        "dashboard_hero": _validated_hero_look,
         "model_context_windows": _validated_context_windows,
         "currency_rates": _validated_currency_rates,
         "birthday": _validated_birthday,
@@ -236,16 +244,80 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
     return check(value) if check else value
 
 
+def search_by_meaning_switched(on: bool) -> None:
+    """On: load the model and fill the notes with no vector, as one background
+    job. Off: free the model; the vectors stay for when it is on again."""
+    service = deps.get_embeddings()
+    if not on:
+        service.drop_model()
+        return
+    service.reset_failure_state()
+    from tessellate.ai import embeddings
+    from tessellate.core import jobs
+
+    jobs.enqueue("embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning")
+
+
+def _apply_runtime_preference(key: str, value) -> None:
+    """The model, search and egress side effects of one preference key."""
+    if key == "semantic_auto_install":
+        # The ask-once question is settled only by a write that says so
+        # (`answered`, routes_settings.update_preferences, L-world-class-943).
+        if value:
+            # A yes starts the download now, as a visible task, rather than
+            # at the next save: reset the "not allowed" state, embed once,
+            # then fill the notes saved while the question was open.
+            search_by_meaning_switched(True)
+    if key == "warm_search_model_at_launch" and value:
+        # Switched on mid-session: load it now rather than at the next
+        # launch. Idempotent, so a model already warm costs nothing.
+        from tessellate.ai import embeddings
+
+        embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
+    if key == "offline_lock":
+        from tessellate.core import egress
+
+        egress.set_offline_lock(bool(value))
+        #: By name, not an import: `app.startup` loaded it, and an import here closes a 12-module cycle through the tool table.
+        mcp_tools = sys.modules.get("tessellate.ai.mcp_tools")
+        if mcp_tools is not None:
+            mcp_tools.sync()
+
+
+def _heard(config, values: dict) -> dict:  # noqa: ANN001
+    """The writes to make: word weights learned while Adapt to me is off are dropped."""
+    if config.get_preference("adapt_to_me", True):
+        return values
+    return {k: v for k, v in values.items() if k != "word_tune"}
+
+
+def _trim_word_said(config, weights: dict | None) -> None:  # noqa: ANN001
+    """A word that faded out of the weights takes what was said of it (`ai/adapt_writing`). A forget-all keeps
+    it, so that its Undo, which saves the old weights, gets the reasons back too."""
+    said = config.get_preference("word_said", {}) or {}
+    if weights and not said.keys() <= weights.keys():
+        config.set_preference("word_said", {word: how for word, how in said.items() if word in weights})
+
+
 def _apply_preference(config, session: Session, key: str, value) -> None:
     """One validated preference written, with the side effects its key carries."""
     value = _validated_preference(key, value)
     config.set_preference(key, value)
+    if key == "word_tune":
+        _trim_word_said(config, value)
     if key in ("season_hemisphere", "season_locale"):
         from tessellate.ai import recognise
 
         recognise.configure_hemisphere(
             config.get_preference("season_hemisphere", "auto"), config.get_preference("season_locale", "")
         )
+    if key in ("briefing_frequency", "briefing_time"):
+        from tessellate.ai import briefing
+
+        if key == "briefing_frequency":
+            #: A new choice arms from now: switching it on at three o'clock writes nothing for this morning.
+            config.set_preference("briefing_last_slot", "")
+        briefing.configure(config)
     if key == "currency_rates":
         from tessellate.ai import currency_rates
 
@@ -266,27 +338,7 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         from tessellate.search import query as search_query
 
         search_query.configure_before(bool(value))
-    if key == "semantic_auto_install":
-        # The ask-once question is settled only by a write that says so
-        # (`answered`, routes_settings.update_preferences, L-world-class-943).
-        if value:
-            # A yes starts the download now, as a visible task, rather than
-            # at the next save: reset the "not allowed" state, embed once,
-            # then fill the notes saved while the question was open.
-            service = deps.get_embeddings()
-            service.reset_failure_state()
-            from tessellate.ai import embeddings
-            from tessellate.core import jobs
-
-            jobs.enqueue(
-                "embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning"
-            )
-    if key == "warm_search_model_at_launch" and value:
-        # Switched on mid-session: load it now rather than at the next
-        # launch. Idempotent, so a model already warm costs nothing.
-        from tessellate.ai import embeddings
-
-        embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
+    _apply_runtime_preference(key, value)
     if key in _QUIET_PREFERENCE_KEYS:
         return
     manager.log_action(session, "edited", "preferences", detail=_preference_detail(key, value))

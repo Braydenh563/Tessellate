@@ -21,7 +21,7 @@
   }
 
   async function renderMaintenance() {
-    const buttons = [...$("maintenance-actions").querySelectorAll("button")];
+    const buttons = [...$("maintenance-actions").querySelectorAll("button, #start-with-computer")];
     let state;
     try {
       state = await apiJson("/system/maintenance");
@@ -29,14 +29,16 @@
       for (const button of buttons) button.disabled = true;
       $("maintenance-reinstall-row").classList.add("hidden");
       maintenanceSay(error.message || "Couldn't read this computer's state.");
+      $("maintenance-status").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this computer's state again", () => renderMaintenance()));
       return;
     }
     for (const button of buttons) button.disabled = false;
-    //: The installer's copy has no .venv to rebuild: no button, and the '?'
+    //: The installer's copy has no .venv to rebuild: no row, and the '?'
     //: says its Repair shortcut is the way.
-    $("maintenance-reinstall").classList.toggle("hidden", !state.source);
+    $("maintenance-reinstall").closest(".setting-row").classList.toggle("hidden", !state.source);
     $("maintenance-reinstall-row").classList.toggle("hidden", !(state.source && state.reinstall_pending));
     $("maintenance-uninstall").dataset.plan = JSON.stringify(state.uninstall || {});
+    $("start-with-computer").checked = Boolean(state.start_with);
     maintenanceSay("");
   }
 
@@ -63,8 +65,36 @@
     value.className = "setting-control muted";
     value.textContent = row.value;
     el.append(label, value);
+    const repair = row.repair && DOCTOR_REPAIRS[row.repair];
+    if (repair && row.status !== "ok") {
+      const fix = document.createElement("button");
+      fix.type = "button";
+      fix.className = "ghost small";
+      fix.dataset.doctorRepair = row.repair;
+      fix.textContent = repair.label;
+      fix.title = repair.title;
+      fix.addEventListener("click", async () => {
+        fix.disabled = true;
+        try {
+          await repair.run();
+          if (repair.again) runMaintenanceDoctor();
+        } catch (error) {
+          toast(error.message || "That did not work.", true);
+        } finally {
+          fix.disabled = false;
+        }
+      });
+      el.appendChild(fix);
+    }
     return el;
   }
+
+  //: The button a warning row can carry (core/doctor.py `REPAIRS`, L-general-700), each the same call its own Settings pane makes.
+  const DOCTOR_REPAIRS = {
+    "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
+    "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
+    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) }, //: A call after its bundle loads: startReindex is in lazy status-settings.js, so naming it at load threw.
+  };
 
   async function runMaintenanceDoctor() {
     const button = $("maintenance-doctor");
@@ -122,6 +152,22 @@
     }
   }
 
+  //: The switch shows what the system's own list holds, so a refusal puts it back (core/start_with.py).
+  async function setStartWithComputer(event) {
+    const box = event.target;
+    box.disabled = true;
+    try {
+      await lazyScript("/js/reminder-notify.js");
+      box.checked = await offerStartWith.change(box.checked);
+      maintenanceSay(box.checked ? "Tessellate starts the next time you sign in." : "Tessellate no longer starts with this computer.");
+    } catch (error) {
+      box.checked = !box.checked;
+      maintenanceSay(error.message || "Couldn't change the start-up list.");
+    } finally {
+      box.disabled = false;
+    }
+  }
+
   //: **Uninstall is never one click** (the brief): a dialog with the steps,
   //: the command for this computer with Copy, and Export my notes first.
   function openUninstallSteps() {
@@ -138,18 +184,7 @@
     overlay.setAttribute("aria-label", "Uninstall");
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card uninstall-card";
-    const returnFocus = document.activeElement;
-    const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    };
-    const close = () => {
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-    };
+    const { close, open } = dialogLife(overlay);
     const blurb = document.createElement("p");
     blurb.className = "muted empty-line";
     blurb.textContent = "Nothing is removed from here. These are the steps for this computer.";
@@ -182,9 +217,7 @@
     );
     card.appendChild(footer);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     footer.querySelector("button:last-child")?.focus();
   }
 
@@ -195,6 +228,7 @@
   wire("maintenance-restart").addEventListener("click", () => restartMemoryMap());
   wire("maintenance-logs").addEventListener("click", openMaintenanceFolder);
   wire("maintenance-shortcut").addEventListener("click", makeMaintenanceShortcut);
+  wire("start-with-computer").addEventListener("change", setStartWithComputer);
   wire("maintenance-uninstall").addEventListener("click", openUninstallSteps);
   //: Settings, Appearance, Themes (ledger 1451, 1452; INBOX 1300 C21, the
   //: owner: "if the eye preview buttons are there on the themes then the hover
@@ -300,8 +334,11 @@
       if (settingsControlState.themeHold) releaseThemeHold();
       //: Closed, panes stay five minutes, then park (L-general-498: parked at 600 ms, a reopen rebuilt 3,180 nodes).
       clearTimeout(settingsControlState.parkTimer);
-      settingsControlState.parkTimer = setTimeout(() => {
-        if ($("settings-modal").classList.contains("hidden")) for (const name of SETTINGS_SECTIONS) SURFACES.park(`settings-${name}`);
+      const left = [...SETTINGS_SECTIONS]; //: one a task: all of them in one held the page 66 ms at 4x
+      settingsControlState.parkTimer = setTimeout(function park() {
+        if (!left.length || !$("settings-modal").classList.contains("hidden")) return;
+        SURFACES.park(`settings-${left.shift()}`);
+        settingsControlState.parkTimer = setTimeout(park, 50);
       }, 300000);
       return close();
     };

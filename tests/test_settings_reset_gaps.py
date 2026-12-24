@@ -42,3 +42,13 @@ def test_a_reset_inside_or_after_a_dropdown_keeps_a_token_gap_from_it():
 def test_on_a_phone_the_reset_stays_last_so_the_help_is_left_of_it():
     phone = SHEET[SHEET.index("@media (max-width: 599.98px)") :]
     assert ".settings-reset-section" in phone and "order: 3;" in phone
+
+
+def test_on_a_phone_a_shown_reset_keeps_the_heads_row():
+    """Source text: a layout only a browser measures. At 390 the head has no height while Expand all is alone in it;
+    with "Reset 2 changes" beside it the button lay 40px deep over the first section tabs (2026-12-23)."""
+    collapsed = [line for line in SHEET.splitlines() if ".settings-fold-all:only-child" in line and line.rstrip().endswith("{")]
+    assert collapsed and all(":not(:has(> .settings-reset-section:not([hidden])))" in line for line in collapsed)
+    #: And with glass on: a blurred head is a layer of its own, and the button lay under the tabs (2026-12-24).
+    rule = SHEET[SHEET.index(collapsed[0]) :]
+    assert "backdrop-filter: none;" in rule[: rule.index("position: absolute;")]

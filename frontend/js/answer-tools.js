@@ -2,6 +2,163 @@
 (() => {
   const Kit = window.AnswerKit;
 
+  //: **The live action line: which notes a tool call actually reached for.**
+  //:
+  //: Asked for: "is it also possible to have live action lines show on the chat
+  //: ui, to show and visually show as the ai accesses specific notes, files and
+  //: stuff??"
+  //:
+  //: The transcript already said *that* a tool ran, and hid what it returned in
+  //: a JSON disclosure. What it could not say is *which note*, and an id inside
+  //: a blob of JSON is not something a person can act on, which is the same
+  //: complaint that produced the command palette's note links.
+  //:
+  //: The backend reads these from the tool's own result rather than from the
+  //: arguments it was called with, so this row says what happened rather than
+  //: what the model asked for. Chips open the note, like every other note chip
+  //: in this app; nothing renders when a call touched nothing.
+  // Notes and documents share an id space only by accident, id 12 is a
+  // different object in each table, so the chip has to carry the kind the
+  // backend decided (`_touched_kind`) and route on it. Clicking a document
+  // chip through `flashEntry` would open an unrelated note, or nothing.
+  const TOUCHED_KINDS = {
+    note: { icon: thingIcon("note"), title: "Open this note", open: (id) => openBeside("note", id) },
+    document: { icon: thingIcon("document"), title: "Open this document", open: (id) => openBeside("document", id) },
+    //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12: "the chat
+    //: transcript"). Deliberately a row in *this* table rather than a new panel:
+    //: the four map tools already report what they touched through the same
+    //: `touched` channel every other tool uses, so a map becomes a chip in the
+    //: line that already exists. `preview: false` because a map's preview is a
+    //: picture, not markdown: `toolPreviewBody` fetches `/entries/{id}` and
+    //: renders it, which for a board would render the string "# My map".
+    map: {
+      icon: thingIcon("map"),
+      title: "Open this mind map",
+      open: (id) => openThing("map", id),
+      preview: false,
+    },
+  };
+
+  //: **A tool result as things with actions, one renderer per kind** (PLAN.md
+  //: §4 A1). `TOUCHED_KINDS` above covers the two kinds the backend's `touched`
+  //: list has ever carried; `cards.py` now sends five, because a file, a board
+  //: and a reminder are equally openable and had no representation at all, a
+  //: `search_files` result was a JSON blob behind a disclosure, and every
+  //: reminder the agent set was a sentence.
+  //:
+  //: Deliberately the *same* chip-opens-a-card interaction the touched row
+  //: already had, rather than a second strip beside it: the chip is the handle
+  //: and the panel it opens is the card, with that kind's real actions under
+  //: it. `toolTouchedRow` is now a thin adapter onto this, so an old saved
+  //: transcript (which has only `touched`) renders through exactly one code
+  //: path, not a fork that ages differently.
+  //:
+  //: Nothing here interpolates user text into markup, every label goes through
+  //: `setLabel`/`textContent`, and the note and document bodies go through the
+  //: app's own markdown renderer, the same as everywhere else.
+  const CARD_KINDS = {
+    note: {
+      icon: thingIcon("note"),
+      title: "Open this note",
+      open: (item) => openBeside("note", item.id),
+      actions: (item) => [
+        smallButton("ph:pencil-simple Edit", "Open this note with the editor on", () => {
+          //: The same two steps the note list's own Edit does, in the order that
+          //: works from here: `flashEntry` switches tab and re-renders, and
+          //: the note slice (`appState.get("note")`) is what that render reads to open the editor. Set it
+          //: first and the jump would clear it.
+          flashEntry(item.id);
+          openNoteEditor(item.id);
+        }),
+      ],
+    },
+    document: {
+      icon: thingIcon("document"),
+      title: "Open this document",
+      open: (item) => openBeside("document", item.id),
+    },
+    file: {
+      icon: thingIcon("file"),
+      title: "Find this file in the Library",
+      //: `focusLibraryFile` (library.js) picks Images or Files from the url and
+      //: searches for the name, the three steps this would otherwise be.
+      open: (item) => focusLibraryFile(item.label, item.url || item.label),
+      actions: (item) =>
+        isPictureName(item.url)
+          ? [
+              smallButton("ph:image View", "Open the full-size image", () =>
+                openLightbox([{ filename: item.label, getUrl: () => mediaSrc(item.url) }], 0),
+              ),
+            ]
+          : [],
+      //: No fetch: a file's own reading is already on the card as `snippet`
+      //: (the OCR/caption line `search_files` returned), and re-reading a
+      //: scanned PDF to show one line of it would be the expensive way to say
+      //: the same thing. An image gets the lightbox instead, which is the real
+      //: full-size view rather than a thumbnail.
+      preview: (item, holder) => cardTextPreview(item, holder, "Nothing was read out of this file."),
+    },
+    board: {
+      icon: thingIcon("board"),
+      title: "Open this board",
+      //: `id` is genuinely nullable here and that is not sloppiness: `null` is
+      //: the default board, which is what every whiteboard tool means when it
+      //: is given no `board_id` (see `_whiteboard_board_filter` in
+      //: ai/tools/whiteboard.py). `?? null` keeps that meaning intact.
+      open: (item) => openWhiteboardBoard(item.id ?? null),
+      preview: (item, holder) => cardTextPreview(item, holder, "An empty board."),
+    },
+    //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12). Opens
+    //: the board; its "preview" is one line, because a board's Entry content is
+    //: the single line `# My map` and rendering that as the map would look like
+    //: an empty map. `cards.py` sends these as `board`, this entry covers the
+    //: `touched` fallback, which names the kind `map`.
+    map: {
+      icon: thingIcon("map"),
+      title: "Open this mind map",
+      open: (item) => openWhiteboardBoard(item.id ?? null),
+      preview: (item, holder) => cardTextPreview(item, holder, "A mind map: open it to see the tree."),
+    },
+    reminder: {
+      icon: thingIcon("reminder"),
+      title: "Open this reminder",
+      open: (item) => openThing("reminder", item.id),
+      //: Always made, and hidden while the reminder is settled, so an undo anywhere brings it back.
+      actions: (item) => {
+        const done = smallButton("ph:check-circle Mark done", "Complete this reminder", () =>
+          lazyScript("/js/reminder-follow.js").then(() => followReminder.done(item.id)));
+        done.classList.add("reminder-card-done");
+        done.classList.toggle("hidden", Boolean(item.done || item.gone));
+        return [done];
+      },
+      preview: (item, holder) => {
+        const line = document.createElement("div");
+        line.className = "tool-preview-body";
+        const draw = () => {
+          const due = item.due_at ? new Date(item.due_at) : null;
+          const when = due && !Number.isNaN(due.valueOf()) ? ` ${whenText(due)}` : "";
+          line.textContent = item.gone ? "In the bin." : item.done ? `Done${when}` : when ? `Due${when}` : "No due date.";
+          holder.parentElement?.querySelector(".reminder-card-done")?.classList.toggle("hidden", Boolean(item.done || item.gone));
+        };
+        draw();
+        holder.replaceChildren(line);
+        lazyScript("/js/reminder-follow.js").then(() => followReminder(item.id, holder, (now) => { Object.assign(item, now); draw(); }, item)).catch(() => {});
+      },
+    },
+  };
+
+  //: The preview for a kind whose text the card already carries. `empty` is
+  //: said out loud rather than left blank: a panel that opens on nothing reads
+  //: as a failure to load, which is a different fact from "this file had no
+  //: text in it".
+  function cardTextPreview(item, holder, empty) {
+    holder.replaceChildren();
+    const body = document.createElement("div");
+    body.className = "tool-preview-body";
+    body.textContent = item.snippet || empty;
+    if (!item.snippet) body.classList.add("muted");
+    holder.appendChild(body);
+  }
 
   //: The writes a plan's step will make, said before it runs (row 3, the
   //: server's `plan_writes`): the exact act, the tool it names, or that it reads.
@@ -79,7 +236,7 @@
   //: not as it was, and a turn that touched six notes does not put six note
   //: bodies into the message that stores it.
   async function toolPreviewBody(item, holder) {
-    setLabel(holder, "ph:spin Loading…");
+    setLabel(holder, "ph:spin Loading the preview…");
     try {
       if (item.kind === "document") {
         const doc = await apiJson(`/documents/${item.id}`);
@@ -360,13 +517,39 @@
   //: "open settings", "go to the graph" (decision 38): the place, opened.
   function actNavigate(surface, detail = {}) {
     if (surface === "clock") {
-      //: Opens the window and puts the length in its box; Start stays the person's press.
-      openClockPanel(detail.tab || "timer");
-      const box = document.querySelector('[data-sheet="clock"] input[data-clock-focus="timer"]');
-      if (box && detail.minutes && detail.tab !== "stopwatch") box.value = `${detail.minutes}m`;
+      //: A length said starts the timer, with Undo (L-general-4731): a timer harms nothing.
+      ensureModule("utilities").then(() => {
+        openClockPanel(detail.tab || "timer");
+        if (!detail.minutes || detail.tab === "stopwatch") return;
+        let clock = startUtilityTimer(detail.minutes);
+        offerUndo("Start a timer", `${clock.name} timer started`, () => utilityOps.drop(clock), () => {
+          clock = startUtilityTimer(detail.minutes);
+        });
+      });
     } else if (surface === "settings") openSettingsModal();
+    else if (surface === "goals") switchTab("notes").then(() => showNotesSection("goals"));
+    else if (PLACES[surface]) PLACES[surface](detail);
+    //: A part smaller than a tab ("open backup settings", "go to the bin"): `place_acts` names the feature.
+    else if (surface.startsWith("reveal:")) revealFeature(surface.slice(7));
     else switchTab(surface);
   }
+
+  //: Things made where they live (L-chat-1112, `place_acts`): the press there is the consent.
+  const PLACES = {
+    "todays-note": () => openTodaysPage(),
+    dictate: () => $("mic-chat")?.click(),
+    screensaver: (detail) => screensaverDo("start", detail.scene),
+    "board-create": () => revealFeature("board-create"),
+    "doc-new": (detail) =>
+      detail.title
+        ? createDocumentNamed(detail.title).then((doc) => doc && chatOpenActTarget({ kind: "document", id: doc.id }))
+        : revealFeature("doc-new"),
+    //: The page is fetched only on the toast's press, and only with the web on (quick-note.js `clipPastedLink`).
+    clip: (detail) =>
+      prefsCache?.web_search_enabled
+        ? toastAction("Save this page as a note of its own?", "Clip the page", () => clipPastedLink(detail.url))
+        : toast("Clipping a page needs the web on: Settings, Web search."),
+  };
 
   function refreshAfterToolChanges() {
     loadEntries().catch(() => {});
@@ -395,5 +578,15 @@
     }
   }
   Object.assign(Kit, { actNavigate, deactivateControls });
-  Object.assign(window, { actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, toolChip });
+  //: After an act card is settled, focus goes to the box it was asked in, never the card's Undo: the next Space took the
+  //: change back (blind test 1222). A finger keeps `left`, or the keyboard would open over it. `gone` is what `left` replaces.
+  toolChip.settled = settledFocus;
+  function settledFocus(holder, left, gone) {
+    gone?.replaceWith(left);
+    const box = document.getElementById(holder.closest("#command-palette-overlay") ? "command-palette-input" : holder.closest("#tab-notes") ? "question" : "chat-input");
+    left.tabIndex = -1;
+    (box?.checkVisibility() && !matchMedia("(pointer: coarse)").matches ? box : left).focus({ preventScroll: true });
+  }
+
+  Object.assign(window, { TOUCHED_KINDS, actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, toolChip });
 })();

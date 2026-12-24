@@ -84,9 +84,9 @@ def _composer_flowcharts() -> list[str]:
 
 
 def _slash_sample() -> str:
-    editor = frontend_text("editor.js")
-    row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
-    assert row, "the Flowchart row has moved"
+    #: The "/" menu's Flowchart row pasted a sample of its own; its Diagram row opens the builder on this one (L-general-3322).
+    row = re.search(r'diagramModel\.starter = "(.*?)";', MERMAID_JS.read_text(encoding="utf-8"))
+    assert row, "the builder's starter has moved"
     return row.group(1).replace("\\n", "\n")
 
 

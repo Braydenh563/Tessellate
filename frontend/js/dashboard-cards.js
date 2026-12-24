@@ -1,6 +1,41 @@
 // dashboard-cards.js: dashboard stats and note widgets, out of dashboard.js (L-world-class-914 size cap).
 // Classic script, loaded right after dashboard.js, so top-level order is unchanged.
 
+//: Kept on `refreshAiGreeting` (this and `firstNote`), not as new shared global names.
+//: The line under the greeting that names the notebook's one true fact (L-chat-954), from the greeting's
+//: cache; hidden while there is nothing true to say.
+refreshAiGreeting.paintFact = function () {
+  //: Made on first use, not shipped in index.html (the boot page's element cap).
+  const sub = $("dash-submessage");
+  let el = $("dash-fact");
+  if (!el && sub) {
+    el = document.createElement("p");
+    el.id = "dash-fact";
+    el.className = "dash-fact";
+    sub.before(el);
+  }
+  if (!el) return;
+  const cached = prefs.json("greetingCache", null);
+  //: A time in the fact ("2:11am", the server's words) is written the one way
+  //: every time in the app is (`clockOptions`), as the Reminders widget does.
+  const time = cached?.at && new Date(cached.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  el.textContent = (time ? cached.fact?.replace(cached.said, time) : cached?.fact) || "";
+  el.hidden = !el.textContent;
+  //: The counts under it then leave out "one due today" (01-forms-settings.css).
+  el.dataset.about = /\b(?:over)?due\b/i.test(el.textContent) ? "due" : "";
+  refreshAiGreeting.paintNext?.(); //: The tile beside the clock may already say it (dash-hero.js).
+};
+
+//: The empty notebook's line is the action: it opens a new note with the capture field focused (L-chat-957).
+refreshAiGreeting.firstNote = function (bit) {
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "ghost small";
+  go.textContent = bit.textContent;
+  go.addEventListener("click", () => startNewNote());
+  bit.replaceChildren(go);
+};
+
 async function renderStatsWidget(body) {
   const stats = await fetchDashStats();
   const total = document.createElement("p");
@@ -49,7 +84,7 @@ function firstNoteImage(content) {
   const m = FIRST_MD_IMAGE.exec(content || "");
   if (!m) return null;
   const [, alt, url] = m;
-  return isRenderableUrl(url) ? { alt, url } : null;
+  return isRenderableUrl(url) ? { alt: alt.split("|")[0], url } : null;
 }
 
 //: **An attached picture is a picture too.** Reported: "the widgets and other
@@ -63,7 +98,7 @@ function firstNoteImage(content) {
 //: attached rather than pasted rendered as a row of text with no picture at
 //: all, in every widget, forever.
 function noteRowImage(entry) {
-  const embedded = firstNoteImage((entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"));
+  const embedded = firstNoteImage(wikiLinks.words(entry.content || ""));
   //: A picture at another address is never requested (audit 1029 N7), here as in the card.
   if (embedded && !isRemoteImage(embedded.url)) return embedded;
   const attached = (entry.attachments || []).find((file) => file.is_image);
@@ -82,13 +117,14 @@ function noteRowFile(entry) {
   return attached ? { name: attached.filename || "", url: `/files/${attached.id}` } : null;
 }
 
-function miniEntryList(body, entries, emptyText, emptyAction = null) {
+function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
     if (emptyText) dashEmpty(body, emptyText, emptyAction);
     return;
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list";
+  ul.setAttribute("role", "group"); // rows are buttons (dashActionRow says why)
   for (const entry of entries) {
     const li = document.createElement("li");
     li.dataset.obj = `note:${entry.id}`;
@@ -96,7 +132,10 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
-    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+    //: A table's cells (`previewBlocks`) and a list's items stay apart on the one line: "a · b".
+    //: A picture's own markup is not words: the thumbnail shows it, and its alt read "Fern|360|left" (2026-12-22).
+    const raw = entry.is_private ? "Private note" : previewBlocks(wikiLinks.words(stripFrontmatter(entry.content || "")))
+      .replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "").replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {
       li.classList.add("dash-has-thumb");
@@ -110,6 +149,12 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     const file = !image && !entry.is_private && noteRowFile(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
+    if (whenOf) {
+      const when = document.createElement("span");
+      when.className = "dash-list-when";
+      when.textContent = whenOf(entry);
+      textEl.appendChild(when);
+    }
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a
     // note beginning "# Groceries" rendered the hash as literal text, which is
     // the reported "markdown still isn't rendering" on these widgets: the bold
@@ -123,7 +168,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     //: A task's box goes with its bullet (L-world-class-178: "- [ ] email Sam" read "[ ] email Sam").
     const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
-    const heading = (split === -1 ? flat : flat.slice(0, split)).trim();
+    const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
+      || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
     const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
 
     if (heading) {
@@ -150,12 +196,11 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     li.appendChild(textEl);
     li.title = "Open this note";
     li.addEventListener("click", () => flashEntry(entry.id));
-    //: A row that opens on a click opens on Enter and Space too, as the
-    //: boards widget's rows below do (INBOX 446 (5), axe's
-    //: "scrollable region must have keyboard access" on Recently added):
-    //: nothing in the list could take focus, so a keyboard could neither
-    //: open a note from the widget nor scroll it.
+    //: Opens on Enter and Space too, as the boards widget's rows do (INBOX
+    //: 446 (5), axe's "scrollable region must have keyboard access"): with no
+    //: focus in the list a keyboard could neither open a note nor scroll it.
     li.tabIndex = 0;
+    li.setAttribute("role", "button");
     li.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target === li) {
         e.preventDefault();
@@ -185,6 +230,20 @@ async function renderMostOpenedWidget(body) {
   const entries = await apiJson("/most-opened", { cacheMs: 30000 });
   miniEntryList(body, entries, "Open a few notes and the ones you return to show here.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
 }
+
+//: L-chat-2054: the spaced-repetition queue's due count (`GET /review/summary`), with the sheet one press away.
+DASH_WIDGETS.cards.render = async (body) => {
+  const { due = 0, total = 0 } = await apiJson("/review/summary", { cacheMs: 5000 });
+  if (!total) {
+    dashEmpty(body, "No review cards yet. Use Add to review in a note's menu.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
+    return;
+  }
+  const line = document.createElement("p");
+  line.className = "dash-review-count";
+  line.textContent = due ? `${nounCount(due, "card")} due` : "No cards due";
+  const open = smallButton("ph:cards Review", "Open the review sheet", () => ensureModule("utilities").then(() => ensureModule.review()));
+  body.append(line, open);
+};
 
 async function renderReviewWidget(body) {
   const queue = await apiJson("/review-queue?limit=5", { cacheMs: 30000 });
@@ -288,48 +347,38 @@ async function renderQuestionsWidget(body) {
   body.appendChild(box);
 }
 
-// Weekly digest caching (Wave J, second pass). The AI digest is expensive,
-// so once it's generated it STAYS until you regenerate, and it resets
-// itself each day. Generation is a module-level promise, so switching
-// away from the dashboard never cancels it, whenever it finishes, the
-// result is cached and shown next time the widget is on screen.
+// The weekly digest stays (the owner, 2026-12-24: "instantly cleared when I switch tabs"). A week written with no model
+// was never kept, so leaving the tab threw it away; and a kept one went at midnight UTC, mid-morning here. Every
+// finished digest is now kept for the seven days it is about, per space, with when it was written and its source.
+// Generation is a module-level promise, so leaving the Dashboard never cancels it.
 const DIGEST_KEY = "digestCache";
+const DIGEST_KEPT_DAYS = 7;
 let digestPromise = null; // the in-flight generation, shared across renders
 
-function todayStamp() {
-  return new Date().toISOString().slice(0, 10);
-}
-
+//: The kept digest of the space in view, `{text, source, at}`, or null.
 function loadDigestCache() {
-  try {
-    const cached = prefs.json(DIGEST_KEY, null);
-    if (cached && cached.date === todayStamp()) return cached.text; // fresh today
-  } catch {
-    /* corrupt cache: ignore and regenerate */
-  }
-  return null;
+  const kept = prefs.json(DIGEST_KEY, {})[activeSpaceId()];
+  return kept?.text && Date.now() - kept.at < DIGEST_KEPT_DAYS * 86400000 ? kept : null;
 }
 
-// Kicks off (or reuses) one generation. Caches the result for today,
-// unless the server says it isn't cacheable (e.g. Ollama was offline).
-// Streams the digest, calling onDelta with each chunk so the widget can show
-// words as they arrive rather than a spinner. Resolves with the full text.
+function keepDigest(space, digest) {
+  const live = Object.entries(prefs.json(DIGEST_KEY, {})).filter(([, one]) => Date.now() - one?.at < DIGEST_KEPT_DAYS * 86400000);
+  prefs.set(DIGEST_KEY, JSON.stringify({ ...Object.fromEntries(live), [space]: digest }));
+}
+
+// Kicks off (or reuses) one generation, streaming each chunk to `onDelta`, and resolves with the digest.
+// One the model broke off (`cacheable` false with no source) is shown and not kept.
 function generateDigest(onDelta) {
-  if (!digestPromise) {
-    digestPromise = streamDigest(onDelta)
-      .then((result) => {
-        if (result.cacheable !== false) {
-          prefs.set(
-            DIGEST_KEY,
-            JSON.stringify({ text: result.text, date: todayStamp() })
-          );
-        }
-        return result.text;
-      })
-      .finally(() => {
-        digestPromise = null;
-      });
-  }
+  const space = activeSpaceId();
+  digestPromise ??= streamDigest(onDelta)
+    .then(({ text, cacheable }) => {
+      const digest = { text, source: streamDigest.source, at: Date.now() };
+      if (cacheable || digest.source) keepDigest(space, digest);
+      return digest;
+    })
+    .finally(() => {
+      digestPromise = null;
+    });
   return digestPromise;
 }
 
@@ -375,7 +424,6 @@ async function renderDigestWidget(outer) {
   //: there, under the card's fold, and its first line was the source caption at body size, so the
   //: one line in view read as the whole answer. Now "This week" labels it, the caption is a muted
   //: footnote, and a click scrolls the card to the week.
-  const weekParts = (text) => ({ words: String(text || "").trimStart(), source: streamDigest.source || "" });
   const weekHead = () => {
     const head = document.createElement("p");
     head.className = "eyebrow";
@@ -384,29 +432,27 @@ async function renderDigestWidget(outer) {
   };
   const toWeek = (head) => {
     for (let el = body.parentElement; el && el !== document.body; el = el.parentElement) {
-      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+      if (el.scrollHeight > el.clientHeight + 1 && nearestScrollParent.scrolls(el)) {
         el.scrollTop += head.getBoundingClientRect().top - el.getBoundingClientRect().top;
         return;
       }
     }
   };
-  const showDigest = (text, scroll = false) => {
-    const { words, source } = weekParts(text);
+  const showDigest = ({ text, source, at }, scroll = false) => {
     const head = weekHead();
     const out = document.createElement("div");
-    renderMarkdown(out, words);
+    renderMarkdown(out, text.trimStart());
+    //: When it was written and how long it stays, so a kept week never reads as this minute's.
     const note = document.createElement("small");
     note.className = "muted";
-    note.textContent = source;
+    const until = new Date(at + DIGEST_KEPT_DAYS * 86400000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    note.textContent = [source, `Written ${relativeTime(new Date(at).toISOString())}, kept until ${until}`].filter(Boolean).join(" · ");
     const controls = document.createElement("div");
     controls.className = "row";
     controls.appendChild(
-      smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", () => {
-        prefs.remove(DIGEST_KEY);
-        runGeneration();
-      })
+      smallButton("ph:arrows-clockwise Regenerate", "Rebuild this week's digest now", runGeneration)
     );
-    body.replaceChildren(...[head, out, source ? note : null, controls].filter(Boolean));
+    body.replaceChildren(head, out, note, controls);
     if (scroll) toWeek(head);
   };
 
@@ -422,29 +468,30 @@ async function renderDigestWidget(outer) {
     let started = false;
     generateDigest((soFar) => {
       if (!body.isConnected) return;
-      renderMarkdown(live, weekParts(soFar).words);
+      renderMarkdown(live, soFar.trimStart());
       if (!started) {
         started = true;
         body.replaceChildren(liveHead, live);
         toWeek(liveHead);
       }
     })
-      .then((text) => {
-        // The widget may have been left/re-rendered while we waited, 
-        // only paint if this exact body is still on screen.
-        if (body.isConnected) showDigest(text, true);
+      .then((digest) => {
+        // The widget may have been left or redrawn while we waited: only paint if this body is still on screen.
+        if (body.isConnected) showDigest(digest, true);
       })
       .catch((error) => {
         if (!body.isConnected) return;
-        const retry = smallButton("ph:sparkle Generate this week's digest", "", runGeneration);
-        body.replaceChildren(retry);
+        //: A failed Regenerate leaves the week that was there.
+        const before = loadDigestCache();
+        if (before) showDigest(before);
+        else body.replaceChildren(smallButton("ph:sparkle Generate this week's digest", "", runGeneration));
         toast(error.message, true);
       });
   };
 
   const cached = loadDigestCache();
   if (cached !== null) {
-    showDigest(cached); // today's digest, kept until you regenerate
+    showDigest(cached);
   } else if (digestPromise) {
     runGeneration(); // one is already running (from before a tab switch)
   } else {
@@ -480,41 +527,66 @@ async function renderRemindersWidget(body) {
   // that happens to be all done would show "no open reminders" to someone who
   // has plenty.
   const reminders = (await openReminders()).filter((r) => !r.done).slice(0, 4);
-  if (!reminders.length) {
+  //: Birthdays in the next fortnight stand with them (L-general-4686).
+  const born = (await lazyScript("/js/birthdays.js")) ? await birthdays.soon() : [];
+  if (!reminders.length && !born.length) {
     dashEmpty(body, "No open reminders.", { label: "ph:plus Add a reminder", run: "reminder", tab: "reminders" });
     return;
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list";
+  for (const b of born) dashActionRow(ul, { title: birthdays.who(b), meta: birthdays.when(b.day), hint: "Open this contact", onOpen: () => openContact(b.contact_id) });
   for (const reminder of reminders) {
-    const li = document.createElement("li");
-    const due = new Date(reminder.due_at);
-    //: The day and the time a person would say, never a machine timestamp
-    //: with seconds ("9/24/2026, 1:22:17 PM", measured); the relative phrase
-    //: ("in 23 hours") is the tooltip.
-    const when = due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() });
-    //: The thing to do, then when, on a line of its own in the muted rank:
-    //: "Submit IT assignment: Thu, Sep 24, 1:22 PM" as one run-on line made
-    //: the time read as part of the sentence.
-    const what = document.createElement("span");
-    what.className = "dash-reminder-text";
-    //: Its words as inline Markdown, as the note rows above draw theirs (L-world-class-178:
-    //: a reminder made from a note showed "**Sam**" and "[the venue](https://...)" raw).
-    renderInlineMarkdown(what, reminder.text, [], true);
-    const at = document.createElement("span");
-    at.className = "dash-reminder-when muted";
-    at.textContent = when;
-    li.append(what, at);
-    li.title = relativeWhen(reminder.due_at);
-    if (due < new Date()) li.classList.add("overdue");
-    li.addEventListener("click", () => switchTab("reminders"));
-    ul.appendChild(li);
+    //: The widgets' own row: the thing to do, then when, as a person would say it.
+    dashActionRow(ul, { title: reminder.text, meta: dashDueWords(reminder.due_at, undefined, reminder.end_at), hint: "Open this reminder", onOpen: () => flashReminder(reminder.id) });
+    //: Its words as inline Markdown (L-world-class-178: a reminder made from a note showed "**Sam**" raw).
+    renderInlineMarkdown(ul.lastElementChild.querySelector(".dash-list-title"), reminder.text, [], true);
+    ul.lastElementChild.classList.toggle("overdue", parseServerTime(reminder.due_at) < new Date());
+    renderRemindersWidget.check(ul.lastElementChild, reminder);
   }
   body.appendChild(ul);
 }
 
-//: Open goals (kind "goal", not lists), newest first, each a button to the
-//: Goals section with "X of Y done" and the bar the Goals tab draws.
+//: The reminders list's own done check on the widget's row (L-general-4674). The row's button moves to the words,
+//: since a button cannot hold a checkbox.
+//: `tick(box)` for a row that is a task of a note (dash-today.js).
+renderRemindersWidget.check = (li, reminder, tick = null) => {
+  const words = li.querySelector(".dash-list-text");
+  words.tabIndex = 0;
+  words.setAttribute("role", "button");
+  li.removeAttribute("tabindex");
+  li.setAttribute("role", "group");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.className = "dash-check";
+  box.title = "Mark done";
+  box.setAttribute("aria-label", `Mark done: ${reminder.text}`);
+  for (const type of ["click", "keydown"]) box.addEventListener(type, (event) => event.stopPropagation());
+  box.addEventListener("change", async () => {
+    if (tick) await tick(box).catch((error) => toast(error.message, true));
+    else await loadReminders.tick(reminder, box);
+    renderDashboard();
+  });
+  li.prepend(box);
+};
+
+//: The two lists of what is due drawn again after an Undo, a Redo or a change made in another place.
+renderRemindersWidget.redraw = async () => {
+  const grid = renderDashboard.away() ? null : await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.due);
+};
+{
+  //: Drawing them reads the list too, so only a list that says something else draws them.
+  const said = (rows) => JSON.stringify((rows || []).map((r) => [r.id, r.due_at, r.text, r.done]));
+  let last = null;
+  appState.subscribe("reminders", (rows) => {
+    const now = said(rows);
+    if (last !== null && now !== last) renderRemindersWidget.redraw();
+    last = now;
+  });
+}
+
+//: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
   const goals = (data?.goals || []).slice(0, 4);
@@ -526,43 +598,21 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   ul.className = "dash-list dash-goals";
   for (const goal of goals) {
     const { total, done, percent } = goal.progress;
-    const li = document.createElement("li");
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "ghost dash-goal";
-    const what = document.createElement("span");
-    what.className = "dash-reminder-text";
-    what.textContent = goal.title;
-    const facts = document.createElement("span");
-    facts.className = "dash-reminder-when muted";
-    facts.textContent = total ? `${done} of ${total} done` : "No steps yet";
-    const bar = document.createElement("progress");
-    bar.className = "dash-goal-bar";
-    bar.max = 100;
-    bar.value = percent;
-    bar.setAttribute("aria-hidden", "true");
-    open.append(what, facts, bar);
-    open.addEventListener("click", () => switchTab("notes").then(() => showNotesSection("goals")));
-    li.append(open);
-    ul.append(li);
+    const onOpen = () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id));
+    dashActionRow(ul, { title: goal.title, meta: total ? `${done} of ${total} done` : "No steps yet", hint: "Open this goal", onOpen });
+    const bar = Object.assign(document.createElement("progress"), { className: "dash-goal-bar", max: 100, value: percent, ariaHidden: "true" });
+    ul.lastElementChild.querySelector(".dash-list-text").append(bar);
   }
   body.append(ul);
 };
 
 // --- activity heatmap (a year of capture activity, GitHub-style) ------------
 
-async function renderHeatmapWidget(body) {
-  const data = await apiJson("/insights/heatmap").catch(() => null);
-  if (!data) {
-    body.textContent = "Couldn't load your activity.";
-    body.classList.add("muted");
-    return;
-  }
-  if (!data.total) {
-    dashEmpty(body, "Save some notes and your activity shows up here.", { label: "ph:plus New note", run: "capture" });
-    return;
-  }
-
+//: The days grid and its key, for the dashboard's year and the Statistics page's stretch: each
+//: cell holds its day's place in `counts` as `data-i`.
+renderHeatmapWidget.grid = function heatGrid(counts, first, label) {
+  const start = new Date(`${first}T00:00:00`);
+  const busiest = Math.max(...counts);
   const grid = document.createElement("div");
   grid.className = "heatmap";
   //: `overflow-x: auto` makes this a scroll container, and Chromium gives
@@ -578,57 +628,37 @@ async function renderHeatmapWidget(body) {
   //: in one sentence. This is a graphic drawn out of divs, so it announces
   //: as one, and the tab stop Chromium gives it still scrolls with arrows.
   grid.setAttribute("role", "img");
-  grid.setAttribute("aria-label", `Activity over the last year, ${nounCount(data.total, "note")}`);
+  grid.setAttribute("aria-label", label);
   //: axe `scrollable-region-focusable` (serious): the grid scrolls sideways
   //: and nothing in it takes focus. An explicit stop, with a ring below
   //: (`.heatmap:focus-visible`), so the arrow keys reach the older weeks.
   grid.tabIndex = 0;
-  body.appendChild(grid);
-
-  //: **Full size, full year, scrolled rather than shrunk.** The first
-  //: version of this widget shrank its cells to fit whatever width the
-  //: widget had (reported "the heatmap on the dashboard is a little
-  //: small" at 2.7px cells), and the fix after that kept the cells at
-  //: their real size by showing fewer weeks instead, so nothing ever
-  //: scrolled. Reported again, 2026-09-09: "the whole thing fits into the
-  //: small not wide dashboard, it looked better bigger and scrolled to the
-  //: right" -- a year read a glance at a time is still the point, but the
-  //: owner's own preference is the wider, scrollable shape over the
-  //: cropped one, so this reverses the second fix and keeps the first: the
-  //: whole year at `--heat-cell-max` (03-dashboard-widgets.css sets the
-  //: grid's own columns to that width now, rather than a `1fr` this
-  //: function used to divide up), the grid scrolls horizontally
-  //: (`.heatmap`'s `overflow-x: auto`), and it opens scrolled to today
-  //: (below) rather than to the oldest day, so the crop this replaces is
-  //: not missed on first paint.
-  function paint() {
-    const counts = data.counts;
-    const start = new Date(`${data.start}T00:00:00`);
-    // Pad so each column is a whole week starting on Sunday, and the last one is whole too.
-    const lead = start.getDay();
-    const cells = [];
-    for (let i = 0; i < Math.ceil((lead + counts.length) / 7) * 7; i++) {
-      const cell = document.createElement("span");
-      const index = i - lead;
-      if (index < 0 || index >= counts.length) cell.className = "heat-cell heat-blank";
-      else {
-        const count = counts[index];
-        // Five buckets, scaled against the busiest day so quiet notebooks still show contrast.
-        cell.className = `heat-cell heat-${count === 0 ? 0 : Math.min(4, Math.ceil((count / data.busiest) * 4))}`;
-        const day = new Date(start);
-        day.setDate(day.getDate() + index);
-        cell.title = `${day.toLocaleDateString()}, ${nounCount(count, "note")}`;
-      }
-      cells.push(cell);
+  //: **Full size, scrolled rather than shrunk** (2026-09-09: "it looked better bigger and scrolled to the
+  //: right"): cells at `--heat-cell-max` in 03-dashboard-widgets.css, the whole stretch, opened at its end.
+  // Pad so each column is a whole week starting on Sunday, and the last one is whole too.
+  const lead = start.getDay();
+  const cells = [];
+  for (let i = 0; i < Math.ceil((lead + counts.length) / 7) * 7; i++) {
+    const cell = document.createElement("span");
+    const index = i - lead;
+    if (index < 0 || index >= counts.length) cell.className = "heat-cell heat-blank";
+    else {
+      const count = counts[index];
+      // Five buckets, scaled against the busiest day so quiet notebooks still show contrast.
+      cell.className = `heat-cell heat-${count === 0 ? 0 : Math.min(4, Math.ceil((count / busiest) * 4))}`;
+      const day = new Date(start);
+      day.setDate(day.getDate() + index);
+      cell.dataset.i = index;
+      cell.title = `${day.toLocaleDateString()}, ${nounCount(count, "note")}`;
     }
-    //: **Opens at today by CSS alone** (INBOX 1578, then 1741). The grid is `direction: rtl`, so a
-    //: scroll box starts at its right edge, and its columns run right to left: the weeks are
-    //: appended newest first, which draws them oldest to newest, left to right. The end was read
-    //: from the last cell's rect (a layout read of 13k nodes, 70ms at 4x) and re-taken on every
-    //: refit; nothing reads it now, and a reader who scrolls away is simply left there.
-    for (let w = cells.length - 7; w >= 0; w -= 7) grid.append(...cells.slice(w, w + 7));
+    cells.push(cell);
   }
-  paint();
+  //: **Opens at today by CSS alone** (INBOX 1578, then 1741). The grid is `direction: rtl`, so a
+  //: scroll box starts at its right edge, and its columns run right to left: the weeks are
+  //: appended newest first, which draws them oldest to newest, left to right. The end was read
+  //: from the last cell's rect (a layout read of 13k nodes, 70ms at 4x) and re-taken on every
+  //: refit; nothing reads it now, and a reader who scrolls away is simply left there.
+  for (let w = cells.length - 7; w >= 0; w -= 7) grid.append(...cells.slice(w, w + 7));
 
   const legend = document.createElement("div");
   legend.className = "heat-legend muted";
@@ -643,7 +673,23 @@ async function renderHeatmapWidget(body) {
   const more = document.createElement("span");
   more.textContent = "More";
   legend.appendChild(more);
-  body.appendChild(legend);
+  return [grid, legend];
+};
+
+async function renderHeatmapWidget(body) {
+  const data = await apiJson("/insights/heatmap").catch(() => null);
+  if (!data) {
+    body.textContent = "Couldn't load your activity.";
+    body.classList.add("muted");
+    return;
+  }
+  if (!data.total) {
+    dashEmpty(body, "Save some notes and your activity shows up here.", { label: "ph:plus New note", run: "capture" });
+    return;
+  }
+
+  const [grid, legend] = renderHeatmapWidget.grid(data.counts, data.start, `Activity over the last year, ${nounCount(data.total, "note")}`);
+  body.append(grid, legend);
 
   const summary = document.createElement("p");
   summary.className = "muted";
@@ -704,7 +750,7 @@ async function renderCategoriesWidget(body, asPie = false) {
     row.title = `Show the ${name} notes`;
     const label = document.createElement("span");
     label.className = "cat-name";
-    label.textContent = name;
+    label.append(categoryMark(name), name);
     const track = document.createElement("span");
     track.className = "cat-track";
     const fill = document.createElement("span");

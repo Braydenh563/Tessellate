@@ -12,19 +12,25 @@ import re
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import recognise, resolve
+from tessellate.ai.recognise_days import same_day_months_on
 from tessellate.ai.recognise_windows import (
-    NUMBER_WORD_PATTERN,
-    number_word_value,
     _DAY_MONTH,
-    _ISO_DATE,
     _LATELY,
     _MONTH_DAY,
     _MONTHS,
     _NUMBERS,
-    _WEEKDAYS,
+    NUMBER_WORD_PATTERN,
     _amount,
+    number_word_value,
+)
+from tessellate.core.calendar_words import (
+    ISO_DATE,
+    WEEKDAY_ALT_LOWER,
+    WEEKDAY_NUMBERS,
+    WEEKDAYS_LOWER,
 )
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.text_memo import lru
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
 #
@@ -89,9 +95,9 @@ def days_since(phrase: str, now: datetime) -> int | None:
     if found:
         amount = _count(found.group(1))
         return None if amount is None else _span_days(amount, found.group(2), today)
-    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(_WEEKDAYS) + r")", text)
+    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(WEEKDAY_NUMBERS) + r")", text)
     if found:
-        back = (today.weekday() - _WEEKDAYS[found.group(1)]) % 7
+        back = (today.weekday() - WEEKDAY_NUMBERS[found.group(1)]) % 7
         return back or 7
     return _days_since_date(text, today)
 
@@ -114,7 +120,7 @@ def _fixed_windows(today: date) -> dict[str, int]:
 
 def _days_since_date(text: str, today: date) -> int | None:
     """Days back for an ISO date or a day and month ("1 September", "september 1")."""
-    found = _ISO_DATE.fullmatch(text)
+    found = ISO_DATE.fullmatch(text)
     if found:
         try:
             day = date(*(int(g) for g in found.groups()))
@@ -298,7 +304,7 @@ def says_past(text: str) -> bool:
 #: Day and month names that are always names. "march" and "may" are left out:
 #: they are as often a verb as a date.
 _CAPITAL_NAMES = lazy_compile(
-    r"(?<![\w'])(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|"
+    r"(?<![\w'])(?:" + WEEKDAY_ALT_LOWER + r"|january|february|april|june|july|august|"
     r"september|october|november|december)(?![\w'])"
 )
 
@@ -441,6 +447,7 @@ def logged_day(sentence: str, title: str = "") -> bool:
     return bool(_LOG_TITLE.search(title or "") or _MEASURE.search(text))
 
 
+@lru(2048)
 def dated_sentence(text: str) -> bool:
     """Whether a sentence may name a day or a deadline at all."""
     return bool(_DATED_WIDE.search(text or ""))
@@ -525,8 +532,8 @@ def day_offset(text: str, today: date) -> dict | None:
 
 # --- round 9 readers (c11): the event window at the end of a question, and a distance --------------------------------
 
-_WINDOW_DAYS = frozenset({"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"})
-_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+_WINDOW_DAYS = frozenset(WEEKDAYS_LOWER)
+_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:" + WEEKDAY_ALT_LOWER + r")"
 _EVENT_WINDOW_WORDS = rf"this week|next week|this weekend|next weekend|this month|next month|today|tomorrow|tonight|{_WEEKDAY_WINDOW}"
 #: Both read text whose whitespace is already one space each (the callers join `split()`), so every gap is a single
 #: literal space: no quantified whitespace for a long run to backtrack through (CodeQL polynomial regex).
@@ -575,23 +582,35 @@ def months_named(text: str) -> list[int]:
 
 _APART = lazy_compile(
     r"\b(?:(?P<n>\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few)|the)\s+"
-    r"(?P<u>days?|weeks?|fortnights?)\s+(?P<d>before|earlier|prior to|after|later)\b",
+    r"(?P<u>days?|weeks?|fortnights?|months?|years?)\s+(?P<d>before(?:hand)?|ahead|earlier|prior(?: to)?|after(?:wards?)?|later)\b",
     re.IGNORECASE,
 )
+
+
+def span_apart(text: str) -> tuple[int, str, str] | None:
+    """(how many, "d", "w", "f", "m" or "y", the words) of "a month before": negative for before."""
+    found = _APART.search(text or "")
+    amount = found and (1 if found["n"] is None else _amount(found["n"]))
+    if not amount:
+        return None
+    return amount * (1 if found["d"].lower().startswith(("after", "later")) else -1), found["u"][0].lower(), found.group(0)
 
 
 def days_apart(text: str) -> int | None:
     """How many days "the day before", "a week before that", "two days later" sit
     from the day they are counted from: negative for before, positive for after;
-    None when the text says no such span. "The week before" is seven days."""
-    found = _APART.search(text or "")
-    if not found:
-        return None
-    amount = 1 if found["n"] is None else _amount(found["n"])
-    if not amount:
-        return None
-    unit = {"d": 1, "w": 7, "f": 14}[found["u"][0].lower()]
-    return amount * unit * (-1 if found["d"].lower() in ("before", "earlier", "prior to") else 1)
+    None when the text says no such span, or one of months. "The week before" is seven days."""
+    amount, unit, _said = span_apart(text) or (0, "", "")
+    return amount * {"d": 1, "w": 7, "f": 14}[unit] if unit in ("d", "w", "f") else None
+
+
+def day_apart(text: str, at: datetime) -> datetime | None:
+    """`at` moved by the span `text` says: "a month before" 14 March is 14 February (audit 1222 c1)."""
+    amount, unit, _said = span_apart(text) or (0, "", "")
+    if unit in ("m", "y"):
+        return datetime.combine(same_day_months_on(at.date(), amount * (12 if unit == "y" else 1)), at.time())
+    days = days_apart(text)
+    return None if days is None else at + timedelta(days=days)
 
 
 #: Time words true of the day a note was written, read against the note's date by
@@ -602,10 +621,10 @@ STALE_TIME_WORD = lazy_compile(
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
 DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)
-_ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
+_ONE_WEEK_SAID = lazy_compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
 
-_CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
-_AMOUNT_WORD = re.compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
+_CITES_DATE = lazy_compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
+_AMOUNT_WORD = lazy_compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
 
 
 def names_one_week(text: str) -> bool:
@@ -637,7 +656,7 @@ def opens_on_day(body: str) -> bool:
 #: "show my stats", "notebook stats". A noun after it ("the stats exam",
 #: "statistics lecture") or a when/where/who lead is a question about a note
 #: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
-_STATS_SUBJECT = re.compile(
+_STATS_SUBJECT = lazy_compile(
     r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
     #: "can I see more statistics", "show me more stats" (the owner, 2026-12-13): more of the figures, the overview.
     r"(?:(?:can|could|may) i (?:see|get|have)\s+|i(?:'d| would) like(?: to see)?\s+|i want(?: to see)?\s+)?"
@@ -651,3 +670,23 @@ _STATS_SUBJECT = re.compile(
 
 def stats_is_subject(text: str) -> bool:
     return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))
+
+
+# --- a part of the day asked about ("am I free tomorrow evening") ---
+_DAY_PART = lazy_compile(r"\b(morning|afternoon|evening|night|tonight)\b", re.I)
+
+
+def day_part(text: str) -> str:
+    """The part of the day a question names ("morning", "evening", "night"), "" for none."""
+    found = _DAY_PART.search(text)
+    return found.group(1).lower() if found else ""
+
+
+#: "tomorrow morning", "on Friday evening", "tonight", "this afternoon": the part after its day, never "morning run".
+_PART_AFTER_DAY = lazy_compile(r"\b(?:tonight|(?:today|tomorrow|this|(?:mon|tues|wednes|thurs|fri|satur|sun)day) (morning|afternoon|evening|night))\b", re.I)
+
+
+def part_of_a_day(text: str) -> str:
+    """The part of a named day a question asks about ("tomorrow morning"), "" for none."""
+    found = _PART_AFTER_DAY.search(text or "")
+    return "" if not found else (found.group(1) or "night").lower()

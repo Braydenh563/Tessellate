@@ -207,6 +207,7 @@
     const preview = $("doc-preview");
     if (!preview) return;
     preview.addEventListener("scroll", () => {
+      if (docView === "rendered") scheduleDocOutlineSpy();
       if (docScrollDriver && docScrollDriver !== preview) return;
       syncDocScroll(preview);
     });
@@ -265,12 +266,21 @@
   //: nothing re-checks.
   function docSetStatusText(el, text) {
     if (!el) return;
+    if (text !== "Saved") delete el.dataset.at;
     const node = el.firstChild;
     if (node && node.nodeType === Node.TEXT_NODE && !node.nextSibling) {
       if (node.data !== text) node.data = text;
     } else if (el.textContent !== text) {
       el.textContent = text;
     }
+  }
+
+  //: L-documents-241, 247: the mark says when the last save landed ("Saved 14:32"); the time is
+  //: drawn from `data-at` (library-lazy.css), so the text stays "Saved" for the status role and
+  //: the tests that read it, and goes with the next edit's "Unsaved…".
+  function docStampSaved() {
+    const el = $("doc-saved");
+    if (el) el.dataset.at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
   }
 
   //: The caret half of the status bar: cheap, and so run on every keystroke and
@@ -298,7 +308,7 @@
           } selected (${stats.selected.toLocaleString()} char${stats.selected === 1 ? "" : "s"})`
         : ` · ${stats.selected.toLocaleString()} char${stats.selected === 1 ? "" : "s"} selected`;
     const through = stats.through >= 0 ? ` · ${stats.through}%` : "";
-    docSetStatusText(caret, `Ln ${stats.line}, Col ${stats.column}${through}${selection}`);
+    docSetStatusText(caret, `Ln ${stats.line}, Col ${stats.column}${through}${selection}${docEolName() ? ` · ${docEolName()}` : ""}`);
     //: The breadcrumb follows the caret, so it is drawn from the same stats
     //: rather than from a listener of its own: two things that answer "where am
     //: I" and update on different events are two things that disagree.
@@ -414,14 +424,20 @@
   }
 
   const DOC_COUNTS_TITLE_PROSE = "Characters, words, lines and roughly how long this takes to read. Press for the full statistics";
-  const DOC_COUNTS_TITLE_CODE = "Lines, characters and the language. Press for the full statistics";
+  const DOC_COUNTS_TITLE_CODE = "Lines and characters. Press for the full statistics";
 
   //: A code file's counts, drawn. Decided the way `docProseChord` decides: by the
   //: file type's own `previewable`, through `docIsCodeFile`, so a `.txt` or a
   //: `.csv` keeps the prose line it is read as.
   function renderDocCodeCounts(counts) {
     const text = docText();
-    counts.textContent = docCodeCountsText(text, docFileType().label);
+    //: The file type has its own button beside the counts (`#doc-type-button`), so the counts do not name it a second time (L-documents-1555).
+    //: Lines first; the rest is a fact a narrow bar drops whole, as prose's is ("Python run" was cut on a phone).
+    const [first, ...rest] = docCodeCountsText(text, window.docTypeState?.opener?.isConnected ? "" : docFileType().label).split(" · ");
+    const more = document.createElement("span");
+    more.className = "doc-count-more";
+    more.textContent = rest.map((part) => ` · ${part}`).join("");
+    counts.replaceChildren(first, more);
     counts.title = DOC_COUNTS_TITLE_CODE;
     if (docFocusOn()) {
       const lines = docLineCount(text);
@@ -435,7 +451,8 @@
   function renderDocCounts() {
     const counts = $("doc-counts");
     if (!counts) return;
-    if (docIsCodeFile()) return renderDocCodeCounts(counts);
+    //: A table is rows, not reading: a CSV said "4 words, under a min".
+    if (docIsCodeFile() || docFileType().ext === "csv") return renderDocCodeCounts(counts);
     counts.title = DOC_COUNTS_TITLE_PROSE;
     //: **A remark is not prose you wrote for a reader**, so it is not in the
     //: count, the character total or the reading time. Measured on a 128-word
@@ -467,6 +484,13 @@
     );
     //: The day's tally and streak read the same count (the writing-streak block above).
     counts.dispatchEvent(new CustomEvent("doc:counted", { detail: { id: currentDoc?.id ?? null, words } }));
+    //: The open document's row in the sidebar says these words now, not the count from its last save (L-documents-1354: 0 words until the autosave).
+    const entry = currentDoc && docs.find((d) => d.id === currentDoc.id);
+    const meta = entry && document.querySelector("#doc-list .doc-item.active .doc-item-meta");
+    if (entry && meta && entry.words !== words) {
+      entry.words = words;
+      meta.replaceChildren(...docItemFacts(entry));
+    }
     //: Focus mode's floating dock carries the count too, since the status bar
     //: is hidden while it is on; and the title, which is how a document opened
     //: from the palette while the mode is on relabels the dock.
@@ -586,8 +610,28 @@
   //: A getter, because an exported `let` would be copied at load and never change after it.
   const docFactsPending = () => docFactsStale;
 
+  //: **The back-to-top arrow and the text** (navigation-scroll.js asks both as the page scrolls). The text runs to its
+  //: column's edge, so the arrow stands in the page's margin beside it, 8px off, or beside the docked Suggestions panel.
+  function docArrowRight(edge) {
+    const page = document.getElementById("doc-panes").getBoundingClientRect();
+    if (!page.width) return 0;
+    const grip = document.querySelector("#doc-panes.doc-prose-right > .doc-prose-resize")?.getBoundingClientRect();
+    return innerWidth - Math.max(edge, Math.min(page.right, grip?.left || page.right)) + 8;
+  }
+  //: A phone has no margin to stand in: there the arrow comes as you head back up or reach the end, never over lines
+  //: being read.
+  let docArrowTop = 0;
+  let docArrowRising = false;
+  function docReadingOn(target) {
+    if (!target?.closest("#tab-documents") || target.clientWidth >= 600) return false;
+    const top = target.scrollTop;
+    if (top !== docArrowTop) docArrowRising = top < docArrowTop || top + target.clientHeight > target.scrollHeight - 4;
+    docArrowTop = top;
+    return !docArrowRising;
+  }
+
   //: The file's surface: what other files call.
   //: The sweep doctoolbarstate asks what the caret is inside for marks with no button (Heading, Quote).
   renderDocStatusBar.marksAt = docToolbarMarksAt;
-  Object.assign(window, { syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
+  Object.assign(window, { docArrowRight, docReadingOn, syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, docStampSaved, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
 })();

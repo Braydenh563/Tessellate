@@ -164,6 +164,8 @@ class Job:
             "title": self.run.title if self.run is not None else self.label,
             "run_id": self.run.id if self.run is not None else "",
             "lines": self.run.lines() if self.run is not None else [],
+            "about": self.run.about if self.run is not None else [],
+            "yours": self.run is not None and self.run.origin == "you",
         }
 
 
@@ -177,6 +179,8 @@ def start(
     title: str = "",
     ledger: bool = True,
     stop_event: threading.Event | None = None,
+    log_title: str = "",
+    about: tuple | None = None,
 ) -> Job:
     """`ledger=False` for a job that already opens its own `jobruns` run
     (an import), so the ledger lists it once."""
@@ -186,6 +190,8 @@ def start(
 
         #: No database: a chat answer is a run to see, not a "last run" row.
         job.run = jobruns.Run(kind, None, title=title or label, origin="you")
+        job.run.log_title = log_title
+        job.run.about = [list(about)] if about else []
         job.run.start()
     with _lock:
         _prune()
@@ -244,10 +250,12 @@ def track(
     ledger: bool = True,
     stop_event: threading.Event | None = None,
     bind_thread: bool = True,
+    log_title: str = "",
+    about: tuple | None = None,
 ) -> Iterator[Job]:
     """Register for the length of the block. `stoppable` defaults to True
     because a block that loops is expected to read `job.stopped`."""
-    job = start(kind, label, on_stop=on_stop, stoppable=stoppable, title=title, ledger=ledger, stop_event=stop_event)
+    job = start(kind, label, on_stop=on_stop, stoppable=stoppable, title=title, ledger=ledger, stop_event=stop_event, log_title=log_title, about=about)
     try:
         #: Not across a generator's yields (`tracked_stream` binds per step):
         #: a thread-local left set there would leak into the next request.
@@ -362,6 +370,8 @@ def tracked_stream(
     title: str = "",
     stop_event: threading.Event | None = None,
     stopped_line: str | None = None,
+    log_title: str = "",
+    about: tuple | None = None,
 ) -> Iterator:
     """A streamed response that shows in Activity and ends on Stop.
 
@@ -369,7 +379,7 @@ def tracked_stream(
     HTTP stream to the model, so the runner stops generating too. Each line
     the stream sends is read by a `StreamNarrator`, so the run's log says
     what the answer did (searched, called a tool, wrote) in words."""
-    with track(kind, label, title=title, stop_event=stop_event, bind_thread=False) as job:
+    with track(kind, label, title=title, stop_event=stop_event, bind_thread=False, log_title=log_title, about=about) as job:
         narrator = StreamNarrator()
         try:
             source = iter(lines)

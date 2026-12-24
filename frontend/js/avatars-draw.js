@@ -235,7 +235,7 @@
   const NM_CHAR_GHOST = "M32 4 C48 4 59 14 59 29 C59 40 56 48 55 56 C56 66 58 76 56 84 C52 80 49 86 45 82 C41 88 37 82 32 86 C27 82 23 88 19 82 C15 86 12 80 8 84 C6 76 8 66 9 56 C8 48 5 40 5 29 C5 14 16 4 32 4 Z";
 
   function nmHex(value) {
-    return /^#[0-9a-f]{6}$/i.test(value || "") ? value : null;
+    return hexRgb.six(value) ? value : null;
   }
 
   function nmMix(hex, other, t) {

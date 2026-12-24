@@ -18,58 +18,42 @@
     return result.svg || "";
   }
 
-  //: The SVG drawn on a canvas at twice its size. The frame's SVG holds no outside pictures and carries
-  //: its own ground (mermaid-frame.js), so the canvas stays clean and the PNG reads on any page.
-  async function pngOf(svg) {
-    const box = /\bviewBox="([^"]+)"/.exec(svg)?.[1].trim().split(/[ ,]+/).map(Number) || [];
-    const width = Math.ceil(box[2]) * 2;
-    const height = Math.ceil(box[3]) * 2;
-    if (!(width > 0 && height > 0 && width * height < 64e6)) return null;
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const canvas = Object.assign(document.createElement("canvas"), { width, height });
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      return await new Promise((done) => canvas.toBlob(done, "image/png"));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-
   //: The PNG on the clipboard, handed over as a promise so the click's permission is not spent while it draws. Where the
   //: browser will not copy a picture it is saved as a file, and the toast says so.
-  async function copyPicture(svg, file) {
-    const png = pngOf(svg);
+  async function copyPicture(made, file) {
+    const png = saveFile.picture.png(made);
     try {
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw 0;
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": png.then((blob) => blob || Promise.reject(0)) })]);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       toast(voiceLine("done", "Copied the picture. Paste it into a note, a document or a chat"));
     } catch {
       const blob = await png.catch(() => null);
       if (!blob) return toast("This diagram could not be copied as a picture. Save it as SVG.", "info");
-      await saveFile(`${file}.png`, blob);
+      await saveFile(file("png"), blob);
       toast("This browser would not copy a picture, so it was saved as a PNG instead.");
     }
   }
 
   //: Every copy says so, as Copy as picture did (L-documents-134: Mermaid and SVG reached the clipboard in silence).
   const copyText = async (text, what) => (await copyToClipboard(text)) && toast(voiceLine("done", `Copied the ${what}. Paste it into a note, a document or a chat`));
-  //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy.
-  async function out(how, source, name = "diagram") {
+  //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy. `name` is the saved thing's own; a diagram
+  //: with neither that nor a title is a file called by its `kind`, and the picture says no title.
+  async function out(how, source, name = "", kind = "Diagram") {
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first. There is nothing to export yet.");
-    const file = (String(name).trim() || "diagram").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80);
     if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
-    if (how === "picture") return void (await copyPicture(svg, file));
-    if (how === "svgtext") return void (await copyText(svg, "SVG"));
-    if (how === "svg") return void (await saveFile(`${file}.svg`, new Blob([svg], { type: "image/svg+xml" })));
-    const png = await pngOf(svg).catch(() => null);
+    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
+    const made = diagramModel.framed(svg, source, String(name || "").trim());
+    const file = (extension) => saveFile.picture.name(name || made.own, extension, kind);
+    if (how === "picture") return void (await copyPicture(made, file));
+    const whole = how === "png" ? "" : await saveFile.picture.faced(made.svg);
+    if (how === "svgtext") return void (await copyText(whole, "SVG"));
+    if (how === "svg") return void (await saveFile(file("svg"), new Blob([whole], { type: "image/svg+xml" })));
+    const png = await saveFile.picture.png(made).catch(() => null);
     if (!png) return toast("This diagram could not be saved as a picture. Save it as SVG.", "info");
-    await saveFile(`${file}.png`, png);
+    await saveFile(file("png"), png);
   }
 
   //: A saved diagram by its document id (the shelf's menu), exported as `out` does.
@@ -304,7 +288,7 @@
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", title);
-    const dialog = el("div", "card modal-card space-dialog dgm-dialog");
+    const dialog = el("div", "card modal-card space-dialog dgm-dialog dialog-large");
     dialog.tabIndex = -1;
     const returnFocus = document.activeElement;
     const host = el("div", "dgm-host");
@@ -349,13 +333,14 @@
     //: Kept a moment after each change and when the page goes (a reload, a closed tab); nothing is kept for a dialog that has not changed.
     let keepTimer = 0;
     const keep = () => {
-      if (closing || !draftId) return;
+      if (closing || !draftId || lockedByHand) return; // sealed at the lock: the page going away must not write it back
       const typed = titleField ? titleField.value : "";
       if (history[at] === first && !typed.trim()) return draftForget(draftId);
       draftKeep(draftId, { source: history[at], title: typed });
     };
     const keepSoon = () => (clearTimeout(keepTimer), (keepTimer = setTimeout(keep, 500)));
     window.addEventListener("pagehide", keep);
+    document.addEventListener("typed-words-keep", keep);
     const io = {
       get name() { return titleField?.value.trim() || title; },
       dialog: true,
@@ -464,13 +449,15 @@
     const seg = el("div", "seg dgm-views");
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", "Diagram view");
-    for (const [name, label] of [["canvas", "Picture"], ["blocks", "List"], ["source", "Source"]]) {
-      const b = smallButton(label, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
+    for (const [name, label, icon] of [["canvas", "Picture", "image"], ["blocks", "List", "list-bullets"], ["source", "Source", "code"]]) {
+      //: An icon and the word; the word hides under 720px (CSS) and the name stays as the label (L-whiteboard-133).
+      const b = smallButton(`ph:${icon} ${label}`, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
         //: A phone shows the picture alone, and its blocks are a sheet (the dock's list button): the List view opens that sheet, not a view that shows nothing new.
         const sheet = name === "blocks" && phone.matches ? pane?.root?.querySelector(".dgm-listbtn") : null;
         sheet ? sheet.click() : view(name);
       });
       b.dataset.view = name;
+      b.setAttribute("aria-label", label);
       seg.append(b);
     }
     let timer = 0;
@@ -528,6 +515,7 @@
       clearTimeout(timer);
       clearTimeout(keepTimer);
       window.removeEventListener("pagehide", keep);
+      document.removeEventListener("typed-words-keep", keep);
       document.removeEventListener("keydown", onKey, true);
       overlay.remove();
       if (returnFocus?.isConnected) returnFocus.focus?.();
@@ -551,7 +539,7 @@
     const go = smallButton("Done", "Keep the diagram", () => finish(true), false);
     go.classList.add("accent");
     //: The door's dialog also opens a diagram that exists (1679 slice 9): `existing.pick()` answers a row or nothing, `existing.open(row)` shows it.
-    const known = existing ? smallButton("ph:folder-open Open an existing diagram", "Leave this one and open a diagram you already made", async () => {
+    const known = existing ? smallButton("ph:folder-open Open…", "Open an existing diagram: leave this one and open a diagram you already made", async () => {
       const row = await existing.pick();
       //: Opening another diagram leaves this one, so it asks as Cancel does (a reviewer found it dropped edits silently).
       if (!row || closing || !(await mayDiscard())) return;
@@ -596,21 +584,12 @@
     help.setAttribute("aria-controls", "dgm-dialog-help");
     help.setAttribute("aria-expanded", "false");
     setLabel(help, "ph:question");
-    const helpBody = el("div", "help-body hidden");
-    helpBody.id = "dgm-dialog-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About this editor");
-    //: Short lines, one thought each (the 200-word paragraph read as a wall): the sequence sentence and the shelf sentence stay together.
-    const helpLines = [
-      "Draw with blocks and the picture follows. Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. A line beside them says which view you are in.",
-      "Pick a block in the picture or in the list and it is picked in the other too. The shelf's left arrow folds the shelf to one button. On a mind map or timeline a shelf tile pressed or dropped on the picture adds after the picked block.",
-      "Press N to add a box, Tab on the last box to add one joined to it, Enter to name it.",
-      "[ and ] fold the list and the picture, F6 leaves the blocks, Ctrl+Enter keeps the diagram and ? lists every key.",
-      "On a sequence picture, double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag onto the picture, joined from the box nearest the drop; on a touch screen hold a tile a moment, then drag.",
-      "Kind asks before it clears a diagram that has blocks.",
-      "If the page closes with this window open, the next open offers your changes back.",
-    ];
-    helpBody.append(...helpLines.map((line) => el("p", "", line)), atlasSuggestion("How do I make a diagram?", "Ask about making a diagram"));
+    const helpBody = helpCard("dgm-dialog-help", "About this editor", "Build a diagram from blocks, and the picture draws itself.", [
+      ["Add a box", "Press one on the shelf, or press N."],
+      ["Join boxes", "Tab on the last box adds one joined to it."],
+      ["More room", "Picture or List gives one side the space."],
+      ["Finished", "Ctrl+Enter keeps it."],
+    ], "diagram-window");
     head.querySelector(".dialog-head-title").after(help);
     dialog.append(helpBody);
     const body = el("div", "dgm-dialog-body");
@@ -633,6 +612,30 @@
       titlebar = el("label", "dgm-titlebar");
       titlebar.append(el("span", "muted", "Title"), titleField);
     }
+    //: **The window moves by its whole head** (the owner, 1922 (k), "hard to move around the panel"; L-whiteboard-134): a press
+    //: on the head's empty space (not its buttons or field) drags the card by `translate`, kept inside the window. One drag
+    //: at a time, ended by release, cancel, lost capture or the head leaving; a phone's card is full, so it stays put.
+    head.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || phone.matches || event.target.closest("button, a, input, select, textarea, [role=button]") || dialog.dataset.moving) return;
+      const card = dialog.getBoundingClientRect();
+      const [x0, y0] = (dialog.style.translate || "0px 0px").split(" ").map(parseFloat);
+      const grab = { x: event.clientX, y: event.clientY };
+      const room = { l: -card.left + x0 + 40 - card.width, r: innerWidth - card.left + x0 - 40, t: -card.top + y0, b: innerHeight - card.top + y0 - 40 };
+      dialog.dataset.moving = "1";
+      head.setPointerCapture?.(event.pointerId);
+      const move = (e) => {
+        const dx = Math.min(room.r, Math.max(room.l, x0 + e.clientX - grab.x));
+        const dy = Math.min(room.b, Math.max(room.t, y0 + e.clientY - grab.y));
+        dialog.style.translate = `${dx}px ${dy}px`;
+      };
+      const end = () => {
+        delete dialog.dataset.moving;
+        head.removeEventListener("pointermove", move);
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.removeEventListener(type, end);
+      };
+      head.addEventListener("pointermove", move);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.addEventListener(type, end);
+    });
     dialog.append(head, ...(titlebar ? [titlebar] : []), viewbar, body, foot);
     document.addEventListener("keydown", onKey, true);
     wireBackdropClose(overlay, () => finish(false));
@@ -716,4 +719,34 @@
   }
 
   diagramModel.embed = { open, out, outDoc, save, swapRange, link, historyKey, headExport, expand };
+})();
+
+//: What a saved diagram is called and framed with (`out` above).
+(() => {
+  //: What a diagram calls itself: a title in its front matter, an `accTitle`, or a `title` line (kept only when the picture
+  //: shows it: in a class or an entity those words are a field's).
+  function ownTitle(source, shown) {
+    const text = String(source || "");
+    const front = /^\s*---\s*\n([\s\S]*?)\n\s*---/.exec(text)?.[1] || "";
+    const said = (/^\s*title:\s*(.+)$/m.exec(front) || /^\s*accTitle\s*:\s*(.+)$/m.exec(text) || [])[1];
+    if (said) return said.trim().replace(/^(["'])(.*)\1$/, "$2");
+    const line = (/^\s*(?:\w+\s+)?title\s+(.+)$/m.exec(text)?.[1] || "").trim().replace(/^(["'])(.*)\1$/, "$2");
+    return line && shown(line) ? line : "";
+  }
+
+  //: The diagram in its frame (picture-frame.js): its own title when it has one, drawn here only if Mermaid did not draw it,
+  //: else the name of the thing it was saved from. On the ground it was drawn for (mermaid-frame.js).
+  function framed(svg, source, name) {
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    doc.querySelectorAll("title, desc, style").forEach((el) => el.remove());
+    const bare = (text) => text.replace(/\s+/g, "");
+    const words = bare(doc.documentElement.textContent);
+    const shown = (text) => words.includes(bare(text));
+    const own = ownTitle(source, shown);
+    const given = /^untitled\b/i.test(name) ? "" : name;
+    const made = saveFile.picture.frame(svg, { title: own ? (shown(own) ? "" : own) : given, ground: doc.querySelector("svg > rect[data-ground]")?.getAttribute("fill") || "" });
+    return { ...made, own };
+  }
+
+  diagramModel.framed = framed;
 })();

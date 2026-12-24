@@ -16,10 +16,10 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer, composer_done, composer_versus, filed_name, note_recency, realise, recognise, utilities
-from tessellate.ai import composer_body
-from tessellate.ai import composer_named_days
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.realise import numbered
 
 #: At most this many lines under the opening; the rest are on the right.
 SHOWN = 8
@@ -268,14 +268,6 @@ _WITHOUT_LEAD = frozenset(
 )
 
 
-#: "notes without tags", "without a title": what a note carries beside its text.
-#: These are not words a note mentions, so a note without them is a count
-#: of the notebook (`notebook_stats`), never a "do not mention" list.
-_METADATA_WORDS = frozenset(
-    "tag tags title titles category categories folder folders space spaces link links label labels attachment attachments reminder reminders".split()
-)
-
-
 #: A question has to ask for notes (or say "about") before "not" is read as leaving a word out:
 #: "what is not ticked" and "why did I not go" are not.
 _WITHOUT_NOTES = lazy_compile(r"\b(?:notes?|entries|about)\b|^(?:nothing|without|anything|everything)\b", re.I)
@@ -301,7 +293,7 @@ def without_ask(question: str) -> tuple[str, str] | None:
     left = re.sub(r"^(?:the\s+word\s+|the\s+|my\s+)", "", q[found.end() :].strip(" ,\"'"), flags=re.I)
     if not left or len(left.split()) > 4 or len(kept.split()) > 5:
         return None
-    if all(w in _METADATA_WORDS for w in re.findall(r"[a-z]+", left.lower()) if w not in ("a", "an", "any", "no", "the")):
+    if is_metadata(left):
         return None
     return kept, left
 
@@ -348,8 +340,18 @@ def _more_on_the_right(n: int) -> str:
     return f"{realise.count_word(n).capitalize()} more {'is' if n == 1 else 'are'} on the right."
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+#: The most notes a sum line names; the rest are counted (L-chat-709: a 450-note total named 400 in one
+#: 8.7 KB line, sent once per row as a 3.56 MB grounding event).
+LIST_MOST = 12
+
+
+def listed_most(by_note: dict[str, float], said) -> str:  # noqa: ANN001
+    """Each note's share said in the order given, or past `LIST_MOST` the largest of them and a count of the rest."""
+    if len(by_note) <= LIST_MOST:
+        parts = [said(name, value) for name, value in by_note.items()]
+        return realise.listed(parts)
+    ranked = sorted(by_note.items(), key=lambda kv: -kv[1])[:LIST_MOST]
+    return ", ".join(said(name, value) for name, value in ranked) + f" and {len(by_note) - LIST_MOST} more notes"
 
 
 def _cite(out, view, sentence, said: str) -> None:  # noqa: ANN001
@@ -446,9 +448,9 @@ def _order(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         d_first, d_later = (da, db) if da < db else (db, da)
         if holds:
             word = "before" if before else "after"
-            line = f"Yes, {ta} is on {_day(da, today)}, {_plural(gap, 'day')} {word} {tb} on {_day(db, today)}."
+            line = f"Yes, {ta} is on {_day(da, today)}, {numbered(gap, 'day')} {word} {tb} on {_day(db, today)}."
         else:
-            line = f"No, {first} comes first: {_day(d_first, today)}, {_plural(gap, 'day')} before {later} on {_day(d_later, today)}."
+            line = f"No, {first} comes first: {_day(d_first, today)}, {numbered(gap, 'day')} before {later} on {_day(d_later, today)}."
     out.lines.append(line)
     for view, sentence in ((va, sa), (vb, sb)):
         _cite(out, view, sentence, line)
@@ -677,8 +679,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
 
     if window:
         said, days = window
-        start = today + timedelta(days=7) if said == "next week" else today
-        return start, _until_day(said, days, today), said
+        return today + timedelta(days=7) if said == "next week" else today, _until_day(said, days, today), said
     bound = _BEFORE.search(asked)
     span = when_words.span(bound.group("when").strip(), today, "future") if bound else None
     if bound and span:
@@ -687,7 +688,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     planned = composer_plan.window(asked, today)
     #: A bare "coming up" names no day (`window` reads it as seven for the gate): the whole list.
     if planned and planned[1] >= today and planned[2] != "coming up":
-        return planned[0], planned[1], planned[2]
+        return planned[0], planned[1], composer_named_days.on_day(planned[2])
     return today, today + timedelta(days=3650), "ahead in your notes"
 
 
@@ -723,7 +724,7 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if named is None:
         return False
     start, end, said = _due_window(asked, window, today)
-    inside = [i for i in items if start <= i[0] <= end]
+    inside = [i for i in items if start <= i[0] <= end] or _due_said(views, wanted, (start, end), today)
     label = " ".join([*(w for w in asked.lower().split() if composer._stem(w) in wanted)]) or " ".join(kinds)
     if not inside:
         if not named or not (subject or kinds) or not _DUE_WORD.search(asked):
@@ -734,11 +735,16 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
+def _due_said(views: list, wanted: set, span: tuple, today: date) -> list:
+    """The dated lines that say the subject: a note filed "Reports" is not the only one with a report due (audit 1222 c1)."""
+    return [i for i in _upcoming(views, today) if span[0] <= i[0] <= span[1] and wanted <= {composer._stem(w) for w in i[2].words}] if wanted else []
+
+
 def _say_due(out, inside: list, label: str, said: str, today: date) -> None:  # noqa: ANN001
     """The header and the dated lines (at most `SHOWN`) of what is due."""
     first, last = _day(inside[0][0], today), _day(inside[-1][0], today)
     count = realise.count_word(len(inside)).capitalize()
-    header = f"One date is {said}: {first}." if len(inside) == 1 else f"{count} dates are {said} for {label or 'your notes'}, {first} to {last}:"
+    header = f"One date is {said}: {first}." if len(inside) == 1 else f"{count} dates are {said} for {label or 'your notes'}, {first if first == last else f'{first} to {last}'}:"
     lines = []
     for day, view, sentence in inside[:SHOWN]:
         text = _trim(sentence.text)
@@ -895,8 +901,8 @@ def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: AN
         days = _dated(view, today, "future") or _dated(view, today, "past")
         return _day(days[0][0], today)
     if kind == "links":
-        return _plural(_link_count(view), "link")
-    return _plural(len(got), "row" if kind == "tables" else "item")
+        return numbered(_link_count(view), "link")
+    return numbered(len(got), "row" if kind == "tables" else "item")
 
 
 def _holding(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -974,7 +980,7 @@ def _without(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-_SHAPES = {"without": _without, "until": _until, "order": _order, "which": _which, "ordered": _ordered, "counted": _counted, "mentions": _mentions, "listed": _listed, "dates": _dates, "due_for": _due_for, "holding": _holding}
+_SHAPES = {"without": _without, "until": _until, "order": _order, "which": _which, "ordered": _ordered, "counted": _counted, "mentions": _mentions, "opening": lambda out, q, v, t: composer_opening.answer(out, q, v, _title, _trim, _cite), "listed": _listed, "dates": _dates, "due_for": _due_for, "holding": _holding}
 
 
 def answer(out, which: str, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -1044,11 +1050,9 @@ _ASKED_IN_ORDER = (
     ("without", without_ask),
     ("until", utilities.until_subject),
     ("ordered", list_order),
-    ("counted", counted_order),
-    ("order", _ORDER.match),
-    ("mentions", _MENTION.match),
-    ("which", composer_versus.asks),
-    ("holding", holding_ask),
+    ("counted", counted_order), ("order", _ORDER.match),
+    ("opening", composer_opening.asked),
+    ("mentions", _MENTION.match), ("which", composer_versus.asks), ("holding", holding_ask),
 )
 
 

@@ -17,14 +17,15 @@
     if (!el) return;
     const bg = wbBoardBackground();
     el.style.removeProperty("--wb-board-bg");
-    const themeHex = bg.color ? null : wbThemeBoardHex();
     if (bg.color) el.style.setProperty("--wb-board-bg", bg.color);
     // `mediaSrc`, not the bare url, a CSS `background-image: url(...)` is a
     // plain resource load, same as `<img src>`, so it never attaches
     // X-Auth-Token either.
     el.style.setProperty("--wb-bg-image", bg.image ? `url("${mediaSrc(bg.image)}")` : "none");
     const picker = document.getElementById("wb-bg-color-picker");
-    if (picker && (bg.color || themeHex)) picker.value = bg.color || themeHex;
+    if (picker && bg.color) picker.value = bg.color;
+    //: The theme's colour once the board has been drawn: read here it settled the opening board's style (36ms at 4x, twice).
+    else if (picker) afterFrames(() => { if (!wbBoardBackground().color) picker.value = wbThemeBoardHex() || picker.value; });
     //: The board's grid: its spacing and its colour (the theme's own tint when none is set).
     WB_GRID_SPACING = bg.grid_size || 24;
     if (bg.grid_color) el.style.setProperty("--wb-grid-ink", bg.grid_color);
@@ -89,7 +90,7 @@
     const have = wbBoardBackground();
     const patch = {};
     if (image && !have.image && /^\/media\/[A-Za-z0-9]/.test(image)) patch.image = image;
-    if (color && !have.color && /^#[0-9a-f]{6}$/i.test(color)) patch.color = color;
+    if (color && !have.color && hexRgb.six(color)) patch.color = color;
     if (Object.keys(patch).length && !(await wbSetBackground(patch, { undo: false }))) return;
     try {
       prefs.remove(`wb-bg-image-${id}`);

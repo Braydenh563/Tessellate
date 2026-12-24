@@ -338,13 +338,14 @@ const seed = (title, content) => `(async () => {
     const focused = document.activeElement === input;
     // L332: Attach writes the picked link into the field; the form still fits the sidebar.
     const attachBtn = input.form.querySelector("button[title^='Attach']");
-    const realPick = window.pickLibraryItemDialog;
-    window.pickLibraryItemDialog = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a" } });
+    await ensureModule("libraryPick"); // loading it later would put the real picker back over this one
+    const realPick = pickLibraryItemDialog.link;
+    pickLibraryItemDialog.link = async () => ({ kind: "link", label: "Example", row: { url: "https://example.com/a", title: "Example" } });
     attachBtn?.click();
     await wait(200);
     const attachedValue = input.value;
     const formBox = input.form.getBoundingClientRect();
-    window.pickLibraryItemDialog = realPick;
+    pickLibraryItemDialog.link = realPick;
     input.value = "Will do, thanks";
     input.form.requestSubmit();
     await wait(300);
@@ -457,23 +458,20 @@ const seed = (title, content) => `(async () => {
     await new Promise((r) => setTimeout(r, 200));
     applyMarkdown("annotate");
     await new Promise((r) => setTimeout(r, 600));
-    const sel = docSurface().selection();
-    const text = docText();
-    const typed = text.slice(0, sel.from) + "check this" + text.slice(sel.to);
+    const ask = document.querySelector(".confirm-overlay input");
+    ask.value = "check this";
+    ask.dispatchEvent(new Event("input", { bubbles: true }));
+    [...ask.closest(".confirm-overlay").querySelectorAll("button")].find((b) => b.textContent.trim() === "Comment").click();
+    await new Promise((r) => setTimeout(r, 600));
     return JSON.stringify({
-      text: text.slice(0, 60),
-      caretInRemark: /%%%%/.test(text) && sel.from === text.indexOf("%%%%") + 2,
-      wouldRead: typed.slice(0, 60),
-      // An empty remark is not a comment yet, so nothing is listed for it.
-      comments: document.querySelectorAll("#doc-comments .doc-comment-item").length,
+      wrote: docText().includes("%%check this%%"),
       menuItem: Boolean(document.querySelector('[data-md="annotate"]')),
     });
   });
   console.log("annotate -> " + made);
   {
     const m = JSON.parse(made);
-    if (!m.caretInRemark) fails.push("the caret is not inside the new remark");
-    if (m.comments) fails.push("an empty remark was listed as a comment");
+    if (!m.wrote) fails.push("the typed remark is not in the text");
     if (!m.menuItem) fails.push("no Comment item in the toolbar");
   }
 

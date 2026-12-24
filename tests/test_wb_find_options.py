@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import index_html_text
+from tests._app_js import index_html_text, shared_js
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
@@ -30,7 +30,7 @@ def _node(expr: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    code = "".join(_function(n) for n in ("wbSearchPattern", "wbReplaceText", "wbExpandPlaceholders")) + f"console.log(JSON.stringify({expr}));"
+    code = shared_js() + "".join(_function(n) for n in ("wbSearchPattern", "wbReplaceText", "wbExpandPlaceholders")) + f"console.log(JSON.stringify({expr}));"
     return json.loads(subprocess.run([node, "-e", code], capture_output=True, text=True, check=True).stdout)
 
 

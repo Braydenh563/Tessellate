@@ -57,7 +57,7 @@ def test_a_face_behind_the_ride_clip_line_finds_no_control_under_it():
         # L-general-117: the look samples inside the drawn shape (the whole box unless peeking), in NMB_W x NMB_H units
         "const NMB_W = 64, NMB_H = 92;\n"
         "let resets = 0; const nameMarkBuddyIndexReset = () => { resets += 1; };\n"
-        "const tab = { getBoundingClientRect: () => ({ left: 600, top: 6, width: 80, height: 40 }),"
+        "const tab = { getBoundingClientRect: () => ({ left: 600, right: 680, top: 6, bottom: 46, width: 80, height: 40 }),"
         " closest: (s) => (s === '#nm-buddy' ? null : tab) };\n"
         "const nmb = { underFigure: (x, y) => (y < 60 ? tab : null) };\n"
         "const face = { getBoundingClientRect: () => ({ left: 600, top: 10, width: 40, height: 40 }) };\n"
@@ -72,3 +72,43 @@ def test_a_face_behind_the_ride_clip_line_finds_no_control_under_it():
     assert cut == 0, "a face wholly behind the clip line covers nothing"
     assert half == 1, "the part of the face below the clip line still counts"
     assert resets == 2
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_title_laid_over_its_whole_card_is_under_the_face_only_in_its_own_box():
+    # perchall, CI 2026-12-23: `.card-open::after` covers the card, so the page answers "the title" anywhere on it; the look
+    # stepped aside from a title that was not there, again and again, and each move doubled the wait before the next.
+    script = (
+        "const NAME_MARK_BUDDY_NEVER_COVER = '[role=button]';\nconst innerWidth = 1440, innerHeight = 900;\n"
+        "const NMB_W = 64, NMB_H = 92;\n"
+        "let resets = 0; const nameMarkBuddyIndexReset = () => { resets += 1; };\n"
+        "let box = { left: 20, right: 200, top: 300, bottom: 328 };\n"
+        "const title = { getBoundingClientRect: () => box, closest: (s) => (s === '#nm-buddy' ? null : title) };\n"
+        "const nmb = { underFigure: () => title };\n"
+        "const face = { getBoundingClientRect: () => ({ left: 600, top: 300, width: 40, height: 40 }) };\n"
+        "const buddy = { querySelector: () => face, dataset: {} };\n"
+        + _body("nameMarkBuddyFaceControls")
+        + "\nconst away = nameMarkBuddyFaceControls(buddy).length;\n"
+        "box = { left: 560, right: 700, top: 300, bottom: 328 };\n"
+        "console.log(JSON.stringify([away, nameMarkBuddyFaceControls(buddy).length, resets]));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [0, 1, 1]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_hit_on_kept_boxes_is_read_again_and_a_miss_is_not():
+    # The kept boxes live up to 15 seconds; cards that slid with no write to the page left them behind.
+    script = (
+        "let real = [], reads = 0;\nconst nmb = { x: 0, y: 0, pose: 'sit', legs: '', covers: null };\n"
+        "const nameMarkBuddyNear = () => { if (!nmb.covers) { reads += 1; nmb.covers = { boxes: real }; } return nmb.covers.boxes; };\n"
+        "const nameMarkBuddyHits = (x, y, pose, boxes) => boxes.length > 0;\n"
+        + _body("nameMarkBuddyAskAfresh")
+        + "\n"
+        + _body("nameMarkBuddyCoversOne")
+        + "\nconst ask = (kept, now) => { nmb.covers = kept && { boxes: kept }; real = now; reads = 0;"
+        " return [nameMarkBuddyCoversOne('library', (b) => b), reads]; };\n"
+        "console.log(JSON.stringify([ask([1], []), ask([1], [1]), ask([], [1]), ask(null, [1])]));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [[False, 1], [True, 1], [False, 0], [True, 1]]

@@ -31,38 +31,11 @@
 //: The library as the server last listed it (`GET /board-library`).
 //: Built-in sets read from their static files, by key; icons apart.
 (() => {
-  window.WbLibraryKit = window.WbLibraryKit || { state: {} };
   const kit = window.WbLibraryKit;
-  const wbLibSets = new Map();
-  //: Which sidebar tab is showing, and whether the panel is open, per device.
-  const WB_SIDE_KEY = "wb-sidebar";
+  const { wbLibState, wbShowJoin: showJoin, WB_ICON_PAGE } = kit;
   //: How many icons a group draws before "Show more".
-  const WB_ICON_PAGE = 120;
   //: The group folds the person opened or closed, by key.
   const wbLibFolds = new Map();
-  //: The library and sidebar's state, one name in the shared scope.
-  //: `libDragging` is the entry a tile drag carries, for the canvas's drop, and
-  //: `libGrab` where in its picture the tile was held (INBOX 664);
-  //: `libPress` where a tile was pressed, before the drag began;
-  //: `libLastClick` is where the last click placed, for the next one to step
-  //: off it.
-  const wbLibState = { libQuery: "", lib: null, libIcons: null, libIconShown: WB_ICON_PAGE, libLastClick: null, libDragging: null, libGrab: null, libPress: null, layersDrag: null, pagesDrag: null, sideRefreshTimer: 0,
-    //: **Shape libraries the person turned off, per device** ("Shape libraries" dialog, library-more.js): an off set is not
-    //: fetched, listed or searched. The two template sets feed the new-board galleries, so they have no switch.
-    isOff: (key) => !["templates", "maps"].includes(key) && prefs.json("wb-lib-sets-off", []).includes(key) };
-
-  function wbSideState() {
-    const saved = prefs.json(WB_SIDE_KEY, {});
-    return { open: saved.open === true, tab: saved.tab || "library" };
-  }
-
-  function wbSaveSideState(state) {
-    try {
-      prefs.set(WB_SIDE_KEY, JSON.stringify(state));
-    } catch {
-      // Private mode: the panel opens closed next time.
-    }
-  }
 
   //: Opens the sidebar on `tab`, or closes it when `tab` is already showing
   //: and `toggle` is set (a rail tab pressed twice).
@@ -82,85 +55,52 @@
       return;
     }
     if (isMapTab && !wbIsMap()) return wbOpenSidebar("library", { focus });
+    for (const button of side.querySelectorAll("[data-side-tab]")) { // before the panel shows: `tabIndex` on the focused tab styles the page (64ms at 4x)
+      const on = button.dataset.sideTab === want;
+      button.tabIndex = on ? 0 : -1;
+      button.setAttribute("aria-selected", on ? "true" : "false");
+    }
     panel.classList.remove("hidden");
     side.classList.add("is-open");
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
-      const on = button.dataset.sideTab === want;
-      button.setAttribute("aria-selected", on ? "true" : "false");
-      button.tabIndex = on ? 0 : -1;
-    }
+    wbQueueReveal.opened(showing);
     for (const section of panel.querySelectorAll("[data-side-panel]")) {
       section.hidden = section.dataset.sidePanel !== want;
     }
     for (const only of panel.querySelectorAll("[data-side-only]")) only.hidden = only.dataset.sideOnly !== want;
     const title = document.getElementById("wb-sidebar-title");
-    if (title) title.textContent = { library: "Library", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want] || "Library";
-    document.getElementById("wb-add-note")?.classList.add("is-on");
+    if (title) title.textContent = { library: "Shapes and templates", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
+    wbCloseSidebar.button(true);
     wbSaveSideState({ open: true, tab: want });
+    //: Focused once painted (in the press it laid the board out, 55 to 85ms at 4x), unless shut or left in between.
+    const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
+    const focusSoon = (find) => focus && afterFrames(() => setTimeout(() => still() && find()?.focus({ preventScroll: true })), 1);
     if (want === "library") {
-      wbLoadLibrary().then(() => {
-        if (focus) document.getElementById("wb-lib-search")?.focus({ preventScroll: true });
-      });
+      wbLoadLibrary().then(() => focusSoon(() => document.getElementById("wb-lib-search")));
     } else if (want === "notes") {
       renderWbLibrary();
     } else if (want === "layers") {
       kit.wbRenderLayers();
-      if (focus) document.querySelector("#wb-layers-tree [tabindex='0']")?.focus({ preventScroll: true });
+      focusSoon(() => document.querySelector("#wb-layers-tree [tabindex='0']"));
     } else if (want === "pages") {
       wbRenderPages();
-      if (focus) document.querySelector("#wb-pages-list [tabindex='0']")?.focus({ preventScroll: true });
+      focusSoon(() => document.querySelector("#wb-pages-list [tabindex='0']"));
     } else if (want === "map") {
       wbRenderSideMap();
     } else if (want === "outline") {
       wbOutlineSync(true);
       if (focus) wbOutlineFocusSelected();
     }
-    wbOutlineSwitchShows();
+    afterFrames(() => setTimeout(() => still() && wbCloseSidebar.hold(focus, want)), 1); // after `focusSoon`'s: only where that found nothing
   }
 
-  function wbCloseSidebar() {
-    document.getElementById("wb-sidebar-panel")?.classList.add("hidden");
-    document.getElementById("wb-sidebar")?.classList.remove("is-open");
-    document.getElementById("wb-add-note")?.classList.remove("is-on");
-    for (const button of document.querySelectorAll("#wb-sidebar [data-side-tab]")) {
-      button.setAttribute("aria-selected", "false");
-    }
-    const state = wbSideState();
-    wbSaveSideState({ ...state, open: false });
-    wbOutlineSwitchShows();
-  }
-
-  //: Which tabs a board of this kind shows: a map's library is its branches
-  //: and templates, and only a map has an outline.
-  //: **A map's rail is the map's** (INBOX 596, the owner: half of it "is empty
-  //: when on the mind map as it isnt applicable like with layers"): This map
-  //: and Outline in place of Notes, Layers and Pages.
-  const WB_SIDE_TABS_BY_KIND = { map: ["library", "map", "outline"], board: ["library", "notes", "layers", "pages"] };
-
-  function wbSyncSidebarKind() {
-    const map = wbIsMap();
-    const shown = WB_SIDE_TABS_BY_KIND[map ? "map" : "board"];
-    for (const tab of document.querySelectorAll("#wb-sidebar [data-side-tab]")) tab.hidden = !shown.includes(tab.dataset.sideTab);
-    const state = wbSideState();
-    if (!shown.includes(state.tab)) wbSaveSideState({ ...state, tab: "library" });
-    if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) {
-      const tab = wbSideState().tab;
-      if (tab === "library") wbRenderLibrary();
-      else if (tab === "layers") kit.wbRenderLayers();
-      else if (tab === "pages") wbRenderPages();
-      else if (tab === "outline") wbOutlineSync(true);
-      else if (tab === "map") wbRenderSideMap();
-    }
-  }
 
   //: **This map** (INBOX 596): what the map is made of, the stats dialog's own
   //: list, kept current while the tab is open (`wbSideRefreshSoon` redraws the
-  //: open tab after a change), and the three map-wide actions beside it.
+  //: open tab after a change).
   function wbRenderSideMap() {
     const host = document.getElementById("wb-side-map-facts");
     if (!host || !wbIsMap()) return;
-    host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { tiles: true }));
-    wbMapFoldToLevel.sync();
+    host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { brief: true }));
   }
 
   // --- loading -------------------------------------------------------------------
@@ -443,14 +383,14 @@
     tile.dataset.ref = entry.ref;
     tile.id = `wb-lib-${entry.ref.replace(/[^a-z0-9]+/gi, "-")}`;
     const kindWord = { element: "", shape: "shape", style: "style", palette: "palette", preset: "preset", branch: "branch", template: "template" }[entry.kind] || "";
-    const said = [entry.name, kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", ");
-    tile.setAttribute("aria-label", said);
-    //: No `title`: the browser's tooltip would sit over the peek, which names the tile and its tags.
-    tile.append(wbLibThumb(entry));
+    //: Named from content, not an aria-label (axe label-content-name-mismatch, L-whiteboard-182); the rest follows hidden.
+    //: The thumbnail and the visible name come first: a tile that held only the hidden words was an
+    //: 87x10 box named ", Templates" (L-whiteboard-1584).
     const name = document.createElement("span");
     name.className = "wb-lib-name";
     name.textContent = entry.name;
-    tile.append(name);
+    tile.append(wbLibThumb(entry), name);
+    const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", "); if (rest) tile.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: `, ${rest}` }));
     if (entry.favourite) {
       const star = document.createElement("i");
       star.className = "ph ph-star star-fill wb-lib-star";
@@ -484,12 +424,13 @@
     details.append(summary);
     const grid = document.createElement("div");
     grid.className = "wb-lib-grid";
-    grid.setAttribute("role", "group");
-    grid.setAttribute("aria-label", title);
     //: **A closed fold draws its tiles when it is opened** (INBOX 1726, `whiteboard-library.js
     //: Response.json.then 94ms`; 86.7ms at 4x, 220 tiles with their thumbnails, 196 behind a closed
     //: fold): the header and its count are all a closed group shows.
+    //: The grid, not the list of folds, is the listbox its tiles are options of (L-whiteboard-140).
     const fill = () => {
+      if (entries.length) grid.setAttribute("role", "listbox");
+      if (entries.length) grid.setAttribute("aria-label", title);
       for (const entry of entries) grid.append(wbLibTile(entry));
     };
     if (details.open) fill();
@@ -575,7 +516,7 @@
           //: Seen only while its fold is open, which is while it loads.
           const note = document.createElement("p");
           note.className = "muted wb-lib-note";
-          note.textContent = "Loading…";
+          setLabel(note, "ph:spin Loading shapes…");
           wbLibGroup(list, `set:${s.key}`, s.name, [], { open: false, extra: note, count: s.count });
         }
       }
@@ -604,7 +545,7 @@
           if (!loaded) {
             note = document.createElement("p");
             note.className = "muted wb-lib-note";
-            note.textContent = wbLibFolds.get(`set:${s.key}`) ? "Loading…" : `${s.count} shapes from draw.io, each with its own connection points.`;
+            setLabel(note, wbLibFolds.get(`set:${s.key}`) ? "ph:spin Loading shapes…" : `${s.count} shapes from draw.io, each with its own connection points.`);
           }
           wbLibGroup(list, `set:${s.key}`, s.name, all.filter((e) => e.group === `set:${s.key}`), { open: false, extra: note, count: s.count });
         }
@@ -650,7 +591,6 @@
     tile.classList.add("is-active");
     tile.tabIndex = 0;
     tile.setAttribute("aria-selected", "true");
-    list.setAttribute("aria-activedescendant", tile.id);
     if (focus) tile.focus({ preventScroll: false });
   }
 
@@ -659,11 +599,6 @@
   }
 
   // --- placing ---------------------------------------------------------------------
-
-  function wbLibInk() {
-    const value = document.getElementById("wb-rail-ink")?.value || window.currentStrokeColor || "#3355ff";
-    return /^#[0-9a-f]{6}$/i.test(value) ? value : "#3355ff";
-  }
 
   //: Where a click places: the middle of the canvas you can see
   //: (`wbViewCentre`). A click with the view where it was for the last one
@@ -739,10 +674,6 @@
     const fx = rt > l ? clamp((clientX - l) / (rt - l)) : 0.5;
     const fy = b > t ? clamp((clientY - t) / (b - t)) : 0.5;
     return { frac: [fx, fy], offset: [l + (rt - l) * fx - r.left, t + (b - t) * fy - r.top] };
-  }
-
-  function wbLibRefBody(ref) {
-    return ref.startsWith("item:") ? { item_id: Number(ref.slice(5)) } : { builtin: ref.slice(8) };
   }
 
   //: Places an entry at `at` (board units), selects what it made, announces it
@@ -895,7 +826,7 @@
       //: once, as the map opens (K15: Career plan said "Tree, downward" over
       //: a sideways ladder).
       if (board.type === "map") await wbMapTidyFresh();
-      toast(`Started "${board.title}" from ${entry.name}.`);
+      toast(voiceLine("done", `Started “${board.title}” from ${entry.name}`));
     } catch (err) {
       toast(err.message || voiceLine("failed", "start a board from that"), true);
     }
@@ -968,7 +899,7 @@
     } else {
       items.push({ label: "ph:plus Place in the middle", title: "Enter", run: () => wbLibPlace(entry), group: "use" });
       if (entry.kind !== "branch" && !wbIsMap()) {
-        items.push({ label: "ph:link Place linked", title: "Updates by itself when this library item changes", run: () => wbLibPlace(entry, null, { linked: true }), group: "use" });
+        items.push({ label: "ph:link Place linked", title: "Updates when the item changes", description: "Updates by itself when this library item changes", run: () => wbLibPlace(entry, null, { linked: true }), group: "use" });
       }
       if (entry.kind !== "branch") {
         items.push({ label: "ph:flow-arrow Place joined to the selection", title: "Shift+Enter", run: () => wbLibPlace(entry, null, { connect: true }), group: "use" });
@@ -985,14 +916,14 @@
       items.push({ label: "ph:pencil-simple Rename…", title: "F2", run: () => wbLibRename(entry), group: "edit" });
       items.push({ label: "ph:tag Tags…", title: "Words search finds it by", run: () => wbLibTags(entry), group: "edit" });
       if (["element", "shape", "preset"].includes(entry.kind)) {
-        items.push({ label: "ph:arrows-clockwise Replace with the selection", title: "Saves what is selected now in its place; copies already placed keep their look", run: () => wbLibReplace(entry), group: "edit" });
+        items.push({ label: "ph:arrows-clockwise Replace with the selection", title: "Save the selection in its place", description: "Saves what is selected now in its place; copies already placed keep their look", run: () => wbLibReplace(entry), group: "edit" });
       }
       items.push({ label: "ph:copy Duplicate", title: "A second copy to change", run: () => wbLibDuplicate(entry), group: "edit" });
       const others = (wbLibState.lib?.libraries || []).filter((l) => l.id !== entry.item.library_id);
       for (const lib of others) {
         items.push({ label: `ph:folder-simple Move to ${lib.name}`, title: "Move it to another library", run: () => wbLibMove(entry, lib.id), group: "move" });
       }
-      items.push({ label: "ph:trash Delete", title: "Delete (Ctrl+Z or the toast's Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
+      items.push({ label: "ph:trash Delete", title: `Delete (${keysOr("undo", "Undo")} brings it back)`, description: "Delete (Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
     }
     return items;
   }
@@ -1171,6 +1102,21 @@
     return { box: { w: Math.max(1, box.maxX - box.minX), h: Math.max(1, box.maxY - box.minY) }, items, links };
   }
 
+  //: "Show" on the toast: the saved tile itself, in view and holding the focus. The list opens at its top, a long way
+  //: above "Yours".
+  async function wbLibReveal(made) {
+    const search = document.getElementById("wb-lib-search");
+    if (search) search.value = "";
+    wbLibFolds.set(`lib:${made.library_id}`, true);
+    wbOpenSidebar("library", { focus: false });
+    await wbLoadLibrary();
+    wbRenderLibrary();
+    const tile = document.querySelector(`#wb-lib-list .wb-lib-tile[data-ref="item:${Number(made.id)}"]`);
+    if (!tile) return;
+    wbLibSetActive(tile);
+    flashRevealed(tile);
+  }
+
   async function wbLibCreate(kind, name, payload, tags = []) {
     try {
       const made = await apiJson("/board-library", { method: "POST", body: JSON.stringify({ kind, name, payload, tags }) });
@@ -1183,7 +1129,7 @@
         wbPushCall(`Saved “${made.name}” to the library`, bin("bin"), bin("restore"));
       }
       wbLibState.lib = null;
-      toastAction(`Saved "${made.name}" to your library.`, "Show", () => wbOpenSidebar("library"));
+      toastAction(`Saved “${made.name}” to your library.`, "Show it", () => wbLibReveal(made));
       if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) await wbLoadLibrary({ force: true });
       wbAnnounce(`Saved ${made.name} to the library.`);
       return made;
@@ -1193,6 +1139,12 @@
     }
   }
 
+  //: One item with no words is offered its kind ("Diamond", "Sticky note"), not "1 item".
+  function wbLibOneName(one) {
+    const item = one && wbSelectedItem && wbFindItem(wbSelectedItem.kind, wbSelectedItem.id);
+    return item ? wbItemSpokenName(wbSelectedItem.kind, item) : "";
+  }
+
   //: Kind 1: the selection.
   async function wbSaveSelectionToLibrary() {
     const map = wbIsMap();
@@ -1200,7 +1152,7 @@
     const payload = wbLibSelectionPayload();
     if (!payload) return;
     const one = payload.items.length === 1 ? payload.items[0] : null;
-    const guess = one?.data?.label || noteNamePlain(one?.data?.content, 40) || nounCount(payload.items.length, "item");
+    const guess = one?.data?.label || noteNamePlain(one?.data?.content, 40) || wbLibOneName(one) || nounCount(payload.items.length, "item");
     const name = await promptDialog("Save to the library as", guess, { confirmLabel: "Save" });
     if (!name || !name.trim()) return;
     return wbLibCreate("element", name.trim(), payload);
@@ -1263,7 +1215,7 @@
       const src = e.kind === "sketch" ? wbSketchParsedData(e.item) || {} : e.item?.data || {};
       for (const key of ["color", "fill", "bg", "border_color"]) {
         const c = src[key];
-        if (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) && !colours.includes(c.toLowerCase())) colours.push(c.toLowerCase());
+        if (typeof c === "string" && hexRgb.six(c) && !colours.includes(c.toLowerCase())) colours.push(c.toLowerCase());
       }
     }
     if (!colours.length) {
@@ -1379,7 +1331,8 @@
       const res = await api(`/board-library/export?library_id=${lib.id}`);
       const out = await wbDrawioStyle.more.mxlibrary.write(await res.json());
       if (!out.count) return toast("Nothing in that library has shapes a draw.io library can hold.", "info");
-      await saveFile(`${String(lib.name).replace(/[^\w .-]+/g, "").trim() || "library"}.xml`, new Blob([out.xml], { type: "text/xml" }));
+      if (!(await ensureModule("pictureFrame"))) throw new Error(voiceLine("failed", "export that library"));
+      await saveFile(saveFile.picture.name(lib.name, "xml", "Library"), new Blob([out.xml], { type: "text/xml" }));
       toast(`Saved ${nounCount(out.count, "shape")} for draw.io${out.left ? `; ${out.left} left out` : ""}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "export that library"), true);
@@ -1410,7 +1363,7 @@
       wbLibPairStep(`Imported the library “${out.library.name}”`, out.library.id, null, { created: true, withItems: true });
       await wbLoadLibrary({ force: true });
       const extra = [note, out.skipped ? `${out.skipped} skipped` : "", out.dropped_media ? `${nounCount(out.dropped_media, "picture")} not in this notebook left out` : ""].filter(Boolean).join(", ");
-      toast(`Imported ${out.items} into "${out.library.name}"${extra ? ` (${extra})` : ""}.`);
+      toast(`Imported ${out.items} into “${out.library.name}”${extra ? ` (${extra})` : ""}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "import that library"), true);
     }
@@ -1429,7 +1382,7 @@
     const items = [
       { label: "ph:folder-plus New library…", title: "A library of your own to save into", run: () => wbLibNewLibrary(), group: "lib" },
       { label: "ph:books Shape libraries…", title: "Turn the built-in sets on or off", run: () => wbFmtState.libraryMore.sets.open(), group: "lib" },
-      { label: "ph:upload-simple Import a library file…", title: "A .memorymap-library.json file, or a draw.io library", run: () => document.getElementById("wb-lib-import")?.click(), group: "file" },
+      { label: "ph:upload-simple Import a library file…", title: "A library file or draw.io library", description: "A .memorymap-library.json file, or a draw.io library", run: () => document.getElementById("wb-lib-import")?.click(), group: "file" },
     ];
     for (const lib of libs) {
       items.push({ label: `ph:download-simple Export ${lib.name}`, title: "Save it as a file to share or keep", run: () => wbLibExport(lib.id), group: "file" });
@@ -1453,21 +1406,6 @@
   onSurface("board", () => {
     const side = document.getElementById("wb-sidebar");
     if (!side) return;
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
-      button.addEventListener("click", () => wbOpenSidebar(button.dataset.sideTab, { toggle: true }));
-    }
-    //: The rail is one tab stop; Up and Down walk it (a vertical tablist).
-    side.querySelector(".wb-sidebar-rail")?.addEventListener("keydown", (e) => {
-      if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-      const tabs = [...side.querySelectorAll("[data-side-tab]")].filter((t) => !t.hidden);
-      const at = tabs.indexOf(document.activeElement);
-      const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (at + (e.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
-      e.preventDefault();
-      for (const t of tabs) t.tabIndex = -1;
-      tabs[next].tabIndex = 0;
-      tabs[next].focus();
-    });
-    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar());
     const search = document.getElementById("wb-lib-search");
     search?.addEventListener("input", () => wbRenderLibrary());
     search?.addEventListener("keydown", (e) => {
@@ -1601,17 +1539,6 @@
       wbMapClearDropTarget();
     });
     const canvas = document.getElementById("whiteboard-container"); // page wiring, at load (L-whiteboard-53)
-    //: **On a map, the topic a branch or an icon will join is lit while it is
-    //: over it**, the same cue a dragged topic gives (`wbMapShowDropTarget`):
-    //: the drop goes under that topic rather than where the pointer is, and
-    //: nothing said so until it had happened.
-    const showJoin = (e, carries) => {
-      if (typeof wbMapShowDropTarget !== "function" || !wbIsMap()) return;
-      const joins = carries === "icon" || wbLibState.libDragging?.kind === "branch";
-      const id = joins ? Number(e.target.closest?.(".wb-object[data-id]")?.dataset.id) || null : null;
-      const topic = id != null ? wbFindItem("object", id) : null;
-      wbMapShowDropTarget(topic && WB_MAP_KINDS.has(topic.kind) ? id : null);
-    };
     canvas?.addEventListener("dragover", (e) => {
       if (e.target.closest?.(".wb-trash")) return;
       if (e.dataTransfer?.types?.includes("application/x-memorymap-library")) {
@@ -1636,38 +1563,6 @@
       wbLibState.libDragging = null;
       wbLibState.libGrab = null;
     }, true);
-    //: **An icon or an emoji dragged from the picker** (MINDMAP_PLAN.md
-    //: decision 44): onto a map topic it is that topic's icon, anywhere else a
-    //: sticker under the pointer. Capture, as the library's own drop above is,
-    //: so the note drop's handler never sees it.
-    canvas?.addEventListener("dragover", (e) => {
-      if (e.dataTransfer?.types?.includes("application/x-memorymap-icon")) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "copy";
-        showJoin(e, "icon");
-      }
-    }, true);
-    canvas?.addEventListener("drop", (e) => {
-      if (!e.dataTransfer?.types?.includes("application/x-memorymap-icon")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      let choice = null;
-      try {
-        choice = JSON.parse(e.dataTransfer.getData("application/x-memorymap-icon"));
-      } catch {
-        choice = window.iconPickerDragging;
-      }
-      window.iconPickerDragging = null;
-      wbMapClearDropTarget();
-      if (!choice || (choice.kind !== "emoji" && choice.kind !== "icon") || typeof choice.value !== "string") return;
-      const onto = Number(e.target.closest?.(".wb-object[data-id]")?.dataset.id) || null;
-      const topic = onto != null ? wbFindItem("object", onto) : null;
-      if (topic && WB_MAP_KINDS.has(topic.kind)) {
-        wbMapSetTopicIcon(topic, choice.value);
-        return;
-      }
-      wbPlaceSticker(choice, wbClientToBoard(e.clientX, e.clientY));
-    }, true);
     document.getElementById("wb-lib-more")?.addEventListener("click", (e) => {
       const r = e.currentTarget.getBoundingClientRect();
       //: **Hung from the button's right edge, 4px under it**, as every ⋯
@@ -1687,13 +1582,6 @@
         //: A menu that `place()` opened upward (no room below) is hung 4px over the button, not under it: forcing it back down ran it off a short window.
         menu.style.top = `${parseFloat(menu.style.top) + (got.top < r.top ? r.top - 4 - got.bottom : r.bottom + 4 - got.top)}px`;
       });
-    });
-    document.getElementById("wb-side-map-look")?.addEventListener("click", () => wbMapThemeDialog());
-    document.getElementById("wb-side-map-expand")?.addEventListener("click", () => wbMapExpandAll());
-    document.getElementById("wb-side-map-fold")?.addEventListener("click", () => wbMapFoldToLevel(1));
-    document.getElementById("wb-side-map-tidy")?.addEventListener("click", async () => {
-      const moved = await wbMapTidy({ quiet: true });
-      toast(moved ? `Tidied ${nounCount(moved, "node")}.` : "Everything is already where this layout puts it.");
     });
     //: The tiles are drawn in the pen's ink (`wbLibThumb`), so a new ink draws
     //: them again, once the picker has settled, where the list was scrolled to.
@@ -1717,9 +1605,6 @@
       importInput.value = "";
       wbLibImportFile(file);
     });
-    //: The top bar's Sidebar button opens the sidebar where it was left.
-    const state = wbSideState();
-    if (state.open && !window.matchMedia("(max-width: 600px)").matches) wbOpenSidebar(state.tab, { focus: false });
   });
 
   // --- Pages (WHITEBOARD_PLAN decision 22: frames are the pages) --------------
@@ -1843,6 +1728,7 @@
       { label: "ph:pencil-simple Rename", title: "Rename this page (F2)", run: () => wbPageRename(id) },
       { label: "ph:arrows-in Fit to contents", title: "Snug the frame to what is inside it", run: () => wbFrameFit((wbState.objects || []).find((o) => o.id === id), "nesw") },
       { label: "ph:presentation Present from here", title: "Start the presentation on this page (P)", run: () => wbPagePresent(id) },
+      { label: "ph:note Speaker notes", title: "Present from here with notes open", run: () => wbPagePresent(id, true) },
       { label: "ph:trash Delete the frame", title: "What it holds stays on the board", group: "delete", run: () => {
         wbPageGo(id);
         deleteWbSelection();
@@ -1853,10 +1739,10 @@
     return menu;
   }
 
-  function wbPagePresent(id) {
+  function wbPagePresent(id, notes = false) {
     const at = wbFramesInOrder().findIndex((f) => f.id === id);
-    wbStartPresenting();
-    if (at > 0 && wbPresent) requestAnimationFrame(() => requestAnimationFrame(() => wbPresentShow(at)));
+    wbStartPresenting({ from: "start" });
+    if (wbPresent && (at > 0 || notes)) requestAnimationFrame(() => requestAnimationFrame(() => { if (at > 0) wbPresentShow(at); if (notes) wbStartPresenting.notes.toggle(true, true); }));
   }
 
   onSurface("board", () => {
@@ -1977,6 +1863,6 @@
       }
     }, 250);
   }
-  Object.assign(kit, { wbLibState });
-  Object.assign(window, { wbLibSets, wbLibState, wbSideState, wbOpenSidebar, wbCloseSidebar, wbSyncSidebarKind, wbLoadLibrary, wbLoadShapeSets, wbLoadIcons, wbLibEntries, wbOpenStickerPicker, wbLibThumb, wbRenderLibrary, wbLibInk, wbLibRefBody, wbLibPlace, wbLibCreate, wbSaveSelectionToLibrary, wbSaveShapeToLibrary, wbSaveStyleToLibrary, wbSavePaletteToLibrary, wbSavePresetToLibrary, wbSaveBranchToLibrary, wbSaveBoardAsTemplate, wbLibImportFile, wbPageGo, wbSideRefreshSoon });
+  Object.assign(kit, { wbRenderPages, wbRenderSideMap });
+  Object.assign(window, { wbPlaceSticker, wbOpenSidebar, wbLoadLibrary, wbLoadShapeSets, wbLoadIcons, wbLibEntries, wbOpenStickerPicker, wbLibThumb, wbRenderLibrary, wbLibPlace, wbLibCreate, wbSaveSelectionToLibrary, wbSaveShapeToLibrary, wbSaveStyleToLibrary, wbSavePaletteToLibrary, wbSavePresetToLibrary, wbSaveBranchToLibrary, wbSaveBoardAsTemplate, wbLibImportFile, wbPageGo, wbSideRefreshSoon });
 })();

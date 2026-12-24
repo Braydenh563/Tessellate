@@ -22,6 +22,6 @@ def test_focus_reveals_the_tab_as_a_click_does():
 
 def test_a_surface_built_later_wires_its_strips():
     source = frontend_text("settings-body.js")
-    build = source[source.index("function surfaceBuild(name) {") :]
+    build = source[source.index("function surfaceBuild(name, late = false) {") :]
     build = build[: build.index("\n}\n")]
     assert 'host.querySelectorAll?.(".edge-fade")' in build and "edgeFadeWire" in build

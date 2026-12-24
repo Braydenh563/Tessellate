@@ -315,6 +315,8 @@
     if (/^stateDiagram(-v2)?\b/.test(first)) return "state";
     if (/^classDiagram(-v2)?\b/.test(first)) return "class";
     if (/^sequenceDiagram\b/.test(first)) return "sequence";
+    if (/^timeline\b/i.test(first)) return "timeline";
+    if (/^mindmap\b/i.test(first)) return "mindmap";
     return null;
   }
 
@@ -595,14 +597,15 @@
   async function wbImportMermaid(source, at = wbViewCentre(), parsed = null) {
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
-    const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
+    if (kind === "timeline") return kit.wbImportMermaidTimeline(source, at);
+    const graph = parsed || (kind === "mindmap" ? wbMermaidKind.mindmap(source) : kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
-      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram or sequenceDiagram", "info");
+      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
       return 0;
     }
     const place = graph.positioned ? wbMermaidLayout.positioned(graph) : wbMermaidLayout(graph);
     const look = graph.positioned ? { nodes: new Map(), edges: new Map() } : wbMermaidLayout.look(graph);
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     const ids = new Map();
     const frameIds = new Map();
     await wbRecordGesture(async () => {
@@ -700,7 +703,7 @@
       toast("No participants found. Start with a line like: sequenceDiagram", "info");
       return 0;
     }
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     const gapX = 220, boxW = 160, boxH = 56, row = 64;
     const n = seq.participants.length;
     const left = at[0] - ((n - 1) * gapX) / 2;
@@ -748,7 +751,7 @@
   }
 
   function wbCardTitleForExport(node) {
-    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === node.entry_id);
+    const entry = wbBoardNote((typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === node.entry_id));
     return entry ? noteNamePlain(entry.content).slice(0, 80) : `Note ${node.entry_id}`;
   }
 
@@ -797,7 +800,6 @@
   async function wbExportOutline() {
     const text = wbBoardOutline(wbState, { frames: wbFramesInOrder(), title: wbBoardTitleForExport(), cardTitle: wbCardTitleForExport });
     await saveFile(wbExportFileName("whole", "md"), new Blob([text], { type: "text/markdown" }));
-    toast("Board exported as an outline.");
   }
 
   //: The Import dialog: paste a Mermaid flowchart, or choose a .mmd file or a board SVG this app exported.
@@ -941,7 +943,7 @@
     for (const page of pages) page.box = wbDrawioBox(page.plan);
     const rowW = pages.reduce((sum, page) => sum + page.box.w + pad * 2, 0) + WB_DRAWIO_PAGE.gap * (pages.length - 1);
     const rowH = Math.max(...pages.map((page) => page.box.h + pad * 2));
-    const ink = window.currentStrokeColor && /^#[0-9a-f]{6}$/i.test(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
+    const ink = window.currentStrokeColor && hexRgb.six(window.currentStrokeColor) ? window.currentStrokeColor : "#335599";
     let left = at[0] - rowW / 2;
     const top = at[1] - rowH / 2;
     await wbRecordGesture(async () => {
@@ -1029,108 +1031,6 @@
     });
   });
 
-  //: **Board thumbnails (INBOX 1317).** When edits settle (3 s) or the person
-  //: clicks away from the board, the board is drawn through the export path to a
-  //: ~480px WebP (JPEG where WebP cannot be encoded) and PUT to the server, which
-  //: keeps it as a file and serves it to every card and widget as a cached
-  //: <img>. The server's fingerprint decides whether a redraw is needed at all,
-  //: so panning or selecting (which also mutate the DOM) costs one small GET.
-  //: The SVG is built synchronously, before any await, because the click that
-  //: leaves the board hides it and the export reads live sizes.
-  const WB_THUMB = Object.freeze({ width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 });
-  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
-
-  //: The default board has no note and no id; the server keeps its thumbnail
-  //: under 0 (the owner, 2026-10-26: "the default board doesnt get a thumbnail":
-  //: a falsy id was skipped here, so it only ever drew the schematic fallback).
-  function wbThumbBoardId() {
-    return window.currentBoardId ?? 0;
-  }
-
-  function wbThumbMark() {
-    wbThumbState.pending = wbThumbBoardId();
-    clearTimeout(wbThumbState.timer);
-    wbThumbState.timer = setTimeout(() => wbThumbFlush(true), WB_THUMB.delayMs);
-  }
-
-  //: What the thumbnail is drawn from, as one string; null when it cannot be written (then it draws).
-  //: A card's words are its note's title, which no row holds, so they are read off the cards.
-  function wbThumbRows(id) {
-    try {
-      const cards = wbState.nodes?.length ? [...wbInstances.queryAll("#wb-html-layer .node-card .wb-card-content")].map((el) => el.textContent) : [];
-      return JSON.stringify([id, wbState.nodes, wbState.sketches, wbState.objects, cards]);
-    } catch {
-      return null;
-    }
-  }
-
-  async function wbThumbFlush(settled = false) {
-    clearTimeout(wbThumbState.timer);
-    const id = wbThumbState.pending;
-    wbThumbState.pending = null;
-    const container = wbInstances.container();
-    if (id === null || wbThumbState.busy || String(wbThumbBoardId()) !== String(id)) return;
-    if (!container || container.offsetParent === null) return;
-    if (!(wbState.nodes?.length || wbState.sketches?.length || wbState.objects?.length)) return;
-    //: **Drawn only when the board changed** (L-general-496): a selection or a pan marks the
-    //: thumbnail too, and each such flush drew the whole board for export (265-524 ms on 300
-    //: cards) before the server could say its picture was current. The rows, as text, say it first.
-    const rows = wbThumbRows(id);
-    if (rows !== null && rows === wbThumbState.drawn) return;
-    let built;
-    let state = null;
-    wbThumbState.busy = true;
-    try {
-      //: **Settled edits ask the server before drawing** (L-general-521: 117 to 291 ms frame, 4x, 3.6 to 4.4 s after
-      //: a map opens whose picture was current). A click away or a hidden page still draws first: it hides the board.
-      if (settled) {
-        state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
-        if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
-        if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
-      }
-      built = wbBuildExportSvg("board");
-      state ||= await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
-      if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
-      const w = Math.max(1, Math.min(WB_THUMB.width, Math.round(built.width)));
-      const h = Math.max(1, Math.min(WB_THUMB.maxHeight, Math.round((built.height * w) / built.width)));
-      let blob = null;
-      for (const quality of [WB_THUMB.quality, 0.4]) {
-        blob = await wbRasterizeSvg(built.svg, w, h, "image/webp", quality);
-        if (blob.type !== "image/webp") blob = await wbRasterizeSvg(built.svg, w, h, "image/jpeg", quality);
-        if (blob.size <= WB_THUMB.maxBytes) break;
-      }
-      if (blob.size > WB_THUMB.maxBytes) return;
-      await api(`/whiteboard/boards/${id}/thumbnail?fp=${state.fp}`, {
-        method: "PUT",
-        headers: { "Content-Type": blob.type },
-        body: blob,
-        silent: true,
-      });
-      wbThumbState.drawn = rows;
-    } catch {
-      // A thumbnail is a convenience: the SVG preview stays the fallback.
-    } finally {
-      wbThumbState.busy = false;
-    }
-  }
-
-  //: It watches the board canvas, built when a board first opens (row 21).
-  onSurface("board", function wbThumbWatch() {
-    const container = document.getElementById("whiteboard-container"); // page wiring, at load (L-whiteboard-53)
-    if (!container) return;
-    new MutationObserver(wbThumbMark).observe(container, { childList: true, subtree: true, attributes: true });
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (wbThumbState.pending !== null && !container.contains(event.target)) wbThumbFlush();
-      },
-      true
-    );
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && wbThumbState.pending !== null) wbThumbFlush();
-    });
-  });
-
   // --- A live Mermaid diagram (INBOX 1451) -----------------------------------
   //
   // The owner: "allow mermaid diagrams to actually be added as objects like
@@ -1139,7 +1039,6 @@
   // (mermaid-draw.js, loaded only when a board has one) draws it, so a theme
   // change redraws it and an edit is one Save. Double-click edits it in the block builder; "Turn
   // into shapes" (in its menu) hands the source to `wbImportMermaid` for editable shapes.
-
 
   //: The drawing already made for this item's source in the theme in force, as
   //: an image address, or "": export and the thumbnail are synchronous.
@@ -1185,7 +1084,7 @@
   //: one line in the box instead of a broken picture.
   function wbPaintDiagram(node, d) {
     const source = d.data?.mermaid || "";
-    node.setAttribute("aria-label", `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " "));
+    node.setAttribute("aria-label", wbItemSpokenName("object", d));
     //: 1621 D3, the snapshot rule: a linked diagram redraws from its Library row and rewrites `data.mermaid`
     //: as an ordinary silent save when they differ; a row that is gone draws the snapshot and says so.
     if (d.data?.diagram_id && !node._wbRow) {
@@ -1419,14 +1318,14 @@
     const CHOICES = {
       size: [{ value: "a4", label: "A4" }, { value: "a3", label: "A3" }, { value: "letter", label: "Letter" }, { value: "legal", label: "Legal" }],
       orientation: [
-        { value: "auto", label: "Auto", title: "Landscape for a wide board, portrait for a tall one" },
+        { value: "auto", label: "Auto", title: "Landscape or portrait to fit", description: "Landscape for a wide board, portrait for a tall one" },
         { value: "portrait", label: "Portrait" },
         { value: "landscape", label: "Landscape" },
       ],
       layout: [
         { value: "fit", label: "One page", title: "The whole export scaled onto one page" },
-        { value: "frames", label: "Per frame", title: "One page for each frame, in reading order" },
-        { value: "tiles", label: "Tiled", title: "Full-size pages side by side across the board" },
+        { value: "frames", label: "Per frame", title: "One page per frame", description: "One page for each frame, in reading order" },
+        { value: "tiles", label: "Tiled", title: "Full-size tiled pages", description: "Full-size pages side by side across the board" },
       ],
     };
     function savedChoice() {
@@ -1468,7 +1367,7 @@
     //: The pages of a PDF, drawn from the export SVG: each page is the same
     //: picture with its viewBox moved to that page's part of the board.
     async function pictures(scope, choice) {
-      const { svg } = wbBuildExportSvg(scope);
+      const { svg } = wbFmtState.exporters.titled(wbBuildExportSvg(scope), choice.layout === "frames" ? "selection" : scope);
       const box = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg);
       const bounds = { x: Number(box[1]), y: Number(box[2]), w: Number(box[3]), h: Number(box[4]) };
       const pages = [];
@@ -1487,5 +1386,5 @@
     return { plan, build, pictures, choices: CHOICES, savedChoice, saveChoice, boardChoice, SIZES, pagePx };
   })();
   Object.assign(kit, { wbDrawioCells, wbMermaidLayout });
-  Object.assign(window, { wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
+  Object.assign(window, { wbMermaidKind, wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
 })();

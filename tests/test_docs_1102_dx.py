@@ -129,17 +129,17 @@ def test_dx8_print_drops_the_renderers_chrome_and_keeps_blocks_whole():
     """A code block's bar ("JS, Copy, Save"), a table's bar and a remote
     picture's note printed on paper, and a table's bar printed a page before
     the table. Print and the Word export drop the same chrome."""
-    lazy = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-    hide = lazy.split("body.printing-doc #doc-preview :is(.code-bar, .entry-image-note, a.md-fn-back) {")[1].split("}")[0]
-    assert "display: none" in hide
-    keep = lazy.split("body.printing-doc #doc-preview img,\n  body.printing-doc #doc-preview :is(")[1].split("}")[0]
+    paper = (ROOT / "frontend/css/print-lazy.css").read_text(encoding="utf-8")
+    lists = re.findall(r"((?:\.print-flow [^{}]*?,\n)*\.print-flow [^{}]*?) \{\s*break-inside: avoid;", paper)
+    keep = {line for rule in lists for line in rule.split(",\n")}
+    assert ".print-flow :where(img):is(img, .print-task-words > .print-box)" in keep
     for block in (".code-block", ".md-table-block", ".callout", ".md-mermaid"):
-        assert block in keep.split(")")[0]
-    assert "break-inside: avoid" in keep
+        assert f".print-flow {block}:not(.print-long)" in keep, block
     # The exports drop the chrome too, from the one list (DX9): the two must not drift apart.
     word = (ROOT / "frontend/js/documents-word.js").read_text(encoding="utf-8")
     assert "querySelectorAll(`${DOC_EXPORT_STRIP}, button`)" in word
     strip = documents_text().split("const DOC_EXPORT_STRIP = ")[1].split(";")[0]
     for chrome in (".code-bar", ".entry-image-note", "a.md-fn-back"):
         assert chrome in strip
-        assert chrome in lazy.split("body.printing-doc #doc-preview :is(")[1].split(")")[0]
+    # Paper is cleaned by the same list (2026-12-22), so nothing has to hide it there.
+    assert "${DOC_EXPORT_STRIP}, ${DOC_EXPORT_LIVE}" in documents_text().split("docExportClean.paper = ")[1][:200]

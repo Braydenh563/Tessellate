@@ -24,7 +24,7 @@ const vm = require("vm");
 const fs = require("fs");
 const [motion, life, cat, which] = process.argv.slice(1);
 const doc = JSON.parse(fs.readFileSync(cat, "utf8"));
-const ctx = { console, Math, Map, Set, Object, Array, JSON, Number, Infinity, nmb: { cat: { state: { doc: which === "none" ? null : doc } } } };
+const ctx = { console, document: {}, Math, Map, Set, Object, Array, JSON, Number, Infinity, nmb: { cat: { state: { doc: which === "none" ? null : doc } } } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(motion, "utf8"), ctx);
 const src = fs.readFileSync(life, "utf8");

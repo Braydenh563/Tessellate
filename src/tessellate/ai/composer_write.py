@@ -36,6 +36,7 @@ from datetime import date
 
 from tessellate.ai import composer_tidy
 from tessellate.ai.composer_tidy import _FILLERS, _cap, _matched_case, concise, sentences
+from tessellate.core.calendar_words import WEEKDAYS, day_said
 
 #: A sentence longer than this many words is split at its middle joint.
 LONG_WORDS = 24
@@ -266,7 +267,6 @@ def to_bullets(text: str) -> str:
 
 
 _STEP_JOINS = ("First, ", "Then ", "After that, ", "Next, ", "Then ")
-_LIST_JOINS = ("", "Also, ", "", "On top of that, ", "")
 
 
 def _list_prose(lines: list[str]) -> str:
@@ -296,7 +296,8 @@ def _each_joined(items: list[str], steps: bool) -> list[str]:
         if steps and len(items) > 1:
             lead = "Finally, " if i == len(items) - 1 and i > 1 else _STEP_JOINS[min(i, len(_STEP_JOINS) - 1)]
         else:
-            lead = "Finally, " if i == len(items) - 1 and i > 2 else _LIST_JOINS[i % len(_LIST_JOINS)] if i else ""
+            #: No joining word by position: loose lines need not belong together (audit b3).
+            lead = ""
         out.append(_ended(lead + (_decap(item) if lead else _cap(item))))
     return out
 
@@ -539,15 +540,11 @@ def _when(source: dict) -> date | None:
         return None
 
 
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def _day_heading(day: date, today: date) -> str:
     """"Thursday 29 October" ("Thursday 29 October 2025" in another year)."""
-    from tessellate.ai import realise
-
-    year = f" {day.year}" if day.year != today.year else ""
-    return f"{_WEEKDAYS[day.weekday()]} {day.day} {realise._MONTHS[day.month - 1]}{year}"
+    return f"{WEEKDAYS[day.weekday()]} {day_said(day, today)}"
 
 
 def write_up(thoughts: str, sources: list[dict] | None, today: date) -> str:
@@ -639,13 +636,36 @@ def _done(shape: str, source: str, made: str) -> Pass:
 
 def compose(
     *, kind: str, thoughts: str, draft: str, instruction: str = "", tone: str = "", length: str = "",
-    sources: list[dict] | None = None, today: date | None = None,
+    sources: list[dict] | None = None, today: date | None = None, names: tuple[str, ...] | list[str] = (),
 ) -> Pass:
     """One Writing room pass with no model: the text, and the line to say.
     An empty `text` means this pass needs a model, or had nothing to change,
     and `message` says which."""
     kind = (kind or "").strip().lower()
-    text = draft if (draft or "").strip() else thoughts
+    done = _composed(kind, thoughts, draft, instruction, tone, length, sources, today or _user_today())
+    if not done.text:
+        return done
+    return Pass(composer_tidy.named(done.text, names), done.message, done.shape)
+
+
+def _with_new(thoughts: str, draft: str) -> tuple[str, str]:
+    """What a one-pass mode reads, and the words to add to its line: the draft,
+    and after it whatever under Your thoughts it does not already hold. The
+    draft alone was read, so new thoughts were reported on as "nothing to
+    change" (audit b3)."""
+    if not (draft or "").strip():
+        return thoughts, ""
+    held = sentences(draft)
+    new = [
+        line for line in (thoughts or "").split("\n")
+        if line.strip() and line.strip().lower() not in draft.lower() and not any(_same(line, s) for s in held)
+    ]
+    if not new:
+        return draft, ""
+    return draft.rstrip() + "\n\n" + "\n".join(new), " Your new thoughts were added at the end."
+
+
+def _composed(kind: str, thoughts: str, draft: str, instruction: str, tone: str, length: str, sources, today: date) -> Pass:  # noqa: ANN001
     if (instruction or "").strip():
         asked = refine_kind(instruction)
         if not asked:
@@ -653,8 +673,15 @@ def compose(
         if asked == "diagram":
             #: Drawn by `composer_mermaid.drafted`, which reads this module.
             return Pass("", "", "diagram")
-        return _done(asked, text, _by_kind(asked, text))
-    return _by_mode(kind, thoughts, draft, tone, length, sources, today or _user_today())
+        return _over(asked, thoughts, draft)
+    return _by_mode(kind, thoughts, draft, tone, length, sources, today)
+
+
+def _over(kind: str, thoughts: str, draft: str, tone: str = "", length: str = "") -> Pass:
+    """One rule pass over `_with_new`'s text."""
+    text, added = _with_new(thoughts, draft)
+    done = _done(kind, draft if added else text, _toned(_by_kind(kind, text), tone, length))
+    return Pass(done.text, done.message + added, done.shape) if done.text else done
 
 
 def _user_today() -> date:
@@ -673,7 +700,6 @@ _ONE_PASS = ("plain", "formal", "tidy")
 
 
 def _by_mode(kind: str, thoughts: str, draft: str, tone: str, length: str, sources, today: date) -> Pass:  # noqa: ANN001
-    text = draft if (draft or "").strip() else thoughts
     if kind.startswith("translate"):
         return Pass("", NEEDS_MODEL["translate"])
     if kind == "rewrite" and tone in ("plain", "formal"):
@@ -683,11 +709,9 @@ def _by_mode(kind: str, thoughts: str, draft: str, tone: str, length: str, sourc
     if kind == "diagram":
         return Pass("", "", "diagram")
     if kind in _ONE_PASS:
-        return _done(kind, text, _by_kind(kind, text))
+        return _over(kind, thoughts, draft)
     if kind in ("bullets", "expand"):
-        source = thoughts if (thoughts or "").strip() else draft
-        made = _toned(_by_kind(kind, source), tone, length)
-        return _done(kind, source, made)
+        return _over(kind, thoughts, draft, tone, length)
     if kind == "note":
         return _write_up_pass(thoughts, draft, tone, length, sources, today)
     return Pass("", NEEDS_MODEL.get(kind, NEEDS_MODEL["revise"]))

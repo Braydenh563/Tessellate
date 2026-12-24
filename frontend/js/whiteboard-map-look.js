@@ -22,7 +22,7 @@
     font_size: 0,
     align: "auto",
     shape: "rounded",
-    spine: "solid",
+    spine: "none",
     edge_width: "normal",
     edge_style: "curve",
   });
@@ -92,7 +92,8 @@
   //: for the two facts only the server has.
   //: `forId`: an embed's board (whiteboard-instances.js), whose state is
   //: returned and never made live; the active board's is set on `window`.
-  async function wbRefreshMapState(forId) {
+  //: `asked`: the tree, already asked for beside the board (`openWhiteboardBoard`).
+  async function wbRefreshMapState(forId, asked) {
     const own = forId === undefined;
     const boardId = own ? window.currentBoardId ?? null : forId;
     let state = null;
@@ -104,7 +105,7 @@
       return null;
     }
     try {
-      const tree = await apiJson(`/whiteboard/boards/${boardId}/tree`, { silent: true });
+      const tree = await (asked || apiJson(`/whiteboard/boards/${boardId}/tree`, { silent: true }));
       const labels = new Map();
       const facets = new Map();
       // Iterative and seen-guarded: `parent_id` has no database constraint
@@ -171,9 +172,9 @@
   //: other three answer a question about the notebook instead.
   const WB_MAP_PERSPECTIVES = [
     { key: "branch", label: "Branch", hint: "Coggle's own rule: one colour per first-level branch" },
-    { key: "category", label: "Category", hint: "The category each note behind a node is filed under" },
-    { key: "age", label: "Age", hint: "When the note behind each node was last edited" },
-    { key: "notes", label: "Behind a note", hint: "Which nodes stand for a real note and which are just topics" },
+    { key: "category", label: "Category", hint: "The category each note behind a topic is filed under" },
+    { key: "age", label: "Age", hint: "When the note behind each topic was last edited" },
+    { key: "notes", label: "Behind a note", hint: "Which topics stand for a real note" },
   ];
 
   //: Kept in the browser, not on the board: a perspective is how *you* are
@@ -239,6 +240,13 @@
     return (window.d3?.schemeTableau10 || []).slice(0, 10);
   }
 
+  //: A category is its own colour on a map, as in Notes and on the graph (`categoryDotColour`), not the
+  //: palette's next one: Work was blue on the graph and orange on a map (L-ui-modernisation-1369). A boot
+  //: script (notes-list-view.js) holds it, loaded before any board bundle.
+  function wbMapCategoryColour(name) {
+    return categoryDotColour(name);
+  }
+
   //: A grey for "this node has nothing to say under this perspective": a topic
   //: with no note behind it, or a note whose category is unknown. Read off the
   //: stylesheet rather than written here, so it follows the theme: a hard-coded
@@ -287,7 +295,7 @@
         colors.set(node.id, quiet);
         continue;
       }
-      if (!seen.has(name)) seen.set(name, palette[seen.size % palette.length] || quiet);
+      if (!seen.has(name)) seen.set(name, wbMapCategoryColour(name) || quiet);
       colors.set(node.id, seen.get(name));
     }
     return colors;
@@ -356,7 +364,7 @@
       for (const node of index.nodes) {
         const name = facets.get(node.id)?.category;
         if (!name || seen.has(name)) continue;
-        seen.set(name, palette[seen.size % palette.length] || quiet);
+        seen.set(name, wbMapCategoryColour(name) || quiet);
       }
       for (const [name, colour] of seen) rows.push({ label: name, colour });
       rows.push({ label: "No note behind it", colour: quiet });

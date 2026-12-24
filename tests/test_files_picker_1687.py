@@ -17,7 +17,9 @@ def _rows_source() -> str:
     text = (JS / "library-pick.js").read_text(encoding="utf-8")
     match = re.search(r"^ *pickLibraryItemDialog\.fileRows = .*?^ *\};\n", text, re.S | re.M)
     assert match
-    return "var pickLibraryItemDialog = {};\n" + match.group(0)
+    picture = re.search(r"^ *const isPictureName = .*\n", (JS / "att-chip.js").read_text(encoding="utf-8"), re.M)
+    assert picture
+    return "var pickLibraryItemDialog = {};\n" + picture.group(0) + match.group(0)
 
 
 def _function(file: str, name: str) -> str:
@@ -55,9 +57,11 @@ def test_the_library_picker_and_the_chat_panel_share_that_list() -> None:
     pick = (JS / "library-pick.js").read_text(encoding="utf-8")
     attach = (JS / "attach-to.js").read_text(encoding="utf-8")
     assert "pickLibraryItemDialog.fileRows(" in pick and "pickLibraryItemDialog.fileRows(" in attach
-    assert "Files you upload or attach to notes show up here." in (JS / "selection.js").read_text(encoding="utf-8")
-    # A map's reference names a note's attachment only: it asks for no uploads.
-    assert "noUploads: true" in frontend_text("whiteboard-map.js")
+    assert "Files you upload or attach to notes show up here." in (JS / "library-pick.js").read_text(encoding="utf-8")
+    # A map's reference names a note's attachment only: an upload is a topic that links to it (L-general-3324).
+    kinds = frontend_text("whiteboard-map-theme.js").split("const WB_MAP_REFERENCE_KINDS = new Set([")[1].split("]")[0]
+    assert '"file"' in kinds and "upload" not in kinds
+    assert "WB_MAP_REFERENCE_KINDS.has(chosen.kind)" in frontend_text("whiteboard-map-record.js")
 
 
 @needs_node

@@ -18,7 +18,6 @@ Every number comes from the notebook's own counts (`slash_more`,
 
 from __future__ import annotations
 
-import calendar
 import re
 from collections import Counter
 from contextvars import ContextVar
@@ -28,8 +27,11 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import WEEKDAYS
+from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
+from tessellate.ai.realise import numbered
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")
@@ -62,11 +64,6 @@ class Prev:
     empty: bool = False
 
 
-def _n(n: int, word: str) -> str:
-    """"10 tags": the figure as the overview writes it."""
-    return f"{n} {word}{'' if n == 1 else 's'}"
-
-
 def _clean(text: str) -> str:
     return " ".join(str(text or "").replace("’", "'").split())
 
@@ -86,7 +83,7 @@ _BY_ANSWER = (
     (re.compile(r"Open Statistics for the full picture"), "overview", set()),
     (re.compile(r"Here are your notes per (week|tag|category|weekday)\b"), "chart", None),
     (re.compile(r"Your (?:\w+ )?distinct tags?, most used first|Your most-used tags"), "tags", {"tag"}),
-    (re.compile(r"Your notes sit in |The categories with the most notes"), "categories", {"category"}),
+    (re.compile(r"Your notes sit in |The categories with the most notes|Notes per category:|\b(?:leads?) with \d+ of \d+ notes"), "categories", {"category"}),
     (re.compile(r"Your \d+ documents?, newest first|You have no documents"), "documents", set()),
     (re.compile(r"^.{0,40} was your busiest month, with "), "month", set()),
 )
@@ -127,7 +124,7 @@ def _bar(title: str, by: str, rows: list[dict]) -> dict | None:
 def _weekdays(session: Session) -> list[dict]:
     entry, visible = slash_more._notes()  # noqa: SLF001
     days = Counter(made.weekday() for made in session.scalars(select(entry.created_at).where(*visible)) if made)
-    return [{"name": calendar.day_name[i], "notes": days.get(i, 0)} for i in range(7)] if days else []
+    return [{"name": name, "notes": days.get(i, 0)} for i, name in enumerate(WEEKDAYS)] if days else []
 
 
 def drawing(session: Session, kind: str, today: date) -> dict | None:
@@ -148,16 +145,12 @@ def _chart_chip(kind: str) -> str:
 
 def _chart_reply(session: Session, kind: str, today: date, lead: str, others: list[str]) -> list[dict]:
     drawn = drawing(session, kind, today)
-    tail = f" I can also draw notes {_join([_CHART_WORDS[k] for k in others])}." if others else ""
+    tail = f" I can also draw notes {realise.listed([_CHART_WORDS[k] for k in others], 'or')}." if others else ""
     events: list[dict] = [{"type": "answer", "delta": f"{lead}{tail}"}]
     if drawn:
         events.append(drawn)
     asks = [*map(_chart_chip, others[:3]), "Notebook statistics"] if others else ["Notebook statistics", "What did I write this week?"]
     return [*events, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}]
-
-
-def _join(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " or " + parts[-1]
 
 
 def _other_chart(session: Session, question: str, prev: Prev, today: date) -> list[dict] | None:
@@ -205,7 +198,7 @@ def _tag_list(session: Session, today: date) -> list[dict] | None:
     top = counts.most_common(SHOWN_TAGS)
     lines = "\n".join(f"- {tag} ({n})" for tag, n in top)
     more = f"\n\n{realise.count_word(len(counts) - len(top)).capitalize()} more are in Notes." if len(counts) > len(top) else ""
-    events: list[dict] = [{"type": "answer", "delta": f"Your {_n(len(counts), 'distinct tag')}, most used first:\n\n{lines}{more}"}]
+    events: list[dict] = [{"type": "answer", "delta": f"Your {numbered(len(counts), 'distinct tag')}, most used first:\n\n{lines}{more}"}]
     drawn = drawing(session, "tag", today)
     return events + ([drawn] if drawn else [])
 
@@ -225,7 +218,7 @@ def _document_list(session: Session, today: date) -> list[dict] | None:
     titles = [str(d.title) for d in session.scalars(select(Document).order_by(Document.updated_at.desc()).limit(SHOWN_TAGS))]
     if not titles:
         return _none_yet("none_documents")
-    return [{"type": "answer", "delta": f"Your {_n(len(titles), 'document')}, newest first:\n\n" + "\n".join(f"- {t}" for t in titles)}]
+    return [{"type": "answer", "delta": f"Your {numbered(len(titles), 'document')}, newest first:\n\n" + "\n".join(f"- {t}" for t in titles)}]
 
 
 def _busiest_month(session: Session) -> tuple[int, int, int] | None:
@@ -246,7 +239,7 @@ def _month_list(session: Session, today: date) -> list[dict] | None:
     start = datetime(year, month, 1)
     end = datetime(year + (month == 12), month % 12 + 1, 1)
     rows = list(session.scalars(select(entry).where(*visible, entry.created_at >= start, entry.created_at < end).order_by(entry.created_at.desc(), entry.id.desc())))
-    lead = f"{start:%B %Y} was your busiest month, with {_n(n, 'note')}:"
+    lead = f"{start:%B %Y} was your busiest month, with {numbered(n, 'note')}:"
     return [{"type": "answer", "delta": f"{lead}\n\n{slash_more._rows(session, rows)}{slash_more._more(len(rows))}"}]  # noqa: SLF001
 
 
@@ -292,8 +285,10 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     said = _clean(question).rstrip("?!. ")
     if not said:
         return None
-    if asks := follow_items.read(question, history, datetime.combine(today, time(9)))[1]:
+    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
         return [{"type": "answer", "delta": asks}]
+    if (again := _kind_corrected(session, said, history, today)) is not None:
+        return again
     prev = from_history(history, today)
     held = _SAYING.set((voice, said))
     try:
@@ -304,6 +299,26 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     finally:
         _SAYING.reset(held)
     return None
+
+
+#: "that's a map tho", "no, I meant boards": a short correction naming a kind (L-chat-675).
+_KIND_FIXED = re.compile(r"^(?:no[, ]+|nope[, ]+|but |um[, ]+)?(?:that(?:'s| is| was)|thats|i meant|i mean|i said|they(?:'re| are)) (?:a |an |the |my )?(?P<kind>[a-z ]{3,22}?)(?: (?:tho|though|not [a-z ]+|instead))?$", re.I)
+
+
+def _kind_corrected(session: Session, said: str, history: list[dict], today: date) -> list[dict] | None:
+    """A short correction after a list or pick answer redoes that question with the kind the person named, never
+    a fresh search for the words (L-chat-675: "that's a map tho" found two unrelated notes)."""
+    from tessellate.ai import composer_kinds
+
+    m = _KIND_FIXED.match(said.strip())
+    kind = composer_kinds._kind_said(m.group("kind")) if m else None
+    before = str((history or [{}])[-1].get("question") or "") if history else ""
+    old = re.search(composer_kinds._KIND_WORDS, before, re.I) if before else None
+    if not kind or not old or composer_kinds._kind_said(old.group("kind")) == kind:
+        return None
+    fixed = before[:old.start("kind")] + m.group("kind") + before[old.end("kind"):]
+    found = composer_kinds.listed(session, fixed, datetime.combine(today, time(9)), finds=False)
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
 def chart_ask(session: Session, question: str, history: list[dict], today: date) -> list[dict] | None:
@@ -353,9 +368,17 @@ def accepted_offer(question: str, history: list[dict] | None, now: datetime | No
         return studied
     found = _REMIND_OFFER.match(lines[-1]) if lines else None
     if not found:
-        return _note_offer_sentence(lines)
+        return _note_offer_sentence(lines) or _next_step_offer(lines)
     action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
     return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
+
+
+def _next_step_offer(lines: list[str]) -> str | None:
+    """A yes after "Say “tell me more” for more on “X”." asks for that more (L-chat-739)."""
+    from tessellate.ai import composer_smalltalk
+
+    subject = composer_smalltalk.offered_subject(lines[-1]) if lines else ""
+    return f"tell me more about {subject}" if subject else None
 
 
 def study_yes(question: str, history: list[dict] | None) -> str | None:
@@ -421,7 +444,7 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     named, the leading note the last answer cited, so it is never searched by its own words."""
     from tessellate.ai import reading
 
-    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (history or [])[-reading.FOLLOW_TURNS:]]
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in (history or [])[-reading.FOLLOW_TURNS:]]
     if not history:
         return None
     from tessellate.ai import composer_dialogue, composer_shown
@@ -481,6 +504,12 @@ def _empty_day_acts(session: Session, prev: Prev, today: date) -> list[str]:
     return acts
 
 
+def _generic_acts(session: Session) -> list[str]:
+    """The chips with no subject. Nothing kept yet: the week or the counts only answer "none" again (audit 1222)."""
+    kept = content_repo.anything_kept(session)
+    return ["What did I write this week?", "Notebook statistics", "What can you do?"] if kept else ["What can you do?"]
+
+
 def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True) -> list[str]:
     """What can be done with the subject of an answer: the chips under it."""
     others = [k for k in CHARTS if k not in prev.shown and drawing(session, k, today)]
@@ -500,7 +529,7 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
     if prev.kind in ("window", "notes", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
-    return ["What did I write this week?", "Notebook statistics", "What can you do?"] if generic else []
+    return _generic_acts(session) if generic else []
 
 
 def _offers_chips(event: dict) -> bool:
@@ -588,13 +617,19 @@ class Closing:
         #: A social turn ("heyy", "its been hot") has no subject: no statistics chips under it (INBOX 1749).
         social = social_turn(self.question, self.history)
         asks = [] if self.chipped or not answer.strip() or social else self.asks(answer)
-        if not asks and not self.offered and answer.strip() and not self.framed and social:
+        if not asks and not self.offered and answer.strip() and not self.framed and social and not self._signs_off():
             #: "thanks" has no subject of its own: it offers the last answer's chips (F5).
             asks = composer_chips.resume_chips(self.session, self.history, self.today.isoformat(), self.question)
             #: A hello or thanks with nothing before it has no answer to resume: the starters (L48).
             asks = asks or self._starters()
         asks = self._topped(asks, answer)
         return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
+
+    def _signs_off(self) -> bool:
+        """A goodbye or a "what's up" closes the exchange: no chips from the answer before (L-chat-951)."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        return question_noise.social_kind(self.question) in ("bye", "how")
 
     def _topped(self, asks: list[str], answer: str) -> list[str]:
         """A hello ends with two or three chips: the notebook's subjects fill in behind its own (2026-12-13)."""

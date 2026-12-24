@@ -56,5 +56,5 @@ def test_a_document_history_comes_back_only_over_its_own_text():
 
 
 def test_the_lock_empties_the_store():
-    watch = DOCS[DOCS.index("function docWatchLock()"):][:1500]
+    watch = DOCS[DOCS.index("function docWatchLock()"):][:3000]  #: the once-per-lock guard and its comments (L-documents-262) lengthened the handler
     assert "undoStoreClear()" in watch

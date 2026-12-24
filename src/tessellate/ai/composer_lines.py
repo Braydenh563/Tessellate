@@ -102,7 +102,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Your notebook grew by {count} {span}:", "w"),
         c("{span}: {count}.", "t"), c("{count} {span}.", "t"), c("Newest first, {count} {span}:", "t"), c("{count}, {span}:", "t"),
         c("You recorded {count} {span}:", "f"), c("{count} {span}, listed newest first:", "f"), c("The notebook holds {count} {span}:", "f"),
-        c("{span}, there were {count}:", "f"),
+        c("{span}, the notebook gained {count}:", "f"),
         c("{count} joined the pile {span}:", "p"), c("Fresh off the press, {count} {span}:", "p"), c("The scribbling tally {span} is {count}:", "p"),
         c("Look at you, {count} {span}:", "p"),
     ),
@@ -120,7 +120,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("For {span} you have {count}:", "w"),
         c("{span}: {count}.", "t"), c("Due {span}: {count}.", "t"), c("{count}, {span}:", "t"), c("Dated {span}: {count}.", "t"),
         c("You have {count} for {span}:", "f"), c("The calendar for {span} lists {count}:", "f"), c("{span} holds {count}, set out below:", "f"),
-        c("For {span}, {count} are due or dated:", "f"),
+        c("Due or dated for {span}, {count}:", "f"),
         c("{span} is carrying {count}:", "p"), c("The calendar says {count} for {span}:", "p"), c("{span} has {count} waiting in the wings:", "p"),
         c("On the horizon for {span}: {count}.", "p"),
     ),
@@ -192,7 +192,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
     ),
     # ---- dates ----
     "until": (
-        c("{when} is {words} away.", "w"), c("There are {words} until {when}.", "w"), c("{when} is {words} from today.", "wf"), c("{words} to go until {when}.", "w"),
+        c("{when} is {words} away.", "w"), c("It is {words} until {when}.", "w"), c("{when} is {words} from today.", "wf"), c("{words} to go until {when}.", "w"),
         c("{when}: {words} away.", "t"), c("{words} until {when}.", "t"), c("{words} to {when}.", "t"),
         c("{when} falls {words} from now.", "f"), c("The interval to {when} is {words}.", "f"), c("{words} remain before {when}.", "f"),
         c("{when} is {words} down the road.", "p"), c("Only {words} until {when}.", "p"), c("{when} is {words} out, and counting.", "p"),
@@ -208,9 +208,9 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("The date given, {when}, is today.", "f"), c("{when} is today, as it happens.", "p"), c("Today is {when}, no waiting needed.", "p"),
     ),
     "since": (
-        c("It has been {words} since {when}.", "w"), c("{words} have passed since {when}.", "w"), c("{when} was {words} ago.", "w"),
+        c("It has been {words} since {when}.", "w"), c("Counting from {when}, it has been {words}.", "w"), c("{when} was {words} ago.", "w"),
         c("{words} since {when}.", "t"), c("{when}: {words} ago.", "t"),
-        c("{words} have elapsed since {when}.", "f"), c("The time since {when} is {words}.", "f"),
+        c("The interval since {when} is {words}.", "f"), c("The time since {when} is {words}.", "f"),
         c("{when} was {words} back.", "p"), c("{words} and counting since {when}.", "p"),
     ),
     "since_future": (
@@ -288,8 +288,8 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
     "w_due": (
         c("{due} due today.", "w"), c("You have {due} due today.", "w"), c("Today has {due} waiting.", "w"),
         c("Due today: {due}.", "t"), c("{due} today.", "t"),
-        c("{due} fall due today.", "f"), c("Today you have {due} due.", "f"),
-        c("{due} are on today's list.", "p"), c("Today's list holds {due}.", "p"),
+        c("You have {due} falling due today.", "f"), c("Today you have {due} due.", "f"),
+        c("On today's list: {due}.", "p"), c("Today's list holds {due}.", "p"),
     ),
     #: A note is written, never a place one was in (INBOX 1485).
     "w_last": (

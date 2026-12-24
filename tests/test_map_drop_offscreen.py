@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import frontend_text
+from tests._things import in_context
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -60,7 +61,7 @@ function line(parentId, childId, culled) {
 def run(body: str):
     with tempfile.TemporaryDirectory() as tmp:
         files = {name: Path(tmp) / name for name in ("h.js", "map.js", "cull.js", "body.js")}
-        files["h.js"].write_text(HARNESS, encoding="utf-8")
+        files["h.js"].write_text(in_context(HARNESS), encoding="utf-8")
         files["map.js"].write_text(frontend_text("whiteboard-map.js"), encoding="utf-8")
         board = frontend_text("whiteboard.js")
         cull = re.search(r"^wbCullNow\.outside = .*?^\};", board, re.S | re.M)

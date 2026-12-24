@@ -113,7 +113,17 @@ def test_no_network_and_no_app_imports():
                 names |= {a.name.split(".")[0] for a in node.names}
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.add(node.module if node.module.startswith("tessellate.") else node.module.split(".")[0])
-        return names
+        return names - words
+
+    # The names of the months and days, and a list said in a sentence (2026-12-22): words every layer shares, held to
+    # the standard library with no I/O here, so nothing reaches past the computer through them.
+    words: set[str] = set()
+    assert imported("src/tessellate/core/calendar_words.py") <= {"__future__", "re", "datetime"}
+    assert imported("src/tessellate/core/listing.py") <= {"__future__", "collections", "collections.abc", "typing"}
+    # The person's zone (2026-12-23): a pasted time that names its own zone is put on their clock. It asks the config
+    # already loaded, if there is one, and imports none of the app itself, so the same holds.
+    assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
+    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.
@@ -125,7 +135,8 @@ def test_no_network_and_no_app_imports():
     # The units, reminders and questions halves (2026-11-11, K24/BK11) moved out whole under the same rule: standard library, lazyre and the recogniser's own layers.
     # tessellate.ai.recognise_around (2026-12-06, L-chat-315): a unit of days around a day, the same rule, checked below.
     # tessellate.ai.recognise_holidays (2026-12-06): read as `recognise.with_holiday_year`, the front door; the layer's own imports are checked below.
-    layers = {"tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays"}
+    # tessellate.ai.recognise_repeats and recognise_days (2026-12-22): repeats and counted days moved out under the size cap, the same rule, checked below.
+    layers = {"tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_units", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays"}
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
     # tessellate.ai.recognise_holidays (L-chat-326): the holiday prepositions moved out of recognise_windows to keep it under its size cap, same layer.
     assert imported("src/tessellate/ai/recognise_years.py") <= {"__future__", "datetime"}
@@ -133,9 +144,19 @@ def test_no_network_and_no_app_imports():
     # one outside name allowed in the layer: the test guards against network and app imports, and it has neither.
     assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "holidays", "tessellate.core.lazyre"}
     assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
+    for lower in ("recognise_repeats", "recognise_days"):
+        got = imported(f"src/tessellate/ai/{lower}.py")
+        assert got <= {"__future__", "re", "datetime", "calendar", "typing", "tessellate.core.lazyre", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_around", "tessellate.ai.recognise_units", "tessellate.ai.recognise_holidays"}, (lower, got)
+    # tessellate.ai.recognise_rules (2026-12-23): a stored repeat's calendar arithmetic moved out of reminders under the size cap, same rule.
+    rules = imported("src/tessellate/ai/recognise_rules.py")
+    assert rules <= {"__future__", "re", "datetime", "calendar", "tessellate.ai.recognise_windows"}, rules
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
-        assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"}, (upper, got)
+        # tessellate.core.text_memo (2026-12-22, L-general-2440 and the sealed-note caches): a cache kept by a note's text
+        # must be one a seal can empty; held below to the standard library with no I/O, as lazyre is.
+        memo = {"tessellate.core.text_memo"} if upper == "recognise_questions" else set()
+        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days", "tessellate.ai.recognise_rules"} | memo, (upper, got)
+    assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
@@ -330,3 +351,13 @@ def test_the_fact_layer_has_no_quantity_pattern_of_its_own():
     from tessellate.ai import factgraph
 
     assert not hasattr(factgraph, "_QUANTITY")
+
+
+def test_a_stay_a_timed_distance_and_a_bare_price_are_read_here():
+    """Moved in from ask_focus, ask_sentence and composer_money (one reader): what each reads, and what it leaves."""
+    assert recognise_units.stay_length("Staying at the Harbour Lodge for 4 nights.") == "4 nights"
+    assert recognise_units.stay_length("Four nights at the lodge") == ""
+    assert recognise_units.timed_distance("Ran 5k in 25 minutes") == ("m", 5000.0, 1500)
+    assert recognise_units.timed_distance("20 laps in 18:30") == ("lap", 20.0, 1110)
+    assert recognise_units.timed_distance("ran for 25 minutes") is None
+    assert [v for v, _a, _b in recognise_units.bare_prices("Paid electricity 84.20, rent 1,250.00, ran 10.50 km, 3 apples")] == [84.2, 1250.0]

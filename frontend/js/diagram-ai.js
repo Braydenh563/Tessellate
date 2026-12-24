@@ -339,7 +339,8 @@
     icon.setAttribute("aria-hidden", "true");
     A.input = el("input", "search-field-input");
     //: The pane is narrow beside the picture (224 px at 1440): the example is the title, the placeholder two words.
-    Object.assign(A.input, { type: "text", maxLength: 300, autocomplete: "off", placeholder: "Ask for a change", title: `For example: ${{ mindmap: "add Rent under Budget, or rename Hiring to Recruiting", timeline: "add event Launch under 2024, or add section Plans", sequence: "add participant Bank, or add message Pay from Shop to Bank", gantt: "add task Review under Build, or set Review to 5d", pie: "add slice Cats 30, or set Dogs to 45", state: "add state Done, or add transition from Idle to Done", class: "add class Order, or add relation from Order to Customer", er: "add entity Order, or add attribute total to Order" }[S.k?.name] || "add Refund after In stock? No, or rename Warehouse to Fulfilment"}` });
+    Object.assign(A.input, { type: "text", maxLength: 300, autocomplete: "off", placeholder: "Ask for a change", title: "Ask for a change" });
+    A.input.setAttribute("aria-description", `For example: ${{ mindmap: "add Rent under Budget, or rename Hiring to Recruiting", timeline: "add event Launch under 2024, or add section Plans", sequence: "add participant Bank, or add message Pay from Shop to Bank", gantt: "add task Review under Build, or set Review to 5d", pie: "add slice Cats 30, or set Dogs to 45", state: "add state Done, or add transition from Idle to Done", class: "add class Order, or add relation from Order to Customer", er: "add entity Order, or add attribute total to Order" }[S.k?.name] || "add Refund after In stock? No, or rename Warehouse to Fulfilment"}`);
     A.input.setAttribute("aria-label", "Ask for a change to the diagram");
     const send = A.send = smallButton("ph:paper-plane-right", "Ask (Enter)", () => {}, false);
     send.type = "submit";
@@ -525,7 +526,7 @@
           });
           row.tick = tick;
           label.append(tick, el("span", "dgm-versions-name", row.name || "Saved"), el("span", "muted text-sm", whenText(row.created_at)));
-          li.append(label, rowActions([{ label: "Restore", title: "Put the diagram back to this version (Undo takes it back)", run: () => (close(), restoreDocVersionWithUndo(row)) }], "Version"));
+          li.append(label, rowActions([{ label: "Restore", title: "Restore this version", description: "Put the diagram back to this version (Undo takes it back)", run: () => (close(), restoreDocVersionWithUndo(row)) }], "Version"));
           list.append(li);
         }
         //: Named only (L321, as the document history has): shown only when the list holds both kinds. A save that was ticked and is now hidden is unticked, so Compare never uses a row that is not shown.

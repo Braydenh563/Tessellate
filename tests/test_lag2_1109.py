@@ -7,6 +7,7 @@ the reading list, and the dock fit measured three times where one fits a wide ro
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from tests._app_js import frontend_text
 
@@ -22,7 +23,8 @@ def test_the_reading_list_scrolls_in_the_next_frame_not_in_the_answer() -> None:
     src = frontend_text("library.js")
     reveal = _body(src, "function ocrRevealRegionsForPage(")
     assert "scrollIntoView" not in reveal, "a scroll right after the list was rebuilt lays the dialog out in the script"
-    assert "ocrUi.revealPending = first;" in reveal
+    # Or the heading of that page, which stands over its first section.
+    assert re.search(r"ocrUi\.revealPending = .*\bfirst;", reveal)
     schedule = _body(src, "function ocrScheduleFitDock(")
     assert "scrollIntoView" in schedule and "ocrUi.revealPending = null;" in schedule
 
@@ -36,4 +38,5 @@ def test_a_wide_dock_is_measured_once() -> None:
 def test_the_perch_look_does_not_repeat_on_an_unchanged_page() -> None:
     look = _body(frontend_text("avatars.js"), "function nameMarkBuddyCheck(")
     assert "nmb.lastClear" in look
-    assert "nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at" in look
+    # L-general-671: the stamp is the content one; an editor's own keys write the page but move no control.
+    assert "nmb.contentAt <= clear.at && nmbFollow.scrollAt <= clear.at" in look

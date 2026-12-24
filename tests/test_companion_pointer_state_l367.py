@@ -14,7 +14,7 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "characters-la
 
 
 def test_the_figure_takes_no_pointer_from_the_face():
-    assert re.search(r"#nm-buddy \.nm-buddy-face > :not\(\.nmb-size-grip\) \{ pointer-events: none; \}", CSS)
+    assert re.search(r"#nm-buddy \.nm-buddy-face > :not\(\.nmb-size-grip\) \{ pointer-events: none; cursor: default; \}", CSS)
 
 
 def test_no_pointer_state_rule_selects_every_descendant():

@@ -46,7 +46,7 @@ def test_a_vendored_library_never_goes_into_the_bundle_and_runs_first():
         "const calls = []; const lazyFileLoads = new Map(); const lazyAssetStamp = () => '';\n"
         "const lazyScript = (f) => (calls.push(f), Promise.resolve(true));\n"
         + region
-        + "\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
+        + "\nlazyFiles.warm = new Map();  // the Library's warm fetches a script waits on (L-whiteboard-145); none here\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
         "console.log(JSON.stringify(calls));"
     )
     assert out[0] == "/vendor/d3/d3.min.js"
@@ -80,6 +80,7 @@ def test_the_scene_layers_are_warmed_in_bands_once_the_map_rests():
 
 def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
     fn = _between(JS, "function gcOverEdges(s) {", "function gcDrawEdges(f) {")
+    fn += "\nconst gcAllLines = (s) => s.edges;"
     out = _node(
         fn
         + "\nconst n = (id) => ({ id });\n"
@@ -96,7 +97,8 @@ def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
         "console.log(JSON.stringify(gcOverEdges({ edges, overCentres: new Map([['d', 1]]), edgeIndex: null }).map((e) => edges.indexOf(e))));"
     )
     assert s2 == [1]
-    assert "over && !s.searchOver ? gcOverEdges(s) : s.edges" in JS
+    assert "if (over && !s.searchOver) return gcOverEdges(s);" in JS  # `gcEdgeList`, which `gcDrawEdges` walks
+    assert "for (const edge of gcEdgeList(f)) {" in JS
 
 
 def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle():

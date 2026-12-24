@@ -19,7 +19,8 @@ const height = width < 600 ? 844 : 900;
 (async () => {
   const { page, browser } = await boot({ viewport: { width, height } });
   await page.waitForTimeout(800);
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate(async () => {
+    await ensureModule("askCompose"); // the evidence is lazy
     const note = (id, content) => ({ id, content, category: "Garden", created_at: new Date().toISOString() });
     const garden =
       "Garden plan\n\nThe runner beans need netting before the pigeons find them, and soon.\n\n" +

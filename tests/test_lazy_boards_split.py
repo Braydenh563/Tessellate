@@ -10,7 +10,7 @@ call is one of three things, and this file reads every one:
   then calls the real function, for a call whose answer nobody reads;
 - a `typeof name === "function"` or `window.name` guard, for a call whose answer is
   read (it means "no board is open", which is true while the code is absent);
-- an `ensureModule("boards")` just before it.
+- an `ensureModule("boards")` just before it, or a `lazyScript` of the very file that defines the name.
 
 A call that is none of them is a silent dead button, which is what the 2026-11-11
 sweep (`docs/roadmap/agent-remaining/dec-1111-d2.md`) drove path by path.
@@ -28,21 +28,22 @@ FRONTEND = bundles.FRONTEND
 JS = FRONTEND / "js"
 
 BOARD_FILES = [
+    "boards-gallery.js",  # after the library files, not in them: see test_boards_first_open
     "whiteboard-undo.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-drag.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js",
     "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js", "whiteboard-map-more.js", "whiteboard-map-stamps.js",
-    "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-frames.js",
-    "whiteboard-comments.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js",
+    "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-present-notes.js", "whiteboard-frames.js",
+    "notes-list-late.js",  # `renderNoteInline`, which a comment's note links are drawn with (2026-12-22)
+    "whiteboard-comments.js", "whiteboard-marks.js", "whiteboard-locks.js", "whiteboard-search.js", "whiteboard-connectors.js",
     "whiteboard-arrange.js", "whiteboard-navigator.js", "whiteboard-sketch-text.js", "whiteboard-textedit.js",
     "whiteboard-ctxmenu.js", "whiteboard-place.js", "whiteboard-stacking.js", "whiteboard-bar.js",
-    "whiteboard-commands.js", "whiteboard-library.js", "whiteboard-library-layers.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
+    "whiteboard-commands.js", "whiteboard-library-state.js", "whiteboard-templates.js", "whiteboard-format.js", "whiteboard-format-table.js", "whiteboard-format-colour.js", "whiteboard-format-colour-menu.js", "whiteboard-format-panels.js",
     "whiteboard-label.js", "whiteboard-label-rich.js", "whiteboard-link-edge.js", "whiteboard-hints.js",
-    "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
-    "whiteboard-workspace.js", "whiteboard-layers-more.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
+    "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js",
+    "whiteboard-workspace.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
-    "whiteboard-shapes-js.js", "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
-    "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js", "whiteboard-gif.js",
-    "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
-    "whiteboard-config.js", "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
+    "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-pdf.js",
+    "whiteboard-shape-table.js", "whiteboard-interchange.js", "whiteboard-thumbs.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
+    "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
 
 #: The window before a call in which an `ensureModule("boards")` counts as its door.
@@ -82,6 +83,8 @@ def test_library_carries_no_board_file_and_no_d3():
 def _board_names() -> set[str]:
     names: set[str] = set()
     for f in BOARD_FILES:
+        if f == "boards-gallery.js":
+            continue  # it has its own door (`ensureModule("boardsGallery")`) and is no heavier than the library files that call it
         funcs, _ = bundles._top_level_bindings(JS / f)
         names |= funcs
     # A name the library files also define is theirs to call (the board file only overrides nothing).
@@ -117,6 +120,9 @@ def _calls_without_a_door() -> list[str]:
                 before = "\n".join(lines[max(0, i - DOOR_LINES) : i + 1])
                 if 'ensureModule("boards")' in before:
                     continue
+                own = re.findall(r'lazyScript\("/js/([\w-]+\.js)"\)', near)
+                if any(name in bundles._top_level_bindings(JS / file)[0] for file in own):
+                    continue  # it fetches the very file that defines the name first
                 if re.match(r"\s*\)?\s*[,;)\]]", tail) and not tail.lstrip().startswith("("):
                     continue  # named only, not called here
                 out.append(f"{f}:{i + 1}: {name}")
@@ -138,6 +144,8 @@ def test_the_detector_sees_a_bare_call_and_not_its_guards(monkeypatch):
         "typeof": ('if (typeof wbOnlyOnBoards === "function") wbOnlyOnBoards(1);\n', 0),
         "window": ("window.wbOnlyOnBoards?.(1);\n", 0),
         "door": ('await ensureModule("boards");\nwbOnlyOnBoards(1);\n', 0),
+        "its own file": ('lazyScript("/js/board.js").then((ok) => ok && wbOnlyOnBoards(1));\n', 0),
+        "another file": ('lazyScript("/js/fake.js").then((ok) => ok && wbOnlyOnBoards(1));\n', 1),
     }
     for label, (text, expected) in sources.items():
         monkeypatch.setattr(sys.modules[__name__], "_code", lambda name, t=text: t)
@@ -150,7 +158,6 @@ DOORS = {
     "library-create-skills.js": 2,  # Create menu: New board, New mind map
     "navigation.js": 1,       # the dashboard's New board action
     "reveal-targets.js": 2,   # revealBoard, revealBoardsGallery (Help "show me")
-    "search.js": 2,           # Find anything: a board or a map result
     "whiteboard-library.js": 1,  # wbLoadLibrary waits before drawing tiles
     "whiteboard.js": 1,
 }

@@ -65,7 +65,7 @@ from .engine_consts import (
     CARD_SWAP, CARRY_STAGES, CLIMB_FIRST, CROUCH_FOR, Cover, DASH_K, DIZZY_WAIT, DOUBLE_GAP, DOUBLE_SHARE,
     DRAG_STEP_MAX, DRIFT_BREATH, DRIFT_BREATH_S, EASE_IN, EASE_OUT, EMERGE_FOR, EXERTING,
     EXHALE_AFTER, EXHALE_DIP, EXHALE_FOR, FLING_FACE, FLOAT_BAND, FLOAT_LEG, FLOAT_SPEED,
-    FLOAT_TURN, FLOW_CALM_MS, FLOW_SLEEP_MS, FLOW_SPEED_MAX, FLOW_SPELL_MS, FLOW_TICK_MS,
+    FLOAT_TURN, FLOW_CALM_MS, FLOW_SPEED_MAX, FLOW_SPELL_MS,
     GREET_AFTER, GROUNDED, HANG_FOR, HANG_GLANCE,
     HANG_TICK_MS,
     HOLD_FIXED, HOLD_RANGES, HOME_INSET, HOME_KEEP, HOP_FOR, HOVER, IDLE_FRAMES,
@@ -100,6 +100,7 @@ __all__ = [
 from .engine_afield import AfieldMixin
 from .engine_drift import DriftMixin
 from .engine_beats import BeatsMixin
+from .engine_calm import CalmMixin
 from .engine_commands import CommandsMixin
 from .engine_deskacts import SIT_REGISTERED, DeskActsMixin
 from .engine_flight import FlightMixin
@@ -118,7 +119,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin):
+class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin, CalmMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -233,9 +234,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self.bounce_k = BOUNCE_DAMP  # this throw's wall and ceiling give (`_start_fly` draws it)
         self.omega = 0.0  # a thrown figure's turn rate, rad/s
         self.right_t = 0.0  # seconds it has been righting itself
-        self.grounded = False  # a walker's tumble that has reached the floor
-        self.feet_from: tuple[float, float] | None = None  # the turn and rate where a landing on the feet began (`_feet_begin`)
-        self.feet_s = 0.0
+        self.grounded = False  # a thrown figure's tumble has reached the floor
         self.outcome: str | None = None  # how the last throw came to rest: feet, belly, back (`landing.decide`)
         self.lie_goal: float | None = None  # the quarter turn a body on its back or belly settles to (None: upright)
         self.lie_until = 0.0  # when it gets up, once it lies still
@@ -470,6 +469,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _ride_box(self, frame: str) -> tuple[float, float, float, float]:
         """The drawn box of a frame (or of every frame a thrown figure may show, for "fly"),
         from the engine's x and y: its foot offset and mirror shift included."""
+        if frame == "body":  # a thrown figure as it is turned now, and the px its turned edge is softened over
+            left, top, right, bottom = self._body_box()
+            return left - 1, top - 1, right + 1, bottom
         flip = self.facing < 0
         names = ("held", "hop", *SPIN_FRAMES_ENGINE) if frame == "fly" else (frame,)
         boxes = []
@@ -624,7 +626,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self.warp = self.afield_until = None
         if state == "stand":
             self.idle_start, self._edges = now, [0.0]  # the cycle starts from its first picture
-        if state == "stand" and self.presence and self.roam and not self.reduced:
+        if state == "stand" and self._spells_follow():
             self.state_until = now + self.rng.uniform(*SPELL_SETTLE)  # a breath between two things, not minutes of stillness
         elif state in HOLD_RANGES:
             self.state_until = now + self.rng.uniform(*HOLD_RANGES[state])
@@ -643,15 +645,6 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self.exerted_at = now
         if state in REST_LIFE:
             self.rest_breath = vitals.breath(self.mind.mood(now, self.hour), vitals.exertion(now - self.exerted_at))
-
-    def _carry_tick(self, now: float) -> None:
-        """A carry that goes on: after `CARRY_STAGES[0]` s it kicks its legs, then crosses its arms, then sighs (INBOX
-        1696 kk). Everything resets with the drop."""
-        if self.state != "held" or self.carry_since is None:
-            self.carry_since, self.carry_stage = None, ""
-            return
-        held = now - self.carry_since
-        self.carry_stage = next((n for at, n in reversed(CARRY_STAGES) if held >= at), "")
 
     def _carry_pose(self) -> tuple[float, float, float, float] | None:
         """The body language of a long carry over the held picture: the legs kick (a quick lean back and forth), the
@@ -857,7 +850,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self._missed(now)
         self._lonely(now, pointer)
         self._wave_at_pointer(now)
-        self._carry_tick(now)
+        self._carry_tick(now, dt)
         if self.settled_now and self.placed:  # where the person left it is home
             self.home_x, self.placed = self.x, False
             self._maybe_relocate(now)
@@ -1083,7 +1076,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         elif self.perch is not None and now >= self.perch_until and self.gait == "walk":
             self._leave_perch(now, hop=self.rng.random() < 0.5)
         elif now >= self.state_until:
-            self._decide(now, idle)
+            if not self._rests(now):
+                self._decide(now, idle)
 
     def _stand_fixed(self, now: float, idle: float) -> bool:
         """The cases where a stand does not lead to a roam: a card, reduced motion, no roaming."""
@@ -1143,10 +1137,10 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             return True
         return self.gait == "float" and self.y < self.ground_y() - 6 * self._scale()
 
-    def _go_home(self, now: float) -> None:
+    def _go_home(self, now: float, plain: bool = False) -> None:
         m = self.current_monitor()
         assert self.home_x is not None
-        self._go((min(max(self.home_x, m.area[0]), m.area[2] - self.size[0]), self.ground_y(m)), "home", now)
+        self._go((min(max(self.home_x, m.area[0]), m.area[2] - self.size[0]), self.ground_y(m)), "home", now, plain=plain)
 
     def _set_home(self) -> None:
         self.home_x = self.x
@@ -1232,10 +1226,6 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _do_crouch(self, now: float, dt: float) -> None:
         if now >= self.state_until:
             self._begin_go(now)
-
-    def set_lively(self, name: str) -> None:
-        """The menu's Activity: Calm, Usual or Lively; anything else is Usual."""
-        self.lively = name if name in LIVELY else "usual"
 
     def _pick_act(self, now: float, idle: float) -> str:
         """One weighted choice from `ACTS`: a big act only when `big_ready` has passed, a trip only
@@ -1530,13 +1520,15 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _wake(self, now: float) -> int | None:
         """When to draw next: the state's own pace, and never later than the streams' (`FLOW_TICK_MS`, a calm
         drift's `FLOW_CALM_MS` under reduced motion), so no part of the figure is still for a second."""
+        if self._typing_hold():
+            return POLL_QUIET_MS
         wake = self._wake_state(now)
-        if self.state == "pressed" or self.state == "warp":
+        if self.state in ("pressed", "warp"):
             return wake
         mine = self.ex.wake_ms(now)
         if mine is not None:
             wake = mine if wake is None else min(wake, mine)
-        tick = FLOW_CALM_MS if self.reduced else FLOW_SLEEP_MS if self.state == "sleep" else FLOW_TICK_MS
+        tick = FLOW_CALM_MS if self.reduced else self._streams_ms(now)
         if self._tail_ticks():
             tick = self._tail_ms(now)
         if self.state == "act" and self.spell is not None and self.act == self.spell["act"] and not self.reduced:
@@ -1564,7 +1556,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             nxt = self._next_life_change(now)
             if s == "sit":
                 nxt = min(nxt, self._flash_due(now) if self.flash else self.next_ambient)
-            return max(REST_DRAW_MS if not self.flash else MIN_WAKE_MS, min(POLL_QUIET_MS, int(math.ceil((nxt - now) * 1000))))
+            pace = self._streams_ms(now) if self._still_here(now) else REST_DRAW_MS  # the breath steps with the streams
+            return max(pace if not self.flash else MIN_WAKE_MS, min(POLL_QUIET_MS, int(math.ceil((nxt - now) * 1000))))
         return self._wake_at_rest(now, s)
 
     def _wake_at_rest(self, now: float, s: str) -> int | None:
@@ -1574,7 +1567,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             soonest = min(soonest, now + POLL_QUIET_MS / 1000.0)
         if soonest == math.inf:
             return None
-        return max(MIN_WAKE_MS, int(math.ceil((soonest - now) * 1000)) + 1)
+        pace = self._streams_ms(now) if self._still_here(now) else MIN_WAKE_MS  # the idle loop's frames step with the streams
+        return max(pace, int(math.ceil((soonest - now) * 1000)) + 1)
 
     def _moving_wake(self, s: str, now: float) -> int:
         if self.afield_until is not None and now < self.afield_until - 0.1:  # out (a warp's gap), unseen: nothing to draw till it comes back
@@ -1686,7 +1680,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         return Output(
             frame, int(round(x)), int(round(y)), self.facing < 0, self._wake(now),
             self.click_now, self.settled_now, clip, self.card_clicked, self._pose(), fx, round(alpha * 16) / 16.0,
-            self.angle + self.wob if frame.startswith("spin") and self.state == "fly" else math.pi if self.peek_flip or (self.upside and self.state == "held") else None,
+            math.pi if self.peek_flip else self.angle + self.wob if frame.startswith("spin") and self.state in ("fly", "held", "pressed") else None,
             self._flow_view(now, frame, self._lower_state(now, face)) if fx is None else None, prop, self._blink_face(now, frame, face),
             self._tail_view(now, frame) if fx is None and self.tail_layer_on else None, self._edge_squash(now),
         )

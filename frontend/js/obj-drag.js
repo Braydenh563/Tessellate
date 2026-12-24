@@ -28,7 +28,7 @@
   const OBJ_GRIP = "[data-obj-grip]";
   //: Where a press never starts a drag: the card's own controls.
   const OBJ_NO_GRAB = "input, select, textarea, [contenteditable='true'], button, a[href], summary, [draggable='true'], .chip-interactive, .menu-wrap, label";
-  const OBJ_ICON = { note: "ph-note", document: "ph-file-text", diagram: "ph-flow-arrow", board: "ph-squares-four", map: "ph-tree-structure", image: "ph-image", file: "ph-file", upload: "ph-file", block: "ph-squares-four" };
+  const OBJ_ICON = { block: "ph-squares-four", ...Object.fromEntries(["note", "document", "diagram", "board", "map", "image", "file", "upload"].map((kind) => [kind, thingIcon.glyph(kind)])) };
 
   //: The gesture in progress (armed or live), or null.
   let objDragNow = null;
@@ -221,7 +221,7 @@
       g.edges = [g.scroller];
       if (OBJ_MODES[g.mode].ancestors) {
         for (let node = g.scroller.parentElement; node && node !== document.body; node = node.parentElement) {
-          if (/auto|scroll/.test(getComputedStyle(node).overflowY)) g.edges.push(node);
+          if (nearestScrollParent.scrolls(node)) g.edges.push(node);
         }
       }
     }
@@ -295,6 +295,20 @@
     return hit && skip.contains(hit) ? document.elementsFromPoint(x, y).find((el) => !skip.contains(el)) : hit;
   }
 
+  //: The grip's node, above the cards and their sticky heads, one step under the drag ghost (docs/DESIGN.md, Layers).
+  function objGripNode() {
+    const node = document.createElement("span");
+    node.className = "obj-grip";
+    node.dataset.objGrip = "";
+    node.setAttribute("aria-hidden", "true");
+    node.title = "Drag to move this card";
+    node.style.zIndex = "calc(var(--layer-lock) - 2)";
+    const dots = document.createElement("i");
+    dots.className = "ph ph-dots-six-vertical";
+    node.append(dots);
+    return node;
+  }
+
   //: The grip (INBOX 1595): one handle that floats on the left edge of the card the pointer is
   //: over or that has the keyboard focus, and takes the card at once, with no hold. It is not part
   //: of any card's markup (a card renderer never changes) and names its card in `objCard`, which
@@ -326,39 +340,34 @@
       hide();
     };
 
+    //: **Made in the look, a rest before `show` reads** (L-general-1110): appended in `show`, its first reads paid the append's `:has()` restyle, 120 to 175ms at 4x.
+    function makeGrip() {
+      if (grip) return;
+      grip = objGripNode();
+      //: Under `<html>`, not `<body>` (INBOX 1726): a node added to the body re-asks every `:has()` subject of the page, 124 to 213ms on the Library Images tab at 4x.
+      document.documentElement.append(grip);
+    }
+
     function show(next) {
       clearTimeout(timer);
       rested = clearTimeout(rested);
       if (next === card || !next.isConnected) return;
-      if (!grip) {
-        grip = document.createElement("span");
-        grip.className = "obj-grip";
-        grip.dataset.objGrip = "";
-        grip.setAttribute("aria-hidden", "true");
-        grip.title = "Drag to move this card";
-        //: Above the cards and their sticky heads, one step under the drag ghost (docs/DESIGN.md, Layers).
-        grip.style.zIndex = "calc(var(--layer-lock) - 2)";
-        const dots = document.createElement("i");
-        dots.className = "ph ph-dots-six-vertical";
-        grip.append(dots);
-        //: Under `<html>`, not `<body>` (INBOX 1726): a node added to the body re-asks every `:has()` subject of the page, 124 to 213ms on the Library Images tab at 4x.
-        document.documentElement.append(grip);
-      }
+      makeGrip();
       const box = next.getBoundingClientRect();
       //: Half out of the card's left edge, level with the middle of a short card or the first line of a tall one.
       let left = Math.max(2, box.left - grip.offsetWidth / 2);
       let top = Math.max(2, box.top + Math.min(box.height, 56) / 2 - grip.offsetHeight / 2);
       //: A card with its own tick in that corner (INBOX 1605, the owner: "the drag popup and the
-      //: selection boxes clash"): the tick keeps the corner and the grip steps wholly outside the
-      //: card, or under the tick where the card is at the screen's edge. Any checkbox, so every card.
-      const tick = [...next.querySelectorAll('input[type="checkbox"]')].find((t) => {
+      //: selection boxes clash"): the tick keeps the corner and the grip goes under it, half out of its card (owner,
+      //: 2026-12-23: "a bit off"), or wholly outside when the row has no room there. Any checkbox, and a source's number.
+      const tick = [...next.querySelectorAll('input[type="checkbox"], .chat-source-index')].find((t) => {
         const r = t.getBoundingClientRect();
         return r.width && r.left < left + grip.offsetWidth && r.right > left && r.top < top + grip.offsetHeight && r.bottom > top;
       });
       if (tick) {
-        left = Math.max(2, box.left - grip.offsetWidth - 2);
         const r = tick.getBoundingClientRect();
-        if (left + grip.offsetWidth > r.left) top = r.bottom + 4;
+        if (r.bottom + 4 + grip.offsetHeight <= box.bottom) top = r.bottom + 4;
+        else left = Math.max(2, box.left - grip.offsetWidth - 2);
       }
       //: Only where the card's own column is on top: a popup over the card's edge (the
       //: activity panel, a dialog) keeps the grip off it (owner, 2026-11-03: "the drag icon
@@ -383,6 +392,7 @@
       over = null;
       if (!target?.isConnected) return;
       const next = movable(target);
+      if (next) makeGrip();
       //: **Rest before showing** (INBOX 1716 lag log, `show` 1192ms of self time on a hover): the popup test below is a hit test, 8 to 54ms a card at 4x on a
       //: page of 30,000 nodes, and a pointer crossing cards paid it for each. A card under the pointer for `OBJ_GRIP_REST_MS` gets the grip; the card already holding it is kept at once.
       rested = clearTimeout(rested);
@@ -392,7 +402,11 @@
         if (next === card) return showNext();
         clearTimeout(timer);
         //: The rest's end reads too: after the frame, as `look`, and not once a scroll moved the card away (L-general-508).
-        const id = (rested = setTimeout(() => afterFrames(() => rested === id && (rested = setTimeout(() => performance.now() - scrolledAt >= 200 && showNext())), 1), OBJ_GRIP_REST_MS));
+        //: **Not on a page that is arriving** (L-general-1110; `uiSettlingUntil`): the reads in `show` paid its restyle, 141ms at 4x; it looks again after.
+        const id = (rested = setTimeout(() => afterFrames(() => rested === id && (rested = setTimeout(function grip() {
+          const arriving = (window.uiSettlingUntil || 0) - performance.now();
+          return arriving > 0 ? (rested = setTimeout(grip, arriving + 16)) : performance.now() - scrolledAt >= 200 && showNext();
+        })), 1), OBJ_GRIP_REST_MS));
         return;
       }
       if (card) {

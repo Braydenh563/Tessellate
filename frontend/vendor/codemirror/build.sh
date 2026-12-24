@@ -51,7 +51,8 @@ node vim-build.mjs
 # if the expected text has moved (L-documents-154).
 grep -q 'style:"display: none"},n);' codemirror.min.js \
   || { echo "minimap changed: the hidden-line CSP patch no longer applies" >&2; exit 1; }
-sed -i 's/r=F("div",{class:"cm-line",style:"display: none"},n);/r=F("div",{class:"cm-line"},n);r.style.display="none";/' codemirror.min.js
+# The minifier's one-letter names move with every entry.js change (r and F became ie and ie), so they are captured, not spelt.
+sed -i -E 's/([A-Za-z_$]+)=([A-Za-z_$]+)\("div",\{class:"cm-line",style:"display: none"\},n\);/\1=\2("div",{class:"cm-line"},n);\1.style.display="none";/' codemirror.min.js
 {
   echo "/*! CodeMirror 6, MIT licence, see LICENSE beside this file. Built by build.sh from package.json. */"
   cat codemirror.min.js

@@ -38,7 +38,7 @@ def test_toasts_stand_above_the_board_zoom_cluster():
     """Toasts stand above the board zoom cluster: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
+    text = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "board-lazy.css").read_text()
     # The rule keys on a body class the board code sets, not a body-wide :has() (tests/test_css_body_has.py).
     assert "body.wb-canvas-open #toast-box" in text
 

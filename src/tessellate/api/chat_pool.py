@@ -15,11 +15,11 @@ from dataclasses import dataclass, field
 from datetime import date
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import chat_items, study_sets
+from tessellate.api import chat_items, document_sources, study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -215,6 +215,8 @@ class _Found:
     #: misfired, and the model, told nothing, would report them as results.
     connected_ids: set = field(default_factory=set)
     match_info: dict = field(default_factory=dict)
+    #: A whole-notebook scan hit its cap, so older notes were not read (L-chat-1103).
+    scan_left_out: bool = False
     when_phrase: str = ""
     #: As of a date: per note, the revision its text came from.
     as_of_then: dict = field(default_factory=dict)
@@ -244,6 +246,8 @@ class _NoteCtx:
     category_names: dict = field(default_factory=dict)
     #: The categories a person also put each note in (L-world-class-173).
     also_in: dict = field(default_factory=dict)
+    #: Pinned as AI context (L-chat-846): the prompt marks and clips these.
+    pinned_ids: set = field(default_factory=set)
 
 
 def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:
@@ -267,7 +271,7 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     archived = question_noise.asks_archived(question)
     if asked.kind == "recall":
         found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
-        found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
+        found.changed = {e.id for e in found.entries if not window_count.written_in(e.created_at, asked.window)}
         _mark_cut(session, found.entries, asked.window, archived, changed=True)
     else:
         #: "How much did I save in October": the question's own verb is no
@@ -289,7 +293,7 @@ def _keep_window(found: _Found, asked) -> None:  # noqa: ANN001
     window are the answer when there are any."""
     inside = [
         e for e in found.entries
-        if e.id in found.mentioned or (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])
+        if e.id in found.mentioned or window_count.written_in(e.created_at, asked.window)
     ]
     if inside:
         found.entries = inside
@@ -421,13 +425,13 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     elif composer_intent.asks_most_named(question):
         #: "Who do I mention most" counts over the whole notebook, never the one note that says "mention" (L-chat-470).
         if named := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), lambda text: bool(text.strip())):
-            found.entries = named
+            found.entries, found.scan_left_out = named, named.left_out
         return
     else:
         return
     #: One scanner for every whole-notebook pool (`composer_money.recorded_notes`, L-chat-506).
     if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
-        found.entries = recorded
+        found.entries, found.scan_left_out = recorded, recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 
 
@@ -515,7 +519,12 @@ def _raw_results(session: Session, found: _Found, notes: list[dict] | None = Non
     #: Every kind, not only notes (the owner, 2026-12-13): the documents the answer read and the
     #: items the question matched. Where the note search fell back to the newest notes, they lead.
     items = _source_boards(session, found, notes or []) + chat_items.document_rows(session, notes or []) + found.items
-    return items + rows if found.mode in ("recent", "none") else rows + items
+    #: A Chat record is matched through its own quoted prompt text, so it ranks below the notes
+    #: even where the newest notes lead (L-chat-718).
+    chats = [i for i in items if getattr(i, "kind", None) == "chat"]
+    items = [i for i in items if getattr(i, "kind", None) != "chat"]
+    lead = found.mode in ("recent", "none")
+    return (items + rows if lead else rows + items) + chats
 
 
 #: A grounding row's kinds that are rows of the notes table (a board and a map are too).
@@ -607,6 +616,7 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
         "picture_alts": _picture_alts(session, found.entries),
         "picture_sizes": _picture_sizes(found.entries),
         "search_mode": found.mode,
+        "scan_left_out": found.scan_left_out,
         # Sent beside the results rather than as a field on EntryOut: it is a
         # fact about this search, not about the note, and every other route that
         # returns an entry would otherwise carry a field that is always false.
@@ -623,13 +633,14 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
 
 
 def _link_counts(session: Session, ids: list[int]) -> dict[int, int]:
-    """Every stored link of each note, not only those among the shown notes, so
-    "which notes are linked" counts a link whose other end was not retrieved
+    """Every stored link of each note, shown or not, so "which notes are linked" counts one to a note not retrieved
     (deep audit 1212 row 6)."""
     others: dict[int, set[int]] = {i: set() for i in ids}
-    for a, b in relations_repo.touching_any(session, set(ids)):
+    links = relations_repo.touching_any(session, set(ids))
+    binned = relations_repo.binned_among(session, {end for link in links for end in link})
+    for a, b in links:
         for end, other in ((a, b), (b, a)):
-            if end in others and other != end:
+            if end in others and other != end and other not in binned:
                 others[end].add(other)
     return {i: len(o) for i, o in others.items()}
 
@@ -774,11 +785,16 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     whose words hold it. Where the note search found nothing by its words, a
     source that holds them leads; where it did, the notes lead and it follows.
     The other stored items that hold it follow them, and are listed on `found.items`."""
-    named = _named_rows(session, question)
+    terms = question_terms(question)
+
+    def own(rows: list[dict]) -> list[dict]:
+        return chat_record.notes_over_chats(question, rows, notes, lambda text: _holds_every(text, terms))
+
+    named = own(_named_rows(session, question))
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
-    matched = _matched_rows(session, question, taken)
-    items = chat_items.matched(session, question_terms(question), question, found.said)
-    found.items = chat_items.rows_of(items) + chat_items.extra_rows(session, question_terms(question), question)
+    matched = own(_matched_rows(session, question, taken))
+    items = chat_items.matched(session, terms, question, found.said)
+    found.items = chat_items.timed(session, chat_items.rows_of(items)) + chat_items.extra_rows(session, terms, question)
     #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
-    matched += chat_items.notes_of(items)
+    matched += chat_items.notes_of(items) + document_sources.by_meaning(session, "" if found.window or not terms else question, taken | {(r["kind"], r["id"]) for r in matched})
     return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

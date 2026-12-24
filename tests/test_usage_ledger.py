@@ -8,9 +8,14 @@ leaves every hidden place reachable from the palette.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from datetime import timedelta
 from pathlib import Path
+
+import pytest
 
 from tessellate.core import clock, deps, usage
 
@@ -59,12 +64,11 @@ def test_the_ledger_is_never_sent_anywhere():
 
 def test_simple_mode_hides_three_tabs_and_keeps_four():
     css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
-    rule = css.split(':root[data-simple="on"] #tab-bar button[role="tab"]', 1)[1].split("}", 1)[0]
-    hidden = set(re.findall(r'\[data-tab="(\w+)"\]', rule))
-    assert hidden == {"graph", "timeline", "reminders"}
+    assert ':root[data-simple="on"] #tab-bar button[role="tab"][data-extra]' in css
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    tabs = re.findall(r'<button role="tab" id="tab-btn-(\w+)"', html)
-    assert [t for t in tabs if t not in hidden] == ["dashboard", "notes", "chat", "library"]
+    bar = re.findall(r'<button role="tab" id="tab-btn-\w+" data-tab="(\w+)"([^>]*)', html)
+    assert {name for name, rest in bar if "data-extra" in rest} == {"graph", "timeline", "reminders"}
+    assert [name for name, rest in bar if "data-extra" not in rest] == ["dashboard", "notes", "library", "chat"]
     boot = (ROOT / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
     assert 'localStorage.getItem("simpleMode") === "1"' in boot
 
@@ -86,14 +90,15 @@ def test_capture_from_anywhere_opens_the_running_app(monkeypatch):
     assert entry._capture() == 1
 
 
-def test_the_capture_page_saves_one_line_and_names_its_command(client):
+def test_the_capture_page_saves_through_the_quick_note_and_names_its_command(client):
     from tessellate import __version__
 
     html = (ROOT / "frontend" / "capture.html").read_text(encoding="utf-8")
     assert set(re.findall(r'\?v=([^"]+)"', html)) == {__version__}
     assert "<script>" not in html and '<script src="/js/capture.js?v=' in html
     js = (ROOT / "frontend" / "js" / "capture.js").read_text(encoding="utf-8")
-    assert 'call("/entries", "POST"' in js and '"X-Auth-Token"' in js
+    env = (ROOT / "frontend" / "js" / "capture-env.js").read_text(encoding="utf-8")
+    assert "createNoteSafely({" in js and '"X-Auth-Token"' in env  # the Quick note's own save, signed in
     command = client.get("/capture/command").json()["command"]
     assert command.endswith("--capture")
 
@@ -116,3 +121,68 @@ def test_the_unused_line_claims_ninety_days_only_for_a_notebook_that_old():
     text = (ROOT / "frontend" / "js" / "usage-ledger.js").read_text(encoding="utf-8")
     assert "summary.since" in text and '"Not used yet"' in text
     assert '"/usage/restore"' in text and 'offerUndo("Clear usage counts"' in text
+
+
+def _source(name: str) -> str:
+    return (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+
+
+def _labels(commands: list[dict]) -> list[str]:
+    """Run the real `usageLabels` against a palette of `commands`."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("needs node")
+    script = (
+        "const vm = require('vm'); const fs = require('fs');"
+        f"const commands = {json.dumps(commands)};"
+        "const ctx = { onSurface() {}, lazyScript: async () => {},"
+        " document: { querySelector: () => null, addEventListener() {} }, tabBarOrder: { names: () => ['notes'] },"
+        " paletteCommands: () => commands }; ctx.window = ctx; vm.createContext(ctx);"
+        "const nav = fs.readFileSync('frontend/js/navigation-late.js', 'utf8');"
+        "const from = nav.indexOf('function usageFeatureName');"
+        "vm.runInContext(nav.slice(from, nav.indexOf('\\n}\\n', from) + 3), ctx);"
+        "vm.runInContext(fs.readFileSync('frontend/js/usage-ledger.js', 'utf8'), ctx);"
+        "ctx.usageLabels().then((labels) => console.log(JSON.stringify(Object.keys(labels))));"
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, cwd=ROOT)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+def test_a_go_to_row_for_a_counted_tab_is_not_a_second_feature():
+    """"Go to Notes" showed as unused while the Notes tab was used daily."""
+    names = _labels(
+        [
+            {"label": "ph:note-pencil Go to Notes", "tab": "notes"},
+            {"label": "ph:file-text Go to Documents", "tab": "documents"},
+            {"label": "ph:magnifying-glass-plus Zoom in"},
+        ]
+    )
+    assert "tab:notes" in names and "cmd:go-to-notes" not in names
+    #: Documents is no counted tab, so its row is the only way it is counted.
+    assert "cmd:go-to-documents" in names and "cmd:zoom-in" in names
+
+
+def test_what_you_use_draws_tiles_that_open_and_chips_not_run_on_lines():
+    """Read as source text: the drawing needs a real browser (measured there)."""
+    ledger = _source("usage-ledger.js")
+    assert "statsCard.tiles(" in ledger and "statsCard.chips(" in ledger
+    assert "closeSettingsModal()" in ledger and "statsCard.openFeature(" in ledger
+    assert '.join(" · ")' not in ledger and '.join(", ")' not in ledger
+    stats = _source("statistics.js")
+    for helper in ("tiles: statsTiles", "chips: statsChips", "openFeature: statsOpenFeature"):
+        assert helper in stats
+    assert "Show all (" in stats and "Show fewer" in stats
+
+
+def test_health_and_hardware_readings_are_tiles():
+    """Read as source text: the drawing needs a real browser (measured there)."""
+    health = _source("settings-health.js")
+    assert health.count("statsCard.tiles(") == 3
+    assert "statsCard.tiles(" in _source("settings-models.js")
+    page = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    for element in ("health-counts", "health-search", "health-latency"):
+        assert f'<div class="setting-control muted stats-wide" id="{element}">' in page
+        # Full width under its name: beside it, thirteen kinds stood right-aligned in two columns (owner, 2026-12-22).
+        row = page[page.rindex('<div class="setting-row', 0, page.index(f'id="{element}"')) :]
+        assert row.startswith('<div class="setting-row setting-row-stack">'), element

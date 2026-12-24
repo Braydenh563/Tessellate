@@ -33,8 +33,8 @@
   //: trimmed first, which is what makes the classic LCS table affordable: the
   //: middle of a real edit is a few lines even in a long document. The cap below
   //: is what stops the table being the size of two documents multiplied together
-  //: in the one case trimming does not help (a rewrite that shares no line with
-  //: what it replaced), and past it the honest answer is "this was replaced".
+  //: where trimming does not help (many small changes from end to end); past it
+  //: the two are read a window at a time (`docDiffFar`).
   const DOC_DIFF_MAX_CELLS = 4000000;
 
   //: The table is built from the end backwards so the walk that reads it can run
@@ -84,8 +84,40 @@
     //: An empty text has no lines, not one empty line. `"".split("\n")` says
     //: `[""]`, which would draw the first version of a document as "one line
     //: removed, everything added": the removal is of a line that was never there.
-    const a = docDiffSplit(before);
-    const b = docDiffSplit(after);
+    return docDiffParts(docDiffSplit(before), docDiffSplit(after));
+  }
+
+  //: Two lists of parts (lines, words, sentences), as the ops that turn one into the other.
+  //: Two texts too long for one table: a window of each at a time, kept up to a word they share past its middle, where
+  //: the next window starts. The windows are as unequal as what is left of the two texts, or the shorter one's runs
+  //: ahead and matches the wrong words. One long paragraph still says each change on its own.
+  function docDiffFar(a, b) {
+    const span = 600;
+    const ops = [];
+    let i = 0;
+    let j = 0;
+    while (i < a.length && j < b.length) {
+      const [restA, restB] = [a.length - i, b.length - j];
+      const part = docDiffLcs(
+        a.slice(i, i + Math.ceil(span * Math.min(1, restA / restB))),
+        b.slice(j, j + Math.ceil(span * Math.min(1, restB / restA))),
+      );
+      const last = Math.max(restA, restB) <= span;
+      let end = last ? part.length : part.findIndex((one, n) => one.op === " " && n >= part.length / 2) + 1;
+      if (!end) end = part.findLastIndex((one) => one.op === " ") + 1 || part.length;
+      for (const one of part.slice(0, end)) {
+        ops.push(one);
+        if (one.op !== "+") i++;
+        if (one.op !== "-") j++;
+      }
+    }
+    return ops.concat(
+      a.slice(i).map((text) => ({ op: "-", text })),
+      b.slice(j).map((text) => ({ op: "+", text })),
+    );
+  }
+
+  function docDiffParts(a, b) {
     let start = 0;
     while (start < a.length && start < b.length && a[start] === b[start]) start++;
     let endA = a.length;
@@ -101,9 +133,7 @@
     else if (!midA.length) middle = midB.map((text) => ({ op: "+", text }));
     else if (!midB.length) middle = midA.map((text) => ({ op: "-", text }));
     else if (midA.length * midB.length > DOC_DIFF_MAX_CELLS)
-      middle = midA
-        .map((text) => ({ op: "-", text }))
-        .concat(midB.map((text) => ({ op: "+", text })));
+      middle = docDiffFar(midA, midB);
     else middle = docDiffLcs(midA, midB);
     return a
       .slice(0, start)
@@ -184,7 +214,7 @@
     return hunks;
   }
 
-  function docDiffApply(ops, hunks, skipped) {
+  function docDiffApply(ops, hunks, skipped, glue = "\n") {
     const skip = skipped instanceof Set ? skipped : new Set(skipped || []);
     const rejected = new Set();
     hunks.forEach((hunk, index) => {
@@ -198,7 +228,7 @@
       else if (entry.op === "+" && !isRejected) out.push(entry.text);
       else if (entry.op === "-" && isRejected) out.push(entry.text);
     });
-    return out.join("\n");
+    return out.join(glue);
   }
   // DOC-DIFF-END
 
@@ -368,9 +398,15 @@
     restore: { icon: "ph:clock-counter-clockwise", label: "Restored" },
   };
 
+  //: A code file is counted in lines, prose in words (L-documents-297).
+  function docHistoryUnit() {
+    return docFileType().previewable ? "word" : "line";
+  }
+
   function docHistoryDelta(words) {
     if (!words) return "no change in length";
-    return words > 0 ? `+${nounCount(words, "word")}` : nounCount(words, "word");
+    const unit = docHistoryUnit();
+    return words > 0 ? `+${nounCount(words, unit)}` : nounCount(words, unit);
   }
 
   async function openDocHistory() {
@@ -382,14 +418,15 @@
     list.replaceChildren();
     empty.classList.add("hidden");
     dialog.showModal();
-    const loading = document.createElement("li");
-    loading.className = "muted";
-    loading.textContent = "Loading…";
-    list.appendChild(loading);
+    list.appendChild(loadingLine("Loading the history…", "li"));
+    const id = String(currentDoc.id);
+    dialog.dataset.docId = id;
     let entries;
     try {
-      entries = await apiJson(`/documents/${currentDoc.id}/revisions`);
+      entries = await apiJson(`/documents/${id}/revisions`);
+      if (dialog.dataset.docId !== id) return;
     } catch (error) {
+      if (dialog.dataset.docId !== id) return;
       list.replaceChildren();
       const failed = document.createElement("li");
       failed.className = "muted";
@@ -438,13 +475,16 @@
       //: The filter's empty state says which filter is on. "Nothing yet" under an
       //: AI filter on a document with forty hand edits is a lie about the
       //: document rather than a fact about the filter.
-      empty.textContent = {
-        ai: "No AI edits in this document's history.",
-        named: "No named versions yet. Name this version keeps the text as it stands now.",
-      }[docHistoryFilter] || "Nothing yet: this document has not been changed since it was made.";
+      const [title, line] = {
+        ai: ["No AI edits yet", "An edit from AI edit is listed here with the text it replaced."],
+        named: ["No named versions yet", "Name this version keeps the text as it stands now."],
+      }[docHistoryFilter] || ["No earlier versions yet", "This document has not been changed since it was made."];
+      empty.querySelector(".empty-title").textContent = title;
+      empty.querySelector(".muted").textContent = line;
       return;
     }
-    for (const entry of shown) list.appendChild(docHistoryRow(entry));
+    //: Two versions that open alike say their opening once: the same two lines under every row told nothing apart.
+    shown.forEach((entry, at) => list.appendChild(docHistoryRow(entry, entry.preview === shown[at - 1]?.preview ? "" : entry.preview)));
   }
 
   //: The dialog's body is a surface built here, as this file arrives on the first History press (index.html).
@@ -460,7 +500,7 @@
     });
   }
 
-  function docHistoryRow(entry) {
+  function docHistoryRow(entry, opening) {
     const shape = DOC_HISTORY_SOURCES[entry.source] || DOC_HISTORY_SOURCES.edit;
     const row = document.createElement("li");
     row.className = "doc-ai-history-entry";
@@ -471,23 +511,21 @@
     const text = document.createElement("div");
     text.className = "doc-ai-history-text";
     const line = document.createElement("p");
-    line.textContent = `${shape.label} · ${docHistoryDelta(entry.word_delta)}`;
-    //: A named version leads with its name, the way Google Docs lists them.
-    if (entry.name) {
-      const name = document.createElement("strong");
-      name.className = "doc-history-name";
-      name.textContent = entry.name;
-      line.prepend(name, " · ");
-    }
+    //: A row leads with what a person looks for: the name, where it has one, or when it was. Who and how much are the facts under it.
+    line.className = "doc-history-name";
+    line.textContent = entry.name || whenText(entry.created_at);
     const meta = document.createElement("p");
     meta.className = "muted text-sm";
-    meta.textContent = `${whenText(entry.created_at)} · ${nounCount(entry.words, "word")}`;
+    const [size, delta] = docHistoryUnit() === "line" ? [entry.lines, entry.line_delta] : [entry.words, entry.word_delta];
+    const facts = [shape.label, docHistoryDelta(delta), nounCount(size, docHistoryUnit())];
+    if (entry.name) facts.unshift(whenText(entry.created_at));
+    meta.textContent = facts.join(" · ");
     //: The opening of the version itself. A row saying only "You, 20 May,
     //: +140 words" makes you open every entry to find the one you want, which
     //: is the work this list is supposed to save.
     const preview = document.createElement("p");
     preview.className = "muted text-sm doc-history-preview";
-    preview.textContent = entry.preview || "";
+    preview.textContent = opening || "";
     //: The diff opens inside the row rather than over it, which is this app's
     //: rule for a list you can act on without leaving it (DESIGN.md's recipe
     //: index): one row open at a time, the open row marked with `aria-current`,
@@ -498,17 +536,19 @@
 
     const changes = document.createElement("button");
     changes.type = "button";
-    changes.className = "ghost small";
+    changes.className = "ghost quiet small";
     changes.textContent = "Changes";
-    changes.title = "What changed between this version and the one after it";
+    changes.title = "Show what changed";
+    changes.setAttribute("aria-description", "What changed between this version and the one after it");
     changes.setAttribute("aria-expanded", "false");
     changes.addEventListener("click", () => toggleDocHistoryDiff(entry, row, changes, diffBox));
 
     const view = document.createElement("button");
     view.type = "button";
-    view.className = "ghost small";
+    view.className = "ghost quiet small";
     view.textContent = "View";
-    view.title = "Read this version without changing anything";
+    view.title = "Read this version";
+    view.setAttribute("aria-description", "Read this version without changing anything");
     view.addEventListener("click", async () => {
       const full = await apiJson(
         `/documents/${currentDoc.id}/revisions/${entry.id}`
@@ -524,6 +564,7 @@
             filename: `${full.title || "Untitled"}, ${whenText(full.created_at)}`,
             kind: currentDoc.file_type === "md" ? "markdown" : "code",
             text: full.content || "",
+            note: "An earlier version, read-only. To change it, restore it.",
             addedAt: full.created_at || "",
           },
         ],
@@ -533,7 +574,7 @@
 
     const restore = document.createElement("button");
     restore.type = "button";
-    restore.className = "ghost small";
+    restore.className = "ghost quiet small";
     restore.textContent = "Restore";
     restore.title = "Put the document back to this version";
     restore.addEventListener("click", async () => {
@@ -644,10 +685,7 @@
     }
     box.classList.remove("hidden");
     box.replaceChildren();
-    const loading = document.createElement("p");
-    loading.className = "muted";
-    loading.textContent = "Loading…";
-    box.appendChild(loading);
+    box.appendChild(loadingLine("Loading the changes…"));
     button.setAttribute("aria-expanded", "true");
     row.setAttribute("aria-current", "location");
     docHistoryOpenDiff = { row, button, box };
@@ -696,7 +734,7 @@
     try {
       const got = await apiJson(`/documents/${currentDoc.id}/revisions/summary`, { method: "POST", readOnly: true });
       box.textContent = got.reason === "timeout" ? `The model took too long, so these are the counts. ${got.summary}` : got.summary;
-      box.title = got.source === "model" ? "Written by the local model from the changed lines" : "Counted from the changed lines; no model wrote this";
+      box.title = got.source === "model" ? "Written by the local model" : "Counted from the changes; no model";
     } catch (error) {
       box.textContent = error.message || "Couldn't read the history.";
     } finally {
@@ -716,6 +754,16 @@
     $("doc-history-story")?.classList.add("hidden");
   });
 
+  //: The panel does not block the page, so another document can open behind it: it kept listing the first one's versions,
+  //: and Restore, View and Changes asked the new document for them. It follows the document on screen, and closes with none.
+  document.addEventListener("doc-shown", (event) => {
+    const dialog = $("doc-history-dialog");
+    if (!dialog?.open || String(event.detail?.id || "") === dialog.dataset.docId) return;
+    $("doc-history-story")?.classList.add("hidden");
+    if (event.detail) openDocHistory();
+    else dialog.close();
+  });
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffHunks, docDiffApply, docDiffStat });
+  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffParts, docDiffHunks, docDiffApply, docDiffStat });
 })();

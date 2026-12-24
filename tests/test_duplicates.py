@@ -33,6 +33,29 @@ def test_identical_notes_are_found(client):
     assert groups[0]["similarity"] == 1.0
 
 
+def test_two_readings_of_one_number_are_not_one_note(client):
+    """The figure is what the note says: 0.7 and 0.8 were offered as one note to merge."""
+    _make(client, "Boiler pressure 0.7")
+    second = _make(client, "Boiler pressure 0.8")
+    _make(client, "Slept 7 hours")
+    _make(client, "Slept 8 hours")
+    assert client.get("/duplicates").json()["groups"] == []
+    assert not client.get(f"/entries/{second['id']}/filing").json().get("similar")
+    assert duplicates.similarity("Boiler pressure 0.7", "boiler pressure: 0.7!") == 1.0
+
+
+def test_another_reading_is_the_same_words_round_another_figure():
+    assert duplicates.another_reading("Dad BP 130/80", "Dad BP: 135/85")
+    assert not duplicates.another_reading("Dad BP 130/80", "Dad BP 130/80")
+    assert not duplicates.another_reading("Dad BP 130/80", "Lamb and mint 135/85")
+    assert not duplicates.another_reading("Buy milk", "buy milk")
+
+
+def test_a_numbered_list_is_the_same_list_with_dashes():
+    assert duplicates.similarity("1. eggs\n2. milk\n3. bread", "- eggs\n- milk\n- bread") == 1.0
+    assert duplicates.similarity("1) eggs\n2) milk", "eggs\nmilk") == 1.0
+
+
 def test_unrelated_notes_are_not_reported(client):
     _make(client, "bread proving times vary by temperature")
     _make(client, "kayaking trip planned for March")
@@ -184,3 +207,14 @@ def test_duplicate_detection_on_save(ai_client):
     # The fake embedder maps both onto the joke axis → similarity 1.0.
     assert second["similar"] is not None
     assert second["similar"]["similarity"] >= 0.9
+
+
+def test_a_repeat_is_noticed_at_save_time_with_no_embedder(client):
+    """L-general-605: the word-overlap check runs when meaning is unavailable."""
+    text = "Golf lesson with the pro: lighter grip pressure, slow down the backswing, finish high"
+    first = _make(client, text)
+    again = client.post("/entries", json={"content": text + " today"}).json()
+    assert again["similar"] is not None
+    assert again["similar"]["id"] == first["id"]
+    other = client.post("/entries", json={"content": "Kayaking in March with the club, book the van early"}).json()
+    assert other["similar"] is None

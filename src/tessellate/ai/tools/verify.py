@@ -34,6 +34,7 @@ from tessellate.core.database import (
     GoalItem,
     Document,
     Entry,
+    Reminder,
     EntryLink,
     WhiteboardNode,
     WhiteboardObject,
@@ -65,6 +66,12 @@ def _row(session: Session, model, row_id) -> object | None:
         return None
 
 
+def _live(session: Session, model, row_id) -> object | None:
+    """`_row`, but one in the bin is not there."""
+    row = _row(session, model, row_id)
+    return row if row is not None and row.deleted_at is None else None
+
+
 def _missing(session: Session, model, ids, what: str) -> str | None:
     """The first id in `ids` with no row, said as one clause, or None."""
     for row_id in ids:
@@ -86,6 +93,13 @@ def _document_deleted(session: Session, args: dict, result: dict) -> str | None:
     document = _row(session, Document, args.get("document_id"))
     if document is not None and document.deleted_at is None:
         return f"document {args.get('document_id')} is still there"
+    return None
+
+
+def _reminder_binned(session: Session, args: dict, result: dict) -> str | None:
+    reminder = _row(session, Reminder, args.get("reminder_id"))
+    if reminder is not None and reminder.deleted_at is None:
+        return f"reminder {args.get('reminder_id')} is still there"
     return None
 
 
@@ -250,6 +264,33 @@ def _archive_state(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _names_kept(args: dict, result: dict) -> str | None:
+    """An other name given is among theirs, and one taken off is not."""
+    from tessellate.entry.people_names import folded
+
+    has = folded(args.get("name")) in {folded(n) for n in result["also_called"]}
+    wrong = {"nickname": not has, "unnickname": has}.get(str(args.get("action")), False)
+    return f"“{args.get('name')}” {'is still' if has else 'is not'} one of their names" if wrong else None
+
+
+def _contacts_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The contact it names is there (or gone, for a take-back), and a logged line is on it."""
+    from tessellate.core.database import Contact, ContactInteraction
+
+    if "also_called" in result:
+        return _names_kept(args, result)
+    taken = str(args.get("action")) in ("delete", "unlog")
+    contact = _live(session, Contact, result.get("id"))
+    if str(args.get("action")) == "delete":
+        return None if contact is None else f"contact {result.get('id')} is still there"
+    if contact is None:
+        return f"contact {result.get('id')} is not there"
+    if result.get("interaction") is not None:
+        there = _row(session, ContactInteraction, result["interaction"]) is not None
+        return None if there != taken else f"the log line {result['interaction']} {'is still there' if taken else 'is not there'}"
+    return None
+
+
 def _chats_edited(session: Session, args: dict, result: dict) -> str | None:
     """The sort or grouping it names is the stored view, or the chat it names has the title, pin or folder it says."""
     if isinstance(result.get("view"), dict):
@@ -266,7 +307,7 @@ def _chats_edited(session: Session, args: dict, result: dict) -> str | None:
 
 def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
     """The goal it names is there (or gone, for a delete), with the tick or finish it says."""
-    goal = _row(session, Goal, result.get("id"))
+    goal = _live(session, Goal, result.get("id"))
     if result.get("deleted"):
         return f"goal {result.get('id')} is still there" if goal is not None else None
     if goal is None:
@@ -277,6 +318,28 @@ def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
             return f"line {result['item']} is not {'ticked' if result.get('done') else 'unticked'}"
     elif "done" in result and (goal.done_at is not None) != bool(result["done"]):
         return f"goal {goal.id} is not {'finished' if result['done'] else 'open'}"
+    return None
+
+
+def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The note's text now shows the task as the action says: there or gone, ticked or not, parked or not."""
+    from tessellate.entry import manager_text, task_lines
+
+    entry = session.get(Entry, int(args.get("note_id") or 0))
+    if entry is None:
+        return f"note {args.get('note_id')} is not there"
+    tasks = list(task_lines.flat(task_lines.parse(manager_text.readable_content(entry))))
+    mine = [t for t in tasks if t["text"] == result.get("task")]
+    if result.get("action") == "delete":
+        return f"the task “{str(result.get('task'))[:40]}” is still in note {entry.id}" if mine else None
+    if not mine:
+        return f"the task “{str(result.get('task'))[:40]}” is not in note {entry.id}"
+    want = {"tick": ("done", True), "untick": ("done", False), "park": ("someday", True), "unpark": ("someday", False)}.get(str(result.get("action")))
+    if want and not any(t[want[0]] == want[1] for t in mine):
+        return f"the task “{mine[0]['text'][:40]}” is not {result.get('action')}ed"
+    level = str(args.get("priority") or "").lower()
+    if result.get("action") == "priority" and not any(t["priority"] == level for t in mine):
+        return f"the task “{mine[0]['text'][:40]}” is not {level} priority"
     return None
 
 
@@ -349,12 +412,16 @@ VERIFIERS: dict[str, Verifier] = {
     "check_learned": _learned_checked,
     "archive_note": _archive_state,
     "edit_chats": _chats_edited,
+    "edit_contacts": _contacts_edited,
     "edit_goals": _goals_edited,
+    "edit_tasks": _tasks_edited,
     "save_skill": _skill_saved,
     "delete_skill": _skill_deleted,
     "rename_board": _board_renamed,
     "duplicate_board": _board_duplicated,
     "export_note": _note_exported,
+    "export_notes": _note_exported,
+    "delete_reminder": _reminder_binned,
     "set_setting": _setting_changed,
 }
 

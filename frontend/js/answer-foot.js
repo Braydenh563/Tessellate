@@ -11,8 +11,8 @@
 //: of chips above them, each chip opening its part below on demand, one at a
 //: time, with the stats line at the row's end. An observer rather than a
 //: call per renderer: half the parts arrive in an `ensureModule().then`, and
-//: a call site missed is a row back in the pile. A closure: nothing here is
-//: called from another file.
+//: a call site missed is a row back in the pile. A closure: chat-aside.js alone
+//: asks for a gather again, when its panel comes or goes.
 (() => {
   const ANSWER_FOOT_PARTS = [
     //: The count, not how it searched: that is the chip's title.
@@ -59,11 +59,19 @@
   //: its group, and a group of several keeps each fold's own head.
   const FOOT_SOURCES = new Set(["sources", "grounding"]);
   const footGroup = (spec) => (FOOT_SOURCES.has(spec.key) ? "sources" : "evidence");
-  function footGroupLabel(key, items) {
-    if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts);
+  function footGroupLabel(key, items, none) {
+    //: What was read and backs none of the answer is not its sources.
+    if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
     const press = items.find((item) => item.spec.press);
+    if (press && none) return "ph:list-checks None of this is from your notes";
     const count = press?.parts[0].textContent.trim().match(/^\d+ of \d+/)?.[0];
     return `ph:list-checks Evidence${count ? `: ${count} from your notes` : ""}`;
+  }
+  //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).
+  function footShortLabel(label) {
+    const [, kind, words] = label.match(/(Sources|Evidence): (.*)/) || [];
+    const count = kind === "Sources" ? words.match(/\d+/g)?.reduce((sum, n) => sum + +n, 0) : words?.match(/^\d+ of \d+/)?.[0];
+    return count ? `${kind} ${count}` : "";
   }
   let answerFootCount = 0;
 
@@ -75,7 +83,26 @@
     return `${icon && icon !== "spin" ? `ph:${icon} ` : ""}${(from?.textContent || "").trim()}`;
   }
 
-  function answerFootGather(scope) {
+  //: **One list of sources** (L-ui-modernisation-3106): "Grounded in" is put away where every note it names has a card
+  //: among the sources. It stays where it says more: a note with no card, or a picture's thumb.
+  function answerFootOneList(found) {
+    const panel = found.find(({ spec }) => spec.key === "sources");
+    const at = found.findIndex(({ spec }) => spec.key === "grounding");
+    if (!panel || at < 0) return;
+    const carded = new Set(panel.parts.flatMap((part) => [...part.querySelectorAll("[data-cite]")].map((card) => card.dataset.cite)));
+    const repeats = found[at].parts.every(
+      (part) => !part.querySelector(".answer-grounding-thumbs") && [...part.querySelectorAll(".answer-grounding-chip")].every((chip) => carded.has(chip.dataset.cite))
+    );
+    if (!repeats) return;
+    //: Written only when different: this runs from the observer that would hear it.
+    for (const part of found.splice(at, 1)[0].parts) {
+      if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
+      if (!part.hidden) part.hidden = true;
+    }
+  }
+
+  /** The parts of the answer in `scope` that get a chip, and whether the page's side panel holds its sources. */
+  function answerFootFound(scope) {
     //: A part whose holder is switched off (the evidence row with checks
     //: off, a cleared Ask) has no chip; a hidden tab around the scope is
     //: not a switched-off holder.
@@ -83,11 +110,20 @@
       const shut = el.parentElement.closest(".hidden");
       return shut !== scope && scope.contains(shut);
     };
+    //: On a wide window the chat's side panel shows the sources and the notes linked to them (chat-aside.js): not twice.
+    const held = ensureModule.chatAside?.holds(scope);
     const found = [];
     for (const spec of ANSWER_FOOT_PARTS) {
       const parts = [...scope.querySelectorAll(spec.find)].filter((el) => !el.closest(".answer-foot-bar") && !off(el));
-      if (parts.length) found.push({ spec, parts });
+      if (held && spec.key === "related") parts.forEach((part) => (part.hidden = true));
+      else if (parts.length) found.push({ spec, parts });
     }
+    answerFootOneList(found);
+    return { held, found };
+  }
+
+  function answerFootGather(scope) {
+    const { held, found } = answerFootFound(scope);
     let bar = scope.querySelector(":scope > .answer-foot-bar");
     const stats = [...scope.querySelectorAll(".msg-meta")].find((el) => !el.closest(".answer-foot-bar"));
     if (!found.length) {
@@ -112,6 +148,7 @@
     //: now a chip's words and state change in place, only when they differ.
     const had = new Map([...bar.querySelectorAll(":scope > .answer-foot-chip")].map((chip) => [chip.dataset.foot, chip]));
     const groups = [];
+    const none = found.some(({ spec, parts }) => spec.press && parts[0].matches(".answer-evidence-zero"));
     for (const item of found) {
       const key = footGroup(item.spec);
       const group = groups.find((g) => g.key === key) || groups[groups.push({ key, items: [] }) - 1];
@@ -126,19 +163,24 @@
         button.dataset.foot = key;
         button.addEventListener("click", () => answerFootToggle(scope, key));
       }
-      const label = footGroupLabel(key, items);
+      const label = footGroupLabel(key, items, none);
       if (button.dataset.label !== label) {
         button.dataset.label = label;
         setLabel(button, label);
+        const short = footShortLabel(label);
+        button.toggleAttribute("data-short", Boolean(short));
+        if (short) button.append(Object.assign(document.createElement("span"), { className: "answer-foot-short", textContent: short }));
       }
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
       button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
-      const on = open === key;
+      const there = held && key === "sources" && Boolean(scope.querySelector(".chat-sources"));
+      const on = !there && open === key;
       button.setAttribute("aria-expanded", String(on));
-      const many = items.length > 1;
       const ids = [];
       for (const { spec, parts } of items) {
+        //: The Sources chip already says the sources' own head: drawn again under it, it was one line twice.
+        const many = items.length > 1 && spec.key !== "sources";
         parts.forEach((part, index) => {
           if (!part.id) part.id = `answer-foot-${spec.key}-${++answerFootCount}-${index}`;
           ids.push(part.id);
@@ -154,6 +196,7 @@
         });
       }
       button.setAttribute("aria-controls", ids.join(" "));
+      if (there) for (const [name, value] of [["expanded", ensureModule.chatAside.shows(scope)], ["controls", "chat-aside"]]) button.setAttribute(`aria-${name}`, String(value));
       return button;
     });
     const kept = stats || bar.querySelector(":scope > .msg-meta");
@@ -168,6 +211,7 @@
 
   //: One part open at a time; the chip that is open shuts it.
   function answerFootToggle(scope, key) {
+    if (key === "sources" && ensureModule.chatAside?.take(scope)) return;
     const was = scope.dataset.footOpen || "";
     if (was === key) delete scope.dataset.footOpen;
     else scope.dataset.footOpen = key;
@@ -177,6 +221,14 @@
     const want = scope.dataset.footOpen === "evidence";
     if (evidence && (evidence.getAttribute("aria-expanded") === "true") !== want) evidence.click();
     answerFootGather(scope);
+    if (scope.dataset.footOpen) answerFootReveal(scope);
+  }
+
+  //: The last answer's row sits at the foot of the pane, so what a chip opened was wholly below it and the press looked
+  //: dead. As much of the part as fits, the row still in view above it.
+  function answerFootReveal(scope) {
+    [...scope.querySelectorAll(".answer-foot-part")].find((part) => part.getClientRects().length)?.scrollIntoView({ block: "nearest" });
+    scope.querySelector(":scope > .answer-foot-bar")?.scrollIntoView({ block: "nearest" });
   }
 
   //: `root` is one scope (Ask), or holds one per `scopes` match (Chat's
@@ -196,9 +248,11 @@
         else if (node.closest(scopes)) dirty.add(node.closest(scopes));
       }
       dirty.forEach(answerFootGather);
+      if (root.id === "chat-messages") ensureModule.chatAside?.sync();
     }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-expanded"] });
   }
 
+  ensureModule.answerFoot = answerFootGather; // a property, not a shared name of its own
   //: Its own sheet, so every bundle that brings an answer brings the row's
   //: look, and the boot scripts' gzip budget carries no path for it.
   lazyScript("/css/answer-foot-lazy.css");

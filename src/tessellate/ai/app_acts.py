@@ -12,54 +12,66 @@ acknowledges them: the page applies the value and patches the Undo with the one 
 from __future__ import annotations
 
 import difflib
+import functools
 import json
 import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, screensaver_asks, setting_asks
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "set_setting", "open_study"})
+INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates"})
+OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
 _NO_NAME = frozenset({"a", "an", "the", "my", "this", "that", "it", "all", "every", "note", "notes"})
 _PREPOSITION_END = lazy_compile(r"\b(?:on|in|off|from|of|to|onto|into|the|a|an|my)$", re.I)
 
-_RENAME = lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+(?:to|as)\s+(?P<new>.+)$", re.I)
-_RENAME_NAMED = lazy_compile(rf"{_LEAD}change the name of\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+to\s+(?P<new>.+)$", re.I)
+_RENAME = lazy_compile(rf"{ACT_LEAD}(?:rename|retitle)\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+(?:to|as)\s+(?P<new>.+)$", re.I)
+_RENAME_NAMED = lazy_compile(rf"{ACT_LEAD}change the name of\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+to\s+(?P<new>.+)$", re.I)
 _COPY = (
-    lazy_compile(rf"{_LEAD}(?:duplicate|copy|clone)\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
-    lazy_compile(rf"{_LEAD}make a copy of\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:duplicate|copy|clone)\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}make a copy of\s+(?:the |my )?(?P<n>.+?)\s+{_BOARD_WORD}$", re.I),
 )
 _EXPORT = lazy_compile(
-    rf"{_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
+    rf"{ACT_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
+#: Several notes as one zip (L-chat-1647): by tag, category or topic.
+_EXPORT_MANY = lazy_compile(
+    rf"{ACT_LEAD}(?:(?:export|download|zip up|zip|bundle(?: up)?)\s+(?:all\s+)?(?:of\s+)?(?:the |my )?notes?)\s+(?P<by>tagg?ed|with the tag|in the|in|about|on)\s+(?:the\s+)?[\"“']?(?P<v>.+?)[\"”']?(?:\s+(?:category|tag|topic|folder))?(?:\s+(?:as|to|in|into)\s+(?:a\s+)?(?:zip|zip file|archive|markdown zip))?$", re.I)
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
 _STUDY_OPEN = lazy_compile(
-    rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
+    rf"{ACT_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
+
+_SEED = lazy_compile(rf"{ACT_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
+
+#: "Update rates" is the button's own words; anything longer has to say which rates.
+#: "rares" is a slip that is a word of its own, so the typo repair leaves it; after "exchange" it is nothing else.
+_RATES = lazy_compile(
+    rf"{ACT_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+(?:rates?|rares))"
+    r"(?:\s+from the (?:european central bank|ecb|bank))?(?:\s+(?:please|pls|now|today|for me))*$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"
 _TURN = (
-    lazy_compile(rf"{_LEAD}(?:turn|switch|set)\s+(?P<on>on|off|of)\s+(?:the |my )?(?P<what>.+)$", re.I),
-    lazy_compile(rf"{_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+{_ON_OFF}$", re.I),
-    lazy_compile(rf"{_LEAD}(?P<on>enable|disable|stop|start|hide|show)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:turn|switch|set)\s+(?P<on>on|off|of)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+{_ON_OFF}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?P<on>enable|disable|stop|start|hide|show)\s+(?:the |my )?(?P<what>.+)$", re.I),
     #: "set the spell checker to off", "spellchecker off": the value last, with or without a verb.
-    lazy_compile(rf"{_LEAD}(?:set\s+)?(?:the |my )?(?P<what>.+?)\s+(?:to\s+)?{_ON_OFF}$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:set\s+)?(?:the |my )?(?P<what>.+?)\s+(?:to\s+)?{_ON_OFF}$", re.I),
 )
 _HOW = (r"(?P<how>extra[- ]large|extra[- ]small|largest|biggest|smallest|bigger|larger|smaller|small|normal|default|regular|medium|standard|large|big|huge|tiny|up|down)")
 _TEXT_NOUN = r"(?:text|font|writing|type)"
 _TEXT_STEP = lazy_compile(
-    rf"{_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?{_TEXT_NOUN}(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?{_HOW}$", re.I)
-_TEXT_SIZE = lazy_compile(rf"{_LEAD}(?:(?:make|set|change)\s+)?(?:the |my )?{_TEXT_NOUN} size\s*(?:to\s+|is\s+)?{_HOW}$", re.I)
-_TEXT_NUDGE = lazy_compile(rf"{_LEAD}(?P<d>increase|raise|bump(?: up)?|enlarge|grow|decrease|reduce|lower|shrink)\s+(?:the |my )?{_TEXT_NOUN}(?:\s+size)?$", re.I)
+    rf"{ACT_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?{_TEXT_NOUN}(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?{_HOW}$", re.I)
+_TEXT_SIZE = lazy_compile(rf"{ACT_LEAD}(?:(?:make|set|change)\s+)?(?:the |my )?{_TEXT_NOUN} size\s*(?:to\s+|is\s+)?{_HOW}$", re.I)
+_TEXT_NUDGE = lazy_compile(rf"{ACT_LEAD}(?P<d>increase|raise|bump(?: up)?|enlarge|grow|decrease|reduce|lower|shrink)\s+(?:the |my )?{_TEXT_NOUN}(?:\s+size)?$", re.I)
 _PERSONA_TAIL = r"(?:\s+(?:from now on|please|now))*$"
 _PERSONA = (
-    lazy_compile(rf"{_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?{_PERSONA_TAIL}", re.I),
-    lazy_compile(rf"{_LEAD}(?:use|switch to|be|put on|wear|activate|go with|try)\s+(?:the |my )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
-    lazy_compile(rf"{_LEAD}(?:use|switch to|activate|go with|try)\s+(?:the |my )?persona\s+(?:called |named )?(?P<n>.+?){_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:use|switch to|be|put on|wear|activate|go with|try)\s+(?:the |my )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:use|switch to|activate|go with|try)\s+(?:the |my )?persona\s+(?:called |named )?(?P<n>.+?){_PERSONA_TAIL}", re.I),
     lazy_compile(rf"^(?:i want|i['’]d like|i would like|give me|let me have|let['’]s have)\s+(?:the |a )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
 )
 
@@ -73,6 +85,8 @@ SETTINGS: dict[str, dict] = {
     "desktop_companion": {"store": "server", "key": "desktop_companion", "on": True, "off": False, "noun": "the desktop companion", "default": False},
     "spelling": {"store": "server", "key": "spelling_variant", "on": "auto", "off": "off", "noun": "spell check", "default": "auto"},
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
+    #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
+    "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
@@ -122,6 +136,46 @@ def _read_persona(text: str) -> dict | None:
     return None
 
 
+#: Every plain way of changing the voice, built over the persona names the person has, a closed set: a verb
+#: and a real name is the persona act before any note search reads the words (L-chat-796). A bare name
+#: ("coach") or "use coach" with nothing after it stays a notes search: a note may be titled so.
+_SWITCH_TO = r"(?:(?:switch|change|swap|flip)\s+(?:back\s+)?|(?:go|come|get)\s+back\s+)(?:over\s+)?to\s+(?:the |my )?{n}(?:\s+(?:persona|mode|voice))?(?:\s+again)?"
+_USE_AGAIN = r"(?:use|activate|go with|try|put on|wear|be)\s+(?:the |my |a )?{n}\s+(?:again|persona|mode|voice)"
+_BE_THE = r"be\s+(?:the |a |my )?{n}"
+_MAKE_ACTIVE = r"(?:make|set)\s+(?:the |my )?{n}\s+(?:persona\s+)?(?:the\s+)?(?:active|current|main)(?:\s+persona)?"
+_ANSWER_AS = r"(?:answer|speak|respond|reply|talk|write)(?:ing)?\s+(?:to me\s+)?as\s+(?:the |a |my )?{n}"
+_CHANGE_WHO = r"(?:change|switch|set)\s+(?:who|which persona|the voice that)\s+answers?\s+(?:to|with)\s+(?:the )?{n}"
+_YOUR_PERSONA = r"(?:change|switch|set|swap)\s+(?:your|the|my) persona\s+to\s+(?:the )?{n}"
+_I_WANT = r"(?:i want|i['’]d like|i would like)\s+(?:the |my )?{n}(?:\s+persona)?"
+_PERSONA_N = r"persona\s*[:=]?\s+(?:the )?{n}"
+_N_MODE = r"{n}\s+(?:mode|persona|voice)"
+_PERSONA_FORMS = (_SWITCH_TO, _USE_AGAIN, _BE_THE, _MAKE_ACTIVE, _ANSWER_AS, _CHANGE_WHO, _YOUR_PERSONA, _I_WANT, _PERSONA_N, _N_MODE)
+
+
+def _read_persona_switch(text: str) -> dict | None:
+    """"Switch to coach", "use atlas again", "go back to atlas", "be the analyst", "make coach the active persona"."""
+    try:
+        names = tuple(_persona_names())
+    except Exception:  # noqa: BLE001  (no config yet: the built-in personas are still real names)
+        from tessellate.ai import librarian
+
+        names = tuple(str(p["name"]) for p in librarian.BUILTIN_PERSONAS)
+    if not names:
+        return None
+    for form in _PERSONA_FORMS:
+        found = _form(form, names).match(" ".join(text.split()).rstrip(" .!"))
+        if found:
+            said = found.group("n").casefold()
+            return {"intent": "set_setting", "setting": "persona", "name": next(n for n in names if n.casefold() == said)}
+    return None
+
+
+@functools.lru_cache(maxsize=64)
+def _form(form: str, names: tuple[str, ...]) -> re.Pattern:
+    named = "(?P<n>" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
+    return re.compile(rf"{ACT_LEAD}{form.format(n=named)}{_PERSONA_TAIL}", re.I)
+
+
 def _read_board(text: str) -> dict | None:
     for pattern in (_RENAME, _RENAME_NAMED):
         if (found := pattern.match(text)) and (old := _named(found.group("old"))) and (new := _text(found.group("new"))):
@@ -132,10 +186,26 @@ def _read_board(text: str) -> dict | None:
     return None
 
 
+#: "notes tagged home", slips included: a selection said badly, never a note's title (L-chat-1647).
+_SELECTION = lazy_compile(r"^(?:all\s+)?(?:(?:my|the)\s+)?n\w{2,5}\s+(?:tag\w*|categor\w*|about|with)\b", re.I)
+
+
 def _read_export(text: str) -> dict | None:
     found = _EXPORT.match(text)
     name = _named(found.group("n")) if found else ""
+    if _SELECTION.match(name):
+        return None
     return {"intent": "note_export", "name": name, "format": (found.group("f") or "markdown").lower()} if name else None
+
+
+def _read_export_many(text: str) -> dict | None:
+    found = _EXPORT_MANY.match(text)
+    value = _named(found.group("v")) if found else ""
+    if not value:
+        return None
+    by = found.group("by").lower()
+    key = "tag" if by in ("tagged", "taged", "with the tag") else "category" if by in ("in the", "in") else "topic"
+    return {"intent": "notes_export", key: value}
 
 
 def _read_study(text: str) -> dict | None:
@@ -143,6 +213,14 @@ def _read_study(text: str) -> dict | None:
     if not found:
         return None
     return {"intent": "study_open", "kind": "quiz" if found.group("kind").lower().startswith("quiz") else "deck", "name": _text(found.group("what"))}
+
+
+def _read_seed(text: str) -> dict | None:
+    return {"intent": "seed_examples"} if _SEED.match(text) else None
+
+
+def _read_rates(text: str) -> dict | None:
+    return {"intent": "update_rates"} if _RATES.match(text) else None
 
 
 def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
@@ -156,7 +234,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona):
+    for reader in (_read_board, _read_export_many, _read_export, _read_study, _read_seed, _read_rates, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -206,11 +284,21 @@ def _plan_export(session: Session, parsed: dict, c: dict) -> dict:
     return _say(c, f"Export “{name}” as markdown and download it", [{"name": "export_note", "arguments": {"kind": kind, "id": found}}])
 
 
+def _plan_export_many(parsed: dict, c: dict) -> dict:
+    by = next(k for k in ("tag", "category", "topic") if parsed.get(k))
+    value = parsed[by]
+    phrase = {"tag": f"tagged “{value}”", "category": f"in “{value}”", "topic": f"about “{value}”"}[by]
+    return _say(c, f"Export the notes {phrase} as a markdown zip", [{"name": "export_notes", "arguments": {by: value}}])
+
+
 def _persona_names() -> list[str]:
     from tessellate.ai import librarian
     from tessellate.core import deps
 
-    stored = [str(p.get("name") or "") for p in deps.get_config().get_preference("personas", []) or [] if isinstance(p, dict)]
+    #: peek, not get: reading a message must not start the app (test_connected_results).
+    config = deps.peek_config()
+    saved = config.get_preference("personas", []) if config is not None else []
+    stored = [str(p.get("name") or "") for p in saved or [] if isinstance(p, dict)]
     return list(dict.fromkeys([n for n in (*(str(p["name"]) for p in librarian.BUILTIN_PERSONAS), *stored) if n]))
 
 
@@ -244,6 +332,10 @@ def _persona(parsed: dict, c: dict) -> dict:
 
 def _plan_setting(parsed: dict, c: dict) -> dict:
     setting = parsed["setting"]
+    if setting == "screensaver":
+        return screensaver_asks.plan(parsed, c, _say)
+    if setting in setting_asks.CHOICES:
+        return setting_asks.plan(parsed, c, _say)
     if setting == "persona":
         return _persona(parsed, c)
     if setting == "text":
@@ -292,6 +384,22 @@ def _plan_study(session: Session, parsed: dict, c: dict) -> dict:
     return _say(c, label, [{"name": "open_study", "arguments": {"document_id": doc.id, "kind": kind, "retake": str(record.get("retake") or "")}}])
 
 
+def _plan_seed(session: Session, c: dict) -> dict:
+    from tessellate.entry import sample_notebook
+
+    if sample_notebook.live_samples(session):
+        return {"line": "The example notes are already in your notebook. Say remove the sample notes in Help, or bin them from the notes list, to start clean."}
+    return _say(c, "Add the example notes (a small sample notebook, tagged sample-notebook)", [{"name": "seed_examples", "arguments": {}}])
+
+
+def _plan_rates(c: dict) -> dict:
+    from tessellate.ai import currency_update
+
+    if refused := currency_update.locked():
+        return {"line": refused}
+    return _say(c, "Update the exchange rates: get today's list from the European Central Bank's site", [{"name": "update_rates", "arguments": {}}])
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
@@ -299,8 +407,14 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_board(session, parsed, c)
     if intent == "note_export":
         return _plan_export(session, parsed, c)
+    if intent == "notes_export":
+        return _plan_export_many(parsed, c)
     if intent == "study_open":
         return _plan_study(session, parsed, c)
+    if intent == "seed_examples":
+        return _plan_seed(session, c)
+    if intent == "update_rates":
+        return _plan_rates(c)
     return _plan_setting(parsed, c)
 
 
@@ -344,6 +458,18 @@ def _export_note(session: Session, args: dict) -> dict:
     return {"label": "Started the markdown download", "open": {"kind": "export", "id": found, "path": path}}
 
 
+def _export_notes(session: Session, args: dict) -> dict:
+    """The agent's own zip step, so a typed sentence and the model write the same file (L-chat-1647)."""
+    from tessellate.ai.tools.notebook_actions import _export_notes as zip_notes
+    from tessellate.ai.tools._common import ToolError
+
+    try:
+        done = zip_notes(session, {k: args[k] for k in ("tag", "category", "topic") if args.get(k)})
+    except ToolError as err:
+        return {"error": str(err)}
+    return {"label": f"Saved {done['count']} notes as {done['filename']} in the exports folder"}
+
+
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
     from tessellate.api import settings_apply
     from tessellate.core import deps
@@ -370,15 +496,16 @@ def _make_persona(session: Session, persona: dict) -> str:
 
 def _set_setting(session: Session, args: dict) -> dict:
     store, key, value, previous = str(args.get("store") or ""), str(args.get("key") or ""), args.get("value"), args.get("previous")
-    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")}
-    if (store, key) not in known:
+    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize"), ("page", "screensaver")} | setting_asks.known()
+    if (store, key) not in known or (key == "screensaver" and not screensaver_asks.fits(value)):
         return {"error": "That is not a setting I change."}
     if store == "server":
         if isinstance(args.get("make"), dict) and (error := _make_persona(session, args["make"])):
             return {"error": error}
         _set_server(session, key, value)
     undo = {"tool": "set_setting", "arguments": {"store": store, "key": key, "value": previous, "previous": value}}
-    return {"label": f"Changed the setting “{key}”", "undo": undo, "page": {"key": key, "value": value} if store == "page" else None}
+    label = screensaver_asks.label(value, past=True) if key == "screensaver" else f"Changed the setting “{key}”"
+    return {"label": label, "undo": undo, "page": {"key": key, "value": value} if store == "page" else None}
 
 
 def _open_study(session: Session, args: dict) -> dict:
@@ -390,9 +517,56 @@ def _open_study(session: Session, args: dict) -> dict:
     return {"label": f"Reopened “{doc.title}”", "open": {"kind": str(args.get("kind") or "deck"), "id": doc.id, "title": doc.title.split(": ", 1)[-1], "retake": str(args.get("retake") or "")}}
 
 
+def _seed_examples(session: Session, args: dict) -> dict:
+    from fastapi import HTTPException
+
+    from tessellate.api import sample_seed
+
+    try:
+        made = sample_seed.add_samples(session)
+    except HTTPException:
+        return {"error": "The example notes are already in your notebook."}
+    ids = [int(i) for i in made["ids"]]
+    cats = sample_seed.config_categories()
+    return {"label": f"Added {made['created']} example notes", "undo": {"tool": "unseed_examples", "arguments": {"ids": ids, "categories": cats}}, "ids": ids}
+
+
+def _unseed_examples(session: Session, args: dict) -> dict:
+    """Undo of the example notes: the notes just made go for good (their links and index with them), an edited one is binned
+    instead so no words are lost, and the categories only they used are dropped."""
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager, manager_purge, sample_notebook
+
+    rows = [e for i in args.get("ids") or [] if (e := session.get(Entry, int(i))) is not None and e.deleted_at is None]
+    for entry in (e for e in rows if e.updated_at != e.created_at):
+        manager.soft_delete_entry(session, entry)
+    manager_purge.purge_entries(session, [e for e in rows if e.updated_at == e.created_at])
+    sample_notebook.drop_emptied_categories(session, [int(i) for i in args.get("categories") or []])
+    return {"label": "Removed the example notes"}
+
+
+def _update_rates(session: Session, args: dict) -> dict:
+    from tessellate.ai import currency_rates, currency_update
+
+    before = currency_rates.table_of(currency_rates.current_own(), currency_rates.current_bank())
+    try:
+        changed, said = currency_update.update()
+    except (PermissionError, currency_update.Unavailable) as exc:
+        said = currency_update.locked() or currency_update.SENTENCES[getattr(exc, "code", "unreachable")]
+        return {"error": said, "said": said}
+    return {"label": said, "undo": {"tool": "restore_rates", "arguments": {"table": before}} if changed else None}
+
+
+def _restore_rates(session: Session, args: dict) -> dict:
+    from tessellate.ai import currency_update
+
+    currency_update.keep(args.get("table"))
+    return {"label": "Put the exchange rates back"}
+
+
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
-    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
+    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study, "seed_examples": _seed_examples, "unseed_examples": _unseed_examples, "update_rates": _update_rates, "restore_rates": _restore_rates}[name](session, args)
 
 
 __all__ = ["INTENTS", "OWN_STEPS", "SETTINGS", "plan", "read", "run_step", "json"]

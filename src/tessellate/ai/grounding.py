@@ -35,6 +35,7 @@ from collections import Counter
 #: and with it SQLAlchemy and the embeddings, into a no-model answer.
 from tessellate.search.query import search_terms as _meaningful_terms
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 # Below this fraction of a sentence's own meaningful words being found in a
 # note, the "match" is coincidence (shared stopword-adjacent filler) rather
@@ -63,7 +64,7 @@ DISTINCTIVE_MIN_TERMS = 2
 #: single space first (one linear pass), so the split itself has no
 #: quantifier to backtrack over. CodeQL (alert 425) flagged the `\s+` form as
 #: polynomial on an answer with a long run of tabs.
-_SENTENCE_SPLIT = lazy_compile(r"(?<=[.!?]) (?=[A-Z\d])")
+_SENTENCE_SPLIT = lazy_compile(SENTENCE_END + r" (?=[A-Z\d])")
 _WHITESPACE_RUN = lazy_compile(r"\s+")
 #: A note the answer names by the number the prompt gave it: "note 6",
 #: "Notes 1, 5, and 6", "[6]". Bounded repeats of plain separators only, so
@@ -71,7 +72,7 @@ _WHITESPACE_RUN = lazy_compile(r"\s+")
 _NAMED_NOTES = lazy_compile(
     r"\b[Nn]otes?\s{1,3}#?(\d{1,2}(?:(?:\s{0,3},\s{0,3}(?:and\s{1,3})?|\s{1,3}and\s{1,3}|\s{0,3}&\s{0,3})#?\d{1,2}){0,9})"
 )
-_BRACKET_NUMBER = lazy_compile(r"\[(\d{1,2})\]")
+CITED = lazy_compile(r"\[(\d{1,2})\]")
 _DIGITS = lazy_compile(r"\d{1,2}")
 
 #: **How long a passage is** (CHAT_PLAN decision 2). Forty words is about two
@@ -521,7 +522,7 @@ class SentenceGrounder:
         numbers: list[int] = []
         for match in _NAMED_NOTES.finditer(sentence):
             numbers.extend(int(d) for d in _DIGITS.findall(match.group(1)))
-        numbers.extend(int(d) for d in _BRACKET_NUMBER.findall(sentence))
+        numbers.extend(int(d) for d in CITED.findall(sentence))
         return [
             self._by_number[n] for n in dict.fromkeys(numbers) if n in self._by_number
         ]

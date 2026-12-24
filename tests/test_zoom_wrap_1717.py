@@ -82,10 +82,11 @@ def test_top_bar_keeps_one_row_at_200_percent():
 
 
 def test_ask_mode_row_shares_the_line_when_it_fits():
-    """A basis, not 100 %: Skills, Web and Plan leave 316px at 200 %, enough for the segment, the gear and a model picker."""
-    blocks = re.findall(r"@container chat-dock \(width < 47rem\)\s*\{(.*?)\n\}\n", CSS, flags=re.S)
-    rules = [m.group(0) for b in blocks for m in re.finditer(r"> \.chat-tool-group-mode\s*\{[^}]*\}", re.sub(r"/\*.*?\*/", "", b, flags=re.S))]
-    assert rules and all("flex: 1 1 16rem" in r and "100%" not in r for r in rules)
+    """The row is one line at every width: the mode group never takes a line of its own (100 %), nor any basis,
+    since the model picker that needed one left the row (2026-12-22)."""
+    text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+    rules = [m.group(1) for m in re.finditer(r"> \.chat-tool-group-mode\s*\{([^}]*)\}", text)]
+    assert not [r for r in rules if "100%" in r or "16rem" in r], rules
 
 
 def test_timeline_count_chip_may_be_cut_and_says_all_of_it():
@@ -124,11 +125,6 @@ def test_the_sweep_covers_the_four_zooms_in_both_themes():
     assert "process.env.THEME" in sweep
 
 
-def test_settings_nav_head_gives_the_toggle_the_room_to_stay_on_the_label_line():
-    rule = body(".settings-nav-groups-head")
-    assert "gap: var(--space-1)" in rule and "padding-inline: var(--space-5) 0" in rule
-
-
 def test_recent_head_title_is_clipped_not_removed_under_1200():
     match = re.search(
         r"Browser zoom, rule 9 below[^*]*\*/\s*#doc-sidebar-list > \.sidebar-head > h2\s*\{([^}]*)\}",
@@ -163,7 +159,14 @@ def test_the_document_dock_gives_its_name_up_before_its_tools():
     #: The save state leaves the row below 820, not 600 (wrapzoom 2026-11-11: at 768 the
     #: dock is 652px and the state's 64px made a second row); test_wrapzoom_docs_1111 pins it.
     assert re.search(r"@container docdock \(max-width: 819\.98px\)\s*\{[^@]*?\.doc-dock-status\s*\{\s*display: none;", lazy)
-    assert re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex-basis: 8rem;", lazy)
+    #: Intent moved (owner, 2026-12-21, L-documents-1557): under 600 of dock the name no
+    #: longer asks for a one-row 8rem basis; Back and the full title are row 1 (93px at 390
+    #: became 296px) and the actions row 2. The 8rem basis stays for 600 to 1100 only.
+    assert not re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex-basis: 8rem;", lazy)
+    assert re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex: 1 0 100%;", lazy)
+    assert lazy.rindex("flex: 1 0 100%;") > lazy.index("@container docdock (max-width: 1099.98px)"), "after the 1100 rule, which would win at equal specificity"
+    phone = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8"), flags=re.S)
+    assert re.search(r"#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex: 1 0 100%;\s*min-width: 0;\s*order: -1;", phone), "the identity row comes first"
 
 
 def test_code_document_tools_fold_into_the_kebab_by_the_docks_own_width():

@@ -181,12 +181,20 @@ def test_magic_add_parses_and_creates(ai_client, fake_ollama):
     assert len(ai_client.get("/reminders").json()) == 1
 
 
-def test_magic_add_falls_back_on_unparseable_reply(ai_client, fake_ollama):
-    fake_ollama.librarian_reply = "sorry, I can't help with that"
-    created = ai_client.post("/reminders/parse", json={"text": "buy milk"}).json()
-    # Falls back to the raw text + a default future due time, still created.
-    assert created["text"] == "Buy milk"
-    assert created["priority"] == "normal"
+@pytest.mark.parametrize("reply", ["sorry, I can't help with that", '{"text": "buy milk", "due_at": null}', '{"text": "buy milk", "due_at": "soon"}'])
+def test_magic_add_asks_when_the_model_finds_no_time(ai_client, fake_ollama, reply):
+    """Changed 2026-12-22: it saved "buy milk" for 09:00 tomorrow, a time nobody said. Now it asks, and saves nothing."""
+    fake_ollama.librarian_reply = reply
+    asked = ai_client.post("/reminders/parse", json={"text": "buy milk"})
+    assert asked.status_code == 422 and asked.json()["detail"].startswith("When should it remind you?")
+    assert ai_client.get("/reminders").json() == []
+
+
+def test_magic_add_refuses_a_time_the_model_puts_in_the_past(ai_client, fake_ollama):
+    fake_ollama.librarian_reply = '{"text": "call mum", "due_at": "2020-01-02T18:00"}'
+    refused = ai_client.post("/reminders/parse", json={"text": "call mum after the game"})
+    assert refused.status_code == 422 and "past" in refused.json()["detail"]
+    assert ai_client.get("/reminders").json() == []
 
 
 def test_magic_add_resolves_times_on_the_users_clock(ai_client, fake_ollama):

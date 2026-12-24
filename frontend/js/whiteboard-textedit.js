@@ -30,6 +30,7 @@
     }
     contentEl.classList.remove("wb-text-md");
     contentEl.textContent = raw;
+    wbTextLinks(contentEl);
   }
 
   //: A marker around `text[from, to)`, or taken off again when the run already
@@ -238,7 +239,7 @@
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";
-    whole.title = "Size, colour and font for all the text in the box";
+    whole.title = "Text size, colour and font"; whole.setAttribute("aria-description", "Size, colour and font for all the text in the box");
     whole.textContent = "Text settings for the whole box";
     whole.addEventListener("click", () => {
       closeActionMenus();
@@ -300,7 +301,7 @@
       contentEl.textContent = ownText;
     } else if (item) {
       contentEl.classList.remove("wb-text-md");
-      if (contentEl.textContent !== (item.data.content || "")) contentEl.textContent = item.data.content || "";
+      if (contentEl.firstElementChild || contentEl.textContent !== (item.data.content || "")) contentEl.textContent = item.data.content || "";
     }
     contentEl._wbPreEdit = false;
     //: **Plain text, so a line break stays a line break.** With
@@ -315,6 +316,8 @@
       if (contentEl.contentEditable !== "plaintext-only") contentEl.setAttribute("contenteditable", "true");
     }
     contentEl.closest(".wb-object")?.classList.add("wb-text-editing");
+    //: The bar over the topic steps aside for the typing bar: both stood over the same edge on a new map.
+    wbQueueSelectionBar();
     wbAttachEditorMenu(contentEl);
     contentEl.focus({ preventScroll: true });
   }
@@ -351,9 +354,9 @@
   //: date; a comment keeps links. Handed to editor.js's `EDITOR_CONTEXT_ROWS`
   //: with the surfaces, so they cost the boot nothing.
   const WB_EDITOR_CONTEXT_ROWS = {
-    board: ["bullets", "numbered", "checklist", "quote", "h1", "heading", "h3", "divider", "emoji", "wikilink", "bookmark-link", "link-card", "weblink", "math-inline", "equation", "stamp-date", "stamp-time", "stamp-datetime"],
-    topic: ["emoji", "wikilink", "bookmark-link", "weblink", "stamp-date", "stamp-time"],
-    comment: ["wikilink", "bookmark-link", "link-card", "weblink", "emoji", "stamp-date", "stamp-time"],
+    board: ["bullets", "numbered", "checklist", "quote", "h1", "heading", "h3", "divider", "emoji", "wikilink", "contact", "bookmark-link", "link-card", "weblink", "math-inline", "equation", "stamp-date", "stamp-time", "stamp-datetime"],
+    topic: ["emoji", "wikilink", "contact", "bookmark-link", "weblink", "stamp-date", "stamp-time"],
+    comment: ["wikilink", "contact", "bookmark-link", "link-card", "weblink", "emoji", "stamp-date", "stamp-time"],
   };
 
   function wbRegisterEditorContexts() {
@@ -538,7 +541,8 @@
   function wbTextFormatKey(event) {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return false;
     const kind = WB_TEXT_FORMAT_KEYS[String(event.key).toLowerCase()];
-    if (!kind || typeof applyMarkdown !== "function" || !event.currentTarget?.wbEditorSurface) return false;
+    //: The box itself, not `currentTarget`: the key is heard on the layer (L-general-507), which has no editor.
+    if (!kind || typeof applyMarkdown !== "function" || !event.target?.closest?.(".wb-text-content")?.wbEditorSurface) return false;
     event.preventDefault();
     applyMarkdown(kind, "wb-text-edit");
     return true;
@@ -577,7 +581,7 @@
       run.type = "button";
       run.className = "ghost small icon-button";
       run.dataset.boardRun = "1";
-      run.title = "Text style: size, font, colour and highlight for the selection";
+      run.title = "Text style for the selection"; run.setAttribute("aria-description", "Text style: size, font, colour and highlight for the selection");
       run.setAttribute("aria-label", "Text style");
       run.setAttribute("aria-haspopup", "dialog");
       setLabel(run, "ph:text-aa");
@@ -701,7 +705,8 @@
   }
 
   function wbItemTransform(d) {
-    const rot = d.rotation ? ` rotate(${d.rotation}deg)` : "";
+    const rot = d.rotation ? ` rotate(${d.rotation}deg)` : ""; //: every box write asks here; the lone selected item's grip frame follows once it lands
+    if (window.wbArmHandles?.frame.state?.frame) queueMicrotask(() => wbArmHandles.mirror(d));
     return `translate(${d.x}px, ${d.y}px)${rot}`;
   }
 
@@ -853,17 +858,14 @@
     //: The note behind a card: its words as they were, or the note a branch
     //: card made, to the recycle bin and back (never purged from here).
     if (entry.action === "note") {
-      const current = await apiJson(`/entries/${entry.entryId}`);
-      await apiJson(`/entries/${entry.entryId}`, { method: "PUT", body: JSON.stringify({ content: entry.content }) });
-      to.push({ action: "note", entryId: entry.entryId, content: current.content });
-      await loadEntries();
+      await wbMapOpenNote.unstep(entry, to);
       return true;
     }
     if (entry.action === "noteMade" || entry.action === "noteBinned") {
       const made = entry.action === "noteMade";
       await apiJson(made ? `/entries/${entry.entryId}` : `/entries/${entry.entryId}/restore`, { method: made ? "DELETE" : "POST" });
       to.push({ action: made ? "noteBinned" : "noteMade", entryId: entry.entryId });
-      await loadEntries();
+      await refreshEntries([entry.entryId]);
       return true;
     }
     //: The map's layout, numbering and theme as they were (`wbHistoryFromRows`):
@@ -1006,11 +1008,10 @@
   window.wbCanUndo = () => (wbHistoryFor(), wbStacks.undo.length > 0);
   window.wbCanRedo = () => (wbHistoryFor(), wbStacks.redo.length > 0);
 
-
-
   //: A topic or box being typed in is finished first, as its own step, so an
   //: Undo never runs under an open editor that saves into the board afterwards.
   function wbCommitOpenEdit() {
+    wbHoldEdit.finish?.();
     const active = document.activeElement;
     if (active?.isContentEditable && wbInstances.layer("wb-html-layer")?.contains(active)) active.blur();
   }
@@ -1097,6 +1098,17 @@
     }
   }
 
+  //: A new box opens for typing once it is drawn, with what was typed meanwhile.
+  function wbOpenNewText(id, held) {
+    requestAnimationFrame(() => {
+      const typed = held();
+      const el = wbInstances.query(`.wb-object[data-id="${id}"] .wb-text-content`);
+      if (!el) return;
+      wbBeginTextEdit(el);
+      if (typed) document.execCommand("insertText", false, typed);
+    });
+  }
+
   //: **A sticky note is a text box that already looks like one** (PLAN.md W3).
   //: Same object kind, same editor, same properties panel, the difference is
   //: three defaults (a yellow fill, a warm border, a larger face) and a size
@@ -1150,7 +1162,7 @@
     if (focus && focus !== document.body && focus.id !== "whiteboard-container") return false;
     const place = { text: wbCreateTextBox, sticky: wbCreateSticky, frame: wbCreateFrame }[window.currentTool];
     if (place) {
-      const [x, y] = wbViewCentre();
+      const [x, y] = wbViewCentre(true);
       place(x, y);
       return true;
     }
@@ -1171,17 +1183,15 @@
   async function wbCreateSticky(x, y, box = null, like = null) {
     const at = box || { x: x - 90, y: y - 70, w: 180, h: 140 };
     const paper = like?.data || {};
+    const held = wbHoldTyping();
     const created = await wbCreateObject(
       "text",
       { content: "", sticky: true, bg: paper.bg || WB_STICKY_PAPERS[0].value, color: paper.color || "#2a2a1f", font_size: paper.font_size || 16 },
       at.x, at.y, at.w, at.h
     );
-    if (!created) return;
+    if (!created) return void held();
     wbSelectToolRef?.("select");
-    requestAnimationFrame(() => {
-      const el = wbInstances.query(`.wb-object[data-id="${created.id}"] .wb-text-content`);
-      if (el) wbBeginTextEdit(el);
-    });
+    wbOpenNewText(created.id, held);
   }
 
   //: **The paper is one dropdown button, not a row of seven chips** (the owner,
@@ -1203,7 +1213,7 @@
       dot.className = "wb-swatch-dot";
       dot.setAttribute("aria-hidden", "true");
       const words = document.createElement("span");
-      words.textContent = "Paper";
+      words.textContent = "Note colour";
       const caret = document.createElement("i");
       caret.className = "ph ph-caret-down";
       caret.setAttribute("aria-hidden", "true");
@@ -1241,21 +1251,12 @@
 
   async function wbCreateTextBox(x, y, box = null) {
     const at = box || { x: x - 100, y: y - 40, w: 200, h: 80 };
-    const created = await wbCreateObject(
-      "text",
-      { content: "" },
-      at.x, at.y, at.w, at.h
-    );
-    if (!created) return;
+    const held = wbHoldTyping();
+    const created = await wbCreateObject("text", { content: "" }, at.x, at.y, at.w, at.h);
+    if (!created) return void held();
     wbSelectToolRef?.("select");
-    // The point of click-to-place is typing immediately, a text box with
-    // nothing in it and no visible focus is a box nobody knows they can type
-    // into. wbScheduleRender() just rebuilt the DOM, so the element has to be
-    // looked up fresh rather than kept from before the render.
-    requestAnimationFrame(() => {
-      const el = wbInstances.query(`.wb-object[data-id="${created.id}"] .wb-text-content`);
-      if (el) wbBeginTextEdit(el);
-    });
+    //: The point of click-to-place is typing at once.
+    wbOpenNewText(created.id, held);
   }
 
   // whiteboard-locks.js: whiteboard-locks.js: lock and hide: the flags, the lock badges and the locked-pr (moved out, L286).

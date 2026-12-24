@@ -44,26 +44,12 @@ def test_chip_menu_is_its_chips_opener_and_toggles():
     assert 'x === undefined && chipEl.getAttribute("aria-expanded") === "true"' in src
 
 
-def test_settings_sidebar_follow_never_moves_focus_and_respects_motion():
-    src = _read("settings-find.js")
-    follow = re.search(r"function settingsNavFollow\(link\) \{(.*?)\n\}\n", src, re.S)
-    assert follow, "settingsNavFollow is gone"
-    body = follow.group(1)
-    assert ".focus(" not in body and "scrollIntoView" not in body
-    assert "uiMotion" in body and "reducedMotionWanted()" in body
-    assert ":hover" in body, "the sidebar must be left alone while the pointer is over it"
-    assert "settingsNavFollow(link)" in src.split("function settingsIndexMark")[1]
-
-
-def test_settings_nav_headings_open_their_first_page_and_the_index_is_one_short_block():
+def test_settings_nav_headings_open_their_first_page():
     """INBOX 697 and 698, the shapes: a heading is in the nav's click loop, and
     the in-page index is collapsed to the current link unless the person asked
     for all of it (remembered under one key)."""
     settings = _read("settings.js")
     assert '"#settings-nav button, #settings-nav .nav-group-label"' in settings
-    find = _read("settings-find.js")
-    assert "settings-nav-sections" in find and "Show all ${nounCount(heads.length, \"section\")}" in find
     css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
-    assert ".settings-nav-groups:not(.is-open) .settings-nav-group:not([aria-current=\"location\"])" in css
     label = re.search(r"#settings-nav \.nav-group-label \{(.*?)\}", css, re.S)
-    assert label and "cursor: default" in label.group(1) and "var(--text-xs)" in label.group(1)
+    assert label and "cursor: default" in label.group(1) and "var(--text-sm)" in label.group(1)

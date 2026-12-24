@@ -6,23 +6,41 @@ function initNotesSubtabs() {
   if (!strip || strip.dataset.ready) return;
   strip.dataset.ready = "1";
   strip.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-section]");
-    if (button) showNotesSection(button.dataset.section);
+    const section = event.target.closest("button[data-section]")?.dataset.section;
+    if (section) showNotesSection(section);
+    //: With a keyboard, Capture opens ready to type: left on the tab, the first words ran single-key shortcuts.
+    //: Not on touch, where it would raise the on-screen keyboard over the form.
+    //: In the next frame, whose layout it is: in the press it laid the page out twice (317ms at 4x, L-general-4818).
+    if (section === "capture" && matchMedia("(pointer: fine)").matches) afterFrames(() => activeNotesSection() === "capture" && focusCaptureBox(), 1);
   });
   strip.addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const order = [...strip.querySelectorAll("button[data-section]")].map(
-      (b) => b.dataset.section
-    );
+    const order = [...strip.querySelectorAll("button[data-section]")].map((b) => b.dataset.section);
     const index = order.indexOf(activeNotesSection());
-    showNotesSection(order[(index + step + order.length) % order.length], {
-      focus: true,
-    });
+    showNotesSection(order[(index + step + order.length) % order.length], { focus: true });
   });
   showNotesSection(activeNotesSection());
 }
+
+//: The Library's strip: one Tab stop (the selected tab), the arrows, Home and End move between tabs like the top bar (L-general-882).
+//: The strip is markup of a lazy surface, so both listeners sit on the document; a click, however it came (`.click()` from a link included), moves the stop to its tab.
+document.addEventListener("click", (event) => {
+  const strip = event.target.closest?.("#library-subtabs"), hit = event.target.closest('[role="tab"]');
+  if (strip && hit) strip.querySelectorAll('[role="tab"]').forEach((b) => (b.tabIndex = b === hit ? 0 : -1));
+}, true);
+document.addEventListener("keydown", (event) => {
+  const strip = event.target.closest?.("#library-subtabs");
+  const all = strip ? [...strip.querySelectorAll('[role="tab"]')] : [];
+  const at = all.indexOf(document.activeElement);
+  const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[event.key];
+  if (at < 0 || to === undefined) return;
+  event.preventDefault();
+  const next = all[(to + all.length) % all.length];
+  next.click();
+  next.focus();
+});
 
 // The Notes tab's bin, activity and tag panels are gone (§36G).
 //
@@ -94,7 +112,7 @@ const NESTED_SCROLL_TABS = {
     return visible && visible.id !== "library-view-whiteboard" ? visible : null;
   },
 };
-let scrollTopUpdate = null;
+let scrollTopUpdate;
 
 function scrollTopTargetEl() {
   const tab = prefs.get("activeTab", null) || "dashboard";
@@ -121,10 +139,10 @@ function scrollTopTargetEl() {
 //: centre answered the fab). The button goes one step above the fab instead.
 const DOCK_FABS = document.getElementsByClassName("dock-fab");
 function aboveDockFab() {
-  if (!window.matchMedia("(max-width: 599.98px)").matches) return 0;
+  if (!matchMedia("(max-width: 599.98px)").matches) return 0;
   for (const fab of DOCK_FABS) {
     const r = fab.getBoundingClientRect();
-    if (r.width && r.height) return window.innerHeight - r.top + spacingPx("--space-3", 8);
+    if (r.width && r.height) return innerHeight - r.top + spacingPx("--space-3", 8);
   }
   return 0;
 }
@@ -132,31 +150,17 @@ function aboveDockFab() {
 function positionScrollTopForNested(button, tab) {
   // Chat reparents it into .chat-dock (the MutationObserver below), where that
   // container's CSS positions it: inline right/bottom would fight that.
-  // Anchoring to the actual scrolling content panel, not the viewport,
-  // for every tab: not just Library and Notes. A flat `right`/`bottom`
-  // offset from the *window* edge is correct only when the panel happens to
-  // reach that edge; the moment a real (non-overlay) scrollbar reserves
-  // layout width the panel's own `getBoundingClientRect()` doesn't subtract
-  // for, that flat offset lands the button sitting on top of the scrollbar
-  // and the content beside it (reported, screenshotted: an up-arrow button
-  // overlapping the scrollbar's own down-arrow and a line of note text on
-  // Notes' "Your notes" and "Ask" sub-tabs): and every tab shares the same
-  // scroll container shape (`scrollTopTargetEl()`), so the fix has to be
-  // general rather than three more special cases in `NESTED_SCROLL_TABS`.
-  const panel = tab === "chat" ? null : scrollTopTargetEl();
+  // Anchored to the scrolling panel, not the window, on every tab: a flat offset from the window's edge put the button
+  // on the panel's own scrollbar and the line of text beside it (Notes' "Your notes" and "Ask", reported).
+  const panel = tab === "chat" || button.parentElement?.id === "doc-statusbar" ? null : scrollTopTargetEl();
   const rect = panel?.getBoundingClientRect();
   if (!rect) {
-    button.style.right = "";
-    button.style.bottom = "";
+    button.style.right = button.style.bottom = "";
     return;
   }
-  const margin = 24; // 1.5rem, matching every other tab's own offset
+  const margin = 24; // 1.5rem
 
-  // Real (non-overlay) scrollbars reserve layout width that
-  // getBoundingClientRect() doesn't subtract for; measuring it live
-  // (0 on this project's own sandbox and macOS, 15-17px on most
-  // Windows/Linux setups) replaces what used to be a flat guessed
-  // constant, wrong in both directions depending on platform.
+  // Measured live: 0 for an overlay scrollbar, 15 to 17px for one that takes room (getBoundingClientRect leaves it in).
   const scrollbarClearance = panel.offsetWidth - panel.clientWidth;
 
   // A right-side element the panel's own edge doesn't already account for, 
@@ -165,10 +169,11 @@ function positionScrollTopForNested(button, tab) {
   // needs this branch; most panels don't have one at all.
   const rightPanel = document.querySelector("#library-view-skills:not(.hidden) #skills-sidebar");
   const edge = rightPanel ? rightPanel.getBoundingClientRect().left : rect.right;
-  const right = `${Math.max(margin, window.innerWidth - edge + margin + scrollbarClearance)}px`;
+  //: A document's arrow stands in the margin beside its text (`docArrowRight`, documents-scroll-status.js).
+  const right = `${window.docArrowRight?.(edge) || Math.max(margin, innerWidth - edge + margin + scrollbarClearance)}px`;
   if (button.style.right !== right) button.style.right = right;
 
-  const bottom = `${Math.max(margin, window.innerHeight - Math.min(rect.bottom, window.innerHeight) + margin, aboveDockFab())}px`;
+  const bottom = `${Math.max(margin, innerHeight - Math.min(rect.bottom, innerHeight) + margin, aboveDockFab())}px`;
   //: Only when it moved: an inline-style write invalidates style even when
   //: the value is the same, and this runs on every scroll frame.
   if (button.style.bottom !== bottom) button.style.bottom = bottom;
@@ -209,7 +214,7 @@ function positionScrollTopForNested(button, tab) {
 //: the collections below are kept up to date by the engine and cost nothing
 //: to walk (15 elements).
 const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card"].map((name) =>
+const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card", "note-edit-foot"].map((name) =>
   document.getElementsByClassName(name)
 );
 const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
@@ -217,7 +222,8 @@ const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
 function formPrimaryButtons() {
   const out = [];
   const take = (scope) => {
-    if (scope && scope.getClientRects().length) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
+    //: Seen, not only boxed: closed, the Settings window is `visibility: hidden`, and its 400 buttons kept the arrow away.
+    if (scope?.checkVisibility({ visibilityProperty: true })) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
   };
   for (const id of FORM_PRIMARY_SCOPE_IDS) take($(id));
   for (const list of FORM_PRIMARY_SCOPE_CLASSES) for (const scope of list) take(scope);
@@ -243,16 +249,14 @@ new MutationObserver(() => spacingPxCache.clear()).observe(document.documentElem
 });
 
 function spacingPx(name, fallback) {
-  if (spacingPxCache.has(name)) return spacingPxCache.get(name);
-  const px = measureSpacingPx(name, fallback);
-  spacingPxCache.set(name, px);
-  return px;
+  if (!spacingPxCache.has(name)) spacingPxCache.set(name, measureSpacingPx(name, fallback));
+  return spacingPxCache.get(name);
 }
 
 function measureSpacingPx(name, fallback) {
   const probe = document.createElement("div");
   probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`;
-  document.body.appendChild(probe);
+  document.body.append(probe);
   const px = probe.getBoundingClientRect().width;
   probe.remove();
   return px > 0 ? px : fallback;
@@ -267,13 +271,8 @@ function coversAFormPrimary(button) {
     if (!s.width || !s.height) continue;
     //: Off-screen footers cannot be covered, and skipping them keeps this to
     //: a handful of rect reads per scroll event.
-    if (s.bottom < 0 || s.top > window.innerHeight) continue;
-    const clear =
-      f.right < s.left - pad ||
-      f.left > s.right + pad ||
-      f.bottom < s.top - pad ||
-      f.top > s.bottom + pad;
-    if (!clear) return true;
+    if (s.bottom < 0 || s.top > innerHeight) continue;
+    if (f.right >= s.left - pad && f.left <= s.right + pad && f.bottom >= s.top - pad && f.top <= s.bottom + pad) return true;
   }
   return false;
 }
@@ -284,8 +283,7 @@ function initScrollTopButton() {
   button.className = "scroll-top";
   button.type = "button";
   setLabel(button, "ph:arrow-up");
-  button.title = "Back to top";
-  button.setAttribute("aria-label", "Back to top");
+  button.title = button.ariaLabel = "Back to top";
   button.addEventListener("click", () => {
     const target = scrollTopTargetEl();
     //: Not smooth in the document editor: CodeMirror re-measures the lines it draws as the view
@@ -298,37 +296,38 @@ function initScrollTopButton() {
     // just started, so the press did nothing (measured: 580 before and after).
     //: The document editor keeps its caret and selection: the press never moves focus there.
     if (target?.closest("#tab-documents")) return;
-    document.querySelector(".tab-page:not(.hidden)")?.focus({ preventScroll: true });
+    scrollingPage()?.focus({ preventScroll: true });
   });
   //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
   button.addEventListener("mousedown", (e) => e.preventDefault());
   document.body.appendChild(button);
 
   let wasVisible = false;
+  let followed = null;
   const scrolled = new WeakSet();
   const update = () => {
     const tab = prefs.get("activeTab", null) || "dashboard";
     const target = scrollTopTargetEl();
+    //: Follows the scroller's own box: a panel opening under it moves its edge with no scroll (owner 2026-12-20).
+    if (target !== followed) observeSize.stop(followed, sizeJob), observeSize((followed = target), sizeJob);
     //: A scroller that has sent no scroll event is at the top: the read would
     //: settle the page a press has just shown (101ms of style on a Library
     //: press at 4x, INBOX 1534). Chat never shows the button (`NO_SCROLL_TOP_TABS`),
     //: so it has no "jump to the newest" mode and measures no distance from the bottom.
-    const scrollTop = target && scrolled.has(target) ? target.scrollTop : 0;
-    //: **The dashboard shows it sooner, and that is the report.** The owner:
-    //: "also no back to top button appears on the dashboard??" Measured on a
-    //: seeded profile at 1440x900 it does appear, but only past 400px, and
-    //: the dashboard is the one page in the app whose *first* content sits at
-    //: y=613: the hero, the start band and the stats strip are 600px of
-    //: preamble before a single widget. So 400px of scrolling is barely one
-    //: screen in, on the longest scan-page the app has, and the button that
-    //: gets you back is still absent. 200px is chat's figure, for the same
-    //: reason chat uses it: this pane is scrolled in short movements and one
-    //: screen away is already lost.
-    //: The document editor shows it after about one screen of scroll.
-    const after = tab === "documents" ? target?.clientHeight || 400 : tab === "dashboard" ? 200 : 400;
-    const show = scrollTop > after && !NO_SCROLL_TOP_TABS.has(tab);
-    const visible = show && !NO_SCROLL_TOP_TABS.has(tab) && !coversAFormPrimary(button);
+    //: Nor does a tab that never shows it read at all: Chat's pane scrolls on every streamed block, and the read
+    //: laid out the growing answer a second time a frame (3.5 s of a 12k-character stream at 4x, L-general-1561).
+    const scrollTop = target && !NO_SCROLL_TOP_TABS.has(tab) && scrolled.has(target) ? target.scrollTop : 0;
+    //: The dashboard shows it sooner (the owner: "no back to top button appears on the dashboard??"): its first widget sits
+    //: at y=613 under the hero, so 400px was barely one screen in; 200px is chat's figure.
+    //: A document shows it after half a screen: Read has no empty room at its foot as the editor has, so a list of under two
+    //: screens could never be scrolled a whole one and the arrow never came (the owner, 2026-12-22).
+    const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
+    const visible = scrollTop > after && !window.docReadingOn?.(target) && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
+    //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
+    const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
+    if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
@@ -342,6 +341,7 @@ function initScrollTopButton() {
     //: shows, and once more on the frame it goes, so it hides where it was.
     if (visible || wasVisible) positionScrollTopForNested(button, tab);
     wasVisible = visible;
+    if (visible) ensureModule("navLate").then(() => liftScrollTop());
   };
   // Capture, because scroll events do not bubble: the listener has to see them
   // on whichever .tab-page is currently the scroll container, and that changes
@@ -370,7 +370,10 @@ function initScrollTopButton() {
   //: Only the scroller this button follows (INBOX 1465: 28 runs a second): a
   //: capture listener hears every scroller in the page, and a list, a rail or
   //: the timeline scrolling inside the tab has no bearing on the button.
-  document.addEventListener("scroll", (e) => e.target === scrollTopTargetEl() && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
+  const sizeJob = { write: scheduleUpdate };
+  //: The one it followed counts too: a short document opened after a long one leaves the editor with nothing to scroll, so
+  //: it is no longer the target and its own return to the top was not heard (the arrow stayed over 14 lines).
+  document.addEventListener("scroll", (e) => (e.target === followed || e.target === scrollTopTargetEl()) && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
   onViewportResize({ write: scheduleUpdate });
   update();
   //: Callers get the scheduled run (INBOX 1530 c): `revealTab` called this
@@ -387,9 +390,9 @@ if (chatTabNode) {
     if (!btn || !dock) return;
 
     if (!chatTabNode.classList.contains("hidden")) {
-      dock.appendChild(btn);
+      dock.append(btn);
     } else {
-      document.body.appendChild(btn);
+      document.body.append(btn);
     }
   }).observe(chatTabNode, { attributes: true, attributeFilter: ["class"] });
 }
@@ -472,6 +475,32 @@ onSurface("graph", () => {
     // a force-directed cloud): re-frame for it, unlike the filter/slider
     // changes that intentionally leave the camera alone.
     if (prefs.get("graph-autofit", null) !== "0") graphAutoFitDone = false;
-    renderGraph();
+    //: **The switch says it is working** (L-graph-2134): a big map's new shape is a second of main-thread work,
+    //: and the picker gave no sign. The thin line under the count (`#graph-stats[aria-busy]`) is set now, ahead
+    //: of the work, by the map's own code (`renderGraphCanvas.held`); without the bundle, the stand-in.
+    await (window.renderGraphCanvas?.held || renderGraph)();
   });
 });
+
+//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
+//: event says so without reading any layout (a capture listener, since a
+//: page's own scroll does not bubble). Kept on the function, not in the
+//: shared scope (tests/test_global_scope_ratchet.py).
+revealTab.scrolled = new WeakSet();
+//: The page `revealTab` has just reset as it left: that reset's own scroll event is not a scroll.
+revealTab.reset = null;
+document.addEventListener("scroll", (event) => {
+  if (!(event.target instanceof Element && event.target.classList.contains("tab-page"))) return;
+  if (event.target === revealTab.reset) revealTab.reset = null;
+  else revealTab.scrolled.add(event.target);
+}, { capture: true, passive: true });
+
+//: **A page goes to its top as it is left** (the owner's log: a tab button's onclick 63 to 116 ms forced): on arrival
+//: the same `scrollTo` laid the whole arriving page out inside the press (60 ms a scrolled tab at 4x).
+revealTab.toTop = () => {
+  const page = scrollingPage();
+  if (revealTab.reset === page) revealTab.reset = null;
+  if (!page || !revealTab.scrolled.delete(page) || !page.scrollTop) return;
+  revealTab.reset = page;
+  page.scrollTo({ top: 0, behavior: "auto" });
+};

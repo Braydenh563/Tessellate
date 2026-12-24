@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: documents.js and the two files split out of it on 2026-09-24, joined:
@@ -233,7 +233,7 @@ def test_ctrl_slash_has_one_owner_per_surface():
 def test_sql_mounts_the_mode_not_the_factory():
     """`sql` in the legacy modes is the function that makes a mode; mounting
     it threw from the parser and a .sql document could not be opened."""
-    assert 'case "sql": return stream(CM.standardSQL);' in _function("docCmLanguageFor")
+    assert 'sql: "standardSQL",' in _function("docCmLanguageFor")
 
 
 def test_block_comment_is_in_the_palette_on_a_free_key():
@@ -622,7 +622,8 @@ def test_run_goes_through_the_sandbox_and_trusts_only_its_frame():
     row = _function("docRunRow")
     assert "textContent" in row and "innerHTML" not in row
     #: Stop, the timeout and the line cap all end a run.
-    assert "docRunArmTimeout(id)" in _function("docRunCode") and "DOC_RUN_MAX_ROWS" in listener
+    assert "docRunArmTimeout(id)" in _function("docRunCode") and "docRunFloodCheck()" in listener
+    assert "DOC_RUN_FLOOD_ROWS) docRunStop(" in _function("docRunFloodCheck")
     assert "DOC_RUN_TIMEOUT_MS" in _function("docRunArmTimeout")
 
 
@@ -637,8 +638,7 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     #: Not installed: the panel says so and offers the Settings row, rather
     #: than a frame that fails to load a runtime.
     assert "await docRunPythonReady()" in run and "docRunPythonMissing();" in run
-    assert "docRunOpenPythonExtra()" in _function("docRunPythonMissing")
-    assert 'getElementById("extra-row-pyodide")' in _function("docRunOpenPythonExtra")
+    assert "cm-run-install" not in _function("docRunPythonMissing")  # L-documents-294: one prompt, the card's
     #: The ten seconds count the script, not the runtime's start-up.
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
     listener = listener[: listener.index("\n});\n")] + _messages(source)
@@ -659,11 +659,12 @@ def test_run_is_on_a_free_chord_and_in_the_dock_for_code():
     app = app_js_text()
     assert '"Ctrl+Shift+Enter"' not in app
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert '<button id="doc-code-run" class="small hidden" type="button"' in html
-    assert '$("doc-code-run")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
+    #: Run is the main half of a split button; the pair is what a prose document hides.
+    assert re.search(r'<div class="split-button hidden" id="doc-run-split">\s*<button id="doc-code-run" class="split-button-main small" type="button"', html)
+    assert '$("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
-    assert 'keys: "Ctrl+Shift+Enter",\n    code: true, run: () => docRunCode() }' in table
+    assert 'keys: "Ctrl+Shift+Enter",\n    code: true, runs: true, run: () => docRunCode() }' in table
 
 
 # --- INBOX 404 (4): go to definition, references ------------------------------------
@@ -745,17 +746,17 @@ def test_definition_keys_and_find_in_documents():
     app = app_js_text()
     for chord in ('"F12"', '"Shift+F12"', '"Ctrl+Shift+F"'):
         assert f"keys: {chord}" not in app, f"{chord} is taken in the registry"
-    assert '{ key: "document", icon: "ph:file-text"' in app
+    assert 'document: { icon: "ph:file-text"' in frontend_text("things.js"), "the kinds' one table (L-general-3334)"
 
 
 def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():
     # L-documents-168 (rename symbol) and L-documents-124 (the kind change says the new kind)
     editing = _function("docCodeEditing")
-    assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
+    assert '{ key: "F2", run: () => { docShowReferences.rename(); return true; } }' in editing
     app = app_js_text()
     assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
-    body = _function("docRenameSymbol")
-    assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
+    names = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-names.js").read_text(encoding="utf-8")
+    assert "changes: changes(refs, next)" in names  # one transaction, so one undo; which uses: test_code_names_1222.py
     kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
     assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
 

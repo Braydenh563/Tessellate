@@ -22,7 +22,7 @@ def _text(name: str) -> str:
 def test_the_opener_stamps_its_time_before_pressing_the_sub_tab() -> None:
     source = _text("whiteboard.js")
     start = source.index("async function openWhiteboardBoard(")
-    body = source[start : start + 1200]
+    body = source[start : source.index("\n}\n", start)]
     assert "openWhiteboardBoard.at = performance.now()" in body
     assert body.index("openWhiteboardBoard.at") < body.index('data-target="library-view-whiteboard"')
 

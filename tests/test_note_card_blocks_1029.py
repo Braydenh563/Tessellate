@@ -38,7 +38,7 @@ def _run(script: str) -> object:
 
 @node
 def test_a_block_end_is_found_for_a_fence_and_a_table_only() -> None:
-    source = "\n".join(_decl("markdown.js", n) for n in ("isTableSeparator", "splitTableRow", "mdBlockEnd"))
+    source = "\n".join(_decl(f, n) for f, n in (("markdown.js", "isTableSeparator"), ("markdown.js", "splitTableRow"), ("notes-list-late.js", "mdBlockEnd")))
     cases = {
         "fence": ["a", "```js", "x = 1", "```", "b"],
         "open_fence": ["```", "x", "y"],
@@ -65,7 +65,7 @@ def test_a_block_end_is_found_for_a_fence_and_a_table_only() -> None:
 
 
 def test_the_card_hands_a_block_to_the_page_renderer() -> None:
-    body = _decl("notes-list.js", "renderNoteText")
+    body = _decl("notes-list-late.js", "renderNoteText")
     assert "mdBlockEnd(lines, i)" in body
     assert "renderMarkdown(" in body
     # The block is a box of its own, so the clamp and the card's width treat it like a callout.
@@ -76,11 +76,12 @@ def test_the_card_prose_changes_skip_a_fence() -> None:
     """The heading hashes and list dashes the card strips are source in a code fence."""
     cards = ((JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "entry-card.js").read_text(encoding="utf-8"))
     #: The fill became a block (it also draws the row's glance, 78456435b); the call it makes is the same.
-    fill = cards[cards.index("const fillContent = () => { renderNoteText(") :]
+    fill = cards[cards.index("const fillContent = () => {") :]
+    assert "renderNoteText(" in fill[:200]
     fill = fill[: fill.index("fillContent();")]
     # The strip is passed to renderNoteText as the prose step, after the terms, not run over the whole note first.
     assert fill.index("searchHighlightTerms(") < fill.index("{1,6}[ \\t]+/gm")
-    text = _decl("notes-list.js", "renderNoteText")
+    text = _decl("notes-list-late.js", "renderNoteText")
     assert "prose(" in text
     assert "terms, prose)" in text  # a column keeps the same step
 
@@ -91,7 +92,7 @@ def test_a_plain_quote_draws_as_a_quote_on_a_card() -> None:
     document view's builder) and refills its body through itself, so a nested quote
     nests and the search words stay marked. Measured in the app: a 3px bar, 12.8px
     inset, the nested quote inside the first."""
-    body = _decl("notes-list.js", "renderNoteText")
+    body = _decl("notes-list-late.js", "renderNoteText")
     assert "mdQuoteElement(quoted" in body and "renderNoteText(host" in body
     assert "leave it to the inline pass" not in body
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))

@@ -50,7 +50,7 @@ onSurface("notes", () => {
             group: "Filing",
           },
           {
-            ...makeMenuItem("ph:gear Filing settings", "In Settings, Background tasks", () => openSettingsModal("tasks", "pref-ask-when-unsure")),
+            ...makeMenuItem("ph:gear Filing settings", "In Settings, Filing and pictures", () => openSettingsModal("filing", "pref-ask-when-unsure")),
             group: "Settings",
           },
         ],
@@ -75,25 +75,6 @@ const NOTE_TEMPLATE_CURSOR = "{{cursor}}";
 //: The date a template or the "/" menu writes (audit 1031 N24): the words the
 //: app uses everywhere else ("Oct 31, 2026"), not the numeric "10/31/2026".
 const stampDate = (when) => when.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-
-//: **More variables, and fields** (L-world-class-22). `{{title}}` is the
-//: Capture title field's text, `{{weekday}}` the day's name, `{{space}}` the
-//: space the window is in (empty under All spaces). `${Label}` is a prompted
-//: field, the documents' `${Name}` (`docSectionFill`) for a note: asked for
-//: once and filled at every place it stands (`noteTemplateForUse`).
-function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
-  const now = new Date();
-  return String(raw || "")
-    .replace(/\{\{?date\}\}?/g, stampDate(now))
-    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
-    //: One brace or two, as {date} is: the Journal's `{weekday}` came out as written from the "/" menu.
-    .replace(/\{\{?weekday\}\}?/g, now.toLocaleDateString(undefined, { weekday: "long" }))
-    .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
-    .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
-    .replaceAll("{{clipboard}}", clipboard)
-    //: Last, so an answer is text and never a variable.
-    .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
-}
 
 //: The rich editor mounted over `box`, or null: `noteSurfaceFor` lives in
 //: the documents bundle, which may not have arrived, and its answer is
@@ -224,51 +205,10 @@ function announce(message, { settle = 0, once = false } = {}) {
 //: call sites.
 let lastOpenedEntryId = null;
 
-//: **What a sentence is matched on: its letters and digits, nothing else**
-//: (INBOX 318). The grounded sentence is the answer's markdown source and the
-//: page holds what the renderer made of it, and the two differ in exactly the
-//: characters that carry no words: `**` and `*` vanish, a list's `- ` is
-//: drawn as a bullet, a link keeps its text and loses its target, and
-//: emphasis cuts one sentence into three text nodes. Measured with an answer
-//: shaped the way a model writes (a lead-in, a list with bold labels, a
-//: closing sentence with one word in italics): the grounding named every note
-//: and not one marker was placed, because the old search looked for the raw
-//: sentence inside one text node at a time. Compared on letters and digits
-//: across the whole block, the formatting cannot make a sentence unfindable,
-//: and it cannot make one match in the wrong place either: a sentence of a
-//: dozen words is the same run of letters wherever it is drawn.
-const CITATION_WORD_CHAR = /[\p{L}\p{N}]/u;
-
-//: Where the marker goes once the sentence's last letter is found: after the
-//: punctuation that closes it, and outside any bold or italic the sentence
-//: ended inside, so the digit is not drawn bold because the last word was.
-const CITATION_CLOSING = /[.!?:;,)\]"'”’…。！？）」』】〕]/
-const CITATION_INLINE_TAGS = new Set(["STRONG", "EM", "B", "I", "A", "CODE", "MARK", "S", "DEL", "SPAN"]);
-//: **One mark per run, at its end** (the owner, 2026-09-24: "the amount of
-//: intext referencing like with the 1's is a little excessive"; a four-sentence
-//: paragraph from one guide carried four). Sentences of one paragraph backed by
-//: the same notes are one claim, so one mark where the run ends; it stays where
-//: the set of notes or the paragraph changes, and its hover passage moves to
-//: the run's last mark.
-const CITATION_BLOCK = "p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6, dd";
-//: **A cited note's pictures beside its citation** (INBOX 502): up to three
-//: lazy thumbnails after the chip; one opens the note's pictures in the
-//: lightbox. Alt: the caption or reading (`picture_alts`), else the Markdown's.
-const GROUNDING_THUMBS = 3;
-const pictureItems = (pictures) =>
-  pictures.map((p) => ({ filename: p.url.split("/").pop(), getUrl: () => mediaSrc(p.url) }));
-
 //: The Evidence checks switch, read once and again after Settings writes it
 //: (`evidenceSwitchReset`). Unknown counts as on: the view is the default.
 let evidenceSwitchLoad = null;
 let evidenceChecksKnown = null;
-
-let evidenceViewCount = 0;
-
-//: **Pictures inside the answer** (INBOX 526): the model writes `[picture N]` (N = the note's prompt number, `.2` for
-//: its second picture); the token becomes a figure after its block. No token: a cited note whose pictures are the
-//: point gets one after its first citation. Three at most; run after the citations, on every answer surface.
-const PICTURE_TOKEN = /\[picture (\d{1,3})(?:\.(\d{1,2}))?\]/gi;
 
 //: **An answer starts at its first word** (L-chat-657): a leading blank line or zero-width mark drew an empty first
 //: paragraph (23px plus its margin, measured at 950px); a first line's own indent stays (a code block).

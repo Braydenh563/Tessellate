@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 from tests._js_scope import canvas_text
 from tests._app_js import index_html_text, with_pieces
+from tessellate.ai.help_chat import HELP_TOPICS
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = with_pieces("graph.js")
@@ -46,10 +47,11 @@ def _run(script: str):
     return json.loads(run.stdout)
 
 
-def test_the_legend_wraps_to_two_rows_and_scrolls_past_them() -> None:
+def test_the_legend_is_one_row_that_folds_the_rest() -> None:
+    """Two rows that scrolled until 2026-12-22 (the owner: "my graph looks really busy again", 12 categories and
+    5 keys in two full rows): one row now, the rest behind "N more" (`gcLegendFold`)."""
     rule = re.search(r"\.graph-legend-row #graph-legend \{(.*?)\}", LAZY, re.S).group(1)
-    assert "flex-wrap: wrap" in rule and "overflow-y: auto" in rule and "max-height: 5.2em" in rule
-    assert "overflow-x: hidden" in rule
+    assert "flex-wrap: wrap" in rule and "overflow: hidden" in rule and "max-height: max(var(--control-h-lg), var(--target-min))" in rule
     assert not re.search(r"^#graph-legend \{[^}]*nowrap", BOOT_CSS, re.M | re.S), "the one-row rule is gone from boot CSS"
 
 
@@ -75,7 +77,10 @@ def test_a_link_kind_row_is_drawn_only_when_there_is_a_kind_to_filter() -> None:
     assert out["typed"] == ["cites", "untyped"], "the biggest kind first, and No kind stays once there is a kind to tell it from"
     body = _function(CANVAS, "gcRenderFilterChips")
     assert "gcLinkKindRows(data.edges, graphHiddenLinkKinds)" in body
-    assert "No link has a kind yet." in body
+    # With nothing to filter the row and its heading are not drawn at all (it was
+    # a heading over the sentence "No link has a kind yet.").
+    assert 'for (const part of [row, row.previousElementSibling]) part.classList.toggle("hidden", !row.childElementCount);' in body
+    assert "No link has a kind yet." not in body
 
 
 def test_the_help_panel_is_short_lines_that_fit_without_scrolling() -> None:
@@ -84,12 +89,16 @@ def test_the_help_panel_is_short_lines_that_fit_without_scrolling() -> None:
     text = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->|<[^>]+>", " ", panel, flags=re.S)).strip()
     assert len(text) <= 1000, len(text)
     items = re.findall(r"<li>(.*?)</li>", panel, re.S)
-    assert len(items) >= 5
+    assert len(items) == 4
     for item in items:
         words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", item)).strip()
         assert len(words) <= 190, words
-    for phrase in ("Hover a note", "dates", "Drop one note onto another", "Trace", "bigger dot", "Treemap", "mind map"):
-        assert phrase in text or phrase.lower() in text.lower(), phrase
+    for phrase in ("Press its dot", "Right-click or hold a dot", "Shift and drag", "Focus", "bigger dot"):
+        assert phrase in text, phrase
+    #: What the four rows leave out is in the Guide.
+    guide = " ".join(topic["body"] for topic in HELP_TOPICS if topic["id"].startswith("graph"))
+    for phrase in ("Hover a note for its dates", "Trace", "Treemap", "Mind map"):
+        assert phrase in guide, phrase
 
 
 @needs_node
@@ -119,3 +128,11 @@ def test_the_minimap_top_corners_start_below_the_rail() -> None:
     # in the read half, before any write, instead of by an observer of the file's own.
     assert "observeSize(" in wiring
     assert "initGraphRailToken();" in GRAPH
+
+
+def test_the_zoom_strip_says_its_arrow_keys_in_the_help_panel_and_its_description() -> None:
+    """L-graph-1811: the strip is one roving Tab stop, and two places tell the reader so."""
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "graph")
+    assert "The corner strip zooms out, in and fits, and arrow keys move along it." in body
+    strip = HTML[HTML.index('id="graph-zoom"') :].split(">", 1)[0]
+    assert "aria-description=" in strip and "arrow keys" in strip

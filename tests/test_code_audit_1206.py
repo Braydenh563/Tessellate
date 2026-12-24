@@ -6,6 +6,7 @@ The code editor audit of 2026-12-06 (L-documents-147 to 169), one test per row.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -106,9 +107,10 @@ def test_the_minimap_bundle_hides_its_measuring_line_through_the_cssom():
         encoding="utf-8"
     )
     assert 'class:"cm-line",style:"display: none"' not in bundle
-    assert 'r.style.display="none"' in bundle
+    #: The minifier's one-letter names move with the bundle's contents, so the CSSOM hiding is matched whatever the variable is called.
+    assert re.search(r'\w+\.style\.display="none"', bundle)
     build = (ROOT / "frontend" / "vendor" / "codemirror" / "build.sh").read_text(encoding="utf-8")
-    assert 'r.style.display="none"' in build
+    assert '.style.display="none"' in build
 
 
 _CONSOLE_DRIVER = """
@@ -117,6 +119,7 @@ const t = fs.readFileSync(process.argv[1], 'utf8');
 const src = t.slice(t.indexOf('function consoleShim'), t.indexOf('function stop()'));
 const ctx = vm.createContext({ performance, out: [] });
 ctx.self = ctx; ctx.addEventListener = () => {};
+Object.assign(ctx, { setTimeout, clearTimeout, LIMIT: fs.readFileSync(process.argv[1].replace('sandbox_page.html', 'log_limit.js'), 'utf8') });
 vm.runInContext(src + ';this.code = prelude("function(m){out.push(m)}");', ctx);
 vm.runInContext(ctx.code, ctx);
 vm.runInContext(process.argv[2], ctx);
@@ -191,7 +194,6 @@ def test_the_prose_only_commands_are_marked_so_a_code_file_does_not_list_them():
         "quote",
         "link",
         "export-md",
-        "export-docx",
         "paste-code",
     ):
         row = next(line for line in text.splitlines() if f'{{ id: "{command}"' in line)
@@ -210,15 +212,18 @@ def test_the_split_half_has_its_own_find():
     ide = frontend_text("documents-ide.js")
     at = ide.index("function docIdeToggleSplit")
     body = ide[at : at + 4500]
-    assert "CM.search.search({ top: true })" in body and "...CM.search.searchKeymap" in body
+    #: The compact find panel (57280ff9) moved `CM.search.search` into the shared `docCmSearch`; the half still installs it and the search keymap.
+    assert "docCmSearch(CM, { scopes: true })" in body and "...CM.search.searchKeymap" in body
+    assert "CM.search.search({ top: true" in frontend_text("documents-find-panel.js")
 
 
 def test_the_find_panel_says_which_match_it_is_on():
     """L-documents-161: the panel read "4 matches" and never "2 of 4"."""
-    text = frontend_text("documents-cm-load.js")
+    text = frontend_text("documents-find-panel.js")
     at = text.index("function docSearchCountText")
     assert "`${at} of ${n}`" in text[at : at + 1100]
-    assert "!update.docChanged && !update.selectionSet" in text
+    #: The rebuilt panel (57280ff9) redraws on a query, an edit or a selection move, which is the same rule stated positively.
+    assert "asked || update.docChanged || update.selectionSet" in text
 
 
 def test_a_breakpoint_change_is_announced_and_the_marker_is_named():

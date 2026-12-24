@@ -84,6 +84,8 @@ async function oneRun(browser, rate, traceFile) {
     const worst = (r) => Math.max(0, ...r.longtask.map((t) => t.d));
     const pick = [...runs].sort((a, b) => worst(b) - worst(a))[0];
     console.log(`\n== ${rate}x CPU, worst of ${RUNS} runs; per-run longest long task: ${runs.map((r) => Math.round(worst(r))).join(', ')} ms`);
+    //: And each run's blocking time (the part of every long task over 50 ms): a cost moved, not cut, keeps it.
+    console.log(`   per-run blocking time: ${runs.map((r) => Math.round(r.longtask.reduce((n, t) => n + Math.max(0, t.d - 50), 0))).join(', ')} ms`);
     const tasks = pick.longtask.map((t) => {
       const l = pick.loaf.find((f) => t.s >= f.s - 1 && t.s <= f.s + f.d + 1);
       return { t, l };

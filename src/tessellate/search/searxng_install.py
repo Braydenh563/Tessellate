@@ -407,6 +407,38 @@ def _forget_old_report(data_dir: Path) -> None:
         pass
 
 
+def _ensure_venv(data_dir: Path) -> None:
+    """The private virtualenv SearXNG runs in, made once."""
+    venv = _venv_dir(data_dir)
+    if not searxng_manager._venv_python(data_dir).exists():
+        # Not `sys.executable` directly: see `core.extras.
+        # find_system_python`'s own docstring: in a frozen (packaged)
+        # build, `sys.executable` is the app's own .exe, and
+        # `[that, "-m", "venv", ...]` re-launches the app with
+        # "-m venv ..." as if they were its own flags, which its
+        # argparse rejects. Same bug the pip installer had, same fix.
+        python = find_system_python()
+        if python is None:
+            raise SearxngError(
+                "Tessellate can't find Python on this computer, and it "
+                "needs Python to set SearXNG up. Install Python from "
+                "python.org (any recent version, and tick “Add python.exe "
+                "to PATH” during setup), then try again, or use the "
+                "Docker install instead."
+            )
+        searxng_manager._run([python, "-m", "venv", str(venv)], timeout=180)
+        _install_log(f"Virtualenv created at {venv}")
+        if not searxng_manager._venv_python(data_dir).exists():
+            logging.getLogger("tessellate.searxng").warning(
+                "Couldn't create a virtualenv at %s", venv
+            )
+            raise SearxngError(
+                "Couldn't set up a private Python environment for "
+                "SearXNG. Check there is free space and that the "
+                "folder can be written to."
+            )
+
+
 def install_source(data_dir: Path, on_ready=None) -> None:
     """Fetch SearXNG into a virtualenv of its own. Minutes, not seconds.
 
@@ -416,6 +448,10 @@ def install_source(data_dir: Path, on_ready=None) -> None:
     the user to babysit the longest wait in the app, and the second press
     was the step people missed.
     """
+    try:
+        egress.refuse_if_locked("Installing SearXNG")  # pip runs in a child process the audit hook cannot see
+    except egress.OfflineLockError as error:
+        raise SearxngError(str(error)) from error
     with _install_lock:
         if _install_state["running"]:
             raise SearxngError("An install is already running.")
@@ -438,34 +474,7 @@ def install_source(data_dir: Path, on_ready=None) -> None:
             src = _source_dir(data_dir)
             src.parent.mkdir(parents=True, exist_ok=True)
             _import_ok.discard(str(Path(data_dir)))
-            venv = _venv_dir(data_dir)
-            if not searxng_manager._venv_python(data_dir).exists():
-                # Not `sys.executable` directly: see `core.extras.
-                # find_system_python`'s own docstring: in a frozen (packaged)
-                # build, `sys.executable` is the app's own .exe, and
-                # `[that, "-m", "venv", ...]` re-launches the app with
-                # "-m venv ..." as if they were its own flags, which its
-                # argparse rejects. Same bug the pip installer had, same fix.
-                python = find_system_python()
-                if python is None:
-                    raise SearxngError(
-                        "Tessellate can't find Python on this computer, and it "
-                        "needs Python to set SearXNG up. Install Python from "
-                        "python.org (any recent version, and tick “Add python.exe "
-                        "to PATH” during setup), then try again, or use the "
-                        "Docker install instead."
-                    )
-                searxng_manager._run([python, "-m", "venv", str(venv)], timeout=180)
-                _install_log(f"Virtualenv created at {venv}")
-                if not searxng_manager._venv_python(data_dir).exists():
-                    logging.getLogger("tessellate.searxng").warning(
-                        "Couldn't create a virtualenv at %s", venv
-                    )
-                    raise SearxngError(
-                        "Couldn't set up a private Python environment for "
-                        "SearXNG. Check there is free space and that the "
-                        "folder can be written to."
-                    )
+            _ensure_venv(data_dir)
             # One path for everyone, git or no git: fetch the archive and
             # unpack it ourselves. Both of the old paths, `git clone` and
             # `pip install <tarball-url>`, write every file in the archive,

@@ -26,22 +26,26 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
-from tessellate.entry import properties
+from tessellate.core.calendar_words import MONTH_ANY
+from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.entry import manager_text, properties
 
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
+#: Every ticked or open box of a text, whatever its list mark, for counting (`notebook_tasks`, `composer_checklist`).
+BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
 _CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).
-_SENTENCE_END = re.compile(r"(?<=[.!?]) (?=[A-Z0-9*\"“(\[])")
+_SENTENCE_END = re.compile(SENTENCE_END + r" (?=[A-Z0-9*\"“(\[])")
 _MARKUP = re.compile(r"(\*\*|__|\*|`)")
 _FOOTNOTE = re.compile(r"\[\^[^\]\n]{0,300}\]|<sup>[^<]{0,6}</sup>")
 #: A list marker with nothing after it ("-", "* ", "3."): an empty bullet.
 _MARKER_ONLY = re.compile(r"^\s*(?:[-*+•]+|\d{1,2}[.)])\s*$")
 _FOOTNOTE_LINE = re.compile(r"^\s*\[\^[^\]]{1,300}\]:")
 #: No "[" inside a link's text, so a run of "[[" is read once, not from every bracket (CodeQL).
-_LINK = re.compile(r"\[\[([^\[\]|]{1,300})(?:\|([^\[\]]{1,300}))?\]\]|\[([^\[\]]{1,300})\]\([^()]{0,1000}\)")
+_LINK = re.compile(r"!?\[\[([^\[\]|]{1,300})(?:\|([^\[\]]{1,300}))?\]\]|\[([^\[\]]{1,300})\]\([^()]{0,1000}\)")
 _BOLD = re.compile(r"\*\*([^*\n]{2,60})\*\*|__([^_\n]{2,60})__")
 _PRONOUNS = frozenset({
     "it", "this", "that", "these", "those", "there", "he", "she", "they", "we", "i", "you", "which", "what", "who", "here",
@@ -76,7 +80,7 @@ def _heading_text(found: re.Match) -> str:
 
 def clean(text: str) -> str:
     """Plain words: links to their text, markup off, spaces folded."""
-    text = _FOOTNOTE.sub("", text or "")
+    text = _FOOTNOTE.sub("", manager_text.unpictured(text or ""))
     text = _LINK.sub(lambda m: m.group(2) or m.group(1) or m.group(3) or "", text or "")
     return " ".join(_MARKUP.sub("", text).split())
 
@@ -178,6 +182,14 @@ def sections(content: str) -> list[Section]:
 
 #: A list marker before a line's words: "- ", "* ", "3. ", "[ ] ", "- [x] ".
 _TITLE_MARK = re.compile(r"^(?:[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]\]\s+)?")
+_FIRST_END = re.compile(SENTENCE_END + r"\s")
+
+
+def note_title(content: object, *, size: int = 80) -> str:
+    """`title_of` for the text or a note dict, without a label's colon
+    ("Ice Breakers:" over its list is named "Ice Breakers", L-chat-481). ""
+    for a note with no words; a caller that wants "Untitled" says so itself."""
+    return title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
 
 
 def title_of(content: str, *, size: int = 80) -> str:
@@ -186,21 +198,26 @@ def title_of(content: str, *, size: int = 80) -> str:
     public door): its heading, else its first line with a list or checkbox
     marker, emphasis and links off, cut at a sentence when the line has two and
     at a word with an ellipsis past `size` (`realise.cut_title`, audit 1029 C9)."""
-    for line in properties.strip(str(content or "")).splitlines():
+    for line in manager_text.unpictured(properties.strip(str(content or ""))).splitlines():
         if not line.strip():
             continue
         heading = _HEADING.match(line)
         text = clean(_TITLE_MARK.sub("", _heading_text(heading) if heading else line.strip(), count=1))
         if heading:
             return realise.cut_title(text, size)
-        first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+        #: Only the first end is wanted, and only where the cut below can still see it: a line can be a whole pasted file.
+        text = text[: size * 40]
+        end = _FIRST_END.search(text)
+        first = text[: end.start()] if end else text
         return realise.cut_title(first.rstrip(".") if len(first.split()) >= 3 else text, size)
     return ""
 
 
 def _prose(para: str) -> str:
     """The prose lines of a paragraph, or "" when it is a list or a table."""
-    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines() if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln)]
+    #: A label line ("Schedule:") leads the lines under it and is no sentence: never joined into one (L-chat-685, 688).
+    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines()
+             if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln) and not _LABEL_ONLY.match(clean(ln).strip(" -*+"))]
     if not lines or all(_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith("|") for ln in lines):
         return ""
     return " ".join(ln for ln in lines if not (_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith(("|", ">", "```"))))
@@ -237,6 +254,11 @@ class Card:
     items: tuple = ()
 
 
+def card_key(card: Card) -> str:
+    """A short stable name for a card's question, so a schedule can find its card again (L-chat-828)."""
+    return hashlib.sha1(" ".join(card.q.lower().split()).encode()).hexdigest()[:16]
+
+
 def _pick(seed: str, options: tuple) -> str:
     return options[int.from_bytes(hashlib.sha1(seed.encode()).digest()[:2], "big") % len(options)]
 
@@ -270,7 +292,13 @@ on in at by for from to with about of until till since during after before aroun
 without into onto through towards upon off up out per via next last this today tomorrow tonight yesterday now soon
 due worth not very so quite still already also early late open closed done finished ready important essential useful
 easy hard difficult good bad great likely possible necessary different similar available complete incomplete confirmed
-cancelled canceled booked moved scheduled planned
+cancelled canceled booked moved scheduled planned allowed permitted required forbidden banned optional mandatory
+included excluded free
+""".split())
+#: A label that names a slot of a fact ("Lecturer: Dr Helen Marsh", "Room: B104"), never a term to define.
+_FACT_LABELS = frozenset("""
+lecturer tutor teacher professor instructor coordinator room venue location campus address phone email due date time
+deadline price cost fee weighting weight grade mark format duration length day days
 """.split())
 _WHEN_WORDS = re.compile(
     r"^(?:\d|(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b)", re.I)
@@ -290,6 +318,16 @@ def _names_a_kind(body: str, verb: str = "is") -> bool:
         return False
     #: "going well", "running late": a gerund and almost nothing after it is a state.
     return not (first.endswith("ing") and len(first) > 4 and len(words) <= 3)
+
+
+def _describes(term: str, body: str, words: int = 4) -> bool:
+    """A card needs a term of one to four words and a description of `words` or more that does not contain the
+    term; "Lecturer: Dr Helen Marsh" is a fact, not a definition (L-chat-950). The turned-round card (a
+    description guessed back to its term) asks five: "a program in execution" defines, but is too short to guess."""
+    said = clean(body).split()
+    #: "the middle value" names a kind with its article, so three words describe; a bare "Dr Helen Marsh" does not.
+    enough = len(said) >= words or (words == 4 and len(said) == 3 and said[0].lower() in ("the", "a", "an"))
+    return term.lower() not in _FACT_LABELS and 1 <= len(term.split()) <= 4 and enough and term.lower() not in clean(body).lower()
 
 
 def _answer_text(body: str) -> str:
@@ -316,6 +354,8 @@ def _definition(sentence: str) -> tuple[str, str, str] | None:
         return None
     if verb in ("is the", "is a", "is an"):
         body = verb.split(" ", 1)[1] + " " + body
+    if not _describes(term, body):
+        return None
     return term, ("are" if verb == "are" else "is"), body
 
 
@@ -327,7 +367,7 @@ def _define_cards(sentence: str, where: str) -> list[Card]:
     answer = _answer_text(body)
     frame = _define_frame(term, verb)
     cards = [Card(frame, answer, "define", where)]
-    if len(content_stems(body)) >= 3 and len(body.split()) <= 24:
+    if len(content_stems(body)) >= 3 and len(body.split()) <= 24 and _describes(term, body, 5):
         cards.append(Card(_pick(term, _TERM_Q).format(b=body.rstrip(".")), term, "term", where))
     return cards
 
@@ -372,7 +412,7 @@ def _colon_cards(sec: Section, where: str) -> list[Card]:
             continue
         term, body = _trim_term(colon.group("term")), colon.group("body")
         stressed = line.lstrip().startswith(("-", "*", "+")) or "**" in line
-        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body):
+        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body) and _describes(term, body):
             out.append(Card(_define_frame(term, "is"), _answer_text(body), "define", where))
     return out
 
@@ -395,11 +435,10 @@ def _section_cards(sec: Section, where: str) -> list[Card]:
     return out
 
 
-_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
-    rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
-    r"|\b\d[\d,.]*\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*\b", re.I)
+    rf"\b\d{{1,2}}\s+{MONTH_ANY}(?:\s+\d{{4}})?\b|\b{MONTH_ANY}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
+    r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.
 _FACT_BELOW = 2
@@ -407,15 +446,15 @@ _FACT_BELOW = 2
 
 def _fact_gap(sentence: str, where: str) -> Card | None:
     """A plain sentence ("Ship the Harbor app on 14 December.") with the fact it turns on blanked: its date or
-    number, else a name inside it, else its last long word. The answer is that fact, graded like a gap card."""
+    number, else a name inside it; a sentence with neither makes no card. The answer is that fact, graded like a gap card."""
     plain = clean(sentence).rstrip(".!")
     words = plain.split()
     if len(words) < 3 or len(words) > 24 or plain.endswith("?") or len(content_stems(plain)) < 2:
         return None
     found = _FACT_VALUE.search(plain)
     if found is None:
-        names = list(_FACT_NAME.finditer(plain))
-        found = names[-1] if names else next((m for m in reversed(list(re.finditer(r"[A-Za-z][A-Za-z'-]{3,}", plain))) if m.group(0).lower() not in STOP), None)
+        #: A number, a date or a name, never a sentence's last word: "Felt good ____." asked nothing (L-chat-757).
+        found = next(iter(reversed(list(_FACT_NAME.finditer(plain)))), None)
     if found is None or found.start() == 0 and found.end() == len(plain):
         return None
     answer = found.group(0).strip(" ,;:")
@@ -445,7 +484,22 @@ def cards(content: str, *, facts: bool = False) -> list[Card]:
             out.append(card)
     #: One fact is no quiz: a note needs two to be asked from.
     more = _fact_cards(content, title) if facts and len(out) < _FACT_BELOW else []
-    return out + more if len(more) >= 2 else out
+    return [c for c in (out + more if len(more) >= 2 else out) if answerable(c)]
+
+
+def answerable(card: Card) -> bool:
+    """A question a person can answer: it has an answer that is not a label, and a gap has exactly one blank in a
+    sentence that is not itself a label (L-chat-693: three gaps blanked "Frequency:", each marked wrong, and a retry
+    of them was offered). Authored Q and A pairs are the note's own words and stay."""
+    if card.kind == "pair":
+        return True
+    answer = card.a.strip()
+    if not answer or answer.endswith(":"):
+        return False
+    if card.kind == "gap":
+        said = card.q.split(":", 1)[1] if card.q.startswith("Fill the gap:") else card.q
+        return said.count("____") == 1 and len(said.replace("____", " ").split()) >= 3 and not said.rstrip().endswith(":")
+    return True
 
 
 def pool_needs_facts(contents: list[str]) -> bool:
@@ -558,6 +612,15 @@ def _worth(rest: list[str], count: int, *, any_rest: bool = False) -> list[str]:
     return [rest[i] for i in sorted(i for _r, i in ranked[:count])]
 
 
+def _ticks_said(text: str) -> list[str]:
+    """A checklist as what is still open and what is done, never as points ("Points: Beta sign-off; Store listing; and
+    2 more" left out the two that were open, audit b1 2026-12-22)."""
+    found = [m for m in map(_CHECK.match, text.splitlines()) if m]
+    left = [clean(m.group(2)) for m in found if m.group(1) == " "]
+    done = [clean(m.group(2)) for m in found if m.group(1) != " "]
+    return [f"{name}: {realise.join_items(items)}." for name, items in (("Still open", left), ("Done", done)) if items]
+
+
 def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
     sents = sentences(sec.text)
     #: The lead is the first sentence that says something: a note's name
@@ -572,11 +635,19 @@ def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
         picks += _worth(sents[1:], 1 if level == 0 else 4, any_rest=level == 0 and len(sents) <= 4 and not listed)
     if level >= 1:
         picks = list(dict.fromkeys(picks + sents[1:5]))
+    #: A note that is only a checklist has no sentence to stand before its state: its points are the summary.
+    return picks + _items_said(sec.text, level, bool(picks)) if level >= 0 else picks
+
+
+def _items_said(text: str, level: int, led: bool) -> list[str]:
+    """A section's list after its sentences: what is open and done where it is ticked, else its first points."""
+    if led and (state := _ticks_said(text)):
+        return state
     shown = 3 if level == 0 else 8
-    items = bullets(sec.text)
-    if items and level >= 0:
-        picks.append("Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more"))
-    return picks
+    items = bullets(text)
+    if not items:
+        return []
+    return ["Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
 
 
 _LABEL_ONLY = re.compile(r"^\W*[\w' -]{1,30}:\W*$")
@@ -648,6 +719,11 @@ def _grade_list(said: set[str], card: Card) -> str:
     return "right" if hit >= max(1, round(len(card.items) * 0.6)) else "close" if hit else "wrong"
 
 
+def _names_subject(card: Card, said: set[str]) -> bool:
+    """A gap answer that names the sentence's subject ("gym" for "Go to the gym ____ a week") is a near miss (L-chat-689)."""
+    return card.kind == "gap" and bool(set(content_stems(card.q.split(":", 1)[-1])) & said)
+
+
 def grade(reply: str, card: Card) -> str:
     """"right", "close" or "wrong": how many of the answer's own content words
     (less the question's) the reply uses. Loose on purpose: a student's own
@@ -663,10 +739,26 @@ def grade(reply: str, card: Card) -> str:
         return "right" if clean(reply).lower() == card.a.lower() else "wrong"
     if card.kind in ("term", "gap") or len(want) <= 2:
         share = len(set(want) & said) / len(want)
-        return "right" if share >= 1 else "close" if share >= 0.5 else "wrong"
+        return "right" if share >= 1 else "close" if share >= 0.5 or _names_subject(card, said) else "wrong"
+    return _grade_long(want, asked, said, card)
+
+
+def _grade_long(want: list[str], asked: set[str], said: set[str], card: Card) -> str:
+    """A long answer is marked on its key terms, or on any one clause the reply covers (L-chat-757)."""
     key = sorted(want, key=lambda s: -len(s))[:6]
-    share = len(set(key) & said) / len(key)
+    share = max([len(set(key) & said) / len(key), *(_clause_share(part, asked, said) for part in _CLAUSE.split(card.a))])
     return "right" if share >= 0.6 else "close" if share >= 0.3 else "wrong"
+
+
+#: An answer's clauses: "The process of organising tables: First, second and third normal form. A table is in 3NF ..."
+_CLAUSE = re.compile(r"(?<=[.;:])\s+")
+
+
+def _clause_share(part: str, asked: set[str], said: set[str]) -> float:
+    """How much of one clause of the answer the reply names: "third normal form" names the clause that lists
+    the normal forms, though not the sentence after it (L-chat-757: marked on its key terms, not every word)."""
+    want = [s for s in content_stems(part) if s not in asked]
+    return len(set(want) & said) / len(want) if len(want) >= 2 else 0.0
 
 
 def _share(item: str, said: set[str]) -> float:
@@ -682,3 +774,10 @@ def hint(card: Card) -> str:
     if len(words) <= 3:
         return f"it starts with “{card.a[0]}” and is {len(words)} word{'s' if len(words) != 1 else ''} long."
     return "it begins “" + " ".join(words[:3]) + " ...”."
+
+
+def whole(card: Card) -> str:
+    """A gap card's sentence with its answer put back ("Go to the gym 4-5 days a week."), "" for any other card."""
+    if card.kind != "gap" or "____" not in card.q:
+        return ""
+    return card.q.split(":", 1)[-1].strip().replace("____", card.a, 1)

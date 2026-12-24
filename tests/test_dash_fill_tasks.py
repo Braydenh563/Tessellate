@@ -44,7 +44,7 @@ globalThis.smallButton = () => ({{}});
 const WIDGET_STALL_MS = 20000;
 {_fn("mountWidgetBody")}
 {YIELD}
-const body = () => ({{ isConnected: true, children: [], querySelector: () => null, replaceChildren() {{}} }});
+const body = () => ({{ isConnected: true, children: [], textContent: "drawn", querySelector: () => null, replaceChildren() {{}} }});
 const at = [];
 const widget = (n) => ({{ render: () => at.push([n, task]) }});
 (async () => {{
@@ -110,7 +110,7 @@ def test_the_loading_outline_scrolls_with_the_page() -> None:
     from tests._css_paths import sheets
 
     css = sheets("07-whiteboard-misc.css")
-    rule = css[css.index("\n#tab-dashboard {") :].split("}", 1)[0]
+    rule = css[css.index("\n#tab-dashboard:not(.page-staying) {") :].split("}", 1)[0]
     assert "position: relative;" in rule
     body = _fn("dashFillingSkeleton")
     assert "const host = grid.offsetParent;" in body and 'host !== grid.parentElement' in body

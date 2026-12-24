@@ -17,6 +17,7 @@ from pathlib import Path
 from tessellate.core import privacy_http
 from tessellate.search import websearch
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
@@ -28,14 +29,14 @@ def _popover() -> str:
     return re.sub(r"\s+", " ", match.group(1))
 
 
-def test_the_popover_lists_each_property():
-    text = _popover()
+def test_the_guide_lists_each_property():
+    text = guide("web-private")
     for claim in (
         "ordinary browser",
         "No cookies are kept between searches",
         "not in the web address",
         "Tracking parameters are stripped",
-        "your own SearXNG instance",
+        "your own SearXNG",
         "docs/PRIVACY.md",
     ):
         assert claim in text, claim

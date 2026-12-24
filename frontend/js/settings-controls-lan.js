@@ -1,4 +1,4 @@
-// settings-controls-lan.js: LAN access, the memory settings pane and the JSON file picker.
+// settings-controls-lan.js: LAN access, the memory settings pane.
 // Split out of settings-controls.js (L-world-class-914): wrapped, sharing `window.SettingsControlsKit` (`SC`) with its siblings, loaded after it in the `settingsControls` bundle (lazy-entries.js), in the order that list gives.
 
 (() => {
@@ -225,6 +225,7 @@
         )
       )
     );
+    keepRowsShort(list, 6); // this one and the five used last
     const hours = state.idle_minutes % 60 === 0 ? nounCount(state.idle_minutes / 60, "hour") : nounCount(state.idle_minutes, "minute");
     $("account-sessions-note").textContent = `A session ends after ${hours} without use, and after ${nounCount(state.max_days, "day")} however busy it is. A new browser profile starts its own session.`;
   }
@@ -318,19 +319,20 @@
     const path = (network, verb = "") => `/auth/lan-networks/${encodeURIComponent(network.key)}${verb && `/${verb}`}`;
     const forget = (network) => ({
       label: "Forget",
-      title: "Forget: take it off both lists; it comes back untrusted if the app sees it again",
+      title: "Forget this network",
+      description: "Take it off both lists; it comes back untrusted if the app sees it again",
       danger: true,
       run: () => send(path(network), { method: "DELETE" }),
     });
     const trusted = (state.networks || []).map((network) =>
       lanListRow(name(network), [network.subnet, network.added && `trusted ${network.added}`], [
-        { label: "Stop trusting", title: "Stop trusting: keep other devices out on this network", run: () => send(path(network, "untrust"), { method: "POST" }) },
+        { label: "Stop trusting", title: "Stop trusting this network", description: "Keep other devices out on this network", run: () => send(path(network, "untrust"), { method: "POST" }) },
         forget(network),
       ])
     );
     const untrusted = (state.untrusted || []).map((network) =>
       lanListRow(name(network), [network.subnet, network.blocked ? "you stopped trusting it" : network.added && `seen ${network.added}`], [
-        { label: "Trust", title: "Trust: let other devices in on this network; asks for your password", run: () => lanTrustNetwork(network, paint) },
+        { label: "Trust", title: "Trust this network", description: "Let other devices in on this network; asks for your password", run: () => lanTrustNetwork(network, paint) },
         forget(network),
       ])
     );
@@ -430,6 +432,7 @@
     const fromEnv = names.allowed_hosts_env || [];
     const domainNote = $("account-domains-env");
     domainNote.classList.toggle("hidden", !fromEnv.length);
+    $("account-names-reset").disabled = !domains.value && (!!envLabel || !label.value);
     domainNote.textContent = fromEnv.length ? `Also set by TESSELLATE_ALLOWED_HOSTS: ${fromEnv.join(", ")}.` : "";
   }
 
@@ -458,6 +461,7 @@
       }
       renderLanState(reply);
       status.textContent = "Saved.";
+      return true;
     } catch (error) {
       status.textContent = "";
       toast(error.message, true); // a 4xx (bad name, wrong password) shows plain; a fault gets Report this
@@ -465,6 +469,23 @@
   }
 
   wire("account-names-save").addEventListener("click", saveAddressNames);
+
+  //: No names of your own: the app is back at tessellate.localhost, and no domain is accepted. Undo puts
+  //: both fields back and saves them, asking for the password where a domain needs it.
+  wire("account-names-reset").addEventListener("click", async () => {
+    const [label, domains] = [$("account-local-name"), $("account-domains")];
+    const was = [label.value, domains.value];
+    if (!label.disabled) label.value = "";
+    domains.value = "";
+    if (!(await saveAddressNames())) return;
+    $("account-names-status").textContent = "";
+    const undo = () => {
+      if (!label.disabled) label.value = was[0];
+      domains.value = was[1];
+      saveAddressNames();
+    };
+    toast("Address names are back to the default.", false, { action: ["Undo", undo] });
+  });
 
   async function renderLanAccess() {
     if (!$("account-allow-lan")) return;
@@ -475,44 +496,6 @@
     }
   }
 
-  // Open a picker, parse the chosen file, hand the object to `apply`.
-  function pickJsonFile(inputId, apply) {
-    const input = $(inputId);
-    input.onchange = async () => {
-      const file = input.files[0];
-      input.value = "";
-      if (!file) return;
-      let data;
-      try {
-        data = JSON.parse(await file.text());
-      } catch {
-        return toast("That file isn't valid JSON.", "info");
-      }
-      //: The apply step is awaited: a refused save (a prompt over its limit)
-      //: used to be an unhandled rejection, so an import said nothing at all
-      //: (audit 1031 HR12).
-      try {
-        await apply(data);
-      } catch (error) {
-        toast(error?.message || voiceLine("failed", "import that file"), "info");
-      }
-    };
-    input.click();
-  }
-
-  function textToSteps(text) {
-    return text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-  }
-
-  function textToInputs(text) {
-    return textToSteps(text).map((line) => {
-      const [name, ...rest] = line.split(":");
-      return { name: name.trim(), label: rest.join(":").trim(), required: true };
-    });
-  }
   //: Settings, General, Microphone (UI_MODERNISATION V2): drawn by the
   //: recorder's bundle, so the two copies are one set of controls.
   onSurface("settings-general", () => {
@@ -535,6 +518,48 @@
   // newest first, and only until the character budget runs out, so a long list
   // quietly stops including its oldest entries. Saying so beats letting someone
   // wonder why the rule they saved first is being ignored.
+  //: The three tiers (L-chat-845): where a memory sits decides when the AI reads it. A move undoes from the undo bar.
+  const MEMORY_TIERS = [
+    ["core", "ph:push-pin Always in the prompt", "Carried on every turn, inside the character budget"],
+    ["recall", "ph:magnifying-glass Recalled when it applies", "Carried only on a turn whose question shares a word with it"],
+    ["archive", "ph:archive Keep, never send", "Kept here and never sent to Atlas"],
+  ];
+  function memoryTierItems(pref, redraw) {
+    const move = (tier, name) => async () => {
+      const moved = await apiJson(`/memory/${pref.id}`, { method: "PATCH", body: JSON.stringify({ tier }) }).catch((error) => toast(error.message || voiceLine("failed", "move that"), true));
+      if (!moved) return;
+      pushRequestUndo(`Moved a memory to ${name}`, `/memory/${pref.id}`, "PATCH", { tier: pref.tier }, { tier }, redraw);
+      redraw();
+    };
+    return MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, radio: true, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) }));
+  }
+  //: Where a line came from, on every row (L-chat-847), and when it is used if that is not always: the date stays in the tooltip.
+  function memoryOrigin(pref) {
+    const origin = document.createElement("span");
+    origin.className = "memory-proposed-tag";
+    const kept = pref.tier === "core" ? "" : MEMORY_TIERS.find(([tier]) => tier === pref.tier)?.[1].replace(/^ph:\S+ /, "");
+    origin.textContent = [pref.provenance, kept, !pref.active ? "Off" : pref.tier === "core" && !pref.sent ? "Not in use, no room" : ""].filter(Boolean).join(" · ");
+    return origin;
+  }
+  function memoryBudgetLine(data) {
+    const live = data.preferences.filter((p) => p.active && !p.proposed);
+    const count = (tier) => live.filter((p) => p.tier === tier).length;
+    if (!live.length) return "";
+    const sent = live.filter((p) => p.sent).length;
+    const parts = [`${sent} always in the prompt (about ${data.in_prompt} of ${data.budget_chars} characters)`];
+    if (count("core") > sent) parts.push(`${count("core") - sent} not in use, no room (the newest are kept)`);
+    if (count("recall")) parts.push(`${count("recall")} recalled when a question applies`);
+    if (count("archive")) parts.push(`${count("archive")} archived, never sent`);
+    return `${parts.join(", ")}.`;
+  }
+
+  //: A memory row's presses stay together at the row's end (DESIGN.md "A row in a Settings list").
+  const memoryActions = (...presses) => {
+    const box = Object.assign(document.createElement("span"), { className: "memory-actions" });
+    box.append(...presses.filter(Boolean));
+    return box;
+  };
+
   async function renderMemorySettings() {
     const list = $("memory-list");
     const empty = $("memory-empty");
@@ -549,16 +574,12 @@
     const data = await apiJson("/memory").catch(() => null);
     clearSkeletons(list);
     if (!data) {
-      list.replaceChildren();
-      budget.textContent = "Couldn't load what Atlas has remembered.";
+      budget.textContent = "";
+      SC.listFailed(list, "what Atlas remembers", renderMemorySettings);
       return;
     }
 
-    const active = data.preferences.filter((p) => p.active).length;
-    budget.textContent = active
-      ? `${active} in use, about ${data.in_prompt} of ${data.budget_chars} characters. ` +
-        "The newest are kept when this runs out."
-      : "";
+    budget.textContent = memoryBudgetLine(data);
     empty.classList.toggle("hidden", data.preferences.length > 0);
 
     // Pending suggestions first. They are the only rows that need an answer,
@@ -570,15 +591,13 @@
       ...data.preferences.filter((p) => !p.proposed),
     ];
 
-    list.replaceChildren(
-      ...ordered.map((pref) => {
-        const row = document.createElement("div");
-        row.className =
-          "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
+    rowEdit.fill(
+      list,
+      ordered.map((pref) => {
+        const row = rowEdit.row(document.createElement("div"), pref.id);
+        row.className = "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
 
-        const text = document.createElement("span");
-        text.className = "memory-text";
-        text.textContent = pref.content;
+        const text = Object.assign(document.createElement("span"), { className: "memory-text", textContent: pref.content });
         text.title = pref.created_at
           ? `Saved ${whenText(new Date(pref.created_at))}`
           : "";
@@ -611,16 +630,11 @@
           no.textContent = "No thanks";
           no.addEventListener("click", () => answer(false));
 
-          row.append(text, tag, yes, no);
+          row.append(text, tag, memoryActions(yes, no));
           return row;
         }
 
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "ghost small";
-        toggle.textContent = pref.active ? "Turn off" : "Turn on";
-        toggle.addEventListener("click", async () => {
-          toggle.disabled = true;
+        const toggle = async () => {
           const flipped = await apiJson(`/memory/${pref.id}`, {
             method: "PATCH",
             body: JSON.stringify({ active: !pref.active }),
@@ -629,43 +643,17 @@
             pushRequestUndo(pref.active ? "Turned a memory off" : "Turned a memory on", `/memory/${pref.id}`, "PATCH", { active: pref.active }, { active: !pref.active }, () => renderMemorySettings());
           }
           renderMemorySettings();
-        });
+        };
 
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "ghost small danger";
-        remove.textContent = "Forget";
-        remove.addEventListener("click", async () => {
-          const ok = await confirmDialog(
-            `Forget this?\n\n“${pref.content}”\n\nThe AI will stop applying it.`,
-            { confirmLabel: "Forget it" }
-          );
-          if (!ok) return;
-          //: Said when it fails (audit 2026-10-05, FE-12): a silent catch
-          //: redrew the list with the memory still in it and no reason why.
-          try {
-            await apiJson(`/memory/${pref.id}`, { method: "DELETE" });
-            let liveId = null;
-            pushUndo(
-              "Forgot a memory",
-              async () => {
-                const again = await apiJson("/memory", { method: "POST", body: JSON.stringify({ content: pref.content }) });
-                liveId = again?.id ?? null;
-                if (liveId != null && !pref.active) await apiJson(`/memory/${liveId}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
-                renderMemorySettings();
-              },
-              async () => {
-                if (liveId != null) await apiJson(`/memory/${liveId}`, { method: "DELETE" });
-                renderMemorySettings();
-              }
-            );
-          } catch (error) {
-            toast(error.message || voiceLine("failed", "forget that"), true);
-          }
-          renderMemorySettings();
-        });
-
-        row.append(text, toggle, remove);
+        //: Edit is the button and the rest wait behind it (DESIGN.md's row actions): a red Forget on every row was a wall of them.
+        const told = SC.toldActions(pref, row, renderMemorySettings);
+        const acts = [
+          ...told.first,
+          { label: pref.active ? "ph:pause Turn off" : "ph:play Turn on", title: pref.active ? "Keep it, and stop using it" : "Use it again", run: toggle },
+          ...memoryTierItems(pref, renderMemorySettings),
+          told.last,
+        ];
+        row.append(text, memoryOrigin(pref), rowActions(acts, `More for: ${pref.content.slice(0, 40)}`));
         return row;
       })
     );
@@ -680,10 +668,9 @@
   //: in the page (the boot document's element cap, tests/test_boot_diet3.py).
   function confirmedHost() {
     const found = $("memory-confirmed-list");
-    const section = $("settings-memory");
+    const section = $("memory-list")?.closest(".settings-group");
     if (found || !section) return found;
     const group = section.appendChild(document.createElement("div"));
-    group.className = "settings-group";
     const head = group.appendChild(document.createElement("h4"));
     head.className = "setting-subhead";
     head.textContent = "Confirmed patterns";
@@ -708,22 +695,31 @@
     }
     return { items, total: items.length };
   }
+  //: A list that could not be read says so in its own place, with Try again (DESIGN, States).
+  SC.listFailed = (list, what, retry) => {
+    const failed = document.createElement("li");
+    failed.className = "empty-state";
+    list.replaceChildren(failed);
+    surfaceFailed(failed, what, retry);
+  };
+
   async function drawConfirmed() {
     const host = confirmedHost();
     if (!host) return;
     showSkeletons(host, 2, "li");
     //: `lazyScript` answers false on a failed load; either failure is said,
     //: never shown as "None yet" (the review).
-    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/confirmed-patterns.js")]);
+    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/status-late.js").then(() => lazyScript("/js/confirmed-patterns.js"))]);
     clearSkeletons(host);
     const empty = $("memory-confirmed-empty");
     if (empty) {
       empty.dataset.none ??= empty.textContent.trim();
-      empty.textContent = data && ready ? empty.dataset.none : "Couldn't load your confirmed patterns.";
-      empty.classList.toggle("hidden", Boolean(data && ready && data.items.length));
+      empty.textContent = empty.dataset.none;
+      empty.classList.toggle("hidden", !data || !ready || data.items.length > 0);
     }
+    if (!data || !ready) return SC.listFailed(host, "your confirmed patterns", drawConfirmed);
     host.replaceChildren(
-      ...(ready ? data?.items || [] : []).map((item) => {
+      ...data.items.map((item) => {
         const li = document.createElement("li");
         //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
         li.className = "entry-item learned-row learned-row-solo";
@@ -758,6 +754,5 @@
     );
   }
 
-  Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
   Object.assign(window, { renderSessions, lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
 })();

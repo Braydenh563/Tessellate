@@ -50,6 +50,31 @@
     return tick >= 10000 ? `${Math.round(tick / 1000)}k` : tick.toLocaleString();
   }
 
+  //: **The axis**: from nought for a count; for a number the person keeps (`chart.floor`, ai/kept_numbers_ask.py)
+  //: around its own values, so 1.2 to 0.7 is a slope and not a line along the top. `chart.tick` "clock" marks
+  //: minutes and seconds.
+  const ASK_CLOCK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+  function askChartClock(seconds) {
+    const two = (n) => String(n).padStart(2, "0");
+    const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.round(seconds % 60)];
+    return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+  }
+
+  function askChartAxis(chart) {
+    if (!chart.floor) return { ticks: askChartTicks(Math.max(1, ...chart.rows.map((r) => r.value))), said: askChartTickLabel };
+    const values = chart.rows.flatMap((r) => (Number.isFinite(r.value2) ? [r.value, r.value2] : [r.value]));
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    const raw = (high - low || Math.abs(high) || 1) / 3;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const steps = chart.tick === "clock" ? ASK_CLOCK_STEPS : [1, 2, 2.5, 5, 10].map((m) => m * mag);
+    const step = steps.find((s) => s >= raw) || steps[steps.length - 1];
+    const from = Math.floor(low / step + 1e-9);
+    const to = Math.max(from + 1, Math.ceil(high / step - 1e-9));
+    //: Counted in steps, then rounded: 0.1 added three times is 0.30000000000000004.
+    const ticks = Array.from({ length: to - from + 1 }, (_, i) => +((from + i) * step).toPrecision(10));
+    return { ticks, said: chart.tick === "clock" ? askChartClock : (tick) => (tick >= 10000 ? askChartTickLabel(tick) : tick.toLocaleString(undefined, { maximumFractionDigits: 3 })) };
+  }
+
   //: How wide a label is drawn, from the axis text's own font; a cached
   //: canvas, as the SVG is built before it is placed.
   function askChartTextWidth(text) {
@@ -78,6 +103,8 @@
     if (chart.by === "day" || chart.by === "week") {
       return new Date(`${label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
     }
+    if (chart.by === "weekday") return label.slice(0, 3);
+    if (chart.by === "hour") return label.slice(0, 2);
     return label.length > 12 ? `${label.slice(0, 11)}…` : label;
   }
 
@@ -92,6 +119,7 @@
     } else if (chart.by === "day" || chart.by === "week") {
       when = new Date(`${row.label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
     }
+    if (row.text) return `${when}: ${row.text}`;
     const [one, many] = chart.unit || ["note", "notes"];
     return `${when}: ${row.value.toLocaleString()} ${row.value === 1 ? one : many}`;
   }
@@ -122,7 +150,7 @@
     const step = (high - low) / count || 1;
     const bins = Array.from({ length: count }, (_, i) => ({ label: `${+(low + step * i).toFixed(2)} to ${+(low + step * (i + 1)).toFixed(2)}`, value: 0 }));
     for (const value of values) bins[Math.min(count - 1, Math.floor((value - low) / step))].value += 1;
-    return { ...chart, kind: "bar", rows: bins, columns: ["Range", "Values"] };
+    return { ...chart, kind: "bar", rows: bins, columns: [chart.axes?.[1] || "Range", "Values"], axes: null };
   }
 
   //: **A pie: one whole, cut into its shares** (L-world-class-179, the owner's
@@ -152,7 +180,7 @@
     const cx = r + 14;
     const cy = ASK_CHART_H / 2;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg ask-chart-pie", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a pie chart; the table below has the numbers`);
+    svg.setAttribute("aria-label", `${chart.title || "Chart"}, as a pie chart; the table below has the numbers`);
     const legendX = cx + r + 24;
     const room = width - legendX - 8;
     const step = Math.min(28, (ASK_CHART_H - 24) / Math.max(1, rows.length));
@@ -176,15 +204,24 @@
       const text = askChartSvgEl("text", { x: legendX + 18, y: y + 4, class: "ask-chart-axis ask-chart-legend" });
       text.textContent = askChartFit(`${row.label} ${pct}%`, room - 18);
       const label = `${askChartTipText(chart, row)}, ${pct}%`;
+      //: A category with an icon wears it here as everywhere (DESIGN.md "A category's mark", L-general-4100). The
+      //: swatch stays under it, hidden by the sheet: a saved picture has no icon font and shows the swatch.
+      const marks = [swatch];
+      if (chart.by === "category" && !row.other && categoryMeta.get(row.label)?.icon) {
+        swatch.classList.add("is-iconed");
+        const box = askChartSvgEl("foreignObject", { x: legendX - 1, y: y - 7, width: 14, height: 14 });
+        box.append(categoryMark(row.label, "ask-chart-mark"));
+        marks.push(box);
+      }
       if (!chart.interactive) {
         const tip = askChartSvgEl("title");
         tip.textContent = label;
         mark.appendChild(tip);
-        svg.append(mark, swatch, text);
+        svg.append(mark, ...marks, text);
         return;
       }
       const group = askChartSvgEl("g", { class: "ask-chart-pt", tabindex: i === 0 ? 0 : -1, role: chart.onPick ? "button" : "img", "aria-label": label, "data-i": i });
-      group.append(mark, swatch, text);
+      group.append(mark, ...marks, text);
       svg.appendChild(group);
     });
     return svg;
@@ -194,19 +231,18 @@
   function askChartSvg(chart, width = ASK_CHART_W, shown = width) {
     if (chart.kind === "pie") return askChartPieSvg(chart, width);
     const rows = chart.rows;
-    const max = Math.max(1, ...rows.map((r) => r.value));
-    const ticks = askChartTicks(max);
-    const top = ticks[ticks.length - 1] || 1;
+    const { ticks, said } = askChartAxis(chart);
+    const [base, top] = [ticks[0], ticks[ticks.length - 1] || 1];
     const { top: pt, right: pr, bottom: pb, left: pl } = ASK_CHART_PAD;
     const plotW = width - pl - pr;
     const plotH = ASK_CHART_H - pt - pb;
-    const y = (value) => pt + plotH - (value / top) * plotH;
+    const y = (value) => pt + plotH - ((value - base) / (top - base)) * plotH;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart; the table below has the numbers`);
+    svg.setAttribute("aria-label", `${chart.title || "Chart"}, as a ${chart.kind} chart${chart.plain ? "" : `; the ${chart.bare ? "list" : "table"} below has the numbers`}`);
     for (const tick of ticks) {
       svg.appendChild(askChartSvgEl("line", { x1: pl, x2: width - pr, y1: y(tick), y2: y(tick), class: "ask-chart-grid" }));
       const text = askChartSvgEl("text", { x: pl - 6, y: y(tick) + 4, "text-anchor": "end", class: "ask-chart-axis" });
-      text.textContent = askChartTickLabel(tick);
+      text.textContent = said(tick);
       svg.appendChild(text);
     }
     const slot = plotW / Math.max(1, rows.length);
@@ -215,29 +251,43 @@
     //: than a date, as `askChartFit` cuts it to its slot: skipping every other
     //: one left bars with no name (the owner, 2026-11-12).
     const isBar = chart.kind === "bar";
-    const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (isBar ? 36 : 54))));
-    const barW = Math.max(2, Math.min(48, slot * 0.7));
+    const named = isBar && !["day", "week", "month"].includes(chart.by);
+    const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (named ? 36 : 54))));
+    const barW = Math.max(3, Math.min(48, slot * 0.78));
     //: A scatter puts each mark at its label's number (the x), the others in equal slots.
-    const xs = rows.map((row, i) => (chart.kind === "scatter" && Number.isFinite(Number(row.label)) ? Number(row.label) : i));
-    const [xLow, xHigh] = chart.kind === "scatter" ? [Math.min(...xs), Math.max(...xs)] : [0, Math.max(1, rows.length - 1)];
-    const xAt = (i) => (chart.kind === "scatter" ? pl + 8 + ((xs[i] - xLow) / (xHigh - xLow || 1)) * (plotW - 16) : pl + slot * i + slot / 2);
+    //: So does a kept number's line, at its day: two readings a day apart and two a month apart are not one gap.
+    const dated = Boolean(chart.floor && chart.by === "day" && rows[0].label !== rows[rows.length - 1].label);
+    const placed = chart.kind === "scatter" || dated;
+    const xs = rows.map((row, i) => (dated ? Date.parse(row.label) / 864e5 : placed && Number.isFinite(Number(row.label)) ? Number(row.label) : i));
+    const [xLow, xHigh] = placed ? [Math.min(...xs), Math.max(...xs)] : [0, Math.max(1, rows.length - 1)];
+    const xAt = (i) => (placed ? pl + 8 + ((xs[i] - xLow) / (xHigh - xLow || 1)) * (plotW - 16) : pl + slot * i + slot / 2);
     if (chart.kind === "line" || chart.kind === "area") {
       const points = rows.map((row, i) => `${xAt(i).toFixed(1)},${y(row.value).toFixed(1)}`).join(" ");
       if (chart.kind === "area") svg.appendChild(askChartSvgEl("polygon", { points: `${xAt(0).toFixed(1)},${pt + plotH} ${points} ${xAt(rows.length - 1).toFixed(1)},${pt + plotH}`, class: "ask-chart-area" }));
       svg.appendChild(askChartSvgEl("polyline", { points, class: "ask-chart-line" }));
+      //: A blood pressure's lower number: the same line, quieter.
+      const second = rows.map((row, i) => (Number.isFinite(row.value2) ? `${xAt(i).toFixed(1)},${y(row.value2).toFixed(1)}` : "")).filter(Boolean);
+      if (second.length > 1) svg.appendChild(askChartSvgEl("polyline", { points: second.join(" "), class: "ask-chart-line", "stroke-opacity": 0.5 }));
     }
+    let labelled = -Infinity;
     rows.forEach((row, i) => {
       const cx = xAt(i);
-      if (i % every === 0 && (chart.kind !== "scatter" || i === 0 || i === rows.length - 1)) {
+      const last = i === rows.length - 1;
+      //: The last day is set back from the edge, so the one before it needs half a label more.
+      const room = !dated || last || (cx - labelled >= 60 && xAt(rows.length - 1) - cx >= 80);
+      if ((dated || i % every === 0) && room && (chart.kind !== "scatter" || i === 0 || last)) {
+        labelled = cx;
         //: 20 below the floor, so a name reaching back under the axis clears
         //: the "0" tick's 12px line box (statistics row 3, 320 and 390).
         const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 20, "text-anchor": "middle", class: "ask-chart-axis" });
-        text.textContent = askChartFit(askChartLabel(chart, row.label), chart.kind === "scatter" ? 80 : slot * every - 6);
+        if (dated && last) text.setAttribute("text-anchor", "end");
+        text.textContent = askChartFit(askChartLabel(chart, row.label), placed ? 80 : slot * every - 6);
         svg.appendChild(text);
       }
       const mark = isBar
         ? askChartSvgEl("rect", { x: cx - barW / 2, y: y(row.value), width: barW, height: Math.max(0, pt + plotH - y(row.value)), rx: 3, class: "ask-chart-bar" })
         : askChartSvgEl("circle", { cx, cy: y(row.value), r: rows.length > 40 ? 1.5 : 3, class: "ask-chart-dot" });
+      const under = Number.isFinite(row.value2) && !isBar ? [askChartSvgEl("circle", { cx, cy: y(row.value2), r: rows.length > 40 ? 1.5 : 3, class: "ask-chart-dot", "fill-opacity": 0.6 })] : [];
       if (!chart.interactive) {
         const tip = askChartSvgEl("title");
         tip.textContent = `${row.label}: ${row.value}`;
@@ -257,7 +307,7 @@
       //: On a touch screen the hit area is at least 44 px wide and overlaps its neighbours;
       //: `askChartWire` hands a press to the nearest mark.
       const hit = Math.max(slot, askChartCoarse() ? (44 * width) / shown : 0);
-      group.append(askChartSvgEl("rect", { x: cx - hit / 2, y: pt, width: hit, height: plotH, class: "ask-chart-hit" }), mark);
+      group.append(askChartSvgEl("rect", { x: cx - hit / 2, y: pt, width: hit, height: plotH, class: "ask-chart-hit" }), ...under, mark);
       svg.appendChild(group);
     });
     return svg;
@@ -271,7 +321,7 @@
     //: control look and read as a heavy filled bar under a chart in Chat (L-chat-467).
     const summary = document.createElement("summary");
     summary.className = "fold-summary";
-    summary.textContent = "The numbers";
+    setLabel(summary, `ph:table The numbers (${chart.rows.length})`);
     const table = document.createElement("table");
     table.className = "ask-chart-table";
     const head = table.createTHead().insertRow();
@@ -286,67 +336,42 @@
     const body = table.createTBody();
     for (const row of chart.rows) {
       const tr = body.insertRow();
-      tr.insertCell().textContent = row.label;
-      tr.insertCell().textContent = String(row.value);
+      tr.insertCell().textContent = askChartWhen(row.label);
+      tr.insertCell().textContent = row.text || String(row.value);
     }
-    wrap.append(summary, table);
+    //: A total for counts only (a custom `columns` chart is not notes counted), and for more than one row.
+    if ((!chart.columns || chart.summed) && chart.rows.length > 1) {
+      const sum = chart.rows.reduce((n, row) => n + (Number(row.value) || 0), 0);
+      const foot = table.createTFoot().insertRow();
+      foot.insertCell().textContent = "Total";
+      foot.insertCell().textContent = String(+sum.toFixed(2));
+    }
+    //: Capped: a daily chart of a year is 365 rows, which scroll inside the answer instead of lengthening it.
+    const scroll = document.createElement("div");
+    scroll.className = "ask-chart-scroll";
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "The numbers behind the chart");
+    scroll.appendChild(table);
+    wrap.append(summary, scroll);
     return wrap;
   }
 
-  //: The SVG as a standalone file: the resolved colours written onto each mark.
-  function askChartSvgText(svg) {
-    const clone = askChartInline(svg);
-    const wide = svg.viewBox.baseVal.width || ASK_CHART_W;
-    clone.setAttribute("width", wide);
-    clone.setAttribute("height", ASK_CHART_H);
-    return new XMLSerializer().serializeToString(clone);
+  //: "2026-12-14" reads "14 Dec 2026" and "2026-12" "Dec 2026"; any other label stays as it came.
+  function askChartWhen(label) {
+    const found = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(label));
+    if (!found) return label;
+    const at = new Date(Date.UTC(+found[1], +found[2] - 1, +(found[3] || 1)));
+    return at.toLocaleDateString(undefined, { timeZone: "UTC", day: found[3] ? "numeric" : undefined, month: "short", year: "numeric" });
   }
 
-  function askChartInline(svg) {
-    const clone = svg.cloneNode(true);
-    const live = [svg, ...svg.querySelectorAll("*")];
-    const copies = [clone, ...clone.querySelectorAll("*")];
-    live.forEach((el, i) => {
-      const style = getComputedStyle(el);
-      for (const prop of ["fill", "stroke", "stroke-width", "font-size", "font-family", "opacity"]) {
-        copies[i].setAttribute(prop, style.getPropertyValue(prop));
-      }
-    });
-    clone.setAttribute("xmlns", SVG_NS);
-    return clone;
-  }
-
-  //: The chart as a PNG: the SVG with its resolved colours written onto each
-  //: mark (a file has no stylesheet), on the card's own flat background.
-  async function askChartPng(svg, title) {
-    const clone = askChartInline(svg);
-    const wide = svg.viewBox.baseVal.width || ASK_CHART_W;
-    clone.setAttribute("width", wide * 2);
-    clone.setAttribute("height", ASK_CHART_H * 2);
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+  //: A chart as a file: its title, axis names, key and values drawn with it (chart-picture.js, loaded on the first save).
+  async function askChartSave(chart, kind) {
     try {
-      const img = new Image();
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = () => reject(new Error("Couldn't draw the chart."));
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = wide * 2;
-      canvas.height = ASK_CHART_H * 2;
-      const ctx = canvas.getContext("2d");
-      //: A flat card colour per theme, as the graph's PNG does: the page's own
-      //: background is a gradient and a translucent card, neither a fill.
-      ctx.fillStyle = document.documentElement.dataset.theme === "dark" ? "rgb(27, 30, 38)" : "rgb(255, 255, 255)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((resolve, reject) =>
-        canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("Couldn't save the chart."))), "image/png")
-      );
-      const name = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart"}.png`;
-      await saveFile(name, blob);
-    } finally {
-      URL.revokeObjectURL(url);
+      if (!(await ensureModule("pictureFrame")) || !(await lazyScript("/js/chart-picture.js"))) throw new Error("The picture writer could not be loaded. Try again.");
+      await drawAskChart.picture.save(chart, kind);
+    } catch (error) {
+      toast(error.message, true);
     }
   }
 
@@ -368,6 +393,16 @@
       row.appendChild(chip);
     });
     return row;
+  }
+
+  //: On a page of charts the same buttons wait behind one: thirty days of them each was a phone's whole screen.
+  function askChartEach(chart) {
+    const each = document.createElement("details");
+    each.className = "ask-chart-each";
+    const summary = document.createElement("summary");
+    summary.textContent = "Show each";
+    each.append(summary, askChartChips(chart));
+    return each;
   }
 
   //: Draws the chart for `question` into `host`, or leaves it hidden when the
@@ -405,23 +440,28 @@
     head.className = "ask-chart-head";
     const title = document.createElement("strong");
     title.className = "ask-chart-title";
-    title.textContent = chart.title;
+    title.textContent = chart.title || "Chart";
     const total = document.createElement("span");
     total.className = "muted text-sm";
     const source = chart.source || "from your notes";
     if (chart.total != null) total.textContent = `${chart.total.toLocaleString()} in all, ${source}`;
     else total.textContent = source[0].toUpperCase() + source.slice(1);
     const svg = chart.kind === "table" ? null : askChartSvg(chart);
-    const save = smallButton("ph:download-simple Save as PNG", "Save this chart as a picture", () =>
-      askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true))
-    );
+    const asPicture = () => askChartSave(chart, "png");
+    //: One save is a button; a chart block's three are one menu, so its head stays one line (the owner, 2026-12-23).
+    const save = chart.saves
+      ? labelledMenu("ph:download-simple Save as", [...(svg ? [{ label: "ph:image PNG picture", run: asPicture }] : []), ...(svg ? [{ label: "ph:file-svg SVG drawing", run: () => askChartSave(chart, "svg") }] : []), ...chart.saves()], "Save this chart as a file")
+      : smallButton("ph:download-simple Save as PNG", "Save this chart as a picture", asPicture);
     save.classList.add("quiet");
     //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
     //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
-    const door = chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
+    //: A number the person keeps opens its own sheet: every reading, and a box to add today's.
+    const door = chart.series ? [smallButton("ph:hash All readings", `Open every reading of ${chart.title}`, () => ensureModule("inbox").then(() => openKeptNumbers(chart.series)))] : chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
     door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
-    head.append(title, total, ...door, ...(svg ? [save] : []));
-    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), askChartTable(chart));
+    //: `bare`: the sheet it is drawn in has the title over it and the readings under it. `plain`: one of many on
+    //: the Statistics page, which says its days once and saves itself whole.
+    head.append(...(chart.bare ? [] : [title]), ...(chart.plain ? [] : [total, ...door, ...(svg ? [save] : [])]));
+    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.onPick ? [chart.plain ? askChartEach(chart) : askChartChips(chart)] : []), ...(chart.bare || chart.plain ? [] : [askChartTable(chart)]));
     host.classList.remove("hidden");
     if (!svg) return;
     if (chart.interactive) askChartWire(host, chart);
@@ -456,7 +496,8 @@
     //: Hit areas overlap on a touch screen, so a pointer goes to the mark nearest it, not the topmost.
     const groupOf = (event) => {
       const hit = event.target.closest?.(".ask-chart-pt");
-      if (!hit || !askChartCoarse() || !(event.clientX >= 0)) return hit;
+      //: A dated line's marks crowd where the readings did, so it too.
+      if (!hit || !(askChartCoarse() || chart.floor) || !(event.clientX >= 0)) return hit;
       const away = (group) => Math.abs(event.clientX - askChartMid(group));
       return [...host.querySelectorAll(".ask-chart-pt")].reduce((near, group) => (away(group) < away(near) ? group : near), hit);
     };
@@ -536,10 +577,11 @@
   //: shared scope gains no name (tests/test_global_scope_ratchet.py).
   //:
   //: The block is plain text: `title:` and `kind:` lines, then a label and a number a
-  //: line, split on a comma, tab or semicolon (or the last run of spaces).
+  //: line, split on a comma, tab or semicolon (or the last run of spaces). A first line of two
+  //: words ("Day, Hours") names the two axes. A block with no title has none: nothing is made up for it.
   const chartMaker = {
     parse(text) {
-      const chart = { title: "Chart", kind: "bar", rows: [] };
+      const chart = { title: "", kind: "bar", rows: [] };
       for (const raw of String(text || "").split(/\r?\n/)) {
         const line = raw.trim();
         if (!line) continue;
@@ -552,7 +594,7 @@
         const cells = line.split(/[,;\t]/).length > 1 ? line.split(/[,;\t]/) : line.split(/\s+(?=\S+$)/);
         const value = Number(String(cells[cells.length - 1]).trim().replace(/^\$/, "").replace(/,/g, ""));
         const label = cells.slice(0, -1).join(", ").trim();
-        //: A header row ("Day, Hours") has no number in its last cell: skipped, not an error.
+        if (!chart.rows.length && !chart.columns && label && /[,;\t]/.test(line) && /\p{L}/u.test(cells[cells.length - 1])) chart.columns = [label.slice(0, 60), cells[cells.length - 1].trim().slice(0, 60)];
         if (!label || !Number.isFinite(value) || value < 0) continue;
         chart.rows.push({ label: label.slice(0, 60), value });
       }
@@ -561,52 +603,42 @@
     },
     csv(chart) {
       const cell = (text) => (/[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
-      return ["Label,Value", ...chart.rows.map((row) => `${cell(row.label)},${row.value}`)].join("\n") + "\n";
+      return [(chart.columns || ["Label", "Value"]).map(cell).join(","), ...chart.rows.map((row) => `${cell(row.label)},${row.value}`)].join("\n") + "\n";
     },
     fence(chart) {
-      return ["```chart", `title: ${chart.title}`, `kind: ${chart.kind}`, ...chart.rows.map((row) => `${row.label}, ${row.value}`), "```"].join("\n");
+      return ["```chart", ...(chart.title ? [`title: ${chart.title}`] : []), `kind: ${chart.kind}`, ...(chart.columns ? [chart.columns.join(", ")] : []), ...chart.rows.map((row) => `${row.label}, ${row.value}`), "```"].join("\n");
     },
     //: The finished card for a block's text: the chart, the numbers, and the three exports.
     render(host, text) {
       const chart = chartMaker.parse(text);
       if (!chart.rows.length) return false;
       host.className = "ask-chart chart-block";
-      drawAskChart(host, { ...chart, source: "from a chart block", unit: ["", ""] });
-      const head = host.querySelector(".ask-chart-head");
-      const name = chart.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart";
-      const svgButton = smallButton("ph:download-simple Save as SVG", "Save this chart as an SVG file", async () => {
-        const svg = host.querySelector(".ask-chart-svg");
-        if (!svg) return;
-        await saveFile(`${name}.svg`, new Blob([askChartSvgText(svg)], { type: "image/svg+xml" })).catch((error) => toast(error.message, true));
-      });
-      const csvButton = smallButton("ph:download-simple Save as CSV", "Save these numbers as a CSV file", () =>
-        saveFile(`${name}.csv`, new Blob([chartMaker.csv(chart)], { type: "text/csv" })).catch((error) => toast(error.message, true))
-      );
-      svgButton.classList.add("quiet");
-      csvButton.classList.add("quiet");
-      head?.append(...(host.querySelector(".ask-chart-svg") ? [svgButton] : []), csvButton);
+      const csv = () => saveFile(saveFile.picture.name(chart.title, "csv", "Chart"), new Blob([chartMaker.csv(chart)], { type: "text/csv" }));
+      const asNumbers = { label: "ph:table CSV numbers", run: async () => !(await ensureModule("pictureFrame")) ? toast("The picture writer could not be loaded.", true, { action: ["Try again", asNumbers.run] }) : csv().catch((error) => toast(error.message, true)) };
+      drawAskChart(host, { ...chart, columns: chart.columns || ["Label", "Value"], axes: chart.columns || [], summed: true, source: "from a chart block", unit: ["", ""], saves: () => [asNumbers] });
       return true;
     },
-    //: The maker: a sheet with the paste box, Bar or Line, the live chart, and Add to note
-    //: (`onInsert(block)`) when it was opened from a note's editor.
+    //: The maker: a sheet with the values, the kinds, the live chart, and Add to note (`onInsert(block)`) when it was
+    //: opened from a note's editor. Wide, the values stand beside the chart; the act stays in view under both.
     open({ onInsert = null, text = "" } = {}) {
       openSheet({
         label: "Chart maker",
         name: "chart-maker",
         build: (card, close) => {
+          card.classList.add("chart-maker-card");
           const help = document.createElement("p");
           help.className = "muted text-sm";
-          help.textContent = "Paste values, one label and number a line, or CSV.";
+          help.textContent = "Paste values, one label and number a line, or CSV. A first line like Day, Hours names the two axes.";
           const box = document.createElement("textarea");
           box.className = "chart-maker-box";
           box.rows = 6;
           box.value = text || "title: My chart\nMon, 3\nTue, 5\nWed, 4";
           box.setAttribute("aria-label", "Chart values");
           const kinds = document.createElement("div");
-          kinds.className = "tabs-line popup-kinds chart-maker-kinds";
+          kinds.className = "tabs-line popup-kinds chart-maker-kinds edge-fade scroll-row";
           kinds.setAttribute("role", "tablist");
           kinds.setAttribute("aria-label", "Chart kind");
-          let kind = "bar";
+          let kind = text ? chartMaker.parse(text).kind || "bar" : "bar";
           const preview = document.createElement("div");
           const draw = () => {
             const source = /^kind\s*:/im.test(box.value) ? box.value.replace(/^kind\s*:.*$/im, `kind: ${kind}`) : `kind: ${kind}\n${box.value}`;
@@ -636,10 +668,29 @@
             button.choose = choose;
             kinds.appendChild(button);
           }
+          //: The arrows walk the kinds, as in every row of tabs.
+          kinds.addEventListener("keydown", (event) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            const at = [...kinds.children].indexOf(event.target);
+            if (!step || at < 0) return;
+            event.preventDefault();
+            const next = kinds.children[(at + step + kinds.children.length) % kinds.children.length];
+            next.click();
+            next.focus();
+          });
           box.addEventListener("input", draw);
+          const strip = document.createElement("div");
+          strip.className = "scroll-row-host";
+          strip.append(kinds);
+          const side = document.createElement("div");
+          side.className = "stack chart-maker-side";
+          side.append(strip, preview);
+          const body = document.createElement("div");
+          body.className = "chart-maker-body";
+          body.append(box, side);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          const add = smallButton(onInsert ? "ph:plus Add to note" : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
+          const add = smallButton(onInsert ? (text ? "ph:check Save chart" : "ph:plus Add to note") : "ph:copy Copy chart block", onInsert ? "Put this chart in the note" : "Copy the chart block to paste into a note", async () => {
             const chart = draw();
             if (!chart.rows.length) return toast("Add at least one label and number first.", "info");
             if (onInsert) onInsert(chartMaker.fence(chart));
@@ -647,7 +698,8 @@
             close();
           }, false);
           actions.appendChild(add);
-          card.append(help, box, kinds, preview, actions);
+          card.append(help, body, actions);
+          edgeFadeWire(kinds);
           draw();
           box.focus();
         },
@@ -660,6 +712,8 @@ chartMaker.swap = (block, text) => {
   if (block.isConnected && chartMaker.render(host, text)) block.replaceWith(host);
 };
 drawAskChart.maker = chartMaker;
+//: What a saved picture is drawn from (chart-picture.js, statistics-save.js).
+Object.assign(drawAskChart, { draw: askChartSvg, label: askChartLabel });
 //: A Chat answer's chart under its bubble, live and on reopen (L-chat-380): one recipe, no new global name.
 drawAskChart.inChat = (holder, chart) => {
   const host = document.createElement("div");

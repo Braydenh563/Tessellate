@@ -83,7 +83,7 @@ def test_the_route_checks_and_stores_nothing(ai_client):
 
 
 def test_the_browser_half_exports_and_imports_through_the_checked_route():
-    js = frontend_text("whiteboard-config.js")
+    js = (lambda whole: whole.split("//: Folded in from whiteboard-config.js", 1)[1].split("\n", 1)[1])(frontend_text("whiteboard-history.js"))
     assert '"/whiteboard/config/check"' in js and "wbSetBackground(" in js and "wbBoardBackground()" in js
     assert '"wb-lib-sets-off"' in js and "wbLibCreate(" in js and "saveFile(" in js
     assert "eval(" not in js and "new Function" not in js, "a configuration is data, never code"

@@ -64,10 +64,13 @@ def test_a_when_question_is_answered_by_its_subject_not_its_timing_word(ask, que
     assert said in first and never not in first, answer
 
 
-@pytest.mark.parametrize("question", ["how many notes do I have about lisbon", "how many notes mention lisbon"])
-def test_how_many_notes_leads_with_the_count_and_the_name_as_written(ask, question):
+@pytest.mark.parametrize(("question", "said"), [
+    ("how many notes do I have about lisbon", "You have three notes about Lisbon"),
+    ("how many notes mention lisbon", "3 notes mention Lisbon."),  # a count of the word, not a topic (audit 1222)
+])
+def test_how_many_notes_leads_with_the_count_and_the_name_as_written(ask, question, said):
     first = ask(question).split("\n")[0]
-    assert first.startswith("You have three notes about Lisbon"), first
+    assert first.startswith(said), first
 
 
 def test_how_hot_says_the_temperature(ask):

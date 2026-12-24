@@ -20,7 +20,7 @@ const vm = require("vm");
 const [source, target, drawn] = [process.argv[1], Number(process.argv[2]), process.argv[3]];
 const log = [];
 const card = {
-  classList: { remove: () => log.push("flash off"), add: (name) => log.push(`class ${name}`) },
+  classList: { contains: () => false, remove: () => log.push("flash off"), add: (name) => log.push(`class ${name}`) },
   getBoundingClientRect: () => ({ top: 0 }), scrollIntoView: () => log.push("scrolled"),
   focus: () => log.push("focused"), offsetWidth: 1,
   querySelector: () => ({ textContent: " the note's words " }),
@@ -37,6 +37,8 @@ const ctx = {
   //: Rows are looked up through `noteRowFor` (L-world-class-873), which opens a folded run.
   noteRowFor: (id) => (Number(id) <= 50 ? card : null),
   requestAnimationFrame: (fn) => fn(), reducedMotionWanted: () => false,
+  //: The column opens and the scroll waits for the row to rest (L-general-2951); here both are immediate.
+  renderNotesRail: () => {}, whenRowStill: (id, then) => then(id <= 50 ? card : null),
   window: { innerHeight: 800 }, announce: (text) => log.push(["announce", text]),
   toast: (text) => log.push(["toast", text]), nameMarkBuddyNoteOpened: (id) => log.push(["buddy", id]),
   setTimeout: () => 0, clearTimeout: () => {}, Math, Number, Set, Boolean,

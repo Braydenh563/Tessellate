@@ -1,5 +1,5 @@
-"""Q25: the welcome's preferences card lists the calibratable choices, each a
-real preference the server takes, and is skippable (Skip closes the whole card)."""
+"""Source text: L-chat-956, the welcome is one card, so the choices it once listed (writing style, week start, date order,
+"before includes the day") live only in Settings, each a real preference the server takes; Skip stays on the card."""
 from pathlib import Path
 
 from tessellate.api.routes_settings import PreferencesBody
@@ -8,14 +8,14 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend/js/onboarding.js").read_text(encoding="utf-8")
 
 
-def test_every_choice_is_a_preference_the_server_takes():
+def test_the_welcome_asks_no_preferences():
     for key in ("writing_style", "week_start", "date_order", "before_includes_day"):
-        assert f'key: "{key}"' in JS
+        assert f'key: "{key}"' not in JS
         assert key in PreferencesBody.model_fields
 
 
-def test_the_card_is_a_slide_before_the_tour_and_skip_stays():
-    assert JS.index("prefs: true") > JS.index("dynamic: true")
+def test_the_card_is_one_slide_and_skip_stays():
+    assert "ONBOARDING_SLIDES" not in JS and "onboarding-back" not in (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'id="onboarding-skip"' in (ROOT / "frontend/index.html").read_text(encoding="utf-8")
 
 

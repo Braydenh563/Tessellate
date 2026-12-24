@@ -17,11 +17,13 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, realise, recognise
+from tessellate.core import first_line
+from tessellate.ai import composer_aliases, composer_frame, realise, recognise
 from tessellate.core.database import Entry
+from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 FRAME_TURNS = 4
-_MONTHS = "january february march april may june july august september october november december".split()
 
 _HIGH = r"higher|highest|bigger|biggest|larger|largest|greater|greatest|more|most|costlier|dearer|longer|longest|faster|fastest|quicker|quickest"
 _LOW = r"lower|lowest|smaller|smallest|less|least|fewer|fewest|cheaper|cheapest|shorter|shortest|slower|slowest"
@@ -64,14 +66,15 @@ def _day(d: date, today: date) -> str:
 
 def _ahead(d: date, today: date) -> str:
     gap = (d - today).days
-    return f"{gap} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
+    #: "-41 days ago" said the sign twice (L-chat-941).
+    return f"{abs(gap)} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
 
 
 # --- a calculator that keeps its last result -------------------------------------------
 
 
 def _last_result(history: list[dict]) -> float | None:
-    lead = str((history[-1] if history else {}).get("answer") or "").strip().split("\n", 1)[0]
+    lead = first_line.of((history[-1] if history else {}).get("answer"))
     found = _CALC_LINE.match(lead)
     return float(re.sub(r"[^\d.\-]", "", found.group("v"))) if found else None
 
@@ -123,7 +126,20 @@ def _all_notes(session: Session) -> list[Entry]:
 
 
 def _name_of(entry: Entry) -> str:
-    return composer_frame.note_title(entry.content) or "Untitled"
+    """The note's title, or for a title-less one its opening noun phrase: "Stats exam", not the whole sentence (L-chat-941)."""
+    name = composer_frame.note_title(entry.content) or "Untitled"
+    return re.split(r"\s+(?:is|are|was|on|at|in|will)\s+|[,:;.]|\s+\d", name, maxsplit=1)[0] if len(name) > 40 or " is " in name else name
+
+
+def _says_day(content: str, d: date) -> bool:
+    """Whether the note writes the day itself ("12 January", "January 12"): an event day, not the day it was written."""
+    month = d.strftime("%B")
+    return bool(re.search(rf"\b{d.day}(?:st|nd|rd|th)?\s+(?:of\s+)?{month[:3]}|\b{month[:3]}[a-z]*\.?\s+{d.day}\b", content or "", re.I))
+
+
+def _is_or_was(name: str, d: date, today: date) -> str:
+    """"Stats exam is 22 days away" ahead; "Mid sem was 6 days ago" once it has passed."""
+    return f"{name} {'is' if d >= today else 'was'} {_ahead(d, today)}"
 
 
 def _amounts(entry: Entry) -> dict[str, tuple[str, float]]:
@@ -267,7 +283,7 @@ def _runs_answer(question: str, entries: list[Entry]) -> str | None:
 def _stays_answer(question: str, entries: list[Entry]) -> str | None:
     stays: list[tuple[str, int]] = []
     for entry in entries:
-        for sentence in re.split(r"(?<=[.!?])\s+", entry.content or ""):
+        for sentence in re.split(SENTENCE_END + r"\s+", entry.content or ""):
             if "night" in sentence:
                 stays += [(m.group("place"), int(m.group("n"))) for m in _STAY.finditer(sentence)]
     if len(stays) < 2:
@@ -292,8 +308,10 @@ def _events(session: Session, history: list[dict]) -> list[tuple[str, date]]:
         if not frame.get("dates") or not frame.get("note_ids"):
             continue
         found = _notes(session, frame["note_ids"][:1])
-        if found:
-            seen[datetime.strptime(frame["dates"][0], "%Y-%m-%d").date()] = _name_of(found[0])
+        day = datetime.strptime(frame["dates"][0], "%Y-%m-%d").date() if found else None
+        #: A day the note does not write is the day it was written, never an event to count to (L-chat-941).
+        if found and _says_day(found[0].content, day):
+            seen[day] = _name_of(found[0])
     return [(name, d) for d, name in seen.items()]
 
 
@@ -301,7 +319,7 @@ def _dates_answer(question: str, events: list[tuple[str, date]], today: date) ->
     ordered = sorted(events, key=lambda e: e[1])
     if _UNTIL.search(question) and events:
         name, d = events[-1]
-        return f"{name} is {_ahead(d, today)}, on {_day(d, today)}."
+        return f"{_is_or_was(name, d, today)}, on {_day(d, today)}."
     if len(ordered) < 2 or not (_FIRST.search(question) or _BETWEEN.search(question) or _WHICH.match(question)):
         return None
     if _BETWEEN.search(question):
@@ -312,16 +330,22 @@ def _dates_answer(question: str, events: list[tuple[str, date]], today: date) ->
     return f"{first[0]} comes first, on {_day(first[1], today)}, {_ahead(first[1], today)}. Then {tail}."
 
 
+def _whose(entry: Entry) -> str:
+    """Whose birthday the note gives, under their own name: "Gen's birthday" is Genevieve's (w-nicknames-1222)."""
+    name = re.sub(r"(?:['’]s)?\s+birthday\b.*$", "", _name_of(entry), flags=re.I) or _name_of(entry)
+    return composer_aliases.known_as(name)[0]
+
+
 def _birthday_of(entry: Entry, today: date) -> tuple[str, date] | None:
     """The next time the note's birthday comes round, or None when it names no real day."""
     m = _BIRTH.search(entry.content or "")
     month = (m.group("m") or m.group("m2") or "").lower() if m else ""
-    if month not in _MONTHS:
+    if month not in MONTHS_LOWER:
         return None
-    month_no, day = _MONTHS.index(month) + 1, int(m.group("d") or m.group("d2"))
+    month_no, day = MONTHS_LOWER.index(month) + 1, int(m.group("d") or m.group("d2"))
     try:
         nxt = date(today.year, month_no, day)
-        return _name_of(entry), nxt if nxt >= today else date(today.year + 1, month_no, day)
+        return _whose(entry), nxt if nxt >= today else date(today.year + 1, month_no, day)
     except ValueError:
         return None
 
@@ -330,7 +354,8 @@ def _birthdays(session: Session, today: date) -> str | None:
     found = sorted(filter(None, (_birthday_of(entry, today) for entry in _all_notes(session))), key=lambda f: f[1])
     if not found:
         return None
-    (n1, d1), rest = found[0], found[1:]
+    (n1, d1) = found[0]
+    rest = [(name, day) for name, day in found[1:] if name.casefold() != n1.casefold()]
     if not rest:
         return f"{n1}'s is next, on {_day(d1, today)}, {_ahead(d1, today)}."
     (n2, d2) = rest[0]
@@ -375,7 +400,7 @@ def _cold(session: Session, question: str, history: list[dict], today: date) -> 
         return _spent(session, spent.group("what"))
     total = _TOTAL.search(question)
     #: Only a month names a budget here ("total for november"); "total of the budget" is the money reader's.
-    named = total.group("what") if total and total.group("what") in _MONTHS else None
+    named = total.group("what") if total and total.group("what") in MONTHS_LOWER else None
     return _total_for(session, named) if named else None
 
 

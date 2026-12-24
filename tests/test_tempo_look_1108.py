@@ -39,8 +39,9 @@ def test_the_periodic_look_waits_out_a_stream_and_a_written_page() -> None:
 def test_a_mood_handover_waits_out_a_moving_pointer() -> None:
     # lagjj-1108: the hand-over's reads (132 to 248 ms at 4x) landed inside a pointer's move; every
     # pointerout waited behind it (event duration 288 to 504 ms, 230 to 423 of it waiting).
-    clean = AV[AV.index("  afterClean(fn, tries = 6, snap = fn, calm = 0) {") :][:700]
+    clean = AV[AV.index("  afterClean(fn, tries = 6, snap = fn, calm = 0) {") :][:2300]  # 2300: L-chat-1643 put the settling window above the reads, and the look runs after the paint (test_lag_owner_log_1222)
     assert "const moving = calm > 0 && Date.now() - nmb.lastInput < calm;" in clean
-    assert "else (dirty ? snap : fn)();" in clean, "a moving pointer alone never snaps"
+    assert "const written = dirty || nmb.pageAt > laid;" in clean
+    assert "else (written ? snap : fn)();" in clean, "a moving pointer alone never snaps"
     atlas = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
     assert "nameMarkBuddyBlend(boxes, latest, 700), 14, latest, 160)" in atlas

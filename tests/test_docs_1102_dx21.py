@@ -26,16 +26,17 @@ def test_the_counts_leave_the_tab_order_while_they_have_no_width():
 
 
 def test_a_read_task_box_is_the_live_views_box_with_its_press_strip():
-    js = documents_text()
-    wire = js[js.index("function docWireReadTasks(") :]
-    wire = wire[: wire.index("\n}\n")]
+    #: The wiring moved to read-tasks.js, shared with the note reading views (2026-12-22).
+    wire = (ROOT / "frontend" / "js" / "read-tasks.js").read_text(encoding="utf-8")
     assert '"cm-md-task-hit"' in wire and 'classList.add("cm-md-task")' in wire
     assert "box.click()" in wire, "a press on the strip is forwarded to its box"
-    assert 'querySelectorAll("li.md-task input[type=checkbox]")' in wire
+    assert "li.md-task > input[type=checkbox]" in wire
     # The strip is never under 24px tall, and the struck-through rule finds a boxed input.
-    editor = _css("09-editor.css") + _css("library-lazy.css")  # L-ui-modernisation-31: moved rules
+    editor = _css("read-tasks-lazy.css") + _css("09-editor.css") + _css("library-lazy.css")  # L-ui-modernisation-31: moved rules
     assert "height: max(1.6em, 24px);" in editor
-    assert "#doc-preview .md-task:has(input:checked) {" in editor
+    # Its own box, boxed or bare: a ticked task under it does not strike the task above, nor does a box in its sentence
+    # (hence `:first-child`, 2026-12-22).
+    assert "#doc-preview .md-task:has(> input:first-child:checked, > .cm-md-task-hit:first-child > input:checked) {" in editor
     # One box: the old Read-only native-box rule is gone.
     assert '#doc-preview .md-task > input[type="checkbox"]:not(:disabled)' not in _css("library-lazy.css")
 

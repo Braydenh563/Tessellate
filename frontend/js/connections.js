@@ -13,7 +13,7 @@ async function openConnections(kind, id, subject) {
   const list = $("connections-list");
   const status = $("connections-status");
   status.classList.remove("error");
-  status.textContent = "Loading…";
+  setLabel(status, "ph:spin Loading connections…");
   list.replaceChildren();
   $("connections-subject").textContent = subject || "";
   overlay.classList.remove("hidden");
@@ -135,7 +135,8 @@ async function linkNoteMention(subjectId, row, button) {
 //: recipe"): a glyph, the title, and a muted subline (the kind, the category
 //: or day, the reason it is listed) in one quiet button with a tint on hover,
 //: never a bordered button per row. The sheet, the Notes rail and the rail's
-//: forgotten notes all draw it here. `sub` is plain text.
+//: forgotten notes all draw it here. `sub` is plain text, or
+//: `{ fact, category }`: "Linked · Work", the category wearing its mark.
 function connectionRowEl(icon, name, title, sub, onOpen) {
   const item = document.createElement("button");
   item.type = "button";
@@ -150,10 +151,11 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
   label.className = "connection-row-title";
   label.textContent = name;
   text.appendChild(label);
-  if (sub) {
+  const { fact, category } = typeof sub === "string" ? { fact: sub } : sub || {};
+  if (fact || category) {
     const line = document.createElement("span");
     line.className = "connection-row-cue";
-    line.textContent = sub;
+    line.append(fact && category ? `${fact} · ` : fact || "", ...(category ? [categoryMark(category), category] : []));
     text.appendChild(line);
   }
   item.append(glyph, text);
@@ -175,6 +177,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
           ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
           ["ph:users People and projects it names", data.names, nameRow, ["name", "names"]],
+          ["ph:hash Numbers you keep", data.numbers, numberRow, ["number", "numbers"]],
         ]
       : [
           ["ph:note Notes attached", data.notes, noteRow, ["note", "notes"]],
@@ -208,7 +211,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
-    const sub = [kindName, link.space_name ? `In ${link.space_name}` : "", cue || link.category || ""].filter(Boolean).join(" · ");
+    const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
+    const sub = { fact: facts, category: cue ? "" : link.category };
     return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
   }
   function withContext(item, context) {
@@ -232,18 +236,14 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: "Linked" and links nothing.
     if (m.linkable === false) {
       link.disabled = true;
-      link.title = m.why || "This name can't be written as a [[link]].";
+      link.title = m.why || "Can't be written as a link";
     }
     foot.appendChild(link);
     const both = withContext(item, m);
     both.appendChild(foot);
     return both;
   }
-  function docRow(doc) {
-    return row(`ph:file-text ${doc.title}`, `Open “${doc.title}”`, () =>
-      openDocumentFromNote(doc.id), doc.file_type ? String(doc.file_type) : "Document"
-    );
-  }
+  function docRow(doc) { return row(`ph:file-text ${doc.title}`, `Open “${doc.title}”`, () => openDocumentFromNote(doc.id), doc.file_type ? String(doc.file_type) : "Document"); }
   function boardRow(board) {
     // `kind` is "board" or "map" from the one reader the Referenced-by row
     // uses (INBOX 246): a map is a different surface and gets its own icon.
@@ -258,6 +258,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const kind = entity.kind ? entity.kind[0].toUpperCase() + entity.kind.slice(1) : "Name";
     return row(`${icon} ${entity.name}`, `Open the page for ${entity.name}`, () => openEntityPage(entity.id), kind);
   }
+  //: A number written down again and again, with what this note says of it (kept-numbers.js).
+  function numberRow(n) { return row(`ph:hash ${n.label}`, `Open every reading of ${n.label}`, () => ensureModule("inbox").then(() => openKeptNumbers(n.key)), `${n.said}, one of ${n.count}`); }
   function bookmarkRow(mark) {
     return row(`ph:bookmark-simple ${mark.title || mark.url}`, `Open ${mark.url}`, () =>
       window.open(safeHref(mark.url), "_blank", "noopener,noreferrer"), mark.url
@@ -269,7 +271,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     // to take inline: the media view is two sub-tabs now, so which one to
     // click depends on whether the file is an image, and that decision
     // belongs in one place.
-    return row(`ph:image ${name}`, `Find “${name}” in the Library`, () =>
+    const called = pictureName({ ...file, original_name: name });
+    return row(`ph:image ${called}`, `Find “${called}” in the Library`, () =>
       focusLibraryFile(name, file.url || file.name), "File"
     );
   }
@@ -296,24 +299,30 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     section.appendChild(holder);
     list.appendChild(section);
   }
-  //: The tally as chips at the top, when there is more than one kind of thing
-  //: to tell apart: each is the group's glyph and its count, and its name is
-  //: the group's heading (so a screen reader hears "3 Files it uses").
-  if (counts.length > 1) {
-    const stats = document.createElement("div");
-    stats.className = "connection-stats";
-    for (const [heading, n, short] of counts) {
-      const chip = document.createElement("span");
-      chip.className = "chip chip-quiet";
-      chip.title = heading.split(" ").slice(1).join(" ");
-      //: A word that has a singular is a pair: "1 document", never "1 documents".
-      setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
-      stats.appendChild(chip);
-    }
-    list.prepend(stats);
+  //: The tally as chips at the top, from three kinds of thing up: each is the
+  //: group's glyph and its count, and its name is the group's heading (so a
+  //: screen reader hears "3 Files it uses"). Under three, "8 out, 1 in" sat
+  //: right over two headings that end in 8 and 1.
+  if (counts.length > 2) {
+    list.prepend(buildConnectionGroups.stats(counts));
   }
   return shown;
 }
+
+//: The counts over the groups.
+buildConnectionGroups.stats = (counts) => {
+  const stats = document.createElement("div");
+  stats.className = "connection-stats";
+  for (const [heading, n, short] of counts) {
+    const chip = document.createElement("span");
+    chip.className = "chip chip-quiet";
+    chip.title = heading.split(" ").slice(1).join(" ");
+    //: A word that has a singular is a pair: "1 document", never "1 documents".
+    setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
+    stats.appendChild(chip);
+  }
+  return stats;
+};
 
 
 //: The Notes column's answer for one note, drawn (moved out of `renderNotesRail` for the gzip budget; INBOX 1525).
@@ -328,12 +337,11 @@ async function drawNotesRail(entry, key) {
       await new Promise((resolve) => setTimeout(resolve, 300));
       if (seq !== notesRailSeq) return;
     }
-    const [links, near, back] = await Promise.all([
+    const [links, back] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
-      apiJson(`/resurface/near/${entry.id}`, { silent: true }).catch(() => null),
       apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null),
     ]);
-    answer = { links: withBacklinks(links, back, entry.id), near };
+    answer = { links: withBacklinks(links, back, entry.id) };
     if (links) notesRailCache.set(key, answer);
   }
   if (seq !== notesRailSeq) return;
@@ -351,64 +359,20 @@ async function drawNotesRail(entry, key) {
     return;
   }
   const shown = buildConnectionGroups(body, "entries", answer.links);
-  //: Forgotten takes days: a note written minutes ago is not slipping away
-  //: (dog3-1026 row 14, "Forgotten" on notes seconds old).
-  const nearItems = ((answer.near && answer.near.items) || []).filter((item) => (item.age_days || 0) >= 3);
-  if (nearItems.length) body.appendChild(notesRailNearGroup(nearItems));
   //: One chip, the panel head's one fact: how many things this note is
-  //: joined to. The forgotten notes are suggestions, not connections, so they
-  //: are not counted in it.
+  //: joined to.
   //: Unlinked mentions are offers, not links, so they are not counted.
-  const linked = shown - (answer.links.mentions || []).length;
+  const linked = shown - (answer.links.mentions || []).length - (answer.links.numbers || []).length;
   count.textContent = linked === 1 ? "1 link" : `${linked} links`;
-  //: "0 links" over a list of suggestions read as a contradiction; the
+  //: "0 links" over a list of offers read as a contradiction; the
   //: empty line below says it once there is nothing at all (dog3-1026 row 14).
   count.hidden = !linked;
-  if (!shown && !nearItems.length) {
+  if (!shown) {
     const empty = document.createElement("p");
     empty.className = "muted notes-rail-note";
     empty.textContent =
       "Nothing is joined to this note yet. Link it to another note, attach it to a document, or drop it on a whiteboard.";
     body.appendChild(empty);
-  }
-  //: "We could not ask" is a different fact from "nothing is faded near
-  //: this", and only the first is worth a line: a notebook too small to rank
-  //: (`resurface.MIN_NOTEBOOK`) answers an empty list by design.
-  if (!answer.near) {
-    const failed = document.createElement("p");
-    failed.className = "muted notes-rail-note";
-    failed.textContent = "Couldn't look for forgotten notes near this one.";
-    body.appendChild(failed);
-  }
-
-  //: The forgotten notes, drawn as one more connection group so the column reads
-  //: as one list with one row recipe. Each row carries the route's own sentence
-  //: for why it was chosen ("120 days old, no links, never opened"), which is
-  //: checkable where a score would not be.
-  function notesRailNearGroup(items) {
-    const section = document.createElement("div");
-    section.className = "connection-group notes-rail-near";
-    const head = document.createElement("p");
-    head.className = "connection-heading";
-    setLabel(head, "ph:hourglass-medium Forgotten, and close to this");
-    const count = document.createElement("span");
-    count.className = "connection-count";
-    count.textContent = String(items.length);
-    head.appendChild(count);
-    section.appendChild(head);
-    const holder = document.createElement("div");
-    holder.className = "connection-rows";
-    for (const item of items) {
-      //: The route's own sentence is the row's subline, in the same list recipe
-      //: as every other connection row (`connectionRowEl`, menus.js).
-      const row = connectionRowEl(
-        "ph:note", item.title, item.reason ? `Open this note\nWhy: ${item.reason}` : "Open this note", item.reason || "",
-        () => flashEntry(item.id)
-      );
-      holder.appendChild(row);
-    }
-    section.appendChild(holder);
-    return section;
   }
 }
 

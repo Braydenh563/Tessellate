@@ -216,3 +216,32 @@ def test_two_running_model_requests_are_two_rows_each_with_a_stop(client):
         first.finish()
         second.finish()
     assert len({row["id"] for row in rows}) == 2 and all(row["stoppable"] for row in rows)
+
+
+def test_tasks_and_activity_agree_on_which_rows_have_a_stop(client):
+    """L-chat-809: a model request had Stop on Activity and none on Tasks."""
+    run = jobruns.begin("ai-call", title="AI request to llama3.2")
+    try:
+        tasks = [t for t in client.get("/tasks").json()["tasks"] if t["kind"] == "ai-call"]
+        acts = [r for r in client.get("/activity").json()["jobs"] if r["kind"] == "ai-call"]
+        stop = client.post("/tasks/cancel", json={"kind": "ai-call", "name": run.id})
+        by_activity = client.post(f"/activity/run:{run.id}/stop")
+    finally:
+        run.finish()
+    assert tasks and all(t["cancellable"] for t in tasks)
+    assert acts and all(r["stoppable"] for r in acts)
+    assert stop.status_code == 200 and by_activity.json()["detail"] != "This job cannot be stopped part way; it will finish on its own."
+
+
+def test_a_pool_job_and_its_run_are_one_row(client, monkeypatch):
+    from tessellate.api import routes_tasks
+
+    monkeypatch.setattr(
+        routes_tasks, "collect", lambda: [{"kind": "job-warm-filing", "name": "x", "label": "Warming up the filing model"}]
+    )
+    run = jobruns.begin("warm-filing")
+    try:
+        body = client.get("/activity").json()
+    finally:
+        run.finish()
+    assert [r["kind"].removeprefix("job-") for r in body["jobs"]].count("warm-filing") == 1

@@ -15,8 +15,11 @@ than its controls (it takes the line below instead), the model picker keeps
 its own label's width up to the 12rem cap, and under 35rem the pill sheds its
 words for the persona's mark, as the toggles beside it already do.
 
-"Def..." is the model picker (`#chat-feature-model`, "Default (off)" with no
-model), not a second persona or length control, so it stays: it gets its room.
+2026-12-22: the model picker left the row for the options panel (the header names
+the model at a glance), so nothing in the row is squeezed or wraps: the row sheds,
+in order, the segment's icons (54rem), the tools' words (47rem), the pill's words
+(36rem). Measured one line and no overflow at 1440, 1200, 1100, 1024, 900, 768,
+700, 640 and 390 (chattoolrow.js).
 """
 
 from __future__ import annotations
@@ -44,24 +47,25 @@ def _rule(block: str, selector_tail: str) -> str:
 
 
 def test_the_mode_group_is_never_narrower_than_its_controls():
-    """`.chat-tool-group`'s `min-width: 0` let the one-line group shrink under its content."""
-    rule = _rule(_container("47rem"), "> .chat-tool-group-mode")
-    assert "min-width: max-content" in rule and "nowrap" in rule
+    """The segment's icons go before any word does; a word alone keeps a finger's width."""
+    block = _container("54rem")
+    assert "display: none" in _rule(block, ".seg .ph-lead")
+    assert "min-width: var(--control-h)" in _rule(block, ".seg button")
 
 
 def test_the_model_picker_keeps_its_label_up_to_the_cap():
-    """Not `flex: 1 1 0` on a 5rem floor: that is what cut "Default (off)" to "Def...".
-    A definite 7.5rem start that grows: a long id cannot widen the group's floor."""
-    rule = _rule(_container("47rem"), ".select-shell:has(> .feature-model-select)")
-    assert "flex-grow: 1" in rule and "width: 7.5rem" in rule and "max-width" not in rule and "1 1 0" not in rule
-    assert "max-width: 12rem" in _rule(CSS, ".chat-dock-controls .select-shell:has(> .feature-model-select)")
+    """Out of the row that cut "Default (off)" to "Def...": a labelled row of the options panel."""
+    html = (ROOT / "frontend/surfaces/chat.html").read_text(encoding="utf-8")
+    panel = html[html.index('id="chat-dock-more-panel"') :]
+    row = panel[: panel.index("</div>")]
+    assert 'id="chat-feature-model"' in row and ">Model<" in row
 
 
 def test_the_pill_sheds_its_words_after_the_toggles_do():
-    """Under 56rem the toggles are squares (2026-12-13, was 35rem); under 44rem the pill keeps its mark and caret, its words in the accessible name."""
-    assert "font-size: 0" in _rule(_container("56rem"), "#chat-skills-btn")
-    rule = _rule(_container("44rem"), ".chat-voice-words")
-    assert "display: none" in rule
+    """Under 47rem the toggles are squares (54rem while the model picker shared the row); under 36rem the pill keeps
+    its mark and caret, its words in the accessible name."""
+    assert "font-size: 0" in _rule(_container("47rem"), "#chat-skills-btn")
+    assert "display: none" in _rule(_container("36rem"), ".chat-voice-words")
 
 
 def test_the_pill_shows_the_whole_name_where_there_is_room():
@@ -70,7 +74,7 @@ def test_the_pill_shows_the_whole_name_where_there_is_room():
     # 40, not 35 (lane WL): "Tired Wizard · Normal" was cut at 700 to 875 with 35.
     assert "max-width: 40cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
     js = (ROOT / "frontend/js/chat-model-panel.js").read_text(encoding="utf-8")
-    assert "opener.title = `${named" in js
+    assert "opener.title = named.replace(" in js  # still the whole name; the title text shrank in 762be5d0
 
 
 def test_the_companion_keeps_off_the_composer_below_its_edge():

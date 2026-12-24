@@ -179,9 +179,9 @@ def test_the_strip_offers_a_preview_and_a_way_back():
     assert "focusLibraryFile(" in strip, "the card must offer a way back to the Library"
     #: A document card is drawn by `notebookCard` from `NOTEBOOK_KINDS`, which
     #: stayed in chat-agent.js when the strip moved to the lazy chat-turn.js.
-    kinds = source.split("const NOTEBOOK_KINDS = {")[1].split("\n};")[0]
+    kinds = source.split("const NOTEBOOK_KINDS = {")[1].split("\n}\n")[0]
     assert "notebookCard(" in strip
-    assert 'switchTab("documents")' in kinds and "openDocument(" in kinds
+    assert '"document"' in kinds and "openThing(kind, i.id)" in kinds
 
 
 def test_the_ids_are_persisted_by_the_send_path():
@@ -365,7 +365,7 @@ def test_a_retrieved_note_with_words_of_its_own_does_not(ai_client, fake_ollama,
 
 
 def test_the_page_saves_the_maps_with_both_turn_paths():
-    assert app_js_text().count("board_ids: sentBoards") == 2
+    assert app_js_text().count("...streamChatEvents.heldBody(sentBoards)") == 2
 
 
 def test_a_reloaded_turn_brings_its_mind_map_back_as_a_card(client):
@@ -452,7 +452,16 @@ def test_a_library_upload_reaches_the_model_as_its_own_table(client, session):
 def test_a_library_upload_only_a_locked_private_note_holds_is_refused(client, session, monkeypatch):
     from tessellate.api.chat_attach import _attached_media_files
 
-    private = _library_upload(session, "diary.txt", "secret", in_private_note=True)
+    from sqlalchemy import update
+
+    from tessellate.core.database import MediaUpload
+
+    private = _library_upload(session, "diary.txt", "secret")
+    #: Flagged as the note's save leaves it; an ORM write of a flagged row needs
+    #: the key since L-general-784 (its text goes in sealed), so it is set in SQL.
+    session.execute(update(MediaUpload).where(MediaUpload.id == private.id).values(in_private_note=True))
+    session.commit()
+    session.refresh(private)
     monkeypatch.setattr("tessellate.entry.manager.note_is_sealed", bool)
     assert _attached_media_files(session, [private.id]) == []
 
@@ -477,7 +486,7 @@ def test_a_sent_library_file_comes_back_as_a_card_and_is_not_an_orphan(client, s
     assert user["attachments"][0]["name"] == "plan.txt"
     from tessellate.core import media_gc
 
-    assert row.id in media_gc._conversation_referenced_ids(session)
+    assert row.id in media_gc.chat_ids(session)
 
 
 def test_a_picture_attached_as_a_file_reads_as_a_picture_to_the_composer():

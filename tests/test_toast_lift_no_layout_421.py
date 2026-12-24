@@ -54,3 +54,13 @@ def test_a_tab_press_leaves_the_graph_lift_to_its_observer():
     out = subprocess.run([node, "-e", script], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert json.loads(out.stdout) == [[], ["reset", "graph"]]
+
+
+def test_wiring_the_graph_clearance_reads_no_rect():
+    """L-general-1107: the lazy graph bundle's top-level call read the legend row's rect as the page showed (127ms forced at 4x)."""
+    text = (ROOT / "frontend" / "js" / "graph-minimap.js").read_text(encoding="utf-8")
+    body = text[text.index("function initGraphToastClearance()") :]
+    body = body[: body.index("\n}\n")]
+    tail = body[body.index("onViewportResize({ read, write: apply })") :]
+    assert 'if (row.closest(".tab-page.hidden")) apply(0);' in tail
+    assert "write();" not in tail

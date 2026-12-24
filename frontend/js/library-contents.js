@@ -12,7 +12,7 @@ function bookmarkRow(bookmark) {
   tick.type = "checkbox";
   tick.className = "doc-list-tick";
   tick.checked = libraryLinksSelection.has(bookmark.id);
-  tick.setAttribute("aria-label", `Select "${bookmark.title || bookmark.url}"`);
+  tick.setAttribute("aria-label", `Select “${bookmark.title || bookmark.url}”`);
   tick.addEventListener("click", (event) => event.stopPropagation());
   tick.addEventListener("change", () => {
     if (tick.checked) libraryLinksSelection.set(bookmark.id, bookmark);
@@ -69,19 +69,6 @@ function bookmarkRow(bookmark) {
   link.rel = "noopener noreferrer";
   link.textContent = bookmark.title || address.host;
   link.title = bookmark.url;
-  //: **Opening a link reads it.** A plain click and a middle click both go to
-  //: the new tab on their own; this only notes it, in the cache and on the
-  //: row at once and on the server behind them, so "Unread" is a reading list
-  //: that empties as it is read rather than one you tick by hand.
-  const noteRead = () => {
-    if (bookmark.is_read) return;
-    bookmark.is_read = true;
-    row.classList.add("is-read");
-    row.querySelector(".bookmark-unread-word")?.remove();
-    apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ is_read: true }), silent: true })
-      .then(renderBookmarkGroupChips)
-      .catch(() => {});
-  };
   if (!bookmark.is_read) {
     //: Unread is also a weight and a dot (CSS); this is its words, for a
     //: reader that has neither.
@@ -90,8 +77,8 @@ function bookmarkRow(bookmark) {
     word.textContent = "Unread: ";
     link.prepend(word);
   }
-  link.addEventListener("click", noteRead);
-  link.addEventListener("auxclick", (event) => { if (event.button === 1) noteRead(); });
+  link.addEventListener("click", () => LinkShelf.opened(bookmark));
+  link.addEventListener("auxclick", (event) => { if (event.button === 1) LinkShelf.opened(bookmark); });
   main.append(
     link,
     metaLine(
@@ -119,239 +106,10 @@ function bookmarkRow(bookmark) {
   const actions = document.createElement("div");
   actions.className = "row bookmark-actions";
 
-  const pin = document.createElement("button");
-  pin.type = "button";
-  pin.className = "ghost small icon-only";
-  pin.title = bookmark.pinned ? "Unpin" : "Pin to the top";
-  pin.setAttribute("aria-label", pin.title);
-  // No "-fill" pin glyph in this app's bundled Phosphor set (checked: the
-  // font only has push-pin/-slash/-simple/-simple-slash), reported live as
-  // a blank icon before this went out. `-slash` for "already pinned, click
-  // to undo" is the same pairing the pinned-chat button already uses.
-  setLabel(pin, `ph:${bookmark.pinned ? "push-pin-slash" : "push-pin"}`);
-  pin.classList.toggle("bookmark-pinned", Boolean(bookmark.pinned));
-  pin.addEventListener("click", async () => {
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ pinned: !bookmark.pinned }),
-    });
-    renderBookmarks();
-  });
-
-  // **An inline form, not a chain of prompts.** This was two sequential
-  // `promptDialog` calls (title, then URL) and was reported as "I still
-  // can't edit the link URLs" five separate times. The flow was driven
-  // end-to-end in a clean browser each time it was checked and worked
-  // every time - including persistence through a reload - so the fault was
-  // never in the handler. But a fix nobody can reach is not a fix, and a
-  // second modal that only appears *after* you commit the first one is a
-  // genuinely poor way to expose a second field: if anything at all
-  // interrupts between them (a stale script, an Escape, a mis-click on
-  // Cancel) the URL silently never gets asked for, and it looks exactly
-  // like "editing the URL is broken".
-  //
-  // Editing the row in place removes the whole class of problem: all three
-  // fields are visible at once, nothing is sequenced, nothing depends on
-  // focus returning correctly between modals, and what you are editing
-  // stays on screen next to the form.
-  //
-  //: A named function rather than a listener on a button of its own: the four
-  //: verbs this row carried are a kebab now (see below), and a menu row runs a
-  //: function.
-  const startEditing = () => {
-    if (row.querySelector(".bookmark-edit-form")) return; // already editing
-    const form = document.createElement("form");
-    form.className = "bookmark-edit-form";
-
-    const field = (labelText, value, placeholder) => {
-      const wrap = document.createElement("label");
-      wrap.className = "bookmark-edit-field";
-      const span = document.createElement("span");
-      span.className = "muted text-xs";
-      span.textContent = labelText;
-      const input = document.createElement("input");
-      input.type = "text";
-      input.value = value || "";
-      input.placeholder = placeholder;
-      wrap.append(span, input);
-      form.appendChild(wrap);
-      return input;
-    };
-
-    const titleInput = field("Title", bookmark.title, "Title");
-    const urlInput = field("URL", bookmark.url, "https://example.com");
-    // Blank is meaningful here and always was: it means "no group".
-    const groupInput = field("Folder", bookmark.group_name, "e.g. Work/Reading");
-    const tagsInput = field("Tags", (bookmark.tags || []).join(", "), "Separate with commas");
-    //: The note had no way in once a link was saved: the Add form never asked
-    //: for one and this form never showed it, though the row and the search
-    //: both read it.
-    const noteInput = field("Note", bookmark.note, "Why you saved it");
-
-    const buttons = document.createElement("div");
-    buttons.className = "row bookmark-edit-actions";
-    const save = document.createElement("button");
-    save.type = "submit";
-    save.className = "small";
-    save.textContent = "Save";
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    // Owner: "the links edit save and cancel buttons arent consistent."
-    // `icon-only` forces a square button (aspect-ratio: 1, see
-    // 00-tokens-shell.css), which is right for a button whose only content
-    // is a glyph and wrong here: this button's content is the word
-    // "Cancel". Measured before this fix: Save 62.6x28 against Cancel
-    // 56.2x56.2, a pill beside a near-square, not the "same radius, height
-    // and padding, only the fill differs" pair DESIGN.md's button ramp
-    // describes (filled `button` for the one action a surface is for, tonal
-    // `.ghost` beside it for everything else). Plain `.ghost.small` matches
-    // `.small` on both, the same pairing `.small`/`.ghost.small` already
-    // uses everywhere else an edit row offers Save next to Cancel.
-    cancel.className = "ghost small";
-    cancel.textContent = "Cancel";
-    buttons.append(save, cancel);
-    form.appendChild(buttons);
-
-    const close = () => {
-      form.remove();
-      main.classList.remove("hidden");
-      actions.classList.remove("hidden");
-    };
-    cancel.addEventListener("click", close);
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const url = urlInput.value.trim();
-      if (!url) {
-        toast("A bookmark needs a URL.", "info");
-        urlInput.focus();
-        return;
-      }
-      save.disabled = true;
-      try {
-        const edited = {
-          title: titleInput.value.trim(),
-          url,
-          group_name: groupInput.value.trim(),
-          tags: tagsInput.value.split(","),
-          note: noteInput.value.trim(),
-        };
-        const wasFields = { title: bookmark.title || "", url: bookmark.url, group_name: bookmark.group_name || "", tags: bookmark.tags || [], note: bookmark.note || "" };
-        await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ ...edited, fetch: true }) });
-        pushBookmarksPutUndo("Edited a bookmark", [{ id: bookmark.id, before: wasFields, after: edited }]);
-        renderBookmarks();
-        if (url !== bookmark.url) LinkShelf.afterSave();
-      } catch (error) {
-        save.disabled = false;
-        toast(error.message || voiceLine("failed", "save that bookmark"), true);
-      }
-    });
-
-    main.classList.add("hidden");
-    actions.classList.add("hidden");
-    row.appendChild(form);
-    urlInput.focus();
-    urlInput.select();
-  };
-
-  const moveToGroup = async () => {
-    const value = await promptDialog(
-      "Folder (e.g. Work/Reading: blank takes it out of its folder)", bookmark.group_name
-    );
-    // Unlike the title prompt above, an intentionally blank group is a real,
-    // useful answer ("ungroup this link"), so only an actual Cancel/Escape
-    // is ignored here, not an emptied field. promptDialog resolves "" for
-    // both, so there's genuinely no way to tell them apart from its return
-    // value alone; this trades "can't ungroup via Escape" for "can ungroup
-    // by clearing the field", the more useful of the two to get right.
-    if (value === "" && bookmark.group_name === "") return;
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ group_name: value }),
-    });
-    pushBookmarksPutUndo("Moved a bookmark to another group", [{ id: bookmark.id, before: { group_name: bookmark.group_name || "" }, after: { group_name: value } }]);
-    renderBookmarks();
-  };
-
-  const removeBookmark = () => deleteBookmarksWithUndo([bookmark]);
-
-  const toggleRead = async () => {
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ is_read: !bookmark.is_read }),
-    });
-    pushBookmarksPutUndo(bookmark.is_read ? "Marked a bookmark unread" : "Marked a bookmark read", [{ id: bookmark.id, before: { is_read: Boolean(bookmark.is_read) }, after: { is_read: !bookmark.is_read } }]);
-    renderBookmarks();
-  };
-
-  //: **A look at the link without leaving the list.** An offline notebook
-  //: cannot render the page, so the preview is everything the notebook knows
-  //: about it: the whole address (the row shows only the host), the note,
-  //: the group and when it was saved, with the two things you would do next.
-  const toggleDetails = () => {
-    const open = row.querySelector(".bookmark-detail");
-    if (open) {
-      open.remove();
-      row.classList.remove("is-open");
-      return;
-    }
-    row.appendChild(LinkShelf.detailsCard(bookmark, { kind, done: renderBookmarks }));
-    row.classList.add("is-open");
-  };
-
-  //: The row's own click opens the details, on the empty part of the row
-  //: only: the title, the tick and the controls keep their own meaning.
-  row.addEventListener("dblclick", (event) => {
-    if (event.target.closest("a, button, input, .menu-wrap, form, .bookmark-detail")) return;
-    toggleDetails();
-  });
-
-  //: **Two controls on a row at rest, not four** (the owner, 2026-09-13:
-  //: "redesign the links cards/rows ... to make them look nicer and more
-  //: modern??"). Four icon buttons at the far end of every row is 32 buttons
-  //: in a list of eight, and it is the shape UI_MODERNISATION_PLAN settled for
-  //: the Files rows a pass ago ("the last three live in the kebab, which is
-  //: where every other list in this app puts them"). Pin stays out, because it
-  //: is a state you can see rather than a verb you go looking for: the row's
-  //: mark shows it too. Copy link is new and was the gap: nothing in the
-  //: Library could get a URL back out of the notebook.
-  const menu = kebabMenu(
-    [
-      //: Seven rows is past the menu ceiling (DESIGN.md), so they are grouped:
-      //: look at it, change it, remove it.
-      {
-        ...makeMenuItem("ph:arrow-square-out Open", "Open this link in a new tab", () => {
-          noteRead();
-          window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer");
-        }),
-        group: "look",
-      },
-      { ...makeMenuItem("ph:eye Details", "Show the whole address, the note and when it was saved", toggleDetails), group: "look" },
-      {
-        ...makeMenuItem(
-          bookmark.is_read ? "ph:bookmark-simple Read later" : "ph:check-circle Mark as read",
-          bookmark.is_read ? "Put this back on the reading list (Unread)" : "Take this off the reading list",
-          toggleRead
-        ),
-        group: "look",
-      },
-      { ...makeMenuItem("ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", startEditing), group: "change" },
-      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => LinkShelf.chooseBookmarkLook(bookmark, kind)), group: "change" },
-      { ...makeMenuItem("ph:folder-simple Move to folder", "Move this bookmark to a folder", moveToGroup), group: "change" },
-      {
-        ...makeMenuItem("ph:copy Copy address", "Copy the address to the clipboard", async () => {
-          //: `copyToClipboard` flashes the button it is given, and a menu row is
-          //: gone by the time it would: it says so in a toast instead, the same
-          //: way every other copy in a menu does.
-          if (await copyToClipboard(bookmark.url)) toast("Address copied.");
-        }),
-        group: "change",
-      },
-      { ...makeMenuItem("ph:trash Delete", "Delete this bookmark", removeBookmark), danger: true, group: "danger" },
-    ],
-    `Actions for ${bookmark.title || bookmark.url}`,
-  );
-
-  actions.append(pin, menu);
+  //: **One control on a row, the ⋯** (the owner, 2026-09-13: "redesign the links cards/rows ... to make them look nicer
+  //: and more modern??"). Four icon buttons a row was 32 in a list of eight; the pin was the last left out, and on a phone
+  //: it took the title's width. The mark still shows which are pinned; the verb is in the menu, as in every other list.
+  actions.append(kebabMenu(LinkShelf.menuItems(bookmark), `Actions for ${bookmark.title || bookmark.url}`));
   row.append(main, actions);
   return row;
 }
@@ -425,6 +183,22 @@ function contentsMonthKey(value) {
     : `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}`;
 }
 
+//: A private note's tags and file name are its words too: it sits with the untagged and the folderless.
+const contentsNoteTags = (entry) => (entry.is_private ? [] : entry.tags || []);
+const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path || "");
+
+//: **What a note holds beyond its words, when it holds something** (the owner, 2026-12-22): a list with ticks says how
+//: many are done, a note with a link says whose page it is, a picture is shown by `contentsNoteMark`. A plain note has
+//: neither mark nor fact: the same tile on every row said nothing. A private note says only that it is locked.
+contentsNoteMark.holds = (entry) => {
+  if (entry.is_private) return { glyph: "ph-lock", says: "Private" };
+  const text = String(entry.content || "");
+  const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
+  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
+  const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
+  return host ? { glyph: "ph-link", says: "Has a link", fact: host } : {};
+};
+
 function contentsGroups(entries) {
   const groups = new Map();
   const addTo = (key, entry) => {
@@ -433,7 +207,8 @@ function contentsGroups(entries) {
   };
   if (contentsMode === "tag") {
     for (const entry of entries) {
-      if (entry.tags && entry.tags.length) for (const tag of entry.tags) addTo(tag, entry);
+      const tags = contentsNoteTags(entry);
+      if (tags.length) for (const tag of tags) addTo(tag, entry);
       else addTo("(untagged)", entry);
     }
   } else if (contentsMode === "folder") {
@@ -444,7 +219,7 @@ function contentsGroups(entries) {
     //: those group under one heading rather than being hidden, a mode that
     //: silently drops most of the notebook reads as broken.
     for (const entry of entries) {
-      const path = entry.source_path || "";
+      const path = contentsNotePath(entry);
       const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
       //: **"(written here)" said nothing to the person reading it.** Reported:
       //: *"idk what (written here) is. are there even folders?? how do I make
@@ -527,11 +302,12 @@ function contentsOrderedKeys(groups) {
 }
 
 function contentsNoteName(entry) {
+  if (entry.is_private) return noteLabel(entry);
   const first = String(entry.content || "").split("\n").find((line) => line.trim()) || "";
   const heading = /^\s*#{1,6}\s+(.+)$/.exec(first);
-  if (!heading) return noteLabel(entry, 80);
-  const name = notePreviewText(heading[1]).replace(/\s+/g, " ").trim();
-  return name || noteLabel(entry, 80);
+  //: Two lines of a phone's row, cut at a word; the row wraps before the style sheet cuts it.
+  const name = heading ? notePreviewText(heading[1]).replace(/\s+/g, " ").trim() : "";
+  return clipText(name || noteLabel(entry, 200), 84);
 }
 
 //: The documents section's key in the fold sets. Not a word a person could
@@ -569,14 +345,10 @@ function contentsTreeItem(el, level) {
   return el;
 }
 
-//: **A row of the index** (INBOX 496, the redesign): a mark, then the title
-//: over one muted line of facts, in one column. It used to be a grid of up to
-//: three columns of one-line rows with the facts at each row's right edge,
-//: so the eye ran across rows rather than down them and a long title pushed
-//: its date into the next column's gap. The mark is the note's picture when
-//: it has one (reported: "the contents tab doesnt render images"), and the
-//: kind's glyph otherwise, so every title starts at one edge.
-function contentsRowBody(link, mark, title, facts) {
+//: **A row of the index** (INBOX 496, the redesign): the title over one muted line of facts, in one column, every title
+//: on its heading's edge. What the row holds beyond words, its picture (reported: "the contents tab doesnt render
+//: images") or a small glyph, closes the row, so a row with nothing to say about itself leaves no gap at its start.
+function contentsRowBody(link, mark, title, facts, category = "") {
   link.classList.add("contents-row");
   const body = document.createElement("div");
   body.className = "contents-row-body";
@@ -585,29 +357,35 @@ function contentsRowBody(link, mark, title, facts) {
   text.textContent = title;
   text.title = title;
   body.appendChild(text);
-  if (facts.some(Boolean)) body.appendChild(metaLine(facts, "contents-meta"));
-  link.append(mark, body);
+  if (facts.some(Boolean)) {
+    const line = metaLine(facts, "contents-meta");
+    if (category) paintCategoryDot(line, category);
+    body.appendChild(line);
+  }
+  link.append(body);
+  if (mark) link.append(mark);
 }
 
-function contentsGlyph(name) {
+function contentsGlyph(name, says = "") {
   const icon = document.createElement("i");
   icon.className = `ph ${name} contents-icon`;
+  if (says) icon.title = says;
   icon.setAttribute("aria-hidden", "true");
   return icon;
 }
 
 function contentsNoteMark(entry) {
-  const shot = noteAnyImage(entry);
-  if (!shot) return contentsGlyph("ph-note-blank");
+  const { glyph, says } = contentsNoteMark.holds(entry);
+  const shot = entry.is_private ? null : noteAnyImage(entry);
+  if (!shot) return glyph ? contentsGlyph(glyph, says) : null;
   const thumb = document.createElement("img");
   thumb.className = "contents-thumb";
   thumb.src = mediaSrc(shot.url);
   thumb.alt = "";
   thumb.loading = "lazy";
   thumb.decoding = "async";
-  //: A picture that will not load becomes the glyph, so the title keeps its
-  //: edge (the missing-media placeholder is a 170px box).
-  thumb.addEventListener("error", () => thumb.replaceWith(contentsGlyph("ph-note-blank")));
+  //: A picture that will not load leaves its glyph (the missing-media placeholder is a 170px box).
+  thumb.addEventListener("error", () => thumb.replaceWith(contentsGlyph("ph-image-broken")));
   return thumb;
 }
 
@@ -618,8 +396,9 @@ const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month:
 //: category the row does not repeat it, under a month it gives the day.
 function contentsNoteFacts(entry) {
   const when = entry.updated_at || entry.created_at;
-  const tags = (entry.tags || []).slice(0, 3).map((tag) => `#${tag}`).join(" ");
-  const more = (entry.tags || []).length > 3 ? ` +${entry.tags.length - 3}` : "";
+  const named = contentsNoteTags(entry);
+  const tags = named.slice(0, 3).map((tag) => `#${tag}`).join(" ");
+  const more = named.length > 3 ? ` +${named.length - 3}` : "";
   if (contentsMode === "category") return [when ? relativeTime(when) : "", tags + more];
   if (contentsMode === "date") {
     const day = new Date(entry.created_at || entry.updated_at);
@@ -639,9 +418,9 @@ function contentsNoteRow(entry) {
   //: In folder mode a row is a *file*, named the way the vault names it
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
-  const fileName =
-    contentsMode === "folder" && entry.source_path ? entry.source_path.split("/").pop() : "";
-  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry));
+  const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
+  const facts = [...contentsNoteFacts(entry), contentsNoteMark.holds(entry).fact];
+  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), facts, contentsMode === "category" ? "" : entry.category);
   link.addEventListener("click", (e) => {
     e.preventDefault();
     flashEntry(entry.id);
@@ -660,12 +439,14 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
   li.setAttribute("role", "none");
   const link = contentsTreeItem(document.createElement("a"), 2);
   link.href = "#";
+  //: Among a month's notes it says it is a document; under Documents every row is one.
+  const among = contentsMode === "date";
   const facts = [
-    contentsMode === "date" ? "" : "Document",
-    heads.length ? nounCount(heads.length, "section") : "",
+    among ? "Document" : "",
+    heads.length ? nounCount(heads.length, "heading") : "",
     doc.updated_at ? relativeTime(doc.updated_at) : "",
   ];
-  contentsRowBody(link, contentsGlyph("ph-file-text"), doc.title || "Untitled", facts);
+  contentsRowBody(link, among ? contentsGlyph("ph-file-text") : null, doc.title || "Untitled", facts);
   if (heads.length) {
     const caret = document.createElement("i");
     caret.className = "ph ph-caret-down contents-caret contents-doc-caret";
@@ -728,11 +509,7 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
 function contentsGroupMark(key) {
   if (key === CONTENTS_DOCS_KEY) return contentsGlyph("ph-files");
   if (contentsMode === "category") {
-    const dot = document.createElement("span");
-    dot.className = "contents-dot";
-    dot.setAttribute("aria-hidden", "true");
-    paintCategoryDot(dot, key);
-    return dot;
+    return categoryMark(key);
   }
   return contentsGlyph(
     contentsMode === "tag" ? "ph-hash" : contentsMode === "date" ? "ph-calendar-blank" : contentsMode === "type" ? "ph-shapes" : "ph-folder"
@@ -741,7 +518,7 @@ function contentsGroupMark(key) {
 
 //: One group: a heading that folds (caret, mark, name, count), and the rows
 //: under it.
-function contentsBuildSection(outline, { key, label, total, fill }) {
+function contentsBuildSection(outline, { key, label, rows, few }) {
   const folded = contentsCollapsed[contentsMode];
   const section = document.createElement("section");
   section.className = "contents-section";
@@ -762,7 +539,7 @@ function contentsBuildSection(outline, { key, label, total, fill }) {
   name.textContent = label;
   const count = document.createElement("span");
   count.className = "contents-count";
-  count.textContent = total;
+  count.textContent = rows.length;
   //: The words and the count name the button as drawn (a space between them,
   //: invisible in a flex row), so the name starts with the visible text.
   heading.append(caret, contentsGroupMark(key), name, " ", count);
@@ -781,7 +558,7 @@ function contentsBuildSection(outline, { key, label, total, fill }) {
   setOpen(!folded.has(key));
   heading.addEventListener("click", () => setOpen(list.hidden));
   contentsWireTopicHeading(heading, key);
-  fill(list);
+  contentsBuildSection.fill(list, key, label, rows, few);
   section.append(heading, list);
   outline.appendChild(section);
 }

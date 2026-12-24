@@ -101,3 +101,9 @@
   place-content: center;
   justify-items: center;
 }
+
+/* Read, not pressed: the list's rows are pointers and tint on hover, and the
+   row hover in 01-forms-settings.css leaves an empty state out. */
+.questions-list > .questions-empty {
+  cursor: default;
+}

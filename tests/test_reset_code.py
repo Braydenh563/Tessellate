@@ -11,6 +11,8 @@ computer only, and only a hash is kept.
 from __future__ import annotations
 
 import logging
+import stat
+from pathlib import Path
 
 from tests.test_forgot_password import (  # noqa: F401  # the fixtures are autouse there
     CODE,
@@ -45,11 +47,14 @@ def test_reset_without_a_code_is_refused_and_changes_nothing(client, app_state):
     assert _state(app_state) == before
 
 
-def test_the_code_is_printed_to_the_terminal_and_never_returned(client, capsys, caplog):
+def test_the_code_is_printed_to_the_terminal_and_never_returned(client, capsys, caplog, monkeypatch):
+    from tessellate.core import reset_code
+
     _notebook(client)
     caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(reset_code, "stderr_is_terminal", lambda: True)
     asked = _local(client).post("/auth/reset-code")
-    assert asked.json()["expires_in"] == 600 and asked.json()["where"] in ("terminal", "log")
+    assert asked.json()["expires_in"] == 600 and asked.json()["where"] == "terminal"
     assert CODE not in asked.text and CODE not in str(asked.headers)
     assert CODE in capsys.readouterr().err
     assert CODE not in caplog.text
@@ -143,14 +148,52 @@ def test_only_two_codes_stay_live_and_each_keeps_its_own_expiry(client, monkeypa
     assert _try(local, "333333") == 200
 
 
-def test_the_log_answer_names_a_file_and_never_a_path(client, monkeypatch):
+def _no_terminal(client, monkeypatch):
     from tessellate.core import reset_code
+    from tessellate.core.deps import get_config
 
-    _notebook(client)
     monkeypatch.setattr(reset_code, "stderr_is_terminal", lambda: False)
+    _notebook(client)
+    return Path(get_config().data_dir) / reset_code.CODE_FILE
+
+
+def test_without_a_terminal_the_code_goes_to_its_own_private_file(client, monkeypatch, capsys, caplog):
+    caplog.set_level(logging.DEBUG)
+    path = _no_terminal(client, monkeypatch)
     body = _local(client).post("/auth/reset-code").json()
-    assert body["where"] == "log" and "/" not in body["log_file"] and body["log_file"].endswith(".log")
+    assert body["where"] == "file" and body["file"] == "reset-code.txt" and "/" not in body["file"]
     assert CODE not in str(body)
+    assert CODE in path.read_text()
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert CODE not in capsys.readouterr().err and CODE not in caplog.text
+
+
+def test_the_code_file_is_deleted_after_use(client, monkeypatch):
+    path = _no_terminal(client, monkeypatch)
+    local = _local(client)
+    local.post("/auth/reset-code")
+    assert path.exists()
+    assert _try(local, CODE) == 200
+    assert not path.exists()
+
+
+def test_the_code_file_is_deleted_when_the_code_expires(client, monkeypatch):
+    path = _no_terminal(client, monkeypatch)
+    clock = _fixed_clock(monkeypatch)
+    local = _local(client)
+    local.post("/auth/reset-code")
+    clock[0] += 601
+    assert _try(local, CODE) == 401
+    assert not path.exists()
+
+
+def test_the_code_file_is_deleted_when_wrong_tries_kill_the_code(client, monkeypatch):
+    path = _no_terminal(client, monkeypatch)
+    local = _local(client)
+    local.post("/auth/reset-code")
+    for _ in range(5):
+        _try(local, "000000")
+    assert not path.exists()
 
 
 def test_open_logs_answers_ok_only_and_this_computer_only(client, monkeypatch):
@@ -160,7 +203,7 @@ def test_open_logs_answers_ok_only_and_this_computer_only(client, monkeypatch):
     opened = []
     monkeypatch.setattr(routes_files, "reveal_folder", lambda folder, label: opened.append(label))
     ok = _local(client).post("/auth/reset-code/open-logs")
-    assert ok.json() == {"ok": True} and opened == ["the launcher logs"]
+    assert ok.json() == {"ok": True} and opened == ["the data folder"]
     assert _lan(client).post("/auth/reset-code/open-logs").status_code == 403
 
 
@@ -228,13 +271,3 @@ def test_open_logs_failure_never_names_the_path(client, monkeypatch):
     assert bad.status_code == 503
     assert "/" not in bad.json()["detail"] and "\\" not in bad.json()["detail"]
 
-
-def test_the_log_name_follows_a_shell_redirect(client, monkeypatch, tmp_path):
-    from tessellate.api import routes_auth_recovery as rar
-
-    class _Stream:  # a redirected stderr keeps the name "<stderr>"
-        name = "<stderr>"
-
-    monkeypatch.setattr(rar.sys, "stderr", _Stream())
-    monkeypatch.setattr(rar.os, "readlink", lambda _p: str(tmp_path / "server.log"))
-    assert rar._stderr_log_name() == "server.log"

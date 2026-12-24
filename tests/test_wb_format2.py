@@ -14,7 +14,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
+from tests._guide import guide
 
 import pytest
 
@@ -33,7 +34,7 @@ def _node(script: str) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    return subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def _board(client, kind="board"):
@@ -121,7 +122,8 @@ def test_snap_nudge_and_the_grid_all_read_the_boards_grid_setting():
 def test_the_board_section_of_the_format_panel_has_the_grid_fields_and_help():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="wb-board-options"' in html and 'id="wb-bo-grid-size"' in html and 'id="wb-bo-grid-color"' in html
-    assert 'data-help-for="wb-fmt-help-boardopts"' in html
+    #: The panel has one short card (2026-12-22); the rows are written down in its Guide page.
+    assert "Grid" in guide("board-format-options")
     assert "/js/whiteboard-options.js" in (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 
 
@@ -395,6 +397,7 @@ def test_the_grid_size_says_it_is_always_in_pixels():
     pixels; following the Units option would round every value through mm or inches. So it says pixels instead."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('id="wb-bo-grid-size"') - 120 : html.index('id="wb-bo-grid-size"') + 400]
-    assert "Grid size (px)" in row and "always in pixels whatever the units" in row
+    #: The unit stands beside the field now (2026-12-22, every row of the panel the same way), not in the name.
+    assert 'data-unit="px"' in row and "Grid size, in pixels" in row and "always in pixels whatever the units" in row
     guide = help_more_text()
     assert "Grid size (4 to 200 pixels whatever the units" in guide

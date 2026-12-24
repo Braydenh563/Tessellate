@@ -101,7 +101,7 @@ const { openFresh, checker } = require("./cdlib.js");
   await tool("select");
   await page.evaluate((id) => selectWbItem("sketch", id), roughId);
   await page.waitForTimeout(300);
-  const offered = await page.evaluate(() => { const c = WB_COMMAND_BY_ID.get("cleanup-ink"); return { has: Boolean(c), applies: Boolean(c && wbCommandNeeds[c.needs]()) }; });
+  const offered = await page.evaluate(() => { const c = WB_COMMAND_BY_ID.get("cleanup-ink"); return { has: Boolean(c), applies: Boolean(c && wbCommandApplies(c)) }; });
   check("clean up: the Edit command is offered for a selected pen stroke", offered.has && offered.applies, offered);
   const menuRow = await page.evaluate(() => Boolean(document.querySelector('[data-wb-cmd="cleanup-ink"]')));
   check("clean up: the command is in the board's menus", menuRow);
@@ -139,7 +139,7 @@ const { openFresh, checker } = require("./cdlib.js");
   // --- Replay and the GIF -------------------------------------------------------------------------------------
   const strokeCount = await page.evaluate(() => wbFmtState.inkReplay.strokes().length);
   check("replay: the board's pen strokes are found (two or more)", strokeCount >= 2, strokeCount);
-  const rowShown = await page.evaluate(() => { const c = WB_COMMAND_BY_ID.get("replay-ink"); return Boolean(c && wbCommandNeeds[c.needs]()); });
+  const rowShown = await page.evaluate(() => { const c = WB_COMMAND_BY_ID.get("replay-ink"); return Boolean(c && wbCommandApplies(c)); });
   check("replay: the command is offered on a board with pen strokes", rowShown);
   await page.evaluate(() => WB_COMMAND_BY_ID.get("replay-ink").run());
   await page.waitForTimeout(120);

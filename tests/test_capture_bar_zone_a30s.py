@@ -39,10 +39,14 @@ def _bar() -> str:
 # --- 1572: the bar is its own zone ----------------------------------------------------------------
 
 
-def test_the_bar_is_a_divider_and_a_gap_below_the_dock_not_a_second_search_field():
+def test_the_bar_sits_a_gap_below_the_docks_line_and_draws_none_of_its_own():
+    """The dock is the card's head since 2026-12-22 and its bottom line is the divider; a second line under it read as
+    an empty band."""
     rule = _rule(CSS, ".capture-bar")
-    assert "border-top: 1px solid var(--divider)" in rule
-    assert "margin: var(--space-6) 0" in rule and "padding-top: var(--space-4)" in rule
+    assert "margin: var(--space-4) 0" in rule
+    assert "border" not in rule and "background" not in rule
+    head = _rule(CSS, ".card > .dock:first-child")
+    assert "border-color: transparent transparent var(--border)" in head
 
 
 def test_the_row_at_rest_is_quiet_text_with_no_field_look():

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord, Entry, EntryLink, LIKE_ESCAPE
 from tessellate.entry import link_facts
+from tessellate.entry.link_wording import AUTO_REASON_TEXT
 from tessellate.repo import relation_types
 from tessellate.entry.manager import _placeholder_link, entry_dates_bulk, log_action, sealed_stand_ins
 
@@ -21,7 +22,6 @@ from tessellate.entry.manager import _placeholder_link, entry_dates_bulk, log_ac
 # suggestions` ranks by, so a link made from approving a suggestion and a
 # link the AI made unprompted read the same way if they're equally close.
 AUTO_REASON_THRESHOLD = 0.55
-AUTO_REASON_TEXT = "similar in meaning"
 AUTO_REASON_TEXT_TEMPORAL = "similar in meaning, and around the same time"
 #: How much a shared date pushes a borderline embedding score over
 #: AUTO_REASON_THRESHOLD. Asked for directly (ROADMAP.md Tier 2 item 9):
@@ -576,7 +576,7 @@ def links_for_entry(session: Session, entry: Entry) -> list[tuple[EntryLink, Ent
     )
     result = []
     pending = []
-    for link in links:
+    for link in sorted(links, key=lambda link: link.id):
         other_id = (
             link.target_entry_id
             if link.source_entry_id == entry.id
@@ -586,7 +586,9 @@ def links_for_entry(session: Session, entry: Entry) -> list[tuple[EntryLink, Ent
         if other is None:
             other = _across_spaces(session, other_id)
         if other is not None:
-            result.append((link, other))
+            # A binned neighbour shows no chip: its click is a 404 and the graph and connections omit it (deep audit N-5).
+            if not other.is_deleted:
+                result.append((link, other))
         else:
             pending.append((link, other_id))
     stand_ins = sealed_stand_ins(session, {other_id for _link, other_id in pending})

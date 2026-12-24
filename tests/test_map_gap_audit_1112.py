@@ -73,7 +73,7 @@ def test_second_root_link_carries_its_label_and_is_one_undo_step():
 
 
 def test_chat_map_opens_as_a_proposal_to_keep_or_discard():
-    quick = (JS / "quick-note.js").read_text(encoding="utf-8")
+    quick = (JS / "chat-keep.js").read_text(encoding="utf-8")
     keep = quick[quick.index("async function chatKeep"): quick.index("async function saveChatAnswerAsNote")]
     assert "await openWhiteboardBoard(board.id);" in keep and "chatProposalBar(board)" in keep
     assert '"Keep the map"' in keep and '"Discard it"' in keep and "method: \"DELETE\"" in keep

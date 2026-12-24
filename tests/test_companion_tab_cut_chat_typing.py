@@ -29,7 +29,7 @@ JS = ROOT / "frontend" / "js"
 TRAVEL = (JS / "companion-travel.js").read_text(encoding="utf-8")
 VIEWS = (JS / "avatars-views.js").read_text(encoding="utf-8")
 SHEET = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")
-WIRING = (JS / "chat-attach.js").read_text(encoding="utf-8")
+WIRING = (JS / "type-focus.js").read_text(encoding="utf-8")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -57,15 +57,15 @@ def test_a_tab_switch_that_sends_it_away_cuts_the_move_first() -> None:
 
 def _target(case: dict) -> dict:
     source = unwrapped(WIRING)
-    fn = source[source.index("function chatTypeTarget"): source.index('document.addEventListener("keydown", (event) => {\n    const box = chatTypeTarget')]
+    fn = source[source.index("function chatTypeTarget"): source.index('\nonSurface("chat"')]
     script = f"""
 const c = {json.dumps(case)};
-const box = {{ id: "chat-input", value: c.text || "", disabled: false, readOnly: false, closest: () => null }};
+const box = {{ id: c.ask ? "question" : "chat-input", value: c.text || "", disabled: false, readOnly: false, closest: () => null }};
 const hits = new Set(c.open || []);
 const active = c.active === "box" ? box : c.active ? {{ tagName: c.active.tag, editable: !!c.active.editable, closest: (s) => (c.active.interactive && /button/.test(s) ? {{}} : null) }} : null;
 const document = {{
   activeElement: active,
-  getElementById: (id) => (id === "tab-chat" ? {{ classList: {{ contains: () => !!c.chatHidden }} }} : id === "chat-input" ? box : null),
+  getElementById: (id) => (id === (c.ask ? "tab-notes" : "tab-chat") ? {{ classList: {{ contains: () => !!c.chatHidden }} }} : id === box.id ? box : null),
   querySelector: (sel) => (hits.has("over") ? {{}} : null),
   querySelectorAll: () => (hits.has("menu") ? [{{ checkVisibility: () => true }}] : []),
 }};
@@ -76,7 +76,7 @@ const notebookLocked = () => !!c.locked;
 let tabJumpArmedAt = c.armed ? 1 : 0;
 {fn}
 const ev = Object.assign({{ key: "h", defaultPrevented: false, ctrlKey: false, altKey: false, metaKey: false, isComposing: false, keyCode: 72, target: {{}} }}, c.event || {{}});
-console.log(JSON.stringify(!!chatTypeTarget(ev)));
+console.log(JSON.stringify(!!(c.ask ? chatTypeTarget(ev, "tab-notes", "question") : chatTypeTarget(ev))));
 """
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
     return json.loads(done.stdout)
@@ -122,7 +122,7 @@ def test_a_key_in_a_field_or_an_editable_host_stays_there() -> None:
     assert _target({"active": {"tag": "DIV", "editable": True}}) is False
     assert _target({"event": {"target": {"editable": True}}}) is False
     source = unwrapped(WIRING)
-    fn = source[source.index("function chatTypeTarget"): source.index('document.addEventListener("keydown", (event) => {\n    const box = chatTypeTarget')]
+    fn = source[source.index("function chatTypeTarget"): source.index('\nonSurface("chat"')]
     assert "inEditable(el) || inEditable(event.target)" in fn
 
 
@@ -134,7 +134,17 @@ def test_the_listener_focuses_the_box_inside_the_keydown_and_inserts_nothing_by_
 
 
 def test_the_keys_sheet_and_the_guide_say_so() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "On Chat, start typing and the box takes it" in html
+    sheet = (ROOT / "frontend" / "js" / "shortcut-fixed.js").read_text(encoding="utf-8")
+    assert "On Chat or Ask, start typing and the box takes it" in sheet
     late = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail_late.py").read_text(encoding="utf-8")
     assert "On Chat, any typed key starts a message, t and m too" in late
+
+
+@needs_node
+def test_a_key_on_the_ask_page_goes_to_the_question_box() -> None:
+    """Owner, 2026-12-21: typing on Ask with nothing editable focused types into the Ask bar."""
+    assert _target({"ask": True}) is True
+    assert _target({"ask": True, "active": {"tag": "DIV", "editable": True}}) is False
+    assert _target({"ask": True, "open": ["dialog"]}) is False
+    assert _target({"ask": True, "chatHidden": True}) is False
+    assert 'chatTypeTarget(event, "tab-notes", "question")' in WIRING

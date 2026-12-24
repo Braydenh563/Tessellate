@@ -91,19 +91,19 @@ def test_full_screen_in_the_panel_fills_the_window_and_the_print_rules_hide_the_
     assert "padding: 0" in full
     card = css.split(".doc-board-overlay:has(.wb-fullscreen) .doc-board-card {")[1].split("}")[0]
     assert "width: 100vw" in card and "max-width: none" in card and "margin: 0" in card
-    assert "@media print {\n  .doc-embed-board-edit {\n    display: none;" in css
+    #: Paper is drawn from the text and its buttons are taken out (`docExportClean.paper`), so no print rule has to hide this one.
+    ops = (ROOT / "frontend" / "js" / "documents-export-ops.js").read_text(encoding="utf-8")
+    assert "docExportUnwrapControls(root)" in ops.split("docExportClean.paper = ")[1].split("return root")[0]
+    assert '!node.matches(".wiki-link, .db-open")' in ops.split("function docExportUnwrapControls")[1].split("continue")[0]
     assert ".doc-board-closing {\n  visibility: hidden;" in css
 
 
 def test_a_plot_its_key_and_a_table_of_notes_print_in_the_sheets_ink_and_inside_its_width() -> None:
-    graph = (ROOT / "frontend" / "css" / "doc-graph-lazy.css").read_text(encoding="utf-8")
-    base = (ROOT / "frontend" / "css" / "doc-base-lazy.css").read_text(encoding="utf-8")
-    # Paper is white whatever the theme: the light values of the ink, the grid and the ground, so a dark theme prints legibly.
-    # The selector may be a list (L-documents-49 prints `.md-sections` the same way): the rule holding the block's class sets the ink.
-    for css, name in ((graph, ".md-graph"), (base, ".md-base")):
-        assert re.search(r"(?:^|,)\s*" + re.escape(name) + r"\b[^{]*\{\s*--ink: black;", css, re.M), name
-        assert "--card: white;" in css and "--muted: dimgray;" in css
-    # A table that cannot scroll wraps (a long word breaks) and, on a small sheet, shares the width.
-    assert "overflow-wrap: break-word;" in base.split("@media print {")[1]
-    small = base.split("@media print and (max-width: 599.98px) {")[1]
-    assert "table-layout: fixed;" in small and "overflow-wrap: anywhere;" in small
+    # Paper is white whatever the theme: the sheet itself says the ink, the grid and the ground, for every block on it (2026-12-22).
+    paper = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
+    sheet = paper.split(".print-desk,\n.print-page {")[1].split("}")[0]
+    for said in ("--ink: black;", "--card: white;", "--muted: dimgray;", "color-scheme: light;"):
+        assert said in sheet, said
+    # A table that cannot scroll wraps (a long word breaks); one that is still too wide for the sheet breaks anywhere.
+    assert "overflow-wrap: break-word;" in paper.split(".print-flow th,\n.print-flow td {")[1].split("}")[0]
+    assert "overflow-wrap: anywhere;" in paper.split(".print-flow .print-tight td {")[1].split("}")[0]

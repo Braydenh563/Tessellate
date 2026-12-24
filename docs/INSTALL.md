@@ -13,6 +13,7 @@ There are four ways in. Pick the one that fits.
 - [Linux package](#linux-package)
 - [Launcher script](#launcher-script)
 - [Manual setup](#manual-setup)
+- [Docker](#docker)
 - [Running it](#running-it)
 - [Settings you can change before you start](#environment-variables)
 - [Updating](#updating)
@@ -33,15 +34,18 @@ No terminal and no Python install are needed to run the app.
 
 The app opens in its own window. A tray icon keeps it running when you close
 the window. The tray menu brings it back, starts a note, a question or a search,
-records a meeting, opens Reminders, Settings, Background tasks or the logs,
-hides the window to the tray, and restarts or quits the app. If Settings,
-Packages shows the desktop window as installed but no tray icon appears,
-reinstall that package from the same pane.
+records a meeting, opens Reminders, Whiteboard, Background tasks, Settings or
+the logs, hides the window to the tray, and restarts or quits the app. If
+Settings, Packages shows the desktop window as installed but no tray icon
+appears, reinstall that package from the same pane.
 
-**Optional packages.** The installer's last page offers three boxes: search by
-meaning (about 130 MB), voice notes, and document import with scanned-PDF
-reading and Word export. All are optional, and each can be installed or
-removed later from **Settings, Packages**. Setup finishes at once and does
+**Quick capture.** New note in the tray menu opens a small capture window. So
+does a key from any program (Ctrl+Alt+N until you change it), on Windows and on
+Linux under X11: Settings, Keyboard shortcuts, Capture from anywhere.
+
+**Optional packages.** One page of the installer offers two boxes: voice notes,
+and document import with scanned-PDF reading. Both are optional, and each can be
+installed or removed later from **Settings, Packages**. Setup finishes at once and does
 not wait on them: the app downloads the ones you ticked the first time it
 opens, as a task in **Background tasks** with its progress and a Stop button.
 Downloading them needs Python from
@@ -63,14 +67,22 @@ terms stopped the release build, so releases carry the `.exe` only.
 **The installer is a snapshot.** It does not update itself, and nothing
 contacts GitHub until you ask: see [Updating](#updating).
 
-**What the setup file is, and what it costs.** `Tessellate-Setup-<version>-windows-x86_64.exe` is an ordinary Windows setup program, built with [Inno Setup](https://jrsoftware.org/isinfo.php), a free tool whose licence allows free and commercial use. You never need Inno Setup yourself: it is used once, on the build machine, to make the file, and nothing in the installed app calls it. The app does use the file: Settings, About, Check for updates downloads the next release's setup program and runs it silently over the old one, and `/VERYSILENT` is how a fleet install runs it. The file is unsigned, so Windows asks you to click through once.
+**What the setup file is, and what it costs.**
+`Tessellate-Setup-<version>-windows-x86_64.exe` is an ordinary Windows setup
+program, built with [Inno Setup](https://jrsoftware.org/isinfo.php), a free tool
+whose licence allows free and commercial use. You never need Inno Setup
+yourself: it is used once, on the build machine, to make the file, and
+nothing in the installed app calls it. The app does use the file: Settings,
+About, Check for updates downloads the next release's setup program and runs it
+silently over the old one, and `/VERYSILENT` is how a fleet install runs it. The
+file is unsigned, so Windows asks you to click through once.
 
 ## Linux package
 
 1. Download `Tessellate-*-linux-x86_64.tar.gz` from the same
    [Releases](https://github.com/Braydenh563/Tessellate/releases/latest)
    page and unpack it with `tar -xzf`.
-2. Run `MemoryMap AI` from the unpacked folder (the program keeps its file name from before the rename). <!-- brand: keep -->
+2. Run `Tessellate` from the unpacked folder.
 
 Use the tarball, not the `.zip` beside it. A zip does not reliably keep the
 executable bit, so some archive managers unpack a launcher that will not
@@ -93,11 +105,12 @@ these steps exactly. Every code block is a command to copy and paste.
 
 ### 2. Get the app
 
-Either way ends in a folder called `Tessellate` (a copy cloned before the rename is called `MemoryMap-AI` and works the same).
+Either way ends in a folder called `Tessellate` (a copy cloned before the rename
+is called `MemoryMap-AI` and works the same).
 
 **With git:**
 
-```
+```bash
 cd ~
 git clone https://github.com/Braydenh563/Tessellate.git
 cd Tessellate
@@ -130,8 +143,10 @@ You should now be inside the `Tessellate` folder. `ls` (macOS and Linux) or
 - **The same, from inside the app:** Settings, About, Maintenance has Check
   this computer (the doctor's rows, in the installed app too), Reinstall on
   next start (the next launch through `start` rebuilds; notes untouched),
-  Open the launcher logs, Make a desktop shortcut, and Uninstall, which shows
-  the steps and the command rather than removing anything itself.
+  Open the launcher logs, Make a desktop shortcut, Start with this computer (off
+  until you turn it on; it runs in the background from your next sign-in), and
+  Uninstall, which shows the steps and the command rather than removing anything
+  itself.
 
 The launcher builds a virtual environment, installs everything, starts the app
 and opens <http://localhost:8000>. The first run takes a few minutes. After
@@ -140,22 +155,29 @@ that it goes straight to launching, and reinstalls only when
 
 Every launch prints where it is running from, so you can find your way back:
 
-```
+```text
 Installed at: /home/you/Tessellate
 Next time:    open a terminal there and run ./start.sh again
 ```
 
-**A first install needs the internet once.** The first setup downloads the packages you chose; after that Tessellate works offline. Search by meaning is a separate download that waits for your yes.
+**A first install needs the internet once.** The first setup downloads the
+packages the app needs; after that Tessellate works offline. The Windows and
+Linux installers and the Docker image already carry search by meaning; a copy
+run from source asks before it downloads the model.
 
-**Search by meaning asks before it downloads.** The built-in search model
-(filing and search by meaning) needs `fastembed`, which the launcher
-installs with the other requirements. A packaged Windows or Linux app asks
-once, the first time a saved note needs it (Download or No thanks); after a
-yes it installs it itself: a one-time download of about 130 MB (the package
-with ONNX Runtime, plus the model from huggingface.co) that needs the
-internet. Settings, Search and index,
-Download search by meaning turns it on later, and Settings, Background tasks
-shows it running; until then search uses keywords. To avoid it, install [Ollama](https://ollama.com), run
+**Search by meaning comes with the installer.** The packaged Windows and Linux
+apps carry the search model (BGE Small, 67 MB), the speech detection model
+(Silero VAD, 2 MB) and ONNX Runtime, which runs both. Search by meaning works
+from the first launch with no network, and nothing is downloaded. Settings,
+Packages shows them as Comes with the app and can turn each off. This adds about
+100 MB to the download and 200 MB on disk.
+
+**From source, it asks before it downloads.** The launcher installs `fastembed`
+with the other requirements, and the model (about 70 MB from huggingface.co)
+waits for a yes: the first time a saved note needs it the app asks once
+(Download or No thanks). Settings, Search and index, Download search by meaning
+turns it on later, and Settings, Background tasks shows it running; until then
+search uses keywords. To avoid it, install [Ollama](https://ollama.com), run
 `ollama pull nomic-embed-text`, and pick that model under Ollama embedding
 model in the same place.
 
@@ -195,7 +217,7 @@ ten of them. `--logs` opens that folder.
 
 If you would rather not use the launcher:
 
-```
+```bash
 # 1. A virtual environment
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -217,22 +239,17 @@ pip install faster-whisper                # voice notes
 pip install pywebview pystray Pillow      # the desktop window and its tray icon
 pip install pypdfium2 Pillow              # read scanned PDFs
 pip install "markitdown[pdf,docx,pptx]"   # import PDF, Word and PowerPoint
-pip install pytesseract Pillow            # text in images
+pip install "rapidocr>=3.10,<4" onnxruntime   # text in pictures
 pip install sherpa-onnx                   # speaker labels by voice (its two models are a download)
 pip install pywhispercpp==1.5.1           # live captions (its model is a download)
 ```
 
-The text-in-images extra also needs the `tesseract` program on your PATH,
-which pip cannot install. The Settings button tries to install it for you
-through winget, brew, apt, dnf or pacman; by hand:
+Text in pictures is read by RapidOCR, which needs no other program. The Windows
+app comes with it; everywhere else it is one press in Settings, Packages. If you
+already use Tesseract you can choose it there instead: that extra
+(`pip install pytesseract Pillow`) needs the `tesseract` program on your PATH.
 
-```
-sudo apt install tesseract-ocr    # Debian and Ubuntu
-brew install tesseract            # macOS
-# Windows: https://github.com/UB-Mannheim/tesseract/wiki
-```
-
-Without it, images simply do not get searchable text, and no upload fails.
+Without a reader, pictures simply do not get searchable text, and no upload fails.
 Some extras are downloads rather than pip packages, so Settings, Packages is
 the only place that fetches them: Run Python files (Pyodide), Tool calling
 without Ollama (needle), Translate offline (Bergamot), A second grammar
@@ -246,20 +263,41 @@ for this computer" and captions use the Voice notes engine.
 
 ## Docker
 
-For a server or a NAS. From the repository root, `TESSELLATE_FIRST_PASSWORD=choose-one docker compose -f docker/compose.yaml up -d`, then open `http://localhost:8000`.
+For a server or a NAS. From the repository root, `docker compose up -d --build`,
+then open `http://localhost:8000` and set a password there (or start with
+`TESSELLATE_FIRST_PASSWORD=choose-one`).
 
-- `TESSELLATE_BIND` is the address inside the container (the image sets `0.0.0.0`; a plain launch stays on `127.0.0.1`). `TESSELLATE_PORT` is the port (8000).
-- `TESSELLATE_FIRST_PASSWORD` is used only while no password is set, is never logged and is removed from the process once read. Take it out of your compose file after the first start.
-- Two volumes: `/data` (database, files, certificate, backups) and `/models` (downloaded models), so resetting a notebook never downloads a model again.
-- The compose file publishes the port on the host's loopback only. For other devices, put a reverse proxy with TLS in front.
-- Behind a reverse proxy, set `TESSELLATE_ALLOWED_HOSTS` to the public name it forwards (`memory.example.com`; several are comma-separated, names only). Without it the app answers 421 to a Host that is not the container's own. A page on that name, on port 443 or 80, is then treated as the app's own page.
-- The default image has no built-in search engine (about 400 MB on disk): search by keyword and an Ollama embedder on the host (`OLLAMA_URL`). `--build-arg WITH_EMBEDDER=1` adds fastembed and ONNX Runtime (about 120 MB more); the model downloads after a yes in the app.
-- What a container cannot do: the desktop window and tray, native file dialogs, the Start menu shortcuts and Repair, and the "Allow other devices" switch (use the port mapping instead).
-- Built and run on 2026-11-14 (L924): a 560 MB image that runs as `mm`, answers `/` and `/health` on port 8000 and writes to `/data`; `tests/test_docker_files.py` reads the files as text.
+- `TESSELLATE_BIND` is the address inside the container (the image sets
+  `0.0.0.0`; a plain launch stays on `127.0.0.1`). `TESSELLATE_PORT` is the port
+  (8000).
+- `TESSELLATE_FIRST_PASSWORD` is used only while no password is set, is never
+  logged and is removed from the process once read. Take it out of your compose
+  file after the first start.
+- Two volumes: `/data` (database, files, certificate, backups) and `/models`
+  (downloaded models), so resetting a notebook never downloads a model again.
+- The compose file publishes the port on the host's loopback only. For other
+  devices, put a reverse proxy with TLS in front.
+- Behind a reverse proxy, set `TESSELLATE_ALLOWED_HOSTS` to the public name it
+  forwards (`memory.example.com`; several are comma-separated, names only).
+  Without it the app answers 421 to a Host that is not the container's own. A
+  page on that name, on port 443 or 80, is then treated as the app's own page. A
+  proxy on the same computer as the app (not in the compose setup) also needs
+  `FORWARDED_ALLOW_IPS=127.0.0.1`, or every visitor shares one count of wrong
+  passwords.
+- The default image carries search by meaning (928 MB on disk, 252 MB to pull),
+  so it works with no network. `--build-arg WITH_EMBEDDER=0` leaves it out (597
+  MB on disk, 138 MB to pull): search by keyword and an Ollama embedder on the
+  host (`OLLAMA_URL`).
+- What a container cannot do: the desktop window and tray, native file dialogs,
+  the Start menu shortcuts and Repair, and the "Allow other devices" switch (use
+  the port mapping instead).
+- Built and run on 2026-12-22 with no network: the image runs as `mm`, answers
+  `/` and `/health` on port 8000, writes to `/data` and finds a note by meaning;
+  `tests/test_docker_files.py` reads the files as text.
 
 ## Running it
 
-```
+```bash
 python -m tessellate             # a browser tab at http://localhost:8000
 python -m tessellate --desktop   # the same app in its own window
 ```
@@ -289,10 +327,10 @@ Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `python -m tessellate --export PATH` | Write your notes to PATH as a Markdown zip, then exit |
+| `python -m tessellate --export PATH` | Write your notes to PATH as a Markdown zip, then exit. Private notes go in without their text (no password is asked); `--leave-private` leaves them out |
 | `python -m tessellate --reset-password` | Clear a forgotten password so you can set a new one; private notes stay sealed (the lock screen's "Forgot your password?" does the same, or keeps them with a recovery key) |
 | `python -m tessellate --reinstall` | One-click repair: clears the app window's cached profile, then starts normally; what the installer's Repair shortcut runs, and your notes and settings are never touched |
-| `python -m tessellate --capture` | Open a one-line capture window on the running app: bind it to a key in your system settings |
+| `python -m tessellate --capture` | Open the quick capture window on the running app: bind it to a key in your system settings |
 | `python -m tessellate.mcp_server` | A stdio MCP server for another program on this computer: the app's non-destructive tools, your notes as readable resources (`memorymap://note/<id>`, never a private note) and your skills as prompts. The program must pass this notebook's `TESSELLATE_MCP_TOKEN` (Settings shows it in the snippet to copy), and it can only read until "Let that app add and change notes" is on |
 | `Tessellate --mcp` | The same server from the packaged app, which has no Python to run the line above with (live behaviour of the windowed exe: needs device) |
 

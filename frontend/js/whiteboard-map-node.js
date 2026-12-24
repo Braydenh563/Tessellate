@@ -84,6 +84,8 @@ function wbMapLiveDatum(d) {
 //: new topic (the Tab to typing path) walked all of them.
 function wbBuildMapNode(el, d) {
   el.classed("wb-map-node", true);
+  //: A note or document card on an ordinary board has no branch, so no bar and no branch tint (board-lazy.css).
+  el.classed("wb-ref-card", d.kind !== "topic" && !wbIsMap());
   el.append("div").attr("class", "wb-map-node-body")
     .append("div").attr("class", "wb-map-text");
   const text = el.select(".wb-map-text");
@@ -96,7 +98,8 @@ function wbBuildMapNode(el, d) {
       event.stopPropagation();
       wbBeginTextEdit(this);
     });
-    text.on("blur", function () {
+    text.on("blur", function (event) {
+      if (wbHoldEdit(this, event)) return;
       wbEndTextEdit(this);
       //: Trailing blank lines are not part of a name ("Central idea\n\n" was saved, sweep 1028b W16); Enter stays a new line (the owner, 2026-10-10).
       const edited = wbEditedText(this).replace(/\s+$/, "");
@@ -124,14 +127,14 @@ function wbBuildMapNode(el, d) {
         if (!(live._fresh && (madeIt(top) || (top?.action === "batch" && top.entries.some(madeIt))))) {
           wbPushUndo({ action: "move", kind: "object", id: live.id, before: WB_KIND_INFO.object.payload(live) });
         }
-        live.data = { ...live.data, content: edited };
-        wbSaveObject(live);
+        wbBuildMapNode.rename(this, live, edited);
       }
       delete live._fresh;
       // Back to the formatted view: `wbBeginTextEdit` put the raw source in
       // for editing, and without this the markers stay on screen as literal
       // asterisks until something else triggers a render.
       wbMapInlineText(this, live.data.content);
+      wbTextLinks(this);
       //: **The keys stay on the map after a name is committed** (audit
       //: FEAT-16): the blur left focus on `<body>`, so a screen reader lost
       //: its place and announced nothing. Back to the canvas, which is where
@@ -200,10 +203,13 @@ function wbBuildMapNode(el, d) {
   //: hand-placed off the same corner is how they come to overlap by a few
   //: pixels that a screenshot does not show, which this file has already had
   //: to fix twice for the count badge.
+  //:
+  //: A board's reference card is built here too, and has no tree to add a child to.
+  if (!wbIsMap()) return;
   const actions = el.append("div").attr("class", "wb-map-actions");
   for (const [cls, title, label, icon, act] of [
     ["wb-map-add", "Add a child (Tab)", "Add a child topic", "ph ph-plus", wbMapAddChild],
-    ["wb-map-ref", "Add a child from the library…", "Add a child that points at a note, document, file or link", "ph ph-link-simple", wbMapAddReference],
+    ["wb-map-ref", "Add a child from the library…", "Add a child that points at anything you keep", "ph ph-link-simple", wbMapAddReference],
   ]) {
     actions.append("button")
       .attr("type", "button")
@@ -218,6 +224,26 @@ function wbBuildMapNode(el, d) {
       .append("i").attr("class", icon).attr("aria-hidden", "true");
   }
 }
+
+//: A new name written and saved. One that makes the topic taller or shorter has
+//: it measured again and the map make room for it: after the press that ended
+//: the edit, never during it, or the topic being pressed would slide out from
+//: under the pointer.
+wbBuildMapNode.rename = function (text, live, edited) {
+  wbMapInlineText(text, live.data.content);
+  wbTextLinks(text);
+  const tall = text.offsetHeight;
+  live.data = { ...live.data, content: edited };
+  wbSaveObject(live);
+  wbMapInlineText(text, edited);
+  wbTextLinks(text);
+  if (text.offsetHeight === tall) return;
+  wbMapNodeSizeCache?.delete(live.id);
+  const step = wbStacks.undo[wbStacks.undo.length - 1];
+  const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
+  if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
+  else run();
+};
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.
 wbBuildMapNode.keys = function (event, id) {
@@ -283,12 +309,8 @@ const WB_CORE_INK_LIGHT = "#ffffff";
 
 function wbColourChannels(colour) {
   const value = String(colour || "").trim();
-  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const raw = hex[1];
-    const wide = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
-    return [0, 2, 4].map((i) => parseInt(wide.slice(i, i + 2), 16));
-  }
+  const hex = hexRgb(value);
+  if (hex) return hex;
   const rgb = value.match(/rgba?\(([^)]+)\)/i);
   if (rgb) {
     const parts = rgb[1].split(",").map((n) => parseFloat(n));
@@ -358,6 +380,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   // word: the exact bug `objectUpdate` already avoids for a text box.
   if (text && document.activeElement !== text) {
     wbMapInlineText(text, wbMapLabel(d));
+    wbTextLinks(text);
   }
 
   // A custom property rather than a colour on each part: the fill, the edge
@@ -384,7 +407,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   const chevron = wbMapCache.part(node, "collapse", children.length > 0);
   if (chevron) {
     chevron.hidden = children.length === 0;
-    chevron.title = collapsed ? "Expand this branch" : "Collapse this branch";
+    chevron.title = collapsed ? "Expand this branch (C)" : "Collapse this branch (C)";
     chevron.setAttribute("aria-label", chevron.title);
     chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
     const icon = chevron.querySelector("i");

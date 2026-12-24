@@ -314,7 +314,18 @@ def _post_category_gone(arg: str) -> Post:
     return check
 
 
+def _is_undo(args: dict) -> bool:
+    """`rename_tag` as an Undo calls it: on the rows it names, so others may keep the tag, and one name may be both."""
+    return isinstance(args.get("only"), dict)
+
+
+def _unless_undo(check: Pre) -> Pre:
+    return lambda session, args: None if _is_undo(args) else check(session, args)
+
+
 def _post_tag_gone(session: Session, args: dict, result: dict) -> str | None:
+    if _is_undo(args):
+        return None
     old = _fold(args.get("old") or args.get("name"))
     if old and _fold(args.get("new")) != old and old in {_fold(t) for t in tags_repo.counts(session)}:
         return f"the tag “{args.get('old') or args.get('name')}” is still on a note"
@@ -348,7 +359,8 @@ CONTRACTS: dict[str, tuple[tuple[Pre, ...], tuple[Post, ...]]] = {
     "restore_note": ((_pre_restorable,), (_post_binned(False),)),
     "set_reminder": ((), (_post_reminder,)),
     "complete_reminder": ((), (_post_reminder,)),
-    "rename_tag": ((_pre_rename_differs, _pre_tag_exists("old")), (_post_tag_gone,)),
+    "add_event": ((), (_post_reminder,)),
+    "rename_tag": ((_unless_undo(_pre_rename_differs), _unless_undo(_pre_tag_exists("old"))), (_post_tag_gone,)),
     "delete_tag": ((_pre_tag_exists("name"),), (_post_tag_gone,)),
     "create_category": ((), (_post_category_present("name"),)),
     "rename_category": ((_pre_rename_differs,), (_post_category_present("name"), _post_category_gone("old"))),

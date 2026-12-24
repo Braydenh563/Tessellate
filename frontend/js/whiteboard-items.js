@@ -3,7 +3,7 @@
   // Wrapped: only what other files call goes on `window`; nothing here runs at load.
 
   function wbScheduleRender() {
-    if (wbRenderQueued) return;
+    if (wbRenderQueued || renderWhiteboard.parts.phases.coming) return; // a board on its way draws itself, in steps
     wbRenderQueued = true;
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
@@ -295,7 +295,7 @@
   //: go back by, and says so rather than guessing. A group's grip is not here: a group has no angle of its own,
   //: only members that were each turned about its centre.
   async function wbResetRotation(grip, alone = false) {
-    const el = grip.closest(".node-card, .wb-object");
+    const el = wbArmHandles.owner(grip, ".node-card, .wb-object"); //: a lone item's grip lives in its handle frame (L-whiteboard-121)
     if (el) {
       const kind = el.classList.contains("node-card") ? "node" : "object";
       const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === Number(el.dataset.id));
@@ -333,12 +333,10 @@
       toast("This shape has no turn to take back: it is upright, or was resized or turned before its angle was kept.");
       return;
     }
-    const box = wbPathBBox(parsed.d);
-    if (!box) return;
+    //: About the frame's centre, so the shape stands up where its frame was.
+    const c = wbItemBBox.frame(sketch)?.centre || wbBoxCenter(wbPathBBox(parsed.d) || { minX: 0, minY: 0, maxX: 0, maxY: 0 });
     const before = WB_KIND_INFO.sketch.payload(sketch);
-    const d = wbTransformPathD(parsed.d, {
-      rotate: -turned, anchorX: (box.minX + box.maxX) / 2, anchorY: (box.minY + box.maxY) / 2,
-    });
+    const d = wbTransformPathD(parsed.d, { rotate: -turned, anchorX: c.x, anchorY: c.y });
     await wbSaveSketchProps(sketch, { d, turned: 0 });
     wbPushUndo({ action: "move", kind: "sketch", id: sketch.id, before });
     wbScheduleRender();
@@ -410,7 +408,7 @@
     }
     const before = WB_KIND_INFO.object.payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: "object", id: item.id, before });
     wbScheduleRender();
@@ -506,7 +504,7 @@
     }
     const before = WB_KIND_INFO[isNode ? "node" : "object"].payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     if (isNode) await wbSaveNode(item);
     else await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: isNode ? "node" : "object", id: item.id, before });
@@ -657,8 +655,7 @@
         else if (!inst.destroyed) inst.reload().catch(() => {});
         return false;
       }
-      await fetchWhiteboardState();
-      wbScheduleRender();
+      await fetchWhiteboardState.afterStaleSave(); //: Says why the move just made may be gone (L-whiteboard-136).
       return false;
     }
   }
@@ -669,11 +666,13 @@
   }
 
   //: A sketch's `d` written into its data without saving it (a group drag's end).
-  function wbSketchSetD(sketch, d) {
+  //: `turn` (optional) maps the kept angle to its new value, for a path that was turned or mirrored: the shape's frame reads it (`wbSketchFrame`).
+  function wbSketchSetD(sketch, d, turn = null) {
     const parsed = wbSketchParsedData(sketch);
     if (!parsed) return;
     wbFmtState.inkMore?.follow(parsed, d, wbPathBBox);
     parsed.d = d;
+    if (turn) parsed.turned = ((turn(parsed.turned || 0) % 360) + 360) % 360;
     sketch.data = JSON.stringify(parsed);
   }
 
@@ -760,7 +759,7 @@
         tag.addEventListener("pointerdown", (event) => event.stopPropagation());
         paper.appendChild(tag);
       }
-      setLabel(tag, `${day.reminder ? "ph:bell-simple" : "ph:calendar-blank"} ${day.short}`);
+      setLabel(tag, `${day.reminder ? thingIcon("reminder") : "ph:calendar-blank"} ${day.short}`);
       tag.title = day.reminder ? `Read as ${day.read_as}. Press to set a reminder.` : `Read as ${day.read_as}.`;
       tag.setAttribute("aria-label", tag.title);
     }
@@ -814,7 +813,7 @@
         //: the root moved the board 0px). The middle button is the pan from
         //: anywhere, which is what `wbZoomFilter` promises.
         if (event.button || wbIsSecondTouch(event)) return false;
-        if (WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso") return false;
+        if (wbToolTakesDrag()) return false;
         if (event.target.closest(
           ".wb-resize-handle, .wb-rotate-handle, .wb-object-grip"
           + ", .wb-map-resize-grip"
@@ -854,7 +853,7 @@
     return d3.drag()
       // The grip sits inside the box it moves, see `wbStableDragContainer`.
       .container(wbStableDragContainer(".wb-object"))
-      .filter((event) => !wbIsSecondTouch(event) && !event.button && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso")
+      .filter((event) => !wbIsSecondTouch(event) && !event.button && !wbToolTakesDrag())
       .on("start", function (event, d) {
         event.sourceEvent.stopPropagation();
         objDragStart.call(this, event, d);
@@ -874,7 +873,7 @@
         //: From where the gesture began rather than frame on frame, like the
         //: card's resize: a proportion held with Shift is a proportion of the
         //: box you took hold of, and a per-frame delta has no memory of it.
-        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, dx: 0, dy: 0 };
+        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, turn: d.rotation || 0, dx: 0, dy: 0 };
         d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
         d._gesture = wbBeginGesture(() => wbRestoreBox("object", d, d._resizeUndoBefore));
       })
@@ -887,13 +886,13 @@
         const box = wbResizeBox(start, handle, start.dx, start.dy,
           event.sourceEvent.shiftKey || wbKeepsRatio("object", d), event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
         let newWidth = box.w, newHeight = box.h, newX = box.x, newY = box.y;
-        if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+        if (!start.turn && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
           ({ width: newWidth, height: newHeight } = wbGuidedResize("object", d, handle, start, newWidth, newHeight, { off: false }));
           newX = handle.includes("w") ? start.x + start.w - newWidth : start.x;
           newY = handle.includes("n") ? start.y + start.h - newHeight : start.y;
         } else {
-          //: Shift (keep the ratio) and Alt (no guides) skip the guided
-          //: resize, which is what draws the size readout; it shows anyway.
+          //: Shift (keep the ratio), Alt (no guides) and a turned box (no side along a guide)
+          //: skip the guided resize, which is what draws the size readout; it shows anyway.
           wbShowAlignmentGuides([]);
           wbShowSizeReadout({ x: newX, y: newY, w: newWidth, h: newHeight });
         }
@@ -901,7 +900,7 @@
         d.y = newY;
         d.width = newWidth;
         d.height = newHeight;
-        const el = d3.select(this.closest(".wb-object"));
+        const el = d3.select(wbArmHandles.owner(this, ".wb-object"));
         el.style("width", `${d.width}px`)
           .style("height", `${d.height}px`)
           .style("transform", wbItemTransform(d));
@@ -1037,7 +1036,8 @@
     // button removes the object outright rather than leaving a
     // permanently-broken box on the board.
     el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")
-      .on("error", function () {
+      .on("error", async function () {
+        if (await keptAsLockedPicture(this)) return; // sealed, not deleted (L-general-970)
         d3.select(this).remove();
         if (el.select(".wb-object-deleted").empty()) {
           const placeholder = el.append("div").attr("class", "wb-object-deleted");
@@ -1069,8 +1069,7 @@
     // keep drag away from it while typing, which meant the *only*
     // draggable surface left was the ~0.5rem padding strip around the
     // text, the same width as the resize handles that sit right on top
-    // of it. A dedicated grip, same convention as the panels' own
-    // `.wb-panel-grip`, gives a guaranteed, adequately-sized place to
+    // of it. A dedicated grip gives a guaranteed, adequately-sized place to
     // grab regardless of how much text is in the box. Text objects only: 
     // an image has no competing contenteditable claim on its body, so it
     // was already fully draggable once the resize-handle bug above was
@@ -1105,10 +1104,10 @@
       if (type === "focusout" && event.target !== content) return;
       fn.call(content, object.__data__, event);
     });
-    // Saved on blur, not on every keystroke, a PUT per character would
-    // flood the server and make undo/redo of everything *else* land
-    // between two half-typed states.
-    on("focusout", function (d) {
+    // Saved on blur, not per keystroke: a PUT per character would flood the
+    // server and land undo/redo of everything *else* between half-typed states.
+    on("focusout", function (d, event) {
+      if (wbHoldEdit(this, event) || wbDropUndoEntry.blankBox?.(d, this, event.relatedTarget)) return;
       wbEndTextEdit(this);
       const edited = wbEditedText(this);
       //: Unchanged: nothing to save or record, but the box still goes back
@@ -1268,12 +1267,12 @@
     }
     if (d.kind === "image") {
       const pix = wbPixel(d.data, d.width, d.height);
-      const turned = pix.turn === 90 || pix.turn === 270;
+      const turned = [90, 270].includes(pix.turn);
       //: The border is an outline drawn inside the box, so the picture keeps its size.
-      const edge = d.data.border_width > 0 ? d.data.border_width : 0;
+      const edge = Math.max(0, Number(d.data.border_width) || 0);
       this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
       this.style.outlineOffset = edge ? `-${edge}px` : "";
-      el.select("img").attr("src", mediaSrc(d.data.url) || "").style("border-radius", d.data.radii ? "inherit" : null)
+      el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", [d.data.alt, d.data.name, d.data.title].find(Boolean) || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
         .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
         .style("transform", pix.transform || null).style("filter", pix.filter || null)
         .style("position", turned ? "absolute" : null).style("left", turned ? "50%" : null).style("top", turned ? "50%" : null)
@@ -1412,7 +1411,7 @@
     // stretching the board's bounds while being invisible on screen.
     const objectData = mapHidden?.size
       ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []);
+      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 
@@ -1475,9 +1474,8 @@
       theme: mapIndex ? JSON.stringify(wbMapTheme()) : "",
       fold: wbBoardBackground().sticky_fold !== false,
     };
-    // An image's own src can change (rare: nothing in this UI replaces one
-    // yet, but a future paste-to-replace shouldn't need this rewritten) and a
-    // text box's saved colour/size might have changed elsewhere (undo/redo);
+    // An image's src can change (rare, a future paste-to-replace) and a text
+    // box's saved colour/size might have changed elsewhere (undo/redo);
     // the text itself is deliberately left alone here so a re-render mid-edit
     // (another item moving, say) can't overwrite what's being typed.
     //: **Moves are written after the measure, and only what was repainted is
@@ -1505,13 +1503,14 @@
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
 
-    if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
-    if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
-    else for (const [el, place] of movesLater) el.style.transform = place;
+    renderWhiteboard.parts.phases.step(() => {
+      if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
+      if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
+      else for (const [el, place] of movesLater) el.style.transform = place;
+    });
   }
 
-  //: The file's surface: what other files call (L634).
-  //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
+  //: The file's surface (L634). Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
   Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbDeleteItems, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();

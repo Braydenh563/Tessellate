@@ -15,7 +15,7 @@ function boardEmbedFill(box, ref, final) {
     //: how a working board gets reported as deleted.
     const waiting = document.createElement("p");
     waiting.className = "note-embed-head";
-    setLabel(waiting, `${ref.map ? "ph:tree-structure" : "ph:squares-four"} ${ref.title || "Loading\u2026"}`);
+    setLabel(waiting, ref.title ? `${ref.map ? "ph:tree-structure" : "ph:squares-four"} ${ref.title}` : `ph:spin Loading the ${ref.map ? "map" : "board"}\u2026`);
     box.appendChild(waiting);
     return null;
   }

@@ -75,6 +75,7 @@ const NOTES = [
       }
       return rm.apply(this, arguments);
     };
+    Object.assign(window.renderMarkdown, rm); // its helpers (`lists`) hang off it
     //: The function now lives on AnswerKit (answer-cite.js); callers read it off the object at call time.
     const holder = window.AnswerKit && window.AnswerKit.addInlineCitations ? window.AnswerKit : window;
     const orig = holder.addInlineCitations;

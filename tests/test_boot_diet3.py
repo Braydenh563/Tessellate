@@ -121,7 +121,8 @@ class _Count(HTMLParser):
 #: 2026-11-21 (L-world-class-530): 1,009 on head; Find anything's card (`finder`, 55) and the
 #: Activity panel's body (`agentMonitor`, 56) to 897; six dialogs (forgot password, recovery key,
 #: replace across documents, delete space, board templates, board import) to 749.
-BOOT_ELEMENTS_CAP = 749
+#: 2026-12-22: Improve writing's card (`improve`, built on its first open) took it from 775 to 710.
+BOOT_ELEMENTS_CAP = 710
 
 
 def test_the_boot_document_does_not_grow():
@@ -298,7 +299,7 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
     assert "(await renderEntries()) === false" in flash, "flashEntry draws without waiting for the card file"
     assert re.search(r"finally \{\s*noteEngine\.jumpId = null;", flash), "jumpId is cleared before the late draw"
     # The lookup is `noteRowFor` since rows fold into runs (L-world-class-873).
-    assert flash.index("await renderEntries()") < flash.index("noteRowFor(id)")
+    assert flash.index("await renderEntries()") < flash.index("whenRowStill(id")
     notes = frontend_text("notes-list.js")
     render = notes[notes.index("function renderEntries(") :].split("\n  const list =", 1)[0]
     assert "return renderEntries.waiting;" in render and "lazyLoadFailed(" in render and "return false;" in render

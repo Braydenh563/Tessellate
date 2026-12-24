@@ -150,10 +150,14 @@ def test_a_blank_required_name_says_why_on_the_page(scenario) -> None:
 
 def test_targets_are_announced_and_big_enough_on_a_phone(scenario) -> None:
     """L-world-class-936: the tour's title and text are read out as it moves on; on a phone the chips
-    under a Statistics chart take the press (audit 1031 Z5) at 44 px; a .linklike is 24 px high."""
+    under a Statistics chart are targets (audit 1031 Z5) at 44 px; a .linklike is 24 px high.
+
+    The chips wait behind "Show each" on a page of charts, and the marks take a tap again, which goes to
+    the mark nearest it (2026-12-22, "phone chart taps"), so a mark no longer refuses the pointer."""
     got = scenario("targets", VIEW="phone")
     assert got["live"] == [True, True], got
-    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["none"], got
+    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["auto"], got
+    assert got["each"] and min(got["each"]) >= 24, got
     assert got["links"] and all(link["h"] >= 24 for link in got["links"]), got["links"]
 
 
@@ -165,12 +169,12 @@ def test_a_dense_chart_mark_is_a_44px_target_on_a_tablet(scenario) -> None:
     assert got["nearTip"] == got["labels"][3], got
 
 
-def test_the_recordings_list_lays_out_once_for_every_wave(scenario) -> None:
-    """L-world-class-946: a redraw of five recordings measures every waveform in one read pass and then
-    paints them all, so the layout is forced once, not once per row."""
+def test_the_recordings_list_draws_no_wave_and_its_page_lays_out_once(scenario) -> None:
+    """L-world-class-946: a redraw of five recordings forced the layout once per row. The rows hold no waveform now:
+    the chosen recording's page draws the one there is, measured before it is painted."""
     got = scenario("recordingsLayout")
-    assert got.get("rows", 0) >= 5 and all(got["painted"]), got
-    assert got["writes"] >= got["rows"] and got["forced"] <= 1, got
+    assert got.get("rows", 0) >= 5 and len(got["painted"]) == 1 and all(got["painted"]), got
+    assert got["writes"] >= 1 and got["forced"] <= 1, got
 
 
 def test_library_activity_is_one_column_not_css_columns(scenario) -> None:

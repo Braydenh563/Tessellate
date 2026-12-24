@@ -13,7 +13,6 @@ from .engine_consts import (
     CARD_WALK_SWAP,
     DRIFT_BREATH_S,
     FLOW_FROZEN,
-    FLOW_TICK_MS,
     FRAME_OF,
     HOP_RISE,
     IDLE_FPS,
@@ -36,6 +35,8 @@ class FramesMixin:
 
     def _fixed_frame(self, s: str) -> str:
         if s == "held":
+            return self._held_frame()
+        if s == "pressed" and self._tilted():
             return self._held_frame()
         if s == "pressed" and self.pre_press == "hang":
             return "hang"  # a press on a hanger keeps the hang pose until it is dragged (INBOX 1690 c)
@@ -80,7 +81,7 @@ class FramesMixin:
     def _flying_frame(self, now: float) -> str:
         """A bonk shows the startled hop only when the figure is not turning: a picture swap in the middle of a
         spin was the snap (INBOX 1683); the contact is felt in the turn rate instead."""
-        return "hop" if now < self.bonk_until and self.laid else self._fly_frame()
+        return "hop" if now < self.bonk_until and self.laid and not self.grounded else self._fly_frame()
 
     def _step_frame(self, now: float, s: str) -> str:
         if s == "card":
@@ -240,6 +241,10 @@ class FramesMixin:
         if self.gait != "float" or self.reduced or self.state not in ("stand", "sit") or frame.rstrip("0123456789") not in bh.TAIL_FRAMES:
             return None
         state, mood = self._tail_cue(now)
+        if mood in ("happy", "proud") and self._still_here(now):
+            mood = "calm"  # no wag (0.66 s) at a rest's pace, two or three pictures a second: a slow pose
+            if self.tail_layer.name == "wag":
+                self.tail_layer.until = now  # one begun before it rested ends here
         self.tail_layer.choose(state, mood, now)
         return self.tail_layer.view(now)
 
@@ -276,7 +281,7 @@ class FramesMixin:
         return p is not None and math.hypot(p[0] - self.x - self.size[0] / 2, p[1] - self.y - self.size[1] / 2) <= NOTICE_NEAR * self._scale()
 
     def _tail_ms(self, now: float) -> int:
-        return TAIL_LAYER_MS if self._tail_fast(now) else FLOW_TICK_MS
+        return TAIL_LAYER_MS if self._tail_fast(now) else self._streams_ms(now)
 
     def _flow_view(self, now: float, frame: str = "", lower: str = "") -> tuple[int, ...] | None:
         """What the wisps and streams are doing at `now`; under reduced motion a slow drift only. While the

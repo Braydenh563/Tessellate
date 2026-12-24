@@ -70,7 +70,7 @@ def test_a_library_with_no_diagram_has_no_diagram_count(client, session):
 
 def test_the_library_chip_and_the_open_path_know_the_kind():
     library = frontend_text("library.js")
-    assert '{ key: "diagram", icon: "ph:flow-arrow", label: "Diagrams" }' in library
+    assert '{ key: "diagram", icon: thingIcon("diagram"), label: "Diagrams" }' in library
     # After Mind maps, as the plan puts it.
     keys = re.findall(r'^  \{ key: "(\w+)", icon:', library[library.index("const LIBRARY_KINDS = ["):], re.M)
     assert keys.index("diagram") == keys.index("map") + 1
@@ -99,7 +99,9 @@ def test_an_mmd_document_opens_in_blocks_and_its_view_is_never_stored():
     # held means "not written to the prefs a markdown document reads".
     assert 'docViewState.held = !type.previewable && (docView === "source" || type.ext === "mmd")' in setter
     assert "if (!docViewState.held) prefs.set(DOC_VIEW_KEY, docView)" in setter
-    preview = docs[docs.index("function renderDocPreview() {") :]
+    # Its own function since the preview was split for its complexity; renderDocPreview hands a diagram to it.
+    preview = docs[docs.index("function docPreviewDiagram(") :]
     preview = preview[: preview.index("\n}\n")]
+    assert "docPreviewDiagram(preview)" in docs[docs.index("function renderDocPreview(") :]
     # The preview is the block pane (it keeps its own DOM), not a fence drawn through the frame.
     assert 'ensureModule("diagramBuilder")' in preview and '"```mermaid\\n" + text' not in preview

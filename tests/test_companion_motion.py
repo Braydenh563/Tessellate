@@ -61,7 +61,7 @@ def test_a_scroll_moves_it_with_its_panel_in_the_same_frame() -> None:
     follow = _fn("nameMarkBuddyFollow")
     assert "g.el.getBoundingClientRect()" in follow and "box.top + g.dy" in follow
     # A panel drawn again is found again by its path, not lost.
-    assert "document.querySelector(g.sel)" in follow
+    assert "nameMarkBuddyPanelAgain(g);" in follow and "document.querySelector(g.sel)" in _fn("nameMarkBuddyPanelAgain")
 
 
 def test_following_stops_when_the_page_is_still() -> None:
@@ -267,7 +267,7 @@ def test_choosing_a_perch_is_cheap() -> None:
     # so far is no longer sampled, and each point is tested once (5.7ms).
     choose = _fn("nameMarkBuddyChoose")
     assert "if (best && ceiling <= best.score) {" in choose
-    assert "nmbCoverCache = new Map();" in choose
+    assert "nmb.freshCaches();" in choose  # each choice starts with its own cover cache
     assert "nmbCoverCache?.get(key)" in _fn("nameMarkBuddyCovers")
 
 
@@ -616,12 +616,13 @@ def test_it_follows_a_tab_change_only_once_you_stay_and_comes_in_smoothly():
 def test_reduce_actions_and_atlas_stances_at_rest():
     # INBOX 430: "a Reduce actions setting (Appearance > Companion) ... Off,
     # Fewer (the default) and Normal", and stances of each look's own.
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Calm is the default, Lively and Still beside it; Fewer only for whoever had chosen it.
     assert 'id="avatar-buddy-actions"' in HTML
-    for value in ('value="off"', 'value="fewer"', 'value="normal"'):
+    for value in ('value="calm">Calm', 'value="normal">Lively', 'value="off">Still', 'value="fewer" hidden'):
         assert value in HTML[HTML.index('id="avatar-buddy-actions"') :][:400]
     decide = _fn("nameMarkBuddyDecide")
     # Fewer is a third, except in its large view, where it is watched.
-    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;" in decide
+    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, calm: Number(!!nmb.visit), fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0;" in decide
     assert "if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;" in decide
     for stance, look in (("hips", "masculine"), ("hip", "masculine"), ("clasp", "feminine"), ("sway", "feminine")):
         assert f'{stance}: {{ ms:' in AV and f'look: "{look}" }}' in AV
@@ -717,7 +718,13 @@ def test_it_peeks_down_from_under_the_top_bar() -> None:
     # 12px, back to hanging with no clip.
     assert 'peekdown: { ms: 9000, w: 1.5, cool: 60000, poses: ["hang"] },' in AV
     act = _fn("nameMarkBuddyAct")
-    assert 'if (was === "peekdown" && act !== "peekback" && !nameMarkBuddyStill()) act = act || "peekback";' in act
+    # L-general-1764: both peek exits share `nameMarkBuddyPeekExit`; the same rule.
+    assert 'act = nameMarkBuddyPeekExit(was, act, ["peekdown"], "peekback");' in act
+    assert 'if (from.includes(was) && act !== back && !nameMarkBuddyStill()) return act || back;' in AV
+    # L-world-class-1039: the peek back is chosen before `joined` is planned and is not blended (its first frame is
+    # peekdown's last), which took the exit jump from 33 to 10-13 px a frame.
+    assert act.index('act = nameMarkBuddyPeekExit(was, act, ["peekdown"], "peekback");') < act.index("let joined =")
+    assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in act
     assert "&:is(.nmb-act-peekdown, .nmb-act-peekback) .nm-buddy-face { clip-path: inset(5px -80px -80px -80px); }" in CSS08
     for name in ("nmb-peekdown", "nmb-peekback"):
         assert f"@keyframes {name} {{" in CSS08
@@ -802,7 +809,10 @@ def test_it_leans_its_body_a_little_while_still_facing_you() -> None:
     # about its feet, eased; used glancing at a close pointer (measured 0.4,
     # 1.2 and 2 degrees at 20, 60 and 150px, companiongaze.js), before
     # setting off, and now and then at rest.
-    assert "#nm-buddy .nm-buddy-char { rotate: calc(var(--nmb-tilt) * 4deg); }" in CSS08
+    figure = re.search(r"(?:[{}]|\A)\s*#nm-buddy \.nm-buddy-char \{([^}]*)\}", re.sub(r"/\*.*?\*/", "", CSS08, flags=re.S)).group(1)
+    assert "rotate: calc(var(--nmb-tilt) * 4deg);" in figure
+    # Coming up from behind the bar was a 38px jump in one frame (companioncollapse.js: 4px now).
+    assert "transition: translate var(--motion-slow)" in figure
     assert "nameMarkBuddyLean(nmb.ex, now, speed);" in _fn("nameMarkBuddyNotice")
     assert "nameMarkBuddyTilt(dx > 0 ? -0.8 : 0.8," in _fn("nameMarkBuddyGo")
     assert 'if (act === "tilt") nameMarkBuddyTilt(' in _fn("nameMarkBuddyAct")
@@ -877,7 +887,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     # Woken slowly (a yawn, a stretch, a look), awake 45s at least; hover and
     # click answered through the model; boredom drives a few steps over or a
     # wander and back, never while you type or read near it, pinned, on an
-    # errand, with Reduce actions off or with it switched off.
+    # errand, with Behaviour Calm (the default since L-general-3388) or Still, or with it switched off.
     wake = _fn("nameMarkBuddyWake")
     assert 'nameMarkBuddyAct("yawn", 1700);' in wake and 'setTimeout(() => nameMarkBuddyAct("wake"), 1800)' in wake
     assert "nmb.awakeUntil = Date.now() + NMB_AWAKE_MS;" in wake
@@ -887,7 +897,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     assert "const how = nameMarkBuddyClickReaction(wasAsleep, wasAsleep ? 1 : nmb.pokes.length, sinceLast, groggy, lastHow);" in build
     assert "nameMarkBuddyHover(0);" in build
     wander = _fn("nameMarkBuddyWander")
-    for guard in ("nmb.pinned", 'nmb.perch === "errand"', 'nameMarkBuddyActions() === "off"', 'nameMarkBuddyActOff("wander")',
+    for guard in ("nmb.pinned", 'nmb.perch === "errand"', '["calm", "off"].includes(nameMarkBuddyActions())', 'nameMarkBuddyActOff("wander")',
                   "now - (nmb.keyAt || 0) < 20000", "nameMarkBuddyMenuOpen()"):
         assert guard in wander, guard
     assert "now - nmb.home.at > 30000" in wander
@@ -1132,7 +1142,7 @@ def test_it_never_perches_in_a_run_of_words() -> None:
     assert 'child.closest("p, blockquote, pre, h1, h2, h3, h4, h5, h6")' in walk
     assert '!cs.display.startsWith("inline")' in walk
     choose = _fn("nameMarkBuddyChoose")
-    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "if (soiled) return soiled;" in choose
+    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyFewest(tab, rest)" in choose  # the last resorts compete on words (L-ui-modernisation-1360), not by order
 
 
 def test_the_lab_keeps_what_you_pick_and_no_cap_is_worn_upright() -> None:
@@ -1212,7 +1222,8 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     stir = _fn("nameMarkBuddyStir")
     assert "nameMarkBuddyWake" not in stir and 'buddy.classList.add("nmb-stir");' in stir
     go = _fn("nameMarkBuddyGo")
-    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index('nameMarkBuddyAct("");\n  const char')
+    # L-chat-1642 renamed the awake path's act ending to nameMarkBuddyEndAct; the intent (asleep branch first) is unchanged.
+    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index("nameMarkBuddyEndAct();\n  const char")
     enter = _fn("nameMarkBuddyEnter")
     assert 'return "asleep";' in enter and enter.index("nameMarkBuddyAsleep(buddy)") < enter.index("nameMarkBuddyNoTravel()")
     cue = _fn("nameMarkBuddyCue")
@@ -1220,9 +1231,11 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     assert 'buddy.classList.remove("nmb-sleep", "nmb-drowsy");\n    const face' not in cue
     wake = _fn("nameMarkBuddyWake")
     assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
-    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyTick")
+    #: In a step of its own since it goes to a ledge first (2026-12-24).
+    assert "nameMarkBuddyDropOff(buddy)" in _fn("nameMarkBuddyTick")
+    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyDropOff")
     css = CSS08
-    assert ".atl-eye-open:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *)," in css
+    assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) .atl-eye-open," in css
     assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
     # Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
     assert "nameMarkBuddyPout(buddy, 2000);" in AV
@@ -1253,8 +1266,9 @@ def test_perches_are_top_edges_outside_card_content_and_measured_for_words() -> 
     inside = _fn("nameMarkBuddyInsideCard")
     assert "cb.height > innerHeight * 0.6" in inside and "box.top > cb.top + 6" in inside
     choose = _fn("nameMarkBuddyChoose")
-    assert "const words = nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs);" in choose
-    assert choose.index('legs: "peek"') < choose.index("if (soiled) return soiled;")
+    # The samples and every line of the page, the larger of the two, since eca29b7710 (L-ui-modernisation-2029).
+    assert "const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));" in choose
+    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(tab, rest)")
     words = _fn("nameMarkBuddyWordsUnder") + AV[AV.index("  rootWords(root) {") : AV.index("\n  },", AV.index("  rootWords(root) {"))]  # the walk moved to its helper (INBOX 1575)
     assert "seen < 400" in words and "nameMarkBuddyScroller(root)" in words
 
@@ -1447,7 +1461,7 @@ def test_its_last_resort_is_never_the_corner_over_a_control() -> None:
     # (companionchat.js, 390). Tucked behind the bottom bar instead.
     choose = _fn("nameMarkBuddyChoose")
     assert "return soiled || corner;" not in choose
-    assert "nameMarkBuddyHits(corner.x, corner.y, corner.pose, obstacles, corner.legs) ? tucked : corner" in choose
+    assert "...(clear(corner) ? [corner] : [])" in choose and "|| corner;" in choose  # a corner over a control is still never taken
 
 
 def test_the_size_ring_is_not_drawn_in_the_enlarged_view() -> None:
@@ -1569,7 +1583,8 @@ def test_atlas_pupils_stay_inside_its_eyes():
     assert "Math.max(-1, Math.min(1, (dx / reach)" not in aim
     css = sheets(*FORMER_08)
     assert "#nm-buddy .nm-atlas .nm-eyes { translate: none !important; }" in css
-    assert "#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
+    # The same rule also centres them asleep (L-general-593 widened the list; attend and watch stay in it).
+    assert "#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
     iris = re.search(r"#nm-buddy:is\(\.nmb-attend, \.nmb-watch\) \.nm-atlas \.atl-iris \{ translate: calc\(var\(--nmb-ex\) \* ([0-9.]+)px\) calc\(var\(--nmb-ey\) \* ([0-9.]+)px\)", css)
     assert iris, "the iris follows the aim"
     gx, gy = float(iris.group(1)), float(iris.group(2))
@@ -1650,7 +1665,7 @@ def test_it_perches_on_every_library_view_and_on_a_board_never_in_the_air() -> N
     assert "nmb.fresh = true;" in _fn("nameMarkBuddyViewChanged")
     assert "fresh ? null : [nmb.x, nmb.y]" in _fn("nameMarkBuddyBeat")
     # A panel found again by its path must be the same panel.
-    assert "again.className === g.cls" in _fn("nameMarkBuddyFollow")
+    assert "again.className === g.cls" in _fn("nameMarkBuddyPanelAgain")
     # A peek ignores the bar's own buttons, not a button floating over it.
     assert "if (box.top >= bar) continue;" in _fn("nameMarkBuddyHits")
     # Reflowed over a control on resize, it moves at once.
@@ -1825,8 +1840,8 @@ def test_nothing_runs_behind_the_lock_and_an_idle_page_is_not_polled() -> None:
     life = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-life.js")
     frame = _fn("atlasTailFrame", life)
     assert 'data-atlas-hidden' in frame and "tail.calm" in frame and "ATLAS_TAIL_CALM_MS" in frame
-    # The large view keeps the frame loop: it is the one thing on screen.
-    assert '!box.closest(".nm-viewer-figure")' in _fn("atlasTailCalm", life)
+    # The large view keeps the frame loop: it is the one thing on screen. The screensaver, which borrows it, rests.
+    assert '!box.closest(".nm-viewer-figure:not(.screensaver-figure)")' in _fn("atlasTailCalm", life)
     # At rest the tail is a held drawing swayed on the compositor (Brief 34
     # continues, step 2): its layer root's transform, nothing drawn per beat.
     assert "atlasTailRest(tail, p)" in frame and "tail.resting" in frame
@@ -1855,7 +1870,7 @@ def test_atlas_changes_face_on_its_own_and_on_more_events() -> None:
     assert 'event === "done"' in on and 'event === "found" || event === "nothing"' in on
     js = ROOT / "frontend" / "js"
     assert 'atlasOn(hits.length ? "found" : "nothing")' in (js / "search.js").read_text(encoding="utf-8")
-    assert 'atlasOn("done")' in (js / "shell-reminders.js").read_text(encoding="utf-8")
+    assert 'atlasOn("done")' in (js / "reminder-edit.js").read_text(encoding="utf-8")
 
 
 def test_the_companion_steps_off_a_dock_more_menu():
@@ -1881,7 +1896,7 @@ def test_the_companions_words_check_counts_only_drawn_text():
     js = frontend_text("avatars.js")
     body = js[js.index("function nameMarkBuddyWordsUnder("):].split("\nconst NMB_WORDS_PX", 1)[0]
     body += js[js.index("  rootWords(root) {") : js.index("\n  },", js.index("  rootWords(root) {"))]  # the walk moved to nmb.rootWords (INBOX 1575)
-    assert "checkVisibility()" in body and "FILTER_REJECT" in body
+    assert "node.checkVisibility(" in body and "FILTER_REJECT" in body
     assert body.index("n.textContent.trim()") < body.index("seen += 1")
 
 

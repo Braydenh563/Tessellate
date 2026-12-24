@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gzip
 import re
+from collections import OrderedDict
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
@@ -22,7 +23,11 @@ FRONTEND_DIR = paths.bundle_root() / "frontend"
 router = APIRouter()
 _NAME = re.compile(r"^[A-Za-z0-9_-]+\.js$")
 _MAX_FILES = 400
-_cache: dict[tuple, tuple[bytes, bytes]] = {}
+#: Lists kept, most recent last: a page asks for a few distinct lists, and one entry let two alternating
+#: lists recompress each time (1.25 s of CPU for 1.6 MB, L-general-642).
+CACHE_LISTS = 8
+GZIP_LEVEL = 6
+_cache: "OrderedDict[tuple, list]" = OrderedDict()
 _listing: dict[str, object] = {"stamp": None, "files": {}}
 
 
@@ -37,7 +42,8 @@ def _app_files() -> dict:
     return _listing["files"]  # type: ignore[return-value]
 
 
-def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
+def _bundle(names: tuple[str, ...], packed: bool = False) -> bytes:
+    """The joined scripts, or their gzip (made once, only when a client asks for it)."""
     files = _app_files()
     paths = [files[name] for name in names]
     key = (names, tuple(p.stat().st_mtime_ns for p in paths))
@@ -46,10 +52,13 @@ def _bundle(names: tuple[str, ...]) -> tuple[bytes, bytes]:
         parts = [asset_strip.strip_for_path(p.name, p.read_bytes()) for p in paths]
         #: A newline and a semicolon between files: a file ending in a line comment or
         #: an unterminated statement must not swallow the next one's first token.
-        body = b"\n;\n".join(parts)
-        _cache.clear()
-        held = _cache[key] = (body, gzip.compress(body, 9, mtime=0))
-    return held
+        held = _cache[key] = [b"\n;\n".join(parts), None]
+        while len(_cache) > CACHE_LISTS:
+            _cache.popitem(last=False)
+    _cache.move_to_end(key)
+    if packed and held[1] is None:
+        held[1] = gzip.compress(held[0], GZIP_LEVEL, mtime=0)
+    return held[1] if packed else held[0]
 
 
 @router.get("/bundle.js", include_in_schema=False)
@@ -59,9 +68,9 @@ def bundle(request: Request, f: str = "") -> Response:
         raise HTTPException(400, "That list of files is not valid.")
     if not all(n in _app_files() for n in names):
         raise HTTPException(404, "One of those files is not part of the app.")
-    body, packed = _bundle(names)
     headers = {"Cache-Control": "public, max-age=31536000, immutable", "Vary": "Accept-Encoding"}
-    if "gzip" in request.headers.get("accept-encoding", ""):
+    packed = "gzip" in request.headers.get("accept-encoding", "")
+    body = _bundle(names, packed)
+    if packed:
         headers["Content-Encoding"] = "gzip"
-        body = packed
     return Response(body, media_type="application/javascript", headers=headers)

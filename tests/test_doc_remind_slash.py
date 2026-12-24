@@ -33,5 +33,5 @@ def test_the_row_is_a_document_only_slash_item_that_reuses_the_reminder_prompt()
 
 def test_the_prompt_is_the_librarys_own() -> None:
     lib = frontend_text("library.js")
-    assert "async function remindAbout({ title, entryId = null, documentId = null })" in lib
+    assert "async function remindAbout({ title, text: words = null, entryId = null, documentId = null })" in lib
     assert "documentId" in lib[lib.index("async function remindAbout(") :][:1200]

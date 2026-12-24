@@ -36,6 +36,6 @@ def test_every_way_out_clears_the_pending_show() -> None:
 
 
 def test_the_grip_joins_html_not_body() -> None:
-    show = JS.split("function show(next) {", 1)[1].split("const box =", 1)[0]
-    assert "document.documentElement.append(grip)" in show
+    make = JS.split("function makeGrip() {", 1)[1].split("function show(next) {", 1)[0]
+    assert "document.documentElement.append(grip)" in make
     assert "document.body.append(grip)" not in JS

@@ -116,7 +116,7 @@
   //: The page and every page under it: what Move under must not offer (a page under its own sub-page is a loop,
   //: which the server refuses; the picker does not list it). Read from the live list, so a sub-page made a moment ago counts.
   async function selfAndBelow(doc) {
-    const all = await apiJson("/documents", { silent: true }).catch(() => (typeof libraryDocsAll !== "undefined" ? libraryDocsAll : []));
+    const all = await apiPagedList("/documents", 200, { silent: true }).catch(() => (typeof libraryDocsAll !== "undefined" ? libraryDocsAll : []));
     const out = new Set([doc.id]);
     for (let grew = true; grew; ) {
       grew = false;
@@ -155,14 +155,23 @@
     return all.find((d) => d.id === id)?.title || "";
   }
 
-  //: The two kebab rows, for library.js's row menu: New sub-page always, Move under, and Move to the top level on a child.
-  function menuItems(doc) {
-    const items = [
-      makeMenuItem("ph:file-plus New sub-page", "Make a document under this one", () => newSubpage(doc)),
-      makeMenuItem("ph:tree-view Move under", "Put this document under another one", () => moveUnder(doc)),
-    ];
-    if (doc.parent_id != null) items.push(makeMenuItem("ph:arrow-line-left Move to the top level", "Take this document out from under its parent", () => moveUnder(doc, true)));
-    return items;
+  //: **Duplicate** (L-documents-1558): the same text and kind as "<title> (copy)", beside the original (the same
+  //: parent); Undo bins the copy and Redo brings the same one back, as a new sub-page's does.
+  async function duplicate(doc) {
+    try {
+      const full = await apiJson(`/documents/${doc.id}`);
+      const title = `${(full.title || "Untitled").slice(0, 193)} (copy)`;
+      const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: full.content || "", file_type: full.file_type, parent_id: full.parent_id ?? null }) });
+      refresh();
+      offerUndo(
+        `Duplicated “${clipText(full.title || "Untitled", 40)}”`,
+        `Made ${toastName(made.title, "the copy")}.`,
+        async () => (await apiJson(`/documents/${made.id}`, { method: "DELETE" }), refresh()),
+        async () => (await apiJson(`/documents/${made.id}/restore`, { method: "POST" }), refresh())
+      );
+    } catch (error) {
+      toast(voiceLine("failed", "duplicate the document", error.message), true);
+    }
   }
 
   //: The "/" menu's Sub-page: a child of the open document, and a link to it where the "/" was typed. The person stays
@@ -234,10 +243,33 @@
     trail.replaceChildren(...links);
   }
 
-  SURFACES.on("documents", document, "doc-shown", (event) => event.detail?.id && crumbs(event.detail));
+  //: What the open document is filed under, over its text in Edit and in Read, once it is filed under something
+  //: (filed.js); until then the way in is its ⋯ menu.
+  function filedOver(doc) {
+    const panes = $("doc-panes");
+    const host = panes?.parentElement.querySelector(".doc-filed") || Object.assign(document.createElement("div"), { className: "doc-filed hidden" });
+    if (!host.isConnected) panes?.before(host);
+    if (doc?.id) filedLine(host, "document", doc.id, { quiet: true });
+    else host.classList.add("hidden");
+  }
+  $("doc-filed-menu")?.addEventListener("click", async () => {
+    const doc = currentDoc;
+    if (!doc?.id) return toast("Save this document first.", "info");
+    await lazyScript("/js/filed.js");
+    const at = $("doc-dock-menu").getBoundingClientRect();
+    openMenuAtPoint(filedLine.menu("document", doc.id, () => currentDoc?.id === doc.id && filedOver(doc))[0].items, "Tags, category and space", at.right, at.bottom, $("doc-dock-menu").querySelector("summary"));
+  });
+
+  SURFACES.on("documents", document, "doc-shown", (event) => {
+    filedOver(event.detail);
+    if (event.detail?.id) crumbs(event.detail);
+  });
   //: Opened before this file landed: draw for the document already on screen.
-  if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc);
+  if (typeof currentDoc !== "undefined" && currentDoc?.id) {
+    crumbs(currentDoc);
+    filedOver(currentDoc);
+  }
 
   //: The file's whole surface, one name in the shared scope (documents-blockref.js's pattern).
-  Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash } });
+  Object.assign(window, { docSubpagesPiece: { order, decorate, slash, duplicate, newSubpage, moveUnder } });
 })();

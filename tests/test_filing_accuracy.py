@@ -11,7 +11,7 @@ written for section 23 before any of its filing code, so they measure it
 rather than describe it. Each note is filed leave-one-out, against the other
 119; top-1 accuracy counts an abstention as a miss.
 
-Measured (`scratchpad/filing-tools/measure.py`, leave one out, through
+Measured (a script since lost; `scratchpad/filing_eval.py` and this file are what runs, leave one out, through
 `janitor.categorise` with no chat model):
 
 | step | no model | with the embedder (bge-small, no chat model) |

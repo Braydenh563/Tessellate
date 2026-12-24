@@ -7,13 +7,13 @@
 function placeGraphNewNote() {
   const popup = $("graph-new");
   if (popup.classList.contains("hidden")) return;
-  const { box, room } = graphPanelRoom();
+  const { box, room, floor } = graphPanelRoom();
   // Never taller than the room it has, beyond that the popup scrolls
   // itself rather than growing off the edge (same fix placeGraphPopup()
   // already has; this popup was missing it, so on a short viewport its
   // Save/Close/Tags controls rendered below the fold with nothing to
   // scroll them into view).
-  popup.style.maxHeight = `${Math.max(120, room - 16)}px`;
+  popup.style.maxHeight = `${Math.max(120, room - floor - 16)}px`;
   //: Its own size, not its box on screen: it opens with `ui-grow` (scale 0.94
   //: to 1), so a rect read mid-grow is up to 6% short and no resize follows a
   //: scale to place it again. Opened at 1280x720 it was placed from 405px of
@@ -21,9 +21,9 @@ function placeGraphNewNote() {
   const size = { width: popup.offsetWidth, height: popup.offsetHeight };
   // Centre it when there's no click position (toolbar button).
   const rawX = graphLate.newAt ? graphLate.newAt.x - box.left + 12 : (box.width - size.width) / 2;
-  const rawY = graphLate.newAt ? graphLate.newAt.y - box.top + 12 : 60;
+  const rawY = graphLate.newAt ? graphLate.newAt.y - box.top + 12 : 0;
   popup.style.left = `${Math.min(Math.max(rawX, 8), Math.max(8, box.width - size.width - 8))}px`;
-  popup.style.top = `${Math.min(Math.max(rawY, 8), Math.max(8, room - size.height - 8))}px`;
+  popup.style.top = `${Math.max(floor + 8, Math.min(rawY, room - size.height - 8))}px`;
 }
 
 //: Typed text in the New note form (L-graph-56: Esc and a click outside threw it
@@ -78,18 +78,19 @@ async function saveGraphNewNote() {
       method: "POST",
       body: JSON.stringify({ content, tags, defer_filing: true, inline_tags: true, ...createNoteSafely.lock?.ask($("graph-new-private")) }),
     });
+    const changed = [created.id, graphNewLinkFrom];
     if (created.filing_state === "pending") watchFiling(created);
     pushEntryCreateUndo(created, "Added a note to the map");
+    let said = "Added to the map.";
     if (graphNewLinkFrom !== null) {
-      await apiJson(`/entries/${graphNewLinkFrom}/links`, {
-        method: "POST",
-        body: JSON.stringify({ target_id: created.id }),
-      }).catch(() => {}); // the note still exists even if linking fails
+      const body = JSON.stringify({ target_id: created.id });
+      // The note is there even when its link is refused, and the line says which.
+      said = await apiJson(`/entries/${graphNewLinkFrom}/links`, { method: "POST", body })
+        .then(() => "Added and linked.", (error) => `Added to the map, not linked: ${error.message}`);
     }
-    const linked = graphNewLinkFrom !== null;
     closeGraphNewNote(true);
-    toast(linked ? "Added and linked." : "Added to the map.");
-    await loadEntries().catch(() => {});
+    toast(said);
+    await refreshEntries(changed).catch(() => {});
     await renderGraph();
     // Land the eye on the note that was just created.
     graphHighlightIds = new Set([created.id]);
@@ -115,27 +116,13 @@ async function exportGraphPng() {
     toast("Nothing to export yet.", "info");
     return;
   }
-  // GRAPH_PLAN Phase 4: exactly the visible frame, re-rendered at 2x with
-  // the legend and a caption painted on (gcExportPng); the live bitmap is
-  // the fallback if the renderer is not wired yet.
-  const out =
-    gcExportPng(2) ||
-    (() => {
-      const fallback = document.createElement("canvas");
-      fallback.width = liveCanvas.width;
-      fallback.height = liveCanvas.height;
-      const ctx = fallback.getContext("2d");
-      ctx.fillStyle = resolvedTheme() === "dark" ? "#12141c" : "#eef1f5";
-      ctx.fillRect(0, 0, fallback.width, fallback.height);
-      ctx.drawImage(liveCanvas, 0, 0);
-      return fallback;
-    })();
+  // GRAPH_PLAN Phase 4: exactly the visible frame, re-rendered at 2x (gcExportPng), in the frame every saved picture
+  // has: its name, what is counted and the key to its colours.
   try {
-    const blob = await new Promise((resolve, reject) =>
-      out.toBlob((result) => (result ? resolve(result) : reject(new Error("Couldn't export the graph."))), "image/png")
-    );
-    await saveFile("graph.png", blob);
-    toast("Graph exported as PNG.");
+    const drawn = gcExportPng(2);
+    if (!drawn || !(await ensureModule("pictureFrame"))) throw new Error("Couldn't export the graph.");
+    const { name, canvasPng } = saveFile.picture;
+    await saveFile(name(drawn.frame.title, "png"), await canvasPng(drawn.canvas, drawn.frame, drawn.scale));
   } catch (error) {
     toast(error.message || voiceLine("failed", "export the graph"), true);
   }
@@ -156,29 +143,6 @@ const GRAPH_MINIMAP_SIZE_KEY = "graph-minimap-size";
 const GRAPH_MINIMAP_W = 168;
 
 const GRAPH_MINIMAP_H = 112;
-
-//: Every link once, as `[aId, bId]`. `graphAdjacency` holds both directions, so
-//: a naive walk draws every line twice, which at 600 lines of 0.5px is visibly
-//: heavier ink for no more information. Keyed on the adjacency map's own
-//: identity: `renderGraph` replaces it whenever the set of notes or links
-//: changes, so this recomputes exactly then and never on a pan.
-function graphMinimapEdgePairs() {
-  if (graphMinimapPairsFrom === graphAdjacency && graphMinimapPairs) return graphMinimapPairs;
-  const pairs = [];
-  if (graphAdjacency) {
-    for (const [from, neighbours] of graphAdjacency) {
-      for (const to of neighbours) {
-        //: One direction only, by a stable comparison rather than a `Set` of
-        //: joined keys: String() because an id can arrive as a number from the
-        //: API and as a string from a tree layout's own copies.
-        if (String(from) < String(to)) pairs.push([from, to]);
-      }
-    }
-  }
-  graphMinimapPairs = pairs;
-  graphMinimapPairsFrom = graphAdjacency;
-  return pairs;
-}
 
 // Where the nodes are, scaled into the minimap box. Recomputed on every paint
 // rather than cached: the force layout keeps moving until it cools, so a
@@ -254,6 +218,66 @@ function graphMinimapSet(el, name, value) {
   el.setAttribute(name, value);
 }
 
+//: **Where the map will show a note** (the owner, 2026-12-22: "the tree layout in the graph looks funky
+//: in the mini map"). A new layout glides its notes in from the last one, and the picture was painted at
+//: the glide's start from `x`, then never again: measured 15 to 352 px off, every layout but force drew
+//: the one before it. `_toX` is where the note lands; the one in the hand is where the hand has it.
+//: A plain copy of what a line reads, never `Object.create(n)`: a note used as a prototype is slow to read from
+//: then on, and every loop over the map took five to eight times as long (L-graph-2702).
+graphMinimapPaint.at = (n) => (n._toX === undefined || n === gcTab.dragNode ? n
+  : { id: n.id, x: n._toX, y: n._toY, angle: n.angle, radius: n.radius, _straight: n._straight, _hub: n._hub, _cluster: n._cluster });
+
+//: **The lines are the map's own** (`gcTab.edges`, its path functions), so the picture is the map made
+//: small: a tree's brackets, a radial's curves, an arc's arcs, force's bows, and none where the map draws
+//: none. A plain tree is one path in the map's units under a transform, whole; the others are an element
+//: each in the picture's, at most 600, evenly strided.
+//: A tree's or an arc's line in map units, kept on the link until an end or its rise moves: a paint at rest
+//: at 2,000 notes spent two thirds of its time writing the same strings.
+graphMinimapPaint.whole = (edge, e, tree) => {
+  const key = [e.source.x, e.source.y, e.target.x, e.target.y, e.riseBy].join();
+  if (edge._miniKey !== key) [edge._miniKey, edge._miniD] = [key, tree.arc ? arcPath(e) : hierarchyPath(e, tree.radial)];
+  return edge._miniD;
+};
+
+graphMinimapPaint.links = (group, toMini, scale) => {
+  const { tree, edges } = gcTab;
+  const at = graphMinimapPaint.at;
+  const ends = (e) => ({ source: at(e.source), target: at(e.target), route: e.route, riseBy: e.riseBy, _side: e._side });
+  const seen = (edges || []).filter((e) => Number.isFinite(e.source?.x) && Number.isFinite(e.target?.x));
+  const whole = tree && !tree.map && !tree.miniPath;
+  const stride = Math.max(1, Math.ceil(seen.length / 600));
+  const { gcBowPoint, gcCurvedLinks } = GraphCanvasKit;
+  const curved = gcCurvedLinks();
+  const mini = (p) => toMini(p.x, p.y).map((v) => v.toFixed(1)).join();
+  const ds = [];
+  for (let i = 0; i < seen.length; i += stride) {
+    const e = ends(seen[i]);
+    if (whole) ds.push(graphMinimapPaint.whole(seen[i], e, tree));
+    else if (tree?.miniPath) ds.push(tree.miniPath(e, toMini));
+    else ds.push(`M${mini(e.source)}${curved ? `Q${mini(gcBowPoint(e.source, e.target, null, e._side))} ` : "L"}${mini(e.target)}`);
+  }
+  const drawn = whole ? [ds.join("")] : ds;
+  const paths = graphMinimapChildren(group, drawn.length, "path", "graph-minimap-edge");
+  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", drawn[i]);
+  graphMinimapSet(group, "transform", whole ? `translate(${toMini(0, 0).map((v) => v.toFixed(2)).join()}) scale(${scale.toFixed(5)})` : "");
+};
+
+//: **A dot holds 3:1 on its panel** (L-graph-103, WCAG 1.4.11): the category colour, eased toward
+//: the ink where it is too pale (measured on white: green 1.8, pink 1.9 at full strength). The
+//: panel's colours are read once per theme (`gcThemeChanged` makes a new token object).
+graphMinimapPaint.fill = (box, colour) => {
+  const tokens = window.GraphCanvasKit?.s.gcTokens;
+  let look = graphMinimapPaint.look;
+  if (!look || look.tokens !== tokens) {
+    const style = getComputedStyle(box);
+    //: A mixed token computes to `color(srgb 1 1 1)`, channels 0 to 1.
+    const ground = style.backgroundColor.replace(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+).*$/, (_, ...c) => `rgb(${c.slice(0, 3).map((v) => Math.round(v * 255)).join(",")})`);
+    look = graphMinimapPaint.look = { tokens, ground, ink: style.getPropertyValue("--ink").trim(), fills: new Map() };
+  }
+  if (!look.fills.has(colour)) look.fills.set(colour, gcTess.readable(colour, look.ground, look.ink));
+  return look.fills.get(colour);
+};
+
 function graphMinimapPaint() {
   if (graphMinimapQueued) {
     cancelAnimationFrame(graphMinimapQueued);
@@ -266,18 +290,28 @@ function graphMinimapPaint() {
     return;
   }
   const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+  const px = (n) => graphMinimapPaint.at(n).x;
+  const py = (n) => graphMinimapPaint.at(n).y;
   if (!nodes.length) {
     graphMinimapShown(false);
     return;
   }
   graphMinimapShown(true);
 
-  const xs = nodes.map((n) => n.x);
-  const ys = nodes.map((n) => n.y);
-  const minX = Math.min(...xs);
+  const xs = nodes.map(px);
+  const ys = nodes.map(py);
+  let minX = Math.min(...xs);
   const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
+  let minY = Math.min(...ys);
   const maxY = Math.max(...ys);
+  //: An arc's notes share one baseline (L-graph-92): the picture takes the tallest arc's room.
+  const arcs = gcTab.tree?.arc ? gcTab.tree : null;
+  for (const l of arcs ? gcTab.edges : []) {
+    const [a, b] = [l.source, l.target].map(graphMinimapPaint.at);
+    const rise = ((arcs.vertical ? Math.abs(b.y - a.y) : b.x - a.x) / 2) * ARC_FIT.rise * (l.riseBy ?? 1);
+    if (arcs.vertical) minX = Math.min(minX, a.x - rise);
+    else minY = Math.min(minY, a.y - rise);
+  }
   // A single node, or a perfectly straight line of them, gives a zero-width
   // extent and a division by zero further down.
   const spanX = Math.max(maxX - minX, 1);
@@ -296,34 +330,8 @@ function graphMinimapPaint() {
   const frame = document.getElementById("graph-minimap-frame");
   if (!dots || !frame) return;
 
-  //: **The links, under the dots.** Strided for the same reason the dots are,
-  //: and with the same kind of stride: evenly, so a dense notebook draws the
-  //: whole shape faintly rather than one corner of it solidly. A line whose
-  //: other end is not in this render (a filtered-out note) is skipped rather
-  //: than drawn to the origin, which is the obvious way for this to produce a
-  //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
-  if (edgesGroup) {
-    const byId = new Map(nodes.map((n) => [n.id, n]));
-    const pairs = graphMinimapEdgePairs();
-    const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
-    const ends = [];
-    for (let i = 0; i < pairs.length; i += edgeStride) {
-      const from = byId.get(pairs[i][0]);
-      const to = byId.get(pairs[i][1]);
-      if (from && to) ends.push(from, to);
-    }
-    const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
-    for (let i = 0; i < lines.length; i++) {
-      const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
-      const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
-      const line = lines[i];
-      graphMinimapSet(line, "x1", ax.toFixed(1));
-      graphMinimapSet(line, "y1", ay.toFixed(1));
-      graphMinimapSet(line, "x2", bx.toFixed(1));
-      graphMinimapSet(line, "y2", by.toFixed(1));
-    }
-  }
+  if (edgesGroup) graphMinimapPaint.links(edgesGroup, toMini, scale);
 
   // One <circle> per node, over the lines above. Deliberately not reusing the
   // main render path: the minimap has no labels, no arrowheads, no halos and no
@@ -346,12 +354,12 @@ function graphMinimapPaint() {
   const circles = graphMinimapChildren(dots, Math.ceil(nodes.length / stride), "circle", null);
   for (let i = 0, c = 0; i < nodes.length; i += stride, c++) {
     const node = nodes[i];
-    const [mx, my] = toMini(node.x, node.y);
+    const [mx, my] = toMini(px(node), py(node));
     const dot = circles[c];
     graphMinimapSet(dot, "cx", mx.toFixed(1));
     graphMinimapSet(dot, "cy", my.toFixed(1));
     graphMinimapSet(dot, "r", "1.6");
-    graphMinimapSet(dot, "fill", node.colour || "currentColor");
+    graphMinimapSet(dot, "fill", node.colour ? graphMinimapPaint.fill(svg.parentElement, node.colour) : "currentColor");
   }
 
   //: **Where you are, and not only what you can see.** The viewport rectangle
@@ -377,7 +385,7 @@ function graphMinimapPaint() {
     //: `replaceChildren` of an empty group with an empty fragment.
     for (const node of marked.size ? nodes : []) {
       if (!marked.has(node.id) || drawn >= 12) continue;
-      const [mx, my] = toMini(node.x, node.y);
+      const [mx, my] = toMini(px(node), py(node));
       const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       ring.setAttribute("class", "graph-minimap-here");
       ring.setAttribute("cx", mx.toFixed(1));
@@ -399,7 +407,7 @@ function graphMinimapPaint() {
   //: Kept so a pan can move the rectangle without repainting the dots: the
   //: projection is a property of where the *notes* are, and a pan does not
   //: move a note. See `graphMinimapFrame`.
-  graphMinimapProjection = { toMini, frame };
+  graphMinimapProjection = { toMini, frame, notes: [...toMini(minX, minY), ...toMini(maxX, maxY)] };
   graphMinimapFrame();
 }
 
@@ -534,7 +542,7 @@ function graphMinimapFrame() {
     graphMinimapPaint();
     return;
   }
-  const { toMini, frame } = graphMinimapProjection;
+  const { toMini, frame, notes } = graphMinimapProjection;
   if (!frame.isConnected) {
     graphMinimapProjection = null;
     graphMinimapPaint();
@@ -563,12 +571,9 @@ function graphMinimapFrame() {
   const [x1, y1] = transform.invert([graphDims.w, graphDims.h]);
   const [fx0, fy0] = toMini(x0, y0);
   const [fx1, fy1] = toMini(x1, y1);
-  // Clamped to the minimap's own box. Zoomed far enough out, the viewport is
-  // wider than every node in the map, so the raw rectangle runs past the edge
-  //, measured at 201x39 inside a 168x112 box. The SVG would clip it anyway,
-  // but a rectangle with two edges off-screen reads as "the frame is broken"
-  // rather than "you are looking at all of it"; clamped, it sits flush with
-  // the border and says the second thing.
+  // Clamped to the minimap's own box. Zoomed far enough out, the raw rectangle runs past the edge (201x39
+  // inside a 168x112 box); clipped, two edges off-screen read as "the frame is broken", while clamped it sits
+  // flush with the border and says "you are looking at all of it".
   const clampedX0 = Math.max(0, Math.min(fx0, fx1));
   const clampedY0 = Math.max(0, Math.min(fy0, fy1));
   const clampedX1 = Math.min(GRAPH_MINIMAP_W, Math.max(fx0, fx1));
@@ -590,13 +595,14 @@ function graphMinimapFrame() {
   //: says nothing at all, while still taking a corner of the canvas and a
   //: click. It fades out there and comes back the moment you zoom in.
   //:
-  //: The test is the rectangle's own area against the box, not the transform's
-  //: scale: "everything fits" is a fact about this graph's extent at this
-  //: window size, and a scale threshold would be wrong on the next notebook.
-  //: 0.985 rather than 1 because the clamps above land a hair inside the box.
+  //: The test is the notes' own box against the rectangle, not the transform's
+  //: scale: "everything fits" is a fact about this graph's extent at this window
+  //: size. It was the rectangle's area against the minimap's, which a wide or a
+  //: tall map never fills: the minimap stood over a whole map in view.
   const box = document.getElementById("graph-minimap");
   if (box) {
-    const covered = frameW * frameH >= GRAPH_MINIMAP_W * GRAPH_MINIMAP_H * 0.985;
+    const [left, top, right, bottom] = notes;
+    const covered = fx0 <= left + 1 && fy0 <= top + 1 && fx1 >= right - 1 && fy1 >= bottom - 1;
     box.classList.toggle("graph-minimap-redundant", covered);
   }
 }
@@ -664,7 +670,7 @@ function graphRailOffset(strips, dockBottom) {
 function initGraphRailToken() {
   const card = document.getElementById("graph-card");
   const dock = card?.querySelector('.dock[data-dock-name="graph"]');
-  const strips = card ? [...card.querySelectorAll(".graph-overlay > .graph-trace, .graph-overlay > .graph-trace-result")] : [];
+  const strips = card ? [...card.querySelectorAll(".graph-overlay > .graph-trace")] : [];
   //: Rides the dock's job in the one resize phase (`initGraphDockHeightToken`, run first), no second
   //: observer: the boxes are read in its read half, where the layout is clean.
   if (!dock || !strips.length || !card._chromeJob || card._railWired) return;
@@ -694,7 +700,7 @@ function initGraphToastClearance() {
   if (!row || !box || row._liftWired) return;
   row._liftWired = true;
   const read = () => {
-    const at = row.getBoundingClientRect();
+    const at = row.firstElementChild.getBoundingClientRect(); // the open key stands above its row
     return at.height > 0 ? Math.max(0, Math.round(window.innerHeight - at.top)) : 0;
   };
   const apply = (lift) => {
@@ -711,7 +717,9 @@ function initGraphToastClearance() {
   let lift = 0;
   watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
-  write();
+  //: **No read at wiring** (L-general-1107: reading the legend row's rect as the page showed cost 127ms of forced style at
+  //: 4x); a shown row is measured by the observer's read pass above, a hidden one only has its lift cleared here.
+  if (row.closest(".tab-page.hidden")) apply(0);
 }
 
 // Wired at parse time as well as from the first render: the token has to be

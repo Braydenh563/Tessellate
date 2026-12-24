@@ -9,6 +9,7 @@ saved preferences and falls back to the defaults.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import re
@@ -21,6 +22,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import delete, select
 
+from tessellate.ai import cloud_models
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core.config import ConfigManager
 from tessellate.core import diskspace, jobruns, taskhistory
@@ -696,7 +698,7 @@ class ModelManager:
             return None
         for entry in installed:
             name = entry.get("name") if isinstance(entry, dict) else None
-            if name and supports(name, "vision"):
+            if name and not cloud_models.is_cloud(entry) and supports(name, "vision"):
                 return name
         return None
 
@@ -774,7 +776,7 @@ class ModelManager:
         names = [
             entry.get("name")
             for entry in (installed or [])
-            if isinstance(entry, dict) and entry.get("name")
+            if isinstance(entry, dict) and entry.get("name") and not cloud_models.is_cloud(entry)
         ]
         for name in names:
             if is_ocr_model(name):
@@ -824,18 +826,18 @@ class ModelManager:
         in `core/embedmodels.py`. Anything else in the preference, an entry
         since removed or one not offered in one press, reads as the default:
         a repo id is a download, never free text."""
-        from tessellate.core import embedfind, embedmodels
+        from tessellate.core import embedfind, embedmodels, embedmodels_table
 
-        chosen = self._config.get_preference("embedding_st_model", embedmodels.DEFAULT_REPO)
+        chosen = self._config.get_preference("embedding_st_model", embedmodels_table.DEFAULT_REPO)
         entry = embedmodels.EMBED_MODELS_BY_REPO.get(chosen)
         if entry is not None:
-            return chosen if entry.one_press else embedmodels.DEFAULT_REPO
+            return chosen if entry.one_press else embedmodels_table.DEFAULT_REPO
         #: Or one found on this disk that the engine loads as it is (the
         #: owner's addendum to 700), checked again here: a folder deleted
         #: since reads as the default rather than a model that is not there.
         if isinstance(chosen, str) and chosen and embedfind.usable_repo(chosen):
             return chosen
-        return embedmodels.DEFAULT_REPO
+        return embedmodels_table.DEFAULT_REPO
 
     def set_chat_model(self, name: str) -> None:
         # Chat model switches apply instantly, no re-index needed (§6.5).
@@ -867,6 +869,7 @@ class Job:
     status: str = "running"  # running | success | error | cancelled
     error: str = ""
     cancel_requested: bool = False  # cooperative stop (tasks manager)
+    idle: int = 0  # seconds a download has gone without a byte (L-chat-813)
 
     def as_dict(self) -> dict:
         return {
@@ -876,6 +879,7 @@ class Job:
             "done": self.done,
             "status": self.status,
             "error": self.error,
+            "idle": self.idle,
         }
 
 
@@ -1003,6 +1007,7 @@ def _reindex_pass(
         # being redone, and until this it could not be rebuilt at all short of
         # deleting its table. A failure here is logged and the re-embed still
         # runs, because half a rebuild is better than none.
+        from tessellate.search import document_rows
         from tessellate.search import index as search_index
 
         try:
@@ -1055,6 +1060,7 @@ def _reindex_pass(
                 for entry in batch:
                     embeddings.store_for_entry(session, entry)  # False = skip, keep going
             job.done += len(batch)
+        document_rows.start_again(session)  # the documents' sections, in their own background job
         log_action(
             session,
             "reindexed",
@@ -1172,28 +1178,37 @@ def same_model_name(a: str, b: str) -> bool:
     return bool(a) and bare(a) == bare(b)
 
 
+def _apply_pull_update(client: OllamaClient, job: Job, update: dict) -> None:
+    """One line of a download's stream into the job (a quiet beat is not progress)."""
+    if "idle" in update:
+        return
+    if update.get("error"):
+        raise OllamaError(update["error"])
+    if update.get("total"):
+        if int(update["total"]) != job.total:
+            _check_room(client, int(update["total"]) - int(update.get("completed") or 0))
+        job.total = int(update["total"])
+        job.done = int(update.get("completed", job.done))
+
+
 def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
     started = time.monotonic()
     try:
         # Ollama streams progress lines with completed/total bytes (§6.5).
-        for update in client.pull(name):
-            if job.cancel_requested:  # user quit it from the tasks manager
-                job.status = "cancelled"
-                taskhistory.record(
-                    "pull",
-                    f"Downloading {name}",
-                    "cancelled",
-                    name=name,
-                    duration_ms=(time.monotonic() - started) * 1000,
-                )
-                return
-            if update.get("error"):
-                raise OllamaError(update["error"])
-            if update.get("total"):
-                if int(update["total"]) != job.total:
-                    _check_room(client, int(update["total"]) - int(update.get("completed") or 0))
-                job.total = int(update["total"])
-                job.done = int(update.get("completed", job.done))
+        with contextlib.closing(client.pull(name)) as updates:
+            for update in updates:
+                job.idle = int(update.get("idle") or 0)
+                if job.cancel_requested:  # user quit it from the tasks manager
+                    job.status = "cancelled"
+                    taskhistory.record(
+                        "pull",
+                        f"Downloading {name}",
+                        "cancelled",
+                        name=name,
+                        duration_ms=(time.monotonic() - started) * 1000,
+                    )
+                    return
+                _apply_pull_update(client, job, update)
         job.status = "success"
         taskhistory.record(
             "pull",
@@ -1202,6 +1217,9 @@ def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
             name=name,
             duration_ms=(time.monotonic() - started) * 1000,
         )
+        from tessellate.ai import model_digests
+
+        model_digests.remember_after_pull(client, name)
         for hook in AFTER_PULL:
             try:
                 hook(name)
@@ -1241,7 +1259,7 @@ def choose_installed_chat_model(installed: list[dict]) -> str | None:
     2026-10-07: "the app should detect and smart choose the available models
     if the user has one or more on first launch"): the largest general chat
     model up to 10 GB on disk, else None."""
-    fits = [m for m in installed if m.get("name") and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
+    fits = [m for m in installed if m.get("name") and not cloud_models.is_cloud(m) and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
     if not fits:
         return None
     return max(fits, key=lambda m: int(m.get("size") or 0))["name"]

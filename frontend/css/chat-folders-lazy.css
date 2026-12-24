@@ -15,7 +15,8 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: var(--target-min);
-  padding: 0;
+  /* Room for the absolute ⋯ at the row's end, so the count and the name field stop short of it (owner report 2026-12-21). */
+  padding: 0 calc(var(--target-min) + var(--space-1)) 0 0;
   border: 0;
   background: none;
   color: inherit;
@@ -36,6 +37,10 @@
   flex: 0 0 auto;
   font-size: var(--text-sm);
   font-weight: 400;
+}
+/* The field draws the one ring: the button around it would draw a second (owner report 2026-12-21). */
+#conversation-list .conv-folder-toggle:has(.conv-folder-input:focus) {
+  outline: none;
 }
 #conversation-list .conv-folder-input {
   flex: 1 1 auto;

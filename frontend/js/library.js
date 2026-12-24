@@ -10,7 +10,7 @@
 async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
-  if (!grid) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   const gen = ++libraryImagesGen;
   //: The grid is rebuilt from scratch on every render, so the view class has
   //: to be re-applied with it, the toggle is a property of the list, not of
@@ -27,10 +27,10 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   //: The "nothing here" line waits with the placeholders (INBOX 580): left
   //: up, it was pushed 396px down the page by them and thrown back when they
   //: went, a layout shift of 0.27 on every switch to Files or Images
-  //: (`scratchpad/ui-sweeps/smooth1005-tabs.js`). The filter below puts it
+  //: (`scratchpad/ui-sweeps/pagearrive.js`). The filter below puts it
   //: back when the gallery really is empty.
   if (grid.querySelector(":scope > .skeleton")) empty?.classList.add("hidden");
-  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => null);
+  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(renderLibraryImagesGallery.kept(false));
   if (gen !== libraryImagesGen) return;
   // A note's own attached file (`Attachment`, not `MediaUpload`) never came
   // from `/media` at all: reported directly, twice: "a pdf I uplaoded to a
@@ -46,8 +46,9 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   // extension-sniffing `isImageUrl()` below: which is exactly right for a
   // `/media/{name}.ext` row: would silently call every attachment a "file"
   // regardless of its real mime.
-  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(() => []);
+  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(renderLibraryImagesGallery.kept(true));
   if (gen !== libraryImagesGen) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   clearSkeletons(grid);
   // **These two loops are load-bearing and were once silently lost.**
   // Reported: "none of the images and sketches are in the images library
@@ -71,21 +72,46 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  libraryImagesCache = [...(images || []), ...(attachments || [])];
-  libraryImagesLoaded = true;
-  const fingerprint = libraryImagesFingerprint(libraryImagesCache);
+  const rows = [images, attachments].filter(Boolean).flat();
+  libraryImagesLoaded = [images, attachments].every(Boolean);
+  const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
   libraryImagesSignature = fingerprint;
+  //: Kept before the cache is replaced: the tiles on screen act on the rows they were built from.
   if (unchanged && ifUnchanged === "skip") return;
+  libraryImagesCache = rows;
   if (!images && !attachments?.length) {
     grid.replaceChildren();
-    if (!images && empty) surfaceFailed(empty, "your images", renderLibraryImagesGallery);
+    if (!images && empty) surfaceFailed(empty, LIBRARY_MEDIA_COPY[libraryMediaKind].what, renderLibraryImagesGallery);
     else empty?.classList.remove("hidden");
     return;
   }
+  renderLibraryImagesGallery.partly(ifUnchanged);
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }
+
+//: One list that cannot be read keeps the rows it had: a refresh that failed once emptied the page.
+renderLibraryImagesGallery.kept = (attached) => () => (libraryImagesLoaded ? libraryImagesCache.filter((row) => Boolean(row._isAttachment) === attached) : null);
+renderLibraryImagesGallery.partly = (ifUnchanged) => {
+  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", "info");
+};
+
+//: Every tile is rebuilt by a draw, so one asked for while a name, a description or a reading is being typed on
+//: a card waits for that field to close: an upload finishing took the field away and saved the half-typed name.
+//: Also true when there is no grid to draw.
+renderLibraryImagesGallery.waits = (grid, ifUnchanged) => {
+  if (!grid) return true;
+  const field = grid.querySelector(".library-image-caption-input, .library-image-rename-input, .library-image-ocr-input");
+  if (!field) return false;
+  const look = () => (field.isConnected ? wait() : renderLibraryImagesGallery({ ifUnchanged }));
+  const wait = () => {
+    clearTimeout(renderLibraryImagesGallery.waiting);
+    renderLibraryImagesGallery.waiting = setTimeout(look, 300);
+  };
+  wait();
+  return true;
+};
 
 // Filters `libraryImagesCache` against the search box's own value: the
 // filename *and* any OCR text found on the image (ROADMAP.md item 30d), so
@@ -105,14 +131,17 @@ const LIBRARY_MEDIA_SORTS = {
   newest: (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")),
   oldest: (a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")),
   az: (a, b) =>
-    String(a.original_name || "").localeCompare(String(b.original_name || ""), undefined, {
+    pictureName(a).localeCompare(pictureName(b), undefined, {
       sensitivity: "base",
     }),
   za: (a, b) =>
-    String(b.original_name || "").localeCompare(String(a.original_name || ""), undefined, {
+    pictureName(b).localeCompare(pictureName(a), undefined, {
       sensitivity: "base",
     }),
   largest: (a, b) => (Number(b.size_bytes) || 0) - (Number(a.size_bytes) || 0),
+  //: By the owner's stars, then the camera's date taken (L-general-727); a picture with neither goes last.
+  rating: (a, b) => (b.rating || 0) - (a.rating || 0) || String(b.date_taken || "").localeCompare(String(a.date_taken || "")),
+  taken: (a, b) => (!a.date_taken - !b.date_taken) || String(b.date_taken || "").localeCompare(String(a.date_taken || "")),
   custom: libraryCustomCmp("media", (row) => `${row._isImage && !row._isAttachment ? "image" : "file"}:${row.id}`),
 };
 
@@ -140,6 +169,7 @@ onDomReady(() => onSurface("library", () => {
   document
     .getElementById("library-media-read")
     ?.addEventListener("change", () => filterLibraryImagesGallery());
+  for (const id of ["library-media-marks", "library-media-filed"]) document.getElementById(id)?.addEventListener("change", () => filterLibraryImagesGallery());
   //: `change`, not `click`: the checkbox sits inside its own label, so a press
   //: on the words fires a click on both and a click handler would toggle twice.
   document.getElementById("library-media-origins")?.addEventListener("change", (event) => {
@@ -156,18 +186,15 @@ onDomReady(() => onSurface("library", () => {
 
 //: **Where a picture came from: the sketch pad, or anywhere else.** Asked for
 //: directly (2026-09-23): filter the Images sub-tab by sketches and uploaded
-//: images. A sketch has no table or flag of its own: `saveSketch` (media.js)
+//: images. A sketch has no table or flag of its own: `saveSketch` (sketch-host.js)
 //: sends its PNG through `/media/upload` as `sketch-<stamp>.png` and files a
 //: note in "Sketches" that shows it, so the name is the one thing the gallery
-//: row carries that says which it is. Anchored at the start, so a photo
-//: called "my-sketchbook-cover.jpg" stays an upload.
-function libraryImageOrigin(item) {
-  return /^sketch(?:[-_ ][^/]*)?\.png$/i.test(String(item?.original_name || "")) ? "sketch" : "upload";
-}
-
+//: row carries that says which it is. Anchored at
+//: the start, so a photo called "my-sketchbook-cover.jpg" stays an upload.
+pictureName.origin = (row) => (/^sketch(?:[-_ ][^/]*)?\.png$/i.test(String(row?.original_name || "")) ? "sketch" : "upload");
 const LIBRARY_IMAGE_ORIGINS = [
-  { key: "sketch", label: "Sketches", glyph: "ph-scribble-loop" },
-  { key: "upload", label: "Uploaded images", glyph: "ph-image" },
+  { key: "sketch", label: "Sketches", glyph: thingIcon.glyph("sketch") },
+  { key: "upload", label: "Uploaded images", glyph: thingIcon.glyph("image") },
 ];
 
 //: Which origins are on. Not stored, for the reason the Files read filter is
@@ -175,7 +202,7 @@ const LIBRARY_IMAGE_ORIGINS = [
 //: week apparently missing half its pictures.
 let libraryImageOriginsOn = new Set(LIBRARY_IMAGE_ORIGINS.map((o) => o.key));
 
-//: The menu's rows, and the caption the closed button carries. The Timeline's
+//: The Filter menu's rows for them. The Timeline's
 //: `renderTimelineKinds` shape: a checkbox in its own label per row, the last
 //: one on cannot be turned off (an empty gallery is not a filter), and the
 //: count of each kind beside its name.
@@ -185,10 +212,13 @@ function renderLibraryImageOrigins() {
   const counts = new Map();
   for (const item of libraryImagesCache || []) {
     if (!item._isImage) continue;
-    const key = libraryImageOrigin(item);
+    const key = pictureName.origin(item);
     counts.set(key, (counts.get(key) || 0) + 1);
   }
   box.replaceChildren();
+  //: No question to ask of one kind: an Images tab with no sketch showed "Sketches 0" and a switch that could not turn.
+  const oneKind = libraryImageOriginsOn.size === LIBRARY_IMAGE_ORIGINS.length && counts.size < 2;
+  box.classList.toggle("hidden", libraryMediaKind === "files" || oneKind);
   for (const origin of LIBRARY_IMAGE_ORIGINS) {
     const on = libraryImageOriginsOn.has(origin.key);
     const row = document.createElement("label");
@@ -214,18 +244,6 @@ function renderLibraryImageOrigins() {
     row.append(icon, label, check);
     box.appendChild(row);
   }
-  const all = libraryImageOriginsOn.size === LIBRARY_IMAGE_ORIGINS.length;
-  const words = LIBRARY_IMAGE_ORIGINS.filter((o) => libraryImageOriginsOn.has(o.key)).map((o) =>
-    o.label.toLowerCase()
-  );
-  const caption = $("library-media-origin-label");
-  if (caption) caption.textContent = `Kinds: ${all ? "all" : words.join(", ")}`;
-  const button = $("library-media-origin-btn");
-  if (button) {
-    button.title = all
-      ? "Which kinds of picture the gallery shows: sketches and uploaded images"
-      : `Showing ${words.join(", ")}. Press to change which kinds the gallery shows`;
-  }
 }
 
 //: Opening a reading grows its row; one near the foot of the view would leave the row below off screen,
@@ -248,31 +266,30 @@ function filterLibraryImagesGallery() {
   const noMatch = $("library-images-no-match");
   if (!grid) return;
   const query = ($("library-images-search")?.value || "").trim().toLowerCase();
-  // Kind first, then the search box. Both the "nothing here" and the "nothing
-  // matches" states below are about *this* sub-tab, so the count they test
-  // has to be the kind-filtered one, otherwise a notebook holding only PDFs
-  // would show the Images tab as "no match for your search" with an empty
-  // search box.
+  // Kind first, then the filter, then the search box. "Nothing here" is about the sub-tab's own rows and "nothing
+  // matches" about what was asked of them: a filter that let nothing through read as "No images yet", with Upload gone.
   const ofKind = filterLibraryImagesGallery.ofKind();
+  const filtered = ofKind.filter(filterLibraryImagesGallery.passes(ofKind));
   renderLibraryImageOrigins();
-  nounCount.dock("library-media", ofKind.length, libraryMediaKind === "files" ? "file" : "image");
+  const filterMenu = $("library-media-filter-menu");
+  const filters = libraryFilter.sync(filterMenu);
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter(
-        (i) =>
-          (i.original_name || "").toLowerCase().includes(query) ||
-          (i.ocr_text || "").toLowerCase().includes(query) ||
-          (i.caption || "").toLowerCase().includes(query)
-      )
-    : ofKind;
-  //: Sorted last, on a copy. A copy because `ofKind` can *be*
+    ? filtered.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
+    : filtered;
+  //: Sorted last, on a copy. A copy because `matched` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
   //: silently reorder the cache every other reader shares, including the
   //: lightbox's own "N of M" and its prev/next, which index into the array
   //: this function hands them.
   const images = [...matched].sort(LIBRARY_MEDIA_SORTS[libraryMediaSort()]);
+  if (toggleLibrarySelection.keep(libraryMediaSelection, images, mediaRowKey)) syncLibraryMediaSelectbar();
+  const noun = libraryMediaKind === "files" ? "file" : "image";
+  nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
+  filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
     noMatch?.classList.add("hidden");
@@ -280,8 +297,23 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
+  if (noMatch && !images.length) {
+    const asked = [query && `\u201C${query}\u201D`, filters && "the filter"].filter(Boolean).join(" and ");
+    nounCount.noMatch(noMatch, `No ${noun}s match ${asked}`, "library-images-search", filters ? {
+      line: "Loosen the filter, or clear it to see everything.",
+      action: query ? "Clear the search and filter" : "Clear the filter",
+      reset: () => libraryFilter.clear(filterMenu),
+    } : undefined);
+  }
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
+
+//: A place a file is used: its mark, and the way to it (the ⋯ menu's rows and the preview pane's).
+filterLibraryImagesGallery.use = {
+  icon: (use) =>
+    (thingKind(use.kind) ? thingIcon(use.kind) : "ph:link"),
+  open: (use) => (use.kind === "board" && use.id == null ? openWhiteboardBoard(null) : openThing(use.kind, use.id)),
+};
 
 filterLibraryImagesGallery.steps = {
   thumbMedia(t) {
@@ -289,7 +321,7 @@ filterLibraryImagesGallery.steps = {
     const fig = document.createElement("figure");
     fig.className = "library-image-tile";
     //: A picture is staged by its media row, a note's attachment as `file`, an upload that is no picture (a PDF) as `upload`: the two tables number their rows apart (obj-ref.js).
-    Object.assign(fig.dataset, { obj: `${image._isAttachment ? "file" : image._isImage ? "image" : "upload"}:${image.id}`, objTitle: image.original_name || "", objUrl: image.url || "" });
+    Object.assign(fig.dataset, { obj: `${image._isAttachment ? "file" : image._isImage ? "image" : "upload"}:${image.id}`, objTitle: pictureName(image), objUrl: image.url || "" });
     // **A PDF is not an image, and rendering one as an <img> is why files
     // "dont appear anywhere".** Reported directly, and this is the whole
     // mechanism: every `/media/upload` row was rendered into an `<img
@@ -313,7 +345,7 @@ filterLibraryImagesGallery.steps = {
     const img = document.createElement(isImage ? "img" : "div");
     if (isImage) {
       img.src = mediaSrc(image.url);
-      img.alt = image.original_name;
+      img.alt = pictureName(image);
       img.loading = "lazy";
     } else {
       img.className = "library-file-thumb";
@@ -348,7 +380,7 @@ filterLibraryImagesGallery.steps = {
       kind.textContent = mediaFileKind(image.original_name);
       img.append(glyph, kind);
       img.setAttribute("role", "img");
-      img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${image.original_name}`);
+      img.setAttribute("aria-label", `${mediaFileKind(image.original_name)}: ${pictureName(image)}`);
     }
     Object.assign(t, { fig, img });
   },
@@ -406,7 +438,7 @@ filterLibraryImagesGallery.steps = {
     img.setAttribute("tabindex", "0");
     img.setAttribute(
       "aria-label",
-      image._isImage ? `Open ${image.original_name}` : `Read ${image.original_name}`
+      image._isImage ? `Open ${pictureName(image)}` : `Read ${pictureName(image)}`
     );
     //: Enter *and* Space, because a `role="button"` element gets neither for
     //: free: a real `<button>` is what turns those keys into a click, and the
@@ -423,7 +455,7 @@ filterLibraryImagesGallery.steps = {
     tick.type = "checkbox";
     tick.className = "library-tile-tick";
     tick.checked = libraryMediaSelection.has(mediaRowKey(image));
-    tick.setAttribute("aria-label", `Select ${image.original_name}`);
+    tick.setAttribute("aria-label", `Select ${pictureName(image)}`);
     tick.addEventListener("click", (event) => event.stopPropagation());
     tick.addEventListener("change", () => {
       if (tick.checked) libraryMediaSelection.set(mediaRowKey(image), image);
@@ -439,43 +471,14 @@ filterLibraryImagesGallery.steps = {
     const del = document.createElement("button");
     del.type = "button";
     del.className = "ghost small icon-button library-image-delete";
-    del.title = `Delete “${image.original_name}”`;
+    del.title = `Delete “${pictureName(image)}”`;
     setLabel(del, "ph:trash");
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
-      //: **The second question, asked once, in the same dialog.** Reported:
-      //: "notes still mention removed images", deleting the file left every
-      //: `![](…)` behind, so those notes rendered a "this image was removed"
-      //: placeholder for the rest of their lives. Ticked by default because
-      //: a reference to a file that no longer exists is not something anyone
-      //: keeps on purpose; unticking it keeps the old behaviour exactly.
-      const answer = await confirmDialog(
-        `Delete "${image.original_name}"?\n\nAny note or board still showing it will show a "deleted" placeholder instead.`,
-        {
-          checkbox: {
-            label: "Also remove it from the notes that show it",
-            title: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
-            checked: true,
-          },
-        },
-      );
-      if (!answer.ok) return;
-      // An Attachment row (image._isAttachment) lives at a completely
-      // different id space from MediaUpload, `DELETE /media/{id}` here
-      // would either 404 or, worse, delete an unrelated MediaUpload row
-      // that happened to share the same numeric id.
-      const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
-      const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
-        toast(err.message, true)
-      );
-      if (gone) pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
-      //: The notes on screen are now out of date by exactly the edit the
-      //: server just made, so they are refetched rather than left showing a
-      //: picture that is gone from both the disk and the note.
-      if (answer.checked) loadEntries().catch(() => {});
+      if (!(await mediaActs.remove(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
-      const idx = libraryImagesCache.indexOf(image);
+      const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
       if (idx !== -1) libraryImagesCache.splice(idx, 1);
       filterLibraryImagesGallery();
     });
@@ -495,15 +498,14 @@ filterLibraryImagesGallery.steps = {
     const rename = document.createElement("button");
     rename.type = "button";
     rename.className = "ghost small icon-button library-image-edit";
-    rename.title = `Rename “${image.original_name}”`;
-    rename.setAttribute("aria-label", `Rename ${image.original_name}`);
+    rename.title = `Rename “${pictureName(image)}”`;
+    rename.setAttribute("aria-label", `Rename ${pictureName(image)}`);
     setLabel(rename, "ph:pencil-simple");
 
     const cap = document.createElement("figcaption");
-    cap.textContent = image.original_name;
-    cap.title = image._isImage
-      ? image.original_name
-      : `${image.original_name}\n\nClick to open it page by page, beside the text.`;
+    cap.textContent = pictureName(image);
+    //: The stored name is in the picture's details; the line's own title is the whole of what the line may have cut.
+    cap.title = image._isImage ? pictureName(image) : `${pictureName(image)}\n\nClick to open by page.`;
     //: The title is the row's name, so it opens the row, the same click the
     //: thumbnail takes. Not while it is being renamed: `rename` replaces the
     //: caption's contents with an `<input>`, and a click into a text field
@@ -520,7 +522,7 @@ filterLibraryImagesGallery.steps = {
       const box = document.createElement("input");
       box.type = "text";
       box.className = "library-image-rename-input";
-      box.value = image.original_name;
+      box.value = pictureName(image);
       box.setAttribute("aria-label", "New name for this image");
       box.maxLength = 255;
       cap.replaceChildren(box);
@@ -533,63 +535,22 @@ filterLibraryImagesGallery.steps = {
         settled = true;
         cap.replaceChildren(document.createTextNode(text));
       };
-      const cancel = () => finish(image.original_name);
+      const cancel = () => finish(pictureName(image));
       const save = async () => {
-        const next = box.value.trim();
-        if (!next || next === image.original_name) return cancel();
+        //: The name shown is a name nobody typed until it is changed, so leaving it alone stores nothing.
+        const typed = box.value.trim();
+        const next = pictureName.renamed(image, typed);
+        if (!typed || typed === pictureName(image) || next === image.original_name) return cancel();
         // Optimistic, then corrected: the server is the authority on what a
         // name may contain, and it rejects with a reason worth showing.
-        finish(next);
-        try {
-          //: **An attachment renames too, through its own route.** Reported:
-          //: "i cant rename or delete files via a kebab button in the files
-          //: subtab." The kebab was there and Delete worked; Rename was
-          //: withheld from `Attachment` rows on the reasoning that "an
-          //: attachment's name is the note's own file list's business". That
-          //: was a judgement about where the name belongs, and the report
-          //: overrules it: a file shown in the Library is a file you expect to
-          //: manage in the Library.
-          //:
-          //: Two tables, two routes, and they take different field names, 
-          //: `PUT /files/{id}` wants `filename`, `PUT /media/{id}` wants
-          //: `original_name`. Both already existed and both already enforce
-          //: the workspace and private-note checks; nothing new was needed on
-          //: the server.
-          const saved = await apiJson(
-            image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-            {
-              method: "PUT",
-              body: JSON.stringify(
-                image._isAttachment ? { filename: next } : { original_name: next }
-              ),
-            }
-          );
-          //: `PUT /files/{id}` answers with the whole note (`EntryOut`), not
-          //: the attachment, so the new name is read back from the row rather
-          //: than from a field the response does not have.
-          const savedName = image._isAttachment
-            ? (saved.attachments || []).find((a) => a.id === image.id)?.filename || next
-            : saved.original_name;
-          const wasName = image.original_name;
-          if (savedName !== wasName) {
-            pushRequestUndo(
-              "Renamed a file",
-              image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-              "PUT",
-              image._isAttachment ? { filename: wasName } : { original_name: wasName },
-              image._isAttachment ? { filename: savedName } : { original_name: savedName },
-              () => renderLibraryImagesGallery()
-            );
-          }
-          image.original_name = savedName;
-          cap.replaceChildren(document.createTextNode(savedName));
-          img.alt = savedName;
-          rename.title = `Rename “${savedName}”`;
-          del.title = `Delete “${savedName}”`;
-        } catch (error) {
-          cap.replaceChildren(document.createTextNode(image.original_name));
-          toast(error.message, true);
-        }
+        finish(typed);
+        image.original_name = (await mediaActs.rename(image, next, renderLibraryImagesGallery)) || image.original_name;
+        const shown = pictureName(image);
+        cap.replaceChildren(document.createTextNode(shown));
+        cap.title = shown;
+        img.alt = shown;
+        rename.title = `Rename “${shown}”`;
+        del.title = `Delete “${shown}”`;
       };
       box.addEventListener("keydown", (keyEvent) => {
         if (keyEvent.key === "Enter") {
@@ -678,51 +639,18 @@ filterLibraryImagesGallery.steps = {
 
   captionProvenance(t) {
     const { captionBtn, captionText, fig, image, syncCaptionClamp } = t;
-    //: **Provenance is one muted line at the foot of the card, not chips.**
-    //: Reported (INBOX 56): "chips for provenance that read as actions". Who
-    //: described the picture and who read the text out of it were two pills
-    //: in the middle of the card, at the same weight and with the same
-    //: bordered shape as the "Used in" chips beside them, which *are*
-    //: buttons. They are a byline: the smallest type on the card, plain
-    //: text, last, where a byline goes. (The ask they came from is still
-    //: met: "AI generated image captions should be tagged on the ui and list
-    //: what model generated it and if it has been manually modified.")
-    //:
-    //: Built from `image.*` rather than from arguments, because both setters
-    //: write the row first and then call this, and the tile's two readings
-    //: change independently.
-    const provenance = document.createElement("p");
-    provenance.className = "library-image-provenance muted";
+    //: **Who described it and who read it is the tile's own tooltip** (INBOX 56, 279), on a picture and on a file row: a claim
+    //: about where the words came from, not one of the words. The lightbox prints it under the picture. Built from `image.*`
+    //: because both setters write the row first and then call this.
     const syncProvenance = () => {
       const parts = [];
       if (image.caption_model) {
-        parts.push(
-          `${captionCredit(image.caption_model, shortModelName)}${image.caption_edited ? ", edited by hand" : ""}`
-        );
+        parts.push(`${captionCredit(image.caption_model)}${image.caption_edited ? ", edited by hand" : ""}`);
       } else if (image.caption && image.caption_edited) {
         parts.push("Described by hand");
       }
-      if (image.vision_ocr_model) parts.push(`read by ${shortModelName(image.vision_ocr_model)}`);
-      provenance.textContent = parts.join(" · ");
-      provenance.title = [image.caption_model, image.vision_ocr_model].filter(Boolean).join(" · ");
-      provenance.classList.toggle("hidden", parts.length === 0);
-      //: **And on the card itself, for the Images layout** (INBOX 279: "the
-      //: two model names in the card's `title`, not on its face"). An image
-      //: card has one line of prose and one line of facts and no room for a
-      //: third rank of model names; a Files row does, and keeps the visible
-      //: byline. Written from the same function as the line so the two can
-      //: never disagree, and with the long names rather than the short ones,
-      //: because a tooltip is where the exact thing belongs.
-      if (image._isImage) {
-        const full = [];
-        if (image.caption_model) {
-          full.push(`${captionCredit(image.caption_model)}${image.caption_edited ? ", edited by hand" : ""}`);
-        } else if (image.caption && image.caption_edited) {
-          full.push("Described by hand");
-        }
-        if (image.vision_ocr_model) full.push(`read by ${image.vision_ocr_model}`);
-        fig.title = full.join(" · ");
-      }
+      if (image.vision_ocr_model) parts.push(`read by ${image.vision_ocr_model}`);
+      fig.title = parts.join(" · ");
     };
     //: The section the description lives in, declared here and built further
     //: down with the rest of the card's blocks. `let`, not `const` at the
@@ -734,15 +662,18 @@ filterLibraryImagesGallery.steps = {
       if (!t.captionField) return;
       t.captionField.classList.toggle(
         "hidden",
-        !(image.caption || "") && !captionText.querySelector("textarea"),
+        captionText.textContent === "" && !captionText.querySelector("textarea"),
       );
     }
     const setCaptionState = (text, meta = {}) => {
       image.caption = text || "";
       if ("caption_model" in meta) image.caption_model = meta.caption_model || "";
       if ("caption_edited" in meta) image.caption_edited = Boolean(meta.caption_edited);
-      captionText.textContent = text || "Add a description";
-      captionText.classList.toggle("library-image-caption-empty", !text);
+      //: Whole words only, without "A photo of", and nothing at all when the name above already says it.
+      const said = pictureName.words(text, image._isImage ? 64 : 140);
+      const shown = pictureName(image);
+      captionText.textContent = said === shown ? "" : said;
+      if (!t.cap.querySelector("input")) t.cap.textContent = shown;
       //: **An empty description is not a row of the card.** Measured before
       //: this (INBOX 115): a card with nothing filled in carried "Not used
       //: yet", an italic "Add a description" and a grey "Text in this image"
@@ -757,14 +688,14 @@ filterLibraryImagesGallery.steps = {
         ? `${text}\n\nClick to edit this description`
         : "Click to add a description";
       captionBtn.title = image._isImage
-        ? `Describe “${image.original_name}” ${text ? "again " : ""}with AI`
-        : `Summarise “${image.original_name}” ${text ? "again " : ""}from its text`;
+        ? `Describe “${pictureName(image)}” ${text ? "again " : ""}with AI`
+        : `Summarise “${pictureName(image)}” ${text ? "again " : ""}from its text`;
       captionBtn.setAttribute("aria-label", captionBtn.title);
       syncCaptionClamp();
       syncProvenance();
     };
     setCaptionState(image.caption);
-    Object.assign(t, { provenance, setCaptionState, syncCaptionVisibility, syncProvenance });
+    Object.assign(t, { setCaptionState, syncCaptionVisibility, syncProvenance });
   },
 
   captionEdit(t) {
@@ -785,7 +716,7 @@ filterLibraryImagesGallery.steps = {
       const box = document.createElement("textarea");
       box.className = "library-image-caption-input";
       box.value = image.caption || "";
-      box.setAttribute("aria-label", `Caption for "${image.original_name}"`);
+      box.setAttribute("aria-label", `Caption for “${pictureName(image)}”`);
       box.maxLength = 2000;
       captionText.replaceChildren(box);
       box.focus();
@@ -807,7 +738,8 @@ filterLibraryImagesGallery.steps = {
       const cancel = () => finish(image.caption);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.caption || "")) return cancel();
+        const saved = image.caption || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           const updated = await analyseMediaRow(image, "caption", { text: next });
@@ -816,7 +748,7 @@ filterLibraryImagesGallery.steps = {
             caption_edited: updated.caption_edited,
           });
         } catch (error) {
-          setCaptionState(image.caption);
+          setCaptionState(saved);
           toast(error.message || voiceLine("failed", "save that caption"), true);
         }
       };
@@ -838,6 +770,7 @@ filterLibraryImagesGallery.steps = {
     const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
+      if (event.target !== captionText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingCaption();
@@ -858,7 +791,7 @@ filterLibraryImagesGallery.steps = {
         // button to rewrite it", the one case the write-once default
         // (caption_and_store) is meant to defer to.
         const updated = await libraryBackgroundRun(
-          `Describing ${image.original_name || "this image"}`,
+          `Describing ${pictureName(image)}`,
           "ph:sparkle",
           analyseMediaRow(image, "caption", { force: true })
         );
@@ -909,14 +842,14 @@ filterLibraryImagesGallery.steps = {
     this.captionWire(t);
   },
 
-  ...ocrStageRead.tile,
+  ...ocrTileSteps,
 
   actionsButtons(t) {
     const { image, openThisRow, startEditingCaption, startEditingVisionOcr } = t;
     const save = document.createElement("button");
     save.type = "button";
     save.className = "ghost small icon-button library-image-download";
-    save.title = `Save a copy of “${image.original_name}”`;
+    save.title = `Save a copy of “${pictureName(image)}”`;
     save.setAttribute("aria-label", save.title);
     setLabel(save, "ph:download-simple");
     save.addEventListener("click", (event) => {
@@ -935,27 +868,14 @@ filterLibraryImagesGallery.steps = {
     //: Where a use goes, and what it looks like, said once. The card's menu
     //: rows and the Files row's chips are two shapes for the same navigation
     //: and they were two copies of this switch.
-    const useIcon = (use) =>
-      ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
-      "ph:link";
-    const openUse = (use) => {
-      if (use.kind === "note") {
-        switchTab("notes");
-        flashEntry(use.id);
-      } else if (use.kind === "document") {
-        switchTab("documents");
-        openDocument(use.id);
-      } else if (use.kind === "board") {
-        openWhiteboardBoard(use.id ?? null);
-      }
-    };
+    const { icon: useIcon, open: openUse } = filterLibraryImagesGallery.use;
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "ghost small library-image-open";
     openBtn.title = image._isImage
-      ? `Open “${image.original_name}” at full size`
-      : `Open “${image.original_name}” page by page, beside the text`;
+      ? `Open “${pictureName(image)}” at full size`
+      : `Open “${pictureName(image)}” page by page, beside the text`;
     openBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       openThisRow();
@@ -974,7 +894,7 @@ filterLibraryImagesGallery.steps = {
     const copyRef = document.createElement("button");
     copyRef.type = "button";
     copyRef.className = "ghost small library-image-copy-ref";
-    copyRef.title = `Copy the markdown that puts “${image.original_name}” in a note`;
+    copyRef.title = `Copy the markdown that puts “${pictureName(image)}” in a note`;
     copyRef.addEventListener("click", async (event) => {
       event.stopPropagation();
       const markdown = `![${image.original_name}](${image.url})`;
@@ -992,6 +912,7 @@ filterLibraryImagesGallery.steps = {
     //: needed. A function declaration, so the click handlers registered above
     //: `fields` can call it once the card is built.
     function revealReading() {
+      if (t.showReading) return t.showReading(true);
       if (!t.visionField.isConnected) t.fields.append(t.visionField);
       t.visionField.open = true;
     }
@@ -1003,7 +924,7 @@ filterLibraryImagesGallery.steps = {
     const writeReading = document.createElement("button");
     writeReading.type = "button";
     writeReading.className = "ghost small library-image-write-reading";
-    writeReading.title = `Type the text that is in “${image.original_name}” yourself`;
+    writeReading.title = `Type the text that is in “${pictureName(image)}” yourself`;
     writeReading.addEventListener("click", (event) => {
       event.stopPropagation();
       revealReading();
@@ -1013,7 +934,7 @@ filterLibraryImagesGallery.steps = {
     const writeCaption = document.createElement("button");
     writeCaption.type = "button";
     writeCaption.className = "ghost small library-image-write-caption";
-    writeCaption.title = `Type a description of “${image.original_name}” yourself`;
+    writeCaption.title = `Type a description of “${pictureName(image)}” yourself`;
     writeCaption.addEventListener("click", (event) => {
       event.stopPropagation();
       startEditingCaption();
@@ -1026,7 +947,7 @@ filterLibraryImagesGallery.steps = {
     const menuActions = [
       {
         button: openBtn,
-        label: image._isImage ? "ph:arrows-out Open full size" : "ph:book-open-text Open reader",
+        label: image._isImage ? "ph:arrows-out Open full size" : wordCount(mediaReading(image)) ? "ph:book-open-text Open reader" : "ph:scan Read this",
       },
       ...(image._isAttachment
         ? []
@@ -1046,7 +967,7 @@ filterLibraryImagesGallery.steps = {
       //: instruction), so a disabled row here can never become enabled.
       ...(modelStatus && modelStatus.tesseract_available === false
         ? []
-        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
+        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "RapidOCR"})`, text: true }]),
       //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
       //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
       //: the page first and the workspace reads it with the vision model,
@@ -1098,8 +1019,18 @@ filterLibraryImagesGallery.steps = {
     const rows = menuRows.filter((row) => !row.text);
     rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
     //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
-    if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
-    const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
+    if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${pictureName(image)}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
+    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image), ...filedLine.menu(image._isAttachment ? "attachment" : "media", image.id, renderLibraryImagesGallery));
+    //: Into a note, not only on to the clipboard (L-general-4614). An upload's own reference: a note's file is its note's.
+    if (!image._isAttachment) {
+      const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
+      rows.splice(rows.findIndex((row) => row.label.endsWith("Copy markdown reference")), 0,
+        { label: "ph:note Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
+        { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
+    }
+    const menu = kebabMenu(rows, `More actions for “${pictureName(image)}”`);
+    //: What is marked shows without opening the menu: a picture's on its corner (`corner`), a file's before its menu.
+    if (!image._isImage) actions.append(...filterLibraryImagesGallery.marks.badge(image));
     actions.append(menu);
 
     // **Labelled, and separated.** Reported directly: "I feel the image
@@ -1167,37 +1098,24 @@ filterLibraryImagesGallery.steps = {
     //: by default, and the app's own <details> recipe (details.tool-chip,
     //: 02-chat-graph.css) so the marker and the caret read the same here as
     //: in the chat transcript.
-    const visionField = document.createElement("details");
+    //: A picture's opens in its tile. A file's has no summary line of its own ("Text extracted from this file" was printed on
+    //: every row): the row's Text button opens it (`fileRow`), so what is shut here takes no room.
+    const visionField = document.createElement(image._isImage ? "details" : "div");
     visionField.className = "library-image-reading";
-    //: Open across a rebuild, for the reason at `openRowReadings`.
-    visionField.open = openRowReadings.has(mediaRowKey(image));
-    visionField.addEventListener("toggle", () => {
-      if (visionField.open) {
-        openRowReadings.add(mediaRowKey(image));
-        filterLibraryImagesGallery.liftOpened(visionField);
-      } else openRowReadings.delete(mediaRowKey(image));
-    });
-    const readingSummary = document.createElement("summary");
-    //: **One control, one question** (INBOX 118: the fold "puts two unrelated
-    //: facts in one control ... one of them is not a disclosure at all"). It
-    //: said "Used in 1 place · text found" for one revision, which is where
-    //: the file is *and* what is in it under a single caret. Where it is used
-    //: is a count, and a count is a line of text; this is the fold, and a
-    //: fold says what is folded.
-    //: **On a card the label is one word, because it has to fit beside the
-    //: count.** The two facts share a line now (`.library-image-meta`), and a
-    //: 180px tile leaves 161px for it: "Used in 2 places" is 85px of that and
-    //: "Text in this image" is a 128.8px chip, so the pair wrapped onto two
-    //: lines and the cards with a reading stood 38px taller inside than the
-    //: cards without, which is the unevenness the report is about. "Text" and
-    //: its caret are 58px, the pair is 149px, and every card in the gallery
-    //: then has the same two ranks whatever is in it. The full phrase is on the
-    //: control's own tooltip and is still the heading inside the fold, where
-    //: the reading it names is.
-    readingSummary.textContent = image._isImage ? "Text" : "Text extracted from this file";
     if (image._isImage) {
       visionField.classList.add("library-image-card-fold");
+      //: Open across a rebuild, for the reason at `openRowReadings`.
+      visionField.open = openRowReadings.has(mediaRowKey(image));
+      visionField.addEventListener("toggle", () => {
+        if (visionField.open) {
+          openRowReadings.add(mediaRowKey(image));
+          filterLibraryImagesGallery.liftOpened(visionField);
+        } else openRowReadings.delete(mediaRowKey(image));
+      });
+      const readingSummary = document.createElement("summary");
+      readingSummary.textContent = "Text";
       readingSummary.title = "Text found in this image";
+      visionField.append(readingSummary);
     }
     const readingBody = document.createElement("div");
     readingBody.className = "library-image-reading-body";
@@ -1208,7 +1126,7 @@ filterLibraryImagesGallery.steps = {
     //: which has always had one. At rest neither label is on the card.
     if (image._isImage) readingBody.append(field("Text in this image", visionOcrText, visionOcrToggle));
     else readingBody.append(buildFileReadingSummary(image, summary, images));
-    visionField.append(readingSummary, readingBody);
+    visionField.append(readingBody);
     // The Tesseract reading is shown only when it actually found something.
     // Tesseract is a system binary this app never installs on its own (by
     // instruction, and `tesseract_available` in /models/status now says so
@@ -1220,7 +1138,7 @@ filterLibraryImagesGallery.steps = {
     //: one: it is the same question ("what does this say"), answered by the
     //: other reader, and a second top-level box asking it again is what made
     //: the card read as a form.
-    const ocrField = field(`Also read with ${modelStatus?.ocr_engine || "Tesseract"} OCR`, ocrText, ocrToggle);
+    const ocrField = field("Also read on this computer", ocrText, ocrToggle);
     const syncOcrFieldVisibility = () =>
       ocrField.classList.toggle("hidden", !(image.ocr_text || "").trim());
     syncOcrFieldVisibility();
@@ -1256,285 +1174,111 @@ filterLibraryImagesGallery.steps = {
     Object.assign(t, { fields, visionField });
   },
 
+  //: Where it is used, as one fact: by name when it is one place, unless the name above says it already. The places themselves
+  //: are in the ⋯ menu, a row each. A locked private note that could not be read may hold it, which is not "not used".
   usage(t) {
-    const { image, grid, fig, img, cap, provenance, actions, fields } = t;
-    const usage = document.createElement("div");
-    usage.className = "library-image-usage";
+    const { image } = t;
     const links = Array.isArray(image.used_by) ? image.used_by : [];
-    //: **The same fact, said once per layout.** A Files row reads left to
-    //: right and says "Used in" before its chips. An image card says the
-    //: count in its fold's own summary line and keeps the chips inside the
-    //: fold, so repeating the lead-in there would be the card saying the same
-    //: thing twice, which is the shape INBOX 115 is about.
-    //:
-    //: The cap goes with it: four chips is what one line of a Files row can
-    //: hold, and an image card's chips are behind a disclosure, where the
-    //: length costs nothing at rest. Reported as the gap: "no way to see
-    //: which notes use it beyond one chip".
-    const usageShown = image._isImage ? links : links.slice(0, 4);
-    const usageFact = links.length
-      ? (links.length === 1 ? "Used in 1 place" : `Used in ${links.length} places`)
-      : image.usage_incomplete
-        ? "Usage unknown"
-        : "Not used yet";
-    if (links.length) {
-      if (!image._isImage) {
-        const lead = document.createElement("span");
-        lead.className = "muted text-sm library-image-usage-lead";
-        lead.textContent = links.length === 1 ? "Used in" : `Used in ${links.length} places`;
-        usage.appendChild(lead);
-      }
-      for (const use of usageShown) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip chip-interactive library-image-usage-chip";
-        const icon = { note: "ph:note", document: "ph:file-text", board: "ph:squares-four" }[use.kind] || "ph:link";
-        setLabel(chip, `${icon} ${use.label}`);
-        chip.title = `Open the ${use.kind} this file is used in`;
-        chip.addEventListener("click", (event) => {
-          event.stopPropagation();
-          if (use.kind === "note") {
-            switchTab("notes");
-            flashEntry(use.id);
-          } else if (use.kind === "document") {
-            switchTab("documents");
-            openDocument(use.id);
-          } else if (use.kind === "board") {
-            openWhiteboardBoard(use.id ?? null);
-          }
-        });
-        usage.appendChild(chip);
-      }
-      if (links.length > usageShown.length) {
-        const more = document.createElement("span");
-        more.className = "muted text-sm";
-        more.textContent = `+${links.length - usageShown.length} more`;
-        usage.appendChild(more);
-      }
-    } else if (image.usage_incomplete) {
-      // Not the same claim as "unused", and the difference matters: a locked
-      // private note could not be read, so this file may well be in use.
-      // Saying "not used anywhere" here would invite deleting something live.
-      //: The image card says "Usage unknown" in its summary line and spells
-      //: out why here, where there is room for the sentence.
-      const note = document.createElement("span");
-      note.className = "muted text-sm";
-      note.textContent = "Usage unknown: a locked private note could not be checked";
-      usage.appendChild(note);
-    } else if (!image._isImage) {
-      const note = document.createElement("span");
-      note.className = "muted text-sm";
-      //: One line, and the shortest true one: the card says where the file is
-      //: used or that it is not, and "in any note, document or board" spent a
-      //: whole line of a 180px card restating the three places it looked.
-      note.textContent = "Not used yet";
-      usage.appendChild(note);
-    }
-
-    // `fields` (caption/vision-OCR/Tesseract-OCR boxes) is skipped entirely
-    // for an attachment tile, not just emptied, each of those is a
-    // click-to-edit control that saves through `/media/{id}/...` (see the
-    // menuList comment above for why that id doesn't belong to this row),
-    // and a caption box that looks editable but silently 404s on save is
-    // worse than a tile with no caption box at all.
-    //: **The reading strip: the Files sub-tab's whole reason to look
-    //: different from the Images one.** Asked for directly: "because the ocr
-    //: worspace exists, redesign the files library subtab and its
-    //: capabilities." The workspace is where a document gets read; this list
-    //: could not say which ones already had been, so every scan looked the
-    //: same as every other and the only way to find out was to open each one.
-    //:
-    //: Files only. An image "read" or "not read" is a statement about whether
-    //: OCR happened to have run, which is not a thing anybody is looking for
-    //: when they are browsing pictures.
-    if (!image._isImage) {
-      const strip = document.createElement("div");
-      strip.className = "row library-read-strip";
-      strip.appendChild(mediaReadingBadge(image));
-      const read = document.createElement("button");
-      read.type = "button";
-      read.className = "ghost small library-read-open";
-      //: The label follows the state, because "Read" on something already read
-      //: reads as a claim about the file rather than as an invitation.
-      setLabel(
-        read,
-        mediaHasBeenRead(image) ? "ph:book-open-text Open reader" : "ph:scan Read this"
-      );
-      read.title = mediaHasBeenRead(image)
-        ? "Open it in the reader, beside what was found"
-        : "Open the reader and transcribe it";
-      //: A *primary* control on the tile rather than a row in the kebab. The
-      //: workspace only became worth putting a front door on once it could
-      //: find its own siblings, before that, opening it from here was a dead
-      //: end you had to close to get anywhere.
-      read.addEventListener("click", (event) => {
-        event.stopPropagation();
-        openOcrWorkspace(image, libraryImagesCache);
-      });
-      strip.appendChild(read);
-      //: **One line of facts, not three stacked blocks** (INBOX 115: "the
-      //: files rows in files still needs some ui improvement and redesign").
-      //: Measured at 1440 before this: the text column is 1218px wide and
-      //: held five full-width blocks each carrying one short string, so a
-      //: single row stood 257px tall and four files filled the window. The
-      //: three muted ones, what the file is, whether it has been read, and
-      //: where it is used, are all short statements of fact about the same
-      //: file and read as one line; only the name above them and the
-      //: description below are their own rank. Wrapping, so a narrow window
-      //: gets the old stack back rather than a clipped row.
-      const facts = document.createElement("div");
-      facts.className = "library-file-facts";
-      facts.append(fileMetaLine(image), strip, usage);
-      fig.append(img, actions, cap, facts, fields, provenance);
-      grid.appendChild(fig);
-      return true;
-    }
-    //: **The filename sits on the picture, not under it.** An image card is
-    //: a picture and what is known about it; the name is what the picture is
-    //: called, so it belongs to the picture (INBOX 56). A scrim behind it
-    //: keeps it legible over a light photograph without a second surface.
-    //: Files (the rows layout above) keep the name as a sibling: that layout
-    //: puts the thumbnail out of flow and lays the text out beside it.
+    const [one] = links;
+    const what = { board: "on a board", document: "in a document", library: "in the board library" }[one?.kind] || "in a note";
+    const called = one && one.kind !== "library" && !/^(?:private|untitled)\b/i.test(one.label) && pictureName.of(image).use !== one;
+    const usageFact = links.length > 1 ? `in ${links.length} places` : one ? (called ? `${what.slice(0, 2)} ${one.label}` : what) : "";
     Object.assign(t, { links, usageFact });
   },
 
+  //: **A file is a row** (DESIGN.md, "A file in a list"): its first page, its name over one line of facts, what it is about, the
+  //: one thing its text offers, when it came. "Not read", "Read this", "Text extracted from this file" and a chip a use were four
+  //: more lines on every row (2026-12-22); the state is now the button itself, and the uses are a count.
+  fileRow(t) {
+    const { image, grid, fig, img, cap, actions, links, usageFact, visionField } = t;
+    const facts = fileMetaLine(image, usageFact ? `Used ${usageFact}` : image.usage_incomplete ? "Usage unknown" : "Not used yet");
+    facts.classList.add("library-file-facts");
+    cap.classList.add("library-file-name");
+    if (links.length || image.usage_incomplete) {
+      facts.lastChild.title = links.length ? "Open the menu to go to any" : "A locked note could not be checked";
+    }
+    const when = document.createElement("span");
+    when.className = "library-file-when";
+    when.textContent = image.created_at ? relativeTime(image.created_at) : "";
+    when.title = image.created_at ? `Added ${whenText(image.created_at)}` : "";
+    const read = document.createElement("button");
+    read.type = "button";
+    read.className = "ghost small library-read-open";
+    t.showReading = (open) => {
+      visionField.classList.toggle("hidden", !open);
+      if (mediaHasBeenRead(image)) read.setAttribute("aria-expanded", String(open));
+      if (!open) return openRowReadings.delete(mediaRowKey(image));
+      openRowReadings.add(mediaRowKey(image));
+      if (fig.isConnected) filterLibraryImagesGallery.liftOpened(visionField);
+    };
+    const words = wordCount(mediaReading(image));
+    setLabel(read, words ? "ph:text-aa Text" : "ph:scan Read this");
+    read.classList.toggle("is-offer", !words); // nothing read yet: it waits for the pointer (library-lazy.css)
+    read.title = words ? `Show the ${nounCount(words, "word")} read from this file` : "Open the reader and transcribe it";
+    read.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (words) t.showReading(visionField.classList.contains("hidden"));
+      else openOcrWorkspace(image, libraryImagesCache);
+    });
+    t.showReading(openRowReadings.has(mediaRowKey(image)));
+    fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    grid.appendChild(fig);
+  },
+
+  //: **A picture, then what it is called** (DESIGN.md, "A picture in a gallery"). No box: the picture is the tile, and its name,
+  //: one line of facts and its description stand under it on the page. The owner reported the foot three times (INBOX 56, 115,
+  //: 279) and the box was the cause each time: every card is as tall as its row's tallest, so the shorter ones closed over an
+  //: empty strip. The fourth (2026-12-22) was the lines themselves: a machine's file name led, and a Text button and a column
+  //: of stars made some feet taller. So the name is `pictureName`, what the picture holds is marked on the picture, and the
+  //: lines under it are the same ones at the same heights on every card. Who described it is the tooltip (`syncProvenance`).
   frame(t) {
-    const { image, images, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
+    const { image, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
     const frame = document.createElement("div");
     frame.className = "library-image-frame";
-    frame.append(img, cap);
-
-    //: **The bottom of an image card is a caption, not a form** (INBOX 115:
-    //: "the bottom of the image cards in the library images subsaection needs
-    //: a desperate redesign and funection").
-    //:
-    //: Measured before this at 1440x900, three cards seeded full, half and
-    //: empty: every card was 371.8px tall whatever it held, the picture was
-    //: 144px of that (38.7%) and 226.8px sat under it in four stacked blocks,
-    //: three of which said nothing at all on the empty card ("Not used yet",
-    //: "Add a description", "Text in this image"). A gallery of twenty cards
-    //: carried around two hundred controls.
-    //:
-    //: What the card says at rest is now what the card is: the picture, its
-    //: name on the picture, and the description of what is in it. Everything
-    //: else, where the file is used, what text is in it, and who wrote both,
-    //: is behind the one disclosure whose summary line is itself the answer
-    //: to "should I care about this one": how many places use it, and whether
-    //: there is any text in it.
-    //: **The count, as a line of text, only where there is a count.** Not a
-    //: control: nothing opens, nothing toggles, so nothing invites a click
-    //: that would do nothing. Where the places themselves are is in the
-    //: card's menu, a row each. A picture nothing uses says nothing, which is
-    //: the difference between a short card and a padded one: "Not used yet"
-    //: was a permanent row on the emptiest card in the gallery.
-    const uses = document.createElement("p");
-    //: `text-xs`, because a fact about a picture is not the picture's words:
-    //: unstyled, this paragraph rendered at 16px with 16px of user-agent
-    //: margin either side of it, over a 12px description. It is the smallest
-    //: type on the card now, which is the rank it holds.
-    uses.className = "library-image-uses muted text-xs";
-    uses.textContent = usageFact;
-    uses.title =
-      links.length
-        ? "Open the card's menu to go to any of them"
-        : "This picture is not in any note, document or board";
-
-    //: **The byline is on the card, not in it** (INBOX 279, the owner: "I als
-    //: want you to better design the bottom text for captions and ocr in the
-    //: image cards in the library images subtab"; the recommendation on record
-    //: is "the two model names in the card's `title`, not on its face").
-    //:
-    //: It was already off the resting card (INBOX 56 took it off the face and
-    //: put it inside the fold), but opening the fold to read the text put it
-    //: back: measured at 1440, "Described by qwen3-vl:4b · read by
-    //: GLM-OCR-GGUF:Q8_0" wrapped to two lines and 47px of the 176px the fold
-    //: added. "Described by X, read by Y" is a claim about where the card's
-    //: words came from rather than one of the card's words, so it belongs
-    //: where a provenance claim belongs: on the object's own tooltip, with the
-    //: lightbox still printing it under the picture for anyone reading the
-    //: picture properly.
-    //:
-    //: `syncProvenance` writes the tooltip itself (see its own comment), so a
-    //: caption or a reading written after the card was built moves it. The
-    //: paragraph is simply never appended on this layout, which is why there
-    //: is no line to hide here: hiding it would not hold anyway, since
-    //: `syncProvenance` takes the class back off whenever there is something
-    //: to say. A Files row still appends it, where a byline has a row with
-    //: room for one.
-
-    //: **What the bottom of the card is: the prose, then one line of facts.**
-    //: Reported a third time, 2026-09-13: "redesign the bottom text area of the
-    //: image cards in the library images subtab again", with the block reading
-    //: as "four unrelated rows of different weights". It was four: the filename
-    //: on the picture, the description, the count on its own row, and the fold
-    //: on a third. Measured at 1440 dark on the six seeded cards, the three
-    //: rows under the picture stood 38.4px, 16.8px and 31.6px tall at three
-    //: type sizes two pixels apart (13.6 / 12 / 11.2), and the number of rows
-    //: differed from card to card, so the foot ran 9.6px to 115.5px across one
-    //: gallery row.
-    //:
-    //: Two ranks now, and the decision the plan records ("a fact is a line of
-    //: text, a disclosure is a control, and neither is the other") is kept:
-    //: they are still two objects, one you read and one you press, they simply
-    //: share a line, the way the Files rows' own facts line already puts the
-    //: kind, the reading and the usage on one (`.library-file-meta`). One
-    //: control holding both facts is what INBOX 118 called unprofessional, and
-    //: that is not what this is.
-    //:
-    //: `fields` was built above for the Files rows, which stack the same two
-    //: blocks unconditionally; an image card composes its own.
+    frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)), this.corner(t));
+    const facts = metaLine([image.created_at ? `Added ${relativeTime(image.created_at)}` : "", usageFact || (image.usage_incomplete ? "use unknown" : "")], "library-image-meta");
+    if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
+    else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);
-    const metaRow = document.createElement("div");
-    //: The shared class plus a handle of its own, which is how all three of
-    //: the Library's facts lines are built (`metaLine` above does the same for
-    //: the Files rows and the saved links): the rank comes from the one rule,
-    //: the handle carries only what this layout needs.
-    metaRow.className = "library-file-meta library-image-meta";
-    if (links.length || image.usage_incomplete) metaRow.append(uses);
-    //: **The reading is behind one chip, and the chip opens the picture**
-    //: (INBOX 279: "the OCR text behind one 'Text' chip"). It was a
-    //: `<details>` opening in place, and in place is the one thing a 180px
-    //: tile has none of: measured at 1440, opening it took the card from
-    //: 240.7px to 416.3px and drew six rows under the thumbnail, a label, the
-    //: text, a Show more, Tesseract's own labelled box and the two model
-    //: names.
-    //:
-    //: What it opens instead is the lightbox, at the reading, which is the
-    //: same door `Open reading` uses on a Files row and the same one the tile
-    //: itself opens: the picture at a size the text can be checked against,
-    //: with the caption, the whole reading and both bylines under it. So the
-    //: card never grows, and the reading is finally somewhere it can be read.
-    //: Correcting one by hand is still the menu's "Type the text in this
-    //: picture", which mounts the editable panel through `revealReading`.
-    //:
-    //: `.library-chip`, the app's own pressable chip, because this is an
-    //: action: `.chip` is a fact (docs/DESIGN.md), and the fact beside it is
-    //: the usage count.
-    if ((image.vision_ocr_text || "").trim() || (image.ocr_text || "").trim()) {
-      const textChip = document.createElement("button");
-      textChip.type = "button";
-      textChip.className = "library-chip library-image-text-chip";
-      setLabel(textChip, "ph:text-aa Text");
-      textChip.title = "Open the picture with the text found in it";
-      textChip.addEventListener("click", (event) => {
+    const filed = filedLine.words(image);
+    if (filed) fields.prepend(Object.assign(document.createElement("p"), { className: "muted library-image-filed", textContent: filed }));
+    //: Mounted only while somebody corrects a reading; `openRowReadings` carries it across the gallery's poll. Correcting one
+    //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
+    if (openRowReadings.has(mediaRowKey(image))) revealReading();
+    fig.append(frame, cap, actions, facts, fields);
+    grid.appendChild(fig);
+  },
+
+  //: What the picture holds, on its lower corner, the same on every card: words that were read (a press opens the picture with
+  //: them, INBOX 279), a drawing, a moving picture. The owner's own rating and flag are across from them.
+  corner({ image, images }) {
+    const corner = document.createElement("div");
+    corner.className = "library-image-corner";
+    const holds = (label, icon, words = "") => {
+      const mark = document.createElement("span");
+      mark.className = "library-image-mark";
+      mark.title = label;
+      setLabel(mark, icon ? `ph:${icon}` : words);
+      if (icon) Object.assign(mark, { role: "img", ariaLabel: label });
+      return mark;
+    };
+    if (mediaHasBeenRead(image)) {
+      const text = document.createElement("button");
+      text.type = "button";
+      text.className = "library-image-mark library-image-text";
+      text.title = "Open the picture with its text";
+      setLabel(text, "ph:text-aa");
+      text.setAttribute("aria-label", `Open the text in ${pictureName(image)}`);
+      text.addEventListener("click", (event) => {
         event.stopPropagation();
         openLightbox(libraryLightboxItems(images), images.indexOf(image), { focusReading: true });
       });
-      metaRow.append(textChip);
+      corner.append(text);
     }
-    //: Nothing to say, no line: a picture nobody has used and nothing has read
-    //: keeps the short foot it has now rather than an empty row holding the
-    //: rhythm open.
-    if (metaRow.children.length) fields.append(metaRow);
-    //: The editable panel is mounted, never folded: it is on the card only
-    //: while somebody is correcting a reading (`revealReading`, reached from
-    //: the menu's "Type the text in this picture" and from a reader that has
-    //: just run), and `openRowReadings` carries it across the gallery's poll
-    //: so a rebuild mid-edit does not take it away.
-    if (openRowReadings.has(mediaRowKey(image))) revealReading();
-
-    fig.append(frame, actions, fields);
-    grid.appendChild(fig);
+    if (pictureName.origin(image) === "sketch") corner.append(holds("A drawing", "scribble-loop"));
+    if (attachmentExt(image.original_name) === "gif") corner.append(holds("A moving picture", "", "GIF"));
+    corner.append(...filterLibraryImagesGallery.marks.badge(image));
+    return corner;
   },
 
   tile(image, images, grid) {
@@ -1545,28 +1289,67 @@ filterLibraryImagesGallery.steps = {
     this.visionOcr(t);
     this.actions(t);
     this.fields(t);
-    if (this.usage(t)) return; // a file row is complete without the picture frame
-    this.frame(t);
+    this.usage(t);
+    if (image._isImage) this.frame(t);
+    else this.fileRow(t);
   },
 };
 
-//: The files or images this sub-tab shows, before the search box; split from `filterLibraryImagesGallery`.
-filterLibraryImagesGallery.ofKind = () => {
-  const readState = libraryMediaKind === "files" ? $("library-media-read")?.value || "all" : "all";
-  const ofKind = libraryImagesCache
-    .filter((i) => (libraryMediaKind === "files" ? !i._isImage : i._isImage))
-    //: Applied with the kind rather than with the search box, deliberately:
-    //: the empty-state copy below distinguishes "nothing in this sub-tab" from
-    //: "nothing matches your search", and a read filter is part of *which
-    //: files this sub-tab is showing*, not part of the query.
-    .filter((i) => {
-      if (readState === "read") return mediaHasBeenRead(i);
-      if (readState === "unread") return !mediaHasBeenRead(i);
-      return true;
-    })
-    //: The Images half of the same idea: which kind of picture is part of
-    //: which pictures this sub-tab shows, so it is applied with the kind and
-    //: the sort still runs over what is left.
-    .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(libraryImageOrigin(i)));
-  return ofKind;
+//: The files or images this sub-tab holds, whatever the filter or the search box says.
+filterLibraryImagesGallery.ofKind = () => libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"));
+//: What the Filter menu lets through: read or not is Files' own, the kind of picture is Images' own.
+filterLibraryImagesGallery.passes = (ofKind) => {
+  const files = libraryMediaKind === "files";
+  const readState = (files && $("library-media-read")?.value) || "all";
+  const filed = filedLine.filter($("library-media-filed"), ofKind);
+  return (i) =>
+    (readState === "all" || mediaHasBeenRead(i) === (readState === "read")) &&
+    (files || libraryImageOriginsOn.has(pictureName.origin(i))) &&
+    filterLibraryImagesGallery.marked(i) &&
+    filed(i);
+};
+
+//: **Rating (0 to 5) and a flag** on a picture or file (L-general-727), kept on its row and shown on its card.
+//: The filter is part of *which files this sub-tab shows*, like the read filter, so it is not stored.
+filterLibraryImagesGallery.marked = (i) => {
+  const mark = $("library-media-marks")?.value || "all";
+  if (mark === "flagged") return Boolean(i.flagged);
+  if (mark === "rated") return (i.rating || 0) > 0;
+  if (mark === "unrated") return !i.rating;
+  return mark === "top" ? (i.rating || 0) >= 4 : true;
+};
+//: The row on screen for one an act was started on: a read since replaces every row (L-general-3235).
+filterLibraryImagesGallery.live = (image) => libraryImagesCache.find((row) => row.id === image.id && Boolean(row._isAttachment) === Boolean(image._isAttachment)) || image;
+filterLibraryImagesGallery.marks = (image) => {
+  const put = (body) => apiJson(`${image._isAttachment ? "/files" : "/media"}/${image.id}/mark`, { method: "PUT", body: JSON.stringify(body) });
+  const send = async (body) => {
+    const before = { rating: image.rating || 0, flagged: Boolean(image.flagged) };
+    const apply = async (to) => {
+      const done = await put(to);
+      for (const row of [image, filterLibraryImagesGallery.live(image)]) Object.assign(row, { rating: done.rating, flagged: done.flagged });
+      filterLibraryImagesGallery();
+    };
+    try {
+      await apply(body);
+      pushUndo("Change the mark", () => apply(before), () => apply(body));
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+  const rate = [0, 1, 2, 3, 4, 5].map((n) => ({ label: n ? `ph:star ${n} ${n === 1 ? "star" : "stars"}` : "No rating", run: () => send({ rating: n }) }));
+  return [
+    { label: image.rating ? `ph:star Rating: ${image.rating} of 5` : "ph:star Rate", items: rate },
+    { label: image.flagged ? "ph:flag Remove the flag" : "ph:flag Flag", run: () => send({ flagged: !image.flagged }) },
+  ];
+};
+filterLibraryImagesGallery.marks.badge = (image) => {
+  if (!image.rating && !image.flagged) return [];
+  const span = document.createElement("span");
+  span.className = "library-image-mark library-image-marks";
+  const icon = (name) => Object.assign(document.createElement("i"), { className: `ph ph-${name}`, ariaHidden: "true" });
+  if (image.rating) span.append(Object.assign(icon("star"), { className: "ph ph-star star-fill" }), String(image.rating));
+  if (image.flagged) span.append(icon("flag"));
+  span.setAttribute("role", "img");
+  span.ariaLabel = span.title = [image.rating ? `Rated ${image.rating} of 5` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
+  return [span];
 };

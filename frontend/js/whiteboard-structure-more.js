@@ -314,14 +314,15 @@
   function searchControls(bar) {
     if (document.getElementById("wb-search-frame")) return;
     const after = document.getElementById("wb-search-regex") || document.getElementById("wb-search-input");
-    const button = smallButton("ph:frame-corners", "Search this frame only", () => setScope(!state.scope));
+    const button = smallButton("ph:hash", "Search this frame only", () => setScope(!state.scope));
     button.id = "wb-search-frame";
     button.setAttribute("aria-pressed", "false");
     const select = document.createElement("select");
     select.id = "wb-search-tag";
     select.className = "wb-search-tag";
     select.setAttribute("aria-label", "Show only items with this tag");
-    select.title = "Show only items with this tag; the rest is dimmed";
+    select.title = "Show only items with this tag";
+    select.setAttribute("aria-description", "Show only items with this tag; the rest is dimmed");
     fillTagSelect(select);
     select.addEventListener("focus", () => fillTagSelect(select));
     select.addEventListener("mousedown", () => fillTagSelect(select));

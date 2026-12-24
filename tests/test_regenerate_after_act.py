@@ -20,17 +20,17 @@ def _confirm_marks_bubble() -> dict:
     assert match, "renderActCard is gone"
     script = f"""
 const bubble = {{ dataset: {{}} }};
-const mkEl = () => {{ const el = {{ dataset: {{}}, childElementCount: 1, classList: {{ add() {{}} }},
+const mkEl = () => {{ const el = {{ dataset: {{}}, childElementCount: 1, classList: {{ add() {{}} }}, querySelector: () => null, querySelectorAll: () => [],
   append() {{}}, appendChild() {{}}, setAttribute() {{}}, replaceChildren() {{}}, replaceWith() {{}},
   get childNodes() {{ return []; }}, closest: (sel) => (sel === ".msg" ? bubble : null) }}; return el; }};
-const document = {{ createElement: mkEl, querySelectorAll: () => [] }};
+const document = {{ createElement: mkEl, querySelectorAll: () => [], getElementById: () => null }};
 const buttons = {{}};
 const smallButton = (label, _t, onClick) => {{ buttons[label] = onClick; return mkEl(); }};
 const setLabel = () => {{}}, toolChip = mkEl, chatScrollToEnd = () => {{}}, toast = () => {{}};
 const chatHistoryToSend = {{ settle() {{}} }}, refreshAfterToolChanges = () => {{}}, pushUndo = () => ({{}}), settleUndoFromToast = () => {{}};
 const apiJson = async () => ({{ summary: "Done: made a note", undo: [] }});
 const applyThemeSteps = (_steps, result) => result;
-const actItemList = () => null;
+const actItemList = () => null, settledBySentence = () => false;
 {match.group(0)}
 renderActCard(mkEl(), {{ type: "act", label: "Make a note", notice: "n", steps: [{{}}] }});
 const before = bubble.dataset.wrote || "";

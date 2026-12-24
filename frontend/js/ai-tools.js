@@ -7,15 +7,6 @@
 
 // --- Wave N: tasks manager (see and quit background jobs) ---------------------------
 
-
-//: Who started a run, after its time: ", you started it" (INBOX 805).
-const TASK_ORIGIN_WORDS = {
-  you: "you started it",
-  schedule: "on its schedule",
-  "start-up": "at start-up",
-  app: "the app",
-};
-
 //: **The panel reads the jobs stream** (`GET /jobs/stream`), not a poll of
 //: its own: while Settings, Running jobs is open, its `tasks` event repaints
 //: the rows (one recipe, `renderTasks`) when they change, and its `runs`
@@ -34,17 +25,6 @@ function taskElapsed(seconds) {
   if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
   return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
 }
-
-// What has stopped, newest first. Separate from the running list on purpose:
-// mixing them means a finished job and a running one look alike at a glance,
-// and the question this screen answers most often is "is it still going?".
-const TASK_OUTCOMES = {
-  completed: { icon: "ph:check-circle", className: "" },
-  failed: { icon: "ph:warning", className: "task-failed" },
-  // Not an error. Reporting a user's own decision in red is how people learn
-  // to ignore red.
-  cancelled: { icon: "ph:x", className: "muted" },
-};
 
 
 // Model pickers (rewritten, Wave O). The old version let the status poll
@@ -138,8 +118,11 @@ function renderChatActiveModelBadge() {
   badge.title = !name
     ? ""
     : missing
-      ? `${name} is set for chat but is not installed: click to pick a model you have`
-      : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`;
+      ? `${shortModelName(name)}: not installed`
+      : `${aiNameNow()} answers with ${shortModelName(name)}`;
+  badge.setAttribute("aria-description", !name ? "" : missing
+    ? `${name} is set for chat but is not installed: click to pick a model you have`
+    : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`);
 }
 
 //: **What this model actually is.** Asked for: "in chat I want more details in
@@ -229,6 +212,9 @@ onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => 
 //: from a menu and cannot wait for a round trip before drawing themselves.
 let featureModelRows = [];
 let featureModelNames = [];
+
+//: The installed models that can answer: one that only makes search numbers (the server's `uses`) is offered nowhere a reply or a reading is wanted.
+const answeringNames = (status) => (status?.installed_models || []).filter((m) => m.name && m.uses?.[0] !== "embeddings").map((m) => m.name);
 //: The two sentinel values `/models/feature-model` accepts for "Same as
 //: chat model" / "Same as utility model" (INBOX 430), read from the status
 //: poll rather than hardcoded, so this file never has to carry a string
@@ -237,7 +223,7 @@ let featureModelNames = [];
 let featureModelFollow = { chat: "", utility: "" };
 
 function featureModelRow(key) {
-  return featureModelRows.find((row) => row.key === key) || null;
+  return featureModelRows.find((row) => row.key === key);
 }
 
 //: The toast names what was actually chosen, never the raw sentinel: "now
@@ -272,18 +258,6 @@ async function applyFeatureModel(key, name, step = true) {
   }
 }
 
-function renderFeatureModels(status) {
-  featureModelRows = status.feature_models || [];
-  featureModelNames = (status.installed_models || []).map((m) => m.name);
-  featureModelFollow = status.feature_model_follow || featureModelFollow;
-  syncFeatureModelSelects();
-  //: The rows themselves are Settings' own, drawn by settings-controls.js:
-  //: `renderSettings` runs only while the window is open, and the window
-  //: awaits that file before it shows.
-  renderFeatureModelRows(status);
-}
-
-
 //: The menu row every surface uses to reach the picker above. One label, one
 //: place, so the three surfaces cannot drift apart in wording.
 function featureModelMenuItem(key) {
@@ -309,7 +283,7 @@ function featureModelMenuItem(key) {
 //: neither keeps a copy of its own.
 //:
 //: **It names the model that will run** (INBOX 277: "a role can say one model
-//: and silently run another"). The first option is "Inherited: <name>", the
+//: and silently run another"). The first option is "As in Settings: <name>", the
 //: name the server resolves through the role, smart routing included, rather
 //: than a bare "Default"; and an override that is not in the installed list
 //: (the model server is down, or the model was removed) is still offered, so
@@ -356,7 +330,7 @@ function syncFeatureModelSelects() {
     //: read as an unnamed setting in the chat strip (the owner, lane CB).
     const inherited = modelStatus?.ollama_running === false
       ? "Model: off"
-      : `Inherited: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
+      : `As in Settings: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
     fillModelSelect(
       select,
       names,
@@ -376,9 +350,12 @@ function syncFeatureModelSelects() {
     //: stale after the other side changed it.
     const wanted = row.overridden ? row.model : "";
     if (select.value !== wanted) select.value = wanted;
-    select.title = row.overridden
-      ? `${row.label} runs on ${row.model}, its own choice. The same setting as Settings, Models.`
-      : `${row.label} runs on ${row.inherits}, inherited. The same setting as Settings, Models.`;
+    select.title = modelStatus?.ollama_running === false
+      ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
+      : row.overridden
+      ? `${row.label}: ${row.model}`
+      : `${row.label}: ${row.inherits}, as in Settings`;
+    select.setAttribute("aria-description", "The same setting as Settings, Models.");
   }
 }
 
@@ -410,17 +387,6 @@ function wireFeatureModelSelects() {
 //: The Models screen's suggested downloads are model cards now: `renderSuggested`
 //: lives in settings-models.js (INBOX 444), loaded with the first open of
 //: Settings, and status.js calls it behind a `typeof` guard.
-
-// --- Wave N: AI improve-writing (before/after, user approves) -----------------------
-
-let improveMode = "proofread";
-let improveTarget = null; // the textarea to write the accepted result into
-let improveCustomInstruction = "";
-
-
-
-
-
 
 // --- keeping the look across restarts (§35E) --------------------------------
 //
@@ -459,6 +425,7 @@ const DEVICE_ONLY_KEYS = [
   "wb-panel-pos-zoom",
   "panel-pos",
   "panel-push",
+  "status-autohide",
 ];
 
 //: The keys worth surviving a restart. Explicit rather than "everything in
@@ -474,7 +441,11 @@ const DEVICE_ONLY_KEYS = [
 // settings that are properties of how you use the app rather than of one
 // visit.
 const MIRRORED_UI_EXTRAS = [
+  "tabOrder",
+  "bg-turn",
+  "bg-mix",
   "themePreset",
+  "opening-hue",
   "motion",
   "ui-motion",
   "reply-motion",
@@ -505,6 +476,7 @@ const MIRRORED_UI_EXTRAS = [
   "graph-colour",
   "graph-view-names",
   "graph-size",
+  "graph-lines",
   "graph-options-open",
   "graph-trace-open",
   // The options panel's folds, keyed `graph-fold-<the section's id>` by
@@ -514,11 +486,9 @@ const MIRRORED_UI_EXTRAS = [
   // temporal-dead-zone blank app the comment above already describes.
   "graph-fold-graph-physics",
   "graph-fold-graph-groups-section",
-  "graph-fold-graph-minimap-section",
   "graph-fold-graph-display",
   "graph-fold-graph-filter-section",
   "graph-fold-graph-toggle-group",
-  "graph-fold-graph-temporal",
   "wb-bg-color",
   //: The model picker's pins and recent picks (model-menu.js, INBOX 1477).
   "model-pins",
@@ -589,12 +559,16 @@ function uiStateFingerprint(state) {
 // tick would be a write per pixel of a corner-radius drag.
 //: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
 //: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
-function saveUiState() {
+//: A look goes sooner: the notice with its Undo is raised by this very write (settings-data.js), so a background picked
+//: in Settings was named up to 15 s after the press (owner, 2026-12-24).
+function saveUiState(key) {
+  if (LOOK_KEYS.includes(key)) saveUiState.soon = true;
   clearTimeout(uiStateSaveTimer);
-  uiStateSaveTimer = setTimeout(flushUiState, 15000);
+  uiStateSaveTimer = setTimeout(flushUiState, saveUiState.soon ? 400 : 15000);
 }
 function flushUiState() {
   uiStateSaveTimer = null;
+  saveUiState.soon = false;
   // Not before the unlock. The tab restore writes `activeTab` at module
   // level, which schedules a save that would land while the lock screen is
   // still up: a guaranteed 401 on every cold load, visible in the browser's
@@ -603,6 +577,9 @@ function flushUiState() {
   // guard is the same one, for the same reason.
   if (!authToken()) return;
   if (!uiStateSeeded) return;
+  //: What the splash and the loading window colour themselves from next time (core/opening.py).
+  const hue = getComputedStyle(document.documentElement).getPropertyValue("--opening-hue").trim();
+  if (hue !== prefs.get("opening-hue", "")) prefs.set("opening-hue", hue);
   const state = uiStatePayload();
   const sending = JSON.stringify(state);
   //: Nothing has changed since the server and this browser last agreed, so
@@ -615,6 +592,7 @@ function flushUiState() {
     method: "PUT",
     body: JSON.stringify({ ui_state: state }),
     silent: true,
+    keepalive: true, // the last one leaves as the window closes
   })
     .then(() => {
       uiStateOnServer = sending;
@@ -651,13 +629,13 @@ function watchMirroredUiKeys() {
   // untouched, so anything else reading it (including these two) is unaffected.
   store.setItem = (key, value) => {
     setItem(key, value);
-    if (mirrored.has(String(key))) saveUiState();
+    if (mirrored.has(String(key))) saveUiState(String(key));
   };
   store.removeItem = (key) => {
     removeItem(key);
     // A removal is a change too: clearing an explicit theme to fall back to
     // the system one has to survive a restart just as setting one does.
-    if (mirrored.has(String(key))) saveUiState();
+    if (mirrored.has(String(key))) saveUiState(String(key));
   };
 }
 
@@ -727,6 +705,7 @@ function uiStateRememberSynced(state) {
 //: then the light/dark choice and the palette, neither of which re-records
 //: itself as a manual override.
 function applyRestoredLook() {
+  tabBarOrder.apply();
   applyAppearance();
   applyThemeChoice(appearancePref("theme"), false);
   applyPalette(appearancePref("palette"), false);
@@ -748,7 +727,9 @@ const lookPull = {
   echoTimer: 0,
 };
 async function pullLookFromNotebook() {
-  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken()) return;
+  //: A change not yet sent (the 15 s hold of `saveUiState`) is this browser's last word, a reset's removed keys included:
+  //: a removed key reads as "this browser has none" to the seed, which then took the notebook's older theme back (L-documents-267).
+  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken() || uiStateSaveTimer) return;
   if (Date.now() - lookPull.at < 5000) return;
   lookPull.busy = true;
   lookPull.at = Date.now();
@@ -776,10 +757,10 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "accent", "accent-custom", "page-bg", "font", "fontsize",
+  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
-  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
-  "read-leading", "read-measure",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
+  "read-leading", "read-measure", "note-font", "code-font",
 ];
 
 // LOOK_KEYS stays here, not in settings.js with the rest of "your own saved
@@ -817,3 +798,4 @@ function applyPalette(id, remember = true) {
 //: Last in the file: onSurface runs its hook at once when the surface is built, and the hook reads this file's own
 //: consts (FEATURE_MODEL_SELECTS, LOOK_KEYS); above their declarations that threw before initialisation (phoneshare).
 onSurface("chat", () => { renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });
+onSurface("notes", () => { syncFeatureModelSelects(); wireFeatureModelSelects(); });

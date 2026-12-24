@@ -50,6 +50,69 @@ const EDITOR_SURFACES = {
 //: callers can tell "not a surface" from "a note".
 //: Whether the open document is a code file (no rendered form). The one guard
 //: for documents.js's `docFileType`, which is not loaded until Documents opens.
+//: note-list-keys
+//: Enter carries a list on in a note's plain box, an empty item ends it, and a pasted list takes the mark it lands on
+//: (L-general-4655, 4642). The document editor's engine does this itself; these boxes are textareas.
+(() => {
+  const noteListKeys = (() => {
+    const MARK = /^([ \t]*)(?:([-*+])[ \t]+(\[[ xX]\](?:[ \t]+|$))?|(\d{1,3})([.)])[ \t]+)/;
+    //: The list line the caret is on, past its mark and outside a code fence.
+    const at = (value, pos) => {
+      const from = value.lastIndexOf("\n", pos - 1) + 1;
+      const mark = MARK.exec(value.slice(from, pos));
+      return mark && (value.slice(0, from).match(/^```/gm) || []).length % 2 === 0 ? { from, mark } : null;
+    };
+    const next = ([, indent, bullet, box, number, dot], n = 1) =>
+      bullet ? `${indent}${bullet} ${box ? "[ ] " : ""}` : `${indent}${Number(number) + n}${dot} `;
+    return {
+      enter(value, pos) {
+        const here = at(value, pos);
+        if (!here) return null;
+        const end = value.indexOf("\n", pos);
+        const empty = !value.slice(here.from + here.mark[0].length, end < 0 ? value.length : end).trim();
+        return empty ? { from: here.from, to: pos, text: "" } : { from: pos, to: pos, text: `\n${next(here.mark)}` };
+      },
+      paste(value, pos, text) {
+        const here = at(value, pos);
+        const lines = text.split(/\r?\n/).filter((line) => line.trim());
+        if (!here || lines.length < 2) return null;
+        const out = lines.map((line, i) => (i ? next(here.mark, i) : "") + line.replace(MARK, "").trimStart());
+        return { from: pos, to: pos, text: out.join("\n") };
+      },
+    };
+  })();
+  const change = (event, box, make) => {
+    if (event.defaultPrevented || EDITOR_SURFACES[box?.id] !== "note" || box.selectionStart !== box.selectionEnd) return;
+    const made = make(box.value, box.selectionStart);
+    if (!made) return;
+    event.preventDefault();
+    if (box.kind === "codemirror") {
+      event.stopPropagation();
+      box.replaceRange(made.from, made.to, made.text);
+      box.setSelectionRange(made.from + made.text.length, made.from + made.text.length);
+      return;
+    }
+    box.setSelectionRange(made.from, made.to);
+    //: `insertText` keeps the box's own Ctrl+Z.
+    if (!document.execCommand(made.text ? "insertText" : "delete", false, made.text)) {
+      box.setRangeText(made.text, made.from, made.to, "end");
+      box.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    }
+  };
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    change(event, event.target, noteListKeys.enter);
+  });
+  //: Capture: a box that has mounted the rendering editor handles its own paste before the event bubbles.
+  document.addEventListener("paste", (event) => {
+    const el = event.target;
+    const box = el.tagName === "TEXTAREA" ? el : typeof noteSurfaceFor === "function" ? noteSurfaceFor(el) : null;
+    change(event, box, (value, pos) => noteListKeys.paste(value, pos, event.clipboardData?.getData("text/plain") || ""));
+  }, true);
+  editorDocIsCode.lists = noteListKeys;
+})();
+//: end note-list-keys
+
 function editorDocIsCode() {
   return typeof docFileType === "function" && !docFileType().previewable;
 }
@@ -110,10 +173,14 @@ function editorSurfaceFor(box) {
 //: the first "/" of a session would always be the one that did nothing, which
 //: is the worst possible one to lose: it is the keystroke somebody presses to
 //: find out whether the feature exists.
+//: "@Ada" in drawn text is the chip that opens them (mention.js, fetched by the first text with a name after an "@").
+const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
+
 let editorSurfaceModulePending = null;
+//: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;
-  if (!el || !(el.id in EDITOR_SURFACES)) return;
+  if (!el || !(el.id in EDITOR_SURFACES || (el.matches("textarea, input[data-mention]") && el.value[el.selectionStart - 1] === "@"))) return;
   if (!editorSurfaceModulePending) {
     editorSurfaceModulePending = Promise.all([ensureModule("editor"), ensureModule("library")]).catch(() => false);
   }
@@ -161,10 +228,18 @@ function editorOpenMenuByShortcut() {
   //: follows it and closes when it is deleted, so both routes have to leave
   //: the surface in the same state, or Escape and Backspace would behave
   //: differently depending on how the menu was opened.
-  surface.setRangeText("/", surface.selectionStart, surface.selectionEnd, "end");
+  //: A "/" glued to a word is not a token (`editorTokenAt`: "and/or"), so Insert at the end of "Intro line" left "Intro line/"
+  //: and no menu; a space goes in front, as the phone's Insert does (L-documents-1352). `padded` lets Escape take both back.
+  //: A selection is kept, the slash goes after it: Insert over highlighted lines wrote "/" in their place and the text was gone.
+  const from = surface.selectionEnd;
+  const before = from === 0 ? "\n" : String(surface.value)[from - 1];
+  const pad = /\s/.test(before) ? "" : " ";
+  surface.setRangeText(pad + "/", from, from, "end");
   surface.dispatchEvent(new InputEvent("input", { bubbles: true, data: "/" }));
+  editorMenuState.byButton = { surface, from, length: pad.length + 1 };
   return true;
 }
+
 
 //: The placeholder half. Applied from here rather than written into the
 //: markup because one of the four surfaces (`entry-edit-content`) is built in
@@ -172,15 +247,14 @@ function editorOpenMenuByShortcut() {
 //: fourth does not is worse than none: it teaches that the feature is
 //: per-box. Appended to whatever the box already says, once.
 function editorHintPlaceholder(box) {
+  const text = editorHintPlaceholder.text(box);
+  if (text && text !== box.getAttribute("placeholder")) box.setAttribute("placeholder", text);
+}
+
+//: What the box should say, or nothing when it is to be left alone: reads only, so the size job
+//: can ask in the resize phase's reads and write with its writes.
+editorHintPlaceholder.text = function editorHintText(box) {
   if (!box || !(box.id in EDITOR_SURFACES)) return;
-  //: **Not on the phone's short placeholder.** Below 600 the chat box's
-  //: placeholder is cut to "Ask anything…" (`dockChatAttachments`, app.js)
-  //: so that autogrow sizes an empty box to one line; the hint appended to
-  //: it on focus made it three (measured at 390: "Ask anything… Press / for
-  //: blocks and commands." over three lines, 90px of empty box). The
-  //: `placeholderHome` it keeps already carries the hint, and comes back
-  //: with the width.
-  if (box.dataset.placeholderHome) return;
   //: The prompt the box was built with, kept apart from the joined text so a
   //: resize can take the hint off again as well as put it on.
   const current = box.dataset.hintBase ?? (box.getAttribute("placeholder") || "");
@@ -198,10 +272,15 @@ function editorHintPlaceholder(box) {
   //: open). This was a window width, 800, which knows nothing of the chat
   //: column; the box's own width and the text's measured width do. The
   //: sentence is whole or it is not there, and the box re-decides on a resize.
+  let wired = false;
   if (!tall && !box.dataset.hintBase) {
-    //: One job on the shared size observer (prefs.js), in the next frame: the dock's column changes with a
+    //: One job on the shared size observer (prefs.js): the dock's column changes with a
     //: side panel, a sidebar or a window edge, none of which a one-off check at boot sees.
-    observeSize(box, { read: () => editorHintPlaceholder(box) }, true);
+    //: **In the observer's own pass, not the next frame's callback, and no measure on the first call** (L-general-1108: the
+    //: Settings pane's build measured every box, a style and layout of the new pane, 122ms at 4x; the observer reports a box
+    //: it is newly given before the first paint, with layout clean, and cuts the hint back then if it does not fit).
+    observeSize(box, { read: () => editorHintPlaceholder.text(box), write: (text) => text && text !== box.getAttribute("placeholder") && box.setAttribute("placeholder", text) });
+    wired = true;
   }
   if (!tall) box.dataset.hintBase = current;
   const lead = /[.!?]$/.test(current) ? current : `${current}.`;
@@ -210,20 +289,29 @@ function editorHintPlaceholder(box) {
     : (current ? `${lead} ${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`);
   //: Whether `joined` fits the box's text area on one line, measured in the box's own font so it follows
   //: the user's text size and the theme's face.
-  const fits = () => {
+  if (wired) return joined;
+  const fits = (text) => {
     const cs = getComputedStyle(box);
     const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     //: A hidden box (Chat or Documents while another tab is up) has no width to judge: it keeps the
     //: whole hint, and the size job above re-decides the moment it is shown (slashicons sweep).
-    return room <= 0 || ctx.measureText(joined).width <= room;
+    return room <= 0 || ctx.measureText(text).width <= room;
   };
-  box.setAttribute("placeholder", tall || fits() ? joined : current);
-}
+  //: A box that names a shorter prompt (`data-placeholder-short`, the popup agent: 231px of words in a 203px field at 360, the
+  //: owner 2026-12-21 "the ghost text gets cut off") falls back to it when even the plain prompt does not fit.
+  const plain = box.dataset.placeholderShort && !fits(current) ? box.dataset.placeholderShort : current;
+  return tall || fits(joined) ? joined : plain;
+};
 
+//: Only the boxes not wired yet: a wired one is decided by its size job, and asking it again here measured it in the middle of
+//: building a surface (92ms of forced layout on the first Settings open at 4x CPU, one box after another).
 function editorHintAllPlaceholders() {
-  for (const id of Object.keys(EDITOR_SURFACES)) editorHintPlaceholder(document.getElementById(id));
+  for (const id of Object.keys(EDITOR_SURFACES)) {
+    const box = document.getElementById(id);
+    if (box && !box.dataset.hintBase) editorHintPlaceholder(box);
+  }
 }
 
 //: Twice: once at boot for the surfaces the markup ships, and once whenever a
@@ -336,7 +424,11 @@ function calloutKindOf(raw) {
 //: written. `fold` is "" (always open), "-" (folded) or "+" (foldable, open).
 //: A line with no `[!kind]` marker comes back unchanged.
 function calloutRewriteHead(line, kind, fold = "") {
-  return String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
+  const next = String(line).replace(/\[![\w-]+\][-+]?/, `[!${kind}]${fold}`);
+  //: The "/" menu titles a callout with its kind's own name: that title goes with the kind, one that was typed stays.
+  const [, was, title] = /\[!([\w-]+)\][-+]?\s*(.*?)\s*$/.exec(String(line)) || [];
+  const own = was && CALLOUT_KINDS[calloutKindOf(was)]?.label;
+  return own && title === own && CALLOUT_KINDS[kind] ? next.replace(/\S.*$/, (rest) => rest.slice(0, rest.lastIndexOf(own)) + CALLOUT_KINDS[kind].label) : next;
 }
 
 //: **Letters in order, anywhere** (the "/" menu's search). Returns the
@@ -373,9 +465,9 @@ function editorFuzzyRank(rows, query) {
     const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
     let score = -1;
     if (label === needle) score = 0;
-    //: From four letters (a word, as below) the closer label leads among prefixes: "/tabl" took Table
-    //: of contents, first in menu order, over Table (L-documents-196). Shorter keeps the menu order.
-    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 4 ? Math.min(label.length, 400) / 1000 : 0);
+    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
+    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
     else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
     else if (keywords.some((k) => k.startsWith(needle))) score = 2;
     else if (label.includes(needle)) score = 3;
@@ -396,7 +488,47 @@ function calloutHint(kind) {
   return own[kind] || `Write the ${meta ? meta.label.toLowerCase() : "note"}`;
 }
 
+//: A fold written as HTML, the way GitHub and most exports write one, as the lines of the toggle it is (L-documents-3280):
+//: its summary is the toggle's title, `open` its flag, and every line keeps its place so a tick inside finds its source.
+//: Any other tag stays text. An unclosed one is half typed; one inside a code fence is an example; a nested one is the body's.
+mdColumnsFrom.details = (lines, start) => {
+  const opened = /^\s*<details\b([^>]*)>(.*)$/i.exec(lines[start] || "");
+  if (!opened) return null;
+  const body = [opened[2]];
+  let deep = 1, fenced = false, end = start;
+  for (let line = opened[2]; ; line = lines[end]) {
+    if (MD_CODE_FENCE.test(line)) fenced = !fenced;
+    if (!fenced) for (const tag of line.replace(/\x60[^\x60]*\x60/g, "").matchAll(/<(\/?)details\b[^>]*>/gi)) deep += tag[1] ? -1 : 1;
+    if (end > start) body.push(line);
+    end += 1;
+    if (deep <= 0) break;
+    if (end >= lines.length) return null;
+  }
+  body.push(body.pop().replace(/<\/details>(?!.*<\/details>).*$/i, ""));
+  let title = "";
+  const text = body.join("\n").replace(/^(\s*)<summary\b[^>]*>([\s\S]*?)<\/summary>[ \t]*/i, (all, before, words) => {
+    title = words;
+    return all.replace(/[^\n]/g, "");
+  });
+  const marks = { b: "**", strong: "**", i: "*", em: "*", code: "\x60" };
+  title = title.replace(/<\/?(\w+)[^>]*>/g, (tag, name) => marks[name.toLowerCase()] ?? (/^(u|su[bp])$/i.test(name) ? tag : "")).replace(/\s+/g, " ").trim();
+  const [first, ...rest] = text.split("\n");
+  return { quoted: [`[!toggle]${/\bopen\b/i.test(opened[1]) ? "+" : "-"} ${title || "Details"}`, ...(first.trim() ? [first] : []), ...rest], end };
+};
+
 // EDITOR-BLOCKS-END
+
+//: What ends a paragraph above it: a columns fence, or a fold written as HTML.
+mdColumnsFrom.opens = (line) => MD_COLS_OPEN.test(line) || /^\s*<details\b[^>]*>/i.test(line);
+
+//: The columns or the HTML fold that opens on `lines[i]`, drawn, and the line after it; null for any other line.
+mdColumnsElement.from = (lines, i, depth, line, renderInto) => {
+  const columns = depth < MD_MAX_DEPTH ? mdColumnsFrom(lines, i) : null;
+  if (columns) return { el: mdColumnsElement(columns.columns, renderInto), end: columns.end };
+  const fold = depth < MD_MAX_DEPTH ? mdColumnsFrom.details(lines, i) : null;
+  return fold && { el: mdCalloutElement(fold.quoted, depth, line), end: fold.end };
+};
+
 
 //: **The one icon and emoji picker, fetched on first use** (MINDMAP_PLAN.md
 //: decision 43): `LAZY_MODULES.iconPicker` names icon-picker.js and its
@@ -418,6 +550,22 @@ const editorMenuState = {
   index: 0,
   start: 0, // index in textarea.value where the trigger token begins
   query: "", // what was typed after the trigger, for the highlight
+  walked: false, // a row was reached with the keys, so Space takes it
+  passed: null, // where the "@" the writer closed with Escape stands
+  byButton: null, // the "/" the Insert button wrote, so Escape can take it back out
+};
+
+//: Escape on a menu the Insert button opened, with nothing typed after the "/", takes the slash it wrote back out; a "/" the
+//: person typed stays, they may want it (L-documents-1352).
+editorMenuState.takeBack = () => {
+  const made = editorMenuState.byButton;
+  editorMenuState.byButton = null;
+  const surface = editorMenuState.textarea;
+  if (!made || made.surface !== surface) return;
+  const token = editorTokenAt(surface, "/");
+  if (!token || token.fragment || surface.selectionStart !== made.from + made.length) return;
+  surface.setRangeText("", made.from, made.from + made.length, "end");
+  surface.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
 };
 
 //: The Library gallery and the documents, fetched once per menu session.
@@ -430,7 +578,7 @@ document.addEventListener("input", (event) => {
   if (typeof docEventFromCm === "function" && docEventFromCm(event.target)) return;
   const surface = editorSurfaceFor(event.target);
   if (typeof editorHandleInput !== "function") {
-    if (surface && editorSurfaceKind(surface)) editorEnsureSurfaceModule(event.target);
+    if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
   editorHandleInput(surface, event.inputType === "insertText");

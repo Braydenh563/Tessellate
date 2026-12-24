@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, sync_state
 from tessellate.core.deps import get_session
-from tessellate.entry import folder_sync, sync_pull
+from tessellate.entry import folder_sync, sync_left, sync_pull
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
@@ -41,7 +41,8 @@ def sync_folder(body: FolderIn, session: Session = Depends(get_session)) -> dict
         raise HTTPException(409, sync_pull.BUSY)
     try:
         try:
-            return folder_sync.run(session, deps.get_config().data_dir, body.folder, body.passphrase)
+            done = folder_sync.run(session, deps.get_config().data_dir, body.folder, body.passphrase)
+            return {**done, "left": sync_left.line(session, done)}
         except folder_sync.SyncError:
             raise HTTPException(400, folder_sync.last_problem()) from None
     finally:

@@ -255,7 +255,7 @@ def test_resume_queues_the_left_work_and_leaves_live_leases(db, kinds):
     submitted = []
     counts = jobstore.resume(db=db, enqueue=lambda *call: submitted.append(call))
 
-    assert counts == {"resumed": 2, "gave_up": 1, "waiting": 1, "unknown": 1}
+    assert counts == {"resumed": 2, "gave_up": 1, "waiting": 1, "unknown": 1, "newer": 0}
     assert [(c[1], c[2], c[5], c[6]) for c in submitted] == [
         (remember_call, (1, Path("/a")), ("k", 1), queued),
         (remember_call, (2, Path("/b")), None, lapsed),

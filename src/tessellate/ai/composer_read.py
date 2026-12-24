@@ -12,14 +12,17 @@ from __future__ import annotations
 import functools
 import hashlib
 import re
-from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
-from tessellate.ai.composer_ask import _MONTHS, _words
-from tessellate.core.docmeta import block_end
+from tessellate.ai.composer_ask import _words
+from tessellate.ai.composer_frame import SPLIT_HYPHEN
+from tessellate.core import note_marks, picture_kinds, text_memo
+from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS_LOWER
 
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
@@ -32,9 +35,9 @@ UNTITLED_WORDS = 6
 
 # --- the notes, as sentences ---------------------------------------------------
 
-_WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+_WEEKDAYS = frozenset(WEEKDAYS_LOWER)
 
-_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(_MONTHS)}
+_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(MONTHS)}
 
 
 @dataclass
@@ -92,6 +95,8 @@ class NoteView:
     #: words (INBOX 741): the quote already says them, and "your note starting
     #: with ... says" was the whole complaint. It is cited by its day instead.
     titled: bool = False
+    #: Every line under the title is a word or two, so those are read as sentences ("Garden", "Plant garlic.").
+    terse: bool = False
     #: What kind of source it is (decision 37): "note", "board", "map",
     #: "document", "file" or "web". Said in its citation and on its row, so
     #: the page opens it in its own place.
@@ -127,9 +132,6 @@ def _raise_first(text: str) -> str:
     return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
 
 
-_HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
-
-
 #: A list line, or a checkbox written with no bullet ("[ ] Buy mint.", as
 #: pasted from many apps; stress run 2026-10-30 read those as prose, so an
 #: open task answered "did I" with "Yes").
@@ -150,7 +152,7 @@ _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+|\s*(?=\[[ xX]\]\s))(\[[ xX]
 #: ("...at work lol. need to lock-in"), so a stop after one splits too
 #: (INBOX 1665 f: two sentences run into "at work need to lock-in").
 _SPLIT = lazy_compile(
-    r"(?:([.!?][\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
+    r"(?:([.!?]" + NOT_ABBREVIATED + r"[\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
     r"|(\b(?:lol|lmao|lmfao|rofl|haha+|hehe+)[.!?]+)\s+(?=[a-z]))")
 
 
@@ -191,10 +193,23 @@ def _discourse() -> re.Pattern[str]:
     )
 
 
-_WRITTEN = lazy_compile(r"(\d{1,2}) (" + "|".join(_MONTHS) + r") (\d{4})")
+_WRITTEN = lazy_compile(r"(\d{1,2}) (" + MONTH_ALT + r") (\d{4})")
 
 
 _MARKS = lazy_compile(r"[*_`]")
+
+
+#: `chat_attach._attached_boards`: the counts line under a board's name, and an empty board's note.
+_FOR_A_MODEL = re.compile(r"\((?:\d{1,9} (?:node|item)s?\b|empty:)")
+
+
+def _past_model_line(content: str, at: int) -> int:
+    """Where a board's text starts after the "(4 nodes, ...)" line a model is told, or -1 when there is none."""
+    while at < len(content) and content[at].isspace():
+        at += 1
+    end = content.find("\n", at)
+    close = content.rfind(")", at, end if end >= 0 else len(content))
+    return close + 1 if close >= 0 and _FOR_A_MODEL.match(content, at) else -1
 
 
 def _written(note: dict) -> date | None:
@@ -217,17 +232,13 @@ def _written(note: dict) -> date | None:
 
 def _heading_text(line: str) -> str | None:
     """A heading line's text ("" for a bare "# "), or None for another line."""
-    lead = _HEADING_LEAD.match(line)
+    lead = note_marks.HEADING_LEAD.match(line)
     return line[lead.end() :].rstrip("\r\n").strip() if lead else None
 
 
 #: A line that is only bold ("**After making an initial connection**") is a
 #: heading the person made without "#" (INBOX 1420): a name, never a sentence.
 _BOLD_LINE = lazy_compile(r"[ \t]{0,3}(\*\*|__)(?=\S)([^*_\n]{1,80}?)\1:?[ \t]*\r?\n?$")
-
-
-#: "Follow- Up" as typed on a phone: the hyphen's word goes on (INBOX 1420).
-_SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 
 
 _BOLD_STARS = lazy_compile(r"\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*")
@@ -253,7 +264,7 @@ def plain_words(text: str) -> str:
     #: One pass per mark, each inner run unable to cross its own mark: linear
     #: on a line of unclosed marks (CodeQL's polynomial-regex alert).
     text = _BOLD_STARS.sub(r"\1", _BOLD_UNDERS.sub(r"\1", text)).replace("**", "")
-    return _SPLIT_HYPHEN.sub("-", text)
+    return SPLIT_HYPHEN.sub("-", text)
 
 
 def _title(content: str) -> tuple[str, int]:
@@ -324,7 +335,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
         space = cut.rfind(" ")
         text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
     text = _raise_first(text)
-    words = _words(text)
+    words = _words(prose(text))
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,
     #: where "Crash reporting" is a whole entry.
@@ -333,7 +344,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: of values are written that way (audit 1028 E5).
     #: A script with no spaces is one "word" to `split`: its length is its characters.
     thin = len(text.split()) < 3 and not (composer_frame.NON_LATIN.search(text) and len(text) >= 6)
-    if not words or (kind == "prose" and thin and not _short_fact(text)):
+    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text)):
         return None
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
@@ -365,14 +376,6 @@ def _short_fact(text: str) -> bool:
         return True
     #: "Email amy.chen@uni.example": a label and an address is a property line (L-chat-338).
     return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
-
-
-#: The block `routes_chat._media_readings` adds under a note that is mostly
-#: pictures: one line per picture, "- name: shows <caption>; text in it: "..."".
-#: The app's own reading of the person's picture counts as from the note
-#: (INBOX 725, 7) and is introduced as one: "The picture in **Sketches**
-#: shows ...", never as the person's sentence.
-_PICTURES_HEAD = "[Pictures in this note"
 
 
 _PICTURE_TEXT_LEAD = 'text in it: "'
@@ -469,7 +472,7 @@ def _picture_units(view: NoteView, content: str, line_start: int, line: str) -> 
 
 
 #: A list line naming a picture file and what it shows.
-_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:png|jpe?g|gif|webp|heic|avif|bmp|svg)\s*:\s+\S", re.I)
+_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:" + picture_kinds.PICTURE_ALT + r")\s*:\s+\S", re.I)
 
 
 #: The kind a route's row is, from its own `kind` or the category the route
@@ -545,7 +548,7 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     unit = _unit(view, content, inner_start, inner_end, "item", None)
     if unit:
         unit.text = " ".join(c for c in (cell.strip() for cell in unit.text.split("|")) if c)
-        unit.words = _words(unit.text)
+        unit.words = _words(prose(unit.text))
         unit.cells, unit.columns = cells, view.table_head
         view.sentences.append(unit)
 
@@ -602,7 +605,7 @@ def title_is_content(title: str, body: str) -> bool:
 
 def _title_unit(view: NoteView, content: str, line_start: int, line: str) -> None:
     """The title line, read as the first sentence of the note."""
-    lead = _HEADING_LEAD.match(line)
+    lead = note_marks.HEADING_LEAD.match(line)
     start = line_start + (lead.end() if lead else 0)
     raw = line[(lead.end() if lead else 0):].rstrip("\r\n")
     raw = composer_frame.strip_end_emoticon(raw)
@@ -623,7 +626,7 @@ def _read_title(view: NoteView, content: str, front: int, body_start: int, title
 #: 100 to 150. A read is kept by what it was made from, so an edit parses that note again and no other.
 READ_CACHE_MAX = 600
 _READ_CACHE_CHARS = 20_000
-_reads: OrderedDict[tuple, NoteView] = OrderedDict()
+_reads = text_memo.Rows(READ_CACHE_MAX)
 
 
 def forget_reads() -> None:
@@ -651,14 +654,32 @@ def read_note(note: dict, rank: int) -> NoteView | None:
            str(note.get("created_at") or ""), str(note.get("written") or ""), str(note.get("kind") or ""))
     kept = _reads.get(key)
     if kept is not None:
-        _reads.move_to_end(key)
         return _copy_view(kept, note, rank)
     view = _read_note_fresh(note, rank)
     if view is not None:
-        _reads[key] = _copy_view(view, {"id": note["id"]}, rank)
-        while len(_reads) > READ_CACHE_MAX:
-            _reads.popitem(last=False)
+        _reads.put(key, _copy_view(view, {"id": note["id"]}, rank))
     return view
+
+
+def _named_view(note: dict, rank: int, content: str) -> tuple[NoteView, int, int]:
+    """The view with its name read, where the note's words start, and where its text after the name starts."""
+    #: A note that opens with a properties block ("---", "tags: [meeting]", "---") is read from after it: its name and
+    #: every quote start at the note's words, never at "---" (audit 1029 X19). Offsets stay the content's own.
+    front = block_end(content)
+    #: And from its first line with words in it: the blank line people leave
+    #: after the closing fence must not leave the note without a name.
+    front += len(content[front:]) - len(content[front:].lstrip("\r\n"))
+    title, named = _title(content[front:])
+    body_start = front + named
+    view = NoteView(note=note, rank=rank, title=title, written=_written(note), titled=bool(title) and named > 0, kind=source_kind(note))
+    if view.kind != "note" and not view.titled and title:
+        #: A document or a map arrives as its title, a blank line, its text:
+        #: its first line is its name, never a sentence of it.
+        view.titled = True
+        body_start = front + len(content[front:].split("\n", 1)[0])
+    if view.kind in ("map", "board") and (past := _past_model_line(content, body_start)) >= 0:
+        body_start = past  # the attached board's "(4 nodes, ...)" line is told to a model, never quoted (L-general-3090)
+    return view, front, body_start
 
 
 def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
@@ -666,29 +687,16 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     content = str(note.get("content") or "")
     if not content.strip() or note.get("id") is None:
         return None
-    #: A note that opens with a properties block ("---", "tags: [meeting]",
-    #: "---") is read from after it: its name and every quote start at the
-    #: note's words, never at "---" (audit 1029 X19). Offsets stay the
-    #: content's own.
-    front = block_end(content)
-    #: And from its first line with words in it: the blank line people leave
-    #: after the closing fence must not leave the note without a name.
-    front += len(content[front:]) - len(content[front:].lstrip("\r\n"))
-    title, body_start = _title(content[front:])
-    titled = bool(title) and body_start > 0
-    body_start = front + body_start
-    view = NoteView(note=note, rank=rank, title=title, written=_written(note), titled=titled, kind=source_kind(note))
-    if view.kind != "note" and not view.titled and title:
-        #: A document or a map arrives as its title, a blank line, its text:
-        #: its first line is its name, never a sentence of it.
-        view.titled = True
-        body_start = front + len(content[front:].split("\n", 1)[0])
-    view.title_words = set(_words(title))
-    filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
-    view.filed_words = set(_words(" ".join(filed)))
-    view.words = set(_words(content))
-    _read_title(view, content, front, body_start, title)
+    view, front, body_start = _named_view(note, rank, content)
+    view.title_words = set(_words(view.title))
+    view.filed_words = set(_words(" ".join([*map(str, note.get("tags") or []), str(note.get("category") or "")])))
+    view.words = set(_words(prose(content)))
+    _read_title(view, content, front, body_start, view.title)
     _read_lines(view, content, body_start)
+    if view.titled and not view.sentences:
+        #: "Garden", then "Plant garlic.": two words are all the note says, so they are what it is quoted by.
+        view.terse = True
+        _read_lines(view, content, body_start)
     for i, sentence in enumerate(view.sentences):
         sentence.order = i
     return view
@@ -705,7 +713,7 @@ def _read_lines(view: NoteView, content: str, body_start: int) -> None:
         if line_start < body_start:
             continue
         stripped = line.strip()
-        if stripped.startswith(_PICTURES_HEAD):
+        if stripped.startswith(note_marks.PICTURES_HEAD):
             in_pictures = True
             continue
         if in_pictures:

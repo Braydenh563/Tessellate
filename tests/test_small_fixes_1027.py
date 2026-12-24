@@ -63,16 +63,18 @@ def test_a_lasting_toast_steps_aside_for_the_buttons_of_the_section_in_use():
     js = (ROOT / "frontend/js/status.js").read_text(encoding="utf-8")
     body = js[js.index("function toastYield(target = document.activeElement) {"):]
     body = body[: body.index("\n}\n")]
-    assert 'const area = target.closest("form, section, [role=dialog]");' in body
+    #: 2026-12-22: the dialog first, so a section inside one (the Guide's topics) no longer hides the rest of it.
+    assert 'const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);' in body
     # INBOX 1548: not the resize grip; bt-compcomp-1109 item 24: nor Settings' own buttons (the toast faded behind them)
     assert 'area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)")' in body
+    #: 2026-12-23: the "+N more" count is a button on the newest card, so no card without a timer is anything but a question.
     assert '(area?.role == "dialog" || !el.toastTimer) && work.some(' in body
     #: E2E import, 2026-11-02: the sheet's card re-centred after focus landed, so the
     #: check measured the old place of Import; openSheet runs it again once focus has settled.
     sheet = (ROOT / "frontend/js/phone-shell.js").read_text(encoding="utf-8")
     opener = sheet[sheet.index("function openSheet(") :]
     opener = opener[: opener.index("\n}\n")]
-    assert "if (document.activeElement === target) break;\n      }\n    }\n" in opener and "    toastYield();\n  }), 1);" in opener
+    assert "if (target && document.activeElement === target) break;\n      }\n    }\n" in opener and "    toastYield();\n  }), 1);" in opener
     stack = js[js.index("function toastStack(box, change) {"):]
     assert 'if (box.id === "toast-box") toastYield();' in stack[: stack.index("\n}\n")]
 
@@ -101,8 +103,9 @@ def test_a_connector_drag_never_leaves_the_delete_target_up():
     and a card dropped on the target is still deleted."""
     js = frontend_text("whiteboard.js")
     assert 'd._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);' in js
-    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):][:160]
-    assert "if (wbGesture?.move) wbGesture = null;" in net and "wbTrashHide();" in net
+    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):].split("}), true);", 1)[0]
+    #: Only when a drag has made the target: its file may not be in yet on a press while the board loads.
+    assert "if (wbGesture?.move) wbGesture = null;" in net and "\n  if (wbTrash.el) wbTrashHide();\n" in net
 
 
 def test_board_thumbnails_are_not_faded_by_the_minimap_card_fill():
@@ -115,47 +118,17 @@ def test_board_thumbnails_are_not_faded_by_the_minimap_card_fill():
     assert not re.search(r"(^|[\s,])\.board-minimap-card\s*[{,:]", css, re.M)
 
 
-def test_the_image_tile_menu_chip_outranks_the_bare_icon_reset():
-    """The owner, 2026-10-27: the image tiles' ⋯ could not be seen on the
-    light theme. The chip rule of 2026-10-26 lost to the bare-icon reset
-    (0,6,1) and drew transparent with a grey glyph. Measured after: panel at
-    80% with blur, ink glyph, in both themes; glass off drops the blur."""
+def test_the_image_tiles_menu_is_beside_its_name_never_over_the_picture():
+    """The owner, 2026-10-27: the image tiles' ⋯ could not be seen on the light theme, and on a white picture its open
+    state drew a pale square with the glyph lost in it (1.05 to 1). It needed a solid chip with an edge in every state.
+    Since 2026-12-22 the ⋯ sits on the card beside the name (DESIGN.md, "A picture in a gallery"), so no picture is ever
+    behind it: the frame holds the picture and its marks only, and the actions take the plain icon recipe."""
+    js = frontend_text("library.js")
+    assert "fig.append(frame, cap, actions, facts, fields)" in js
+    assert not re.search(r"frame\.append(?:Child)?\([^)]*actions", js)
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-    sel = '.library-image-tile .library-image-actions > .menu-wrap > button.ghost.icon-only:not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not(:hover):not(:focus-visible) {'
-    body = css[css.index(sel):]
-    body = body[: body.index("}")]
-    assert "color: var(--ink);" in body and "background: var(--modal-bg);" in body
-    assert "backdrop-filter" not in body
-    #: Glass only while the glass look is on (the owner, 2026-10-27).
-    glass = css[css.index(':root:not([data-glass="off"]) ' + sel):]
-    assert "backdrop-filter: var(--glass-filter-clear);" in glass[: glass.index("}")]
-    off = (ROOT / "frontend/css/03-dashboard-widgets.css").read_text(encoding="utf-8")
-    assert ':root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,' in off
-
-
-def test_the_image_tile_menu_chip_keeps_a_solid_fill_and_an_edge_in_every_lit_state():
-    """The owner, 2026-10-27, dark theme: on a white picture the chip's open
-    state drew a pale lavender square with the light glyph lost in it, because
-    the generic kebab tint (accent at 16%, translucent) let the picture show
-    through. Measured with a white and a black PNG: glyph to fill 1.05 (dark,
-    white picture) and 1.16 (light, black picture); the light chip's hover was
-    white on white (1.0). Hover, focus, open and pressed now take an opaque
-    panel fill, the ink glyph and a two-tone edge (ink border, panel ring)."""
-    css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-    head = ".library-image-tile .library-image-actions > .menu-wrap > button.ghost.icon-only"
-    start = css.index(f"{head}:hover,")
-    block = css[start : css.index("}", start)]
-    for state in (":hover", ":focus-visible", '[aria-expanded="true"]', ".active", '[aria-pressed="true"]'):
-        assert f"{head}{state}" in block, state
-    assert "background: var(--modal-bg-opaque);" in block
-    assert "color: var(--ink);" in block and "border-color: var(--ink);" in block
-    assert "box-shadow: 0 0 0 1px var(--modal-bg-opaque);" in block
-    assert "rgba(" not in block and "#" not in block
-    #: Open or pressed is still opaque: the accent mixes into the opaque panel.
-    tint = css[css.rindex(f'{head}[aria-expanded="true"],\n{head}.active,\n{head}[aria-pressed="true"] {{\n'):]
-    assert "color-mix(in srgb, var(--accent) 22%, var(--modal-bg-opaque))" in tint[: tint.index("}")]
-    #: The rest rules step aside for the lit states instead of outranking them.
-    assert css.count(":not(:hover):not(:focus-visible) {") >= 2
+    rule = css[css.index("\n.library-image-actions {") :]
+    assert "position" not in rule[: rule.index("}")]
 
 
 def test_the_guide_leads_with_how_to_change_not_what_changed():

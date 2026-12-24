@@ -87,7 +87,6 @@ else:
 BUILTIN_DIR = _BUNDLE_ROOT / "frontend" / "board-library"
 
 ITEM_KINDS = ("element", "shape", "style", "palette", "preset", "branch", "template")
-LIBRARY_KINDS = ("yours", "custom", "imported")
 #: The code editor's snippets (INBOX 788, `routes_code_snippets.py`) are rows
 #: of this table too, but not a board's: kept out of `ITEM_KINDS`, out of the
 #: board's listing unless asked by kind, and out of a library's export.
@@ -103,7 +102,6 @@ MAX_TAGS = 20
 RECENT_LIMIT = 12
 EXPORT_FORMAT = "memorymap-library"
 OBJECT_TYPES = ("text", "image", "frame")
-HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 STYLE_KEYS = frozenset(
     {"color", "width", "dash", "fill", "fillOpacity", "noStroke", "startCap", "endCap", "font_size",
      "bold", "italic", "align", "bg", "border_color", "shape"}
@@ -215,12 +213,18 @@ def _clean_items(items: list, keys: set) -> list[dict]:
     return clean
 
 
-def _clean_links(raw_links: list, keys: set) -> list[dict]:
+def _held_links(raw_links: Any, keys: set) -> list[dict]:
+    """The links with both ends among `keys`; whatever else a file holds there is no link."""
+    def held(link: Any) -> bool:
+        return isinstance(link, dict) and all(isinstance(link.get(end), str) and link[end] in keys for end in ("from", "to"))
+
+    return [link for link in raw_links if held(link)] if isinstance(raw_links, list) else []
+
+
+def _clean_links(raw_links: Any, keys: set) -> list[dict]:
     """Links between items this payload holds, each a straight link at least."""
     links = []
-    for raw in raw_links:
-        if not isinstance(raw, dict) or raw.get("from") not in keys or raw.get("to") not in keys:
-            continue
+    for raw in _held_links(raw_links, keys):
         data = raw.get("data") if isinstance(raw.get("data"), dict) else {}
         data = {k: v for k, v in data.items() if k not in ("sourceId", "targetId", "library_ref")}
         if not str(data.get("type", "")).startswith("link-"):
@@ -239,7 +243,7 @@ def _clean_element(payload: dict) -> dict:
         raise _fail(f"A library item holds at most {MAX_PAYLOAD_ITEMS} things.")
     keys: set = set()
     clean = _clean_items(items, keys)
-    links = _clean_links(payload.get("links") or [], keys)
+    links = _clean_links(payload.get("links"), keys)
     box = payload.get("box") if isinstance(payload.get("box"), dict) else {}
     return {
         "box": {"w": max(1.0, _clean_number(box.get("w"), 100)), "h": max(1.0, _clean_number(box.get("h"), 100))},
@@ -286,7 +290,7 @@ def _clean_style(payload: dict) -> dict:
 
 
 def _clean_palette(payload: dict) -> dict:
-    colours = [c.lower() for c in payload.get("colours") or [] if isinstance(c, str) and HEX_RE.match(c)]
+    colours = [c.lower() for c in payload.get("colours") or [] if isinstance(c, str) and BOARD_BG_COLOR_RE.match(c)]
     if not colours:
         raise _fail("A palette needs at least one #rrggbb colour.")
     return {"colours": list(dict.fromkeys(colours))[:16]}
@@ -786,7 +790,7 @@ def _import_item(raw: dict, have: set[str]) -> tuple[dict | None, str | None, in
     """(the cleaned payload or None when the item is skipped, its kind, pictures dropped)."""
     kind = raw.get("kind")
     payload = raw.get("payload")
-    if not isinstance(payload, dict) or kind not in ITEM_KINDS:
+    if not isinstance(payload, dict) or not isinstance(kind, str) or kind not in ITEM_KINDS:
         return None, kind, 0
     missing = list(dict.fromkeys(u for u in _media_urls(payload) if u not in have))
     if missing:
@@ -836,8 +840,8 @@ def _drop_media(payload: dict, missing: set[str]) -> dict:
     out = dict(payload)
     if isinstance(out.get("items"), list):
         out["items"] = [i for i in out["items"] if keep(i)]
-        keys = {i.get("key") for i in out["items"] if isinstance(i, dict)}
-        out["links"] = [lk for lk in out.get("links") or [] if isinstance(lk, dict) and lk.get("from") in keys and lk.get("to") in keys]
+        keys = {i["key"] for i in out["items"] if isinstance(i, dict) and isinstance(i.get("key"), str)}
+        out["links"] = _held_links(out.get("links"), keys)
     return json.loads(_MEDIA_REF_RE.sub(lambda m: "" if _media_upload(m) in missing else m.group(0), json.dumps(out)))
 
 
@@ -1173,6 +1177,17 @@ def _place_item_rows(db: Session, target: int | None, entry_data: dict, body: Pl
     raise _fail("A style or a palette is applied to what is selected, not placed.")
 
 
+def _name_lone_shape(made: dict, name: str | None) -> None:
+    """A shape placed from the library keeps the name it had there (`shapeName`): the board called a cylinder "Drawing"
+    in Layers and to a screen reader, since only its outline came across. Several pieces stay as they are."""
+    if not name or made["objects"] or len(made["sketches"]) != 1:
+        return
+    sketch = made["sketches"][0]
+    data = json.loads(sketch.data)
+    if data.get("shape") == "custom":
+        sketch.data = json.dumps({**data, "shapeName": name[:80]}, separators=(",", ":"))
+
+
 @router.post("/whiteboard/boards/{board_id}/place", status_code=201)
 def place_library_item(board_id: int, body: PlaceBody, db: Session = Depends(get_session)) -> dict:
     """Make a library item's rows on a board, in one transaction: one board
@@ -1191,6 +1206,7 @@ def place_library_item(board_id: int, body: PlaceBody, db: Session = Depends(get
         entry.is_board = True
     entry_data, ref = _resolve(db, body)
     made = _place_item_rows(db, target, entry_data, body, ref)
+    _name_lone_shape(made, entry_data.get("name"))
     _stack_on_top(db, target, made)
     _onto_current_layer(db, target, made)
     events.record(

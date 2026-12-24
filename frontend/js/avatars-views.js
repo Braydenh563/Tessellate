@@ -20,6 +20,12 @@
     queueNameMarkBuddyCheck();
     nameMarkBuddyQueuePlace();
   }
+  const NMB_NOT_CONTENT = "#nm-buddy, .cm-editor, [contenteditable]:not([contenteditable='false'])";
+  const nmbContentMoved = (r) => r.type === "childList" && !r.target.closest?.(NMB_NOT_CONTENT)
+    && [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1) && !r.target.closest?.(".tab-page.hidden");
+  //: L-general-671: a key in a 190k-character document wrote the page, so the look's "clear a moment ago" guard and the glued
+  //: poll's skip both read every keystroke as a page that changed, and each look scanned again (472 ms of 7.4 s at 4x).
+  const nmbContentWrite = (r) => (r.type === "attributes" ? !r.target.closest?.(NMB_NOT_CONTENT) : nmbContentMoved(r));
   let nmbContentLook = 0;
   let nmbContentLookAt = 0;
   function nameMarkBuddyContentLook() {
@@ -37,11 +43,18 @@
       nmb.covers = null;
       if (nmb.flight) nmb.warmCovers();
       nmb.pageAt = performance.now();
+      if (records.some(nmbContentWrite)) nmb.contentAt = nmb.pageAt;
       //: **Content added or removed moves controls under a perched figure** (perchall.js "content grew": a list filled a
       //: scrolling section, so no size changed and no size observer fired; a card title slid under the companion on the status
       //: bar and was found only on the next beat, 5s later). A look is queued for it, at most one in 300 ms (the throttle
-      //: keeps a streaming list to a few looks a second); the figure's own nodes are not content.
-      if (records.some((r) => r.type === "childList" && !r.target.closest?.("#nm-buddy"))) nameMarkBuddyContentLook();
+      //: keeps a streaming list to a few looks a second); the figure's own nodes are not content. Nor is an editor's
+      //: text (L-general-671): CodeMirror redraws its lines and cursor on every key, so a 190k-character document typed
+      //: in took a full look (a box per control) every 300 ms at 4x; an editor that grows is the size observer's. A count
+      //: or status rewritten as text is a typed character too, and a hidden tab's build is under nothing.
+      if (records.some(nmbContentMoved)) {
+        nmb.grewAt = nmb.pageAt;
+        nameMarkBuddyContentLook();
+      }
       for (const r of records) {
         const el = r.target;
         //: A typed character (INBOX 1766) dirties the page like a node does; it is not a view changing.
@@ -130,7 +143,7 @@
       //: One look that its perch is still there, once the page has settled.
       if (was) {
         clearTimeout(nmbFollow.recheck);
-        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       }
       return;
     }
@@ -138,13 +151,15 @@
     //: that its perch is clear (companion dive 1107: New note covered 6.1 s, Attach 7 s on a phone).
     if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {
       nmb.tab = tab;
+      //: This page's words are under it as a scroll's would be: that look asks about them too (L-general-3763).
+      nmb.wordsAt = -1;
       //: Unless this tab has a spot of yours kept for it (L-general-76: after a reload it stayed on the
       //: dashboard's bar and Notes' kept perch was never taken, 2 runs of 3 at 1280x720): it goes there.
       //: Either way it looks again once there (companion dive 1107).
       if (nameMarkBuddySpots()[tab]) nameMarkBuddyQueuePlace();
       else nameMarkBuddyFollow();
       clearTimeout(nmbFollow.recheck);
-      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       return;
     }
     if (!nmb.mind) ensureModule("companionMenu");
@@ -188,7 +203,11 @@
     //: The controls the look found under the drawn face count for the chooser's pick as well as for a kept spot (L-general-117).
     const fb = nmb.faceBoxes;
     const extra = fb && fb.tab === tab && fb.key === `${innerWidth}x${innerHeight}` && performance.now() - fb.at < NMB_FACE_BOXES_MS ? fb.boxes : [];
-    if (!restored) return nameMarkBuddyChoose(tab, [...obstacles, ...extra], near);
+    const all = [...obstacles, ...extra];
+    if (!restored) {
+      const kept = near ? null : nameMarkBuddyTabPick(tab, all);
+      return kept || nameMarkBuddyKeepPick(tab, nameMarkBuddyChoose(tab, all, near));
+    }
     //: **Your spot is judged by what the look judges** (L-general-113, the owner: the companion "stuck moving a little left to right ... getting larger
     //: and then smaller"). The look (`nameMarkBuddyCheck`) also counts a control found under the drawn face (the chat box under a seated figure) and
     //: keeps its box in `nmb.faceBoxes`; the beat judged the spot by the kept boxes alone, called it clear, put it back where the look had just
@@ -196,7 +215,34 @@
     //: clear place along its edge is not rested on over a control: it is kept (it comes back when the page lets it) and the chooser takes the cat.
     const yours = [...nameMarkBuddyYoursObstacles(obstacles, restored), ...extra];
     const aside = nameMarkBuddyStepAside(restored, yours);
-    return K.nameMarkBuddyHits(aside.x, aside.y, aside.pose, yours, aside.legs) ? nameMarkBuddyChoose(tab, [...obstacles, ...extra], near) : aside;
+    return K.nameMarkBuddyHits(aside.x, aside.y, aside.pose, yours, aside.legs) ? nameMarkBuddyChoose(tab, all, near) : aside;
+  }
+  //: **A tab's pick is kept for the tab** (L-general-1786, measured at 4x CPU: the looks tripled a tab switch's style and script
+  //: cost). The window's perch had a control under the face on Library, the chooser ran there (145 to 964 ms), and on the next
+  //: tab the cat went back: every switch chose afresh. The pick is kept per tab, window size and size setting, and taken again
+  //: while its edge is where it was and it covers nothing: one hit test and one words test instead of a search. A pick over
+  //: words (the last resort) is never kept, so the chooser tries again for better.
+  function nameMarkBuddyTabPick(tab, obstacles) {
+    const memo = nmb.tabPicks?.[tab];
+    if (!memo || memo.key !== `${innerWidth}x${innerHeight}@${nmb.scale || 1}`) return null;
+    const spot = memo.spot;
+    const edge = spot.edge;
+    if (!edge?.el?.isConnected) return null;
+    const box = edge.el.getBoundingClientRect();
+    if (Math.abs((edge.type === "under" ? box.bottom : box.top) - (edge.type === "side" ? edge.top : edge.y)) > 1) return null;
+    const saved = nmb.scale;
+    if (spot.fit) nmb.scale = spot.fit;
+    try {
+      if (K.nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs)) return null;
+      if (K.nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) > K.NMB_WORDS_PX) return null;
+    } finally {
+      nmb.scale = saved;
+    }
+    return spot;
+  }
+  function nameMarkBuddyKeepPick(tab, spot) {
+    if (spot && !spot.words && spot.edge) (nmb.tabPicks ||= {})[tab] = { key: `${innerWidth}x${innerHeight}@${nmb.scale || 1}`, spot };
+    return spot;
   }
 
   //: The person has stayed: it takes its place on this tab out of sight and
@@ -234,7 +280,9 @@
     }
     const tab = nameMarkBuddyTab();
     nameMarkBuddySettle(tab, (spot) => {
-      if (!buddy.isConnected || !nmb.away || nameMarkBuddyTab() !== tab) return;
+      if (!buddy.isConnected || !nmb.away) return;
+      //: The page changed while it settled (a tab pressed just after sign-in): it chooses there, or it stayed hidden for minutes.
+      if (nameMarkBuddyTab() !== tab) return nameMarkBuddyAppear(buddy, walk);
       nmb.tab = tab;
       nameMarkBuddyMoveTo(buddy, spot, true);
       nmb.away = false;
@@ -358,7 +406,7 @@
   //: and only when it has not moved for `NMB_SETTLE_QUIET_MS` is `then` given
   //: the perch, chosen again if anything moved. One rect a frame, for at most
   //: `NMB_SETTLE_MAX_MS`; nothing runs once it has come in. A second call
-  //: (another tab) replaces the first.
+  //: (another tab) replaces the first. The page changed under it: `then` is asked with no perch.
   const NMB_SETTLE_QUIET_MS = 300;
   const NMB_SETTLE_MAX_MS = 2500;
   function nameMarkBuddySettle(tab, then) {
@@ -381,7 +429,7 @@
     };
     const look = (now) => {
       nmb.settleFrame = 0;
-      if (nameMarkBuddyTab() !== tab) return;
+      if (nameMarkBuddyTab() !== tab) return then(null);
       const again = read(spot);
       if (again !== sig) {
         sig = again;
@@ -393,7 +441,7 @@
         //: while the app was still booting ran through 56ms frames and
         //: stuttered (measured, a walk-in covering 32px in one sampled frame).
         const go = () => {
-          if (nameMarkBuddyTab() !== tab) return;
+          if (nameMarkBuddyTab() !== tab) return then(null);
           if (moved) choose();
           then(spot);
         };
@@ -404,7 +452,7 @@
       nmb.settleFrame = requestAnimationFrame(look);
     };
     const begin = () => {
-      if (nameMarkBuddyTab() !== tab) return;
+      if (nameMarkBuddyTab() !== tab) return then(null);
       choose();
       quiet = performance.now();
       nmb.settleFrame = requestAnimationFrame(look);
@@ -578,7 +626,7 @@
         { translate: "0px 0px" },
       ], { duration });
       nmb.hopAnim = char?.animate([
-        { rotate: `${-way * 360}deg`, easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, offset: 0.5 },
+        { rotate: `${-way * 360}deg`, transformOrigin: "center", easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, transformOrigin: "center", offset: 0.5 }, // the figure (not the scaled face, L89) about its middle: about its feet it went under its line
         { rotate: `${way * 6}deg`, offset: 0.85 }, { rotate: "0deg" },
       ], { duration, easing: NMB_CURVE.out }) || null;
       nameMarkBuddyLimbs(buddy, "leap", duration, 0, way);

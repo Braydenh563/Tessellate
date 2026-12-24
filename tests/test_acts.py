@@ -12,9 +12,9 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import acts, board_acts, commands, help_chat
+from tessellate.ai import act_registry, acts, commands, help_chat
 from tessellate.core import chat_view
-from tessellate.core.database import Conversation, Document, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Contact, ContactInteraction, Conversation, Document, Entity, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
 from tessellate.repo import goals
 from tests._clock import pin_clock
@@ -51,7 +51,7 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         if e.deleted_at is None
     )
     links = tuple(sorted((link.source_entry_id, link.target_entry_id) for link in session.scalars(select(EntryLink))))
-    reminders = tuple((r.id, r.done, r.due_at) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
+    reminders = tuple((r.id, r.done, r.due_at, r.text) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
     #: The name is a preference, not a row: set_name changes it (G7).
     from tessellate.core import deps
 
@@ -66,6 +66,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted((d.title, d.content) for d in session.scalars(select(Document)))),
         #: By name: Undo saves the skill again with its defaults filled in.
         tuple(sorted(str(s.get("name")) for s in deps.get_config().get_preference("skills", []))),
+        #: The exchange rates are a preference too: update_rates changes it.
+        str(deps.get_config().get_preference("currency_rates", {})),
         tuple(sorted(n.entry_id for n in session.scalars(select(WhiteboardNode)))),
         #: The board acts (L-chat-60): every item's place and words, sketches and links included.
         tuple(sorted((n.entry_id, n.x, n.y) for n in session.scalars(select(WhiteboardNode)))),
@@ -81,6 +83,10 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
+    #: The contact acts (L-chat-1908): each contact and the lines logged on it.
+    chats += tuple((c.id, c.name) for c in session.scalars(select(Contact).order_by(Contact.id))) + tuple((i.id, i.contact_id, i.text) for i in session.scalars(select(ContactInteraction).order_by(ContactInteraction.id)))
+    #: The nickname acts (w-nicknames-1222): the other names each person goes by.
+    chats += tuple((e.id, e.name, tuple(e.aliases)) for e in session.scalars(select(Entity).order_by(Entity.id)) if e.aliases)
     #: The settings the app acts reach (L-chat-390).
     #: Read as the app reads them, with their defaults: Undo writes the default back, which is the same setting.
     settings = tuple(deps.get_config().get_preference(k, d) for k, d in (("spelling_variant", "auto"), ("grammar_check", True), ("autonomous_tasks_enabled", False), ("desktop_companion", False), ("active_persona", "Atlas")))
@@ -127,6 +133,8 @@ _BEFORE = {
     "goal_finish": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_delete": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_link": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_set": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_rename": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "doc_rename": ("write a document called Trip plan: Fly on the 4th",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})
@@ -153,6 +161,9 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
     if act.intent == "edit_text":
         manager.create_entry(session, "# Wifi\n\nNetwork is Bluegum-5G.")
         session.commit()
+    if act.intent == "fact_edit":
+        manager.create_entry(session, "# Golf\n\nHandicap: 24")
+        session.commit()
     if act.intent in ("archive", "unarchive"):
         manager.create_entry(session, "# Lisbon trip\n\nBook the flights.")
         manager.create_entry(session, "# Trip packing\n\nPassport, charger.")
@@ -163,6 +174,14 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         for entry in session.scalars(select(Entry)):
             entry.created_at = datetime(2026, 3, 12, 9, 0)
         session.commit()
+    if act.intent == "update_rates":
+        import io
+
+        from tessellate.core import extra_downloads
+        from tests.test_currency_rates_update_1222 import bank_file
+
+        #: The bank's site, faked: no test reaches it.
+        monkeypatch.setattr(extra_downloads, "_open_url", lambda url, seconds: io.BytesIO(bank_file(day=f"{NOW:%Y-%m-%d}")))
     if act.intent in ("map_node", "map_link"):
         from tessellate.ai import tools
 
@@ -170,6 +189,16 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         tools.execute_tool(session, "add_map_node", {"board_id": made["board_id"], "text": "Rome", "parent_id": made["root_id"]})
     if act.intent in ("chat_rename", "chat_pin", "chat_folder"):
         session.add(Conversation(title="Paris trip planning", messages="[]"))
+        session.commit()
+    if act.intent == "contact_log":
+        session.add(Contact(name="Sarah Lee"))
+        session.commit()
+    if act.intent in ("contact_nickname", "contact_unnickname"):
+        #: Their person is there already: a first other name makes one, which Undo leaves with no other name.
+        her = Entity(name="Genevieve", kind="person", aliases=["Gen"] if act.intent == "contact_unnickname" else [])
+        session.add(her)
+        session.flush()
+        session.add(Contact(name="Genevieve", entity_id=her.id))
         session.commit()
     if act.intent in ("topic_rename", "topic_merge"):
         #: The graph's topics (lane Q): three linked notes per tag make the glaze and kiln topics.
@@ -188,6 +217,9 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         session.commit()
     if act.intent == "uncomplete":
         session.add(Reminder(text="Buy milk", due_at=datetime(2030, 1, 1, 9), done=True))
+        session.commit()
+    if act.intent == "reminder_rename":
+        session.add(Reminder(text="Call Sam", due_at=datetime(2030, 1, 1, 9)))
         session.commit()
     if act.intent in ("complete", "cancel", "snooze", "reschedule"):
         #: A task is completed, cancelled or snoozed only once one is open;
@@ -221,7 +253,7 @@ def test_the_capability_line_is_the_registry_said():
     line = acts.capability_line()
     assert line == commands.CAPABILITY_LINE
     for act in acts.ACTS.values():
-        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *board_acts.INTENTS):
+        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *act_registry.BOARD_INTENTS):
             assert act.verb in line or act.label in line, act.label
     #: The board acts are said as a group (L-chat-60), as the object acts are.
     assert all(word in line for word in ("whiteboard", "mind map", "write a document", "save a skill", "what it learned"))
@@ -230,7 +262,7 @@ def test_the_capability_line_is_the_registry_said():
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
     #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), the goal sentences in "goals-lists" (L-chat-290) and the document-edit sentences in "documents-agent-edit" (L-chat-298) and the topic sentences in "graph" (lane Q), which kept chat-acts in the reply budget.
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates", "goals-lists", "documents-agent-edit", "graph"))
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "contacts", "contact-names", "templates", "goals-lists", "documents-agent-edit", "graph"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"

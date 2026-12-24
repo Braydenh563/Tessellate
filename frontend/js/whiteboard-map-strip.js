@@ -8,12 +8,9 @@
     for (const section of document.querySelectorAll("#wb-tool-group [data-wb-surface], .wb-board-menu [data-wb-surface]")) {
       section.hidden = section.dataset.wbSurface === (isMap ? "board" : "map");
     }
-    //: The Format button too (the owner, 2026-10-19: "useless and empty" on a
-    //: map): a topic's look lives on its own toolbar, so the panel had nothing
-    //: to show. Its command is already board-only (`surface: "board"`).
-    const format = $("wb-format-btn");
-    if (format) format.hidden = isMap;
-    if (isMap && !$("wb-format")?.classList.contains("hidden")) window.wbFormatClose?.({ restoreFocus: false });
+    //: The Format button is on both (MINDMAP_PLAN 12.6): on a map the panel
+    //: holds the map's look, where it was "useless and empty" (the owner, 2026-10-19).
+    window.wbFormatSyncSoon?.();
     wbSyncConnectWords(isMap);
     // A tool stays selected across a board switch, so opening a map while the
     // pen was active would leave the pen drawing on a surface whose own button
@@ -95,7 +92,7 @@
     "wb-map-align": { "": "ph:magic-wand", auto: "ph:magic-wand", left: "ph:text-align-left", center: "ph:text-align-center", right: "ph:text-align-right" },
     "wb-map-strip-icon": { "": "ph:prohibit" },
     "wb-map-shape": { "": "svg:rounded", rounded: "svg:rounded", pill: "svg:pill", rect: "svg:rect", ellipse: "svg:ellipse", circle: "svg:circle", hexagon: "svg:hexagon", diamond: "svg:diamond", cloud: "svg:cloud", chevron: "svg:chevron", underline: "svg:underline", none: "svg:plain" },
-    "wb-map-spine": { "": "svg:bar", solid: "svg:bar", dashed: "svg:bar-dashed", none: "svg:bar-none" },
+    "wb-map-spine": { "": "svg:bar-none", solid: "svg:bar", dashed: "svg:bar-dashed", none: "svg:bar-none" },
     "wb-map-fill": { "": "svg:fill-none", none: "svg:fill-none", self: "svg:fill-tint", branch: "svg:fill-branch", solid: "svg:fill-solid" },
     "wb-map-effect": { "": "svg:fill-none", none: "svg:fill-none", shadow: "svg:effect-shadow", glow: "svg:effect-glow" },
     "wb-map-edge-width": { thin: "svg:line-thin", "": "svg:line", normal: "svg:line", thick: "svg:line-thick" },
@@ -372,7 +369,11 @@
     WB_MAP_CHOICE_REDRAWS.push(draw);
     draw();
     select.hidden = true;
-    select.parentElement.append(wrap);
+    //: "M+" alone did not say it was about text: the letters' picture does.
+    const sign = document.createElement("i");
+    sign.className = "ph ph-text-aa wb-map-size-sign";
+    sign.setAttribute("aria-hidden", "true");
+    select.parentElement.append(sign, wrap);
     return wrap;
   }
 
@@ -603,7 +604,7 @@
           dash.setAttribute("aria-pressed", on ? "true" : "false");
           const glyph = dash.querySelector("i");
           if (glyph) glyph.className = on ? "ph ph-rectangle-dashed" : "ph ph-line-segment";
-          dash.title = on ? "Draw the line into this topic solid again" : "Dash the line into this topic";
+          dash.title = on ? "Draw the line solid again" : "Dash the line into this topic";
         }
         //: The label's look rows, on the line menu; they read the stored look.
         const size = document.getElementById("wb-map-label-size");
@@ -625,8 +626,8 @@
           const glyph = arrow.querySelector("i");
           if (glyph) glyph.className = on ? "ph ph-arrow-right" : "ph ph-minus";
           arrow.title = on
-            ? "Take the arrowhead off the line into this topic"
-            : "Put an arrowhead on the line into this topic";
+            ? "Take the arrowhead off the line"
+            : "Put an arrowhead on the line";
         }
       }
       wbSyncMapStripColour(node);
@@ -652,10 +653,13 @@
       const index = wbMapIndex();
       const isRoot = !(node.parent_id != null && index.byId.has(node.parent_id));
       colour.title = isRoot
-        ? "Topic colour: a trunk colours its own card, each branch under it keeps its own"
-        : "Branch colour: it carries down to everything under this topic";
-      const effective = wbMapColors(index).get(node.id);
-      if (effective && /^#[0-9a-f]{6}$/i.test(effective)) colour.value = effective;
+        ? "Topic colour: this card only"
+        : "Branch colour: carries down";
+      //: A root has no branch colour of its own, so it says the one its card is painted in.
+      const card = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
+      const drawn = card ? getComputedStyle(card).getPropertyValue("--wb-branch").trim() : "";
+      const effective = [wbMapColors(index).get(node.id), drawn].find((c) => hexRgb.six(c));
+      if (effective) colour.value = effective;
     }
   }
 
@@ -748,12 +752,20 @@
     node.data = { ...node.data, ...patch };
     const el = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
     if (el) {
+      const was = rows ? null : { w: el.offsetWidth, h: el.offsetHeight };
       wbPaintMapNodeStyle(el, node);
       //: Painted outside the render, so the render's paint key (`_wbPaintKey`)
       //: no longer describes what the element shows. Left as it was, an Undo
       //: that put the data back to the key's old value was skipped as "nothing
       //: changed" and the glow stayed on screen (INBOX 1625).
       el._wbPaintKey = null;
+      //: A look can change the box (a circle is as tall as it is wide), and the lines aim at the box's middle: they
+      //: stayed on the old one until the next render (the owner, 2026-12-22: "on some mind map node shapes, the links
+      //: dont match up"). A selection's caller renders once for all of it.
+      if (was && (el.offsetHeight !== was.h || el.offsetWidth !== was.w)) {
+        wbClearMapNodeSizeCache();
+        renderWhiteboardNow();
+      }
     }
     //: A selection passes `rows` and saves them once (BD2: one request, not one per topic).
     if (rows) rows.push({ kind: "object", item: node });
@@ -761,31 +773,23 @@
     wbUpdateSelectionBar();
   }
 
+  //: A look that can grow the box: the field, and the tidy that makes room for it, as one Undo step (`wbMapSetExtra`'s rule).
+  wbMapSetNodeStyle.look = async (node, patch) => {
+    await wbRecordGesture(async () => {
+      const before = wbMapNodeSize(node).h;
+      await wbMapSetNodeStyle(node, patch);
+      if (wbMapNodeSize(node).h !== before) await wbMapTidyBranch(node.parent_id ?? null);
+    });
+  };
+
   //: **Where a topic points** (§12.1 item 2's "link", moved out of the strip by
   //: §12.5). It is not a look, so it is not the strip's; it is one of the things
   //: the node's own menu offers, beside "add from the library", which is the
   //: other way a topic comes to stand for something else.
-  async function wbMapEditLink(node) {
-    if (!node) return;
-    const current = node.data?.link || "";
-    const next = await promptDialog(
-      "Where should this topic point? An http, https or mailto address.",
-      current,
-      { confirmLabel: current ? "Update the link" : "Add the link" }
-    );
-    //: **An empty answer changes nothing, it does not remove the link.**
-    //: `promptDialog` resolves with `""` for Escape, for Cancel and for an
-    //: empty field alike (`close("")` on all three paths), so "empty means
-    //: remove" would make Escape destructive, which is the one thing Escape
-    //: must never be. Removing a link is "Unlink" in the same menu, where a
-    //: destructive action can say what it is.
-    const trimmed = String(next ?? "").trim();
-    if (!trimmed) return;
-    if (!WB_MAP_LINK_SCHEMES.test(trimmed)) {
-      toast("A topic's link has to be an http, https or mailto address.", "info");
-      return;
-    }
-    await wbMapSetNodeStyle(node, { link: trimmed });
+  //: The same choices a board's shape has (whiteboard-comments.js): a note, a document or file, a picture, or an
+  //: address typed; taking the link off is a row of its own there.
+  function wbMapEditLink(node) {
+    if (node) wbEditItemLink(node);
   }
 
   //: **A picture in a topic** (MINDMAP_PLAN.md §12.1 item 2's fourth, the last

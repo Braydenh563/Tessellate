@@ -84,7 +84,12 @@ def test_a_paint_moves_the_dots_it_has() -> None:
     assert "dots.replaceChildren(" not in paint
     assert "edgesGroup.replaceChildren(" not in paint
     assert 'graphMinimapChildren(dots,' in paint
-    assert 'graphMinimapChildren(edgesGroup,' in paint
+    # The lines are drawn by `graphMinimapPaint.links` (one function for every layout since 2026-12-22), which
+    # reuses its elements and never clears the group.
+    graph = _source("graph.js")
+    links = graph[graph.index("graphMinimapPaint.links = ") : graph.index("graphMinimapPaint.fill = ")]
+    assert 'graphMinimapChildren(group, drawn.length, "path"' in links
+    assert "replaceChildren(" not in links and "/ 600)" in links
     assert "createElementNS" not in paint.split("const here")[0]
     assert "el[key] === value" in _body(_source("graph.js"), "graphMinimapSet")
 
@@ -186,7 +191,9 @@ def test_a_mirrored_note_box_is_not_grown() -> None:
     a forced layout (448ms of a typing run at 4x CPU)."""
     grow = _body(_source("app.js"), "autoGrow")
     mirror_at = grow.index('el.classList.contains("note-surface-mirror")')
-    assert mirror_at < grow.index("el.offsetParent"), "the class check comes before any layout read"
+    # The layout-read guard is `el.checkVisibility()` now (it replaced the `offsetParent` read); same order.
+    assert mirror_at < grow.index("el.checkVisibility()"), "the class check comes before any layout read"
+    assert "offsetParent" not in grow[: grow.index("scrollHeight")] or mirror_at < grow.index("offsetParent")
     mount = _source("documents.js")
     at = mount.index('host.classList.add("note-surface-mirror");')
     assert 'host.style.height = "";' in mount[at : at + 400]
@@ -205,7 +212,7 @@ def test_a_tab_switch_grows_only_the_boxes_that_could_be_wrong() -> None:
     #: A closure, so the frame time is not read as `root` (L603 gave it one).
     assert "requestAnimationFrame(() => autoGrowVisible());" in _body(app, "revealTab")
     grow = _body(app, "autoGrow")
-    assert "el._autoGrownFor = autoGrowInputs(el);" in grow
+    assert "inp = autoGrowInputs(el);" in grow and "el._autoGrownFor = inp;" in grow  # read before the write, L-general-1116
 
 
 def test_a_keystroke_that_changes_no_height_writes_nothing() -> None:

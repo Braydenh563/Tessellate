@@ -17,13 +17,15 @@ from pathlib import Path
 
 import pytest
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard-export.js").read_text(encoding="utf-8")
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+SRC = (JS / "whiteboard-export.js").read_text(encoding="utf-8")
+LINKS = re.search(r"^const wikiLinks = \{.*?^\};\n", (JS / "shell-reminders.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
 
 
 def _wrap_source():
     m = re.search(r"\n  function wbSvgWrapLines\(.*?\n  \}\n", SRC, re.S)
     assert m, "wbSvgWrapLines moved"
-    return m.group(0)
+    return LINKS + m.group(0)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -36,6 +38,15 @@ def test_a_22px_root_title_wraps_inside_its_box():
     assert all(len(line) * level * 0.55 <= 172 for line in lines)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_link_is_exported_as_its_words():
+    """The picture drew "[[@Ada Lovelace]]" where the board shows the name (mentions, 2026-12-22)."""
+    script = _wrap_source() + "console.log(JSON.stringify(wbSvgWrapLines('Ask [[@Sam Lee#3|@Sam Lee]] and [[Budget]]', 400)));"
+    lines = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert lines == ["Ask @Sam Lee and Budget"]
+    assert "wbRunChars(wikiLinks.words(String(text)))" in SRC
+
+
 def test_the_topic_label_wraps_at_its_own_size():
     assert "wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55)" in SRC
     assert "wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, 7.5)" not in SRC
@@ -43,5 +54,6 @@ def test_the_topic_label_wraps_at_its_own_size():
 
 def test_the_spine_is_read_off_the_drawn_topic():
     assert '`<rect width="4" height="${size.h}" rx="2"' not in SRC, "a fixed bar on every topic is back"
-    assert re.search(r"spine: el \?.*getComputedStyle\(el\)\) : \{ side: \"left\", width: 4", SRC, re.S)
+    #: An undrawn topic has none: the bar is opt-in (MINDMAP_PLAN 12.6).
+    assert re.search(r"spine: el \?.*?getComputedStyle\(el\)\) : null,", SRC, re.S)
     assert "if (Math.abs(left - top) < 1) return null;" in SRC

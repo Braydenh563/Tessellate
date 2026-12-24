@@ -75,17 +75,14 @@ def test_today_keeps_its_count_in_the_column_of_counts():
 
 
 def test_the_reminder_steppers_follow_quick_set_and_lead_the_readout():
-    """8(c): at 1440 the steppers sat at the row's end, 725px past the readout
-    text, and moved 101.5px left when Reset appeared; after, they follow
-    Quick set by 8px at one place whatever the readout says, and the readout
-    follows them by 8px."""
+    """8(c): at 1440 the steppers sat at the row's end, 725px past the readout text, and moved 101.5px left when
+    Reset appeared. Since 2026-12-22 the day and the time are two columns with their stepper under each, the
+    readout on its own line below, so nothing moves when either changes."""
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    row = html[html.index('id="reminder-due-row"') :]
-    row = row[: row.index('<p class="muted reminder-hint">')]
-    assert row.index('id="reminder-presets-menu"') < row.index('class="stepper-pair"') < row.index('id="reminder-due-readout"')
-    pair = _read("css/01-forms-settings.css")
-    pair = pair[pair.index(".stepper-pair {") :]
-    assert "margin-inline-start: auto" not in pair[: pair.index("}")]
-    widgets = _read("css/03-dashboard-widgets.css")
-    readout = widgets[widgets.index("#reminder-due-readout {") :]
+    row = html[html.index('class="reminder-when') if 'class="reminder-when' in html else html.index("reminder-when") :]
+    assert row.index('id="reminder-date"') < row.index('class="stepper-pair"') < row.index('id="reminder-due-readout"')
+    css = _read("css/reminders-lazy.css")
+    pair = css[css.index(".reminder-when > .stepper-pair {") :]
+    assert "grid-column: 1 / -1;" in pair[: pair.index("}")] and "grid-template-columns: inherit;" in pair[: pair.index("}")]
+    readout = css[css.index("#reminder-due-readout {") :]
     assert "min-width" not in readout[: readout.index("}")]

@@ -13,6 +13,7 @@ matters: equal keys never hide different geometry.
 from __future__ import annotations
 
 from tests._app_js import frontend_text
+from tests._things import in_context
 import json
 import re
 import shutil
@@ -115,7 +116,7 @@ def run(body: str):
     with tempfile.TemporaryDirectory() as tmp:
         harness = Path(tmp) / "h.js"
         script = Path(tmp) / "body.js"
-        harness.write_text(HARNESS, encoding="utf-8")
+        harness.write_text(in_context(HARNESS), encoding="utf-8")
         script.write_text(SCENE + body, encoding="utf-8")
         #: The edge-end maths moved to its own wrapped file (L286); the scene loads both as one script.
         both = Path(tmp) / "whiteboard-map.js"

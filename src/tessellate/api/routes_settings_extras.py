@@ -5,11 +5,12 @@ Split out of routes_settings.py (K24); mounted in app.py beside that module's ro
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from tessellate.core import deps, embedmodels, extras
-from tessellate.api.this_computer import this_computer_only
+from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
+from tessellate.api import settings_apply
+from tessellate.api.this_computer import this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 
@@ -17,20 +18,21 @@ router = APIRouter(tags=["settings"])
 
 
 @router.get("/extras")
-def list_extras() -> dict:
+def list_extras(sizes: bool = True) -> dict:
     """What can be installed, and what already is.
 
     The install itself reports through /tasks like every other background job,
-    so this is only the catalogue and the current state.
+    so this is only the catalogue and the current state. `sizes=false` leaves
+    out what each weighs, for a notice that only asks whether one is here.
     """
     state = extras.current()
     bulk = extras.bulk_status()
     return {
-        "extras": extras.status(),
+        "extras": extras.status(sizes),
         "bundles": extras.bundles(),
         #: A bulk action is running between two of its packages too, when
         #: `state` is idle for a moment: the screen keeps polling through it.
-        "running": state.running or bulk["running"],
+        "running": state.running or bulk["running"] or extras.queued(),
         "installing": state.extra_id if state.running else "",
         #: The package the step, outcome and log are about once it has ended,
         #: so Settings can show them under that row (INBOX 1777).
@@ -41,6 +43,10 @@ def list_extras() -> dict:
         "outcome": state.outcome,
         "log": list(state.log),
         "bulk": bulk,
+        #: What needs the internet is greyed with the reason while it is on.
+        "offline_lock": egress.offline_lock(),
+        #: A search model is on its way: the screen polls, as it does for a package.
+        "model_downloading": embedmodels.current().running,
     }
 
 
@@ -82,11 +88,63 @@ def uninstall_extra(extra_id: str) -> dict:
     return {"started": started, "message": message}
 
 
+class BundledBody(BaseModel):
+    on: bool
+
+
+@router.post("/extras/{extra_id}/bundled", dependencies=[Depends(this_computer_only)])
+def switch_bundled_extra(extra_id: str, body: BundledBody) -> dict:
+    """Turn a package that came with the app off, or on again. Nothing is
+    downloaded or removed either way."""
+    config = deps.get_config()
+    changed = bundled_extras.set_off(
+        extra_id, not body.on, config.get_preference("bundled_off", []), lambda ids: config.set_preference("bundled_off", ids)
+    )
+    if not changed:
+        raise HTTPException(status_code=400, detail="That package didn't come with the app.")
+    if extra_id == "semantic":
+        settings_apply.search_by_meaning_switched(body.on)
+    label = extras.EXTRAS_BY_ID[extra_id].label
+    return {"on": body.on, "message": f"{label} is {'on' if body.on else 'off'}."}
+
+
+def _newer(extra_id: str, act):  # noqa: ANN001, ANN202
+    """Run a check or an update, with each way it can be refused as a sentence."""
+    if not bundled_updates.offered(extra_id):
+        raise HTTPException(status_code=400, detail="That package didn't come with the app.")
+    try:
+        return act()
+    except egress.OfflineLockError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Offline lock is on: checking for a newer version needs the internet. Turn it off in Settings, Privacy.",
+        ) from exc
+    except bundled_updates.Unavailable as exc:
+        raise HTTPException(status_code=502, detail=bundled_updates.UNREADABLE) from exc
+
+
+@router.get("/extras/{extra_id}/newer", dependencies=[Depends(this_computer_only)])
+def check_newer_bundled(extra_id: str) -> dict:
+    """Ask the project whether it has published a newer version of a package that
+    came with the app. Runs only when a person presses the button."""
+    return _newer(extra_id, lambda: bundled_updates.check(extra_id)).as_dict()
+
+
+@router.post("/extras/{extra_id}/newer", dependencies=[Depends(this_computer_only)])
+def take_newer_bundled(extra_id: str) -> dict:
+    """Fetch the newer version the check above offered, checked against its hash
+    before the app reads it."""
+    started, message = _newer(
+        extra_id, lambda: bundled_updates.take(extra_id, lambda: deps.get_embeddings().drop_model())
+    )
+    return {"started": started, "message": message}
+
+
 # --- embedding models ---------------------------------------------------------
 
 
 @router.get("/embedding-models")
-def list_embedding_models() -> dict:
+def list_embedding_models(request: Request) -> dict:
     """Which embedding models are on this machine, and what they cost.
 
     `can_download` is here rather than left for the client to infer: without
@@ -97,7 +155,7 @@ def list_embedding_models() -> dict:
     state = embedmodels.current()
     return {
         "models": embedmodels.status(),
-        "cache": str(embedmodels.cache_root()),
+        "cache": without_folders(request, str(embedmodels.cache_root())),
         "can_download": embedmodels.can_download(),
         "running": state.running,
         "downloading": state.model_id if state.running else "",
@@ -125,7 +183,7 @@ def _legacy_search_files(backend: str, model: str) -> dict:
 
 
 @router.get("/embedding-models/choices")
-def embedding_model_choices() -> dict:
+def embedding_model_choices(request: Request) -> dict:
     """Settings, Models' list (INBOX 700): every model on offer with its
     facts, which one search uses now, and a switch in progress."""
     from tessellate.core import embedswitch
@@ -156,10 +214,10 @@ def embedding_model_choices() -> dict:
         #: the packages), offered for removal once nothing needs them.
         "legacy": _legacy_search_files(backend, model),
         #: Where the built-in models are kept, said in words under the list.
-        "cache": str(embedmodels.cache_root()),
+        "cache": without_folders(request, str(embedmodels.cache_root())),
         #: Already on this computer, outside the catalogue (the owner's
         #: addendum): a read-only scan, offline.
-        "found": embedfind.found(deps.get_ollama(), listed),
+        "found": without_folders(request, embedfind.found(deps.get_ollama(), listed)),
         "current": {"backend": backend, "model": model},
         "switch": embedswitch.status(),
     }
@@ -241,7 +299,11 @@ def download_embedding_model(model_id: str, reinstall: bool = False) -> dict:
     if reinstall:
         started, message = embedmodels.reinstall(model_id)
     else:
-        started, message = embedmodels.start(model_id)
+        #: Files the app came with and lost: search starts the moment they are back.
+        lost = model_id == bundled.SEARCH_MODEL and bundled.damaged("semantic") and not bundled.switched_off("semantic")
+        started, message = embedmodels.start(
+            model_id, landed=(lambda: settings_apply.search_by_meaning_switched(True)) if lost else None
+        )
     return {"started": started, "message": message}
 
 

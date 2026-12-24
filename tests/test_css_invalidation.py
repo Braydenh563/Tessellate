@@ -156,9 +156,12 @@ ROOT_CUSTOM_PROPERTIES = {
     "--accent", "--accent-soft", "--accent-surface", "--blob-a", "--page", "--glass-sheen-strength",
     "--bg-art-opacity", "--radius", "--glass-blur", "--glass-opacity", "--zoom",
     "--border-style", "--shadow-intensity",
-    # settings.js, `measureLabelOptics`: at boot, when the fonts are ready and
-    # when Appearance changes the font (INBOX 592), never per frame.
-    "--ph-cap-dy",
+    # settings.js applyAppearance: the Code face (L-ui-modernisation-507), written
+    # only when Appearance changes it, never per frame.
+    "--mono",
+    # settings.js and theme-boot.js: the splash's and lock screen's hue, at boot
+    # and when an accent is picked, never per frame.
+    "--opening-hue",
     # app.js: a ResizeObserver on the top bar, and the on-screen keyboard.
     "--header-h", "--keyboard-inset",
     # panel-movable.js (INBOX 1474): the app's side margins while a panel is

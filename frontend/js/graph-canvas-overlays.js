@@ -207,7 +207,10 @@
       //: rim, not its centre (the owner, 2026-11-03: "the links visible go to the
       //: centre and not the edge of the nodes"). Each end is pulled in toward the
       //: curve's control point, which is the curve's own direction at that end.
-      gcEdgePath(ctx, a, b, curved && !s.tree, null, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale));
+      //: The same curve, bowed to the same side, as the line it lights (owner,
+      //: 2026-12-21: on the map of meaning a hovered link drew straight over a
+      //: curved one). A plain tree has `continue`d above; the map draws curves.
+      gcEdgePath(ctx, a, b, curved, edge._side, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale));
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -242,6 +245,69 @@
     ctx.globalAlpha = 1;
   }
 
+  //: **The Map of meaning names the notes at the heart of each group** (owner, 2026-11-22: "almost
+  //: no labels"): its notes have few links, so the degree rule below left four names on 33 notes.
+  //: The two nearest each group's middle, so a group reads as a name plate and four notes it holds.
+  function gcAddMapLabels(s, labelled, drawn) {
+    const already = new Set(labelled.map((node) => node.id));
+    const byId = new Map(drawn.map((node) => [node.id, node]));
+    for (const group of s.tree.clusters || []) {
+      const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
+      if (!held.length) continue;
+      const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
+      const cy = held.reduce((a, node) => a + node.y, 0) / held.length;
+      held.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+      for (const node of held.slice(0, 4)) if (!already.has(node.id)) labelled.push(node);
+    }
+  }
+
+  //: Not one whose row is in the view's margin (80 px, `gcDraw`'s): its dot may show at the edge, its name cannot.
+  function gcAddEveryLabel({ view, k }, labelled, drawn) {
+    const already = new Set(labelled);
+    const [top, bottom, right] = [view.top + 68 / k, view.bottom - 68 / k, view.right - 76 / k];
+    for (const node of drawn) if (!node._dim && node.y > top && node.y < bottom && node.x < right && !already.has(node)) labelled.push(node);
+  }
+
+  //: In a tree the line to a note's replies runs level behind its name, so there the plate hides it.
+  function gcPlateAlpha(s, node) {
+    return s.layoutKind === "tree" && !node.isLeaf ? 1 : 0.6;
+  }
+
+  //: The names that sit on something keep a plate with Label backgrounds off: over dots on a crowded phone (`over`),
+  //: and over the line to its replies in a tree.
+  const gcKeepsPlate = (s, node, spot) => spot.over || gcPlateAlpha(s, node) === 1;
+
+  //: A name's plate stands this much over its text, in screen px: a tree at its smallest whole fit has 14 px a row.
+  const gcNamePad = (s) => (s.layoutKind === "tree" ? 1 : 2);
+
+  //: Where each name of `list` stands this frame, and the plates under them all: one fill per strength,
+  //: before any of their words (119 fills on a tree of 2,000 notes were half a millisecond, L-graph-2702). Returns
+  //: the names as drawn; `list` is left alone, since a ghost in it is kept from frame to frame.
+  function gcDrawPlates(ctx, s, list, k, plates) {
+    const batches = new Map();
+    const seated = list.map(({ node, spot, x = node.x + spot.dx, y = node.y + spot.dy, a: lit }) => {
+      const a = gcSmooth(lit) * (s.paintMode === "over" ? gcSmooth(node._lit ?? 1) : 1);
+      const [nx, ny, box] = [x - spot.dx, y - spot.dy, spot.box];
+      //: A name at a slant has no upright box to stand on: a halo, as a name off its plate has.
+      const halo = Boolean(spot.angle) || (!plates && !gcKeepsPlate(s, node, spot));
+      const name = { text: spot.text, align: spot.align, x, y, a, halo, angle: spot.angle, bold: spot.bold, lead: spot.lead, nx, ny };
+      if (halo || !box) return name;
+      //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
+      //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
+      //: still cut to a faint trace and the plate reads as a quiet gap in the lines, not a block.
+      const alpha = gcPlateAlpha(s, node) * a;
+      if (!batches.has(alpha)) batches.set(alpha, new Path2D());
+      batches.get(alpha).roundRect(nx + box.l, ny + box.t, box.w, box.h, 4 / k);
+      return name;
+    });
+    ctx.fillStyle = GC.s.gcTokens.card;
+    for (const [alpha, path] of batches) {
+      ctx.globalAlpha = alpha;
+      ctx.fill(path);
+    }
+    return seated;
+  }
+
   //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
   //: placed this frame fade toward full, the ones placed last frame and not now
   //: fade out where they were (held as an offset from their dot, so a settling
@@ -258,21 +324,12 @@
     for (const item of placed) {
       const node = s.byId.get(item.id);
       if (!node) continue;
-      const dy = item.y - node.y;
-      const key = `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${item.lead ? Math.sign(item.x - node.x) : ""}|${item.text}`;
-      if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== key) {
+      const spot = GC.gcNameSpot(node, item);
+      if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== spot.key) {
         s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
         node._labelA = 0;
       }
-      node._labelSpot = {
-        key,
-        dx: item.x - node.x,
-        dy,
-        align: item.align,
-        text: item.text,
-        box: { l: item.left - node.x, t: item.top - node.y, w: item.right - item.left, h: item.bottom - item.top },
-        lead: item.lead ? item.lead.map((v, i) => v - (i % 2 ? node.y : node.x)) : null,
-      };
+      node._labelSpot = spot;
       node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
       if (node._labelA < 1) fading = true;
       next.set(node.id, node);
@@ -312,13 +369,13 @@
     ctx.font = `500 ${fontPx}px ${GC.s.gcTokens.font}`;
     const world = ctx.getTransform();
     const r = world.a / k;
-    const say = (text, x, y, stroke) => {
-      ctx.setTransform(r, 0, 0, r, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
+    const say = (text, x, y, stroke, angle = 0) => {
+      const [c, n] = [Math.cos(angle) * r, Math.sin(angle) * r];
+      ctx.setTransform(c, n, -n, c, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
       if (stroke) {
         ctx.lineWidth = 3;
         ctx.strokeText(text, 0, 0);
       } else ctx.fillText(text, 0, 0);
-      ctx.setTransform(world);
     };
     //: **A name stands on a plate, not a halo** (INBOX 493: "labels in white
     //: over the lines"). The 3px card-coloured stroke around each glyph left
@@ -329,54 +386,29 @@
     //: plate's edge and the word reads on a clean ground. On the map's own
     //: ground the plate is the ground, so it is invisible except where it is
     //: doing that job. The ones leaving go down first, under the ones arriving.
-    //: Off (Label backgrounds), the name is drawn on the old 3px card-coloured
-    //: halo instead; the placement still keeps it clear of lines.
-    const radius = 4 / k;
+    //: Label backgrounds off (the default since 2026-12-22), the name is drawn on a 3px card-coloured halo
+    //: instead: it stands clear of every line at rest, so there is nothing for a plate to hide (`gcKeepsPlate` has the rest).
     const plates = gcLabelPlates(s);
     if (!plates) ctx.lineJoin = "round";
-    for (const draw of leaving.concat(draws)) {
-      const x = draw.x ?? draw.node.x + draw.spot.dx;
-      const y = draw.y ?? draw.node.y + draw.spot.dy;
-      const box = draw.spot.box;
-      const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
-      if (draw.spot.lead) gcDrawLead(ctx, draw.spot.lead, x - draw.spot.dx, y - draw.spot.dy, a, k);
-      if (!plates) {
-        //: Set per name: a leader (`gcDrawLead`) leaves the muted colour behind, so every name
-        //: after one had a grey 3px outline round its glyphs with backgrounds off (the owner, 2026-12-13).
-        ctx.strokeStyle = GC.s.gcTokens.card;
-        ctx.globalAlpha = a;
-        ctx.textAlign = draw.spot.align;
-        say(draw.spot.text, x, y, true);
-      } else if (box) {
-        ctx.globalAlpha = 0.88 * a;
-        ctx.fillStyle = GC.s.gcTokens.card;
-        ctx.beginPath();
-        ctx.roundRect(x - draw.spot.dx + box.l, y - draw.spot.dy + box.t, box.w, box.h, radius);
-        ctx.fill();
+    for (const list of [leaving, draws]) {
+      for (const name of gcDrawPlates(ctx, s, list, k, plates)) {
+        const { text, x, y, halo } = name;
+        ctx.globalAlpha = name.a;
+        ctx.textAlign = name.align;
+        const dressed = GC.gcDressName(ctx, name, world, k);
+        if (halo) {
+          //: Set per name, beside the text it outlines (a colour left behind by another draw greyed them, 2026-12-13).
+          ctx.strokeStyle = GC.s.gcTokens.card;
+          say(text, x, y, true, name.angle);
+        }
+        ctx.fillStyle = GC.s.gcTokens.ink;
+        say(text, x, y, false, name.angle);
+        dressed();
       }
-      ctx.globalAlpha = a;
-      ctx.fillStyle = GC.s.gcTokens.ink;
-      ctx.textAlign = draw.spot.align;
-      say(draw.spot.text, x, y, false);
+      ctx.setTransform(world);
     }
     ctx.globalAlpha = 1;
     return fading;
-  }
-
-  //: A name set out on a leader (L-general-170) is tied to its dot by a thin line in the muted colour;
-  //: `lead` is relative to the dot at (`nx`, `ny`), so the line follows the dot while the name fades.
-  function gcDrawLead(ctx, lead, nx, ny, a, k) {
-    ctx.globalAlpha = 0.7 * a;
-    ctx.strokeStyle = GC.s.gcTokens.muted;
-    ctx.lineWidth = 1 / k;
-    ctx.beginPath();
-    ctx.moveTo(nx + lead[0], ny + lead[1]);
-    ctx.lineTo(nx + lead[2], ny + lead[3]);
-    //: A ring round the named dot, so the leader reads as a name's and not as one more link.
-    const ring = Math.hypot(lead[0], lead[1]) + 2 / k;
-    ctx.moveTo(nx + ring, ny);
-    ctx.arc(nx, ny, ring, 0, Math.PI * 2);
-    ctx.stroke();
   }
 
   //: **A label's width, measured once per text, not once per zoom step**
@@ -393,13 +425,15 @@
   const gcLabelWidths = new Map();
 
   let gcLabelWidthFont = "";
+  let gcLabelWidthTokens = null; // a face that arrived late has the same name (`gcThemeChanged` reads the tokens again)
 
   let gcLabelMeasureCtx = null;
 
   function gcLabelWidth(text, size) {
     const font = `500 ${GC_LABEL_REF_PX}px ${GC.s.gcTokens.font}`;
-    if (font !== gcLabelWidthFont || !gcLabelMeasureCtx) {
+    if (font !== gcLabelWidthFont || GC.s.gcTokens !== gcLabelWidthTokens || !gcLabelMeasureCtx) {
       gcLabelWidths.clear();
+      gcLabelWidthTokens = GC.s.gcTokens;
       gcLabelWidthFont = font;
       if (!gcLabelMeasureCtx) gcLabelMeasureCtx = document.createElement("canvas").getContext("2d");
       gcLabelMeasureCtx.font = font;
@@ -433,8 +467,11 @@
     //: The word cut is the app's own `clipText` (shell-reminders.js); this only
     //: adds the small-word rule on top of it.
     const clipped = clipText(text, limit);
-    if (!clipped.endsWith("…") || clipped === String(text).trim()) return clipped;
-    const words = clipped.slice(0, -1).split(" ");
+    //: The server cuts a title at 40 characters, in the middle of a word ("on the book club li..."): that half goes too.
+    const half = clipped.length >= 40 && clipped === String(text).trim() && /(…|\.{3})$/.test(clipped);
+    if (!half && (!clipped.endsWith("…") || clipped === String(text).trim())) return clipped;
+    const words = clipped.replace(/[.…]+$/, "").split(" ");
+    if (half && words.length > 2) words.pop();
     while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
     return `${words.join(" ")}…`;
   }
@@ -474,8 +511,15 @@
       book.set(limit, counts);
     }
     if ((counts.get(cut) || 0) < 2) return cut;
-    const tail = String(text).trim().slice(-7).trimStart();
-    return `${cut.slice(0, Math.max(6, limit - tail.length - 1)).trimEnd()}…${tail}`;
+    //: The end in whole words where there is one, and one ellipsis: a preview the server cut ends in its own and in
+    //: half a word, so names read "What went wrong......h star..." (the owner's screenshot, 2026-12-22).
+    const bare = (words) => words.replace(/[\s.…]+$/, "");
+    const whole = String(text).trim();
+    const words = bare(/(…|\.{3})$/.test(whole) ? bare(whole).replace(/\s\S*$/, "") : whole).split(/\s+/);
+    while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
+    const end = words.join(" ").slice(-10);
+    const tail = /\s\S{3,}$/.test(end) ? end.slice(end.search(/\s/) + 1) : end.slice(-7).trimStart();
+    return `${bare(cut.slice(0, Math.max(6, limit - tail.length - 1)))}…${tail}`;
   }
 
   //: **The cut follows the free width** (L-graph-61): `room` is the screen px beside the name
@@ -486,6 +530,19 @@
     if (!(room > 0) || whole.length <= limit) return limit;
     const per = gcLabelWidth(whole, 12) / whole.length;
     return Math.max(limit, Math.min(GC_LABEL_FULL, Math.floor(room / per) - 1));
+  }
+
+  //: A tree's names: shorter on a phone, and for a note with replies, so the line to them shows past it.
+  function gcTreeCut(node, s) {
+    if (s.layoutKind === "tree" && s.dims?.w < GC_LABEL_NARROW_W) return GC_LABEL_NARROW_CUT;
+    //: A category's stands before its notes' trunk (`treeWrap.layout`): cut to that room, never left out.
+    if (s.layoutKind === "tree" && node.isGroup && node.nameRoom && node.depth === 1) {
+      const text = String(node.preview || "");
+      const room = node.nameRoom * s.transform.k - 24;
+      const width = gcLabelWidth(text, 12);
+      return width <= room ? Math.max(30, text.length) : Math.max(6, Math.floor((text.length * room) / width) - 1);
+    }
+    return s.layoutKind === "tree" && node.isLeaf === false && !node.isGroup ? 20 : 30;
   }
 
   function gcLabelText(node, s = gcTab, room = 0) {
@@ -507,21 +564,31 @@
     const crowd = () => s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k < GC_LABEL_ZOOM * 2;
     const text = node.preview || "";
     const cut0 = s.tree
-      ? s.tree.arc ? 12 : s.tree.radial ? 16 : 30
+      ? s.tree.radial ? 16 : gcTreeCut(node, s)
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
         : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
-    const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
     const pointed = !s.tree && (node.id === s.hoveredId || node.id === gcKeyboardId(s));
-    const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
-    //: A title another note shares says where this one is filed, or, filed
-    //: together, when it was written (INBOX 1300 C41).
-    if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
-    //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
-    const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
-    const at = Date.parse(node.created_at || "");
-    const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
-    return `${cut} (${where})`;
+    //: **A name is worked out once for what it is made from** (L-graph-129: the cut, the room's cut and the shared-prefix
+    //: tail were 30 ms a frame of a search at 2,000 notes, the same names every key). The titles' set (`gcDupTitles`)
+    //: is replaced by each render, which is also when the prefix counts are.
+    const kept = node._labelKept;
+    if (kept && kept.s === s && kept.dup === s.dupTitles && kept.text === text && kept.cut0 === cut0 && kept.room === room && kept.pointed === pointed) return kept.out;
+    const made = () => {
+      const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
+      const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
+      //: A title another note shares says where this one is filed, or, filed
+      //: together, when it was written (INBOX 1300 C41).
+      if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
+      //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
+      const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
+      const at = Date.parse(node.created_at || "");
+      const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
+      return `${cut} (${where})`;
+    };
+    const out = made();
+    node._labelKept = { s, dup: s.dupTitles, text, cut0, room, pointed, out };
+    return out;
   }
 
   //: The trace overlay. Drawn from the `graphTrace`/`graphTraceRoutes` state
@@ -635,86 +702,65 @@
     return best;
   }
 
-  //: **Where a landmark goes when nothing beside its dot or on its ring is free** (L-general-170): out
-  //: to a place up to 60px off on a leader that crosses no dot, then called out of the crowd. `p` is
-  //: `gcPlaceLabels`' own `clashes`, `coversDisc`, dot-grid `scan` and `discs`; the first free place wins.
-  function gcLabelFar(box, mine, p) {
-    if (!mine) return null;
-    const off = (spot) => !p.clashes(spot) && !p.coversDisc(spot);
-    return (
-      gcLabelLeads(box, mine, (spot) => off(spot) && !gcLeadHits(spot.lead, p.scan, box.id)) ||
-      gcLabelCallouts(box, mine, gcDiscMiddle(p.discs), off)
-    );
-  }
-  //: The first place `ok` takes further out on a leader (L-general-170): sixteen bearings at 2, 2.75 and
-  //: 3.5 label heights past the dot (32 to 56 screen px), nearest first; built one at a time, as most
-  //: landmarks take an early one and the frame budget is spent by the ones that take none.
-  function gcLabelLeads(box, mine, ok) {
-    for (const gap of [2, 2.75, 3.5]) {
-      for (let i = 0; i < 16; i++) {
-        const spot = gcLeadSpot(box, mine, gap, (i * Math.PI) / 8, 0);
-        if (ok(spot)) return spot;
-      }
-    }
-    return null;
-  }
-  //: The box `gap` label heights past the rim of `mine` on bearing `a`, slid along its own width by
-  //: `slide` of it; `lead` is the line from the dot's rim to the box's nearest point.
-  function gcLeadSpot(box, mine, gap, a, slide) {
-    const w = box.right - box.left;
-    const h = box.bottom - box.top;
-    const ux = Math.cos(a);
-    const uy = Math.sin(a);
-    const d = mine.r + gap * h + Math.abs(ux) * (w / 2) + Math.abs(uy) * (h / 2);
-    const left = mine.x + ux * d - w / 2 + slide * w;
-    const top = mine.y + uy * d - h / 2;
-    const ex = Math.max(left, Math.min(mine.x, left + w));
-    const ey = Math.max(top, Math.min(mine.y, top + h));
-    const len = Math.hypot(ex - mine.x, ey - mine.y) || 1;
-    const lead = [mine.x + ((ex - mine.x) * mine.r) / len, mine.y + ((ey - mine.y) * mine.r) / len, ex, ey];
-    return { ...box, x: box.x + left - box.left, y: box.y + top - box.top, left, right: left + w, top, bottom: top + h, alts: undefined, lead };
-  }
-  //: **A hub deep in a crowd is named outside it** (L-general-170: at the overview of 417 notes the
-  //: middle is dots 30 px apart and a 110 px name has no free place within 60 px of any hub there).
-  //: Its name goes out along the line from the map's middle through its dot, up to 16 label heights,
-  //: swung either way and slid along its width when that is taken (zoomed in, "out" is often past
-  //: the canvas or under the legend), on a leader that may cross the crowd but never a name.
-  function gcLabelCallouts(box, mine, middle, ok) {
-    const turns = [0, 0.2, -0.2, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI];
-    const base = Math.atan2(mine.y - middle.y, mine.x - middle.x);
-    for (let gap = 2; gap <= 16; gap += 1) {
-      for (const turn of turns) {
-        for (const slide of [0, 0.4, -0.4]) {
-          const spot = gcLeadSpot(box, mine, gap, base + turn, slide);
-          if (ok(spot)) return spot;
+  //: The drawn notes `discs` in a grid sized to the names `items`, so a big map costs a few cell reads per label
+  //: rather than a scan of every note, and the two questions `gcPlaceLabels` asks of a place there.
+  function gcDotGrid(items, discs) {
+    let cell = 0;
+    for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
+    cell = Math.max(cell * 4, 1);
+    const grid = new Map();
+    for (const disc of discs) {
+      const x0 = Math.floor((disc.x - disc.r) / cell);
+      const x1 = Math.floor((disc.x + disc.r) / cell);
+      const y0 = Math.floor((disc.y - disc.r) / cell);
+      const y1 = Math.floor((disc.y + disc.r) / cell);
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          const key = `${cx},${cy}`;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(disc);
         }
       }
     }
-    return null;
-  }
-  //: The middle of the drawn dots, which `gcLabelCallouts` names outward from.
-  function gcDiscMiddle(discs) {
-    let x = 0;
-    let y = 0;
-    for (const disc of discs) {
-      x += disc.x;
-      y += disc.y;
-    }
-    return { x: x / (discs.length || 1), y: y / (discs.length || 1) };
-  }
-  //: Whether a leader `[x1, y1, x2, y2]` passes through a dot other than its own `id` (`scan` walks the dot grid).
-  function gcLeadHits(lead, scan, id) {
-    const [x1, y1, x2, y2] = lead;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const span = dx * dx + dy * dy || 1;
-    const box = { left: Math.min(x1, x2), right: Math.max(x1, x2), top: Math.min(y1, y2), bottom: Math.max(y1, y2) };
-    return scan(box, 0, 1, (disc) => {
-      if (disc.id === id) return false;
-      const u = Math.max(0, Math.min(1, ((disc.x - x1) * dx + (disc.y - y1) * dy) / span));
-      return (x1 + u * dx - disc.x) ** 2 + (y1 + u * dy - disc.y) ** 2 < disc.r * disc.r;
-    });
+    //: One walk over the grid cells a box (grown by `pad`, and `margin` cells more) touches; `hit` is asked of
+    //: each dot filed there and the first true ends it. The two questions below differ only in what they ask.
+    const scan = (box, pad, margin, hit) => {
+      const x0 = Math.floor((box.left - pad) / cell) - margin;
+      const x1 = Math.floor((box.right + pad) / cell) + margin;
+      const y0 = Math.floor((box.top - pad) / cell) - margin;
+      const y1 = Math.floor((box.bottom + pad) / cell) + margin;
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          for (const disc of grid.get(`${cx},${cy}`) || []) if (hit(disc)) return true;
+        }
+      }
+      return false;
+    };
+    const coversDisc = (box) =>
+      scan(box, 0, 0, (disc) => {
+        if (disc.id === box.id) return false;
+        const nx = Math.max(box.left, Math.min(disc.x, box.right));
+        const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
+        return (nx - disc.x) ** 2 + (ny - disc.y) ** 2 < disc.r * disc.r;
+      });
+    //: **A name is nearer its own dot than any other** (INBOX 1300 C41, the
+    //: owner: "labels overlap nodes"; measured at the fit on the 57-note seed,
+    //: 6 of 16 names stood nearer another note's dot, and so read as its
+    //: name). A place where some other dot is closer than its own is no place.
+    const own = new Map(discs.map((disc) => [disc.id, disc]));
+    const edgeGap = (box, disc) => {
+      const nx = Math.max(box.left, Math.min(disc.x, box.right));
+      const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
+      return Math.max(0, Math.hypot(nx - disc.x, ny - disc.y) - disc.r);
+    };
+    const nearerOther = (box) => {
+      const mine = own.get(box.id);
+      if (!mine) return false;
+      const reach = edgeGap(box, mine);
+      return scan(box, reach, 1, (disc) => disc.id !== box.id && edgeGap(box, disc) < reach);
+    };
+    return { own, coversDisc, nearerOther };
   }
 
-  Object.assign(GC, { gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelCut, gcLabelWidth, gcLinkSpark });
 })();

@@ -12,7 +12,10 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     CAPTIONS_MODEL_VERSION,
     Extra,
     NATURAL_VOICE_VERSION,
+    VAD_MODEL_OLDER,
     VAD_MODEL_VERSION,
+    VAD_PIN,
+    _reading_language_extras,
     _spell_pack_extras,
     _translate_language_extras,
     _translate_pair_downloads,
@@ -28,8 +31,6 @@ _VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-ar
 #: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
 _PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/"
 
-#: Silero VAD v5.1.2 at its commit (raw files keep a path, so no `main`).
-_SILERO = "https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/"
 
 
 #: The allowlist. Adding an entry here is the only way to make something
@@ -46,6 +47,17 @@ EXTRAS: tuple[Extra, ...] = (
         size="~16 MB",
         caveat="Reading the pages still needs a vision or OCR model, see "
         "Settings, Models. This only supplies the images.",
+    ),
+    Extra(
+        id="browserreads",
+        label="Browser-like web reads (curl_cffi)",
+        enables="Lets the web reader open sites that refuse it as a bot (Cloudflare and similar) "
+        "by presenting a real browser's handshake. Used only when you turn on 'Read walled sites "
+        "like a browser' under Settings, Web search, and only for a page that refused the plain reader.",
+        packages=("curl_cffi",),
+        module="curl_cffi",
+        size="~8 MB",
+        caveat="Still needs Web search switched on. Pages it reads are fetched like any other.",
     ),
     Extra(
         id="voice",
@@ -101,13 +113,36 @@ EXTRAS: tuple[Extra, ...] = (
         module="markitdown",
         size="~20 MB",
     ),
+    #: **RapidOCR, the reader of pictures** (WORLD_CLASS_PLAN row 31 item 97; L-general-3390, the
+    #: owner, 2026-12-22: "I want the user to be able to use the ocr without having to manually
+    #: install tesseract or anything outisde of the app"). PaddleOCR's models on ONNX Runtime,
+    #: Apache-2.0, pip-installable whole: no system program. The Windows app comes with it
+    #: (`core/bundled.py`), so there this row turns it off and on; elsewhere it is one press.
+    Extra(
+        id="rapidocr",
+        label="Read text in pictures (RapidOCR)",
+        enables="Finds the text in a photo, a screenshot, a receipt or a scanned page, on this "
+        "computer with no other program: search finds the picture by it, and the OCR workspace "
+        "reads a page with it.",
+        #: Its engine is named here: from 2.0 on the package leaves the choice open and asks for none.
+        packages=("rapidocr", "onnxruntime"),
+        module="rapidocr",
+        former=("rapidocr-onnxruntime",),
+        former_note="An older version of RapidOCR is installed. It reads, but More reading "
+        "languages need the current one: choose Reinstall in this row's menu to upgrade.",
+        #: Measured 2026-12-22 (the lock's cp313 win_amd64 wheels): 115 MB, 77 MB of it new
+        #: beside what the app already has (ONNX Runtime, numpy, Pillow).
+        size="~115 MB, about 77 MB new",
+        caveat="Reads English, the other languages in Latin letters and Chinese; More reading "
+        "languages adds others. It reads print and neat handwriting, not joined-up writing: "
+        "use an AI vision model for that.",
+    ),
     Extra(
         id="ocr",
-        label="Search inside images (Tesseract OCR)",
-        enables="Text found in an uploaded image (a whiteboard photo, a "
-        "scanned page) becomes searchable in the Library's images, so a search "
-        "for a word on that whiteboard finds the photo. The OCR workspace can "
-        "also read a page with it, in the language you choose here.",
+        label="Read text in pictures another way (Tesseract)",
+        enables="A second reader of pictures, for people who already use Tesseract or need one "
+        "of its languages, such as Vietnamese. RapidOCR reads unless you choose Tesseract here, or "
+        "saved a language for it that RapidOCR cannot read.",
         packages=("pytesseract", "Pillow"),
         module="pytesseract",
         size="~10 MB",
@@ -115,37 +150,9 @@ EXTRAS: tuple[Extra, ...] = (
         "pip can't install that part, since it isn't a Python package. This "
         "button tries to install it automatically too (winget/brew/apt/dnf/"
         "pacman, whichever this system has); if that doesn't work, install it "
-        "by hand (see INSTALL.md). Without it, uploads still work, they just "
-        "get no searchable text.",
+        "by hand (see INSTALL.md).",
     ),
-    #: **RapidOCR (WORLD_CLASS_PLAN row 31 item 97).** The owner asked for an
-    #: OCR alternative to pytesseract. PaddleOCR's models on onnxruntime,
-    #: pip-installable whole (no system program to fetch, the half of
-    #: Tesseract that fails most), Apache-2.0. Optional on the person's own
-    #: press like every row here, never a dependency.
-    #: Tesseract stays the reader whenever it is ready (`ocr.engine`). In the
-    #: Vision bundle beside it, deliberately: Tesseract's system program is
-    #: the half an install most often fails to fetch (no winget, no admin), and
-    #: a bundle whose promise is "read the text in pictures" should keep it on
-    #: a machine where that half fails, at the cost of 60 MB that sits unused
-    #: where Tesseract installs cleanly.
-    #: The 1.x package name, whose `RapidOCR` call `ocr._rapidocr_lines` reads
-    #: (it reads the 2.x `rapidocr` package's result shape too).
-    Extra(
-        id="rapidocr",
-        label="Read images without Tesseract (RapidOCR)",
-        enables="A second local reader for pictures and scanned pages, with "
-        "nothing else to install: their text becomes searchable and the OCR "
-        "workspace can read a page with it. Used when Tesseract isn't ready; "
-        "Tesseract stays the reader whenever it is.",
-        packages=("rapidocr_onnxruntime",),
-        module="rapidocr_onnxruntime",
-        #: Measured 2026-11-11 (`pip download rapidocr_onnxruntime`, cp313):
-        #: 138 MB downloaded, about 113 MB of it new beside what the app ships.
-        size="~140 MB, about 113 MB new",
-        caveat="Its models read English and Chinese; the language chosen for "
-        "Tesseract doesn't apply to it.",
-    ),
+    *_reading_language_extras(),
     #: **Pyodide (INBOX 404).** The owner, 2026-09-24: "Run Python files: yes,
     #: as an opt-in extra". CPython compiled to WebAssembly, run by Run on a
     #: .py document inside the same sandbox as JavaScript, from these files
@@ -212,8 +219,8 @@ EXTRAS: tuple[Extra, ...] = (
         label="Python lint (Ruff)",
         short_label="Ruff",
         enables="Underlines in a .py document for an unused import or variable, a name that is "
-        "not defined and similar mistakes, with Ruff's own fix where it has one. It runs in the "
-        "page, on this computer, and works offline once installed.",
+        "not defined and similar mistakes, with Ruff's own fix where it has one; Format "
+        "lays the file out as Ruff does. It runs on this computer and works offline once installed.",
         packages=("ruff-wasm-web 0.17.5",),
         module="",
         size="~3.7 MB download, 10 MB on disk",
@@ -615,9 +622,9 @@ EXTRAS: tuple[Extra, ...] = (
         ),
     ),
     #: **Speech detection (Brief 87, L691).** Silero VAD (MIT) read straight through onnxruntime: no
-    #: torch, no `silero-vad` wheel. The model is one file from snakers4/silero-vad at the commit the
-    #: v5.1.2 tag names (never `master`). **To change it:** take the new file at one commit, write its
-    #: `sha256sum` and byte size, and bump the version.
+    #: torch, no `silero-vad` wheel. The model is one file from snakers4/silero-vad at the commit its
+    #: pin names (`data/bundled_pins.json`, never `master`); the installers carry it (LEDGER 2900) and
+    #: this row fetches the same file for a source install.
     Extra(
         id="vad",
         label="Speech detection, engine (onnxruntime)",
@@ -634,21 +641,22 @@ EXTRAS: tuple[Extra, ...] = (
         label="Speech detection, model (Silero VAD)",
         short_label="Speech detection model",
         enables="The small model that tells speech from silence and noise. It is read from this "
-        "computer's data folder; nothing is sent anywhere after the download.",
-        packages=("Silero VAD v5.1.2",),
+        "computer; nothing is sent anywhere.",
+        packages=(f"Silero VAD {VAD_PIN.version}",),
         module="",
-        size="~2.3 MB download",
+        size="~2.2 MB download",
         caveat="Trained on many languages; very quiet speech and music can be missed or kept.",
         kind="download",
         version=VAD_MODEL_VERSION,
+        older=VAD_MODEL_OLDER,
         licence="MIT",
         downloads=(
             Download(
-                url=_SILERO + "src/silero_vad/data/silero_vad.onnx",
-                sha256="2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
-                size=2327524,
+                url=VAD_PIN.url(VAD_PIN.files[0]),
+                sha256=VAD_PIN.files[0].sha256,
+                size=VAD_PIN.files[0].size,
                 unpack="file",
-                members=(("", "silero_vad.onnx"),),
+                members=(("", VAD_PIN.files[0].name),),
             ),
         ),
     ),

@@ -42,11 +42,19 @@ latest dated additions are at the top of
    remaining file. The orchestrator merges, gates and pushes. Briefs begin
    with `.claude/skills/orient/agent_common.md` and the `orient` skill.
 5. **Quality does not drop with the model:** tests first, measure before
-   claiming, one commit per step, push per batch, five-line reports.
+   claiming, one commit per step, push per batch, five-line reports. Owner,
+   2026-12-20 (standing): efficient and token-saving, nothing unnecessary,
+   but thorough: fix at the cause, no shortcuts that leave issues for later.
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
-   per step; never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
-   cannot see (migrations, event bus, conftest), never by agents (four cores);
-   run merged agents' tests serially (the repo-`data/` guard and some ratchets
+   per step. Before every push, docs-only included, the lint set (`pytest` over
+   `gate.sh --list-lints`, two minutes); at most one push per 45 minutes.
+   Before a push that carries agent merges, and before a base is handed to
+   workers, `python scripts/ci_red.py` (the last CI run's red tests, run again
+   here, about half a minute): a red it names is fixed first, by whoever hands
+   the base out, and no brief lists "known reds". After a merge that had
+   conflicts, `python scripts/merge_lost.py` (silent when nothing was dropped). The full suite only at
+   session end or for changes targeted tests cannot see (migrations, event
+   bus, conftest), never by agents (four cores). Run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
    swept in one pass; briefs name files, selectors, line areas, measured
    numbers and the sweep to run.
@@ -65,14 +73,14 @@ latest dated additions are at the top of
    README's numbers. Every merge: CHANGELOG line, README if a number or name
    moved, INBOX entry resolved (`python scratchpad/inbox_resolve.py <n>`),
    the plan's Built block moved.
-11. **New UI comes from `docs/DESIGN.md`'s recipe index**, never from scratch:
+11. **New UI follows `docs/DESIGN.md` and takes its part from `docs/DESIGN_RECIPES.md`**:
    a menu is `kebabMenu`, a bar is `.dock`, help is `data-help-for`, a blurred
    surface is on the glass-off list, spacing and radius are tokens. A new need
    gets its recipe and lint in the same commit (`tests/test_ui_recipes.py`).
 12. **Concise style:** no preamble or narration; bullets; five-line reports.
-13. **Help moves with the UI:** popovers, Settings, Help, the Guide topics
-   (`ai/help_chat.py`, `ai/help_topics_more.py`) and
-   `tests/test_manual_parity.py`, in the same commit.
+13. **Help moves with the UI:** a new feature goes into its Guide topic (`ai/help_topics*.py`; `tests/test_manual_parity.py`
+   looks there), and into the '?' card only if it earns one of its four rows: another row goes, a card never grows
+   (`tests/test_help_short.py`; `docs/DESIGN.md`, Words). Same commit.
 
 ## 3. Where things are written down
 
@@ -119,19 +127,21 @@ Run targeted tests against the base branch first.
 ## 7. Working here
 
 - No torch or `sentence-transformers`; the venv recipe is in WORKING.md.
-  `PYTHONPATH=src` to run the app. The suite collects 61,121 tests (measured
-  2026-12-06); time it with `-n auto` before quoting one.
+  `PYTHONPATH=src` to run the app. The suite is 82,160 tests, about 80
+  minutes on CI in two legs (2026-12-22): run what a change touches.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
-- The app's code is 42 classic scripts sharing one global scope (index.html
+- The app's code is 45 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
-  at the root. `python scripts/codemap.py` regenerates CODEMAP
-  (`tests/test_codemap_fresh.py`).
+  at the root. `python scripts/codemap.py` builds CODEMAP
+  (not in git; the session hook and the gate build it).
 - DOM lints (`test_style_scale`, `test_css_braces`, `test_frontend_ids`, ...)
   have found something real when they fail: fix the cause, never widen a rule.
 - Strict-xfail spec tests: remove a marker only when its test passes alone.
 - Comments explain why; prompt text is budgeted.
+- **One source per fact** (owner, 2026-12-22: "hard coding should be avoided"): a shortcut, limit, count, option or
+  model name the app already holds is read from there when shown, in help and tooltips too, never typed again.
 
 ## 8. Token budget
 

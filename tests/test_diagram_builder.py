@@ -274,15 +274,15 @@ def test_the_document_shows_blocks_for_a_diagram_and_hands_its_edits_to_the_hist
     state = docs[docs.index("const docViewState = {") :]
     state = state[: state.index("\n};")]
     assert '["split", "rendered", "canvas", "blocks"].includes(mode)' in state
-    preview = docs[docs.index("function renderDocPreview() {") :]
+    preview = docs[docs.index("function renderDocPreview(") :]
     preview = preview[: preview.index("\n}\n")]
-    pane = preview[preview.index('docFileType().ext === "mmd"') :]
-    pane = pane[: pane.index("return;")]
+    pane = docs[docs.index("function docPreviewDiagram(preview) {") :]
+    pane = pane[: pane.index("\n}\n")]
     # One history step per gesture, undo and redo through the editor's own.
     assert "docUndoBreak()" in pane and "docSurface().text = next" in pane and "docUndo()" in pane and "docRedo()" in pane
     assert 'ensureModule("diagramBuilder")' in pane and "diagramModel.builder.show(preview, io, text)" in pane
     # Before the preview is emptied: the pane keeps its own DOM between changes.
-    assert preview.index('docFileType().ext === "mmd"') < preview.index("preview.replaceChildren()")
+    assert preview.index("return docPreviewDiagram(preview)") < preview.index("docPreviewFill(preview")
     assert "function docDiagramPane" not in docs, "a named function is a new global name"
 
 

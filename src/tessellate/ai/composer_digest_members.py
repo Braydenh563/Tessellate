@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.composer_chips import is_routine
 from tessellate.ai import (
     composer,
     composer_ask, composer_chip_subject, composer_frame,
@@ -144,7 +145,28 @@ def _members(question: str, views: list[composer.NoteView], *, either: bool = Fa
         return []
     best = max(h for h, _ in scored)
     need = 1 if either and joined(question, stems) else best if best >= 2 else 1
-    return _acting(_typed_first([v for h, v in scored if h >= need], question), question)
+    held = _not_in_passing([v for h, v in scored if h >= need], stems)
+    return _acting(_typed_first(held, question), question)
+
+
+def _not_in_passing(members: list, stems: list[str]) -> list:
+    """Beside a note on the subject, a document that only mentions it is not one of the things about it: a long
+    checklist that says "mouse" once was counted with the note about the mouse (2026-12-24). A document stays
+    when its title, filing, a heading or a table's column holds the subject, or a tenth of its sentences do; alone,
+    it is still read."""
+    if not any(kind_of(v) == "note" for v in members):
+        return members
+
+    def about(v) -> bool:  # noqa: ANN001
+        if kind_of(v) == "note" or any(composer._holds(st, v.title_words | v.filed_words) for st in stems):  # noqa: SLF001
+            return True
+        heads = re.findall(r"(?m)^\s{0,3}#{1,6}[ \t]+(\S.*)$", str(v.note.get("content") or ""))
+        if any(composer._holds(st, set(composer._words(" ".join([*heads, *v.table_head])))) for st in stems):  # noqa: SLF001
+            return True
+        said = sum(any(composer._holds(st, set(s.words)) for st in stems) for s in v.sentences)  # noqa: SLF001
+        return said * 10 >= len(v.sentences)
+
+    return [v for v in members if about(v)]
 
 
 @functools.lru_cache(maxsize=1)
@@ -158,9 +180,18 @@ def _spelled(named: list[str], views: list[composer.NoteView]) -> list[composer.
     return [v for v in views if any(st in _pool(v) for st in named)] if any(st in _NEIGHBOURS() for st in named) else []
 
 
+#: What a question asks of its subject, not a subject itself.
+@functools.lru_cache(maxsize=1)
+def _asked_property() -> frozenset[str]:
+    """Built at first use: stemming loads the spelling-variant table, which the route warm thread must not pay at import."""
+    return frozenset(composer._stem(w) for w in ("name", "number", "address", "phone", "email", "password"))  # noqa: SLF001
+
+
 def _scored_members(stems: list[str], views: list[composer.NoteView]) -> list[tuple[int, composer.NoteView]]:
     """Each note holding a naming word of the question, with how many of its words it holds."""
     named = [st for st in stems if st not in _VERBS()] or stems
+    #: "the vet's name" asks for the vet's note: a note holding only "name" is no note about the vet (L-chat-1575).
+    named = [st for st in named if st not in _asked_property()] or named
     #: A synonym is a neighbour, not the thing: with notes that write the word itself, a note that only
     #: shares a synonym group with it ("cat" and "fish", "boiler" and "radiator") is not about it (W7 B6).
     spelled = _spelled(named, views)
@@ -234,6 +265,13 @@ def _always_capital(word: str, text: str) -> bool:
 def _as_written(topic: str, members: list[composer.NoteView]) -> str:
     """The topic with each name in the capitals the notes write it in:
     "lisbon" typed small is "Lisbon" (C1: "two notes about lisbon")."""
+    article = re.match(r"(?:the|my|our) (?=\S)", topic)
+    if article and topic.islower():  # "the car" keeps its article small: "The Car" never (L-chat-1662)
+        return article.group(0) + _name_case(topic[article.end():], members)
+    return _name_case(topic, members)
+
+
+def _name_case(topic: str, members: list[composer.NoteView]) -> str:
     #: A name: a word not in the dictionary ("lisbon") or one a title writes
     #: with a capital ("atlas"); "social" in "Complete Social Skills" is neither.
     text = " ".join(f"{v.title} " + " ".join(s.text for s in v.sentences) for v in members)
@@ -264,11 +302,17 @@ def _as_written(topic: str, members: list[composer.NoteView]) -> str:
 def _topic(question: str, members: list[composer.NoteView]) -> str:
     """What the notes are about, in the person's word (a name in the notes'
     capitals): the tag they share, or the subject as typed."""
-    return _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
+    said = _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
+    #: "about owe Sam 20" reads as broken: "owe" is never a noun, so it is said "owing".
+    return re.sub(r"^owes?\b", "owing", said, flags=re.I)
+
+
+#: "how has my sourdough gone over time": the course words are the frame, not the topic (L-chat-993).
+_COURSE_WORDS = lazy_compile(r"\s+(?:gone|changed|developed|progressed|come along)\b|\s+over time\b", re.I)
 
 
 def _topic_said(question: str, members: list[composer.NoteView]) -> str:
-    q = clean(question)
+    q = _COURSE_WORDS.sub("", clean(question))
     shared = _shared_tags(members)
     typed = re.search(r"\b(?:about|on|for|regarding|in)\s+(.+?)\s*[?.!]*$", q, re.I)
     category = _named_category(q, members)
@@ -494,7 +538,9 @@ def with_antecedent(said: str, view, above: list[str], heading_said) -> str:  # 
     if not _IT_HAS.match(said):
         return said
     name = composer_frame.short_name(view.note, heading_said)
-    return said if any(name in line for line in above) else linked(view, name) + said[2:]
+    if any(name.lower() in line.lower() for line in above):
+        return said
+    return linked(view, name[:1].upper() + name[1:]) + said[2:]
 
 
 #: "when did I buy that gaming mouse": one thing that happened, asked for
@@ -617,10 +663,33 @@ def asks_for_a_topic(question: str) -> bool:
     return not re.match(rf"\s*{intent._REQUEST_FRAME}\b", question or "", re.IGNORECASE)
 
 
+def is_the_only_one(question: str) -> bool:
+    """The question names a topic, and at most one of the notes read holds it."""
+    return asks_for_a_topic(question) and len(_scored_members(_subject(question), _VIEWS.get())) <= 1
+
+
 def only_one_line(question: str) -> str:
     """The "only note" closing, or "". With several notes read the Sources footer counts them all, so
-    "your only note on it" contradicted it (the owner, 2026-12-13): it then says one of those read."""
-    views = _VIEWS.get()
-    if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
-        return ""
-    return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+    "your only note on it" contradicts it (the owner, 2026-12-13), and "of the notes I read, just the one mentions
+    that" after a right answer reads as a doubt of it (audit 1222): nothing is said then."""
+    return PHRASES["only_note"] if len(_VIEWS.get()) <= 1 and is_the_only_one(question) else ""
+
+
+_DECISION_ASK = lazy_compile(r"\b(?:decid\w*|chose|choose|choice|pick\w*|settle\w*|going with|landed|plans?|plan(?:ned|ning)|conclu\w+|verdict|outcome|result|agree\w*)\b", re.I)
+
+
+def say_routine(out, lead, today, second_person, from_source, row) -> bool:  # noqa: ANN001
+    """"I play golf Saturday at 9am" is a routine: said as written, never
+    resolved to a day gone or a day ahead (L-chat-752)."""
+    if not is_routine(lead.body):
+        return False
+    said = second_person(lead.body.strip().rstrip("."))
+    out.lines.append(from_source(lead.view, said[:1].upper() + said[1:], today))
+    out.rows.append(row(said, lead))
+    return True
+
+
+def unasked_decision(rest: list, question: str) -> list:
+    """A decision line under an answer that was not about a decision ("what do
+    I owe Tom") is another question's answer (L-chat-753)."""
+    return [f for f in rest if f.label != "Where you landed" or _DECISION_ASK.search(question)]

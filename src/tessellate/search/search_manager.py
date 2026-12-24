@@ -19,7 +19,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, time
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import exc, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, name_terms, own_vocabulary, quantifier, query_habits, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -127,6 +127,7 @@ def entries_between(session: Session, since, until, limit: int = 40, archived: b
     )
 
 
+@name_terms.asked
 def keyword_search(session: Session, query: str, limit: int = 10, related: bool = False) -> list[Entry]:
     """Find entries by words, best match first.
 
@@ -136,9 +137,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     something anyone should have to guess.
 
     Now every word must appear somewhere (content or tags), in any order.
-    Ranked by SQLite's own FTS5 `bm25()`, real IDF-weighted relevance
-    (ROADMAP.md item 32: the previous hand-rolled integer score treated a
-    rare, distinctive word the same as a common one), with tag matches
+    Ranked by SQLite's own FTS5 `bm25()`, with tag matches
     weighted above a plain content mention, and an exact contiguous phrase
     (checked in Python against the small candidate set FTS already
     narrowed things to, not a second index) breaking ties in front of
@@ -149,7 +148,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     This matters most with no AI running: keyword search is then the whole of
     search, not a fallback. `related` (Chat's find) ORs in related words.
     """
-    terms = _meaningful_terms(query)
+    terms = query_understanding.search_terms(query, numbers=True)
     if not terms:
         # Nothing to match on, a question made entirely of common words
         # ("what have I saved so far?") isn't a keyword search at all, and
@@ -164,6 +163,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     if any(cjk.has(term) for term in terms):
         return _substring_entries(session, terms, base, limit)
 
+    @name_terms.widened
     def matching(require_all: bool, words: list[str] | None = None, expr: str | None = None) -> dict[int, float]:
         # `terms` are pre-filtered to \W-stripped words by `_meaningful_terms`,
         # so none of them can contain FTS5 query-syntax characters, safe to
@@ -192,16 +192,15 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     # → any of the words. Asked for as "search tolerant of spelling
     # mistakes": a student typing fast should not get an empty page for one
     # transposed letter, and the FTS index already knows every word it has.
+    scores = _every_word(terms, matching)
+    bare = query_habits.without_lone_digits(terms)
+    if not scores and bare and bare != terms:  # "week 2" with no week 2: every other word, before any one of them
+        terms, scores = bare, _every_word(bare, matching)
     phrase_terms = terms
-    scores = matching(require_all=True)
-    if not scores:
-        prefixed = [f"{t}*" if len(t) >= PREFIX_MIN_LEN and not is_exact_term(t) else t for t in terms]
-        if prefixed != terms:
-            scores = matching(require_all=True, words=prefixed)
     if not scores:
         corrected = _corrected_terms(session, terms)
         if corrected != terms:
-            scores = matching(require_all=True, words=corrected)
+            scores = _every_word(corrected, matching)
             if scores:
                 phrase_terms = corrected
     scores = scores or _missed_every_word(terms, matching, related)
@@ -212,7 +211,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     phrase = " ".join(phrase_terms)
 
     def sort_key(entry: Entry) -> tuple[int, int, int, float, int]:
-        has_phrase = phrase in re.sub(r"\W+", " ", (entry.content or "").lower())
+        has_phrase = phrase in title_rank.flat(entry.content or "")
         #: The title that is the words typed, then the ones that start with them, lead (L-general-127).
         opening = title_rank.opening(entry.content)
         #: By the subject too, not only the whole question: "what do I know about mossy" ranks the note titled Mossy first (L-chat-318).
@@ -223,6 +222,12 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
 
     entries.sort(key=sort_key)
     return entries[:limit]
+
+
+def _every_word(terms: list[str], matching) -> dict:  # noqa: ANN001
+    """The notes that hold every word as typed, else every word as a prefix."""
+    prefixed = [f"{t}*" if len(t) >= PREFIX_MIN_LEN and not is_exact_term(t) else t for t in terms]
+    return matching(require_all=True, words=terms) or (matching(require_all=True, words=prefixed) if prefixed != terms else {})
 
 
 def _missed_every_word(terms: list[str], matching, related: bool) -> dict:  # noqa: ANN001
@@ -271,7 +276,6 @@ CORRECT_MIN_LEN = 4
 # difflib ratio floor for treating a vocabulary word as the query word
 # misspelt: 0.8 is roughly one wrong letter in five, two in ten.
 CORRECT_CUTOFF = 0.8
-_ENDINGS = ("ing", "ed", "es", "s", "ly", "er", "ate", "ion")
 
 
 def is_exact_term(term: str) -> bool:
@@ -279,6 +283,15 @@ def is_exact_term(term: str) -> bool:
     a misspelling of "447" and does not begin "44710" (audit 1029 N5), so it
     is matched as typed, never prefix-expanded and never typo-corrected."""
     return any(char.isdigit() for char in term)
+
+
+def _vocabulary_at(session: Session, first: str) -> list[str] | None:
+    """The index's words that start with a letter; None for an older database without the vocab table."""
+    try:
+        rows = session.execute(text("SELECT term FROM entries_fts_vocab WHERE term >= :lo AND term < :hi"), {"lo": first, "hi": chr(ord(first) + 1)}).all()
+    except exc.SQLAlchemyError:
+        return None
+    return [row.term for row in rows]
 
 
 def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
@@ -292,44 +305,36 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
     that is actually in a note, so a wrong correction still lands on real
     text rather than inventing a match."""
     corrected: list[str] = []
+    own: frozenset | None = None
     for term in terms:
         #: A word of the language is not a typo (VC8): "casual" in a notebook that says "causal" is not searched as "causal".
         if len(term) < CORRECT_MIN_LEN or is_exact_term(term) or term in variants.english():
             corrected.append(term)
             continue
         #: A word a title, tag, file reading, category or entity holds is the person's (L-general-181).
-        if term in own_vocabulary.protected(session):
+        own = own_vocabulary.protected(session) if own is None else own
+        if term in own:
             corrected.append(term)
             continue
-        first = term[0]
-        try:
-            rows = session.execute(
-                text(
-                    "SELECT term FROM entries_fts_vocab "
-                    "WHERE term >= :lo AND term < :hi"
-                ),
-                {"lo": first, "hi": chr(ord(first) + 1)},
-            ).all()
-        except Exception:  # noqa: BLE001 - an older database without the vocab table
+        vocabulary = _vocabulary_at(session, term[0])
+        if vocabulary is None:
             return terms
-        vocabulary = [row.term for row in rows]
-        if term in vocabulary:
+        if any(word.startswith(term) for word in vocabulary):  # held, or the start of a held word: "categor" finds "categories"
             corrected.append(term)
             continue
         close = _near_words(term, vocabulary)
         # The vocabulary holds porter stems ("lectur"), which no one wrote; the
         # correction offered, and searched, is a word a note really uses.
         real = _word_for_stem(session, close[0], term) if close else None
-        real = real or (_one_edit_words(term, vocabulary) or [None])[0]
+        real = real or next((w for w in _one_edit_words(term, vocabulary) if _word_for_stem(session, w[:-1], term)), None)
         corrected.append(own_vocabulary.nearer(session, term, real) or term)
     return corrected
 
 
-def _stemmed_forms(term: str) -> list[str]:
-    """The typed word as the index would hold it: with an ending off ("gardning" is "gardn" and "ing", one edit
-    from the stem "garden"), and the Porter stem's last "y" as "i" or dropped "e" ("holidai", "receiv")."""
-    bare = [term[: -len(end)] for end in _ENDINGS if term.endswith(end) and len(term) - len(end) >= CORRECT_MIN_LEN]
-    return bare + [w[:-1] + "i" for w in (term, *bare) if w.endswith("y")] + [w[:-1] for w in (term, *bare) if w.endswith("e")]
+def nearest_words(session: Session, terms: list[str]) -> dict[str, str]:
+    """Each term with the notebook's word it is, or is a slip from; a term near none is left out."""
+    long = [t for t in terms if len(t) >= CORRECT_MIN_LEN]
+    return {t: w for t, w in zip(long, _corrected_terms(session, long)) if w != t or _word_for_stem(session, t, t) == t}
 
 
 def _likeness(typed: str, whole: bool, word: str) -> float:
@@ -348,7 +353,7 @@ def _near_words(term: str, vocabulary: list[str]) -> list[str]:
     ("respir" for "respiraton"), so a stem is also compared with the typed
     word cut to just past the stem's length."""
     best, best_ratio = None, CORRECT_CUTOFF
-    bare = [(form, True) for form in _stemmed_forms(term)]
+    bare = [(form, True) for form in own_vocabulary.stemmed_forms(term, CORRECT_MIN_LEN)]
     for word in vocabulary:
         if abs(len(word) - len(term)) > 2 and not (len(word) >= CORRECT_MIN_LEN and len(word) < len(term)):
             continue
@@ -405,9 +410,9 @@ def _word_for_stem(session: Session, stem: str, typed: str) -> str | None:
     nearest the typed word; None when no note holds one."""
     #: Porter writes a last "y" as "i" ("holidai"), which no note spells that way.
     stem = stem[:-1] if stem.endswith("i") and len(stem) > CORRECT_MIN_LEN else stem
+    #: The ORM, not raw SQL: its filters keep out other spaces, and a word only a binned note says is no correction.
     rows = session.execute(
-        text("SELECT content FROM entries WHERE content LIKE :p LIMIT 40"),
-        {"p": f"%{stem}%"},
+        select(Entry.content).where(Entry.content.contains(stem, autoescape=True), Entry.is_deleted.is_(False), Entry.is_private.is_(False)).limit(40)
     ).all()
     found = re.compile(rf"\b{re.escape(stem)}\w*", re.IGNORECASE)
     words = {m.lower() for row in rows for m in found.findall(row.content or "")}
@@ -1358,7 +1363,8 @@ def _candidates(session: Session, subject: str, embeddings: EmbeddingService, sc
         session, subject, embeddings, limit=FUSION_DEPTH,
         min_similarity=_min_sim, relative_z_margin=_z_margin,
     )
-    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=True)
+    #: A subject that is a category's whole name is that category: the thesaurus's loose senses of "courses" must not stand in for it.
+    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=_category_named_whole(session, subject) is None)
     if scope is not None:
         also = memberships.also_ids(session, scope.id)
         if semantic is not None:

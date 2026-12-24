@@ -54,6 +54,16 @@ out.colsUnclosed = mdColumnsFrom(lines(":::columns\nLeft\n:::column\nRight"), 0)
 out.colsFenced = mdColumnsFrom(lines(":::columns\n```\n:::\n```\n:::column\nR\n:::"), 0);
 out.colsNotOpen = mdColumnsFrom(lines("text\n:::columns"), 0);
 
+// --- a fold written as HTML (L-documents-3280) -------------------------------
+const fold = (s, i = 0) => mdColumnsFrom.details(lines(s), i);
+out.fold = fold("<details>\n<summary>More <b>here</b></summary>\n\n- [ ] a\n</details>\nafter");
+out.foldOpen = fold("<details open><summary>T</summary>one\ntwo</details>");
+out.foldLine = fold("<details><summary>T</summary>one</details>");
+out.foldNamed = fold("text\n  <details class='x'>\nwords\n  </details>", 1);
+out.foldNested = fold("<details>\n<summary>Out</summary>\n<details>\n<summary>In</summary>\nx\n</details>\ny\n</details>\nz");
+out.foldFenced = fold("<details>\n```\n</details>\n```\nand `</details>`\n</details>");
+out.foldNot = [fold("<details>\nhalf typed"), fold("words <details>x</details>"), fold("<div>\nx\n</div>"), fold("<detailsx>\n</detailsx>")];
+
 // --- dividers ---------------------------------------------------------------
 out.dividers = ["---", "***", "* * *", "___", "- - -", "--", "text", "-----"].map(mdDividerKind);
 
@@ -95,6 +105,7 @@ const rows = [
 out.rank = {
   table: editorFuzzyRank(rows, "table").map((r) => r.id),
   tabl: editorFuzzyRank(rows, "tabl").map((r) => r.id),
+  tab: editorFuzzyRank(rows, "tab").map((r) => r.id),
   ta: editorFuzzyRank(rows, "ta").map((r) => r.id),
   toc: editorFuzzyRank(rows, "toc").map((r) => r.id),
   twcl: editorFuzzyRank(rows, "twcl").map((r) => r.id),
@@ -111,6 +122,7 @@ out.rewrite = [
   calloutRewriteHead("> [!warning]- Watch **this**", "tip", "+"),
   calloutRewriteHead("> [!note] T", "danger", ""),
   calloutRewriteHead("> plain quote", "tip", "-"),
+  calloutRewriteHead("> [!warning] Warning", "tip", ""),
 ];
 out.hint = ["note", "todo", "warning", "nope"].map(calloutHint);
 console.log(JSON.stringify(out));
@@ -140,6 +152,25 @@ def test_columns_that_are_not_blocks(result):
     fenced = result["colsFenced"]
     assert fenced is not None, "a ``` fence inside a column is content, not the close"
     assert [c.strip() for c in fenced["columns"]] == ["```\n:::\n```", "R"]
+
+
+def test_a_fold_written_as_html_is_a_toggle(result):
+    """Read mode, a note and a chat answer drew `<details>` as its own text. Lines keep their places, so ticks find their source."""
+    assert result["fold"] == {"quoted": ["[!toggle]- More **here**", "", "", "- [ ] a", ""], "end": 5}
+    assert result["foldOpen"] == {"quoted": ["[!toggle]+ T", "one", "two"], "end": 2}
+    assert result["foldLine"] == {"quoted": ["[!toggle]- T", "one"], "end": 1}
+    assert result["foldNamed"] == {"quoted": ["[!toggle]- Details", "words", "  "], "end": 4}
+    assert result["foldNested"]["end"] == 8
+    assert result["foldNested"]["quoted"][2:7] == ["<details>", "<summary>In</summary>", "x", "</details>", "y"]
+    assert result["foldFenced"]["end"] == 6
+    assert result["foldNot"] == [None] * 4
+
+
+def test_every_renderer_draws_the_html_fold():
+    source = app_js_text() + (ROOT / "frontend/js/notes-list-late.js").read_text(encoding="utf-8")
+    source = source.replace("mdColumnsElement.from(lines, i, 0", "", source.count("mdColumnsElement.from(lines, i, 0") - 1)
+    assert source.count("mdColumnsElement.from(lines, i,") == 2
+    assert "!mdColumnsFrom.opens(lines[i])" in source
 
 
 def test_divider_kinds(result):
@@ -195,7 +226,8 @@ def test_fuzzy_rank(result):
     rank = result["rank"]
     assert rank["ta"][:2] == ["toc", "tbl"], "a prefix of both keeps the menu order"
     assert rank["table"][:2] == ["tbl", "toc"], "a label that is the query ranks above a longer one that starts with it"
-    assert rank["tabl"][:2] == ["tbl", "toc"], "from four letters the closer of two prefixes leads (L-documents-196)"
+    assert rank["tab"][:2] == ["tbl", "toc"], "a whole syllable is enough for the closer label (audit b2)"
+    assert rank["tabl"][:2] == ["tbl", "toc"], "from three letters the closer of two prefixes leads (L-documents-196)"
     assert rank["toc"][0] == "toc", "a keyword prefix finds the table of contents"
     # DX7 (audit 1102): letters in order is for abbreviations of up to three letters. At four
     # a word that matched nothing else is a word: "/file" ranked the Failure callout first and
@@ -216,7 +248,8 @@ def test_callout_rewrite_touches_only_the_marker(result):
         "> [!tip]+ Watch **this**",
         "> [!danger] T",
         "> plain quote",
-    ]
+        "> [!tip] Tip",
+    ], "the name of its own kind, the / menu's title, goes with the kind; a typed title stays"
 
 
 def test_an_empty_callout_body_says_what_goes_there(result):

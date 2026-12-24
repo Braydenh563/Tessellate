@@ -23,6 +23,9 @@ class _Vectors:
             return None
         return [1.0, 0.0] if "alpha" in text else [0.0, 1.0]
 
+    def backend_id(self):
+        return "fake"
+
 
 class _NoEmbeddings:
     def embed_text(self, text):
@@ -45,13 +48,13 @@ def test_a_missing_document_is_refused(session):
         tools.TOOLS["get_document"].handler(session, {"document_id": 99999})
 
 
-def test_no_query_returns_the_head_with_a_plain_label(session):
+def test_no_query_returns_the_head_and_the_label_says_how_much(session):
     doc = _doc(session, "word " * 5000, title="Long one")
     got = _read(session, doc)
     assert got["id"] == doc.id and got["title"] == "Long one"
-    assert got["content"] == documents._clip(doc.content, DOCUMENT_CHARS)
+    assert got["content"] == doc.content[:DOCUMENT_CHARS]
     assert got["truncated"] is True and got["words"] == 5000
-    assert got["label"] == "ph:file-text Read the document “Long one”"
+    assert got["label"] == "ph:file-text Read the document “Long one”, the first 12,000 of 25,000 characters"
 
 
 def test_a_short_document_is_not_truncated(session):
@@ -96,8 +99,8 @@ def test_a_query_absent_from_the_text_falls_to_the_head(session, monkeypatch):
     monkeypatch.setattr(deps, "get_embeddings", _NoEmbeddings)
     doc = _doc(session, "word " * 5000)
     got = _read(session, doc, query="zebra")
-    assert got["content"] == documents._clip(doc.content, DOCUMENT_CHARS)
-    assert got["label"] == "ph:file-text Read the document “T”"
+    assert got["content"] == doc.content[:DOCUMENT_CHARS]
+    assert got["label"] == "ph:file-text Read the document “T”, the first 12,000 of 25,000 characters"
 
 
 def test_a_document_with_no_long_paragraph_falls_to_the_term(session, monkeypatch):

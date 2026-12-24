@@ -431,3 +431,38 @@ def test_an_outside_client_does_not_see_a_private_space_reminder(app_state):
     assert "2030-01-02" not in listed and "private" not in listed.lower()
     everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {"kinds": ["reminder"]}}))
     assert "2030-01-02" not in everything
+
+
+def test_a_reminder_on_a_private_note_reads_the_same_in_every_lister(app_state):
+    """L-general-639: list_reminders redacted its text but list_everything returned it verbatim; one
+    function (`reminder_texts`) now words every lister."""
+    from datetime import datetime
+
+    from tessellate.core import deps
+    from tessellate.core.database import Entry, Reminder
+
+    note_id = _make_note("Private diary entry")
+    with deps.get_db().session() as session:
+        session.get(Entry, note_id).is_private = True
+        session.add(Reminder(text="Call CANARYREMX about results", due_at=datetime(2030, 1, 1), entry_id=note_id))
+        session.commit()
+    listed = json.dumps(_rpc("tools/call", {"name": "list_reminders", "arguments": {"include_done": True}}))
+    everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {}}))
+    assert "CANARYREMX" not in listed and "CANARYREMX" not in everything
+    assert "A reminder on a private note" in listed and "A reminder on a private note" in everything
+
+
+def test_a_long_note_resource_is_the_whole_note(app_state):
+    #: Audit 1222 B1: "one note in full" stopped at 4,000 characters.
+    for size in (3_999, 4_000, 4_001, 8_000, 10_003):
+        text = ("Garden plan\n" + "beans in May. " * 1_000)[: size - 1] + "Z"
+        note_id = _make_note(text)
+        read = _rpc("resources/read", {"uri": f"memorymap://note/{note_id}"})["result"]["contents"][0]["text"]
+        assert read.split("-->\n\n", 1)[1] == text
+
+
+def test_a_search_with_no_match_hands_another_app_no_notes(app_state):
+    _make_note("Garden plan\nPlant the beans in May.")
+    result = _rpc("tools/call", {"name": "search_notes", "arguments": {"query": "zzqx wvutk"}})["result"]
+    got = json.loads(result["content"][0]["text"])
+    assert got["notes"] == [] and got["found"] == 0 and got["not_matches"] == "Nothing matched."

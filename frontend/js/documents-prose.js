@@ -252,7 +252,21 @@
   //: Backspace in an empty pair, and Enter on an empty list item, ahead of the
   //: editor's own.
   function docProsePairKeymap(CM, anyHost = false) {
-    return CM.state.Prec.high(CM.view.keymap.of([{
+    //: Tab and Shift+Tab on a numbered item (`docLists.tab`): nest it and move it down the 1, a, i cycle.
+    const nest = (out) => (view) => {
+      if (!anyHost && (!docProseFillOn() || docFileType().ext !== "md")) return false;
+      const range = view.state.selection.main;
+      if (!range.empty || view.state.selection.ranges.length > 1 || docInCodeAt(CM, view.state, range.head, anyHost)) return false;
+      const line = view.state.doc.lineAt(range.head);
+      const rows = [];
+      for (let n = Math.max(1, line.number - 200); n <= line.number; n += 1) rows.push(view.state.doc.line(n).text);
+      const next = docLists.tab(rows, out);
+      if (next === null) return false;
+      const head = Math.max(line.from, range.head + next.length - line.text.length);
+      view.dispatch({ changes: { from: line.from, to: line.to, insert: next }, selection: { anchor: head }, userEvent: "input.indent" });
+      return true;
+    };
+    return CM.state.Prec.high(CM.view.keymap.of([{ key: "Tab", run: nest(false) }, { key: "Shift-Tab", run: nest(true) }, {
       key: "Enter",
       run: (view) => {
         if (!anyHost && (!docProseFillOn() || docFileType().ext !== "md")) return false;
@@ -1240,10 +1254,9 @@
     ["callout", "ph:warning-circle Callout"],
     ["codeblock", "ph:code-block Code block"],
   ];
-  const DOC_BLOCK_MARK = /^(\s*)(?:#{1,6} |[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> \[![\w-]+\][+-]? ?|>+ ?)/;
 
   function docTurnIntoLines(lines, kind) {
-    const plain = lines.map((line) => line.replace(DOC_BLOCK_MARK, "$1"));
+    const plain = lines.map((line) => line.replace(docFrontmatterParse.blockMark, "$1"));
     const spec = MD_ACTIONS[kind === "callout" ? "quote" : kind];
     if (kind === "paragraph") return plain;
     if (kind === "codeblock") return ["```", ...plain, "```"];
@@ -1343,7 +1356,7 @@
           toastAction("Made a note from the selection.", "Undo", async () => {
             settleUndoFromToast(action);
             await action.undo();
-          }, { also: { label: "Open", run: () => flashEntry(entry.id) } });
+          }, { also: { label: "Open it", run: () => flashEntry(entry.id) } });
           return;
         }
         if (typeof pickLibraryItemDialog !== "function") return;
@@ -1362,7 +1375,7 @@
         toastAction(`Added to \u201c${chosen.label}\u201d.`, "Undo", async () => {
           settleUndoFromToast(action);
           await action.undo();
-        }, { also: { label: "Open", run: () => flashEntry(chosen.id) } });
+        }, { also: { label: "Open it", run: () => flashEntry(chosen.id) } });
       } catch (error) {
         toast(error.message || voiceLine("failed", "save that to a note"), true);
       }
@@ -1372,8 +1385,8 @@
       const none = surface.selectionStart === surface.selectionEnd;
       const group = "Selection";
       return [
-        { label: "New note from selection", group, disabled: none, title: "Start a note from the selected text, linked back here", run: () => docSelectionToNote(surface, "new") },
-        { label: "Add to note\u2026", group, disabled: none, title: "Append the selected text to a note you choose, linked back here", run: () => docSelectionToNote(surface, "add") },
+        { label: "New note from selection", group, disabled: none, title: "Start a note from the selection", description: "Start a note from the selected text, linked back here", run: () => docSelectionToNote(surface, "new") },
+        { label: "Add to note\u2026", group, disabled: none, title: "Add the selection to a note", description: "Append the selected text to a note you choose, linked back here", run: () => docSelectionToNote(surface, "add") },
       ];
     }
 
@@ -1406,7 +1419,7 @@
         })),
       },
       ...docSelectionNoteItems(docSurface()),
-      { label: "Turn into", group: "Block", title: "Change the block to a heading, list, quote or code", run: () => docTurnIntoMenu("doc-content", x, y) },
+      { label: "Turn into", group: "Block", title: "Change the block type", description: "Change the block to a heading, list, quote or code", run: () => docTurnIntoMenu("doc-content", x, y) },
       {
         label: "Select all",
         group: "Block",

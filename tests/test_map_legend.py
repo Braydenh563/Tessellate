@@ -21,7 +21,7 @@ def test_legend_is_a_map_level_boolean_theme_field():
     assert _clean_theme({"legend": True}) == {"legend": True}
     assert _clean_theme({"legend": False}) == {}
     assert "legend" in MAP_LEVEL_THEME_FIELDS
-    assert '{ key: "legend", label: "Show a legend", kind: "check" }' in MAP
+    assert '{ key: "legend", label: "Legend" }' in MAP  # under the panel's "Show" row (MINDMAP_PLAN 12.6)
     assert '"legend"]);' in MAP  # WB_MAP_THEME_META: never merged onto a topic
 
 

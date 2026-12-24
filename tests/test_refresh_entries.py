@@ -35,7 +35,7 @@ def _code(text: str) -> str:
 
 
 def test_refresh_patches_from_one_request_and_checks_the_total():
-    body = _code(_function("notes-list.js", "refreshEntries"))
+    body = _code(_function("notes-list.js", "refreshEntriesNow"))
     assert body.count("api(") == 1 and "/entries?ids=" in body
     assert 'headers.get("X-Total-Count")' in body
     # Anything it cannot patch is the full read, never a partial list.
@@ -51,7 +51,7 @@ def test_the_named_paths_patch_rather_than_re_read():
         ("note-cards.js", "binNoteWithUndo"),
         ("entry-card.js", "publishDraft"),  # moved with its only callers (boot gzip budget)
         ("status.js", "pushEntryPutUndo"),
-        ("selection.js", "appendSelectionToNote"),
+        ("selection-popup.js", "appendSelectionToNote"),
     ):
         body = _code(_function(file, name))
         assert "refreshEntries([" in body, f"{file} {name} does not patch"
@@ -63,7 +63,7 @@ def test_the_named_paths_patch_rather_than_re_read():
 #: 2026-10-05: 126 before, 82 after the first
 #: pass. Only ever lowered: a new path that knows its notes calls
 #: `refreshEntries([...])`.
-LOAD_ENTRIES_SITES = 82
+LOAD_ENTRIES_SITES = 41
 
 
 def test_full_re_reads_only_go_down():

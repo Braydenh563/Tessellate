@@ -219,18 +219,17 @@
     return (h * 60 + 360) % 360;
   }
 
-  function mermaidTokenColour(name, fallback) {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function mermaidTokenColour(name, fallback, look) {
+    const raw = look?.paper ? printPages.token(name) : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return mermaidRgba(raw || fallback);
   }
 
-  //: Light, dark and high contrast all come from the tokens in force, so a
-  //: theme switch needs no table here; the key says when they moved.
+  //: Light, dark and high contrast come from the tokens in force (on paper, the light theme's); the key says when they moved.
   function mermaidTheme(look = null) {
-    const ground = mermaidTokenColour("--modal-bg-opaque", "#ffffff");
-    const ink = mermaidTokenColour("--ink", "#1f2430");
-    const accent = mermaidTokenColour("--accent", "#4664f0");
-    const muted = mermaidTokenColour("--muted", "#5b6472");
+    const ground = mermaidTokenColour("--modal-bg-opaque", "#ffffff", look);
+    const ink = mermaidTokenColour("--ink", "#1f2430", look);
+    const accent = mermaidTokenColour("--accent", "#4664f0", look);
+    const muted = mermaidTokenColour("--muted", "#5b6472", look);
     const dark = mermaidLuma(ground) < 0.45;
     const strong = document.documentElement.dataset.contrast === "on";
     const hex = mermaidHex;
@@ -321,7 +320,8 @@
     const fill = raw.fill && raw.fill !== "transparent" ? mermaidRgba(raw.fill).slice(0, 3) : null;
     const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== "" && v !== undefined ? Math.max(0, Math.min(1, Number(v))) : null);
     const look = { fill, fillAlpha: num(raw.fillAlpha), lineAlpha: num(raw.lineAlpha) };
-    return look.fill || look.fillAlpha !== null || look.lineAlpha !== null ? look : null;
+    if (raw.paper) look.paper = true;
+    return look.paper || look.fill || look.fillAlpha !== null || look.lineAlpha !== null ? look : null;
   }
 
   //: The theme read once per burst: a page of figures asks for it per figure.
@@ -483,13 +483,12 @@
     const key = mermaidCacheKey(theme.key, source);
     const hit = mermaidState.cache.get(key);
     if (hit) return Promise.resolve(hit);
-    return mermaidDisk.get(key).then((kept) => {
-      if (!kept) return mermaidDrawn(source, theme, key, marks);
-      mermaidState.cache.set(key, kept);
-      if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
-      return kept;
-    });
+    //: L-documents-311: a plain flowchart is laid out on this page (documents-flow-layout.js) in the same task, not by the frame, and is
+    //: not kept on disk (laying it out is quicker than reading it back); one it declines, and every other kind, goes on as before.
+    const own = /^\s*(?:%%[^\n]*\n\s*)*(?:flowchart|graph)\b/.test(source) ? lazyScript("/js/documents-flow-layout.js").then(() => window.flowLayout?.draw(source, theme.variables)) : Promise.resolve(null);
+    return own.then((drawn) => (drawn ? mermaidKeep(key, Object.assign(drawn, { key: theme.key })) : mermaidDisk.get(key).then((kept) => (kept ? mermaidKeep(key, kept) : mermaidDrawn(source, theme, key, marks)))));
   }
+  const mermaidKeep = (key, result) => (mermaidState.cache.set(key, result), mermaidState.cache.size > MERMAID_CACHE_MAX && mermaidState.cache.delete(mermaidState.cache.keys().next().value), result);
 
   //: A source neither cache holds, drawn by the frame and kept in both.
   function mermaidDrawn(source, theme, key, marks) {
@@ -513,8 +512,7 @@
         //: A timeline's axis and event lines take the label colour of its slices by Mermaid's own sheet (`.lineWrapper line`: #111111 on the dark ground, white on the light), so the axis was lost in both themes; the theme's line colour stands in, for its arrowhead (a bare path, black) too.
         result.svg = result.svg.replace(/(\.lineWrapper line\{stroke:)#[0-9a-f]{6}(;\})/g, `$1${theme.variables.lineColor}$2`).split('V 4 L6,2 Z"/>').join(`V 4 L6,2 Z" fill="${theme.variables.lineColor}"/>`);
         result.key = theme.key;
-        mermaidState.cache.set(key, result);
-        if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
+        mermaidKeep(key, result);
         mermaidState.bad.delete(source);
         mermaidDisk.put(key, result);
       } else if (!result.transient) {
@@ -544,7 +542,7 @@
     figure.mermaidUrl = url;
     figure.mermaidKey = result.key;
     //: The builder's overlay (diagram-overlay.js) lives in the figure and outlasts a new picture.
-    figure.replaceChildren(img, ...figure.querySelectorAll(":scope > .dgm-overlay"));
+    figure.replaceChildren(img, ...[window.mermaidSaid(img, svg)].filter(Boolean), ...figure.querySelectorAll(":scope > .dgm-overlay"));
     figure.classList.remove("md-mermaid-pending");
     figure.removeAttribute("aria-busy");
     //: The builder's own picture selects blocks; only a document's picture follows a block's link.
@@ -557,7 +555,7 @@
   //: `mermaidShow`, not a global.
   mermaidShow.links = (figure, svg, source) => {
     const model = window.diagramModel?.parse(source);
-    const linked = (model?.nodes || []).filter((n) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(n.href || ""));
+    const linked = (model?.nodes || []).filter((n) => window.diagramModel.safeTarget(n.href || ""));
     if (!linked.length) return;
     const svgDoc = new DOMParser().parseFromString(svg, "image/svg+xml");
     const view = (svgDoc.documentElement.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
@@ -622,6 +620,7 @@
   //: once the picture (or the refusal) is known, whether that was at once or
   //: after the frame answered.
   function mermaidFill(figure, source, onDone) {
+    const look = figure.closest(".print-live") ? { paper: true } : null;
     figure.mermaidSource = source;
     figure.classList.add("md-mermaid");
     //: Drawn again (a theme switch) keeps its old picture until the new one is in.
@@ -629,13 +628,13 @@
       figure.classList.add("md-mermaid-pending");
       figure.setAttribute("aria-busy", "true");
     }
-    const hit = mermaidKnown(source);
+    const hit = mermaidKnown(source, look);
     if (hit) {
       mermaidShow(figure, hit, source);
       if (onDone) onDone(hit);
       return Promise.resolve(hit);
     }
-    const draw = mermaidRequest(source).then((result) => {
+    const draw = mermaidRequest(source, look).then((result) => {
       //: A figure that left the page while the frame worked has nothing to show.
       if (result.svg && figure.mermaidSource === source) mermaidShow(figure, result, source);
       if (onDone) onDone(result);
@@ -655,14 +654,14 @@
   //: A rendered fence (`.code-block` with `code[data-lang="mermaid"]`) becomes
   //: its figure; one the parser refuses stays the code block with the reason
   //: under it.
-  function mermaidDrawBlock(block) {
-    if (!block || block.dataset.mermaidState) return null;
+  function mermaidDrawBlock(block, held = null) {
+    //: `held` is the placeholder figure of a block `mermaid-lazy-draw.js` kept back (state "held"); only it passes one.
+    if (!block || (block.dataset.mermaidState && !held)) return null;
     const code = block.querySelector('code[data-lang="mermaid"]');
     if (!code) return null;
     block.dataset.mermaidState = "pending";
-    const figure = document.createElement("figure");
-    if (block.dataset.srcLine) figure.dataset.srcLine = block.dataset.srcLine;
-    block.before(figure);
+    const figure = held || document.createElement("figure");
+    if (!held) { if (block.dataset.srcLine) figure.dataset.srcLine = block.dataset.srcLine; block.before(figure); }
     return mermaidFill(figure, code.textContent, (result) => {
       if (result.svg) {
         block.remove();
@@ -687,7 +686,8 @@
     open.type = "button";
     open.className = "linklike md-mermaid-as";
     open.textContent = "Open as a diagram";
-    open.title = "Make a diagram document of this and edit it as blocks";
+    open.title = "Edit this as a diagram document";
+    open.setAttribute("aria-description", "Make a diagram document of this and edit it as blocks");
     open.addEventListener("click", async () => {
       open.disabled = true;
       try {
@@ -701,7 +701,7 @@
         open.disabled = false;
       }
     });
-    figure.after(open);
+    figure.after(mermaidFill.menu(source, open));
   };
 
   //: `![[a diagram]]` in a note or a document (1546 D6): the diagram document's source is fetched and

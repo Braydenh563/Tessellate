@@ -5,7 +5,51 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcHexToRgb, gcTab } = GC;
+  const { gcTab } = GC;
+
+  //: **Which glow a note belongs to: the notes of its colour it is linked to**, not every note of that colour. One wash
+  //: per colour sat at the middle of all its notes, so a category in two places lit the empty map between them. A
+  //: colour with no three notes linked keeps one wash for all of it, at half strength: it names no group. Worked out once per render (`s.epoch`).
+  function gcClumps(s) {
+    if (s.clumps?.epoch === s.epoch && s.clumps.edges === s.edges) return s.clumps.of;
+    const up = new Map(s.nodes.map((node) => [node, node]));
+    const root = (node) => {
+      while (up.get(node) !== node) node = up.set(node, up.get(up.get(node))).get(node);
+      return node;
+    };
+    for (const { source, target } of s.edges) {
+      if (source?.colour === target?.colour && up.has(source) && up.has(target)) up.set(root(source), root(target));
+    }
+    const size = new Map();
+    for (const node of s.nodes) size.set(root(node), (size.get(root(node)) || 0) + 1);
+    const linked = new Set(s.nodes.filter((node) => size.get(root(node)) > 2).map((node) => node.colour));
+    const of = new Map();
+    for (const node of s.nodes) of.set(node.id, linked.has(node.colour) ? size.get(root(node)) > 2 && root(node) : node.colour);
+    s.clumps = { epoch: s.epoch, edges: s.edges, of };
+    return of;
+  }
+
+  //: One clump's glow: an ellipse along the way its notes lie (their spread's two axes), bright through its middle and
+  //: gone by its edge, with no line where it ends.
+  function gcDrawGlow(ctx, g, rgba, strength, inView) {
+    const [cx, cy] = [g.x / g.n, g.y / g.n];
+    const [xx, yy, xy] = [g.xx / g.n - cx * cx, g.yy / g.n - cy * cy, g.xy / g.n - cx * cy];
+    const [mid, off] = [(xx + yy) / 2, Math.hypot((xx - yy) / 2, xy)];
+    const reach = (spread) => Math.sqrt(Math.max(0, spread)) * 2 + 60;
+    const [long, short] = [reach(mid + off), reach(mid - off)];
+    if (!inView({ x: cx, y: cy, r: long })) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.atan2(2 * xy, xx - yy) / 2);
+    ctx.scale(1, short / long);
+    const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, long);
+    for (const [at, share] of [[0, 1], [0.35, 0.72], [0.65, 0.28], [0.85, 0.07], [1, 0]]) wash.addColorStop(at, `${rgba}${(strength * share).toFixed(3)})`);
+    ctx.fillStyle = wash;
+    ctx.beginPath();
+    ctx.arc(0, 0, long, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   //: **A nebula behind each cluster.** The one thing a map of a notebook can
   //: show that a list cannot is where the mass is, and seven clusters of
@@ -20,15 +64,25 @@
     //: Dark is what the ground is, read from the card token the rest of the map
     //: paints with: the "system" choice has no data-theme attribute at all, so
     //: the attribute called a dark OS light and the wash blended wrongly.
-    const ground = gcHexToRgb(GC.s.gcTokens.card);
+    const ground = hexRgb(GC.s.gcTokens.card);
     const dark = ground ? ground[0] + ground[1] + ground[2] < 384 : document.documentElement.getAttribute("data-theme") === "dark";
+    //: Through glass over a background the ground is busy and never flat, so the glow is told twice as strongly there
+    //: (the owner, 2026-12-24: "cluster glow is hard to see on glass").
+    const { glass, bgArt } = document.documentElement.dataset;
+    const strength = (dark ? 0.2 : 0.13) * (glass !== "off" && bgArt === "on" ? 1.6 : 1);
+    const clumpOf = gcClumps(s);
     const groups = new Map();
     for (const node of s.nodes) {
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
-      const g = groups.get(node.colour) || { colour: node.colour, xs: [], ys: [] };
-      g.xs.push(node.x);
-      g.ys.push(node.y);
-      groups.set(node.colour, g);
+      const key = clumpOf.get(node.id);
+      if (!key || !Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = { colour: node.colour, share: key === node.colour ? 0.5 : 1, n: 0, x: 0, y: 0, xx: 0, yy: 0, xy: 0 }));
+      g.n += 1;
+      g.x += node.x;
+      g.y += node.y;
+      g.xx += node.x ** 2;
+      g.yy += node.y ** 2;
+      g.xy += node.x * node.y;
     }
     //: Additive in dark mode, so two washes that overlap brighten where the
     //: clusters meet instead of muddying to brown; on a light ground the plain
@@ -36,22 +90,8 @@
     const previous = ctx.globalCompositeOperation;
     if (dark) ctx.globalCompositeOperation = "lighter";
     for (const g of groups.values()) {
-      if (g.xs.length < 3) continue;
-      const rgb = gcHexToRgb(g.colour);
-      if (!rgb) continue;
-      const cx = g.xs.reduce((a, b) => a + b, 0) / g.xs.length;
-      const cy = g.ys.reduce((a, b) => a + b, 0) / g.ys.length;
-      let spread = 0;
-      for (let i = 0; i < g.xs.length; i++) spread += (g.xs[i] - cx) ** 2 + (g.ys[i] - cy) ** 2;
-      const radius = Math.sqrt(spread / g.xs.length) * 1.6 + 40;
-      if (!inView({ x: cx, y: cy, r: radius })) continue;
-      const wash = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      wash.addColorStop(0, `rgba(${rgb.join(", ")}, ${dark ? 0.09 : 0.06})`);
-      wash.addColorStop(1, `rgba(${rgb.join(", ")}, 0)`);
-      ctx.fillStyle = wash;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
+      const rgb = g.n < 3 ? null : hexRgb(g.colour);
+      if (rgb) gcDrawGlow(ctx, g, `rgba(${rgb.join(", ")}, `, strength * g.share, inView);
     }
     ctx.globalCompositeOperation = previous;
   }
@@ -87,6 +127,7 @@
     return best;
   }
   function gcTreeFrameNodes(tree, nodes) {
+    if (tree.frame) return tree.frame;
     return tree.treemap && tree.treemap.length
       ? tree.treemap.flatMap((r) => [{ x: r.x0, y: r.y0, corner: true }, { x: r.x1, y: r.y1, corner: true }])
       : nodes.map((n) => (n._toX === undefined ? n : { x: n._toX, y: n._toY, depth: n.depth }));
@@ -154,8 +195,10 @@
       if (!fit) continue;
       ctx.globalAlpha = 1;
       ctx.fillStyle = GC.s.gcTokens.ink;
-      ctx.font = `600 ${fit.size / k}px ${GC.s.gcTokens.font}`;
-      fit.lines.forEach((line, i) => ctx.fillText(line, start, y + ((i + 0.5) * (fit.size + 3) + 2) / k));
+      //: The header shrinks with the map and its words did not: on a map fitted at 0.75 the cells cut the names' feet.
+      const share = Math.max(0.7, Math.min(1, (head * k - 1) / (fit.lines.length * (fit.size + 3) + 1)));
+      ctx.font = `600 ${(fit.size * share) / k}px ${GC.s.gcTokens.font}`;
+      fit.lines.forEach((line, i) => ctx.fillText(line, start, y + (((i + 0.5) * (fit.size + 3) + (share < 1 ? 0 : 2)) * share) / k));
     }
     ctx.restore();
   }
@@ -247,7 +290,7 @@
     for (const [topic, points] of byTopic) {
       if (points.length < 24) continue;
       const hull = d3.polygonHull(points);
-      if (!hull) continue;
+      if (!hull || !GC.gcSitsTogether(hull, points.length / 8, s.nodes)) continue;
       const top = hull.reduce((a, b) => (b[1] < a[1] ? b : a));
       const text = names.get(topic) || "";
       shapes.push({
@@ -356,22 +399,25 @@
     });
     ctx.restore();
     if (tree.source === "words") {
-      //: In screen pixels, along the bottom.
       ctx.save();
       ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
       ctx.font = `12px ${GC.s.gcTokens.font}`;
       ctx.fillStyle = GC.s.gcTokens.muted;
-      ctx.textBaseline = "bottom";
-      //: Centred between the legend (left) and the zoom strip (right), the short form when it does not fit.
+      ctx.textBaseline = "bottom"; // screen px, clear of the legend, zoom strip and corner map
       const long = "Placed by shared words, not meaning. Install the search model in Settings for the real map.";
-      const room = s.dims.w - 400 - 200;
-      const text = ctx.measureText(long).width <= room ? long : "Placed by shared words, not meaning.";
+      const text = ctx.measureText(long).width <= s.dims.w - 24 ? long : "Placed by shared words, not meaning.";
       ctx.textAlign = "center";
-      ctx.fillText(text, 400 + room / 2, s.dims.h - 10);
+      ctx.fillText(text, s.dims.w / 2, gcNoticeBase(s.dims, ctx.measureText(text).width, GC.gcOverlayBoxes(s, { x: 0, y: 0, k: 1 })));
       ctx.restore();
     }
   }
 
+  //: Above whatever floats along the bottom: it assumed a 400px legend (audit a3, c3).
+  function gcNoticeBase(dims, width, boxes) {
+    let base = dims.h - 10;
+    for (const b of [...boxes].sort((a, b) => b.top - a.top)) if (b.left < (dims.w + width) / 2 && b.right > (dims.w - width) / 2 && b.top < base && b.bottom > base - 14) base = b.top - 6;
+    return base;
+  }
   //: GRAPH_PLAN KG6: a topic's card. A summary is asked for, never fetched on
   //: its own (a model pass); cached here and on the server by its notes; Stop
   //: abandons the ask. With no model the server answers from the shared terms.
@@ -516,7 +562,8 @@
     }
     rows.push({
       label: "ph:eye-slash Remove topic",
-      title: "Ungroup these notes: none is deleted, and Undo or a reset brings the topic back",
+      title: "Ungroup these notes, none deleted",
+      description: "Ungroup these notes: none is deleted, and Undo or a reset brings the topic back",
       run: () => gcTopicEditUndo(`Removed the topic “${topic.name}”`, gcTopicPost("/graph/topics/remove", topic.ids)),
     });
     return rows;
@@ -529,7 +576,10 @@
   async function gcSaveTopicName(topic, wanted) {
     const found = topic.found_name || topic.name;
     const was = topic.named ? topic.name : "";
-    const row = await apiJson("/graph/topics/name", { method: "PUT", body: JSON.stringify({ ids: topic.ids, name: wanted }) }).catch(() => null);
+    const row = await apiJson("/graph/topics/name", { method: "PUT", body: JSON.stringify({ ids: topic.ids, name: wanted }) }).catch((error) => {
+      toast(voiceLine("failed", "rename the topic", error.message), true);
+      return null;
+    });
     if (!row) return false;
     pushRequestUndo(`Renamed the topic “${found}”`, "/graph/topics/name", "PUT", { ids: topic.ids, name: was }, { ids: topic.ids, name: wanted }, async () => {
       if (typeof noteTopicsCache !== "undefined") noteTopicsCache.clear();
@@ -564,7 +614,8 @@
     field.className = "graph-topic-rename";
     field.value = topic.name;
     field.setAttribute("aria-label", `Rename the topic ${topic.name}`);
-    field.title = "Enter to save, Escape to keep the name; empty brings the found name back";
+    field.title = "Enter to save, Escape to keep";
+    field.setAttribute("aria-description", "Enter to save, Escape to keep the name; empty brings the found name back");
     if (anchor) {
       anchor.classList.add("hidden");
       anchor.after(field);
@@ -585,16 +636,17 @@
       field.style.top = `${t.applyY(plate.top) - (height - plateH) / 2}px`;
       box.appendChild(field);
     }
-    let done = false;
-    let edit = null;
+    let [done, edit] = [false, null];
     const finish = async (save) => {
       if (done) return;
       done = true;
       const wanted = field.value.trim();
+      const held = document.activeElement === field || edit?.contains(document.activeElement);
       field.remove();
       edit?.remove();
       tools?.classList.remove("hidden");
       anchor?.classList.remove("hidden");
+      if (held) tools?.focus(); // back on the pencil, not at the page's start
       if (save && wanted !== topic.name) await gcSaveTopicName(topic, wanted);
     };
     //: On the card the name edits in place with Save and Cancel where the
@@ -626,17 +678,15 @@
   //: The topic whose name plate is under a world point (plates are drawn under
   //: the Topic colour rule, `gcDrawTopicHulls`), or null.
   function gcPlateAtWorld(x, y, s = gcTab) {
-    if (s.size !== "full" || !s.topicPlates?.length || !graphStructure?.topics) return null;
+    if (s.size !== "full" || s.bubbles || !s.topicPlates?.length || !graphStructure?.topics) return null;
     const slop = 3 / ((s.transform && s.transform.k) || 1);
     const plate = s.topicPlates.find((p) => x >= p.left - slop && x <= p.right + slop && y >= p.top - slop && y <= p.bottom + slop);
     return plate ? graphStructure.topics.find((topic) => topic.id === plate.topic) || null : null;
   }
 
-  //: **A category's region is a target** (INBOX 1744, the owner: "on the other
-  //: graph views that show categories, I should be able to select and interact
-  //: with them as well"). In the Map and Tessellation it is the header band of
-  //: its rectangle (the cells below it keep their own meaning); in Tree and
-  //: Radial the category is its group node (`gcClickNode`, `gcWireNodeMenu`).
+  //: **A category's region is a target** (INBOX 1744, the owner: "on the other graph views that show
+  //: categories, I should be able to select and interact with them as well"): in the Map and Tessellation the header
+  //: band of its rectangle, in Tree and Radial its group node, on a map zoomed far out its bubble (`gcBubbleAt`).
   //: Click selects its notes, double-click frames it, right-click or a hold
   //: opens the category's own menu, and C then Enter does the first from the
   //: keyboard (graph.js). Tab only: a pane has no selection dock.
@@ -651,7 +701,7 @@
     //: band's (Map, Tessellation) when no note is under it; undefined otherwise.
     function of(node, x, y, s = gcTab) {
       if (node) return node.isGroup && node.id !== "root" ? node.category : undefined;
-      const band = at(x, y, s);
+      const band = GC.gcBubbleAt(x, y, s) || at(x, y, s);
       return band ? band.category : undefined;
     }
 
@@ -673,7 +723,9 @@
 
     function frame(rect, s = gcTab) {
       s.userZoomed = true;
+      const reach = s.zoom.scaleExtent();
       frameTree(s.svg, s.zoom, [{ x: rect.x0, y: rect.y0, corner: true }, { x: rect.x1, y: rect.y1, corner: true }], s.dims.w, s.dims.h, false);
+      s.zoom.scaleExtent(reach); //: How far out the map goes is the whole map's, not one category's.
     }
 
     //: The category's menu: the rows every other place offers one (`categoryMenuItems`,
@@ -684,7 +736,7 @@
       if (rect) items.push({ label: "ph:corners-out Frame it", title: "Zoom to this category", run: () => frame(rect, s) });
       const meta = typeof categoryMeta !== "undefined" && category ? categoryMeta.get(category) : null;
       if (meta && category !== "Uncategorised") items.push(...categoryMenuItems(meta));
-      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY);
+      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY, document.getElementById("graph-box"));
     }
     //: The shown hover card as a box in world units, for the names to keep off.
     function cardBoxes(s, t) {
@@ -767,6 +819,28 @@
   }
   graphLate.mapSpread = gcMapSpread;
 
-  Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcArcDensestCentre });
+  //: **A note with references wears a small mark** (L-graph-127): a quiet ink dot at the upper right of
+  //: the node, with a card-coloured hairline so it holds on any colour. Two pixels of radius on screen
+  //: at every zoom, none where the node itself is under `GC_LOD_PX`, and none for a note the search dims.
+  function gcDrawRefMarks(f, drawn) {
+    const { s, ctx, k } = f;
+    const pixelScale = k * (s.dpr || 1);
+    for (const node of drawn) {
+      if (!node.has_refs || node._dim) continue;
+      const r = GC.gcDotR(node, s);
+      if (r * pixelScale < 3) continue;
+      ctx.globalAlpha = Math.min(0.9, GC.gcLitAlpha(node._lit));
+      ctx.beginPath();
+      ctx.arc(node.x + r * 0.72, node.y - r * 0.72, 2.2 / k, 0, Math.PI * 2);
+      ctx.fillStyle = GC.s.gcTokens.ink;
+      ctx.fill();
+      ctx.lineWidth = 1 / k;
+      ctx.strokeStyle = GC.s.gcTokens.card;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  Object.assign(GC, { gcDrawRefMarks, gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcArcDensestCentre });
   Object.assign(window, { gcCat, gcOpenTopic, gcRenameTopicInline, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
 })();

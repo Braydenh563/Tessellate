@@ -57,6 +57,7 @@
           tone: $("draft-tone").value,
           length: $("draft-length").value,
           source_ids: draftSources.map((s) => s.id),
+          guides: $("draft-guide").value ? [$("draft-guide").value] : [],
         },
         draftController.signal,
         (event) => {
@@ -100,6 +101,11 @@
     draftController = null;
     setDraftBusy(false);
 
+    landDraft({ done, streamed, started, draft, thoughts, written, thought, thinking });
+  }
+
+  //: What a finished pass does to the page: the draft lands, the thinking folds, and the status says what happened.
+  function landDraft({ done, streamed, started, draft, thoughts, written, thought, thinking }) {
     const finished = done && typeof done.draft === "string" ? done.draft : streamed;
     //: A composed pass (no model) has no delta to take the undo point at.
     const composed = done?.by === "composer";
@@ -260,6 +266,149 @@
     return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
 
+  //: **The desk is kept sealed on the server** (`PUT /kept-words`, the vault key). The browser keeps it only when
+  //: the server answers that nothing in it is private and there is no key to seal it with, and then exactly the
+  //: text that was judged, never a later one. A draft that could not be kept says so, is tried again, and holds the
+  //: page open.
+  //: `id`/`rev`: the slot this window writes; `merged`: other slots brought onto this desk, let go with it.
+  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, wait: 0, lost: false, locked: false, load: null, loaded: false, queue: null };
+  const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
+  const DESK_UNCHECKED = "Private notes are locked, so this draft is not kept on this device until you unlock them.";
+  const DESK_LOCKED = "Private notes are locked, so this draft is only on this screen. Save asks for your password.";
+
+  //: A change is sent at most 600 ms after it is made: the wait is not restarted by the next key, so typing that
+  //: never pauses is still kept.
+  document.addEventListener("mm-desk", (event) => {
+    slot.waiting = event.detail;
+    if (!slot.timer || slot.wait > 600) keepDeskIn(600);
+  });
+  function keepDeskIn(ms) {
+    clearTimeout(slot.timer);
+    slot.wait = ms;
+    slot.timer = setTimeout(keepDesk, ms);
+  }
+  //: One write at a time, so a window never takes its own earlier write for another window's.
+  function keepDesk() {
+    clearTimeout(slot.timer);
+    slot.timer = 0;
+    slot.queue = (slot.queue || Promise.resolve()).then(sendDesk, sendDesk);
+    return slot.queue;
+  }
+
+  const blankDesk = (desk) => !(desk.thoughts + desk.draft).trim() && !desk.versions.length && !desk.sources.length && desk.noteId === null;
+
+  function fitted(desk) {
+    let versions = desk.versions;
+    while (versions.length && JSON.stringify({ ...desk, versions }).length > DESK_ROOM) versions = versions.slice(1);
+    if (versions.length < desk.versions.length) toast("This draft is long, so its oldest versions are not kept.");
+    return { ...desk, versions };
+  }
+
+  //: What goes to the server for this desk: its words and the slot they are written to, or what to let go.
+  const deskBody = (desk) => JSON.stringify(blankDesk(desk) ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev });
+
+  async function sendDesk() {
+    if (!slot.waiting) return;
+    //: The first write reads the desk again: what was held may only now have joined it.
+    const first = !slot.loaded;
+    await loadSealedDesk();
+    const event = slot.waiting;
+    const desk = first && slot.loaded ? saveDraftLocally(1) : event;
+    const blank = blankDesk(desk);
+    const body = deskBody(desk);
+    await ensureModule("notePanels");
+    const answer = await holdDraft("desk:draft", body);
+    slot.locked = answer === null;
+    const said = answer?.desk;
+    //: No answer, or one that cannot vouch for these words: a copy this browser holds is no longer proven.
+    if (!said || said.unchecked) {
+      prefs.remove(DRAFT_STORE);
+      if (slot.locked) return deskNotKept(DESK_LOCKED);
+      return deskNotKept(said ? DESK_UNCHECKED : "Not kept: this draft is only on this screen. Save it to keep it.");
+    }
+    if (slot.waiting === event) slot.waiting = null;
+    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(fitted(desk)));
+    else prefs.remove(DRAFT_STORE);
+    if (blank) Object.assign(slot, { id: "", rev: "", merged: [] });
+    else if (said.held) Object.assign(slot, { id: said.id, rev: said.rev });
+    if (said.forked) toast("This draft was also changed in another window. Both are kept.");
+    if (slot.lost) setDraftStatus("Draft kept.");
+    slot.lost = false;
+  }
+
+  function deskNotKept(why) {
+    slot.lost = true;
+    setDraftStatus(why, true);
+    keepDeskIn(10000);
+  }
+  //: A window closing sends what is waiting now, in a request that outlives it: the queue's next turn would come
+  //: after an answer this page will never see. A write already on its way makes this one a second copy of the
+  //: draft, never a lost one.
+  window.addEventListener("pagehide", () => {
+    if (!slot.waiting) return;
+    if (slot.loaded && typeof holdDraft === "function") holdDraft("desk:draft", deskBody(slot.waiting));
+    else keepDesk();
+  }, true);
+  ensureModule("notePanels");
+  //: Unkept, or too large for a request that outlives the page.
+  window.addEventListener("beforeunload", (event) => {
+    if (slot.lost || (slot.waiting && JSON.stringify(slot.waiting).length > 60000)) event.preventDefault();
+  });
+
+  //: What is held comes onto the desk. Onto other words it joins the earlier drafts, so nothing is lost.
+  function loadSealedDesk() {
+    slot.load ||= apiJson("/kept-words", { silent: true, ownsAuthErrors: true }).then(
+      (kept) => {
+        const found = Object.entries(kept.held || {}).filter(([key]) => key.startsWith("desk:")).map(([, text]) => JSON.parse(text));
+        if (found.length) putSealedDesk(found.sort((a, b) => a.at - b.at));
+        slot.loaded = true;
+      },
+      () => {
+        slot.load = null; // could not ask: ask again next time
+      }
+    );
+    return slot.load;
+  }
+
+  function putSealedDesk(found) {
+    const held = found.pop(); // the newest is the desk; the others are earlier drafts
+    Object.assign(slot, { id: held.id, rev: held.rev, merged: found.map((one) => [one.id, one.rev]) });
+    const now = saveDraftLocally(1);
+    const empty = !(now.thoughts + now.draft).trim();
+    const texts = found.flatMap((one) => [...(one.versions || []).map((v) => v.text), one.thoughts, one.draft]);
+    if (!empty) texts.push(held.thoughts, held.draft, now.draft);
+    else if (found.length) texts.push(held.draft);
+    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
+    const shown = empty ? held : now; // what the boxes show is no earlier version of itself
+    const other = texts.filter((text) => text && text !== shown.draft && text !== shown.thoughts);
+    const versions = [...(held.versions || []), ...now.versions, ...other.map((text) => ({ text, words: wordCount(text), at }))];
+    const unique = versions.filter((one, i) => versions.findIndex((other) => other.text === one.text) === i);
+    setDesk({ ...shown, versions: unique.slice(-MAX_DRAFT_VERSIONS), fromNote: draftFromNote || held.fromNote });
+  }
+
+  //: A copy this browser still holds (an earlier build's, or one unlocked back) goes where the desk is kept now.
+  function adoptStoredDesk() {
+    if (!prefs.get(DRAFT_STORE, "")) return;
+    restoreDraftLocally();
+    saveDraftLocally();
+  }
+  window.addEventListener("app-started", adoptStoredDesk);
+  adoptStoredDesk();
+  onSurface("notes", () => loadSealedDesk().then(adoptStoredDesk));
+
+  //: A save refused because private notes are locked, as against words that may not go into that note.
+  const refusedShut = async (error) =>
+    error.status === 409 && !(await apiJson("/auth/account", { silent: true }).catch(() => ({ vault_open: true }))).vault_open;
+
+  //: Private words cannot be saved while private notes are locked: the password first, and the draft is kept again.
+  async function openForDesk() {
+    if (!slot.locked) return true;
+    if (!(await unlockPrivateNotes())) return false;
+    slot.locked = false;
+    keepDesk();
+    return true;
+  }
+
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
     const status = $("draft-status");
@@ -268,35 +417,48 @@
       status.textContent = "There's no draft to save yet.";
       return;
     }
+    if (!(await openForDesk())) return setDraftStatus(DESK_LOCKED, true);
     status.classList.remove("error");
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())
       .filter(Boolean);
+    //: Where the words came from: the server decides from this whether what is saved is private.
+    const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
     try {
       let entry;
-      if (draftNoteId !== null) {
+      let writeTo = draftNoteId;
+      let madeApart = false;
+      if (writeTo !== null) {
         // Carried on from a note, so it goes back to that note. A second copy
         // of a note you asked to continue is not a save, it is a fork, and the
         // two would drift from the moment it was made. The same undo entry the
         // rest of the app records for an edited note, so this is as reversible
         // as any other change to it.
-        const before = (await fullEntry(draftNoteId).catch(() => null))?.content ?? "";
+        const before = (await fullEntry(writeTo).catch(() => null))?.content ?? "";
         // The tags field only ever *adds* here: sending an empty list would
         // strip the tags the note already carries, and an empty box on this
         // desk means "I did not type any", never "take that note's tags off".
-        entry = await apiJson(`/entries/${draftNoteId}`, {
-          method: "PUT",
-          body: JSON.stringify(tags.length ? { content, tags } : { content }),
-        });
-        pushEntryPutUndo(
-          draftNoteId,
-          "Carried a note on from the writing desk",
-          { content: before },
-          { content }
-        );
-      } else {
+        try {
+          entry = await apiJson(`/entries/${writeTo}`, {
+            method: "PUT",
+            body: JSON.stringify(tags.length ? { content, tags, ...from } : { content, ...from }),
+          });
+          pushEntryPutUndo(
+            writeTo,
+            "Carried a note on from the writing desk",
+            { content: before },
+            { content }
+          );
+        } catch (error) {
+          //: Private words and a readable note: that note is left as it is, and they are filed apart.
+          if (error.status !== 409 || (await refusedShut(error))) throw error;
+          writeTo = null;
+          madeApart = true;
+        }
+      }
+      if (writeTo === null) {
         // **A note by default, a draft when the caret says so** (owner,
         // 2026-10-17: "the translated note I filed got filed as a draft"). The
         // press says "Save as note" and now does it: filed in the background
@@ -305,32 +467,30 @@
         // popup's draft.
         entry = await apiJson("/entries", {
           method: "POST",
-          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true }),
+          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
         });
       }
-      const wroteBack = draftNoteId !== null;
-      clearDraftTarget();
+      const wroteBack = writeTo !== null;
       foldedThoughts = "";
-      $("draft-thoughts").value = "";
-      $("draft-text").value = "";
-      $("draft-tags").value = "";
       $("draft-thinking").classList.add("hidden");
       markDraftComposed(false);
       // The desk is clear, so its earlier versions and the notes this one was
       // written from go too: a row of "v1 v2 v3" over an empty box offers a way
       // back to drafts of a note that has already been filed.
-      draftSources = [];
-      draftVersions = [];
-      renderDraftSources();
-      renderDraftVersions();
-      updateDraftCount();
+      setDesk();
       saveDraftLocally();
       const kept = asDraft === true && !wroteBack;
-      status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
-      toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
+      const where = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
+      status.textContent = entry.private_unchecked ? "Saved. Private notes are locked, so this was not checked against them." : where;
+      if (madeApart) toast("These words are private, so they were saved as a new private note. The note you carried on is unchanged.");
+      else toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
       await refreshEntries([entry.id]);
       flashEntry(entry.id); // show them where it landed
     } catch (error) {
+      if (!slot.locked && (await refusedShut(error))) {
+        slot.locked = true;
+        return saveDraftAsNote(asDraft);
+      }
       status.classList.add("error");
       status.textContent = error.message;
     }
@@ -365,7 +525,7 @@
     const slot = $("draft-save-menu-slot");
     if (!slot || slot.firstChild) return;
     const wrap = kebabMenu(
-      [{ label: "ph:note-pencil Save as draft", title: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
+      [{ label: "ph:note Save as draft", title: "Keep in Drafts, unfiled", description: "Keep it in Drafts to finish later, unfiled", run: () => saveDraftAsNote(true) }],
       "More ways to save: as a draft"
     );
     const opener = wrap.querySelector(":scope > button");
@@ -377,6 +537,7 @@
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "More ways to save";
+      opener.disabled = !$("draft-text").value.trim(); // `updateDraftCount` keeps it after this
       opener.setAttribute("aria-label", "More ways to save: as a draft");
     }
     slot.replaceChildren(wrap);
@@ -396,19 +557,19 @@
   //: Draft is pressed, so a chip is a starting point rather than a button that
   //: spends a minute of a local model's time on a guess.
   const DRAFT_QUICKSTARTS = [
-    { label: "Write up my notes", icon: "ph:note-pencil", kind: "note", title: "Turn what is in the box into one organised note" },
-    { label: "Carry on writing", icon: "ph:pencil-line", kind: "continue", only: "model", title: "Keep writing from where the draft stops, in the same voice" },
+    { label: "Write up my notes", icon: "ph:note", kind: "note", title: "Turn the box into one note", description: "Turn what is in the box into one organised note" },
+    { label: "Carry on writing", icon: "ph:pencil-line", kind: "continue", only: "model", title: "Keep writing in the same voice", description: "Keep writing from where the draft stops, in the same voice" },
     { label: "Say it plainly", icon: "ph:chat-text", kind: "rewrite", tone: "plain", only: "model", title: "The same draft in plain words" },
-    { label: "Tidy and spellcheck", icon: "ph:check-circle", kind: "tidy", only: "rule", title: "Fix spelling, capitals, apostrophes and full stops, nothing reworded" },
-    { label: "Say it plainly", icon: "ph:chat-text", kind: "plain", only: "rule", title: "Swap long words and phrases for plain ones and split long sentences" },
-    { label: "Make it formal", icon: "ph:briefcase", kind: "formal", only: "rule", title: "Spell out contractions and swap slang for the formal word" },
-    { label: "Bullets to prose", icon: "ph:text-align-left", kind: "expand", title: "Open the bullet points out into paragraphs" },
-    { label: "Prose to bullets", icon: "ph:list-bullets", kind: "bullets", title: "Close the writing back up into bullet points" },
-    { label: "Make a diagram", icon: "ph:tree-structure", kind: "diagram", title: "Draw the steps, dates or points in the box as a flowchart, timeline or mind map" },
+    { label: "Tidy and spellcheck", icon: "ph:check-circle", kind: "tidy", only: "rule", title: "Fix spelling and punctuation only", description: "Fix spelling, capitals, apostrophes and full stops, nothing reworded" },
+    { label: "Say it plainly", icon: "ph:chat-text", kind: "plain", only: "rule", title: "Plain words, shorter sentences", description: "Swap long words and phrases for plain ones and split long sentences" },
+    { label: "Make it formal", icon: "ph:briefcase", kind: "formal", only: "rule", title: "Formal words, no contractions", description: "Spell out contractions and swap slang for the formal word" },
+    { label: "Bullets to prose", icon: "ph:text-align-left", kind: "expand", title: "Open bullets out into paragraphs", description: "Open the bullet points out into paragraphs" },
+    { label: "Prose to bullets", icon: "ph:list-bullets", kind: "bullets", title: "Close the writing up into bullets", description: "Close the writing back up into bullet points" },
+    { label: "Make a diagram", icon: "ph:tree-structure", kind: "diagram", title: "Draw the box as a diagram", description: "Draw the steps, dates or points in the box as a flowchart, timeline or mind map" },
     //: The language is the last one chosen in the kind menu's "Translate into"
     //: group, Spanish until one has been; the menu shows which, and changing
     //: it there is how another language is picked.
-    { label: "Translate", icon: "ph:translate", kind: "translate", only: "model", title: "Translate what is in the box, into the language chosen in the menu" },
+    { label: "Translate", icon: "ph:translate", kind: "translate", only: "model", title: "Translate into the chosen language", description: "Translate what is in the box, into the language chosen in the menu" },
   ];
 
   function renderDraftQuickstarts() {
@@ -423,6 +584,7 @@
       chip.className = "library-chip";
       chip.dataset.kind = start.kind;
       chip.title = start.title;
+      chip.setAttribute("aria-description", start.description);
       setLabel(chip, `${start.icon} ${start.label}`);
       chip.addEventListener("click", () => {
         $("draft-kind").value = start.kind === "translate" ? draftTranslateKind() : start.kind;
@@ -477,11 +639,14 @@
     for (const id of ["draft-kind", "draft-tone", "draft-length"]) gateDraftSelect(document.getElementById(id), off);
     renderDraftQuickstarts();
     document.getElementById("draft-rule-line")?.classList.toggle("hidden", !off);
+    //: Guides steer the model; with none there is nothing for them to steer.
+    document.getElementById("draft-guide")?.classList.toggle("hidden", off);
   }
 
   document.addEventListener("mm-model-gate", syncDraftGate);
   syncDraftGate();
-  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); });
+  //: The writing guides picker fills when the notes surface opens (L-chat-842).
+  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); fillGuideSelect($("draft-guide")); });
 
   //: A note the draft is written from: the adder and the Tray (INBOX 1696 n).
   //: Here, not at boot: a gesture in the open room reaches it (the stand-in loads it).
@@ -489,7 +654,8 @@
     const id = Number(entry.id);
     if (draftSources.some((s) => Number(s.id) === id)) return true;
     if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`Six notes is the most one draft can be written from.`, true), false;
-    const label = clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
+    if (entry.is_private) draftFromNote = entry.id;
+    const label = entry.is_private ? "A private note" : clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
     draftSources.push({ id, label });
     renderDraftSources();
     saveDraftLocally();

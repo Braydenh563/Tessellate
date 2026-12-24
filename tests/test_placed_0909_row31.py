@@ -27,7 +27,7 @@ def _body(source: str, name: str) -> str:
 
 def test_paste_as_note_is_a_chord_left_to_the_browser_in_a_text_box():
     wiring = (JS / "settings-wiring.js").read_text(encoding="utf-8")
-    assert 'pasteNote: { keys: "Ctrl+Shift+V"' in wiring
+    assert 'pasteNote: { keys: "Alt+Shift+C"' in wiring
     assert 'id === "pasteNote") && inTextField) continue;' in wiring
     paste = _body(_js_scope.unwrapped((JS / "quick-note.js").read_text(encoding="utf-8")), "pasteClipboardAsNote")
     assert "navigator.clipboard.readText()" in paste and "createNoteSafely(" in paste
@@ -55,7 +55,7 @@ def test_a_suggested_link_is_two_chips_a_bar_and_a_reason_on_request():
     assert "link-suggestion-note" in row and "ph-arrows-left-right" in row
     assert "Add a reason" in row and 'reason.classList.add("hidden")' in row
     assert "inboxScoreBar(" in row
-    assert "Link all above 70%" in inbox
+    assert "above 70%`" in inbox
 
 
 def test_the_vault_rekey_has_a_button():

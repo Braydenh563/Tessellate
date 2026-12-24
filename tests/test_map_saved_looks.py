@@ -1,7 +1,7 @@
 """Source text: the behaviour is front-end script that pytest cannot run without a browser, so these pin the code's text.
 
-Saving a mind map's look for reuse (L-mindmap-1): the theme dialog's
-Saved looks row. The look is the whole theme under a name in prefs
+Saving a mind map's look for reuse (L-mindmap-1): the Format panel's
+Saved looks row (MINDMAP_PLAN 12.6). The look is the whole theme under a name in prefs
 (a preference of this device, like the rest of how a board is looked at);
 applying one is a single theme patch (one Undo step) that clears every key the
 saved look never set, so the map ends up exactly as saved. Driven in
@@ -17,13 +17,13 @@ MAP_JS = frontend_text("whiteboard-map.js")
 
 
 def _dialog() -> str:
-    start = MAP_JS.index("function wbMapThemeDialog() {")
-    return MAP_JS[start : MAP_JS.index("\n}\n", start)]
+    start = MAP_JS.index("wbMapThemeDialog.saved = function () {")
+    return MAP_JS[start : MAP_JS.index("\n};\n", start)]
 
 
-def test_the_dialog_has_a_saved_looks_row_with_save_and_forget() -> None:
+def test_the_panel_has_a_saved_looks_row_with_save_and_forget() -> None:
     body = _dialog()
-    for words in ("Saved looks", "Save this look", "Forget", "wb-map-saved-looks"):
+    for words in ("Saved looks", "Save look", "Forget", "wb-map-saved-looks"):
         assert words in body, words
 
 

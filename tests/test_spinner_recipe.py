@@ -36,12 +36,13 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text, index_html_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 CSS_FILES = sorted((FRONTEND / "css").glob("*.css"))
 JS_FILES = sorted([*FRONTEND.glob("*.js"), *(FRONTEND / "js").glob("*.js")])
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _strip_css_comments(css: str) -> str:
@@ -324,8 +325,9 @@ def test_in_progress_copy_uses_a_real_ellipsis_never_three_dots() -> None:
 #: mermaid-draw.js marks a diagram's figure busy while it draws, a container like the others.
 #: graph-canvas.js: the map's count line (a status region) during a slow reload (audit 1029 G30).
 #: documents-board.js: a board window's figure host while its board loads, a container like mermaid-draw.js's.
+#: page-outline.js: the page region of a tab while its outline shows (08540c72), a container; the code moved out of app.js, which is on the list.
 #: chat-turn.js, answer-kit.js: the chat transcript (`#chat-messages`) while an answer streams (audit 1028 E68), the web panel (web-panel.js, moved out of chat.js) and the region chat.js marked before its split.
-CONTAINER_BUSY_FILES = {"graph-canvas-render.js", "app.js", "chat.js", "chat-web.js", "web-panel.js", "chat-turn.js", "answer-kit.js", "notes-list.js", "notes-list-view.js", "notes-list-load.js", "tour.js", "statistics.js", "reply-kit.js", "mermaid-draw.js", "graph-canvas.js", "documents-board.js"}
+CONTAINER_BUSY_FILES = {"graph-canvas-render.js", "app.js", "chat.js", "chat-web.js", "web-panel.js", "chat-turn.js", "answer-kit.js", "notes-list.js", "notes-list-view.js", "notes-list-load.js", "tour.js", "statistics.js", "reply-kit.js", "mermaid-draw.js", "graph-canvas.js", "documents-board.js", "page-outline.js", "dash-hero.js"}  # dash-hero.js: the greeting line while it is rewritten; its button uses setBusy
 
 
 def test_a_button_is_marked_busy_only_through_setbusy() -> None:

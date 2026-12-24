@@ -40,12 +40,11 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core.database import UNCATEGORISED
+from tessellate.core.sentence_end import SENTENCE_END
+
 #: A reason longer than this reads as a paragraph in a tooltip.
 MAX_CHARS = 80
-
-#: The words `manager._deduce_reason` writes; a reason that starts with them
-#: is the generic one, whatever follows ("..., and around the same time").
-GENERIC_PREFIX = "similar in meaning"
 
 #: How close the two notes' vectors were, in words (the score is the cosine
 #: `reason_confidence` keeps; the link bar is 0.55).
@@ -62,10 +61,12 @@ WORD_SHARE = 0.04
 RARE_FLOOR = 3
 WORD_FLOOR = 2
 
+#: The generic reason a link is given when nothing better is known; one that starts with it is generic too,
+#: whatever follows ("..., and around the same time").
+AUTO_REASON_TEXT = "similar in meaning"
+
 #: Close in time, for the category clue.
 CLOSE_DAYS = 7
-
-UNCATEGORISED = "uncategorised"
 
 _STOP = frozenset(
     """a about after again all also am an and any are as at be because been
@@ -198,7 +199,7 @@ def strength_word(score: float | None) -> str | None:
 
 def is_generic(reason: str | None) -> bool:
     """True for the reason `_deduce_reason` writes, in any of its forms."""
-    return bool(reason) and reason.strip().casefold().startswith(GENERIC_PREFIX)
+    return bool(reason) and reason.strip().casefold().startswith(AUTO_REASON_TEXT)
 
 
 #: A list or checkbox mark leading the line, then every emphasis and code mark
@@ -299,7 +300,7 @@ def _shared_words(a: PairNote, b: PairNote, counts: Counts, taken: set[str]) -> 
 
 
 def _close_in_time(a: PairNote, b: PairNote) -> str | None:
-    if not a.category or a.category != b.category or a.category.casefold() == UNCATEGORISED:
+    if not a.category or a.category != b.category or a.category.casefold() == UNCATEGORISED.casefold():
         return None
     if a.created_at is None or b.created_at is None:
         return None
@@ -341,7 +342,7 @@ def _clues(a: PairNote, b: PairNote, counts: Counts) -> list[str]:
 #: The quoted pair's two sentences are cut to this many characters each, so
 #: both fit the reason's cap; a cut is marked and is always the line's start.
 PAIR_QUOTE = 31
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE_END = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
 def _sentences(text: str) -> list[str]:
@@ -395,3 +396,17 @@ def specific_reason(a: PairNote, b: PairNote, counts: Counts) -> str | None:
     if len(reason) > MAX_CHARS:
         reason = reason[: MAX_CHARS - 1].rstrip() + "…"
     return reason[0].upper() + reason[1:]
+
+
+_PLAIN_WORD = re.compile(r"[^\W_]+")
+
+
+def fit_words(content: str) -> set[str]:
+    """A note's words as `tidy.tag_fit` reads them: the linking words, and every
+    word as written, for a tag made of short ones ("flu-jab", "vet")."""
+    return set(tokens(content)) | set(_PLAIN_WORD.findall((content or "").lower()))
+
+
+def tag_words(spoken: str) -> list[str]:
+    """A tag's words to look for in a note; as written when all are too short to link by."""
+    return tokens(spoken) or _PLAIN_WORD.findall(spoken.lower())

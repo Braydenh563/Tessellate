@@ -26,9 +26,14 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, event_span
 from tessellate.ai import recognise as rec
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, screensaver_asks
+from tessellate.core.request_words import PLACES
+from tessellate.core.database import UNCATEGORISED
+from tessellate.core.listing import listed
+from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -64,7 +69,7 @@ _CLOCKED = frozenset({"datetime", "time", "recurrence"})
 #: Fields where the whole input is one dated thing (quick add, decision 50):
 #: read as the item's words and its time, and the one question each asks
 #: when no time was said. Other surfaces ("note", "palette") read as chat does.
-DATED_SURFACES = {"reminder": "Remind you when?", "meeting": "When is it?", "timeline": "When was it?"}
+DATED_SURFACES = {"reminder": "Remind you when?", "meeting": "When is it?", "timeline": "When was it?", "event": "When is it?"}
 
 
 def band_of(confidence: float) -> str:
@@ -179,6 +184,13 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
     if parsed is None:
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
+    slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
+    if "UNTIL=" in parsed.get("recurring", ""):
+        slots["recurring"] = parsed["recurring"]  # a repeat that ends: the span alone says no end
+    if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
+        #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
+        slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
+        slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
 
 
@@ -190,7 +202,7 @@ def _repeat_slots(slots: dict, spans: list) -> None:
         slots["repeat"] = repeat.value
         stored = recognise_reminders.stored_repeat(repeat.value)
         if stored:
-            slots["recurring"] = stored
+            slots.setdefault("recurring", stored)
         return
     if any(s.rank == 0 and rec.day_of_month(s) for s in spans):
         slots["offer_recurring"] = "monthly"
@@ -284,15 +296,23 @@ def read(text: str, *, now: datetime, context: dict | None = None) -> Reading:
 
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
+    if surface == "event":
+        #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
+        slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
+        ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
+        return Reading(surface, slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
+    ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
-        return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=DATED_SURFACES[surface])
-    if surface != "timeline" and not any(s.rank == 0 and s.kind in _CLOCKED for s in spans):
+        return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])
+    if surface != "timeline" and not any(s.rank == 0 and (s.kind in _CLOCKED or s.kind == "range" and s.value[2] == "time") for s in spans):
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
-                       question=f"What time on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}?")
+                       question=localised_days(f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?"))
+    if confirm:
+        return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)
 
 
@@ -303,7 +323,7 @@ def _read_act(act: dict, spans: list, context: dict) -> Reading:
         _repeat_slots(slots, spans)
         if not act.get("time_given"):
             slots["due_at"] = None
-            return Reading("reminder", slots, spans, SCORES["missing_slot"], "commands", question="Remind you when?")
+            return Reading("reminder", slots, spans, SCORES["missing_slot"], "commands", question=act.get("ask") or "Remind you when?")
     used = [s for s in spans if s.rank == 0 and s.kind in _TIME_KINDS]
     return _weigh(Reading(act["intent"], slots, spans, SCORES["act"], "commands"), used, context)
 
@@ -388,7 +408,7 @@ _read = read.__wrapped__
 _TURN_SCAN = 600
 
 
-@functools.lru_cache(maxsize=64)
+@text_memo.lru(64)
 def _turn_read(text: str, now: datetime) -> Reading:
     """An earlier turn's reading, read once per question: `follow` and
     `cited_follow` both lean on the same turns."""
@@ -430,7 +450,6 @@ _REFER_SMALL = frozenset("the a an of to in on and or for my your note notes".sp
 #: without a verb; what follows it is only a particle and its object ("to Run
 #: log"), so "the second world war" names its own subject and is left alone
 #: (audit 1028 E14).
-_PLACES = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "last": -1}
 _REFER_NTH = re.compile(
     rf"^{_REFER_FILLER}(?:(?P<head>{_REFER_HEAD}|what about|how about)\s+)?(?:the\s+)?"
     r"(?:(?P<word>first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)|(?:number|no\.?|#)\s*(?P<digit>[1-5]))"
@@ -450,7 +469,7 @@ def _joined(titles: list[str], last: str) -> str:
     """The titles as the sides of a comparison, comma-listed: a title is cut at its own comma, which would
     otherwise make more sides than there are notes (the note is still named by its first words)."""
     sides = [title.split(",")[0].strip() or title for title in titles]
-    return f"{', '.join(sides[:-1])} {last} {sides[-1]}"
+    return listed(sides, last)
 
 
 def _follow_place(low: str, raw: str, titles: list[str]) -> str | None:
@@ -458,7 +477,7 @@ def _follow_place(low: str, raw: str, titles: list[str]) -> str | None:
     "compare those": the sentence with the cited notes named."""
     nth = _REFER_NTH.match(low)
     if nth:
-        place = _PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
+        place = PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
         if place == -1 and len(titles) < 2:
             place = 0
         if place >= len(titles):
@@ -564,7 +583,7 @@ def _put_back(ran: dict | None) -> str | None:
         if ran.get("note_id") not in (None, kept["note_id"]) or (not ran.get("note_id") and not named <= words):
             continue
         if ran["intent"] == "move":
-            return f"move note {kept['note_id']} to {kept['category'] or 'Uncategorised'}"
+            return f"move note {kept['note_id']} to {kept['category'] or UNCATEGORISED}"
         return f"rename note {kept['note_id']} to {kept['title']}"
     return None
 
@@ -600,10 +619,15 @@ def _day_phrase(new, old) -> str:  # noqa: ANN001
     if new.kind != "date" or not isinstance(new.value, date):
         return new.text
     day = new.value
-    said = f"on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}"
+    said = f"on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
     if old.kind in _CLOCKED and isinstance(old.value, datetime):
         said += f" at {old.value:%H:%M}"
     return said
+
+
+def _follow_last(raw: str, turn: dict, now: datetime) -> str | None:
+    """What only the last turn can complete: a slot it left open, or a word more about the screensaver."""
+    return _follow_slot(raw, turn, now) or screensaver_asks.follow(raw, str(turn["text"]))
 
 
 def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str] | None:
@@ -617,13 +641,15 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
     if not turns or not raw:
         return None
     low = raw.lower().rstrip("?.")
-    slot = _follow_slot(raw, turns[-1], now)
+    slot = _follow_last(raw, turns[-1], now)
     if slot:
         return slot, "slot"
     if re.match(_AGAIN, low):
         return str(turns[-1]["text"]), "again"
     if re.match(_UNDO_THAT, low):
         return _untick_of(turns[-1], now)
+    if _acted_on(low, turns[-1]):
+        return _follow_made(raw, low, turns[-1])
     cited = _follow_referent(raw, low, turns)
     if cited:
         return cited, "pronoun"
@@ -638,6 +664,33 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
     return _follow_same(raw[same.start("x"):same.end("x")], turns, now) if same else None
 
 
+_MADE_NEW = re.compile(r"^make a new note:?\s*“([^”]+)”", re.I)
+
+
+def _acted_on(low: str, last: dict) -> bool:
+    """A pronoun verb said right after an act the person confirmed (L-chat-731)."""
+    return bool(str(last.get("done_act") or "").strip() and re.match(_PRONOUN, low))
+
+
+def _follow_made(raw: str, low: str, last: dict) -> tuple[str, str] | None:
+    """"Delete it" right after a confirmed act: "it" is the note that act made
+    or renamed, ahead of any note the answer before cited. An act that made no
+    note names nothing, so the composer asks which."""
+    ran = str(last["done_act"]).strip().rstrip(".")
+    quotes = re.findall(r"“([^”]+)”", ran)
+    made = _MADE_NEW.match(ran)
+    if made:
+        title = made.group(1)
+    elif re.match(r"rename the note", ran, re.I) and quotes:
+        title = quotes[-1]
+    elif re.match(r"[a-z]+ the note", ran, re.I) and quotes:
+        title = quotes[0]
+    else:
+        return None
+    pron = re.match(_PRONOUN, low)
+    return f"{pron['verb']} the {title.rstrip('…').strip()} note{raw[pron.start('rest'):]}", "pronoun"
+
+
 def _leaned_on(turns: list[dict] | None, now: datetime) -> list[dict]:
     """The last turns with words, less small talk: "thanks" between is not a
     turn to lean on (INBOX 741's rule)."""
@@ -645,13 +698,24 @@ def _leaned_on(turns: list[dict] | None, now: datetime) -> list[dict]:
     return [t for t in turns if _turn_read(str(t["text"]), now).intent not in ("smalltalk", "unknown")]
 
 
+_BARE_NEW = re.compile(r"^\s*(?:a |make a |add a |create a |write a |start a )?(?:new )?note[.!]?\s*$", re.I)
+_ASKING = re.compile(r"^\s*(?:what|when|where|who|why|how|which|show|find|open|list|do|did|is|are|can|tell)\b", re.I)
+
+
 def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     """"Friday at 3" after "remind me to call the dentist", which was asked
     for its time (decision 50): the reminder with the time said, when the
     reply is a time and nothing else."""
-    from tessellate.ai import commands
+    from tessellate.ai import capability, commands
 
     before = str(turn["text"])
+    #: A bare ask ("add a task") after a question is a new ask, never the words or the time of it.
+    if capability.open_ended(raw):
+        return None
+    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733). One already
+    #: filled by `composer_suggest.fill_slot` is left, or the note opened "Note: ".
+    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw) and not raw.lower().startswith("note:"):
+        return f"note: {raw.strip()}"
     waiting = commands.read(before, now)
     if not waiting or waiting["intent"] != "reminder" or waiting.get("time_given"):
         return None

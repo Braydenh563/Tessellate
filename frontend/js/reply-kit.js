@@ -10,10 +10,8 @@
 
 //: "statistics": the notebook in cards with small charts (`GET /statistics`,
 //: the Statistics page's own call), and the way into that page.
-//: "calculator": a sum's or a conversion's way into the calculator, with the
-//: question already in it.
-//: "timeline": the strip under /today, /recent and a day with nothing in it
-//: (INBOX 1333): notes over the span, the Statistics card's spark line.
+//: "calculator": a sum's or a conversion's way into the calculator, question in it.
+//: "timeline" (INBOX 1333): notes over /today, /recent or an empty day, a spark line.
 (() => {
   window.ReplyKit = window.ReplyKit || {};
   const Kit = window.ReplyKit;
@@ -22,13 +20,13 @@
     statistics: () => replyStatsPanel(),
     timeline: (event) => replyTimelinePanel(event),
     calculator: (event) => replyCalcPanel(event),
-    open_items: (event) => replyOpenPanel(event),
+    open_items: (event, holder) => replyOpenPanel(event, holder),
   };
 
   function renderReplyPanel(holder, event) {
     const build = REPLY_PANELS[event?.panel] || Kit.panels?.[event?.panel];
     if (!holder || !build) return null;
-    const panel = build(event);
+    const panel = build(event, holder);
     if (panel) holder.appendChild(panel);
     return panel;
   }
@@ -75,27 +73,23 @@
 
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
-    const row = document.createElement("div");
-    row.className = "answer-related";
+    const row = Object.assign(document.createElement("div"), { className: "answer-related", items });
     row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
-    const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
-    for (const item of items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chip chip-interactive answer-related-chip";
-      setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
-      button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-      button.addEventListener("click", () => {
-        if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
-        else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
-        else if (item.kind === "reminder") switchTab("reminders");
-        else if (item.kind === "note") flashEntry(item.id);
-      });
-      //: Why it is here, beside it (L-chat-494): a link reason, shared tag, person or day.
-      const pair = document.createElement("span");
-      pair.className = "answer-related-item";
-      pair.append(button, ...(item.reason ? [mutedSpan("answer-related-why", item.reason)] : []));
-      row.appendChild(pair);
+    const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
+    for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
+    for (const [reason, group] of groups) {
+      const block = Object.assign(document.createElement("div"), { className: "answer-related-group" });
+      block.setAttribute("role", "group");
+      if (reason) block.appendChild(mutedSpan("answer-related-why", reason));
+      const chips = Object.assign(document.createElement("div"), { className: "answer-related-chips" });
+      for (const item of group) {
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "chip chip-interactive answer-related-chip" });
+        setNoteLabel(button, thingKind(item.kind) ? thingIcon(item.kind) : "ph:link", item.label || item.kind, 120);
+        button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
+        button.addEventListener("click", () => openThing(item.kind, item.id));
+        chips.appendChild(button);
+      }
+      row.appendChild(block).appendChild(chips);
     }
     target.appendChild(row);
   }
@@ -207,15 +201,16 @@
     return new Date(year, (month || 1) - 1, 1).toLocaleDateString(undefined, { month: "short" });
   }
 
-  function replyStatCards(page) {
-    const book = page.notebook || {};
-    const rem = page.reminders || {};
-    const week = page.week || { this: {}, last: {} };
-    const growth = (book.growth || []).map((row) => Number(row.value) || 0);
-    const busiest = (book.growth || []).reduce((best, row) => (row.value > (best?.value || 0) ? row : best), null);
-    const thisWeek = week.this || {};
-    const lastWeek = week.last || {};
-    const linked = Math.max(0, (book.notes || 0) - (book.orphans || 0));
+  //: The Statistics page's own payload, all time and this week: a figure or a chart by its key, 0 where it has none.
+  function replyStatCards(all, weekPage) {
+    const figure = (page, key) => [...page.headline, ...page.sections.flatMap((section) => section.figures)].find((one) => one.key === key) || { value: 0, before: 0 };
+    const count = (key) => figure(all, key).value;
+    const book = { notes: count("notes"), words: count("words"), tags: count("tags"), categories: count("categories"), links: count("links") };
+    const rem = { open: count("reminders_open"), made: count("reminders"), done: count("reminders_done"), late: count("reminders_late") };
+    const months = (all.sections.flatMap((section) => section.charts).find((chart) => chart.key === "notes-month")?.rows || []).slice(-12);
+    const growth = months.map((row) => row.value);
+    const busiest = months.reduce((best, row) => (row.value > (best?.value || 0) ? row : best), null);
+    const [thisWeek, lastWeek, linked] = [...["value", "before"].map((side) => ({ notes: figure(weekPage, "notes")[side] || 0, words: figure(weekPage, "words")[side] || 0 })), count("linked")];
     const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
     return [
       {
@@ -223,73 +218,73 @@
         value: book.notes,
         label: plural(book.notes, "note"),
         line: busiest ? `Most in ${replyMonthName(busiest.label)}` : "None in the last year",
-        chart: replySpark(growth, `Notes made per month, the last ${growth.length} months: ${growth.join(", ")}`),
+        chart: growth.length > 2 && replySpark(growth, `Notes made per month, the last ${growth.length} months: ${growth.join(", ")}`),
       },
       {
         icon: "text-aa",
         value: book.words,
         label: plural(book.words, "word"),
-        line: `${(thisWeek.words || 0).toLocaleString()} this week, ${(lastWeek.words || 0).toLocaleString()} last`,
-        chart: replyCompare(thisWeek.words || 0, lastWeek.words || 0, `Words this week ${thisWeek.words || 0}, last week ${lastWeek.words || 0}`),
+        line: `${thisWeek.words.toLocaleString()} this week, ${lastWeek.words.toLocaleString()} by now last week`,
+        chart: replyCompare(thisWeek.words, lastWeek.words, `Words this week ${thisWeek.words}, by now last week ${lastWeek.words}`),
       },
       {
         icon: "hash",
         value: book.tags,
         label: plural(book.tags, "tag"),
-        line: `In ${(book.categories || 0).toLocaleString()} ${plural(book.categories || 0, "category", "categories")}`,
+        line: `In ${book.categories.toLocaleString()} ${plural(book.categories, "category", "categories")}`,
       },
       {
         icon: "graph",
         value: book.links,
         label: plural(book.links, "link"),
-        line: `${linked.toLocaleString()} of ${(book.notes || 0).toLocaleString()} notes joined`,
-        chart: replyMeter(book.notes ? linked / book.notes : 0, `${linked} of ${book.notes || 0} notes have a link`),
+        line: `${linked.toLocaleString()} of ${book.notes.toLocaleString()} notes joined`,
+        chart: replyMeter(book.notes ? linked / book.notes : 0, `${linked} of ${book.notes} notes have a link`),
       },
       {
         icon: "bell",
         value: rem.open,
-        label: `${plural(rem.open || 0, "reminder")} open`,
-        line: `${(rem.done || 0).toLocaleString()} done${rem.late ? `, ${rem.late} late` : ""}`,
-        chart: replyMeter(rem.made ? rem.done / rem.made : 0, `${rem.done || 0} of ${rem.made || 0} reminders done`),
+        label: `${plural(rem.open, "reminder")} open`,
+        line: `${rem.done.toLocaleString()} done${rem.late ? `, ${rem.late} late` : ""}`,
+        chart: replyMeter(rem.made ? rem.done / rem.made : 0, `${rem.done} of ${rem.made} reminders done`),
       },
       {
         icon: "calendar-check",
         value: thisWeek.notes,
-        label: `${plural(thisWeek.notes || 0, "note")} this week`,
-        line: `${(lastWeek.notes || 0).toLocaleString()} last week`,
-        chart: replyCompare(thisWeek.notes || 0, lastWeek.notes || 0, `Notes this week ${thisWeek.notes || 0}, last week ${lastWeek.notes || 0}`),
+        label: `${plural(thisWeek.notes, "note")} this week`,
+        line: `${lastWeek.notes.toLocaleString()} by now last week`,
+        chart: replyCompare(thisWeek.notes, lastWeek.notes, `Notes this week ${thisWeek.notes}, by now last week ${lastWeek.notes}`),
       },
     ];
   }
 
   //: One button per thing the name matched (owner, 2026-12-05), opened by the Library's own path (`openLibraryItem`); an upload
-  //: on its Library card, a recording in Recordings (as search.js FINDER_OPEN does), a saved graph view on the Graph tab.
+  //: on its Library card, a recording in Recordings (things.js), a saved graph view on the Graph tab.
   const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map", file: "File", image: "Image", recording: "Recording", graph_view: "Graph view" };
-  function replyOpenPanel(event) {
-    const items = event.items || [];
-    const { panel } = replyPanelShell("reply-open", items.length === 1 ? "Open it" : "Open one", "ph:arrow-square-out");
-    const rows = document.createElement("div");
-    rows.className = "reply-open-rows";
-    for (const item of items) {
-      const row = Object.assign(document.createElement("div"), { className: "reply-open-row" });
-      const kind = Object.assign(document.createElement("span"), { className: "muted reply-open-kind", textContent: OPEN_KIND[item.kind] || "Item" });
+  function replyOpenPanel(event, holder = null) {
+    //: An item the answer already shows as a card is opened from that card (L-chat-677), so it gets no chip of its own.
+    const carded = (item) => holder?.querySelector(`[data-item-anchor$=":${item.kind}-${item.id}"]`);
+    const todo = (event.items || []).filter((item) => !carded(item));
+    if (!todo.length) return null;
+    const panel = document.createElement("div");
+    panel.className = "reply-panel reply-open";
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "Open");
+    for (const item of todo) {
       const open = document.createElement("button");
       open.type = "button";
-      open.className = items.length === 1 ? "small reply-open-button" : "ghost small reply-open-button";
+      open.className = "ghost small reply-open-button";
       open.dataset.openKind = item.kind;
       open.dataset.openId = item.id;
       open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
-      setLabel(open, `ph:arrow-square-out Open ${item.title}`);
+      setLabel(open, `ph:arrow-square-out ${item.title}`);
       open.addEventListener("click", async () => {
-        if (item.kind === "recording") return ensureModule("meetings").then(() => openRecordings(item.id));
         if (item.kind === "graph_view") return ensureModule("graph").then(() => graphSearch.openView(item.title));
+        if (thingKind(item.kind)) return openThing(item.kind, item.id, item);
         await ensureModule("libraryList").catch(() => {});
-        return item.kind === "file" || item.kind === "image" ? flashLibraryItem("file", item.id) : openLibraryItem({ kind: item.kind, id: item.id });
+        return openLibraryItem({ kind: item.kind, id: item.id });
       });
-      row.append(kind, open);
-      rows.appendChild(row);
+      panel.appendChild(open);
     }
-    panel.appendChild(rows);
     return panel;
   }
 
@@ -299,16 +294,16 @@
     open.type = "button";
     open.className = "ghost quiet small reply-panel-open";
     setLabel(open, "ph:arrow-square-out Open Statistics");
-    open.title = "The Statistics page: notebook, reminders and usage, counted";
+    open.title = "Open the Statistics page"; open.setAttribute("aria-description", "The Statistics page: notebook, reminders and usage, counted");
     open.addEventListener("click", () => openStatistics());
     head.appendChild(open);
     const grid = document.createElement("div");
     grid.className = "reply-stat-grid";
     grid.setAttribute("aria-busy", "true");
     panel.appendChild(grid);
-    apiJson("/statistics")
-      .then((page) => {
-        grid.replaceChildren(...replyStatCards(page).map(replyStatCard));
+    Promise.all(["all&sections=true", "week"].map((period) => apiJson(`/statistics?period=${period}`)))
+      .then((pages) => {
+        grid.replaceChildren(...replyStatCards(...pages).map(replyStatCard));
         grid.removeAttribute("aria-busy");
         replyFillMeters(panel);
       })
@@ -408,16 +403,6 @@
     },
   };
 
-  //: The head '?' (INBOX 1530 g M6): the dialog is worked out by the app with no model; one line per tab, then where Insert writes.
-  const REPLY_CALC_HELP = [
-    "Worked out by the app, with no model.",
-    "Sum: type or key a sum, a percentage or a conversion (12 * (3 + 4), 15% of 80, 5 km to miles). It is drawn as maths under the box as you type, and a preview shows once it is a whole sum; Enter keeps it, and = also leaves the figure in the box to carry on from. ( ) opens or closes a bracket and the Backspace key deletes the last character. Scientific adds sine, cosine, tangent and their inverses, logs, powers, roots, a factorial, pi and e, with Degrees or Radians and a memory (MC, MR, M+, M-).",
-    "Units: pick a kind, an amount and two units. Currency rates are set by hand and dated, not today's rate. Time zone takes a time of day and two places (09:00, London, Tokyo) and reads each place's clock from this computer, so it works offline.",
-    "Equation: click a dotted box to fill it; a box you empty again comes back. / makes a fraction, ^ and _ a power or a subscript, and LaTeX such as \\frac or \\alpha turns into the symbol as you type it. Pick a structure or a symbol from the palette; a selection goes into the first box. The row of groups jumps to one; Pin makes a tile a favourite, and Recent shows the last ones used. Inline sits in a sentence, Display on its own line. Click a drawn equation in a note, or open this with the cursor inside one, to edit it.",
-    "History: each tab keeps its last twenty answers on this device. Open History under the keypad, press a row to put it back in the fields, or use Copy, Edit (the next keep replaces that row) and Remove; Clear empties it, and Undo brings it back. Every answer has a Copy button beside it.",
-    "Insert writes into the text box you opened this from (Alt+= in a box, or Ctrl+K over one). With none open, Copy is the way out. Ctrl+Enter inserts an equation.",
-  ];
-
   //: One bracket key, as a phone's calculator has it, leaves room for Backspace in the four columns (L-general-436).
   const REPLY_CALC_KEYS = [
     ["C", "clear"], ["( )", "paren"], ["ph:backspace", "back"], ["ph:divide", "/"],
@@ -443,7 +428,7 @@
     open.type = "button";
     open.className = "ghost quiet small reply-panel-open";
     setLabel(open, "ph:arrow-square-out Open the calculator");
-    open.title = "Work it out again, change it, or convert units";
+    open.title = "Rework or convert units"; open.setAttribute("aria-description", "Work it out again, change it, or convert units");
     open.addEventListener("click", () => openCalculator(event.input || ""));
     head.appendChild(open);
     // "/calc" with nothing after it asks for the calculator itself.
@@ -581,16 +566,12 @@
       if (closeButton) group.appendChild(closeButton);
       head.querySelector(".sheet-title")?.after(help);
       head.appendChild(group);
-      const body = document.createElement("div");
-      body.className = "help-body hidden";
-      body.id = helpId;
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "About Calculator and equations");
-      for (const line of REPLY_CALC_HELP) {
-        const p = document.createElement("p");
-        p.textContent = line;
-        body.appendChild(p);
-      }
+      const body = helpCard(helpId, "About Calculator and equations", "Work out sums and conversions, or write an equation.", [
+        ["Sum", "Type it: 15% of 80, or 5 km to miles."],
+        ["Units", "Pick a kind and an amount. It changes time zones too."],
+        ["Equation", "Fill in the dotted boxes."],
+        ["Earlier answers", "History keeps the last twenty."],
+      ], "calculator");
       head.after(body);
     }
     const first = Math.max(0, kinds.findIndex(([key]) => key === mode));
@@ -736,16 +717,16 @@
     return out;
   }
 
-  //: "12*(3+4) is about 84." to "84". String steps, not a regex: CodeQL
-  //: read `^.*? is ` on an answer as polynomial backtracking.
+  //: The tail a currency answer ends with (currency_rates.py `source_said`; "the rates" is one kept from before 2026-12-22), and it as its own line.
+  const CALC_SOURCE = / at (?:your|the built-in|the rates|the European Central Bank's) /;
+  const calcSource = (answer) => (CALC_SOURCE.test(answer) ? `At${answer.slice(answer.search(CALC_SOURCE) + 3).replace(/\.$/, "")}` : "");
+
+  //: "12*(3+4) is about 84." to "84". String steps: CodeQL read `^.*? is ` on an answer as polynomial backtracking.
   function calcFigure(answer, dropRates) {
-    let a = String(answer || "");
-    const i = a.indexOf(" is ");
-    if (i >= 0) a = a.slice(i + 4);
-    if (a.startsWith("about ")) a = a.slice(6);
-    if (!a.endsWith(".")) return a;
-    const j = dropRates ? a.indexOf(" at the rates from ") : -1;
-    return j >= 0 ? a.slice(0, j) : a.slice(0, -1);
+    const whole = String(answer || "");
+    const a = whole.slice(whole.includes(" is ") ? whole.indexOf(" is ") + 4 : 0).replace(/^about /, "");
+    const j = dropRates ? a.search(CALC_SOURCE) : -1;
+    return j < 0 ? a.replace(/\.$/, "") : a.slice(0, j);
   }
 
   function replyCalcShow(out, got, { final = false, now = false } = {}) {
@@ -768,7 +749,7 @@
     //: box, and how the app read it is the line under.
     figure.textContent = got.error ? "" : calcFigure(got.answer, true);
     //: A note ("A length is never below zero ...", L-general-436) follows how it was read, on the same line.
-    read.textContent = got.error ? got.error : [got.read_as ? `Read as ${got.read_as}.` : "", got.note || ""].filter(Boolean).join(" ").replace(/\.$/, "");
+    read.textContent = got.error ? got.error : [got.read_as ? `Read as ${got.read_as}.` : "", calcSource(got.answer) && `${calcSource(got.answer)}.`, got.note || ""].filter(Boolean).join(" ").replace(/\.$/, "");
     out.querySelector(".calc-tag").hidden = final || Boolean(got.error);
     out.querySelector(".calc-copy").hidden = !figure.textContent;
     announce([figure.textContent, read.textContent].filter(Boolean).join(". ") + (final || got.error ? "" : ". Preview"));
@@ -830,23 +811,22 @@
   //: nested: the shared scope is capped (test_global_scope_ratchet).
   function replyRecordCards(list, entries, info, scored) {
     const byId = new Map((entries || []).map((entry) => [String(entry.id), entry]));
-    //: Three lines, then Show more (the note card's own toggle when it drew one).
     const excerpt = (li) => {
       const body = li.querySelector(":scope > .entry-content");
-      if (!body || li.querySelector(":scope > .entry-more")) return;
+      if (!body) return;
+      //: Three lines, then Show more. The picture goes under the words before the clamp is read (its copy is CSS-hidden).
+      if (body.querySelector(".thumb-wrap, img.entry-inline-image")) body.after(...li.querySelectorAll(":scope > .entry-title > img.entry-row-thumb"));
+      body.after(...body.querySelectorAll(":scope > img.entry-row-thumb"));
+      if (li.querySelector(":scope > .entry-more") || !body.textContent.trim()) return; // long already, or a picture only
       body.classList.add("entry-clamped");
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "entry-more";
-      more.textContent = "Show more";
+      const more = Object.assign(document.createElement("button"), { type: "button", className: "entry-more", textContent: "Show more" });
       more.addEventListener("click", (event) => {
         event.stopPropagation();
         const clamped = body.classList.toggle("entry-clamped");
         more.textContent = clamped ? "Show more" : "Show less";
       });
       body.after(more);
-      //: Measured, not guessed, by the note card's own observer: a card drawn in
-      //: a hidden tab reads 0 and waits, and a text that fits loses its button.
+      //: The note card's own observer measures: a hidden tab reads 0 and waits, a text that fits loses its button.
       body.unclip = () => {
         noteClampFit.unobserve(body);
         body.classList.remove("entry-clamped");
@@ -881,7 +861,7 @@
       button.className = "ghost small disclosure-row record-links-toggle record-around";
       button.textContent = "Around this note";
       button.setAttribute("aria-expanded", "false");
-      button.title = "Show the notes linked to this one and the notes like it, here";
+      button.title = "Show linked and similar notes"; button.setAttribute("aria-description", "Show the notes linked to this one and the notes like it, here");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         ensureModule("askCompose").then(() => digestMore.around(li, button)).catch(() => {});
@@ -911,10 +891,10 @@
           span.className = className;
           span.textContent = text;
           span.title = title;
-          line.appendChild(span);
+          return line.appendChild(span);
         };
         const category = old.querySelector(".chip.category")?.textContent.trim();
-        if (category) fact("record-cat", category, `Filed under ${category}`);
+        if (category) paintCategoryDot(fact("record-cat", category, `Filed under ${category}`), category);
         const date = old.querySelector(".entry-date");
         if (date) fact("record-date", date.textContent.trim(), date.title);
         //: Dates the note mentions ("Mentions 15 Nov"), a fact the old row had.
@@ -970,7 +950,7 @@
       openSettingsModal("models", "chat-model-select");
     });
     change.classList.add("quiet");
-    row.appendChild(change);
+    row.append(change, ...(event.offer === "tools_off" ? [toolsOffButton()] : []));
     //: Above the turn's facts line, where it was drawn before it moved here.
     container.insertBefore(row, container.querySelector(":scope > .msg-meta"));
     row.before(line);
@@ -1004,28 +984,16 @@
   //: button on the `data-help-for` recipe; its `.help-body` is built per badge
   //: because `wireHelpPopover` takes one trigger per panel.
   const REPLY_BY_WHAT = {
-    notes: "This answer was written without an AI model. The app picked sentences from your own notes and joined them.",
-    help: "This answer was written without an AI model. It is the app's own help text for what you asked.",
-    engine: "This answer was worked out by the app itself, without an AI model: a greeting, a count, a time, a sum.",
+    notes: "This answer uses sentences from your own notes, with no AI model.",
+    help: "This answer is the app's own help text, with no AI model.",
+    engine: "The app worked this out itself, with no AI model.",
   };
 
   function replyByHelpPanel(kind) {
-    const panel = document.createElement("div");
-    panel.className = "help-body hidden";
-    panel.id = `reply-by-help-${(replyByHelpPanel.seq = (replyByHelpPanel.seq || 0) + 1)}`;
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "About this badge");
-    for (const line of [
-      REPLY_BY_WHAT[kind] || REPLY_BY_WHAT.notes,
-      "Every sentence in a notes answer is quoted from a note and cited. The only words the app adds are the joining ones and the counts and dates it measured. It does not guess, so it can miss what a model would work out.",
-      "A model's answer shows the model's name here instead, and its sentences are new wording.",
-      "To use a model, turn on the switch labelled AI in Ask when a model is running, or connect one in Settings, Models.",
-    ]) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      panel.appendChild(p);
-    }
-    return panel;
+    replyByHelpPanel.seq = (replyByHelpPanel.seq || 0) + 1;
+    const model = ["Use a model", "Connect one in Settings, Models."];
+    const quoted = [["Check it", "Each sentence says which note it is from."], ["Can miss things", "It never guesses."]];
+    return helpCard(`reply-by-help-${replyByHelpPanel.seq}`, "About this badge", REPLY_BY_WHAT[kind] || REPLY_BY_WHAT.notes, [...(kind === "notes" ? quoted : []), model], "composer-badge");
   }
 
   //: Hover opens it where the device has hover and the pointer rests (a
@@ -1072,6 +1040,8 @@
     chipWords(chip, said[0]);
     chip.title = said[1];
     head.appendChild(chip);
+    const name = head.querySelector(":scope > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
+    if (name) name.hidden = said[0].startsWith(`${name.textContent},`);
     if (kind) replyByBadge(chip, kind, said[0]);
   }
 
@@ -1122,9 +1092,9 @@
       for (const block of answer.children) {
         block.animate(still ? [{ opacity: 0 }, {}] : [{ opacity: 0, translate: "0 4px" }, {}], {
           id: "reply-reveal",
-          duration: still ? 120 : 200,
+          duration: uiTiming(still ? "fast" : "base").duration,
           delay: still ? 0 : Math.min(step++, 8) * REPLY_REVEAL_STEP,
-          easing: "ease-out",
+          easing: uiTiming().easing,
           fill: "backwards",
         });
       }
@@ -1235,7 +1205,7 @@
   //: One card, the document embed's (`.embed-card`): a tile, its title, one
   //: facts line (what it is, where it is filed, when, how long) and its first
   //: words; the whole card is the one button that opens it.
-  function replyCard({ glyph, tip, title: name, facts: said, opening, open }) {
+  function replyCard({ glyph, tip, title: name, facts: said, opening, open, category = "" }) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "embed-card reply-note-card";
@@ -1248,6 +1218,7 @@
     text.className = "embed-card-text";
     const title = Object.assign(document.createElement("span"), { className: "embed-card-title", textContent: name });
     const facts = Object.assign(document.createElement("span"), { className: "embed-card-meta", textContent: said.filter(Boolean).join(" · ") });
+    if (category) paintCategoryDot(facts, category);
     text.append(title, facts);
     if (opening) text.appendChild(Object.assign(document.createElement("span"), { className: "embed-card-preview", textContent: clipText(opening, 180) }));
     const go = document.createElement("i");
@@ -1269,8 +1240,8 @@
     //: A one-line note cut short in the title is read in full under it.
     const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
     return replyCard({
-      glyph: "ph-note", tip: "Open this note", title, opening, open: () => openNoteAtPassage(id, ""),
-      facts: ["Note", entry?.category, entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
+      glyph: "ph-note", tip: "Open this note", title, opening, open: () => openBeside("note", id),
+      category: entry?.category, facts: [entry?.category || "Note", entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
     });
   }
 
@@ -1325,6 +1296,6 @@
       })
     );
   };
-  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
+  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell, replyMeter, replyFillMeters });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

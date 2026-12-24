@@ -14,7 +14,7 @@ picture functions (run under node), and the dialog's shape on index.html.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import re
 import shutil
@@ -134,7 +134,7 @@ def _node(source: str, names: list[str], call: str) -> str:
         assert match, f"{name} is gone from whiteboard-templates.js"
         bodies.append(match.group(0))
     script = "\n".join(bodies) + f"\nprocess.stdout.write(JSON.stringify({call}));"
-    return subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["node", "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -217,7 +217,7 @@ def test_the_dialog_chooses_its_kind_with_a_tab_strip_and_groups_its_rows():
     assert "wbTemplatePicture(choice, kind)" in gallery
     assert '"ArrowLeft", "ArrowRight", "Home", "End"' in gallery
     # The name field's word clears the field's focus ring by --space-2.
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".space-dialog label.wb-template-name-row {") :]
     rule = rule[: rule.index("}")]
     assert "display: grid" in rule and "gap: calc(var(--space-2) + var(--ring-room))" in rule

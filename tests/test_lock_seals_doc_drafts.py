@@ -141,10 +141,19 @@ def test_every_kept_text_key_is_on_the_lock_list():
     """A new localStorage key holding typed text must join `KEPT_TEXT_KEYS`, or a lock leaves it readable."""
     unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
     listed = re.search(r"const KEPT_TEXT_KEYS = \[(.*?)\];", unlock).group(1)
-    for key in ("EDIT_DRAFT", '"doc-edit-drafts"'):
+    for key in ("EDIT_DRAFT", '"doc-edit-drafts"', '"quickNoteDraft"', '"captureCardDraft"', '"diagram-drafts"'):
         assert key in listed
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     assert 'const DOC_EDIT_KEPT = "doc-edit-drafts";' in surface
+    for name, line in (
+        ("quick-note.js", 'const QUICK_NOTE_DRAFT_KEY = "quickNoteDraft";'),
+        ("capture-card.js", 'const CAPTURE_DRAFT_KEY = "captureCardDraft";'),
+        ("diagram-embed.js", 'const DRAFTS = "diagram-drafts";'),
+    ):
+        assert line in (ROOT / name).read_text(encoding="utf-8")
+    #: The reload after a lock fires `pagehide`: a dialog must not write back what was just sealed.
+    diagram = (ROOT / "diagram-embed.js").read_text(encoding="utf-8")
+    assert "if (closing || !draftId || lockedByHand) return;" in diagram
 
 
 def test_the_lock_lets_the_open_document_go():
@@ -158,7 +167,7 @@ def test_the_lock_lets_the_open_document_go():
     purged = purged[: purged.index("\n  }\n")]
     for line in ("clearTimeout(docSaveTimer);", "docDirty = false;", "currentDoc = null;"):
         assert purged.index("if (!locked) return;") < purged.index(line)
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     keep = surface[surface.index("function keepDocEditLocally()"):]
     assert keep.index('[data-mode="prompt"])\')) return;') < keep.index("docText()")
 
@@ -172,7 +181,7 @@ const window = globalThis;
 // documents-save.js listens for visibility and focus at load (L-documents-164): the page's two emitters, stubbed.
 const document = { addEventListener() {}, dispatchEvent() {}, hidden: false };
 window.addEventListener = () => {};
-const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {} }, addEventListener() {}, append() {} });
+const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } }, addEventListener() {}, append() {} });
 const els = {};
 const $ = (id) => (els[id] ||= el());
 let currentDoc = { id: 7, title: "Plan", content: "Plan text", content_hash: "h", file_type: "md" };
@@ -184,6 +193,8 @@ const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = (
 const ensureDocumentExists = async () => { sent.push("create"); };
 const toast = (text) => toasts.push(text), voiceLine = (_k, _w, why) => why, isEditConflict = () => false;
 const renderDocComments = { threads: () => [] }, docRunAfterSave = () => {}, docNextName = () => "Untitled", docsMadeThisSession = new Set();
+const docMaxChars = () => 1e9, docStampSaved = () => {}, docFillBlankTitle = () => false, docRetrySave = () => {}, privateSpaces = () => {}, docEolApply = (text) => text, docEolName = () => ""; // globals documents-save.js reads since L-documents-164, 185, 272, 291, 2125
+let serverUnreachable = false, docSaveFailedSaid = false;
 async function apiJson(url, opts) { sent.push(JSON.parse(opts.body).content); throw new Error("Locked"); }
 """
         + source
@@ -230,7 +241,8 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     sealed copies are back) reopens it from the server, only while its address still shows."""
     cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
     watch = cm[cm.index("function docWatchLock()"):]
-    assert 'if (overlay.classList.contains("hidden")) return docLockPurged(false);' in watch
+    #: The unlock also clears the once-per-lock flag (L-documents-262), so the call is the second of a comma pair.
+    assert 'if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));' in watch
     purged = cm[cm.index("function docLockPurged(locked)"):]
     purged = purged[: purged.index("\n  }\n")]
     assert purged.index("docSaveQueue.purged = locked;") < purged.index("currentDoc = null;")
@@ -247,7 +259,31 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
 
 def test_the_kept_copy_records_whether_its_document_is_private():
     """The lock's discard (L-documents-179) reads this flag; without it every copy counts as private."""
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     keep = surface[surface.index("function keepDocEditLocally()"):]
     keep = keep[: keep.index("\n  }\n")]
     assert "private: Boolean(currentDoc.is_private)" in keep
+
+
+@needs_node
+@pytest.mark.parametrize("already", ["", "newer words"])
+def test_the_desks_source_is_known_before_any_box_is_refilled(already):
+    """A private note's words come back to the desk: its source is set before the first `input` event, whose
+    listener would otherwise store the words in the browser."""
+    got = _run(
+        f"""
+globalThis.draftFromNote = null; globalThis.draftNoteId = null; globalThis.draftNoteLabel = "";
+globalThis.renderDraftTarget = () => {{}};
+globalThis.saveDraftLocally = () => {{ if (!draftFromNote) prefs.set("writingRoomDraft", boxes["draft-text"].value); else prefs.remove("writingRoomDraft"); }};
+globalThis.Event = class {{}};
+const boxes = {{}};
+for (const id of ["draft-text", "draft-thoughts"]) boxes[id] = {{ id, value: "", dispatchEvent: () => saveDraftLocally() }};
+boxes["draft-thoughts"].value = {json.dumps(already)};
+document.getElementById = (id) => boxes[id] || null;
+sealed = {{ "draft-text": "{PROBE}", "@desk-from": JSON.stringify({{ from: 7, note: 7, label: "A private note" }}) }};
+await typedWords("restore");
+if (draftFromNote !== 7) throw new Error("source lost: " + draftFromNote);
+if (boxes["draft-text"].value !== "{PROBE}") throw new Error("words not given back");
+"""
+    )
+    assert PROBE not in json.dumps(got["store"])

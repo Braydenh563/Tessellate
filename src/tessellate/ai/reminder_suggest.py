@@ -18,6 +18,8 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
+from tessellate.core import ring_times
+from tessellate.core.sentence_end import SENTENCE_END
 
 _MAX = 400
 
@@ -69,7 +71,7 @@ _QUESTION_FIRST = re.compile(
 
 
 def _sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+    return [s.strip() for s in re.split(SENTENCE_END + r"\s+|\n+", text) if s.strip()]
 
 
 def _reads_as_intention(sentence: str) -> bool:
@@ -92,21 +94,28 @@ def _tidy(text: str) -> str:
         out = out[: hang.start()].rstrip(_SEPARATORS)
 
 
+def _one_time(sentence: str, now: datetime) -> dict | None:
+    """The reading of a sentence with one time in it: an offer never asks which of two was meant."""
+    parsed = reminder_parser.read_by_rule(sentence, now)
+    return None if parsed is not None and parsed["due_at"] is None else parsed
+
+
 def _read(sentence: str, now: datetime) -> dict | None:
     """The reminder a sentence states: an intention (with or without "I"),
     a command with a time, or a dated fact."""
     bare = _BARE_HEAD.match(sentence)
     if bare or _INTENT.search(sentence):
         task = _BARE_HEAD.sub(" ", sentence, count=1) if bare else _INTENT.sub(" ", sentence, count=1)
-        parsed = reminder_parser.read_by_rule(" ".join(task.split()), now)
+        parsed = _one_time(" ".join(task.split()), now)
         if parsed is None and _FORGET.search(sentence):
             #: "Don't forget to buy milk": an explicit nudge with no time is
-            #: offered for tomorrow 9am, marked as a guess for the chip to say.
+            #: offered for tomorrow at the usual ring time, marked as a guess for the chip to say.
             words = reminder_parser.worded(" ".join(task.split()))
-            due = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+            at = ring_times.default_time()
+            due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
             return {"text": words, "due_at": due, "priority": "normal", "guess": True}
         return parsed
-    parsed = reminder_parser.read_by_rule(sentence, now)
+    parsed = _one_time(sentence, now)
     if parsed is None:
         return None
     if _IMPERATIVE.match(sentence):

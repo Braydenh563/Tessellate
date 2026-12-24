@@ -1,0 +1,165 @@
+"""The one place a typed line's slips are put right (L-chat-3247).
+
+The owner, 2026-12-22: "also when Ive misspelled things would the composer be able to understand and properly
+respond to them all??" Every reader repaired the line for itself, each with the words it knew, and some never did:
+"what is thewifi passsword" was read right by the composer and sent to general knowledge by the router before it.
+Now the line is read once, before any reader, against the whole notebook (its titles, tags, people and categories,
+and the note's word an unknown one is nearest), and every reader gets the same words. What was typed is kept
+(`raw_question`) for the model and the saved turn.
+
+A reading that changed the line is said in the answer's first line (`composer_ack`) with one chip under it that
+asks again with the words as typed: "As typed: ..." is read here and by nobody else. Slang ("uni", "tmrw") is
+spelled out by the reader that needs it, never here: a note is found by the word it was written with.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import NamedTuple
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
+from tessellate.search import own_vocabulary, query, search_manager
+
+#: Words in quotes, a link's or in code are given letter by letter.
+_GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
+#: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
+_NAMED = re.compile(
+    r"\b(?:add|put|give|create|make|start|new|apply)\b[^.?!]{0,30}?\b(?:tags?|category|space)\s+(?:(?:called|named)\s+)?(?P<made>\w+)"
+    r"|\b(?:tag|label|rename)\b[^.?!]*?\b(?:as|with|to)\s+(?P<given>\w+)\s*[.!]?$",
+    re.I,
+)
+_WORD = re.compile(r"[^\W\d_]{3,}")
+_JOINS = frozenset("a an and as called for from in it my named of on the this to with".split())
+#: How a note's word weighs against a title's (`typo_context`).
+_BODY, _TITLE = 0.5, 2.0
+
+
+class Reading(NamedTuple):
+    """A line as typed, as read, and the slips put right, each (typed, read)."""
+
+    typed: str
+    line: str
+    fixed: tuple
+
+    @property
+    def told(self) -> bool:
+        """Whether a word that is looked up changed: "wifi passwrod", not "waht is" or "helo"."""
+        words = (w for _, read in self.fixed for w in _WORD.findall(read.lower()))
+        return question_noise.social_kind(self.line) is None and any(query.is_topic_word(w) and w not in meaning.FILLER for w in words)
+
+
+def _plain(text: str) -> bool:
+    """One line of words: not a paste, a command or code."""
+    return "\n" not in text and "`" not in text and not text.lstrip().startswith("/") and len(text.split()) <= line_reading.MAX_WORDS
+
+
+def _as_written(session: Session, text: str) -> set[str]:
+    """The words that stand as they are: those in quotation marks, and those the notebook itself spells so."""
+    given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
+    given |= {w for m in _NAMED.finditer(text) for w in [(m["made"] or m["given"]).lower()] if w not in _JOINS}
+    slang = (question_noise.SLANG, question_noise.SOCIAL)
+    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (any(w in table for table in slang) or spelling.is_word(w))}
+    return given | own_vocabulary.spelt_so(session, unread)
+
+
+def _context(session: Session, text: str, before: str = "") -> typo_context.Context:
+    """The notebook as the speller weighs it, and the words of the line that are its own. A note's words are asked of
+    the search index, for the words of this line only: a notebook of any size costs the same."""
+    titles, beside = own_vocabulary.written(session)
+    said = dict.fromkeys(_WORD.findall(text.lower()))
+    own = dict.fromkeys(titles, _TITLE)
+    odd = [w for w in said if w not in titles and not variants.is_english(w)]
+    near = search_manager.nearest_words(session, odd) if odd else {}
+    own.update((w, _BODY) for w in near.values() if w not in own)
+    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
+    return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
+
+
+@contextmanager
+def minding(session: Session, text: str, before: str = "") -> Iterator[None]:
+    """Every repair inside reads `text` against the notebook: its own words are never changed, and are what an
+    unknown one is read as first. For a reader that puts its own line right (a reminder, the Guide)."""
+    minded = typo_context.CTX.set(_context(session, text, before) if _plain(text) else None)
+    try:
+        yield
+    finally:
+        typo_context.CTX.reset(minded)
+
+
+def stream_minding(session: Session, text: str, lines: Iterator) -> Iterator:
+    """`lines`, each made under `minding`: a stream's steps may run in different contexts, so none is left set."""
+    return _each_under(typo_context.CTX, _context(session, text) if _plain(text) else None, lines)
+
+
+def _each_under(var: ContextVar, value, lines: Iterator) -> Iterator:  # noqa: ANN001
+    end = object()
+    while True:
+        minded = var.set(value)
+        try:
+            line = next(lines, end)
+        finally:
+            var.reset(minded)
+        if line is end:
+            return
+        yield line
+
+
+def read(text: str, session: Session, before: str = "") -> Reading:
+    """`text` with its slips put right; `before` is the turn it follows."""
+    if not _plain(text):
+        return Reading(text, text, ())
+    fixed: list[tuple[str, str]] = []
+    with minding(session, text, before):
+        line = question_noise.put_right(text, fixed=fixed)
+    return Reading(text, line if fixed else text, tuple(fixed))
+
+
+def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRequest
+    """Puts the turn's line right in place, and the line it follows; None when nothing was."""
+    typo_context.GIVEN.set(frozenset())
+    if getattr(body, "skill", None) or getattr(body, "plan", None):
+        return None
+    if (given := line_reading.as_typed(body.question)) is not None:
+        typo_context.GIVEN.set(frozenset(_WORD.findall(given.lower())))
+        body.question, body.raw_question = given, None
+        return None
+    before = ""
+    if body.history:
+        last = body.history[-1]
+        before = read(last.question, session).line if last.question else ""
+        if before != last.question:
+            body.history = [*body.history[:-1], last.model_copy(update={"question": before})]
+    found = read(body.question, session, before)
+    if not found.fixed:
+        return None
+    body.raw_question = body.raw_question or body.question
+    body.question = found.line
+    return found
+
+
+def said(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
+    """The turn's lines, opened by how the line was read (`composer_ack.opened`) with the chip that asks again as
+    typed, when a word that is looked up was read as another."""
+    if given := typo_context.GIVEN.get():
+        return _each_under(typo_context.GIVEN, given, iter(lines))
+    if reading is None or not reading.told:
+        return iter(lines)
+    quoted = question_noise.repair(reading.line, known=frozenset(w for w in _WORD.findall(reading.line.lower()) if w not in question_noise.SLANG))
+    return opened(lines, quoted, reading.typed, line_reading.AS_TYPED + reading.typed, [{"answer": t.answer} for t in history])
+
+
+def said_once(answer: dict, reading: Reading | None, history: Iterable, opened) -> dict:  # noqa: ANN001
+    """`said` for the turn that comes in one piece: its answer as one line, its chips its `asks`."""
+    if reading is None or not reading.told:
+        return answer
+    meta = {"type": "meta", "composed": not answer.get("answered_by"), "search_mode": answer.get("search_mode")}
+    turn = [json.dumps(e) + "\n" for e in (meta, {"type": "answer", "delta": answer.get("ai_response") or ""}, {"type": "done"})]
+    events = [json.loads(line) for line in said(turn, reading, history, opened)]
+    text = "".join(e["delta"] for e in events if e["type"] == "answer")
+    return {**answer, "ai_response": text, "asks": [line_reading.AS_TYPED + reading.typed, *(answer.get("asks") or [])][:4]}

@@ -49,7 +49,11 @@ def test_the_client_asks_only_for_a_reminder_with_a_note_and_empty_does_nothing(
     assert '`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content })' in TRIAGE
     assert "pushUndo(\"Added an outcome to a note\"" in TRIAGE
     #: both completion paths ask: a plain tick and a repeating reminder rolling on
-    assert REMINDERS.count('reminder.entry_id && loadReminders.act("outcome", reminder);') == 2
+    #: (both in the lazy reminder-edit.js).
+    edit = (JS / "reminder-edit.js").read_text(encoding="utf-8")
+    assert edit.count('reminder.entry_id && loadReminders.act("outcome", reminder);') == 1
+    assert "loadReminders.roll(reminder, before)" in edit and "loadReminders.ticked(reminder, checkbox)" in REMINDERS
+    assert 'if (reminder.entry_id) loadReminders.act("outcome", reminder);' in edit[edit.index("loadReminders.roll = "):]
 
 
 def test_overdue_has_a_triage_with_keep_drop_move_and_bulk() -> None:

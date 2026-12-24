@@ -10,26 +10,30 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging
-from tessellate.api.downloads import attachment_headers
+from tessellate.api import bounds, paging, reminder_events, typed_line
+from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
+from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import recognise as rec
-from tessellate.ai import recognise_reminders
-from tessellate.core import activity, deps, ics_import, reminder_token
+from tessellate.ai import adapt_answers_use, recognise as rec
+from tessellate.ai import recognise_reminders, reminder_detail
+from tessellate.ai.recognise_repeats import rule_words
+from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
+from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
 from tessellate.entry.manager import log_action
-from tessellate.entry.manager_text import extract_title, plain_label, readable_content
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo.reminders import PRIVATE_REMINDER
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: The one route outside the unlock gate: a notification's Done and Snooze,
@@ -38,8 +42,6 @@ router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: `tests/test_every_route_is_locked.py`'s open list.
 open_router = APIRouter(prefix="/reminders", tags=["reminders"])
 
-#: What Snooze on a notification moves the time on by.
-NOTIFICATION_SNOOZE = timedelta(minutes=10)
 
 Priority = Literal["low", "normal", "high"]
 #: The three words, or a rule the reader keeps as itself (every weekday,
@@ -52,7 +54,7 @@ Recurring = Annotated[
 AlertMinutes = Annotated[int, Field(ge=1, le=43200)]
 
 
-class ReminderCreate(BaseModel):
+class ReminderCreate(DetailIn):
     text: str = Field(min_length=1, max_length=500)
     due_at: datetime
     entry_id: int | None = None
@@ -85,9 +87,11 @@ class MagicAddBody(BaseModel):
     #: The note the words were selected in, so the reminder links back to it
     #: (the owner, 2026-10-27: a selection in a note becomes a reminder).
     entry_id: int | None = None
+    #: The browser's language: "3/4" is 4 March where the month comes first, as Quick add reads it.
+    locale: str | None = Field(default=None, max_length=16)
 
 
-class ReminderUpdate(BaseModel):
+class ReminderUpdate(DetailEdit):
     text: str | None = Field(default=None, min_length=1, max_length=500)
     due_at: datetime | None = None
     done: bool | None = None
@@ -99,6 +103,11 @@ class ReminderUpdate(BaseModel):
     #: back to is the old one, which is usually already past (an overdue
     #: reminder is what gets snoozed), so the past-date rule must not refuse it.
     restore: bool = False
+    #: The note it is about: a task moved to another note takes its reminder
+    #: with it (`/note-tasks/{id}/to-note`), and Undo and Redo put it back.
+    entry_id: int | None = None
+    #: A snooze, so the hour it was put off teaches the suggested times (L-chat-2238).
+    snoozed: bool = False
 
     @field_validator("text")
     @classmethod
@@ -113,7 +122,7 @@ def _reject_if_in_the_past(due_at: datetime) -> None:
     slack covers submit latency and clock skew, not a real mistake.
     """
     now = utcnow()  # the module's one clock, so a test fixes both checks at once
-    compare_at = due_at if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc)
+    compare_at = clock.aware_utc(due_at)
     if compare_at < now - timedelta(minutes=1):
         raise HTTPException(
             status_code=422,
@@ -146,10 +155,6 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
     return "note", title
 
 
-#: A private space's reminder in a notification (INBOX 1727); the desktop
-#: notifier says the same (`reminder_notifier.PRIVATE_REMINDER`).
-PRIVATE_REMINDER = "A private reminder"
-
 
 def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     private = session.info.get(PRIVATE_SPACES)
@@ -173,7 +178,7 @@ def _to_out(session: Session, reminder) -> dict:
             # locked-vault placeholder every other preview surface uses), 
             # the same class of bug as the digest's, just local to this UI
             # rather than sent to a model.
-            content = strip_properties(readable_content(entry)).lstrip()
+            content = unpictured(strip_properties(readable_content(entry)).lstrip())
             entry_preview = content if len(content) <= 60 else content[:59] + "…"
     return {
         "id": reminder.id,
@@ -193,9 +198,14 @@ def _to_out(session: Session, reminder) -> dict:
         "priority": reminder.priority,
         "recurring": reminder.recurring,
         "alert_minutes": reminder.alert_minutes,
+        "description": reminder.description or "",
+        "location": reminder.location or "",
+        "people": reminder_detail.people_out(reminder.people),
+        "importance": reminder.importance or "normal",
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
+        **reminder_events.fields(reminder),
     }
 
 
@@ -203,28 +213,7 @@ def _repeat_words(recurring: str) -> str | None:
     """"every 2 weeks", "every last Friday of the month": a stored repeat said back."""
     if not recurring or recurring == "none":
         return None
-    return recurring if recurring in ("daily", "weekly", "monthly") else _rule_words(recurring)
-
-
-_DAY_NAMES = {"MO": "Monday", "TU": "Tuesday", "WE": "Wednesday", "TH": "Thursday", "FR": "Friday", "SA": "Saturday", "SU": "Sunday"}
-_NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
-
-
-def _rule_words(rule: str) -> str:
-    parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
-    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
-    n = int(parts.get("INTERVAL", 1))
-    byday = parts.get("BYDAY", "")
-    if byday == "MO,TU,WE,TH,FR":
-        return "every weekday"
-    if byday == "SA,SU":
-        return "every weekend"
-    if byday[:1] in "-1234" and byday[-2:] in _DAY_NAMES and len(byday) > 2:
-        return f"every {_NTH_WORDS.get(byday[:-2], byday[:-2])} {_DAY_NAMES[byday[-2:]]} of the month"
-    every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
-    if byday in _DAY_NAMES:
-        return f"{every} {_DAY_NAMES[byday]}"
-    return f"{every} {unit}{'s' if n > 2 else ''}"
+    return recurring if recurring in ("daily", "weekly", "monthly") else rule_words(recurring)
 
 
 def _existing(session: Session, reminder_id: int):  # noqa: ANN202
@@ -278,12 +267,7 @@ def reminder_counts(
     A static path declared before `/{reminder_id}` routes so FastAPI, which
     matches in declaration order, does not try "counts" as an int and 422.
     """
-    wanted: list[int] = []
-    for part in ids.split(","):
-        part = part.strip()
-        if part.isdigit():
-            wanted.append(int(part))
-    wanted = wanted[:REMINDER_COUNT_IDS_MAX]
+    wanted = bounds.id_list(ids, REMINDER_COUNT_IDS_MAX)
     if not wanted:
         return {"counts": {}}
     found = reminder_repo.counts_for_notes(session, wanted, include_done=include_done)
@@ -296,6 +280,16 @@ def reminder_counts(
     return {"counts": counts}
 
 
+@router.get("/now")
+def reminders_now(
+    ids: str = Query(default="", description="Comma-separated reminder ids"),
+    session: Session = Depends(get_session),
+) -> list[dict]:
+    """Where these reminders stand: done, in the bin, or due at another time. What a card in Ask and a row in the
+    bell read, so that one ticked, undone or moved anywhere says the same everywhere (reminder-follow.js)."""
+    return reminder_repo.states(session, bounds.id_list(ids, REMINDER_COUNT_IDS_MAX))
+
+
 @router.get("/due")
 def reminders_due(session: Session = Depends(get_session)) -> dict:
     """The page's minute look, small: `open`, `next_due_at` and a `stamp` that
@@ -306,124 +300,25 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
     return reminder_repo.open_stamp(session, REMINDERS_PAGE_SIZE)
 
 
-# --- .ics export (WORLD_CLASS_PLAN section 17, row 7) --------------------------
-#
-# The one way a reminder reaches a phone's calendar without a server in the
-# middle: a file. Written by hand rather than with a library, because the
-# format is small and the rules a calendar app is strict about are few and
-# all here: CRLF line ends, lines folded at 75 octets (bytes, so a folded
-# line never splits a UTF-8 character), backslash, `;`, `,` and newlines escaped, times
-# in UTC with a `Z`, and a UID that stays the same across exports so a second
-# import updates the event instead of duplicating it.
-
-_ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
-_ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
-
-
-def _ics_text(value: str) -> str:
-    return (
-        value.replace("\\", "\\\\")
-        .replace(";", "\\;")
-        .replace(",", "\\,")
-        .replace("\r\n", "\\n")
-        .replace("\n", "\\n")
-        .replace("\r", "\\n")
-    )
-
-
-def _ics_fold(line: str) -> str:
-    """One content line, folded at 75 octets with CRLF + space."""
-    out: list[str] = []
-    current = ""
-    size = 0
-    for char in line:
-        width = len(char.encode("utf-8"))
-        # 75 on the first line; continuation lines start with a space, which
-        # counts, so their text gets 74.
-        if size + width > (75 if not out else 74):
-            out.append(current)
-            current, size = "", 0
-        current += char
-        size += width
-    out.append(current)
-    return "\r\n ".join(out) + "\r\n"
-
-
-def _ics_time(value: datetime) -> str:
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-    return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-
-
-def _event_details(session: Session, reminder) -> str:
-    """The note's opening as an event's description, or "". A private note's
-    words never leave in a file or a link: the calendar gets the reminder's
-    own text and nothing of the note behind it."""
-    if reminder.entry_id is None:
-        return ""
-    entry = reminder_repo.its_note(session, reminder)
-    if entry is None or entry.is_deleted or entry.is_private:
-        return ""
-    return " ".join(readable_content(entry).split())[:280]
-
-
-def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
-    lines = [
-        "BEGIN:VEVENT",
-        f"UID:reminder-{reminder.id}@memorymap.local",
-        f"DTSTAMP:{stamp}",
-        f"DTSTART:{_ics_time(reminder.due_at)}",
-        f"DTEND:{_ics_time(reminder.due_at + timedelta(minutes=15))}",
-        f"SUMMARY:{_ics_text(reminder.text)}",
-        f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
-    ]
-    opening = _event_details(session, reminder)
-    if opening:
-        lines.append(f"DESCRIPTION:{_ics_text(opening)}")
-    rule = _ICS_RRULE.get(reminder.recurring)
-    if rule:
-        lines.append(f"RRULE:FREQ={rule}")
-    elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{reminder.recurring}")
-    if reminder.done:
-        lines.append("STATUS:COMPLETED")
-    lines += [
-        "BEGIN:VALARM",
-        "ACTION:DISPLAY",
-        f"DESCRIPTION:{_ics_text(reminder.text)}",
-        f"TRIGGER:-PT{reminder.alert_minutes}M" if reminder.alert_minutes else "TRIGGER:PT0M",
-        "END:VALARM",
-        "END:VEVENT",
-    ]
-    return lines
-
-
-def _ics_response(session: Session, reminders: list, filename: str) -> Response:
-    stamp = _ics_time(utcnow())
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
-    for reminder in reminders:
-        lines += _ics_event(session, reminder, stamp)
-    lines.append("END:VCALENDAR")
-    body = "".join(_ics_fold(line) for line in lines)
-    return Response(
-        content=body.encode("utf-8"),
-        media_type="text/calendar; charset=utf-8",
-        headers=attachment_headers(filename),
-    )
-
-
 @router.get("/export.ics")
 def export_ics(include_done: bool = False, session: Session = Depends(get_session)) -> Response:
     """Every reminder in this space as one calendar file; ticked-off ones
     only when asked, since a calendar is for what is coming."""
     rows = reminder_repo.every(session, include_done=include_done)
-    return _ics_response(session, rows, "tessellate-reminders.ics")
+    return ics_response(session, rows, "tessellate-reminders.ics")
+
+
+@router.get("/{reminder_id}")
+def one_reminder(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """One reminder or event whole: the calendar's card reads the one that was pressed, done ones included."""
+    return _to_out(session, _existing(session, reminder_id))
 
 
 @router.get("/{reminder_id}/export.ics")
 def export_one_ics(reminder_id: int, session: Session = Depends(get_session)) -> Response:
     """One reminder as a calendar file."""
     reminder = _existing(session, reminder_id)
-    return _ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
+    return ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
 
 
 @router.get("/{reminder_id}/calendar-links")
@@ -431,22 +326,21 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     """Where "Add to Google Calendar" and "Add to Outlook" open: the provider's
     add-event page with this reminder filled in. Only addresses are built here;
     the browser opens one when the person presses the item, so nothing is sent
-    before then. The details follow the .ics file's rule (`_event_details`)."""
+    before then. **The title only** (L-general-993, the owner): an address goes
+    to a third party and into its history, so the note's text is not in it; the
+    .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
-    details = _event_details(session, reminder)
-    end = reminder.due_at + timedelta(minutes=15)
+    end = reminder.end_at or reminder.due_at + timedelta(minutes=15)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
-        "dates": f"{_ics_time(reminder.due_at)}/{_ics_time(end)}",
+        "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    if details:
-        google["details"] = details
-    rule = _ICS_RRULE.get(reminder.recurring)
+    rule = ICS_RRULE.get(reminder.recurring)
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{reminder.recurring}"
+        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",
@@ -454,8 +348,6 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "startdt": _outlook_time(reminder.due_at),
         "enddt": _outlook_time(end),
     }
-    if details:
-        outlook["body"] = details
     return {
         "google": f"https://calendar.google.com/calendar/render?{urlencode(google, quote_via=quote)}",
         "outlook": f"https://outlook.live.com/calendar/0/deeplink/compose?{urlencode(outlook, quote_via=quote)}",
@@ -464,7 +356,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
 
 def _outlook_time(value: datetime) -> str:
     """Outlook's deep link reads ISO 8601 with its separators."""
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(value)
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -479,7 +371,7 @@ def _outlook_time(value: datetime) -> str:
 def _past_and_open(event: ics_import.IcsReminder) -> bool:
     """A one-off event already gone by that was never ticked off: a calendar
     archive's history, not something to be reminded of."""
-    return not event.done and event.recurring == "none" and event.due_at.replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
+    return not event.done and event.recurring == "none" and (event.event_end or event.due_at).replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
 
 
 #: A plain `def`, run in the threadpool: the parse and one row per event ran
@@ -495,7 +387,7 @@ def import_ics(
     raw = file.file.read(ics_import.MAX_BYTES + 1)
     if len(raw) > ics_import.MAX_BYTES:
         raise HTTPException(status_code=413, detail="That calendar file is over 2 MB. Export only the reminders and try again.")
-    text = raw.decode("utf-8", errors="replace")
+    text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
     reading = ics_import.read(text, tz_offset_minutes)
@@ -507,11 +399,15 @@ def import_ics(
             if _past_and_open(event):
                 skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
                 continue
+            if reminder_repo.already_here(session, event):
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
+                continue
             verb, reminder = reminder_repo.import_event(session, event)
             (added if verb == "added" else updated).append(reminder.id)
-    if added or updated:
-        log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
-    session.commit()
+        if added or updated:
+            log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
+        #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
+        session.commit()
     return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"])}
 
 
@@ -526,6 +422,8 @@ def list_reminders(
     include_done: bool = True,
     only_done: bool = Query(default=False, description="Only the ticked-off ones (the Done section pages on this)"),
     due_within_days: int | None = Query(default=None, ge=0, le=3650, description="Only reminders due within this many days (overdue ones included)"),
+    q: bounds.SearchWords | None = Query(default=None, description="Only reminders whose words, details, place or people hold every word"),
+    newest: bool = Query(default=False, description="The last ticked off first, instead of the soonest due first"),
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """A page of reminders, soonest first; the frontend groups them.
@@ -545,7 +443,7 @@ def list_reminders(
     due_before = utcnow().replace(tzinfo=None) + timedelta(days=due_within_days) if due_within_days is not None else None
     rows, total = reminder_repo.page(
         session, limit=limit, offset=offset, entry_id=entry_id, document_id=document_id,
-        include_done=include_done, only_done=only_done, due_before=due_before,
+        include_done=include_done, only_done=only_done, due_before=due_before, q=q, newest=newest,
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
@@ -554,7 +452,10 @@ def list_reminders(
 
 @router.post("", status_code=201)
 def create_reminder(body: ReminderCreate, session: Session = Depends(get_session)) -> dict:
-    if not body.restore:
+    reject_if_off_the_calendar(body.due_at)
+    reminder_events.check(body.kind, body.due_at, body.end_at)
+    #: A logged event may already be over (a contact you had); only a reminder must lie ahead.
+    if not body.restore and body.kind != "event":
         _reject_if_in_the_past(body.due_at)
     if body.entry_id is not None and body.document_id is not None:
         raise HTTPException(status_code=422, detail="A reminder is about a note or a document, not both.")
@@ -574,7 +475,9 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         priority=body.priority,
         recurring=body.recurring,
         alert_minutes=body.alert_minutes,
-        done=body.restore and body.done,
+        done=(body.restore and body.done) or (body.kind == "event" and reminder_events.has_ended(body.due_at, body.end_at, utcnow())),
+        **reminder_detail.stored(body.model_dump()),
+        **reminder_events.stored(body.kind, body.end_at),
     )
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
@@ -583,6 +486,8 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
 class WhenBody(BaseModel):
     text: str = Field(min_length=1, max_length=200)
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
+    #: The field takes no day after today (the Statistics page's dates): "1 june" is the last one, not the next.
+    past: bool = False
 
 
 @router.post("/when")
@@ -593,10 +498,18 @@ def read_when(body: WhenBody) -> dict:
     decision 5): `ai/when` reads it with no model, on the person's clock, and
     nothing is made. 422 when the words are not a time.
     """
-    from tessellate.ai import when
+    from tessellate.ai import reminder_parser, when
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
-    at = when.resolve(body.text, utcnow().astimezone(zone))
+    #: The slips first: "tomorow 3pm" as typed is 3pm today.
+    said, now = reminder_parser.heard(body.text), utcnow().astimezone(zone)
+    if body.past:
+        day = when.last_day(said, now)
+        if day and day > now.date():
+            raise HTTPException(status_code=422, detail="That day is still to come.")
+        if day:
+            return {"date": day.isoformat(), "time": ""}
+    at = None if body.past else when.resolve(said, now)
     if at is None:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:
@@ -618,13 +531,13 @@ def suggest_reminder(body: SuggestBody) -> dict:
     clock, so "on Friday" is their Friday."""
     from tessellate.ai import reminder_suggest
 
-    zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
-    found = reminder_suggest.suggest(body.text, utcnow().astimezone(zone))
+    now = _their_clock(body.tz_offset_minutes)
+    found = reminder_suggest.suggest(body.text, now)
     if found is None:
         return {"suggestion": None}
     due = found["due_at"]
     if due.tzinfo is None:
-        due = due.replace(tzinfo=zone)
+        due = due.replace(tzinfo=now.tzinfo)
     return {
         "suggestion": {
             "text": found["text"],
@@ -637,6 +550,37 @@ def suggest_reminder(body: SuggestBody) -> dict:
     }
 
 
+def _their_clock(offset_minutes: int | None) -> datetime:
+    """Now on the person's clock: the zone the browser reported to Settings, when its offset now is the one sent here, so
+    "1 April at 9am" said in a London December is nine in summer time; else the offset alone, or UTC with neither."""
+    now, zone = utcnow(), timezone(timedelta(minutes=offset_minutes or 0))
+    local = on_users_clock(deps.peek_config(), now, zone)
+    return local if offset_minutes is None or local.utcoffset() == zone.utcoffset(None) else now.astimezone(zone)
+
+
+#: What a sentence with no time the rules or the model can read is answered with.
+UNREAD_TIME = "I couldn't read a time from that. Try \u201ctomorrow at 5pm\u201d or \u201cin 20 minutes\u201d, or use the form."
+
+
+def _said_reminder(body: MagicAddBody, now: datetime) -> dict:
+    """The sentence as a reminder, by rule and then by the model for what no rule reads; a question or an answer already
+    past is a 422, and nothing is saved."""
+    from tessellate.ai import reminder_parser
+
+    parsed = reminder_parser.read_by_rule(body.text, now, body.locale, pair=True)
+    if parsed is None:
+        ollama = deps.get_ollama()
+        if not ollama.is_running():
+            raise HTTPException(status_code=503, detail=UNREAD_TIME)
+        if reminder_parser.says_no_time(body.text):
+            raise HTTPException(status_code=422, detail=UNREAD_TIME)
+        parsed = reminder_parser.parse_reminder(body.text, ollama, deps.get_model_manager(), now)
+        parsed["text"] = reminder_parser.worded(parsed["text"])
+    if parsed.get("ask"):
+        raise HTTPException(status_code=422, detail=parsed["ask"])
+    return parsed
+
+
 @router.post("/parse", status_code=201)
 def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_session)) -> dict:
     """Magic Add: parse natural language into a reminder and create it.
@@ -644,108 +588,97 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     The time is read by rules first ("in 20 minutes", then `ai/when`'s
     wall-clock phrases), with no model; the model is asked only for what
     neither reads, and a 503 when it is off points the user at the form.
+    Two reminders in one sentence are both made: the first, with the second
+    as `also`.
     """
-    from tessellate.ai import reminder_parser
-
     if body.entry_id is not None:
         deps.get_or_404(session, Entry, body.entry_id, "That note could not be found.")
-    offset = timedelta(minutes=body.tz_offset_minutes or 0)
-    # The user's clock, labelled with the offset it actually has.
-    #
-    # This line is the bug behind "play league of legends in half an hour" being
-    # scheduled for 10am the next day. It used to be `utcnow() + offset`, which
-    # produces an aware datetime TAGGED UTC that really holds local wall-clock, 
-    # so the model was told "now is 2026-08-01T23:30:00+00:00" when the +00:00
-    # was a fiction. A model that then answered with an offset of its own (the
-    # natural thing to do, having been given one) landed in the `else` branch
-    # below, was trusted, and skipped the correction, putting the reminder out
-    # by exactly the user's UTC offset. For the reporter, ten hours: half an
-    # hour away became 10am tomorrow.
-    #
-    # A real tzinfo makes the frame true, so both branches below are now
-    # answering the same question.
-    user_zone = timezone(offset)
-    local_now = utcnow().astimezone(user_zone)
-
-    ollama = deps.get_ollama()
-    # A phrase the rules can read needs no model at all, and refusing to add
-    # "remind me in 20 minutes" because Ollama is off would break design
-    # principle 2 for a request that needs nothing but arithmetic.
-    #: Read as the composer hears it (O8, INBOX 904 B03): "tmrw" is tomorrow,
-    #: so the day is read, and the saved words are the task, put right.
-    #: Rules first (`reminder_parser.read_by_rule`): the sentence as heard,
-    #: the "in ..." reader, then the wall-clock reader; the model only for
-    #: what neither understands.
-    parsed = reminder_parser.read_by_rule(body.text, local_now)
-    if parsed is None:
-        if not ollama.is_running():
-            raise HTTPException(
-                status_code=503,
-                detail=(
-                    "I couldn't read a time from that. "
-                    "Try “tomorrow at 5pm” or “in 20 minutes”, or use the form."
-                ),
-            )
-        if reminder_parser.says_no_time(body.text):
-            raise HTTPException(
-                status_code=422,
-                detail="I couldn't read a time from that. Try “tomorrow at 5pm” or “in 20 minutes”, or use the form.",
-            )
-        parsed = reminder_parser.parse_reminder(
-            body.text, ollama, deps.get_model_manager(), local_now
-        )
-    parsed["text"] = reminder_parser.worded(parsed["text"])
-
-    due_at = parsed["due_at"]
-    if due_at.tzinfo is None:
-        # Answered in the user's wall-clock time, as asked.
-        due_at = due_at.replace(tzinfo=user_zone)
-    due_at = due_at.astimezone(timezone.utc)
-    reminder = reminder_repo.create(
-        session,
-        text=parsed["text"],
-        due_at=due_at,
-        priority=parsed["priority"],
-        # "water the plants every tuesday" repeats (engine probe: it was saved
-        # once, as "Water the plants every").
-        recurring=parsed.get("recurring", "none"),
-        alert_minutes=parsed.get("alert_minutes"),
-        entry_id=body.entry_id,
-    )
+    #: A clock that carries its real zone, never local time labelled UTC: a model that answers with an offset of its own is
+    #: then answering the same question ("in half an hour" was once put out by the person's whole offset).
+    now = _their_clock(body.tz_offset_minutes)
+    with typed_line.minding(session, body.text):
+        parsed = _said_reminder(body, now)
+    made = []
+    for one in filter(None, (parsed, parsed.get("also"))):
+        #: A time with no zone is the person's own wall clock, as asked.
+        due_at = one["due_at"] if one["due_at"].tzinfo else one["due_at"].replace(tzinfo=now.tzinfo)
+        _reject_if_in_the_past(due_at)
+        made.append(reminder_repo.create(
+            session, text=one["text"], due_at=due_at.astimezone(timezone.utc), priority=one["priority"],
+            # "water the plants every tuesday" repeats (engine probe: it was saved once, as "Water the plants every").
+            recurring=one.get("recurring", "none"), alert_minutes=one.get("alert_minutes"), entry_id=body.entry_id,
+        ))
     session.commit()
-    return _to_out(session, reminder)
+    first, *rest = (_to_out(session, reminder) for reminder in made)
+    return {**first, "also": rest[0]} if rest else first
 
 
-def _naive_utc(moment: datetime) -> datetime:
-    """A moment as naive UTC, to tell whether an edit moved the due time."""
-    if moment.tzinfo is not None:
-        moment = moment.astimezone(timezone.utc).replace(tzinfo=None)
-    return moment
+class LinesBody(MagicAddBody):
+    save: bool = False
 
 
-def _is_its_own_time(new: datetime, current: datetime) -> bool:
-    """The time a reminder already has, as the edit form hands it back: its
-    datetime field is cut to the minute, so "unchanged" is the same minute.
-    An overdue reminder saved with its own past time is not a new past date
-    (INBOX 1468: it was refused, so no overdue reminder could be edited)."""
-    return abs(_naive_utc(new) - _naive_utc(current)) < timedelta(minutes=1)
+@router.post("/lines")
+def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
+    """A reminder on each line of a many-line box (L-general-4709). Without `save` nothing is made: `lines` says what
+    each one reads as, or why it cannot, so they are listed before saving. With `save`, all of them or none."""
+    now = _their_clock(body.tz_offset_minutes)
+    lines = []
+    for said in filter(None, (line.strip() for line in body.text.split("\n"))):
+        try:
+            one = _said_reminder(body.model_copy(update={"text": said}), now)
+            due_at = one["due_at"] if one["due_at"].tzinfo else one["due_at"].replace(tzinfo=now.tzinfo)
+            _reject_if_in_the_past(due_at)
+        except HTTPException as exc:
+            lines.append({"said": said, "error": exc.detail})
+            continue
+        lines.append({"said": said, "text": one["text"], "due_at": due_at.astimezone(timezone.utc), "priority": one["priority"],
+                      "recurring": one.get("recurring", "none"), "alert_minutes": one.get("alert_minutes")})
+    if not body.save:
+        return {"lines": lines}
+    if bad := next((line for line in lines if "error" in line), None):
+        raise HTTPException(status_code=422, detail=f"“{bad['said']}”: {bad['error'].rstrip('.')}.")
+    made = [reminder_repo.create(session, entry_id=body.entry_id, **{k: v for k, v in line.items() if k != "said"}) for line in lines]
+    session.commit()
+    return {"lines": lines, "reminders": [_to_out(session, reminder) for reminder in made]}
+
+
+def _tick_its_task(session: Session, reminder) -> None:
+    """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
+
+
+def _move_start(reminder, body: ReminderUpdate) -> None:
+    """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
+    rule's chosen day (`repeat_day`) and its seconds stay."""
+    if body.due_at is None or not (body.restore or not reminder_events.is_its_own_time(body.due_at, reminder.due_at)):
+        return
+    if not body.restore and "event" not in (body.kind, reminder.kind):
+        _reject_if_in_the_past(body.due_at)
+    if clock.naive_utc(body.due_at) != clock.naive_utc(reminder.due_at):
+        reminder.repeat_day = None
+    reminder_repo.move(reminder, body.due_at)
 
 
 @router.put("/{reminder_id}")
 def update_reminder(
-    reminder_id: int, body: ReminderUpdate, session: Session = Depends(get_session)
+    reminder_id: int,
+    body: ReminderUpdate,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
 ) -> dict:
     reminder = _writable(session, reminder_id)
     if body.text is not None:
         reminder.text = body.text
-    #: Its own time handed back (the edit form's minute) changes nothing, so a
-    #: rule's chosen day (`repeat_day`) and its seconds stay.
-    if body.due_at is not None and (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
-        if not body.restore:
-            _reject_if_in_the_past(body.due_at)
-        if _naive_utc(body.due_at) != _naive_utc(reminder.due_at):
-            reminder.repeat_day = None
-        reminder.due_at = body.due_at
+    if body.entry_id is not None:
+        deps.get_or_404(session, Entry, body.entry_id, "That note could not be found.")
+        reminder.entry_id, reminder.document_id = body.entry_id, None
+    reject_if_off_the_calendar(body.due_at)
+    _move_start(reminder, body)
+    sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
+    if sent or (body.due_at is not None and reminder.kind == "event"):
+        reminder_events.apply_update(reminder, sent, start=reminder.due_at)
     if body.priority is not None:
         reminder.priority = body.priority
     if body.recurring is not None:
@@ -754,27 +687,14 @@ def update_reminder(
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None
-    if body.done is not None and body.done != reminder.done:
-        reminder.done = body.done
-        log_action(
-            session,
-            "edited",
-            "reminder",
-            reminder.id,
-            "done" if body.done else "reopened",
-        )
+    for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
+        setattr(reminder, field, value)
+    was_done = reminder.done
+    reminder_events.apply_done(session, reminder, body.done, tz_offset_minutes, body.snoozed)
     session.commit()
+    if reminder.done != was_done:
+        _tick_its_task(session, reminder)
     return _to_out(session, reminder)
-
-
-def _same_instant(text: str, stored: datetime) -> bool:
-    """Whether the sent time is the stored due time; an unreadable one is not (409, not a guess)."""
-    try:
-        sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
-    return utc(sent) == utc(stored)
 
 
 @router.post("/{reminder_id}/complete")
@@ -794,14 +714,17 @@ def complete_reminder(
     409 and nothing rolls, so one occurrence is never skipped. The 409 carries
     the reminder as it is now, so the caller can say where it went."""
     reminder = _writable(session, reminder_id)
-    if expected_due_at and not _same_instant(expected_due_at, reminder.due_at):
+    if expected_due_at and not reminder_events.same_instant(expected_due_at, reminder.due_at):
         raise HTTPException(status_code=409, detail={
             "message": "That reminder already moved on. Reload to see it.",
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    reminder_repo.complete(session, reminder, tz_offset_minutes)
+    complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
+    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
+    if reminder.done:
+        _tick_its_task(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 
@@ -826,7 +749,7 @@ class NotificationAct(BaseModel):
 def act_from_notification(
     reminder_id: int, body: NotificationAct, session: Session = Depends(get_session)
 ) -> dict:
-    """Done or Snooze 10 minutes from a notification, with no session.
+    """Done or Snooze (Settings, "Snooze for") from a notification, with no session.
 
     Outside the unlock gate on purpose: the service worker presses it after
     the tab is gone and holds only the scoped token the page asked for
@@ -838,11 +761,15 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = _writable(session, reminder_id)
     if body.action == "done":
-        reminder_repo.complete(session, reminder, body.tz_offset_minutes)
+        complete_or_refuse(session, reminder, body.tz_offset_minutes)
     else:
-        reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
+        reminder_repo.snooze(session, reminder, ring_times.snooze())
     session.commit()
-    return {"ok": True, "action": body.action}
+    adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
+    if reminder.done:
+        _tick_its_task(session, reminder)  # as Done in the app does
+    #: The note's id and none of its words: an open page draws that card again.
+    return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 
 
 @router.delete("/{reminder_id}")

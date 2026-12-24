@@ -24,5 +24,9 @@ def test_the_shortcut_hint_keys_use_a_type_token_not_0_9em() -> None:
     from tests._css_paths import CSS_FILES
 
     css = "\n".join(p.read_text(encoding="utf-8") for p in CSS_FILES)
-    m = re.search(r"\.doc-hint kbd \{[^}]*\}", css)
-    assert m and "font-size: var(--text-xs)" in m.group(0)
+    #: The hint line left the page; every other rule that sizes a key is held to the same.
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*\bkbd\b[^{}]*)\{([^{}]*)\}", css)
+    sized = {" ".join(sel.split()): m.group(1) for sel, body in rules if (m := re.search(r"font-size:\s*([^;]+)", body))}
+    assert sized
+    assert not {sel: size for sel, size in sized.items() if not size.startswith("var(--text-")}

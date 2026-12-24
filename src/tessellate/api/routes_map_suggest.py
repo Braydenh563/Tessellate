@@ -36,6 +36,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.core import activity, deps, events
 from tessellate.core.database import Entry, WhiteboardObject
 from tessellate.core.deps import get_session
@@ -126,7 +127,7 @@ def _candidate_row(db: Session, ref_id: int, skip_titles: set[str]) -> tuple[Ent
     if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
         return None
     text = manager_text.readable_content(entry)
-    title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    title = _title_of(text)
     if title.casefold() in skip_titles:
         return None
     return entry, title, " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
@@ -227,7 +228,7 @@ EXPAND_MAX = 12
 def _title_of(text: str) -> str:
     from tessellate.entry import manager_text
 
-    return (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    return (manager_text.named(text) or "Untitled")[:100]
 
 
 def _refs_on_map(db: Session, board_id: int) -> set[int]:
@@ -344,7 +345,7 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
             entry = whiteboard_repo.entry(db, item.note_id)
             if entry is not None and not entry.is_deleted and not entry.is_private:
                 text = manager_text.readable_content(entry)
-                source = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+                source = _title_of(text)
         data = WhiteboardObjectData(content=item.text.strip(), note=f'From your note "{source}".' if source else None)
         obj = WhiteboardObject(
             board_id=board_id,
@@ -406,7 +407,7 @@ def _said_plainly(outline: list[tuple[int, str]]) -> str:
     kids = [words for depth, words in outline if depth == 1]
     if not kids:
         return f"{head} has nothing under it yet."
-    names = kids[0] if len(kids) == 1 else ", ".join(kids[:-1]) + " and " + kids[-1]
+    names = listed(kids)
     return f"{head}: {names} ({len(outline)} topics in all)."
 
 
@@ -446,7 +447,7 @@ def summarise_branch(board_id: int, node_id: int, db: Session = Depends(get_sess
     summary, source, reason = "", "outline", "offline"
     if len(outline) > 1 and deps.get_ollama().is_running():
         try:
-            with activity.track("generation", "Summarising a branch", stoppable=False):
+            with activity.track("generation", "Summarising a branch", stoppable=False, about=("board", board_id)):
                 summary = _ask_for_summary(outline)
             reason = "unusable"
         except Exception:

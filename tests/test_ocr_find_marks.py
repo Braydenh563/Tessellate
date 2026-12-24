@@ -74,7 +74,7 @@ def test_the_count_is_of_occurrences_and_the_buttons_are_wired():
     assert "`${ocrFindCurrent + 1} of ${ocrFindHits.length}`" in LIBRARY
     for id_ in ("ocr-find-prev", "ocr-find-next"):
         assert f'id="{id_}"' in INDEX
-        assert f'$("{id_}")?.addEventListener("click"' in LIBRARY
+        assert f'press("{id_}", () => ocrFindStep(' in LIBRARY
     assert 'event.key !== "Enter"' in LIBRARY and "ocrFindStep(event.shiftKey ? -1 : 1)" in LIBRARY
 
 

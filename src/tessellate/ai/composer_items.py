@@ -26,7 +26,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, realise
 
 KINDS = ("table", "image", "file", "figure", "checklist")
 LABEL = {"table": "Table", "image": "Image", "file": "File", "figure": "Figure", "checklist": "Checklist"}
@@ -45,7 +45,7 @@ _FILE = re.compile(rf"(?<!!)\[([^\]\n]{{1,200}})\]\(({_OWN})\)")
 _FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
 _SEP = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 _CHECK = re.compile(r"^\s*[-*+] \[([ xX])\]\s+(.+)$")
-_HEADING = re.compile(r"^\s*#{1,6}\s+(.+?)\s*#*\s*$")
+_HEADING = re.compile(r"^\s*#{1,6}\s+(.+?(?<!\s)|\s)\s*(?:#{1,60}\s*)?$")
 _FIGURE_KIND = re.compile(r"^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|journey|quadrantChart|gitGraph|xychart-beta)\b")
 
 
@@ -60,6 +60,16 @@ def _plain(text: str) -> str:
     """A caption as read: emphasis, code marks and links dropped."""
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     return " ".join(re.sub(r"[*_`]+", "", text).split()).rstrip(":").strip()
+
+
+#: A width, `300x200` or an alignment riding in the alt (`Gary|360|left`, image-layout.js): not part of its words.
+_ALT_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right", re.I)
+
+
+def _alt_name(alt: str) -> str:
+    """The alt as a caption: its name, then any caption words that follow the layout options."""
+    first, *rest = (part.strip() for part in alt.split("|"))
+    return " ".join([first, *(p for p in rest if p and not _ALT_OPTION.fullmatch(p))])
 
 
 def _caption(lines: list[str], at: int) -> str:
@@ -108,7 +118,7 @@ def _checklist(lines: list[str], at: int) -> tuple[dict, int]:
 
 
 def _links(line: str) -> list[dict]:
-    out = [{"kind": "image", "title": _plain(alt)[:80], "src": src, "passage": ""} for alt, src in _IMAGE.findall(line)]
+    out = [{"kind": "image", "title": _plain(_alt_name(alt))[:80], "src": src, "passage": ""} for alt, src in _IMAGE.findall(line)]
     out += [{"kind": "file", "title": _plain(name)[:80], "src": src, "passage": _plain(name)[:80]} for name, src in _FILE.findall(line)]
     return out
 
@@ -360,7 +370,7 @@ def _listing(session: Session, kind: str, topic: str, by_note: bool = False, len
 def _by_item(kind: str, found: list, about: str) -> str:
     notes = len({e.id for e, _ in found})
     in_notes = "one note" if notes == 1 else f"{activity._n(notes)} notes"
-    return f"You have {_plural(kind, len(found))}{about} in {in_notes}: {_say([_cite(i, e) for e, i in found[:CARDS_SHOWN]])}."
+    return f"You have {_plural(kind, len(found))}{about} in {in_notes}: {realise.listed([_cite(i, e) for e, i in found[:CARDS_SHOWN]])}."
 
 
 def _by_note(kind: str, found: list) -> str:
@@ -371,11 +381,7 @@ def _by_note(kind: str, found: list) -> str:
         lead = f"One note has {thing}: "
     else:
         lead = f"{activity._n(len(entries)).capitalize()} notes have {_plural(kind, 2).split(' ', 1)[1]}: "
-    return lead + _say(names[:CARDS_SHOWN]) + "."
-
-
-def _say(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return lead + realise.listed(names[:CARDS_SHOWN]) + "."
 
 
 def _named(session: Session, said: str) -> object | None:
@@ -457,3 +463,28 @@ def cited(session: Session, note_ids: list[int], question: str, answer: str) -> 
     cards = [card(i, e.id, activity._title_of(e.content)) for e, items in _all_items(session, ids)
              for i in items if i["kind"] in named or _quoted(i, answer or "")]
     return panel(cards) if cards else None
+
+
+def is_code(file_type: str | None) -> bool:
+    from tessellate.core import filetypes
+
+    return filetypes.is_code(file_type)
+
+
+def hit_kind(session: Session, hit) -> str:  # noqa: ANN001
+    """The kind a hit is said as: a document that is a diagram, an upload that is a picture."""
+    from tessellate.core.database import Attachment, Document
+
+    if hit.kind == "document":
+        doc = session.get(Document, hit.ref_id)
+        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "code" if doc is not None and is_code(doc.file_type) else "document"
+    if hit.kind == "file":
+        if hit.source == "media":
+            return "image"
+        att = session.get(Attachment, hit.ref_id)
+        return "image" if att is not None and (att.mime or "").startswith("image/") else "file"
+    return hit.kind
+
+
+def hit_address(kind: str, hit) -> str:  # noqa: ANN001
+    return activity.thing_address(kind, hit.source)

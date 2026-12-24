@@ -59,7 +59,7 @@ def test_a_reminder_waits_for_confirm_then_has_its_undo(client, session):
     assert "remind you tomorrow at 5pm: call the plumber" in waiting["text"].lower()
     reminders = client.get("/reminders").json()
     assert reminders
-    assert card["undo"] == [{"name": "bin_reminder", "arguments": {"reminder_id": card["undo"][0]["arguments"]["reminder_id"]}}]
+    assert card["undo"] == [{"name": "delete_reminder", "arguments": {"reminder_id": card["undo"][0]["arguments"]["reminder_id"]}}]
     undone = client.post("/chat/command/run", json={"steps": card["undo"]}).json()
     assert undone["ok"]
 

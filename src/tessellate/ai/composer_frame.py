@@ -23,12 +23,13 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import composer_casing, composer_threads, realise
-from tessellate.core import cjk
+from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
+from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above
 #: every note outside it; nearer than that, no group is closer than another.
@@ -37,7 +38,7 @@ CLOSEST_MARGIN = 0.1
 FRAME_MIN = 4
 _STOP = frozenset(
     "what whats have has had i i've ive me my mine saved save about the a an any anything do does did "
-    "is are was were tell show list give all of on in for to with from notes note written wrote you your "
+    "is are was were tell show list give all of on in for to with from notes note write written wrote you your "
     "know there so far else say said more other another also can could would should please how what's "
     "which who when where why find get we our us it its that this these those if or and but not no yes "
     "much many some really just still ever already yet".split()
@@ -196,7 +197,7 @@ def groups(notes: list[dict], skip: set[str] | frozenset[str] = frozenset()) -> 
     return out
 
 
-_MARKS = lazy_compile(r"(?m)^\s*(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)|\*\*|__|`")
+_MARKS = lazy_compile(r"(?m)^[^\S\n]*(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)|\*\*|__|`")
 
 
 def plain_snippet(content: str | None, limit: int = 60) -> str:
@@ -213,21 +214,12 @@ def plain_snippet(content: str | None, limit: int = 60) -> str:
     return cut[: cut.rfind(" ")].rstrip(" ,;:-") + "…" if " " in cut else cut + "…"
 
 
-#: `[^\W_]` is exactly `str.isalnum` (letters and digits, not the underscore); a
-#: compiled search per token is a quarter faster than `any(c.isalnum() ...)`.
-_HAS_ALNUM = lazy_compile(r"[^\W_]").search
-
-
 def note_words(content: str | None) -> int:
     """How many words a note has: its tokens that hold a letter or a digit, so
     a list dash is not one, and not its title line, which names the note
     rather than says anything in it. The one counter for "how long is this
     note", "which is longer" and "your longest note" (audit 1030 Z10)."""
-    body = re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", str(content or ""))
-    #: A script with no spaces counts by character, as every other count does (N15).
-    if cjk.has(body):
-        return cjk.word_count(body)
-    return sum(1 for token in body.split() if _HAS_ALNUM(token))
+    return composer_note_words_cache.count(str(content or ""))
 
 
 _SAID_IN_A_FRAME = []
@@ -263,7 +255,8 @@ def _plain_lower(text: str) -> str:
 #: Only real marks: "**", "__" and "~~" runs, backticks, and a "*" or "_"
 #: at a word's edge. "my_file_name", "2 * 3" and "5*" keep theirs (1696).
 _MARK = lazy_compile(r"\*\*|~~|`+|(?<!\w)__|__(?!\w)|(?<![\w*])[*_](?=\w)|(?<=[^\W\d])[*_](?![\w*])")
-_SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
+#: "Follow- Up" as typed on a phone: the hyphen's word goes on (INBOX 1420).
+SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 _ARTICLE = lazy_compile(r"(?:the|a|an)\b", re.I)
 #: Searched on right-stripped text with no leading `\s*`: `\s*(face)\s*$`
 #: re-scanned every whitespace run from each start, quadratic on a line of
@@ -277,8 +270,25 @@ def strip_end_emoticon(text: str) -> str:
     return text[: face.start()].rstrip() if face else text
 
 
+#: A hashtag's word, where one stands inside a sentence.
+_TAG_WORD = lazy_compile(r"(?<![\w&/])#([A-Za-z][\w-]*)")
+_TAG_AT_END = lazy_compile(r"#[A-Za-z][\w-]*\.?")
+
+
+def plain_marks(text: str) -> str:
+    """A note's words as an answer says them (L-general-4735): a `[[link]]` as the words it draws, the hashtags it ends
+    with gone (they are filing), one inside a sentence as its word. Word by word, not one trailing-run regex, which is
+    polynomial on tabs (CodeQL 2192). A line that is only hashtags is left as it is: they are all it says."""
+    text = kept = manager_text.wiki_plain(text)
+    while len(parts := kept.rsplit(None, 1)) == 2 and _TAG_AT_END.fullmatch(parts[1]):
+        kept = parts[0]
+    if _TAG_AT_END.fullmatch(kept.strip()):
+        return text
+    return _TAG_WORD.sub(r"\1", kept)
+
+
 def _plain(text: str) -> str:
-    return _SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
+    return SPLIT_HYPHEN.sub("-", _MARK.sub("", plain_marks(text))).strip()
 
 
 def _list_item(line: str) -> bool:
@@ -338,11 +348,14 @@ def title_line(content: str) -> str:
     return _title_of(content) or own_title(content)
 
 
-def _titled(title: str) -> str:
+_NOUNS = {"document": "document", "diagram": "diagram", "code": "code file"}
+
+
+def _titled(title: str, kind: str = "note") -> str:
     """A note's own name as it is: "Cloud computing", never "the Cloud
     computing" (composer-1031); "The Complete Social Skills Guide" keeps its
     own article; a lower-case one is "your trains note"."""
-    return title if _ARTICLE.match(title) or title[:1].isupper() or title[:1].isdigit() else f"your {title} note"
+    return title if _ARTICLE.match(title) or title[:1].isupper() or title[:1].isdigit() else f"your {title} {_NOUNS.get(kind, 'note')}"
 #: How many words of a title-less note's first clause name it (C8, R3-15).
 _CLIP_WORDS = 6
 
@@ -385,7 +398,7 @@ def name_rest(note: dict, body: str) -> str:
     """`body` without the words the note is named by, so a line after the name shows the rest, not the same
     words again (L-chat-333): one rule for a summary line and a recap row."""
     untitled = link_text(note) != note_title(note)
-    body = body or (" ".join(str(note.get("content") or "").split()) if untitled else "")
+    body = plain_marks(body or (" ".join(str(note.get("content") or "").split()) if untitled else ""))
     name = clipped_words(note).rstrip("…") if untitled else note_title(note)
     if name and body.lower().startswith(name.lower()):
         #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.
@@ -423,7 +436,7 @@ def with_titles(notes: list[dict]) -> list[dict]:
     for note in notes:
         title = " ".join(str(note.get("title") or "").split())
         body = str(note.get("content") or "")
-        first = _plain(re.sub(r"^#{1,6}\s+", "", body.lstrip().split("\n", 1)[0])).strip(" .:").lower()
+        first = _plain(re.sub(r"^#{1,6}\s+", "", first_line.of(body))).strip(" .:").lower()
         out.append(note if not title or first == title.strip(" .:").lower() else {**note, "content": f"# {title}\n{body}"})
     return out
 
@@ -437,7 +450,7 @@ def name_of(note: dict) -> str:
     content = str(note.get("content") or "").strip()
     title = _title_of(content)
     if title:
-        return _titled(title)
+        return _titled(title, str(note.get("kind") or "note"))
     #: A one-line note that is only a name: as written when it starts with a capital, else quoted like any
     #: title-less note ("milk", not "your milk note"; owner 2026-11-10).
     own = own_title(content)
@@ -445,7 +458,7 @@ def name_of(note: dict) -> str:
         return own
     if (order := _order_title(content)):
         return order
-    return f"“{clipped_words(note) or 'An empty note'}”"
+    return f"“{realise.quote_marks.inner_quotes(clipped_words(note)) or 'An empty note'}”"
 
 
 #: A verb that makes a short line a sentence, after its first word (the
@@ -467,13 +480,10 @@ thoughts update status agenda outcome outcomes result results quote tip tips rea
 
 def note_title(content: object, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
-    readers named one note eight ways): `study.title_of`, which takes the text
-    or a note dict. "" for a note with no words; a caller that wants
-    "Untitled" says so itself."""
+    readers named one note eight ways): `study.note_title`, the composer's door to it."""
     from tessellate.ai import study
 
-    #: "Ice Breakers:" over its list is named "Ice Breakers": a label's colon is not part of a name (L-chat-481).
-    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
+    return study.note_title(content, size=size)
 
 
 def note_label(note: dict) -> str:
@@ -487,11 +497,6 @@ def note_label(note: dict) -> str:
     if not label or len(label.split()) > 5 or key in SECTION_LABELS or key == str(note.get("category") or "").strip().lower():
         return ""
     return label
-
-
-def lower_name(text: str) -> str:
-    """A name in running text: "Trip planning" as "trip planning", "League of Legends" as written."""
-    return _lower(text)
 
 
 NON_LATIN = lazy_compile(r"[\u0400-\u052f\u0590-\u06ff\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
@@ -582,9 +587,7 @@ def _names(ids: list[int], by_id: dict[int, dict], lower) -> str:  # noqa: ANN00
     if len(said) > NAMED_MAX:
         rest = len(said) - 2
         said = [*said[:2], f"{realise.count_word(rest)} more"]
-    if len(said) <= 2:
-        return " and ".join(said)
-    return ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def reason_said(reason: str) -> str:

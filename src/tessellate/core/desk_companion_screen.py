@@ -193,6 +193,9 @@ SW_RESTORE = 9
 SW_SHOWNOACTIVATE = 4
 
 
+_NO_HANDLE_LOGGED: set[str] = set()  # holds "logged" once the warning has been written
+
+
 def window_handle(window: Any) -> int | None:
     """The native handle of a pywebview window on Windows (its WinForms form), or None.
     Read only once the window is shown, so the handle already exists: reading it
@@ -200,7 +203,9 @@ def window_handle(window: Any) -> int | None:
     try:
         return int(window.native.Handle.ToInt64())
     except Exception as exc:  # noqa: BLE001 - not WinForms, or not compiled yet
-        logger.debug("desk companion: no native handle (%s); the window stays an ordinary one", exc)
+        if "logged" not in _NO_HANDLE_LOGGED:  # once: without it the window keeps its taskbar button and is never raised
+            _NO_HANDLE_LOGGED.add("logged")
+            logger.warning("desk companion: no native handle (%s); the window stays an ordinary one", exc)
         return None
 
 

@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 
 # How exact the phrase was. A note saying "last week" did not mean a day, and
@@ -42,16 +43,6 @@ MINUTE = "minute"
 RANGE = "range"
 
 MAX_MENTIONS = 8  # a note is not a calendar; this only guards runaway text
-
-_WEEKDAYS = {
-    "monday": 0, "mon": 0,
-    "tuesday": 1, "tue": 1, "tues": 1,
-    "wednesday": 2, "wed": 2,
-    "thursday": 3, "thu": 3, "thurs": 3,
-    "friday": 4, "fri": 4,
-    "saturday": 5, "sat": 5,
-    "sunday": 6, "sun": 6,
-}
 
 _NUMBER_WORDS = {
     "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
@@ -120,7 +111,7 @@ _MONTHS = {
 _MONTH_PATTERN = "|".join(sorted(_MONTHS, key=len, reverse=True))
 #: A weekday said before a date ("Friday 16 October") is part of the phrase,
 #: so the date, not "on friday", is what the note is about.
-_WEEKDAY_BEFORE = r"(?:(?:" + "|".join(sorted(_WEEKDAYS, key=len, reverse=True)) + r")\.?,?\s+)?"
+_WEEKDAY_BEFORE = r"(?:(?:" + "|".join(sorted(WEEKDAY_NUMBERS, key=len, reverse=True)) + r")\.?,?\s+)?"
 
 
 def _written_date(year: str | None, month: int, day: int, today: date):
@@ -233,10 +224,23 @@ _RULES: list[tuple[str, object]] = [
     # built at import time and `_weekday` is defined below it. The wrapper
     # defers the lookup to call time, which is the only reason the module
     # imports at all. Checked by replacing it and watching the suite fail.
-    (r"(last|next|this|on) (" + "|".join(_WEEKDAYS) + r")\b", _weekday_late),
+    (r"(last|next|this|on) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
 ]
 
-_COMPILED = [(re.compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
+_COMPILED = [(lazy_compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
+#: The same patterns as written (all lower case), to scan lower-cased text with: ignoring case cost more than twice
+#: as long on a long note (L-general-2320, 0.44 s of 450,000 characters).
+_SCAN = {pattern: lazy_compile(pattern) for pattern, _ in _RULES}
+
+
+def _matches(pattern: re.Pattern, text: str, lowered: str | None):
+    """`pattern.finditer(text)`, found in `lowered` and read from `text` where it can be (same length, so same places)."""
+    if lowered is None:
+        yield from pattern.finditer(text)
+        return
+    for found in _SCAN[pattern.pattern].finditer(lowered):
+        if match := pattern.match(text, found.start()):
+            yield match
 
 
 def _offset(match: re.Match, today: date, forward: bool):
@@ -265,9 +269,14 @@ _FUTURE_WORD = lazy_compile(
 )
 
 
+#: How far back a sentence is read, in characters.
+SENTENCE_BACK = 400
+
+
 def _happened(match: re.Match) -> bool:
     """Whether the sentence the weekday sits in says it already happened."""
-    before = match.string[: match.start()]
+    #: The words just before it: read from the start each time, a page of weekdays with no full stop took 30 s.
+    before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
     sentence = re.split(r"[.!?\n]", before)[-1]
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 
@@ -281,7 +290,7 @@ def _weekday(match: re.Match, today: date):
     always shown next to the date so a reader can disagree with it.
     """
     which, name = match.group(1).lower(), match.group(2).lower()
-    target = _WEEKDAYS[name]
+    target = WEEKDAY_NUMBERS[name]
     ahead = (target - today.weekday()) % 7
     if which == "last":
         behind = (today.weekday() - target) % 7 or 7
@@ -310,13 +319,14 @@ _CLOCK_BEFORE = lazy_compile(
 )
 
 
-def _hour24(hour: int, meridiem: str, evening: bool) -> int:
-    """The 24-hour hour a clock hour means with its am or pm, or without one."""
+def _hour24(hour: int, meridiem: str, evening: bool, written: bool = False) -> int:
+    """The 24-hour hour a clock hour means with its am or pm, or without one; `written` for one that is 24-hour as
+    it stands, with its zero ("05:30")."""
     if meridiem == "am":
         return 0 if hour == 12 else hour
     if meridiem == "pm":
         return hour if hour == 12 else hour + 12
-    if 1 <= hour <= 11 and (evening or hour <= 6):
+    if 1 <= hour <= 11 and (evening or (hour <= 6 and not written)):
         # The rule `ai/when` writes down: a bare 1 to 6 is afternoon, 7 to 11
         # morning, unless the phrase says evening or tonight.
         return hour + 12
@@ -337,7 +347,7 @@ def _clock(found: re.Match, evening: bool) -> time | None:
         return None  # a bare number with nothing saying it is a time
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening), minute)
+    return time(_hour24(hour, meridiem, evening, found.group("h").startswith("0")), minute)
 
 def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tuple[int, int], Mention]:
     """The mention widened to a clock said right after or right before it."""
@@ -367,12 +377,16 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     so "the day after tomorrow" is never also counted as "tomorrow".
     """
     today = now.date() if isinstance(now, datetime) else now
-    claimed: list[tuple[int, int]] = []
+    claimed = bytearray(len(text or ""))  # one mark a character: a list of spans was walked for every phrase, quadratic on a long log
     found: list[tuple[int, Mention]] = []
+    text = text or ""
+    lowered = text.lower()
+    if len(lowered) != len(text):  # "İ" lowers to two characters: the places would not match
+        lowered = None
     for pattern, resolve in _COMPILED:
-        for match in pattern.finditer(text or ""):
+        for match in _matches(pattern, text, lowered):
             span = match.span()
-            if any(span[0] < end and start < span[1] for start, end in claimed):
+            if claimed.find(1, *span) >= 0:
                 continue
             try:
                 answer = resolve(match, today)
@@ -381,8 +395,9 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
-            span, mention = _with_clock(text or "", span, Mention(match.group(0), at, precision, until=last[0] if last else None))
-            claimed.append(span)
+            span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
     return [mention for _, mention in found[:MAX_MENTIONS]]
+TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}

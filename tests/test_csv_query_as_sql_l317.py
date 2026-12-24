@@ -19,8 +19,9 @@ def _panel() -> str:
 def test_query_as_sql_is_a_panel_action_only_a_csv_shows():
     panel = _panel()
     assert 'button("Query as SQL", "ph-database"' in panel
-    assert 'query.classList.toggle("hidden", docFileType().ext !== "csv")' in panel
-    assert "made.tests, made.query, made.again" in panel
+    #: Each action shows on the tab it belongs to: this one on Output (w-dsgn-code-1222).
+    assert 'queryButton.classList.toggle("hidden", tab !== "output" || ext !== "csv")' in with_pieces("documents-code.js")
+    assert "made.tests, made.query, made.live" in panel
 
 
 def test_it_makes_a_sql_document_of_the_tables_name_and_runs_it():
@@ -31,8 +32,6 @@ def test_it_makes_a_sql_document_of_the_tables_name_and_runs_it():
 
 
 def test_the_panel_help_and_the_guide_name_the_action():
-    code = with_pieces("documents-code.js")
-    assert "on a CSV, Query as SQL starts one" in code
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "code-run"))

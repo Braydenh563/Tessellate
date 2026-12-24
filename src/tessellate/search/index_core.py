@@ -5,9 +5,10 @@ meet in a cycle (the split of LEDGER L624, which a lane merge had closed)."""
 
 from __future__ import annotations
 
+import functools
 import logging
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from sqlalchemy import text
@@ -58,6 +59,10 @@ class Row:
     flags: str = ""
     #: ISO date, for `before:`/`after:` without parsing text at query time.
     written: str = ""
+    #: The entry's own text when `body` begins with it (a note, board or map):
+    #: the side table then keeps only the rest (`index_store`, L-general-1564).
+    #: Not part of what the row says, so two rows that say the same are equal.
+    entry_text: str | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -127,6 +132,30 @@ def _written(value: datetime | date | None) -> str:
     if isinstance(value, datetime):
         return value.date().isoformat()
     return value.isoformat()
+
+
+#: The things whose words are a private note's own. A recording is not: only its space seals it, so it stays found.
+_FOLLOWS_ITS_NOTE = frozenset({"attachments", "reminders"})
+#: Tables whose rows a private space seals (`_in_private_space`, which knows only the space the object in memory is in).
+_SEALED_BY_ITS_SPACE = frozenset({"conversations", "ask_turns", "bookmarks", "reminders", "recordings"})
+
+
+@functools.lru_cache(maxsize=None)
+def sealed_sql(model: type) -> str:
+    """Whether the notebook itself holds this row (`?` is its id) sealed, or the note it hangs on, or its space.
+
+    `read` answers from the object in memory, and a job that loaded a note before it was made private still has
+    its words: its next save put the title back in the index, in the clear. Asked inside the insert, so it costs
+    no statement and nothing can be sealed in between. Empty for a kind that is never sealed on its own."""
+    columns = model.__table__.columns
+    asks = [f"kept.{name} = 1" for name in ("is_private", "in_private_note") if name in columns]
+    if model.__tablename__ in _FOLLOWS_ITS_NOTE:
+        asks.append("EXISTS (SELECT 1 FROM entries WHERE entries.id = kept.entry_id AND entries.is_private = 1)")
+    if model.__tablename__ in _SEALED_BY_ITS_SPACE:
+        asks.append("EXISTS (SELECT 1 FROM spaces WHERE spaces.id = kept.workspace_id AND spaces.is_private = 1)")
+    if not asks:
+        return ""
+    return f"EXISTS (SELECT 1 FROM {model.__tablename__} AS kept WHERE kept.id = ? AND ({' OR '.join(asks)}))"  # noqa: S608  # the app's own names
 
 
 def _in_private_space(obj) -> bool:  # noqa: ANN001

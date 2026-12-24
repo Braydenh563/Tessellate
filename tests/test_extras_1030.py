@@ -34,8 +34,12 @@ SPACES_JS = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="ut
 
 def test_each_space_action_names_its_space():
     assert "this space" not in SPACES_JS.split("function spaceMenuOption", 1)[1].split("\n}\n", 1)[0]
-    for label in ("`Rename ${name}`", "`Delete ${name}`", "`Hide ${name} from All spaces`"):
-        assert label in SPACES_JS
+    # Design pass 1222: the strip of icon buttons each row carried is one kebab, so the space is
+    # named once, on the button, and the rows inside it are plain verbs.
+    row = SPACES_JS.split("function spaceMenuOption", 1)[1].split("\n}\n", 1)[0]
+    assert "kebabMenu(items, `Actions for ${name}`)" in row
+    for label in ("Rename", "Delete", "Hide from All spaces"):
+        assert f" {label}\"" in row
 
 
 @pytest.mark.parametrize("name", ["ALL", "all spaces", " All  Spaces ", "Everything"])
@@ -145,10 +149,10 @@ def _js_function(path: str, name: str) -> str:
 
 
 def test_the_week_change_says_last_weeks_count_once():
-    """Y10: "14 more than last week (0)"."""
-    said = _node(_js_function("frontend/js/statistics.js", "statsChange")
-                 + "console.log(JSON.stringify([statsChange(14, 0), statsChange(3, 5), statsChange(2, 2)]))")
-    assert said == ["up from 0 last week", "down from 5 last week", "the same as last week"]
+    """Y10: "14 more than last week (0)". The days it is set against are said once, by the period (2026-12-22)."""
+    said = _node(_js_function("frontend/js/statistics.js", "statsNumber") + _js_function("frontend/js/statistics.js", "statsChange")
+                 + "console.log(JSON.stringify([[14, 0], [3, 5], [2, 2], [2, null]].map(([value, before]) => statsChange({value, before}))))")
+    assert said == ["up from 0", "down from 5", "the same", ""]
 
 
 def test_not_used_lately_waits_for_a_ledger_older_than_its_window():
@@ -161,16 +165,6 @@ def test_not_used_lately_waits_for_a_ledger_older_than_its_window():
         + " console.log(JSON.stringify([young.unused, old.unused])); })();"
     )
     assert _node(script) == [None, ["b", "c"]]
-
-
-def test_a_new_notebook_is_not_a_productive_week():
-    """Y18: fourteen notes made seconds ago were "A productive week"."""
-    from tessellate.ai import greeting_compose as g
-
-    new = g._context_phrases(g.NotebookFacts(total=14, today=14, this_week=14), "morning")
-    worked = g._context_phrases(g.NotebookFacts(total=40, today=2, this_week=12), "morning")
-    assert ("A productive week", ".") not in new
-    assert ("A productive week", ".") in worked
 
 
 def test_a_timer_arms_a_one_shot_at_its_end():

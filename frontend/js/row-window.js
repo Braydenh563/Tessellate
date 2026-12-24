@@ -92,6 +92,20 @@
     return far;
   }
 
+  //: **The row being read stays put across a fold** (L-general-3133): a run is sized by today's guess and the
+  //: shells it takes were drawn at an older one, so thousands of pixels could leave the list above the window.
+  function rowWindowHold(root, live, box) {
+    for (const li of live) {
+      const at = li.getBoundingClientRect();
+      if (at.bottom <= box.top || at.top >= box.bottom) continue;
+      return () => {
+        const moved = li.getBoundingClientRect().top - at.top;
+        if (moved) (root || window).scrollBy(0, moved);
+      };
+    }
+    return () => {};
+  }
+
   //: Unbuilt rows `from` to `to - 1` as spacers of `size` rows: `spacer(k, end)` makes each.
   function rowWindowSpacers(size, from, to, spacer) {
     const out = [];
@@ -334,6 +348,7 @@
     function settle() {
       if (off) return;
       const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const held = rowWindowHold(root, live, box);
       for (const [li, height] of rowWindowFarRows(live, box, o.stays)) {
         const at = info.get(li);
         if (height) learn(o.keyOf(at.items[at.i]), height);
@@ -343,6 +358,7 @@
         observer.observe(shell);
       }
       if (o.run) for (const list of owned) fold(list, box);
+      held();
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected
@@ -422,6 +438,8 @@
       row(id, sig, make) {
         const old = seen.get(id);
         used.add(id);
+        //: A row says its times by the 12 or 24 hour setting, so a kept row is good for that choice only (L-general-4738).
+        sig += ` ${clockOptions.choice()}`;
         if (enterOnly) {
           const node = make();
           if (live && (!old || fresh.has(id))) node.classList.add("row-enter");
@@ -461,6 +479,14 @@
         painted = true;
       },
     };
+  };
+
+  //: **The first draw is one screenful** (L-general-780): twelve 53-element Notes cards were laid out
+  //: on a tab just shown where 7 fit (3 on a phone). The card heights and the 230px above the list are
+  //: estimates; a short count costs nothing, as the window builds the next cards two a frame.
+  windowRows.firstScreenful = (mode, width, height, max) => {
+    const card = mode === "rows" ? 50 : width < 600 ? 170 : 88;
+    return Math.min(max, Math.max(2, Math.ceil((height - 230) / card)));
   };
 
   Object.assign(window, { windowRows });

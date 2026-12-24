@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_DIR = ROOT / "frontend" / "css"
@@ -30,10 +31,12 @@ def _body(css: str, selector: str) -> str:
 
 
 def test_1_reminder_time_is_its_own_phone_line():
-    """Beside the words the time took 185px of 301 and left 48px for the text."""
-    css = "\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css"))
-    grid = _body(css, "#reminder-groups .entry-list li > .entry-meta")
-    assert '"tick text"' in grid and '"tick when"' in grid and '"acts acts"' in grid
+    """Beside the words the time took 185px of 301 and left 48px for the text. It is under them at every width."""
+    css = _css("reminders-lazy.css")
+    assert "display: grid;" in _body(css, ".reminder-main")
+    js = _js("shell-reminders.js")
+    row = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
+    assert row.index("reminder-text") < row.index("reminder-facts")
 
 
 def test_2_skills_dock_builds_a_menu_to_fold_into():
@@ -80,7 +83,7 @@ def test_6_dock_search_is_the_docks_control_height():
     """The search was 32 (`--control-h-lg`) in a bar of 28s; DESIGN says 28."""
     body = _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dock .dock-search")
     assert "height: max(var(--control-h), var(--target-min))" in body
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "(32px, 44 under touch; refresh" not in design
 
 
@@ -109,14 +112,6 @@ def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
     assert "margin-inline-end: auto" in _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dialog-head > #settings-peek")
 
 
-def test_10_settings_rail_head_wraps_instead_of_clipping_its_toggle():
-    css = _css("06-timeline-dialogs.css")
-    assert "flex-wrap: wrap" in _body(css, ".settings-nav-groups-head")
-    assert "white-space: nowrap" in _body(css, ".settings-nav-groups-head > *")
-    link = _body(css, ".settings-nav-groups-head .linklike")
-    assert "overflow: visible" in link and "text-overflow: clip" in link
-
-
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
     tinted = _body(_css("03-dashboard-widgets.css"), ".quick-link-tinted")
     assert "border-color" not in tinted
@@ -127,12 +122,11 @@ def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
 
 
 def test_12_reminder_when_row_takes_the_fields_height_and_corner():
-    css = "\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css"))
-    assert "--button-min-h: var(--control-h-body)" in _body(css, "#reminder-due-row")
-    for selector in ("#reminder-due-row > details > summary", "#reminder-due-row .stepper"):
-        assert "border-radius: var(--radius-md)" in _body(css, selector)
-        assert "radius-pill" not in _body(css, selector)
-    assert "border-radius: var(--radius-in-md)" in _body(css, "#reminder-due-row .stepper-btn")
+    css = _css("reminders-lazy.css")
+    assert "--button-min-h: var(--control-h-body)" in _body(css, ".reminder-when")
+    assert "border-radius: var(--radius-md)" in _body(css, ".reminder-when .stepper")
+    assert "border-radius: var(--radius-in-md)" in _body(css, ".reminder-when .stepper-btn")
+    assert "radius-pill" not in css
 
 
 def _js(name: str) -> str:
@@ -140,14 +134,15 @@ def _js(name: str) -> str:
 
 
 def test_13_reminder_facts_are_one_line_of_equal_chips():
-    """Three stacked rows (107px) for a priority, a repeat and a note; the chips 21 and 24."""
+    """Three stacked rows (107px) for a priority, a repeat and a note; the chips 21 and 24. One line of words
+    since 2026-12-22, no pill each, the date first."""
     js = _js("shell-reminders.js")
-    start = js.index('row.className = "entry-meta"')
-    body = js[start : js.index("async function openCalendarPage(", start)]
-    assert body.count('className = "entry-links"') == 1, "the repeat, alert and note chips share one line"
-    assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the edge already says high"
+    body = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
+    assert body.count("reminder-facts") == 1, "the date, repeat, alert and note share one line"
+    assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the flag before the words already says high"
     assert '"High priority. "' in body, "the words stay for a screen reader"
-    assert "min-height: 1.5rem" in _body(_css("01-forms-settings.css"), "#reminder-groups .entry-links > .chip")
+    chips = _body(_css("reminders-lazy.css"), "#reminder-groups .reminder-facts > .chip")
+    assert "border: 0" in chips and "background: none" in chips and "font-size: inherit" in chips
 
 
 def test_boot_win_the_m_guide_panel_is_a_lazy_sheet():
@@ -195,9 +190,10 @@ def test_boot_win_the_inline_action_form_lives_with_its_one_caller():
 
 
 def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
-    """The dock button said "Get started" and its card said "Get started, 0 of 3 done"."""
+    """The dock button said "Get started" and its card said "Get started, 0 of 3 done".
+    The dock button went 2026-12-22 (a second list of the card under it); the menu names the steps."""
     first = _js("first-run.js")
-    assert 'word.textContent = "First steps"' in first
+    assert "Hide first steps" in first and 'title.textContent = `First steps, ' in first
     assert 'title.textContent = "Three steps to a working notebook"' in first
     assert '"Get started"' not in first, "no visible word left over from the old name"
     assert "Show first steps" in frontend_text("dashboard.js") and "Show first steps" in _js("app-features.js")
@@ -209,7 +205,8 @@ def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
     assert "Hide first steps" in topic["body"] and "Hide Get started" not in topic["body"]
     # The longer title takes two lines beside the buttons on a phone; the count joins the bar below it.
     phone = _css("first-run-lazy.css")
-    phone = phone[phone.index("max-width: 599.98px") :]
+    #: By the card's own width since 2026-12-22: the same two lines beside Quick capture at 1024.
+    phone = phone[phone.index("@container first-steps (max-width: 599.98px)") :]
     assert "grid-area: title" in phone and "grid-area: count" in phone and "grid-area: bar" in phone
 
 
@@ -228,7 +225,7 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     body = js[helper : js.index("\n}\n", helper)]
     for part in ('icon.className = "empty-icon"', 'setLabel(icon, "ph:chats")', 'title.className = "empty-title"', 'start.dataset.emptyAction = "new-chat"', '"ph:plus New chat"'):
         assert part in body, part
-    assert 'action === "new-chat"' in frontend_text("navigation.js")
+    assert '"new-chat": () => {' in frontend_text("navigation.js")
 
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
@@ -239,7 +236,7 @@ def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
     assert '$("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length)' in lib
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     reminders = html[html.index('<div id="reminders-empty"') :].split("</div>", 1)[0]
-    assert "<button" not in reminders and "Add one above" in reminders
+    assert "<button" not in reminders and "Write the first one in the box beside this" in reminders
     boards = html[html.index('<div id="library-boards-empty"') :].split("</div>", 1)[0]
     assert 'data-empty-action="new-board"' not in boards and 'id="library-boards-new-map"' in boards
 
@@ -268,10 +265,14 @@ def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     """390: 11 of 94 titles ended in an ellipsis, with 128px of Date column spent on "Dec 14, 2026"."""
     js = frontend_text("timeline.js")
     assert "TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: \"numeric\", month: \"short\" })" in js
-    start = js.index("function timelineTableRow(")
-    body = js[start : js.index("\n}\n", start)]
+    #: The row moved to timeline-scrubber.js and its hover text to `TIMELINE_ROW_FULL_DATE.hover` (same behaviour, a size cap).
+    scrub = frontend_text("timeline-scrubber.js")
+    start = scrub.index("function timelineTableRow(")
+    body = scrub[start : scrub.index("\n}\n", start)]
     assert "TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when)" in body
-    assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in body, "the hover keeps the whole date"
+    assert "TIMELINE_ROW_FULL_DATE.name(time, row)" in body  # the title names it, the sentence is the description (620)
+    hover = js[js.index("TIMELINE_ROW_FULL_DATE.hover = ") :]
+    assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in hover, "the hover keeps the whole date"
     assert 'classList.toggle("timeline-this-year"' in js
     css = _css("06-timeline-dialogs.css")
     assert "width: 5rem" in _body(css, ".timeline-table.timeline-this-year th:nth-child(2)")
@@ -293,7 +294,7 @@ def test_25_failure_copy_has_one_contraction_and_names_its_object():
 def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
     """18x18 and no click event at all (a disabled box swallows it); switches and the star chip are not targets."""
     css = _css("01-forms-settings.css")
-    body = _body(css, '#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled')
+    body = _body(css, '.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled')
     assert "pointer-events: none" in body
     js = frontend_text("notes-list.js")
     assert 'item.title = "Open the note to tick this off";' in js and "box.title" not in js
@@ -302,7 +303,7 @@ def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
 def test_21_the_micro_gaps_sit_on_the_scale_not_between_its_steps():
     """602 off-scale readings (gap 0.8, 1.6, 2.4px; padding-block 2.4px) across six tabs and two panes, 118 left."""
     expect = {
-        "01-forms-settings.css": {".modal-nav": "gap: var(--space-1)", ".modal-nav>div": "gap: var(--space-1)",
+        "01-forms-settings.css": {".modal-nav": "gap: var(--space-1)", ".modal-nav > div:not(.search-field)": "gap: var(--space-1)",
                                   ".entry-actions button": "padding: var(--space-1) var(--space-3)"},
         "03-dashboard-widgets.css": {".seg": "gap: var(--space-1)", ".segmented-control": "gap: var(--space-1)"},
         "04-chat-dock-appearance.css": {".setting-label": "gap: var(--space-1)", ".setting-check>span": "gap: var(--space-1)",

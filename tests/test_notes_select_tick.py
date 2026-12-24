@@ -62,7 +62,8 @@ def test_a_phone_tick_reaches_forty_four_pixels_without_growing():
     css = css_text()
     media = re.search(r"@media \(max-width: 819\.98px\), \(pointer: coarse\) \{\s*#entry-list > li\.selectable > input\[type=\"checkbox\"\]\.select-check \{\s*z-index: 1;", css)
     assert media, "the phone hit area for the Select tick is gone"
-    before = _rule(css, '#entry-list > li.selectable > input[type="checkbox"].select-check::before')
+    # L-general-620 added a desktop `::before` (inset -3px) with the same selector above the media block, so read the phone one from the media block on.
+    before = _rule(css[media.start():], '#entry-list > li.selectable > input[type="checkbox"].select-check::before')
     assert "inset: -12px -20px -12px -4px" in before and "position: absolute" in before
     cards = _rule(css, '#entry-list:not(.is-rows) > li.selectable > input[type="checkbox"].select-check::before')
     assert "inset: -4px -20px -20px -4px" in cards

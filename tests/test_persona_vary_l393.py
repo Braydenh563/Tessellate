@@ -115,7 +115,7 @@ def test_a_bare_found_answer_still_opens_on_the_fact_and_says_where_it_is_from()
 
 @pytest.mark.parametrize("name", [n for n in VOICES if n != "none"])
 def test_a_bare_found_answer_in_a_persona_is_dressed_twelve_ways(name):
-    said = {persona_answer.dressed(BARE, VOICES[name], f"chat {i}", lead=True, turn=1, said=[]) for i in range(CHATS)}
+    said = {persona_answer.dressed(BARE, VOICES[name], f"chat {i}", lead=True, turn=0, said=[]) for i in range(CHATS)}
     assert len(said) >= FLOOR, (name, len(said))
     assert all(BARE in text for text in said)
 
@@ -218,7 +218,8 @@ def notebook(client, session):
 
 
 def test_a_chat_says_the_count_another_way_and_the_count_never_moves(notebook):
-    said = {notebook("how many notes mention bread", chat)["text"] for chat in range(12)}
+    #: "about", not "mention": a word count is its own stats answer since d61f0b8c23.
+    said = {notebook("how many notes about bread", chat)["text"] for chat in range(12)}
     assert len(said) >= 6, said
     leads = [text.split("\n", 1)[0].lower() for text in said]
     assert all("three notes" in lead and "bread" in lead for lead in leads), leads
@@ -233,7 +234,8 @@ def test_the_first_answer_of_a_new_chat_keeps_the_composers_words(notebook, monk
 
 @pytest.mark.parametrize("persona", [None, "Coach", "Tired Wizard"])
 def test_just_the_number_is_the_count_alone_in_every_chat_and_persona(notebook, persona):
-    said = {notebook("how many notes mention bread, just the number", chat, persona)["text"] for chat in range(4)}
+    #: "about", not "mention" (d61f0b8c23).
+    said = {notebook("how many notes about bread, just the number", chat, persona)["text"] for chat in range(4)}
     assert said == {"There are three notes about bread."}
 
 
@@ -244,7 +246,8 @@ def test_no_chatter_is_the_plain_answer_with_no_persona_lines(notebook, persona)
 
 
 def test_one_line_is_one_line(notebook):
+    #: "about", not "mention" (d61f0b8c23).
     for chat in range(3):
-        text = notebook("how many notes mention bread, one line", chat, "Coach")["text"]
+        text = notebook("how many notes about bread, one line", chat, "Coach")["text"]
         assert text and "\n" not in text.strip() and re.search(r"\bthree (?:of your )?notes\b", text), text
 

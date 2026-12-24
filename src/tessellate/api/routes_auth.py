@@ -18,6 +18,7 @@ import base64
 import hashlib
 import ipaddress
 import logging
+import os
 import re
 import secrets
 import threading
@@ -50,6 +51,9 @@ from tessellate.core.database import User
 from tessellate.entry.manager import log_action
 from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
 from tessellate.repo import auth as auth_repo
+
+# The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
+WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -178,33 +182,6 @@ _MEDIA_LINK_PATH = re.compile(r"/(?:media|files)/[A-Za-z0-9._~%/-]+")
 register_cache_reset(_active_tokens.clear)
 
 
-class VaultScope:
-    """Serve each request as the session its X-Auth-Token names.
-
-    Pure ASGI rather than `BaseHTTPMiddleware`, so the context variable is set
-    in the request's own task and everything under it (the threadpool a sync
-    route runs in, a streaming body's iterator) reads the same session. What
-    it grants is decided in `core/vault.py`; this only says who is asking.
-    A request with no header is served as a session with no token, which is
-    never granted anything.
-    """
-
-    def __init__(self, app) -> None:  # noqa: ANN001  # an ASGI app
-        self.app = app
-
-    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        if scope.get("type") != "http":
-            await self.app(scope, receive, send)
-            return
-        token = None
-        for name, value in scope.get("headers") or ():
-            if name == b"x-auth-token":
-                token = value.decode("latin-1")
-                break
-        with vault.request_scope(token):
-            await self.app(scope, receive, send)
-
-
 def _sweep_expired(idle_ttl: int) -> None:
     """Drop dead tokens, and forget the data key once none are left.
 
@@ -264,34 +241,10 @@ def _cookie_secure(request: Request) -> bool:
 # asks for the current password. tests/test_optional_sign_in.py holds that.
 PASSWORD_ON_OPEN_KEY = "ask_password_on_open"
 
-#: Headers a proxy or tunnel adds. Their presence on a loopback connection
-#: means the person asking is somewhere else, whatever address they claim, so
-#: a request carrying any of them is never given a password-free session.
-#: They are only ever *looked for*, never believed: the address used is
-#: `request.client.host`, the one uvicorn resolved for the connection.
-_FORWARDING_HEADERS = (
-    "forwarded",
-    "x-forwarded-for",
-    "x-forwarded-host",
-    "x-forwarded-proto",
-    "x-real-ip",
-)
-
 
 def password_on_open(config: ConfigManager) -> bool:
     """Whether the app asks for the password when it opens (default: yes)."""
     return config.get_preference(PASSWORD_ON_OPEN_KEY, True) is not False
-
-
-def _is_loopback_address(host: str) -> bool:
-    if host == "localhost":
-        return True
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return False
-    mapped = getattr(address, "ipv4_mapped", None)
-    return bool(address.is_loopback or (mapped is not None and mapped.is_loopback))
 
 
 def _from_this_computer(request: Request) -> bool:
@@ -310,9 +263,9 @@ def _from_this_computer(request: Request) -> bool:
       core/security.py passes it; the Host it sends is still its own name.
     """
     client = request.client.host if request.client else ""
-    if not _is_loopback_address(client or ""):
+    if not netbind.is_loopback(client or ""):
         return False
-    if any(name in request.headers for name in _FORWARDING_HEADERS):
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
         return False
     hostname = request.url.hostname or ""
     return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
@@ -372,8 +325,9 @@ _SWEEP_EVERY = 30.0
 _sweep_state = {"last": 0.0}  # a dict, not a rebound global: one place reads and writes it
 
 
-def _token_valid(token: str | None, idle_ttl: int) -> bool:
-    """Is this token live? Using it also keeps it alive."""
+def _token_valid(token: str | None, idle_ttl: int, touch: bool = True) -> bool:
+    """Is this token live? Using it also keeps it alive, unless `touch` is False: the page's own
+    `/entries/changes` poll is not the person using the app, or an open tab would never idle out (L-general-2213)."""
     now = time.time()
     with _token_lock:
         entry = _active_tokens.get(token) if token else None
@@ -385,7 +339,8 @@ def _token_valid(token: str | None, idle_ttl: int) -> bool:
         entry = _active_tokens.get(token) if token else None
         if entry is None:
             return False
-        entry[1] = time.time()
+        if touch:
+            entry[1] = time.time()
         return True
 
 def session_still_open(request: Request, token: str | None) -> bool:
@@ -416,7 +371,12 @@ def session_still_open(request: Request, token: str | None) -> bool:
 # backstop at a far larger one: a guesser at one address is slowed after
 # five, many addresses guessing together are slowed after fifty between
 # them, and the owner at their own address is slowed by neither until then.
-# On loopback every request is 127.0.0.1, so the local case is unchanged.
+#
+# **This computer is counted apart** (L-general-3822). Loopback fed and read
+# the shared list too, so fifty wrong passwords from one network device made
+# the owner wait at the computer itself. Every loopback address is one client
+# (`_HERE`) with the five tries, outside the shared list both ways; visitors a
+# tunnel on this computer brings in are one other client (`_TUNNELLED`).
 _FAILURE_ALLOWANCE = 5  # free tries per client before the waits start
 _GLOBAL_FAILURE_ALLOWANCE = 50  # free tries across every client together
 _FAILURE_WINDOW = 15 * 60  # forgiven this long after the last failure
@@ -425,7 +385,7 @@ _WAIT_CEILING = 300  # the wait stops growing at five minutes
 #: to grow this table without end; past the cap the quietest one is dropped,
 #: and the global list still counts every guess it made.
 _MAX_TRACKED_CLIENTS = 1024
-_failed_unlocks: list[float] = []  # every failure, from anyone: the backstop
+_failed_unlocks: list[float] = []  # every failure from off this computer: the backstop
 _failed_by_client: dict[str, list[float]] = {}
 
 
@@ -435,6 +395,9 @@ _failed_by_client: dict[str, list[float]] = {}
 #: counts as a failure until it is answered; one never answered (a route
 #: that raised for another reason) is dropped after a minute.
 _pending_unlocks: dict[str, list[float]] = {}
+#: The throttle's two clients that are not a network address (above).
+_HERE = "127.0.0.1"
+_TUNNELLED = "tunnelled"
 _PENDING_TTL = 60.0
 _throttle_lock = threading.RLock()
 
@@ -458,15 +421,22 @@ register_cache_reset(_clear_unlock_failures)
 
 
 def _client_key(request: Request | None) -> str:
-    """Who is guessing: the address uvicorn resolved for this connection.
+    """Who is guessing: the socket's peer, or the address a configured proxy forwards.
 
-    `request.client.host` already honours `--forwarded-allow-ips`, so a
-    proxy the operator trusts is seen through and one they do not is not;
-    nothing here reads a forwarding header itself, which is what would let a
-    guesser name a fresh address per request.
+    uvicorn trusts `X-Forwarded-For` from a loopback peer by default, so any
+    program here could name a fresh address per guess. An address it took from
+    the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
+    names a proxy, every such caller is one client, apart from this computer's
+    own page. An allowed host name is not one.
     """
     if request is None or request.client is None:
         return "unknown"
+    if (
+        request.client.port == 0
+        and request.headers.get(netbind.FORWARDED_FOR)
+        and not os.environ.get("FORWARDED_ALLOW_IPS")
+    ):
+        return _TUNNELLED
     return request.client.host or "unknown"
 
 
@@ -475,15 +445,18 @@ def _bucket(client: str) -> str:
     chooses its own address inside the network's /64 (privacy addresses do
     it hourly), so a guesser keyed by the full address earned five free
     tries per address it made up: it is keyed by the /64. An IPv4 address
-    that arrived as `::ffff:a.b.c.d` is the IPv4 address."""
+    that arrived as `::ffff:a.b.c.d` is the IPv4 address. Loopback is one
+    client whichever of its addresses is used: 127.0.0.2 is not a new guesser."""
     try:
         address = ipaddress.ip_address(client.split("%", 1)[0])
     except ValueError:
         return client
     mapped = getattr(address, "ipv4_mapped", None)
     if mapped is not None:
-        return str(mapped)
-    if address.version == 6 and not address.is_loopback:
+        address = mapped
+    if address.is_loopback:
+        return _HERE
+    if address.version == 6:
         return str(ipaddress.ip_network(f"{address}/64", strict=False))
     return str(address)
 
@@ -509,7 +482,7 @@ def _drop_stale_pending(now: float) -> None:
             del _pending_unlocks[key]
 
 
-def _refuse_if_throttled(client: str = "unknown") -> None:
+def _refuse_if_throttled(client: str = "unknown", what: str = "passwords") -> None:
     """429 while inside the wait a run of wrong passwords has earned."""
     client = _bucket(client)
     with _throttle_lock:
@@ -520,7 +493,9 @@ def _refuse_if_throttled(client: str = "unknown") -> None:
             _wait_left(own, _FAILURE_ALLOWANCE, now)  # forgets a long-quiet run
         _wait_left(_failed_unlocks, _GLOBAL_FAILURE_ALLOWANCE, now)
         mine = sorted((own or []) + _pending_unlocks.get(client, []))
-        everyone = sorted(_failed_unlocks + [t for ts in _pending_unlocks.values() for t in ts])
+        everyone = [] if client == _HERE else sorted(
+            _failed_unlocks + [t for key, ts in _pending_unlocks.items() if key != _HERE for t in ts]
+        )
         remaining = max(
             _wait_left(mine, _FAILURE_ALLOWANCE, now) if mine else 0.0,
             _wait_left(everyone, _GLOBAL_FAILURE_ALLOWANCE, now) if everyone else 0.0,
@@ -533,7 +508,7 @@ def _refuse_if_throttled(client: str = "unknown") -> None:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Too many wrong passwords. Try again in {int(remaining) + 1} "
+                f"Too many wrong {what}. Try again in {int(remaining) + 1} "
                 f"second{'' if int(remaining) == 0 else 's'}."
             ),
             headers={"Retry-After": str(int(remaining) + 1)},
@@ -550,10 +525,12 @@ def _unlock_failed(client: str = "unknown", counted: bool = True) -> None:
 
 def _record_failure(client: str) -> None:
     now = time.time()
-    _failed_unlocks.append(now)
+    if client != _HERE:
+        _failed_unlocks.append(now)
     _failed_by_client.setdefault(client, []).append(now)
     if len(_failed_by_client) > _MAX_TRACKED_CLIENTS:
-        quietest = min(_failed_by_client, key=lambda key: _failed_by_client[key][-1])
+        #: Never this computer's: its own list is the only count its guesses have.
+        quietest = min((key for key in _failed_by_client if key != _HERE), key=lambda key: _failed_by_client[key][-1])
         del _failed_by_client[quietest]
 
 
@@ -757,7 +734,7 @@ def require_unlock(
     if _no_password_yet_now(request):
         return  # setup not finished yet, nothing to protect
     idle_ttl = config.get_preference("session_idle_ttl_minutes", _SESSION_IDLE_TTL // 60) * 60
-    if not _token_valid(x_auth_token, idle_ttl):
+    if not _token_valid(x_auth_token, idle_ttl, touch=request.url.path != "/entries/changes"):
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
 
 
@@ -803,13 +780,14 @@ def end_every_session() -> int:
     restored vault row could never unwrap again.
     """
     ended = len(_active_tokens)
-    reminder_token.rotate(get_config().data_dir)
     _active_tokens.clear()
     _media_tickets.clear()
     _owner_seen.clear()
     vault.revoke_all()
     vault.close()
+    reminder_token.rotate(get_config().data_dir)
     sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
+    mcp_clients.revoke_all()  # and so is a tool's token
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -832,6 +810,8 @@ def _issue_token(request: Request | None = None) -> str:
             "device": device_label(request),
             "elsewhere": bool(request is not None and is_another_device(request)),
         }
+    if request is not None:
+        _note_device(request, token)
     #: The launch's heavy work was held for this (INBOX 1492): released a
     #: moment after the answer, never beside it.
     afterunlock.fire()
@@ -879,6 +859,10 @@ def _restore_offer(request: Request, session: Session, config: ConfigManager) ->
     return selfcheck.restore_offer(Path(config.db_path), Path(config.data_dir), has_user=_get_user(session) is not None)
 
 
+#: One first password at a time (the check and the write together).
+_setup_lock = threading.Lock()
+
+
 @router.post("/setup")
 def setup(body: PasswordBody, request: Request, response: Response, session: Session = Depends(get_session)) -> dict:
     """First run: create the single user. Refuses to run twice, and to any
@@ -891,12 +875,18 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     password_hash = _hash_password(body.password)
-    auth_repo.create_owner(session, password_hash)
-    # Create the vault now, while the password is in hand. Deferring it would
-    # mean a second prompt later, and a second chance to lose access.
-    vault.create(session, body.password)
-    log_action(session, "created", "user", detail="password set")
-    session.commit()
+    with _setup_lock:
+        #: Asked again with the writes held: two windows set up at once both
+        #: passed the check above, and the second write was a 500 (audit b2).
+        session.rollback()
+        if _get_user(session) is not None:
+            raise HTTPException(status_code=400, detail="A password is already set.")
+        auth_repo.create_owner(session, password_hash)
+        # Create the vault now, while the password is in hand. Deferring it would
+        # mean a second prompt later, and a second chance to lose access.
+        vault.create(session, body.password)
+        log_action(session, "created", "user", detail="password set")
+        session.commit()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -917,6 +907,16 @@ _device_tokens: dict[str, str] = _GuardedDict()
 #: Every token handed to another device, whether or not it had a device
 #: cookie: switching LAN mode off ends them all (INBOX 900).
 _network_tokens: set[str] = _GuardedSet()
+
+
+def _note_device(request: Request, token: str) -> None:
+    """Whose session this is, for every way one is issued: a new password or a
+    new key hands out a session too, and Remove device missed those."""
+    if is_another_device(request):
+        _network_tokens.intersection_update(_active_tokens)
+        _network_tokens.add(token)
+    if device := _device_cookie(request):
+        _device_tokens[token] = lantrust.device_hash(device)
 
 
 def _end_network_sessions() -> int:
@@ -962,7 +962,7 @@ def _from_the_network(request: Request) -> bool:
         ipaddress.ip_address((host or "").split("%", 1)[0])
     except ValueError:
         return False
-    return not _is_loopback_address(host)
+    return not netbind.is_loopback(host)
 
 
 def _device_must_wait(request: Request, config: ConfigManager) -> bool:
@@ -1061,7 +1061,7 @@ def unlock(
     if not _password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
         if pin_dek is None:
-            raise HTTPException(status_code=401, detail="That password is wrong.")
+            raise HTTPException(status_code=401, detail=WRONG_PASSWORD_LINE)
     _unlock_succeeded(client)
     device = _device_cookie(request)
     if pin_dek is None and _device_must_wait(request, config):
@@ -1085,15 +1085,10 @@ def _finish_unlock(
         vault_open = True
     else:
         vault_open = vault.open_with(session, password or "")
-    #: **A full disk must not lock you out of your own notebook.** Measured
-    #: (INBOX 266, item 6) on a data dir filled to 100%: this route answered
-    #: 507 and the app became unopenable, while every read endpoint behind it
-    #: was answering 200 perfectly well. Unlocking is a password check and an
-    #: in-memory token; the only writes near it are a vault row on the first
-    #: unlock after an upgrade and an audit line, and neither is worth the
-    #: notebook. Both are committed separately now so a failure costs only
-    #: itself, and only an out-of-space failure is swallowed: anything else
-    #: is still a real fault and still raised.
+    #: **A full disk must not lock you out of your own notebook** (INBOX 266,
+    #: item 6: 507 here on a full data dir while every read answered 200).
+    #: The vault row and the audit line are committed separately, so a failure
+    #: costs only itself, and only an out-of-space one is swallowed.
     try:
         session.commit()  # the vault row, when open_with had to create one
     except Exception as exc:
@@ -1120,12 +1115,8 @@ def _finish_unlock(
     if vault_open:
         vault.grant(token)
     _grant_media(request, response, token)
-    if is_another_device(request):
-        _network_tokens.intersection_update(_active_tokens)
-        _network_tokens.add(token)
     if device:
         lantrust.settle(device)
-        _device_tokens[token] = lantrust.device_hash(device)
         lantrust.touch_device(config.data_dir, device, _client_key(request))
     return {"token": token, "vault_open": vault_open}
 
@@ -1578,14 +1569,18 @@ def forget_pin(
 @router.post("/lock-all", dependencies=[Depends(require_unlock)])
 def lock_all(request: Request, response: Response) -> dict:
     """End every session, including this one, and every tool token and OAuth grant (L-general-450)."""
-    ended, _ = len(_active_tokens), mcp_clients.revoke_all()
-    # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
-    reminder_token.rotate(get_config().data_dir)
+    #: What needs no disk first: a full one answered an error with every session still open.
+    ended = len(_active_tokens)
     _active_tokens.clear()
     _media_tickets.clear()
     _revoke_media(request, response)
     vault.close()
-    sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
+    # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
+    reminder_token.rotate(get_config().data_dir)
+    try:
+        mcp_clients.revoke_all()
+    finally:
+        sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
     return {"locked": True, "sessions_ended": ended}
 
 

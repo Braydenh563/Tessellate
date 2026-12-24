@@ -22,27 +22,30 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
 _MODULE_CALLS = {
     "requests": {"get", "post", "put", "delete", "head", "request", "Session"},
-    "urllib.request": {"urlopen"},
+    "urllib.request": {"urlopen", "build_opener", "OpenerDirector"},
     "socket": {"create_connection"},
     "http.client": {"HTTPConnection", "HTTPSConnection"},
+    "httpx2": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
     "httpx": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
 }
-_BARE_CALLS = {"urlopen", "hf_hub_download", "snapshot_download", "create_connection"}
+_BARE_CALLS = {"urlopen", "build_opener", "OpenerDirector", "hf_hub_download", "snapshot_download", "create_connection"}
 #: `from tessellate.ai import provider_http as requests` is still the requests API.
 
 #: file::function -> why it needs no label of its own. Loopback means it only
 #: ever talks to this computer; "caller" means a caller inside a purpose block
 #: or a labelled function. Never add a line for new code that can be labelled.
 SITES: dict[str, str] = {
-    "__main__.py::_localhost_works": "loopback: the launcher checks its own port",
+    "__main__.py::_health_failure": "loopback: the launcher checks its own port",
     "__main__.py::_port_holder": "loopback: asks whoever holds this computer's port",
     "__main__.py::_wait_for_server": "loopback: waits for this app's own port",
     "__main__.py::_wait_for_server_with_progress": "loopback: waits for this app's own port",
     "ai/captions.py::_http": "loopback: the captions helper, refused unless it is this computer",
+    "ai/llama_server.py::_healthy": "loopback: http.client to 127.0.0.1 only (no proxy, no redirect), the engine the app started",
     "api/routes_bench.py::loopback": "loopback: this server's own port, timing its own routes",
     "api/routes_update.py::_open": "caller: _download and _fetch_signature are labelled",
-    "api/routes_update.py::_fetch_release_answer": "caller: the labelled release check and version list",
+    "api/routes_update.py::_github": "caller: the labelled release check, version list and update",
     "core/extra_downloads.py::_open_url": "caller: _fetch runs inside egress.purpose in the installer",
+    "core/netbind.py::loopback_opener": "loopback: http to this computer's own ports, with no proxy",
     "core/webclip.py::_new_session": "session factory: its two callers are labelled",
     "search/websearch.py::_private_session": "session factory: web search and the reader are labelled",
 }

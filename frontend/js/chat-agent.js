@@ -23,16 +23,15 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: A wheel up, drag down or up key lets go at once, and that gesture's own
 //: scroll events cannot re-stick it (INBOX 458: a notch moved less than the
 //: slack, so the next token dragged the reader back).
-const SCROLL_RELEASE_MS = 300;
 
 function followReleased(element) {
-  return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
+  return performance.now() - (element.dataset.releasedAt || 0) < 300; // ms
 }
 
 //: A nested scroller (code, table, fold) not at its top takes the wheel up itself.
 function nestedTakesWheelUp(target, pane) {
   for (let n = target; n && n !== pane && n.nodeType === 1; n = n.parentElement)
-    if (n.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+    if (n.scrollTop > 0 && nearestScrollParent.scrolls(n)) return true;
   return false;
 }
 
@@ -64,16 +63,22 @@ function followBottom(element) {
   //: past the slack in between read as the reader leaving, so following
   //: stopped at the next heading, list or code block and the pane fell
   //: behind the writing (the jump button was the only way back).
+  //: Nor a shrink: Stop folds the run, the browser moves the pane up with it, and the row
+  //: under the answer had grown by the time the event came. A height that changed is ours.
   let lastTop = element.scrollTop;
+  let lastHeight = element.scrollHeight;
   element.addEventListener(
     "scroll",
     () => {
       const distance =
         element.scrollHeight - element.scrollTop - element.clientHeight;
-      const up = element.scrollTop < lastTop;
+      const up = element.scrollTop < lastTop && element.scrollHeight === lastHeight;
       lastTop = element.scrollTop;
+      lastHeight = element.scrollHeight;
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
+        //: Past where the app holds a long answer, so the reader went to the end themselves.
+        if (!up) keepAtBottom.lift?.(element, element.scrollTop);
       } else if (up) element.dataset.stuck = "0";
       //: The chat pane is the one place this flag has a visible consequence
       //:, see `syncChatJumpLatest`. Guarded by id rather than wired at the
@@ -103,12 +108,13 @@ function chatPositions() {
 
 function noteChatPosition(element, atEnd) {
   const id = chatConv?.id;
-  if (!id || (typeof chatStreaming !== "undefined" && chatStreaming)) return;
+  //: A pane kept at its end while an answer writes forgets the old place: leaving mid-answer reopened there.
+  if (!id || (chatStreaming && !atEnd)) return;
   clearTimeout(chatPositionTimer);
   chatPositionTimer = setTimeout(() => {
     const map = chatPositions();
     if (atEnd) delete map[id];
-    else map[id] = { top: Math.round(element.scrollTop), at: Date.now() };
+    else map[id] = { top: Math.round(element.scrollTop), end: Math.round(element.scrollHeight - element.scrollTop), at: Date.now() };
     const keys = Object.keys(map).sort((a, b) => map[b].at - map[a].at);
     for (const stale of keys.slice(40)) delete map[stale];
     try {
@@ -119,11 +125,16 @@ function noteChatPosition(element, atEnd) {
   }, 250);
 }
 
+//: No hold until the turn's own files are in (chat-turn-stream.js).
+keepAtBottom.holdTop = () => Infinity;
+
 // Scroll to the bottom, unless the reader has scrolled away from it.
 function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
-  if (element.dataset.stuck !== "0") element.scrollTop = element.scrollHeight;
+  if (element.dataset.stuck === "0") return;
+  element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
+  element.scrollTop = Math.min(keepAtBottom.holdTop(element), element.scrollHeight); // the browser clamps it to the end
 }
 
 //: **The "still writing" pill, for when the writing is off-screen.**
@@ -177,12 +188,13 @@ function syncChatJumpLatest() {
     const needed = hasMessages && spare > 0 && spare + (had ? 0 : gap) > SCROLL_STICK_SLACK;
     if (needed !== had) transcript.classList[needed ? "add" : "remove"]("has-jump-gap");
     //: A pane that was following the end keeps following it through the resize.
-    if (needed !== had && pane.dataset.stuck !== "0") pane.scrollTop = pane.scrollHeight;
+    if (needed !== had) keepAtBottom(pane);
   }
   const distance = pane.scrollHeight - pane.scrollTop - pane.clientHeight;
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
-  const scrolledAway = distance > SCROLL_STICK_SLACK && pane.dataset.stuck === "0";
+  //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
+  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a
@@ -191,14 +203,16 @@ function syncChatJumpLatest() {
   const streaming = Boolean(chatStreaming);
   button.classList.toggle("is-generating-pill", streaming);
   const label = $("chat-jump-latest-label");
-  if (label) label.textContent = streaming ? "Still writing" : "Jump to latest";
+  const words = streaming ? "Still writing" : "Jump to latest";
+  //: Only on a change: it runs every streamed frame, and a same-text write still replaces the node (L-general-1561).
+  if (label && label.textContent !== words) label.textContent = words;
   const dots = $("chat-jump-latest-dots");
   if (!dots) return;
   //: Rebuilt only when the phase actually changes: `typingDots` starts an
   //: interval (and, with motion on, CSS animations), and replacing it on every
   //: scroll event would restart both several times a second.
-  if (streaming && !dots.firstChild) dots.appendChild(typingDots("Writing"));
   if (!streaming) dots.replaceChildren();
+  else if (!dots.firstChild) dots.appendChild(typingDots("Writing"));
 }
 
 //: **What the notebook gave a message, as one card** (INBOX 1460, DESIGN.md
@@ -210,20 +224,12 @@ function syncChatJumpLatest() {
 //: card's own door, the one the preview's Open button takes. The name is the
 //: note's first line as words, cut at its end only by the card's ellipsis.
 const NOTEBOOK_KINDS = {
-  note: { icon: "ph-note", word: "Note", open: (i) => flashEntry(i.id) },
-  map: { icon: "ph-tree-structure", word: "Mind map", open: (i) => openWhiteboardBoard(i.id) },
-  file: { icon: "", word: "File", open: (i) => focusLibraryFile(i.name, `/files/${i.id}`) },
-  document: {
-    icon: "ph-file-text",
-    word: "Document",
-    open: (i) => {
-      switchTab("documents");
-      openDocument(i.id);
-    },
-  },
+  file: { word: "File", open: (i) => focusLibraryFile(i.name, `/files/${i.id}`) },
 };
-//: A diagram is an `mmd` document.
-NOTEBOOK_KINDS.diagram = { ...NOTEBOOK_KINDS.document, icon: "ph-flow-arrow", word: "Diagram" };
+for (const kind of ["note", "document", "map", "diagram", "goal", "reminder", "bookmark", "recording", "contact"]) {
+  const word = thingKind(kind).one;
+  NOTEBOOK_KINDS[kind] = { icon: thingIcon.glyph(kind), word: word.charAt(0).toUpperCase() + word.slice(1), open: (i) => openThing(kind, i.id) };
+}
 
 function notebookCard(item, extra = {}) {
   const kind = NOTEBOOK_KINDS[item.kind] || NOTEBOOK_KINDS.document;
@@ -407,23 +413,6 @@ function paintAssistantHeads(root = document) {
   }
 }
 
-//: An edit's lines out and in (`agent._change_diff`), on the diff recipe
-//: the confirm card already draws (`.diff-viewer`).
-function changeDiff(diff) {
-  const viewer = document.createElement("div");
-  viewer.className = "diff-viewer";
-  for (const [kind, sign] of [["removed", "-"], ["added", "+"]]) {
-    for (const line of diff[kind] || []) {
-      const el = document.createElement("div");
-      el.className = `diff-${kind}`;
-      el.textContent = `${sign} ${line}`;
-      viewer.appendChild(el);
-    }
-  }
-  if (diff.more) viewer.append(`${nounCount(diff.more, "more line", "more lines")} changed`);
-  return viewer;
-}
-
 //: **A run's write goes on the app-wide undo stack** (row 4, WORLD_CLASS
 //: decision 53): Ctrl+Z after a run takes back its last write, and a run
 //: stopped at step 2 leaves step 1's writes there. Redo runs the call again
@@ -432,185 +421,6 @@ function changeDiff(diff) {
 //: list, the run's change list: copies of the change, not the same object)
 //: takes it off the stack and Ctrl+Z cannot run it twice.
 const agentUndoActions = new Map();
-//: **The live action line: which notes a tool call actually reached for.**
-//:
-//: Asked for: "is it also possible to have live action lines show on the chat
-//: ui, to show and visually show as the ai accesses specific notes, files and
-//: stuff??"
-//:
-//: The transcript already said *that* a tool ran, and hid what it returned in
-//: a JSON disclosure. What it could not say is *which note*, and an id inside
-//: a blob of JSON is not something a person can act on, which is the same
-//: complaint that produced the command palette's note links.
-//:
-//: The backend reads these from the tool's own result rather than from the
-//: arguments it was called with, so this row says what happened rather than
-//: what the model asked for. Chips open the note, like every other note chip
-//: in this app; nothing renders when a call touched nothing.
-// Notes and documents share an id space only by accident, id 12 is a
-// different object in each table, so the chip has to carry the kind the
-// backend decided (`_touched_kind`) and route on it. Clicking a document
-// chip through `flashEntry` would open an unrelated note, or nothing.
-const TOUCHED_KINDS = {
-  note: { icon: "ph:note", title: "Open this note", open: (id) => flashEntry(id) },
-  document: {
-    icon: "ph:file-text",
-    title: "Open this document",
-    open: (id) => openDocumentFromNote(id),
-  },
-  //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12: "the chat
-  //: transcript"). Deliberately a row in *this* table rather than a new panel:
-  //: the four map tools already report what they touched through the same
-  //: `touched` channel every other tool uses, so a map becomes a chip in the
-  //: line that already exists. `preview: false` because a map's preview is a
-  //: picture, not markdown: `toolPreviewBody` fetches `/entries/{id}` and
-  //: renders it, which for a board would render the string "# My map".
-  map: {
-    icon: "ph:tree-structure",
-    title: "Open this mind map",
-    open: (id) => openWhiteboardBoard(id),
-    preview: false,
-  },
-};
-
-//: **A tool result as things with actions, one renderer per kind** (PLAN.md
-//: §4 A1). `TOUCHED_KINDS` above covers the two kinds the backend's `touched`
-//: list has ever carried; `cards.py` now sends five, because a file, a board
-//: and a reminder are equally openable and had no representation at all, a
-//: `search_files` result was a JSON blob behind a disclosure, and every
-//: reminder the agent set was a sentence.
-//:
-//: Deliberately the *same* chip-opens-a-card interaction the touched row
-//: already had, rather than a second strip beside it: the chip is the handle
-//: and the panel it opens is the card, with that kind's real actions under
-//: it. `toolTouchedRow` is now a thin adapter onto this, so an old saved
-//: transcript (which has only `touched`) renders through exactly one code
-//: path, not a fork that ages differently.
-//:
-//: Nothing here interpolates user text into markup, every label goes through
-//: `setLabel`/`textContent`, and the note and document bodies go through the
-//: app's own markdown renderer, the same as everywhere else.
-const CARD_KINDS = {
-  note: {
-    icon: "ph:note",
-    title: "Open this note",
-    open: (item) => flashEntry(item.id),
-    actions: (item) => [
-      smallButton("ph:pencil-simple Edit", "Open this note with the editor on", () => {
-        //: The same two steps the note list's own Edit does, in the order that
-        //: works from here: `flashEntry` switches tab and re-renders, and
-        //: the note slice (`appState.get("note")`) is what that render reads to open the editor. Set it
-        //: first and the jump would clear it.
-        flashEntry(item.id);
-        openNoteEditor(item.id);
-      }),
-    ],
-  },
-  document: {
-    icon: "ph:file-text",
-    title: "Open this document",
-    open: (item) => openDocumentFromNote(item.id),
-  },
-  file: {
-    icon: "ph:paperclip",
-    title: "Find this file in the Library",
-    //: `focusLibraryFile` (library.js) picks Images or Files from the url and
-    //: searches for the name, the three steps this would otherwise be.
-    open: (item) => focusLibraryFile(item.label, item.url || item.label),
-    actions: (item) =>
-      isImageCardUrl(item.url)
-        ? [
-            smallButton("ph:image View", "Open the full-size image", () =>
-              openLightbox([{ filename: item.label, getUrl: () => mediaSrc(item.url) }], 0),
-            ),
-          ]
-        : [],
-    //: No fetch: a file's own reading is already on the card as `snippet`
-    //: (the OCR/caption line `search_files` returned), and re-reading a
-    //: scanned PDF to show one line of it would be the expensive way to say
-    //: the same thing. An image gets the lightbox instead, which is the real
-    //: full-size view rather than a thumbnail.
-    preview: (item, holder) => cardTextPreview(item, holder, "Nothing was read out of this file."),
-  },
-  board: {
-    icon: "ph:squares-four",
-    title: "Open this board",
-    //: `id` is genuinely nullable here and that is not sloppiness: `null` is
-    //: the default board, which is what every whiteboard tool means when it
-    //: is given no `board_id` (see `_whiteboard_board_filter` in
-    //: ai/tools/whiteboard.py). `?? null` keeps that meaning intact.
-    open: (item) => openWhiteboardBoard(item.id ?? null),
-    preview: (item, holder) => cardTextPreview(item, holder, "An empty board."),
-  },
-  //: A mind map the turn read or built (MINDMAP_PLAN.md §5 item 12). Opens
-  //: the board; its "preview" is one line, because a board's Entry content is
-  //: the single line `# My map` and rendering that as the map would look like
-  //: an empty map. `cards.py` sends these as `board`, this entry covers the
-  //: `touched` fallback, which names the kind `map`.
-  map: {
-    icon: "ph:tree-structure",
-    title: "Open this mind map",
-    open: (item) => openWhiteboardBoard(item.id ?? null),
-    preview: (item, holder) => cardTextPreview(item, holder, "A mind map: open it to see the tree."),
-  },
-  reminder: {
-    icon: "ph:alarm",
-    title: "Go to Reminders",
-    open: () => switchTab("reminders"),
-    actions: (item) =>
-      item.done
-        ? []
-        : [
-            smallButton("ph:check-circle Mark done", "Complete this reminder", async () => {
-              try {
-                await reminderPutUndoably(item.id, "Completed a reminder", { done: false }, { done: true });
-                item.done = true;
-                toast("Reminder marked done.");
-                //: Only when the tab is actually showing them, `loadReminders`
-                //: re-renders a list that is not on screen otherwise, and the
-                //: dashboard's own poll will pick the change up regardless.
-                if (prefs.get("activeTab", null) === "reminders") loadReminders();
-              } catch (error) {
-                toast(error?.message || "That reminder could not be updated.");
-              }
-            }),
-          ],
-    preview: (item, holder) => {
-      holder.replaceChildren();
-      const line = document.createElement("div");
-      line.className = "tool-preview-body";
-      const due = item.due_at ? new Date(item.due_at) : null;
-      line.textContent = due && !Number.isNaN(due.valueOf())
-        ? `${item.done ? "Done" : "Due"} ${whenText(due)}`
-        : item.done
-          ? "Done"
-          : "No due date.";
-      holder.appendChild(line);
-    },
-  },
-};
-
-//: Which file urls have a full-size view worth offering. A local test rather
-//: than library.js's `isImageUrl`, which is not on `window`, duplicating one
-//: regex is cheaper than widening another file's surface, and this list only
-//: has to be right about what the lightbox can show.
-function isImageCardUrl(url) {
-  return /\.(png|jpe?g|jfif|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(String(url || ""));
-}
-
-//: The preview for a kind whose text the card already carries. `empty` is
-//: said out loud rather than left blank: a panel that opens on nothing reads
-//: as a failure to load, which is a different fact from "this file had no
-//: text in it".
-function cardTextPreview(item, holder, empty) {
-  holder.replaceChildren();
-  const body = document.createElement("div");
-  body.className = "tool-preview-body";
-  body.textContent = item.snippet || empty;
-  if (!item.snippet) body.classList.add("muted");
-  holder.appendChild(body);
-}
-
 //: A card that waits on the person is output, never a step: prose folds the
 //: step group shut (`closeGroup`) and the Confirm goes with it (audit 1029
 //: H1). Every such card is drawn by this, into `recordsHolder`; `tests/test_waiting_cards.py` checks.
@@ -653,25 +463,9 @@ let pendingAgentQuestion = null;
 //: nothing is invented: a source appears because an event named it.
 const CHAT_SOURCE_GROUPS = [
   { key: "web", icon: "ph:globe", one: "web page", many: "web pages" },
-  { key: "note", icon: "ph:note", one: "note", many: "notes" },
-  { key: "document", icon: "ph:file-text", one: "document", many: "documents" },
-  { key: "file", icon: "ph:paperclip", one: "file", many: "files" },
-  //: A map the turn read or wrote (MINDMAP_PLAN.md §5 item 12). Its icon has
-  //: to be listed here as well as in `TOUCHED_KINDS`, because the Sources
-  //: panel reads *this* table for the glyph and the count line, a kind
-  //: missing from it falls back to `ph:note`, which is how a new kind ends up
-  //: looking like it works while calling itself a note.
-  { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
-  { key: "board", icon: "ph:pencil-circle", one: "board", many: "boards" },
-  //: The items Matching records lists beside the notes (the owner, 2026-12-13: "not just notes"); the
-  //: finder's glyphs (search.js `FINDER_KINDS`).
-  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
-  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
-  { key: "image", icon: "ph:image", one: "image", many: "images" },
-  { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
-  { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
-  { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
-  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
+  //: Every kind a turn can read, map and board among them, and the items Matching records lists beside the notes (the
+  //: owner, 2026-12-13: "not just notes"): a kind missing here falls back to a note and calls itself one.
+  ...thingKind.rows("note", "document", "file", "map", "board", "diagram", "code", "image", "recording", "bookmark", "reminder", "goal"),
 ];
 
 //: Which tools produce a *source* rather than a change, and what kind each
@@ -719,55 +513,32 @@ const MAX_DRAFT_VERSIONS = 12;
 //: actually binds: this only stops the picker offering a seventh.
 const DRAFT_MAX_SOURCES = 6;
 
-
-function saveDraftLocally() {
-  try {
-    prefs.set(
-      DRAFT_STORE,
-      JSON.stringify({
-        thoughts: $("draft-thoughts").value,
-        draft: $("draft-text").value,
-        tags: $("draft-tags").value,
-        kind: $("draft-kind").value,
-        tone: $("draft-tone").value,
-        length: $("draft-length").value,
-        sources: draftSources,
-        versions: draftVersions,
-        noteId: draftNoteId,
-        noteLabel: draftNoteLabel,
-      })
-    );
-  } catch {
-    /* storage full or blocked, the draft is still on screen */
-  }
+//: The one save of the desk; writing-desk.js decides where: sealed on the server, or this browser only when the
+//: server says so. Words are taken now, so a lock emptying the boxes is never kept. `peek`: read, save nothing.
+function saveDraftLocally(peek) {
+  const detail = {
+    thoughts: $("draft-thoughts").value,
+    draft: $("draft-text").value,
+    tags: $("draft-tags").value,
+    kind: $("draft-kind").value,
+    tone: $("draft-tone").value,
+    length: $("draft-length").value,
+    sources: draftSources,
+    versions: draftVersions,
+    noteId: draftNoteId,
+    noteLabel: draftNoteLabel,
+    fromNote: draftFromNote,
+  };
+  if (peek > 0) return detail;
+  return ensureModule("writingDesk").then(() => document.dispatchEvent(new CustomEvent("mm-desk", { detail })));
 }
 
 function restoreDraftLocally() {
   try {
     const saved = prefs.json(DRAFT_STORE, null);
     if (!saved) return;
-    $("draft-thoughts").value = saved.thoughts || "";
-    $("draft-text").value = saved.draft || "";
-    $("draft-tags").value = saved.tags || "";
-    // A stored value that is no longer an option would leave the select
-    // showing its first option while sending the old one, so each is only
-    // taken when the select actually holds it.
-    for (const [id, value] of [
-      ["draft-kind", saved.kind],
-      ["draft-tone", saved.tone],
-      ["draft-length", saved.length],
-    ]) {
-      const select = $(id);
-      if (value && [...select.options].some((o) => o.value === value)) select.value = value;
-    }
-    draftSources = Array.isArray(saved.sources) ? saved.sources.slice(0, DRAFT_MAX_SOURCES) : [];
-    draftVersions = Array.isArray(saved.versions) ? saved.versions.slice(-MAX_DRAFT_VERSIONS) : [];
-    draftNoteId = Number.isInteger(saved.noteId) ? saved.noteId : null;
-    draftNoteLabel = saved.noteLabel || "";
-    renderDraftSources();
-    renderDraftVersions();
-    renderDraftTarget();
-    updateDraftCount();
+    const list = (value) => (Array.isArray(value) ? value : []);
+    setDesk({ ...saved, sources: list(saved.sources).slice(0, DRAFT_MAX_SOURCES), versions: list(saved.versions).slice(-MAX_DRAFT_VERSIONS) });
   } catch {
     /* unreadable: start clean rather than throwing on load */
   }
@@ -792,7 +563,7 @@ function renderDraftSources() {
     const drop = document.createElement("button");
     drop.type = "button";
     drop.className = "ghost small icon-only draft-source-drop";
-    drop.setAttribute("aria-label", `Stop writing from "${source.label}"`);
+    drop.setAttribute("aria-label", `Stop writing from “${source.label}”`);
     drop.title = "Stop writing from this note";
     setLabel(drop, "ph:x");
     drop.addEventListener("click", () => {
@@ -840,6 +611,8 @@ function renderDraftVersions() {
 //: difference between carrying a note on and rewriting it somewhere else.
 let draftNoteId = null;
 let draftNoteLabel = "";
+//: The private note the desk's words were taken from (Translate): what is made from them says so.
+let draftFromNote = null;
 
 function renderDraftTarget() {
   const chip = $("draft-target");
@@ -851,13 +624,31 @@ function renderDraftTarget() {
   $("draft-save-menu-slot")?.classList.toggle("hidden", draftNoteId !== null);
   save.title = draftNoteId === null
     ? ""
-    : `Write this back to "${draftNoteLabel}" rather than filing a second copy`;
+    : "Write back to the open note";
+  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
 }
 
-function clearDraftTarget() {
-  draftNoteId = null;
-  draftNoteLabel = "";
+//: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
+//: they are go together (tests/test_desk_one_writer.py).
+function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+  // A stored value that is no longer an option would leave the select showing its first option while sending the
+  // old one, so each is only taken when the select actually holds it.
+  for (const [id, value] of [["draft-kind", kind], ["draft-tone", tone], ["draft-length", length]]) {
+    const select = $(id);
+    if ([...select.options].some((o) => o.value === value)) select.value = value;
+  }
+  $("draft-thoughts").value = thoughts;
+  $("draft-text").value = draft;
+  $("draft-tags").value = tags;
+  draftSources = sources;
+  draftVersions = versions;
+  draftNoteId = noteId;
+  draftNoteLabel = noteLabel;
+  draftFromNote = fromNote || null;
+  renderDraftSources();
+  renderDraftVersions();
   renderDraftTarget();
+  updateDraftCount();
 }
 
 //: One place that writes the status line, because "error" is a class that
@@ -878,6 +669,8 @@ function paneWordCount(id) {
 
 function updateDraftCount() {
   $("draft-count").textContent = paneWordCount("draft-text");
+  //: Nothing to copy, insert or save yet: Draft is the desk's one filled button until there is.
+  for (const button of document.querySelectorAll(".draft-actions-row button")) button.disabled = !$("draft-text").value.trim();
   const thoughts = $("draft-thoughts-count");
   if (thoughts) thoughts.textContent = paneWordCount("draft-thoughts");
 }
@@ -887,7 +680,6 @@ function updateDraftCount() {
 // previous wording and the notes you wrote it from, with nothing to go back
 // to. Handing your writing to the AI should never be a one-way door.
 const draftUndoStack = [];
-const MAX_DRAFT_UNDO = 20;
 
 //: Rule 1.8: each point is also one entry on the app's undo stack, so the
 //: pane's Undo, the status bar's, Ctrl+Z outside a field and the history menu
@@ -895,15 +687,17 @@ const MAX_DRAFT_UNDO = 20;
 //: read when the undo runs, because the pass is still arriving when the
 //: point is taken.
 function pushDraftUndo() {
+  const MAX_DRAFT_UNDO = 20;
   const point = {
     thoughts: $("draft-thoughts").value,
     draft: $("draft-text").value,
+    from: draftFromNote, // a step back brings the words' source with them
   };
   let after = null;
   point.action = pushUndo(
     "Writing desk: the last AI pass",
     () => {
-      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value };
+      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value, from: draftFromNote };
       const at = draftUndoStack.indexOf(point);
       if (at !== -1) draftUndoStack.splice(at, 1);
       putDraftBack(point);
@@ -920,6 +714,7 @@ function pushDraftUndo() {
 }
 
 function putDraftBack(point) {
+  draftFromNote ||= point.from;
   $("draft-thoughts").value = point.thoughts;
   // Stepping back past a pass means those thoughts were not folded in after
   // all: otherwise the next Draft would skip them and silently drop an idea.
@@ -939,7 +734,7 @@ function paintDraftStepBack() {
   // over the top of it.
   button.disabled = !!draftController || !draftUndoStack.length;
   button.title = draftUndoStack.length
-    ? `Go back to the version before the last AI pass (${draftUndoStack.length} available)`
+    ? `Undo the last AI pass (${draftUndoStack.length})`
     : "Nothing to undo yet";
 }
 

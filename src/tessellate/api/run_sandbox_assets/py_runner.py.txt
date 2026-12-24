@@ -1,5 +1,5 @@
 
-import sys, traceback
+import ast, operator, sys, traceback
 
 class _MMOut:
     encoding = "utf-8"
@@ -61,6 +61,43 @@ def _mm_input(prompt=""):
 
 # The namespace the last run left, for the console (D8).
 _MM_NS = {}
+# What the person picked for this run (L-documents-2685): {} or {"notebook": ...}.
+_MM_DATA = {}
+
+
+def _mm_data(text):
+    """`notebook`, read-only: tuples all the way down, and the same names as
+    JavaScript's (`notebook.csv[1][0]`, `notebook.notes[0].title`)."""
+    import json
+    from collections import namedtuple
+
+    _MM_DATA.clear()
+    if not text:
+        return
+    given = json.loads(text)
+    note = namedtuple("Note", "title text tags date")
+    _MM_DATA["notebook"] = namedtuple("Notebook", "csv notes")(
+        tuple(tuple(row) for row in given.get("csv") or ()),
+        tuple(note(n["title"], n["text"], tuple(n["tags"]), n["date"]) for n in given.get("notes") or ()),
+    )
+
+
+class _MMNames(dict):
+    """A run's names while something is picked: `notebook` keeps its value."""
+
+    def __setitem__(self, name, value):
+        if name == "notebook":
+            raise TypeError("notebook is read-only: give the new value another name.")
+        super().__setitem__(name, value)
+
+    def __delitem__(self, name):
+        if name == "notebook":
+            raise TypeError("notebook is read-only.")
+        super().__delitem__(name)
+
+
+def _mm_globals(**names):
+    return _MMNames(names, **_MM_DATA) if _MM_DATA else names
 
 
 def _mm_run(code, emit, offset=0, stdin="", ask=None):
@@ -70,7 +107,7 @@ def _mm_run(code, emit, offset=0, stdin="", ask=None):
     saved = sys.stdout, sys.stderr, sys.stdin
     sys.stdout, sys.stderr, sys.stdin = out, err, io.StringIO(str(stdin or ""))
     _MM_ASK[0] = ask
-    namespace = {"__name__": "__main__", "input": _mm_input}
+    namespace = _mm_globals(__name__="__main__", input=_mm_input)
     _MM_NS["ns"] = namespace
     try:
         # Blank lines for the document above a selection or a cell, so every
@@ -89,6 +126,7 @@ def _mm_run(code, emit, offset=0, stdin="", ask=None):
             if frame.filename == "<document>":
                 line = frame.lineno
         text = traceback.format_exception_only(type(exc), exc)[-1].strip()
+        _mm_trail(exc, emit)
         emit("error", text, line, True)
     finally:
         out.flush(); err.flush()
@@ -123,6 +161,16 @@ def _mm_eval(code, emit):
         sys.stdout, sys.stderr, sys.stdin = saved
 
 
+def _mm_trail(exc, emit):
+    """The calls leading to an error, outermost first, one info row per
+    `<document>` frame above the one that raised (L-documents-2129): the
+    error row alone named only the innermost line. Each row links its line."""
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<document>"]
+    for frame in frames[:-1][-8:]:
+        where = "" if frame.name == "<module>" else f" in {frame.name}"
+        emit("info", f"Called from line {frame.lineno}{where}", frame.lineno, False)
+
+
 def _mm_line(exc):
     """The document's line an exception was raised from (its innermost
     `<document>` frame), or None."""
@@ -133,6 +181,35 @@ def _mm_line(exc):
         if frame.filename == "<document>":
             line = frame.lineno
     return line
+
+
+#: What a one-step comparison in an `assert` reads as, and what makes it hold.
+_MM_OPS = {
+    "Eq": ("==", operator.eq), "NotEq": ("!=", operator.ne),
+    "Lt": ("<", operator.lt), "LtE": ("<=", operator.le),
+    "Gt": (">", operator.gt), "GtE": (">=", operator.ge),
+    "Is": ("is", operator.is_), "IsNot": ("is not", operator.is_not),
+    "In": ("in", lambda a, b: a in b), "NotIn": ("not in", lambda a, b: a not in b),
+}
+
+
+def __mm_compare__(left, op, right):
+    sign, holds = _MM_OPS[op]
+    if not holds(left, right):
+        raise AssertionError(f"assert {_mm_show(left)} {sign} {_mm_show(right)}")
+
+
+class _MMAsserts(ast.NodeTransformer):
+    """`assert a == b` with no message says what `a` and `b` were: each side
+    still runs once, through `__mm_compare__`, on the same line."""
+
+    def visit_Assert(self, node):
+        test = node.test
+        if node.msg or not isinstance(test, ast.Compare) or len(test.ops) != 1:
+            return node
+        kind = ast.Constant(type(test.ops[0]).__name__)
+        call = ast.Call(ast.Name("__mm_compare__", ast.Load()), [test.left, kind, test.comparators[0]], [])
+        return ast.copy_location(ast.Expr(ast.copy_location(call, node)), node)
 
 
 def _mm_tests(code, emit, emit_test, offset=0, stopped=None):
@@ -149,10 +226,11 @@ def _mm_tests(code, emit, emit_test, offset=0, stopped=None):
     saved = sys.stdout, sys.stderr
     sys.stdout, sys.stderr = out, err
     counts = {"passed": 0, "failed": 0, "skipped": 0}
-    space = {"__name__": "__mm_tests__"}
+    space = _mm_globals(__name__="__mm_tests__", __mm_compare__=__mm_compare__)
     try:
         try:
-            exec(compile("\n" * max(0, int(offset)) + code, "<document>", "exec"), space)
+            tree = ast.parse("\n" * max(0, int(offset)) + code, "<document>")
+            exec(compile(ast.fix_missing_locations(_MMAsserts().visit(tree)), "<document>", "exec"), space)
         except BaseException as exc:
             out.flush(); err.flush()
             emit("error", traceback.format_exception_only(type(exc), exc)[-1].strip(), _mm_line(exc), True)
@@ -452,7 +530,7 @@ def _mm_debug(code, emit, exchange, offset=0, stdin="", breaks="[]", watches="[]
         if emit_test is not None:
             _MM_DEBUG_TESTS[0] = debugger.runcall(_mm_tests, code, emit, emit_test, offset, lambda: debugger.ended_by_stop)
         else:
-            debugger.run(compile(source, "<document>", "exec"), {"__name__": "__main__", "input": _mm_input})
+            debugger.run(compile(source, "<document>", "exec"), _mm_globals(__name__="__main__", input=_mm_input))
         return "stopped" if debugger.ended_by_stop else "done"
     except SystemExit as stop:
         out.flush(); err.flush()

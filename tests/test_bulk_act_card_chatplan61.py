@@ -19,7 +19,7 @@ def test_the_card_draws_the_first_five_and_a_show_all():
     body = SRC[SRC.index("function renderActCard(") :]
     body = body[: body.index("\n}\n")]
     assert "ACT_ITEMS_SHOWN = 5" in SRC
-    assert "const itemList = actItemList(event.items)" in body
+    assert "actItemList(event.items)" in body
     assert "Show all ${" in SRC and 'className = "act-items"' in SRC
     assert ".act-items" in CSS
 

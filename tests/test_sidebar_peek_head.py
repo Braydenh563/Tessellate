@@ -20,17 +20,31 @@ def _css(name: str) -> str:
     return (CSS_DIR / name).read_text(encoding="utf-8")
 
 
-def test_the_peeked_toggle_sits_where_the_pinned_one_does():
-    css = _css("07-whiteboard-misc.css")
-    #: The selector list, then its block, found by index: a regex over a
-    #: repeated selector group backtracks exponentially (CodeQL).
-    at = css.find(".layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle")
-    assert at >= 0, "the hover-peek toggle rule is gone"
+def _body(css: str, selector: str) -> str:
+    at = css.find(selector)
+    assert at >= 0, selector + " is gone"
     start = css.index("{", at)
-    body = css[start + 1:css.index("}", start)]
-    assert "right: 1rem" in body, (
-        "the peek moves the toggle off the pinned position the head's lane is measured from"
-    )
+    return css[start + 1:css.index("}", start)]
+
+
+def test_the_peeked_toggle_stays_where_the_rail_had_it():
+    """Was "sits where the pinned one does", at the right. A press on the rail's button first opened the peek, which
+    moved the button 200px away and put Notes' "Hide categories" under the pointer, so the sidebar never opened again
+    (blind test, w-dsgn-notes-1222). What INBOX 495 wants still holds: the head's reserve is on the toggle's side."""
+    css = _css("07-whiteboard-misc.css")
+    toggle = _body(css, ".layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle")
+    assert "left: var(--space-2)" in toggle and "right: auto" in toggle
+    head = _body(css, ".layout-sidebar-collapsed>.sidebar-collapsed:hover > :is(.sidebar-head, .doc-sidebar-tabs)")
+    assert "padding-inline: var(--sidebar-toggle-lane) 0" in head
+
+
+def test_skill_logs_rail_is_on_the_right_and_keeps_its_toggle_there():
+    css = _css("07-whiteboard-misc.css")
+    toggle = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-collapse-toggle")
+    #: Where the open sidebar's own pin button is, so the two line up (the owner, 2026-12-24).
+    assert "right: var(--space-2)" in toggle and "left: auto" in toggle
+    head = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-head")
+    assert "padding-inline: 0 var(--sidebar-toggle-lane)" in head
 
 
 def test_skill_logs_peeked_head_is_not_shifted():

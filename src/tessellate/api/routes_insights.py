@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_voice, librarian, presets
+from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -25,9 +25,9 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, companion_events, deps, jobs
+from tessellate.core import activity, clock, companion_events, deps, first_line, jobs
 from tessellate.core.config import days_from_today, user_now
-from tessellate.core.database import Entry, utcnow, writes_total
+from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
@@ -83,10 +83,10 @@ def stats(session: Session = Depends(get_session)) -> dict:
 # Time-of-day greeting phrases used when the local model isn't available.
 # Deliberately name-free: the frontend appends the user's preferred name.
 GREETING_FALLBACKS = {
-    "morning": ["Good morning", "Morning", "Rise and shine", "A fresh start"],
-    "afternoon": ["Good afternoon", "Afternoon", "Hope today's going well"],
-    "evening": ["Good evening", "Evening", "Winding down"],
-    "night": ["Still up", "Working late", "Burning the midnight oil"],
+    "morning": ["Good morning", "Welcome to a fresh morning", "It is time to start the day"],
+    "afternoon": ["Good afternoon", "I hope today is going well", "It is time for an afternoon check-in"],
+    "evening": ["Good evening", "The day is winding down", "It is time for an evening check-in"],
+    "night": ["You are up late", "It is a quiet hour for writing", "The night is yours"],
 }
 
 # Keep the greeting from settling into one rut: each generation is nudged
@@ -94,7 +94,6 @@ GREETING_FALLBACKS = {
 # rather than replaying the same line.
 GREETING_FLAVOURS = (
     "a plain warm hello",
-    "a curious question about what they are working on",
     "a light remark about the time of day",
     "a gentle nudge to capture a thought",
     "a short welcome back",
@@ -104,10 +103,10 @@ GREETING_FLAVOURS = (
 
 GREETING_PROMPT = (
     "Write ONE short greeting for someone opening their personal notebook app. "
-    "It is currently {block}. Make it {flavour}. Rules: 2 to 7 words, no name, "
-    "no quotation marks, no emoji, and do not mention the app by name. It may "
-    "be a question. End it with a full stop or a question mark. Reply with "
-    "the greeting only."
+    "It is currently {block}. Make it {flavour}. Rules: 2 to 13 words, no name, "
+    "no quotation marks, no emoji, and do not mention the app by name. Not a "
+    "question, and no pet names. End it with a full stop. Reply with the "
+    "greeting only."
 )
 
 # When the user has set a display name we usually ask the model to weave it in,
@@ -116,10 +115,10 @@ GREETING_PROMPT = (
 # hardcoded. Not every greeting uses it, so it doesn't get repetitive.
 GREETING_PROMPT_NAMED = (
     "Write ONE short greeting for {name}, who is opening their personal "
-    "notebook app. It is currently {block}. Make it {flavour}. Rules: 2 to 8 "
+    "notebook app. It is currently {block}. Make it {flavour}. Rules: 2 to 13 "
     "words, use the name {name} exactly once and spell it exactly as given, no "
-    "quotation marks, no emoji, and do not mention the app by name. It may be a "
-    "question. End it with a full stop or a question mark. Reply with the "
+    "quotation marks, no emoji, and do not mention the app by name. Not a "
+    "question, and no pet names. End it with a full stop. Reply with the "
     "greeting only."
 )
 
@@ -136,7 +135,7 @@ _TERMINAL_MARKS = ".!?"
 
 def _clean_greeting(raw: str) -> tuple[str, str] | None:
     """Return (phrase, terminal mark): or None if the reply is unusable."""
-    text = (raw or "").strip().splitlines()[0] if (raw or "").strip() else ""
+    text = first_line.of(raw)
     text = text.strip().strip("\"'`*").strip()
     mark = "."
     # Remember a question so the greeting keeps its tone, then strip trailing
@@ -167,16 +166,18 @@ def _greeting_voice(config) -> greeting_voice.Voice:  # noqa: ANN001
     return greeting_voice.voice_of(librarian.resolve_persona_prompt(asked, config), asked or str(config.get_preference("active_persona", "Atlas")))
 
 
-def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool]:  # noqa: ANN001
-    """(phrase, mark, source, names_you): the composer's, in the persona's voice (INBOX 876, L-chat-291);
-    `rotate` is the Regenerate step."""
+def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool, bool, dict | None]:  # noqa: ANN001
+    """(phrase, mark, source, names_you, persona, fact): a plain hello in the persona's voice (INBOX 876,
+    L-chat-291) and the notebook's one true fact, if any (L-chat-954); `rotate` is the Regenerate step."""
     try:
         now = user_now(config)
         voice = _greeting_voice(config)
-        phrase, mark = greeting_voice.compose(now, greeting_compose.gather(session, now), voice, rotate)
-        return phrase, mark, "composed", voice.names_you
+        facts = greeting_compose.gather(session, now)
+        found = greeting_fact.pick(session, now, facts)
+        phrase, mark = greeting_voice.compose(now, facts, voice, rotate, due=found is not None and found.kind in ("overdue", "due_today"))
+        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text, "said": found.said, "at": found.at} if found else None)
     except Exception:  # noqa: BLE001  # the banner never fails over a count
-        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False
+        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False, False, None
 
 
 def _personal(config) -> bool:  # noqa: ANN001
@@ -197,14 +198,15 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
         #: Off: a plain hello, from no note and no model.
         phrase = random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"])
         return {"greeting": phrase, "punctuation": ".", "append_name": address.dashboard_append(address.name_of(config), ".", user_now(config).date(), block), "source": "plain"}
-    phrase, mark, source, names_you = _composed_greeting(session, config, block, rotate)
+    phrase, mark, source, names_you, persona, fact = _composed_greeting(session, config, block, rotate)
     fallback = {
         "greeting": phrase,
         "punctuation": mark,
         #: Composed phrases are name-free; the server decides which take the
         #: name (`ai/address.py`: the first of the day, about one in three, never a question).
-        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block) or (names_you and mark != "?"),
+        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block, phrase, persona) or (names_you and mark != "?" and address.name_fits(phrase)),
         "source": source,
+        "fact": fact,
     }
 
     ollama = deps.get_ollama()
@@ -231,7 +233,12 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
     composed one now. A call that runs late is not cancelled: the next
     request takes its result, and while one is still running no second is
     started, so a hung model costs one thread and no wait."""
+    #: A late line asked in another voice is not this one's: drop it.
+    speaks = (config.get_preference("dashboard_persona", ""), config.get_preference("active_persona", "Atlas"))
     flight = _GREETING_FLIGHT.get(block)
+    if flight is not None and getattr(flight, "speaks", speaks) != speaks:
+        del _GREETING_FLIGHT[block]
+        flight = None
     if flight is not None:
         if not flight.done():
             return fallback
@@ -241,6 +248,7 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
     flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
+    flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
     try:
         result = flight.result(timeout=GREETING_WAIT)
@@ -252,15 +260,14 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
     return result
 
 
-def _true_fact(fallback: dict) -> str:
-    """The composed line carries the notebook's own numbers (the streak, what is
-    due); the model is handed it, so the two greetings agree (parity, decision 75)."""
-    if fallback.get("source") != "composed":
-        return ""
-    return f" If it fits, let the greeting carry this true fact from their notebook: {fallback['greeting']}."
+def _true_fact(fallback: dict, names=()) -> str:  # noqa: ANN001
+    """The notebook's one true fact (`greeting_fact`) and the persona's voice sheet:
+    the model is handed what to say and how (L-chat-955; parity, decision 75)."""
+    fact = fallback.get("fact") or {}
+    return greeting_reply.brief(str(fact.get("text", "")), names)
 
 
-def _greeting_prompts(config, block: str, name: str, use_name: bool, fallback: dict) -> tuple[str, str]:  # noqa: ANN001
+def _greeting_prompts(config, block: str, name: str, use_name: bool, fallback: dict, voice_names=()) -> tuple[str, str]:  # noqa: ANN001
     """The system prompt (flavour, composed fact, persona) and the user line for one greeting."""
     flavour = random.choice(GREETING_FLAVOURS)
     # dashboard_persona is an independent override (asked for directly: the
@@ -275,7 +282,7 @@ def _greeting_prompts(config, block: str, name: str, use_name: bool, fallback: d
         if use_name
         else GREETING_PROMPT.format(block=block, flavour=flavour)
     )
-    system += _true_fact(fallback)
+    system += _true_fact(fallback, voice_names)
     if persona:
         system = f"{persona.strip()} {system}"
     ask = f"It is {block}. Greet {name}." if use_name else f"It is {block}. Greet me."
@@ -341,7 +348,11 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     # Most greetings use the name, but not all, variety matters more than
     # rigid consistency here.
     use_name = bool(name) and random.random() < NAME_USE_CHANCE
-    system, ask = _greeting_prompts(config, block, name, use_name, fallback)
+    try:
+        voice_names = _greeting_voice(config).names
+    except Exception:  # noqa: BLE001  # no voice is no sheet
+        voice_names = ()
+    system, ask = _greeting_prompts(config, block, name, use_name, fallback, voice_names)
     try:
         reply = ollama.chat(
             deps.get_model_manager().utility_model(),
@@ -357,6 +368,9 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
     if not cleaned:
         return fallback
     phrase, mark = cleaned
+    fact_text = str((fallback.get("fact") or {}).get("text", ""))
+    if not greeting_reply.acceptable(phrase, mark, fact_text):
+        return fallback
     settled = _settle_name(phrase, name, use_name)
     if settled is None:
         return fallback
@@ -365,6 +379,8 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
         "punctuation": mark,
         "append_name": settled[1],
         "source": "ai",
+        #: The reply carries the fact, so the banner does not say it twice.
+        "fact": None,
     }
 
 
@@ -450,38 +466,38 @@ def _refine_within(lines: list[dict], say) -> list[dict]:  # noqa: ANN001
 
 
 @router.get("/patterns")
-def patterns(session: Session = Depends(get_session)) -> dict:
+def patterns(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """The Patterns line (CHAT_PLAN decision 32): what the notes measure,
     each a count or a date with one fixed hedge, never a claim; Tidy and the
     dashboard show it. No model, nothing filed as a fact."""
     from tessellate.ai import insights
 
+    if unprompted and adapt_feeds.quiet():
+        return {"patterns": []}
     found = insights.from_session(session, user_now(deps.get_config()).date())
+    found = found[: adapt_feeds.limit("insight", len(found))] if found else found
     known = insights.memory(session)
     return {"patterns": [insights.as_row(i, known) for i in found]}
 
 
-_REMARKS_MEMO: dict = {}
-
-
 @router.get("/remarks")
-def remarks(session: Session = Depends(get_session)) -> dict:
+def remarks(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """What the companion could say about the notebook, best first
     (`composer_voice.remarks`, INBOX 743): a reminder due, a note from this
     day in an earlier year, an open item, a quiet day. Each carries a `key`
     (a hash of its words) so the page never says one twice, and the notes it
     names; no model, and private and binned notes are never read."""
-    from tessellate.api import remarks_proactive
+    from tessellate.api import remarks_warm
 
     if not _personal(deps.get_config()):
         return {"remarks": []}
-    now = user_now(deps.get_config())
-    # Warm, this built in 650 to 780 ms every call (L-general-120): kept until a
-    # write lands, the date changes or five minutes pass (a due time moves with the clock).
-    key = (str(session.get_bind().url), writes_total(), now.date(), now.hour * 12 + now.minute // 5)
-    if _REMARKS_MEMO.get("key") != key:
-        _REMARKS_MEMO.update(key=key, found=remarks_proactive.build(session, now.date(), now)[:6])
-    found = _REMARKS_MEMO["found"]
+    # Warm, this built in 650 to 780 ms every call (L-general-120): kept until a write lands, the date
+    # changes or five minutes pass (a due time moves with the clock). After a write it is rebuilt in the
+    # background once the notebook is quiet (L-general-675), so this call is normally a memo read.
+    found = remarks_warm.found_for(session, user_now(deps.get_config()))
+    #: In a quiet hour only what the person set themselves (a reminder due) is said unasked.
+    if unprompted and adapt_feeds.quiet():
+        found = [r for r in found if r["kind"] == "due"]
     if found:
         companion_events.record("remark")  # something to say: a kind and a time, never the line (W31)
     return {"remarks": [{"text": r["text"].replace("**", ""), "key": r["key"], "kind": r["kind"], "sources": r["sources"], "fact": r["fact"], "ttl_days": r["ttl_days"], "act": r.get("act")} for r in found]}
@@ -768,8 +784,7 @@ def _written_label(created_at: datetime | None, zone) -> str:  # noqa: ANN001
     """
     if created_at is None:
         return ""
-    if created_at.tzinfo is None:
-        created_at = created_at.replace(tzinfo=timezone.utc)
+    created_at = clock.aware_utc(created_at)
     return _long_date(created_at.astimezone(zone))
 
 
@@ -917,6 +932,8 @@ def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingRe
             #: A server up with no model that can answer: the composed week,
             #: unless the model had already started on its own.
             said = f"\n\n{librarian.OFFLINE_MESSAGE}" if answer else composed_week(session)
+            if not answer:
+                yield event({"type": "source", "label": NO_AI_LABEL})
             yield event({"type": "answer", "delta": said})
             yield event({"type": "done", "cacheable": False})
             return

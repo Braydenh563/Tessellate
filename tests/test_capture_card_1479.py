@@ -55,9 +55,9 @@ def test_escape_closes_and_ctrl_enter_saves():
 def test_the_draft_is_kept_on_every_edit_and_dropped_on_save():
     assert 'const CAPTURE_DRAFT_KEY = "captureCardDraft"' in CARD
     keep = _function_body(CARD, "keepCaptureDraft")
-    assert "prefs.set(CAPTURE_DRAFT_KEY" in keep and "prefs.remove(CAPTURE_DRAFT_KEY)" in keep
+    assert "prefs.words(CAPTURE_DRAFT_KEY, words || draft.files ? JSON.stringify(draft)" in keep  # sealed when private
     assert "keepCaptureDraft()" in _function_body(CARD, "wireCaptureCard")
-    assert "prefs.remove(CAPTURE_DRAFT_KEY)" in _function_body(CARD, "resetCaptureCard")
+    assert 'prefs.words(CAPTURE_DRAFT_KEY, "", false)' in _function_body(CARD, "resetCaptureCard")
 
 
 def test_save_goes_through_the_one_note_path_and_keeps_the_words_on_failure():
@@ -176,16 +176,22 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     row = INDEX[INDEX.index('id="capture-bar-row"') :]
     assert row.index('id="capture-bar-input"') < row.index('id="capture-bar-picture"')
     button = re.search(r'<button[^>]*id="capture-bar-picture"[^>]*>', row).group(0)
-    assert 'aria-label="Add pictures' in button and 'title="Add pictures or files"' in button
-    # the picker opens from the lazy file, on the click that fetched it: no boot bytes
+    # L-chat-728: named for what it takes (files, not only pictures) and drawn as the paperclip
+    assert 'aria-label="Attach files to a new note"' in button and 'title="Attach files"' in button
+    # the picker opens on the click itself (L-chat-727): the lazy file's fetch spent the click's
+    # activation, so the browser refused the picker it opened afterwards
     notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
-    assert 'from?.closest?.(".capture-bar-picture")' in _function_body(CARD, "openCaptureCard")
+    assert 'event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar)' in notes
+    # a mouse press focuses the button before its click: the focus must not open the card over it, which took the
+    # button away and lost the click (the owner, 2026-12-22: "it just expands the quick note editor")
+    bar = notes[notes.index("function captureBar(bar)") :]
+    assert bar.index('type === "focusin" && event.target.closest?.("button")) return') < bar.index("captureBarPick(bar)")
 
 
 def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_writes():
-    assert "/media/upload" in _function_body(STAGE, "uploadCapturePictures")
+    assert "commitCaptureImages.send(captureCard.pictures" in _function_body(STAGE, "uploadCapturePictures")
     assert "![" in _function_body(STAGE, "uploadCapturePictures")
     save = _function_body(CARD, "saveCaptureCard")
     assert "uploadCapturePictures()" in save and "captureCard.pictures.length" in save
@@ -195,7 +201,9 @@ def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_wr
 
 
 def test_an_uploaded_picture_is_not_uploaded_twice_when_a_retry_follows_a_failure():
-    assert "picture.uploaded" in _function_body(STAGE, "uploadCapturePictures")
+    #: The one sender (capture-upload.js) skips a picture already sent; test_capture_upload_retry_1222.py runs it.
+    sender = (JS / "capture-upload.js").read_text(encoding="utf-8")
+    assert "if (image.uploaded && (image.sealed || !isPrivate)) continue;" in sender
 
 
 def test_thumbnails_have_a_remove_button_and_pictures_stop_at_the_limit():
@@ -208,10 +216,10 @@ def test_thumbnails_have_a_remove_button_and_pictures_stop_at_the_limit():
 def test_draw_opens_the_sketch_pad_with_a_host_that_adds_the_picture_to_the_card():
     assert 'data-cc": "draw"' in _function_body(MORE, "mountCaptureDraw")
     host = _function_body(MORE, "captureSketchHost")
-    assert "sketchHost()" in host and "saveLabel" in host and "addCaptureSketch" in host
+    assert "saveLabel" in host and "addCaptureSketch" in host
     assert "openSketch({ host:" in _function_body(MORE, "openCaptureDraw")
-    media = (JS / "media.js").read_text(encoding="utf-8")
-    assert "options.host || sketchHost()" in media
+    assert "window.SketchParts.host(options.host)" in (JS / "media.js").read_text(encoding="utf-8")
+    assert "{ ...APP, ...own }" in (JS / "sketch-host.js").read_text(encoding="utf-8"), "the card's parts go over the app's host"
     pad = (JS / "sketch-pad.js").read_text(encoding="utf-8")
     assert "S.host.saveLabel" in pad and 'saveLabel: "Save as note"' in pad
 

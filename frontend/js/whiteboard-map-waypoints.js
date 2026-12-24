@@ -427,16 +427,16 @@
 //: Two routes, and the second is not a luxury. Hover (the `<g>` wrapper, in
 //: the stylesheet) is the one that always works, because it needs nothing
 //: selected and so never has the map strip over it. This one is the other
-//: half: the lines of the topic you have selected show their handles while it
-//: is selected, which is the route a keyboard selection reaches and the one
+//: half: the line into the topic you have selected shows its handles while it
+//: is selected (its own line only: a hub with six branches drew twenty-one
+//: circles round itself, 2026-12-22; a branch's line is its own topic's), which is the route a keyboard selection reaches and the one
 //: that says the control exists at all. A cheap attribute toggle over elements
 //: the render already built, so it can run on every selection change rather
 //: than forcing a re-render.
 //: **Only the handles that change are touched** (FEAT-02's 100ms gate): this
 //: walked every handle on the map twice per add and toggled each one (12ms
-//: at 301 topics). The handles shown are the selected topic's own lines, so
-//: the ones to show are found by their ends, and the ones to hide are the
-//: ones showing now.
+//: at 301 topics). The one to show is found by its line's end, and the ones
+//: to hide are the ones showing now.
 function wbSyncMapEdgeHandles() {
   const group = wbInstances.query("#wb-zoom-group .wb-map-edges");
   if (!group) return;
@@ -446,8 +446,7 @@ function wbSyncMapEdgeHandles() {
   const cache = group._wbMapEdges;
   if (id && cache instanceof Map) {
     for (const [key, held] of cache) {
-      const cut = key.indexOf(":");
-      if (key.slice(0, cut) !== id && key.slice(cut + 1) !== id) continue;
+      if (key.slice(key.indexOf(":") + 1) !== id) continue;
       const handle = held.wrap.querySelector(".wb-map-edge-handle") || wbRenderMapEdges.grips(held.wrap);
       if (handle) want.add(handle);
     }
@@ -541,16 +540,13 @@ function wbSyncMapChrome() {
       menu.style.maxHeight = "";
     }
   }
-  const chip = document.getElementById("wb-map-chip");
   const picker = document.getElementById("wb-map-layout");
   const tidy = document.getElementById("wb-map-tidy");
-  if (chip) chip.hidden = !isMap;
   if (tidy) tidy.hidden = !isMap;
   if (picker) {
     picker.hidden = !isMap;
     picker.value = wbMapLayout();
   }
-  wbSyncMapLinkStyle(isMap);
   //: Phase 5's own chrome. All of it is a *view* of the map, so it is synced
   //: from the same place the layout picker is rather than from wherever each
   //: happened to be changed: the failure this avoids is a control that reports
@@ -717,7 +713,7 @@ function wbSyncMapChrome() {
       el.setAttribute("aria-pressed", String(state.folded));
     });
     set("wb-mapmulti-summary", (el) => el.classList.toggle("hidden", !state.siblings));
-    const color = topics.map((n) => n.data?.color).find((c) => /^#[0-9a-f]{6}$/i.test(c || ""));
+    const color = topics.map((n) => n.data?.color).find((c) => hexRgb.six(c));
     set("wb-mapmulti-color", (el) => {
       if (color) el.value = color;
     });

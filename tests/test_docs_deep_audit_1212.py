@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -57,7 +58,7 @@ def test_a_hidden_comment_says_what_exports_do_and_word_footnotes_it():
     editor = _js("editor.js")
     row = next(line for line in editor.splitlines() if 'id: "comment"' in line)
     assert "never shown" not in row and "a footnote in exports" in row
-    export = _js("documents-word.js").split("async function docWordExport()")[1].split("\n  }\n")[0]
+    export = _js("documents-word.js").split("async function docWordExport(setup = null)")[1].split("\n  }\n")[0]
     assert "docCommentFootnotes(" in export
 
 
@@ -83,8 +84,10 @@ def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
     assert 'fact("chars"' in counts and 'fact("words"' in counts and 'fact("more"' in counts
     lazy = _css("library-lazy.css")
     #: f3521c9b2 split the :is() list into one selector per line to stay under the CSS bucket caps; the rule is the same.
-    assert "#doc-counts > .doc-count-chars,\n  #doc-counts > .doc-count-more," in lazy
-    assert '#doc-word-goal[aria-pressed="false"] > #doc-goal-label' in lazy
+    #: Below 820 now, not 600 (the design pass, 2026-12-22): a tablet's strip was cut the same way.
+    assert "@media (max-width: 819.98px) {\n  #doc-counts > .doc-count-chars,\n  #doc-counts > .doc-count-more {" in lazy
+    #: An unset goal leaves the strip altogether, at every width (w-dsgn-editor-1222): More's Word goal sets one.
+    assert '#doc-word-goal[aria-pressed="false"] {\n  display: none;' in lazy
 
 
 def test_a_phone_has_a_touch_route_to_find_in_the_document():
@@ -93,7 +96,7 @@ def test_a_phone_has_a_touch_route_to_find_in_the_document():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     menu = html.split('id="doc-dock-menu"')[1].split("</details>")[0]
     assert 'class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-find-toggle"' in menu
-    assert "Find and replace in the ⋯ menu" in html  # the dock's help names the route (order 13)
+    assert "Find and replace in the ⋯ menu" in guide("documents-replace")  # the Guide names the route (order 13)
     # A phone opens a document in Read, where the editor and so its panel are hidden.
     find = _js("documents.js").split("function toggleDocFindBar(")[1].split("\n}\n")[0]
     assert 'if (open_ && docView === "rendered") setDocView("live", { persist: false });' in find
@@ -159,8 +162,8 @@ def test_the_document_title_field_holds_what_the_server_keeps():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     field = re.search(r'<input id="doc-title"[^>]*>', html, re.S).group(0)
     routes = (ROOT / "src" / "tessellate" / "api" / "routes_documents.py").read_text(encoding="utf-8")
-    body = routes.split("class DocumentBody(BaseModel):")[1].split("\n\n")[0]
-    patch = routes.split("class DocumentPatch(BaseModel):")[1].split("\n\n")[0]
+    body = routes.split("class DocumentBody(bounds.NulFree):")[1].split("\n\n")[0]
+    patch = routes.split("class DocumentPatch(bounds.NulFree):")[1].split("\n\n")[0]
     cap = re.search(r"title: str = Field\([^)]*max_length=(\d+)\)", body).group(1)
     assert f'maxlength="{cap}"' in field
     assert f"title: bounds.name_of({cap})" in patch
@@ -204,8 +207,8 @@ def test_a_contraction_finding_offers_its_change_and_vim_keys_leave_a_touch_scre
 def test_replace_all_says_how_many_and_the_count_follows_any_input():
     """L-documents-201: after Replace all the count read "No matches" with no number of what changed, and a
     pasted or dropped search (no key event) left the count on the old words."""
-    count = _js("documents-cm-load.js").split("function docCmSearchCount(CM) {")[1].split("\n  }\n")[0]
+    count = _js("documents-find-panel.js").split("function docFindPanel(")[1].split("\n  }\n")[0]
     assert 'tr.isUserEvent("input.replace.all")' in count
     assert "`Replaced ${n} match${n === 1 ? \"\" : \"es\"}`" in count
-    # CodeMirror's panel commits its query on change and keyup only.
-    assert 'panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));' in count
+    # The panel commits its query on input and change, so a paste or a drop (no key event) is read too.
+    assert 'dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && (grow(), commit()));' in count

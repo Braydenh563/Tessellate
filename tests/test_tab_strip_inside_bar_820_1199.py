@@ -17,7 +17,7 @@ def _band() -> str:
 
 
 def test_the_band_keeps_the_44px_floor_on_the_strip():
-    assert "--target-min: max(2.75rem, 44px);" in _band()
+    assert "--target-min: 44px;" in _band()
 
 
 def test_the_bar_in_the_band_is_tall_enough_for_the_strip():

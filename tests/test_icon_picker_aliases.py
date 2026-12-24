@@ -1,46 +1,45 @@
 """Emoji search finds an emoji by the names people use (INBOX 904 B82).
 
 The picker read only the Unicode name, so "pray" and "high five" found nothing
-for the folded hands (🙏). `iconPickerHay` is the text a search reads for one
-tile: its name, its group and its everyday aliases. Run in node, like the
-other pure-function tests of vendored-free front-end code.
+for the folded hands (🙏). A tile's search text is its name, its CLDR keywords,
+its GitHub shortcodes, the everyday words `scripts/build_emoji_data.py` adds
+(`EXTRA_WORDS`) and its group, all from the vendored table
+(L-ui-modernisation-1375). Run in node over that table (`_icon_picker_node`).
 """
 
+import importlib.util
 import json
-import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
-from tests import _js_scope
+from tests import _icon_picker_node as node
 
-JS = _js_scope.unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "icon-picker.js").read_text(encoding="utf-8"))
+ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
-def _hay(name: str, group: str = "People") -> str:
-    aliases = re.search(r"^const ICON_EMOJI_ALIASES = \{.*?^\};", JS, re.S | re.M)
-    fn = re.search(r"^function iconPickerHay\(.*?^\}", JS, re.S | re.M)
-    assert aliases and fn, "the alias table and iconPickerHay must exist"
-    script = f"{aliases.group(0)}\n{fn.group(0)}\nconsole.log(JSON.stringify(iconPickerHay({{name: {json.dumps(name)}}}, {json.dumps(group)})));"
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
-
-
 def test_the_folded_hands_are_found_by_everyday_words() -> None:
-    hay = _hay("person with folded hands")
-    for word in ("pray", "high five", "please", "thanks", "namaste"):
-        assert word in hay, word
+    hay = node.hay("folded hands")
+    for word in ("pray", "high", "five", "please", "thanks", "namaste"):
+        assert word in hay.split(), word
 
 
-def test_the_name_and_group_are_still_searched() -> None:
-    hay = _hay("grinning face", "Smileys")
+def test_the_name_group_keywords_and_shortcode_are_searched() -> None:
+    hay = node.hay("grinning face")
     assert "grinning face" in hay and "smileys" in hay
+    assert "happy" in hay.split() and "grinning" in hay
+    #: A shortcode's underscores read as spaces, so ":thumbsup:" and "thumbs up" both find it.
+    assert "thumbsup" in node.hay("thumbs up").split()
+    assert "face with monocle" in node.hay("face with monocle")
 
 
-def test_every_alias_names_an_emoji_in_the_picker() -> None:
-    names = {m.replace("_", " ") for m in re.findall(r"([a-z_]+)=\\u\{", JS)}
-    table = re.search(r"^const ICON_EMOJI_ALIASES = \{(.*?)^\};", JS, re.S | re.M).group(1)
-    keys = re.findall(r'^\s*"([a-z ]+)":', table, re.M)
-    assert keys and not [k for k in keys if k not in names], [k for k in keys if k not in names]
+def test_every_everyday_word_names_an_emoji_in_the_table() -> None:
+    spec = importlib.util.spec_from_file_location("build_emoji_data", ROOT / "scripts" / "build_emoji_data.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    data = json.loads((ROOT / "frontend" / "vendor" / "emoji" / "emoji.json").read_text(encoding="utf-8"))
+    names = {row[1] for group in data["groups"] for row in group["items"]}
+    keys = list(build.EXTRA_WORDS) + list(build.EXTRA_CODES)
+    assert len(keys) >= 30 and not [k for k in keys if k not in names], [k for k in keys if k not in names]

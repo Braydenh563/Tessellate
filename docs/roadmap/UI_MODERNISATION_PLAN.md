@@ -230,6 +230,13 @@ survive its archiving; the numbering is that file's.
    Measured numbers are on the row; shipping the frames is
    L-ui-modernisation-152 (a full render fails 39 tests). The frames are per
    look, not themed: one capture per look serves both themes.
+8. **The contact book is a Library sub-tab, a contact a sheet (L-general-747,
+   2026-12-21):** a list of people is browsed like Bookmarks, so Contacts sits
+   beside it on the one glass card; a contact opens in `openSheet` with a
+   kebab, as the entity page does, not a pop-up workspace (nothing is drawn).
+   A contact is its person entity's stored form (`entity_id`), so the entity
+   page opens it. Contacts stay out of the search index (a private one's
+   words are sealed like a private note's); the tab's own filter finds them.
    rather than a same-session, same-commit add. Left inline then; the
    later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
 
@@ -874,6 +881,34 @@ inside a 4,000px section.
    accepted; a name carrying another registry's address is refused.
 10. **Closed 2026-12-05 (wc-lane-d): the Tools and Appearance panes stay one indexed pane each, not split;** moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 
+### The arrangement of 2026-12-22 (the design pass, L-general-4521)
+
+- **Old rail:** AI (Models, Search and index, Personas, Skills, Tools it can use, What it knows about you, Web search);
+  Notebook (Profile, General, Templates, Import & export); Look and feel (Appearance, Keyboard shortcuts); Privacy and
+  security; System (Packages, Background tasks, Logs); Help and About. Seven AI pages stood above the first everyday one, and
+  the switches that decide where a note is filed were two groups inside Background tasks, the 18th page of 20.
+- **New rail:** Everyday (General, Appearance, Keyboard shortcuts, Profile); Notebook (Filing and pictures, Search and
+  index, Templates, Import & export); AI (Models, Personas, Skills, Tools it can use, What it knows about you, Web
+  search); Privacy and security, System and Help and About as they were. This replaces decision 1's order.
+- **One new page, `filing` ("Filing and pictures"):** both groups of Background tasks that act on what you save, open.
+  Background tasks keeps what runs, its schedule, battery and Quit. The search boxes' two switches move from General to
+  Search and index, where the rest of search is. Every id and fold key is kept, so links and stored choices hold.
+- **Every row ends in its control:** switches moved to the edge the menus and buttons end on. A group that saves a value
+  has one way back, "Reset to default", with Undo.
+- **Kept for a reason:** six groups and the tab row in each page; both are how a page is found, and the presses below
+  did not improve by removing them.
+
+### What appears over every page, 2026-12-23 (w-dsgn-overlays-1222)
+
+Notices, before: one place (bottom right, a phone's foot), up to three cards stacked, over whatever was there; a press
+within 400px made it step aside, its own Undo with it; no key reached it; a new thing offered Undo alone.
+After: one card at rest, the rest counted on it; it is placed clear of the open menu, the dialog's controls and the
+focus, and stays pressable; Alt+T goes to its first button and back; a new thing offers Open it or Show it.
+Sheets, before: every sheet rose from the bottom edge at every width. After: under 600px the bottom edge, from 600px
+the middle of the window with the dialog's radius and room; only a panel read beside the page (`panel`) stays low.
+Menus of one choice, before: a tint, a drawn tick or a dot, per file. After: `radio` and `current`, one look, said aloud.
+`⋯` in a bar and `⋮` at a row's end stay two glyphs: the owner's rule (INBOX 706), pinned by its test.
+
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
 - compalive-1109: built but for three desk acts, now L-ui-modernisation-287; text moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").
@@ -1227,3 +1262,44 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 - One lead paragraph (what the app is, "Tessellate for short, formerly MemoryMap AI." folded in), then a `.about-facts` grid of tiles, one fact each: Version, Address, Build, Running since, Data folder (writable or read-only), Companion motion, Licence (with the GitHub link, full row). Two columns from 600px, one on a phone; measured 350px tiles at 1440 and 264px at 390.
 - One action, "Copy details": the same facts, one per line, for a bug report, with a `voiceLine` toast. Values are read on every open by `refreshAboutPane`; `aboutFacts` feeds both the tiles and the copy.
+
+### Decided, 2026-12-22: arranging the Dashboard is one mode (do not remake)
+
+- Before: three modes for one job. Customise had up to seven rows in two groups (View, Widgets, Edit layout, Show first steps, and the three Quick access rows that Quick access's own ⋯ already had); Edit layout, the Widgets dialog and Edit quick access each had a Done. Edit layout also drew every hidden widget as a pale empty card (35 of 39), which is the Widgets dialog's list again. Taking one widget away was four presses.
+- After: Customise is View, Widgets, Edit layout and, when hidden, Show first steps. Quick access's tiles are arranged from its own ⋯ only.
+- Edit layout is the one mode: tiles and widgets together, one bar above both that stays in view, one Done, and Escape. Only what is on the page is drawn; the bar's Widgets adds the rest.
+- A right-click or a hold on a widget has its moves, Wide, Remove (with Undo) and Edit layout, so taking one away is two presses. Moves are by column: up, down, left, right, each offered only where it goes somewhere.
+- The Widgets dialog says its count once, puts every widget on a named shelf, and holds the one Reset layout.
+- The dashboard's ⋯ is two groups: carry on (Continue, Drafts, recent skills) and look (All skills, Tools & features, Commands).
+
+### Decided, 2026-12-22: Notes shows a table when closed and its offers when open (do not remake)
+
+- Before: a closed row carried three to six marks (star, category, tags, suggested tags, "Linked by", dates it mentions, "+ Tag") in no fixed order, so at 1440 the category began anywhere from x 840 to 932. With Connections open, sort and the view switch (pressed often) were two presses away in the ⋯ while Select and Tidy stayed out. Capture opened with a 47px voice notice. On a phone the floating New note sat over dates while "Add a note" was in sight.
+- After, the row: title and words, then the category at one x (717 at 1440, 6.5rem wide, in a facts column of 48%), its state, tags, and the date on the right edge; 45px, from 47.8. Suggestions, mentions, counts and "+ Tag" are the open row's and the card's.
+- The category leads and states (draft, meeting, favourite, private) follow it, on cards too. "+ Tag" is last and shows on the card you point at. A link named by a pill is not counted again.
+- The bar gives up Select and Tidy before sort and view (`data-fold-actions-first`) and is one row down to 600, where it was two.
+- One way to add in sight: the floating New note waits until "Add a note" has scrolled away.
+- Capture: Enter in the title goes on to the note; the voice package is offered when Dictate is pressed, there.
+- The sidebar has one hairline, between the ways of looking (All to Groups) and the notebook's own categories.
+- The note's ⋯ on a phone starts with Edit (three presses, now two); Properties is under Manage, beside History, since it is about the note and adds nothing to it.
+
+### Decided, 2026-12-23: the Library's lists share one arrangement (do not remake)
+
+- Before: each tab arranged itself. Files had 10 controls in its dock (Read or not, tag, rating, sort, two view buttons, Reload, Upload, search, help), Images 9 with "Kinds: all", All 9 with "Filter", Documents 10 with a property list. Reload stood in sight on four tabs. A filter with no match said "No images yet".
+- After, on All, Documents, Images and Files alike: name and help; search, then one **Filter** button (its count when on, Clear inside); sort and rows or cards; ⋯ for what is set once (page size, preview or icon, Reload, import); one filled button. Six to nine in sight.
+- Recordings is a list with the chosen recording beside it, as Files, Bookmarks and Contacts are: play, its words, marks and actions are the pane's; the row is a name and its facts.
+- Selection's actions stay on the bar that a tick brings; a row's own on hover, focus and in its ⋯; the pane's are its first line.
+- Activity is a log: one line each under a day's heading, repeats of one act in a row told once with a count.
+- The bin says what it holds and for how long once, under its chip; empty, it says so once, in the bin's own glyph.
+- The reader is called by the file it holds; "OCR workspace" stays the name Ctrl+K, its key and Atlas find it by.
+
+### Decided, 2026-12-23: the phone on its side is a phone (do not remake)
+
+- Before: 844x390 got the desktop's layout by its width. The bar held the logo and eight squares, so Timeline and Reminders were off its end; the page began at x 6, under the notch; the status bar was a 6px strip under the home indicator; a sheet had two thirds of 390px; a board had two rows of tools.
+- After: one test, `PHONE_SIDE`, sets `data-phone-side` and loads `phone-side-lazy.css`. One 48px bar has all seven tabs, Back, Undo, the AI dot and ⋯ (the logo, theme, Settings, lock and the rest are in ⋯, as upright). The page stands 47px clear of the notch. The status bar shows only while it has something to say.
+- Sheets and dialogs take the height between the insets and scroll as one. A board has the upright phone's one row of tools and More; its Library opens from the bar.
+- The keyboard, both ways up: a dock is lifted only by the part of the keyboard that covers it; a dialog ends above the keys.
+- A document with the keyboard up: before, the formatting strip over the text grew from 59 to 335px and pushed the text behind the keys. After, the page's foot gives way, not the strip; while you type on a phone the strip and the counts step aside for the bar on the keys (144px of text at 390x844). On its side the text has 137px, where it had 35, and 120 with the keyboard, where it had none.
+- The emoji panel is a sheet at the foot on a phone, with 44px tiles and tones, and opens on the emoji, not in its search.
+- A dashboard reminder is one 44px row, its tick beside its words, at every width.
+- The sweep is `scratchpad/ui-sweeps/iphone1011.js` (four sizes, side insets, the keyboard).

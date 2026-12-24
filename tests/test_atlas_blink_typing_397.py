@@ -39,7 +39,8 @@ def _run(key_at: int) -> dict:
 def test_a_tick_during_typing_reads_nothing_and_comes_back_later():
     got = _run(1_000_000 - 100)
     assert got["queried"] == 0
-    assert got["timers"] == [600]
+    # L-general-1103: it waits once for the quiet to end (2500 ms after the key, 100 ms ago, plus 16), not every 600 ms.
+    assert got["timers"] == [2416]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node missing")

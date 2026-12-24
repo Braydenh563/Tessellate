@@ -51,8 +51,11 @@ def test_they_load_only_when_a_word_file_is_used() -> None:
 
 def test_export_and_import_go_through_the_browser_path() -> None:
     docs = documents_text()
-    export = _function(docs, "exportDocumentDocx")
-    assert 'lazyScript("/js/documents-word.js")' in export and "docWordExport()" in export
+    #: Word is a format of the print and export dialog; its own menu row went (audit c2, it only opened the dialog).
+    export = _function(docs, "docExportDialogRun")
+    assert 'setup.format === "html" ? docExportHtmlRun(false, setup) : docWordVia(setup)' in export
+    via = _function(docs, "docWordVia")
+    assert 'lazyScript("/js/documents-word.js")' in via and "docWordExport(setup)" in via
     assert "export.docx" not in export
     library = frontend_text("library.js")
     imp = _function(library, "importLibraryDocuments")
@@ -65,7 +68,7 @@ def test_export_and_import_go_through_the_browser_path() -> None:
 
 def test_pictures_suggestions_lists_and_code_are_written_as_word_means_them() -> None:
     """docs42b: a picture was its alt text, a suggestion was braces, a nested
-    item was level 0 (the renderer draws nested lists flat) and a code block
+    item was level 0 and a code block
     came back from Mammoth as plain paragraphs."""
     word = _js_scope.unwrapped((JS / "documents-word.js").read_text(encoding="utf-8"))
     runs = _function(word, "docWordRuns")
@@ -73,7 +76,7 @@ def test_pictures_suggestions_lists_and_code_are_written_as_word_means_them() ->
     text = _function(word, "docWordText")
     assert "D.InsertedTextRun" in text and "D.DeletedTextRun" in text
     blocks = _function(word, "docWordBlocks")
-    assert "docWordListShape(ctx.lines" in blocks and "numbering: {" in blocks
+    assert "docWordBlocks(D, wrap, lvl + 1, ctx, own)" in blocks and "numbering: {" in blocks
     #: The code style, or its per-language child (OPEN 1097), on every line.
     assert ": DOC_WORD_CODE_STYLE;" in blocks and "new D.Paragraph({ style, children" in blocks
     imp = _function(word, "docWordImport")

@@ -78,7 +78,7 @@ def chat(client, session, monkeypatch):
 def test_the_chat_lists_the_boards_with_their_item_counts(chat):
     said = chat("my boards as a table")
     assert "Roadmap" in said and "Trip ideas" in said and "| 2 |" in said and "mind map" in said, said
-    assert chat("how many mind maps do I have") == "One mind map."
+    assert chat("how many mind maps do I have") == "You have 1 mind map."
 
 
 def test_a_private_board_is_left_out(client, session, chat):

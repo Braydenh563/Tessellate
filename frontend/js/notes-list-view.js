@@ -1,20 +1,6 @@
 // notes-list-view.js: notes list view modes and expand rows, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-// Which page (1-based) a note lands on in the Notes list's *current*
-// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
-// pagination) always answers page 1, since there is only one. Returns null
-// for a note the current filters would hide entirely (a category filter
-// excluding it, say): a page number for a note that isn't in the list
-// would be a lie, not an answer.
-function resolveNotePage(id) {
-  if (notesPageSize === "all") return 1;
-  const order = orderedNotesForCurrentView();
-  const index = order.findIndex(([entry]) => entry.id === id);
-  if (index === -1) return null;
-  return Math.floor(index / Number(notesPageSize)) + 1;
-}
-
 //: Rows or cards.
 //:
 //: **Cards is the default, by direct instruction**, "maybe make the cards
@@ -142,15 +128,42 @@ onSurface("notes", () => {
 //: so once and points at the Capture section, whose box is in the page already.
 //: Fetched a few seconds after boot too, while the server answers: the service worker keeps only what
 //: the page has already asked for, so a card never opened before going offline would not be there.
-setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
+setTimeout(() => navigator.connection?.saveData || (ensureModule("captureCard"), lazyScript("/js/attach-accept.js")), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
 //: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
+//: **The bar's attach button opens the file picker on the click itself** (L-chat-727, the owner: it "doesnt
+//: work"). The card and its staging are lazy files, and once they had loaded the click's permission to open a
+//: file dialog was spent, so the browser dropped the dialog silently. The picker is this small input; the
+//: files it returns wait for the card (`addCaptureFiles`, capture-stage.js, takes only the kinds a note takes).
+function captureBarPick(bar) {
+  let input = bar.querySelector(".capture-bar-file");
+  if (!input) {
+    input = Object.assign(document.createElement("input"), { type: "file", multiple: true, hidden: true, tabIndex: -1, className: "capture-bar-file" });
+    input.setAttribute("aria-hidden", "true");
+    input.addEventListener("change", async () => {
+      const files = [...input.files];
+      input.value = "";
+      const ready = await Promise.all([ensureModule("captureCard"), lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]);
+      if (!files.length || !ready.every(Boolean)) return;
+      openCaptureCard(bar.querySelector(".capture-bar-input"), "focusin");
+      mountCaptureStage();
+      addCaptureFiles(files);
+    });
+    bar.appendChild(input);
+  }
+  input.accept = window.ATTACH_ACCEPT || "";
+  input.click();
+}
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
       //: Enter on the bar's field opens the card again after Close; no other key does.
       if (type === "keydown" && (event.key !== "Enter" || !event.target.classList.contains("capture-bar-input"))) return;
+      //: **The mouse press focuses a button before its click** (the owner, 2026-12-22: Attach "just expands" the
+      //: editor): a card opened on that focus covered the button, so the click was lost. A button acts on its click only.
+      if (type === "focusin" && event.target.closest?.("button")) return;
+      if (type === "click" && event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
         else if (event.type !== "input") lazyLoadFailed("The capture bar");
@@ -209,7 +222,7 @@ function libraryVisibleRows() {
     : favouritesOnly
       ? allEntries.filter((e) => e.pinned && noteListed(e))
       : activeCategory
-        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e))
+        ? allEntries.filter((e) => inCategory(e, activeCategory) && noteListed(e))
         : allEntries.filter(noteListed);
   const matched = visible.filter(matchesSearch);
   //: UX-04: no match, and /search corrected a typo: show what it found.
@@ -283,8 +296,8 @@ function rememberNoteFilter(words) {
 //: **A typed query hands back the rows the last one drew** (L-general-509). Each key rebuilt every
 //: row on screen (`entryItem`, 25 to 56 ms a paint at 4x); a row for the same note object, depth and
 //: the state below is put back with its query's parts drawn again (`li.repaint`: the marked words,
-//: the reason and review lines). Only the box's own redraw (`renderEntries.typed`) reuses: any other
-//: redraw is a change a row may not show yet, so it builds afresh; the box clears its flag after its own draw
+//: the reason and review lines). Only a redraw for the query (`renderEntries.again`: the box, the index's answer, a
+//: corrected spelling) reuses: any other is a change a row may not show yet, so it builds afresh; the flag is cleared after the draw
 //: (one that returns early or only grows never reaches here), and the map is dropped after the first chunk, so rows
 //: built later on scroll or unfold are built afresh. Properties: the scope ratchet's cap.
 noteWindow.reuseBegin = () => {
@@ -294,6 +307,11 @@ noteWindow.reuseBegin = () => {
   noteWindow.state = state;
   noteWindow.rows = new Map();
 };
+renderEntries.again = () => {
+  renderEntries.typed = true;
+  renderEntries();
+  renderEntries.typed = false;
+};
 noteWindow.reused = (entry, depth, build) => {
   const was = noteWindow.reuse?.get(entry.id);
   const li = was && was.entry === entry && was.depth === depth && !was.li.isConnected && was.li.repaint ? (was.li.repaint(), was.li) : build();
@@ -301,7 +319,40 @@ noteWindow.reused = (entry, depth, build) => {
   return li;
 };
 
+//: The caret in the open form before a redraw: null, or the form itself to put back.
+//: **Words being typed keep their form through a redraw**: a new one took the caret a moment late, and a key pressed in
+//: between was lost (one letter in 36 redraws at 20 ms a key). Only on the text it was opened on: a note changed
+//: since is drawn afresh, and the new form's body takes the caret where it was (a new box's own is at its end).
+noteWindow.typing = (held, id) => {
+  const li = id !== null && held?.closest?.(`#entry-list > li[data-id="${id}"]`);
+  if (!li || !(held.matches(".note-edit-box") || held.closest(".note-surface"))) return null;
+  const box = li.querySelector(".note-edit-box");
+  const { selectionStart, selectionEnd } = box;
+  renderEditForm.caret = (shown, to) => shown === id && to.setSelectionRange(selectionStart, selectionEnd);
+  if (!noteFormDirty || noteFormDraft?.id !== id || noteFormDraft.base !== allEntries.find((e) => e.id === id)?.content_hash) {
+    focusBodyAfterRender = id;
+    return null;
+  }
+  const tops = [held, held.closest(".cm-scroller")].filter(Boolean).map((el) => [el, el.scrollTop]);
+  return {
+    li,
+    row: (entry) => entry.id === id && li,
+    back() {
+      held.focus({ preventScroll: true });
+      if (held === box) box.setSelectionRange(selectionStart, selectionEnd);
+      for (const [el, top] of tops) el.scrollTop = top;
+    },
+  };
+};
+
 //: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
+function noteListScope() {
+  if (draftsOnly) return "Drafts";
+  if (favouritesOnly) return "Favourites";
+  if (activeCategory) return `${activeCategory} notes`;
+  return noteSearch === "tag:meeting" ? "Meetings" : "All notes";
+}
+
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
   //: A card is drawn by `entryItem` (entry-card.js: lazy, for the boot gzip ratchet), fetched
@@ -332,6 +383,7 @@ function renderEntries(appendOnly = false) {
   // Drafts stay out of All/category views entirely, user-reported: they
   // should only show up in the Drafts filter until saved as a real note.
   const visible = libraryVisibleRows();
+  renderEntries.sortName(visible);
   // Flat for a search or non-default sort, threaded for newest: one ordering
   // with `resolveNotePage`, so a jump's page is the page that renders.
   const ordered = paginateNotesForDisplay(orderedNotesForCurrentView(visible));
@@ -339,12 +391,12 @@ function renderEntries(appendOnly = false) {
   if (appendOnly && !grown) return;
   delete list.dataset.stale;
   closeNotePageIfGone();
+  noteEngine.shown = visible;
   notesRailSync();
   // A cleared box clears its reasons here rather than at each of the five
   // places that can clear the box: a reason for a query nobody typed is
   // worse than no reason at all.
   if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
-  const empty = $("empty-message");
   const noMatch = $("no-match-message");
   //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
   //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
@@ -353,10 +405,11 @@ function renderEntries(appendOnly = false) {
   //: reopened its list (notes.spec.js:132).
   const held = document.activeElement;
   const editing = appState.get("note"); // the note slice replaced the `editingId` global (store.js)
-  if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
-      && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
-    focusBodyAfterRender = editing;
-  }
+  let typing = noteWindow.typing(held, grown ? null : editing);
+  //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its callers: a page of a
+  //: full read painted while the person was typing a tag, after the read had looked for the focus (L-general-746).
+  //: `Number`: with no form open both were null, and nothing was ever put back (Ctrl+A in Select left the page focused).
+  const carried = !grown && !typing && focusBodyAfterRender !== Number(editing) ? heldNoteControl() : null;
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -382,25 +435,13 @@ function renderEntries(appendOnly = false) {
   // status-bar note count): this heading used to say "entries" (the API's
   // internal name, /entries), the one place on the tab that didn't match
   // (Part C terminology audit).
-  const scope = draftsOnly
-    ? "Drafts"
-    : favouritesOnly
-      ? "Favourites"
-      : activeCategory
-        ? `${activeCategory} notes`
-        : noteSearch === "tag:meeting"
-          ? "Meetings"
-          : "All notes";
+  const scope = noteListScope();
   // Say how many matched out of how many there are. Without it a filter that
   // hides most of the notebook looks identical to a notebook that's nearly
   // empty, and there's no signal that a filter is even active.
-  const total = draftsOnly
-    ? allEntries.filter((e) => e.is_draft).length
-    : favouritesOnly
-      ? allEntries.filter((e) => e.pinned && noteListed(e)).length
-      : activeCategory
-        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e)).length
-        : allEntries.filter(noteListed).length;
+  const inView = draftsOnly ? (e) => e.is_draft : favouritesOnly ? (e) => e.pinned && noteListed(e)
+    : activeCategory ? (e) => inCategory(e, activeCategory) && noteListed(e) : noteListed;
+  const total = allEntries.filter(inView).length;
   //: Meaning search holds only its answer in `allEntries`: the notebook's size is what it was before.
   const outOf = noteSemanticLoaded() && noteEngine.fullTotal ? noteEngine.fullTotal : total;
   $("entries-heading-label").textContent =
@@ -415,7 +456,8 @@ function renderEntries(appendOnly = false) {
   // Distinguish "empty notebook" from "filter matched nothing".
   //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
   const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
-  empty.classList.toggle("hidden", !notebookEmpty);
+  $("empty-message").classList.toggle("hidden", !notebookEmpty);
+  $("browse").classList.toggle("is-notebook-empty", notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 
@@ -427,7 +469,7 @@ function renderEntries(appendOnly = false) {
     list,
     ordered,
     ([entry, depth]) => {
-      const li = noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
+      const li = typing?.row(entry) || noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
@@ -450,7 +492,20 @@ function renderEntries(appendOnly = false) {
       settled: () => ensureCardCounts(list, _entriesLoadGeneration),
     }
   );
+  if (typing?.li.isConnected) typing.back();
+  else restoreNoteControl(carried);
+  typing = null; // a row built later, on scroll or once the form is closed, is a new one
 }
+
+//: Favourites lead under either date order, and the order's own name says so (L-ui-modernisation-3251).
+renderEntries.sortName = (visible) => {
+  const starred = visible.some((entry) => entry.pinned);
+  for (const option of $("note-sort").options) {
+    if (option.value !== "newest" && option.value !== "oldest") continue;
+    const plain = `${option.value[0].toUpperCase()}${option.value.slice(1)} first`;
+    option.textContent = starred ? `Favourites, then ${option.value}` : plain;
+  }
+};
 
 // --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------
 // Named directly as "the one interaction pattern used constantly enough that
@@ -502,30 +557,100 @@ const CATEGORY_PALETTE = {
   red: "#da5252", orange: "#ba6d36", amber: "#9e7c17", lime: "#6d8a14", green: "#15952b", teal: "#159172",
   cyan: "#178ca3", blue: "#387fe3", indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
 };
-const CATEGORY_AUTO_COLOURS = [
-  "#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f",
-  "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#8cd17d",
-];
+//: **The automatic colours** (L-graph-1806; the owner's 41-note map showed three near-identical
+//: blues, a muddy gold and two olives from a fixed list of twelve). A ring made for the number of
+//: categories there are: one OKLCH lightness, 0.60, the one that clears 3:1 on every ground of both
+//: themes; one chroma, 0.16, less only where sRGB cannot reach it; hues from 135 (green) round to 62
+//: (orange), skipping the band where a hue this dark is olive or mustard; spaced 30% by angle and
+//: 70% by how far apart they look (OKLab distance), so cyan, where the gamut is thin, gets more
+//: degrees. The nth category made takes the nth hue; Uncategorised, a lack of one, is grey; a name
+//: with no row (a note type) hashes into the ring of twelve. tests/test_category_colour.py runs it.
+const categoryRing = (() => {
+  const L = 0.6, C = 0.16, FROM = 135, SPAN = 287, BAND = 73, ANGLE = 0.3;
+  const rgb = (a, b) => {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  };
+  const fits = (v) => v.every((x) => x >= -1e-4 && x <= 1 + 1e-4);
+  //: The most chroma up to C that sRGB holds at this hue, as an OKLab point.
+  const point = (hue) => {
+    const [cos, sin] = [Math.cos(hue * Math.PI / 180), Math.sin(hue * Math.PI / 180)];
+    let lo = 0, hi = C;
+    if (fits(rgb(C * cos, C * sin))) lo = C;
+    else for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (fits(rgb(mid * cos, mid * sin))) lo = mid; else hi = mid; }
+    return [lo * cos, lo * sin];
+  };
+  const hex = ([a, b]) => "#" + rgb(a, b).map((x) => {
+    const v = Math.min(1, Math.max(0, x));
+    return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0");
+  }).join("");
+  const points = Array.from({ length: SPAN + 1 }, (_, i) => point(FROM + i));
+  const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const run = [0];
+  for (let i = 1; i <= SPAN; i++) run.push(run[i - 1] + far(points[i - 1], points[i]));
+  const total = run[SPAN];
+  //: Where each degree sits on the blended scale, 0 to 1, and the width of the skipped band on it.
+  const at = run.map((r, i) => ANGLE * i / SPAN + (1 - ANGLE) * r / total);
+  const gap = ANGLE * BAND / SPAN + (1 - ANGLE) * far(points[SPAN], points[0]) / total;
+  const rings = new Map();
+  return (n) => {
+    if (!rings.has(n)) {
+      //: Evenly along the scale, as far apart as fits: the last hue stops at 62 when the band is
+      //: already wider than one step, or the ring closes across the band when it is not.
+      const step = Math.min(1 / Math.max(n - 1, 1), (1 + gap) / n);
+      let k = 0;
+      rings.set(n, Array.from({ length: n }, (_, i) => {
+        while (k < SPAN && at[k + 1] - i * step < i * step - at[k]) k++;
+        return hex(points[k]);
+      }));
+    }
+    return rings.get(n);
+  };
+})();
+//: `count`: the categories with a place in the ring (`loadCategories`).
+const categoryAutoDot = (name) => {
+  const CATEGORY_NONE_DOT = "#7b8189"; // the ring's lightness, all but no chroma
+  if (name === "Uncategorised") return CATEGORY_NONE_DOT;
+  const rank = categoryMeta.get(name)?.rank;
+  if (rank != null) return categoryRing(Math.max(categoryAutoDot.count, rank + 1))[rank];
+  return categoryRing(12)[Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0) % 12];
+};
+categoryAutoDot.count = 0;
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
   return automatic;
 }
-function categoryAutoDot(name) {
-  let h = 0;
-  for (const ch of String(name || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return CATEGORY_AUTO_COLOURS[h % CATEGORY_AUTO_COLOURS.length];
-}
 const categoryDotColour = (name) => categoryColour(name, categoryAutoDot(name));
-//: A dot that can be repainted: it remembers whose it is, so a colour chosen
-//: while it is on screen reaches it without a redraw of the list.
-function paintCategoryDot(el, name) {
+//: **The one painter of a category's mark** (owner, 2026-12-22: "not just colours but icons"; DESIGN.md, "A
+//: category's mark"): its icon in its colour, or its colour dot when it has none. `el` is the mark itself
+//: (`.category-mark`) or a chip holding the name, which gets one in front. The element remembers whose it is, so
+//: `loadCategories` repaints a colour or an icon chosen while it is on screen. An emoji is drawn from `data-emoji`,
+//: never as text: a chip's words stay the category's name.
+function paintCategoryDot(el, name, { icon = "", colour = "" } = categoryMeta.get(name) || {}) {
+  let mark = el.matches(".category-mark") ? el : el.querySelector(":scope > .category-mark");
+  if (!mark) {
+    mark = Object.assign(document.createElement("i"), { className: "category-mark", ariaHidden: "true" });
+    el.prepend(mark);
+  }
   el.dataset.categoryDot = name;
-  el.style.setProperty("--category-dot", categoryDotColour(name));
+  el.style.setProperty("--category-dot", colour ? CATEGORY_PALETTE[colour] || colour : categoryDotColour(name));
+  const glyph = /^ph-[a-z0-9-]+$/.test(icon || "") ? icon : "";
+  mark.classList.remove(...(mark.dataset.categoryIcon || "").split(" ").filter(Boolean));
+  const added = [glyph, glyph && "ph", icon && "has-category-icon"].filter((c) => c && !mark.classList.contains(c));
+  mark.classList.add(...added);
+  mark.dataset.categoryIcon = added.join(" ");
+  mark.dataset.emoji = glyph ? "" : icon || "";
 }
-function categoryColoursChanged() {
-  for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
-  document.dispatchEvent(new Event("categorycolours"));
+//: A mark for a place that writes the name itself (a menu row, a table cell, a line of facts).
+function categoryMark(name, className = "") {
+  const mark = document.createElement("i");
+  mark.className = `category-mark ${className}`.trim();
+  mark.setAttribute("aria-hidden", "true");
+  paintCategoryDot(mark, name);
+  return mark;
 }
 
 // name -> {id, count}. Needed because renaming and deleting work on ids,
@@ -533,30 +658,32 @@ function categoryColoursChanged() {
 let categoryMeta = new Map();
 
 async function loadCategories() {
-  const rows = await apiJson("/categories", { silent: true }).catch(() => []);
+  //: A read that failed keeps the categories already known: an empty map took every name out of the sidebar.
+  const rows = await apiJson("/categories", { silent: true }).catch(() => null);
+  loadCategories.failed = !rows;
+  if (!rows) return;
   const was = categoryMeta;
   //: In All spaces two spaces can each have a "Work"; the server lists the
   //: bigger first, and the first is kept (INBOX 432: the empty one used to
   //: overwrite it, so the panel said "Work, 0 notes" and renamed the wrong
   //: one). The other is still there in its own space's view.
   categoryMeta = new Map();
+  //: The ring's places, in the order the categories were made; Uncategorised is grey, not a place.
+  const placed = rows.filter((r) => r.name !== "Uncategorised").sort((a, b) => a.id - b.id);
+  placed.forEach((r, i) => r.rank = i);
+  const wasCount = categoryAutoDot.count;
+  categoryAutoDot.count = placed.length;
   for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
   renderSidebar();
-  //: Only when a colour moved: this runs after every category change, and the
-  //: map and the dashboard redraw when told.
-  if (rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+  //: Only when a colour moved: this runs after every category change, and the map and the dashboard
+  //: redraw when told. A category made or removed moves the ring, so that counts as a move.
+  if (categoryAutoDot.count !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null) || (c.icon || null) !== (was.get(c.name)?.icon || null))) {
+    //: Every dot on screen repainted (an icon too), then the map and the dashboard told.
+    for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
+    document.dispatchEvent(new Event("categorycolours"));
+  }
 }
 
-//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
-//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
-function openDrafts() {
-  draftsOnly = true;
-  favouritesOnly = false;
-  activeCategory = null;
-  showNotesSection("browse");
-  renderSidebar();
-  renderEntries();
-}
 
 function renderSidebar() {
   //: **Not for a tab nobody is on** (INBOX 1741, the owner's log: `notes-list.js Response.json.then 65ms`
@@ -576,49 +703,13 @@ function renderSidebar() {
   return drawSidebar();
 }
 
-function compareCategoryNames(a, b) {
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+//: In a category: filed there or put there by hand, or in one nested under it ("Uni/Biology" is in Uni, L-general-4622).
+function inCategory(entry, name) {
+  return [entry.category, ...(entry.also_in || [])].some((held) => held === name || held?.startsWith(`${name}/`));
 }
 
-//: **The rows are reachable by keyboard** (INBOX 432: a Tab walk reached
-//: only their ⋯ buttons). Each row is one tab stop that Enter or Space
-//: chooses, and the arrows walk the list, as a sidebar does in every
-//: notes app.
-function wireSidebarRowKeys(li) {
-  li.tabIndex = 0;
-  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
-  //: option, because a row can hold its own ⋯ menu button, which an option may not.
-  li.setAttribute("role", "treeitem");
-  li.addEventListener("keydown", (event) => {
-    if (event.target !== li) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      li.click();
-      requestAnimationFrame(() => $("category-list").querySelector('li[aria-current="true"]')?.focus());
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const next = event.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling;
-      next?.focus();
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      const rows = li.parentElement.children;
-      rows[event.key === "Home" ? 0 : rows.length - 1]?.focus();
-    } else if (event.key === "ArrowRight") {
-      const menu = li.querySelector(".category-actions button");
-      if (menu) {
-        event.preventDefault();
-        menu.focus();
-      }
-    }
-  });
-  //: And back: Left or Escape on the row's ⋯ returns to its row.
-  li.addEventListener("keydown", (event) => {
-    if (event.target === li || !event.target.closest?.(".category-actions")) return;
-    if (event.key === "ArrowLeft" || (event.key === "Escape" && event.target.getAttribute("aria-expanded") !== "true")) {
-      event.preventDefault();
-      li.focus();
-    }
-  });
+function compareCategoryNames(a, b) {
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
 
 // --- Manage categories ----------------------------------------------------------
@@ -645,12 +736,7 @@ const CARD_MIN_REM = 17;
 function showEntrySkeletons() {
   const list = document.getElementById("entry-list");
   if (!list || list.children.length > 0) return; // only ever on a truly empty list
-  for (let i = 0; i < 3; i++) {
-    const li = document.createElement("li");
-    li.className = "skeleton";
-    li.setAttribute("aria-hidden", "true");
-    list.appendChild(li);
-  }
+  showSkeletons(list, 3, "li");
   noteWindow.masonry?.changed();
 }
 
@@ -664,24 +750,37 @@ function showEntrySkeletons() {
 //: K1: a skeleton stands for what the last render drew in this container,
 //: as many rows as were on screen then at their mean height (kept per
 //: id), so the swap does not jump. `count` is only the first-visit guess.
-function showSkeletons(container, count = 3, tag = "div") {
+//: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
+//: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
+showSkeletons.most = 20_000;
+function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (!container || container.children.length > 0) return;
-  const seen = container.id && prefs.json("skeleton-seen", {})[container.id];
+  if (container.parentElement?.querySelector(":scope > .empty-state:not(.hidden)")) return; //: it says there is nothing: rows over it pushed it down and back
+  pageArrives.over(container)?.lists.add(container);
+  const seen = container.id && prefs.json("skeleton-seen", {})[skeletonRemember.at(container)];
+  const end = () => container.ariaBusy && clearSkeletons(container);
   container.setAttribute("aria-busy", "true");
+  work?.then(end, end);
+  if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
   for (let i = 0; i < (seen?.[0] || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
-    if (seen) el.style.height = `${seen[1]}px`;
+    if (seen?.[1]) el.style.height = `${seen[1]}px`;
     el.setAttribute("aria-hidden", "true");
     container.appendChild(el);
   }
   //: Real rows and skeletons have different gaps between them, so the
-  //: skeletons are then sized to cover the same span the rows did.
-  const span = seen?.[2];
-  const first = container.firstElementChild;
-  if (span && first) {
-    const drawn = container.lastElementChild.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-    const height = Math.max(8, seen[1] + (span - drawn) / seen[0]);
-    if (drawn > 0) for (const el of container.children) el.style.height = `${height}px`;
-  }
+  //: skeletons are then sized to cover the same span the rows did. In the next
+  //: frame's read phase, still before they are painted: read here it laid the
+  //: page out inside the press, once a list (four in a row on Settings, Account).
+  const rows = [...container.children];
+  setTimeout(() => rows[0]?.isConnected && end(), showSkeletons.most);
+  if (!seen?.[2] || !rows.length) return;
+  resizeNextFrame({
+    read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),
+    write(drawn) {
+      const height = Math.max(8, seen[1] + (seen[2] - drawn) / seen[0]);
+      if (drawn > 0) for (const el of rows) el.style.height = `${height}px`;
+    },
+  });
 }

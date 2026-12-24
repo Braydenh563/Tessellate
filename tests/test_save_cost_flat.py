@@ -149,7 +149,7 @@ def test_two_moves_out_of_a_category_keep_a_no_model_save_out_of_it(no_model_cli
     assert after["category"] != "Work"
 
 
-def test_the_lexical_pass_never_reads_a_private_note(app_state):
+def test_the_lexical_pass_never_reads_a_private_note(app_state, unlocked_vault):
     with deps.get_db().session() as session:
         category = Category(name="Gym")
         session.add(category)

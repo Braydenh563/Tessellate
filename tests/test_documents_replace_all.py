@@ -9,7 +9,7 @@ from __future__ import annotations
 from tests._js_scope import unwrapped
 
 from tessellate.api.edit_conflicts import content_hash
-from tests._app_js import documents_text, with_pieces
+from tests._app_js import documents_text, with_pieces, shared_js
 
 
 def _make(client, title, content):
@@ -169,7 +169,7 @@ const text = "cafes and café, then Cafe again and cafe.";
 const plain = (boxes["doc-replace-word"].checked = false, docReplacePattern());
 process.stdout.write(JSON.stringify([text.match(p).length, text.match(plain).length, docReplaceSnippet("x".repeat(50) + " the cafe here", p)]));
 """
-    got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+    got = json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout)
     assert got[:2] == [2, 3], "whole word drops 'cafes' and keeps the two standalone words"
     assert got[2] == "…" + "x" * 25 + " the cafe here", "30 characters each side of the match"
 
@@ -204,7 +204,7 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     docs = documents_text()
     code = with_pieces("documents-code.js")
     replace = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
-    assert 'name: "all-documents"' in docs and "docFindInDocuments(asked().search)" in docs
+    assert "Find in all documents" in docs and "docFindInDocuments(asked().search)" in docs
     assert "openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord })" in docs
     assert "return docReplaceOpen(carry);" in docs
     opener = replace[replace.index("async function docReplaceOpen(") : replace.index("async function docReplaceScan(")]
@@ -225,7 +225,7 @@ docFindInDocuments("");
 docFindInDocuments({ type: "click" });
 process.stdout.write(JSON.stringify(seen));
 """
-    got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+    got = json.loads(subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout)
     assert got == [["typed words", "document"], ["caret", "document"], ["caret", "document"]]
 
 
@@ -266,7 +266,7 @@ const out = {
 };
 process.stdout.write(JSON.stringify(out));
 """
-    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    got = json.loads(subprocess.run(["node", "-e", shared_js() + script], capture_output=True, text=True, check=True).stdout)
     assert got["heads"] == 2, "^ anchors a line, as in the find panel"
     assert got["letters"] == 4, "a unicode property escape reads"
     assert got["oldEscape"] == "ok", "a pattern that read before still reads"

@@ -51,7 +51,9 @@ def test_an_abbreviated_month_is_read_by_the_one_reader():
 def test_a_quote_keeps_its_date_and_joins_no_gap(ask):
     text = ask("what do I know about the Orchard projcet")
     assert "Monday 2026" not in text and "16 November" in text, text
-    for quote in (q.split("”")[0] for q in text.split("“")[1:]):
+    #: The line that says how the question was read quotes the question, not a note.
+    quoted = text.replace("“what do I know about the Orchard project”", "")
+    for quote in (q.split("”")[0] for q in quoted.split("“")[1:]):
         assert quote in ORCHARD and "garden. Budget" not in quote, quote
 
 

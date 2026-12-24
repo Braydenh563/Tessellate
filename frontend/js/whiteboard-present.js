@@ -3,14 +3,12 @@
   // Moved out of whiteboard.js whole (L286) and wrapped: only what other files call goes on `window`; nothing here runs at load.
   //: --- Presenting a board's frames (WHITEBOARD_PLAN decision 16) -------------
   //:
-  //: tldraw's and Miro's shape: the frames are the slides. View, Present frames
-  //: fills the window with the board, hides every control but one small bar, and
-  //: shows the frames one at a time in reading order (rows from the top, left to
-  //: right in a row: the Tab walk's order), each zoomed to fill the screen with
-  //: its title. The arrow keys, Space, Page Up and Page Down, Home and End walk;
-  //: Escape or the bar's X ends it and puts the board back as it was. It is a
-  //: view: no key edits the board while it runs. A board with no frame says how
-  //: to make one rather than presenting nothing.
+  //: tldraw's and Miro's shape: the frames are the slides. View, Present frames fills the window with the board,
+  //: hides every control but one small bar, and shows the frames one at a time in reading order (rows from the top,
+  //: left to right in a row: the Tab walk's order), each zoomed to fill the screen with its title. The arrow keys,
+  //: Space, Page Up and Page Down, Home and End walk; Escape or the bar's X ends it and puts the board back as it
+  //: was. It is a view: no key edits the board while it runs. A board with no frame says how to make one rather than
+  //: presenting nothing.
 
   //: Rows first: two frames whose tops are closer than half the shorter one's
   //: height sit in one row, read left to right; rows are read top to bottom.
@@ -34,16 +32,17 @@
 
   //: The steps: a board's frames, or a map's branches (MINDMAP_PLAN decision
   //: 21). Each step answers its box live (a title's strip included), so a
-  //: frame deleted or a branch folded mid-run is followed, not remembered.
+  //: frame deleted or a branch folded mid-run is followed, not remembered. No frames: the whole board is one slide (L-whiteboard-1579).
   function wbPresentSteps() {
     if (!wbIsMap()) {
+      if (!wbFramesInOrder().length && wbContentBounds()) return [{ frameId: null, title: () => "Whole board", box: () => { const b = wbContentBounds(); return b && { x: b.minX, y: b.minY, w: b.width, h: b.height }; } }];
       return wbFramesInOrder().map((f) => {
         const frame = () => (wbState.objects || []).find((o) => o.id === f.id);
         return {
-          title: () => wbFrameTitle(frame()),
+          frameId: f.id, title: () => wbFrameTitle(frame()),
           box: () => {
             const now = frame();
-            return now ? { x: now.x, y: now.y - 28, w: now.width, h: now.height + 28 } : null;
+            return now ? wbStartPresenting.slide(now) : null;
           },
         };
       });
@@ -52,40 +51,58 @@
     return wbStudy.on ? wbMapStudySteps() : wbMapPresentSteps();
   }
 
-  function wbStartPresenting() {
+  function wbStartPresenting({ from = "selection" } = {}) {
     const steps = wbPresentSteps();
     if (!steps.length) {
-      toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (F): each frame is one step of the presentation.");
+      //: Insert, Frame names the way on a phone too (L-ui-modernisation-1369).
+      toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (Insert, Frame, or F): each frame is one step of the presentation.");
       return;
     }
     const host = document.getElementById("library-view-whiteboard");
     const container = wbInstances.container();
     if (!host || !container) return;
+    const startAt = from === "start" ? 0 : wbPresentStartIndex(steps);
     clearWbSelection();
     wbPresent = {
       steps,
-      at: 0,
+      at: startAt,
       wasFull: host.classList.contains("wb-fullscreen"),
-      camera: d3.zoomTransform(container),
+      camera: d3.zoomTransform(container), fitted: wbFit.on,
       focus: document.activeElement,
-      //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted
-      //: while presenting so the slide's own cursor rules apply, and put back after.
+      //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted while presenting, put back after.
       cursor: container.style.cursor,
     };
     container.style.cursor = "";
     toggleWhiteboardFullscreen(true);
     wbPresentLaserButton();
-    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
     host.classList.add("wb-presenting");
+    wbPresentAlone(host);
+    wbFmtState.hints?.dropToolHints();
+    wbStartPresenting.notes.start();
     const folded = wbPresentFolded();
     wbPresentApplyFold(folded);
     host.addEventListener("pointermove", wbPresentCursorWake);
     wbPresentCursorWake();
     //: After the chrome has gone, so the frame is fitted to the room it has.
     requestAnimationFrame(() => {
-      wbPresentShow(0);
-      document.getElementById(folded ? "wb-present-handle" : "wb-present-next")?.focus({ preventScroll: true });
+      wbPresentShow(startAt);
+      //: On one frame Next has nowhere to go and cannot take the focus, which then stayed on the page behind.
+      const next = document.getElementById("wb-present-next");
+      document.getElementById(folded ? "wb-present-handle" : next?.disabled ? "wb-present-end" : "wb-present-next")?.focus({ preventScroll: true });
     });
+  }
+
+  //: The page behind the slide takes no focus while presenting: Tab from the bar walked the app's hidden tabs and
+  //: buttons. Everything beside the board, all the way up, but what speaks (a toast, a live region) or is a menu.
+  function wbPresentAlone(host) {
+    wbPresent.asleep = [];
+    for (let at = host; at && at !== document.body; at = at.parentElement) {
+      for (const el of at.parentElement.children) {
+        if (el === at || el.inert || el.matches("script, style, template, [aria-live], [role=status], .action-menu") || el.querySelector("[aria-live]")) continue;
+        el.inert = true;
+        wbPresent.asleep.push(el);
+      }
+    }
   }
 
   //: **The cursor and the bar while presenting** (the owner, 2026-11-22). Over the slide the cursor is
@@ -140,7 +157,10 @@
     wbPresentRingAt(null);
     //: A mode's own part of the step (Build up shows its topics) before the caption and the fit.
     steps[at].enter?.();
+    const held = document.activeElement;
     wbPresentCaption(at, steps);
+    wbPresentSteady(held, at, steps);
+    wbStartPresenting.notes.sync(at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
     //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.
@@ -159,17 +179,20 @@
     }
     wbPresent.pageField.set(at + 1);
     const box = steps[at].box();
+    wbStartPresenting.stage(steps[at].frameId == null ? null : box);
     const container = wbInstances.container();
     const rect = container.getBoundingClientRect();
+    const side = wbStartPresenting.notes.room(rect.width); // the presenter panel's strip
     const pad = Math.min(48, rect.width * 0.05);
     //: And the bar keeps its own strip at the foot, so it never sits on the frame.
     const bar = document.getElementById("wb-present-bar");
     const foot = bar ? bar.offsetHeight + 16 : 0;
     const w = Math.max(1, box.w), h = Math.max(1, box.h);
     const room = rect.height - pad * 2 - foot;
-    const k = Math.max(0.1, Math.min(4, (rect.width - pad * 2) / w, room / h));
+    const k = Math.max(0.1, Math.min(4, (rect.width - side - pad * 2) / w, room / h));
     const cx = box.x + w / 2, cy = box.y + h / 2;
-    const target = d3.zoomIdentity.translate(rect.width / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
+    const target = d3.zoomIdentity.translate((rect.width - side) / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
+    if (k < WB_BOARD_PHONE_MIN_SCALE && rect.width <= WB_MAP_PHONE_MAX_WIDTH && rect.height > rect.width && !wbPresent.turnHint) toast("Turn your phone sideways to read this slide."), (wbPresent.turnHint = true);
     const reduce = reducedMotionWanted();
     const sel = d3.select(container);
     (reduce ? sel : sel.transition().duration(320)).call(wbZoom.transform, target);
@@ -177,13 +200,11 @@
 
   //: The bar's caption for a step, set before the frame is fitted because a
   //: caption that wraps makes the bar taller and the frame keeps clear of it.
-  //: The caption is the page picker (INBOX 1425): one `kebabMenu` whose opener
-  //: shows "N of M: title" centred with a caret and whose rows are every step,
-  //: so a click jumps to any page. The menu is built once per presentation and
-  //: its rows are refreshed here, so the opener (and the focus on it) survives
-  //: a step. A caption the bar's width would cut (a study question on a phone,
-  //: a study note's answer) takes a line of its own above the buttons instead,
-  //: whole on hover as well.
+  //: The caption is the page picker (INBOX 1425): one `kebabMenu` whose opener shows "N of M: title" centred with a
+  //: caret and whose rows are every step, so a click jumps to any page. The menu is built once per presentation and
+  //: its rows are refreshed here, so the opener (and the focus on it) survives a step. A caption the bar's width
+  //: would cut (a study question on a phone, a study note's answer) takes a line of its own above the buttons
+  //: instead, whole on hover as well.
   function wbPresentCaption(at, steps) {
     const slot = document.getElementById("wb-present-count");
     const bar = document.getElementById("wb-present-bar");
@@ -230,9 +251,9 @@
     }
     const opener = wrap.querySelector(":scope > button");
     const words = opener.querySelector(".wb-present-pick-title");
-    words.textContent = caption;
-    opener.title = caption;
+    opener.title = words.textContent = caption;
     opener.setAttribute("aria-label", `Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`);
+    wbAnnounce(`Page ${at + 1} of ${steps.length}, ${steps[at].title()}`); //: said once; the slot also holds the page list, which a live region read out whole (L-whiteboard-2132)
     const rows = [...wrap.pickMenu.querySelectorAll(".menu-item")];
     if (rows[at]) {
       rows[at].setAttribute("aria-current", "step");
@@ -254,13 +275,10 @@
 
   //: **A laser pointer while presenting** (canvasdepth; Excalidraw's and
   //: tldraw's): L or the bar's button; the pointer leaves a short trail that
-  //: fades by CSS (`wb-laser-fade`), so no frame loop runs for it, and it
-  //: draws nothing on the board. Beside the button a small `kebabMenu` sets
-  //: how it looks (INBOX 1577): the trail on or off, the ring's pulse on or off (1628), a look (dot, trail, ring,
-  //: spotlight) and a colour from the board's palette, kept in this browser
-  //: like the board's other display choices (`prefs`, key `wb-laser`). The
-  //: looks animate with transform and opacity only, and under reduced motion
-  //: the trail is off whatever was chosen.
+  //: fades by CSS (`wb-laser-fade`), so no frame loop runs for it, and it draws nothing on the board. Beside the
+  //: button a small `kebabMenu` sets how it looks (INBOX 1577): the trail on or off, the ring's pulse on or off
+  //: (1628), a look (dot, trail, ring, spotlight) and a colour from the board's palette (`prefs`, key `wb-laser`), under the outline's own switch. The looks animate with transform and opacity only,
+  //: and under reduced motion the trail is off whatever was chosen.
   const wbLaser = {
     looks: { dot: "Dot", trail: "Trail", ring: "Ring", spotlight: "Spotlight" },
     prefs() {
@@ -295,6 +313,8 @@
       if (!button) return;
       const now = wbLaser.prefs();
       const items = [
+        { label: `Outline what I point at: ${wbPresentRingOn() ? "on" : "off"}`, keys: "O", group: "ring", run: () => wbPresentRingToggle() },
+        { heading: "Laser pointer", group: "trail" },
         { label: now.trail ? "Trail: on" : "Trail: off", group: "trail", run: () => wbLaser.set({ trail: !now.trail }) },
         //: Only the ring pulses, so the row shows while the ring is the look.
         ...(now.look === "ring" ? [{ label: now.pulse ? "Pulse: on" : "Pulse: off", group: "trail", run: () => wbLaser.set({ pulse: !now.pulse }) }] : []),
@@ -308,7 +328,7 @@
           })),
         },
       ];
-      const fresh = kebabMenu(items, "Laser pointer options");
+      const fresh = kebabMenu(items, "Presentation options");
       let wrap = document.getElementById("wb-present-laser-menu");
       if (!wrap) {
         wrap = fresh;
@@ -410,8 +430,11 @@
 
   function wbStopPresenting() {
     if (!wbPresent) return;
-    const { wasFull, camera, focus, cursor } = wbPresent;
+    const { wasFull, camera, fitted, focus, cursor, asleep } = wbPresent;
+    for (const el of asleep || []) el.inert = false;
+    wbStartPresenting.notes.end();
     wbPresentRingAt(null);
+    wbStartPresenting.stage(null);
     wbPresent = null;
     wbPresentLaser(false);
     const board = wbInstances.container();
@@ -428,9 +451,9 @@
     wbPresentApplyFold(false);
     document.getElementById("wb-present-bar")?.classList.add("hidden");
     if (!wasFull) toggleWhiteboardFullscreen(false);
-    //: Back to where the board was looked at from before.
     const container = wbInstances.container();
     if (container && camera) d3.select(container).call(wbZoom.transform, camera);
+    if ((wbFit.on = fitted)) wbRefitIfFitted(); // a panel may have shut since that view was fitted
     //: Only an element on screen: Present starts from a menu item, in a menu that
     //: has closed by now, and focusing it left focus on `<body>` (boardfix-1108).
     const back = focus && document.contains(focus) && focus.getClientRects().length ? focus : container;
@@ -459,8 +482,7 @@
   //: **A soft ring on what the pointer or Tab is on** (the same report: "maybe on hover a soft border can
   //: show to help draw attention ... which can be togglable"). One `.wb-present-ring` over the board, placed
   //: on the item's drawn box, so every kind (sticky, text, shape, ink, image, topic) gets the same corner; the
-  //: frame being shown is the slide, so it never rings. On unless turned off: O or the bar's button, kept in
-  //: this browser (`prefs`, like the bar's fold).
+  //: frame being shown is the slide, so it never rings. On unless turned off: O or the bar's menu, kept in this browser.
   const WB_PRESENT_RING_KEY = "wb-present-ring";
   function wbPresentRingOn() {
     return prefs.get(WB_PRESENT_RING_KEY, "1") === "1";
@@ -468,7 +490,7 @@
 
   function wbPresentRingToggle(on = !wbPresentRingOn()) {
     prefs.set(WB_PRESENT_RING_KEY, on ? "1" : "0");
-    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(on));
+    wbLaser.menu();
     if (!on) wbPresentRingAt(null);
   }
 
@@ -566,6 +588,7 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     //: A number being typed in the bar's page field keeps its own keys (value-field.js).
     if (event.target.closest?.(".value-field")) return;
+    if (event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event);
     const step = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,
       ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
@@ -603,10 +626,10 @@
       wbMapStudyShow();
       return;
     }
+    //: The letters: laser, hide the bar, the ring, the speaker notes.
+    const letters = { l: wbPresentLaser, h: () => wbPresentFold(), o: wbPresentRingToggle, n: () => wbStartPresenting.notes.toggle() };
     if (event.key === "Escape") wbStopPresenting();
-    else if (event.key === "l" || event.key === "L") wbPresentLaser();
-    else if (event.key === "h" || event.key === "H") wbPresentFold();
-    else if (event.key === "o" || event.key === "O") wbPresentRingToggle();
+    else if (letters[event.key.toLowerCase()]) letters[event.key.toLowerCase()]();
     else if (event.key === "Home") wbPresentShow(0);
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);
@@ -629,7 +652,7 @@
     else if (button.id === "wb-present-next") wbPresentShow(wbPresent.at + 1);
     else if (button.id === "wb-present-end") wbStopPresenting();
     else if (button.id === "wb-present-laser") wbPresentLaser();
-    else if (button.id === "wb-present-ring") wbPresentRingToggle();
+    else if (button.id === "wb-present-notes-btn") wbStartPresenting.notes.toggle();
     else if (button.id === "wb-study-show") wbMapStudyShow();
     else if (button.id === "wb-study-knew") wbMapStudyMark(true);
     else if (button.id === "wb-study-missed") wbMapStudyMark(false);
@@ -695,7 +718,7 @@
         }),
       });
       window.wbLastCreatedBoard = board;
-      toast(`Made “${board.title}”: ${nounCount(board.object_count, "node")}.`);
+      toast(`Made “${board.title}”: ${nounCount(board.object_count, "topic")}.`);
       // Straight into the map, for the same reason the import opens what it
       // imported: landing back on an unchanged-looking list is how a thing that
       // worked reads as a thing that did not.
@@ -708,10 +731,9 @@
 
   //: The middle step: the proposal, as text, with a name beside it.
   //:
-  //: Its own dialog rather than `promptDialog` because the thing being reviewed
-  //: is a block of lines, not a value: a single-line input for a twenty-line
-  //: outline would make the one step that exists for reading it the one step
-  //: that cannot show it.
+  //: Its own dialog rather than `promptDialog` because the thing being reviewed is a block of lines, not a value: a
+  //: single-line input for a twenty-line outline would make the one step that exists for reading it the one step that
+  //: cannot show it.
   function wbReviewMapProposal(proposal) {
     return new Promise((resolve) => {
       const overlay = document.createElement("div");
@@ -749,26 +771,11 @@
       outline.value = proposal.outline || "";
       outline.rows = 12;
       outline.spellcheck = false;
-      outline.setAttribute("aria-label", "The proposed outline, one node per line");
+      outline.setAttribute("aria-label", "The proposed outline, one topic per line");
 
-      const returnFocus = document.activeElement;
-      let settled = false;
-      const close = (answer) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-        resolve(answer);
-      };
+      const { close, open } = dialogLife(overlay, resolve, { leave: null });
       // Escape only. Enter is a newline in a textarea, which is the whole point
       // of this dialog being one.
-      const onKey = (event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        close(null);
-      };
 
       const row = document.createElement("div");
       row.className = "row confirm-actions";
@@ -785,9 +792,7 @@
       );
       card.append(dialogHead("Review the map before it is made", () => close(null)), said, name, outline, row);
       overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       outline.focus();
     });
   }

@@ -24,6 +24,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai.review_words import kind as review_kind
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: The miss line says nothing about a model: the model is not why there is no help.
 MISS = "I don't have help on that. Try a tab or feature name, or browse Settings, Help."
@@ -55,6 +56,20 @@ class Led:
     steps: bool = True
     miss: bool = False
     extra: dict = field(default_factory=dict)
+
+
+def under_lead(question, led, steps, lead, sentences, second) -> list[str]:  # noqa: ANN001
+    """What goes under the lead: the steps, or one more sentence. A table row's
+    sentences are the whole answer, so nothing is added under them."""
+    if steps:
+        return ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))]
+    if led.extra.get("alone"):
+        return []
+    body = own_topic(led.topics, lead, sentences)["body"]
+    if "Turn it off in" in lead:  # a switch that is on: its "Turn it on" is this same line, turned round (AI12)
+        body = body.replace("Turn it on in", "Turn it off in")
+    more = second(question, body, lead)
+    return [more] if more else []
 
 
 def own_topic(topics: list[dict], lead: str, sentences) -> dict:  # noqa: ANN001
@@ -145,13 +160,20 @@ _OPENINGS = (
     (re.compile(r"\baction items?\b", re.I), "meetings", r"Write an action item"),
     (re.compile(r"\bsearch\b.{0,12}\bby\b|\boperators?\b", re.I), "search", r"Operators"),
     (re.compile(r"\btags?\b.{0,15}\b(?:as i (?:type|write)|while i (?:type|write))", re.I), "tags-categories", r"Type #word"),
+    (re.compile(r"\b(?:do|can|to) (?:i |you )?(?:tag|add (?:a )?tags? to) (?:a|my|one|the|this) note\b", re.I), "tags-categories", r"Type #word"),
     (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", r"Sum takes"),
     (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", r"Open it from"),
     #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
     (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
     (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),
-    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notebook"'),
+    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notes"'),
     (re.compile(r"\bwhat(?:'s| is)\b.{0,6}\bagent mode\b", re.I), "ask-chat", r"Agent mode"),
+    #: Audit A42 (L-chat-806): five questions led by a topic's first sentence, which answered another one.
+    (re.compile(r"\b(?:change|switch|pick|choose|set)\b.{0,15}\bpersona\b", re.I), "personas", r"Pick one"),
+    (re.compile(r"\bthinking words\b", re.I), "personas", r"Each persona also has thinking words"),
+    (re.compile(r"\b(?:leaves?|leaving|leave|sent|sends?)\b.{0,12}\b(?:my|this|the) (?:computer|machine|device)\b", re.I), "privacy", r"The app binds"),
+    (re.compile(r"\bwhat happens\b.{0,15}\b(?:no|without a|without any) (?:model|ai)\b", re.I), "troubleshooting", r"With no model"),
+    (re.compile(r"\b(?:can|does|do|will)\b.{0,12}\b(?:read|see|access|know)\b.{0,12}\b(?:my|the|all my) (?:notes|notebook)\b", re.I), "ask-chat", r'"Ask your notebook"'),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)
 _OFF_SENTENCE = re.compile(r"\bOff\b|\bturn(?:ed)? off\b")
@@ -208,8 +230,10 @@ def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], titl
 def lead_for(question: str, tab: str | None, topics: list[dict], by_id: dict[str, dict], title_of) -> Led | None:  # noqa: ANN001
     """The lead the rules above choose for `question` over the matched
     `topics`, or None to leave the ranked pick alone."""
-    from tessellate.ai import guide_intent
+    from tessellate.ai import guide_intent, guide_table
 
+    if row := guide_table.lead(question, topics, help_sentences):
+        return Led(topics, row[0], steps=False, extra=row[1])
     if guide_intent.read(question) == guide_intent.PAGE:
         first = _sentences(topics[0])
         return Led(topics, _first_clause(first[0])) if first else None
@@ -229,6 +253,9 @@ _MINE = (
     re.compile(r"^\W*what(?:'s| is| are) (?:on )?my (?:notes?|reminders?|tasks?|to[- ]?do list|list|agenda|schedule|day|week|calendar)\b", re.I),
     re.compile(r"^\W*(?:show|list|give|see|open)\b.{0,8}\bmy (?:notes?|reminders?|tasks?|to[- ]?do list|agenda|schedule)\b", re.I),
     re.compile(r"^\W*what (?:tasks|reminders|notes|meetings|appointments) do (?:i|we) have\b", re.I),
+    #: A day's plans are the notebook's ("what is on Friday?", audit 1222).
+    re.compile(r"^\W*(?:what(?:'s| is| have i got)|what do i have)(?: happening)? on (?:(?:next|this) )?"
+               r"(?:today|tomorrow|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\W*$", re.I),
     re.compile(r"^\W*do (?:i|we) have (?:any |a |an )?(?:reminders?|notes?|tasks?|appointments?|meetings?|deadlines?|exams?)\b", re.I),
 )
 
@@ -265,7 +292,10 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     comes from; the words are the help text's own."""
     text = " ".join((question or "").split())
     if _NEEDS_MODEL.search(text):
-        return "No. Everything except Chat, drafting and skills works without one, and Notes, Ask answers from your notes.", ["models", "troubleshooting"]
+        return (
+            "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
+            "and Agent mode without the Needle extra wait for one."
+        ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):
         return (
@@ -300,6 +330,12 @@ def follow_topics(question: str, history: list[dict] | None, topics_for) -> list
     return []
 
 
+def topics_of(question: str, tab: str | None, history: list[dict] | None, topics_for) -> list[dict]:  # noqa: ANN001
+    """The question's own topics, or the last question's for a follow-on that names nothing (G5 e)."""
+    found = topics_for(question, tab) if question else []
+    return found or follow_topics(question, history, topics_for)
+
+
 #: A full stop that ends no sentence: "(e.g. Summarise)", "etc. and", "vs.".
 _ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|incl|cf)\.$", re.I)
 
@@ -321,10 +357,6 @@ def help_sentences(body: str) -> list[str]:
     return [line for line in out if len(line.split()) >= 5]
 
 
-def _help_sentences(body: str) -> list[str]:
-    return help_sentences(body)
-
-
 #: A topic that is about a switch, and the switch: its preference, its
 #: default and its name. The Guide says which way it is set now ("how do I
 #: turn on web search" when it is on is answered "Web search is on now").
@@ -343,11 +375,22 @@ def state_line(topic_id: str, preference) -> str:  # noqa: ANN001
     return f"{name} is {'on' if preference(key, default) else 'off'} now."
 
 
-def related_titles(topics: list[dict], shown: str, title_of) -> list[str]:  # noqa: ANN001
+def related_titles(topics: list[dict], shown: str, title_of, question: str = "") -> list[str]:  # noqa: ANN001
     """The other topics' titles, none the topic just given nor one already
-    said in the answer (G5 h: "Related: Set a reminder" under that answer)."""
+    said in the answer (G5 h: "Related: Set a reminder" under that answer).
+    With the question, only a topic one of whose keywords is a whole word or
+    phrase of it (L-chat-780: "what is a persona" matched People and things
+    through "person", and the link had nothing to do with the asking)."""
     first, said = title_of(topics[0]), shown.lower()
-    return [t for t in (title_of(topic) for topic in topics[1:]) if t != first and t.lower() not in said]
+    asked = f" {re.sub(r'[^a-z0-9]+', ' ', question.lower())} " if question else ""
+
+    def shares(topic: dict) -> bool:
+        if not asked:
+            return True
+        words = [*topic.get("keywords", ()), title_of(topic)]
+        return any(f" {re.sub(r'[^a-z0-9]+', ' ', str(w).lower()).strip()} " in asked for w in words if str(w).strip())
+
+    return [t for t, topic in ((title_of(topic), topic) for topic in topics[1:]) if t != first and t.lower() not in said and shares(topic)]
 
 
 # --- the topic's opening line, and where a place goes (L-chat-41) -----------
@@ -372,7 +415,7 @@ def short_opening(question: str, topic: dict) -> str:
     answered from the top of its topic, so that line leads."""
     if not _HOW_OR_WHERE.match(question or ""):
         return ""
-    first = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", str(topic.get("body") or "").strip(), maxsplit=1)[0]
+    first = re.split(SENTENCE_END + r"\s+(?=[A-Z\"“(])", str(topic.get("body") or "").strip(), maxsplit=1)[0]
     #: A heading ("Settings, Import & export.") has no verb and is not a line.
     return first if first.endswith(".") and 2 <= len(first.split()) < 5 and _SHORT_VERB.search(first) else ""
 

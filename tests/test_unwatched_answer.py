@@ -56,7 +56,7 @@ def test_the_notice_carries_a_way_back_that_survives_storage():
     assert "onOpen: () => reopenAnswerPanel(action)" in body
     notice = _body(_app(), "function agentActivityNotice(")
     # Already recorded above it, so the toast does not record it twice.
-    assert "toastAction(message, \"Open\", onOpen, { record: false })" in notice
+    assert "toastAction(message, \"Open it\", onOpen, { record: false })" in notice
     assert "notificationsMuted()" in notice, "the mute still binds"
 
 

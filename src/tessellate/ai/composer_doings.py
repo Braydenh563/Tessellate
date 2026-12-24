@@ -19,6 +19,8 @@ from datetime import date
 from tessellate.ai import composer, composer_lists, factgraph, realise, recognise
 from tessellate.ai import recognise_questions
 from tessellate.ai import composer_named_days
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, MONTH_ALT_LOWER
+from tessellate.ai.realise import numbered
 
 _SELF = r"(?:do|did|have|has|does) i"
 _ASKS = (
@@ -30,8 +32,7 @@ _ASKS = (
 )
 #: The rest of the question is about writing, not doing: `composer_slots._often` counts notes.
 _ABOUT = re.compile(r"^(?:write|wrote|written|note|post|journal|mention|talk|think)\b")
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_IN_MONTH = re.compile(r"\b(?:in|during|for|this)\s+(" + "|".join(_MONTHS) + r")\b")
+_IN_MONTH = re.compile(r"\b(?:in|during|for|this)\s+(" + MONTH_ALT_LOWER + r")\b")
 _WEEKDAY = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", re.I)
 _FILLER = frozenset({"to", "the", "a", "an", "my", "go", "at", "in", "on", "for", "of", "this", "last", "do", "i"})
 
@@ -63,7 +64,7 @@ def _object(rest: str) -> list[str]:
     """The thing done, from what follows the verb ("to the gym" is gym), its
     time words left out."""
     rest = _IN_MONTH.sub(" ", rest)
-    return [w for w in re.findall(r"[a-z]+", rest) if w not in _FILLER and w not in _MONTHS and w not in ("month", "week", "year")]
+    return [w for w in re.findall(r"[a-z]+", rest) if w not in _FILLER and w not in MONTHS_LOWER and w not in ("month", "week", "year")]
 
 
 def _month(rest: str, today: date) -> tuple[int, int] | None:
@@ -71,7 +72,7 @@ def _month(rest: str, today: date) -> tuple[int, int] | None:
     m = _IN_MONTH.search(rest)
     if not m:
         return None
-    month = _MONTHS.index(m.group(1)) + 1
+    month = MONTHS_LOWER.index(m.group(1)) + 1
     return (today.year if month <= today.month else today.year - 1, month)
 
 
@@ -116,7 +117,7 @@ def _times_in(text: str, forms: frozenset[str]) -> int:
 
 #: "This week I ran twice": a total over a stretch, not a doing on a day.
 _PERIOD = re.compile(r"\b(?:this|last|past|each|every|per|a) (?:day|week|month|year|fortnight)\b|\bso far\b|\b(?:weekly|monthly)\b", re.I)
-_CALENDAR_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\b|\b(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\s+\d{1,2}\b", re.I)
+_CALENDAR_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:" + "|".join(MONTHS_SHORT_LOWER) + r")[a-z]*\b|\b(?:" + "|".join(MONTHS_SHORT_LOWER) + r")[a-z]*\s+\d{1,2}\b", re.I)
 
 
 def _kept_under(view, forms: frozenset[str]) -> bool:  # noqa: ANN001
@@ -182,7 +183,7 @@ def _times(n: int) -> str:
 
 def _days_said(done: list[Done]) -> str:
     said = [realise.localised_days(f"{d.day.day} {d.day:%B}") + (f" ({d.km:g} km)" if d.km else "") + (f" ({_times(d.times)})" if d.times > 1 else "") for d in done]
-    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def _lead(shape: str, did: str, done: list[Done], span: str) -> str:
@@ -194,7 +195,7 @@ def _lead(shape: str, did: str, done: list[Done], span: str) -> str:
     line = f"You {did} {_times(n)}{span}, on {_days_said(done)}"
     if shape == "often" and days > 1:
         gap = round((done[-1].day - done[0].day).days / (days - 1))
-        line += f", about every {composer_lists._plural(max(gap, 1), 'day')}"  # noqa: SLF001
+        line += f", about every {numbered(max(gap, 1), 'day')}"
     return line + "."
 
 
@@ -208,9 +209,10 @@ def _habit(views: list, obj: list[str]):  # noqa: ANN202
 
 
 #: A stated rate: "twice a day", "3 times a week", "every three days", "daily".
-_RATE = re.compile(r"\b(?:(?:once|twice|\d{1,2}|two|three|four|five|six|seven) (?:times )?(?:a|per|each|every) (?:day|week|fortnight|month|year)"
-                   r"|every (?:(?:other|second|third|\d{1,2}|two|three|four|five|six|seven|few) )?(?:day|days|week|weeks|fortnight|month|months|morning|evening|night)"
-                   r"|daily|weekly|fortnightly|monthly|nightly)\b", re.I)
+_SMALL = r"\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|twelve"
+_RATE = re.compile(rf"\b(?:(?:once|twice|{_SMALL}) (?:times )?(?:a|per|each|every) (?:day|week|fortnight|month|year)"
+                   rf"|every (?:(?:other|second|third|few|couple of|(?:{_SMALL})(?: ?(?:-|to|or) ?(?:{_SMALL}))?) )?(?:hour|day|week|fortnight|month|year|morning|evening|night)s?"
+                   r"|daily|weekly|fortnightly|monthly|nightly|yearly)\b", re.I)
 
 
 def _rule(views: list, forms: frozenset[str], obj: list[str]):  # noqa: ANN202
@@ -227,16 +229,20 @@ def _rule(views: list, forms: frozenset[str], obj: list[str]):  # noqa: ANN202
 def _say_rule(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
     """How often by the stated rate (L-chat-319), with the last time a line logs it."""
     got = _rule(views, forms, obj)
-    if got is None:
-        return False
+    if got is not None:
+        say_rate(out, got, done)
+    return got is not None
+
+
+def say_rate(out, got: tuple, done: list[Done]) -> None:  # noqa: ANN001
+    """The line `_rule` found, said and cited."""
     view, s, rate = got
-    line = f"{rate[:1].upper()}{rate[1:]}, going by {_source(view)}: {s.text.strip()}"
+    line = f"{rate[:1].upper()}{rate[1:]}{going_by(view, s)}: {s.text.strip()}"
     logged = [d for d in done if d.sentence is not s]
     if logged:
         line += realise.localised_days(f" You last logged it on {logged[-1].day.day} {logged[-1].day:%B}.")
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
-    return True
 
 
 def _stated(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
@@ -249,6 +255,12 @@ def _source(view) -> str:  # noqa: ANN001
     return f"your {title} note" if getattr(view, "titled", False) and title[:1].isupper() else title
 
 
+def going_by(view, s, lead: str = ", going by ") -> str:  # noqa: ANN001
+    """The note a line is read from, or "" when the note's name is that line's own first words."""
+    said = _source(view).strip("\u201c\u201d\u2026 .")
+    return "" if s.text.strip().startswith(said) else lead + _source(view)
+
+
 def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: ANN001
     """How often by the habit line; asked how many times, first that no line logs each one."""
     got = _habit(views, obj)
@@ -256,7 +268,7 @@ def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: A
         return False
     view, s = got
     days = [d.capitalize() for d in _WEEKDAY.findall(s.text)]
-    line = f"{realise.count_word(len(days))} times a week: {', '.join(days[:-1])} and {days[-1]}, going by {_source(view)}."
+    line = f"{realise.count_word(len(days))} times a week: {realise.listed(days)}, going by {_source(view)}."
     line = line[:1].upper() + line[1:] if shape == "often" else f"Your notes do not log each time; the plan is {line}"
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001

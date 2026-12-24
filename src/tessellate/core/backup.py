@@ -8,10 +8,11 @@ ones are pruned so the folder can't grow forever.
 
 from __future__ import annotations
 
+import contextlib
 import logging
+import math
 import json
 import os
-import shutil
 import sqlite3
 import threading
 import time
@@ -19,8 +20,27 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import clock
+from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck
+from tessellate.core import backup_files as kept_files
 from tessellate.core import paths
+from tessellate.core.aside import set_aside_database
+from tessellate.core.filecheck import optimize_fts
+from tessellate.core.backup_records import (
+    ORIGINS,
+    age_hours,
+    forget_record,
+    keep_when_making,
+    make_private,
+    own,
+    past_keep,
+    private_copy,
+    read_record,
+    record_path,
+    write_record,
+)
+from tessellate.core.backup_read import _DAMAGED_READ, compress_file, open_file, readable
+from tessellate.core.backup_read import is_compressed as is_compressed
+from tessellate.core.backup_read import notebook_counts as notebook_counts
 from tessellate.core.logbuffer import safe_value
 
 KEEP_BACKUPS = 10
@@ -30,43 +50,9 @@ KEEP_BACKUPS = 10
 BACKUP_EVERY_HOURS = 24
 
 
-#: What made a backup, in the words its row shows (INBOX 805, the owner:
-#: "the backups need more file info and details"). Kept in a small record
-#: beside the file (`<name>.json`), not in the name, so every backup taken
-#: before this stays readable and restorable: it just says nothing about
-#: where it came from.
-ORIGINS: dict[str, str] = {
-    "daily": "Automatic daily backup",
-    "manual": "Made by you",
-    "update": "Before an update",
-    "restore": "Before a restore",
-}
-
-
-def _record_path(path: Path) -> Path:
-    return path.with_name(f"{path.name}.json")
-
-
-def _write_record(path: Path, origin: str, checked: bool, **more: str) -> None:
-    """Best-effort: a backup without its record is still a backup. `more` is
-    where a second copy went (`copied_to`) or why it did not (`copy_error`)."""
-    try:
-        _record_path(path).write_text(json.dumps({"origin": origin, "checked": checked, **more}), encoding="utf-8")
-    except OSError:
-        logger.debug("could not write the record beside %s", path.name, exc_info=True)
-
-
-def _read_record(path: Path) -> dict:
-    try:
-        data = json.loads(_record_path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
-def forget_record(path: Path) -> None:
-    """Remove a backup's record with it (a delete, a prune)."""
-    _record_path(path).unlink(missing_ok=True)
+#: A skill run's silent snapshot (L-chat-832) is kept this long, then pruned, and not taken again inside it.
+SKILL_SNAPSHOT_HOURS = 24
+SKILL_SNAPSHOT_GAP_MINUTES = 30
 
 
 def backups_dir(data_dir: Path) -> Path:
@@ -118,11 +104,16 @@ def _newest_key(path: Path) -> tuple[str, int]:
     `...-051358.db` sorts after `...-051358-1.db` (a dot is after a dash),
     which put the older of two same-second backups first, and marked it
     "Latest"."""
-    stem = path.name.removesuffix(".db")
+    stem = path.name.removesuffix(".gz").removesuffix(".db")
     head, _, tail = stem.rpartition("-")
     if tail.isdigit() and len(tail) < 6 and head.count("-") == 2:
         return head, int(tail)
     return stem, 0
+
+
+def _stamp_of(path: Path) -> str:
+    """The moment in the name, `YYYYMMDD-HHMMSS`."""
+    return _newest_key(path)[0].partition("-")[2]
 
 
 def list_backups(data_dir: Path) -> list[dict]:
@@ -132,7 +123,7 @@ def list_backups(data_dir: Path) -> list[dict]:
     entries = []
     for index, path in enumerate(backup_files(data_dir)):
         stat = path.stat()
-        record = _read_record(path)
+        record = read_record(path)
         origin = str(record.get("origin") or "")
         entries.append(
             {
@@ -148,33 +139,23 @@ def list_backups(data_dir: Path) -> list[dict]:
                 #: Where the second copy went, or why it did not (Settings, Backups).
                 "copied_to": str(record.get("copied_to") or ""),
                 "copy_error": str(record.get("copy_error") or ""),
+                #: The pictures, files and recordings it holds, None for one made when a backup had none.
+                **_files_said(path, record),
             }
         )
     return entries
 
 
-#: The full-text tables a note's words are tokenised into. Both are FTS5,
-#: and FTS5 deletes by writing a marker: the old tokens stay in the segment
-#: blobs until a merge rewrites them.
-FTS_TABLES = ("entries_fts", "search_index")
+def _files_said(path: Path, record: dict) -> dict:
+    if not kept_files.list_path(path).is_file():
+        return {"files": None, "files_bytes": 0, "files_missing": 0}
+    return {key: int(record.get(key) or 0) for key in ("files", "files_bytes", "files_missing")}
+
+
 
 
 #: The tables a restore source must have to be a notebook (L-general-459).
 NOTEBOOK_TABLES = frozenset({"users", "entries"})
-
-
-def optimize_fts(connection) -> None:  # noqa: ANN001  # SQLAlchemy or sqlite3 connection
-    """Merge every FTS5 segment into one, which drops the tokens of deleted
-    rows for good (SEC-03, security audit 2026-10-05). Takes a SQLAlchemy
-    connection (the live database, `manager_private.scrub_private_leftovers`) or a
-    plain sqlite3 one (a backup copy)."""
-    run = getattr(connection, "exec_driver_sql", None) or connection.execute
-    for table in FTS_TABLES:
-        found = run(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
-        ).fetchone()
-        if found:
-            run(f"INSERT INTO {table}({table}) VALUES('optimize')")  # noqa: S608  # a fixed name
 
 
 def strip_leftovers(target: sqlite3.Connection) -> None:
@@ -233,20 +214,41 @@ def _copy_aside(destination: Path, target: Path, keep: int) -> None:
         raise OSError(f"{target} cannot be written to.")
     partial = target / f"{destination.name}.partial"
     try:
-        shutil.copyfile(destination, partial)
+        private_copy(destination, partial)
         os.replace(partial, target / destination.name)
     except OSError as exc:
         partial.unlink(missing_ok=True)
         raise OSError(f"could not copy to {target}: {exc.strerror or exc}") from exc
-    record = _record_path(destination)
+    record = record_path(destination)
     if record.exists():
-        shutil.copyfile(record, target / record.name)
+        private_copy(record, target / record.name)
     copies = sorted(
         (p for p in _snapshots(target) if p.is_file() and p.stat().st_size > 0), key=_newest_key, reverse=True
     )
-    for old in copies[max(0, keep) :]:
-        old.unlink(missing_ok=True)
-        _record_path(old).unlink(missing_ok=True)
+    for old in past_keep(copies, keep):
+        _delete(old)
+    for kept in copies:
+        make_private(kept)
+        make_private(record_path(kept))
+    try:
+        kept_files.copy_to(destination, target)
+    except OSError as exc:
+        raise OSError(f"the notes were copied to {target}, but not every picture and file: {exc.strerror or exc}") from exc
+    kept_files.sweep(target)
+
+
+def _delete(path: Path) -> None:
+    """A backup, its record and its list. The bytes only it named go with the next `sweep`."""
+    path.unlink(missing_ok=True)
+    forget_record(path)
+    kept_files.forget(path)
+
+
+@backup_turn.alone
+def delete_backup(path: Path) -> None:
+    """One backup gone, and every picture and file that only it held."""
+    _delete(path)
+    kept_files.sweep(path.parent)
 
 
 class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
@@ -255,6 +257,17 @@ class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
     before this is raised, so a caller treats it as "no backup was made"."""
 
 
+def _files_now(data_dir: Path, folder: Path, origin: str) -> kept_files.Files | None:
+    """The pictures and files the notebook holds now, or None when this copy leaves them to the next one."""
+    known = _last_files(data_dir)
+    #: The copy before an update holds up the first screen: with no list to go by yet, reading every
+    #: file is left to the daily backup of the same start (an update touches none of them).
+    if known is None and origin == "update":
+        return None
+    return kept_files.collect(data_dir, folder, known or {})[0]
+
+
+@backup_turn.alone
 def backup_now(  # noqa: ANN001
     db_path: Path,
     data_dir: Path,
@@ -277,6 +290,7 @@ def backup_now(  # noqa: ANN001
     it says yes the half-made backup is deleted and `BackupStopped` is raised
     (L-world-class-29). A caller with no Stop button passes nothing.
     """
+
     def halt() -> None:
         if should_stop is not None and should_stop():
             raise BackupStopped("the backup was stopped")
@@ -284,10 +298,16 @@ def backup_now(  # noqa: ANN001
     #: `run` is the `jobruns.Run` of the caller, when it has one: the steps
     #: and lines the Background tasks row shows while this works.
     run = run if run is not None else _NoRun()
+    keep = keep_when_making(origin, keep)
     aside = copy_dir(data_dir)
-    run.plan(["Copy the database", "Check the copy"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
+    run.plan(["Copy the database", "Check the copy", "Keep the pictures and files"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
     run.say("Copying the database.")
-    destination = _free_destination(backups_dir(data_dir), clock.utc().strftime("%Y%m%d-%H%M%S"))
+    #: Before the database is copied and again after: a file deleted meanwhile is in the first list, one
+    #: added meanwhile in the second, so whatever the copy names is held.
+    folder = backups_dir(data_dir)
+    files = _files_now(data_dir, folder, origin)
+    newest = next(iter(backup_files(data_dir)), None)
+    destination = _free_destination(folder, backup_age.next_stamp(_stamp_of(newest) if newest else ""))
     #: **The backup gets its name only once it is a whole backup.** Copying
     #: straight into `destination` means a copy that fails part-way (a full
     #: disk is the measured case) leaves a file named like a backup holding
@@ -295,9 +315,13 @@ def backup_now(  # noqa: ANN001
     #: Same directory, so the rename is atomic and cannot itself run out of
     #: space; `.partial` is outside the `tessellate-*.db` glob, so a stray one
     #: is never listed, restored or counted against retention.
+    plain = destination.with_suffix("").with_name(f"{destination.stem}.partial")
     partial = destination.with_name(f"{destination.name}.partial")
     try:
-        snapshot(db_path, partial)
+        snapshot(db_path, plain)
+        halt()
+        compress_file(plain, partial)
+        plain.unlink(missing_ok=True)
         halt()
         os.replace(partial, destination)
         run.step(1)
@@ -311,21 +335,50 @@ def backup_now(  # noqa: ANN001
             raise
         run.step(2)
         halt()
-        more = _second_copy(destination, origin, aside, keep, run)
-        _write_record(destination, origin, checked=True, **more)
+        about = {} if files is None else _keep_files(destination, files, run)
+        run.step(3)
+        halt()
+        more = _second_copy(destination, origin, aside, keep, run, about)
+        write_record(destination, origin, checked=True, **about, **more)
     except BackupStopped:
+        _discard_partial(plain)
         _discard_partial(partial)
-        destination.unlink(missing_ok=True)
-        _record_path(destination).unlink(missing_ok=True)
+        delete_backup(destination)
         raise
     except BaseException:
+        _discard_partial(plain)
         _discard_partial(partial)
+        if destination.exists() and not record_path(destination).exists():
+            delete_backup(destination)  # it never got its list of files, so it is not a whole backup
         raise
 
     removed = prune(data_dir, keep)
-    run.step(4 if aside else 3)
+    run.step(5 if aside else 4)
     run.say(f"Removed {removed} old backup{'' if removed == 1 else 's'}." if removed else "No old backups to remove.")
     return destination
+
+
+def _last_files(data_dir: Path) -> kept_files.Files | None:
+    """What the newest backup that has a list holds: a file unchanged since is not read again."""
+    for path in backup_files(data_dir):
+        try:
+            files = kept_files.read_list(path)
+        except (OSError, ValueError):
+            continue
+        if files is not None:
+            return files
+    return None
+
+
+def _keep_files(destination: Path, files: kept_files.Files, run) -> dict[str, int]:  # noqa: ANN001
+    """The files of the notebook as it was when the copy was made, listed beside it; what the record says of them."""
+    run.say("Keeping the pictures, files and recordings.")
+    late, missing = kept_files.collect(destination.parent.parent, destination.parent, files)
+    files = {**files, **late}
+    kept_files.write_list(destination, files)
+    if missing:
+        run.say(f"{missing} file{'' if missing == 1 else 's'} could not be kept with it.")
+    return {"files": len(files), "files_bytes": kept_files.total_bytes(files), "files_missing": missing}
 
 
 class _NoRun:
@@ -343,22 +396,25 @@ class _NoRun:
 
 def _snapshots(folder: Path, suffix: str = ".db") -> list[Path]:
     """Snapshots under either name: those made before the rename keep theirs."""
-    return [*folder.glob(f"tessellate-*{suffix}"), *folder.glob(f"memorymap-*{suffix}")]  # brand: keep
+    found = [*folder.glob(f"tessellate-*{suffix}"), *folder.glob(f"memorymap-*{suffix}")]  # brand: keep
+    if suffix == ".db":
+        found += [*folder.glob("tessellate-*.db.gz"), *folder.glob("memorymap-*.db.gz")]  # brand: keep
+    return found
 
 
 def _free_destination(folder: Path, stamp: str) -> Path:
     """The backup's path, never one already taken: two backups in the same
     second (e.g. the pre-restore safety copy right after a manual one) must
     never overwrite each other."""
-    destination = folder / f"tessellate-{stamp}.db"
+    destination = folder / f"tessellate-{stamp}.db.gz"
     counter = 1
-    while destination.exists():
-        destination = folder / f"tessellate-{stamp}-{counter}.db"
+    while destination.exists() or destination.with_suffix("").exists():
+        destination = folder / f"tessellate-{stamp}-{counter}.db.gz"
         counter += 1
     return destination
 
 
-def _second_copy(destination: Path, origin: str, aside, keep: int, run) -> dict[str, str]:  # noqa: ANN001
+def _second_copy(destination: Path, origin: str, aside, keep: int, run, about: dict) -> dict[str, str]:  # noqa: ANN001
     """The copy to the person's own folder, when one is set: what to record about it.
     A second copy that fails is a note on the backup, not a failed backup:
     the one in the data folder is whole and checked."""
@@ -366,14 +422,14 @@ def _second_copy(destination: Path, origin: str, aside, keep: int, run) -> dict[
     if aside is None:
         return more
     run.say(f"Copying to {aside}.")
-    _write_record(destination, origin, checked=True)  # the record the copy carries
+    write_record(destination, origin, checked=True, **about)  # the record the copy carries
     try:
         _copy_aside(destination, aside, keep)
         more["copied_to"] = str(aside)
     except OSError as exc:
         logger.warning("the second copy of %s did not go to %s: %s", destination.name, aside, exc)
         more["copy_error"] = str(exc)
-    run.step(3)
+    run.step(4)
     run.say(f"Also copied to {aside}." if "copied_to" in more else f"Not copied: {more['copy_error']}")
     return more
 
@@ -392,39 +448,16 @@ def verify_copy(path: Path) -> None:
     """Open the finished copy and run SQLite's quick check, so a backup that
     cannot be read fails now rather than the day it is needed. Raises
     `OSError` (the caller already words that) when the copy is unreadable."""
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
-        row = connection.execute("PRAGMA quick_check").fetchone()
-    except sqlite3.DatabaseError as exc:
-        raise OSError(0, "the backup could not be read back") from exc
-    finally:
-        connection.close()
-    if not row or row[0] != "ok":
+    with readable(path) as plain:
+        connection = open_file(plain)
+        try:
+            damage, _index = filecheck.check(connection)
+        except sqlite3.DatabaseError as exc:
+            raise OSError(0, _DAMAGED_READ) from exc
+        finally:
+            connection.close()
+    if damage:
         raise OSError(0, "the backup did not pass its check")
-
-
-def notebook_counts(path: Path) -> dict | None:
-    """The notes and documents a notebook file holds, as the library counts
-    them (not binned, archived, drafts or boards), read-only, so a restore
-    confirm can say what it brings back (audit 1028 S69). None when the file
-    cannot be read: the confirm then says nothing rather than failing."""
-    try:
-        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    except sqlite3.Error:
-        return None
-    try:
-        notes = connection.execute(
-            "SELECT COUNT(*) FROM entries WHERE is_deleted = 0 AND archived_at IS NULL"
-            " AND is_draft = 0 AND is_board = 0"
-        ).fetchone()[0]
-        documents = connection.execute(
-            "SELECT COUNT(*) FROM documents WHERE archived_at IS NULL AND deleted_at IS NULL"
-        ).fetchone()[0]
-    except sqlite3.Error:
-        return None
-    finally:
-        connection.close()
-    return {"notes": notes, "documents": documents}
 
 
 #: The notebook file's check at start (WORLD_CLASS 25e), kept so the page can
@@ -450,10 +483,11 @@ def check_at_boot(db_path: Path) -> dict:
         if key in _boot_checks:
             return dict(_boot_checks[key])
         started = time.perf_counter()
+        index: list[str] = []
         try:
-            connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+            connection = open_file(db_path)
             try:
-                rows = [str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchmany(5)]
+                rows, index = filecheck.check(connection)
             finally:
                 connection.close()
         except sqlite3.DatabaseError as exc:
@@ -461,13 +495,14 @@ def check_at_boot(db_path: Path) -> dict:
             #: sentence (the route returns this dict as it is).
             logger.error("the notebook file could not be read at start: %s", safe_value(str(exc)))
             rows = ["the file could not be read"]
-        ok = rows == ["ok"]
+        ok = not rows
         answer = _boot_checks[key] = {
             "check": "quick_check",
             "ok": ok,
             "result": "ok" if ok else "; ".join(rows)[:500],
             "ms": round((time.perf_counter() - started) * 1000, 1),
             "at": clock.utc().isoformat(),
+            "index_ok": not index,
         }
         if not ok:
             logger.error("the notebook file failed its check at start: %s", safe_value(answer["result"]))
@@ -495,7 +530,8 @@ def damaged_notebook_words(db_path: Path, data_dir: Path) -> str:
         way_back = (
             f"Restore the newest backup: with the app closed, move {db_path.name} and any "
             f"{db_path.name}-wal and {db_path.name}-shm beside it somewhere safe, then copy "
-            f"{backups_dir(data_dir) / newest['name']} to {db_path}."
+            f"{backups_dir(data_dir) / newest['name']}"
+            + (f" (unzip it first) to {db_path}." if newest["name"].endswith(".gz") else f" to {db_path}.")
         )
     return f"Your notebook file is damaged and could not be opened ({answer['result']}). {way_back}"
 
@@ -506,16 +542,43 @@ def forget_boot_check(db_path: Path) -> None:
         _boot_checks.pop(str(Path(db_path).resolve()), None)
 
 
+@backup_turn.alone
 def prune(data_dir: Path, keep: int = KEEP_BACKUPS) -> int:
-    """Delete every backup past the newest `keep`. Returns how many were
+    """Delete every backup past the newest `keep` (and, apart, a device's or a skill run's past
+    their own count). Returns how many were
     removed, so a caller changing the limit can say how much that freed up
     rather than the user having to reload the list to find out."""
-    stale = backup_files(data_dir)[max(0, keep) :]
+    _expire_skill_snapshots(data_dir)
+    stale = past_keep(backup_files(data_dir), keep)
     for path in stale:
-        path.unlink(missing_ok=True)
-        forget_record(path)
+        _delete(path)
     _sweep_partials(data_dir)
+    kept_files.sweep(backups_dir(data_dir))
     return len(stale)
+
+
+def _expire_skill_snapshots(data_dir: Path) -> None:
+    """A skill run's snapshot is a short-lived safety net: past its window it goes,
+    and it never takes one of the regular backups' places for long. One dated in the future (a clock put back)
+    has no age to go by, and may be the one just made: it stays."""
+    for path in backup_files(data_dir):
+        if read_record(path).get("origin") == "skill" and SKILL_SNAPSHOT_HOURS < age_hours(path) < math.inf:
+            _delete(path)
+
+
+def skill_snapshot(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> Path | None:
+    """The silent copy before a skill run that can write (L-chat-832), or None when
+    one younger than the gap exists or the copy failed: never an error for the run."""
+    try:
+        if not Path(db_path).exists():
+            return None
+        for path in backup_files(data_dir):
+            if read_record(path).get("origin") == "skill" and age_hours(path) * 60 < SKILL_SNAPSHOT_GAP_MINUTES:
+                return None
+        return backup_now(db_path, data_dir, keep, origin="skill")
+    except Exception:  # noqa: BLE001  # a snapshot is a courtesy; the run goes on without it
+        logger.warning("skill snapshot skipped: the skill runs without one", exc_info=True)
+        return None
 
 
 #: How long a `.partial` has to sit there before it is assumed abandoned.
@@ -528,39 +591,23 @@ _PARTIAL_GRACE_SECONDS = 3600
 
 
 def _sweep_partials(data_dir: Path) -> None:
-    now = clock.utc().timestamp()
-    for path in _snapshots(backups_dir(data_dir), ".db.partial"):
+    for path in [*_snapshots(backups_dir(data_dir), ".db.partial"), *_snapshots(backups_dir(data_dir), ".db.gz.partial")]:
         try:
-            if now - path.stat().st_mtime > _PARTIAL_GRACE_SECONDS:
+            if age_hours(path) * 3600 > _PARTIAL_GRACE_SECONDS:
                 path.unlink(missing_ok=True)
         except OSError:
-            # Tidying up is never worth an exception out of a backup.
-            continue
+            continue  # Tidying up is never worth an exception out of a backup.
 
 
 def backup_is_due(db_path: Path, data_dir: Path) -> bool:
     """Whether the startup backup should run: there is a database, and no
-    backup newer than `BACKUP_EVERY_HOURS`. Split out so the caller can open
+    backup of the person's own newer than `BACKUP_EVERY_HOURS`. Split out so the caller can open
     the "last run" record only for a backup that is actually taken (INBOX
     438): a start that skips it is not a run."""
     if not db_path.exists():
         return False
-    newest = next(iter(backup_files(data_dir)), None)
-    if newest is not None:
-        age_hours = (
-            clock.utc()
-            - datetime.fromtimestamp(newest.stat().st_mtime, tz=timezone.utc)
-        ).total_seconds() / 3600
-        if age_hours < BACKUP_EVERY_HOURS:
-            return False
-    return True
-
-
-def backup_if_due(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> Path | None:
-    """Startup hook: back up unless a recent backup already exists."""
-    if not backup_is_due(db_path, data_dir):
-        return None
-    return backup_now(db_path, data_dir, keep, origin="daily")
+    newest = next(iter(own(backup_files(data_dir))), None)
+    return newest is None or age_hours(newest) >= BACKUP_EVERY_HOURS
 
 
 logger = logging.getLogger(__name__)
@@ -568,14 +615,14 @@ logger = logging.getLogger(__name__)
 #: What the person reads when a backup fails its integrity check; the check's
 #: own output goes to the log, where it can be of use to somebody who can act
 #: on it.
-DAMAGED_BACKUP = (
-    "That backup is damaged, so it was not restored. Your current notes "
-    "have not been touched."
-)
+DAMAGED_BACKUP = "That backup is damaged, so it was not restored. Your current notes have not been touched."
 
 
-def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> None:
-    """Replace the live database with a backup.
+def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> dict:
+    """Replace the live database with a backup, and put back the pictures, files and
+    recordings it names. A file the notebook has and the backup does not is left where it is.
+    Returns `files` (how many were put back), `missing` (how many are nowhere to be found) and
+    `waiting` (how many the next start puts back: another program holds them open).
 
     The caller MUST dispose every open engine first and rebuild it after
     (deps.reload_db does both). A safety snapshot of the current state is
@@ -583,15 +630,116 @@ def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BA
     source_path = backup_path(name, data_dir)
     if source_path is None or not source_path.is_file():
         raise FileNotFoundError("That backup could not be found.")
-    restore_file(source_path, db_path, data_dir, keep, label=name)
+    missing: list[str] = []
+    ready: list[tuple[Path, Path]] = []
+    with kept_files.staging(data_dir, db_path) as held:
+
+        def prepare(copy: Path) -> list[tuple[Path, Path]]:
+            found, lost = kept_files.sources(source_path, copy, data_dir)
+            staged, damaged = kept_files.stage(found, data_dir, held)
+            missing.extend([*lost, *damaged])
+            ready.extend(staged)
+            return staged
+
+        with kept_files.past_the_swap(held, db_path):
+            restore_file(source_path, db_path, data_dir, keep, label=name, prepare=prepare, held=held)
+        placed, waiting = kept_files.place(ready)
+    return {"files": placed, "missing": len(missing), "waiting": waiting}
+
+
+def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
+    """Copy a backup (plain or gzip) into the restore temp file; bytes that are
+    not a database raise `ValueError(DAMAGED_BACKUP)`, plain or gzip (L-general-1891)."""
+    try:
+        #: Read-only, so a missing source is an error rather than a new
+        #: empty database created in the backups folder (L-general-446).
+        with (
+            readable(source_path) as plain,
+            contextlib.closing(open_file(plain)) as source,
+            contextlib.closing(sqlite3.connect(tmp_path)) as target,
+        ):
+            source.backup(target)
+    except sqlite3.DatabaseError as exc:
+        #: Bytes that are not a database are a damaged backup.
+        logger.warning("Backup %s is not a readable database: %s", safe_value(name, 120), exc)
+        raise ValueError(DAMAGED_BACKUP) from exc
+    except OSError as exc:
+        #: A gzip that will not unpack is a damaged backup, the same words.
+        if exc.args[:2] == (0, _DAMAGED_READ):
+            logger.warning("Backup %s could not be unpacked: %s", safe_value(name, 120), exc)
+            raise ValueError(DAMAGED_BACKUP) from exc
+        raise
+
+
+def _keep_current(db_path: Path, data_dir: Path, keep: int) -> Path | None:
+    """The safety copy of the live notebook before a restore replaces it. **One
+    too damaged to copy is kept as it is, not a reason to refuse**: the start's
+    notice sends the person to a good backup, and every restore ended in an
+    error because this copy could not be made. Any other failure (a full disk)
+    still stops the restore. Answers the copy, or None for a notebook too damaged to copy."""
+    try:
+        safety = backup_now(db_path, data_dir, keep, origin="restore")
+        #: Into the file itself, so a kill after the caller drops the `-wal`
+        #: and before its rename leaves every word in the notebook still live.
+        with contextlib.closing(sqlite3.connect(db_path, timeout=5)) as live:
+            live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        return safety
+    except (sqlite3.DatabaseError, OSError):
+        forget_boot_check(db_path)
+        if check_at_boot(db_path)["ok"]:
+            raise
+        kept = set_aside_database(db_path)
+        logger.warning("the notebook file was damaged, so it was kept as %s when a backup was restored", kept.name)
+        return None
+
+
+def _refuse_unusable(tmp_path: Path, name: str) -> None:
+    """Raise `ValueError` for a copy that is damaged, empty or no notebook, before it can replace one."""
+    with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
+        try:
+            damage, index = filecheck.check(checker, full=True)
+            if index and not damage:
+                filecheck.mend_index(checker)
+        except sqlite3.DatabaseError as exc:
+            # Some corruption fails inside the check itself rather than
+            # coming back as a non-"ok" row; both mean the same thing.
+            logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), exc)
+            raise ValueError(DAMAGED_BACKUP) from exc
+    if damage:
+        logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), damage)
+        raise ValueError(DAMAGED_BACKUP)
+    #: **"ok" is not the same as "has anything in it."** An empty file is a valid SQLite database with no
+    #: tables and passes the check above; restoring one replaces the notebook with nothing. A real backup
+    #: always has tables, so a count of zero is the one unambiguous "this is not a notebook" test here.
+    with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
+        names = {row[0] for row in checker.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    #: Any SQLite file with a table passed here once (L-general-459);
+    #: every notebook since the first release has these two.
+    if names and not NOTEBOOK_TABLES <= names:
+        raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
+    if not names:
+        raise ValueError(
+            "That backup is empty, so restoring it would replace your "
+            "notebook with nothing. It was most likely written when this "
+            "computer was out of disk space."
+        )
 
 
 def restore_file(
-    source_path: Path, db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS, label: str | None = None
+    source_path: Path,
+    db_path: Path,
+    data_dir: Path,
+    keep: int = KEEP_BACKUPS,
+    label: str | None = None,
+    prepare: Callable[[Path], list[tuple[Path, Path]]] | None = None,
+    held: Path | None = None,
 ) -> None:
     """`restore_backup` for a database file wherever it is (a backup's own,
     or one unpacked from an imported zip): the same safety snapshot, the same
-    check on a temp copy before the atomic swap."""
+    check on a temp copy before the atomic swap.
+
+    `prepare` gets the checked copy and answers the files the caller puts in place after the
+    swap; `held` is the folder they wait in, where the promise to finish is written."""
     name = label or source_path.name
 
     # Restore into a temp file that sits beside db_path (same filesystem, so
@@ -605,62 +753,23 @@ def restore_file(
     # temp file nobody depends on.
     tmp_path = db_path.with_name(f"{db_path.name}.restore-tmp")
     try:
-        #: Read-only, so a missing source is an error rather than a new
-        #: empty database created in the backups folder (L-general-446).
-        source = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
-        try:
-            target = sqlite3.connect(tmp_path)
-            try:
-                source.backup(target)
-            finally:
-                target.close()
-        finally:
-            source.close()
+        _copy_source(source_path, tmp_path, name)
 
-        checker = sqlite3.connect(tmp_path)
-        try:
-            try:
-                row = checker.execute("PRAGMA integrity_check").fetchone()
-            except sqlite3.DatabaseError as exc:
-                # Some corruption fails inside the check itself rather than
-                # coming back as a non-"ok" row; both mean the same thing.
-                logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), exc)
-                raise ValueError(DAMAGED_BACKUP) from exc
-        finally:
-            checker.close()
-        if row is None or row[0] != "ok":
-            logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), row)
-            raise ValueError(DAMAGED_BACKUP)
-        #: **"ok" is not the same as "has anything in it."** An empty file is
-        #: a valid SQLite database with no tables, and passes the check
-        #: above; restoring one replaces the notebook with nothing and the
-        #: pre-restore safety copy is the only way back. A real backup of
-        #: this app always has tables, so a table count of zero is the one
-        #: unambiguous "this is not a notebook" test available here.
-        checker = sqlite3.connect(tmp_path)
-        try:
-            names = {row[0] for row in checker.execute(
-                "SELECT name FROM sqlite_master WHERE type = 'table'"
-            )}
-        finally:
-            checker.close()
-        #: Any SQLite file with a table passed here once (L-general-459);
-        #: every notebook since the first release has these two.
-        if names and not NOTEBOOK_TABLES <= names:
-            raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
-        if not names:
-            raise ValueError(
-                "That backup is empty, so restoring it would replace your "
-                "notebook with nothing. It was most likely written when this "
-                "computer was out of disk space."
-            )
+        _refuse_unusable(tmp_path, name)
 
         #: The pre-restore safety copy is taken only now, after the source
         #: is copied and checked: taken first, its prune deleted the very
         #: backup being restored when that was the oldest one at the
         #: retention count (L-general-446).
+        #: The files too are ready before it, for the same reason: its prune may clear the ones only
+        #: the backup being restored names.
+        staged = prepare(tmp_path) if prepare else []
         if db_path.exists():
-            backup_now(db_path, data_dir, keep, origin="restore")
+            safety = _keep_current(db_path, data_dir, keep)
+            if safety is not None:
+                kept_files.refuse_unkept(staged, safety, data_dir)
+        if held is not None:
+            kept_files.promise(staged, held, data_dir, tmp_path)
         # The database runs in WAL mode (database.py), so db_path may still
         # have a -wal/-shm pair from before the restore, holding frames for
         # the database about to be replaced. Left in place they would be
@@ -669,6 +778,7 @@ def restore_file(
         # the swap, not after it, so a crash between the two never pairs the
         # restored file with the old WAL (L-general-455). The temp file's
         # own sidecars are cleaned up the same way.
+        database_ids.keep_ahead(db_path, tmp_path)
         for stale in (db_path, tmp_path):
             Path(f"{stale}-wal").unlink(missing_ok=True)
             Path(f"{stale}-shm").unlink(missing_ok=True)

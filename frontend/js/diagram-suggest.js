@@ -304,11 +304,11 @@
     const off = aiIsOff();
     return [
       { label: "ph:layout Templates", run: () => h.suggest(S, "templates"), group: "start" },
-      { label: "ph:note-pencil From my notes", run: () => h.suggest(S, "notes"), group: "start" },
+      { label: "ph:note From my notes", run: () => h.suggest(S, "notes"), group: "start" },
       {
         label: "ph:sparkle Describe it",
         disabled: off,
-        title: off ? "Describing a diagram needs a model. Connect a model in Settings." : "Say what the diagram is, and the model drafts it",
+        title: off ? "Needs a model: connect one in Settings" : "The model drafts it from your words",
         //: A dimmed row still answers: it says why, on the pane's own line (and aloud).
         run: () => {
           if (!off) return h.suggest(S, "describe");

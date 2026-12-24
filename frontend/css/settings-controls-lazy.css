@@ -40,10 +40,12 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
-#settings-modal .settings-section .suggested-hardware-row > p {
-  flex: 1 1 14rem;
+#settings-modal .settings-section .suggested-hardware-row > div {
+  flex: 1 1 18rem;
   min-width: 0;
-  margin: 0;
+}
+#settings-modal .settings-section #suggested-hardware p {
+  margin: 0 0 var(--space-2);
 }
 #settings-modal .settings-section .suggested-hardware-row > button {
   flex: 0 0 auto;
@@ -114,8 +116,8 @@
   flex-wrap: wrap;
 }
 #zoom-slider {
-  flex: 1 1 8rem;
-  min-width: 8rem;
+  flex: 1 1 6rem;
+  min-width: 4.5rem;
 }
 
 /* Appearance at 390 (a11ysurfaces.js): the custom accent picker shrank to
@@ -124,6 +126,7 @@
 .setting-row input[type="color"] {
   flex: none;
   min-width: var(--target-min);
+  min-height: var(--target-min);
 }
 
 /* A backup row's origin label sits on three tints, like Skills' rows (the
@@ -168,16 +171,25 @@
    button; measured 2026-11-10). A title with its '?' is not hidden at all
    (`echoSettingsPaneTitle`), so the '?' never lands here. */
 @media (max-width: 819.98px) {
-  #settings-modal .settings-section:has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
+  /* Not while it is held in place for the next pane (`.page-staying`, fixed): it went 161px down the screen. */
+  #settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
     position: relative;
   }
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) {
+    /* Not sticky: a head of no height has nothing behind its actions, and "Expand all" floated over the rows. */
+    position: static;
     height: 0;
     min-height: 0;
     margin: 0;
     padding: 0;
     border: 0;
     overflow: visible;
+  }
+  /* A head that keeps its title ends where a collapsed one does, so "Account & security" and its action share a line. */
+  #settings-modal .settings-section > .dock.settings-pane-title:not(:has(h3.jump-echo)) {
+    padding-inline-end: 0;
+    /* A token, not nothing: "Reset 2 changes" wraps onto the actions' line and met "Expand all". */
+    column-gap: var(--space-1);
   }
   /* `--ring-room` down from the top: flush with the pane's scrolling edge,
      the buttons' rings lost their top 4px to it (wrapzoom at 768). */
@@ -186,8 +198,46 @@
     inset-block-start: var(--ring-room);
     inset-inline-end: 0;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p:not(:has(+ .pane-tabs-bar)) {
     padding-inline-end: var(--target-min);
+  }
+  /* A pane with a jump row keeps the actions on their own line above it. The row is one opaque sticky strip, so
+     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep).
+     The same with a line of words between them, which "Expand all" was drawn across (What it knows about you). */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) {
+    height: auto;
+  }
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ p + .pane-tabs-bar) > .dock-actions,
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
+    position: static;
+    margin-inline-start: auto;
+    padding-block: var(--ring-room);
+  }
+}
+
+/* A phone keeps no row for Expand all alone (L-ui-modernisation-3120): 52px above the section tabs for one button.
+   It sits at the end of that row, as its arrows; the words stay its name. While "Reset 2 changes" shows there are
+   two, so the row is kept: with no height it lay over the first section tabs (2026-12-23). */
+@media (max-width: 599.98px) {
+  #settings-modal .settings-section > .dock:not(:has(> .settings-reset-section:not([hidden]))):has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
+    height: 0;
+    /* Its glass made it a layer of its own, and the button lay under the tabs' row with glass on. */
+    backdrop-filter: none;
+    & > .dock-actions {
+      position: absolute;
+      padding-block: 0;
+      z-index: calc(var(--layer-stuck) + 1);
+    }
+    & + .pane-tabs-bar {
+      margin-top: var(--ring-room);
+      padding-inline-end: var(--target-min);
+    }
+    & .settings-fold-all {
+      min-width: var(--target-min);
+      padding-inline: 0;
+      font-size: 0;
+      & > .ph { font-size: var(--text-lg); margin: 0; }
+    }
   }
 }
 
@@ -202,19 +252,82 @@
 /* An Extras skeleton is about a package row's height (K21). */
 .extras-list > .skeleton { height: calc(var(--control-h-lg) * 5.5); }
 
-/* A switch with its "?" on one row (the desktop companion). The switch's
-   label does not shrink by default, so its text made the row 524.7px wide in
-   a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
-   to the "?" instead and its words wrap. As wide as its words, never the row,
-   so the "?" sits right after them (DESIGN.md "A help '?'"). */
-#settings-modal .help-head > .check-row {
-  flex: 0 1 auto;
-  min-width: 0;
+/* An on/off setting ends in its switch, on the edge every dropdown, field and button of the page stands on (the owner,
+   2026-12-22): the words, their "?" right after them, then the switch. The markup keeps the switch first, so the label
+   names it. A pick-list (a skill's tools, the status bar's parts) keeps the box beside its word. */
+#settings-modal .setting-check:not(.tool-picker > *) {
+  grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto; /* the reset's own width, or it lay over the switch at 390 */
+  column-gap: var(--space-2);
+}
+#settings-modal .setting-check:not(.tool-picker > *) > span,
+#settings-modal .tool-row.setting-check > span > * {
+  grid-column: 1;
+}
+#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+  grid-area: 1 / 2;
+}
+#settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
+  grid-column: 4;
+}
+/* A folded hint keeps its height of nothing, and now its width too: the label's track is as wide as its widest
+   line, and a hidden sentence sent every folded "?" to the row's far end (the owner, 2026-12-13: after the words). */
+.setting-check .setting-hint.is-collapsed {
+  width: 0;
+  min-width: 100%;
 }
 
-#settings-modal .help-head > .check-row > span {
-  overflow: visible;
-  text-overflow: clip;
+/* Tools: a group's head (INBOX 71) spans both columns and folds its rows, so it reads as a fold: a caret, its words
+   and how many (2026-12-22: it was an underlined "Reads your notebook, 50" in an inch of space). */
+#tool-list > li.tool-group-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+/* One line a row: the row draws it (03-dashboard-widgets.css), the list item none (the owner, 2026-12-23: "a lot of
+   divider lines above and below all tool items"). */
+#settings-modal #tool-list > li[data-tool] {
+  border-bottom: 0;
+}
+#settings-modal #tool-list .tool-group-head > .setting-subhead {
+  margin: 0;
+}
+#tool-list .tool-group-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+#tool-list .tool-group-head .linklike {
+  text-decoration: none;
+}
+#tool-list .tool-group-fold[aria-expanded="true"] > .ph {
+  rotate: 90deg;
+}
+
+/* A pick between two or three ways of working, one under the other, each a card with its own sentence: which
+   search engine answers, which one makes the vectors, how many tools a message is offered. */
+.provider-picker {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
+}
+/* An address or a command is long: its box takes what the label leaves, to a readable width. */
+#settings-modal #mcp-use-command,
+#settings-modal #llm-base-url {
+  flex: 0 1 24rem; /* and gives way at large text, where the row is narrower than the two */
+  min-width: 0;
+}
+/* Its button stays on its line: Connect fell under the address at every width over the phone's. */
+@media (min-width: 600px) {
+  #settings-modal .setting-control:has(> #llm-base-url) {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+  }
 }
 
 /* The web search engine picker (Settings, Web search): moved out of the boot
@@ -222,14 +335,14 @@
 .provider-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
+  gap: var(--space-4);
   align-items: start;
   /* Tier 3: a tone inside its group, with a transparent border reserved for
      high-contrast mode -- the same budget every other settings row keeps. */
   background: var(--surface-3);
   border: 1px solid transparent;
   border-radius: calc(var(--radius) * 0.6);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   cursor: pointer;
   /* Contains the radio-hiding rule's own `position: absolute` below. */
   position: relative;
@@ -299,7 +412,15 @@
    stands on the pane's scrolling edge, whose 4px of ring room the -8px outdent overran, so the
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
-:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p, .entry-actions) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Nor the page name's own action (Expand all): it follows the page's help button. */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title) .dock-actions > button.ghost.settings-fold-all:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Nor beside its label: hung from the control column it met the label's '?' at 390 (Export notebook folder). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 /* Only the first control on a row hangs: one after a sibling took the -8px out of the row's
@@ -390,18 +511,16 @@
    token. */
 .learned-row {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) auto;
-  grid-template-areas: "head text acts" "head meta acts";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "pick text acts" "pick meta acts";
   column-gap: var(--space-3);
   align-items: center;
 }
+.learned-row > .learned-select {
+  grid-area: pick;
+}
 .learned-row > .learned-acts {
   grid-area: acts;
-}
-.learned-row-head {
-  grid-area: head;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 .learned-text {
   grid-area: text;
@@ -421,26 +540,40 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+/* A row with nothing to pick (the confirmed patterns): text and meta at the left, the actions at the right
+   (L-ui-modernisation-306: an empty column pushed the text right). */
+.learned-row-solo {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text acts" "meta acts";
+}
 @media (max-width: 599.98px) {
-  .learned-row {
+  .learned-row-solo {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "text" "meta" "acts";
-    row-gap: var(--space-2);
-  }
-}
-/* A row with no kind chip (the confirmed patterns) has no head column: text and
-   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
-   empty column pushed the text right and left Edit at the card's top left). */
-@media (min-width: 600px) {
-  .learned-row-solo {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "text acts" "meta acts";
-  }
-}
-@media (max-width: 599.98px) {
-  .learned-row-solo {
     grid-template-areas: "text" "meta" "acts";
   }
+}
+/* The tick keeps its whole target and is drawn as the box a tick is, for a mouse as for a finger: at the size of the
+   target it was the heaviest thing on every row. The phone's Library ticks are drawn this way (07-whiteboard-misc.css). */
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:checked, :not(:checked)) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--space-4) + 1px);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-sm);
+  background: var(--modal-bg-opaque);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:checked::before {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 /* The pager sits under the list, not beside it: the count belongs between
    its two buttons, which is where a reader looks for "where am I". */
@@ -464,18 +597,31 @@
   margin-bottom: var(--space-3);
 }
 
-/* About's facts as tiles (L-ui-modernisation-36): one fact per tile, the name over its value, two columns
-   from the tablet width and one on a phone. The lead paragraph above is the only running text. */
+/* About's head: the emblem beside the name and its lead, one line of sight. The facts under it are the hairline
+   rows every other fact in Settings is (`.account-facts`), two columns from the tablet width and one on a phone. */
+.about-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-6);
+}
+.about-hero > :not(.emblem, .about-name) {
+  grid-column: 1 / -1;
+}
+#settings-modal .about-name > h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-h3);
+}
 .about-lead {
-  margin: 0 0 var(--space-6);
+  margin: var(--space-2) 0 0;
 }
 
 .about-facts {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-5);
-  text-align: left;
+  column-gap: var(--space-8);
 }
 
 @media (min-width: 600px) {
@@ -485,29 +631,43 @@
 }
 
 .about-fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--divider);
 }
 
 .about-fact dt {
-  font-size: var(--text-base);
   color: var(--muted);
 }
 
 .about-fact dd {
   margin: 0;
-  font-size: var(--text-lg);
   overflow-wrap: anywhere;
 }
 
-/* The licence tile carries a sentence and a link, so it takes the full row. */
+/* The licence carries a sentence and a link, so it takes the full row. */
 .about-fact:last-child {
   grid-column: 1 / -1;
+}
+/* A fact's value can be a sentence (a file name, seven counts): it wraps in the row's right half instead of dropping
+   under the name or squeezing the hint. */
+#settings-modal .setting-row.is-fact > .setting-control {
+  flex: 0 1 60%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599.98px) {
+  #settings-modal .setting-row.is-fact > .setting-control {
+    flex: 0 1 auto;
+    text-align: start;
+  }
+}
+/* A password is a short word: its form is a column as wide as it needs, not the page. */
+#settings-modal .settings-section input[type="password"].stacked-field {
+  display: block;
+  width: min(100%, 22rem);
 }
 
 /* Moved from 01-forms-settings.css: only settings-looks.js draws these. */
@@ -539,9 +699,6 @@
   flex-wrap: wrap;
   padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
-}
-#settings-modal .settings-section .theme-reset-row {
-  margin-top: var(--space-4);
 }
 
 /* A link that stands alone takes the target floor (426); the not-ready chip takes the ink (427: 4.30:1 muted on the row's veil). */
@@ -603,6 +760,33 @@
 }
 /* A row a stated reason holds down: its controls dim, its words do not (453).
    Lazy with the settings code that sets it (settings-appearance.js, -learned.js). */
+/* The four kinds of glass as the pane each one makes (settings-appearance.js gives its numbers): a disc of the accent,
+   sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
+   gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
+#glass-looks {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  width: 100%;
+  margin: 0;
+}
+.glass-preview {
+  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+}
+.glass-preview::before {
+  display: none;
+}
+.glass-preview::after {
+  inset: 0 40% 0 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
+    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
+    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+}
 .disabled-row {
   pointer-events: none;
   color: var(--muted);
@@ -629,29 +813,103 @@
   padding-inline: calc(var(--space-3) + 1px);
 }
 
-/* Glass on: Settings and the Appearance panel follow the Glass opacity slider to a 30% floor under a
-   fixed 12px blur (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
-:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
+/* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
+   quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
+   to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
+   row never overlaps the dock whatever its height, and a jump
+   target stops below both (`scroll-margin-top`), not under them. The same
+   opaque ground as the dock, for the same reason; with glass on the rules after it win by coming later. */
+#settings-modal .settings-section > .pane-tabs-bar {
+  /* Whatever comes first stands off the row: the profile's picture touched its line (the owner, 2026-12-22). */
+  margin-bottom: var(--space-6);
+  background: var(--modal-bg-opaque);
+  position: sticky;
+  top: var(--pane-dock-h, 0px);
+  z-index: var(--layer-stuck);
+}
+/* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
+   make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
+   smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(12px);
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 100%), transparent);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
   backdrop-filter: var(--glass-filter-clear);
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
+  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
+}
+/* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
+   scrolls between the two, and the page's words lay sharp under the heading (the owner, 2026-12-23). The heading and
+   the section tabs under it blur harder than the window, since the page's own words pass right behind theirs. */
+/* The layer fills the card, so the card has to be its containing block; a moved window's own position still wins. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"]) #settings-modal > .modal-card) {
+  position: relative;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card {
+  isolation: isolate;
+  background: transparent;
+  backdrop-filter: none;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar {
+  --glass-filter-clear: blur(max(var(--glass-blur), 16px));
+  border-radius: 0;
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card > .dialog-head {
+  background: transparent;
+}
+
+/* The Glass section's sample: the app's real card over a small picture in the theme's own colours, with fine lines so
+   the blur can be judged and a strength that follows Background intensity. */
+.glass-sample {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-block-size: 8.5rem;
+  margin-block: var(--space-2) var(--space-4);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+}
+.glass-sample::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--bg-art-opacity);
+  background:
+    repeating-linear-gradient(115deg, color-mix(in srgb, var(--ink) 45%, transparent) 0 1px, transparent 1px 14px),
+    radial-gradient(9rem 7rem at 22% 30%, var(--accent), transparent 70%),
+    radial-gradient(10rem 8rem at 80% 75%, var(--ok), transparent 70%);
+}
+.glass-sample > .card.glass-sample-card {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: min(18rem, 80%);
+  margin: 0;
+  padding: var(--space-4);
 }
 
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
    boot CSS stays under its cap (tests/test_boot_budget.py); Settings opens only
    after this sheet loads (settings-controls.js). */
-.searxng-host {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  margin-bottom: 0.6rem;
-}
 .searxng-host .row {
   align-items: center;
 }
 .searxng-host p {
-  margin: 0.4rem 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-md);
 }
 /* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
@@ -663,15 +921,12 @@
 #settings-modal .memory-add button:not(#_) {
   white-space: normal;
 }
-/* The panel's own vertical rhythm. "Everything is squashed together" was
-   also literally true: the card's children sat on 0.4rem margins, so a
-   heading, three paragraphs, a button strip, a checkbox and a progress bar
-   all ran together as one block with no grouping. */
+/* The panel's own vertical rhythm, flat inside its group (2026-12-22): it was a
+   grey card in a grey group, with a card in it again for the run-it-yourself steps. */
 .searxng-host {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-3);
 }
 /* One `:where()` per tag the panel holds: a `> *` is tried on every element (tests/test_css_rule_buckets.py). */
 .searxng-host > :where(div),
@@ -687,18 +942,33 @@
       14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
       pane (Personas' four, Templates' and Skills' last, Web search's two),
       plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
-      The markup now wraps each in a group. The SearXNG panel inside its
-      group is a row tier: a tone, not a third hairline. */
-#settings-modal .settings-group .searxng-host {
-  border-color: transparent;
-  background: var(--surface-3);
-}
+      The markup now wraps each in a group. */
 /* The shortcut rows are ruled rows, so the divider is their separation: the
    6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
    for the unruled overlay list) stacked on the rule and the row's own
    padding, 56px a row where 49 reads the same. */
 #settings-modal .shortcut-list li {
   margin-bottom: 0;
+}
+/* Fixed keys take the rebindable ones' column, so every description starts on one edge. */
+#settings-modal .shortcut-list li > .shortcut-keys {
+  width: 11rem;
+  padding-inline: var(--space-1);
+}
+/* On a phone the name leads and the keys sit at the end of the same line, as every other Settings row; keys first
+   put each name on a line of its own under a row of empty space. */
+@media (max-width: 599.98px) {
+  #settings-modal .shortcut-list li > .shortcut-key,
+  #settings-modal .shortcut-list li > .shortcut-keys {
+    order: 1;
+    min-width: 0;
+    margin-inline-start: auto;
+    justify-content: flex-end;
+    width: auto;
+  }
+  #settings-modal .shortcut-list li > span:not(.shortcut-keys) {
+    flex: 1 1 8rem;
+  }
 }
 /* 4. A number is a short field. The Preferences pane drew four number
       inputs at 253, 100, 300 and 300px, so a two-digit day count and a
@@ -717,13 +987,6 @@
 #settings-modal .stacked-label > .setting-reset {
   margin-inline-start: var(--space-2);
   vertical-align: middle;
-}
-
-/* Show fewer takes the fold's recipe: room round the words under the hover veil,
-   given back at the rail's edge (the owner 2026-12-13: "no space around text"). */
-.settings-nav-groups-head .linklike {
-  padding: 0 var(--space-2);
-  margin-inline-end: calc(-1 * var(--space-2));
 }
 
 /* **A fold head is the row's full width, its '?' at the head's end** (the owner,
@@ -747,16 +1010,10 @@
    first row included: the sibling rule (07-whiteboard-misc.css) skipped only the
    first cell, so a three-column first row had lines over two of three (owner,
    2026-12-13: "the other top two have lines above them"). */
-#settings-modal .settings-fold .tool-picker > label.check-row:has(> input[type="checkbox"]) {
+#settings-modal .settings-fold .tool-picker > label.setting-check:has(> input[type="checkbox"]) {
   border-top-color: var(--divider);
 }
 
-/* A switch under a row of fields keeps the section's spacing (a skill's check:
-   "Count only the notes with no tags" sat 0px under Read and expect; owner,
-   2026-12-13: "no vertical gap"). */
-#settings-modal .settings-fold > .row + label.check-row {
-  margin-top: var(--space-3);
-}
 /* Settings-only rules moved out of the boot sheet (the boot budget is at its cap). */
 .settings-row-spaced-6 {
   margin-top: var(--space-6);
@@ -765,19 +1022,8 @@
   margin-bottom: var(--space-8);
   max-width: 14rem;
 }
-.reindex-action {
-  align-items: center;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-}
-.reindex-action > #reindex-blurb {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-.reindex-action > #reindex-start {
-  flex: 0 0 auto;
-  white-space: nowrap;
+#screensaver-wait:disabled {
+  opacity: 0.5;
 }
 .model-groups {
   display: flex;
@@ -797,12 +1043,35 @@
   align-items: stretch;
   gap: var(--space-3);
 }
+/* What can reach out: the name, what it reaches, and on or off at the row's end. */
+.privacy-switches > li {
+  grid-template-columns: 14rem minmax(0, 1fr) auto;
+}
+.privacy-switch-on {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+@media (max-width: 599.98px) {
+  .privacy-switches > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .privacy-switches > li > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
 .privacy-range-row {
-  justify-content: space-between;
   flex-wrap: wrap;
 }
 .privacy-range-row > h3 {
   margin: 0;
+  margin-inline-end: auto;
+}
+/* A group whose head shares its row with a control has the size of every other group's head. */
+#settings-modal .settings-group > .row:first-child > h3.flush {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 .import-dir-path-input {
   flex: 1;
@@ -810,40 +1079,564 @@
 .privacy-row-head {
   gap: var(--space-2);
 }
-/* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
-   quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
-   to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
-   row never overlaps the dock whatever its height (it wraps at 390), and a jump
-   target stops below both (`scroll-margin-top`), not under them. The same
-   opaque ground as the dock, for the same reason. */
-#settings-modal .settings-section > .pane-tabs {
-  position: sticky;
-  top: var(--pane-dock-h, 0px);
-  z-index: var(--layer-stuck);
-  background: var(--modal-bg-opaque);
-}
-/* On a phone a row of eight words wrapped to three lines (140px, a fifth of
-   the 679px window, measured at 390 on Data) and it is sticky, so it shows the
-   glyphs only: the word stays the button's text (read aloud, and its `title`,
-   set by ensurePaneTabs) with the size taken from the text, not the glyph. */
-@media (max-width: 599.98px) {
-  /* Eight 44px targets in the 354px row: no gap, or the eighth wraps (380px). */
-  #settings-modal .settings-section > .pane-tabs {
-    gap: 0;
-  }
-  #settings-modal .settings-section > .pane-tabs > button {
-    font-size: 0;
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-  }
-  #settings-modal .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #settings-modal .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
-  }
-}
-#settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+#settings-modal .settings-section .settings-group,
+#settings-modal .settings-section .fold-help-wrap,
+#settings-modal .settings-section [id] {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
+}
+
+/* A value row's name is the field's own label, inside the name's span (the reset sits beside it there): it reads as
+   the name, not as the quiet words of a field label. */
+#settings-modal .setting-label > span > label {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+/* A status line or an empty one loose on the page starts on the same edge as the page's name. */
+#settings-modal .settings-section > p:is(.status, #ollama-help),
+#settings-modal .settings-section > div:not(.settings-group) > p.empty-line {
+  padding-inline-start: var(--space-6);
+}
+/* A model or package row: name, one line, facts. The flex gap is the space between them; the lines' own margins
+   came on top and made a 114px row of three short lines (2026-12-22). */
+#settings-modal .extras-row {
+  padding-block: var(--space-4);
+  row-gap: var(--space-1);
+}
+#settings-modal .extras-row > p {
+  margin-block: 0;
+}
+/* The pick box is the note list's 20px box with the target's reach around it, not a 44px empty square. */
+#settings-modal .extras-row input[type="checkbox"].extras-pick {
+  width: var(--space-7);
+  height: var(--space-7);
+  min-width: var(--space-7);
+  min-height: var(--space-7);
+  border-radius: var(--radius-sm);
+}
+#settings-modal .extras-row input[type="checkbox"].extras-pick::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--space-7) - var(--target-min)) / 2 - 1px);
+}
+/* "Details" is a line of its row: 29 filled bars down a phone outshouted the names above them. */
+#settings-modal .extras-more > summary {
+  margin-block: 0;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+/* A licence sits on its library's own middle: the name is a 44px target under a finger. */
+#settings-modal .credits-rows > li {
+  align-items: center;
+}
+/* Three questions stack on a phone, so all three hang, not only the first of the row. */
+#settings-modal #atlas-row-starters {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+#settings-modal #atlas-row-starters > button {
+  margin-inline-start: 0;
+}
+@media (max-width: 599.98px) {
+  /* The tour's button takes its line, and the two quieter ones share the next. */
+  #settings-modal .tour-replay-row > #tour-start-btn {
+    flex: 1 0 100%;
+  }
+  #settings-modal .tour-replay-row > .ghost {
+    padding-inline: var(--space-2);
+  }
+  #settings-modal .tour-replay-row > #show-guide-btn {
+    margin-inline-start: calc(-1 * var(--space-2));
+  }
+}
+/* A link inside a sentence is the sentence's line, as in a help paragraph. */
+#settings-modal #privacy-your-data .linklike {
+  display: inline;
+  min-height: 0;
+}
+/* A finger needs the whole target, so on touch the sentence's lines open up to it and the two never overlap. */
+@media (pointer: coarse) {
+  #settings-modal #privacy-your-data { line-height: var(--target-min); }
+  #settings-modal #privacy-your-data .linklike { min-height: var(--target-min); }
+}
+/* What a model is, in words: only a package's own names are code. */
+#settings-modal #settings-searchindex .extras-meta {
+  font-family: inherit;
+}
+/* On a phone a skill's facts take a line of their own under its name, a gap apart: wrapping after the name left
+   a dot hanging at the end of every other line. */
+@media (max-width: 599.98px) {
+  #settings-modal .skill-row::before {
+    content: "";
+    flex: 0 0 100%;
+    order: 1;
+  }
+  #settings-modal .skill-row > .chip.item-fact {
+    order: 2;
+  }
+  #settings-modal .skill-row > .chip.item-fact::after {
+    content: none;
+  }
+  #settings-modal .skill-row {
+    column-gap: var(--space-3);
+  }
+}
+/* The newest error is a log line; two lines say which, and Logs holds the rest. */
+#health-last-error {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* A disclosure that closes a card is a row of it, not a filled bar of its own. */
+#settings-modal .settings-section .searxng-diy > summary {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+/* The one line under the page's name keeps its text edge, and sits closer to the name than to what follows. */
+#settings-modal .settings-section > .dock + p.muted {
+  margin: calc(var(--space-3) * -1) 0 var(--space-4);
+  padding-inline-start: var(--space-6);
+}
+/* A finger's head is as tall as its buttons: there is no air above the line to take back. */
+@media (pointer: coarse) {
+  #settings-modal .settings-section > .dock + p.muted {
+    margin-block-start: 0;
+  }
+}
+
+/* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
+.log-dropped,
+.extras-caveat {
+  max-inline-size: 72ch;
+}
+
+/* The Settings heads' rhythm, moved here from 01-forms-settings.css for the boot budget: the pane draws after this sheet loads. */
+#settings-modal .settings-group > .help-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+/* A subhead stands apart by its room, not by lines: with one under it and the last row's above, "Import from another
+   app" read as one more row (the owner, 2026-12-23). Twice as far from what it ends as any row is, close to what it starts. */
+#settings-modal .settings-group > .setting-subhead:not(.flush),
+#settings-modal .settings-group > .help-head:has(> .setting-subhead) {
+  margin: var(--space-9) 0 var(--space-1);
+}
+#settings-modal .settings-group > .help-head > .setting-subhead {
+  margin: 0;
+}
+#settings-modal .settings-group > .help-head > .setting-subhead + .icon-only {
+  margin-block: calc(-1 * var(--space-2));
+}
+#settings-modal .settings-group > .help-head:first-child,
+#settings-modal .settings-group > .setting-subhead:first-child {
+  margin-top: 0;
+}
+/* Same proximity rule the bare-heading case already has: the one short line
+   left under a heading belongs to it, so it sits tight underneath and the
+   next control keeps its distance. */
+#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
+#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+#settings-modal details.settings-group[data-fold-key][open] {
+  padding-bottom: var(--space-6);
+}
+
+/* What it remembers: beside its buttons a line kept 12px of a phone's 390, one letter to a row (592px tall). The words
+   take the row's width and the buttons go under them. */
+.memory-list > .memory-row {
+  flex-wrap: wrap;
+}
+.memory-list > .memory-row > .memory-text {
+  flex: 1 1 14rem;
+}
+#told-reset {
+  margin-block-end: var(--space-4);
+}
+/* Learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
+.adapt-source {
+  margin-block-start: var(--space-4);
+}
+.adapt-source-head {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.adapt-add,
+.adapt-links {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.adapt-add > input,
+.adapt-add > select {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.adapt-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text acts" "why acts";
+  column-gap: var(--space-3);
+  align-items: center;
+}
+.adapt-item > .menu-wrap,
+.adapt-item > button {
+  grid-area: acts;
+}
+.adapt-text {
+  grid-area: text;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.adapt-why {
+  grid-area: why;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+/* **The Settings row** (DESIGN.md "A row in a Settings list"): a list sits in a group and the group is the card, so a
+   box, a tone or a margin per row was a box inside a box. Hairlines between rows, the row's text on the group's own
+   edge. Every list takes this one rule: personas, templates, skills, guides, memory, exports, backups, sessions, jobs. */
+#settings-modal .settings-group .entry-list > li,
+#settings-modal .settings-group .memory-row,
+#settings-modal .settings-group .exports-row {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#settings-modal .settings-group .entry-list > li:last-child,
+#settings-modal .settings-group .memory-row:last-child,
+#settings-modal .settings-group .exports-row:last-child {
+  border-bottom: 0;
+}
+/* A suggestion nobody has answered yet is the one row asking for something: a tint says so, never a box. */
+#settings-modal .settings-group .memory-row.is-proposed {
+  padding-inline: var(--space-3);
+  background: var(--accent-soft);
+}
+/* Background jobs (INBOX 437 (4)): the name, how its last run went and when it runs next, with its one press at the
+   row's end. The press used to follow the words, so every row's Run now stood somewhere else. */
+#job-runs-list {
+  display: block;
+}
+#job-runs-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+#job-runs-list > li > * {
+  grid-column: 1;
+  margin: 0;
+}
+#job-runs-list > li > .job-runs-acts {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  gap: var(--space-2);
+}
+#job-runs-list > .job-runs-never {
+  display: block;
+}
+
+/* Switches that differ only by where they apply are one table, a column each, not the same four names twice (Low power). */
+.switch-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.switch-table th,
+.switch-table td {
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: none;
+  text-align: center;
+}
+.switch-table tr > :first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.switch-table label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+}
+.switch-table thead th {
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.switch-table tbody th {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+.switch-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Rows of one group share its hairline whatever stands between them (a '?' popover, a line that is hidden until it has
+   words); the first row under a heading has the heading above it and needs none. A switch row hangs past the column for
+   its hover fill, so its line is drawn inset, as 06-timeline-dialogs.css does for two switches in a row. */
+#settings-modal .settings-group :is(.setting-row, .setting-check) ~ .setting-check {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-origin: border-box;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+/* The microphone's switches sit flush in their grid, so their rule starts at the row's own edge. */
+#settings-modal .settings-group .mic-controls#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[type="checkbox"]) {
+  border-inline-width: 0;
+  background-size: 100% 1px;
+}
+#settings-modal .settings-group > :is(h3, h4, .help-head) + .setting-check {
+  background-image: none;
+}
+#settings-modal .settings-group > .setting-check ~ .setting-row {
+  border-top: 1px solid var(--divider);
+}
+#settings-modal .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
+#settings-modal .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,
+#settings-modal .settings-group > summary + p + .help-body + .setting-row,
+#settings-modal .settings-group > :is(h3, h4, .help-head) + .help-body + .setting-row,
+#settings-modal .settings-group > summary ~ .notice + .help-body + .setting-row,
+#settings-modal .settings-group > div > .setting-row:first-child {
+  border-top: 0;
+}
+/* On a phone a row stacks its field under its name. A row whose one control is a press keeps it at the row's end: stacked,
+   seven exports took 115px each for one short word (measured at 390). Its hint runs the row's full width below the two:
+   beside a long button it was a 144px column of three-word lines. */
+@media (max-width: 599.98px) {
+  #settings-modal .settings-group .setting-row.is-act {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-label {
+    display: contents;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-label > small {
+    grid-column: 1 / -1;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-control {
+    grid-area: 1 / 2;
+    width: auto;
+  }
+  /* The '?' keeps its 44px reach without opening the lines of a name that wraps. */
+  #settings-modal .setting-label > span > .graph-help-toggle {
+    margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2)); /* a step clear of the hairline over it and of the field under it */
+  }
+}
+/* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */
+#settings-modal .settings-group :where(p):is(#task-history-box > p, .job-runs-never),
+#settings-modal .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
+  font-size: var(--text-md);
+}
+/* Help's topics are one group like every other: its head, the box that filters it, and the topic folds as hairline rows. */
+#settings-modal .help-topics-group .help-search {
+  margin-block: var(--space-3);
+}
+#settings-modal #help-topics > .help-group-fold {
+  margin: 0;
+  border-top: 1px solid var(--divider);
+}
+/* The fold's head is the group's h3, level with its chevron: the group heading's own 16px and 8px margins sat it 3px low
+   (the owner, 2026-12-22, with a screenshot). */
+#settings-modal #help-topics > .help-group-fold > summary > h3 {
+  margin: 0;
+}
+/* A topic opened: its page (help-page.js), small headings over lists, as in the manual. */
+.help-topic-page {
+  padding-bottom: var(--space-3);
+}
+.help-topic-page h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.help-topic-page > p,
+.help-topic-page > ul {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.help-topic-page > ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+}
+/* A switch row is a filled box, so it stands off whatever is not a row: the memory tiles met it (the owner, 2026-12-22). */
+#settings-modal .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
+#settings-modal .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
+  margin-top: var(--space-4);
+}
+#settings-modal #mcp-skill-toggle,
+#settings-modal .setting-check:has(> #skill-verify-untagged) {
+  margin-top: var(--space-2);
+}
+/* A field and its one button stay on one line; the field gives way. */
+#settings-modal .modal-content #sync-pair-row .setting-control {
+  flex-wrap: nowrap;
+}
+#settings-modal .settings-section #sync-pair-row .setting-control > input {
+  min-width: 0;
+}
+/* A task's Logs button is the row's one action, so it shows at rest. */
+#settings-modal #task-history .entry-actions {
+  opacity: 1;
+}
+/* A palette is a swatch and its name on one line: the eighteen stood as tall as the themes above them and read as a second
+   set of themes. The description is on the card's title. */
+#settings-modal #palette-grid {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+#settings-modal #palette-grid > .theme-card {
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+}
+#settings-modal #palette-grid .theme-preview {
+  flex: none;
+  width: 2.5rem;
+  height: auto;
+  aspect-ratio: 10 / 7;
+}
+#settings-modal #palette-grid .theme-preview::before {
+  top: calc(50% - 0.3125rem);
+  width: 0.625rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+#settings-modal #palette-grid .theme-preview::after {
+  width: 40%;
+}
+/* A short window (a page zoomed to 200%) gives the settings its whole height. */
+@media (max-height: 499.98px) {
+  #settings-modal > .modal-card {
+    max-height: 100dvh;
+    padding-block: var(--space-1);
+  }
+}
+@media (max-width: 599.98px) {
+  /* The microphone stacks as every other choice does, so its value is read whole. */
+  #settings-modal .mic-controls .setting-row:has(> .select-shell) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #settings-modal .mic-controls .setting-row > .select-shell {
+    justify-self: stretch;
+  }
+  /* A button wrapped onto its own line hangs like the first of a row. */
+  #settings-modal #settings-appearance #custom-theme-save,
+  #settings-modal #settings-appearance #theme-clear-overrides,
+  #settings-modal #settings-appearance #harmony-apply {
+    margin-inline-start: calc(-1 * var(--space-3));
+  }
+}
+
+/* Address names: both fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
+@media (min-width: 600px) {
+  .setting-row > .address-name-field {
+    width: min(20rem, 45vw);
+  }
+}
+#settings-modal .settings-section .row.address-name-field {
+  flex-wrap: nowrap;
+}
+#settings-modal .settings-section .row.address-name-field > input[type="text"] {
+  min-width: 0;
+}
+
+/* The line that counts what the filters hide, then its button. */
+#logs-filtered-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+/* A skill's tools: a hundred names, so the field that finds one stands over the grid, the full width of it. */
+.tool-picker > .tool-picker-find {
+  grid-column: 1 / -1;
+  max-width: 24rem;
+  margin-block-end: var(--space-2);
+}
+
+/* The background styles in their three groups, and the ones it changes between (settings-appearance.js). */
+.bg-style-kinds,
+.bg-style-kind {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bg-style-kinds { gap: var(--space-5); }
+
+/* In a flex column the groups were 63px taller than their own box, over the buttons under them. */
+#bg-style-row { display: block; }
+
+#bg-style-row > .bg-style-kinds { margin-top: var(--space-3); }
+
+/* Four buttons, and the panel is as narrow as it is dragged: on one line they pushed it into a sideways scroll. */
+.settings-section .setting-control > input[type="range"] { min-width: 3rem; }
+
+#bg-does,
+.custom-theme-save-row { flex-wrap: wrap; row-gap: var(--space-2); }
+
+.bg-style-kind > p { margin: 0; }
+
+/* The whole of the picture: a theme card's strip is a third of one. */
+.bg-style-card > .bg-style-preview { height: auto; }
+
+.bg-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.bg-mix.hidden { display: none; }
+
+.bg-mix label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Reset appearance's list of sections: one row each, the tick first, what is already the default said at the end. */
+.reset-sections {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3);
+}
+
+.reset-sections > .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-h-hit);
+  margin: 0;
+}
+
+.reset-sections > .checkbox-label > small {
+  margin-inline-start: auto;
 }

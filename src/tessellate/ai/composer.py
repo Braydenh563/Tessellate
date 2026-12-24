@@ -84,12 +84,13 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
+from tessellate.core.calendar_words import day_said
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
+from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
-from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
+from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, meant, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
 from tessellate.ai.composer_unfound import _missing
 from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
@@ -97,6 +98,7 @@ from tessellate.ai.composer_dialogue import Dialogue, _next_questions, follow_on
 from tessellate.ai.composer_intent import _ACT_VERBS, _lead_act_verb, plan, tag_gap
 from tessellate.ai.composer_help import _feature_instead, cannot_answer, _help_answer, _in_window, _result, _utility, help_line, offered
 from tessellate.ai.composer_empty import _absent, refusal, _as_phrase, _as_typed, _bare_title, _did_you_mean, _filtered, _nothing, _REGISTER, stray_reply, window_said
+from tessellate.ai.composer_named_days import _best_dated_title, ago_note, said_as_event
 from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _recall_next, trivia, window_as_topic
 
 
@@ -104,6 +106,7 @@ from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _re
 
 #: Where one message's questions part (`asked_parts`, `MAX_PARTS`; `split_parts` is read there) is `composer_long`'s, with the rest of long input.
 from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
+from tessellate.ai.composer_fit import _clarify, _fit_terms, _readings  # noqa: E402
 
 
 def focus(text: str) -> str:
@@ -148,120 +151,6 @@ def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict
         "next_parts": nexts[:3],
     }
 
-
-#: Two notes this close in score, on different topics, both named for what
-#: was asked, and a question this short: it could mean either.
-CLARIFY_RATIO = 0.85
-
-
-def _best_sentences(views: list[NoteView]) -> dict[int, Sentence]:
-    best: dict[int, Sentence] = {}
-    for view in views:
-        for sentence in view.sentences:
-            if sentence.score and (view.id not in best or sentence.score > best[view.id].score):
-                best[view.id] = sentence
-    return best
-
-
-def _clarify(out: _Answer, shape: str, terms: list[str], lead: Sentence, meaning: _Meaning, views: list[NoteView]) -> None:
-    """"Did you mean **Boiler service** or **House**?" after an answer to a
-    short question two notes answer about equally and differently. The
-    likelier is answered first, so the question is never all the reply."""
-    if shape not in ("what", "yesno", "when", "where", "who") or not 1 <= len(terms) <= 2:
-        return
-    best = _best_sentences(views)
-    top = best.get(lead.note_id)
-    if not top or not out.views[lead.note_id].titled:
-        return
-    stems = {_stem(t) for t in terms}
-    rivals = [
-        s for note_id, s in best.items()
-        if note_id != lead.note_id
-        and out.views[note_id].titled
-        and not out.views[note_id].note.get("connected")
-        and s.score >= CLARIFY_RATIO * top.score
-        and not meaning.same_topic(s, top)
-        and stems & out.views[note_id].title_words
-    ]
-    #: The lead's heading holding more of the words asked than the rival's
-    #: settles it: that note is the one called what was asked about.
-    lead_hits = len(stems & out.views[lead.note_id].title_words)
-    if len(rivals) != 1 or lead_hits > len(stems & out.views[rivals[0].note_id].title_words):
-        return
-    out.t("para", "clarify_a").name(out.views[lead.note_id]).t("clarify_or").name(out.views[rivals[0].note_id]).t("qmark")
-    out.readings = [lead.note_id, rivals[0].note_id]
-
-
-#: A question that is only a name ("the meeting", "harbor"), at most this
-#: many words, that two or more notes are called: it could mean any of them.
-READINGS_WORDS = 4
-MAX_READINGS = 4
-
-
-def _called(view: NoteView, stems: set[str]) -> bool:
-    return view.titled and not view.note.get("connected") and stems <= {w for t in view.title_words for w in (t, _stem(t))}
-
-
-def _readings(out: _Answer, question: str, terms: list[str], views: list[NoteView]) -> None:
-    """The numbered readings of a question that only names something two or
-    more notes are called (decision 45): "Which do you mean: 1. **Meeting
-    with Sam**; 2. **Meeting notes, Thursday**?" With a model running it
-    picks one (or asks); with none, the person does. Never added when
-    `_clarify` already asked."""
-    if out.readings or not terms or len((question or "").split()) > READINGS_WORDS or asked_whole(question):
-        return
-    stems = {_stem(t) for t in terms}
-    named = [v for v in views if _called(v, stems)]
-    if len(named) < 2:
-        return
-    out.readings = [v.id for v in named[:MAX_READINGS]]
-    out.t("para", "readings_a")
-    for i, view in enumerate(named[:MAX_READINGS], 1):
-        if i > 1:
-            out.t("semicolon")
-        out.m(str(i)).t("reading_dot").name(view)
-    out.t("qmark")
-
-
-def _meant(term: str, stem: str, vocabulary: set[str]) -> bool:
-    """A word the notes hold, or a dictionary word, is what was meant:
-    "rust" is not "rest" (it once quoted a soup recipe for "what do I know
-    about rust")."""
-    return _holds(stem, vocabulary) or term.lower() in spelling.english()
-
-
-def _near_words(stem: str, vocabulary: set[str], allowed: float) -> list[tuple[float, str]]:
-    fits = (w for w in vocabulary if w[:1] == stem[:1] and len(w) >= max(4, len(stem)) and len(w) - len(stem) <= allowed)
-    return sorted((question_noise.distance(stem, word), word) for word in fits)
-
-
-def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = None) -> list[str]:
-    """The question's words, each one no note holds put right against the
-    notes' own words ("lisbn" is "lisbon" when a note says Lisbon): one
-    edit for a short word, two for a long one, and only to a single nearest
-    word. For scoring only: the answer never prints a word the person did
-    not type."""
-    vocabulary: set[str] = set()
-    for view in views:
-        vocabulary |= view.words | view.title_words | view.filed_words
-    return [_fitted_term(term, vocabulary, report) for term in composer_tables.concepts(terms, vocabulary, _stem)]
-
-
-def _fitted_term(term: str, vocabulary: set[str], report: list | None) -> str:
-    stem = _stem(term)
-    #: Four letters at least, never to a shorter word: "peru" is not a typo of "per".
-    if len(stem) < 4 or _meant(term, stem, vocabulary):
-        return term
-    allowed = question_noise.allowance(stem)
-    near = _near_words(stem, vocabulary, allowed)
-    best = [word for d, word in near if d <= near[0][0] + 0.1]
-    chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
-    if chosen != term and report is not None:
-        #: A second word nearly as near makes it unsure: "Did you mean “hostel”?" is offered.
-        others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
-        if others:
-            report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
-    return chosen
 
 
 def _seed(salt: str | None, turn: int, retry: int) -> str:
@@ -315,7 +204,7 @@ def compose(
     `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
-    notes = composer_frame.with_titles(notes)
+    notes = composer_reminder_rank.notes_first(question, composer_frame.with_titles(notes))
     if voice == "help":
         helped = _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)
         if helped:
@@ -327,7 +216,7 @@ def compose(
     reading = composer_long.read(question)
     if reading.statement:
         return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
-    question = reading.question
+    question = composer_topic_switch.strip(reading.question)
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
     asked, question = question, composer_small.only_list_question(composer_names.respell(composer_numbers.normalise(question), names), notes)
@@ -367,7 +256,7 @@ def compose(
         if helped:
             result = helped
     #: Out of domain (step 11): the plain no-answer, the closest note, what the app can do.
-    result = composer_ood.framed(asked, result, notes)
+    result = composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
     if dialogue is not None:
         dialogue.record(asked, result)
     return result
@@ -450,6 +339,11 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
     return {**result, "parts": parts, "text": realise.parts_text(parts, rec._reads_month_first(None))}
 
 
+def _day_of(now: datetime | None) -> date:
+    """The day of the moment asked about, else the reader's own."""
+    return now.date() if now else user_today()
+
+
 def _answer_turn(question: str, notes: list[dict], **kwargs) -> dict:
     """A topic asked about as a whole is an overview (INBOX 787); anything
     else, or a topic with one note about it, is `_compose`'s. A question
@@ -458,7 +352,7 @@ def _answer_turn(question: str, notes: list[dict], **kwargs) -> dict:
     if linked:
         return {**_result(linked, "none"), "answered": True}
     return _overview_answer(
-        question, notes, today=kwargs["today"] or user_today(), voice=kwargs["voice"], said=kwargs["said"],
+        question, notes, today=kwargs["today"] or _day_of(kwargs["now"]), voice=kwargs["voice"], said=kwargs["said"],
         prefer=kwargs["prefer"], dialogue=kwargs["dialogue"],
     ) or _compose(question, notes, **kwargs)
 
@@ -508,11 +402,11 @@ def _unfinished_act(question: str, now: datetime, notes: list[dict]) -> dict | N
     change ("rename my gym log"), which the acts could not read: said with the
     way to say it, never answered by quoting a note that shares a word (E12);
     a tag act that names one note asks which tag (E55)."""
+    if told := composer_fact_change.line(question, now):
+        return {**_result([("template", told)], "none"), "answered": True}
     first = _lead_act_verb(question)
     if first is None:
         return None
-    from tessellate.ai import act_registry
-
     if act_registry.READER is None or act_registry.READER(question, now) is not None:
         return None
     act = act_registry.ACTS.get(_ACT_VERBS[first])
@@ -547,11 +441,7 @@ def _steer_to_correction(p, prefer: str, notes: list[dict]) -> None:  # noqa: AN
 
 
 def _meaning_maker(shape: str, views_list: list, embed):  # noqa: ANN001, ANN202
-    def meaning_for(side_terms: list[str]) -> _Meaning:
-        pool = sorted(_score(shape, side_terms, views_list), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
-        return _Meaning(pool, embed, {_stem(t) for t in side_terms})
-
-    return meaning_for
+    return lambda side_terms: meant(shape, side_terms, views_list, embed)
 
 
 def _window_gate(out: "_Answer", p, said: str, question: str, shape: str, views_list: list) -> tuple:  # noqa: ANN001
@@ -572,19 +462,6 @@ def _window_gate(out: "_Answer", p, said: str, question: str, shape: str, views_
     return None, views_list
 
 
-def _best_dated_title(stems: set, views_list: list):  # noqa: ANN202
-    """The dated note whose name holds every stem, the better-ranked on a tie;
-    None when no note's name holds them all."""
-    best, hits = None, 0
-    for view in views_list:
-        if view.written is None or not view.titled:
-            continue
-        held = sum(1 for t in stems if _holds(t, view.title_words | view.filed_words))
-        if held > hits or (held == hits and held and best is not None and view.rank < best.rank):
-            best, hits = view, held
-    return best if best is not None and hits >= len(stems) else None
-
-
 def _written_when(out: "_Answer", question: str, p, views_list: list):  # noqa: ANN001
     """The day a named note was written, from its own date (E6: "when was my
     gym log written" quoted a lift). None unless the question is that shape and
@@ -597,9 +474,11 @@ def _written_when(out: "_Answer", question: str, p, views_list: list):  # noqa: 
     best = _best_dated_title(stems, views_list)
     if best is None:
         return None
+    if said_as_event(question, best, stems, _holds):  # "when did I start golf" asks the event, not the note's day (L-chat-941)
+        return None
     when = best.written
     if not composer_small.wrote_ago(out, question, best):
-        out.name(best, cap=True).t("written_on").m(f"{when:%A} {when.day} {when:%B}" + (f" {when.year}" if when.year != out.today.year else "")).t("stop")
+        out.name(best, cap=True).t("written_on").m(f"{when:%A} {day_said(when, out.today)}").t("stop")
     return {**_result(out.parts, "when", []), "answered": True}
 
 
@@ -623,6 +502,7 @@ def _write_body(out: "_Answer", p, shape: str, chosen: list, terms: list, questi
         broad = True
     out.broad = broad
     lead = _body(out, shape, chosen, terms, question, meaning, broad, {s.key for s in pair} if pair else set())
+    ago_note(out, lead, shape, broad)
     if pair:
         _disagreements(out, pair, lead, terms)
     elif not broad:
@@ -649,6 +529,9 @@ def _by_the_day(p, shape: str, terms: list, views_list: list, said: str) -> tupl
     #: day answer, whatever word the question used for the thing (E6).
     day = _day_terms(p, views_list)
     chosen = select(shape, day, views_list, limit=MAX_POINTS, per_note=MAX_PER_NOTE, said=said) if day else []
+    if not chosen and shape == "yesno" and (named := [w for w in re.findall(r"[a-z]{3,}", (p.window_phrase or "").lower()) if w not in ("the", "this", "next", "last")]):
+        #: "am I working on christmas day?": the predicate is the person's word, the day is the note's (L-chat-746).
+        chosen, day = select(shape, named, views_list, limit=MAX_POINTS, per_note=MAX_PER_NOTE, said=said), named
     return chosen, (day if chosen else terms)
 
 
@@ -690,6 +573,7 @@ def _answer_dict(out: "_Answer", shape: str, question: str, terms: list, views_l
         for i, v in enumerate(out.readings, 1)
     ]
     return {
+        **({"held": True} if getattr(out, "held", False) else {}),
         "readings": readings,
         "text": out.text,
         "grounding": out.rows,
@@ -765,14 +649,14 @@ def _compose(
 ) -> dict:
     """`compose`'s body, inside the conversation's salt."""
     voice = composer_tables.voice_of(voice)
-    today = today or user_today()
+    today = today or _day_of(now)
     #: The newest notes answer a question with a time and no subject. When
     #: retrieval fell back to them for a question with a subject ("summarise
     #: my gym notes" with no gym note), the subject is answered, or said to
     #: be in no note found (engine probe P7).
     #: Unless retrieval read it as a recency ask outright ("What have I saved
     #: recently?": "saved" is a verb there, not a subject; owner, 2026-10-17).
-    recent = recent and _still_recent(question)
+    notes, recent = ([] if recent and not _newest_answers(question) else notes), recent and _still_recent(question)  # L-chat-740
     early = _early_answer(question, notes, said=said, recent=recent, today=today, embed=embed, voice=voice, salt=salt, turn=turn, now=now)
     early = early or (None if said else cannot_answer(question, notes))
     early = early or (None if said else _unfinished_act(question, now or datetime.combine(today, datetime.min.time()), notes))
@@ -813,16 +697,10 @@ def _answer_views(out: "_Answer", p, question: str, views_list: list, today: dat
 
 # --- the brief a running model reads ------------------------------------------------
 
-#: At most this many sentences quoted for a model, and this many from one note.
-#: Twice an answer's: the model writes the answer, so it is handed the
-#: material for one with room to choose, not the composer's choice alone.
-BRIEF_POINTS = 12
-BRIEF_PER_NOTE = 4
+BRIEF_POINTS, BRIEF_PER_NOTE = composer_brief.BRIEF_POINTS, composer_brief.BRIEF_PER_NOTE  # see there
 #: A note whose quoted parts come to this share of it goes whole: the cut
 #: would save a few characters and cost the model the sentences around them.
 BRIEF_WHOLE = 0.8
-
-
 def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
     """Every sentence of `view` that holds a word of the question the pick lacks (R9-13)."""
     kept = by_note.setdefault(view.id, [])
@@ -855,6 +733,7 @@ def brief(
     recent: bool = False,
     embed=None,  # noqa: ANN001
     composed: dict | None = None,
+    notes_chars: int | None = None,
 ) -> dict | None:
     """The notes a running model reads, composed (CHAT_PLAN, "the composer
     everywhere" 9 and 10, the owner: "the composer should be used to lessen
@@ -880,6 +759,9 @@ def brief(
     or no sentence chosen at all (the composer has no reading of the question,
     and the notes as they are are the honest fallback).
 
+    `notes_chars` is the notes' share of the model's window (`context.plan`):
+    the sentences quoted grow with it (`brief_limits`).
+
     `composed` is `compose()`'s result for the same question, when the caller
     has it (the route does: it shows it while the model writes).
 
@@ -892,11 +774,12 @@ def brief(
     views = _briefable_views(notes)
     candidates = list(views.values())
     pool = sorted(_score(shape, terms, candidates, carrier=True), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
+    points, per_note = composer_brief.brief_limits(notes_chars)
     chosen = select(
         shape, terms, candidates,
-        limit=BRIEF_POINTS, carrier=True,
+        limit=points, carrier=True,
         meaning=_Meaning(pool, embed, {_stem(t) for t in terms}),
-        per_note=BRIEF_PER_NOTE,
+        per_note=per_note,
     )
     if not chosen:
         return None

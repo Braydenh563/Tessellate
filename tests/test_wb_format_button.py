@@ -1,5 +1,5 @@
 """INBOX 1322a: a Format button beside Library in the whiteboard top bar."""
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, index_html_text
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,10 +24,11 @@ def test_format_button_in_help():
     assert "top bar button" in cmds
 
 
-def test_a_map_hides_the_format_button() -> None:
-    """The owner, 2026-10-19: on a map the Format panel was "useless and empty"."""
+def test_the_format_button_is_on_a_map_too() -> None:
+    """The owner, 2026-10-19: on a map the Format panel was "useless and empty", so the button was hidden there. It
+    holds the map's look now (MINDMAP_PLAN 12.6), so the button stands where it does on a board."""
     source = frontend_text("whiteboard-map.js")
     body = source[source.index("function wbSyncToolSurfaces(") :]
     body = body[: body.index("\n}\n")]
-    assert 'const format = $("wb-format-btn");' in body
-    assert "format.hidden = isMap;" in body
+    assert "wb-format-btn" not in body and "format.hidden" not in body
+    assert 'id="wb-map-look"' in index_html_text()

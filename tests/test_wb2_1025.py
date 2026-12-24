@@ -26,7 +26,9 @@ def test_context_bar_folds_into_more_before_it_wraps():
     # Restored on every placement, so a wider window gets the groups back.
     assert fold.index("bar.insertBefore(g") < fold.index("bar.offsetHeight <= 60")
     # Fill and text fold last (INBOX 1354: a phone's text bar was four rows).
-    assert 'order: ["order", "stroke", "arrange", "caps", "route", "fill", "text"]' in WB
+    # Order and the arrange runs left the bar on 2026-12-22 (menus of their own), so neither folds.
+    # A line's end sizes go first (L-ui-modernisation-3162): its ends stay on the bar as long as they fit.
+    assert 'order: ["capsize", "stroke", "caps", "route", "fill", "text"]' in WB
     # By id since INBOX 1403: the class selector lost to the bar's four-class hairline rule.
     assert "#wb-context-overflow > .wb-context-group:not(.hidden)" in LAZY_CSS
 
@@ -35,13 +37,14 @@ def test_sketch_rotate_turns_its_selection_box_live():
     # The handle group turns about the shape's centre on every frame (the box
     # stayed upright round a shape swinging out of it), and Escape undoes it.
     handles = _function(WB, "wbDrawSketchHandles")
-    assert "group.attr(\"transform\", `rotate(${currentAngle} ${centerX} ${centerY})`)" in handles
-    assert 'rotateLiveD = null;\n            group.attr("transform", null);' in handles
+    #: Intent unchanged; the turn is now about the frame's centre, on top of the frame's own upright turn (L-whiteboard-1575).
+    assert "group.attr(\"transform\", `rotate(${currentAngle} ${turnAt.x} ${turnAt.y})" in handles
+    assert 'rotateLiveD = null;\n            group.attr("transform", frame?.transform ?? null);' in handles
 
 
 def test_group_resize_carries_member_outlines_links_and_readout():
     multi = _function(WB, "wbRenderMultiSelectionHandles")
-    assert "wbFollowMultiOutline(row.entry.item.id, newD)" in multi
+    assert "wbFollowMultiOutline(row.entry.item, newD)" in multi  # takes the item since the frame turn (its id was read inside)
     assert "if (sizeLinks.length) wbUpdateLinkedSketches(null, sizeLinks)" in multi
     assert "wbShowSizeReadout({ x: live.minX" in multi
     # The turn follows links to shapes too, not only to cards.
@@ -73,14 +76,14 @@ def test_link_tool_draws_an_end_arrow_and_shows_its_ends():
     assert "...(crossLink ? {} : wbToolCaps())," in WB
 
 
-def test_zoom_to_the_selection_is_a_key_a_command_and_a_view_row():
+def test_zoom_to_the_selection_is_a_key_a_command_and_a_zoom_strip_row():
     cmds = frontend_text("whiteboard-commands.js")
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     zoom = _function(WB, "wbZoomToSelection")
     assert "wbSelectionBounds()" in zoom and "refit: false" in zoom and "maxScale: 2" in zoom
     assert 'e.code === "Digit2"' in WB
     assert 'id: "zoom-selection"' in cmds and 'needs: "selection"' in cmds.split('id: "zoom-selection"')[1].split("\n")[0]
-    assert 'data-wb-cmd="zoom-selection"' in html
+    #: Its row is in the zoom strip's list with every other zoom (2026-12-22), under the command's own name.
+    assert '{ label: "Zoom to the selection", title: "Shift+2", run: () => wbRunCommand("zoom-selection")' in frontend_text("whiteboard-view.js")
     # Fit everything keeps its refit; the selection zoom must not inherit it.
     assert "wbFit.on = refit;" in _function(WB, "wbZoomToFit")
 
@@ -97,7 +100,7 @@ def test_tidy_as_a_tree_follows_the_connectors_and_shows_only_when_it_applies():
         assert html.count(f'data-wb-cmd="{cmd}"') == 2  # Arrange menu and the selection's More
     assert 'tree: () => wbTidyEdges(wbSelectionEntries()).length > 0' in cmds
     # The More section hides when no connector joins two selected items.
-    assert 'more: ["more-tidy", "more-notes"]' in WB
+    assert 'more: ["more-order", "more-tidy", "more-notes"]' in WB
     assert '[data-wb-ctx="more-tidy"]\')?.classList.toggle("hidden", !wbTidyEdges(' in WB
     from tessellate.ai import help_chat
 
@@ -115,7 +118,7 @@ def test_change_the_shape_keeps_the_box_and_shows_only_for_a_closed_shape():
     assert "WB_FILLABLE_SHAPES.has(parsed.shape)" in _function(WB, "wbSwapTarget")
     assert 'id: "change-shape"' in cmds and 'needs: "swappable"' in cmds
     assert 'data-wb-ctx="more-shape" data-wb-cmd="change-shape"' in html
-    assert 'shape: { bar: ["ink", "stroke", "fill", "order"], more: ["more-link", "more-shape", "more-style"] }' in WB
+    assert 'shape: { bar: ["ink", "stroke", "fill"], more: ["more-link", "more-order", "more-shape", "more-style"] }' in WB
     from tessellate.ai import help_chat
 
     body = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "board-diagram-tools")
@@ -131,7 +134,8 @@ def test_a_shape_link_is_a_web_page_or_an_app_view_and_opens_from_its_mark():
     assert 'kind === "node"' in _function(WB, "wbTakesLink")  # a note card is a note already
     opener = _function(WB, "wbOpenItemLink")
     assert 'location.hash = link' in opener and '"noopener,noreferrer"' in opener
-    assert "wbPaintLinkMarks();" in _function(WB, "wbPaintCommentMarks")
+    # Painted with the comment marks, and handed their pass so both place alike.
+    assert "wbPaintLinkMarks(pass);" in _function(WB, "wbPaintCommentMarks")
     assert 'id: "item-link"' in cmds and 'needs: "linkable"' in cmds
     assert 'data-wb-ctx="more-link" data-wb-cmd="item-link"' in html
     assert ".wb-link-mark {" in LAZY_CSS

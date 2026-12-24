@@ -60,9 +60,9 @@ const WB_CONNECT_WORDS = {
     "link-curved": ["Cross-link (C)", "Cross-link (C): drag from one topic to another"],
   },
   board: {
-    section: ["Connect", "Join two things together"],
-    "link-straight": ["Straight link (C)", "Straight link (C): drag from one card to another"],
-    "link-curved": ["Curved link (Shift+C)", "Curved link (Shift+C): drag from one card to another"],
+    section: ["Shapes and links", "Lines, boxes and links between things"],
+    "link-straight": ["Straight connector (C)", "Straight connector (C): drag from one card to another"],
+    "link-curved": ["Curved connector (Shift+C)", "Curved connector (Shift+C): drag from one card to another"],
   },
 };
 
@@ -406,7 +406,7 @@ function wbMapPaintExtras(node, data) {
         const live = () => wbMapLiveDatum({ id: Number(node.dataset.id) });
         wrap.append(chip, kebabMenu([
           { label: "Remove one", title: "Takes one off the count", run: () => wbMapStampSet(live(), name, "one") },
-          { label: "Clear all", title: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbMapStampSet(live(), name, "all") },
+          { label: "Clear all", title: `Every count; ${keysOr("undo", "Undo")} restores them`, description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbMapStampSet(live(), name, "all") },
         ], `${said} stamp options`));
         return wrap;
       }));
@@ -556,23 +556,6 @@ function wbMapCrossLinkInfo(sketchId) {
 function wbMapEdgeShown(handle, on) {
   handle.classList.toggle("is-shown", on);
   handle.parentNode.classList.toggle("is-shown", on);
-}
-
-//: **The map's line style, beside its layout** (K31). The theme's own
-//: `edge_style`, which the theme dialog's Branch line, Shape already wrote:
-//: the owner, in Free, could not find it. Shown as what the lines draw,
-//: so a logic chart's elbow (`WB_MAP_LAYOUT_EDGE`) reads as Elbow; picking
-//: that default stores nothing. One Undo step (`wbMapSetTheme`).
-function wbSyncMapLinkStyle(isMap = wbIsMap()) {
-  const select = document.getElementById("wb-map-link-style");
-  if (!select) return;
-  select.hidden = !isMap;
-  if (isMap) select.value = wbMapTheme().edge_style || WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
-}
-
-function wbMapSetLinkStyle(value) {
-  const fallback = WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
-  return wbMapSetTheme({ edge_style: value === fallback ? null : value });
 }
 
 //: A branch's own structure, by the words its menu uses (XMind's list).

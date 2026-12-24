@@ -123,7 +123,7 @@
     const text = await promptDialog(`Link for ${n.text}: an https address or [[a note]]`, n.href || "", { confirmLabel: "Save" });
     if (text === null) return;
     const url = text.trim();
-    if (url && !/^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url)) return h.say(S, "Only https addresses and [[note]] links are kept.");
+    if (url && !window.diagramModel.safeTarget(url)) return h.say(S, "Only https addresses and [[note]] links are kept.");
     if (url) n.href = url;
     else delete n.href, delete n.tip;
     h.commit(S, url ? `${n.text} links to ${url}.` : `Removed the link from ${n.text}.`);
@@ -163,9 +163,15 @@
       build: (card) => {
         const field = document.createElement("input");
         field.type = "search";
-        field.className = "search-field";
+        field.className = "search-field-input";
         field.setAttribute("aria-label", "Find a shortcut");
         field.placeholder = "Find a shortcut";
+        const well = document.createElement("div");
+        well.className = "search-field";
+        const lens = document.createElement("i");
+        lens.className = "ph ph-magnifying-glass search-field-icon";
+        lens.setAttribute("aria-hidden", "true");
+        well.append(lens, field);
         const list = document.createElement("ul");
         list.className = "wb-help-list dgm-keys";
         const items = rows.map(([keys, what]) => {
@@ -189,7 +195,7 @@
           const q = field.value.trim().toLowerCase();
           rows.forEach(([keys, what], i) => items[i].classList.toggle("hidden", Boolean(q) && !`${keys} ${what}`.toLowerCase().includes(q)));
         });
-        card.append(field, list);
+        card.append(well, list);
         field.focus();
       },
     });

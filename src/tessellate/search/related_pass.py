@@ -41,7 +41,7 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
     wanted_is, _has = engine._flag_filters(asked)  # noqa: SLF001
     for expression in related_match.expressions(terms, asked.excluded):
         try:
-            found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"])  # noqa: SLF001
+            found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], asked=asked)  # noqa: SLF001
         except Exception:  # noqa: BLE001  # a list word FTS5 will not read is no reason to fail a search
             logger.debug("related-word match failed over %d term(s)", len(terms))
             return []

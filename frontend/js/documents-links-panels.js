@@ -102,7 +102,7 @@
       const open = document.createElement("button");
       open.type = "button";
       open.className = "outline-link";
-      setLabel(open, `ph:link ${bookmark.title || bookmark.url}`);
+      setLabel(open, `${thingIcon("bookmark")} ${bookmark.title || bookmark.url}`);
       open.title = bookmark.url;
       // safeHref() (notes-list.js): the same scheme guard library.js's bookmark rows
       // use, so a bookmark saved before INBOX 310's write-time check existed
@@ -130,7 +130,7 @@
     if (!currentDoc) return;
     let all;
     try {
-      all = await apiJson("/bookmarks");
+      all = await apiPagedList("/bookmarks", 200);
     } catch (error) {
       toast(error.message, true, { retry: attachBookmarkToDocument });
       return;

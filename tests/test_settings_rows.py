@@ -109,17 +109,21 @@ NO_ROW = {
     "semantic_choice_made": "set by the one-time download question; Download search by meaning is the row that changes the answer",
     # Edited as lists or documents in their own panes, not one control.
     "writing_dictionary": "the dictionary editor (Documents)",
+    "sensitive_filing": "a list of topic rules made from the sensitive hold, each with a button that stops it (L-general-599)",
     "link_offer_ignored": "the Ignore answer on a link offer, with its count and reset in Settings, Writing",
+    "word_tune": "the weights the word suggestions learn per user, with its reset in Settings, Writing",
     "model_context_windows": "one box per model in Models",
     "currency_rates": "the Currency rates editor in Search and index",
     "custom_templates": "the Templates pane's list",
     "personas": "the Personas pane's list",
     "custom_themes": "Appearance's saved looks",
     "skills": "the Skills pane's list",
+    "writing_guides": "the Writing guides list in the Skills pane",
     "disabled_tools": "one switch per tool in Tools it can use",
     "dashboard_layout": "the dashboard's Customise",
     "dashboard_quick_access": "the dashboard's Quick access manager",
     "dashboard_quick_tints": "the dashboard's Quick access manager",
+    "dashboard_hero": "the dashboard greeting's Clock and text look panel",
     "saved_searches": "rows in the sidebar",
     "saved_finds": "rows in Find anything",
     "ui_state": "the appearance keys, each a row of its own (LOOK_ROWS)",
@@ -127,13 +131,11 @@ NO_ROW = {
     "status_bar_hidden": "the status bar's own menu",
     # Chosen where the work is, not in Settings.
     "active_persona": "the chat's persona picker",
-    "dashboard_persona": "the dashboard's persona picker",
     "spelling_variant": "the document editor's writing panel",
     "grammar_check": "the document editor's writing panel",
     "prose_kinds_off": "the document editor's writing panel",
     "agent_activity_notices": "the agent activity panel",
     "tools_enabled": "the chat's agent switch",
-    "search_provider": "radio rows drawn from the server's engine list",
     # Bookkeeping, never a choice.
     "timezone": "detected from the browser",
     "console_view_intro_seen": "a one-time intro",
@@ -168,7 +170,12 @@ def _settings_modal() -> str:
 
 def test_every_row_names_a_control_inside_settings():
     modal = _settings_modal()
+    # The search engines are drawn from the server's list; `loadSearchProviders` gives each radio this id.
+    prefs = (ROOT / "frontend" / "js" / "settings-prefs.js").read_text(encoding="utf-8")
+    assert "radio.id = `search-provider-${provider.id}`" in prefs and 'id="search-provider-picker"' in modal
     for key, control in _registry_keys().items():
+        if control.startswith("search-provider-"):
+            continue
         assert f'id="{control}"' in modal, f"{key}: #{control} is not in the Settings window"
 
 
@@ -260,6 +267,9 @@ def test_l422_a_label_outside_a_row_lands_on_the_control_that_follows_it():
 def test_l447_a_deep_link_is_finished_when_its_smooth_scroll_ends():
     """At 390 the pane grew under a smooth scroll and the row stayed off screen
     (measured 8,561px down after a reopen); the end of the scroll re-aims it."""
-    text = frontend_text("settings.js")
-    block = text[text.index("flashRevealed(target);") :][:900]
-    assert '"scrollend"' in block and 'block: "center"' in block
+    assert "flashRevealed(target);" in frontend_text("settings.js")
+    #: The re-aim moved into the reveal itself (L-ui-modernisation-2868), so a palette row and a badge have it too.
+    text = frontend_text("reveal-targets.js")
+    assert 'if (shown.closest("#settings-modal")) holdAim(shown);' in text
+    block = text[text.index("function holdAim(") :][:2000]
+    assert '"scrollend"' in block and "target.scrollIntoView({" in block and '"center"' in block

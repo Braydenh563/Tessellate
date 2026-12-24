@@ -27,7 +27,8 @@ def _rule(css: str, selector: str) -> str:
 
 def test_a_sized_agent_gives_its_height_to_the_conversation() -> None:
     css = LAZY.read_text(encoding="utf-8")
-    rule = _rule(css, '.command-palette-card.panel-movable-on[style*="height"] > :is(.command-palette-results, .command-palette-intro)')
+    # The size is a class since L-general-1778 (`panel-sized-h`, beside the height panel-movable.js writes).
+    rule = _rule(css, '.command-palette-card.panel-movable-on.panel-sized-h > :is(.command-palette-results, .command-palette-intro)')
     assert "flex: 1 1 auto;" in rule and "max-height: none;" in rule
 
 

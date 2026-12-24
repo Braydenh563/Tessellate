@@ -27,6 +27,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._things import in_context
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 #: whiteboard.js and the files it was split into (whiteboard-items, -stacking, -pointer, -pan, ...).
@@ -70,6 +72,8 @@ class El {
   }
   get childNodes() { return this.children; }
   get firstChild() { return this.children[0] || null; }
+  //: The one shape asked of an element here: its first child without a class.
+  querySelector(sel) { const [, name] = /^:scope > :not\(\.([\w-]+)\)$/.exec(sel); return this.children.find((child) => !child.classList?.contains(name)) || null; }
   get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
   get isConnected() { let at = this; while (at.parentNode) at = at.parentNode; return at === root; }
   appendChild(c) { c.remove(); c.parentNode = this; this.children.push(c); return c; }
@@ -154,7 +158,7 @@ MAP_FILES = ",".join(str(JS / name) for name in ("whiteboard-map.js", "whiteboar
 
 
 def _run(tmp_path: Path, body: str) -> dict:
-    files = {"dom.js": FAKE_DOM, "case.js": SCENE + body, "h.js": HARNESS}
+    files = {"dom.js": FAKE_DOM, "case.js": SCENE + body, "h.js": in_context(HARNESS)}
     for name, text in files.items():
         (tmp_path / name).write_text(text, encoding="utf-8")
     out = subprocess.run(
@@ -296,4 +300,4 @@ def test_the_zoom_number_does_not_resize_its_dock() -> None:
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     rule = css.split(".whiteboard-floating-panel .wb-zoom-level .value-field-input {", 1)[1].split("}", 1)[0]
     assert "min-inline-size: 5ch;" in rule
-    assert "wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`" in WB
+    assert "observeSize.vars(wbPanelMetricsRoot, { [`--wb-w-${name}`]:" in WB

@@ -1,77 +1,59 @@
 // dash-art.js: the dashboard's "Notebook constellation" (Wave J), moved out of
-// dashboard.js for INBOX 1530 (d) with p5's loader from phone-shell.js. The
-// widget table's `render` calls `renderArtWidget`, a stand-in until this file
-// is in (lazy-entries.js); `stopArt` and `refreshArtForTheme` stay in
-// dashboard.js and reach `dashArtStop` and `dashArtRefresh` here once it is.
+// dashboard.js for INBOX 1530 (d). The widget table's `render` calls
+// `renderArtWidget`, a stand-in until this file is in (lazy-entries.js);
+// `refreshArtForTheme` stays in dashboard-widgets.js and reaches `dashArtRefresh`.
 //
-// A living "constellation" of the notebook: each category becomes a
-// cluster of drifting stars, more notes, more stars, connected by
-// faint lines in the category's own colour. It's seeded from the real
-// note counts, so the same notebook always grows the same sky (until
-// you hit Regenerate). Purely decorative; nothing depends on it.
+// The notebook as a night sky: a cluster for each category and a star for each of
+// its newest notes, bigger the more the note says. Point at a star for its name,
+// press it to open the note, press a category to look closer. Seeded from the real
+// note counts, so the same notebook always grows the same sky (until Regenerate).
+// dash-art-sky.js places and paints it, dash-art-touch.js is the pointer and the keys.
 
 (() => {
-  //: **p5 is fetched the first time a moving constellation is drawn, not at boot.** It is a
-  //: 1,034 KB file (the largest asset the page loads, 18% of all boot JS), and
-  //: the dashboard's art, with background art on, is its one use now. Measured 2026-09-13: 13 blocking scripts, 1,698 KB
-  //: compressed, before the first tab could draw. Same-origin dynamic scripts
-  //: are what the CSP's `script-src 'self'` allows, so this is one element.
-  let p5Loading = null;
-  function ensureP5() {
-    if (typeof p5 !== "undefined") return Promise.resolve(true);
-    if (!p5Loading) {
-      p5Loading = new Promise((resolve) => {
-        //: After the first paint and the boot fetches, not during them: the
-        //: emblem is drawn while the shell boots, and a dynamic script is off
-        //: the parser's path but still on the network's.
-        const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 800));
-        const start = () =>
-          later(() => {
-            const script = document.createElement("script");
-            script.src = "/vendor/p5.min.js";
-            script.onload = () => resolve(typeof p5 !== "undefined");
-            script.onerror = () => resolve(false);
-            document.head.appendChild(script);
-          });
-        //: After the last script, not at the first idle moment: on a slow load
-        //: p5 finished first and `renderEmblem` threw on settings.js's `ACCENTS`.
-        if (document.readyState === "complete") start();
-        else window.addEventListener("load", start, { once: true });
-      });
-    }
-    return p5Loading;
-  }
-
-  // A living "constellation" of the notebook: each category becomes a
-  // cluster of drifting stars, more notes, more stars, connected by
-  // faint lines in the category's own colour. It's seeded from the real
-  // note counts, so the same notebook always grows the same sky (until
-  // you hit Regenerate). Purely decorative; nothing depends on it.
-
-  //: The still sky's canvas, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
+  //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
+  //: p5 did this for the moving sky, a megabyte that had to arrive before one star was drawn.
   const { dashArtStill: artStill } = window;
-  let artInstance = null; // the one live sketch (p5's, or the still one), if any
+  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artSkyNames, artRing, CATEGORIES, ART_GREY } = artStill.sky;
+  let artInstance = null; // the one live sketch, if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
   //: INBOX 838) carries on instead of restarting every star's drift at phase 0.
   //: A rest while idle moves it on by the rest, so the stars go on from where
   //: they stopped rather than jumping.
-  const artClock = { epoch: performance.now() };
-  const artDriftMs = () => performance.now() - artClock.epoch;
-  // Bumped on every startArt call. A run that finds it has changed while it was
-  // waiting knows it was superseded and must not mount its canvas, see the
-  // comment in startArt for the stacking bug this fixes (§35G).
+  const artClock = {
+    epoch: performance.now(),
+    //: Time stood still since `since` (0: none) is not the stars' time.
+    skip(since) {
+      if (since) this.epoch += performance.now() - since;
+    },
+  };
+  const artDriftMs = (clock) => performance.now() - clock.epoch;
+  //: The drift's angle. It stands still while the sketch rests (`rested`, when that began), so a
+  //: repaint at rest (a star pointed at, a resize) moves nothing.
+  const artDriftAt = (rested, clock) => (artDriftMs(clock) - (rested ? performance.now() - rested : 0)) * 0.0003;
+  //: Everything that says somebody is at the card; the answer stops listening.
+  function artAttention(holder, attend) {
+    const events = ["pointerenter", "pointermove", "focusin", "touchstart"];
+    for (const type of events) holder.addEventListener(type, attend, { passive: true });
+    return () => events.forEach((type) => holder.removeEventListener(type, attend));
+  }
+  //: Bumped by every render: one that finds it changed after its wait was overtaken and draws nothing,
+  //: or two would each add a sky to the card (four or five stacked constellations were screenshotted, §35G).
   let artRun = 0;
   //: A new sketch starts at the last one's width (300 the first time); `resync` corrects it after layout.
   //: `setup` read `clientWidth`: a forced layout of 5 to 26ms at 4x in each flip to the dashboard (L705).
   let artLastWidth = 0;
   // Where the constellation is drawn, kept so a theme change can rebuild it.
-  //
-  // The sketch reads light-or-dark ONCE, when it is built, and paints its wash
-  // from that. Nothing rebuilt it when the mode changed, so toggling to dark left
-  // the one panel on the dashboard still wearing the light background until you
-  // pressed Regenerate: reported, and listed in the retired IDEAS.md.
   let artHolder = null;
+  //: What it is drawn from: `[{ name, count, hue, notes }]`, the biggest categories first.
+  let artGroups = [];
+  let artSky = []; // the card's stars as laid out, for the line that reads them
+  //: The categories past those, `[{ name, count }]`, and how many names the row under the sky holds.
+  let artRest = [];
+  const ART_UNSAID = 5;
+  const ART_UNSAID_NARROW = 2;
+  //: Whether the names were asked for and did not come (an empty answer is private notes, not a failure).
+  let artUnnamed = false;
 
   // Stable 0–359 hue from a category name, so a category keeps its colour.
   function hueFor(name) {
@@ -85,19 +67,16 @@
   //: The constellation paints in hue, so a colour the person chose (Manage
   //: categories, Colour) gives its hue and an automatic one keeps `hueFor`.
   function categoryHue(name) {
-    const hex = categoryColour(name);
-    if (!hex) return hueFor(name);
-    return Math.round(artHexHue(hex)) % 360;
+    return name === "Uncategorised" ? ART_GREY : Math.round(artHexHue(categoryDotColour(name))) % 360;
   }
 
   //: The hue of a #rgb, #rrggbb or rgb() colour, the number p5's `hue()` gives
   //: in HSL mode (unrounded); anything else is the default indigo's.
   function artHexHue(colour) {
     const c = String(colour || "").trim();
-    let m = /^#([0-9a-f]{3})$/i.exec(c);
-    let rgb;
-    if (m) rgb = m[1].split("").map((x) => parseInt(x + x, 16));
-    else if ((m = /^#([0-9a-f]{6})/i.exec(c))) rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    let m;
+    let rgb = c.startsWith("#") ? hexRgb(c.slice(0, 7)) : null;
+    if (rgb) m = null;
     else if ((m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i.exec(c))) rgb = m.slice(1, 4).map(Number);
     else return 230;
     const [r, g, b] = rgb.map((v) => v / 255);
@@ -137,12 +116,18 @@
   //: sky is copied onto a veil that stays over the holder, and fades out over
   //: the new one; with interface animations off or less motion asked for there
   //: is no veil and the change is instant, as before.
+  //: **Only when what it is painted from changed** (L-general-5703): a glass or slider press ends here too, and rebuilt the same picture.
+  const artPaint = () => [resolvedTheme(), currentAccentHex(), document.documentElement.dataset.font, window.devicePixelRatio, window.refreshArtForTheme.faces.changes].join("|");
+  let artPainted = "";
   function refreshArtForTheme() {
+    if (artPaint() === artPainted) return;
+    artStill.view?.recolour();
     if (!artHolder || !artHolder.isConnected) {
       artHolder = null;
       return;
     }
     const holder = artHolder;
+    if (holder.closest?.(".tab-page.hidden")) return artStill.whenSeen(holder, () => artHolder === holder && startArt(holder));
     const old = holder.querySelector("canvas:not(.art-veil)");
     const still = reducedMotionWanted() || document.documentElement.dataset.uiMotion === "off";
     holder.querySelector(".art-veil")?.remove();
@@ -162,39 +147,11 @@
           setTimeout(() => veil.remove(), 1000);
         });
       };
-      startArt(holder).then(lift, lift);
+      startArt(holder);
+      lift();
       return;
     }
     startArt(holder);
-  }
-
-  function buildArtParticles(p, categories, total, width, height) {
-    const groups = categories.length ? categories : [{ name: "Notes", count: 1 }];
-    const particles = [];
-    for (const group of groups) {
-      const hue = categoryHue(group.name);
-      // 3 base stars, plus more for a bigger share of the notebook (capped).
-      const count = Math.max(3, Math.min(16, Math.round((group.count / total) * 70) + 3));
-      const cx = p.random(width * 0.15, width * 0.85);
-      const cy = p.random(height * 0.2, height * 0.8);
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          baseX: cx + p.random(-46, 46),
-          baseY: cy + p.random(-34, 34),
-          x: 0,
-          y: 0,
-          phase: p.random(p.TWO_PI),
-          amp: p.random(2, 9),
-          size: p.random(2, 5),
-          hue,
-          //: Which star this is across a Regenerate (INBOX 686): the n-th star
-          //: of a category glides to where the n-th star of that category goes.
-          cat: group.name,
-          idx: i,
-        });
-      }
-    }
-    return particles;
   }
 
   //: **Regenerate glides (INBOX 686**, the owner: "can you add a smooth
@@ -217,21 +174,6 @@
   //: busy machine's late frames did the same mid-glide. Hence the glide's own
   //: clock below. `scratchpad/ui-sweeps/constellation686.js` measures it.
   const ART_GLIDE_MS = 800;
-  //: A light-theme star's core lightness: 40, or darker until it is 3:1 on the
-  //: well (ledger 934: yellow was 2.1:1, cyan 2.0). Saturation 80, as drawn.
-  const artCoreLights = new Map();
-  function artCoreLight(hue) {
-    if (artCoreLights.has(hue)) return artCoreLights.get(hue);
-    const lum = (l) => {
-      const a = 0.8 * Math.min(l, 1 - l);
-      const c = (n) => { const k = (n + hue / 30) % 12; const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-      return 0.2126 * c(0) + 0.7152 * c(8) + 0.0722 * c(4);
-    };
-    let l = 40;
-    while (l > 20 && 0.83 / (lum(l / 100) + 0.05) < 3) l -= 2;
-    artCoreLights.set(hue, l);
-    return l;
-  }
   const ART_GLIDE_FPS = 60;
   //: The most of the glide's clock one frame may spend: 25 ms is three fifths
   //: of an eighth of the journey even at the ease's fastest, its first frame.
@@ -285,13 +227,13 @@
   function artFailed(body, message) {
     if (!body?.isConnected) return;
     stopArt();
-    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend")) el.remove();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-foot, :scope > .art-legend")) el.remove();
     const box = document.createElement("div");
     box.className = "empty-state art-failed";
     box.setAttribute("role", "status");
     const line = document.createElement("p");
     line.textContent = message;
-    const retry = smallButton("ph:arrow-clockwise Retry", "Draw the constellation again", () => {
+    const retry = smallButton("ph:arrow-clockwise Try again", "Draw the constellation again", () => {
       box.remove();
       renderArtWidget(body);
     });
@@ -299,253 +241,365 @@
     body.appendChild(box);
   }
 
+  //: What a sky says it is, on the card and in the larger view.
+  const ART_SAYS = "Notebook constellation. Arrow keys walk the notes, Enter opens one, Space looks closer at its category.";
+
+  //: The names the stars carry. A sky without them is still a sky, so a slow or refused answer costs the names only.
+  const ART_NAMES_MS = 5000;
+
   async function renderArtWidget(body) {
+    const run = ++artRun;
     //: A second draw into the same card (the background art changed) replaced
     //: nothing: the owner saw two constellations, the first one empty (owner, 2026-11-10).
-    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-caption, :scope > .art-controls, :scope > .art-legend, :scope > .dash-empty, :scope > .art-failed")) el.remove();
+    for (const el of body.querySelectorAll(":scope > .art-holder, :scope > .art-foot, :scope > .art-legend, :scope > .dash-empty, :scope > .art-failed")) el.remove();
     //: **Its own empty, first-run and error states** (L-ui-modernisation-289, the
-    //: owner: "this panel looks like a demo"). It was the one default card that
-    //: drew whatever the counts said: a new notebook got a wide card of a
-    //: near-empty sky under a caption about clusters that were not there, and a
-    //: failed count drew the same empty sky, a claim about the notes that a
-    //: failed request is no basis for (DESIGN.md, "A surface whose data did
-    //: not arrive").
+    //: owner: "this panel looks like a demo"). A failed count is no basis for an
+    //: empty sky (DESIGN.md, "A surface whose data did not arrive"), and the
+    //: count has a deadline (`fetchDashStats`), so the wait ends in one or the other.
     let stats;
+    let notes;
     try {
-      stats = await fetchDashStats();
+      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => null)]);
+      artUnnamed = !notes;
+      notes ||= []; //: the stars come from the counts then, unnamed; the caption says so
     } catch {
-      artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
       return;
     }
+    if (run !== artRun) return;
     const filed = (stats.categories || []).filter((cat) => cat.count > 0).length;
-    const notes = stats.total_entries || 0;
-    if (notes < ART_MIN_NOTES || !filed) {
+    const total = stats.total_entries || 0;
+    if (total < ART_MIN_NOTES || !filed) {
       stopArt();
-      const more = ART_MIN_NOTES - notes;
+      const more = ART_MIN_NOTES - total;
       dashEmpty(
         body,
-        notes === 0
-          ? "Your sky fills in as you write: one cluster of stars for each category."
+        total === 0
+          ? "Your sky fills in as you write: a star for each note, a cluster for each category."
           : more > 0
-            ? `${nounCount(more, "more note")} and your sky appears: one cluster of stars for each category.`
+            ? `${nounCount(more, "more note")} and your sky appears: a star for each note, a cluster for each category.`
             : "Your sky appears once a note is filed in a category.",
-        notes < ART_MIN_NOTES ? { label: "ph:pencil-simple Write a note", run: "capture" } : { label: "ph:folders Open Notes", run: "tab", tab: "notes" }
+        total < ART_MIN_NOTES ? { label: "ph:pencil-simple Write a note", run: "capture" } : { label: "ph:folders Open Notes", run: "tab", tab: "notes" }
       );
       return;
     }
     const holder = document.createElement("div");
     holder.className = "art-holder";
-    body.appendChild(holder);
+    holder.tabIndex = 0;
+    holder.setAttribute("role", "application");
+    holder.setAttribute("aria-label", ART_SAYS);
 
-    // Say what the picture actually means, until now it was pretty but
-    // unlabelled (user asked what the nodes represent).
-    const caption = document.createElement("p");
-    caption.className = "muted art-caption";
-    caption.textContent =
-      "Each cluster of stars is one category; the more notes it holds, the more " +
-      "stars it gets. Lines link stars that drift close together.";
-    body.appendChild(caption);
-
-    const controls = document.createElement("div");
-    controls.className = "row art-controls";
-    controls.appendChild(
-      smallButton("ph:dice-five Regenerate", "A fresh arrangement of the same notes", () => {
-        artNonce += 1;
-        //: The live sketch glides to it (INBOX 686); only a widget with no
-        //: sketch yet (p5 still loading) builds one.
-        if (artInstance) artInstance.regenerate();
-        else startArt(holder);
-      })
-    );
-    controls.appendChild(
-      smallButton("ph:floppy-disk Save PNG", "Save this artwork as an image", () => {
-        if (artInstance) artInstance.saveSettled();
-      })
-    );
-    body.appendChild(controls);
-
-    // A colour key so each cluster is identifiable, matching the hue the
-    // canvas paints each category with.
     //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
     //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
+    const counts = (stats.categories || []).filter((cat) => cat.count > 0);
+    const groups = counts.map(({ name, count }) => ({ name, count, hue: categoryHue(name), notes: notes.filter((note) => note.category === name) }));
+    [artGroups, artRest] = [groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)];
     const legend = document.createElement("div");
     legend.className = "art-legend";
-    for (const cat of (stats.categories || []).slice(0, 8)) {
-      const item = document.createElement("span");
-      item.className = "art-legend-item";
-      const dot = document.createElement("span");
-      dot.className = "art-legend-dot";
-      dot.style.background = categoryColour(cat.name, `hsl(${hueFor(cat.name)}, 70%, 55%)`);
-      item.append(dot, document.createTextNode(`${cat.name} · ${cat.count}`));
-      legend.appendChild(item);
-    }
-    body.appendChild(legend);
+    legend.setAttribute("role", "group");
+    legend.setAttribute("aria-label", "Categories the sky has no room to name");
 
-    return startArt(holder);
+    const foot = document.createElement("div");
+    foot.className = "row art-foot";
+    const caption = document.createElement("div");
+    caption.className = "muted art-caption";
+    caption.setAttribute("aria-live", "polite");
+    const controls = document.createElement("div");
+    controls.className = "row art-controls";
+    //: One way in and one menu, so the line and its controls share a row on a phone too (L-general-4816).
+    const pictureRows = [
+      {
+        label: "ph:dice-five Regenerate",
+        title: "A fresh arrangement of the same notes",
+        run() {
+          artNonce += 1;
+          //: The live sketch glides to it (INBOX 686).
+          if (artInstance) artInstance.regenerate();
+          else startArt(holder);
+        },
+      },
+      { label: "ph:floppy-disk Save PNG", title: "Save this artwork as an image", run: () => artInstance?.saveSettled() },
+    ];
+    controls.append(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", artOpenView), kebabMenu(pictureRows, "This picture"));
+    foot.append(caption, controls);
+    body.append(holder, legend, foot);
+    startArt(holder);
   }
 
-  //: **One path and one fill per colour, not one per shape** (INBOX 1501's
-  //: sweep: `scene` was 7 to 18 ms a frame at 4x, most of it a colour string
-  //: and a stroke or two fills for every line and every star, a hundred stars
-  //: and a few hundred lines thirty times a second). A line's alpha and a
-  //: star's twinkle are cut into steps too fine to see (0.03 and a twelfth), so
-  //: the lines and the glows fall into a handful of buckets, each drawn as one
-  //: `Path2D` with one `strokeStyle`/`fillStyle`; the nearness test compares
-  //: squares, and the bucket's colour string is made once (`ART_CSS`).
-  const ART_CSS = new Map();
-  const artCss = (hue, sat, light, alpha) => {
-    const key = `${hue}|${sat}|${light}|${alpha}`;
-    let css = ART_CSS.get(key);
-    if (!css) ART_CSS.set(key, (css = `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`));
-    return css;
-  };
-  const ART_LINK = 70;
-  const ART_LINE_STEP = 0.03;
-  const ART_TWINKLE_STEPS = 12;
-  //: A bucket is one colour's path, made on first use this frame. Its key is a
-  //: number (`hue` times 100 plus the step, no string made per line or star);
-  //: the bucket keeps the hue and step it stands for.
-  const artBucket = (buckets, hue, step) => {
-    const key = hue * 100 + step;
-    let bucket = buckets.get(key);
-    if (!bucket) buckets.set(key, (bucket = { hue, step, path: new Path2D() }));
-    return bucket.path;
-  };
-  function artDrawLines(ctx, particles, lines, dark) {
-    if (lines <= 0) return;
-    const buckets = new Map();
-    for (let i = 0; i < particles.length; i++) {
-      const a = particles[i];
-      for (let j = i + 1; j < particles.length; j++) {
-        const b = particles[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const near = dx * dx + dy * dy;
-        if (near >= ART_LINK * ART_LINK) continue;
-        const alpha = 0.45 * (1 - Math.sqrt(near) / ART_LINK) * lines * Math.min(a.vis, b.vis);
-        const path = artBucket(buckets, a.hue, Math.round(alpha / ART_LINE_STEP));
-        path.moveTo(a.x, a.y);
-        path.lineTo(b.x, b.y);
-      }
-    }
-    ctx.lineWidth = 1;
-    for (const { hue, step, path } of buckets.values()) {
-      ctx.strokeStyle = artCss(hue, 65, dark ? 72 : 55, (step * ART_LINE_STEP).toFixed(3));
-      ctx.stroke(path);
-    }
-  }
-  //: The stars: a soft glow halo under a bright core, twinkling. Every halo is
-  //: drawn, then every core, so a neighbour's halo never covers a core.
-  function artDrawStars(ctx, dots, t, dark) {
-    const glows = new Map();
-    const cores = new Map();
-    for (const dot of dots) {
-      const twinkle = (0.6 + 0.4 * Math.sin(t * 2 + dot.phase)) * dot.vis;
-      const step = Math.round(twinkle * ART_TWINKLE_STEPS);
-      const glow = artBucket(glows, dot.hue, step);
-      glow.moveTo(dot.x + dot.drawSize * 2, dot.y);
-      glow.arc(dot.x, dot.y, dot.drawSize * 2, 0, Math.PI * 2);
-      const core = artBucket(cores, dot.hue, step);
-      core.moveTo(dot.x + dot.drawSize / 2, dot.y);
-      core.arc(dot.x, dot.y, dot.drawSize / 2, 0, Math.PI * 2);
-    }
-    for (const { hue, step, path } of glows.values()) {
-      ctx.fillStyle = artCss(hue, 75, dark ? 65 : 55, ((0.14 * step) / ART_TWINKLE_STEPS).toFixed(3));
-      ctx.fill(path);
-    }
-    for (const { hue, step, path } of cores.values()) {
-      ctx.fillStyle = artCss(hue, 80, dark ? 78 : artCoreLight(hue), (step / ART_TWINKLE_STEPS).toFixed(3));
-      ctx.fill(path);
-    }
+  //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
+  async function artOpenView() {
+    if (!artStill.view && !(await lazyScript("/js/dash-art-view.js"))) return lazyLoadFailed("The larger view");
+    artStill.view({ startArt, groups: artGroups, rest: artRest, says: ART_SAYS, holdsStill: artHoldsStill, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
   }
 
-  //: What the dashboard's constellation draws at. See `p.setup` below for why
-  //: thirty rather than the sixty p5 defaults to.
+  //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
+  //: that lost letters for want of room, and the categories past the eight a sky draws.
+  function artLegend(body, clusters) {
+    const legend = body?.querySelector(".art-legend");
+    if (!legend) return;
+    const cut = new Set(clusters.filter((c) => c.cut).map((c) => c.name));
+    const unsaid = [...artGroups.filter((group) => cut.has(group.name)), ...artRest];
+    const row = (cat) => {
+      const drawn = cut.has(cat.name);
+      const count = document.createElement("span");
+      count.className = "muted";
+      count.textContent = cat.count;
+      const item = smallButton("", drawn ? `Look closer at ${cat.name}` : `The notes in ${cat.name}`, () => {
+        if (drawn) artInstance?.focus(artInstance.focused() === cat.name ? null : cat.name);
+        else showCategoryNotes(cat.name);
+      });
+      item.classList.remove("icon-only");
+      item.removeAttribute("aria-label");
+      item.classList.add("art-legend-item");
+      if (drawn) item.setAttribute("aria-pressed", String(artInstance?.focused() === cat.name));
+      item.dataset.category = cat.name;
+      item.append(categoryMark(cat.name), document.createTextNode(cat.name), count);
+      return item;
+    };
+    const room = artLastWidth < 480 ? ART_UNSAID_NARROW : ART_UNSAID;
+    //: One name left over takes no more room than the words saying so.
+    const said = unsaid.length > room + 1 ? unsaid.slice(0, room) : unsaid;
+    legend.replaceChildren(...said.map(row));
+    if (said.length === unsaid.length) return;
+    const more = smallButton(`${unsaid.length - said.length} more`, "", () => {
+      legend.replaceChildren(...unsaid.map(row));
+      legend.children[said.length]?.focus();
+    });
+    more.classList.add("art-legend-item");
+    legend.append(more);
+  }
+
+  //: The line under the sky, and which category's button is down: what the picture is, or what is in the
+  //: category being looked at with the way to its notes.
+  function artSay(body, name) {
+    for (const item of body.querySelectorAll(".art-legend-item[aria-pressed]")) item.setAttribute("aria-pressed", String(item.dataset.category === name));
+    const caption = body.querySelector(".art-caption");
+    const group = artGroups.find((g) => g.name === name);
+    if (!caption) return;
+    if (!group) {
+      if (artUnnamed) {
+        const retry = smallButton("ph:arrow-clockwise Try again", "Ask for the notes again", async () => {
+          await renderArtWidget(body);
+          body.querySelector(".art-holder")?.focus({ preventScroll: true });
+        });
+        caption.replaceChildren("The notes behind the stars didn't load.", retry);
+      } else if (artGroups.every((g) => !g.notes.length)) caption.textContent = "Private notes stay unnamed here. Press a category to look closer.";
+      else caption.textContent = artReads();
+      return;
+    }
+    const newest = group.notes.length < group.count ? `, the newest ${group.notes.length} here` : "";
+    const show = smallButton("ph:arrow-right Show in Notes", `The notes in ${name}`, () => showCategoryNotes(name));
+    caption.replaceChildren(`${name}: ${nounCount(group.count, "note")}${group.notes.length ? newest : ""}`, show);
+  }
+
+  //: What stands under a sky once it is laid out: the names it had no room for, and the line that reads it (said
+  //: before, it could only be the general one).
+  function artSaid(body, clusters, focused) {
+    if (!body) return;
+    artLegend(body, clusters);
+    artSay(body, focused);
+  }
+
+  //: How to read the sky that is up: only what is in it, the least plain of it first (one thing on a phone), then what a press does.
+  function artReads() {
+    const reads = [];
+    if (artSky.some((star) => star.links.length || star.far.length)) reads.push("A line is a link.");
+    if (artGroups.some((group) => group.notes.length && group.count > group.notes.length)) reads.push("Dust is older notes.");
+    if (artSky.some((star) => star.fresh)) reads.push("This week's notes shine.");
+    const tap = window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Press";
+    return [...reads.slice(0, artLastWidth < 480 ? 1 : 2), reads.length ? `${tap} a category to look closer.` : `${tap} a star for its note, a category to look closer.`].join(" ");
+  }
+
+  const ART_HEIGHT = 280;
+  //: Save PNG's width, whatever the sky's own: a page printed at 300 dots an inch is about 3,000 across.
+  const ART_PRINT_PX = 3200;
+  //: What the dashboard's constellation draws at. See `p.setup` below for why thirty.
   const ART_FRAME_RATE = 30;
   //: How long the drift runs after the pointer was last on the card or Regenerate was
   //: pressed, and how long after the sketch mounts (see `attendUntil`).
   const ART_ATTEND_MS = 8000;
   const ART_SETTLE_MS = 1500;
+  //: How faint the other categories go while one is looked at.
+  const ART_DIM = 0.14;
 
-  async function startArt(holder) {
-    // Which run this is. `startArt` awaits /insights/stats before it mounts
-    // anything, and `stopArt()` above that await can only remove an instance
-    // that already exists: so two overlapping calls each found `artInstance`
-    // null, each waited, and each mounted a canvas into the same holder. That
-    // is the four-or-five stacked constellations that were screenshotted
-    // (§35G), and the same bug is why Regenerate read as "broken and severely
-    // glitchy": every click added a canvas and `artInstance` only ever tracked
-    // the last one, so nothing could tear the others down.
-    const run = ++artRun;
-    stopArt();
-    artHolder = holder;
-    //: **p5 only with background art on** (INBOX 1530 d, audit 1031 row 21).
-    //: Off, which is the default, the sky is one still frame drawn by
-    //: `artStill` on a plain canvas, the reduced-motion picture, and the 1 MB
-    //: p5 is never fetched; on, p5 loads after the page (`ensureP5` above) and
-    //: the stars drift. Measured on the dashboard in the 1530 sweep.
-    const live = bgArtOn();
-    if (live && typeof p5 === "undefined" && !(await ensureP5())) {
-      artFailed(holder.parentElement || holder, "The drawing library didn't load.");
-      return;
-    }
-    if (run !== artRun) return;
-    const stats = await fetchDashStats().catch(() => ({
-      categories: [],
-      total_entries: 0,
-    }));
-    const categories = (stats.categories || []).slice(0, 8);
-    const total = Math.max(1, stats.total_entries || 0);
-    //: **Every switch that means "stop moving things", not only the OS hint.**
-    //:
-    //: This read the media query and nothing else, so the two generative
-    //: pictures in the app disagreed about the same question: the background
-    //: art (`startBgArt`, settings.js) resolves motion from the app's own
-    //: Motion setting and from Performance mode as well, and this one
-    //: ignored both. Set Motion to Off and the background froze while this
-    //: widget kept running; turn on Performance mode, which DESIGN.md rule 12
-    //: says stops every animation but the progress indicators, and this was
-    //: the thing that kept going. The background art's own comment notes it
-    //: used to be "the one thing that kept running" under Performance mode;
-    //: this was the second one, and nobody had looked.
-    //:
-    //: Measured on the dashboard: this canvas runs at 59 fps in a 306x220 box,
-    //: and it is what the owner's "theres a flickering just above the bottom
-    //: bar" is looking at (INBOX 226: the pixels change in one column of the
-    //: band above the status bar, with no DOM mutation at all, and the
-    //: *background* art is off; the earlier investigation measured that one).
-    //:
-    //: `reducedMotionWanted` (chat.js) is the OS hint or the app's own switch;
-    //: `perfModeOn` (settings.js) is the machine judgement. Both reached
-    //: through `typeof`, since dashboard.js loads before settings.js and a
-    //: render that somehow beat it should fall back to moving rather than
-    //: throw.
-    //:
-    //: Not `bg-motion`: that control is the background's own, is hidden when
-    //: the background art is off, and would be a surprising place to find the
-    //: switch for a widget.
-    //: Three inputs, not two: Battery-efficient mode joins them (INBOX 260).
-    //: A setting with "battery" in its name that leaves a canvas drawing is a
-    //: setting people read as broken, whatever its help text says.
-    const reduceMotion =
-      !live ||
+  //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out, a modal is open
+  //: over it or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
+  function artShouldRest(calm, attendUntil, holder) {
+    return calm && (performance.now() > attendUntil || artHoldsStill() || document.querySelector(".modal-overlay:not(.hidden)")?.contains(holder) === false);
+  }
+
+  //: **Every switch that means "stop moving things", not only the OS hint**: the app's own Motion
+  //: setting (`reducedMotionWanted` is both), Interface animations, Performance mode, Battery-efficient
+  //: mode (INBOX 260) and the Power table's row for art. Not `bg-motion`: that is the background's own.
+  function artHoldsStill() {
+    return (
       reducedMotionWanted() ||
+      document.documentElement.dataset.uiMotion === "off" ||
       (typeof perfModeOn === "function" && perfModeOn()) ||
-      batteryModeOn();
-    // data-mode is always resolved to light or dark, including under "System",
-    // so this no longer has to re-derive it from two sources.
+      batteryModeOn() ||
+      !Power.allows("art")
+    );
+  }
+
+  //: Where the sky is looked at from: the whole of it, or close to one category, kept inside the
+  //: picture's edges.
+  function artView(width, height, cluster) {
+    //: A band is the whole sky already: closer would push its first and last months out of it.
+    const near = cluster && !cluster.band;
+    const k = near ? Math.min(3, Math.max(1.25, Math.min(width / (cluster.rx * 2 + Math.min(120, width / 6)), height / (cluster.ry * 2 + 80)))) : 1;
+    const within = (at, size) => Math.min(size - size / 2 / k, Math.max(size / 2 / k, at));
+    return { k, x: cluster ? within(cluster.x, width) : width / 2, y: cluster ? within(cluster.y + 8, height) : height / 2 };
+  }
+
+  //: One frame's step from `now` to `aim`, both plain numbers by name; true once it is there.
+  function artApproach(now, aim, step) {
+    let there = true;
+    for (const key of Object.keys(aim)) {
+      const left = aim[key] - (now[key] ?? 1);
+      if (Math.abs(left) < 0.004) now[key] = aim[key];
+      else {
+        now[key] = (now[key] ?? 1) + left * step;
+        there = false;
+      }
+    }
+    return there;
+  }
+
+  //: The way into the sky: the view as it is and as it is heading, and how lit each category is. `sx` and
+  //: `sy` put a point of the sky on the screen; `moving` while it is on its way, `step` a frame of that.
+  function artCamera() {
+    let [width, height] = [0, 0];
+    let view = null;
+    let aim = null;
+    let light = {};
+    let lightAim = {};
+    const camera = {
+      moving: false,
+      focused: null,
+      zoom: () => view.k,
+      lit: (name) => light[name] ?? 1,
+      sx: (x) => (x - view.x) * view.k + width / 2,
+      sy: (y) => (y - view.y) * view.k + height / 2,
+      //: Look at `name`'s cluster, or at all of them: at once when nothing may move or the sky is new (`cut`).
+      look(name, clusters, size, cut) {
+        [width, height] = size;
+        camera.focused = name;
+        aim = artView(width, height, clusters.find((c) => c.name === name));
+        lightAim = Object.fromEntries(clusters.map((c) => [c.name, !name || c.name === name ? 1 : ART_DIM]));
+        camera.moving = !cut && !artHoldsStill();
+        if (!camera.moving) [view, light] = [{ ...aim }, { ...lightAim }];
+      },
+      step() {
+        const there = artApproach(view, aim, 0.16);
+        camera.moving = !(artApproach(light, lightAim, 0.16) && there);
+      },
+      apply(ctx) {
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(view.k, view.k);
+        ctx.translate(-view.x, -view.y);
+      },
+      //: The whole sky, evenly lit, while `run` draws it: what Save PNG saves.
+      whole(run) {
+        const was = [view, light];
+        [view, light] = [artView(width, height), {}];
+        run();
+        [view, light] = was;
+      },
+    };
+    return camera;
+  }
+
+  //: How far the glide is, 0 to 1, a frame on. Its own clock, advanced by each drawn frame and by no more than
+  //: `ART_GLIDE_STEP_MS` per frame: it starts at the first frame drawn after the click, not at the click, and a late
+  //: frame (a busy machine) stalls the glide rather than jumping it.
+  function artGlideStep(glide, now) {
+    if (glide.last !== null) glide.elapsed += Math.min(now - glide.last, ART_GLIDE_STEP_MS);
+    glide.last = now;
+    return Math.min(1, glide.elapsed / ART_GLIDE_MS);
+  }
+
+  //: Stars with no place in the new sky fade where they stand, gone by six tenths of the way so the arrivals are not
+  //: crowded by them.
+  function artLeave(leaving, u) {
+    const out = artEaseOut(Math.min(1, u / 0.6));
+    for (const dot of leaving) dot.vis = dot.from.vis * (1 - out);
+    return leaving;
+  }
+
+  //: The old picture over the new, going.
+  function artOver(ctx, picture, strength, width, height) {
+    ctx.globalAlpha = strength;
+    ctx.drawImage(picture, 0, 0, width, height);
+    ctx.globalAlpha = 1;
+  }
+
+  //: The canvas Save PNG saves, `draw({ ctx, scale })` having painted the sky on it.
+  function artPrint(width, height, draw) {
+    const scale = ART_PRINT_PX / width;
+    const print = document.createElement("canvas");
+    print.width = ART_PRINT_PX;
+    print.height = Math.round(height * scale);
+    const ctx = print.getContext("2d");
+    ctx.scale(scale, scale);
+    draw({ ctx, scale });
+    return print;
+  }
+
+  function artCopy(canvas) {
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    copy.getContext("2d").drawImage(canvas, 0, 0);
+    return copy;
+  }
+
+  //: Where each star is drawn at `t`: drifting about its place, or `e` of the way there from where it was.
+  //: The drift goes on under the glide: a star eases from where it was
+  //: drawn towards its new place as that place drifts, so it arrives on
+  //: the moving point rather than on a still one and then lurching.
+  function artPlaceStars(particles, t, gliding, e, lit) {
+    for (const dot of particles) {
+      const x = dot.baseX + Math.cos(t + dot.phase) * dot.amp;
+      const y = dot.baseY + Math.sin(t * 1.3 + dot.phase) * dot.amp;
+      const from = gliding ? dot.from : null;
+      dot.x = from && from.x !== null ? from.x + (x - from.x) * e : x;
+      dot.y = from && from.y !== null ? from.y + (y - from.y) * e : y;
+      dot.vis = from ? from.vis + (1 - from.vis) * e : 1;
+      dot.drawSize = from ? from.size + (dot.size - from.size) * e : dot.size;
+      dot.lit = lit(dot);
+    }
+  }
+
+  //: **Drawn in the same task as its card, from data already in hand**: no wait stands between the empty
+  //: holder and the sky, so there is no state in which the card can go on waiting (the owner's endless
+  //: skeleton, 2026-12-22). What can still go wrong says so, with Retry.
+  //: `view` is the larger view's own (dash-art-view.js): its groups, size and what it draws over the stars; the card has none.
+  function startArt(holder, view = null) {
+    artPainted = artPaint();
+    //: A recolour of the sky in hand keeps the category being looked at; a new card starts wide.
+    const looked = view ? view.looked : artHolder === holder && artInstance ? artInstance.focused() : null;
+    if (!view) {
+      stopArt();
+      artHolder = holder;
+    }
+    const groups = view ? view.groups : artGroups;
+    //: The larger view rests and wakes on its own, so it keeps its own time.
+    const clock = view ? (view.clock ??= { ...artClock }) : artClock;
+    const pixels = Math.ceil(window.devicePixelRatio) || 1;
+    // data-mode is always resolved to light or dark, including under "System".
     const dark = resolvedTheme() === "dark";
-    // The wash used a hardcoded indigo hue, so on any palette that isn't
-    // indigo, Sage, Ocean, Ember, the one generative panel on the dashboard
-    // was the only thing on screen still wearing the old theme's colour.
-    const accentHex = currentAccentHex();
+    // The wash is the palette's own accent, whatever the palette.
+    const washHue = Math.round(artHexHue(currentAccentHex()));
+    const font = getComputedStyle(document.body).fontFamily;
 
     const sketch = (p) => {
       let particles = [];
+      let clusters = [];
+      let ground = null;
       let width = 0;
-      const height = 220;
+      let height = view ? view.height : ART_HEIGHT;
       //: The glide in hand (INBOX 686): when it began, how strong the lines
-      //: were then, and the stars still fading out. `null` at rest.
+      //: were then, the ground it leaves, and the stars still fading out. `null` at rest.
       let glide = null;
       //: The quick cross-fade's picture of the old sky, and when it began.
       let fade = null;
@@ -553,78 +607,61 @@
       let hiddenSince = 0;
       //: **The drift runs while somebody is looking** (INBOX 1501: the scene was
       //: 60 percent of the script on a Dashboard click at 4x, a loop nothing
-      //: needed). It runs `ART_SETTLE_MS` after the sketch mounts (the Dashboard
-      //: mounts a new one on every visit to the tab), and `ART_ATTEND_MS` after a
+      //: needed). It runs `ART_SETTLE_MS` after the sketch mounts, and `ART_ATTEND_MS` after a
       //: Regenerate and after the pointer last moved over the card, then the sketch
       //: rests with its last frame on the canvas, no loop and no timer, and a
       //: pointer over the card, a focus in it or a Regenerate wakes it.
       let attendUntil = performance.now() + ART_SETTLE_MS;
-      //: The wash's hue and gradient, made once: the accent and the height do not
-      //: change for the life of a sketch (a theme change rebuilds it).
-      let washHue = null;
-      let washGradient = null;
-      const washHueOf = () => artHexHue(accentHex);
+      //: The star under the pointer or the keys.
+      let held = null;
+      const camera = artCamera();
+      const lit = view ? (star) => camera.lit(star.cat) * view.born(star) : (star) => camera.lit(star.cat);
 
+      //: One seed, so the ground painted again for a print has the same dust.
+      const compose = (scale) => {
+        p.randomSeed(artSeed(groups) + artNonce * 997);
+        const next = artLayout(p, groups, width, height);
+        return { ...next, ground: artGround(p, next.clusters, width, height, washHue, dark, scale) };
+      };
+      const arrange = () => {
+        const next = compose(pixels);
+        ({ clusters, ground } = next);
+        if (view) view.shine(next.stars); else artSky = next.stars;
+        return next.stars;
+      };
       //: `settled` draws the arrangement the glide is heading for, whatever
       //: point it has reached: what Save PNG saves.
-      const scene = (t, settled = false) => {
-        //: **Drawn on the canvas context, not through p5's colour calls.** Idle
-        //: on the Dashboard at 4x CPU this scene was 527 ms of the 540 ms the
-        //: page was busy in five seconds, 426 ms of it p5 parsing a colour for
-        //: each of 55 wash strips, each connecting line and each star's two
-        //: fills, thirty times a second. One gradient, the accent's hue read once,
-        //: and a colour string per shape say the same thing for a tenth of it.
-        const ctx = p.drawingContext;
-        //: A soft vertical wash instead of a flat fill, more depth (Wave N).
-        //: Light is an off-white well, lightness 95 down to 91, the accent's hue
-        //: faintly in it, as dark is a deep one: it was 250 to 240, which HSL
-        //: clamps to pure white, the same as the card it sat on (INBOX 803).
-        washHue ??= washHueOf();
-        if (!washGradient) {
-          washGradient = ctx.createLinearGradient(0, 0, 0, height);
-          washGradient.addColorStop(0, `hsl(${washHue} 30% ${dark ? 14 : 95}%)`);
-          washGradient.addColorStop(1, `hsl(${washHue} 30% ${dark ? 24 : 91}%)`);
-        }
-        ctx.fillStyle = washGradient;
-        ctx.fillRect(0, 0, width, height);
+      const scene = (t, settled = false, onto = { ctx: p.drawingContext, ground, scale: pixels }) => {
+        const { ctx } = onto;
         const now = p.millis();
-        //: The glide's own clock, advanced by each drawn frame and by no more
-        //: than `ART_GLIDE_STEP_MS` per frame: it starts at the first frame
-        //: drawn after the click, not at the click, and a late frame (a busy
-        //: machine) stalls the glide rather than jumping it.
-        if (glide && !settled) {
-          if (glide.last !== null) glide.elapsed += Math.min(now - glide.last, ART_GLIDE_STEP_MS);
-          glide.last = now;
-        }
-        const u = glide && !settled ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
+        const u = glide && !settled ? artGlideStep(glide, now) : 1;
         const e = glide?.soft ? artEaseSoft(u) : artEaseOut(u);
-        //: The drift goes on under the glide: a star eases from where it was
-        //: drawn towards its new place as that place drifts, so it arrives on
-        //: the moving point rather than on a still one and then lurching.
-        for (const dot of particles) {
-          const x = dot.baseX + Math.cos(t + dot.phase) * dot.amp;
-          const y = dot.baseY + Math.sin(t * 1.3 + dot.phase) * dot.amp;
-          const from = u < 1 ? dot.from : null;
-          dot.x = from && from.x !== null ? from.x + (x - from.x) * e : x;
-          dot.y = from && from.y !== null ? from.y + (y - from.y) * e : y;
-          dot.vis = from ? from.vis + (1 - from.vis) * e : 1;
-          dot.drawSize = from ? from.size + (dot.size - from.size) * e : dot.size;
-        }
+        artPlaceStars(particles, t, u < 1, e, lit);
         const lines = u < 1 ? artLineFade(glide.lineFrom, u) : 1;
+        ctx.save();
+        camera.apply(ctx);
+        ctx.drawImage(onto.ground, 0, 0, width, height);
+        if (u < 1) artOver(ctx, glide.ground, 1 - e, width, height);
         artDrawLines(ctx, particles, lines, dark);
-        //: Stars with no place in the new sky fade where they stand, gone by
-        //: six tenths of the way so the arrivals are not crowded by them.
-        const leaving = u < 1 ? glide.leaving : [];
-        const out = artEaseOut(Math.min(1, u / 0.6));
-        for (const dot of leaving) dot.vis = dot.from.vis * (1 - out);
+        if (held && !settled) artDrawHeld(ctx, held, dark);
+        const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
         artDrawStars(ctx, leaving.concat(particles), t, dark);
-        if (fade && !settled) {
-          const k = 1 - Math.min(1, (now - fade.start) / ART_FADE_MS);
-          ctx.save();
-          ctx.globalAlpha = k;
-          ctx.drawImage(fade.snap, 0, 0, width, height);
-          ctx.restore();
-        }
+        ctx.restore();
+        const ink = { washHue, dark, font, scale: onto.scale, plain: view?.growing() };
+        artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
+        if (!settled) (view?.over || artSkyNames)(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
+        if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
+        if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
+      };
+      const drift = () => artDriftAt(p.rested, clock);
+      const paint = () => width && scene(drift());
+
+      //: The still path's change of picture: the old one fades off the new one.
+      const crossFade = () => {
+        fade = { snap: artCopy(p.drawingContext.canvas), start: p.millis() };
+        glide = null;
+        p.frameRate(ART_FRAME_RATE);
+        p.loop();
       };
 
       //: Regenerate (INBOX 686): the next arrangement, reached by a glide, or
@@ -633,141 +670,137 @@
       p.regenerate = () => {
         if (!width) return;
         attend();
-        p.randomSeed(artSeed(categories) + artNonce * 997);
-        const next = buildArtParticles(p, categories, total, width, height);
-        const now = p.millis();
-        if (reduceMotion || reducedMotionWanted() || document.documentElement.dataset.uiMotion === "off") {
-          const snap = document.createElement("canvas");
-          snap.width = p.drawingContext.canvas.width;
-          snap.height = p.drawingContext.canvas.height;
-          snap.getContext("2d").drawImage(p.drawingContext.canvas, 0, 0);
-          fade = { snap, start: now };
-          glide = null;
+        touch.clear();
+        if (camera.focused) p.focus(null);
+        const before = ground;
+        const next = arrange();
+        if (artHoldsStill()) {
+          crossFade();
           particles = next;
-          p.frameRate(ART_FRAME_RATE);
-          p.loop();
           return;
         }
         const u = glide ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
         const lineFrom = glide && u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         const leaving = artRetarget(particles, glide && u < 1 ? glide.leaving : [], next);
-        glide = { elapsed: 0, last: null, lineFrom, leaving, soft: u < 1 && !!glide };
+        glide = { elapsed: 0, last: null, lineFrom, leaving, ground: before, soft: u < 1 && !!glide };
         particles = next;
         p.frameRate(ART_GLIDE_FPS);
       };
-      //: Save PNG takes the settled sky, then puts the frame in hand back
+      //: Save PNG takes the settled sky, whole, then puts the frame in hand back
       //: before the browser paints, so the save never shows on screen.
       p.saveSettled = () => {
-        const t = reduceMotion ? 0 : artDriftMs() * 0.0003;
-        scene(t, true);
-        p.saveCanvas("tessellate-constellation", "png");
-        scene(t);
+        const whole = (onto) => camera.whole(() => scene(drift(), true, { ...onto, ground: compose(onto.scale).ground }));
+        p.saveCanvas("tessellate-constellation", "png", artPrint(width, height, whole));
+        paint();
       };
+      //: For the larger view: a frame now, and the drift woken.
+      p.repaint = () => paint();
+      p.stepBack = () => (held ? touch.clear() : p.focus(null));
+      p.attend = () => attend();
       //: What the stars are drawn at, for the sweep that measures the glide.
       p.artStars = () => particles;
+      p.focused = () => camera.focused;
+      p.focus = (name) => {
+        touch.clear();
+        const still = artHoldsStill();
+        if (still) crossFade();
+        camera.look(name, clusters, [width, height]);
+        if (view) view.say(name);
+        else artSay(holder.parentElement, name);
+        if (still) return;
+        attend();
+        p.frameRate(ART_GLIDE_FPS);
+      };
 
       p.setup = () => {
-        width = artLastWidth || 300;
-        p.createCanvas(width, height);
-        p.colorMode(p.HSL, 360, 100, 100, 1);
-        p.randomSeed(artSeed(categories) + artNonce * 997);
-        particles = buildArtParticles(p, categories, total, width, height);
+        width = view ? view.width : artLastWidth;
+        p.createCanvas(width || 300, height);
         //: **Thirty frames a second, for a drift that takes twenty seconds to
-        //: go round.** The motion here is `cos(t + phase) * amp` with `amp`
-        //: between 2 and 9 pixels: at sixty frames a second a star moves about
-        //: a fiftieth of a pixel between frames, which nobody can see and
-        //: everybody's battery pays for. Profiled over fourteen seconds of
-        //: ordinary use, p5 was 248 ms of self time, the largest single thing
-        //: on screen, and this is the sketch doing it.
-        //:
-        //: Halving is safe because `scene` runs off the clock below, not `frameCount`.
+        //: go round.** A star moves about a fiftieth of a pixel between frames at sixty,
+        //: which nobody can see and everybody's battery pays for. Halving is safe
+        //: because `scene` runs off the clock below, not a frame count.
         p.frameRate(ART_FRAME_RATE);
-        if (reduceMotion) {
-          scene(0); // one still frame: no animation for reduced-motion users
-          p.noLoop();
-        }
+        if (artHoldsStill()) rest(); // one still frame: no animation for reduced-motion users
+        if (!width) return; // the observer's width is a frame on: a sky at a guess was drawn and never seen (119 ms at 4x)
+        particles = arrange();
+        camera.look(looked, clusters, [width, height], true);
+        paint();
+        if (!view) artSaid(holder.parentElement, clusters, camera.focused);
       };
-      //: Resting stops the loop and the drift clock with it: the time spent
-      //: resting is added to the epoch on waking, so the stars go on from where
-      //: they stood. `p.rested` is the moment it began, 0 while it draws.
+      //: Resting stops the loop and the drift clock with it (`artClock.skip`): the stars go on from
+      //: where they stood. `p.rested` is the moment it began, 0 while it draws.
       const rest = () => {
         p.noLoop();
         p.rested ||= performance.now();
       };
       const wake = () => {
         if (!p.rested) return;
-        artClock.epoch += performance.now() - p.rested;
+        clock.skip(p.rested);
         p.rested = 0;
         if (!hiddenSince) p.loop();
       };
-      //: Somebody is at the card: the window starts again, and a rest ends.
+      //: Somebody is at the card: the window starts again, and a rest ends. Not while a star is
+      //: held: the sky stands still under a pointer that is on one, so it can be read and pressed.
       const attend = () => {
         attendUntil = performance.now() + ART_ATTEND_MS;
-        wake();
+        if (!held && !artHoldsStill()) wake();
       };
-      //: Wall clock, not `frameCount`, so the drift runs at the speed it was
-      //: chosen at whatever the frame rate happens to be, including whatever a
-      //: browser throttles a background tab to. The two are the same number:
-      //: `frameCount * 0.005` at sixty frames a second advanced `t` by 0.3 a
-      //: second, and `millis() * 0.0003` advances it by 0.3 a second full stop.
       p.draw = () => {
         if (hiddenSince) {
           p.noLoop();
           return;
         }
         //: Nothing is drawn behind a modal (INBOX 1620 f); attention ends the rest.
-        if (!reduceMotion && !glide && !fade && (performance.now() > attendUntil || document.querySelector(".modal-overlay:not(.hidden)"))) {
+        if (artShouldRest(!glide && !fade && !camera.moving && !view?.tick(), attendUntil, holder)) {
           rest();
           return;
         }
-        scene(reduceMotion ? 0 : artDriftMs() * 0.0003);
+        //: Nor while the cards settle, unseen (`.dash-filling`): the glimpse begins when the grid is shown.
+        if (holder.closest(".dash-filling")) {
+          attendUntil = Math.max(attendUntil, performance.now() + ART_SETTLE_MS);
+          return;
+        }
+        if (camera.moving) {
+          camera.step();
+          if (!camera.moving && !glide) p.frameRate(ART_FRAME_RATE);
+        }
+        paint();
         const now = p.millis();
         if (glide && glide.elapsed >= ART_GLIDE_MS) {
           glide = null;
-          p.frameRate(ART_FRAME_RATE);
+          if (!camera.moving) p.frameRate(ART_FRAME_RATE);
         }
-        if (fade && now - fade.start >= ART_FADE_MS) {
-          fade = null;
-          if (reduceMotion) p.noLoop();
-        }
+        if (fade && now - fade.start >= ART_FADE_MS) fade = null;
       };
-      // Was missing entirely: width was measured once at setup and never
-      // re-synced, so this canvas was the one p5 sketch in the app with no
-      // resize handling at all (the sibling in the whiteboard has its own).
-      // Reported as the constellation "keeps disappearing": a second trigger
-      // on top of the theme-change one ARCHITECTURE §10 already documents and
-      // `refreshArtForTheme` already handles. A ResizeObserver on the holder
-      // catches both a real window resize *and* the Edit-layout "Wide" toggle
-      // (which changes the card's width with no window resize event at all), 
-      // `p.windowResized` alone would have missed the second one entirely.
       //: The width comes from the observer's own entry: it reports after layout,
       //: so reading `clientWidth` here forced another one when a keystroke or a
       //: late widget had dirtied the page (INBOX 1465: 64 to 89 ms).
       const resync = (reported) => {
         if (!holder.isConnected) return;
-        const next = Math.round(reported ?? holder.clientWidth);
-        // Guarded the same reason `holder.clientWidth || 300` is in setup: a
-        // transient 0 mid-reflow must not shrink the canvas to nothing.
-        if (!next || next === width) return;
-        width = artLastWidth = next;
+        const next = Math.round(reported?.width ?? holder.clientWidth);
+        const tall = view ? Math.round(reported?.height ?? holder.clientHeight) : height;
+        // A transient 0 mid-reflow must not shrink the canvas to nothing.
+        if (!next || !tall || (next === width && tall === height)) return;
+        [width, height] = [next, tall];
+        if (!view) artLastWidth = next;
         p.resizeCanvas(width, height);
         glide = null;
-        particles = buildArtParticles(p, categories, total, width, height);
+        held = null;
+        particles = arrange();
+        camera.look(camera.focused, clusters, [width, height], true);
         //: **Paint the new size at once.** `resizeCanvas` clears the canvas and
-        //: p5's own redraw goes through `draw`, which returns early when the
-        //: sketch is resting (after the attend window) or scrolled out of view,
-        //: so a resize then left an empty box with the legend under it (INBOX
+        //: a resting or hidden sketch draws nothing after it (INBOX
         //: 1620, measured: 0 star pixels after a window resize at rest).
-        scene(reduceMotion ? 0 : artDriftMs() * 0.0003);
+        scene(drift());
+        if (!view) artSaid(holder.parentElement, clusters, camera.focused);
       };
-      const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect.width, write: resync }; // a job on the shared observer: the repaint waits for every read
+      const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect, write: resync }; // a job on the shared observer: the repaint waits for every read
       observeSize(holder, sizeJob);
-      //: **Rests while scrolled out of view** (audit 1029 row 38: on a long
+      //: **Rests while scrolled out of view or on another tab** (audit 1029 row 38: on a long
       //: Dashboard this scene was 185 ms of every 3 s at 1x with the card off
       //: screen). The clock moves on by the time away, as after the idle rest,
       //: so the drift picks up where it was last drawn.
       const sight = new IntersectionObserver(([entry]) => {
-        if (reduceMotion) return;
         if (!entry.isIntersecting) {
           hiddenSince ||= performance.now();
           return;
@@ -775,45 +808,56 @@
         if (!hiddenSince) return;
         //: A sketch that rested before it left the view keeps its rest's own count
         //: of the time away (`wake`), so the two are not added twice.
-        if (!p.rested) artClock.epoch += performance.now() - hiddenSince;
+        if (!p.rested) clock.skip(hiddenSince);
         hiddenSince = 0;
         //: Back in view with the window gone: no frame is drawn, the canvas
         //: kept its last (a tab click costs the art nothing).
         if (!p.rested) performance.now() > attendUntil ? rest() : p.loop();
+        else if (fade) p.loop(); // a cross-fade it left half way
       });
       sight.observe(holder);
-      const ATTEND_EVENTS = ["pointerenter", "pointermove", "focusin", "touchstart"];
-      for (const type of ATTEND_EVENTS) holder.addEventListener(type, attend, { passive: true });
+      const unattend = artAttention(holder, attend);
+      const touch = artStill.touch(holder, {
+        stars: () => (view ? view.within(particles) : particles),
+        clusters: () => clusters,
+        zoom: camera.zoom,
+        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width }),
+        held: () => held,
+        focused: () => camera.focused,
+        focus: (name) => p.focus(name),
+        leave: view?.leave,
+        hold(star) {
+          held = star;
+          paint();
+          if (!star) attend();
+          else if (!glide && !fade && !camera.moving) rest();
+        },
+      });
       p.remove = ((original) => () => {
+        //: The time it stood still goes with it, so the next sketch (a theme change) draws these stars where they are.
+        clock.skip(p.rested || hiddenSince);
         observeSize.stop(holder, sizeJob);
         sight.disconnect();
-        for (const type of ATTEND_EVENTS) holder.removeEventListener(type, attend);
+        touch.stop();
+        unattend();
         original.call(p);
       })(p.remove);
     };
 
-    // Superseded while we waited, or the widget was re-rendered out from under
-    // us. Either way this run must not mount: it would be the second canvas.
-    if (run !== artRun || !holder.isConnected) return;
-    // Belt and braces. `stopArt` handles the instance we know about; clearing
-    // the holder removes any canvas a previous version of this bug left behind,
-    // so an already-stacked dashboard heals on the next render rather than
-    // needing a reload.
-    stopArt();
     //: Everything but a theme change's veil (`refreshArtForTheme`).
-    for (const child of [...holder.children]) if (!child.classList.contains("art-veil")) child.remove();
     holder.replaceChildren(...holder.querySelectorAll(":scope > .art-veil"));
-    //: p5 arrives on demand (`ensureP5`); the run check above is
-    //: repeated after the wait, since a second render can have superseded us.
-    if (live && typeof p5 === "undefined") {
-      const ok = await ensureP5();
-      if (!ok || run !== artRun || !holder.isConnected) return;
+    if (view) return artStill(sketch, holder);
+    try {
+      artInstance = artStill(sketch, holder);
+    } catch (error) {
+      console.error(error);
+      artFailed(holder.parentElement, "This picture couldn't be drawn.");
     }
-    artInstance = live ? new p5(sketch, holder) : artStill(sketch, holder);
   }
 
-  //: The file's whole surface: what the stand-in and dashboard.js call (ranked row 37a).
-  Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });
+  //: The file's whole surface: what the stand-in and dashboard-widgets.js call (ranked row 37a).
+  artStill.hue = categoryHue; // the screensaver's sky keeps its hues, not the names (screensaver-control.js)
+  Object.assign(window, { renderArtWidget, dashArtRefresh: refreshArtForTheme });
   //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
   renderArtWidget.sweep = { get artInstance() { return artInstance; } };
 })();

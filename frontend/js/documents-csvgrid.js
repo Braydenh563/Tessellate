@@ -357,11 +357,11 @@
     const sorted = state.view.sort?.c === c ? state.view.sort.dir : 0;
     return kebabMenu(
       [
-        { label: "Sort A to Z in view", title: "Show the rows in this order; the file is not changed", current: sorted === 1, run: () => sortView(c, 1), group: "view" },
-        { label: "Sort Z to A in view", title: "Show the rows in the opposite order; the file is not changed", current: sorted === -1, run: () => sortView(c, -1), group: "view" },
+        { label: "Sort A to Z in view", title: "Show rows in this order", description: "Show the rows in this order; the file is not changed", current: sorted === 1, run: () => sortView(c, 1), group: "view" },
+        { label: "Sort Z to A in view", title: "Show rows in reverse order", description: "Show the rows in the opposite order; the file is not changed", current: sorted === -1, run: () => sortView(c, -1), group: "view" },
         { label: "Clear the sort", run: () => sortView(c, null), group: "view" },
-        { label: "Sort the file A to Z", title: "Rewrite the file's rows in this order (Undo brings the old order back)", run: () => sortTheFile(c, 1), group: "file" },
-        { label: "Sort the file Z to A", title: "Rewrite the file's rows in the opposite order (Undo brings the old order back)", run: () => sortTheFile(c, -1), group: "file" },
+        { label: "Sort the file A to Z", title: "Rewrite rows in this order", description: "Rewrite the file's rows in this order (Undo brings the old order back)", run: () => sortTheFile(c, 1), group: "file" },
+        { label: "Sort the file Z to A", title: "Rewrite rows in reverse order", description: "Rewrite the file's rows in the opposite order (Undo brings the old order back)", run: () => sortTheFile(c, -1), group: "file" },
         { label: "Widen the column", run: () => setWidth(c, widthOf(c) + WIDTH_STEP * 2), group: "width" },
         { label: "Narrow the column", run: () => setWidth(c, widthOf(c) - WIDTH_STEP * 2), group: "width" },
         { label: "Reset the width", run: () => setWidth(c, null), group: "width" },
@@ -379,8 +379,11 @@
     const top = el("div", "csv-grid-ctl-top");
     const name = el("button", "ghost small csv-grid-sort");
     name.type = "button";
-    name.title = "Sort the view by this column: A to Z, Z to A, then the file's own order";
-    name.append(el("span", "csv-grid-sort-name", colLabel(c)));
+    name.title = "Sort the view by this column";
+    name.setAttribute("aria-description", "Sort the view by this column: A to Z, Z to A, then the file's own order");
+    //: The letter, as a spreadsheet's: the header row right under it has the names, and they were on screen twice.
+    name.append(el("span", "csv-grid-sort-name", colName(c)));
+    name.setAttribute("aria-label", `${colName(c)}, ${colLabel(c)}`);
     if (sort?.c === c) {
       const arrow = el("i", `ph ${sort.dir === 1 ? "ph-arrow-up" : "ph-arrow-down"} ph-lead`);
       arrow.setAttribute("aria-hidden", "true");
@@ -495,6 +498,7 @@
     if (then) {
       state.active = { r: Math.max(0, then.r), c: Math.max(0, then.c) };
       focusCell(state.active.r, state.active.c);
+      if (then.added) nearestScrollParent.revealAdded(cellAt(state.active.r, state.active.c)?.closest("tr"));
     }
     //: toastAction, not toast: a plain toast drops its action, so the old Undo on Row deleted never showed.
     if (message) toastAction(message, "Undo", () => undoRedo(false));
@@ -619,10 +623,16 @@
     const actions = el("div", "dock-actions");
     const here = () => state.active;
     actions.append(
-      barButton("ph-rows-plus-bottom", "Add row", "Add a blank row below this one", () => structural(ops.addRow(state.model, here().r, true), { r: here().r + 1, c: here().c })),
+      barButton("ph-rows-plus-bottom", "Add row", "Add a blank row below this one", () => structural(ops.addRow(state.model, here().r, true), { r: here().r + 1, c: here().c, added: true })),
       barButton("ph-columns-plus-right", "Add column", "Add an empty column to the right of this one", () => structural(ops.addColumn(state.model, here().c + 1), { r: here().r, c: here().c + 1 })),
-      barButton("ph-trash", "Delete row", "Delete this row (Undo brings it back)", () => structural(ops.deleteRow(state.model, here().r), { r: Math.min(here().r, state.model.rows.length - 2), c: here().c }, "Row deleted.")),
-      barButton("ph-trash", "Delete column", "Delete this column (Undo brings it back)", () => structural(ops.deleteColumn(state.model, here().c), { r: here().r, c: Math.min(here().c, columns(state.model) - 2) }, "Column deleted.")),
+      //: The deletes are rows of a menu: six buttons in a line gave them the weight of Add, and a phone drew two identical bins.
+      kebabMenu(
+        [
+          { label: "Delete row", title: "Delete this row (Undo brings it back)", danger: true, run: () => structural(ops.deleteRow(state.model, here().r), { r: Math.min(here().r, state.model.rows.length - 2), c: here().c }, "Row deleted.") },
+          { label: "Delete column", title: "Delete this column (Undo brings it back)", danger: true, run: () => structural(ops.deleteColumn(state.model, here().c), { r: here().r, c: Math.min(here().c, columns(state.model) - 2) }, "Column deleted.") },
+        ],
+        "More for this cell",
+      ),
     );
     //: Two toggles of the view: whether row 1 is the header (kept for this document) and the row of filter boxes.
     state.bar.header = barButton("ph-text-h", "Header row", "Treat row 1 as the header: it stays on top when the view is sorted or filtered", () => {

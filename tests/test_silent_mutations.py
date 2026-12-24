@@ -48,7 +48,7 @@ def _silent_writes() -> list[str]:
 def test_the_named_writes_say_when_they_fail():
     named = {
         "settings-controls-lan.js": "/memory/${pref.id}",
-        "settings-data.js": "/backups/${item.name}",
+        "settings-backups.js": "/backups/${item.name}",
         "ask-history.js": "/ask-history/${id}`, { method: \"DELETE\" })",
         "suggestions-inbox.js": "/entries/tensions/accept",
         "reminder-triage.js": "/reminders/${r.id}`, { method: \"DELETE\" })",

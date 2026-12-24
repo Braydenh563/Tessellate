@@ -11,21 +11,24 @@ unless LAN mode is on, the same gate as `/mcp`):
   is untouched), until the person approves or denies it in Settings.
 - `POST /oauth/token`: a code and its PKCE verifier, or a refresh token.
 
-Behind the lock and answering only on this computer: the Settings list of
-waiting sign-ins and its Approve and Deny.
+Behind the lock, from any signed-in device: the Settings list of waiting
+sign-ins, Approve (which asks for the password each time) and Deny.
 """
 
 from __future__ import annotations
 
 import html
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from tessellate.api import routes_auth
 from tessellate.api.routes_mcp import NOT_HERE, _from_this_computer
 from tessellate.core import deps, mcp_clients, mcp_oauth, netbind
+from tessellate.core.deps import get_session
 
 open_router = APIRouter(tags=["mcp"])
 router = APIRouter(tags=["mcp"])
@@ -98,7 +101,7 @@ async def register(request: Request) -> Response:
     try:
         return JSONResponse(mcp_oauth.register(body), status_code=201, headers=NO_STORE)
     except mcp_oauth.OAuthError as error:
-        return _oauth_error(error)
+        return _oauth_error(error, 429 if error.code == "temporarily_unavailable" else 400)
 
 
 def _page(title: str, lines: list[str], refresh: str | None = None) -> HTMLResponse:
@@ -144,8 +147,11 @@ def authorize_wait(request: Request) -> Response:
     return _page(
         f"Approve {row['client_name']} in Tessellate",
         [
-            f"{row['client_name']} asks to use your notebook. On the computer Tessellate runs on, open Settings, Tools it can use, and approve the sign-in with this code:",
+            f"{row['client_name']} asks to use your notebook.",
+            f"Once approved, it can read the notes you choose, and {'change them if you allow that' if row['asks_writes'] else 'change nothing'}, until you revoke it.",
+            "Signed in to Tessellate on any of your devices, open Settings, Tools it can use, and approve the sign-in with this code and your password:",
             row["code"],
+            f"It will send you back to {urlsplit(row['redirect_uri']).netloc or 'an app on this computer'} once approved.",
             "Choose there which notes it may reach. This page moves on by itself.",
         ],
         refresh=f"/oauth/authorize/wait?{urlencode({'request': rid})}",
@@ -167,12 +173,8 @@ class Approval(BaseModel):
     writes: bool = False
     #: `{"categories": [...], "tags": [...]}`; empty is the whole notebook (core/mcp_scope.py).
     scope: dict = {}
-
-
-def _this_computer(request: Request) -> None:
-    """A grant is approved on this computer only, even with LAN mode on."""
-    if not _from_this_computer(request):
-        raise HTTPException(status_code=403, detail="Approve a sign-in on the computer Tessellate runs on.")
+    #: Asked for at every approval (owner 2026-12-23), from any signed-in device.
+    current_password: str | None = Field(default=None, max_length=routes_auth.MAX_PASSWORD_CHARS)
 
 
 @router.get("/mcp-oauth/requests")
@@ -181,8 +183,12 @@ def list_requests() -> dict:
 
 
 @router.post("/mcp-oauth/requests/{request_id}/approve")
-def approve_request(request_id: str, body: Approval, request: Request) -> dict:
-    _this_computer(request)
+def approve_request(request_id: str, body: Approval, request: Request, session: Session = Depends(get_session)) -> dict:
+    # The same check as making a link (routes_mcp.make_client): the password
+    # when one is set, on the sign-in throttle. With none set there is nothing
+    # to ask, and `require_unlock` then answers this computer only.
+    if routes_auth._get_user(session) is not None:
+        routes_auth._check_current_password(request, session, body.current_password or "")
     try:
         grant = mcp_oauth.approve(request_id, writes=body.writes, scope=body.scope)
     except mcp_clients.TooMany:
@@ -193,8 +199,7 @@ def approve_request(request_id: str, body: Approval, request: Request) -> dict:
 
 
 @router.post("/mcp-oauth/requests/{request_id}/deny")
-def deny_request(request_id: str, request: Request) -> dict:
-    _this_computer(request)
+def deny_request(request_id: str) -> dict:
     if not mcp_oauth.deny(request_id):
         raise HTTPException(status_code=404, detail="That sign-in has ended.")
     return {"denied": request_id}

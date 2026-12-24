@@ -12,6 +12,8 @@
 
   let askHistoryTotal = 0;
 
+  let askHistoryLoad = 0;
+
   function askHistoryRow(turn) {
     const li = document.createElement("li");
     li.className = "ask-history-item";
@@ -72,7 +74,7 @@
     const open = () => viewAskHistoryTurn(turn.id);
     li.addEventListener("click", open);
     li.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.target === li && (e.key === "Enter" || e.key === " ")) { // Pin and Delete keep their own
         e.preventDefault();
         open();
       }
@@ -80,22 +82,33 @@
     return li;
   }
 
+  //: `reset`: true for the first page, "again" after a row changed, which keeps the list as long as it was.
   async function loadAskHistoryPage(reset) {
-    if (reset) askHistoryOffset = 0;
+    const load = ++askHistoryLoad;
+    const from = reset ? 0 : askHistoryOffset;
     const list = $("ask-history-list");
     const params = new URLSearchParams({
-      limit: String(ASK_HISTORY_PAGE),
-      offset: String(askHistoryOffset),
+      limit: String(reset === "again" ? Math.min(100, Math.max(ASK_HISTORY_PAGE, askHistoryOffset)) : ASK_HISTORY_PAGE),
+      offset: String(from),
     });
     const q = $("ask-history-search")?.value.trim();
     if (q) params.set("q", q);
     if ($("ask-history-pinned-only")?.checked) params.set("pinned_only", "true");
     const body = await apiJson(`/ask-history?${params}`).catch(() => null);
-    if (!body) return;
+    if (!body || load !== askHistoryLoad) return; // a newer page or search was asked for
     askHistoryTotal = body.total;
+    const held = reset === "again" ? document.activeElement : null;
+    const row = held?.closest?.(".ask-history-item");
+    const at = row ? [...list.children].indexOf(row) : -1;
     if (reset) list.replaceChildren();
     for (const turn of body.turns) list.appendChild(askHistoryRow(turn));
-    askHistoryOffset += body.turns.length;
+    askHistoryOffset = from + body.turns.length;
+    if (at >= 0) {
+      //: The row that was changed, or the one now in its place, keeps the keyboard.
+      const same = [...list.children].find((li) => li.dataset.id === row.dataset.id);
+      const button = held.className.match(/ask-history-(?:pin|delete)/);
+      (same && button ? same.querySelector(`.${button[0]}`) : same || list.children[Math.min(at, list.children.length - 1)])?.focus();
+    }
     //: A search or the pinned filter that matches nothing is not the first-use
     //: state; it says so and names the way out (audit 1030 A29).
     const empty = $("ask-history-empty");
@@ -113,11 +126,33 @@
     if (askHistoryOpen) loadAskHistoryPage(true);
   }
 
+  let askHistoryOpening = 0;
+
+  //: The opened answer is the one in hand: its options keep and rate it, and a follow-up is asked after it.
+  function askTurnInHand(turn) {
+    askKept = {
+      question: turn.question,
+      text: turn.answer,
+      noteIds: [...new Set((turn.grounding || []).map((row) => row.note_id).filter((id) => Number.isInteger(id)))],
+    };
+    if (conversation.at(-1)?.answer !== turn.answer) conversation.push({ question: turn.question, answer: turn.answer });
+    askTrail = [];
+    askTrailPending = null;
+    renderAskTrail();
+    show("ask-answer-more");
+    show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
+    //: Its CSS carries the head buttons' pressed states too (INBOX 1423).
+    ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
   async function viewAskHistoryTurn(id) {
+    const opening = ++askHistoryOpening;
     const turn = await apiJson(`/ask-history/${id}`).catch(() => null);
+    if (opening !== askHistoryOpening) return; // another one was pressed since
+    if (askController) return toast("An answer is being written. Stop it or wait, then open this one.", "info");
     if (!turn) {
       toast("That question is no longer in your history.", "info");
       return;
@@ -203,7 +238,7 @@
       grounding: groundingRows,
       meta: historyMeta,
     });
-    if (groundingRows.length) {
+    if (renderAnswerGrounding.due(groundingRows, turn.support)) {
       renderAnswerGrounding(
         $("ai-answer-grounding"),
         groundingRows,
@@ -228,9 +263,7 @@
     $("chat-results").classList.remove("hidden");
     $("ask-idle")?.classList.add("hidden");
     $("ask-status").textContent = "";
-    show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
-    //: The head buttons' pressed states live in its CSS (INBOX 1423).
-    ensureModule("askCompose").catch(() => {});
+    askTurnInHand(turn);
   }
 
   async function toggleAskHistoryPin(id, pinned) {
@@ -241,11 +274,11 @@
     if (done !== undefined) {
       const setPin = (to) => async () => {
         await apiJson(`/ask-history/${id}/pin?pinned=${to}`, { method: "PUT" });
-        loadAskHistoryPage(true);
+        loadAskHistoryPage("again");
       };
       pushUndo(pinned ? "Pinned a question" : "Unpinned a question", setPin(!pinned), setPin(pinned));
     }
-    loadAskHistoryPage(true);
+    loadAskHistoryPage("again");
   }
 
   async function deleteAskHistoryTurn(id) {
@@ -262,7 +295,7 @@
 
   //: What shows the history, repainted after a delete, a clear or either one's Undo.
   function askHistoryRepaint() {
-    loadAskHistoryPage(true);
+    loadAskHistoryPage("again");
     loadAskHistoryBadge();
     loadRecentQuestions();
   }
@@ -280,7 +313,7 @@
       title: "Take this question off Ask again",
       run: () => forgetRecentQuestion(question),
     }));
-    items.push({ label: "ph:trash Clear question history", title: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
+    items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
     box.appendChild(kebabMenu(items, "Ask again options"));
   }
 

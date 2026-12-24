@@ -12,7 +12,7 @@ import re
 
 from dataclasses import dataclass
 
-from tessellate.ai import composer_calendar
+from tessellate.ai import act_synonyms, composer_calendar
 from tessellate.core.lazyre import lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
@@ -51,10 +51,19 @@ SETTING_NAMES = (
     ("companion", r"(?:corner |little )?(?:companion|buddy|mascot)"),
     ("spelling", r"(?:spell ?check(?:er|ing)?|spelling(?: check(?:er|ing)?)?)"),
     ("grammar", r"(?:gramm[ae]r(?: ?check(?:er|ing)?)?|proofreading)"),
+    ("personas", r"(?:using )?(?:the )?personas?(?: voices?)?"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
+#: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
+#: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def standalone_howto(question):  # noqa: ANN001, ARG001
+    """Replaced by `app_howto.standalone` when that module is imported."""
+    return False
+
+
 #: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
-SETTING_WORDS = "|".join(pattern for _key, pattern in SETTING_NAMES)
+#: Settings `setting_asks` reads (web search is a server pref with its own card), so "turn off web search" is not a phone verb either.
+SETTING_WORDS = "|".join([*(pattern for _key, pattern in SETTING_NAMES), r"web ?search(?:ing)?"])
 
 #: The question repair (`question_noise.repair`), set when that module is
 #: imported (intent, composer and the routes import it), for the Guide: the
@@ -82,14 +91,14 @@ def propose(session, text: str, now, note_ids: list[int] | None = None) -> dict 
 #: (the owner, 2026-11-10, "any and all actions need the user's consent"). A
 #: typed yes confirms the card that waits (`ai/consent.py`), a typed no drops it.
 CONFIRM_INTENTS = frozenset({
-    "reminder", "complete", "uncomplete", "cancel", "snooze", "reschedule", "archive", "unarchive", "tag_many", "make_board", "new_note", "meeting", "pin", "unpin",
+    "reminder", "event", "complete", "uncomplete", "cancel", "snooze", "reschedule", "archive", "unarchive", "tag_many", "make_board", "new_note", "meeting", "pin", "unpin",
     "delete", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "move", "tag", "untag", "link", "unlink", "append", "set_name",
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
-    "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
-    "board_rename", "board_copy", "note_export", "set_setting", "study_open", "topic_rename", "topic_merge",
+    "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "contact_add", "contact_log",
+    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit", "reminder_rename", "goal_rename", "doc_rename",
 })
 
 
@@ -126,7 +135,9 @@ class Act:
 #: In the order the capability line says them.
 _ACTS = (
     Act("reminder", "remind", "set a reminder", "Say what and when; it is set after you confirm. Say add buy stamps to my todo, with no time, to put a checklist line on your Todo note instead.",
-        "remind me to call mum on Friday at 9", ("text", "due_at"), "bin_reminder"),
+        "remind me to call mum on Friday at 9", ("text", "due_at"), "delete_reminder"),
+    Act("event", "add", "add a calendar event", "Say what and when; it is added to the calendar after you confirm, and Undo bins it.",
+        "add an event gym Friday 3pm", ("text", "due_at"), "delete_reminder"),
     Act("complete", "complete", "tick off a task", "Names a reminder or a checklist line; it is ticked after you confirm, and asked about if more than one fits. After a list, tick the first one counts from that list.",
         "tick off buy milk", (), "complete_reminder", stem="Tick off "),
     Act("uncomplete", "complete", "untick a task", "Names a ticked reminder or checklist line; it is reopened after you confirm.",
@@ -182,7 +193,7 @@ _ACTS = (
     Act("edit_text", "rename", "replace a note's text", "Names the note and the new words, or one phrase to swap (change Bluegum-5G to 6G in the wifi note); the card shows the old and the new, and Undo puts the old text back.",
         "edit the wifi note: use channel 6", ("content",), "edit_note", stem="Replace the text of "),
     Act("to_reminders", "remind", "make reminders from a list", "Names the note's list and a time; one reminder per open checklist line, after you confirm, and Undo bins them.",
-        "turn the action items into reminders for Friday", ("due_at",), "bin_reminder", stem="Set reminders from "),
+        "turn the action items into reminders for Friday", ("due_at",), "delete_reminder", stem="Set reminders from "),
     Act("restore", "restore", "restore a note from the bin", "Names a note in the bin; waits for Confirm, Undo puts it back in the bin.",
         "restore the passport note", (), "delete_note", stem="Restore the note about "),
     Act("set_name", "call", "set your name", "Say what to call you; it is saved after you confirm, and Undo puts the old name back.",
@@ -225,7 +236,7 @@ _ACTS = (
         "link Paris to Rome on the Trips mind map", ("a", "b", "map"), "drop_board_link"),
     Act("make_diagram", "create", "draw a tree of new notes", "Names a root and what hangs under it; a note for each is made and laid out as a tree on the whiteboard after you confirm, and Undo takes the cards off and bins the notes.",
         "draw a diagram of Trips with Paris, Rome and Oslo", ("root", "children"), "delete_board_item"),
-    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With no text, Chat says writing one needs a model.",
+    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With no text, “write” says writing one needs a model, and “new document called Harbor report” makes it empty.",
         "write a document called Harbor report: Findings for the harbor", ("title", "body"), "delete_document"),
     Act("make_skill", "add", "save a skill", "Names the skill and what it does (save a skill called Weekly tidy that tidies my notes); it is saved after you confirm, and Undo deletes it.",
         "save a skill called Weekly tidy that tidies my notes", ("name", "prompt"), "delete_skill"),
@@ -241,6 +252,14 @@ _ACTS = (
         "pin the chat about Paris", ("chat",), "edit_chats"),
     Act("chat_folder", "move", "move a chat into a folder", "Names a saved chat and a folder; it is filed there after you confirm (a new name makes the folder), and Undo moves it back.",
         "move the chat about Paris to the folder Trips", ("chat", "folder"), "edit_chats"),
+    Act("contact_add", "add", "add a contact", "Names a person, with a phone, email, address or link if you have one; they are added to Contacts after you confirm, and Undo removes them.",
+        "add a contact called Sarah Lee, phone 0412 555 019", ("name",), "edit_contacts"),
+    Act("contact_log", "log", "log a call with a contact", "Names a contact and what happened (a call, meeting or message); the line is logged on them after you confirm, and Undo takes it off.",
+        "log a call with Sarah Lee: asked about the lease", ("contact", "text"), "edit_contacts"),
+    Act("contact_nickname", "nickname", "give a person a nickname", "Names a person and another name they go by; it counts for them everywhere after you confirm, and Undo takes it off.",
+        "call Genevieve Gen", ("contact", "name"), "edit_contacts"),
+    Act("contact_unnickname", "nickname", "take a nickname off", "Names a person and one of their other names; it is taken off after you confirm, and Undo puts it back.",
+        "stop calling Genevieve Gen", ("contact", "name"), "edit_contacts"),
     Act("make_template", "create", "make a template", "Say its name and its sections; it is saved after you confirm, new notes can start from it, and Undo removes it.",
         "make a template called Lab report with sections Aim, Method and Results", ("name",), "drop_template"),
     Act("template_section", "change", "change a template", "Names a saved template and a section to add or remove; it changes after you confirm, and Undo puts the template back.",
@@ -260,9 +279,15 @@ _ACTS = (
         "tick vocab on the Learn Spanish goal", ("step", "goal"), "edit_goals"),
     Act("goal_finish", "change", "finish or reopen a goal", "Names a goal; it is marked achieved (or open again) after you confirm, and Undo reverses it.",
         "finish the Learn Spanish goal", ("goal",), "edit_goals"),
-    Act("goal_delete", "delete", "delete a goal", "Names a goal; it goes with its steps after you confirm, and Undo makes it again.",
+    Act("goal_delete", "delete", "delete a goal or list", "Names a goal, or a list with its kind first (delete the list “Groceries”); it goes with its steps after you confirm, and Undo makes it again.",
         "delete the Learn Spanish goal", ("goal",), "edit_goals"),
-    Act("goal_link", "link", "link a note to a goal", "Names a note and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
+    Act("goal_rename", "rename", "rename a goal or list", "Names a goal or list and its new name; it is renamed after you confirm, and Undo puts the old name back.",
+        "rename the goal Learn Spanish to Learn Italian", ("old", "new"), "edit_goals"),
+    Act("reminder_rename", "rename", "rename a reminder", "Names a reminder and its new words; they change after you confirm, and Undo puts the old words back. The time stays.",
+        "rename the reminder Call Sam to Ring Sam", ("old", "new"), "rename_reminder"),
+    Act("doc_rename", "rename", "rename a document", "Names a document and its new title; it is renamed after you confirm, and Undo puts the old title back.",
+        "rename the document Trip plan to Rome trip", ("old", "new"), "rename_document"),
+    Act("goal_link", "link", "link a note to a goal", "Names a note (or a document, board or bookmark) and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
         "link the Harbor report note to the Learn Spanish goal", ("note", "goal"), "edit_goals"),
     Act("goal_set", "change", "repeat a list or set a goal's term", "Names a list and how often it repeats (daily, weekly, monthly), or a goal and its term (short, medium, long, someday); it changes after you confirm, and Undo reverses it.",
         "make the Learn Spanish goal long term", ("goal",), "edit_goals"),
@@ -277,6 +302,8 @@ _ACTS = (
         "duplicate the Kitchen board", ("name",), "delete_note"),
     Act("note_export", "open", "export a note", "Names a note or document; after you confirm it downloads as a markdown file. Nothing in the notebook changes.",
         "export the boiler note as markdown", ("name",), writes=False),
+    Act("notes_export", "open", "export several notes as a zip", "Names a tag, category or topic; after you confirm the notes in it download as one markdown zip. Private and binned notes stay out, and nothing changes.",
+        "export my notes tagged home as a zip", ("tag",), writes=False),
     Act("set_setting", "change", "change a setting", "Turn spell check, grammar check, the night run, the desktop or corner companion on or off, make the text bigger, or change your persona; the card names the setting, and Undo puts it back.",
         "turn off spell check", ("setting",), "set_setting"),
     Act("topic_rename", "rename", "rename a graph topic", "Names a topic and its new name; it is renamed after you confirm, the graph's legend and the note cards show it, and Undo puts the old name back.",
@@ -285,6 +312,14 @@ _ACTS = (
         "merge the glaze and kiln topics", ("name", "other"), "set_topic_edits"),
     Act("study_open", "open", "reopen saved flashcards or a quiz", "Say review my flashcards or go back to my quiz; the last saved set opens in the Library after you confirm.",
         "review my flashcards", (), writes=False),
+    Act("goal_progress", "find", "say how a goal is going", "Names a goal; says its steps done and its target date, from the Goals tab.",
+        "how is my Learn Spanish goal going", ("goal",), writes=False),
+    Act("fact_edit", "change", "change a fact a note states", "Say change my handicap to 22; the note line that states it is changed after you confirm (the card shows the old and new line), and Undo puts the note back. With no such line it offers to save the fact as a new note.",
+        "change my handicap to 22", ("slot", "value"), "edit_note"),
+    Act("seed_examples", "add", "add the example notes", "Say add example notes in an empty notebook; the sample notes are added after you confirm, and Undo bins them again.",
+        "add example notes", (), "unseed_examples"),
+    Act("update_rates", "change", "update the exchange rates", "Gets the European Central Bank's daily rates after you confirm, and at no other time; rates you typed are kept, and Undo puts the old ones back.",
+        "update the exchange rates", (), "restore_rates"),
     Act("navigate", "open", "open a part of the app", "Goes to Settings, the graph, the timeline and the rest.",
         "open settings", ("surface",), writes=False),
     Act("summarise", "summarise", "summarise notes", "Says what a set of notes holds, from the notes.",
@@ -300,13 +335,16 @@ ACTS: dict[str, Act] = {a.intent: a for a in _ACTS}
 TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "add_board_shape": ("board_shape",), "add_map_node": ("map_node",), "add_whiteboard_card": ("board_card",),
     "add_whiteboard_link": ("board_link",), "archive_note": ("archive", "unarchive"), "audit_link_reasons": "agent",
-    "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete", "cancel"),
+    "add_event": ("event",), "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": ("notes_export",),
     "create_category": ("create_category",), "create_document": ("make_document",), "create_mindmap": ("make_map",),
     "create_note": ("new_note", "meeting"), "delete_board_item": ("board_remove",), "delete_category": ("delete_category",),
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_contacts": ("contact_add", "contact_log", "contact_nickname", "contact_unnickname"),
+    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "goal_rename", "reminder"),
+    #: A checklist line ticked or unticked from words (L-general-1007); adding and parking are the agent's.
+    "edit_tasks": ("complete", "uncomplete"), "edit_note": ("edit_text", "fact_edit", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -352,6 +390,13 @@ _APP_VERB = lazy_compile(
 )
 
 
+#: "lock the app": the padlock is the page's own button, so chat says where it is (L-chat-948).
+_LOCK_APP = lazy_compile(
+    r"^(?:(?:and|then|please|can you|could you|would you|just)\s+)*lock\s+(?:(?:down|up)\s+)?(?:the\s+|my\s+)?(?:app|application|tessellate|memorymap|notebook|notes|everything)\b(?:\s+(?:now|please|again))?\W*$",
+    re.IGNORECASE,
+)
+
+
 def app_verb(text: str) -> str | None:
     """The app verb a sentence opens with ("archive the scarecrow joke"), or
     None. A question about the verb ("how do I archive a note?") does not open
@@ -359,18 +404,27 @@ def app_verb(text: str) -> str | None:
     found = _APP_VERB.match(" ".join(str(text or "").split()))
     if found:
         return found.group("verb").lower()
+    if _LOCK_APP.match(" ".join(str(text or "").split())):
+        return "lock"
     #: Emptying a whole calendar or list is not an act here (composer_calendar).
     return "clear" if composer_calendar.bulk(text) else None
+
+
+def schedules(text: str) -> bool:
+    """Whether the sentence puts one thing in the calendar ("schedule lunch with Priya on Thursday at 1pm")."""
+    return act_synonyms.restate(text).startswith("add an event ")
 
 
 def app_verb_line(verb: str) -> str:
     """Where an app verb is done, in one line."""
     if verb == "clear":
         return composer_calendar.CLEAR_LINE
+    if verb == "lock":
+        return "I cannot lock the app from chat. Press the padlock at the top of the window, or pick Lock Tessellate in the command palette (it needs a password set in Settings)."
     where = {
         "restore": "open the Bin, or the Archive, and use Restore on the note",
         "split": "open the note and use Split in its menu",
-        "merge": "select the notes in the Notes tab and use Merge",
+        "merge": "use Tidy in Notes, Near-duplicate notes, which merges notes that say much the same",
     }.get(verb, "open the note and use its menu")
     return f"I do not {verb} notes from here: that is done in the app. To do it, {where}."
 
@@ -394,43 +448,80 @@ def palette_rows() -> list[dict]:
              "help": f"{a.help} For example: {a.example}."} for a in _ACTS]
 
 
-_BOARD_INTENTS = frozenset({
+#: Acts said as a whole sentence about a kind of thing (a category, a tag, a note's text, a list, a skill)
+#: (`parity_acts`): offered by name they would outscore "delete a note" on a bare "delete".
+SENTENCE_INTENTS = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
+BOARD_INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link",
     "make_diagram", "make_document", "make_skill", "check_learned",
 })
 
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
-_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-_OWN_TOPIC_INTENTS = frozenset({"topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress"})
+_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
+
+
+#: The acts pages' headings (docs/DESIGN.md, "Words"), the everyday ones first; an act under none goes to the last heading.
+_ACT_HEADS = (
+    ("Reminders and events", ("reminder", "event", "complete", "uncomplete", "snooze", "reschedule", "cancel", "reminder_rename", "to_reminders")),
+    ("Write and change notes", ("new_note", "meeting", "append", "edit_text", "rename", "pin", "unpin", "link", "unlink")),
+    ("File, archive and delete", ("move", "tag", "tag_many", "untag", "archive", "unarchive", "delete", "restore")),
+    ("Tags and categories", ("create_category", "rename_category", "merge_categories", "delete_category", "rename_tag", "delete_tag")),
+    ("Find and open", ("find", "similar", "open", "open_object", "navigate", "summarise")),
+    ("Everything else", ()),
+)
+_ACT_BOARD_HEADS = (
+    ("On the whiteboard", ("board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore")),
+    ("Mind maps and diagrams", ("map_node", "map_link", "make_diagram")),
+    ("Boards, documents and exports", ("board_rename", "board_copy", "make_document", "note_export", "notes_export")),
+    ("Everything else", ()),
+)
+
+
+def _acts_page(lead: str, acts: list, heads: tuple, *after: str, to_a_line: int = 3) -> str:
+    """The lead, then each heading's example sentences, a few to a line so none is a wall."""
+    placed = {intent for _, intents in heads for intent in intents}
+    page = [lead]
+    for head, intents in heads:
+        said = [f"\"{a.example}\"" for a in acts if (a.intent in intents if intents else a.intent not in placed)]
+        page += [f"## {head}"] + [f"- Say {', '.join(said[n:n + to_a_line])}." for n in range(0, len(said), to_a_line)]
+    return "\n".join([*page, *(["## After you ask", *(f"- {line}" for line in after)] if after else [])])
 
 
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
     #: Template, goal and document-edit acts are named in the Guide's templates, goals and documents topics instead (L-chat-289, 290, 296).
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith("chat_")]
+    acts = [a for a in _ACTS if a.intent not in BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
         "keywords": ("what can chat do", "chat commands", "commands in chat", "do it for me", "acts", "an act",
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Every one waits for Confirm: press it, or type yes or go ahead; Cancel or no drops it. Undo on the card, or Ctrl+Z, takes any of them back. Say add buy milk to today's note to put a bullet in the daily note, or put it in today's note to add a note itself. More, for boards and maps, documents and skills, are under Boards, maps and documents by sentence.",
+        "body": _acts_page(
+            "Chat does these from one sentence, with no model.", acts, _ACT_HEADS,
+            "Each waits for Confirm, or type yes. Cancel or no drops it.",
+            "Undo on the card or {keys:undo} takes it back.",
+            "Add buy milk to today's note makes a bullet. Put it in today's note makes a note.",
+        ),
     }
 
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
         "keywords": ("draw a shape by sentence", "connect two cards", "move a card on the board", "add a node to a mind map", "write a document in chat",
                      "save a skill in chat", "check what it learned", "board acts"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Say one sentence and a board, map or document changes with no model, and each waits for Confirm and has Undo: " + "; ".join(lines) + ".",
+        "body": _acts_page(
+            "Say one sentence and a board, map or document changes, with no model.",
+            [a for a in _ACTS if a.intent in BOARD_INTENTS | _APP_BOARD_INTENTS], _ACT_BOARD_HEADS,
+            "Each waits for Confirm and has Undo.", to_a_line=2,
+        ),
     }
 
 
@@ -440,14 +531,14 @@ def guide_topic_boards() -> dict:
 #: its tool as well as its intent. "navigate" opens a part of the app and
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
-    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "set_setting": "set_setting", "study_open": "open_study",
-    "reminder": "set_reminder", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "bin_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
+    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study", "seed_examples": "seed_examples", "update_rates": "update_rates", "fact_edit": "edit_note",
+    "reminder": "set_reminder", "event": "add_event", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
     "delete_document": "delete_document", "delete_skill": "delete_skill", "board_card": "add_whiteboard_card", "make_map": "map_from_note", "remember": "save_user_preference", "counter": "create_note",
     "board_shape": "add_board_shape", "board_library": "place_library_item", "board_link": "add_whiteboard_link", "board_move": "move_board_item", "board_words": "edit_board_item", "board_remove": "delete_board_item", "board_restore": "restore_board_item", "map_node": "add_map_node", "map_link": "link_map_nodes",
     "make_diagram": "generate_diagram", "make_document": "create_document", "make_skill": "save_skill", "check_learned": "check_learned",
-    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats",
+    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats", "contact_add": "edit_contacts", "contact_log": "edit_contacts", "contact_nickname": "edit_contacts", "contact_unnickname": "edit_contacts",
     "delete": "delete_note", "set_name": "set_display_name", "find": "search_notes", "similar": "find_similar_notes", "open": "get_note", "summarise": "summarize_notes",
 }
 
@@ -485,6 +576,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("browser_follow", r"\bfollow the (?:link|\w+ link)\b"),
     ("browser_find", r"\bfind .+ on (?:the|this) (?:open )?page\b"),
     ("browser_back", r"\bgo back a page\b|\bback to the (?:last|previous) page\b"),
+    #: The agent takes the person there (L-chat-990): only when the sentence says "on screen" or names a tab or page to be taken to.
+    ("find_on_screen", r"\bshow me where\b.+\bon (?:the |my )?screen\b|\btake me to the .+ (?:tab|page|screen)\b|\bpoint (?:me )?(?:to|at) .+ on (?:the |my )?screen\b"),
     ("read_url", r"https?://"),
     ("web_search", r"\b(?:search|look up|google)\b.*\b(?:the web|online|internet)\b"),
     ("edit_document", r"\b(?:rewrite|revise|edit) the document\b|\b(?:rewrite|edit|revise|change)\b.*\b(?:paragraph|section|line|sentence)s? (?:of|in) the .*document\b"),
@@ -518,7 +611,16 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: reminders are the app's task list (decision 75: with a model up too).
     #: A checklist on one note (the open-items ask, `composer_body._STILL_OPEN`) is the composer's.
     #: "what can the reminders tab do": about the part, Help's (L-chat-256), not a list of them.
+    #: The checklist lines of the notes (L-general-1007), not the reminders the line below calls tasks.
+    ("list_tasks", r"\bchecklist (?:tasks|items|boxes)\b|\btasks\b.*\b(?:in|across) my notes\b"),
+    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b|\b(?:rename|delete|remove) the .+ task\b|\b(?:set|change) the priority of the .+ task\b"),
+    ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
+    ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
+    #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.
+    ("list_entities", r"^(?:(?:list|show)(?: me)?|who are|which|what) (?:(?:all|every|the) )?(?:my )?(?:people|persons|friends|colleagues|contacts)(?: (?:do i know|in my notes|i know|are there))?[?.]?$|^(?:list|show)(?: me)? (?:all |the )?(?:my )?(?:places|projects|organi[sz]ations)(?: in my notes)?[?.]?$|^(?:list|show)(?: me)? (?:the )?(?:people|places|projects) (?:in|from) my notes[?.]?$|^which people do i know[?.]?$|^(?:which|what) (?:people|persons|names) (?:are|come up|appear)(?: mentioned| named)? in my notes[?.]?$|^(?:(?:list|show)(?: me)? |which |what )?(?:everyone|everybody|(?:all |every |the )?(?:people|persons?)) (?:(?:that |who |whom )?(?:i|my notes) (?:mention|name|write about|wrote about|have written about|met|have met|know)|(?:mentioned|named) in my notes)[?.]?$|^who (?:do|does|did) (?:i|my notes) (?:mention|name|write about)(?: in my notes)?[?.]?$"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
+     #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
+     r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"
      r"|^(?:what|which|list|show)(?: me)?(?: are)?(?: all)? (?:my |the )?(?:open |outstanding )?(?:tasks|to-?dos)\b(?! (?:on|for|in|from|about) )"
@@ -529,9 +631,12 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
      r"|" + _listing("reminders?|tasks|to-?dos|to do list|todo list")),
     ("complete_reminder", r"\bmark\b.*\breminder\b.*\bdone\b|\btick off\b.*\breminder\b"),
     ("list_goals", r"\bhow (?:far|am i)\b.*\bmy (?:goals?|lists?)\b|\bprogress (?:on|of|with) my (?:goals?|lists?)\b|\bgoals (?:and|&) lists\b"),
+    ("edit_contacts", r"\b(?:add|new|create) (?:a )?(?:new )?contact\b|\blog (?:a )?(?:call|meeting|message) with\b|\bnickname\b.+\b(?:to|for|is)\b"),
     ("edit_goals", r"\b(?:make|create|start) (?:me )?an? (?:new )?(?:goal|list) (?:called|named)\b|\bto the .+ goal\b|\b(?:finish|delete|reopen) the .+ (?:goal|list)\b"),
     #: Boards, the look-back and study tools (L-chat-381, 395): the acts above run the writes; these name the reads.
     ("duplicate_board", r"^(?:duplicate|clone|copy|make a copy of) (?:the |my )?[\w' -]+ (?:board|map|mind ?map)\s*[.!?]?$"),
+    ("export_notes", r"\bexport\b.*\bnotes\b.*\b(?:tagged|in the|about|as a zip|zip)\b|\b(?:zip|bundle) (?:up )?(?:all )?(?:my |the )?notes\b"),
+    ("render_mermaid", r"\b(?:check|validate|verify|lint)\b.*\bmermaid\b|\bmermaid\b.*\b(?:valid|parse|syntax)\b"),
     ("list_boards", r"\b(?:list|show) (?:me )?(?:all )?my (?:boards|maps|mind ?maps)\b|\bwhat (?:boards|maps) (?:do i have|did i (?:make|create))\b"),
     ("object_history", r"\bhistory of the .+ (?:note|board|map|document)\b|\bwhen was the .+ (?:note|board|map|document) (?:made|created|last (?:edited|changed))\b|\bhow many times (?:did|have) i (?:edit|edited|change|changed)\b"),
     ("list_everything", r"\bwhat (?:did|have) i (?:make|made|create|created|edit|edited)\b(?! about\b)|\beverything i (?:made|created|wrote|edited)\b"),
@@ -580,25 +685,32 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("search_help", r"^how (?:do|can) i\b|^where (?:is|do i find)\b"),
 )
 
+
+def cued_tool(text: str) -> str | None:
+    """The tool the words alone name (`TOOL_CUES`), or None."""
+    low = " ".join(str(text or "").lower().split())
+    return next((tool for tool, pattern in TOOL_CUES if re.search(pattern, low)), None)
+
 #: The read tools Chat runs itself with no model and no arguments, the
 #: answer drawn in its form by the realiser (`realise.tool_answer`).
 NO_MODEL_READS = frozenset({
     "list_tags", "list_categories", "count_notes", "notebook_overview", "list_reminders",
-    "list_documents", "list_skills", "list_notes", "notebook_structure",
+    "list_documents", "list_skills", "list_notes", "notebook_structure", "list_entities",
 })
 
 #: The Guide topics that already explain an act (decision 59, step 4): a
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
-    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
+    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",), "seed_examples": ("first-steps",), "update_rates": ("currency-rates",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
-    "reminder": ("reminders", "reminders-controls"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
+    "contact_add": ("contacts",), "contact_log": ("contacts",),
+    "reminder": ("reminders", "reminders-controls"), "event": ("reminders", "timeline"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
-    "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
+    "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "fact_edit": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
-    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",),
+    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",), "goal_rename": ("goals-lists",), "reminder_rename": ("reminders", "tasks"), "doc_rename": ("documents",),
     "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.
@@ -611,10 +723,23 @@ def act_topic(intent: str) -> dict:
     """One act as a Guide topic, generated from its row: how it is said in
     Chat, what it does, and that Undo takes it back."""
     act = ACTS[intent]
+    said = f"Say it in Chat: “{act.example}”. {act.help}"
     return {
         "id": f"act-{intent}",
         "title": act.label[:1].upper() + act.label[1:],
         "keywords": (),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": f"Say it in Chat: “{act.example}”. {act.help}",
+        "body": said,
+        "page": said,
     }
+
+
+#: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
+ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+
+
+def names_a_nickname(text: str) -> bool:
+    """"call Genevieve Gen" gives a nickname (`nickname_words`), though it opens on a phone assistant's verb."""
+    from tessellate.ai import nickname_words  # it reads the notebook's tables: not part of the composer's cold import
+
+    return nickname_words.read(text) is not None

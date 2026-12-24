@@ -11,8 +11,10 @@ tests on it."""
 
 from __future__ import annotations
 
+import gc
 import sys
 import time
+import tracemalloc
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -32,17 +34,33 @@ SUITE_LOCAL = SUITE_NOW.astimezone().replace(tzinfo=None)
 #: three times its run). `tests/test_fixed_clock_lint.py` fails when a module
 #: imports either name and is missing here, or is listed and no longer does.
 HOLDERS: tuple[tuple[str, str], ...] = (
+    ("tessellate.ai.briefing", "utcnow"),
+    ("tessellate.api.chat_by_name", "user_now"),
+    ("tessellate.api.chat_extra", "user_now"),
+    ("tessellate.api.chat_nearest", "user_now"),
+    ("tessellate.api.routes_kept_numbers", "user_now"),
+    ("tessellate.api.routes_review", "utcnow"),
+    ("tessellate.entry.revision_sitting", "utcnow"),
+    ("tests.test_adapt_reasons", "utcnow"),
+    ("tests.test_agent_tools_827", "utcnow"),
+    ("tests.test_bin_kept_things_1222", "utcnow"),
     ("tessellate.ai.autonomous", "utcnow"),
     ("tessellate.ai.composer", "user_now"),
     ("tessellate.ai.entities", "utcnow"),
     ("tessellate.ai.facts", "utcnow"),
+    ("tessellate.core.clock_sight", "utcnow"),
     ("tessellate.core.database", "utcnow"),
     ("tessellate.ai.learned_audit_run", "utcnow"),
     ("tessellate.ai.notebook_stats", "utcnow"),
     ("tessellate.ai.questions", "utcnow"),
-    ("tessellate.ai.stats_ask", "utcnow"),
     ("tessellate.ai.tools._common", "user_now"),
     ("tessellate.ai.tools.chats", "user_now"),
+    ("tessellate.ai.adapt_feeds", "user_now"),
+    ("tessellate.ai.adapt_sources", "user_now"),
+    ("tessellate.api.chat_form", "user_now"),
+    ("tessellate.entry.capture", "user_now"),
+    ("tests.test_adapt_answers_use", "utcnow"),
+    ("tests.test_turn_cpu", "utcnow"),
     ("tessellate.api.chat_said", "user_now"),
     ("tessellate.api.chat_items", "utcnow"),
     ("tessellate.api.chat_service", "user_now"),
@@ -53,6 +71,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.chat_service_parts", "user_now"),
     ("tessellate.api.chat_service_retrieve", "user_now"),
     ("tessellate.api.chat_service_slash", "user_now"),
+    ("tessellate.api.remarks_warm", "user_now"),
     ("tessellate.api.chat_turn", "user_now"),
     ("tessellate.api.routes_board_library", "utcnow"),
     ("tessellate.api.routes_chat_meta", "user_now"),
@@ -68,6 +87,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_meetings", "utcnow"),
     ("tessellate.api.routes_read", "utcnow"),
     ("tessellate.api.routes_recordings", "utcnow"),
+    ("tessellate.api.reminder_calendar", "utcnow"),
     ("tessellate.api.routes_reminders", "utcnow"),
     ("tessellate.api.routes_settings", "utcnow"),
     ("tessellate.api.routes_settings_transfer", "utcnow"),
@@ -75,6 +95,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.routes_statistics", "user_now"),
     ("tessellate.api.routes_tidy", "user_now"),
     ("tessellate.api.routes_timeline", "utcnow"),
+    ("tessellate.api.timeline_repeats", "utcnow"),
     ("tessellate.api.routes_vision", "utcnow"),
     ("tessellate.api.routes_webclip", "user_now"),
     ("tessellate.core.events", "utcnow"),
@@ -82,13 +103,17 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.core.recordings", "utcnow"),
     ("tessellate.core.vault", "utcnow"),
     ("tessellate.entry.bin", "utcnow"),
+    ("tessellate.entry.dir_import_parts", "utcnow"),
     ("tessellate.entry.folder_sync", "utcnow"),
+    ("tessellate.entry.kept_bin", "utcnow"),
     ("tessellate.entry.listing", "utcnow"),
     ("tessellate.entry.manager", "utcnow"),
     ("tessellate.entry.manager_purge", "utcnow"),
     ("tessellate.entry.manager_wiki", "utcnow"),
     ("tessellate.entry.opens", "utcnow"),
+    ("tessellate.entry.saved_words", "utcnow"),
     ("tessellate.entry.tidy", "utcnow"),
+    ("tessellate.entry.wiki_names", "utcnow"),
     ("tessellate.repo.bookmarks", "utcnow"),
     ("tessellate.repo.documents", "utcnow"),
     ("tessellate.repo.goal_reminders", "utcnow"),
@@ -114,6 +139,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tests.test_recycle_bin", "utcnow"),
     ("tests.test_reminder_scoped_token", "utcnow"),
     ("tests.test_staleness", "utcnow"),
+    ("tests.test_task_lines", "utcnow"),
     ("tests.test_tensions_derive_paths", "utcnow"),
     ("tests.test_tensions_table_b4", "utcnow"),
     ("tests.test_timeline", "utcnow"),
@@ -191,9 +217,14 @@ def wall_time() -> Iterator[Wall]:
 
 
 class Cpu:
-    """CPU seconds (this thread) the `with cpu_time()` block used (`took`), set on exit."""
+    """CPU seconds (this thread) the `with cpu_time()` block used (`took`), set on exit.
+    `why` says what else was billed to the block (L-general-570: a budget
+    missed 55 times over on one CI leg and nothing recorded the cause): the
+    collector's share and count, and any tracer, profiler or allocation
+    tracing left on. Put it in the assertion message of a budget."""
 
     took = 0.0
+    why = ""
 
 
 @contextmanager
@@ -204,11 +235,55 @@ def cpu_time() -> Iterator[Cpu]:
     inflate a process-wide figure. Waiting costs none, so never use it for a
     block that is meant to wait."""
     cpu = Cpu()
+    spent = {"at": 0.0, "s": 0.0, "n": 0, "full": 0}
+    kernel, faults = _kernel_share()
+
+    def collector(phase: str, info: dict) -> None:
+        if phase == "start":
+            spent["at"] = time.thread_time()
+        else:
+            spent["s"] += time.thread_time() - spent["at"]
+            spent["n"] += 1
+            spent["full"] += info.get("generation") == 2
+
+    gc.callbacks.append(collector)
     started = time.thread_time()
     try:
         yield cpu
     finally:
         cpu.took = time.thread_time() - started
+        gc.callbacks.remove(collector)
+        cpu.why = (
+            f"collector {spent['s'] * 1000:.0f} ms in {spent['n']} runs ({spent['full']} full, counts {gc.get_count()}), "
+            f"trace {sys.gettrace() is not None}, profile {sys.getprofile() is not None}, tracemalloc {tracemalloc.is_tracing()}, "
+            f"kernel {(_kernel_share()[0] - kernel) * 1000:.0f} ms over {_kernel_share()[1] - faults} page faults"
+        )
+
+
+def _kernel_share() -> tuple[float, int]:
+    """This thread's seconds inside the kernel and its page faults: finding memory for a big array on a full runner is
+    billed to whoever asks. Nothing on Windows, which has no `resource`."""
+    try:
+        import resource
+    except ImportError:
+        return 0.0, 0
+    used = resource.getrusage(resource.RUSAGE_THREAD if hasattr(resource, "RUSAGE_THREAD") else resource.RUSAGE_SELF)
+    return used.ru_stime, used.ru_minflt + used.ru_majflt
+
+
+def least_cpu(work: Callable[[], object], under: float, runs: int = 3) -> tuple[Cpu, object]:
+    """`cpu_time()` for a budget on repeatable work: run it again when it went over, and answer the cheapest run with what
+    the work returned. Slow code is slow every time. What the machine bills to a thread is not: 6.3 s once on CI for a scan
+    of 0.1 s, 5.8 s for one of 0.1 s, 4.0 s for one of 4 ms (L-general-570, L-chat-935; CI, 2026-12-23)."""
+    least = None
+    for _ in range(runs):
+        with cpu_time() as cpu:
+            made = work()
+        if least is None or cpu.took < least.took:
+            least = cpu
+        if least.took < under:
+            break
+    return least, made
 
 
 def cpu_seconds() -> float:

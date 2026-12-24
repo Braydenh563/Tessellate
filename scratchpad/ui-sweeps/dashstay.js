@@ -46,7 +46,7 @@ const { boot, fillLock } = require('./lib.js');
   await page.evaluate(() => { window.fetch = window.__realFetch; document.querySelector('[data-widget="stats"] .dash-body button')?.click(); });
   await page.waitForTimeout(1500);
   const drawn = await body('stats');
-  const retried = stuck.every((t) => /retry/i.test(t)) && !/retry|loading/i.test(drawn);
+  const retried = stuck.every((t) => /try again/i.test(t)) && !/try again|loading/i.test(drawn);
   await page.evaluate(() => {
     window.fetch = (u, o) => (/preferences/.test(String(u)) ? window.__realFetch(u, o) : new Promise(() => {}));
     dashStatsInflight = null;

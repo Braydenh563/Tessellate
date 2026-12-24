@@ -38,6 +38,9 @@ from tessellate.core.security import LOOPBACK_HOSTS
 PREF = "mcp_oauth_clients"
 SCOPES = ("notes:read", "notes:write")
 MAX_REGISTERED = 50
+#: At most this many registrations a minute (L-general-2202): each one rewrites preferences.json.
+REGISTER_PER_MINUTE = 10
+_register_times: list[float] = []
 MAX_PENDING = 20
 PENDING_PER_CLIENT = 3
 REQUEST_SECONDS = 600.0
@@ -84,7 +87,7 @@ def _registered() -> list[dict]:
 
 
 def client(client_id: str) -> dict | None:
-    return next((row for row in _registered() if hmac.compare_digest(str(row["client_id"]), str(client_id or ""))), None)
+    return next((row for row in _registered() if hmac.compare_digest(str(row["client_id"]).encode(), str(client_id or "").encode())), None)
 
 
 def _redirects(body: dict) -> list[str]:
@@ -101,6 +104,12 @@ def _redirects(body: dict) -> list[str]:
 def register(body: dict) -> dict:
     """RFC 7591: a public client and its redirect addresses."""
     uris = _redirects(body)
+    now = _now()
+    with _lock:
+        _register_times[:] = [t for t in _register_times if now - t < 60]
+        if len(_register_times) >= REGISTER_PER_MINUTE:
+            raise OAuthError("temporarily_unavailable", "Too many registrations just now. Try again in a minute.")
+        _register_times.append(now)
     row = {
         "client_id": "tsl_oc_" + secrets.token_urlsafe(16),
         "client_name": mcp_clients.clean_name(body.get("client_name") or "") or urlsplit(uris[0]).hostname or "An app",
@@ -261,7 +270,7 @@ def _verifier_matches(verifier: str, challenge: str) -> bool:
     if not 43 <= len(verifier) <= 128:
         return False
     digest = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii", "replace")).digest()).rstrip(b"=").decode()
-    return hmac.compare_digest(digest, challenge)
+    return hmac.compare_digest(digest.encode(), challenge.encode())
 
 
 def _tokens(token: str, refresh: str, writes: bool) -> dict:
@@ -274,7 +283,7 @@ def _by_code(form: dict) -> dict:
         entry = _codes.pop(_hash(str(form.get("code") or "")), None)  # single use, right or wrong
     if entry is None:
         raise OAuthError("invalid_grant", "That code is wrong, used or expired.")
-    same_client = hmac.compare_digest(entry["client_id"], str(form.get("client_id") or ""))
+    same_client = hmac.compare_digest(str(entry["client_id"]).encode(), str(form.get("client_id") or "").encode())
     same_redirect = entry["redirect_uri"] == str(form.get("redirect_uri") or "")
     if not (same_client and same_redirect and _verifier_matches(str(form.get("code_verifier") or ""), entry["challenge"])):
         raise OAuthError("invalid_grant", "That code is wrong, used or expired.")
@@ -284,7 +293,7 @@ def _by_code(form: dict) -> dict:
 def _by_refresh(form: dict) -> dict:
     given = str(form.get("refresh_token") or "")
     row = mcp_clients.match_refresh(_hash(given)) if given.startswith(REFRESH_PREFIX) else None
-    if row is None or not hmac.compare_digest(str(row.get("oauth_client") or ""), str(form.get("client_id") or "")):
+    if row is None or not hmac.compare_digest(str(row.get("oauth_client") or "").encode(), str(form.get("client_id") or "").encode()):
         raise OAuthError("invalid_grant", "That refresh token is wrong, used or revoked.")
     refresh = REFRESH_PREFIX + secrets.token_urlsafe(32)
     token = mcp_clients.rotate(row["id"], _hash(refresh))
@@ -306,3 +315,4 @@ def reset() -> None:
     with _lock:
         _pending.clear()
         _codes.clear()
+        _register_times.clear()

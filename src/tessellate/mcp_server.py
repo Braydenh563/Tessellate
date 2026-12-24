@@ -44,7 +44,7 @@ from contextvars import ContextVar
 from typing import TextIO
 
 from tessellate.ai import tools, wiring
-from tessellate.core import deps
+from tessellate.core import deps, egress, first_line
 
 wiring.register()
 logger = logging.getLogger(__name__)
@@ -63,7 +63,7 @@ SERVER_VERSION = "0.1.0"
 #: `make_plan`, `run_skill`, `compress_chat`): a bare client has no card to
 #: answer, so the call would park for ever. The two names are read-only but
 #: describe this app's own screens and one conversation's history.
-CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history"})
+CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history", "find_on_screen"})
 
 
 #: The HTTP client a request came from (`routes_mcp`, INBOX 1860): its name and
@@ -165,6 +165,42 @@ def token() -> str:
     return value
 
 
+def client_setup(token_value: str | None = None) -> dict:
+    """Everything a client needs to start this server: the snippet Settings,
+    Tools it can use shows and `--print-config` prints, from one place so the
+    two cannot differ. This interpreter (a client's own `python` rarely has
+    the app's packages) and this notebook's folder, so it opens the same
+    notes; the packaged app answers with its own `--mcp` flag, since its exe
+    is the interpreter and takes only its own flags."""
+    from tessellate.core.config import resolved_data_dir
+
+    env = {"TESSELLATE_DATA_DIR": str(resolved_data_dir()), TOKEN_ENV: token() if token_value is None else token_value}
+    data_dir = env["TESSELLATE_DATA_DIR"]
+    if getattr(sys, "frozen", False):
+        return {
+            "installed": True,
+            "command": "Tessellate --mcp",
+            "config": {"command": sys.executable, "args": ["--mcp"], "env": env},
+            "skill": skill_md([sys.executable], data_dir),
+        }
+    return {
+        "installed": True,
+        "command": "python -m tessellate.mcp_server",
+        "config": {"command": sys.executable, "args": ["-m", "tessellate.mcp_server"], "env": env},
+        "skill": skill_md([sys.executable, "-m", "tessellate"], data_dir),
+    }
+
+
+def print_config(out: TextIO) -> int:
+    """`--print-config`: the JSON to paste into a client's `mcpServers`, with
+    the real paths and this notebook's token, then exit. Nothing is served and
+    nothing leaves this computer; the token is made on the first ask, as
+    Settings does (the output is a secret: keep it out of a shared screen)."""
+    deps.init_app_state()
+    out.write(json.dumps({"mcpServers": {"tessellate": client_setup()["config"]}}, indent=2) + "\n")
+    return 0
+
+
 def _check_token(given: str) -> str:
     """Empty when `given` is this notebook's token, else what to tell the client."""
     expected = str(deps.get_config().get_preference("mcp_token", "") or "")
@@ -234,7 +270,7 @@ def _run_tool(name: str, arguments: dict) -> dict:
 
 
 def _first_line(text: str, limit: int = 80) -> str:
-    line = next((row.strip() for row in str(text).splitlines() if row.strip()), "")
+    line = first_line.of(text)
     line = line.lstrip("#").strip()
     return line[:limit] or "Untitled note"
 
@@ -279,6 +315,17 @@ def _resource_templates() -> dict:
     }
 
 
+def _whole_note(note: dict) -> str:
+    """All of a note `get_note` gave the first part of: a resource is one note in full."""
+    text, step, last = note["content"], len(note["content"]), note
+    while last.get("truncated") and step and len(last["content"]) == step:
+        last = _run_tool("get_note", {"id": note["id"], "start": len(text)})
+        if "content" not in last or not last.get("part", "").startswith(f"This is characters {len(text) + 1:,} "):
+            break
+        text += last["content"]
+    return text
+
+
 def _resources_read(params: dict) -> tuple[dict | None, str]:
     """(`result`, "") or (None, why)."""
     uri = str((params or {}).get("uri") or "")
@@ -288,6 +335,7 @@ def _resources_read(params: dict) -> tuple[dict | None, str]:
     note = _run_tool("get_note", {"id": int(match.group(1))})
     if not isinstance(note, dict) or "error" in note or "content" not in note:
         return None, f"No resource at {uri}."
+    note["content"] = _whole_note(note)
     tags = ", ".join(note.get("tags") or [])
     head = [f"Note #{note['id']}"]
     if note.get("category"):
@@ -299,8 +347,12 @@ def _resources_read(params: dict) -> tuple[dict | None, str]:
 
 
 def _skills() -> list[dict]:
+    """The saved skills a client may read: none for a scoped token (L-general-3824). A skill is words about the
+    whole notebook and belongs to no category, so there is nothing to check it against."""
     from tessellate.ai import skills
 
+    if _scope() is not None:
+        return []
     return skills.catalog(deps.get_config(), set(tools.TOOLS))
 
 
@@ -392,11 +444,31 @@ def _call_tool(name: str, arguments: dict) -> dict:
         scope = _scope()
         why = mcp_scope.write_refusal(session, scope, name, arguments or {}) if scope is not None else ""
         result = {"error": why} if why else tools.execute_tool(session, name, arguments or {}, agent=_who())
+        if not why and name in tools.WRITE_TOOLS:
+            _stamp_outside_writer(session, arguments or {}, result)
     finally:
         session.close()
     result = _clean_label(result)
     is_error = isinstance(result, dict) and "error" in result
     return {"content": [{"type": "text", "text": json.dumps(result)}], "isError": is_error}
+
+
+def _stamp_outside_writer(session, arguments: dict, result: object) -> None:  # noqa: ANN001
+    """A note an outside client wrote or edited is somebody else's text: say so (`source_path`), so the in-app
+    agent that reads it later treats its turn as holding outside words (`manager.came_from_outside`, audit
+    2026-12-21, H4). Best effort: the tool already ran, and a failure here must not hide its result."""
+    from tessellate.core.database import Entry
+
+    ids = {arguments.get("note_id"), result.get("id") if isinstance(result, dict) else None} - {None}
+    try:
+        for note_id in ids:
+            entry = session.get(Entry, int(note_id)) if str(note_id).isdigit() else None
+            if entry is not None and not entry.source_path:
+                entry.source_path = f"mcp:{_who()}"[:500]
+        session.commit()
+    except Exception:  # noqa: BLE001
+        session.rollback()
+        logger.warning("could not mark a note written by an outside client", exc_info=True)
 
 
 class _Refused(Exception):
@@ -420,7 +492,9 @@ def _initialize(message: dict) -> dict:
         version = SUPPORTED_PROTOCOLS[0]
     else:
         version = PROTOCOL_VERSION
-    capabilities: dict = {"tools": {}, "prompts": {}}
+    capabilities: dict = {"tools": {}}
+    if _scope() is None:
+        capabilities["prompts"] = {}
     if _resources_offered():
         capabilities["resources"] = {}
     answer = {
@@ -508,13 +582,23 @@ def handle_request(message: dict) -> dict | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
+def _start_process() -> None:
+    """State, then the connection record and the Offline lock: this process opens its own sockets (web search,
+    read_url), so the lock the app installs at launch has to be installed here too (audit 2026-12-21, H2)."""
+    deps.init_app_state()
+    egress.install()
+    config = deps.get_config()
+    egress.configure(config.data_dir / egress.LEDGER_NAME)
+    egress.set_offline_lock(bool(config.get_preference("offline_lock", False)))
+
+
 def serve(stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout) -> None:
     """The stdio loop: one JSON-RPC message per line in, one per line out, 
     MCP's stdio transport, no `Content-Length` framing. A line that isn't
     valid JSON is dropped rather than crashing the server; a client sending
     garbage shouldn't take down an otherwise-working session.
     """
-    deps.init_app_state()
+    _start_process()
     _auth["denied"] = _check_token(os.environ.get(TOKEN_ENV, ""))
     try:
         _serve_lines(stdin, stdout)
@@ -549,7 +633,7 @@ def skill_md(command: list[str], data_dir: str) -> str:
     import shlex
 
     rows = "\n".join(
-        f"- `{spec.name}`: {spec.description.strip().splitlines()[0]}" for spec in offered_tools()
+        f"- `{spec.name}`: {first_line.of(spec.description)}" for spec in offered_tools()
     )
     #: Shell-quoted, not wrapped in double quotes: a `"`, `$` or backtick in
     #: the folder or the interpreter's path broke out of them (review).
@@ -583,7 +667,7 @@ def cli(argv: list[str], out: TextIO) -> int:
     except SystemExit:
         out.write(json.dumps({"error": "usage: tool [NAME] [--args JSON] [--json]"}) + "\n")
         return 2
-    deps.init_app_state()
+    _start_process()
     if not given.name:
         out.write(json.dumps({"tools": _tool_list_payload()}) + "\n")
         return 0
@@ -604,6 +688,8 @@ def cli(argv: list[str], out: TextIO) -> int:
 
 
 if __name__ == "__main__":
+    if "--print-config" in sys.argv[1:]:
+        raise SystemExit(print_config(sys.stdout))
     serve()
 
 
@@ -620,7 +706,7 @@ def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
     parser.add_argument("--json", default="{}", metavar="ARGS", help="the tool's arguments as one JSON object")
     parser.add_argument("--list", action="store_true", help="list the tools this notebook offers, one JSON line each")
     args = parser.parse_args(argv)
-    deps.init_app_state()
+    _start_process()
     denied = _check_token(os.environ.get(TOKEN_ENV, ""))
     if denied:
         print(json.dumps({"error": denied}), file=stdout)
@@ -645,31 +731,3 @@ def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
     print(text, file=stdout)
     return 1 if result["isError"] else 0
 
-
-def skill_snippet(command: list[str], env: dict[str, str]) -> str:
-    """A SKILL.md an agent that runs shell commands can keep (Settings, Tools
-    it can use): when to reach for this notebook, then which tool a request
-    maps to, one line each, and the command that runs it."""
-    import shlex
-
-    prefix = " ".join([*(f"{key}={shlex.quote(value)}" for key, value in env.items()), *map(shlex.quote, command)])
-    lines = [
-        "---",
-        "name: tessellate-notebook",
-        (
-            "description: Read and search the person's Tessellate notebook (their notes, reminders and documents). "
-            "Use when they ask what they wrote, saved or planned, or to find a note."
-        ),
-        "---",
-        "",
-        "Run one tool and read its JSON result:",
-        "",
-        f"    {prefix} tool NAME --json '{{\"argument\": \"value\"}}'",
-        "",
-        f"`{prefix} tool --list` prints each tool's arguments. Pick the tool by what is asked:",
-        "",
-    ]
-    for spec in offered_tools():
-        first = re.split(r"(?<=\.)\s", spec.description.strip(), maxsplit=1)[0]
-        lines.append(f"- {spec.name}: {first}")
-    return "\n".join(lines) + "\n"

@@ -50,7 +50,7 @@ def test_a_fresh_backup_says_when_and_when_the_next_is_due():
 
 def test_an_old_backup_is_due_at_the_next_start():
     got = _words({"ran": True, "status": "ok"}, {"created_at": "2026-11-10T08:00:00+00:00"})
-    assert "Due at the next start" in got["sub"]
+    assert "Due now" in got["sub"]
 
 
 def test_a_failed_last_try_is_said_not_hidden_behind_an_older_success():

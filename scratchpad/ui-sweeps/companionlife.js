@@ -16,9 +16,19 @@ const { boot } = require('./lib.js');
   const base = await expr();
   // A hello.
   const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + 32, r.top + 30]; });
+  // Every face from the press on, as it is set. The hello comes in the first clean frame after the press (79 to 187ms at
+  // 4x to 8x CPU), so a read at a fixed 200ms missed it on a slow runner (CI, aa33d0ed86); the click's own answer waits
+  // 280ms for a second click, and a boop's face goes over it.
+  await page.evaluate(() => {
+    const b = document.getElementById('nm-buddy');
+    window.__faces = [];
+    new MutationObserver(() => { const e = b.dataset.expr || ''; if (e !== window.__faces.at(-1)) window.__faces.push(e); }).observe(b, { attributes: true, attributeFilter: ['data-expr'] });
+  });
   await page.mouse.click(face[0], face[1]);
-  await page.waitForTimeout(200);
-  const hello = await expr();
+  await page.waitForFunction(() => window.__faces.length > 0, null, { timeout: 3000 }).catch(() => {});
+  const hello = await page.evaluate(() => window.__faces[0] || '');
+  await page.waitForFunction(() => !!nmb.exprTimer, null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(400);
   // Until the face has wound down (a big face comes down through a smaller one, 1.8s then 2.4s: nameMarkBuddyExpress).
   const settled = () => page.waitForFunction(() => !nmb.exprTimer, null, { timeout: 9000 });
   await settled();
@@ -38,6 +48,9 @@ const { boot } = require('./lib.js');
   // Away: drowsy after three minutes holds a sleepy face; input lifts it,
   // with a wave.
   await page.waitForFunction(() => !nmb.exprTimer, null, { timeout: 8000 });
+  // On Lively: Calm, the default, rests from four seconds after the last input and goes straight to its nap, with no
+  // drowsy stage between (`nameMarkBuddyAtRest`, L-general-3388).
+  const activity = await page.evaluate(() => { const was = prefs.get('avatar-buddy-actions', null); prefs.set('avatar-buddy-actions', 'normal'); return was; });
   const away = await page.evaluate(async () => {
     nmb.loudAt = 0; // the calm budget: the earlier cues spent it
     nmb.awakeUntil = 0; // a click or hover holds it awake, and then no drowsy face is held
@@ -48,7 +61,8 @@ const { boot } = require('./lib.js');
     // Private to avatars.js (one closure): arm it, and boot's timerFns kept the callback.
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     window.__timerFns.nameMarkBuddyTick(true);
-    const sleepy = document.getElementById('nm-buddy').dataset.expr || '';
+    // The held face, not the shown one: the tick may also pick an act whose own face shows for two seconds over the hold (a facepalm's unimpressed, CI on e81ca140).
+    const sleepy = nmb.exprHold || '';
     // Cleared to rest: a peek the tick chose ends in `emerge` (out from behind the panel first, avatars-act.js), and
     // an act in flight is never interrupted by a wave, so that is cleared too (CI on #222: act emerge, no wave).
     for (let i = 0; nmb.act && i < 3; i++) nameMarkBuddyAct('');
@@ -59,6 +73,7 @@ const { boot } = require('./lib.js');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     return { cls: document.getElementById('nm-buddy').className, sleepy, act: nmb.act, after: document.getElementById('nm-buddy').dataset.expr || '' };
   });
+  await page.evaluate((was) => (was === null ? prefs.remove('avatar-buddy-actions') : prefs.set('avatar-buddy-actions', was)), activity);
   if (away.sleepy !== 'sleepy' || away.act !== 'wave' || away.after !== 'happy') fails.push(`away: ${JSON.stringify(away)}`);
   await page.waitForTimeout(2500);
   // A drift at rest, and back. A reacting buddy's tick does nothing by design (a toast, the hour's chime or a window

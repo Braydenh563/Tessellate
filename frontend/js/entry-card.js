@@ -98,9 +98,9 @@
     }
     const whenRow = rows.length;
     const who = (entry.properties?.attendees || []).map((name) => String(name).trim()).filter(Boolean);
-    const withWho = who.length > 3 ? `${who.slice(0, 3).join(", ")} and ${who.length - 3} more` : who.join(", ");
+    const withWho = [...thingKind.people(who.slice(0, 3)), ...(who.length > 3 ? [` and ${who.length - 3} more`] : [])];
     //: One line for both, so a card grows by one row, not two.
-    if (who.length && whenRow) rows[0].text += ` · with ${withWho}`;
+    if (who.length && whenRow) rows[0].text = [`${rows[0].text} · with `, ...withWho];
     else if (who.length) rows.push({ label: "With", text: withWho });
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
@@ -208,6 +208,7 @@
         async () => {
           const text = textarea.value.trim();
           if (!text) return;
+          const touched = [entry.id];
           try {
             if (isContext) {
               const updated = await apiJson(`/entries/${entry.id}/context`, {
@@ -220,14 +221,14 @@
                   : `Context added: refiled under “${updated.category}”.`
               );
             } else {
-              await apiJson("/entries", {
+              touched.push((await apiJson("/entries", {
                 method: "POST",
                 body: JSON.stringify({ content: text, parent_id: entry.id, defer_filing: true }),
-              });
+              })).id);
               toast("Thread continued.");
             }
             inlineAction = null;
-            await loadEntries();
+            await refreshEntries(touched);
           } catch (error) {
             toast(error.message, true);
           }
@@ -292,8 +293,82 @@
     const shown = mentioned.slice(0, 3).map((m) => m.label).join(", ");
     const more = mentioned.length > 3 ? ` +${mentioned.length - 3}` : "";
     const mark = chip(`ph:calendar-blank Mentions ${shown}${more}`, "when");
-    mark.title = `Dates this note mentions, not a reminder. ${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`;
+    mark.title = "Dates this note mentions";
+    mark.setAttribute("aria-description", `${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`);
     return mark;
+  }
+
+  //: Where the note came from, one chip before `before` (L-general-13): a clipped page, imported file, document section or recording; a clipped page's chip opens the page (BACKLOG §65).
+  function sourceProvenanceChip(entry, meta, before) {
+    if (!entry.source_kind || !entry.source_label) return;
+    const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
+    const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
+    const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
+    provenance.dataset.sourceKind = entry.source_kind;
+    provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
+    meta.insertBefore(provenance, before);
+  }
+
+  //: **The category leads every note's line, its state follows** (draft, meeting, favourite, private): a state in
+  //: front pushed the category along, so no two rows' categories lined up.
+  function entryStateChips(entry, options, meta, after) {
+    let stateSpot = after?.nextSibling || meta.firstChild;
+    const addState = (mark) => (stateSpot = meta.insertBefore(mark, stateSpot));
+    if (entry.is_private) {
+      // With the vault known to be locked (sign-in off, INBOX 426 aa), the
+      // chip is the way in: it asks for the password and redraws the list.
+      const lockedChip = vaultOpen === false
+        ? chip("ph:lock-key unlock to read", "", () => unlockPrivateNotes())
+        : chip("ph:lock private");
+      addState(lockedChip);
+    }
+    if (entry.pinned) addState(chip("ph:star favourite", "favourite")).title = "A favourite";
+    //: **A meeting says so, and the chip is its way in** (INBOX 644): the
+    //: meeting sheet, with its action items as reminders, its decisions,
+    //: Summarise and Record. The draft chip's shape: a fact you press.
+    if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
+      const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
+        event.stopPropagation();
+        openMeetingSheet(entry.id);
+      });
+      meetingChip.title = "Open the meeting";
+      addState(meetingChip);
+    }
+    // A draft (the selection popup's "Save as draft note", the Writing Room's
+    // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
+    // said on it, since "click to clear the label" read as no way to publish.
+    if (entry.is_draft) {
+      const draftChip = chip("ph:pencil-simple-line draft", "draft", (event) => {
+        event.stopPropagation();
+        publishDraft(entry);
+      });
+      draftChip.title =
+        "A draft: click to publish it";
+      addState(draftChip);
+    }
+  }
+
+  //: Last of the facts: a mouse sees it on the card it points at, and an unseen chip mid-line would be a gap.
+  function entryTagAddChip(entry, options, meta, date) {
+    if (tagAddChipKind(entry, options) !== "more") return;
+    const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
+      event.stopPropagation();
+      ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
+    });
+    more.title = "Add or pick a tag";
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-expanded", "false");
+    meta.insertBefore(more, date);
+  }
+
+  //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
+  //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
+  function heldCategoryMark(entry, categoryChip) {
+    if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
+    categoryChip.classList.add("review", "held-mark");
+    categoryChip.querySelector(".ph-text").textContent = "Needs a category";
+    categoryChip.title = "Nothing could file it yet";
+    if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
   function entryItem(entry, options = {}) {
@@ -303,7 +378,7 @@
         && (!entryItem.live.isConnected || entryItem.live.parentElement.id === "entry-list")) return entryItem.live;
     }
     const li = document.createElement("li");
-    li.dataset.id = entry.id;
+    li.dataset.id = li.dataset.noteId = entry.id; //: `noteIdOf`, in whatever list the row stands
     if (rowEnterIds && rowEnterIds.size && !rowEnterIds.has(String(entry.id))) li.classList.add("row-enter");
     //: `options.host`, the list or sheet the card goes into, runs its controls; else the card does.
     rowHost(options.host || li);
@@ -442,27 +517,13 @@
     }
     //: GRAPH_PLAN KG4: the note's properties, a quiet table under its title
     //: (the `---` block in its text, which the body below leaves out).
-    const props = Object.entries(entry.properties || {});
+    //: A meeting's When line says its date and people, and its chip says the type.
+    const glance = meetingGlance(entry);
+    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
     if (props.length) {
-      const table = document.createElement("dl");
-      table.className = "note-props";
-      for (const [key, values] of props.slice(0, 8)) {
-        const dt = document.createElement("dt");
-        dt.textContent = key;
-        const dd = document.createElement("dd");
-        //: Each value finds its notes (`prop:key=value` in the filter box).
-        for (const value of (values || []).filter(Boolean)) {
-          const shown = String(value).replace(/^\[\[|\]\]$/g, "");
-          const find = chip(shown, "refs", (event) => {
-            event.stopPropagation();
-            filterNotesBy(propQuery(key, shown));
-          });
-          find.title = `Find the notes whose ${key} is ${shown}`;
-          dd.append(find, " ");
-        }
-        if (!dd.firstChild) dd.textContent = "–";
-        table.append(dt, dd);
-      }
+      const table = Object.assign(document.createElement("dl"), { className: "note-props" });
+      //: Each value finds its notes (`prop:key=value` in the filter box).
+      notePropRows(table, props, (key, shown) => filterNotesBy(propQuery(key, shown)), "Find");
       li.appendChild(table);
     }
 
@@ -481,7 +542,6 @@
       .split("\n")
       .filter((line) => line.trim() && !/^\s*!?\[[^\]]*\]\([^)]*\)\s*$/.test(line))
       .join("\n");
-    const glance = meetingGlance(entry);
     //: A row holding only a preview (`content_truncated`) is long by definition: there is more behind it.
     const isLong = !glance && (
       entry.content_truncated ||
@@ -496,15 +556,15 @@
     //: folded, the paragraphs run on one line each; opened, the note as written.
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
-    let body = bodyOf(entry);
-    const fillContent = () => { renderNoteText(
+    let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
+    const fillContent = () => { renderNoteInline.files = entry.attachments; renderNoteText(
       content,
-      content.classList.contains("entry-clamped") ? body.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n") : body,
+      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
       searchHighlightTerms(entry.id),
       //: Heading hashes are source, not words (dogfood item 18). Run on the
       //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
       (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
-    ); noteRowGlance(content, li, entry); };
+    ); renderNoteInline.files = null; noteRowGlance(content, li, entry); };
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only
     //: on a "Show more" press, so an opened-out card, row or phone note page drawn again showed 300 characters with no
@@ -513,11 +573,11 @@
     //: `clipped` is how the card was drawn: another reader's `fullEntry` fills the shared row, not this card's text.
     let clipped = entry.content_truncated;
     content.fillWhole = () => clipped && (content.whole ||= fullEntry(entry.id).then((whole) => {
-      clipped = false;
+      clipped = false; content.wholeWords = 0;
       entry = whole;
       body = bodyOf(whole);
       fillContent();
-      if (content.unclip) noteClampFit.observe(content);
+      if (content.unclip) noteClampRefit(content);
       content.dispatchEvent(new Event("note-whole"));
     }, () => void (content.whole = null)));
     if (expandedNotes.has(entry.id) || expandedRows.has(entry.id)) content.fillWhole();
@@ -561,7 +621,7 @@
           label.textContent = row.label;
           line.append(label, " ");
         }
-        line.append(row.text);
+        line.append(...[row.text].flat());
         box.appendChild(line);
       }
       li.classList.add("meeting-card");
@@ -583,7 +643,7 @@
     } else {
       //: A long note says what it is about before its clamped lines (CHAT_PLAN B22):
       //: the gist is the server's (`composer_gist`), under 90 characters.
-      if (entry.gist && isLong) {
+      if (entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)) {
         const gist = document.createElement("p");
         gist.className = "entry-gist muted text-sm";
         gist.textContent = stripMarkdownPreview(entry.gist);
@@ -602,7 +662,7 @@
         else expandedNotes.add(entry.id);
         content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0;
         fillContent();
-        toggle.textContent = label();
+        toggle.textContent = label(); noteClampRefit(content);
         if (expandedNotes.has(entry.id)) content.fillWhole();
         //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
         if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
@@ -621,18 +681,15 @@
       // paragraph in a wide card is three lines that fit with room to spare,
       // and gets a "Show more" that expands nothing.
       //
-      // So: guess first so the markup is right when it cannot be measured,
-      // then measure once the text has a size (`noteClampFit`, above
-      // `entryItem`: a ResizeObserver, so a card built hidden or in a later
-      // chunk is measured when it is laid out, not never) and take the control
-      // back off when the text was never clipped.
+      // So: guess first, then measure once the text has a size (`noteClampFit`, note-cards.js: a ResizeObserver, so
+      // a card built hidden is measured when it is laid out) and take the control off when nothing was clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
-        fillContent();
-        toggle.remove();
+        //: Hidden, not removed: a removal restyled later siblings (L-general-1114).
+        if (foldBlankLines(body) !== body) fillContent(); toggle.hidden = true;
       };
-      if (!entry.content_truncated) noteClampFit.observe(content);
+      content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);
     }
 
     const meta = document.createElement("div");
@@ -650,8 +707,8 @@
       const warming = modelStatus && modelStatus.embedding_ready === false;
       const filing = chip(warming ? "ph:spin Search model loading…" : "ph:spin Filing…", "filing");
       filing.title = warming
-        ? "The search model is loading so this note can be filed. It's already saved."
-        : "Atlas is deciding where this note goes. It's already saved.";
+        ? "Loading the search model. Already saved"
+        : "Atlas is filing it. Already saved";
       meta.appendChild(filing);
       //: Any pending card is watched, not only the one just saved: a note
       //: left filing when the app closed, or listed after a reload, would
@@ -673,24 +730,24 @@
           } catch (error) {
             toast(error.message, true);
           }
-          await loadEntries();
+          await refreshEntries([entry.id]);
         };
         meta.appendChild(
           kebabMenu(
             [
               {
                 label: "ph:sparkle File by meaning now",
-                title: "Stop waiting for Atlas and file it by what it's about",
+                title: "File it by meaning now", description: "Stop waiting for Atlas and file it by what it's about",
                 run: stop("fallback", (category) => `Filed under “${category}” by meaning.`),
               },
               {
                 label: "ph:hand-palm Leave it where it is",
-                title: `Stop filing; it stays in “${entry.category}”`,
+                title: "Stop filing; keep its category", description: `It stays in “${entry.category}”`,
                 run: stop("keep", (category) => `Left in “${category}”.`),
               },
               {
                 label: "ph:folder-simple File it myself",
-                title: "Stop filing, then pick its category yourself",
+                title: "Stop filing and pick a category", description: "Stop filing, then pick its category yourself",
                 run: stop(
                   "keep",
                   () => "Filing stopped. Drag it onto a category in the sidebar, or edit it to pick one."
@@ -704,13 +761,10 @@
     } else if (entry.board_kind) {
       //: A board or a mind map says so where a note says its category (the
       //: owner: "a whitebaord showed as a note"); it has none of its own.
-      meta.appendChild(chip(entry.board_kind === "map" ? "ph:tree-structure Mind map" : "ph:pencil-circle Board", "category"));
+      meta.appendChild(chip(entry.board_kind === "map" ? `${thingIcon("map")} Mind map` : `${thingIcon("board")} Board`, "category"));
     } else {
-      //: `category` names the chip for the meta line's own styles (08-
-      //: consistency.css, "one line of facts"): before it had a class, the
-      //: category rule was "a chip with none of these variants", which caught
-      //: every variant added after it and drew "No tags yet" and "Linked by 5
-      //: notes" as accent pills too.
+      //: `category` names the chip for the meta line's styles (08-consistency.css): the old rule, "a chip with none of these
+      //: variants", caught every later variant ("No tags yet", "Linked by 5 notes") as accent pills too.
       //: The name in a `.ph-text` span, so a narrow line can ellipsise it.
       const categoryEl = chip("", "category");
       categoryEl.append(Object.assign(document.createElement("span"), { className: "ph-text", textContent: entry.category }));
@@ -719,7 +773,7 @@
       //: (e), `wireCategoryDropTarget`): only in a list with actions.
       if (options.actions && !entry.is_board) {
         categoryEl.draggable = true;
-        categoryEl.title = `${entry.category}: click for options, or drag it onto a category in the sidebar`;
+        categoryEl.title = `Category: ${entry.category}`;
         rowOn(categoryEl, "dragstart", (event) => {
           event.dataTransfer.setData("text/x-memorymap-note", String(entry.id));
           event.dataTransfer.effectAllowed = "move";
@@ -772,7 +826,7 @@
         : chip(tag, "tag hashtag");
       if (options.actions) {
         const carrying = tagAddChipKind.carrying(tag);
-        tagChip.title = `Show every note tagged #${tag}${carrying ? ` (${carrying === 1 ? "1 note carries" : `${carrying} notes carry`} it)` : ""}. Right-click for more.`;
+        tagChip.title = `Notes tagged #${tag}${carrying ? ` (${carrying})` : ""}`;
         tagChip.setAttribute("aria-haspopup", "menu");
         //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
         //: this note. Right-click and the menu keys; a plain click still filters.
@@ -830,7 +884,7 @@
       //: (INBOX 1583: "those x button on the suggested tags are badly designed").
       discard.className = "suggested-tag-dismiss";
       setLabel(discard, "ph:x");
-      discard.title = `Dismiss: stop suggesting #${tag} for this note`;
+      discard.title = `Stop suggesting #${tag}`;
       rowOn(discard, "click", (event) => {
         event.stopPropagation();
         answerTags(entry, { discard: [tag] });
@@ -839,22 +893,13 @@
       group.appendChild(discard);
       meta.appendChild(group);
     }
+    answerFilingOffer.chips(entry, meta, rowOn, options); // L-general-604 (draws only on a note card with an offer)
     //: **A note with no tags says so, where the tags would be** (INBOX 162),
     //: and the chip is the fix: the edit form, cursor in the tags field.
     //: **Fewer than three tags: a quiet "+ Tag" after them** (brief 89, the
     //: owner: "should add tags show for notes with 0-2/3 tags on them??"). It
     //: opens a small popover with up to three suggested tags, the field, and a
     //: menu that turns suggestions off for this note (tag-suggest.js).
-    if (tagAddChipKind(entry, options) === "more") {
-      const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
-        event.stopPropagation();
-        ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
-      });
-      more.title = "Add a tag to this note, or pick a suggested one";
-      more.setAttribute("aria-haspopup", "dialog");
-      more.setAttribute("aria-expanded", "false");
-      meta.appendChild(more);
-    }
     if (tagAddChipKind(entry, options) === "add"
         || (!options.actions && options.facts && !entry.tags.length && !entry.is_board && !entry.is_draft)) {
       //: On a read-only row it is a fact only (INBOX 297).
@@ -878,7 +923,7 @@
           event.stopPropagation();
           reevaluateEntry(entry);
         });
-        askAtlas.title = "Atlas reads the note and suggests tags for you to approve";
+        askAtlas.title = "Atlas suggests tags to approve";
         meta.appendChild(askAtlas);
       }
     }
@@ -895,46 +940,21 @@
     const alarms = reminderCountChip(entry, options);
     if (alarms) meta.appendChild(alarms);
 
-    // "AI 0%: check this" is a warning about the AI's filing, and it only makes
-    // sense when the AI actually did some. On a note you filed yourself, or one
-    // saved while no AI was running, it accused a perfectly good note of being
-    // suspect: which is most notes if you don't run Ollama.
-    const aiDidFile = entry.ai_confidence > 0 && !entry.user_filed;
-    // Plain-language explanation on hover, "confidence" is jargon otherwise,
-    // and the number alone doesn't say what it's confident *about*.
-    const confidenceHint = "Atlas's estimate that it picked the right category. Low, so worth a look.";
-    //: A confident score is quiet text beside the category (INBOX 440); a low
-    //: one is the warn mark, because that one is a request to check.
+    //: A sure filing says nothing; an unsure one asks, beside the category (L-general-3201). The number is in the
+    //: category's own menu and History, for who wants it.
     const categoryChip = meta.querySelector(".chip.category");
-    if (aiDidFile && categoryChip && entry.ai_confidence >= REVIEW_THRESHOLD) {
-      categoryChip.title = `Filed by Atlas, ${entry.ai_confidence}% sure`;
-      const byWords = entry.filing_state === "words";
-      const who = byWords ? "your notebook's words" : "Atlas";
-      if (byWords) categoryChip.title = `Filed from your notebook's words, ${entry.ai_confidence}% sure`;
-      const sure = chip(`${byWords ? "ph:text-aa" : "ph:sparkle"} ${entry.ai_confidence}%`, "item-fact filing-sure");
-      sure.title = `How sure ${who} ${byWords ? "were" : "was"} when filing this in “${entry.category}”`;
-      sure.setAttribute("aria-label", `Filed by ${who}, ${entry.ai_confidence}% sure`);
-      categoryChip.after(sure);
-    }
-    const confidenceChip = aiDidFile && entry.ai_confidence < REVIEW_THRESHOLD
-      ? // Low confidence from a real attempt, worth a human look (Phase 3).
-        chip(`ph:warning AI ${entry.ai_confidence}%: check this`, "review")
-      : null;
-    if (confidenceChip) confidenceChip.title = confidenceHint;
-    // Flash the badge once when this note's confidence just changed, so the
-    // update after a re-evaluation is actually noticeable (user request).
-    //: The category flashes when the score went to its tooltip, since the
-    //: category is what a re-evaluation actually answered.
-    const flashed = confidenceChip || categoryChip;
+    const checkChip = filingChoiceChips.check(entry, options);
+    if (checkChip) categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip);
+    // Flash once when a re-read moved this note or changed its verdict (user request).
+    const flashed = checkChip || categoryChip;
     if (flashed && entry.id === flashConfidenceId) {
       flashed.classList.add("badge-flash");
       flashConfidenceId = null;
     }
-    //: Beside the category, as the high score is: how sure leads the line.
-    if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
+    heldCategoryMark(entry, categoryChip);
+    filingChoiceChips(entry, checkChip || categoryChip, rowOn, options);
 
-    // The documents this note feeds. Notes and documents are separate things
-    // on purpose; this is the one place that says they are about the same one.
+    // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
       const mark = chip(`ph:file-text ${doc.title}`, "tag", () => openDocumentFromNote(doc.id));
       mark.title = `Open “${doc.title}”`;
@@ -946,7 +966,7 @@
         const unlink = document.createElement("span");
         unlink.className = "unlink";
         setLabel(unlink, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
-        unlink.title = `Detach from “${doc.title}”: the note stays`;
+        unlink.title = `Detach from “${doc.title}”`;
         rowOn(unlink, "click", async (event) => {
           event.stopPropagation(); // the chip itself opens the document
           await api(`/documents/${doc.id}/notes/${entry.id}`, { method: "DELETE" });
@@ -984,7 +1004,7 @@
         const spaceChip = chip(`ph:${iconName} ${spaceName}`, "tag", () =>
           setActiveSpace(entry.workspace_id)
         );
-        spaceChip.title = `Filed in ${spaceName}. Click to switch there.`;
+        spaceChip.title = `Filed in ${spaceName}`;
         meta.appendChild(spaceChip);
       }
     }
@@ -1017,7 +1037,7 @@
     //: that wrapped put it on a line of its own). The line never wraps now
     //: (`fitNoteMetas`), so this is the line's last fact at its right edge.
     //: The suffix its own span: a phone drops it before the category (UX-13).
-    if (edited && !byEdit) date.append(Object.assign(document.createElement("span"), { className: "entry-edited", textContent: "\u00a0· edited" }));
+    if (edited && !byEdit) date.append(Object.assign(document.createElement("span"), { className: "entry-edited", textContent: " · edited" }));
     meta.appendChild(date);
     meta.appendChild(metaEnd);
 
@@ -1066,50 +1086,9 @@
       //: (01-forms-settings.css, "The strip's own width, kept clear").
       li.classList.toggle("has-wide-strip", actions.childElementCount > 4);
     }
-    if (entry.is_private) {
-      // With the vault known to be locked (sign-in off, INBOX 426 aa), the
-      // chip is the way in: it asks for the password and redraws the list.
-      const lockedChip = vaultOpen === false
-        ? chip("ph:lock-key unlock to read", "", () => unlockPrivateNotes())
-        : chip("ph:lock private");
-      meta.insertBefore(lockedChip, meta.firstChild);
-    }
-    if (entry.pinned) meta.insertBefore(chip("ph:star favourite"), meta.firstChild);
-    //: **A meeting says so, and the chip is its way in** (INBOX 644): the
-    //: meeting sheet, with its action items as reminders, its decisions,
-    //: Summarise and Record. The draft chip's shape: a fact you press.
-    if (options.actions && !entry.is_board && noteIsMeeting(entry)) {
-      const meetingChip = chip("ph:users-three meeting", "meeting", (event) => {
-        event.stopPropagation();
-        openMeetingSheet(entry.id);
-      });
-      meetingChip.title = "Open the meeting";
-      meta.insertBefore(meetingChip, meta.firstChild);
-    }
-    // A draft (the selection popup's "Save as draft note", the Writing Room's
-    // "Save as note"): the Drafts filter finds them, and **the chip publishes**,
-    // said on it, since "click to clear the label" read as no way to publish.
-    if (entry.is_draft) {
-      const draftChip = chip("ph:pencil-simple-line draft", "draft", (event) => {
-        event.stopPropagation();
-        publishDraft(entry);
-      });
-      draftChip.title =
-        "This is a draft, click to publish it as a proper note. It stays where it is either way; only the Drafts filter changes.";
-      meta.insertBefore(draftChip, meta.firstChild);
-    }
-    //: **Where the note came from, one chip, built here** (L-general-13): the server's
-    //: `source_kind` (a clipped page, an imported file, a section of a document,
-    //: a transcribed recording) and its words; a note typed by hand has none.
-    //: A clipped page's chip still opens the page (BACKLOG §65).
-    if (entry.source_kind && entry.source_label) {
-      const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
-      const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
-      const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
-      provenance.dataset.sourceKind = entry.source_kind;
-      provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
-      meta.insertBefore(provenance, date);
-    }
+    entryStateChips(entry, options, meta, checkChip || categoryChip);
+    sourceProvenanceChip(entry, meta, date);
+    entryTagAddChip(entry, options, meta, date);
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
@@ -1134,13 +1113,12 @@
       li.appendChild(renderInlineAction(entry));
     }
 
-    if (entry.links.length > 0) {
+    const drawLinks = () => {
+      if (!entry.links.length) return;
       const linkRow = document.createElement("div");
       linkRow.className = "entry-links";
       for (const link of entry.links) {
-        // **A link is navigation, not content.** Measured: a card was 25px of its note, 23px of metadata and
-        // 21px of link chips, filled and bold, each carrying another note's whole first line. Clipped to a
-        // glanceable length, quiet by default, the full text on hover.
+        // **A link is navigation, not content**: clipped to a glanceable length, quiet, the full text on hover.
         //: An image in the other note's first line is markdown a chip cannot draw (it showed as raw `![...](...)`,
         //: the owner's screenshot), and the server's clip can cut one, or a heading's `#`, in half: all go, words stay.
         //: **Plain words** (INBOX 474: a chip showed "[something](https://..."):
@@ -1155,8 +1133,7 @@
         const short = label.length > LINK_CHIP_CHARS
           ? `${label.slice(0, LINK_CHIP_CHARS - 1).trimEnd()}…`
           : label;
-        // The label is plain text (a chip is navigation, not content; see
-        // above), so it needs no rendering and cannot show half a token.
+        // Plain text, so it needs no rendering and cannot show half a token.
         //
         // The click handler is built first and passed into chip()'s own
         // onClick param: every sibling chip() call site in this file does
@@ -1197,7 +1174,6 @@
             ? `${link.reason} (deduced, ${deducedStrength(link.reason_confidence)})`
             : link.reason
           : null;
-        const wayRound = outgoing ? "This note links to" : "Links to this note";
         //: KG3: a kind of link is named on the chip from this end ("Has part"
         //: on the whole, "Part of" on the piece); "Related" says nothing.
         const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
@@ -1214,75 +1190,16 @@
           kind.textContent = kindName;
           linkChip.insertBefore(kind, linkPreview);
         }
-        linkChip.title = (reasonNote
-          ? `${wayRound}: ${label}\nReason: ${reasonNote}`
-          : `${wayRound}: ${label}`) + (kindName ? `\nKind: ${kindName}` : "") + (link.space_name ? `\nIn the space ${link.space_name}` : "");
-        //: **One chip and one menu per connection** (INBOX 319, the owner: "the
-        //: buttons in these connections in notes need a redesign and look").
-        //: Edit reason, clear reason and unlink were three round buttons of one
-        //: size inside every chip, so three connections were nine identical
-        //: circles with the labels reading as captions between them. They are
-        //: the `kebabMenu` recipe now (DESIGN.md, standing order 11), which also
-        //: gives the label the width the buttons took.
-        const putReason = async (reason) => {
-          await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
-            method: "PUT",
-            body: JSON.stringify({ reason }),
-          });
-          await refreshEntries([entry.id, link.entry_id]);
-        };
-        const editReason = async () => {
-          const next = await promptDialog("Why are these notes connected?", link.reason || "");
-          if (!next) return;
-          const was = link.reason || null;
-          await putReason(next);
-          pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
-        };
-        const clearReason = async () => {
-          const was = link.reason || null;
-          await putReason(null);
-          pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
-        };
-        const unlink = async () => {
-          const otherId = link.entry_id;
-          const reason = link.reason;
-          let liveLinkId = link.link_id;
-          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-          await refreshEntries([entry.id, otherId]);
-          pushUndo(
-            "Removed a link between notes",
-            async () => {
-              const updated = await apiJson(`/entries/${entry.id}/links`, {
-                method: "POST",
-                body: JSON.stringify({ target_id: otherId, reason }),
-              });
-              liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
-              await refreshEntries([entry.id, otherId]);
-            },
-            async () => {
-              await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-              await refreshEntries([entry.id, otherId]);
-            }
-          );
-        };
+        //: A title is a short name; the reason, kind and space are the description, and the Connections column shows the reason to a touch (L-ui-modernisation-600).
+        linkChip.title = `${outgoing ? "Links to" : "Linked from"} ${label.length > 26 ? `${label.slice(0, 25).trimEnd()}…` : label}`;
+        linkChip.setAttribute("aria-description", [reasonNote && `Reason: ${reasonNote}`, kindName && `Kind: ${kindName}`, link.space_name && `In the space ${link.space_name}`].filter(Boolean).join(". "));
+        //: **One chip and one menu per connection** (INBOX 319): three round buttons in every chip made nine identical
+        //: circles of three connections. They are the `kebabMenu` recipe now (DESIGN.md, standing order 11).
         const connection = document.createElement("span");
         connection.className = "link-connection";
         connection.appendChild(linkChip);
         if (options.actions) {
-          const items = [
-            {
-              label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
-              title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
-              run: editReason,
-              group: "reason",
-            },
-          ];
-          if (link.reason) {
-            items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
-          }
-          items.push({ label: "ph:tag Kind and properties…", title: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
-          items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
-          connection.appendChild(linkKebab(items, `Actions for the link to ${label || "a note without a title"}`));
+          connection.appendChild(linkKebab(linkMenuItems(entry, link), `Actions for the link to ${label || "a note without a title"}`));
         }
         linkRow.appendChild(connection);
       }
@@ -1318,8 +1235,69 @@
         linkRow.appendChild(more);
       }
       li.appendChild(linkRow);
-    }
+    };
+    drawLinks();
+    if (entry.trimmed) answerFilingOffer.rest(entry, () => (drawLinks(), answerFilingOffer.late(entry, meta, rowOn, options)));
     return li;
+  }
+
+  //: What a connection's ⋯ offers: its reason, its kind, and taking the link away, each with its undo.
+  function linkMenuItems(entry, link) {
+    const putReason = async (reason) => {
+      await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
+        method: "PUT",
+        body: JSON.stringify({ reason }),
+      });
+      await refreshEntries([entry.id, link.entry_id]);
+    };
+    const editReason = async () => {
+      const next = await promptDialog("Why are these notes connected?", link.reason || "");
+      if (!next) return;
+      const was = link.reason || null;
+      await putReason(next);
+      pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
+    };
+    const clearReason = async () => {
+      const was = link.reason || null;
+      await putReason(null);
+      pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
+    };
+    const unlink = async () => {
+      const otherId = link.entry_id;
+      const reason = link.reason;
+      let liveLinkId = link.link_id;
+      await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+      await refreshEntries([entry.id, otherId]);
+      pushUndo(
+        "Removed a link between notes",
+        async () => {
+          const updated = await apiJson(`/entries/${entry.id}/links`, {
+            method: "POST",
+            body: JSON.stringify({ target_id: otherId, reason }),
+          });
+          liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
+          await refreshEntries([entry.id, otherId]);
+        },
+        async () => {
+          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+          await refreshEntries([entry.id, otherId]);
+        }
+      );
+    };
+    const items = [
+      {
+        label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
+        title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
+        run: editReason,
+        group: "reason",
+      },
+    ];
+    if (link.reason) {
+      items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
+    }
+    items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
+    items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
+    return items;
   }
 
   //: Take a note to the graph and put it in the middle, lit. The graph is its
@@ -1331,14 +1309,14 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const menu = (rows) => kebabMenu(rows, named, { vertical: true });
-    const stub = menu(null);
+    const stub = kebabMenu(null, named, { vertical: true });
     stub.rowMenu = { items, ariaLabel: named };
+    //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
+    let built = 0;
     rowOn(stub.firstElementChild, "click", (event) => {
+      if (built++) return;
       event.stopPropagation();
-      const real = menu(items);
-      stub.replaceWith(real);
-      real.firstElementChild.click();
+      kebabMenu.fill(stub, items, named).press();
     });
     return stub;
   }
@@ -1347,26 +1325,8 @@
     const row = document.createElement("div");
     //: `.night-questions-row` is the wrapping line of small buttons this is.
     row.className = "row night-questions-row entry-review";
-    const set = async (accepted) => {
-      await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted }) });
-      for (const e of allEntries) if (e.id === entry.id) e.user_filed = accepted;
-      renderEntries();
-    };
     const where = entry.category || "Uncategorised";
-    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, async () => {
-      try {
-        await set(true);
-      } catch (error) {
-        toast(error.message, true);
-        return;
-      }
-      const message = `Kept in ${where}.`;
-      const action = pushUndo(message, () => set(false), () => set(true));
-      toastAction(message, "Undo", async () => {
-        settleUndoFromToast(action);
-        await set(false).catch((error) => toast(error.message, true));
-      });
-    });
+    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, () => filingChoiceChips.keep(entry));
     const refile = smallButton("ph:folder-open Refile…", `Now in ${where}; choose another`, () => chooseNoteCategory([entry.id], entry.category));
     const split = smallButton(
       "ph:scissors Split…",
@@ -1382,7 +1342,7 @@
     //: which presses it rather than carrying a second copy of the toggle.
     const button = smallButton(
       "ph:star",
-      entry.pinned ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)",
+      entry.pinned ? "Remove from Favourites" : "Add to Favourites (floats to top)",
       async () => {
         const was = Boolean(entry.pinned);
         //: Flipped at once and put back if the server refuses (L-ui-modernisation-333: the star took 0.7 to
@@ -1390,7 +1350,7 @@
         const show = (on) => {
           button.classList.toggle("is-favourite", on);
           button.setAttribute("aria-pressed", on);
-          button.title = on ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)";
+          button.title = on ? "Remove from Favourites" : "Add to Favourites (floats to top)";
         };
         show(!was);
         try {
@@ -1402,17 +1362,16 @@
           show(was);
           throw error;
         }
-        //: On the global stack, because a mis-click here is silent: the star
-        //: changes shape and the note moves to the top of the list, and there
-        //: was nothing that put it back. Reported as the undo stack being
-        //: "significantly outdated and dont register a lot of actions".
+        //: On the global stack, because a mis-click here is silent: the star changes and the note moves, and nothing put it back.
         pushEntryPutUndo(
           entry.id,
           was ? "Removed a favourite" : "Added a favourite",
           { pinned: was },
           { pinned: !was }
         );
-        await loadEntries();
+        await refreshEntries([entry.id]);
+        announce(was ? "Unfavourited." : "Favourited, moved up.");
+        noteRowFor(entry.id)?.classList.add("flash");
       }
     );
     button.classList.add("favourite-btn");
@@ -1437,11 +1396,11 @@
         size: attachment.size,
         added: attachment.created_at,
         attachment,
-        onChange: editable ? () => loadEntries() : null,
+        onChange: editable ? () => refreshEntries([entry.id]) : null,
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
         gallery: attachment.is_image
           ? () => ({
-            items: images.map((a) => ({ filename: a.filename, getUrl: () => attachmentObjectUrl(a) })),
+            items: images.map((a) => ({ filename: a.filename, about: `/files/${a.id}`, getUrl: () => attachmentObjectUrl(a) })),
             index: images.indexOf(attachment),
           })
           : null,
@@ -1450,17 +1409,16 @@
     return row;
   }
 
-  //: The "+N" itself: a press lists what folded, each row doing what its chip
-  //: does (a tag shows its notes, a suggestion is taken).
+  //: The "+N" itself: a press lists what folded, each row doing what its chip does (a tag shows its notes, a suggestion is taken).
   function noteMetaMore(entry) {
     const more = chip("+0", "note-meta-more", (event) => {
       event.stopPropagation();
       const at = more.getBoundingClientRect();
-      const items = [...more.parentElement.querySelectorAll(":scope > [data-tag][hidden]")].map((el) => {
+      const items = [...more.parentElement.querySelectorAll(":scope > :is([data-tag], [data-offer])[hidden]")].map((el) => {
         const tag = el.dataset.tag;
-        return el.classList.contains("suggested-tag")
+        return el.menuItem || (el.classList.contains("suggested-tag") // an offer's chip carries its row (answerFilingOffer.chips)
           ? { label: `ph:plus ${tag}`, title: `Suggested: add #${tag}`, group: "Suggested", run: () => answerTags(entry, { take: [tag] }) }
-          : { label: `ph:hash ${tag}`, title: `Show every note tagged #${tag}`, group: "Tags", run: () => filterNotesByTag(tag) };
+          : { label: `ph:hash ${tag}`, title: `Show every note tagged #${tag}`, group: "Tags", run: () => filterNotesByTag(tag) });
       });
       openMenuAtPoint(items, "More tags", at.left, at.bottom);
     });
@@ -1549,5 +1507,20 @@
       toast(error.message || voiceLine("failed", "publish that draft"), true);
     }
   }
+  //: The sheet's head already says the note's name, so the card inside does
+  //: not say it again (audit 1031 N14): its own `.entry-title`, or the opening
+  //: heading of a note that has no stored title. Text compared with the
+  //: clipped head, so a long heading still matches.
+  function dropRepeatedTitle(root, title) {
+    root.querySelector(".entry-title")?.remove();
+    const shown = root.querySelector(".entry-content");
+    //: A clipped note's card fills in the whole text once it arrives (`fillWhole`, entry-card.js): its heading again.
+    if (shown && !shown.titled) shown.titled = shown.addEventListener("note-whole", () => dropRepeatedTitle(shown.parentNode, title)) || 1;
+    const first = shown?.firstElementChild;
+    const said = (first?.textContent || "").replace(/\s+/g, " ").trim();
+    if (first && /^H[1-6]$/.test(first.tagName) && said && title.startsWith(said.slice(0, 80))) first.remove();
+  }
+  entryItem.dropRepeatedTitle = dropRepeatedTitle;
+
   Object.assign(window, { entryItem });
 })();

@@ -31,7 +31,7 @@
   //: A geometry property the drawing set as an attribute is in the copy already (CSS sets `rx` and `ry` on one cheek).
   const ATLAS_FLAT_GEOMETRY = new Set(["d", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height"]);
   const ATLAS_FLAT_SLICE_MS = 4;
-  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-atl-tail"]);
+  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-nmb-hush", "data-atl-tail"]);
   const ATLAS_FLAT_SERVERS = "defs, mask, clipPath, pattern, linearGradient, radialGradient, filter, symbol, marker";
   atlasTailCalm.flat = { version: 0, ready: null, job: null, shown: null, observer: null, base: null, styles: null, dirty: new Set(), animAt: null, reads: 0 };
   //: The values a bare element of each kind computes to, read once: only what differs is written.
@@ -83,7 +83,9 @@
     const off = !root && (vals.display === "none" || cs.opacity === "0") && !src.closest(ATLAS_FLAT_SERVERS);
     return { vals, css, off };
   };
-  //: The copy of a subtree, its styles inline, in slices of `ATLAS_FLAT_SLICE_MS` (a scroll's frames go between them).
+  //: The copy of a subtree, its styles inline, in slices of `ATLAS_FLAT_SLICE_MS` (a scroll's frames go between them), each in a
+  //: frame's rAF: a timer slice was a new task, whose clock moved every running animation, so its first read restyled 582
+  //: to 1,209 elements, 122 to 444 ms forced over 8 tab visits at 4x (L-general-1110); in the frame it is the frame's own.
   //: With `keep` (the figure, not the defs) each element's style is kept in `f.styles` and read again only when the
   //: watch marked it or an ancestor (`f.dirty`) or one of its animations moved: a hold just after the rest woke (a
   //: pointer, then a wheel) reads a few dozen elements, not 926.
@@ -110,7 +112,7 @@
     let t = performance.now();
     for (let i = 0; i < from.length; i += 1) {
       if (performance.now() - t > ATLAS_FLAT_SLICE_MS) {
-        await new Promise((go) => setTimeout(go, 0));
+        await new Promise((go) => afterFrames(go, 1));
         if (f.version !== version) return null;
         t = performance.now();
       }
@@ -226,14 +228,18 @@
     if (atlasTailCalm.rest.on) f.soon(f.watchBox.closest("#nm-buddy"));
   };
   //: What a change makes stale in the kept styles: an element's subtree, or nothing for a path's `d` (an attribute the copy
-  //: carries) and the two flags no drawn rule reads (`data-nmb-far` sets pointer events, `data-atl-tail` nothing; a test
+  //: carries) and the flags no drawn rule reads (`data-nmb-far` and `data-nmb-hush` set pointer events, `data-atl-tail` nothing; a test
   //: holds that); a node added or removed, or the root, makes all of it stale.
   atlasTailCalm.flat.mark = (m) => {
     const f = atlasTailCalm.flat;
-    if (f.blink(m) || f.quiet(m)) return;
+    if (f.blink(m) || f.quiet(m) || f.calm(m)) return;
     if (m.type === "childList" || m.target === document.documentElement) f.styles = null;
     else if (m.attributeName !== "d") f.dirty.add(m.target);
   };
+  //: **The rest's pause marks nothing stale** (L-general-1786): `atl-calm` sets only `animation-play-state`, and an
+  //: animation whose time moved is read again by itself (`moved` in `copy`); marked, each class put the loop's whole
+  //: subtree (a layer each) to be read again, 9,549 style reads in 18 redraws over 14 tab switches at rest.
+  atlasTailCalm.flat.calm = (m) => m.attributeName === "class" && m.target !== document.documentElement && (m.oldValue || "").replace(/\s*\batl-calm\b/, "").trim() === (m.target.getAttribute("class") || "").replace(/\s*\batl-calm\b/, "").trim();
   //: The two flags no drawn rule reads change no picture (a pointer near the companion sets `data-nmb-far`).
   //: `data-scrolling` on the root (a page scroll gesture) names only list rows: no drawn rule reads it, and each toggle
   //: dropped every kept style and redrew all 926 parts (L-chat-534).
@@ -249,7 +255,15 @@
     f.ready = null;
   };
   //: A pose is held when nothing under the companion runs (the rest and the scroll hold pause every endless loop).
-  atlasTailCalm.flat.still = (buddy) => !buddy.getAnimations({ subtree: true }).some((a) => a.playState === "running");
+  atlasTailCalm.flat.running = (buddy) => buddy.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+  atlasTailCalm.flat.still = (buddy) => !atlasTailCalm.flat.running(buddy).length;
+  //: **Its end is waited for, not asked for** (L-general-3388: asked each second, a 2.2 s easing was a style flush a second).
+  //: An endless move has none: it is looked at again in a minute, or when the figure next changes.
+  atlasTailCalm.flat.ended = (moves, then) => {
+    if (moves.some((a) => a.effect?.getComputedTiming().endTime === Infinity)) return setTimeout(then, 60000);
+    Promise.allSettled(moves.map((a) => a.finished)).then(then);
+    return -1;
+  };
   //: And it is the drawn one when every animation stands within two frames of where it stood when drawn: a loop
   //: played and paused again changes no attribute, so the observer cannot see it, but its time moved.
   atlasTailCalm.flat.times = (buddy) => buddy.getAnimations({ subtree: true }).map((a) => a.currentTime ?? -1);
@@ -286,11 +300,16 @@
     const look = () => {
       f.soonAt = 0;
       if (!atlasTailCalm.rest.on || f.ready || f.job || atlasTailCalm.scroll.on) return;
-      //: A blink or the entrance still running, or a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
-      //: there, the copy's style reads and clone landed between two moves of the pass): look again in a second.
+      const again = () => (f.soonAt = 0, f.soon(buddy));
+      //: A blink or the entrance still running is waited out; a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
+      //: there, the copy's style reads and clone landed between two moves of the pass) is looked at again in a second.
       //: A spell resting (L-general-438) keeps its own keyframes running, so the figure is never still: asked each
       //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
-      if (/\bnmb-act-/.test(buddy.className) || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
+      //: Nor under a board's pan or zoom (`data-board-moving`, L-mindmap-35): each slice's style reads flushed the frame the
+      //: gesture had just dirtied (mapperf 200 topics at 4x, Atlas on: 190 ms of a pan in `copy`); the gesture holds the loops.
+      if (/\bnmb-act-/.test(buddy.className) || buddy.hasAttribute("data-board-moving") || document.documentElement.hasAttribute("data-atlas-pass")) return void (f.soonAt = setTimeout(again, 1000));
+      const moves = f.running(buddy);
+      if (moves.length) f.soonAt = f.ended(moves, again);
       else f.prepare(buddy);
     };
     const retry = () => (f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000));

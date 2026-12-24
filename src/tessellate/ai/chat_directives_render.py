@@ -21,6 +21,7 @@ from functools import lru_cache
 
 from tessellate.ai import persona_answer, persona_voices, variants
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTH_ALT
 
 #: Spans no directive touches: code, a markdown link (its title is a note's
 #: name), a bare address, a quotation and a quoted line.
@@ -28,7 +29,7 @@ _KEEP = lazy_compile(
     r"```.*?```|`[^`\n]*`|!?\[[^\]\n]*\]\([^)\n]*\)|\[\[[^\]\n]*\]\]|https?://\S+|\"[^\"\n]{1,600}\"|“[^”\n]{1,600}”|^>[^\n]*",
     re.S | re.M,
 )
-_WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
+WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
 
 
 def _outside(text: str, change) -> str:  # noqa: ANN001
@@ -53,7 +54,7 @@ def _swap_words(text: str, table: dict[str, str]) -> str:
         to = table.get(said.lower())
         return _cased(said, to) if to else said
 
-    return _WORD.sub(one, text)
+    return WORD.sub(one, text)
 
 
 # The clock ---------------------------------------------------------------
@@ -85,6 +86,18 @@ def _to24(text: str) -> str:
     return _TIME12.sub(one, _RANGE12.sub(span, text))
 
 
+def clock_pairs(text: str, key: str) -> list[str]:
+    """The asked text's own clock times said on the held clock, worked out here: "3:30 pm is 15:30". A small
+    model told only "as 19:30" copied the example ("3:30 pm, which is 19:30", L-chat-1543), so the prompt shows
+    the conversion it needs rather than leaving the sum to the model."""
+    found = _TIME12 if key == "clock24" else _TIME24 if key == "clock12" else None
+    convert = _to24 if key == "clock24" else _to12
+    if found is None:
+        return []
+    said = [m.group(0).strip().rstrip(".") for m in found.finditer(text or "")]
+    return [f"{t} is {convert(t)}" for t in dict.fromkeys(said)][:3]
+
+
 def _to12(text: str) -> str:
     def one(m: re.Match) -> str:
         hour, minute = int(m.group(1)), m.group(2)
@@ -96,7 +109,7 @@ def _to12(text: str) -> str:
 
 # Dates -------------------------------------------------------------------
 
-_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_MONTHS = MONTH_ALT
 _MONTH_DAY = lazy_compile(rf"\b({_MONTHS}) (\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)")
 _DAY_MONTH = lazy_compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)? ({_MONTHS})\b")
 
@@ -221,25 +234,37 @@ def local(text: str, keys) -> str:  # noqa: ANN001
 _SENTENCE = lazy_compile(r"(?<=[.?])\s+(?=[A-Z\"“(])")
 
 
-def _short(text: str) -> str:
-    """The first paragraph, at most two sentences; a lead-in to a list keeps three rows."""
+_ROW = lazy_compile(r"\s*(?:[-*\u2022]\s|\d+[.)]\s|\|)")
+
+
+def _is_list(block: str) -> bool:
+    """A block of rows, with or without its own heading line ("**Today**")."""
+    return any(_ROW.match(line) for line in block.split("\n"))
+
+
+def short(text: str) -> tuple[str, int]:
+    """(the first two sentences, how many paragraphs that leaves out). A list right under what is kept is the
+    answer itself, so it stays to its last row: a rule for short answers must never lose a due item."""
     parts = [p for p in text.strip().split("\n\n") if p.strip()]
-    if not parts:
-        return text
-    first = parts[0]
-    if first.rstrip().endswith(":") and len(parts) > 1:
-        rows = [r for r in parts[1].split("\n") if r.strip()][:3]
-        return "\n\n".join([first, "\n".join(rows)])
-    lines = first.split("\n")
-    if len(lines) > 3 and all(r.lstrip().startswith(("-", "*", "1", "2", "3")) for r in lines[1:]):
-        return "\n".join(lines[:4])
-    return " ".join(_SENTENCE.split(first)[:2])
+    kept: list[str] = []
+    room, cut = 2, 0
+    for part in parts:
+        if _is_list(part):
+            kept, room = [*kept, part], 0
+            continue
+        if room <= 0 or cut:
+            break
+        said = _SENTENCE.split(part)
+        cut = int(len(said) > room)
+        kept.append(" ".join(said[:room]) if cut else part)
+        room = 0 if part.rstrip().endswith(":") else room - len(said)
+    return "\n\n".join(kept) or text, len(parts) - len(kept) + cut
 
 
 def _lowered_start(text: str) -> str:
     """The answer's first word in lower case when it is an ordinary word, so
     "Arr, " or "Sam, " can stand before it; a name or "I" keeps its capital."""
-    m = _WORD.match(text)
+    m = WORD.match(text)
     plain_word = m.group(0).lower() if m else ""
     if not m or m.group(0) == "I" or m.group(0).isupper() or not (variants.is_english(plain_word) or plain_word in _PIRATE.values()):
         return text
@@ -279,7 +304,7 @@ def whole(text: str, keys, seed: str = "") -> str:  # noqa: ANN001
     if not keys or not text or not text.strip():
         return text
     if "brief" in keys:
-        text = _short(text)
+        text = short(text)[0]
     text = local(text, keys)
     name = next((k.split("=", 1)[1] for k in keys if k.startswith("name=")), "")
     if name:

@@ -3,6 +3,7 @@ model (ai/stats_ask.py). Exact, like the page: every figure is a count of rows."
 
 from __future__ import annotations
 
+import re
 import json
 from datetime import datetime, timezone
 
@@ -48,7 +49,7 @@ def _ask(session, question):
 
 def test_a_count_in_a_named_month_is_that_months(seeded):
     answer = _ask(seeded, "how many notes did I write in July")
-    assert answer.kind == "month-count" and "4 notes" in answer.text and "July 2026" in answer.text
+    assert answer.kind == "count" and "4 notes" in answer.text and "July 2026" in answer.text
     assert "5 notes" in _ask(seeded, "how many notes did I make last month").text
     assert "4 notes" in _ask(seeded, "how many notes this month").text
 
@@ -64,7 +65,7 @@ def test_writing_more_than_last_month_compares_the_same_days(seeded):
     answer = _ask(seeded, "am I writing more than last month")
     assert answer.kind == "compare"
     #: 4 notes by the 14th of October against 3 by the 14th of September.
-    assert "4 notes" in answer.text and "3 by the same date" in answer.text and "more" in answer.text
+    assert "4 notes" in answer.text and "against 3 in the same days in September" in answer.text and "more" in answer.text
     assert "5 in all of September" in answer.text
     assert answer.facts[0]["count"] == 4 and answer.facts[1]["count"] == 3
 
@@ -76,7 +77,7 @@ def test_a_month_summary_has_notes_words_top_tag_and_reminders(seeded):
     answer = _ask(seeded, "summarise my month")
     assert answer.kind == "summary"
     assert "5 notes" in answer.text and "15 words" in answer.text
-    assert "1 reminder done" in answer.text
+    assert "1 reminder finished" in answer.text
     assert "Most used tag: work (3 notes)" in answer.text
 
 
@@ -100,25 +101,22 @@ def test_a_question_it_cannot_count_says_what_it_can(seeded):
 def test_the_route_answers_in_one_call(client):
     client.post("/entries", json={"content": "hello there"})
     body = client.post("/statistics/ask", json={"question": "how many notes do I have"}).json()
-    assert set(body) == {"kind", "text", "facts"} and "1 note" in body["text"]
+    #: The page draws what an answer opens, its chart, what to ask next, and hands `asked` back with a follow-on.
+    assert set(body) == {"kind", "text", "facts", "value", "opens", "chart", "next", "asked", "by", "note"} and "1 note" in body["text"]
     blank = client.post("/statistics/ask", json={"question": ""})
     assert blank.status_code == 422
 
 
-def test_the_page_has_the_box_with_three_starters_and_posts_to_the_route():
+def test_the_page_has_the_box_and_posts_to_the_route():
+    """The starters are this notebook's own now, from the server (test_stats_page_1222.py presses each)."""
     from pathlib import Path
 
-    from tests import _js_scope
-
-    #: statistics.js is one closure now (ranked row 37a); these tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
-    stats = _js_scope.unwrapped(
-        (Path(__file__).resolve().parent.parent / "frontend" / "js" / "statistics.js").read_text(encoding="utf-8")
-    )
-    start = stats.index("function statsAskBox(")
-    box = stats[start : stats.index("\n}\n", start)]
-    assert "/statistics/ask" in box and 'input.id = "stats-ask-input"' in box and "Ask about your statistics" in box
-    assert stats.count('"', stats.index("STATS_ASK_STARTERS"), stats.index("];", stats.index("STATS_ASK_STARTERS"))) >= 6
-    assert "statsAskBox()," in stats
+    js = Path(__file__).resolve().parent.parent / "frontend" / "js"
+    box = (js / "statistics-ask.js").read_text(encoding="utf-8")
+    assert "/statistics/ask" in box and 'id: "stats-ask-input"' in box and "Ask about your statistics" in box
+    assert "question: text, before" in box
+    page = (js / "statistics.js").read_text(encoding="utf-8")
+    assert "statsCard.askBox(open)" in page and "page.ask.starters(data.ask)" in page
 
 
 def _titled(session):
@@ -141,7 +139,8 @@ def _titled(session):
 def test_first_note_is_answered_with_its_date_and_title(seeded, question):
     _titled(seeded)
     answer = _ask(seeded, question)
-    assert answer.kind == "first-note"
+    #: "when did I start" is the counting reader's "first", the others `note_order`'s; the date and title are what is asked for.
+    assert answer.kind in ("first-note", "first")
     assert "2 June 2026" in answer.text and "Trip plan." in answer.text
     assert "can count" not in answer.text
 
@@ -149,7 +148,7 @@ def test_first_note_is_answered_with_its_date_and_title(seeded, question):
 @pytest.mark.parametrize("question", ["what is my newest note", "latest note", "when did I last write a note", "my most recent note"])
 def test_newest_note_is_answered_with_its_date_and_title(seeded, question):
     answer = _ask(seeded, question)
-    assert answer.kind == "latest-note"
+    assert answer.kind in ("latest-note", "last")
     assert "13 October 2026" in answer.text and "one two three" in answer.text
 
 
@@ -169,9 +168,9 @@ def test_overdue_and_done_reminders_are_counted_as_asked_not_as_the_open_total(s
         seeded.add(Reminder(text=text, due_at=due, done=False))
     seeded.commit()
     overdue = _ask(seeded, "how many reminders are overdue")
-    assert overdue.kind == "reminder-count" and overdue.text == "You have 1 overdue reminder."
-    assert overdue.facts == [{"label": "overdue reminders", "count": 1}]
-    assert _ask(seeded, "how many reminders have I completed").text == "You have 1 reminder marked done."
+    assert overdue.kind == "count" and overdue.text == "You have 1 overdue reminder."
+    assert [(fact["label"], fact["count"]) for fact in overdue.facts] == [("overdue reminders", 1)]
+    assert _ask(seeded, "how many reminders have I completed").text == "You have finished 1 reminder."
     assert _ask(seeded, "how many reminders do I have").text.startswith("You have 3 open reminders")
     assert _ask(seeded, "how many reminders are due today").text == "You have 1 reminder due today."
 
@@ -205,10 +204,10 @@ def test_a_tag_noun_beats_the_usage_verb(seeded):
     "question,needle",
     [
         ("how many links", "link"),
-        ("how many orphans", "linked"),
+        ("how many orphans", "no link"),
         ("what's my streak", "streak"),
         ("average words per note", "3 words"),
-        ("what's my busiest day", "most on"),
+        ("what's my busiest day", "13 of them have 1 note each"),
         ("did I write yesterday", "yesterday"),
         ("what haven't I used", "chat"),
     ],
@@ -227,7 +226,7 @@ def test_a_comparison_leads_with_yes_or_no_only_when_asked_so(seeded):
 
 def test_the_summary_gap_names_notes_and_skips_a_single_use_tag(seeded):
     text = _ask(seeded, "summarise my month").text
-    assert "note more than by the same point last month" in text
+    assert "1 note more than in the same days in September" in text
     assert "(1 note)" not in _ask(seeded, "summarise my week").text
 
 
@@ -241,8 +240,8 @@ def test_the_week_comparison_is_through_the_same_day_of_last_week(seeded):
         seeded.add(Entry(content="one two three", tags=json.dumps(["idea"]), created_at=_day(10, day)))
     seeded.commit()
     text = _ask(seeded, "this week vs last week").text
-    assert "3 by the same day last week" in text and "4 in all of last week" in text
-    assert "1 fewer note" in text
+    assert "3 in the same days last week" in text and "4 in all of last week" in text
+    assert "1 fewer" in text
 
 
 def test_the_week_summary_names_a_tag_used_three_times(seeded):
@@ -250,3 +249,66 @@ def test_the_week_summary_names_a_tag_used_three_times(seeded):
         seeded.add(Entry(content="one two three", tags=json.dumps(["garden"]), created_at=_day(10, day)))
     seeded.commit()
     assert "Most used tag: garden (3 notes)" in _ask(seeded, "summarise my week").text
+
+
+@pytest.mark.parametrize(
+    "now, question, said",
+    [
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write this month", "December 2026"),
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write in December", "December 2026"),
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write last December", "December 2025"),
+        (datetime(2027, 1, 5, 15, 0, tzinfo=timezone.utc), "how many notes did I write last month", "December 2026"),
+    ],
+)
+def test_december_is_counted_not_a_server_error(seeded, now, question, said):
+    """Audit b3 and c3: `_next_month` asked for month 13 on every December question."""
+    answer = stats_ask.ask(question, seeded, now, USAGE)
+    #: The month still going is "this month"; its days say which one it is.
+    assert answer.kind == "count" and (said in answer.text or "this month" in answer.text)
+    first = datetime.strptime(said, "%B %Y").date().isoformat()
+    assert answer.facts[0]["opens"]["from"] == first
+
+
+def test_missed_reminders_are_the_overdue_ones(seeded):
+    """Audit c3: "did I miss any reminders" answered with how many are open."""
+    seeded.add(Reminder(text="later", due_at=datetime(2026, 10, 20, 9, 0, tzinfo=timezone.utc)))
+    seeded.commit()
+    for question in ("did I miss any reminders", "how many reminders did I miss", "do I have overdue reminders"):
+        answer = _ask(seeded, question)
+        assert answer.kind == "count" and answer.facts[0]["count"] == 0, (question, answer.text)
+        assert "no overdue reminders" in answer.text
+    seeded.add(Reminder(text="Ring the tiler", due_at=datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc)))
+    seeded.commit()
+    answer = _ask(seeded, "did I miss any reminders")
+    assert answer.text == "Yes: you have 1 overdue reminder.", answer.text
+
+
+def test_a_words_question_for_a_period_counts_words(seeded):
+    """Audit a3 and b3: "how many words did I write this week" said a number of notes."""
+    for question in ("how many words did I write this week", "how many words have I written this week"):
+        answer = _ask(seeded, question)
+        #: Two notes this week (12 and 13 October), three words each.
+        assert "6 words" in answer.text and "2 notes" in answer.text, (question, answer.text)
+
+
+def test_no_internal_key_and_thousands_are_separated(seeded):
+    """Audit a3: "home:tab:graph (7)" and "1033 words" beside the table's "1,033"."""
+    usage = {"features": [{"name": "tab:documents", "count": 1100}, {"name": "home:tab:graph", "count": 7}]}
+    text = stats_ask.ask("what do I use most", seeded, NOW, usage).text
+    assert "1,100" in text and ":" not in text.split("most", 1)[1], text
+    seeded.add(Entry(content="word " * 1200, created_at=_day(10, 13)))
+    seeded.commit()
+    assert "1,212 words" in _ask(seeded, "summarise my month").text
+
+
+def test_a_tap_on_a_column_and_escape_in_a_list_both_work_on_a_phone():
+    """Blind test, 2026-12-22, at 390: a rule turned the columns off for touch, and below 600 every closed sheet of the
+    app is a `.sheet-overlay`, so Escape was taken for theirs and a list on the page could not be left by it."""
+    from pathlib import Path
+
+    from tests._app_js import frontend_text
+
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "utilities-lazy.css").read_text(encoding="utf-8")
+    assert not re.search(r"\.stats-chart \.ask-chart-pt[^{]*\{[^}]*pointer-events: none", css)
+    guard = re.search(r'event\.key !== "Escape" \|\| document\.querySelector\("([^"]+)"\)', frontend_text("statistics.js"))[1]
+    assert ".sheet-overlay:not(.hidden)" in guard and not re.search(r"\.sheet-overlay(?!:not)", guard)

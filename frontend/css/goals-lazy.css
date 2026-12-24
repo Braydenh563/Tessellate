@@ -2,47 +2,79 @@
    show: a card per goal or list, its progress bar, items and add line. */
 .goals-list {
   display: grid;
+  /* Two cards to a line where there is room: a card is a short list of short
+     lines, and one alone was 1,100px wide with its count at the far end. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
   gap: var(--space-3);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
 
+.goals-list > .empty-state {
+  grid-column: 1 / -1;
+}
+
 .goal-card {
   display: grid;
+  /* Never wider than its column: a chip that cannot wrap pushed the card past the panel at 390. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
+/* The head (list-kit.js `listHead`): the mark, the name and the menu on one line, then the facts and their
+   bar under the name, in its column. */
 .goal-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-2);
 }
 
-.goal-title {
-  flex: 1 1 auto;
+/* The mark and the ⋯ stand on the name's first line, however many it runs to. */
+.goal-head > :first-child {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  min-height: var(--target-min);
+}
+
+.goal-head > .goal-title {
   min-width: 0;
   margin: 0;
-  font-size: var(--text-md);
+  padding: calc((var(--target-min) - 1lh) / 2) 0;
+  font-size: var(--text-body);
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.goal-head > .menu-wrap {
+  grid-column: 3;
 }
 
 .goal-facts {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
   margin: 0;
+  font-size: var(--text-sm);
 }
 
-.goal-notes {
-  margin: 0;
-  overflow-wrap: anywhere;
+.goal-late {
+  color: var(--warn);
+  font-weight: 600;
 }
 
-.goal-bar {
-  width: 100%;
-  height: var(--space-2);
-  accent-color: var(--accent);
+.goal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: 0 0 var(--space-2) calc(var(--target-min) + var(--space-2));
 }
 
 .goal-items {
@@ -51,34 +83,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.goal-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.goal-item label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.goal-item input:checked + .goal-item-text {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.goal-item-text {
-  overflow-wrap: anywhere;
-}
-
-.goal-add input {
-  width: 100%;
 }
 
 .goal-history {
@@ -117,4 +121,406 @@
 .goal-new-step input {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* The Tasks view (L-general-992, tasks-view.js) is the same card, bar, item
+   and add line; these rules are what a tree of tasks adds. */
+.goal-head > button.task-fold.icon-only[aria-expanded] {
+  width: var(--target-min);
+  min-width: 0;
+  height: var(--target-min);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.goal-head > .task-bar {
+  grid-column: 2;
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.task-project.is-folded .goal-head {
+  opacity: 0.8;
+}
+
+/* The Inbox is across the list, so its add field takes the whole line and the first task does not move it. */
+.task-project.is-inbox {
+  grid-column: 1 / -1;
+}
+
+.task-inbox-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-inbox-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: calc(var(--target-min) + var(--space-2));
+}
+
+.task-items,
+.task-children {
+  gap: 0;
+}
+
+/* A sub-task's box starts under its task's words. */
+.task-children {
+  padding-left: calc(var(--target-min) + var(--space-2));
+}
+
+.task-row {
+  display: grid;
+}
+
+.task-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: max(var(--control-h-lg), var(--target-min));
+  padding: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--ui-fast) var(--ease-out);
+}
+
+.task-line:hover,
+.task-line:focus-within {
+  background: var(--accent-soft);
+}
+
+/* The check is drawn (the picker's recipe, `.note-picker-check`): the real box stays, visually hidden, so Space ticks it. */
+.task-check {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  cursor: pointer;
+}
+
+.task-check {
+  position: relative;
+}
+
+.task-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.task-check-box {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border: 1.5px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  color: transparent;
+  font-size: var(--text-sm);
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+
+.task-check input:checked + .task-check-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.task-check input:focus-visible + .task-check-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The first line is level with the box however many lines follow. */
+.task-line .task-title {
+  display: block;
+  flex: 1 1 0;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: calc((max(var(--control-h-lg), var(--target-min)) - 1lh) / 2) 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.task-line .task-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.task-row.is-done > .task-line .task-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task-meta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.task-chip.is-late,
+.task-priority.is-high {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* The ⋯ is always drawn, as on a reminder: a row with no sign of a menu has none, to most people. */
+.task-line > .task-check,
+.task-line > .task-actions,
+.task-line > .task-meta {
+  min-height: max(var(--control-h-lg), var(--target-min));
+  align-items: center;
+}
+.task-actions {
+  display: flex;
+  flex: none;
+}
+
+/* The grip shows as the kebab does; a list of one has nothing to move. */
+.task-line .task-grip {
+  flex: none;
+  align-self: flex-start;
+  min-height: max(var(--control-h-lg), var(--target-min));
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.task-line:hover .task-grip,
+.task-line:focus-within .task-grip {
+  opacity: 1;
+}
+
+.task-row:only-child > .task-line .task-grip {
+  visibility: hidden;
+}
+
+.task-row.is-dragging {
+  opacity: 0.6;
+}
+
+.task-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.task-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* A task held over another project's card. */
+.task-project.is-drop-into {
+  border-color: var(--accent);
+}
+
+@media (hover: none) {
+  .task-line .task-grip {
+    opacity: 1;
+  }
+}
+
+/* The add line rests as one quiet button; it opens into a plus and a bare field, a hairline under it only while it has the focus. */
+.list-add-open {
+  justify-content: flex-start;
+  min-height: var(--control-h-touch);
+  padding: 0 calc((var(--target-min) - 1em) / 2);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* One drawn field: the plus, the words, then the chips and Add. The words keep a sentence's room; on a narrow card
+   the chips drop to a line of their own, still inside the field. */
+.list-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  padding: var(--space-1) var(--space-1) var(--space-1) calc(var(--space-3) + var(--space-6) + var(--space-2));
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--muted);
+}
+
+/* The plus stands out of the flow: in it, words longer than the line dropped below the plus. */
+.list-add-form > i {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: var(--space-1);
+  line-height: var(--control-h-touch);
+}
+
+.list-add-form > input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: var(--control-h-touch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* In use, the field is as wide as its words, so the chips follow them; Add keeps the end (where unsupported they stand at it too). */
+@supports (field-sizing: content) {
+  .list-add-form:is(.is-active, .has-words) > input[type="text"] {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 6rem;
+    max-width: 100%;
+    field-sizing: content;
+  }
+}
+
+/* One quiet family: an offer is a soft chip with no edge, one holding a value is tinted. */
+.list-add-form .qa-chip-add {
+  border: 1px solid transparent;
+}
+
+.list-add-form .qa-chip-add:not(.is-set) {
+  background: var(--chip-bg);
+}
+
+.list-add-form .qa-chip-add.is-set {
+  background: var(--accent-soft);
+}
+
+.list-add-form > input:focus {
+  outline: none;
+}
+
+.list-add-form:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.list-add-form > .qa-chips {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+.list-add-go {
+  margin-inline-start: auto;
+}
+
+/* At rest the field is alone. A picker open or a day chosen keeps the rest in sight. */
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .qa-chips,
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .list-add-go {
+  display: none;
+}
+
+.task-details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.task-details-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.task-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.task-sub-list:empty {
+  display: none;
+}
+
+/* Delete is a word at the far end: it weighed the same as Open the note beside it. */
+.task-details-actions > button.ghost.danger {
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.goals-empty .accent {
+  margin-top: var(--space-3);
+}
+
+/* Narrow: the chips drop under the title, indented past the check, so the words keep the line. */
+@media (max-width: 599.98px) {
+  .task-line {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--space-1);
+  }
+
+  .task-actions {
+    order: 2;
+  }
+
+  .task-meta {
+    order: 3;
+    flex-basis: 100%;
+    min-height: 0;
+    padding: 0 0 var(--space-2) calc(var(--target-min) + var(--space-2));
+  }
+
+  /* The words keep the line: Move up and Move down are in the ⋯, and Alt+arrows on a keyboard. */
+  .task-line .task-grip {
+    display: none;
+  }
+}
+
+/* The date's face starts after its icon, where every other field's value starts. */
+:is(.task-details, #goal-new-form) .date-field > .select-opener {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+/* A renamed line's field stands where its words were; the words are a button that looks like them (L-general-4681). */
+.task-line button.task-title { cursor: text; }
+.task-line input.task-rename { flex: 1; min-width: 0; }
+
+/* A picked row (row-select.js). */
+.task-row.is-picked > .task-line { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: var(--radius-sm); }
+
+.row-selectbar .library-contextbar-end { flex-wrap: wrap; }
+
+/* A day the words name, offered as a chip-sized button. */
+.goal-day-offer {
+  align-self: flex-start;
 }

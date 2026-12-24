@@ -40,7 +40,7 @@
   function wbRecentColours() {
     try {
       const list = prefs.json(WB_RECENT_COLOURS_KEY, []);
-      return Array.isArray(list) ? list.filter((c) => /^#[0-9a-f]{6}$/.test(c)).slice(0, WB_RECENT_COLOURS_MAX) : [];
+      return Array.isArray(list) ? list.filter((c) => hexRgb.six(c)).slice(0, WB_RECENT_COLOURS_MAX) : [];
     } catch {
       return [];
     }
@@ -61,7 +61,7 @@
   //: browser paints it, names and `rgb()` included.
   function wbHexOf(colour) {
     const text = String(colour || "").trim().toLowerCase();
-    if (/^#[0-9a-f]{6}$/.test(text)) return text;
+    if (hexRgb.six(text)) return text;
     if (/^#[0-9a-f]{3}$/.test(text)) return `#${[...text.slice(1)].map((c) => c + c).join("")}`;
     if (!text || text === "transparent" || text === "none") return null;
     const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/.exec(text);
@@ -405,7 +405,7 @@
       hex.field.placeholder = "#3355ff";
       hex.field.spellcheck = false;
       hex.field.autocomplete = "off";
-      hex.field.title = "Paste #rgb, #rrggbb, #rrggbbaa, rgb() or hsl()";
+      hex.field.title = "Paste #rgb, #rrggbb, rgb() or hsl()"; hex.field.setAttribute("aria-description", "Paste #rgb, #rrggbb, #rrggbbaa, rgb() or hsl()");
       const channels = [box("R", "Red", "wb-colour-num"), box("G", "Green", "wb-colour-num"), box("B", "Blue", "wb-colour-num")];
       for (const channel of channels) {
         Object.assign(channel.field, { type: "number", min: "0", max: "255", step: "1" });
@@ -461,7 +461,7 @@
       const out = [];
       for (const entry of entries || []) {
         if (entry?.kind !== "palette" || out.length >= 8) continue;
-        const colours = [...new Set((entry.payload?.colours || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase()))];
+        const colours = [...new Set((entry.payload?.colours || []).filter((c) => hexRgb.six(c)).map((c) => c.toLowerCase()))];
         if (colours.length) out.push({ name: String(entry.name || "").trim() || "Palette", colours });
       }
       return out;

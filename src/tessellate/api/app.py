@@ -35,21 +35,24 @@ from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from tessellate import __version__
-from tessellate.ai import autonomous, embeddings
+from tessellate.ai import autonomous, briefing, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
+from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
     afterunlock,
     backup,
+    clock_sight,
     concurrency,
+    daily_backup,
     deadline,
     deps,
     diagring,
     egress,
     events,
+    filecheck,
     jobruns,
     jobs,
     logbuffer,
@@ -59,6 +62,7 @@ from tessellate.core import (
     security,
     startup_status,
     stream_steps,
+    wal_flush,
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
@@ -68,6 +72,7 @@ from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and
     RequestPulse,
     SpaceGuard,
     _register_error_handlers,
+    storable_text,
 )
 
 wiring.register()
@@ -269,6 +274,12 @@ class _UnversionedStatic(StaticFiles):
         return await super().get_response(path, scope)
 
 
+def _tags_of(scope) -> set[str]:  # noqa: ANN001
+    """The entity tags a request's `If-None-Match` lists (weak marks dropped)."""
+    raw = Headers(scope=scope).get("if-none-match", "")
+    return {part.strip().removeprefix("W/") for part in raw.split(",") if part.strip()}
+
+
 class RevalidatedStatic(StaticFiles):
     """The frontend, served so a cache can never hand back yesterday's build.
 
@@ -345,9 +356,14 @@ class RevalidatedStatic(StaticFiles):
             #: lock card shows "Install the certificate" by CSS alone.
             if not netbind.arrived_on_loopback(scope.get("server")):
                 body = body.replace(b"<html ", b'<html data-lan="1" ', 1)
-            response = HTMLResponse(content=body)
-            response.headers["Cache-Control"] = "no-cache"
-            return response
+            #: A validator of the page as served (L-general-674): a hash of this very body, so the stamps and the
+            #: LAN marker are in it and an edited asset can never be confirmed stale. The bypass above stays: the
+            #: tag is computed here from the real body, never from the file's own constant etag.
+            tag = '"' + hashlib.sha256(body).hexdigest()[:32] + '"'
+            headers = {"Cache-Control": "no-cache", "ETag": tag}
+            if tag in _tags_of(scope):
+                return Response(status_code=304, headers=headers)
+            return HTMLResponse(content=body, headers=headers)
         if path in STAMPED_PAGES and scope["method"] in ("GET", "HEAD"):
             response = HTMLResponse(content=await run_in_threadpool(served_offline_html, path))
             response.headers["Cache-Control"] = "no-cache"
@@ -549,12 +565,18 @@ def _purge_expired_bin_entries() -> None:
         try:
             config = deps.get_config()
             days = int(config.get_preference("recycle_bin_days", 30))
+            if not clock_sight.believable(session):
+                return
             with events.acting_as("system:recycle-bin"):
                 manager_purge.purge_expired_deleted(session, days, uploads_dir=config.uploads_dir)
                 # The bin's documents and reminders, on the same rule.
+                from tessellate.core import file_bin
                 from tessellate.entry import bin as other_bin
+                from tessellate.entry import kept_bin
 
                 other_bin.purge_expired(session, days)
+                kept_bin.purge_expired(session, days)
+                file_bin.purge_expired(session, config.data_dir, days)
             manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
@@ -586,6 +608,8 @@ def _compact_event_log() -> None:
             days = int(
                 config.get_preference("event_log_days", events.COMPACT_AFTER_DAYS)
             )
+            if not clock_sight.believable(session):
+                return
             summary = events.compact(session, older_than_days=days)
             if summary["events"]:
                 # Worth a line: this is the one background job that makes a
@@ -678,11 +702,15 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
             ("_mend_category_names", "Mend category names saved with a broken bar"),
+            ("_keep_older_notebook", "Look for notes an older version wrote"),
+            #: Before the bin is purged: a clock that jumped ahead makes the whole
+            #: bin look expired, and this copy is then the way back to it.
+            ("_backup_if_due", "Back up if today's is due"),
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
             ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
-            ("_backup_if_due", "Back up if today's is due"),
+            ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
@@ -698,6 +726,25 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _rewrite_old_pages() -> None:
+    """A notebook from an earlier version, rewritten once (`backup_tidy.rewrite_old_pages`)."""
+    from tessellate.ai import adapt_capture
+    from tessellate.core import backup_tidy
+    from tessellate.entry import private_files, private_tags
+
+    engine = deps.get_db().engine
+    if backup_tidy.scrub_owed(engine):  # the app was stopped, or the disk was full, before it was done
+        with deps.get_db().session() as session:
+            private_files.scrub_private_leftovers(session)
+    if not backup_tidy.rewrite_due(engine):
+        backup_tidy.clear_copies(engine)
+        return
+    #: Once, before the rewrite marks the file: an earlier version kept a private note's tags in the capture defaults.
+    with deps.get_db().session() as session:
+        private_tags.forget_unshared(session, adapt_capture.stored_tags(deps.get_config().data_dir))
+    backup_tidy.rewrite_old_pages(engine)
 
 
 def _mend_category_names() -> None:
@@ -748,16 +795,19 @@ def _check_notebook_file() -> None:
     (WORLD_CLASS 25e). The page shows the notice from `/backups/integrity`;
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
-    backup.check_at_boot(deps.get_config().db_path)
+    db_path = Path(deps.get_config().db_path)
+    if not backup.check_at_boot(db_path)["index_ok"]:
+        filecheck.mend_file(db_path)
 
 
 def _sweep_sealed_leftovers() -> None:
     """Plain temp copies of a private space's files and half-written
     rewrites a crash left behind (L-world-class-52, `core/sealed_files.py`)."""
-    from tessellate.core import sealed_files
+    from tessellate.core import sealed_files, selfcheck
 
     cfg = deps.get_config()
     sealed_files.sweep_leftovers(cfg.data_dir, (cfg.uploads_dir,))
+    selfcheck.sweep_scratch(cfg.data_dir)
 
 
 def _check_data_folder() -> None:
@@ -774,30 +824,16 @@ def _check_data_folder() -> None:
         session.close()
 
 
+def _keep_older_notebook() -> None:
+    """`memorymap.db` written again after the rename (`core/older_notebook.py`)."""
+    from tessellate.core import older_notebook
+
+    older_notebook.keep(deps.get_config().data_dir)
+
+
 def _backup_if_due() -> None:
-    """Scheduled local backups: one consistent snapshot per day,
-    taken at startup. Failure must never stop the app."""
-    try:
-        config = deps.get_config()
-        keep = int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
-        if backup.backup_is_due(config.db_path, config.data_dir):
-            why = "Today's backup was due when the app started."
-            with jobruns.job_run("backup", origin="schedule", why=why) as run:
-                path = backup.backup_now(config.db_path, config.data_dir, keep, run, origin="daily")
-                run.result = f"saved {path.name} (the daily backup at start)"
-        #: Every start holds the folder to the retention number, not only a
-        #: day with a backup due: the safety copy before a migration
-        #: (`database.py`) is taken with no notebook preference to read, and
-        #: it left four backups under a limit of three (the owner, 2026-10-11).
-        backup.prune(config.data_dir, keep)
-    except Exception:  # noqa: BLE001  # a failed backup must never block startup
-        # This one matters more than it looks: the user believes they have
-        # daily local backups, and without this line a backup that has been
-        # failing for months looks exactly like one that has been working.
-        logging.getLogger("tessellate.startup").warning(
-            "today's local backup didn't run: check Settings, Logs",
-            exc_info=True,
-        )
+    """Today's local backup, at the start (`core/daily_backup.py`)."""
+    daily_backup.run_if_due("Today's backup was due when the app started.", "at start")
 
 
 def _start_searxng_if_asked() -> None:
@@ -906,6 +942,15 @@ def _start_autonomous_loop() -> None:
 _JOB_SHUTDOWN_SECONDS = 3.0
 
 
+def _finish_restore() -> None:
+    """A restore the last process was killed in the middle of has files to put back yet (L-general-4645)."""
+    from tessellate.core import backup_files, sync_state
+
+    config = deps.get_config()
+    if backup_files.finish_interrupted(Path(config.data_dir), Path(config.db_path)) is not None:
+        sync_state.restored(config.data_dir)
+
+
 def _start_services() -> Path:
     """`create_app`'s first step: the logs, the egress ledger, the app's
     state, interrupted jobs, the launcher's choices and the local services,
@@ -925,6 +970,7 @@ def _start_services() -> Path:
     # without `--desktop`), since nothing else ever calls get_phase().
     startup_status.set_phase("Setting up your notebook…")
     init_app_state()
+    _finish_restore()
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -942,6 +988,12 @@ def _start_services() -> Path:
     # read and at a clean shutdown, so a killed process loses at most
     # `egress.FLUSH_DELAY` of what it saw.
     egress.configure(ledger_path)
+    egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
+    from tessellate.ai import mcp_tools
+    from tessellate.core import bundled_extras
+
+    bundled_extras.settle_earlier_answer(deps.get_config())
+    mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
     # byte at 5,000 notes, the day's first launch copying the whole database
@@ -955,6 +1007,7 @@ def _start_services() -> Path:
     startup_status.set_phase("Starting local services…")
     _start_searxng_if_asked()
     _start_autonomous_loop()
+    briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
     startup_status.set_phase("Warming up search…")
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.
@@ -981,6 +1034,7 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+    afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
@@ -1003,11 +1057,34 @@ def _has_password() -> bool:
         return False
 
 
+def _warm_extras_footprints() -> None:
+    """Read the installed extras' sizes on a thread at launch, so the first Settings open finds them
+    cached (L-general-566)."""
+    from tessellate.core import extras
+
+    jobs.thread("extras-footprints", extras.warm_footprints)
+
+
+def _warm_tidy_at_launch() -> None:
+    """The Notes badge's first `GET /tidy`, paid after the boot reads settle
+    rather than queued behind them (L-general-1112)."""
+    from tessellate.core import power
+
+    if power.allowed("warmup"):
+        from tessellate.api import routes_tidy
+
+        routes_tidy.warm_summary()
+
+
 def _warm_search_at_launch() -> None:
     """The search model's load (the session factory is handed in so
     embeddings never has to import the dependency container) and the speller's
     lists and the UK/US pairs (INBOX 895), about a second built once on the
     job pool, so the first question does not wait for them."""
+    from tessellate.core import power
+
+    if not power.allowed("warmup"):
+        return
     embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
     from tessellate.ai import spelling
 
@@ -1092,22 +1169,16 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Innermost, so it sees real Content-Length headers and its minimum_size works (above).",
     ),
     Layer(security.OriginCheckMiddleware, dict, "Refuses a cross-origin request before anything reads it."),
-    Layer(routes_auth.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
+    Layer(vault_scope.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
+    Layer(shortcut_scope.ShortcutScope, dict, "The person's own shortcuts, for the answers that name keys."),
+    Layer(locale_scope.LocaleScope, dict, "The browser's own language and region, for the days in every sentence."),
     Layer(security.HostCheckMiddleware, dict, "LAN mode's rebinding guard: a no-op on loopback (core/netbind.py)."),
     Layer(SpaceGuard, dict, "Refuses a request whose workspace header names no space (422, audit 1031 BK3)."),
     Layer(RequestPulse, dict, "Counts requests in flight, which a restore waits on."),
     Layer(
         security.BodyCapMiddleware,
         dict,
-        "Outside the Host and Origin checks, so a refused request is never read either; inside the security headers, so a 413 still carries them (SEC-06).",
-    ),
-    Layer(
-        security.SecurityHeadersMiddleware,
-        # Tracks index.html rather than freezing one policy at startup, see
-        # CspForPage for the reported bug that caused ("blocked
-        # script-src-elem: inline" after any frontend update, until restart).
-        lambda: dict(csp=security.CspForPage(FRONTEND_DIR / "index.html")),
-        "Outside the checks above, so the headers are stamped on their own 403s too.",
+        "Outside the Host and Origin checks, so a refused request is never read either; the security headers are outside every row (`_App`), so a 413 still carries them (SEC-06).",
     ),
     Layer(
         versioning.ApiVersionMiddleware,
@@ -1115,6 +1186,22 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Outermost, so every check above sees the path without its /api/v1 and an agent-named request is named for everything inside it (H4).",
     ),
 )
+
+
+class _App(FastAPI):
+    """FastAPI with the security headers around its whole stack (L-general-3826).
+
+    A row of `MIDDLEWARE` can not do it: FastAPI puts its catch-all for an
+    unexpected exception, and its own body limit, outside every added layer, so
+    the 500 they answer left with no policy and no `nosniff`."""
+
+    def build_middleware_stack(self):  # noqa: ANN201  # an ASGI app
+        # Tracks index.html rather than freezing one policy at startup, see
+        # CspForPage for the reported bug that caused ("blocked
+        # script-src-elem: inline" after any frontend update, until restart).
+        return security.SecurityHeadersMiddleware(
+            super().build_middleware_stack(), csp=security.CspForPage(FRONTEND_DIR / "index.html")
+        )
 
 
 def _add_middleware(app: FastAPI) -> None:
@@ -1360,7 +1447,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import build_stamp, instance_lock, reminder_notifier, security
+        from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone
@@ -1381,12 +1468,17 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # The launcher posts the system notification for a due reminder
             # (core/reminder_notifier.py), so the page does not post a second.
             "os_notify": here and reminder_notifier.active(),
+            #: Whether this page can be offered the system's notification
+            #: settings (routes_maintenance.py opens them on this computer).
+            "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
             #: Which running copy this is (a hash of its private token, never
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
+            #: The schema update at start did not finish (L-general-2203); a bare boolean, nothing else leaks.
+            "update_failed": database_manager.update_state["failed"],
         }
         #: The running build (L-general-6): the commit it came from, when this
         #: process started, which notebook folder (a hash, never the path) and
@@ -1439,24 +1531,39 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # dict would be encoded on the event loop, and this one is 750 KB
             # (audit 2026-10-05, ARCH-25: 132 ms p50 a call).
             text = path.read_text(encoding="utf-8")
+            older = sorted((BUNDLE_ROOT / "docs" / "changelog").glob("20??-??.md"), reverse=True)
             #: A default window of 60 lines (the About panel's own), `limit=0` for the whole file (2.9 MB: L-general-514).
             if not limit:
-                return JSONResponse({"markdown": text})
+                return JSONResponse({"markdown": text + "".join(map(_changelog_month, older))})
             # A window of `limit` lines from line `offset`, ended at the next entry or
             # version heading so no bullet is cut; `next` is where the following window
             # starts, null at the end (L-general-120: the whole file is 2.8 MB).
             offset = paging.start(cursor, offset)
             lines = text.split("\n")
+            _changelog_reach(lines, older, offset + limit)
             end = min(len(lines), offset + limit)
             while end < len(lines) and not lines[end].startswith(("- ", "## ")):
                 end += 1
-            nxt = end if end < len(lines) else None
+            nxt = end if end < len(lines) or older else None
             headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
             return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
         except OSError:
             # A packaged build may not ship it. Missing notes are not an error
             # worth a 500: the About panel just doesn't offer them.
             return {"markdown": ""}
+
+
+def _changelog_reach(lines: list[str], older: list[Path], end: int) -> None:
+    """Read the months before this one (scripts/by_month.py), newest first, only as far as line `end` needs."""
+    while older and len(lines) <= end:
+        # The last line is what follows the final line break, so the next month starts on it.
+        lines[-1:] = (lines[-1] + _changelog_month(older.pop(0))).split("\n")
+
+
+def _changelog_month(path: Path) -> str:
+    """A month's releases, without the file's own title, its links as CHANGELOG.md writes them (scripts/by_month.py)."""
+    text = path.read_text(encoding="utf-8")
+    return text[text.index("\n## ") + 1:].replace("](../../", "](")
 
 
 def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
@@ -1497,12 +1604,17 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         from tessellate.api import routes_models
 
         routes_models.prewarm_installed()
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            _warm_extras_footprints()
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
-            from tessellate.api import routes_websearch
+            from tessellate.api import routes_files_ocr, routes_websearch
 
             routes_websearch.prewarm_status()
+            routes_files_ocr.READERS_ANSWER.prewarm()
+        wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
+        afterunlock.defer("daily-backup", daily_backup.start)
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a
         # shutdown that fails to shut down is worse than one that leaves a
@@ -1551,13 +1663,14 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # before the unlock: MODERNISATION_AUDIT.md D5, the one security finding
     # in that audit not already handled. The schema is mounted again below,
     # behind the same `locked` dependency every data route carries.
-    app = FastAPI(
+    app = _App(
         title="Tessellate",
         version=__version__,
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+        dependencies=[Depends(storable_text)],
     )
     _register_error_handlers(app)
     _add_middleware(app)

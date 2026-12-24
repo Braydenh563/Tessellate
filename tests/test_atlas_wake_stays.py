@@ -64,4 +64,7 @@ def test_woken_often_it_stays_up_longer_each_time():
 
 
 def test_a_night_nap_waits_for_a_quiet_half_minute_and_not_just_after_a_wake():
-    assert 'if (act === "nap") w = idle > 90 * 1000 ? 3 : night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;' in AVATARS
+    # L-general-1764 moved the weight into `nameMarkBuddyNapWeight` (complexity ratchet); the same rule.
+    assert 'if (act === "nap") w = nameMarkBuddyNapWeight(idle, night, now);' in AVATARS
+    assert "if (idle > 90 * 1000) return 3;" in AVATARS
+    assert "return night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;" in AVATARS

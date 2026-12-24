@@ -49,12 +49,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.fence import fence
-from tessellate.core.database import Category, Entry
+from tessellate.ai.grounding import CITED
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.core.logbuffer import safe_value
 
 logger = logging.getLogger("tessellate.ai.bench")
-
-UNCATEGORISED = "Uncategorised"
 
 #: The plan's forty notes is the default for a real run; the route lets a
 #: person pick fewer for a quick look.
@@ -80,7 +79,6 @@ _STOP = frozenset(
     "there these they this those through under until very were what when where which "
     "while will with would your yours every never always first".split()
 )
-_CITE = re.compile(r"\[(\d{1,2})\]")
 
 FIND_NOTE_TOOL = {
     "type": "function",
@@ -139,6 +137,36 @@ class Failure:
 
 #: The mean score a model needs before the bench calls it recommended.
 RECOMMEND_FLOOR = 0.5
+
+
+def _plain(name: str) -> str:
+    return name[: -len(":latest")] if name.endswith(":latest") else name
+
+
+def _percent(value) -> str:  # noqa: ANN001
+    return "n/a" if value is None else f"{round(value * 100)}%"
+
+
+def suggestion(report: dict | None, installed: list[str], chat_model: str) -> dict | None:
+    """One model to offer as the default, from the last finished report (L-chat-834).
+
+    The report's own recommendation, when that model is installed and is not already the
+    chat model. The reason is one line of the scores the report holds, so the offer can be
+    checked rather than trusted. Nothing here switches anything: the welcome offers it and a
+    click applies it."""
+    wanted = (report or {}).get("recommended")
+    if not wanted:
+        return None
+    by_plain = {_plain(name): name for name in installed}
+    found = by_plain.get(_plain(wanted))
+    if not found or _plain(found) == _plain(chat_model):
+        return None
+    row = next((r for r in report["models"] if r["model"] == wanted), {})
+    return {
+        "model": found,
+        "reason": f"Scored {_percent(row.get('score'))} on {report.get('items', 0)} of your notes: "
+        f"filing {_percent(row.get('filing'))}, answers {_percent(row.get('citation'))}, tools {_percent(row.get('tools'))}.",
+    }
 
 
 @dataclass
@@ -216,7 +244,7 @@ def filing_right(reply: str, expected: str) -> tuple[bool, str]:
 
 
 def cited_numbers(reply: str) -> set[int]:
-    return {int(n) for n in _CITE.findall(reply or "")}
+    return {int(n) for n in CITED.findall(reply or "")}
 
 
 # --- the held-out set ---------------------------------------------------------
@@ -267,6 +295,12 @@ def too_few(session: Session) -> str | None:
         noun = "note is" if unfiled == 1 else "notes are"
         text += f" {unfiled:,} {noun} not filed yet: open Notes, Tidy to file them."
     return text
+
+
+NO_ITEMS = (
+    "None of your filed notes has two words of its own to test with, so there is nothing to ask a model. "
+    "Add more varied notes and try again."
+)
 
 
 def build_set(session: Session, size: int = DEFAULT_SIZE, seed: int = 0) -> list[Item]:

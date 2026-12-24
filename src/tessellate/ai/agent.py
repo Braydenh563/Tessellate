@@ -20,9 +20,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, consent_store, librarian, tools
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
+from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
+from tessellate.ai.agent_card import RoundLog, _TurnCard, logged
 from tessellate.ai.agent_policy import (
     _ROW_ICON,
     _CLAIMED_ACTIONS,
@@ -38,7 +40,6 @@ from tessellate.ai.agent_policy import (
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
     THINKING_CARRIED_CHARS,
-    waiting_claims,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
     TURN_ROW_ANSWER,
@@ -51,10 +52,8 @@ from tessellate.ai.agent_policy import (
     _change_reminder_id,
     _check_sources,
     _hosts_named,
-    _labelled,
     _recovery_hint,
     _result_urls,
-    _TurnCard,
     announces_unacted_tool,
     claims_a_write,
     reads_outside,
@@ -70,17 +69,16 @@ from tessellate.ai.agent_guards import (
 )
 from tessellate.ai.agent_turn import (
     unrun_act_events,
-    waiting_line,
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
-    _prefetch_outbound,
     _prepare_turn,
     _requires_a_call,
     _round_stream,
     _wrap_up_round,
     settle_round,
     stuck_answer,
+    OutsideSeen,
     _TurnPlan,
     _TurnState,
     recovery_for,
@@ -177,10 +175,10 @@ def _record_call(
         # until something writes.
         state.fresh_reads.add(signature)
     if ok and reads_outside(name):
-        state.outside = True
+        state.read_outside()
     if ok and name == "web_search":
         state.result_pages |= _result_urls(result)
-    if ok and name in _WRITE_TOOLS:
+    if ok and name in _WRITE_TOOLS and not result.get("dry_run"):
         state.did_write = True
         state.ran_writes.add(name)
         if name == "create_note" and arguments.get("tags"):
@@ -244,6 +242,8 @@ def _run_and_record(
         result = {"error": "Stopped before this ran: you pressed Stop."}
     elif spend is not None and (over := spend.refusal(name)):
         result = {"error": over}
+    elif state.dry_run and name in tools.WRITE_TOOLS:
+        result = dry_run_result(name, arguments)
     else:
         yield from _query_said(name, arguments)
         with tools_common.tainted_turn(state.outside):
@@ -255,7 +255,7 @@ def _run_and_record(
     # imported document's): from here on the turn is tainted, exactly as
     # after a web read. Popped: the flag is for this loop, not the model.
     if isinstance(result, dict) and result.pop("from_outside", False):
-        state.outside = True
+        state.read_outside()
     # What changed, and the call that would put it back. Popped
     # rather than read: `undo` is for the user, and every field
     # left in the result is resent to the model on every later
@@ -336,7 +336,7 @@ def _handoff_refused(
     )
     yield {
         "type": "tool",
-        "label": f"ph:warning couldn't {name.replace('_', ' ')}",
+        "label": tool_says.failed(name, str(exc)),
         "ok": False,
         "error": str(exc),
     }
@@ -465,6 +465,9 @@ class _Loop:
     settle: bool = False
     #: The last round was settled: out of rounds now is a step that had stopped, not one cut off.
     stuck: bool = False
+    stuck_before: bool = False  # and the round before it
+    #: How many rounds in a row were nothing but repeats and refused calls (`settle_round`).
+    dead_rounds: int = 0
 
 
 @dataclass
@@ -544,6 +547,8 @@ def _unsupported_events(
         "type": "unsupported",
         "model": agent_model,
         "message": tools_unsupported_message(agent_model, getattr(exc, "declared", True)),
+        #: L-chat-839: a model that declares tools but failed on them twice is offered tool-free chat, one tap.
+        "offer": None if getattr(exc, "declared", True) else "tools_off",
     }
 
 
@@ -617,6 +622,7 @@ def _round_stats(spend, reply: dict, plan: "_TurnPlan", loop: _Loop) -> list[dic
 
 def _nudge(state: _TurnState, card: _TurnCard, answer: str | None, text: str) -> Iterator[dict]:
     if answer is not None:
+        state.prose.append(answer)
         state.messages.append({"role": "assistant", "content": answer})
     state.messages.append({"role": "user", "content": text})
     if answer is not None:
@@ -712,6 +718,7 @@ def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> lis
                     "not happen and nothing was changed by it. Ask me again "
                     "and I'll do it properly."
                 ),
+                "unsupported": True,  # a plan step this is all there is of did not happen (L-chat-876)
             }
         ]
     if not state.did_write and claims_a_write(answer):
@@ -752,9 +759,9 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     # Safety net: a claim to have saved/created something when no write tool
     # ran is a hallucination; say so rather than let the user believe a note
     # exists that doesn't.
-    if waiting_claims(f"{loop.said_before}{answer}", set(state.parked)):
+    if waiting := turn_claims.waiting_answer(state, answer):
         #: A parked call is not done (L-chat-511): the claim is replaced, not retried.
-        yield {"type": "answer_final", "text": waiting_line(state)}
+        yield {"type": "answer_final", "text": waiting}
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
@@ -816,13 +823,13 @@ def _dispatch_round(
 ):  # noqa: ANN001
     """Every call of one round; True when a tool ended the turn (the handover
     tools). See `_dispatch_call`."""
-    labels: list[str] = []
+    log = RoundLog()
     ended = False
     for call in calls:
-        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels, state.round, str(call.get("name") or ""))):
+        if (yield from logged(_dispatch_call(session, plan, state, call, history), log, state.round, str(call.get("name") or ""))):
             ended = True
             break
-    yield from card.end_round(_TurnCard.row_for(labels))
+    yield from card.end_calls(log)
     return ended
 
 
@@ -844,7 +851,7 @@ def _exhausted_events(
     # user type "carry on".
     limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes | set(state.parked))}  # a call waiting on its card is still what the run did (b96a94ce1 split it from ran_writes)
     over_budget = spend is not None and spend.exceeded()
-    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
+    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit if loop.settle else None)):
         return
     yield limit
     wrapped = ""
@@ -894,10 +901,11 @@ def run_agent(
     image_context: str | None = None,
     show_plan: bool = True,
     approved: bool = False,
+    dry_run: bool = False,
     must_call: bool = False,
     settle: bool = False,
     why: str = "",
-    outside: bool = False,
+    seen: OutsideSeen | None = None,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -943,11 +951,17 @@ def run_agent(
         offered=plan.offered,
         named_hosts=_hosts_named(question),
         approved=approved,
+        dry_run=dry_run,
         asked=question or "",
+        earlier=tuple(str(turn.get("question") or "") for turn in history or ()),
         why=" ".join(str(why or "").split())[:160],
     )
-    #: `outside`: the run's own instructions came from outside the app (a skill an outside program saved, L-chat-510).
-    state.outside = outside or _from_outside(notes)
+    #: `seen`: an earlier step of the run read outside text, or the run's own instructions came from outside
+    #: the app (a skill an outside program saved, L-chat-510).
+    if seen is not None:
+        state.seen, state.result_pages = seen, seen.pages
+    if _from_outside(notes) or (seen is not None and seen.outside):
+        state.read_outside()
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by
@@ -1024,7 +1038,7 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     # where it buys the next round.
     turn.state.progressed = False
     turn.state.dead_ends, turn.state.round = 0, loop.round_number + 1
-    loop.stuck = False
+    loop.stuck_before, loop.stuck = loop.stuck, False
     return Step.STREAM
 
 
@@ -1049,14 +1063,18 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     plan, state, loop = turn.plan, turn.state, turn.loop
     calls = turn.reply.get("tool_calls") or []
     loop.called_any = True
+    state.prose.append(turn.reply.get("content") or "")
     state.messages.append(_replay_message(turn.reply))
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
-    if not state.tainted:
-        _prefetch_outbound(calls)
+    agent_outbound.prefetch(plan, state, calls)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
+    #: Asked to answer and still calling the same things: the next round would only do it again.
+    withdrawn = loop.stuck_before
     settle_round(state, loop, calls)
+    if withdrawn and loop.stuck:
+        return Step.EXHAUST
     if state.progressed and loop.allowance < loop.ceiling:
         # This round did something new, so the turn gets another one. The
         # cap that stops a runaway is still there: a round that repeats

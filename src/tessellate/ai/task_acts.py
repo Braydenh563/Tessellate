@@ -20,8 +20,11 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import meaning
+from tessellate.core import first_line
+from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
+from tessellate.core.calendar_words import PLACES_IN_LIST, localised_days
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
@@ -121,8 +124,8 @@ def read_add(text: str, reminder) -> dict | None:  # noqa: ANN001
     found = reminder(f"remind me to {words} {tail}".strip())
     if not found:
         return None
-    #: "to my to-do list" names a list, so a task without a time is a line on it (R3-33).
-    return {**found, "task": True, "asked": asked, **({"on_list": words} if _ON_LIST.search(text) and not tail else {})}
+    #: A task with no time is a line on the to-do note, never a time asked (R3-33; "add a task: buy golf tees", L-chat-763).
+    return {**found, "task": True, "asked": asked, **({"on_list": words} if not found.get("time_given") else {})}
 
 
 #: "make a checklist note of milk, eggs and bread": the kind of list, then what it holds.
@@ -198,7 +201,7 @@ def note_called(session: Session, name: str):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip().lower() == name.strip().lower()), None)
+    return next((e for e in rows if first_line.unmarked(e.content).lower() == name.strip().lower()), None)
 
 
 def plan_into_list(session: Session, parsed: dict, card) -> dict | None:  # noqa: ANN001
@@ -423,6 +426,7 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
     once). `resolve` reads a time phrase through `ai/recognise.py` (this
     module reads no dates). "move" needs a kind word, so "move the sourdough
     note to Cooking" stays a filing; the others need a kind word or a time."""
+    text, way = task_times.by_form(text)
     found = _SNOOZE.match(text)
     if not found:
         return None
@@ -435,7 +439,9 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
         return None
     #: "reschedule" and "move" name a new time for the reminder, said as a move from the old one (L-chat-47); "snooze" and the rest keep the snooze.
     read = _task_found("reschedule" if verb in ("reschedule", "move") else "snooze", about, said)
-    return {**read, "due_at": due, "said": said_when} if read else None
+    #: "by a week" adds to the reminder's own time and a day with no clock keeps its time of day (L-chat-946); the plan reads both.
+    by = way * bool(said_when and re.search(r"\sby\s+" + re.escape(said_when) + r"$", found.group("rest").strip(" .,"), re.IGNORECASE))
+    return {**read, "due_at": due, "said": said_when, "by": by, "day_only": recognise_reminders.day_only(said_when)} if read else None
 
 
 # --- matching ---------------------------------------------------------------------------------
@@ -466,8 +472,8 @@ def _reminders(session: Session, done: bool) -> list[dict]:
     private = set(session.scalars(select(Entry.id).where(Entry.id.in_(linked), Entry.is_private.is_(True)))) if linked else set()
     return [
         {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at,
-         "where": f"reminder due {row.due_at.strftime('%a')} {row.due_at.day} {row.due_at.strftime('%b')}"}
-        for row in rows if row.entry_id not in private
+         "where": localised_days(f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}")}
+        for row in rows for due in (task_times.own_wall(row.due_at),) if row.entry_id not in private
     ]
 
 
@@ -492,9 +498,8 @@ def _name(item: dict) -> str:
 def _ask(items: list[dict], about: str, partial: bool) -> str:
     named = [_name(i) for i in items[:_NAMED]]
     more = f", and {len(items) - _NAMED} more" if len(items) > _NAMED else ""
-    listed = (", ".join(named[:-1]) + " or " + named[-1]) if len(named) > 1 else named[0]
     lead = f"I found nothing named exactly “{about}”. Did you mean" if partial else "Which one do you mean"
-    return f"{lead}: {listed}{more}? Say it again with more of its name."
+    return f"{lead}: {listed(named, 'or')}{more}? Say it again with more of its name."
 
 
 #: "<item> on|in|from the <note> (note|list)": the item and the note it is on.
@@ -628,11 +633,13 @@ def pick_each(session: Session, parsed: dict, title) -> tuple[list[dict], list[d
 
 def _the_names(items: list[dict]) -> str:
     named = [f"“{i['text']}”" for i in items]
-    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
+    return listed(named)
 
 
 def _each_label(head: str, tail: str, items: list[dict]) -> str:
     where = "" if len(items) > 1 or items[0]["kind"] == "reminder" else f" ({items[0]['where']})"
+    if head == "Remove" and all(i["kind"] == "reminder" for i in items):
+        head = "Remove the reminder" + "s" * (len(items) > 1)  # never "Cancel “…”", over a button Cancel that keeps it (audit b1)
     return f"{head} {_the_names(items)}{f' {tail}' if tail else ''}{where}"
 
 
@@ -685,10 +692,8 @@ def plan_uncomplete(session: Session, parsed: dict, card, title) -> dict:  # noq
 
 
 def plan_cancel(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
-    """The card that bins the reminders named or removes the checklist lines
-    named, run at once with Undo (a binned reminder is restored, an edited note
-    put back), or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Cancel", "", lambda i: {"name": "bin_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
+    """The card, with Undo, that bins the reminders or removes the checklist lines named, or the question that asks which."""
+    return _plan_each(session, parsed, card, title, "Remove", "", lambda i: {"name": "delete_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
 
 
 def _without_line(content: str, line: str) -> str:
@@ -711,8 +716,8 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     if due is None:
         return {"line": f"Until when? Say it like: snooze {parsed['about']} until Friday."}
     #: Read on the person's clock (aware), compared as wall time like `now` (naive); the step carries it as one aware moment (L-chat-502).
+    due = task_times.own_time(item["due"], due.replace(tzinfo=None), parsed, now)
     stored = _utc_iso(due)
-    due = due.replace(tzinfo=None)
     #: The run stores with `restore=True`, which skips the route's past check.
     if now is not None and due <= now:
         return {"line": f"That time has passed. Say a later one, like: snooze {parsed['about']} until tomorrow."}
@@ -721,7 +726,7 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     label = f"Snooze “{item['text']}” " + (f"for {when[3:]}" if when.startswith("in ") else f"to {when.removeprefix('on ')}")
     if parsed["intent"] == "reschedule":
         #: The old time is said, and is the undo's (the step's `was`).
-        label = f"Move “{item['text']}” from {said_when(item['due'].replace(tzinfo=None)).removeprefix('on ')} to {when.removeprefix('on ')}"
+        label = f"Move “{item['text']}” from {said_when(task_times.own_wall(item['due'])).removeprefix('on ')} to {when.removeprefix('on ')}"
     arguments = {"reminder_id": item["id"], "due_at": stored, "was": _utc_iso(item["due"], utc=True)}
     if parsed["intent"] == "reschedule":
         arguments["moved"] = True
@@ -752,14 +757,14 @@ def run_step(session: Session, name: str, args: dict) -> dict:
     try:
         if name == "restore_reminder":
             rr.restore_reminder(reminder_id, session)
-            return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "bin_reminder", "arguments": {"reminder_id": reminder_id}}}
+            return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "delete_reminder", "arguments": {"reminder_id": reminder_id}}}
         #: restore=True: the time was checked against the person's clock when
         #: planned, and Undo's old time is usually past (see ReminderUpdate).
         try:
             due = datetime.fromisoformat(str(args["due_at"]))
         except ValueError:
             return {"error": "That time is not a date I can read, such as 31 February."}
-        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), session)
+        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), tz_offset_minutes=0, session=session)
     except HTTPException as exc:
         return {"error": str(exc.detail)}
     back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None
@@ -786,7 +791,7 @@ def todo_note(session: Session):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip()).strip())), None)
+    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", first_line.unmarked(e.content)).strip())), None)
 
 
 def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict:  # noqa: ANN001
@@ -812,11 +817,10 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
 
-_ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1}
 _ORDINAL_NAME = lazy_compile(
-    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(_ORDINAL_WORDS)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
+    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
+_LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
 
 NO_LIST = "I do not have a list in front of me to count from. Name the task, like: tick buy stamps."
@@ -829,7 +833,7 @@ def ordinal_of(about: str) -> int | None:
     if not found:
         return None
     word = found.group("nth").lower()
-    return _ORDINAL_WORDS.get(word) or int(re.sub(r"\D", "", word))
+    return PLACES_IN_LIST.get(word) or int(re.sub(r"\D", "", word))
 
 
 def counted_from(parsed: dict, history: list[dict] | None) -> dict:

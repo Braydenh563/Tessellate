@@ -56,7 +56,7 @@ globalThis.document = { documentElement: root };
         + _fn(MOTION, "atlasMotionOK")
         + r"""
 const buddy = (away) => ({ classList: { contains: (c) => c === "nmb-away" && away } });
-const box = (b) => ({ closest: () => b });
+const box = (b) => ({ dataset: {}, closest: () => b });
 process.stdout.write(JSON.stringify({ here: atlasMotionOK(box(buddy(false))), away: atlasMotionOK(box(buddy(true))), figure: atlasMotionOK(box(null)) }));
 """
     )
@@ -72,14 +72,14 @@ const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs
 let t = 1000;
 let queue = [];
 globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => %s, quiet: () => true, stir() { this.stirred = true; } } };
-globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") ? null : sel.includes("nmb-walking") ? (%s ? {} : null) : %s ? {} : null) };
+globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") ? null : %s ? {} : null), getElementById: () => (%s ? { className: "nmb-walking" } : %s ? { className: "" } : null) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };
 """
-        % (json.dumps(holds), json.dumps(hidden), json.dumps(moving), json.dumps(moving or idle))
+        % (json.dumps(holds), json.dumps(hidden), json.dumps(moving or idle), json.dumps(moving), json.dumps(moving or idle))
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
-        + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
+        + re.search(r"^const ATLAS_MOVING = .*?;(?=\s*//|$)", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
         + _fn(LIFE, "atlasFrameBudget")
         + r"""
@@ -130,7 +130,8 @@ def test_a_figure_whose_mode_will_hold_its_loops_is_never_timed_idle() -> None:
 
 def test_the_shed_holds_like_still_and_a_walk_never_sheds() -> None:
     holds = LIFE[LIFE.index("atlasTailCalm.rest.holds = () => {") :][:1700]
-    assert 'r.mode === "still" || !!r.shed ||' in holds
+    # The power gate sits between the two since animations can be refused outright; still and shed both still hold.
+    assert re.search(r'r\.mode === "still" \|\| [^;]*?!!r\.shed \|\|', holds)
     # Only an idle look sheds: a walk's slow frames engage lite and no more.
     assert "else if (idle) {" in _fn(LIFE, "atlasFrameBudget")
 
@@ -179,13 +180,13 @@ const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs
 let t = 1000, moving = true, frames = 0;
 const queue = [];
 globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => true, quiet: () => true, stir() {} } };
-globalThis.document = { documentElement: root, hidden: false, querySelector: (sel) => (sel.includes("dragging") ? null : moving ? {} : null) };
+globalThis.document = { documentElement: root, hidden: false, querySelector: (sel) => (sel.includes("dragging") ? null : moving ? {} : null), getElementById: () => (moving ? { className: "nmb-walking" } : null) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };
 """
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
-        + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
+        + re.search(r"^const ATLAS_MOVING = .*?;(?=\s*//|$)", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
         + _fn(LIFE, "atlasFrameBudget")
         + r"""

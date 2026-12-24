@@ -1,12 +1,9 @@
-//: **One blink of a layered figure** (INBOX 540): the lid a third down,
-//: two thirds down, then shut, held, and back up through the same frames:
-//: 120ms down, 40 held, 160 up, or a drowsy 380, 520 and 520 (`slow`).
-//: Each frame is a root of its own (`lidf-1`, `lidf-2`, the lids), drawn
-//: whole, so only their opacity changes, by a CSS animation the class
-//: `atl-blinking` starts (`atl-blink-f1` and the rest, the CSS): the
-//: compositor runs it, and nothing is laid out or painted for a blink. A
-//: later frame lies over an earlier one and its skin covers the earlier
-//: lid's edge, so the frames stack as the lid comes down. Strokes never
+//: **One blink of a layered figure** (INBOX 540): the lid a third down, two thirds down, then shut, held, and back up
+//: through the same frames: 120ms down, 40 held, 160 up, or a drowsy 380, 520 and 520 (`slow`). Each frame is a root of its
+//: own (`lidf-1`, `lidf-2`, the lids), drawn whole, so only their opacity changes, by a CSS animation the class
+//: `atl-blinking` starts (`atl-blink-f1` and the rest, the CSS): the compositor runs it, and nothing is laid out or painted
+//: for a blink. A later frame lies over an earlier one and its skin covers the earlier lid's edge, so the frames stack as
+//: the lid comes down. Strokes never
 //: change width.
 (() => {
   function atlasBlink(box, slow = false, waited = 0) {
@@ -14,6 +11,9 @@
     if (!roots.length) return;
     //: Unseen, the lids take each new place at once (their transitions off, the CSS, L-ui-modernisation-201), so a blink
     //: first waits out the face's own move under them (a turn of the head, under 300ms), at most three times.
+    //: A page still arriving (`uiSettlingUntil`) is waited out first: the read below would restyle all of it.
+    const arriving = waited < 3 ? (globalThis.uiSettlingUntil || 0) - performance.now() : 0;
+    if (arriving > 0) return void setTimeout(() => atlasBlinkMay(box) && atlasBlink(box, slow, waited + 1), arriving + 16);
     const wait = waited < 3 ? atlasBlink.settling(box) : 0;
     if (wait) {
       setTimeout(() => atlasBlinkMay(box) && atlasBlink(box, slow, waited + 1), wait);
@@ -33,6 +33,10 @@
     const eye = box.querySelector(".atl-layer-head .atl-eye");
     const lids = box.querySelector(".atl-layer-lids");
     if (!eye || !lids || typeof CSSTransition !== "function") return 0;
+    //: A resting companion's face is held, so nothing is asked (L-general-3388); this file loads without the companion too.
+    if (typeof nmb !== "undefined" && nmb.parked?.() && box.closest("#nm-buddy")) return 0;
+    //: Nothing over the eyes is in transition: nothing to ask (`getAnimations` settles the page's style, 36 to 53ms at 4x).
+    if (atlasBlink.still?.(box, eye, lids)) return 0;
     let left = 0;
     for (const a of box.getAnimations({ subtree: true })) {
       const t = a.effect?.target;
@@ -41,6 +45,26 @@
       left = Math.max(left, c.endTime - c.localTime);
     }
     return left > 0 ? Math.ceil(left) + 16 : 0;
+  };
+
+  //: Whether no transition that moves the eyes and not the lids is running, from the box's own transition events: the
+  //: first look at a box only starts listening, and answers no (ask the animations themselves).
+  atlasBlink.still = (box, eye, lids) => {
+    if (box.atlasTurns) return box.atlasTurns.size === 0;
+    if (!box.addEventListener) return false;
+    const turns = (box.atlasTurns = new Map());
+    box.addEventListener("transitionrun", (e) => {
+      if (!e.target.contains(eye) || e.target.contains(lids)) return;
+      turns.set(e.target, (turns.get(e.target) || new Set()).add(e.propertyName));
+    });
+    const done = (e) => {
+      const props = turns.get(e.target);
+      props?.delete(e.propertyName);
+      if (props && !props.size) turns.delete(e.target);
+    };
+    box.addEventListener("transitionend", done);
+    box.addEventListener("transitioncancel", done);
+    return false;
   };
 
   //: **When the figures blink.** One clock for every layered figure on the
@@ -75,13 +99,17 @@
   //: **No blink while a key is going down** (L-ui-modernisation-397: a keypress in the Ask box took 328ms at 4x, 204 of it one
   //: style recalc that `atlasBlinkMay`'s `getComputedStyle` read paid for early, inside the blink's timer, on the page the key
   //: had just dirtied). A blink a moment late is not seen; the next tick finds the page drawn.
-  const ATLAS_BLINK_TYPING_MS = 600;
+  //: **Parked while hidden or typing** (L-general-1103): a hidden page runs no blink (a listener below restarts it), a blink asked for mid-typing waits once for the quiet.
+  const ATLAS_BLINK_TYPING_MS = 2500;
+  atlasBlink.typing = () => typeof nmb === "object" && Date.now() - (nmb.keyAt || 0) < ATLAS_BLINK_TYPING_MS; // keys going down; a property (name cap)
   function atlasBlinkTick() {
     atlasState.blinkTimer = 0;
-    if (typeof nmb === "object" && Date.now() - (nmb.keyAt || 0) < ATLAS_BLINK_TYPING_MS) {
-      atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS);
-      return;
-    }
+    if (document.hidden) return;
+    if (atlasBlink.typing()) return void (atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS - (Date.now() - nmb.keyAt) + 16));
+    //: **Nor while a page is arriving** (L-general-1110: `atlasBlink.settling`'s `getAnimations` and `atlasBlinkMay`'s style read paid
+    //: a flipped tab's or Settings' restyle inside this timer, 12.8ms median and 23 max at 4x): the next tick finds it drawn.
+    const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+    if (arriving > 0) return void (atlasState.blinkTimer = setTimeout(atlasBlinkTick, arriving + 16));
     const boxes = [...document.querySelectorAll(".atl-figure-box")];
     for (const box of boxes) {
       if (!atlasBlinkMay(box)) continue;
@@ -138,7 +166,8 @@
     const box = buddy.querySelector(".atl-figure-box");
     //: Nor behind a dialog: drawn at opacity 0, its eyes stepped 3 times a second there (AT, L675).
     //: Held while the page scrolls (`atlasRigFrame.held`): the gaze keeps its look, the next step comes after.
-    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
+    if (document.hidden || atlasBlink.typing()) return false;
+    if (!box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
     const ex = (nmb.ex || 0) + (r[0] - 0.5) * 0.5;
     const ey = (nmb.ey || 0) + (r[1] - 0.5) * 0.36;
     const irises = buddy.querySelectorAll(".nm-atlas .atl-iris");
@@ -265,7 +294,7 @@
   //: tail (`atlasRigWake`), so they resume the frame it comes back.
   function atlasMotionOK(box) {
     const root = document.documentElement;
-    if (root.dataset.avatarMotion === "off") return false;
+    if (root.dataset.avatarMotion === "off" || box.dataset.still) return false; // `data-still`: a picture of it (screensaver.js)
     if (box.closest("#nm-buddy")?.classList.contains("nmb-away")) return false;
     //: One dataset read per frame of the tail loop; a query made anew each frame was 43ms of 1.3s of Atlas idle script.
     const reduced = root.dataset.motion === "reduced";
@@ -499,8 +528,8 @@
     if (!box.isConnected || document.hidden || box.classList.contains("atl-off")) return;
     const now = performance.now();
     const buddy = rig.host && rig.host.id === "nm-buddy" ? rig.host : null;
-    if (rig.reads && (now < (globalThis.uiSettlingUntil || 0) || (!!buddy && nameMarkBuddyBehindCover()))) {
-      if (rig.dirty) atlasRigWake.look.soon(rig, 100);
+    if (rig.reads && (now < globalThis.uiSettlingUntil || (!!buddy && nameMarkBuddyBehindCover()))) {
+      if (rig.dirty) atlasRigWake.look.soon(rig, Math.max(100, (globalThis.uiSettlingUntil || 0) - now)); //: at the settling's end, not every 100ms (L-chat-1643)
       return;
     }
     const live = atlasMotionOK(box);
@@ -785,8 +814,9 @@
     return Math.abs(c.x - j.x) > atlasRigFrame.fastDeg;
   };
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
+  //: Under a board gesture a fifth of a second on, not every frame (L-mindmap-35: a 200-topic pan at 4x spent 42 ms asking).
   atlasRigFrame.again = (rig) => {
-    rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);
+    rig.raf = rig.host && atlasRigFrame.boardHeld(rig.host) ? setTimeout(() => atlasRigFrame(rig, performance.now()), 200) : atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);
   };
   Object.assign(window, { atlasBlink, atlasBlinkStart, atlasLowerState, atlasMotionOK, atlasRigAttach, atlasRigFrame, atlasRigWake });
 })();

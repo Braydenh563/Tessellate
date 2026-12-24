@@ -1,0 +1,203 @@
+/* A phone on its side (600px and wider, 520px or shorter, a finger): loaded by
+   `syncStatusHide` (status-bar.js), which sets `data-phone-side` on the root.
+   A turned phone is wide enough for the desktop's bands and too short for its
+   furniture: measured at 844x390 with an iPhone's insets, the header held eight
+   squares and cut the last two tabs off, the page began under the notch, and
+   the status bar was a 6px sliver under the home indicator. So it keeps the
+   upright phone's shell: the seven tabs in the header, one menu for the rest,
+   and no bar at the foot unless something is running. */
+:root[data-phone-side] {
+  --topbar-h: 48px;
+  /* Paid once, here: every page, dock and bar that starts at the gutter clears
+     the notch and the rounded corners. The same both sides, as iOS has it. */
+  --page-gutter: max(var(--space-3), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-top: var(--space-2);
+  --page-bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px));
+  --dock-bottom-inset: max(0px, var(--keyboard-inset) - var(--page-bottom) - var(--status-bar-h));
+}
+:root[data-phone-side].status-bar-idle {
+  --status-bar-h: 0px;
+}
+:root[data-phone-side].status-bar-idle #status-bar,
+:root[data-phone-side] #ai-mark,
+:root[data-phone-side] #status-bar .status-nav,
+:root[data-phone-side] #status-bar .status-item:not(#status-task, #status-timer) {
+  display: none;
+}
+:root[data-phone-side] header#top-bar,
+:root[data-phone-side] #status-bar {
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
+}
+:root[data-phone-side] header#top-bar {
+  gap: var(--space-2);
+}
+:root[data-phone-side] #top-bar #brand-logo,
+:root[data-phone-side] #top-bar #theme-btn,
+:root[data-phone-side] #top-bar #fullscreen-btn,
+:root[data-phone-side] #top-bar #settings-btn,
+:root[data-phone-side] #top-bar #lock-btn,
+:root[data-phone-side] #top-bar #quit-btn,
+:root[data-phone-side] #top-bar #privacy-chip {
+  display: none;
+}
+:root[data-phone-side] #top-bar #header-more {
+  display: inline-flex;
+}
+:root[data-phone-side] #top-bar .header-cluster-end {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+:root[data-phone-side] #top-bar .header-cluster-nav > .status-item,
+:root[data-phone-side] #top-bar .ai-status-wrap > .ai-status {
+  width: var(--target-min);
+  height: var(--target-min);
+  min-height: var(--target-min);
+}
+:root[data-phone-side] #top-bar .ai-status-wrap > .ai-status:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+}
+/* The AI message hangs from the header's own end, as it does from its start
+   upright: from the dot it ran to 1006 in an 844 window and the browser drew
+   the whole app at that width. */
+:root[data-phone-side] #top-bar .ai-status-wrap {
+  position: static;
+}
+:root[data-phone-side] #top-bar .ai-status-popup {
+  inset: calc(100% + var(--space-2)) var(--page-gutter) auto auto;
+}
+/* Slimmer sub-tabs, still a finger's height. */
+:root[data-phone-side] .tabs-line > button {
+  height: var(--target-min);
+  padding-inline: var(--space-4);
+}
+/* The page you are on keeps its word whole when the others are icons. */
+:root[data-phone-side] #tab-bar button.active {
+  flex: 0 0 auto;
+}
+/* The composer: the phone's own keyboard has emoji, and with it up the line
+   about models steps aside, as both do upright. */
+:root[data-phone-side] .chat-composer > #chat-emoji,
+:root[data-phone-side].keyboard-open .chat-dock .ai-offline-note {
+  display: none;
+}
+
+/* --- dialogs and sheets -------------------------------------------------------
+   390px of window holds one dialog and nothing else: it takes the height between
+   the insets, and whatever does not fit scrolls inside it. A sheet's two thirds
+   left Manage tags 257px with its list cut at the glass and no way to it. */
+:root[data-phone-side] .modal-overlay:not(.sheet-overlay) {
+  padding: var(--space-2) var(--page-gutter) max(var(--space-2), env(safe-area-inset-bottom, 0px), var(--keyboard-inset));
+}
+:root[data-phone-side] .modal-overlay:not(.sheet-overlay) > .modal-card,
+:root[data-phone-side] #settings-modal > .modal-card {
+  max-height: 100%;
+}
+:root[data-phone-side] .sheet-card {
+  max-width: calc(100vw - 2 * var(--page-gutter));
+  max-height: calc(100dvh - var(--keyboard-inset) - var(--space-4));
+  overflow-y: auto;
+}
+/* Two thirds of 390 left the Attach list 6px between its search and its foot. */
+:root[data-phone-side] .sheet-card.attach-card {
+  height: calc(100dvh - var(--keyboard-inset) - var(--space-4));
+}
+/* A finger's targets, which the rules by width above give an upright phone. */
+:root[data-phone-side] .command-palette-input,
+:root[data-phone-side] .starter {
+  min-height: var(--target-min);
+}
+:root[data-phone-side] .confirm-card button,
+:root[data-phone-side] .dock button {
+  min-width: var(--target-min);
+}
+/* Manage tags is one scroll: its list had 37px between the filter and what was turned down. */
+:root[data-phone-side] .manage-cat-card > .manage-cat-scroll {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+:root[data-phone-side] .sheet-overlay.sheet-corner {
+  padding-right: var(--page-gutter);
+}
+/* The agent stood 58px down (15% of the window) and ended under the home indicator. */
+:root[data-phone-side] .command-palette-overlay {
+  padding: var(--space-2) var(--page-gutter) max(var(--space-2), env(safe-area-inset-bottom, 0px), var(--keyboard-inset));
+}
+:root[data-phone-side] .command-palette-card {
+  max-height: 100%;
+}
+
+/* --- the board and the Timeline ------------------------------------------------
+   The board keeps its Library behind the bar's own button, as upright: its row of
+   four tabs stood over a canvas 308px tall. */
+:root[data-phone-side] .wb-sidebar:not(.is-open),
+:root[data-phone-side] .wb-menu-row:has(> #wb-dock-toggle) {
+  display: none;
+}
+/* Help and Today wrapped to a row of their own, 53px of the 335 the page has. */
+:root[data-phone-side] .timeline-view-seg > #timeline-view-calendar::after {
+  display: none;
+}
+:root[data-phone-side] #tab-timeline .dock-find {
+  flex-basis: 10rem;
+}
+:root[data-phone-side] .timeline-feed .timeline-row {
+  min-height: var(--target-min);
+}
+
+/* --- writing --------------------------------------------------------------------
+   The formatting strip left a document 35px of its text, so the bar at the thumb
+   takes its place, as upright; and with the keyboard up, which leaves half the
+   window, the header and the page's own bars give theirs to the text. Where you
+   are in the document is the Outline beside it. */
+:root[data-phone-side] #doc-toolbar,
+:root[data-phone-side] #tab-documents .doc-trail-row:not(:has(> .doc-tabs-row:not(.hidden))),
+:root[data-phone-side] .doc-trail-row > .doc-crumbs,
+:root[data-phone-side].keyboard-open body[data-tab="documents"] #top-bar,
+:root[data-phone-side].keyboard-open #tab-documents:has(.cm-focused) .doc-dock {
+  display: none;
+}
+:root[data-phone-side] .doc-phone-bar {
+  display: flex;
+  bottom: max(env(keyboard-inset-height, 0px), var(--keyboard-inset));
+  padding-inline: var(--page-gutter);
+}
+:root[data-phone-side].keyboard-open .doc-phone-bar {
+  padding-bottom: var(--space-1);
+}
+:root[data-phone-side] #tab-documents:not(:has(#doc-panes.reading), .doc-focus-sidebar) .doc-main {
+  margin-bottom: calc(var(--target-min) + 2 * var(--space-1) + 1px);
+}
+/* Focus mode takes the whole window, so it keeps clear of the notch and the indicator itself. */
+:root[data-phone-side] #tab-documents.doc-focus:not(.doc-focus-sidebar) .doc-main {
+  padding-inline: var(--page-gutter);
+}
+:root[data-phone-side]:not(.keyboard-open) #tab-documents.doc-focus:not(.doc-focus-sidebar) {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-phone-side] #tab-documents.doc-focus.doc-focus-sidebar .doc-sidebar {
+  left: var(--page-gutter);
+  bottom: var(--page-bottom);
+}
+:root[data-phone-side] #tab-documents.doc-focus.doc-focus-sidebar .doc-main {
+  padding-left: calc(var(--page-gutter) + var(--doc-focus-sidebar-w) + var(--space-4));
+  padding-right: var(--page-gutter);
+}
+:root[data-phone-side] #tab-documents.doc-focus #doc-prose-panel:not(.hidden) {
+  right: var(--page-gutter);
+  bottom: var(--page-bottom);
+}
+/* One row: the name gives way to the page's buttons, which had a row to themselves. */
+:root[data-phone-side] #tab-documents .doc-dock {
+  flex-wrap: nowrap;
+}
+:root[data-phone-side] #tab-documents .doc-dock > .doc-dock-identity {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 0;
+}
+:root[data-phone-side] #tab-documents .doc-dock > .doc-actions {
+  flex: 0 0 auto;
+  width: auto;
+}

@@ -27,7 +27,7 @@ def _function(source: str, head: str) -> str:
 def _run(steps: str) -> dict:
     source = frontend_text("documents.js")
     body = "\n".join(
-        _function(source, head) for head in ("async function saveDocument(", "async function docSaveOnce(")
+        _function(source, head) for head in ("async function saveDocument(", "async function docSaveOnce(", "function docEolApply(")
     )
     script = (
         """
@@ -36,6 +36,7 @@ let docs = [currentDoc];
 let docDirty = true, docEditSeq = 0, docConflictOpen = false, docSaveTimer = null, docConflictPending = null;
 const docSaveQueue = { inFlight: null, again: null };
 const docsMadeThisSession = new Set(); // documents.js state docSaveOnce reads since audit 1028 U38
+let docEol = "\\n"; // the file's own line ending; the real docEolApply below reads it (4c71a170b0, L-documents-2125)
 const document = { dispatchEvent() {} }; // a save announces "doc-saved" for query blocks (L-documents-43)
 function renderDocComments() {} // the comments panel (documents-comments.js): what a save sends beside the text
 renderDocComments.threads = () => undefined;
@@ -44,13 +45,22 @@ function docSurface() { return {}; }
 function renderDocPreview() {}
 let text = "a";
 const puts = [], pending = [], kept = [], forgot = [];
-const el = { value: "T", textContent: "", classList: { add() {} } };
+const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } } };
 function $() { return el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
+function docEolApply(t) { return t; } // LF in, LF out (L-documents-2125)
 function docSetStatusText(node, t) { node.textContent = t; }
+function docStampSaved() {}
 function toast() {}
+toast.over = () => {};
 function docRunAfterSave() {}
+function docMaxChars() { return 1e9; } // the type's own limit (L-documents-291); far above these texts
+function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds
+let docSaveFailedSaid = false, serverUnreachable = false; // the failure sentence's state (L-documents-272)
+function docRetrySave() {}
+function docFillBlankTitle() {}
+function docResolveConflict() {}
 function renderDocList() {}
 function keepDocEditLocally() { kept.push(text); }
 function forgetDocEditLocally(id) { forgot.push(id); }

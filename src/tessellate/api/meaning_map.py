@@ -22,6 +22,8 @@ import math
 import zlib
 from typing import TYPE_CHECKING
 
+from tessellate.core import text_memo
+
 if TYPE_CHECKING:
     import numpy as np
 
@@ -43,13 +45,33 @@ def _words(text: str) -> list[str]:
     return lexical_filing.tokens(lexical_filing.clean(text))
 
 
+#: Each note's words, kept between builds under the text they came from, so
+#: the vectors and the cluster names read a note once, and an edit to one note
+#: re-reads that note only (2,000 notes: about 1 s of the cold projection was
+#: this, L-graph-111). Dropped whole past the cap, so it cannot grow unbounded.
+_BAGS: dict[int, tuple[int, list[str]]] = {}
+_BAGS_CAP = 20000
+text_memo.register(_BAGS.clear)
+
+
+def _bag(i: int, text: str) -> list[str]:
+    stamp = hash(text)
+    held = _BAGS.get(i)
+    if held is not None and held[0] == stamp:
+        return held[1]
+    if len(_BAGS) >= _BAGS_CAP:
+        _BAGS.clear()
+    words = _BAGS[i] = (stamp, _words(text))
+    return words[1]
+
+
 def word_vectors(texts: dict[int, str]) -> dict[int, np.ndarray]:
     """`{id: unit vector}` from the notes' words: a hashed bag, each word
     weighted by how rare it is across the notes. A word only one note has
     cannot make two notes alike, so it is left out."""
     import numpy as np
 
-    bags = {i: _words(t) for i, t in texts.items()}
+    bags = {i: _bag(i, t) for i, t in texts.items()}
     df: dict[str, int] = {}
     for words in bags.values():
         for w in set(words):
@@ -157,7 +179,10 @@ def _name(members: list[int], bags: list[set[str]], df: dict[str, int]) -> str:
             inside[w] = inside.get(w, 0) + 1
     scored = []
     for w, count in inside.items():
-        if count < 2 or w.isdigit():
+        #: A word over half the notebook says, spread about, is its filler and names no group
+        #: (audit c3: three groups all "attention"); one a group holds most of still names it.
+        filler = df[w] * 2 > len(bags) and count * 4 < df[w] * 3
+        if count < 2 or w.isdigit() or filler:
             continue
         # How much of the group says it, and how much of what says it is the group.
         scored.append((-(count / len(members)) * (count / df[w]) ** 0.5 * math.log(1 + count), w))
@@ -175,7 +200,7 @@ def clusters(ids: list[int], plane: np.ndarray, texts: dict[int, str]) -> list[d
         return []
     k = max(2, min(MAX_CLUSTERS, round(math.sqrt(n / 3))))
     labels = _kmeans(np.asarray(plane, dtype=np.float64), k)
-    bags = [set(_words(texts.get(i, ""))) for i in ids]
+    bags = [set(_bag(i, texts.get(i, ""))) for i in ids]
     df: dict[str, int] = {}
     for bag in bags:
         for w in bag:

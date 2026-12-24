@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.entry import link_wording
+
 #: What the question was read as (`ai/intent.py`).
 INTENTS = {
     "notes": "a question about your notes",
@@ -60,13 +62,41 @@ def _secs(value: float) -> float:
     return round(max(0.0, value), 2)
 
 
-def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool) -> bool:
-    """The "searched" line, when the question went to the notes. Whether it did."""
+def _lane_say(say, lane: str, matched: int, when: str | None, told_none: bool) -> bool:
+    """The two lanes whose count is not "N matched": a dated read, and a newest-first fallback."""
+    if lane == "dated":
+        say("searched", f"Read your notes and reminders dated {when or 'the day asked about'}: {matched} found.")
+    elif told_none and lane.endswith("recent"):
+        say("searched", f"No note matched the words; showed the newest {matched}.")
+    else:
+        return False
+    return True
+
+
+def _where_say(mode: str, scoped: bool) -> tuple[str, bool]:
+    """What was read, from the record of it and not from what was attached: "attached + hybrid" read
+    that and then searched, under a line that said only the notes pointed at were read (audit 1222 A1)."""
+    if mode.startswith("attached +"):
+        return "Read what you attached, then searched your notes", False
+    return ("Read only the notes you pointed it at", True) if scoped else ("Searched your notes", False)
+
+
+def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
+    """The "searched" line, when the question went to the notes. Whether it did.
+
+    The line reads the record the answer was built from (L-chat-789): a dated lane says what it read and
+    for when, and a newest-first fallback the model was told matched nothing says that, not "N matched"."""
     retrieval = intent in ("notes",) or matched > 0
     if not retrieval:
         return False
-    how = SEARCHES.get(str(mode or "").rsplit("+", 1)[-1].rsplit("_recent", 1)[0], "")
-    where = "Read only the notes you pointed it at" if scoped else "Searched your notes"
+    lane = str(mode or "").rsplit("+", 1)[-1].strip()
+    if lane == "attached":
+        say("searched", "Read only what you attached, and searched nothing else.")
+        return True
+    if matched and not scoped and _lane_say(say, lane, matched, when, told_none):
+        return True
+    how = SEARCHES.get(lane.rsplit("_recent", 1)[0], "")
+    where, scoped = _where_say(str(mode or ""), scoped)
     #: The first question after a launch reads words while the search
     #: model loads behind it, rather than waiting for it (27 s, measured).
     later = "; the search by meaning was still loading, so it read words only" if loading else ""
@@ -78,12 +108,21 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     return True
 
 
-def _answer_say(say, composed: bool, model, matched: int, context: bool) -> None:
+def _cited(used: int, matched: int, composed: bool) -> str:
+    """How many of the notes found the answer cites, in words."""
+    if not used:
+        return "Cited none of them by line" if composed else "It names none of them, so check it against them"
+    return "Cited the one note found" if matched == 1 else f"Cited {used} of the {matched}"
+
+
+def _answer_say(say, composed: bool, model, matched: int, used: int, context: bool, sent: str = "") -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
-    if composed:
+    if composed and matched:
         say("answered", "The composer wrote it from your notes, with no model: every line comes from a note it cites.")
     elif model:
-        say("answered", f"The model, {model}, wrote it{' from the notes found' if matched else ''}.")
+        if sent:
+            say("searched", sent)
+        say("answered", f"The model, {model}, wrote it{' from the notes found' if used else '. It was given the notes found' if matched else ''}.")
         if context:
             say("answered", "It was handed the app's own answer as a fact to use, not as the reply.")
     else:
@@ -124,6 +163,8 @@ def lines(
     loading: bool = False,
     read_by: str = "",
     web_failed: str = "",
+    told_none: bool = False,
+    sent: str = "",
     marks: dict[str, float],
 ) -> list[dict]:
     """`[{"at": seconds, "text": words}]`, oldest first. `marks` holds the
@@ -147,20 +188,43 @@ def lines(
         say("searched", read_by)
         retrieval = False
     else:
-        retrieval = _search_say(say, intent, mode, matched, scoped, loading)
+        retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
-    _answer_say(say, composed, model, matched, context)
-    if kind in SHAPES:
+    _answer_say(say, composed, model, matched, used, context, sent)
+    #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).
+    if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
     if retrieval and matched:
-        cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
-        say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
+        say("done", f"{_cited(used, matched, composed)}{'; the rest are listed with the sources' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)
     took = marks.get("done", 0.0)
     #: The footer under the answer times the whole wait; this times the work (INBOX 1569).
     say("done", f"Done in {_secs(took):.2f} s of work here; the time under the answer is the whole wait.")
     return out
+
+
+#: How many the "Sent to the model" line names before it counts the rest.
+SENT_NAMED = 3
+
+
+def sent_say(notes: list[dict]) -> str:
+    """How much of each note the model was sent, from the record `librarian.sent_note` leaves on it, or "".
+
+    A note cut to its first 900 characters was named as read, and nothing on screen said so (audit 1222 C1)."""
+    cut, whole = [], []
+    for note in notes:
+        text = str(note.get("content") or "")
+        name = f"“{link_wording.title(text, limit=48) or 'Untitled note'}”"
+        if 0 < (note.get("sent") or 0) < len(text):
+            cut.append(f"{name}, the first {note['sent']:,} of {len(text):,} characters")
+        elif note.get("sent"):
+            whole.append(f"{name} in full")
+    #: The cut ones are what a reader needs to know, so they are named first.
+    said = cut + whole
+    more = len(said) - SENT_NAMED
+    rest = f"; {more} more{' in full' if len(cut) <= SENT_NAMED else ''}" if more > 0 else ""
+    return f"Sent to the model: {'; '.join(said[:SENT_NAMED])}{rest}." if said else ""
 
 
 def numbered_cites(text: str, notes: list) -> set[str]:

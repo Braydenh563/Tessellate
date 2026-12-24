@@ -108,15 +108,16 @@ onDomReady(() => onSurface("library", () => {
 async function renderSkillsDashboard() {
   const container = document.getElementById("skills-dashboard-list");
   if (!container) return;
-  showSkeletons(container, 3);
-
-  const [skills, prefs, runs] = await Promise.all([
+  const read = Promise.all([
     loadSkills(),
     apiJson("/preferences").catch(() => ({})),
     apiJson("/audit?limit=100&entity_type=skill", { silent: true }).catch(() => []),
   ]);
+  showSkeletons(container, 3, "div", read);
+  const [skills, prefs, runs] = await read;
   const lastRuns = skillLastRunIndex(runs);
   clearSkeletons(container);
+  if (loadSkills.saidFailed(container, "div", renderSkillsDashboard)) return;
   container.replaceChildren();
 
   // --- background workers, in this app's own controls ------------------------
@@ -279,8 +280,9 @@ async function renderSkillLogs() {
   //    things that happened *of any kind*, and this then filtered those in
   //    the browser: so on any notebook where the last twenty events were
   //    note edits, a real history of skill runs rendered as "none found".
-  const skillLogs =
-    (await apiJson("/audit?limit=50&entity_type=skill").catch(() => null)) || [];
+  const skillLogs = await apiJson("/audit?limit=50&entity_type=skill").catch(() => null);
+  if (!skillLogs) return surfaceFailed(logList, "your skill runs", renderSkillLogs);
+  surfaceRecovered(logList);
   logList.innerHTML = "";
   //: Clear with nothing to clear is a control that does nothing, so it says
   //: why it is resting (DESIGN.md: a disabled control says why in its title).
@@ -503,17 +505,12 @@ function renderLibraryDocsPropertyFilter(docs) {
   select.replaceChildren(any, ...groups.values());
   select.value = libraryDocsProperty;
   //: Nothing to filter by is not an empty control: a select with one option
-  //: reading "Any property" is a control that looks broken. Hidden until some
-  //: document on screen has a property, which is also the state most
-  //: notebooks are in on day one.
-  //:
-  //: **The shell, not the select.** `enhanceSelect` moves the real `<select>`
-  //: inside a `.select-shell` and hides it behind an opener button, so hiding
-  //: the select alone hides the one part nobody can see: measured, the opener
-  //: went on reading "Any property" at 144x36 with the select marked hidden.
-  const shell = select.closest(".select-shell") || select;
-  shell.classList.toggle("hidden", counts.size === 0);
-  select.classList.toggle("hidden", counts.size === 0);
+  //: reading "Any property" is a control that looks broken. The Filter button
+  //: is away until some document on screen has a property, which is also the
+  //: state most notebooks are in on day one.
+  const menu = $("library-docs-filter-menu");
+  menu.classList.toggle("hidden", counts.size === 0);
+  libraryFilter.sync(menu);
 }
 
 onDomReady(() => onSurface("library", () => {
@@ -554,7 +551,8 @@ onDomReady(() => onSurface("library", () => {
 //: `Content-Type`), and passing `headers` to `api()` replaces its defaults
 //: whole, which is why the workspace goes in by hand (without it the document
 //: lands in the default space whichever one is open).
-async function importLibraryDocuments(files) {
+//: `asFile`: what the importer turns down is handed back to be kept as a file (L-general-4610), not only refused.
+async function importLibraryDocuments(files, asFile) {
   const made = [];
   for (const file of files) {
     const form = new FormData();
@@ -577,12 +575,15 @@ async function importLibraryDocuments(files) {
         });
       made.push(document_);
     } catch (error) {
-      toast(voiceLine("failed", `import “${file.name}”`, error.message || "the file could not be read"), true);
+      //: A server that answered and said no: an unreachable one is not a reason to file it differently.
+      if (asFile && error.status) asFile(file);
+      else toast(voiceLine("failed", `import “${file.name}”`, error.message || "the file could not be read"), true);
     }
   }
   if (!made.length) return;
   offerCreatedDocsUndo(made);
-  await renderLibraryDocuments();
+  //: Both lists: dropped on All, the files were added and the list in front did not change (L-general-4607).
+  await Promise.all([renderLibraryDocuments(), loadLibrary()]);
   const cut = made.map(toast.importCut).filter(Boolean);
   if (cut.length) toast(cut.join(" "), "info");
   // The list is already on screen and redrawn, so "Show them" would be a
@@ -606,59 +607,48 @@ function seedLibraryDocsAll() {
     .catch(() => {});
 }
 
-//: New document, and its caret's file types (typepick-1031). switchTab first,
-//: then open, the same fix openDoc() needed ("the documents subtab document
-//: cards don't even do anything"): the document was created and loaded into
-//: the editor correctly, but the Documents page stayed hidden behind the
-//: Library tab, so nothing seemed to happen.
+//: New document, and its caret's file types: the same blank page the editor's "+" opens, with the keyboard in
+//: it and nothing made until it is written in (L-general-4604, 4605). switchTab first, or the editor stays
+//: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
-  //: Another type starts the way the Documents list's own caret does: a blank
-  //: page of that type, made by the first keystroke (`startBlankDocument`).
-  if (fileType && fileType !== "md") {
-    await ensureModule("library");
-    switchTab("documents");
-    //: Through `window`: the editors are in by now, and a bare name would ask the
-    //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
-    await window.startBlankDocument(fileType);
-    return;
-  }
-  const doc = await createDocumentNamed();
-  if (doc) {
-    switchTab("documents");
-    openDocument(doc.id);
-  }
+  const named = listFilter.words($("library-docs-search"));
+  await ensureModule("library");
+  switchTab("documents");
+  //: Through `window`: the editors are in by now, and a bare name would ask the
+  //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
+  await window.startBlankDocument(fileType === "md" ? null : fileType, named);
 }
 
 //: The caret beside New document: the Documents list's own type picker, built
 //: once the table is in (renderLibraryDocuments loads it).
 function libraryDocsNewMount() {
-  //: New diagram beside New document (1679, open item: the list offered none on an empty install or at 390). Built here, not in
-  //: index.html, which is capped at a fixed element count; the same door as the Create menu's (`diagramModel.door`, documents-mermaid.js).
+  //: New diagram in the dock's more menu (1679, open item: the list offered none on an empty install or at 390; an unlabelled
+  //: icon after the filled button until 2026-12-22). Built here, not in index.html, which is capped at a fixed element count; the same door as the Create menu's (`diagramModel.door`, documents-mermaid.js).
   {
     const open = async () => {
       await ensureModule("library");
       await diagramModel.door({ doc: true });
     };
-    const head = $("library-docs-new")?.closest(".split-button");
-    if (head && !$("library-docs-new-diagram")) {
+    const more = $("library-docs-more-menu");
+    if (more && !$("library-docs-new-diagram")) {
       const b = document.createElement("button");
       b.id = "library-docs-new-diagram";
       b.type = "button";
-      b.className = "ghost small icon-only";
-      b.title = "New diagram";
-      setLabel(b, "ph:flow-arrow");
-      b.setAttribute("aria-label", "New diagram");
+      b.className = "doc-dock-menu-item";
+      b.title = "Start a diagram as a document";
+      setLabel(b, "ph:flow-arrow New diagram");
       b.addEventListener("click", open);
-      head.after(b);
+      $("library-docs-import").before(b);
     }
-    //: Today (L-documents-64): the day's document, opened or made from the "Daily" template, beside New
-    //: diagram. The day's title is the template's own (`docTemplateFill`), so the button and the gallery row agree by one spelling.
-    if (head && !$("library-docs-today")) {
+    //: Today (L-documents-64): the day's document, opened or made from the "Daily" template, before the
+    //: more menu, so the filled button stays the row's last. The day's title is the template's own (`docTemplateFill`), so the button and the gallery row agree by one spelling.
+    if (more && !$("library-docs-today")) {
       const b = document.createElement("button");
       b.id = "library-docs-today";
       b.type = "button";
       b.className = "ghost small";
-      b.title = "Open today's document, or start it from the Daily template";
+      b.title = "Open or start today's document";
+      b.setAttribute("aria-description", "Open today's document, or start it from the Daily template");
       setLabel(b, "ph:calendar-check Today");
       b.addEventListener("click", async () => {
         await ensureModule("library");
@@ -672,7 +662,7 @@ function libraryDocsNewMount() {
         if (doc) openDocument(doc.id);
         else await window.createDocument(template);
       });
-      head.after(b);
+      more.before(b);
     }
     const empty = $("library-docs-empty");
     if (empty && !$("library-docs-empty-diagram")) {
@@ -698,6 +688,35 @@ function libraryDocsNewMount() {
 
 //: Scroll paging of the unfiltered list (L-world-class-68): `cursor` is the next page's.
 window.libraryDocsScroll = { page: 50, cursor: null, total: 0, gen: 0, all: false };
+
+//: What the Documents list shows for `needle`: `{ docs, scrolled, cursor, total }`, `scrolled` when it is one page with the rest on scroll.
+libraryDocsScroll.read = async (needle) => {
+  // `q` searches title *and* content server-side (routes_documents.py): 
+  // client-side filtering alone could only ever match a title, since a
+  // document's body is never sent to the browser in the list view.
+  //
+  //: Read to the end rather than one page (`apiPagedList`, documents.js).
+  //: `GET /documents` returns a page now (INBOX 117), and this list sorts
+  //: and pages *client-side* below: on one page of the server's rows,
+  //: sorting oldest-first would show the oldest of the newest two hundred
+  //: and call it the oldest, and the pager would offer pages that do not
+  //: exist. With `q` given the server counts the matches, not the table,
+  //: so the loop ends on the size of the search.
+  //: With nothing narrowing it (no search, no property, newest first, no page
+  //: size), one page and the rest on scroll; any narrowing reads it all.
+  const all = (q) => apiPagedList(q ? `/documents?q=${encodeURIComponent(q)}` : "/documents", DOCUMENTS_PAGE_SIZE);
+  const whole = async (q) => {
+    const docs = await all(q);
+    return { docs, scrolled: false, cursor: null, total: docs.length };
+  };
+  const onePage = !needle && !libraryDocsProperty && libraryDocSort() === "newest" && libraryDocsPageSize === "all" && !libraryDocsScroll.all;
+  if (!onePage) return whole(needle);
+  const first = await api(`/documents?limit=${libraryDocsScroll.page}`);
+  const docs = await first.json();
+  //: A tree needs the whole list (a closed parent hides its children), so a page with a sub-page reads the rest.
+  if (docs.some((d) => d.parent_id != null)) return whole("");
+  return { docs, scrolled: true, cursor: first.headers.get("X-Next-Cursor"), total: Number(first.headers.get("X-Total-Count")) || docs.length };
+};
 
 //: A reorder needs every document placed, so the first one on a partial list
 //: reads the rest and redraws the whole list, then asks for the move again.

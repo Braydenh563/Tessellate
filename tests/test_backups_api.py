@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from tessellate.core import backup, deps
+from tessellate.core import backup, daily_backup, deps
 
 
 def _save(client, content, **extra):
@@ -64,7 +64,10 @@ def test_retention_is_a_setting_and_prunes_immediately(client):
         client.post("/backups")
     assert len(client.get("/backups").json()) >= 4
 
-    trimmed = client.put("/backups/retention", json={"keep": 2})
+    asked = client.put("/backups/retention", json={"keep": 2}).json()
+    assert asked["removed"] == 0 and asked["would_remove"] >= 2  # nothing is deleted until it is confirmed (L-general-644)
+    assert len(client.get("/backups").json()) >= 4
+    trimmed = client.put("/backups/retention", json={"keep": 2, "confirm": True})
     assert trimmed.status_code == 200
     assert trimmed.json()["keep"] == 2
     assert trimmed.json()["removed"] >= 2
@@ -92,6 +95,10 @@ def test_backup_restore_rolls_the_database_back(client):
     entries = client.get("/entries").json()
     assert [e["content"] for e in entries] == ["note before the backup"]
     assert keep["id"] in [e["id"] for e in entries]
+    # What the backup lacks may come from a paired computer again (L-general-3191).
+    from tessellate.core import deps, sync_state
+
+    assert sync_state.take_restored(deps.get_config().data_dir)
     # The named backup + a pre-restore safety snapshot both exist.
     assert len(client.get("/backups").json()) == before_count + 2
 
@@ -143,7 +150,9 @@ def test_restore_leaves_live_db_untouched_when_backup_is_corrupt(app_state):
     bogus = backup.backups_dir(config.data_dir) / "memorymap-bogus.db"
     bogus.write_bytes(b"not a sqlite database")
 
-    with pytest.raises(sqlite3.DatabaseError):
+    #: Intent unchanged (live db and temp file untouched); a plain non-database
+    #: now raises the sentence, not a raw DatabaseError (L-general-1891).
+    with pytest.raises(ValueError, match="damaged"):
         backup.restore_backup(bogus.name, config.db_path, config.data_dir)
 
     assert config.db_path.read_bytes() == before
@@ -191,7 +200,13 @@ def test_restore_rejects_a_backup_that_fails_integrity_check(app_state):
     config = deps.get_config()
     before = config.db_path.read_bytes()
 
-    good = backup.backup_now(config.db_path, config.data_dir)
+    #: Corrupt the pages of a plain-format backup (the older `.db` files are
+    #: still restorable); a corrupt compressed one is in test_backup_gzip.py.
+    made = backup.backup_now(config.db_path, config.data_dir)
+    good = made.with_name(made.name.removesuffix(".gz"))
+    with backup.readable(made) as plain:
+        good.write_bytes(plain.read_bytes())
+    made.unlink()
     data = bytearray(good.read_bytes())
     assert len(data) > 8192, "fixture db too small to corrupt past the header"
     for i in range(4096, 8192):
@@ -210,9 +225,9 @@ def test_restore_rejects_a_backup_that_fails_integrity_check(app_state):
 def test_backup_if_due_skips_recent(app_state):
     config = deps.get_config()
     config.db_path.touch()
-    first = backup.backup_if_due(config.db_path, config.data_dir)
-    assert first is not None
-    assert backup.backup_if_due(config.db_path, config.data_dir) is None  # too soon
+    for _ in range(2):  # the second look is too soon
+        assert daily_backup.run_if_due("test", "at start")
+        assert len(backup.list_backups(config.data_dir)) == 1
 
 
 def test_every_start_holds_the_folder_to_the_retention_number(app_state):
@@ -287,7 +302,7 @@ def test_an_empty_file_is_never_offered_or_restored_as_a_backup(app_state):
     restoring it by name is refused with a sentence that says what it is,
     rather than quietly emptying the notebook.
 
-    `backup_if_due` reads the same filtered list, so a stray empty file can
+    `backup_is_due` reads the same filtered list, so a stray empty file can
     also never stand in for the daily backup and suppress a real one.
     """
     config = deps.get_config()
@@ -306,8 +321,9 @@ def test_an_empty_file_is_never_offered_or_restored_as_a_backup(app_state):
     # there a recent backup?" answers, so the daily backup still happens.
     # Asked before the restore below, because a restore attempt takes a
     # pre-restore safety copy that would answer the question by itself.
-    made = backup.backup_if_due(config.db_path, config.data_dir)
-    assert made is not None and made.name != empty.name
+    assert daily_backup.run_if_due("test", "at start")
+    made = backup.list_backups(config.data_dir)
+    assert len(made) == 1 and made[0]["name"] != empty.name
 
     before = config.db_path.read_bytes()
     with pytest.raises(ValueError, match="empty"):
@@ -340,3 +356,24 @@ def test_an_abandoned_partial_copy_is_swept_up(app_state):
 
     assert not abandoned.exists()
     assert fresh.exists(), "a partial written seconds ago is not abandoned"
+
+
+
+def test_the_restore_route_says_a_plain_non_database_file_is_damaged(client):
+    """L-general-1891: a plain file that is not a database was a raw 500."""
+    config = deps.get_config()
+    bogus = backup.backups_dir(config.data_dir) / "memorymap-29990102-000000.db"
+    bogus.write_bytes(b"not a sqlite database")
+    response = client.post("/backups/restore", json={"name": bogus.name})
+    assert response.status_code == 422
+    assert response.json()["detail"] == backup.DAMAGED_BACKUP
+
+
+@pytest.mark.parametrize("name", ["x" * 300, "x" * 5000, "y/" * 2500 + "z"])
+def test_a_backup_name_too_long_for_the_disk_is_not_found(client, name):
+    """Audit 1222 (b2): the disk refuses to look such a name up, which was a 500."""
+    response = client.delete(f"/backups/{name}")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "That backup could not be found."
+    page, script = client.get(f"/{name}"), client.get(f"/js/{name}.js")
+    assert (page.status_code, script.status_code) == (404, 404)

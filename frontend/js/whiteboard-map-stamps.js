@@ -73,7 +73,7 @@
       chip.addEventListener("click", () => wbStampPress(d.id, name, "toggle"));
       wrap.append(chip, kebabMenu([
         { label: "Remove one", title: "Takes one off the count", run: () => wbStampPress(d.id, name, "one") },
-        { label: "Clear all", title: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbStampPress(d.id, name, "all") },
+        { label: "Clear all", title: "Clear every count of this stamp", description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbStampPress(d.id, name, "all") },
       ], `${said} stamp options`));
       return wrap;
     }));
@@ -186,9 +186,17 @@
     const copies = wbStickerCopies();
     if (!copies.length) return toast("Select a placed icon or emoji that has copies first.");
     const icons = copies[0].kind === "sketch";
-    const choice = await pickIconOrEmoji({ anchor: document.querySelector('[aria-controls="wb-insert-menu"]'), title: icons ? "Swap this icon everywhere" : "Swap this emoji everywhere" });
-    if (!choice || !choice.value) return;
-    if ((choice.kind === "icon") !== icons) return toast(icons ? "Pick an icon to swap an icon." : "Pick an emoji to swap an emoji.");
+    //: The picker resolves once it is open (`{close, panel}`), never with a choice: the pick comes
+    //: through `onPick` (L-ui-modernisation-1377, Swap returned at once). One tab, the kind swapped.
+    const choice = await new Promise((resolve) => {
+      pickIconOrEmoji({
+        anchor: document.querySelector('[aria-controls="wb-insert-menu"]'),
+        title: icons ? "Swap this icon everywhere" : "Swap this emoji everywhere",
+        modes: [icons ? "icon" : "emoji"],
+        onPick: resolve,
+      });
+    });
+    if (!choice?.value || (choice.kind === "icon") !== icons) return;
     let fresh = null;
     if (icons) {
       const d = (await wbLoadIcons())[choice.value];
@@ -285,7 +293,7 @@
           text.textContent = item.text;
           const backed = document.createElement("span");
           backed.className = "wb-affinity-backed";
-          backed.textContent = item.notes.length ? `Backed by ${item.notes.map((n) => `"${n.title}"`).join(", ")}` : "No note backs this";
+          backed.textContent = item.notes.length ? `Backed by ${item.notes.map((n) => `“${n.title}”`).join(", ")}` : "No note backs this";
           li.append(text, backed);
           items.append(li);
         }
@@ -293,18 +301,7 @@
         list.append(box);
         return { group, tick, name };
       });
-      const close = (chosen) => {
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        resolve(chosen);
-      };
-      const onKey = (event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          close(null);
-        }
-      };
+      const { close, open } = dialogLife(overlay, resolve, { leave: null });
       const go = smallButton("Make frames", "Make a frame for each ticked theme", () => {
         const chosen = picks.filter((p) => p.tick.checked).map((p) => ({ name: p.name.value.trim() || p.group.name, items: p.group.items }));
         close(chosen.length ? chosen : null);
@@ -314,9 +311,7 @@
       row.append(smallButton("Cancel", "Cancel", () => close(null)), go);
       card.append(dialogHead("Group by theme", () => close(null)), about, list, row);
       overlay.append(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.append(overlay);
+      open();
       go.focus();
     });
   }
@@ -337,7 +332,7 @@
     const byId = new Map(stickies.map((s) => [s.id, s]));
     const box = stickies.reduce((b, s) => ({ x: Math.max(b.x, s.x + s.width), y: Math.min(b.y, s.y) }), { x: -Infinity, y: Infinity });
     let left = box.x + 80;
-    let made = 0;
+    const frames = [];
     await wbRecordGesture(async () => {
       for (const group of chosen) {
         const members = group.items.map((i) => byId.get(i.id)).filter(Boolean);
@@ -354,11 +349,106 @@
         });
         await wbSaveMany(members.map((item) => ({ kind: "object", item })));
         left += width + 40;
-        made += 1;
+        frames.push(frame);
       }
     });
     wbScheduleRender();
-    wbAnnounce(`${nounCount(made, "frame")} made. Ctrl+Z takes them back.`);
+    //: They start right of the last sticky, which on a full screen is out of sight.
+    if (frames.length) wbZoomToFit({ bounds: wbAffinityBounds(frames), refit: false });
+    wbAnnounce(`${nounCount(frames.length, "frame")} made. ${keysOr("undo", "Undo")} takes them back.`);
+  }
+
+  function wbAffinityBounds(frames) {
+    const minX = Math.min(...frames.map((f) => f.x)), minY = Math.min(...frames.map((f) => f.y));
+    const maxX = Math.max(...frames.map((f) => f.x + f.width)), maxY = Math.max(...frames.map((f) => f.y + f.height));
+    return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+  }
+
+
+  // --- AI board actions (L-whiteboard-154) ----------------------------------
+  //
+  //: Three acts on what is selected. Two are a question put to the chat as a
+  //: draft the person reads and sends (the way Translate does), so the text
+  //: leaves the board only when they press Enter: summarise a frame, explain a
+  //: link. The third, stickies to a mind map, is the affinity sort's groups
+  //: written as an outline and built by `/whiteboard/maps/from-text`, so it
+  //: needs no model of its own.
+  const WB_AI_CHARS = 6000;
+
+  function wbAiItemText(kind, item) {
+    if (kind === "object") return String(item.data?.content || "").trim();
+    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id && !e.is_private)?.content?.trim().slice(0, 300) || "";
+    const parsed = wbSketchParsedData(item);
+    return typeof parsed?.label === "string" ? parsed.label.trim() : "";
+  }
+
+  function wbAiFrame() {
+    if (wbMultiSelection.size || wbSelectedItem?.kind !== "object") return null;
+    const item = wbFindItem("object", wbSelectedItem.id);
+    return item?.kind === "frame" ? item : null;
+  }
+
+  async function wbAiDraft(words) {
+    if (!$("chat-input")) return toast("The chat isn't available right now.", "info");
+    await switchTab("chat");
+    setTimeout(() => {
+      const box = $("chat-input");
+      box.value = words;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.focus();
+    }, 80);
+  }
+
+  function wbAiSummariseFrame() {
+    const frame = wbAiFrame();
+    if (!frame) return toast("Select one frame first.", "info");
+    const lines = wbFrameContents(frame, { withLocked: true }).map((key) => {
+      const [kind, id] = key.split(":");
+      return wbAiItemText(kind, wbFindItem(kind, Number(id)) || {});
+    }).filter(Boolean);
+    if (!lines.length) return toast("Nothing with words on it is inside this frame.", "info");
+    const title = String(frame.data?.content || "").trim() || "this frame";
+    const body = lines.map((l) => `- ${l.replace(/\s+/g, " ")}`).join("\n").slice(0, WB_AI_CHARS);
+    return wbAiDraft(`Summarise what is in the frame "${title}" on my board in a few lines:\n\n${body}`);
+  }
+
+  function wbAiLinkTarget() {
+    if (wbMultiSelection.size || !wbSelectedItem) return "";
+    return wbItemLink(wbSelectedItem.kind, wbFindItem(wbSelectedItem.kind, wbSelectedItem.id) || {});
+  }
+
+  function wbAiExplainLink() {
+    const link = wbAiLinkTarget();
+    if (!link) return toast("Select one item with a link first.", "info");
+    if (/^https?:\/\//i.test(link)) return askAboutPage(link, "");
+    const entry = routeEntry(link);
+    if (!entry) return toast("That link is to a page of this board, so there is nothing to explain.", "info");
+    const words = String(entry.content || "").trim().slice(0, WB_AI_CHARS);
+    return wbAiDraft(`Explain this note and why a board would link to it:\n\n${words}`);
+  }
+
+  //: The outline `/maps/from-text` reads: the board's name, a heading per theme, a bullet per sticky.
+  function wbAiOutline(name, groups) {
+    const out = [`# ${name}`];
+    for (const g of groups) out.push("", `## ${g.name}`, ...g.items.map((i) => `- ${String(i.text).replace(/\s+/g, " ")}`));
+    return out.join("\n");
+  }
+
+  async function wbAiStickiesToMap() {
+    const boardId = window.currentBoardId;
+    const stickies = wbAffinityStickies();
+    if (!boardId || stickies.length < 2) return toast("Select two or more stickies with words on them first.");
+    wbAnnounce("Making a mind map from the stickies.");
+    try {
+      const got = await apiJson(`/whiteboard/boards/${boardId}/affinity`, { method: "POST", body: JSON.stringify({ ids: stickies.map((s) => s.id).slice(0, 60) }) });
+      const title = document.getElementById("wb-board-select")?.selectedOptions?.[0]?.dataset.title || "Board";
+      const name = `${title} ideas`.slice(0, 100);
+      const map = await apiJson("/whiteboard/maps/from-text", { method: "POST", body: JSON.stringify({ name, text: wbAiOutline(name, got.groups) }) });
+      await openWhiteboardBoard(map.id);
+      toast(voiceLine("done", `Made \u201c${map.title}\u201d`));
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "make a mind map from those stickies"), true);
+    }
   }
 
 
@@ -411,6 +501,11 @@
     stickerSwap: wbStickerSwap,
     affinitySort: wbAffinityRun,
     affinityTargets: wbAffinityStickies,
+    aiSummariseFrame: wbAiSummariseFrame,
+    aiExplainLink: wbAiExplainLink,
+    aiLinkTarget: wbAiLinkTarget,
+    aiFrame: wbAiFrame,
+    aiStickiesToMap: wbAiStickiesToMap,
     paintStamps: wbStampPaint,
     stampMenu: wbStampMenu,
     clearStamps: wbStampClear,
@@ -488,7 +583,7 @@
     const { source, target, index } = info;
     const descendants = new Set(wbMapSubtree(index, target.id).map((o) => o.id));
     if (descendants.has(source.id)) {
-      toast(`"${wbMapLabel(source)}" is already under "${wbMapLabel(target)}": turn the cross-link around first.`, "info");
+      toast(`“${wbMapLabel(source)}” is already under “${wbMapLabel(target)}”: turn the cross-link around first.`, "info");
       return;
     }
     if (!(await wbMapTransplant(target, source.id, false, { via: "link" }))) return;
@@ -547,6 +642,9 @@
   const WB_GRAMMAR_KEPT = 400;
   const WB_GRAMMAR_PER_PASS = 24;
   const wbGrammar = { found: new Map(), queue: new Set(), timer: 0, down: false, asks: 0 };
+  //: A pan or zoom in progress (`wbMarkMoving`'s class, 180ms past the last step): a wheel zoom holds no pointer down,
+  //: and each answer landing in it repainted labels (36ms of a 20-step zoom at 250 topics, 4x).
+  wbGrammar.moving = () => Boolean(document.getElementById("wb-canvas-view")?.classList.contains("wb-moving"));
   document.addEventListener("pointerdown", () => { wbGrammar.down = true; }, true);
   document.addEventListener("pointerup", () => { wbGrammar.down = false; }, true);
   document.addEventListener("pointercancel", () => { wbGrammar.down = false; }, true);
@@ -559,11 +657,17 @@
   async function wbGrammarRun() {
     wbGrammar.timer = 0;
     if (wbGrammar.down) return wbGrammarSoon();
+    if (wbGrammar.moving()) return wbGrammarSoon();
     if (!wbGrammarAvailable()) return wbGrammar.queue.clear();
     const texts = [...wbGrammar.queue].slice(0, WB_GRAMMAR_PER_PASS);
     for (const text of texts) wbGrammar.queue.delete(text);
     if (wbGrammar.found.size > WB_GRAMMAR_KEPT) wbGrammar.found.clear();
     for (const text of texts) {
+      //: The board began to move mid-pass: the labels not yet asked go back and wait for it to rest (L-whiteboard-144).
+      if (wbGrammar.moving()) {
+        for (const later of texts.splice(texts.indexOf(text))) wbGrammar.queue.add(later);
+        break;
+      }
       wbGrammar.asks += 1;
       //: Harper's answer is kept at once and repainted; LanguageTool's replaces it when it joins.
       const keep = (lints) => {

@@ -75,13 +75,13 @@ def test_the_drag_carries_the_drawn_members_held_by_the_core(run):
 
 
 def test_the_gesture_is_wired_end_to_end():
-    zoom_filter = CANVAS[CANVAS.index(".filter((event) => {") : CANVAS.index('.on("start", () => {')]
+    zoom_filter = CANVAS[CANVAS.index(".filter((event) => {") : CANVAS.index('.on("start", (event) => {')]
     assert 'gcPlateAtWorld(x, y, s)' in zoom_filter, "the zoom must let a press on a plate through"
     assert "const topic = node ? null : gcPlateAtWorld(x, y, s);" in CANVAS
     assert "if (s.dragTopic) node._dragShift = true;" in CANVAS, "a topic is pinned as a group"
     assert "? gcTopicMembers(s.dragTopic, s)" in CANVAS
     assert 'apiJson("/graph/pins", { method: "PUT", body: JSON.stringify({ pins }) })' in CANVAS
-    assert "s.dragTopic || !node._dragAlt) return null;" in CANVAS, "dropping a topic never links"
+    assert "s.dragTopic || !node._dragAlt || !gcIsNote(node)) return null;" in CANVAS, "dropping a topic never links"
 
 
 def test_a_plate_double_click_renames_in_place():

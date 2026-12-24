@@ -71,8 +71,9 @@ def ping(said: str, count: int, subject: str, voice: str = "natural", seed: str 
 
 
 def ping_asks(subject: str) -> list[str]:
-    """The chip a ping offers: the notes it counted."""
-    return [f"Show my notes about {subject}"] if subject and query_understanding.is_chip_subject(subject) else []
+    """The chips a ping offers: the notes it counted, when it counted any, then the two a first message is likely to be after."""
+    notes = [f"Show my notes about {subject}"] if subject and query_understanding.is_chip_subject(subject) else []
+    return [*notes, "Show my newest notes", "What can you do?"]
 
 
 def read_as(last: dict) -> str:

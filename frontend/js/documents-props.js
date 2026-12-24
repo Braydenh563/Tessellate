@@ -229,6 +229,11 @@
     };
   }
 
+  //: Where a caret put at the start of a prose document goes: past the properties, which Live hides. At 0 it sat on their
+  //: hidden `---`, and the first letter typed there turned the block into text. A code file's first line is its own.
+  docFrontmatterParse.bodyStart = (text) =>
+    (docFileType().previewable && String(text).startsWith("---\n") && docFrontmatterParse(text)?.textFrom) || 0;
+
   //: The entry for a key, case-insensitively (`Tags` and `tags` are the same
   //: property to anyone reading the panel), or null.
   function docFrontmatterEntry(fm, key) {
@@ -581,7 +586,7 @@
       const key = document.createElement("span");
       key.className = "doc-prop-key";
       key.textContent = field.name;
-      key.title = `A field of the ${type} type, not written in this document yet`;
+      key.title = `A ${type} field, not written yet`;
       const value = document.createElement("div");
       value.className = "doc-prop-value";
       const kind = field.kind;
@@ -641,7 +646,7 @@
       input.classList.remove("hidden");
       input.focus();
     });
-    const commit = () => {
+    const commit = (typed = false) => {
       const name = input.value.trim();
       input.value = "";
       input.classList.add("hidden");
@@ -651,18 +656,21 @@
       if (!fm) return;
       docPropsDispatch(docFrontmatterAddEdits(fm, name, ""));
       renderDocProperties(true);
+      const added = [...(docPropsHost()?.querySelectorAll(".doc-prop-row") || [])].find((r) => r.querySelector(".doc-prop-key")?.textContent === name);
+      //: Enter goes on to the value; a press elsewhere keeps the focus where it went.
+      nearestScrollParent.revealAdded(added, typed ? added?.querySelector(".doc-prop-value input") : null);
     };
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
-        commit();
+        commit(true);
       } else if (event.key === "Escape") {
         event.preventDefault();
         input.value = "";
         commit();
       }
     });
-    input.addEventListener("blur", commit);
+    input.addEventListener("blur", () => commit());
     row.append(button, input);
     host.appendChild(row);
   }
@@ -776,13 +784,13 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
       key.className = "doc-prop-key";
       key.textContent = entry.key;
-      key.title = `The ${entry.key} property, written in this document's frontmatter`;
+      key.title = `Written in this document's frontmatter`;
       const value = document.createElement("div");
       value.className = "doc-prop-value";
       if (entry.kind === "list") {
@@ -801,6 +809,8 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
+    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
+    docColumnsField.headingsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }

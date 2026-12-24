@@ -35,11 +35,10 @@
       if (!wanted.has(el)) el.classList.remove("wb-selected", "wb-in-group");
       if (!wanted.has(el)) marked.delete(el);
     }
-    // A sketch's resize handles have nowhere else to live between renders
-    // (unlike a card/object, which always has 8 handle children of its own), 
-    // recomputed here so they track a fresh selection or a just-finished move.
-    // Only for the single-item selection: a multi-selection draws its own
-    // group box with corner anchors that scale the set (`wbMultiSelectionEntries`).
+    window.wbPaintCommentMarks?.selected?.();
+    // A sketch's resize handles have nowhere else to live between renders (a card/object has
+    // 8 handle children of its own), recomputed here for a fresh selection or a finished move.
+    // One item only: a multi-selection draws its own group box (`wbMultiSelectionEntries`).
     wbRenderSketchHandles();
     //: And the box round a sweep that caught more than one thing, which is the
     //: same affordance for the same gesture (see `wbRenderMultiSelectionHandles`).
@@ -63,10 +62,10 @@
       if (!grouped) wbEnsureHandles(el);
       //: A topic's resize grip is made when it is first selected or pointed at (`wbMapCache.part`).
       if (el.classList.contains("wb-map-node")) wbMapCache.part(el, "grip");
-      marked.add(el);
-      if (!el.classList.contains("wb-selected")) el.classList.add("wb-selected");
+      marked.add(el); if (!el.classList.contains("wb-selected")) el.classList.add("wb-selected");
       if (el.classList.contains("wb-in-group") !== grouped) el.classList.toggle("wb-in-group", grouped);
     }
+    wbArmHandles.frame(wanted.size === 1 && !inGroup ? [...wanted.keys()][0] : null);
   }
 
   //: Never moves focus: a map add (`wbMapAddChild`) opens the new topic's editor
@@ -178,33 +177,27 @@
     line: "Line", arrow: "Arrow", draw: "Pen stroke", highlighter: "Highlighter stroke",
   };
 
+  function wbCardSpokenName(item) {
+    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
+    //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
+    const title = !entry ? "" : entry.is_private ? "Private note" : noteNamePlain(entry.content, 60);
+    return title ? `Note card: ${title}` : "Note card";
+  }
+
   function wbItemSpokenName(kind, item) {
-    if (kind === "sketch" && wbIsLinkSketch(item)) {
-      let label = "";
-      try {
-        label = String(JSON.parse(item.data)?.label || "").slice(0, 60);
-      } catch {
-        /* a damaged connector is still a connector */
-      }
-      return label ? `Connector: ${label}` : "Connector";
-    }
+    if (kind === "sketch" && wbIsLinkSketch(item)) return wbLinkData.spokenName(wbLinkData(item));
     if (kind === "sketch") {
       const parsed = wbSketchParsedData(item);
-      return WB_SHAPE_NAMES[parsed?.shape] || "Drawing";
+      return WB_SHAPE_NAMES[parsed?.shape] || WB_MORE_SHAPES[parsed?.shape]?.label || parsed?.shapeName || (parsed?.shape === "custom" ? "Shape" : "Drawing");
     }
-    if (kind === "node") {
-      const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
-      //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
-      const title = entry ? noteNamePlain(entry.content, 60) : "";
-      return title ? `Note card: ${title}` : "Note card";
-    }
-    if (item.kind === "image") return "Picture";
-    if (item.kind === "diagram") return "Mermaid diagram";
+    if (kind === "node") return wbCardSpokenName(item);
+    if (item.kind === "image") return wbPictureWords(item.data);
+    if (item.kind === "diagram") return wbDiagramWords(item.data?.mermaid || "");
     if (item.kind === "frame") return `Frame: ${wbFrameTitle(item)}`;
     const isTopic = WB_MAP_KINDS.has(item.kind);
     const raw = isTopic ? wbMapLabel(item) : item.data?.content;
     const text = noteNamePlain(raw, 60);
-    const what = isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box";
+    const what = wbCardWord(item, isTopic);
     return text ? `${what}: ${text}` : what;
   }
 
@@ -214,9 +207,7 @@
     // Emptied first, so the same words twice (two stickies saying "Idea") are
     // still read twice.
     el.textContent = "";
-    requestAnimationFrame(() => {
-      el.textContent = text;
-    });
+    requestAnimationFrame(() => { el.textContent = text; });
   }
 
   function wbWalkItems(dir) {
@@ -261,6 +252,7 @@
 
   function clearWbSelection() {
     wbAddGate.cardRetypeId = null;
+    wbAddGate.picking = false;
     //: Deselecting clears every overlay, the link tool's dots included (INBOX 573).
     if (!wbLinkDragActive) wbClearAnchorHints();
     wbRevealSig = ""; // choosing the same item again is a new selection to keep clear of the docks
@@ -313,7 +305,7 @@
   //: from `wbUpdateSelectionBar`, which runs on every pan and zoom frame. A
   //: `MediaQueryList` keeps itself current across a resize, so there is nothing
   //: to invalidate.
-  const WB_PHONE = window.matchMedia("(max-width: 599.98px)");
+  const WB_PHONE = window.matchMedia(PHONE_STATUS);
 
   //: **The strip's three doors, opened and closed from here** (MINDMAP_PLAN
   //: §13b). Text, Shape and Branch line are `.wb-board-menu-wrap`s like the top
@@ -559,14 +551,14 @@
   //: **A bar that would wrap folds its least-used groups into More** (the
   //: wb ledger, 10-25: two rows at 720, where the controls are 44px for a
   //: finger). draw.io and Figma do the same: the row stays one row, and the
-  //: order pair, the dash pattern and the arrange runs (last first) move into
+  //: dash pattern, the ends and the rest move into
   //: the "..." menu's own section, the same controls with the same handlers.
   //: Every placement puts them back first, so a wider window or a smaller
   //: selection gets them on the bar again.
   //: The groups a wrapped bar folds into More, first to last. Fill and text go
   //: last: they are what a shape or a text box is selected for, but a phone's
   //: text bar was four rows tall without them (INBOX 1354, 198px at 390).
-  const WB_CTX_FOLD = { order: ["order", "stroke", "arrange", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
+  const WB_CTX_FOLD = { order: ["capsize", "stroke", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
 
   function wbFoldContextBar(bar) {
     const menu = document.getElementById("wb-context-menu");
@@ -925,7 +917,8 @@
   // shift-click another" and "shift-click two in a row" end up in the same
   // state.
   function wbHandleItemClick(kind, id, event) {
-    if (event.shiftKey) {
+    //: `picking` is Shift for a finger ("Select more", `wbAddGate.pickMore`), until the empty canvas is tapped.
+    if (event.shiftKey || (wbAddGate.picking && event.type === "click")) {
       if (wbSelectedItem) {
         wbMultiSelection.add(wbMultiKey(wbSelectedItem.kind, wbSelectedItem.id));
         wbSelectedItem = null;

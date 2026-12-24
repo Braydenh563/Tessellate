@@ -414,4 +414,37 @@ reschedule, week view), Google Calendar's agenda on the phone.
 | 5 | expansion | Notes as dots, day notes as heads, meetings on the grid (decision 15) | Built 2026-10-11 (Brief 55): HISTORY.md, "Moved from the plans, 2026-10-11 (TIMELINE Brief 55)" | |
 | 6 | expansion | `N` on a day opens quick add with the day filled (decision 18, CHAT_PLAN decision 50) | Built 2026-10-17 (INBOX 904 B72): HISTORY.md, "Moved from the plans, 2026-10-17 (TIMELINE B72)" | |
 
-**Briefs.** Rows 1 to 6 are built.
+| 7 | expansion | Calendar events (L-timeline-22) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
+| 8 | expansion | People on events (L-timeline-23) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
+
+**Briefs.** Rows 1 to 8 are built.
+
+## 13. Rebuilt 2026-12-23: Reminders, the calendar and the clock
+
+**Old.** Reminders: a bar, a notice and a row of Open, All, Done chips before the first row (y 388 of 844 at
+390); one Upcoming group for everything after today; Edit in the accent on every row; the clock inert.
+Timeline: Today filled, adding only inside the calendar; a phone's calendar opened on the first of the month
+with no month to see. A meeting ended nowhere.
+
+**New.** (28) Open, All, Done is a `.seg` in the bar. (29) Groups are Overdue, Today, Tomorrow, Next 7 days and
+Later; under Today and Tomorrow a row says the clock alone, since the head says the day. (30) A row's action is
+never in the accent. (31) The clock in the head opens the Clock. (32) The due notice is quiet on Reminders and
+offers Show elsewhere. (33) The Timeline's filled button is Add, in all three views, and a phone's floating one;
+Today is a quiet button. (34) A phone's calendar is a month of dots over the picked day and what follows, open on
+today. (35) Wrap up, in a meeting: decisions, tasks and the next date on one screen, saved in one press.
+
+**The map, before and after** (presses from the open tab; controls in sight on the ordinary notebook).
+
+| Job | Before | After |
+| --- | --- | --- |
+| Add to a day, from the feed or the table | 2 | 1 |
+| Open the Clock from Reminders | by name only (Ctrl+K) | 1 (under 1100px: 2, More then Clock) |
+| Alert ahead, on a new reminder | save it, then 4 (Edit, Alert, its choice, Save) | 3 (More options, Alert, its choice) |
+| See a phone's month | not there | 1 |
+| End a meeting with 2 decisions, 2 tasks, a reminder and the next date | 3 screens | 1 screen, 1 Save |
+
+| Controls in sight | 1440 | 1024 | 390 |
+| --- | --- | --- | --- |
+| Reminders | 66, 69 | 31, 29 | 22, 22 |
+| Timeline, Feed | 37, 38 | 33, 34 | 21, 22 |
+| Timeline, Calendar | 43, 43 | 41, 41 | 22, 47 (31 of them the month's days) |

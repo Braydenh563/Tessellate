@@ -99,10 +99,11 @@ def test_frontend_draws_ties_names_and_the_fallback_line():
 
 def test_the_layout_control_says_what_distance_means_and_the_guide_agrees():
     html = (ROOT / "frontend" / "index.html").read_text()
-    row = html[html.index('id="graph-layout-label"') :][:900]
+    row = html[html.index('id="graph-view-section"') :][:900]  # Layout is in the bar; its help leads the View section.
     assert 'data-help-for="graph-layout-help"' in row
-    help_box = html[html.index('id="graph-layout-help"') :][:700]
-    assert "closer" in help_box and "meaning" in help_box and "words" in help_box
+    from tests._guide import guide
+
+    assert "closer is more alike" in guide("graph-draft-map")
     from tests._help_text import help_chat_text
 
     assert "shared words" in help_chat_text()

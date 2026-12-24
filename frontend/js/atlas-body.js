@@ -211,8 +211,8 @@ atlasHandProps.front = function (layer) {
 };
 
 //: **L178's props in front of the body**: a cloud pulled out of the nebula for a pillow under the chin, a sketchbook on
-//: the lap whose drawing grows a stroke at a time, a small sprout on the floor that is knelt to, and the window edge
-//: leant on at the elbow. Shown by their act (`nmb-act-cloudpillow`, `-sketch`, `-kneel`, `-leanedge`), like the diary.
+//: the lap whose drawing grows a stroke at a time, a small sprout on the floor that is knelt to, and a low wall
+//: leant on with a hand on its sill. Shown by their act (`nmb-act-cloudpillow`, `-sketch`, `-kneel`, `-leanedge`), like the diary.
 atlasHandProps.front.more = function (layer) {
   const cloud = atlasGroup(layer, "nmp nmp-cloud");
   atlasMake("path", { class: "atl-ds-cloud", d: "M10 46Q8 39.6 14.4 39.4Q16 33.6 22.4 35.4Q26 31 31.6 34Q37.6 31 41 35.6Q47.6 34 48.6 39.6Q55 40 53.4 46Q52 49 47 48.6H15Q11 49 10 46Z" }, cloud);
@@ -230,9 +230,12 @@ atlasHandProps.front.more = function (layer) {
   atlasMake("path", { class: "atl-ds-leaf", d: "M50 83.4Q46 83 46.4 79.6Q49.8 80 50 83.4Z" }, sprout);
   atlasMake("path", { class: "atl-ds-leaf", d: "M50 82.6Q54 82.2 53.8 79Q50.4 79.2 50 82.6Z" }, sprout);
   atlasSpark(speck, 54.6, 76.4, 1.4, "atl-ds-twinkle");
+  //: A low wall from the floor with a sill the left hand rests on (L-general-594: the old post with a crossbar 3 to 7 px
+  //: under the hand read as a stray stand, not something leant on).
   const ledge = atlasGroup(layer, "nmp nmp-ledge");
-  atlasMake("rect", { class: "atl-ds-mat", x: -4, y: 55, width: 20, height: 3.4, rx: 1 }, ledge);
-  atlasMake("rect", { class: "atl-ds-mat", x: 9, y: 58.4, width: 3, height: 30, rx: 0.6 }, ledge);
+  atlasMake("rect", { class: "atl-ds-mat", x: -5, y: 55, width: 14, height: 33, rx: 0.6 }, ledge);
+  atlasMake("path", { class: "atl-ds-mat-line", d: "M-5 64H9M2 64V73M-5 73H9M-1 73V82M-5 82H9" }, ledge);
+  atlasMake("rect", { class: "atl-ds-mat", x: -7, y: 52, width: 18, height: 3.4, rx: 1 }, ledge);
 };
 
 //: The push-ups' mat, behind the body and under its feet.

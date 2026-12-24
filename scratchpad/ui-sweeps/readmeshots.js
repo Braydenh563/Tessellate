@@ -129,6 +129,46 @@ const SHOTS = [
   { file: 'features', tab: 'dashboard', sub: 'features' },
   { file: 'settings', tab: 'dashboard', sub: 'appearance' },
   { file: 'your-look', tab: 'dashboard', sub: 'your-look' },
+  { file: 'statistics', tab: 'dashboard', sub: 'statistics' },
+  { file: 'code', tab: 'library', sub: 'code' },
+  { file: 'contacts-web', tab: 'graph', sub: 'contacts-web' },
+  { file: 'screensaver', tab: 'dashboard', sub: 'screensaver' },
+];
+
+//: The code editor's document: the notebook's own runner, working out a pace.
+const CODE = {
+  title: 'half-marathon-pace',
+  file_type: 'js',
+  content: [
+    '// What each long run has to be, for a half marathon in 1:55.',
+    'const goalMinutes = 115;',
+    'const distance = 21.1;',
+    'const longRuns = [10, 12, 14, 16, 18];',
+    '',
+    'const clock = (minutes) => {',
+    '  const whole = Math.floor(minutes);',
+    '  return `${whole}:${String(Math.round((minutes - whole) * 60)).padStart(2, "0")}`;',
+    '};',
+    '',
+    'const racePace = goalMinutes / distance;',
+    'console.log(`Race pace: ${clock(racePace)} a kilometre`);',
+    '',
+    'for (const km of longRuns) {',
+    '  const easy = racePace * 1.18;',
+    '  console.log(`${km} km easy at ${clock(easy)}, about ${Math.round(easy * km)} minutes`);',
+    '}',
+  ].join('\n'),
+};
+
+//: Seven people a person could know, joined by a company, a tag or an address.
+const PEOPLE = [
+  ['Priya Nair', 'Reviews the import report.', 'Harbor', 'priya@harbor.example', 'launch'],
+  ['Tom Okafor', 'Designer on the onboarding.', 'Harbor', 'tom@harbor.example', 'launch, running'],
+  ['Lena Fischer', 'Writes the store listing.', 'Harbor', 'lena@harbor.example', 'launch'],
+  ['Marco Reis', 'The quinta near Pinhao.', 'Quinta do Vale', 'marco@quintadovale.example', 'portugal'],
+  ['Ines Reis', 'Meets us at the station.', 'Quinta do Vale', 'ines@quintadovale.example', 'portugal'],
+  ['Sam Whitlock', 'Sunday long runs.', 'Riverside Runners', 'sam@riverside.example', 'running'],
+  ['Jo Adeyemi', 'Paces the half marathon.', 'Riverside Runners', 'jo@riverside.example', 'running, portugal'],
 ];
 
 //: Written in the notes' own words, because the citations have to be earned:
@@ -155,7 +195,7 @@ const CHAT = {
     '1. **Walking shoes with grip.** The pavements in Lisbon and Porto are polished stone.',
     '2. **A light jacket.** It is for the evenings.',
     '3. **A plug adapter.**',
-    '4. **The rail pass printout.** You need it for the Alfa Pendular from Lisbon to Porto.',
+    '4. **The rail pass printout.** You need it for the train from Lisbon to Porto.',
     '',
     'The hire car in Porto is still to book, and it is only for the Douro valley.',
   ].join('\n'),
@@ -229,7 +269,7 @@ async function context(browser, opts = {}) {
   //: zone, not a faked clock.
   const ctx = await browser.newContext({
     viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 2),
-    timezoneId: process.env.TZ_ID || 'Asia/Singapore', ...opts,
+    timezoneId: process.env.TZ_ID || 'Asia/Singapore', permissions: ['notifications'], ...opts,
   });
   await ctx.addInitScript((graph) => {
     try {
@@ -272,8 +312,10 @@ async function openBoard(page, name) {
 }
 
 async function setBuddy(page, value) {
+  await page.evaluate(() => openSettingsModal('appearance'));
+  //: The panel's parts load when it opens, and a change before then is heard by nobody.
+  await page.waitForTimeout(3000);
   await page.evaluate((v) => {
-    openSettingsModal('appearance');
     const select = $('avatar-buddy');
     select.value = v;
     select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -308,6 +350,10 @@ async function stage(page, shot) {
       //: Labels on, the graph's own View setting: with them the clusters
       //: say what they are (Harbor, Portugal, sourdough) at a glance.
       await page.evaluate(() => {
+        //: The Web layout, whatever this notebook was last left on (the choice is kept with the notebook).
+        apiJson('/graph/unpin-all', { method: 'POST' }); // an earlier run's pins stretch the map
+        const layout = document.getElementById('graph-layout');
+        if (layout.value !== 'force') { layout.value = 'force'; layout.dispatchEvent(new Event('change', { bubbles: true })); }
         const box = document.getElementById('graph-labels');
         if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
       });
@@ -500,6 +546,44 @@ async function stage(page, shot) {
         name.dispatchEvent(new Event('change', { bubbles: true }));
       });
       await page.waitForTimeout(1200);
+      break;
+    case 'statistics':
+      await page.evaluate(() => openStatistics());
+      await page.waitForSelector('.stats-chart', { timeout: 20000 });
+      await page.waitForTimeout(2500);
+      break;
+    case 'code': {
+      await page.evaluate(() => switchTab('documents'));
+      await page.waitForTimeout(2500);
+      await page.evaluate(async (code) => {
+        const held = (await apiJson('/documents')).find((d) => d.title === code.title);
+        const made = held || await apiJson('/documents', { method: 'POST', body: JSON.stringify(code) });
+        await loadDocuments(made.id);
+      }, CODE);
+      await page.waitForSelector('#doc-editor .cm-content', { state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(2500);
+      await page.click('#doc-editor .cm-content');
+      await page.keyboard.press('Control+Shift+Enter');
+      await page.waitForFunction(() => /18 km easy at/.test(document.getElementById('tab-documents')?.innerText.split('Race pace:').slice(-1)[0] || ''), null, { timeout: 15000 });
+      await page.waitForTimeout(1500);
+      break;
+    }
+    case 'contacts-web':
+      await page.evaluate(async (people) => {
+        const held = await apiJson('/contacts');
+        if ((held.items || held.contacts || held).length) return;
+        for (const [name, description, company, email, tags] of people) {
+          await apiJson('/contacts', { method: 'POST', body: JSON.stringify({ name, description, details: [{ kind: 'email', value: email }], fields: [{ label: 'Company', value: company }, { label: 'Tags', value: tags }] }) });
+        }
+      }, PEOPLE);
+      await page.evaluate(() => ensureModule('graph').then(() => graphPeople.show()));
+      await page.waitForTimeout(9000);
+      break;
+    case 'screensaver':
+      //: The scene as it stands once drawn, the companion in it.
+      await page.evaluate(() => screensaverDo('start', 'home'));
+      await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 60000 });
+      await page.waitForTimeout(6000);
       break;
     default:
       break;
@@ -703,29 +787,24 @@ async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' 
   //: atlas.js) through the avatar lab the app serves, on a night tile: its
   //: body is pale light, which vanishes on GitHub's white page without one.
   if (wanted('atlas')) {
-    const lab = await (await browser.newContext({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 2 })).newPage();
-    await lab.goto(`${BASE}/tools/avatar-lab.html`, { waitUntil: 'domcontentloaded' });
-    await lab.waitForTimeout(1500);
-    await lab.evaluate(([mood, tk]) => {
-      try { localStorage.setItem('atlas-look', 'masculine'); } catch (e) {}
-      document.documentElement.dataset.theme = 'light';
+    //: Drawn in the app, whose style sheets colour the figure: the avatar lab's page has none of them, and gave a black shape
+    //: with no face (seen 2026-12-24).
+    const lab = await (await context(browser)).newPage();
+    await signIn(lab);
+    await lab.evaluate(async (mood) => {
+      await Promise.all([ensureModule('characters'), ensureModule('atlasFaces')]);
+      localStorage.setItem('atlas-look', 'masculine');
       const holder = document.createElement('div');
       holder.id = 'readme-atlas';
       Object.assign(holder.style, {
-        position: 'fixed', left: '0', top: '0', zIndex: '999',
-        width: '440px', height: '440px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0',
-        //: The figure is drawn in ink: on the dark tile it vanishes, so its tile is the
-        //: accent token mixed up to white, the one light patch in the set.
-        background: `radial-gradient(circle at 50% 40%, color-mix(in oklab, ${tk.accent} 12%, white), color-mix(in oklab, ${tk.accent} 38%, white))`,
+        position: 'fixed', left: '0', top: '0', zIndex: '99999', width: '560px', height: '560px',
+        display: 'grid', placeItems: 'center',
+        background: 'radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--accent) 34%, #14161f), #101218)',
       });
-      holder.append(atlasDraw(380, mood, 'full'));
-      //: The shared drawing hosts (`svg` at the top of the body) stay: the
-      //: eyes and gradients are drawn from them.
-      for (const el of document.body.children) if (el.tagName.toLowerCase() !== 'svg') el.style.visibility = 'hidden';
+      holder.append(atlasDraw(400, mood, 'full'));
       document.body.append(holder);
-      for (const el of [document.documentElement, document.body]) { el.style.background = 'transparent'; el.style.backgroundImage = 'none'; }
-    }, [process.env.ATLAS_MOOD || 'delighted', TOKENS]);
-    await lab.waitForTimeout(1500);
+    }, process.env.ATLAS_MOOD || 'delighted');
+    await lab.waitForTimeout(2500);
     const p = `${OUT}/atlas.png`;
     await frame(browser, TOKENS, await lab.locator('#readme-atlas').screenshot(), p, 'square');
     done.push({ file: 'atlas' });

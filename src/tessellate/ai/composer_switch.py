@@ -40,12 +40,12 @@ TOOLS: tuple[Tool, ...] = (
     _t("ocr", "OCR workspace", r"\bocr\b|text from (?:a |the )?(?:picture|image|scan)|scanned", "reveal:page-reader",
        "reads the text out of a picture or PDF, page by page", "Library, OCR workspace"),
     _t("memory", "Memory", r"\bmemory\b|what it remembers", "settings:memory",
-       "keeps the facts you have told it so answers can use them", "Settings, What it remembers"),
+       "keeps the facts you have told it so answers can use them", "Settings, What it knows about you"),
     _t("skills", "Skills", r"\bskills?\b", "settings:skills",
        "gives the assistant extra ways of working, one switch each", "Settings, Skills"),
     _t("tools", "Tool permissions", r"\btool permissions?\b|\bpermissions?\b", "settings:tools",
        "chooses which tools the assistant may use and which ask first", "Settings, Tools it can use"),
-    _t("models", "A chat model", r"\b(?:chat )?model\b|\bollama\b|\bllm\b", "settings:models",
+    _t("models", "Chat model", r"\b(?:chat )?model\b|\bollama\b|\bllm\b", "settings:models",
        "adds a local model for open-ended chat; the notes answers need none", "Settings, Models"),
 )
 
@@ -60,7 +60,7 @@ PHRASES = {
     "lead": (
         "I can not switch {name} on for you, but it is one control away.",
         "{name} is off, and the switch is yours to flip: I do not change settings on my own.",
-        "Turning on {name} is your call, so I will point you to it instead of doing it.",
+        "{name} is yours to turn on, so I will point you to it instead of doing it.",
     ),
     "does": (
         "It {does}.",
@@ -106,4 +106,5 @@ def answer(ctx: composer_study.Ctx) -> composer_study.Reply | None:
         pick(seed, "sw-where", PHRASES["where"]).format(where=tool.where),
     ))
     label = f"Show me {tool.name}"
-    return composer_study.Reply(f"{text}\n\n{label}", offer={"kind": "open", "surface": tool.surface, "label": label})
+    #: The label is the offer's chip, not a line of the answer (L-chat-2233).
+    return composer_study.Reply(text, offer={"kind": "open", "surface": tool.surface, "label": label})

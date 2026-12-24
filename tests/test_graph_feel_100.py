@@ -105,7 +105,8 @@ def test_the_cache_is_read_on_a_first_draw_and_written_at_rest():
 
 def test_the_map_arrives_over_a_fade_the_reader_can_see():
     reveal = _fn("gcReveal")
-    assert 'opacity calc(var(--ui-slow) * 2) var(--ease-out)' in reveal
+    # One of the three interface durations since the 2026-12-21 motion pass (it was twice --ui-slow).
+    assert 'opacity var(--ui-slow) var(--ease-out)' in reveal
 
 
 @needs_node
@@ -194,10 +195,10 @@ def test_a_frame_of_a_hover_fade_builds_no_style_objects_or_keys():
 #: The bloom block exactly as it stood before Brief 100: the owner said "keep
 #: the glow the same", so its text is pinned (the pixel check, glow.js against
 #: the base sprite, measured a 0 difference on the glow ring).
-GLOW = """  if (gcHexToRgb(colour)) {
+GLOW = """  if (hexRgb(colour)) {
     const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
-    const rgb = gcHexToRgb(colour).join(", ");
-    bloom.addColorStop(0, `rgba(${rgb}, ${hub ? 0.15 : 0.09})`);
+    const rgb = hexRgb(colour).join(", ");
+    bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
     bloom.addColorStop(1, `rgba(${rgb}, 0)`);"""
 
 
@@ -205,13 +206,13 @@ GLOW = """  if (gcHexToRgb(colour)) {
 def test_the_node_gets_a_shaded_core_and_a_rim_and_the_glow_is_unchanged():
     sprite = _fn("gcNodeSprite")
     assert GLOW in sprite
-    assert "const glow = hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;" in sprite
-    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, colour);")
+    # Unchanged in the plain skin; 32a3e0d419 (L-graph-117) gave the Night sky skin a wider, brighter light of its own.
+    assert 'const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;' in sprite
+    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, gcSkinColour(colour, skin));")
     core = _fn("gcPaintCore")
     assert "createRadialGradient" in core and "c.stroke()" in core
     out = _node(
-        _fn("gcHexToRgb")
-        + _fn("gcMixRgb")
+        _fn("gcMixRgb")
         + """
         console.log(JSON.stringify([gcMixRgb([100, 200, 0], 255, 0.08), gcMixRgb([100, 200, 0], 0, 0.25)]));
         """
@@ -241,7 +242,8 @@ def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():
     # folded. The zoom strip stays corner furniture the fit centres past.
     overlays = _const_block("GC_FIT_OVERLAYS")
     assert '"#graph-minimap"' in overlays and '"#graph-zoom"' not in overlays
-    assert '"#graph-options"' in overlays
+    # Options left the fit on 2026-12-22 (owner: a layout must not depend on an open panel).
+    assert '"#graph-options"' not in overlays
 
 
 def _const_block(name: str) -> str:
@@ -355,16 +357,19 @@ CSS_LAZY = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="ut
 
 def test_the_constellation_keeps_its_room_and_fades_in_once():
     # Measured on a reload (scratchpad/g100 load.js ART=1): the holder sat at
-    # 0px for 2.8s, then took 220px and full opacity in one frame. Now 220px
-    # from the first frame and a fade with no pop.
-    assert ".art-holder {\n  min-block-size: 220px;\n}" in CSS_GRAPH
-    assert "const height = 220;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-    assert ".art-holder:empty {" in CSS_GRAPH
-    start = CSS_GRAPH.index("@starting-style {\n  .art-holder > canvas:not(.art-veil) {\n    opacity: 0;")
-    #: A theme change's sky, mounted after the veil that fades over it, starts opaque.
-    assert ".art-holder > .art-veil ~ canvas {\n    opacity: 1;" in CSS_GRAPH[start : start + 200]
-    tail = CSS_GRAPH[start : start + 900]
-    assert ':root[data-motion="reduced"] .art-holder > canvas:not(.art-veil) {\n  transition: none;' in tail
+    # 0px for 2.8s, then took its height and full opacity in one frame. Now the
+    # height is there from the first frame, with its sky in it, and it fades in with no pop.
+    CSS_GRAPH = (ROOT / "frontend" / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
+    assert "min-block-size: 280px;" in CSS_GRAPH[CSS_GRAPH.index(".art-holder {") :].split("}", 1)[0]
+    assert "const ART_HEIGHT = 280;" in (ROOT / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
+    #: One fade, and it is the card's (`clearSkeletons` for a late one, the page's otherwise): the sky's own ran again each
+    #: time the card was drawn in place, a blank panel on a page already up (2026-12-22).
+    assert "@starting-style" not in CSS_GRAPH
+    assert ".art-holder > .art-veil.is-leaving {\n  opacity: 0;" in CSS_GRAPH
+    refresh = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    assert 'next.classList.remove("dash-body-next");' in refresh[refresh.index("function refreshDashWidgets(") :]
+    rows = (ROOT / "frontend" / "js" / "notes-list-load.js").read_text(encoding="utf-8")
+    assert 'held.length && !container.classList.contains("dash-body-next")' in rows
 
 
 def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
@@ -375,7 +380,8 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     assert "if (!data.nodes.length) gcArriving(s, false);" in render
     reveal = _fn("gcReveal")
     assert "gcArriving(s, false);" in reveal
-    assert 'gcStill() ? "none" : "opacity calc(var(--ui-slow) * 2) var(--ease-out)"' in reveal
+    # A cut too while the page is still arriving: the map comes with it, and the page has the one fade (`pageArrives`).
+    assert 'gcStill() || pageArrives.over(s.canvas) ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY

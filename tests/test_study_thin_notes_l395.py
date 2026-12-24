@@ -20,7 +20,9 @@ ONE_LINE = "# Subjects\n\nI'm taking one Information Technology (IT) subject and
 
 def test_a_fact_note_makes_one_gap_card_per_fact():
     cards = study.cards(HARBOR, facts=True)
-    assert [c.kind for c in cards] == ["gap"] * 4
+    #: Three, not four: "Priya owns ____." blanked a last word, and a gap is a date, a number or a name (L-chat-757).
+    assert [c.kind for c in cards] == ["gap"] * 3
+    assert "pricing" not in {c.a for c in cards}
     by_q = {c.q: c.a for c in cards}
     assert by_q["Fill the gap: Ship the Harbor app on ____."] == "14 December"
     assert "Mia owns the ____ build." in " ".join(by_q) or any(a == "Android" for a in by_q.values())

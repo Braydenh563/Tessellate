@@ -17,6 +17,8 @@ test("the graph draws the notebook's notes", async ({ page }) => {
 test("Concept maps on the Graph lands on the Library's boards, first visit or not", async ({ page }) => {
   await openApp(page);
   await openTab(page, "graph");
+  //: In the More menu since the graph's redesign (2026-12-22): what you do to the map now and then.
+  await page.click("#graph-more-menu > summary");
   await page.click("#graph-concept-maps");
   await expect(page.locator("#tab-library")).toBeVisible();
   await expect(page.locator("#library-view-whiteboard")).toBeVisible();

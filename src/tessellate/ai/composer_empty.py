@@ -12,16 +12,18 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, personal, realise, recognise as rec
 from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
-from tessellate.ai.composer_intent import _ACT_VERBS, _RECALL_VERBS, Plan
+from tessellate.ai.composer_intent import _RECALL_VERBS, Plan
+from tessellate.ai.composer_metadata import lacks_metadata
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.ai.composer_select import NOTE_COVERAGE
-from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _is_unfound, _seen, topic_word
+from tessellate.ai.composer_empty_gap import _VALUE_NOUNS, lead_gap, _act_verb, _content_words, _says  # noqa: F401  (the gap owns the word helpers it shares with this module)
+from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _is_unfound, topic_word
 
 
 #: The chat's own voice (natural, professional, playful or plain, a persona's
@@ -58,7 +60,9 @@ def _did_you_mean(unsure: list[dict]) -> list[list[tuple]]:
 def _as_phrase(absent: list[str], question: str) -> list[str]:
     """Words side by side in the question said as the one phrase they are:
     “quantum chromodynamics”, not “quantum” or “chromodynamics” (INBOX
-    1357, class H)."""
+    1357, class H). "where does Sara live" names Sara alone (L-chat-993)."""
+    if absent and (name := personal.where_name(question)):
+        return [_as_typed(name, question)]
     if len(absent) > 1:
         joined = " ".join(absent)
         if joined.lower() in " ".join(re.findall(r"[\w'-]+", (question or "").lower())):
@@ -247,6 +251,9 @@ def _nothing(
     if out is None:
         out = _Answer({}, user_today())
         out.voice = composer_tables.voice_of(voice)
+
+    if absent and lacks_metadata(out.question):
+        absent = None
     parts: list[tuple] = [("template", PHRASES[out.voiced("nothing")])]
     if _REGISTER.get():
         parts = _nothing_parts(out, _REGISTER.get(), absent or [])
@@ -257,7 +264,7 @@ def _nothing(
         for i, word in enumerate(absent[:3]):
             if i:
                 parts.append(("template", PHRASES["or"]))
-            parts += [("template", PHRASES["open_quote"]), ("asked", word), ("template", PHRASES["close_quote"])]
+            parts.append(("asked", word))
         parts += [("template", PHRASES["stop"]), ("template", PHRASES["space"]), ("template", PHRASES[out.voiced("nothing_ask")])]
     return {
         "text": "".join(part[1] for part in parts),
@@ -287,7 +294,7 @@ def _nothing_parts(out: "_Answer", register: str, absent: list[str]) -> list[tup
     for i, word in enumerate(absent[:3]):
         if i:
             parts.append(("template", PHRASES["or"]))
-        parts += [("template", PHRASES["open_quote"]), ("asked", word), ("template", PHRASES["close_quote"])]
+        parts.append(("asked", word))
     parts += [("template", PHRASES["stop"]), ("template", PHRASES["space"]), ("template", tail.text if tail else PHRASES[out.voiced("nothing_ask")])]
     return parts
 
@@ -298,19 +305,6 @@ def refusal(refused: tuple, question: str, shape: str) -> dict:
     key, word = refused
     return _result([("template", PHRASES[key]), ("template", PHRASES["open_quote"]), ("asked", _as_typed(word, question)),
                     ("template", PHRASES["close_quote"]), ("template", PHRASES["stop"])], shape)
-
-
-def _act_verb(word: str) -> bool:
-    """An act's verb in any ending: "added", "removing", "pinned"."""
-    word = word.lower()
-    bases = {word} | {word[: -len(end)] for end in ("ed", "d", "ing", "s", "es") if word.endswith(end)}
-    bases |= {b[:-1] for b in bases if len(b) > 2 and b[-1] == b[-2]} | {b + "e" for b in bases}
-    return bool(bases & _ACT_VERBS.keys())
-
-
-def _says(stem: str, term: str, words: set[str]) -> bool:
-    """The word as the person wrote it, in any ending ("agreed" for "agree"), not by a synonym."""
-    return stem in words or _seen(term, words)
 
 
 def stray_match(terms: list[str], views: list[NoteView]) -> list[str]:
@@ -468,27 +462,6 @@ def _only_everyday(missing: list[str], asked: list[tuple[str, str]], shape: str)
     return not missing or len(missing) == len(asked) or (shape == "when" and all(_stem(t) in WORDS or t in WORDS for t in missing))
 
 
-#: What kind of answer is asked for, not a thing the notes must hold: "has the launch date changed" is answered by "14 December".
-_VALUE_NOUNS = frozenset("date dates day days time times year week month number amount price cost name place".split())
-
-
-def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
-    """(stem, word) of the terms retrieval kept, then the question's other content
-    words ("board" is dropped from the terms as a whiteboard word), typos repaired
-    and greetings and filler left out."""
-    from tessellate.ai.composer_compose import _STOP as compose_stop
-    from tessellate.ai.composer_frame import _STOP as frame_stop
-
-    from tessellate.ai import question_noise as noise
-
-    #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
-    typed = noise.repair(noise.tidy(question or "")).lower()
-    #: A stop word's contraction is a stop word: "who's doing the press release" was said to lack "Who's" (owner, 2026-12-07).
-    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w.split("'")[0] not in frame_stop and w.split("'")[0] not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
-    words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
-    return [(_stem(w), w) for w in words]
-
-
 def _no_note_holds(out: _Answer, asked: list[tuple[str, str]], says: list[list[bool]], held: list[set[str]], chosen: list) -> list[str]:
     """The asked words no note says and no chosen sentence stands in for ("coming" for the "repair man")."""
     quoted = {w for s in chosen for w in s.words}
@@ -520,6 +493,16 @@ def _unmet_source(plan: Plan | None, question: str, views: list[NoteView]) -> li
     return [found.group(0).lower()] if found else []
 
 
+def _gone(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], chosen: list) -> tuple[list[str], dict] | None:
+    """What the notes lack of the question, and the flags its none-answer carries: only everyday words
+    met, or (`composer_empty_gap`) a lead note that says half of a one-fact ask. "held": a note met the
+    question, so it is the person's own and never the world's ("the gym door code")."""
+    if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
+        return [_as_typed(w, question) for w in _named(everyday)], {}
+    gap = lead_gap(out, question, shape, terms, views, chosen)
+    return (gap, {"held": True}) if gap else None
+
+
 def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], unsure: list[dict], voice: str,
                 *, chosen: list, said: str, plan: Plan | None = None) -> dict | None:
     """The notes meet the question only on an everyday word (`stray_match`):
@@ -534,8 +517,8 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
         return _nothing(shape, unsure, voice, person, out)
     if not chosen:
         return None
-    if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
-        return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)
+    if gone := _gone(out, question, shape, terms, views, chosen):
+        return {**_nothing(shape, unsure, voice, gone[0], out), **gone[1]}
     unmet = stray_match(terms + _unmet_source(plan, question, views), views)
     stray = [w for w in unmet if topic_word(w) and w.lower() not in _RECALL_VERBS and not _act_verb(w)]
     #: One missing word before a held one is a half answer; two missing together ("bin lorry") name a thing no note has.

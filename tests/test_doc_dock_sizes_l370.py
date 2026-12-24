@@ -28,7 +28,8 @@ def test_view_seg_buttons_are_a_finger_wide_and_tall_on_a_phone_370():
     """Edit and Read measured 37.1x36 in a 44px seg beside 44x44 neighbours."""
     # The phone document rules moved from 10-responsive.css to 07 on the other branch (merge of PR 227).
     css = _css("07-whiteboard-misc.css")
-    start = css.rindex("  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {")
+    # The wide-touch rule (L-ui-modernisation-1364) comes after this one, so the phone rule is the last one under max-width.
+    start = css.rindex("  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {", 0, css.index("@media (pointer: coarse) and (min-width: 820px)"))
     rule = css[start : css.index("}", start)]
     assert "(max-width: 599.98px)" in css[css.rindex("@media", 0, start) :][:40]
     assert "min-height: var(--target-min)" in rule
@@ -50,7 +51,11 @@ def test_collapsed_doc_dock_icons_are_as_wide_as_the_row_is_tall_372():
     """Format, AI edit and Snippets collapsed to 28x32 beside 32x32 buttons."""
     css = _css("library-lazy.css")
     assert "flex: 0 0 var(--target-min);" not in css[css.index("container: docdock") :]
-    assert css.count("flex: 0 0 max(var(--control-h), var(--target-min));") >= 3
+    # The sizing is now two shared rules (the text-hidden one and the code-file one) rather than one per button, so the pin
+    # is that each of the three buttons sits in a selector list whose body carries the width.
+    sized = " ".join(m.group(1) for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]*)\{[^{}]*flex: 0 0 max\(var\(--control-h\), var\(--target-min\)\);", css))
+    for button in ("#doc-ai", "#doc-format-show", "#doc-code-snippets-open"):
+        assert button in sized, button
 
 
 def test_graph_zoom_buttons_follow_the_control_token_with_no_px_override_373():

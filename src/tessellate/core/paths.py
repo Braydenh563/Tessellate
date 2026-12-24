@@ -7,10 +7,13 @@ separator that stops `uploads2` passing for `uploads`; `slug` was three.
 
 from __future__ import annotations
 
+import errno
 import os
 import re
 import sys
 from pathlib import Path
+
+from tessellate.core import first_line
 
 
 def bundle_root() -> Path:
@@ -24,7 +27,7 @@ def bundle_root() -> Path:
 
 
 class OutsideFolder(ValueError):
-    """The name reaches outside the folder it was joined to."""
+    """The name reaches outside the folder it was joined to, or is one no file can have."""
 
 
 def contained(base_dir: Path | str, name: str) -> Path:
@@ -35,10 +38,17 @@ def contained(base_dir: Path | str, name: str) -> Path:
     stored name reaches here through a database round trip, which that
     analysis tracks as tainted), and the one a sibling folder cannot pass.
     """
+    if "\x00" in name:  # names no file; would reach lstat as a ValueError (audit 2026-12-21, B4)
+        raise OutsideFolder(name)
     base = os.path.join(os.path.realpath(str(base_dir)), "")
     candidate = os.path.realpath(os.path.join(base, name))
     if not candidate.startswith(base):
         raise OutsideFolder(name)
+    try:
+        os.lstat(candidate)
+    except OSError as exc:
+        if exc.errno == errno.ENAMETOOLONG:  # no file can have it, and `is_file()` on it raises (audit 1222, b2)
+            raise OutsideFolder(name) from exc
     return Path(candidate)
 
 
@@ -48,7 +58,7 @@ def slug(text: str, length: int = 40, *, ascii_only: bool = False, fallback: str
     `ascii_only` is the id form (lower case, a-z and 0-9, dashes: a space's id);
     the default keeps letters of any script, for a file name a person reads.
     """
-    first = (text or "").strip().split("\n", 1)[0].lstrip("#").strip()
+    first = first_line.unmarked(text)
     if ascii_only:
         return re.sub(r"[^a-z0-9]+", "-", first.lower()).strip("-")[:length] or fallback
     cleaned = re.sub(r"[^\w\s-]", "", first)[:length].strip()

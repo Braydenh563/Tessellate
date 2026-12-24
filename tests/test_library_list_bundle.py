@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from tests._app_js import MOVED_OUT, frontend_text
 from tests._js_scope import exported, is_wrapped, js_text
+from tests.test_lazy_bundles_whole import tables
 import re
 from pathlib import Path
 
@@ -25,17 +26,6 @@ APP = (JS / "app.js").read_text(encoding="utf-8")
 def _table(name: str) -> str:
     start = APP.index(f"const {name} = {{")
     return APP[start : APP.index("\n};\n", start)]
-
-
-def test_the_library_tab_takes_the_list_bundle():
-    assert 'library: "libraryList"' in APP and 'documents: "library"' in APP
-    modules = _table("LAZY_MODULES")
-    #: The list's own stylesheet rides with it (library-lazy.css's header).
-    #: library-links.js (the Links tab's folders and cards) is list-only too.
-    #: undo-store.js since DX11 (audit 1102): a purge from the list forgets the item's stored history.
-    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?("/js/library-[a-z-]+\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
-    library = re.search(r"\n  library: \[(.*?)\]", modules, re.S).group(1)
-    assert '"/js/library.js"' in library, "the whole surface still includes the list"
 
 
 def test_every_editor_call_from_the_list_is_a_stand_in():
@@ -63,3 +53,10 @@ def test_every_editor_call_from_the_list_is_a_stand_in():
     stand_ins |= set(re.findall(r'"([A-Za-z_$][\w$]*)"', boards))
     missing = sorted(used - stand_ins)
     assert not missing, f"library.js names editor functions with no stand-in: {missing}"
+
+
+def test_the_library_tab_takes_the_list_and_no_editor():
+    """What the split is for: pressing Library fetches neither editor (tests/test_lazy_bundles_whole.py reads the table)."""
+    files = tables()[0]["libraryList"]
+    assert files and {f"/js/{name}" for name in EDITORS} & set(files) <= {"/js/undo-store.js"}, "the shared undo list alone"
+    assert 'library: "libraryList"' in APP

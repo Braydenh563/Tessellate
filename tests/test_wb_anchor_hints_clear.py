@@ -25,7 +25,7 @@ def test_the_hover_listener_clears_off_a_link_tool():
 
 
 def test_a_tool_switch_deselect_and_overlay_clear_take_the_dots():
-    assert "wbClearAnchorHints()" in _body("function selectWbTool(tool) {", 300)
+    assert "wbClearAnchorHints()" in _body("function selectWbTool(tool) {", 450)
     assert "wbClearAnchorHints()" in _body("function clearWbSelection() {", 300)
     assert "wbClearAnchorHints()" in _body("function wbClearSelectionOverlays() {", 400)
 

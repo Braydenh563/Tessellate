@@ -35,6 +35,7 @@ import errno
 import logging
 import os
 import shutil
+import sqlite3
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -159,6 +160,23 @@ def out_of_space(exc: BaseException | None) -> bool:
         if isinstance(exc, OSError) and exc.errno == errno.ENOSPC:
             return True
         if "database or disk is full" in str(exc).lower():
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
+
+
+#: What SQLite says when the folder stops taking writes: made read-only, or its drive gone.
+_UNWRITABLE = ("readonly database", "disk i/o error", "unable to open database file")
+
+
+def cannot_write(exc: BaseException | None) -> bool:
+    """True when `exc` (or anything it was raised from) means the notebook's folder takes no writes now."""
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, OSError) and exc.errno in (errno.EROFS, errno.EIO):
+            return True
+        if isinstance(exc, sqlite3.OperationalError) and any(w in str(exc).lower() for w in _UNWRITABLE):
             return True
         exc = exc.__cause__ or exc.__context__
     return False

@@ -23,7 +23,7 @@ CARDS_SHOWN = 4
 # --- the shapes a turn arrives in -----------------------------------------------------
 
 _LEAD = r"(?:(?:please|pls|plz|can you|could you|can we|would you|would you mind|do you mind|could you please|lets|let's|let us|i want you to|i want to|i'd like you to|i'd like to|i would like to|go on|ok|okay|hey)[, ]+)*"
-_FROM = r"(?:on|about|from|over|of|for|in|covering|using|out of|around)"
+_FROM = r"(?:based on|based around|on|about|from|over|of|for|in|covering|using|out of|around)"
 _THIS = lazy_compile(r"^(?:this|that|the|my|current|open|opened|latest|newest|last)?\s*(?:note|one|page|lecture|doc|document|file)?s?$|^(?:it|this note|that note|this one|the open note|here)$", re.I)
 
 _QUIZ = (
@@ -55,7 +55,7 @@ _WHOLE_NOTEBOOK = lazy_compile(r"^(?:all |every |each )?(?:of )?(?:my |the )?(?:
 #: notes with enough to ask about (`askable`), named "your notes" (L-chat-301).
 MIX = lazy_compile(r"^(?:a\s+)?(?:mix(?:ed)?|random|anything|everything|all(?:\s+of\s+them)?|(?:all\s+(?:of\s+)?)?(?:my|your|the)\s+notes|all\s+notes|the\s+lot)"
                    r"(?:\s+(?:of|from)\s+(?:(?:all\s+(?:of\s+)?)?(?:my|your|these|them|the)(?:\s+notes)?|everything))?$", re.I)
-_ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
+_ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|one|two|three|four|five|six|seven|eight|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
 _FILLER = lazy_compile(r"\b(?:please|pls|thanks|thank you|for me|now)\b|[?.!]+$", re.I)
 
 
@@ -86,8 +86,12 @@ class Ctx:
     #: The live documents of one file type, `file_type -> [{id, title}]`, newest
     #: edit first: a kind noun ("my diagrams") reads its store (L-chat-339).
     documents_of: object = None
+    #: `() -> [{id, title, content}]`: the live markdown documents, read only to measure one named ("how many words is X").
+    documents_read: object = None
     #: `() -> notes` holding an unticked box past the cut pool, read only by "what is left" (L-general-526).
     older_open: object = None
+    #: `() -> [OpenItem]`: unticked document lines and goal steps, listed beside the notes' (`open_work`, L-chat-745).
+    open_more: object = None
 
     @property
     def mood(self) -> compose.Mood:
@@ -112,6 +116,8 @@ class Reply:
     #: The notes it found, `{"note_id", "sentence"}` a row, the ones behind "3 more" too: the turn's
     #: grounding, so the answer carries "Cites N notes" like every other cited answer (L-chat-372).
     cites: list[dict] = field(default_factory=list)
+    form: tuple | None = None  # what a form is made of, its kind first; `forms.build` draws the card (L-chat-2239)
+    empty: bool = False  # "nothing open": a caller that wants the notes searched instead drops it (L-chat-1894)
 
 
 def pick(seed: str, key: str, options: tuple | list) -> str:
@@ -183,10 +189,17 @@ def topic_notes(topic: str, ctx: Ctx, limit: int = 3, *, open_one: bool = False)
     return []
 
 
+#: "everything about running" and "my notes on running" are "my running notes"; "my notes in Hobbies" names the category.
+ABOUT_LEAD = re.compile(
+    r"^(?:(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)(?:\s+in)?|(?:(?:my|the|all)\s+)*notes)(?:(?<=\sin)|\s+(?:about|on|for|from|regarding|related to|to do with))\s+", re.I)
+
+
 def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:
     """The notes filed under the category a topic names ("flashcards from
     Uni"); empty when the topic is no category of the notebook."""
     wanted = _FILLER.sub(" ", topic or "").strip(" ,").lower()
+    #: "everything about money" names the notes about money, which are first the category and tag of that name.
+    wanted = ABOUT_LEAD.sub("", wanted)
     wanted = re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", wanted).strip()
     if not wanted:
         return []

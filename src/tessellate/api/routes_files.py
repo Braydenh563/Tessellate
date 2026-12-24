@@ -10,7 +10,6 @@ import logging
 import mimetypes
 import os
 import re
-import shutil
 import subprocess
 import sys
 import uuid
@@ -21,8 +20,10 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
-from tessellate.api import bounds, paging
+from tessellate.api import media_kinds, bounds, paging, svg_upload
+from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
@@ -32,6 +33,7 @@ from tessellate.core import (
     deps,
     diskspace,
     docview,
+    file_drop,
     jobs,
     media_gc,
     media_process,
@@ -45,10 +47,8 @@ from tessellate.core import (
 from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
-from tessellate.entry import manager
-from tessellate.entry import manager_text
-from tessellate.entry import manager_purge
-from tessellate.repo import uploads as uploads_repo
+from tessellate.entry import manager, manager_purge, private_files
+from tessellate.repo import library_meta, uploads as uploads_repo
 from tessellate.repo.content import FILES
 
 logger = logging.getLogger(__name__)
@@ -108,7 +108,7 @@ MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
 ATTACHMENT_SUFFIXES = frozenset(
     {
         # Images
-        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".svg", ".tiff", ".tif",
+        *DRAWN, ".tiff", ".tif",
         # Documents
         ".pdf", ".docx", ".doc", ".odt", ".rtf",
         ".pptx", ".ppt", ".odp",
@@ -134,7 +134,8 @@ ATTACHMENT_SUFFIXES = frozenset(
 
 def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
     """Stream an upload to disk, at most 50 MB; sealed as it lands when it is
-    a private space's (L-world-class-52), so its bytes are never plain on disk."""
+    a private space's or a private note's (L-world-class-52, L-general-643),
+    so its bytes are never plain on disk."""
     size = 0
     with diskspace.partial_write(destination):
         destination.write_bytes(b"")
@@ -148,6 +149,9 @@ def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
             except sealed_files.LooksSealed as exc:
                 destination.unlink(missing_ok=True)
                 raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+    if size == 0:  # nothing to attach (deep audit N-9)
+        destination.unlink(missing_ok=True)
+        raise HTTPException(422, "That file is empty, so there is nothing to attach.")
     return size
 
 
@@ -156,22 +160,21 @@ def upload_file(
     entry_id: int, file: UploadFile, session: Session = Depends(get_session)
 ) -> EntryOut:
     entry = _existing_entry(session, entry_id)
+    if manager.note_is_sealed(entry.is_private):
+        # L-general-643: its bytes are sealed as they land, which needs the key.
+        raise HTTPException(status_code=409, detail="Unlock first.")
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
-        raise HTTPException(
-            status_code=415,
-            detail=(
-                f"'{suffix or 'that file type'}' can't be attached. "
-                "Images, PDFs, office documents, text and code files are supported, "
-                "video and audio attachments aren't yet."
-            ),
-        )
+        raise HTTPException(415, (
+            f"'{suffix or 'that file type'}' can't be attached. "
+            "Images, PDFs, office documents, text and code files are supported, "
+            "video and audio attachments aren't yet."
+        ))
     uploads_dir: Path = deps.get_config().uploads_dir
-    # The folder is created at startup, but it only has to go missing once, 
-    # a cleanup tool, a synced or unmounted data directory, a restore that
-    # didn't include an empty folder, and every upload fails with a 500 and a
-    # traceback instead of saving. Sketches are the usual casualty, since the
-    # note saves first and only the drawing is lost.
+    # The folder is created at startup, but it only has to go missing once (a
+    # cleanup tool, an unmounted data directory, a restore without an empty
+    # folder) and every upload fails with a 500. Sketches are the usual
+    # casualty, since the note saves first and only the drawing is lost.
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
     # Random stored name, original extension kept for double-click opening.
@@ -182,19 +185,22 @@ def upload_file(
     #: write cleaned up after. Measured on a data dir filled to 100% (INBOX
     #: 266, item 6): the upload answered 507, correctly, and left a
     #: zero-byte file in `uploads/` that no database row pointed at and
-    #: nothing would ever remove. On a disk with 30 MB left and a 40 MB file
-    #: that is 30 MB of orphan, and the person is further from being able to
-    #: save anything than before they started.
-    size = _write_upload(file, destination, sealed_files.wanted(session, entry.workspace_id))
+    #: nothing would ever remove: 30 MB of orphan on a disk with 30 MB left.
+    #: The row is inside the same guard: a full disk refused it after the file.
+    size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
+    file_drop.unless_committed(session, destination)
 
-    attachment = manager_purge.add_attachment(
-        session,
-        entry,
-        filename=bounds.display_name(file.filename, stored_name),
-        stored_name=stored_name,
-        mime=file.content_type or "application/octet-stream",
-        size=size,
-    )
+    with diskspace.partial_write(destination):
+        attachment = manager_purge.add_attachment(
+            session,
+            entry,
+            filename=bounds.display_name(file.filename, stored_name),
+            stored_name=stored_name,
+            mime=file.content_type or "application/octet-stream",
+            size=size,
+        )
+    photo_stamp(attachment, destination)
+    session.commit()
     #: **A document says what it is without being asked.** An image gets
     #: Tesseract and a caption on background threads the moment it lands; an
     #: attachment got neither, so every row in the Files sub-tab was a
@@ -261,7 +267,7 @@ def download_file(
     return sealed_aware(path, media_type=mime, headers=headers, filename=attachment.filename, request_range=range)
 
 
-class AttachmentGalleryOut(BaseModel):
+class AttachmentGalleryOut(PhotoFactsOut):
     """One note's own file, shaped for the Library's Images/Files gallery: 
     not `MediaUploadOut`: an `Attachment` has never been OCR'd, captioned, or
     read by a vision model (those are `MediaUpload`-only features, see that
@@ -373,17 +379,20 @@ def list_attachment_gallery(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     ids = [attachment.id for attachment, _ in rows]
+    filed = library_meta.shown(session, [attachment for attachment, _ in rows])
     page_text = _page_read_text_map("attachment", ids)
     pages_read = _page_read_count_map("attachment", ids)
+    attached = media_gc.pictures_attached(session, {entry.id for _, entry in rows})
     return [
         AttachmentGalleryOut(
             id=attachment.id,
+            **photo_of(attachment), **filed[attachment.id],
             pages_read=pages_read.get(attachment.id, 0),
             url=f"/files/{attachment.id}",
             original_name=attachment.filename,
             mime=attachment.mime or "application/octet-stream",
             created_at=attachment.created_at.isoformat(),
-            used_by=[{"kind": "note", "id": entry.id, "label": manager_text.plain_label(entry.content)}],
+            used_by=[media_gc.note_use(entry, attached)],
             caption=attachment.caption or "",
             caption_model=attachment.caption_model or "",
             caption_edited=bool(attachment.caption_edited),
@@ -463,15 +472,12 @@ def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalle
     entry = uploads_repo.note_of(session, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
+        **photo_of(attachment), **library_meta.shown(session, [attachment])[attachment.id],
         url=f"/files/{attachment.id}",
         original_name=attachment.filename,
         mime=attachment.mime or "application/octet-stream",
         created_at=attachment.created_at.isoformat(),
-        used_by=(
-            [{"kind": "note", "id": entry.id, "label": manager_text.plain_label(entry.content)}]
-            if entry is not None
-            else []
-        ),
+        used_by=[media_gc.note_use(entry, media_gc.pictures_attached(session, {entry.id}))] if entry is not None else [],
         caption=attachment.caption or "",
         caption_model=attachment.caption_model or "",
         caption_edited=bool(attachment.caption_edited),
@@ -530,7 +536,8 @@ def _read_locally(
         raise HTTPException(status_code=409, detail=reason)
     with jobs.reading("ocr", attachment.id, attachment.filename):
         if is_image:
-            text = _local_text(path, choice)
+            if (text := _local_text(path, choice)) is None:
+                raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
         else:
             # No `vision_reader` passed on purpose: this is the "read it
             # locally, no model" path, and the vision kind is the one that
@@ -538,7 +545,7 @@ def _read_locally(
             # empty here, which is the honest answer and is exactly what
             # sends the reader to "Read with AI".
             text = docview.extract(path).text
-    attachment.ocr_text = (text or "").strip() or None
+    attachment.ocr_text = text.strip() if is_image else (text or "").strip() or None
     session.commit()
     _forget_regions(_page_read_key(attachment.id, None))
     return _attachment_out(session, attachment)
@@ -1080,12 +1087,13 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     config = deps.get_config()
     payload, kept = undo_bin.take(config.data_dir, "attachment", body.token)
     row = payload["row"]
-    _existing_entry(session, row["entry_id"])
+    note = _existing_entry(session, row["entry_id"])
+    row["workspace_id"] = note.workspace_id  # the note may have moved since
+    if note.is_deleted:
+        raise HTTPException(status_code=409, detail="Its note is in the bin. Restore the note first.")
     if uploads_repo.attachment_exists(session, row["id"]):
         raise HTTPException(status_code=409, detail="That file is already back.")
-    config.uploads_dir.mkdir(parents=True, exist_ok=True)
-    if "bytes" in kept and kept["bytes"].is_file():
-        shutil.move(str(kept["bytes"]), str(_within(config.uploads_dir, row["stored_name"])))
+    file_drop.put_back(session, kept.get("bytes"), _within(config.uploads_dir, row["stored_name"]))
     uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
@@ -1204,9 +1212,12 @@ def reveal_folder(folder: Path, what: str) -> None:
 #: (L-documents-68). Served inline with its own type, from this origin only:
 #: the page's `media-src 'self' blob:` is what lets a `<video>` play it, and
 #: `FileResponse` answers a Range request with 206 so a seek does not refetch.
-MEDIA_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".mp4", ".webm"}
-)
+#: The list is `picture_kinds.MEDIA`: the notebook folder's reader holds to it too.
+
+#: An SVG is served only as a picture a board upload made (L-whiteboard-202): cleaned of script on the way in
+#: (`core/svg_clean.py`) or kept as the owner trusted it, and in both cases under a sandbox policy so that opening
+#: its address runs nothing and reaches nothing. A `.svg` planted in the folder with no upload row is not served.
+SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
 
 #: The two video types, each served as itself (anything else here is a picture
 #: or a PDF, which Starlette types from the suffix).
@@ -1218,41 +1229,37 @@ def upload_media(
     file: UploadFile,
     direct: bool = Form(False),
     board: bool = Form(False),
+    pasted: bool = Form(False),
+    trust_svg: bool = Form(False),
+    private: bool = Form(False),
     session: Session = Depends(get_session),
 ) -> dict:
-    """General file/image upload for drag-and-drop in markdown (documents &
-    notes), and for the Library's own direct "Upload images" button.
+    """Upload for a picture put into a note, document, board or chat, and for the Library's own Upload button.
 
-    `direct` distinguishes the two: a note, document or chat composer
-    upload is *staged*: it may be discarded before ever being saved or
-    sent, so nothing runs on it here (see `direct` below) and OCR/
-    captioning/vision-OCR instead fire when whatever referenced it is
-    actually committed (`core/media_process.py`, called from the note,
-    document and conversation save routes). The Library's own upload
-    button sends `direct=True`: there is no separate "save" step for it: 
-    the upload itself *is* the commit, the third case named directly
-    ("uploaded directly to the library").
+    Without `direct` it is *staged*: it may be discarded before what names it is saved or sent, so nothing
+    reads it here; OCR and captions run when that is committed (`core/media_process.py`, from the note,
+    document and conversation save routes). The Library's button sends `direct=True`: the upload is the
+    commit. `private`: for a note being saved private, so its bytes are sealed as they land (L-general-3340).
     """
     media_dir = deps.get_config().data_dir / "media"
     media_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
-    if suffix not in MEDIA_SUFFIXES:
-        raise HTTPException(
-            status_code=415,
-            detail=(
-                "Only images, PDFs and MP4 or WebM video can be dropped in here. "
-                "Use the note's attachments for anything else."
-            ),
-        )
+    removed = svg_upload.prepare(file, suffix, board and not direct, trust_svg)
+    suffix, plain = media_kinds.stored_suffix(suffix, direct, MEDIA_SUFFIXES)
+    sealed = private_files.lands_sealed(session, private)
+    if sealed is None:
+        raise HTTPException(status_code=409, detail="Unlock first.")
     stored_name = f"{uuid.uuid4().hex}{suffix}"
     destination = media_dir / stored_name
 
     #: Same guard, same measured reason as the attachment upload above.
-    size = _write_upload(file, destination, sealed_files.wanted(session, None))
+    size = _write_upload(file, destination, sealed)
+    file_drop.unless_committed(session, destination)
 
     try:
-        bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
+        if suffix != ".svg" and not plain:
+            bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
     except HTTPException:
         destination.unlink(missing_ok=True)
         raise
@@ -1262,8 +1269,14 @@ def upload_media(
     # answer "how big is it" (PLAN.md §0 P6).
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
-    upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
-    session.commit()
+    #: `pasted`: a picture pasted or dropped into a document or a chat is private to it the same way,
+    #: unless Settings files pasted pictures in the Library (L-documents-256, L-chat-1108).
+    unfiled = pasted and not deps.get_config().get_preference("file_pasted_pictures", False)
+    with diskspace.partial_write(destination):
+        upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or unfiled) and not direct)
+        private_files.landed(session, upload, private)
+        photo_stamp(upload, destination)
+        session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
     # background thread, never on this request, Tesseract alone can take a
@@ -1271,16 +1284,20 @@ def upload_media(
     # Only fired here for `direct=True` (the Library's own upload button);
     # every staged upload gets processed later, at the moment it's actually
     # committed: see this function's own docstring and media_process.py's.
-    if direct:
+    if direct and not plain:
         media_process.process_committed_upload(upload, media_dir)
     # `id` lets a caller that changes its mind (the capture form's own
     # attachment chip, removable with a click) call DELETE /media/{id}
     # instead of just detaching the markdown reference and leaving the
     # file behind: asked for directly.
-    return {"id": upload.id, "url": f"/media/{stored_name}", "filename": original_name}
+    out = {"id": upload.id, "url": f"/media/{stored_name}", "filename": original_name}
+    if removed is not None:
+        #: What cleaning took out, so the page can offer to keep the original.
+        out["removed"] = removed
+    return out
 
 
-class MediaUploadOut(BaseModel):
+class MediaUploadOut(PhotoFactsOut):
     id: int
     url: str
     original_name: str
@@ -1422,7 +1439,7 @@ def list_media(
                 u.size_bytes = 0
         session.commit()
 
-    media_page_text = _page_read_text_map("upload", [u.id for u in uploads])
+    media_page_text, filed = _page_read_text_map("upload", [u.id for u in uploads]), library_meta.shown(session, uploads)
     #: Asked once per page of the gallery: an import check, the same answer for
     #: every row (OPEN.md, "A Files row asks for a PDF first page that this
     #: sandbox cannot render": the tile used to guess from the name and 404).
@@ -1431,6 +1448,7 @@ def list_media(
     return [
         MediaUploadOut(
             id=u.id,
+            **photo_of(u), **filed[u.id],
             pages_read=media_pages_read.get(u.id, 0),
             used_by=used.get(u.filename, []),
             usage_incomplete=usage_incomplete,
@@ -1522,7 +1540,7 @@ def clean_orphaned_media(session: Session = Depends(get_session)) -> MediaOrphan
 # above is: "meta" would otherwise be matched as an `{upload_id}` and 422 out
 # before ever reaching this handler.
 @router.get("/media/meta/{filename}", response_model=MediaUploadOut)
-def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaUploadOut:
+def media_meta(filename: str, usage: bool = False, session: Session = Depends(get_session)) -> MediaUploadOut:
     """Everything the app knows *about* one upload, looked up by its stored
     filename: which is the only identifier most of the app actually holds.
 
@@ -1539,8 +1557,8 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
     Handing the lightbox a way to *ask* fixes it in one place instead of
     nine, and keeps working for any caller added later, which is the same
     reason `GET /media` exists rather than each surface keeping its own
-    list. Keyed on filename rather than id precisely because a url is what
-    those callers have.
+    list. Keyed on filename because a url is what those callers have. `usage`
+    adds where it is used: a scan of every note, so only when asked for.
     """
     upload = uploads_repo.by_filename(session, filename)
     if not upload:
@@ -1550,8 +1568,11 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
         raise HTTPException(status_code=404, detail="No upload by that name.")
     if media_gc.sealed_only(session, upload.filename):
         raise HTTPException(status_code=409, detail="Unlock first.")
+    used, usage_incomplete = media_gc.usage_map(session) if usage else ({}, False)
     return MediaUploadOut(
         id=upload.id,
+        **photo_of(upload), **library_meta.shown(session, [upload])[upload.id],
+        used_by=used.get(upload.filename, []), usage_incomplete=usage_incomplete,
         url=f"/media/{upload.filename}",
         original_name=upload.original_name,
         ocr_text=upload.ocr_text or "",
@@ -1777,7 +1798,6 @@ def delete_media(
     cleaned: list[int] = []
     changed: dict = {}
     if strip_references:
-        #: Before the row goes: the url is built from `upload.filename`.
         cleaned = _strip_embeds(session, f"/media/{upload.filename}", changed)
     #: The row and its bytes go to the undo bin, not to nowhere (INBOX 898):
     #: `POST /media/restore` with this token puts both back.
@@ -1791,6 +1811,8 @@ def delete_media(
         },
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
+    if candidate.is_relative_to(media_dir):
+        file_drop.after_commit(session, candidate)
     reading_bin.forget_page_reads(session, "upload", [upload.id])
     uploads_repo.delete_upload(session, upload)
     session.commit()
@@ -1807,10 +1829,9 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     config = deps.get_config()
     payload, kept = undo_bin.take(config.data_dir, "media", body.token)
     row = payload["row"]
-    media_dir = config.data_dir / "media"
-    media_dir.mkdir(parents=True, exist_ok=True)
-    if "bytes" in kept and kept["bytes"].is_file():
-        shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
+    if uploads_repo.by_filenames(session, [row["filename"]]):
+        raise HTTPException(status_code=409, detail="That file is already back.")
+    file_drop.put_back(session, kept.get("bytes"), _within(config.data_dir / "media", row["filename"]))
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
@@ -1838,10 +1859,15 @@ def get_media(
     endpoint that decides what the browser executes.
     """
     name = safe_filename(filename)
-    if Path(name).suffix.lower() not in MEDIA_SUFFIXES:
+    #: Any other ending is a file the Library keeps (L-general-4610): listed, and served only as a download.
+    plain = Path(name).suffix.lower() not in MEDIA_SUFFIXES
+    if plain and not uploads_repo.is_listed(session, name):
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     path = deps.get_config().data_dir / "media" / name
     if not path.is_file():
+        raise HTTPException(status_code=404, detail="That media file could not be found.")
+    is_svg = Path(name).suffix.lower() == ".svg"
+    if is_svg and not uploads_repo.is_listed(session, name):
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     # SEC-A2: a picture only a locked private note uses is part of that note.
     if media_gc.sealed_only(session, name):
@@ -1854,10 +1880,12 @@ def get_media(
     # its row is in this request's reads (the space is open).
     if sealed_files.is_sealed(path) and not uploads_repo.is_listed(session, name):
         raise HTTPException(status_code=423, detail=sealed_files.LOCKED_DETAIL)
+    if plain:
+        return sealed_aware(path, request_range=range, **media_kinds.download(name))
     return sealed_aware(
         path,
         media_type=VIDEO_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0],
-        headers={"Content-Disposition": f'inline; filename="{name}"'},
+        headers={"Content-Disposition": f'inline; filename="{name}"', **({"Content-Security-Policy": SVG_CSP} if is_svg else {})},
         request_range=range,
     )
 

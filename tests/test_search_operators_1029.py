@@ -136,7 +136,7 @@ def test_the_names_the_app_uses_are_aliases(query, words):
     ("query", "fragment"),
     [
         ("has:nothing", "No filter called has:nothing"),
-        ("is:private", "No filter called is:private"),
+        ("is:private", "Private notes are not searched here"),  # L-general-2065: said as a design, not as an unknown word
         ("is:pinnd", "Did you mean is:pinned?"),
         ("has:imag", "Did you mean has:image?"),
         ("colour:red", "No filter called colour:"),

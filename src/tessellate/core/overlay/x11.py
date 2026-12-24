@@ -45,7 +45,7 @@ from typing import Any, Callable
 from tessellate.core import jobs
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.overlay import pacing, xlib
-from tessellate.core.overlay.win32 import WinInfo
+from tessellate.core.overlay.win32 import IDC_SIZENESW, IDC_SIZENWSE, WinInfo
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +318,11 @@ def windows(w: Any, own_pid: int, ignore: int | None, monitors_: list[tuple[int,
 EventHandler = Callable[[str, int, int], "int | None"]
 
 
+#: The runner names a cursor as Windows does; X's cursor font has the same two diagonals as its corner glyphs
+#: (XC_top_right_corner and XC_bottom_right_corner).
+CURSOR_SHAPES = {IDC_SIZENESW: 136, IDC_SIZENWSE: 14}
+
+
 class X11Host:
     """What `OverlayHost` is on Windows: one window on its own thread, driven by calls
     from any thread (`present`, `move`, `show`, `hide`, `wake`, `stop`) and answering the
@@ -345,6 +350,7 @@ class X11Host:
         self._size = (0, 0)
         self.visible = False
         self._drawn = False
+        self._late = False
         self._logged_ok = False
 
     # --- life ------------------------------------------------------------------------------
@@ -354,12 +360,17 @@ class X11Host:
             return self.alive
         self._thread = jobs.thread("tessellate-overlay-x11", self._run)
         if not self._ready.wait(timeout):
-            logger.warning("overlay: the window thread did not start within %.1f s", timeout)
+            self._late = True  # see host.py: not a failure, the owner adopts the window when it comes
+            logger.warning("overlay: the window thread did not start within %.1f s, still waiting for it", timeout)
             return False
         if self._error:
             logger.warning("overlay: the window could not be made (%s)", self._error)
             return False
         return True
+
+    @property
+    def starting(self) -> bool:
+        return bool(self._thread and self._thread.is_alive() and not self._ready.is_set() and not self._error and not self._stopping)
 
     @property
     def alive(self) -> bool:
@@ -410,6 +421,10 @@ class X11Host:
     def wake(self, ms: int) -> None:
         self._call("wake", int(ms))
 
+    def cursor(self, idc: int) -> None:
+        """The pointer over the size handle: one of the two diagonals, or 0 for the arrow."""
+        self._call("cursor", int(idc))
+
     def reassert(self) -> None:
         self._call("topmost")
 
@@ -431,6 +446,11 @@ class X11Host:
             self._error = f"{type(exc).__name__}: {exc}"
             self._ready.set()
             self._teardown()
+            if self._late and self.on_exit is not None and not self._stopping:
+                try:
+                    self.on_exit()
+                except Exception:  # noqa: BLE001
+                    logger.warning("overlay: the exit callback failed", exc_info=True)
             return
         self._ready.set()
         try:
@@ -571,6 +591,8 @@ class X11Host:
             self._set_timer(command[1])
         elif name == "topmost":
             self.reassert_now()
+        elif name == "cursor":
+            self.w.set_cursor(self.hwnd, CURSOR_SHAPES.get(command[1]))
 
     def reassert_now(self) -> None:
         if self.hwnd and self.visible:

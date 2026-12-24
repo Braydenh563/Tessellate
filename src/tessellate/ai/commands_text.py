@@ -6,6 +6,7 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
+from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -65,14 +66,17 @@ def _fold_urgent(text: str) -> tuple[str, bool, bool, bool]:
                 text, polite, changed = text[len(word):].lstrip(" ,"), True, True
                 break
         low = text.lower()
-        for word in _TRAILING:
-            if low.endswith(word):
-                text, changed = text[: -len(word)].rstrip(" ,"), True
-                break
+        #: Urgent tails first: " right now" ends in the casual " now", and a stale `low`
+        #: after that strip cut five letters too many ("the mascot right now" read "the ma").
         for word in _URGENT_TAIL:
             if low.endswith(word):
                 text, changed, urgent = text[: -len(word)].rstrip(" ,"), True, True
                 break
+        else:
+            for word in _TRAILING:
+                if low.endswith(word):
+                    text, changed = text[: -len(word)].rstrip(" ,"), True
+                    break
     return text, question, polite, urgent
 
 
@@ -208,8 +212,14 @@ def _bare_target(text: str) -> dict | None:
     return {"about": phrase, "single": True, "bare": True}
 
 
+#: "urgent and pin it": the next thing to do, never a tag (it made #pin-it, audit 2026-12-22).
+_NEXT_ACT = re.compile(r"\b(?:(?:un)?(?:pin|star|tag|favou?rite|archive)|delete|remove|rename|open|move|link|export)\s+(?:it|them|this|that|those)\b", re.I)
+
+
 def _tags(text: str) -> list[str]:
     text = text.strip(" .,'\"")
+    if _NEXT_ACT.search(text):
+        return []
     if "#" in text:
         found = re.findall(r"#([\w][\w/-]{0,39})", text)
     else:
@@ -303,7 +313,8 @@ def _respellings(text: str, fixed: str, fixes: list) -> list[tuple[str, str, boo
     typed, read_as = _WORD.findall(text.lower()), _WORD.findall(fixed.lower())
     put_right = {(str(a).lower(), str(b).lower()) for a, b in fixes}
     pairs = []
-    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=False).get_opcodes():
+    #: A pasted page that repeats itself is quadratic to match word for word (11 to 24 s at the message cap).
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=len(typed) > 1000).get_opcodes():
         if op == "replace" and i2 - i1 == j2 - j1:
             pairs += [(b, a, (a, b) not in put_right) for a, b in zip(typed[i1:i2], read_as[j1:j2]) if b not in typed]
         elif op == "replace" and i2 - i1 == 1 and (said := " ".join(read_as[j1:j2])) not in " ".join(typed):
@@ -320,3 +331,21 @@ def _put_back(value, pairs: list[tuple[str, str, bool]]):  # noqa: ANN001, ANN20
     for chosen, typed, _ in pairs:
         value = re.sub(rf"\b{re.escape(chosen)}\b", lambda m, t=typed: t[:1].upper() + t[1:] if m.group(0)[:1].isupper() else t, value, flags=re.I)
     return value
+
+
+def _untagged(tags: list[str], target: str) -> dict | None:
+    """The untag of a note named after "from", or None: "remove the work notes from X" names notes, not a tag."""
+    if not tags:
+        return None
+    found = _target(target) or (None if re.search(r"\bnotes?$", tags[0], re.I) else _bare_target(target))
+    return {"intent": "untag", **found, "tags": tags} if found else None
+
+
+#: Everyday words that are still someone to phone ("call landlord", "ring jack"); any other is a topic
+#: ("Phone question", "phone charger") unless capitalised as a name (L-chat-3241).
+_CALLABLE = frozenset("boss landlord landlady dentist doctor plumber electrician vet bank school work accountant lawyer solicitor neighbour neighbor manager mechanic builder gp surgery office garage council pharmacy chemist jack mark frank rose".split())
+
+
+def _a_thing(word: str) -> bool:
+    """An everyday word ("question", "charger") that is nobody to phone."""
+    return word not in _CALLABLE and any(w in WORDS for w in (word, word.removesuffix("s"), word.removesuffix("ing"), word.removesuffix("r") if word.endswith("er") else word))

@@ -22,10 +22,11 @@ from __future__ import annotations
 import importlib.util
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from tessellate import __version__
 from tessellate.api import paging
+from tessellate.api.this_computer import REFUSAL, is_another_device
 from tessellate.core import deps
 
 log = logging.getLogger("tessellate.capabilities")
@@ -45,44 +46,16 @@ def _mcp() -> dict:
     answers with its own `--mcp` flag instead of a Python command it does not
     have; the earlier answer, "installed" with the Python command, made an
     outside client set up from it fail to start."""
-    import sys
-
-    from tessellate.core.config import resolved_data_dir
-
-    #: The snippet an outside client's config takes (Settings, Tools it can
-    #: use): this interpreter, because the client's own `python` rarely has the
-    #: app's packages, and this notebook's folder, so it opens the same notes.
     from tessellate import mcp_server
 
     #: A token that could not be made or kept leaves this one field empty; it never fails the
     #: whole answer (a Windows store write raised through here and /capabilities answered 500,
     #: the owner's log, 2026-11-22).
     try:
-        token = mcp_server.token()
+        return mcp_server.client_setup()
     except Exception:
         log.warning("the MCP token could not be read or stored; /capabilities leaves it empty", exc_info=True)
-        token = ""
-    env = {"TESSELLATE_DATA_DIR": str(resolved_data_dir()), mcp_server.TOKEN_ENV: token}
-    data_dir = env["TESSELLATE_DATA_DIR"]
-    #: The same notebook from a shell (`tessellate tool`, L-general-8), as a
-    #: SKILL.md an agent that runs commands can keep.
-    if getattr(sys, "frozen", False):
-        return {
-            "installed": True,
-            "command": "Tessellate --mcp",
-            "config": {"command": sys.executable, "args": ["--mcp"], "env": env},
-            "skill": mcp_server.skill_md([sys.executable], data_dir),
-        }
-    return {
-        "installed": True,
-        "command": "python -m tessellate.mcp_server",
-        "config": {
-            "command": sys.executable,
-            "args": ["-m", "tessellate.mcp_server"],
-            "env": env,
-        },
-        "skill": mcp_server.skill_md([sys.executable, "-m", "tessellate"], data_dir),
-    }
+        return mcp_server.client_setup(token_value="")
 
 
 def _installed(module: str) -> bool:
@@ -93,7 +66,7 @@ def _installed(module: str) -> bool:
 
 
 @router.get("/capabilities")
-def capabilities() -> dict:
+def capabilities(request: Request) -> dict:
     from tessellate.ai import voice
     from tessellate.core import netbind, ocr
     from tessellate.entry import importer
@@ -125,9 +98,8 @@ def capabilities() -> dict:
             },
             "voice": {"installed": voice.whisper_available()},
             "ocr": {
-                # A local engine on the server (Tesseract, or RapidOCR where
-                # Tesseract is not ready; the key keeps its old name, which is
-                # the local reader's id). The browser's own reader and a
+                # A local engine on the server (RapidOCR or Tesseract; the key
+                # keeps its old name, which is the local reader's id). The browser's own reader and a
                 # vision model are the fallbacks, which is why `ocr` alone is
                 # never a reason to hide "read the text".
                 "tesseract": ocr.local_available(),
@@ -137,7 +109,7 @@ def capabilities() -> dict:
             # Read aloud is the browser's speech synthesis: nothing to install
             # on this side, said so the page does not go looking for it.
             "tts": {"engine": "browser"},
-            "mcp": _mcp(),
+            "mcp": {"installed": False, "reason": REFUSAL} if is_another_device(request) else _mcp(),
             "lan": {"enabled": bool(netbind.lan_enabled(config))},
             "user_skills_folder": {"installed": True},
         },

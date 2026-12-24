@@ -17,7 +17,18 @@
   //: the other way, so the box grows about its middle. A box's new frame from
   //: where the gesture began (`start` is `{x, y, w, h}`), for the card and the
   //: object handles; Shift on a corner still keeps the proportions.
+  //: `start.turn` (degrees) is a turned item: the pull is read along its own
+  //: sides, and the box is placed so the side opposite the grip stays where it
+  //: is on the board. Read along the board's axes, a turned sticky grew away
+  //: from the pointer and slid while it did.
   function wbResizeBox(start, handle, dx, dy, shiftKey, altKey, min) {
+    if (start.turn) {
+      const cos = Math.cos((start.turn * Math.PI) / 180), sin = Math.sin((start.turn * Math.PI) / 180);
+      const { w, h, ...at } = wbResizeBox({ ...start, turn: 0 }, handle, dx * cos + dy * sin, dy * cos - dx * sin, shiftKey, altKey, min);
+      const midX = start.x + start.w / 2, midY = start.y + start.h / 2;
+      const offX = at.x + w / 2 - midX, offY = at.y + h / 2 - midY;
+      return { x: midX + offX * cos - offY * sin - w / 2, y: midY + offX * sin + offY * cos - h / 2, w, h };
+    }
     const grow = altKey ? 2 : 1;
     let w = start.w, h = start.h;
     if (handle.includes("e")) w = Math.max(min, start.w + grow * dx);
@@ -729,6 +740,7 @@
       if (row.entry.kind === "sketch") {
         delete item._liveD;
         delete item._dragLiveD;
+        delete item._liveTurn;
         const selector = `.sketch-group[data-id="${item.id}"]`;
         document.querySelector(`${selector} .sketch-path`)?.setAttribute("d", row.d);
         document.querySelector(`${selector} .sketch-hitbox`)?.setAttribute("d", row.d);
@@ -752,10 +764,19 @@
     return wbInstances.query(`#wb-zoom-group .wb-sketch-handle-group[data-sketch-id="${id}"]`);
   }
 
-  function wbFollowMultiOutline(id, liveD) {
-    const box = wbMultiMemberOutline(id)?.querySelector(".wb-sketch-selection-box");
-    const bb = liveD ? wbPathBBox(liveD) : null;
+  //: A turned member's outline is its frame (L-whiteboard-1576): the box drawn upright, the group turned by the frame's turn.
+  //: A member's outline under a spin: the spin, then the member's own frame turn (L-whiteboard-1576).
+  function wbTurnMultiOutline(id, spin = "") {
+    const outline = wbMultiMemberOutline(id);
+    outline?.setAttribute("transform", `${spin} ${outline.dataset.turn || ""}`.trim());
+  }
+  function wbFollowMultiOutline(item, liveD) {
+    const outline = wbMultiMemberOutline(item.id), box = outline?.querySelector(".wb-sketch-selection-box");
+    const frame = wbItemBBox.frame(item);
+    const bb = frame ? frame.local : liveD ? wbPathBBox(liveD) : null;
     if (!box || !bb) return;
+    outline.dataset.turn = frame?.transform ?? "";
+    outline.setAttribute("transform", outline.dataset.turn);
     box.setAttribute("x", bb.minX - 2);
     box.setAttribute("y", bb.minY - 2);
     box.setAttribute("width", (bb.maxX - bb.minX) + 4);
@@ -774,9 +795,11 @@
     for (const row of rows) {
       if (row.entry.kind !== "sketch") continue;
       const live = row.entry.item._liveD;
+      const turn = row.entry.item._liveTurn;
       delete row.entry.item._liveD;
       delete row.entry.item._dragLiveD;
-      if (live) wbSketchSetD(row.entry.item, live);
+      delete row.entry.item._liveTurn;
+      if (live) wbSketchSetD(row.entry.item, live, turn ? (t) => t + turn : null);
     }
     await wbSaveMany(rows.map((row) => ({ kind: row.entry.kind, item: row.entry.item })));
     wbScheduleRender();
@@ -924,7 +947,7 @@
               const links = sizeLinks;
               groupGesture = wbBeginGesture(() => {
                 wbRestoreMultiSnapshot(rows);
-                for (const row of rows) if (row.entry.kind === "sketch") wbFollowMultiOutline(row.entry.item.id, row.d);
+                for (const row of rows) if (row.entry.kind === "sketch") wbFollowMultiOutline(row.entry.item, row.d);
                 if (links.length) wbUpdateLinkedSketches(null, links);
                 wbClearAlignmentGuides();
                 layoutGroupChrome(bbox);
@@ -960,7 +983,7 @@
                   wbLayoutShapeLabel(document.querySelector(selector));
                   row.entry.item._liveD = newD;
                   row.entry.item._dragLiveD = newD;
-                  wbFollowMultiOutline(row.entry.item.id, newD);
+                  wbFollowMultiOutline(row.entry.item, newD);
                   continue;
                 }
                 const item = row.entry.item;
@@ -1043,7 +1066,7 @@
             const links = spinLinks;
             groupGesture = wbBeginGesture(() => {
               wbRestoreMultiSnapshot(rows);
-              for (const row of rows) wbMultiMemberOutline(row.entry.item.id)?.removeAttribute("transform");
+              for (const row of rows) wbTurnMultiOutline(row.entry.item.id);
               if (links.length) wbUpdateLinkedSketches(null, links);
               group.attr("transform", null);
             });
@@ -1065,9 +1088,9 @@
                 document.querySelector(`${selector} .sketch-hitbox`)?.setAttribute("d", newD);
                 wbLayoutShapeLabel(document.querySelector(selector));
                 row.entry.item._liveD = newD;
-                row.entry.item._dragLiveD = newD;
+                row.entry.item._dragLiveD = newD; row.entry.item._liveTurn = angle;
                 //: Its outline turns about the same centre as the group's box.
-                wbMultiMemberOutline(row.entry.item.id)?.setAttribute("transform", `rotate(${angle} ${centerX} ${centerY})`);
+                wbTurnMultiOutline(row.entry.item.id, `rotate(${angle} ${centerX} ${centerY})`);
                 continue;
               }
               const item = row.entry.item;
@@ -1164,7 +1187,8 @@
     }
     const parsed = wbSketchParsedData(sketch);
     if (!parsed) return;
-    const bbox = wbPathBBox(parsed.d);
+    const frame = wbItemBBox.frame(sketch); //: L-whiteboard-1575: drawn upright inside a group that carries the turn; a group member's outline too (1576)
+    const bbox = frame ? frame.local : wbPathBBox(parsed.d);
     if (!bbox) return;
 
     //: A lone selection's grips go in the overlay, above the HTML objects that
@@ -1173,6 +1197,7 @@
     const group = d3.select(wbInstances.query(outlineOnly ? "#wb-zoom-group" : "#wb-overlay-zoom-group"))
       .append("g")
       .attr("class", "wb-sketch-handle-group")
+      .attr("transform", frame?.transform ?? null).attr("data-turn", frame?.transform ?? "")
       .attr("data-sketch-id", sketch.id);
 
     //: **One selection box for every kind** (WHITEBOARD_PLAN.md decision 6). A
@@ -1265,13 +1290,14 @@
               rawDX += event.dx;
               rawDY += event.dy;
               const t = wbSketchResizeTransform(bbox, handle, rawDX, rawDY, event.sourceEvent.shiftKey || wbKeepsRatio("sketch", sketch), event.sourceEvent.altKey);
-              const newD = (wbFmtState.shapeTable?.resized(parsed.d, t, parsed.shapeKind, wbTransformPathD, wbPathBBox) ?? wbTransformPathD(parsed.d, t));
+              const upright = (wbFmtState.shapeTable?.resized(frame?.d0 ?? parsed.d, t, parsed.shapeKind, wbTransformPathD, wbPathBBox) ?? wbTransformPathD(frame?.d0 ?? parsed.d, t));
+              const newD = frame ? wbTransformPathD(upright, { rotate: frame.turned, anchorX: frame.pivot.x, anchorY: frame.pivot.y }) : upright;
               wbInstances.query(`.sketch-group[data-id="${sketch.id}"] .sketch-path`)?.setAttribute("d", newD);
               wbInstances.query(`.sketch-group[data-id="${sketch.id}"] .sketch-hitbox`)?.setAttribute("d", newD);
               wbLayoutShapeLabel(wbInstances.query(`.sketch-group[data-id="${sketch.id}"]`));
               sketch._liveD = newD; // read at drag end, without waiting for a full render
               wbFollowLiveShape(sketch, newD);
-              const live = wbPathBBox(newD);
+              const live = wbPathBBox(upright);
               if (live) {
                 placeGrips(live);
                 wbShowAlignmentGuides([]);
@@ -1288,10 +1314,7 @@
               if (sketch._liveD) {
                 const finalD = sketch._liveD;
                 delete sketch._liveD;
-                //: A stretch of a turned shape is a new shape: turning it back
-                //: by the old angle would give a skewed one, not an upright one,
-                //: so the kept turn goes with the resize.
-                await wbSaveSketchProps(sketch, { d: finalD, turned: 0 });
+                await wbSaveSketchProps(sketch, { d: finalD, turned: frame ? frame.turned : 0 });
                 if (before) wbPushUndo({ action: "move", kind: "sketch", id: sketch.id, before });
               }
               wbScheduleRender();
@@ -1307,7 +1330,7 @@
     // resize already use for a sketch, not a live CSS transform, which
     // would need a rotation to remember and re-apply on every future edit
     // instead of just being the shape's own coordinates.
-    const centerX = (bbox.minX + bbox.maxX) / 2, centerY = (bbox.minY + bbox.maxY) / 2;
+    const centerX = (bbox.minX + bbox.maxX) / 2, centerY = (bbox.minY + bbox.maxY) / 2, turnAt = frame ? frame.centre : { x: centerX, y: centerY };
     const handleY = bbox.minY - 28;
     //: The anchor both halves of this control are scaled about, in board units:
     //: the point where the stem meets the shape. See the grip rules in
@@ -1341,7 +1364,7 @@
             sketch._rotateUndoBefore = WB_KIND_INFO.sketch.payload(sketch);
             sketch._gesture = wbBeginGesture(() => {
               rotateLiveD = null;
-              group.attr("transform", null);
+              group.attr("transform", frame?.transform ?? null);
               wbInstances.query(`.sketch-group[data-id="${sketch.id}"] .sketch-path`)?.setAttribute("d", parsed.d);
               wbInstances.query(`.sketch-group[data-id="${sketch.id}"] .sketch-hitbox`)?.setAttribute("d", parsed.d);
               wbLayoutShapeLabel(wbInstances.query(`.sketch-group[data-id="${sketch.id}"]`));
@@ -1349,8 +1372,8 @@
           })
           .on("drag", (event) => {
             if (sketch._gesture?.cancelled) return;
-            const currentAngle = wbSketchAngleFromCenterDeg(centerX, centerY, event.sourceEvent, event.sourceEvent.shiftKey);
-            const newD = wbTransformPathD(rotateOriginalD, { rotate: currentAngle, anchorX: centerX, anchorY: centerY });
+            const currentAngle = wbSketchAngleFromCenterDeg(turnAt.x, turnAt.y, event.sourceEvent, event.sourceEvent.shiftKey) - (frame ? frame.turned : 0);
+            const newD = wbTransformPathD(rotateOriginalD, { rotate: currentAngle, anchorX: turnAt.x, anchorY: turnAt.y });
             rotateLiveD = newD;
             rotateLiveAngle = currentAngle;
             //: **The box turns with the shape** (the wb ledger, 10-25): it was
@@ -1358,7 +1381,7 @@
             //: shape swung out of it. The whole handle group turns about the
             //: same centre, as a card's outline does, and the grip stays under
             //: the pointer; the release render draws the new shape's own box.
-            group.attr("transform", `rotate(${currentAngle} ${centerX} ${centerY})`);
+            group.attr("transform", `rotate(${currentAngle} ${turnAt.x} ${turnAt.y})${frame ? ` ${frame.transform}` : ""}`);
             //: Looked up on the first frame, not every frame.
             spinEls ||= wbSketchLiveEls(sketch.id);
             spinEls.path?.setAttribute("d", newD);

@@ -19,17 +19,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import diarize, speakers, voice
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
-from tessellate.core import activity, deps, jobs, recordings, sealed_files, spacelock, transcript, vault
+from tessellate.api.routes_voice import model_for
+from tessellate.core import activity, deps, event_words, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
+from tessellate.core.validation_copy import Said
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
@@ -38,7 +40,7 @@ from tessellate.entry import meetings as meeting_shape
 from tessellate.entry.manager import log_action
 from tessellate.repo import content as content_repo
 from tessellate.repo import recordings as recordings_repo
-from tessellate.repo import notes as notes_repo
+from tessellate.repo import library_meta, notes as notes_repo
 
 router = APIRouter(tags=["recordings"])
 #: `<audio src>` sends the media cookie, never the X-Auth-Token header, so
@@ -72,7 +74,7 @@ class RecordingTrim(BaseModel):
     @model_validator(mode="after")
     def _ordered(self) -> RecordingTrim:
         if self.end_ms <= self.start_ms:
-            raise ValueError("The end must come after the start.")
+            raise Said("The end must come after the start.")
         return self
 
 
@@ -106,16 +108,26 @@ RECORDINGS_PAGE_SIZE = 100
 RECORDINGS_PAGE_SIZE_MAX = 500
 
 
+def _note_named(entry) -> dict | None:  # noqa: ANN001
+    """The note a recording is in, for its row to open; a private one gives no title. One in the
+    bin is nowhere to go, but a private one still says so: its recording stays out of the pickers."""
+    if entry is None or (entry.is_deleted and not entry.is_private):
+        return None
+    title = "" if entry.is_private else manager_text.display_title(entry.content or "")
+    return {"id": None if entry.is_deleted else entry.id, "title": title, "private": bool(entry.is_private)}
+
+
 @router.get("/recordings")
 def list_recordings(
     response: Response,
     limit: int = Query(default=RECORDINGS_PAGE_SIZE, ge=1, le=RECORDINGS_PAGE_SIZE_MAX),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
-    q: str = Query(default="", max_length=200),
+    q: bounds.SearchWords = Query(default=""),
+    sort: Literal["newest", "oldest", "az", "longest"] = "newest",
     session: Session = Depends(get_session),
 ) -> dict:
-    """Newest first, a page at a time (`X-Total-Count` is the whole library),
+    """Newest first unless `sort` says, a page at a time (`X-Total-Count` is the whole library),
     after finishing any a closed tab had running (row 5): `recovered` lists
     those, once. `q` keeps the recordings whose name or transcript has the
     words, each with `match`: the first transcript line that has them and
@@ -124,11 +136,13 @@ def list_recordings(
     offset = paging.start(cursor, offset)
     recovered = recordings.recover_stale(session)
     needle = " ".join(q.split())
-    rows, total = recordings_repo.page(session, needle, offset, limit)
+    rows, total = recordings_repo.page(session, needle, offset, limit, sort)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     announced = [recordings.as_dict(row) for row in recovered]
-    found = [recordings.as_dict(row) for row in rows]
+    notes = recordings_repo.notes_of(session, rows)
+    filed = library_meta.shown(session, rows)
+    found = [{**recordings.as_dict(row), **filed[row.id], "note": _note_named(notes.get(row.entry_id))} for row in rows]
     if needle:
         for row, item in zip(rows, found, strict=True):
             item["match"] = transcript.first_match(row.segments, needle)
@@ -358,20 +372,21 @@ def purge_recording(recording_id: int, session: Session = Depends(get_session)) 
 
 
 @router.post("/recordings/{recording_id}/transcribe")
-def transcribe_recording(recording_id: int, session: Session = Depends(get_session)) -> dict:
+def transcribe_recording(recording_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
     """The kept audio, transcribed by the optional add-on (decision 4), its
     segments kept with their times on the recording (28.5 row 7). With no
     add-on: 503 and the hint, and the recording is unaffected."""
     row = _writable(session, recording_id)
     if not voice.whisper_available():
         raise HTTPException(status_code=503, detail=voice.INSTALL_HINT)
+    model_size = model_for(request)
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     try:
         with activity.track("transcription", "Transcribing a recording", stoppable=False), sealed_files.readable(path) as audio:
             segments = voice.transcribe_segments(
-                Path(audio), model_size=deps.get_config().get_preference("voice_model", "base")
+                Path(audio), model_size=model_size
             )
             kept = transcript.clean(segments)
             if diarize.available():
@@ -416,7 +431,7 @@ def _acting_for(session: Session, row: Recording, path: Path) -> str | None:
 
 
 @router.post("/recordings/{recording_id}/transcribe/start", status_code=202)
-def start_transcription(recording_id: int, session: Session = Depends(get_session)) -> dict:
+def start_transcription(recording_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
     """The same transcription as a background run (UI_MODERNISATION V1): it
     returns at once, closing the dialog or the tab never stops it, the row
     and the running panel show how far it is, and Stop ends it between two
@@ -424,16 +439,17 @@ def start_transcription(recording_id: int, session: Session = Depends(get_sessio
     row = _writable(session, recording_id)
     if not voice.whisper_available():
         raise HTTPException(status_code=503, detail=voice.INSTALL_HINT)
+    model_size = model_for(request)
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     token = _acting_for(session, row, path)
-    name = row.title or "a recording"
-    job = activity.start("transcription", f"Transcribing “{name}”", stoppable=True)
+    name = event_words.run_name(session, "recording", row.id, row.title or "a recording")
+    job = activity.start("transcription", f"Transcribing {name}", stoppable=True)
     if not recordings.begin_transcription(row.id, job.id):
         activity.finish(job)
         raise HTTPException(status_code=409, detail="That recording is already being transcribed.")
-    work = (row.id, Path(path), row.duration_ms, deps.get_config().get_preference("voice_model", "base"),
+    work = (row.id, Path(path), row.duration_ms, model_size,
             session.info.get("workspace_id"), job, token)
     #: A thread Job (`jobs.thread`, decision 58); the Stop route ends it between
     #: two segments, so the registry entry has no stopper of its own.
@@ -632,8 +648,8 @@ def label_speakers_by_voice(recording_id: int, session: Session = Depends(get_se
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     token = _acting_for(session, row, path)
-    name = row.title or "a recording"
-    job = activity.start("transcription", f"Telling the voices apart in “{name}”", stoppable=False)
+    name = event_words.run_name(session, "recording", row.id, row.title or "a recording")
+    job = activity.start("transcription", f"Telling the voices apart in {name}", stoppable=False)
     if not recordings.begin_transcription(row.id, job.id, task="voices"):
         activity.finish(job)
         raise HTTPException(status_code=409, detail="That recording is already being worked on.")

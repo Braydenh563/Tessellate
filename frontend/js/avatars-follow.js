@@ -3,6 +3,26 @@
 (() => {
   const K = window.AvatarKit;
   const { NMB_CURVE, NMB_H, NMB_STANCES, NMB_W, nameMarkBuddyGlueBand, nameMarkBuddyNoTravel, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nmb } = K;
+  //: The same panel drawn again, not whatever is in its place now (INBOX 521: a board's note's path found a map's topic, and
+  //: it sat in the air at the note's offset from it). A list's row is found by its own `data-id` first: it comes back with a
+  //: state class on it (`rail-subject`, `row-shell`), or lower with a new row above it (its old place is another note's card).
+  //: What it stands on (`nmb.spot`) is that row too, or its next step aside held on to the old one and left it on nothing.
+  function nameMarkBuddyPanelAgain(g) {
+    if (g.el.isConnected || !g.sel) return;
+    try {
+      const id = g.el.dataset?.id;
+      let again = document.querySelector(g.sel);
+      if (id && again?.dataset.id !== id) again = document.querySelector(`${g.sel.replace(/:nth-of-type\(\d+\)$/, "")}[data-id="${CSS.escape(id)}"]`);
+      if (again && (id || again.className === g.cls) && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) {
+        if (nmb.spot?.anchor === g.el) nmb.spot.anchor = again;
+        if (nmb.spot?.edge?.el === g.el) nmb.spot.edge = { ...nmb.spot.edge, el: again };
+        g.el = again;
+      }
+    } catch (e) {
+      // A selector the page no longer parses: the panel is simply gone.
+    }
+  }
+
   //: Puts it back on its panel. Its panel gone from the page (another tab, a
   //: list drawn again without it): it floats where it is and looks for a new
   //: perch on its own next beat, not at once. Its panel scrolled out of the
@@ -13,17 +33,7 @@
     const buddy = document.getElementById("nm-buddy");
     const g = nmb.glue;
     if (!buddy || !g || nmb.visit || nmb.flight || buddy.classList.contains("nm-buddy-dragging")) return;
-    if (!g.el.isConnected && g.sel) {
-      try {
-        //: The same panel drawn again, not whatever is in its place now
-        //: (INBOX 521: a board's note's path found a map's topic, and it sat
-        //: in the air at the note's offset from it).
-        const again = document.querySelector(g.sel);
-        if (again && again.className === g.cls && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
-      } catch (e) {
-        // A selector the page no longer parses: the panel is simply gone.
-      }
-    }
+    nameMarkBuddyPanelAgain(g);
     //: Folded away or faded out counts as gone (`nameMarkBuddyPerchShown`).
     //: The two style reads behind "folded" are the frame's costliest (each
     //: settles pending style): asked at most every 160ms, and at once when
@@ -329,6 +339,8 @@
   const NMB_LAYOUT = /^(inset|top|left|right|bottom|margin|padding|width|height|min-|max-|flex|grid|gap|border-width|font-size|all)/;
   function nameMarkBuddyAnimProps(anim) {
     if (anim.transitionProperty) return [anim.transitionProperty];
+    const known = NMB_ANIM_PROPS.get(anim.animationName);
+    if (known) return known;
     try {
       const keys = new Set();
       for (const frame of anim.effect?.getKeyframes?.() || []) {
@@ -336,10 +348,21 @@
           if (!["offset", "computedOffset", "easing", "composite"].includes(k)) keys.add(k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
         }
       }
+      if (anim.animationName && keys.size) NMB_ANIM_PROPS.set(anim.animationName, [...keys]);
       return [...keys];
     } catch (e) {
       return ["all"];
     }
+  }
+  //: **What starts away from the panel moves it only by its layout** (L-general-4818): every button's press is a `scale`
+  //: transition on the button, and each one had `getAnimations()` settle the whole page a frame after the press (91ms
+  //: opening Settings, 53 on Notes, 46 on Chat at 4x). A named animation is known once it has been looked at.
+  const NMB_ANIM_PROPS = new Map();
+  function nameMarkBuddyMovesNothing(event, el) {
+    const props = event.propertyName ? [event.propertyName] : NMB_ANIM_PROPS.get(event.animationName);
+    if (!el || !props || !(event.target instanceof Node)) return false;
+    const moves = event.target.contains(el) ? NMB_PLACES : NMB_LAYOUT;
+    return !props.some((p) => moves.test(p));
   }
   //: **One look in 120ms** (INBOX 1591): `getAnimations()` settles the page's style, and
   //: `nameMarkBuddyCatchUp` asked on every frame of a move, after the frame's own writes
@@ -502,9 +525,24 @@
     clearTimeout(nmbTempo.timer);
     nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 0);
   };
+  //: **Resting, there is no beat** (L-general-3388: asleep it still looked once a second, 25 restyles in 50 s of an untouched
+  //: page). Everything held, nothing asked for: the pacer parks till an input, an act or a new face (`nmb.tempoWake`).
+  //: "Motion at rest" set to move keeps it going.
+  nmb.tempoWake = () => {
+    if (!nmbTempo.parked || nmbTempo.timer) return;
+    nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 0);
+  };
+  nmb.parked = () => !!nmbTempo.parked;
+  function nameMarkBuddyParks(buddy, now) {
+    const calm = globalThis.atlasTailCalm;
+    if (calm && !calm.rest.pacer) calm.rest.pacer = nameMarkBuddyKick;
+    const acting = nmb.act && !NMB_RESTING_ACTS.has(nmb.act);
+    nmbTempo.parked = K.nameMarkBuddyAtRest() && nmbTempo.seen > 0 && nmbTempo.held && !acting && !buddy.matches(".nm-buddy-dragging, .nmb-walking") && calm?.rest?.holds?.() !== false;
+    if (nmbTempo.parked) nmbTempo.at = now;
+    return nmbTempo.parked;
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
-    if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || typeof buddy.getAnimations !== "function") {
       nmbTempo.anims = [];
@@ -521,6 +559,7 @@
       return;
     }
     nmbTempo.skips = 0;
+    if (nameMarkBuddyParks(buddy, now)) return;
     //: Not while a page or popup is arriving: `getAnimations` flushes all the style it has dirtied (306ms at 4x, INBOX 1534).
     //: Nor behind a modal (INBOX 1587): the beats go on with the list it has.
     const due = now - nmbTempo.seen > 1000 && now >= (window.uiSettlingUntil || 0) && !nmb.written() && !nameMarkBuddyBehindCover() && nmbTempo.calm(now);
@@ -673,6 +712,6 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !nmbTempo.timer) nameMarkBuddyTempo();
   });
-  Object.assign(K, { NMB_GLIDE_PX, NMB_PLACES, NMB_RESTING_ACTS, nameMarkBuddyFollow, nameMarkBuddyKeepUp, nameMarkBuddyTempo, nmbFollow, nmbTempo });
+  Object.assign(K, { NMB_GLIDE_PX, NMB_PLACES, NMB_RESTING_ACTS, nameMarkBuddyFollow, nameMarkBuddyKeepUp, nameMarkBuddyMovesNothing, nameMarkBuddyTempo, nmbFollow, nmbTempo });
   Object.assign(window, { nmbFollow, nmbTempo });
 })();

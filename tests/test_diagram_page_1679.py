@@ -14,6 +14,7 @@ from tests._app_js import index_html_text
 from tests._app_js import documents_text
 from tests._app_js import frontend_text
 from tests._app_js import app_js_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = documents_text()
@@ -28,9 +29,11 @@ def _rule(selector: str) -> str:
 
 def test_a_diagram_marks_the_documents_tab_and_the_prose_chrome_goes_with_the_mark():
     assert '$("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");' in DOCS
-    rule = _rule("#tab-documents.doc-is-diagram .doc-actions > :is(")
-    for gone in ("#doc-code-format", "#doc-code-assist-open", "#doc-code-snippets-open", "#doc-focus-toggle", ".doc-view-cluster > .doc-view-menu"):
-        assert gone in rule, gone
+    hidden = "#tab-documents.doc-is-diagram .doc-actions > "
+    rule = _rule(f"{hidden}#doc-find-toggle,")
+    for gone in ("#doc-code-format", "#doc-code-assist-open", "#doc-code-snippets-open", "#doc-focus-toggle"):
+        assert hidden + gone in rule, gone
+    assert "#tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu" in rule
     assert "display: none;" in rule
     # The phone's proxy rows for those buttons go too, so the menu offers nothing that presses a hidden button.
     # Intent moved (review of 1679): the rule named every proxy row, which also took "AI edit" and "About these controls" off a phone's menu
@@ -85,15 +88,18 @@ def test_diagram_is_a_button_beside_new_not_only_a_row_behind_the_chevron():
     # The press reaches the door: wired where the button is made (test_the_new_diagram_button_is_wired_by_the_code_that_makes_it).
     assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in DOCS
     # About this list names it.
-    assert "diagram button" in HTML[HTML.index('id="doc-list-help"') : HTML.index('id="doc-list-help"') + 1200]
+    assert "diagram buttons" in guide("documents-sidebar")
 
 
 def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empty_install():
     # 1679 review item: the Library's list showed no New diagram on an empty install or at 390. Two buttons, one door.
-    lib = frontend_text("library.js")
-    mount = lib[lib.index("function libraryDocsNewMount() {") :][:2600]
+    #: The mount moved to library-skills-docs.js and the list render to library-docs-images.js when library.js was split; L-documents-64 added a Today button to the window.
+    lib = frontend_text("library-docs-images.js")
+    maker = frontend_text("library-skills-docs.js")
+    mount = maker[maker.index("function libraryDocsNewMount() {") :][:3200]
     assert 'b.id = "library-docs-new-diagram"' in mount and 'b.id = "library-docs-empty-diagram"' in mount
-    assert "head.after(b)" in mount and "empty.append(b)" in mount
+    # In the more menu beside Import (2026-12-22), a named row: it was an icon with no word after the filled button.
+    assert '$("library-docs-import").before(b)' in mount and "empty.append(b)" in mount
     assert mount.index("library-docs-new-diagram") < mount.index('const slot = $("library-docs-new-slot")')  # before the caret's early return
     assert "await diagramModel.door({ doc: true });" in mount
     # The head's copy steps aside with New document while the empty state shows its own.
@@ -106,7 +112,7 @@ def test_the_new_diagram_button_is_wired_by_the_code_that_makes_it():
     # `$("doc-new-diagram")?.addEventListener` in the templates file found nothing and the button did nothing (found by
     # scratchpad/ui-sweeps/diagram-escape.js templates: no dialog after the press). The maker wires it.
     templates = (ROOT / "frontend" / "js" / "documents-templates.js").read_text(encoding="utf-8")
-    kind = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    kind = frontend_text("js/documents-file-kind.js")
     assert 'getElementById("doc-new-diagram")' not in templates and '$("doc-new-diagram")' not in templates
     build = kind[kind.index('if (!$("doc-new-diagram")) {') :][:900]
     assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in build

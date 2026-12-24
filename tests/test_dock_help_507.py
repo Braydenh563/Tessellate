@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 HTML = INDEX.read_text(encoding="utf-8")
 
@@ -32,17 +34,15 @@ def test_library_all_documents_and_bookmarks_docks_carry_a_help_popover():
 
 
 def test_reminders_card_has_one_worded_add():
-    # The magic field's button is the sparkle alone, named by title and
-    # aria-label; the form's "Add" is the card's one worded Add.
+    """One worded Add at a time (2026-12-22). The sentence box is the form until More options opens, so its button
+    is worded and filled; open, the fold's own field holds the words and the sentence row steps out."""
     magic = re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>(.*?)</button>', HTML, re.S)
-    assert magic
-    tag = re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>', HTML).group(0)
-    assert "icon-only" in tag
-    assert 'aria-label="Add from this sentence"' in tag
-    assert re.sub(r"<[^>]+>", "", magic.group(1)).strip() == ""
-    card = HTML[HTML.index('id="reminder-compose"') : HTML.index('id="reminder-presets"')]
-    worded = re.findall(r"<button[^>]*>(?:\s*<i[^>]*></i>)?\s*Add\s*</button>", card)
-    assert len(worded) == 1
+    assert magic and re.sub(r"<[^>]+>", "", magic.group(1)).strip() == "Add"
+    assert "ghost" not in re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>', HTML).group(0)
+    fold = HTML[HTML.index('id="reminder-more"') : HTML.index("</details>", HTML.index('id="reminder-add"'))]
+    assert len(re.findall(r"<button[^>]*>(?:\s*<i[^>]*></i>)?\s*Add\s*</button>", fold)) == 1
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "#reminder-compose:has(> #reminder-more[open]) #reminder-magic-row,\n#reminder-compose:has(> #reminder-more[open]) #reminder-magic-status {\n  display: none;" in css
 
 
 def test_boards_and_maps_dock_has_one_new_split_button():
@@ -70,7 +70,7 @@ def test_the_new_caret_lists_both_kinds_and_the_templates_with_a_hint_each():
     the ids the old rows had, so the Library's and the Dashboard's New board and
     New mind map reach them as before. Each row's hint is its title: a kebab
     row has one line, and the word says what it makes."""
-    wb = (INDEX.parent / "js" / "boards-gallery.js").read_text(encoding="utf-8")
+    wb = frontend_text("boards-gallery.js")
     start = wb.index("function wbNewMenuMount(")
     body = wb[start : wb.index("\n}\n", start)]
     for text in ("Whiteboard", "Mind map", "From a template"):
@@ -81,37 +81,40 @@ def test_the_new_caret_lists_both_kinds_and_the_templates_with_a_hint_each():
     assert "split-button-caret" in body
 
 
-def test_documents_refresh_folds_on_a_phone_so_the_help_does_not_cost_a_row():
+def test_documents_refresh_is_in_the_more_menu_so_the_help_does_not_cost_a_row():
     # Measured at 390 with the new '?': New document, refresh, '?' and the more
-    # menu did not fit one row and the dock went from 114px to 198px. Refresh
-    # is the control that folds into the more menu there (`foldDockActions`),
-    # as it does on Boards and maps.
-    tag = re.search(r'<button[^>]*id="library-docs-refresh"[^>]*>', HTML).group(0)
-    assert "data-fold-narrow" in tag
+    # menu did not fit one row and the dock went from 114px to 198px. Reload is a
+    # row of the ⋯ at every width (design pass 2026-12-23), as on All, Images and Files.
+    menu = HTML[HTML.index('id="library-docs-more-menu"') :]
+    assert 'id="library-docs-refresh"' in menu[: menu.index("</details>")]
 
 
 def test_graph_view_menu_is_folded_into_the_gears_panel():
     assert 'id="graph-view-menu"' not in HTML, "one way in: the gear"
     dock_start = HTML.index('data-dock-name="graph"')
-    dock = HTML[dock_start : HTML.index('id="graph-selection-dock"', dock_start)]
-    assert not re.search(r"class=\"[^\"]*dock-arrange", dock), "the Graph dock has no arrange zone left"
+    dock = HTML[dock_start : HTML.index('id="graph-help-panel"', dock_start)]
+    # Intent moved 2026-12-22: Layout is a main job, so it alone stands in the bar's arrange zone, at every width.
+    zone = dock[dock.index("dock-arrange") : dock.index("dock-actions")]
+    # 2026-12-24: beside it, what is mapped (notes or people), and how people are grouped, shown only for people.
+    assert "data-keep-narrow" in zone
+    assert re.findall(r'<select id="([^"]+)"', zone) == ["graph-of", "graph-people-group", "graph-layout"]
     panel = HTML[HTML.index('id="graph-options"') : HTML.index('id="graph-trace"')]
     section = panel.index('id="graph-view-section"')
     # The view section is the panel's first, ahead of physics.
     assert section < panel.index('id="graph-physics"')
     # Every option the menu offered is still reachable, by the same ids.
-    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-trace-toggle", "graph-legend-toggle"):
+    for ident in ("graph-shape", "graph-lines", "graph-colour", "graph-size", "graph-legend-toggle"):
         assert f'id="{ident}"' in panel, ident
     for value in ("force", "tree", "radial", "arc"):
-        assert f'<option value="{value}"' in panel[panel.index('id="graph-layout"') : panel.index('id="graph-colour"')], value
+        assert f'<option value="{value}"' in zone, value
     # INBOX 670: the layout is a list beside Colour and Size, not a radio well.
-    assert '<select id="graph-layout"' in panel and 'type="radio"' not in panel
+    assert 'type="radio"' not in panel
     colour = panel[panel.index('id="graph-colour"') : panel.index('id="graph-size"')]
     for value in ("category", "cluster", "kind", "age", "space", "tag", "file"):
         assert f'<option value="{value}">' in colour, value
     # Labelled for keyboard and screen reader users: a label bound to each select.
-    assert 'for="graph-colour"' in panel and 'for="graph-size"' in panel and 'for="graph-layout"' in panel
-    assert 'aria-labelledby="graph-layout-label"' in panel
+    assert 'for="graph-colour"' in panel and 'for="graph-size"' in panel
+    assert 'aria-label="Layout"' in zone
 
 
 def test_the_options_panel_stays_open_when_a_button_in_it_rewrites_its_own_label():

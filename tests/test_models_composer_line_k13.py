@@ -11,7 +11,7 @@ def test_the_models_line_names_the_composer_while_no_model_answers():
     start = text.index("function renderSettings()")
     body = text[start : text.index("renderBackendPicker(status);", start)]
     assert "if (aiIsOff())" in body
-    assert "Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI." in body
+    assert 'ollamaLine.title = "Built-in composer, no AI"' in body
 
 
 def test_the_models_help_topic_says_so():

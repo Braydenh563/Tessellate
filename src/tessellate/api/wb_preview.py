@@ -1,22 +1,22 @@
 """A board's card in the library: the preview drawn from its items, its cache and fingerprint, and the thumbnail routes.
 
-Moved whole from `routes_whiteboard.py` (audit AR3, gods-2): the code is unchanged, and
-`routes_whiteboard` re-exports every name here that anything reads. Imports run one way,
-down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes_whiteboard`.
+`routes_whiteboard` re-exports every name here that anything reads; imports run one way,
+down the layer list in its docstring, never back to it.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
-from collections import OrderedDict
+from tessellate.core.read_scope import scope
 from sqlalchemy.orm import Session
-from tessellate.core import board_thumbs, deps
+from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
 from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
@@ -25,40 +25,94 @@ from tessellate.api.wb_board import _board_entry, _board_theme
 router = APIRouter()
 
 
-#: The most points a board's thumbnail carries. A minimap is a shape, not a
-#: census: past a few dozen dots the picture stops distinguishing boards and
-#: starts being noise, and the payload grows with every card anyone adds.
+#: The most points a board's thumbnail carries. Past a few dozen dots the picture stops telling boards apart, and the
+#: payload grows with every card anyone adds.
 PREVIEW_POINTS = 40
 
 
-def _preview_points(rows: list[tuple[float, float]]) -> list[list[float]]:
-    """Normalise raw board coordinates into 0..1 for a thumbnail.
+def _preview_bin(points: list[tuple[float, float]], cells: int) -> list[int]:
+    """The row nearest the centre of each occupied cell, for a grid of about `cells` cells
+    shaped like the points' span. Ascending indices."""
+    min_x = min(x for x, _ in points)
+    min_y = min(y for _, y in points)
+    span_x = max(x for x, _ in points) - min_x
+    span_y = max(y for _, y in points) - min_y
+    if span_x and span_y:
+        cols = max(1, min(cells, round(math.sqrt(cells * span_x / span_y))))
+    else:
+        cols = cells if span_x else 1
+    rows = max(1, cells // cols)
+    nearest: dict[tuple[int, int], tuple[float, int]] = {}
+    for i, (x, y) in enumerate(points):
+        fx = (x - min_x) / span_x * cols if span_x else 0.0
+        fy = (y - min_y) / span_y * rows if span_y else 0.0
+        cell = (min(cols - 1, int(fx)), min(rows - 1, int(fy)))
+        off = (fx - cell[0] - 0.5) ** 2 + (fy - cell[1] - 0.5) ** 2
+        if cell not in nearest or off < nearest[cell][0]:
+            nearest[cell] = (off, i)
+    return sorted(i for _, i in nearest.values())
 
-    Evenly sampled rather than truncated: `rows[:40]` of a 300-card board is
-    whatever 40 cards were inserted first, which is not the board's shape.
-    A stride keeps the sample spread across the whole board.
 
-    A board whose content is a single point, or a perfectly straight row of
-    cards, has zero extent on at least one axis, hence the guard, which
-    centres that axis instead of dividing by zero.
+def _preview_sample(points: list[tuple[float, float]]) -> list[int]:
+    """Which rows a thumbnail keeps, as ascending indices: one per cell of a coarse grid.
+
+    **By place, not by count** (L-whiteboard-146). Every Nth row of a 300-item grid, 20
+    columns by 15 rows, was 40 blocks on four diagonal strands (20 distinct x, 14 distinct y),
+    which is the stride's picture and not the board's. A grid of at most `PREVIEW_POINTS`
+    cells is laid over the board's span, shaped like it, and each occupied cell keeps the
+    row nearest its centre (`_preview_bin`): a grid stays a grid and an outlier keeps its
+    cell. A board that fills few cells (two far clusters) is binned finer while it still
+    fits the cap, so the budget is spent on what is there. Under the cap every row is kept.
     """
-    if not rows:
-        return []
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    sampled = rows[::stride][:PREVIEW_POINTS]
-    xs = [x for x, _ in sampled]
-    ys = [y for _, y in sampled]
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
-    span_x = max_x - min_x
-    span_y = max_y - min_y
-    return [
-        [
-            round((x - min_x) / span_x, 3) if span_x else 0.5,
-            round((y - min_y) / span_y, 3) if span_y else 0.5,
-        ]
-        for x, y in sampled
-    ]
+    if len(points) <= PREVIEW_POINTS:
+        return list(range(len(points)))
+    distinct = len(set(points))
+    best: list[int] = []
+    cells = PREVIEW_POINTS
+    while cells <= PREVIEW_POINTS * 4096:
+        kept = _preview_bin(points, cells)
+        if len(kept) > PREVIEW_POINTS:
+            break
+        best = kept
+        #: Full, or every distinct place already has its row: a finer grid adds nothing.
+        if len(kept) >= min(PREVIEW_POINTS, distinct):
+            break
+        cells = cells * 5 // 4
+    return best
+
+
+#: `WB_STICKY_PAPERS[0]` (whiteboard-textedit.js): the paper a sticky has when none was picked.
+PREVIEW_STICKY_PAPER = "#fff4a3"
+
+#: The least board a thumbnail shows, in board units: a few cards' room, so one sticky is a sticky on a board and
+#: not a rectangle filling the picture.
+PREVIEW_MIN_EXTENT = (640.0, 360.0)
+
+#: How far a thumbnail's shape is allowed to depart from a square, as
+#: width/height. A board 30 times wider than it is tall is a real board, and
+#: letterboxed honestly into a Library card it is a two-pixel band of grey:
+#: past this the ratio stops being information and starts being an empty card.
+PREVIEW_ASPECT_RANGE = (0.5, 3.0)
+
+
+def _preview_frame(boxes: list[tuple[float, float, float, float]]) -> tuple[float, float, float, float]:
+    """The part of the board a thumbnail draws, `(left, top, width, height)`, from the items' own boxes.
+
+    **Edge to edge, each item's size included** (2026-12-22). The frame was the span between the items' top-left
+    corners, so whatever stood furthest right or lowest began on the picture's edge and was cut there: three equal
+    cards in a row drew as two cards and a sliver, and a map's last column of topics as a stack of stubs. It is at
+    least `PREVIEW_MIN_EXTENT`, and one past `PREVIEW_ASPECT_RANGE` gets room added on its short side, so nothing
+    is stretched; what is added is split between the two sides.
+    """
+    left = min(x for x, _, _, _ in boxes)
+    top = min(y for _, y, _, _ in boxes)
+    width = max(x + w for x, _, w, _ in boxes) - left
+    height = max(y + h for _, y, _, h in boxes) - top
+    low, high = PREVIEW_ASPECT_RANGE
+    wide = max(width, PREVIEW_MIN_EXTENT[0])
+    tall = max(height, PREVIEW_MIN_EXTENT[1], wide / high)
+    wide = max(wide, tall * low)
+    return left - (wide - width) / 2, top - (tall - height) / 2, wide, tall
 
 
 #: How much of a card's own text the thumbnail carries. Enough to tell two
@@ -78,6 +132,10 @@ PREVIEW_DEFAULT_SIZES = {
     MAP_TOPIC_KIND: (200.0, 56.0),
 }
 PREVIEW_FALLBACK_SIZE = (200.0, 120.0)
+
+#: `WhiteboardObjectPlace.height`'s default. On a map topic it was never measured: a topic is as tall as its words,
+#: and one is stored only once somebody resizes it or the canvas measures it.
+PREVIEW_UNMEASURED_HEIGHT = 120.0
 
 
 #: The branch colours a map's thumbnail draws, in the order a first-level
@@ -253,8 +311,12 @@ def _preview_size(
 
     A card's `width`/`height` are nullable columns and a sketch has neither,
     so "no size stored" is the common case rather than the odd one, and it
-    means "the default", not "zero".
+    means "the default", not "zero". A map topic carrying the schema's own
+    default is one of those too: drawn at it, siblings 56px tall and 90 apart
+    lay over each other in the thumbnail.
     """
+    if kind == MAP_TOPIC_KIND and height == PREVIEW_UNMEASURED_HEIGHT:
+        height = None
     default = PREVIEW_DEFAULT_SIZES.get(kind, PREVIEW_FALLBACK_SIZE)
     w = float(width) if width else default[0]
     h = float(height) if height else default[1]
@@ -400,58 +462,43 @@ def _sketch_preview(
 def _preview_items(
     rows: list[tuple[float, float, str, str, str | None, float, float, str | None]],
 ) -> list[dict]:
-    """The same normalisation as `_preview_points`, carrying what each item
-    *is*, what it says, what colour it is and **how big it is**.
+    """Each item in 0..1 of the frame the thumbnail draws (`_preview_frame`):
+    where it is, what it *is*, what it says, what colour it is and **how big
+    it is**.
 
-    Sampling happens before normalising and both use one stride, so the
-    labels can never end up attached to the wrong positions, which is the
-    obvious way to break this while every number still looks plausible.
-
-    `color` is omitted rather than sent as null for the items that have none
-    (every card, every sketch, every object on an ordinary board): a
-    twenty-board list ships eight hundred of these.
+    `color` is omitted rather than sent as null for the items that have none:
+    a twenty-board list ships eight hundred of these.
 
     **`w` and `h` are why a board stopped previewing as identical grey
     blobs** (INBOX 68, the owner twice: "Boards & maps preview looks so bad,
     especially in the dashboard"). Positions alone cannot say that the banner
     across the top of a board is six times the width of the sticky under it,
     so every item was drawn as the same rectangle and the picture was of the
-    renderer rather than of the board. They are fractions of the same span
-    the positions were normalised into, so the client multiplies them by
-    exactly what it multiplies `x` and `y` by, and a span of zero (one item,
-    or a straight line of them) leaves them out rather than shipping an
-    infinity.
+    renderer rather than of the board. They are fractions of the same frame
+    as `x` and `y`.
     """
     if not rows:
         return []
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    sampled = rows[::stride][:PREVIEW_POINTS]
-    points = _preview_points([(x, y) for x, y, _, _, _, _, _, _ in sampled])
-    xs = [x for x, _, _, _, _, _, _, _ in sampled]
-    ys = [y for _, y, _, _, _, _, _, _ in sampled]
-    span_x = max(xs) - min(xs)
-    span_y = max(ys) - min(ys)
+    sampled = [rows[i] for i in _preview_sample([(row[0], row[1]) for row in rows])]
+    left, top, wide, tall = _preview_frame([(x, y, w, h) for x, y, _, _, _, w, h, _ in sampled])
     items = []
-    for (nx, ny), (_, _, kind, label, colour, w, h, shape) in zip(points, sampled, strict=True):
-        item = {"x": nx, "y": ny, "kind": kind, "label": label}
+    for x, y, kind, label, colour, w, h, shape in sampled:
+        item = {
+            "x": round((x - left) / wide, 4),
+            "y": round((y - top) / tall, 4),
+            "w": round(w / wide, 4),
+            "h": round(h / tall, 4),
+            "kind": kind,
+            "label": label,
+        }
         if colour:
             item["color"] = colour
         #: Only where there is one, for the reason `color` is omitted: a
         #: twenty-board list would otherwise ship eight hundred nulls.
         if shape:
             item["shape"] = shape
-        if span_x > 0 and span_y > 0:
-            item["w"] = round(w / span_x, 4)
-            item["h"] = round(h / span_y, 4)
         items.append(item)
     return items
-
-
-#: How far a thumbnail's shape is allowed to depart from a square, as
-#: width/height. A board 30 times wider than it is tall is a real board, and
-#: letterboxed honestly into a Library card it is a two-pixel band of grey:
-#: past this the ratio stops being information and starts being an empty card.
-PREVIEW_ASPECT_RANGE = (0.5, 3.0)
 
 
 def _card_label(entry: Entry | None) -> str:
@@ -464,7 +511,7 @@ def _card_label(entry: Entry | None) -> str:
     # on it. A private note contributes its position and nothing else: the
     # same rule the Connections block and the Library's file-usage chips follow.
     text = manager_text.readable_content(entry)
-    return (manager_text.extract_title(text) or text.strip().split("\n")[0])[:PREVIEW_LABEL_CHARS]
+    return manager_text.named(text)[:PREVIEW_LABEL_CHARS]
 
 
 def _card_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
@@ -578,6 +625,19 @@ def _object_data(obj) -> dict:  # noqa: ANN001
     return parsed if isinstance(parsed, dict) else {}
 
 
+def _object_words_and_paper(kind: str | None, data: dict) -> tuple[str, str | None]:
+    """What a placed object says in a thumbnail, and the colour it stands on (None: the kind's own)."""
+    label = ""
+    if kind == MAP_TOPIC_KIND or kind == "text":
+        # A topic *is* its text, as a text box or a sticky is: unlabelled boxes tell two maps apart no better than
+        # a scatter of dots did (INBOX 68). An image has no label: what it says is a picture.
+        label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
+    #: The paper it has on the board: a sticky's yellow unless it was given another, any box's own fill.
+    paper = data.get("bg") if kind == "text" else None
+    paper = paper if isinstance(paper, str) and paper else (PREVIEW_STICKY_PAPER if data.get("sticky") else None)
+    return label, paper
+
+
 def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple], list[int | None], dict, dict, dict]:
     """The board's objects as preview rows, with the tree the branch colours need:
     `(rows, owners, parent_of, tree_parents, own_colors)`.
@@ -597,22 +657,14 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
     objects = whiteboard_repo.objects_by_id(db, board_id)
     for obj in objects:
         data = _object_data(obj)
-        label = ""
-        if obj.kind == MAP_TOPIC_KIND or obj.kind == "text":
-            # A map's thumbnail is mostly topics, and a topic *is* its text,
-            # a tree of unlabelled boxes tells two maps apart no better than
-            # a scatter of dots did. A whiteboard's text boxes and sticky notes
-            # are the same case (INBOX 68: "Boards & maps preview looks so
-            # bad"). An image object still has no label: what it says is a
-            # picture, and a thumbnail of a thumbnail is a different feature.
-            label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
+        label, paper = _object_words_and_paper(obj.kind, data)
         rows.append(
             (
                 float(obj.x),
                 float(obj.y),
                 obj.kind or "object",
                 label,
-                None,
+                paper,
                 *_preview_size(obj.kind or "object", obj.width, obj.height),
                 None,
             )
@@ -628,24 +680,17 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
 
 
 def _preview_aspect(rows: list[tuple], kept: list[int]) -> float:
-    """The sampled corner span, which is the box the items were normalised
-    into and therefore the box the client draws. A single item, or a straight
-    line of them, has no extent on an axis and keeps the square: the
-    alternative is a divide by zero or a thumbnail whose shape is an artefact
-    of a rounding error."""
+    """The drawn frame's width over its height, which is the box the items were
+    normalised into and therefore the box the client draws; 1 for an empty
+    board."""
     if not kept:
         return 1.0
-    xs = [rows[i][0] for i in kept]
-    ys = [rows[i][1] for i in kept]
-    span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
-    if span_x > 0 and span_y > 0:
-        low, high = PREVIEW_ASPECT_RANGE
-        return round(min(max(span_x / span_y, low), high), 3)
-    return 1.0
+    _, _, wide, tall = _preview_frame([(rows[i][0], rows[i][1], rows[i][5], rows[i][6]) for i in kept])
+    return round(wide / tall, 3)
 
 
 def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[dict]) -> list[dict]:
-    """A line from each kept child to its kept parent. An edge takes the
+    """A line from each kept child to its kept parent, centre to centre. An edge takes the
     *child's* colour, which is what the canvas does: a branch is one colour
     from where it leaves the trunk all the way out."""
     edges: list[dict] = []
@@ -655,7 +700,12 @@ def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[d
     for child_id, parent_id in parent_of.items():
         if child_id in at and parent_id in at:
             child, parent = items[at[child_id]], items[at[parent_id]]
-            edge = {"x1": parent["x"], "y1": parent["y"], "x2": child["x"], "y2": child["y"]}
+            edge = {
+                "x1": round(parent["x"] + parent["w"] / 2, 4),
+                "y1": round(parent["y"] + parent["h"] / 2, 4),
+                "x2": round(child["x"] + child["w"] / 2, 4),
+                "y2": round(child["y"] + child["h"] / 2, 4),
+            }
             if child.get("color"):
                 edge["color"] = child["color"]
             edges.append(edge)
@@ -680,11 +730,8 @@ def _board_preview(
 
     **`aspect` is the shape the normalisation threw away.** Positions come
     back in 0..1 on both axes, so the client cannot tell a tall map from a
-    wide board and drew both stretched into the card's box. It is measured
-    over exactly the sampled corner span the items were normalised against,
-    not over the board's true extent including each item's own width and
-    height: the picture the client letterboxes *is* that span, so a ratio
-    measured any other way would be a number that does not match the drawing.
+    wide board and drew both stretched into the card's box. It is the shape of
+    the same frame the items were normalised into (`_preview_frame`).
     """
     #: The eighth slot is a drawn stroke's own tool (`line`, `rect`,
     #: `ellipse`, `pen`, ...), `None` for everything that is not a sketch: a
@@ -712,7 +759,7 @@ def _board_preview(
                 y,
                 kind,
                 label,
-                branch_colors.get(owner) if owner is not None else colour,
+                branch_colors.get(owner, colour),
                 w,
                 h,
                 shape,
@@ -724,10 +771,9 @@ def _board_preview(
 
     # Sample here rather than inside `_preview_items` so the edges can be
     # drawn against the *same* survivors: passing an already-sampled list
-    # back through it is a no-op (its own stride is 1 for anything at or
-    # under PREVIEW_POINTS), so nothing about the items changes.
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    kept = list(range(len(rows)))[::stride][:PREVIEW_POINTS]
+    # back through it is a no-op (anything at or under PREVIEW_POINTS is
+    # kept whole), so nothing about the items changes.
+    kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
     return items, _preview_edges(parent_of, owners, kept, items), _preview_aspect(rows, kept)
 
@@ -742,7 +788,7 @@ PREVIEW_CACHE_LIMIT = 128
 #: everything the picture is drawn from (see `_preview_fingerprint`), so a
 #: stale entry cannot be served: a changed board has a different key, and the
 #: old entry ages out rather than being invalidated by hand.
-_PREVIEW_CACHE: "OrderedDict[tuple, tuple[list[dict], list[dict], float]]" = OrderedDict()
+_PREVIEW_CACHE = text_memo.Rows(PREVIEW_CACHE_LIMIT)
 
 #: Hits and misses since the process started. Read by
 #: `tests/test_board_preview.py`, which is the only way to assert a cache
@@ -754,25 +800,18 @@ PREVIEW_CACHE_STATS = {"hits": 0, "misses": 0}
 def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None = None) -> tuple:
     """Everything a board's thumbnail depends on, as a cheap tuple.
 
-    Three counts and three high-water marks, one per table, plus the same
-    pair for the *notes* the board's cards stand for: a card's label is the
-    note's title, so renaming a note has to change this key even though
-    nothing on the board was touched. Six aggregates over indexed columns
-    against a full scan of every row on the board plus one `Entry` fetch per
-    card, which is what the miss path costs.
-
-    The database's own identity is in the key as well. The cache is module
-    state and the test suite builds a fresh database per test, so two
-    databases whose board 1 is empty in the same way would otherwise share an
-    entry: harmless today (both previews are empty) and exactly the sort of
-    cross-test leak that is diagnosed at three in the morning.
+    A count and a high-water mark per table, and the same pair for the *notes*
+    the cards stand for: renaming a note changes a card's label with nothing on
+    the board touched. Six indexed aggregates, against a scan of the board.
+    The database's own identity is in the key too: the cache is module state,
+    and two databases whose board 1 is empty would share an entry.
     """
     if stamps is None:
         stamps = whiteboard_repo.board_stamps(db, board_id)
     bind = db.get_bind()
     return (
         str(getattr(bind, "url", bind)),
-        db.info.get("workspace_id"),
+        scope(db),
         board_id,
         tuple(stamps),
     )
@@ -783,8 +822,7 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     the cache when the board has not moved since it was last drawn.
 
     **Why this is cached at all**: the Library rebuilds every board's
-    thumbnail on every visit, and a thumbnail is a full scan of the board.
-    Twenty boards of a few hundred items each is twenty of those, per visit,
+    thumbnail on every visit, and a thumbnail is a full scan of the board,
     for a picture that changes only when the board does.
     """
     #: The map's palette is in the key (decision 8): picking one changes the
@@ -797,30 +835,25 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     cached = _PREVIEW_CACHE.get(key)
     if cached is not None:
         PREVIEW_CACHE_STATS["hits"] += 1
-        # Newest last: this is a plain LRU, and a board being looked at now is
-        # the one least worth dropping.
-        _PREVIEW_CACHE.move_to_end(key)
         items, edges, aspect = cached
     else:
         PREVIEW_CACHE_STATS["misses"] += 1
         items, edges, aspect = _board_preview(
             db, board_id, MAP_BRANCH_PALETTES.get(palette_name, MAP_BRANCH_PALETTE), rainbow
         )
-        _PREVIEW_CACHE[key] = (items, edges, aspect)
-        while len(_PREVIEW_CACHE) > PREVIEW_CACHE_LIMIT:
-            _PREVIEW_CACHE.popitem(last=False)
-    # Copied on the way out: the cached lists are shared with every later
-    # caller, and a response model that a caller mutated in place would poison
-    # every board list after it.
-    #: The default board has no note behind it, so no id: its file is stored
-    #: under 0 (`DEFAULT_BOARD_THUMB_ID`), the id the client sends for it.
-    stored = board_thumbs.stored_fp(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
+        _PREVIEW_CACHE.put(key, (items, edges, aspect))
+    #: The default board has no id: its file is stored under 0, the id the client sends for it.
+    stored = board_thumbs.stored_looks(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
+    # Labels are read only for a board that has a stored picture to compare.
+    now = _thumb_fp(db, key) if stored else None
+    looks = [look for look, fp in stored.items() if fp == now]
+    # Copied: the cached lists are shared with every later caller.
     return {
         "preview_items": [dict(item) for item in items],
         "preview_edges": [dict(edge) for edge in edges],
         "preview_aspect": aspect,
-        # Labels are read only for a board that has a stored picture to compare.
-        "thumb_v": stored if stored is not None and stored == _thumb_fp(db, key) else None,
+        "thumb_v": now if looks else None,
+        "thumb_looks": looks,
     }
 
 
@@ -831,17 +864,17 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     The cards' note stamp (`max(Entry.updated_at)`) is swapped for the labels
     the picture actually shows. That stamp moves on any write to a note (a
     body edit, a pin, the janitor re-filing it, a tag), none of which changes
-    a card's title, so every such write retired the stored picture and the
-    card fell back to the drawn preview until the board was opened again (the
-    owner, INBOX 1418: "the default board thumbnail keeps getting deleted";
-    a board of drawings only has no such stamp, which is why only boards with
-    note cards lost theirs). The preview cache key keeps the stamp: its miss
-    path is what reads the notes.
+    a card's title, so every such write retired the stored picture (the owner,
+    INBOX 1418: "the default board thumbnail keeps getting deleted"). The
+    preview cache key keeps the stamp: its miss path is what reads the notes.
     """
     scope = key[2]
     stamps = key[3][:3]
-    labels = [_card_label(entry) for entry in whiteboard_repo.card_notes(db, scope)]
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels)))
+    notes = whiteboard_repo.card_notes(db, scope)
+    #: A picture stored while cards still showed a private note's words is retired.
+    labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
+    # "looks": a picture kept before there was one per look is retired.
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "looks"))
 
 
 #: The default board is the one board with no note, so no id to name it by in
@@ -870,14 +903,20 @@ def _current_thumb_fp(db: Session, board_id: int) -> str:
     return _thumb_fp(db, (*_preview_fingerprint(db, scope), palette_name, bool(theme.get("rainbow"))))
 
 
+def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:
+    """A picture drawn before one of the board's notes was made private."""
+    notes = whiteboard_repo.card_notes(db, board_id or None)
+    return any(note.is_private for note in notes) and fp != _current_thumb_fp(db, board_id)
+
+
 @router.get("/boards/{board_id}/thumbnail/state")
-def thumbnail_state(board_id: int, db: Session = Depends(get_session)) -> dict:
+def thumbnail_state(board_id: int, look: board_thumbs.Look = "light", db: Session = Depends(get_session)) -> dict:
     """What the client needs to decide whether to draw a thumbnail: the
-    board's fingerprint now and the one the stored thumbnail was drawn at."""
+    board's fingerprint now and the one the stored thumbnail in this look was drawn at."""
     _thumb_board(db, board_id)
     return {
         "fp": _current_thumb_fp(db, board_id),
-        "stored": board_thumbs.stored_fp(deps.get_config().data_dir, board_id),
+        "stored": board_thumbs.stored_looks(deps.get_config().data_dir, board_id).get(look),
     }
 
 
@@ -886,6 +925,7 @@ async def put_thumbnail(
     board_id: int,
     request: Request,
     fp: str = Query(...),
+    look: board_thumbs.Look = "light",
     db: Session = Depends(get_session),
 ) -> dict:
     #: The lookup and the write go to the thread pool, and the body grows in a
@@ -902,11 +942,13 @@ async def put_thumbnail(
         data += chunk
         if len(data) > board_thumbs.MAX_BYTES:
             raise HTTPException(status_code=413, detail="That thumbnail is too large.")
+    if await run_in_threadpool(_tells_a_private_note, db, board_id, fp):
+        raise HTTPException(status_code=409, detail="The board changed while its thumbnail was drawn.")
     body = bytes(data)
     mime = board_thumbs.sniff(body)
     if mime is None:
         raise HTTPException(status_code=415, detail="A thumbnail must be a WebP or JPEG image.")
-    await run_in_threadpool(board_thumbs.save, deps.get_config().data_dir, board_id, fp, mime, body)
+    await run_in_threadpool(board_thumbs.save, deps.get_config().data_dir, board_id, fp, mime, body, look)
     return {"fp": fp, "bytes": len(body)}
 
 
@@ -918,16 +960,23 @@ media_router = APIRouter(tags=["whiteboard"])
 
 @media_router.get("/media/board-thumb/{board_id}")
 def get_thumbnail(
-    board_id: int, request: Request, v: str | None = None, db: Session = Depends(get_session)
+    board_id: int,
+    request: Request,
+    v: str | None = None,
+    look: board_thumbs.Look = "light",
+    db: Session = Depends(get_session),
 ):
     """The stored thumbnail. The `?v=` URL is immutable (a new fingerprint is a
     new URL), so it is cached for a year; without it the ETag still answers 304."""
     _thumb_board(db, board_id)
-    found = board_thumbs.find(deps.get_config().data_dir, board_id)
+    found = board_thumbs.find(deps.get_config().data_dir, board_id, look)
     if found is None:
         raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
     path, fp, mime = found
-    etag = f'"{fp}"'
+    if _tells_a_private_note(db, board_id, fp):
+        board_thumbs.forget(deps.get_config().data_dir, [board_id])
+        raise HTTPException(status_code=404, detail="That board has no thumbnail yet.")
+    etag = f'"{look}-{fp}"'
     headers = {
         "ETag": etag,
         "Cache-Control": "private, max-age=31536000, immutable"

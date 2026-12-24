@@ -21,9 +21,10 @@
 // note's text only: the picture's own bytes are never touched, and the
 // background readers do not run again (media_process.py `_due`).
 //
-// Loaded with the Library bundle (app.js `LAZY_MODULES.library`) before
-// documents.js. A picture drawn before this file arrives is plain; the sweep
-// at the bottom lays out what is already on the page.
+// Loaded when the pointer or the keys first reach a note (`notePicture` in
+// lazy-entries.js), and with the Library bundle before documents.js. A picture
+// drawn before this file arrives is plain; the sweep at the bottom lays out
+// what is already on the page and wires the note that asked for the file.
 
 // IMAGE-LAYOUT-BEGIN
 //: An image's `|`-separated options, by shape rather than by position.
@@ -34,7 +35,7 @@
   function imageOptions(spec) {
     const parts = String(spec == null ? "" : spec).split("|");
     const name = parts.shift();
-    const options = { name: (name || "").trim(), width: null, align: null, caption: "" };
+    const options = { name: (name || "").trim(), width: null, align: null, wrap: false, caption: "" };
     const caption = [];
     for (const raw of parts) {
       const part = raw.trim();
@@ -49,6 +50,11 @@
       const pair = /^(\d{1,4})x(\d{1,4})$/i.exec(part);
       if (pair) {
         options.width = Number(pair[1]);
+        continue;
+      }
+      //: `wrap` lets the text flow beside a left or right picture (L-documents-1543).
+      if (/^wrap$/i.test(part)) {
+        options.wrap = true;
         continue;
       }
       const align = /^(left|centre|center|right)$/i.exec(part);
@@ -73,10 +79,11 @@
     const now = imageOptions(alt);
     const kept = parts
       .map((part) => part.trim())
-      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right)$/i.test(part));
+      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right|wrap)$/i.test(part));
     const width = "width" in change ? change.width : now.width;
     const align = "align" in change ? change.align : now.align;
-    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...kept].join("|");
+    const wrap = "wrap" in change ? change.wrap : now.wrap;
+    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...(wrap && align && align !== "center" ? ["wrap"] : []), ...kept].join("|");
   }
 
   // IMAGE-LAYOUT-END
@@ -127,6 +134,7 @@
     const figure = document.createElement("span");
     figure.className = "cm-md-figure";
     if (options.align) figure.classList.add(`cm-md-figure-${options.align}`);
+    if (options.wrap && (options.align === "left" || options.align === "right")) figure.classList.add("cm-md-figure-wrap");
     if (img.parentNode) img.replaceWith(figure);
     figure.appendChild(img);
     if (options.caption) {
@@ -156,8 +164,9 @@
     const align = document.createElement("button");
     align.type = "button";
     align.className = "ghost icon-only small cm-md-image-align";
-    align.setAttribute("aria-label", "Align the picture");
-    align.title = "Align the picture: left, centre or right";
+    const label = host.draw ? "Draw on it, size and alignment" : "Size and alignment";
+    align.setAttribute("aria-label", label);
+    align.title = label;
     const glyph = document.createElement("i");
     glyph.className = `ph ph-text-align-${options.align || "left"}`;
     glyph.setAttribute("aria-hidden", "true");
@@ -167,13 +176,28 @@
     align.addEventListener("click", (event) => {
       event.stopPropagation();
       const box = align.getBoundingClientRect();
-      const pick = (value) => () => host.write({ align: value }, "align");
+      const pick = (value) => () => host.write({ align: value, wrap: false }, "align");
+      const wrapped = (value) => () => host.write({ align: value, wrap: true }, "align");
+      //: Sizes as shares of the column (L-documents-253: small, medium, full width), written as pixels in
+      //: the alt like the grip's; Original size drops the width. A host without a column has no sizes.
+      const size = (share) => () => host.write({ width: share ? Math.max(IMAGE_MIN, Math.round(host.widest() * share)) : null }, "align");
+      const sizes = host.widest && host.resize !== false ? [
+        makeMenuItem("ph:frame-corners Small", "A quarter of the column", size(0.25)),
+        makeMenuItem("ph:frame-corners Medium", "Half the column", size(0.5)),
+        makeMenuItem("ph:arrows-out-line-horizontal Full width", "The whole column", size(1)),
+        makeMenuItem("ph:image Original size", "As the picture was made, up to the column", size(0)),
+      ] : [];
       openMenuAtPoint([
+        ...(host.draw ? [makeMenuItem("ph:pencil-simple Draw on this picture", "In Quick sketch, its marks kept", host.draw)] : []),
+        ...sizes,
         makeMenuItem("ph:text-align-left Left", "On the left, text below it", pick("left")),
         makeMenuItem("ph:text-align-center Centre", "In the middle of the column", pick("center")),
         makeMenuItem("ph:text-align-right Right", "On the right", pick("right")),
         makeMenuItem("ph:text-align-justify Inline", "In the line, as written", pick(null)),
-      ], "Align the picture", box.right - 8, box.bottom + 4, align);
+        makeMenuItem("ph:align-left Wrap, picture left", "On the left with the text flowing beside it", wrapped("left")),
+        makeMenuItem("ph:align-right Wrap, picture right", "On the right with the text flowing beside it", wrapped("right")),
+        ...(host.remove ? [makeMenuItem("ph:trash Remove picture", "Take it out of the text (Undo brings it back)", () => host.remove())] : []),
+      ], label, box.right - 8, box.bottom + 4, align);
     });
     if (host.resize === false) return { align, grip: null };
     const grip = document.createElement("span");
@@ -181,7 +205,8 @@
     grip.tabIndex = 0;
     grip.setAttribute("role", "slider");
     grip.setAttribute("aria-label", "Picture width");
-    grip.title = "Drag to resize the picture, or use the arrow keys. A note card shows it the same size whatever the width.";
+    grip.title = "Drag to resize the picture";
+    grip.setAttribute("aria-description", "Drag to resize the picture, or use the arrow keys. A note card shows it the same size whatever the width.");
     frame.appendChild(grip);
     const shown = () => Math.round(frame.getBoundingClientRect().width);
     const setValue = () => {
@@ -202,6 +227,8 @@
       frame.classList.add("is-resizing");
       const move = (e) => {
         width = Math.max(IMAGE_MIN, Math.min(max, Math.round(start + e.clientX - startX)));
+        //: Near a quarter, half, three quarters or the whole column the width snaps to it (L-documents-1355); Alt drags freely.
+        if (!e.altKey) for (const share of [0.25, 0.5, 0.75, 1]) if (Math.abs(width - max * share) <= max * 0.03) width = Math.max(IMAGE_MIN, Math.round(max * share));
         frame.style.width = `${width}px`;
         frame.dataset.sized = "1";
       };
@@ -341,6 +368,28 @@
     return card ? { id: card.dataset.id, root: card } : null;
   }
 
+  //: What draws on a picture where it stands in its note (Quick sketch), or null where a picture is only read. The new
+  //: picture takes the old one's place in the text; the old one stays in the Library, so Undo always has it.
+  imageLayout.draw = function (img) {
+    const target = imageEditTarget(img);
+    if (!target) return null;
+    const put = async (blob) => {
+      const { url } = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: window.SketchParts.pictureForm(blob) });
+      const content = await imageSaveNote(img, target.id, { src: url });
+      if (content !== false) target.root.imageEditAfter?.(content);
+      return content !== false;
+    };
+    return async () => {
+      try {
+        const image = await (await api(img.getAttribute("src"))).blob();
+        await ensureModule("sketchPad");
+        await openSketch({ image, host: window.SketchParts.inNote(put) });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "open that picture for drawing"), true);
+      }
+    };
+  };
+
   //: The note's text with this picture's markdown replaced, saved the way
   //: every other note edit is saved: one PUT, one undo step, the card drawn
   //: again. The markdown is looked up in the note's current text, not trusted
@@ -349,7 +398,7 @@
   async function imageSaveNote(img, id, change) {
     const src = img.getAttribute("src") || "";
     const raw = `![${img.dataset.alt}](${src})`;
-    const next = `![${imageAltWith(img.dataset.alt, change)}](${src})`;
+    const next = `![${imageAltWith(img.dataset.alt, change)}](${change.src || src})`;
     if (next === raw) return false;
     try {
       const entry = await apiJson(`/entries/${id}`);
@@ -385,6 +434,7 @@
     const thumb = frame.classList.contains("thumb-wrap");
     imageWireEdit(frame, options, {
       resize: !thumb,
+      draw: imageLayout.draw(img),
       widest: () => Math.max(IMAGE_MIN, Math.floor((target.root.querySelector(".entry-content") || target.root).getBoundingClientRect().width - 16)),
       write: async (change, kind) => {
         //: Which picture of the note this is, and whether the keys were on its
@@ -433,5 +483,6 @@
   //: Pictures drawn before this file arrived (the first seconds of a session, a
   //: connection saving data) are plain; lay them out now.
   for (const img of document.querySelectorAll(".entry-inline-image, .attachment-thumb")) imageLayout(img);
+  for (const card of document.querySelectorAll("li[data-id]:is(:hover, :focus-within), [data-image-edit]")) imageWireAll(card);
   Object.assign(window, { IMAGE_MIN, imageAltWith, imageApplyOptions, imageLayout, imageLayoutRoot, imageOptions, imageOptionsFromAlt, imageRefocus, imageWireAll, imageWireEdit });
 })();

@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from tessellate.api import paging
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts, learning
+from tessellate.ai import adapt_feeds, facts, learning
 from tessellate.core import deps, undo_bin
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -463,6 +463,31 @@ def accept_fact(fact_id: int, session: Session = Depends(get_session)) -> dict:
     return done
 
 
+class FactVerdictBody(BaseModel):
+    verdict: Literal["wrong", "pinned"]
+
+
+@router.post("/{fact_id}/verdict", status_code=201)
+def mark_fact(fact_id: int, body: FactVerdictBody, session: Session = Depends(get_session)) -> dict:
+    """Confirm, or Not right, on a row it worked out: the same verdict an answer's cited line takes
+    (`/verdict`), on the note's sentence the row came from. The row becomes the verdict's own row; `restore`
+    on it and `DELETE /learned/{id}` on the new one are the undo."""
+    from tessellate.ai import verdicts
+
+    row = facts.visible(session, fact_id)
+    if row is None or row.entry_id is None:
+        raise HTTPException(status_code=404, detail="That learned fact could not be found.")
+    if row.kind not in facts.VERDICT_KINDS:
+        raise HTTPException(status_code=422, detail="Only something your note says can be marked right or wrong.")
+    try:
+        done = verdicts.mark(session, body.verdict, row.entry_id, row.original_text or row.text, row.span_start or 0, row.span_end or 0, row.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    facts.remove(session, row)
+    session.commit()
+    return done
+
+
 @router.delete("/{fact_id}", status_code=204)
 def delete_fact(fact_id: int, session: Session = Depends(get_session)) -> Response:
     """Delete a fact, and remember that it was deleted.
@@ -508,6 +533,8 @@ def remove_correction(correction_id: int, session: Session = Depends(get_session
     row = audit_repo.find(session, correction_id)
     if row is None or row.action != "correction":
         raise HTTPException(status_code=404, detail="That correction could not be found.")
+    said = dict(row.payload or {})
     audit_repo.delete(session, row)
     session.commit()
+    adapt_feeds.undone(str(said.get("kind") or ""), said.get("subject") or {}, correction_id)
     return {"removed": correction_id}

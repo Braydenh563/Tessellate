@@ -41,3 +41,25 @@ def wall() -> datetime:
     """This machine's wall time, naive, as `datetime.now()` gave it."""
     now = _now()
     return now if now.tzinfo is None else now.astimezone().replace(tzinfo=None)
+
+
+def naive_utc(at: datetime | None) -> datetime | None:
+    """A moment as the database keeps one: UTC with no zone on it, so stored and given moments compare."""
+    return at.astimezone(timezone.utc).replace(tzinfo=None) if at is not None and at.tzinfo is not None else at
+
+
+def aware_utc(at: datetime | None) -> datetime | None:
+    """A stored moment with its zone put back: one without a zone is UTC."""
+    return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
+
+
+def on_users_zone(now: datetime) -> datetime:
+    """`now` is a wall clock in the person's zone with none attached (`user_now`): `astimezone` would read it in
+    the server's zone and put every other city out by the difference (audit 2026-12-21, AI-1)."""
+    if now.tzinfo is not None:
+        return now
+    #: Through `sys.modules`, as `_now` does: an import here closes the clock -> config cycle.
+    config = sys.modules.get("tessellate.core.config")
+    zone = config.loaded_user_now().tzinfo if config is not None else None
+    #: A wall clock with no zone is this machine's.
+    return now.replace(tzinfo=zone or _now().astimezone().tzinfo)

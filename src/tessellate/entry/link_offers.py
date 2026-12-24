@@ -33,6 +33,7 @@ would write a word that does nothing.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 import re
 from dataclasses import dataclass
 
@@ -41,8 +42,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import filetypes
 from tessellate.core.database import Document, Entry, writes
+from tessellate.entry.manager_wiki import opening_name
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
-from tessellate.entry.properties import strip as strip_properties
 from tessellate.vendor.flashtext import KeywordProcessor
 
 #: Offers returned for one text. A document that names twelve other pages
@@ -61,7 +62,6 @@ NAME_MAX_CHARS = 80
 #: come first, so the first line is not at byte zero.
 _OPENING_CHARS = 2000
 
-_HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
 _BRACKET = re.compile(r"[\[\]|]")
 #: Spans an offer must never land in. One pass, earliest alternative wins:
 #: a fence swallows what a backtick inside it would have matched.
@@ -97,11 +97,6 @@ def _usable(name: str) -> bool:
     if len(name.split()) > NAME_MAX_WORDS or _BRACKET.search(name):
         return False
     return True
-
-
-def _opening_name(content: str | None) -> str:
-    first = strip_properties(content or "").strip().split("\n", 1)[0]
-    return _HEADING_MARK.sub("", first).strip()
 
 
 def _version(session: Session) -> tuple:
@@ -141,7 +136,7 @@ def _collect(session: Session) -> dict[str, list[_Name]]:
         .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False))
         .order_by(Entry.id)
     ):
-        add(_opening_name(content), "note")
+        add(opening_name(content), "note")
     return names
 
 
@@ -164,7 +159,9 @@ def _blocked_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _inside(spans: list[tuple[int, int]], start: int, end: int) -> bool:
-    return any(a < end and start < b for a, b in spans)
+    """One of `spans` (in text order, none overlapping) touches these characters: only the last to begin before `end` can."""
+    at = bisect_left(spans, end, key=lambda span: span[0]) - 1
+    return at >= 0 and start < spans[at][1]
 
 
 def _already_linked(text: str) -> set[str]:

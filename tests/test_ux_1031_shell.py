@@ -24,7 +24,7 @@ def test_shift_slash_is_the_question_mark_not_the_search():
 
 
 def test_a_past_reminder_is_refused_before_the_request():
-    body = _js("shell-reminders.js").split("async function addReminder(", 1)[1].split("\n}\n", 1)[0]
+    body = _js("shell-reminders-late.js").split("async function addReminder(", 1)[1].split("\n}\n", 1)[0]
     check = body.index("Date.now() - 60000")
     assert check < body.index('apiJson("/reminders"')
     assert "throw new Error(" in body[check:]
@@ -37,15 +37,17 @@ def test_a_past_reminder_is_refused_before_the_request():
 def test_an_empty_tray_says_what_it_holds():
     draw = _js("obj-tray.js").split("function objTrayDraw(holder)", 1)[1].split("\n}\n", 1)[0]
     assert "Drop a card here, or choose Add to tray in its menu." in draw
-    assert "clear.disabled = !rows.length;" in draw
+    # Design pass 1222: with nothing to clear the button is not drawn at all, where it was greyed.
+    assert 'rows.length ? [smallButton("Clear all"' in draw
 
 
 def test_the_backup_line_reads_the_newest_backup():
     body = _js("settings-data.js").split("async function renderBackups()", 1)[1].split("for (const item of backups)", 1)[0]
-    assert "backups.find((b) => b.latest) || backups[0]" in body
-    assert "`Last backup ${relativeTime(newest.created_at)}." in body
-    # A "Saved ..." the Back up now button wrote is not overwritten.
-    assert 'startsWith("Last backup")' in body
+    schedule = _js("settings-data.js").split("async function renderBackupSchedule(backups)", 1)[1].split("\n  }\n", 1)[0]
+    assert "backups.find((b) => b.latest) || backups[0]" in schedule
+    # The line itself is the schedule's (renderBackupSchedule, handed the list): it is said once, and `#backup-status`
+    # is left to what Back up now wrote, so a "Saved ..." is never overwritten (2026-12-22).
+    assert "renderBackupSchedule(backups)" in body and '$("backup-status")' not in body
 
 
 def test_the_tour_card_carries_no_panel_chrome():

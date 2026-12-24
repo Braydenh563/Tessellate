@@ -12,28 +12,6 @@ exclamation mark, sentence case).
 
 from __future__ import annotations
 
-#: Twelve ways to name each time of day, each with its own first word, so a
-#: greeting pool never says two lines that start alike (L-chat-291's slots).
-TIMES: dict[str, str] = {
-    "small hours": "Up late|Still awake|Small hours|Night owl hours|Past midnight|Quiet night|Moonlit hours|Deep night|Burning the oil|Late watch|Wide awake|Dark hours",
-    "early morning": "Up early|Early start|First light|Dawn already|Bright and early|Sunrise|Before breakfast|Birds are up|Fresh dawn|Crack of dawn|Morning mist|New day",
-    "morning": "Good morning|Morning already|Fine morning|Bright morning|Lovely morning|Fresh morning|Mid-morning|Coffee time|Sunny morning|Busy morning|Brisk morning|Another morning",
-    "midday": "Good day|Midday|High noon|Noon already|Lunchtime|Halfway there|Midway through|Sun's up high|Lunch break|Afternoon soon|Noonish|Peak of day",
-    "afternoon": "Good afternoon|Afternoon|Long afternoon|Lazy afternoon|Teatime|Post-lunch|Golden afternoon|Mid-afternoon|Slow afternoon|Late lunch|Tea and biscuits|Quiet afternoon",
-    "evening": "Good evening|Evening|Dusk|Sundown|Twilight|Lamps on|Supper time|Day's end|Cosy evening|Starry evening|Calm evening|Nightfall",
-    "late evening": "Late now|Nearly bedtime|Lights low|Winding down|Night falls|Almost midnight|Bedtime soon|Last hour|Day is done|Quiet hours|Pillow time|Star-lit night",
-}
-
-#: One greeting shape per time phrase, in order: a voice's twelve lines for a slot.
-SLOT_SHAPES = (
-    "{T}, {a0}", "{i0}, {t}", "{T}. {M0} is open", "{i1}, {a1}. {T}",
-    "{T}, {a2}", "{i2}, {t}", "{T}. {M1} awaits", "{i3}, {a0}. {T}",
-    "{T}, {a1}", "{i1}, {t}", "{T}. {M2} is ready", "{i0}, {a2}. {T}",
-)
-
-#: Welcomes for any hour, beside a voice's own hand-written ones.
-ANY_SHAPES = ("Back again, {a0}", "Nice to see you, {a1}", "{i1}, {a2}", "There you are, {a0}")
-
 #: How a role opens an answer when no mood colours it.
 OPEN_SHAPES = (
     "{i0}, {a0}, here is what you wrote.", "I {c0}, and found this.", "{M0} has the answer.",

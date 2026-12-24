@@ -52,7 +52,8 @@ def test_panel_push_writes_the_root_only_when_a_value_moves():
     body = src[src.index("function panelPushSync") :][:1600]
     assert "root.style.getPropertyValue(name) === value) continue" in body
     assert 'px ? `${px}px` : ""' in body and "root.style.removeProperty(name)" in body
-    assert 'panelSetIfChanged(st.push, "aria-pressed"' in body
+    #: The push button's aria-pressed went with the button (2026-12-22): the position menu reads the pref as it opens.
+    assert "aria-pressed" not in body
     assert "var(--dock-push-left, 0px)" in read("frontend/css/panel-movable-lazy.css")
 
 

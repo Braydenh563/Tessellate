@@ -17,21 +17,22 @@ left out here once, as `_visible` does for notes.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
-from tessellate.core import config as cfg
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, mark_outside_documents, _visible, graph_view_names
+from tessellate.core import config as cfg, clock
+from tessellate.core.listing import listed
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
 from tessellate.core.database_models_more import Document, Recording, WhiteboardNode, WhiteboardObject
 from tessellate.entry.manager_text import extract_title
 
 #: The kinds a row can be, in the order a summary lists them.
-KINDS = ("note", "meeting", "board", "map", "diagram", "document", "code", "deck", "file", "image", "audio", "recording", "reminder", "goal", "graph_view")
+KINDS = ("note", "meeting", "board", "map", "diagram", "document", "code", "deck", "file", "image", "audio", "recording", "reminder", "goal", "bookmark", "contact", "graph_view")
 
 #: What a person or a model calls a kind, to the kind (after lower-casing and a trailing "s" is dropped).
 _ALIASES = {
@@ -43,6 +44,7 @@ _ALIASES = {
     "picture": "image", "photo": "image", "screenshot": "image", "scan": "image",
     "voice": "recording", "voice note": "recording", "memo": "recording", "sound": "audio",
     "list": "goal", "todo": "goal", "task": "goal", "to-do": "goal",
+    "link": "bookmark", "person": "contact", "people": "contact",
     "view": "graph_view", "graph view": "graph_view", "saved view": "graph_view", "graph": "graph_view",
     "notes": "note", "all": "",
 }
@@ -61,24 +63,18 @@ def kind_of(word) -> str:  # noqa: ANN001
     raise ToolError(f"kind “{_clip(text, 30)}” is not one of: {', '.join(KINDS)}.")
 
 
-def _naive(at: datetime | None) -> datetime | None:
-    if at is None:
-        return None
-    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
-
-
 def on(at: datetime | None) -> str:
     """A stored instant as the day it fell on the user's calendar: "9 November"."""
     if at is None:
         return ""
     zone = cfg.user_now(deps.get_config()).tzinfo
-    aware = at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+    aware = clock.aware_utc(at)
     return _day_said(aware.astimezone(zone).date())
 
 
 def _edited(made: datetime | None, edited: datetime | None) -> datetime | None:
     """The edit stamp, or None when it is only the making (a stamp within a minute of it)."""
-    made, edited = _naive(made), _naive(edited)
+    made, edited = clock.naive_utc(made), clock.naive_utc(edited)
     if edited is None or made is None or (edited - made).total_seconds() < 60:
         return None
     return edited
@@ -91,7 +87,7 @@ class _Item:
 
     def __init__(self, kind: str, row_id: int, title: str, made, edited=None, body: str = "", **extra) -> None:  # noqa: ANN001
         self.kind, self.id, self.title, self.body = kind, row_id, title, body
-        self.made, self.edited, self.extra = _naive(made), _edited(made, edited), extra
+        self.made, self.edited, self.extra = clock.naive_utc(made), _edited(made, edited), extra
 
     def latest(self) -> datetime:
         return max(stamp for stamp in (self.edited, self.made, datetime.min) if stamp is not None)
@@ -120,7 +116,7 @@ def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     from tessellate.entry import manager
 
     window = windows.clause(since, until, WRITTEN_OR_EDITED)
-    query = select(Entry).where(*_visible(), *([] if window is None else [window]))
+    query = select(Entry).where(*_visible(Entry.archived_at.is_(None)), *([] if window is None else [window]))
     out = []
     for entry in session.scalars(query):
         text = _readable(entry)
@@ -146,13 +142,17 @@ def board_items(session: Session, kinds: set[str] | None = None) -> list[_Item]:
         kind = _board_settings(entry)[0]
         if kind not in wanted:
             continue
-        stamps = [_naive(s) for s in (entry.edited_at, nodes.get(entry.id), objects.get(entry.id)) if s is not None]
+        stamps = [clock.naive_utc(s) for s in (entry.edited_at, nodes.get(entry.id), objects.get(entry.id)) if s is not None]
         out.append(_Item(kind, entry.id, _title_of(_readable(entry), "Untitled board"), entry.created_at, max(stamps) if stamps else None, cards=counts.get(entry.id, 0)))
     return out
 
 
+#: The kinds a `Document` row is listed as.
+DOCUMENT_KINDS = frozenset({"document", "diagram", "code", "deck"})
+
+
 def _documents(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
-    if not kinds & {"document", "diagram", "code", "deck"}:
+    if not kinds & DOCUMENT_KINDS:
         return []
     from tessellate.repo import study
 
@@ -204,7 +204,11 @@ def _reminders(session: Session, since, until, kinds: set[str]) -> list[_Item]: 
         return []
     window = windows.clause(since, until, (Reminder.created_at,))
     query = select(Reminder).where(Reminder.deleted_at.is_(None), *outside_reminder_clauses(session), *([] if window is None else [window]))
-    return [_Item("reminder", r.id, _clip(r.text, 80), r.created_at, due=on(r.due_at), done=bool(r.done)) for r in session.scalars(query)]
+    rows = session.scalars(query).all()
+    from tessellate.ai.tools.tool_write import reminder_texts
+
+    texts = reminder_texts(session, rows)
+    return [_Item("reminder", r.id, _clip(texts[r.id], 80), r.created_at, due=on(r.due_at), done=bool(r.done)) for r in rows]
 
 
 def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
@@ -215,6 +219,34 @@ def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     window = windows.clause(since, until, (Goal.created_at, Goal.done_at))
     query = select(Goal).where(*([] if window is None else [window]))
     return [_Item("goal", g.id, _clip(g.title, 80), g.created_at, g.done_at, goal_kind=g.kind, done=g.done_at is not None) for g in session.scalars(query)]
+
+
+def _bookmarks(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
+    if "bookmark" not in kinds or mcp_scope.current.get() is not None:
+        return []
+    from tessellate.core.database import Bookmark
+    from tessellate.search.index_core import _in_private_space
+
+    window = windows.clause(since, until, (Bookmark.created_at,))
+    query = select(Bookmark).where(*([] if window is None else [window]))
+    return [
+        _Item("bookmark", b.id, _clip(b.title or b.url, 80), b.created_at, body=f"{b.url} {b.note or ''} {b.tags or ''}", url=_clip(b.url, 200))
+        for b in session.scalars(query)
+        if not _in_private_space(b)
+    ]
+
+
+def _contacts(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
+    """Never a private contact (`search/extras.contacts`, the one reader of that rule)."""
+    if "contact" not in kinds:
+        return []
+    from tessellate.search import extras
+
+    return [
+        _Item("contact", c.id, _clip(c.name, 80), c.created_at, c.updated_at, words, details=_clip(words.replace("\n", "; "), 200))
+        for c, words in extras.contacts(session)
+        if windows.inside([clock.naive_utc(c.created_at), clock.naive_utc(c.updated_at)], since, until) or not (since or until)
+    ]
 
 
 def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
@@ -235,6 +267,8 @@ def gather(session: Session, kinds: set[str], since=None, until=None) -> list[_I
         *_recordings(session, since, until, everything),
         *_reminders(session, since, until, everything),
         *_goals(session, since, until, everything),
+        *_bookmarks(session, since, until, everything),
+        *_contacts(session, since, until, everything),
         *_graph_views(since, until, everything),
     ]
     return items
@@ -260,7 +294,7 @@ def _by_arg(args: dict) -> str:
 def _summary(counts: dict[str, int]) -> str:
     """"3 notes, 1 board and 2 maps": what a person is told the window held."""
     parts = [f"{n} {kind.replace('_', ' ')}{'' if n == 1 else 's'}" for kind in KINDS if (n := counts.get(kind))]
-    return "nothing" if not parts else parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return "nothing" if not parts else listed(parts)
 
 
 def _page(items: list[_Item], args: dict, default_limit: int = DEFAULT_LIST_LIMIT) -> tuple[list[dict], dict]:
@@ -290,6 +324,7 @@ def _list_everything(session: Session, args: dict) -> dict:
     for item in items:
         counts[item.kind] = counts.get(item.kind, 0) + 1
     rows, page = _page(items, args)
+    mark_outside_documents(session, (row["id"] for row in rows if row["kind"] in DOCUMENT_KINDS))
     window = windows.said(since, until)
     result = {
         "items": rows, "counts": counts, "summary": _summary(counts), **page,

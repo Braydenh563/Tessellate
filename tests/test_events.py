@@ -610,6 +610,9 @@ def test_every_whiteboard_write_records_exactly_one_event(client, session):
     #: still exact, it is just 1 + N rather than 1: an unexplained extra event
     #: from either route still fails here.
     ONE_PER_NODE = {"generate_map", "import_board"}
+    #: A selection's delete is one row per item for the same reason: folded into one,
+    #: the board's History kept all but the first in every later moment (2026-12-22).
+    ONE_PER_ITEM = {"delete_items": 3}
 
     for name in writes:
         driver = drivers.get(name)
@@ -635,7 +638,8 @@ def test_every_whiteboard_write_records_exactly_one_event(client, session):
                 f"not the board's own plus one each"
             )
         else:
-            assert after == before + 1, f"{name} recorded {after - before} events, not one"
+            expected = ONE_PER_ITEM.get(name, 1)
+            assert after == before + expected, f"{name} recorded {after - before} events, not {expected}"
         last = session.query(AuditLog).order_by(AuditLog.id.desc()).first()
         assert last.payload, f"{name} recorded an event with no payload"
         assert last.actor in {"user"} or last.actor.startswith(("ai:", "system:"))

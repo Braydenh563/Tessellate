@@ -12,9 +12,11 @@ digest's (`composer_digest_sentences.about_this`), read from the attachment alon
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
+from tessellate.core import clock
 from tessellate.ai import composer_frame, realise, study
+from tessellate.core.calendar_words import day_said
 
 #: A question about the note itself, not a subject in it: the asking words,
 #: then "this", "it" or "this note" ("when did I make this note", "when was
@@ -25,7 +27,7 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
         rf"^when (?:did i|was|have i|has) (?:last )?(?:{_THIS} )?(?:last )?(?:edit|edited|change|changed|update|updated|modified|modify)\b"
         rf"(?: {_THIS})?(?: last)?$", re.I)),
     ("made", re.compile(
-        rf"^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
+        rf"^when(?:'s| is) {_THIS}$|^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
         rf"(?: {_THIS})?$|^what (?:day|date) (?:did i|was) (?:{_THIS} )?(?:write|written|make|made)(?: {_THIS})?$|^how old is {_THIS}$", re.I)),
     ("length", re.compile(
         rf"^how (?:long|big) is {_THIS}$|^how many words (?:is|are in|does) {_THIS}(?: have)?$|^what(?:'s| is) the word count(?: of {_THIS})?$", re.I)),
@@ -33,6 +35,15 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
 
 
 NOTHING_ATTACHED = "Which note do you mean? Open it, or attach it to your message, and ask again."
+WHICH_ONE = "Which one do you mean? There is nothing earlier here for \"the other one\" to follow. Name the note, or open it, and ask again."
+
+#: "The other one" said cold: no answer before it, no note open or attached (L-chat-1103).
+_COLD_OTHER = re.compile(r"^(?:and |what about |how about |so )?the other(?: one| note| thing)?(?: then| please)?\W*$", re.I)
+
+
+def asks_the_other(question: str) -> bool:
+    """Whether the whole question is "the other one" and nothing else."""
+    return bool(_COLD_OTHER.match((question or "").strip()))
 
 
 def kind(question: str) -> str:
@@ -41,14 +52,31 @@ def kind(question: str) -> str:
     return next((name for name, pattern in _KINDS if pattern.match(asked)), "")
 
 
+#: "when is it", "when's this note": the note's own date if it holds one, else when it was written (L-chat-982, L-chat-1221).
+_WHEN_IT = re.compile(rf"^when(?:'s| is) {_THIS}$", re.I)
+
+
+def asks_when_it_is(question: str) -> bool:
+    """Whether the question is "when is it" about the note itself, not "when did I write it"."""
+    return bool(_WHEN_IT.match(" ".join(re.sub(r"[?.!]+", " ", question or "").split())))
+
+
+#: "Ten days in May", "4 nights Lisbon", "40 minutes": a length the note gives of its own subject.
+_LENGTH_SAID = re.compile(rf"\b(?:\d+|{'|'.join(realise.count_word(n) for n in range(1, 13))})[ -](?:minutes?|mins?|hours?|hrs?|days?|nights?|weeks?|months?|years?|km|miles?)\b", re.I)
+
+
+def names_a_length(content: str) -> bool:
+    """Whether a note says how long its own thing is, so "how long is it" after an answer means that."""
+    return bool(_LENGTH_SAID.search(content or ""))
+
+
 def _day(moment: datetime | None, today: date) -> str:
     if moment is None:
         return ""
     day = moment.date()
-    said = f"{day.day} {realise._MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
     near = realise.relative_day(day, today)
     #: "today" and "yesterday" say more than the date; a date says it exactly.
-    return near if near in ("today", "yesterday") else f"on {said}"
+    return near if near in ("today", "yesterday") else f"on {day_said(day, today)}"
 
 
 def _which(content: str) -> str:
@@ -78,7 +106,7 @@ def local(now: datetime, *whens: datetime | None) -> list[datetime | None]:
     def one(when):  # noqa: ANN001, ANN202
         if when is None:
             return None
-        aware = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        aware = clock.aware_utc(when)
         return aware.astimezone(now.tzinfo).replace(tzinfo=None) if now.tzinfo else aware.replace(tzinfo=None)
 
     return [one(w) for w in whens]
@@ -113,7 +141,7 @@ def how_soon(day_iso: str, today: date) -> str | None:
         day = date.fromisoformat(day_iso[:10])
     except ValueError:
         return None
-    gap, said = (day - today).days, f"{day.day} {realise._MONTHS[day.month - 1]}"
+    gap, said = (day - today).days, realise.day_and_month(day)
     if gap < 0:
         return f"That has passed: {said} was {realise.count_noun(-gap, 'day')} ago."
     if gap == 0:

@@ -84,6 +84,7 @@ def test_deleting_the_open_space_keeps_its_undo() -> None:
 #: doc22-1102: docNoteTypes, docNoteTypesAsked and docPropsDrawn (note types per notebook, two flags) moved
 #: into documents-props.js's closure, so they are no longer module-level names here.
 EXEMPT = {
+    "autoSessionOffered": "whether this computer opens without the password (a setting of the app, the same in every space)",
     "staged": "the upload worker's own scope (no app state): the files of one import, replaced by the next one's first chunk",
     "graphAutoFitDone": "the graph camera's framed-once flag (UI, not data): switchTab clears it on a fresh visit",
     "uiStateOnServer": "the notebook's mirrored settings",
@@ -96,7 +97,6 @@ EXEMPT = {
     "attachedWebPage": "a page the person fetched, not a space's row",
     "webEngineInfo": "the web search engine, per notebook",
     "featureAiTools": "feature list, per notebook",
-    "quickEditing": "a flag",
     "docPyStdlibLoad": "a download state",
     "docVariantFor": "a document's variant key, cleared with the document",
     "docFocusSavedWatch": "a flag",
@@ -155,7 +155,7 @@ EXEMPT = {
     "autoSessionPending": "sign-in state",
     "lockedByHand": "sign-in state",
     "pinHere": "sign-in state",
-    "vaultOpen": "sign-in state",
+    "vaultOpenValue": "sign-in state",
     "_apiCache": "cleared by clearApiCache() in the swap",
     "currentDoc": "closed by the swap (showNoDocument)",
     "docDirty": "saved and reset by the swap",
@@ -177,6 +177,7 @@ EXEMPT = {
     "bookmarksCache": "reset in the library row",
     "libraryItems": "reset in the library row",
     "libraryMediaSelection": "reset in the library row",
+    "lockPrompt": "the open password prompt's own handlers, nothing from a space; matched only because its declaration sits near apiJson",
     "librarySelection": "reset in the library row",
 }
 
@@ -241,7 +242,7 @@ const log = [];
 const events = [];
 const store = {};
 const dialog = { close: () => log.push("dialog.close") };
-const grid = (id) => ({ id, classList: { add: (name) => log.push(["hide:" + id, name]) }, replaceChildren: () => log.push("clear:" + id), closest: (sel) => (sel === "#tab-" + ctx.document.body.dataset.tab ? (id === ctx.__activePane ? {} : null) : null) });
+const grid = (id) => ({ id, classList: { add: (name) => log.push(["hide:" + id, name]), remove: (name) => log.push(["show:" + id, name]) }, replaceChildren: () => log.push("clear:" + id), closest: (sel) => (sel === "#tab-" + ctx.document.body.dataset.tab ? (id === ctx.__activePane ? {} : null) : null) });
 const ctx = {
   store, dialog,
   console, Math, Number, Object, Set, Map, JSON, Date, Array, String, Promise, Boolean, Error, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
@@ -262,7 +263,7 @@ const ctx = {
   document: {
     body: { dataset: { tab: "notes" } },
     querySelectorAll: () => ctx.__dialogs,
-    dispatchEvent: (event) => { events.push(event); log.push(["event", event.type, event.detail.id, event.detail.from]); },
+    dispatchEvent: (event) => { if (event.detail) events.push(event); log.push(["event", event.type, event.detail?.id, event.detail?.from]); },
   },
   __dialogs: [],
   window: null,
@@ -276,6 +277,7 @@ const ctx = {
   dashStatsInflight: {}, dashGraphInflight: {}, dashStatsAt: 5, dashGraphAt: 5,
   attachedNoteIds: [1], attachedImages: [1], attachedDocuments: [1], attachedBoards: [1], attachedFiles: [1],
   renderAttachments() {}, renderImageAttachments() {}, renderDocumentAttachments() {}, renderBoardAttachments() {}, renderFileAttachments() {},
+  attachedSelection: {}, clearSelectionAttachment() { ctx.attachedSelection = null; }, attachedWebPage: {}, renderWebPageAttachment() {},
   captureDocumentList: [1], captureDocumentTitles: new Map([[1, 1]]), captureDocuments: new Set([1]),
   chatConv: { id: 9, turns: [] }, conversation: [1],
   newChatConversation() { log.push("newChatConversation"); ctx.chatConv = { id: null, turns: [] }; },
@@ -302,6 +304,7 @@ const ctx = {
   loadConversationList: async () => { log.push(["loadConversationList", ctx.activeSpaceId()]); },
   pollReminders: () => { log.push(["pollReminders", ctx.activeSpaceId()]); },
   refreshActiveTab: async () => { log.push(["refreshActiveTab", ctx.activeSpaceId()]); },
+  pageArrives: { anew() {} }, //: which pages arrive again: tests/test_page_arrival_1222.py
   undoStack: [{ label: "kept" }], objTray: [{ id: 1 }],
 };
 ctx.window = ctx;
@@ -328,7 +331,7 @@ def test_a_switch_forgets_every_cache_reloads_and_keeps_undo_and_tray() -> None:
     out = _run("""
     store.spaceId = "alpha";
     await swapSpace("beta");
-    const names = ["allEntries", "entriesEverLoaded", "activeCategory", "noteSearch", "attachedNoteIds", "timelineRows", "libraryItems",
+    const names = ["allEntries", "entriesEverLoaded", "activeCategory", "noteSearch", "attachedNoteIds", "attachedSelection", "attachedWebPage", "timelineRows", "libraryItems",
       "docs", "graphStructure", "finderHits", "mapBoardIndexCache", "captureDocumentList"];
     const left = names.filter((n) => { const v = globalThis[n]; return Array.isArray(v) ? v.length : v; });
     // The open reminders read moved from the dashboard into the store (F12): still a cache the switch forgets.
@@ -423,7 +426,7 @@ let release = null;
 const ctx = {
   console, Error, Object, Promise, TypeError, Set, JSON, setTimeout, clearTimeout, FormData: class {}, AbortController,
   toasts, JOB_STARTING_PATH: /^$/,
-  refuseStagedUrls() {}, clearApiCache() {}, authToken: () => "t", activeSpaceId: () => "alpha",
+  refuseStagedUrls() {}, clearApiCache() {}, authToken: () => "t", authHeaders: () => ({}), activeSpaceId: () => "alpha",
   noteServerUp() {}, noteServerDown() {}, showLockScreen() {}, recordBrowserLog() {}, plainHttpError: () => "bad",
   kickBackgroundTaskPoll() {}, setActiveSpace() {}, SPACE_ALL: "all",
   //: `api` tells the page of a write that landed (`notebook-written`).

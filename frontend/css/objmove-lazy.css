@@ -137,7 +137,7 @@ html.obj-dragging #status-tray:not(.obj-target) {
 }
 #status-tray .status-tray-count {
   margin-inline-start: var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -183,4 +183,12 @@ html.obj-dragging #status-tray:not(.obj-target) {
 .obj-order-hint {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
+}
+/* A phone's sheet draws the title, so Clear all stands alone over the list, at its end. */
+[data-sheet="obj-tray"] .obj-tray > button {
+  align-self: flex-end;
+}
+/* The row fills the scrolling list, which cut its ring to one edge. */
+.obj-tray-use:focus-visible {
+  outline-offset: -2px;
 }

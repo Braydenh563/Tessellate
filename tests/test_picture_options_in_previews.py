@@ -38,13 +38,16 @@ def test_the_client_previews_drop_them_too():
     strip = re.search(r"^function stripMarkdownPreview\(text\) \{.*?^\}", source, re.S | re.M).group(0)
     flat = re.search(r"^function flattenNoteMarkdown\(md\) \{.*?^\}", source, re.S | re.M).group(0)
     blocks = re.search(r"^function previewBlocks\(text\) \{.*?^\}", source, re.S | re.M).group(0)
+    links = re.search(r"^const wikiLinks = \{.*?^\};", source, re.S | re.M).group(0)
     script = (
-        "function stripFrontmatter(t){return t}\n" + blocks + "\n" + strip + "\n" + flat
+        "function stripFrontmatter(t){return t}\n" + links + "\n" + blocks + "\n" + strip + "\n" + flat
         + "\nprocess.stdout.write(JSON.stringify(["
         + "stripMarkdownPreview('![A river|center](/media/x.png) after'),"
         + "flattenNoteMarkdown('![A river|300|right](/media/x.png) after')]))"
     )
-    assert json.loads(_node(script)) == ["A river after", "A river after"]
+    assert json.loads(_node(script)) == ["A river after", "after"]  # a card's line says the alt only when the note has no words (owner, 2026-12-21)
+    alone = script.replace("(/media/x.png) after')]", "(/media/x.png)')]")
+    assert json.loads(_node(alone)) == ["A river after", "A river"]
 
 
 def test_the_companion_search_snippet_is_plain_words():

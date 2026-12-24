@@ -23,14 +23,17 @@ for each) through `say`.
 
 from __future__ import annotations
 
+from collections import Counter
 import re
 from collections.abc import Callable
 from datetime import date, datetime
 
-from tessellate.ai import note_recency, recognise
+from tessellate.ai import note_rank, note_recency, recognise
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
-from tessellate.ai.tool_say_lists import _did, _history_said, _records_said, _studying, _summary_said
-from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
+from tessellate.ai.tool_say_lists import _did, _entities, _history_said, _records_said, _studying, _summary_said
+from tessellate.ai.tool_say_links import BOARDS, CHATS, CONTACTS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
+from tessellate.core.database import UNCATEGORISED
 
 
 Said = tuple[str, str, str]
@@ -203,7 +206,7 @@ def _search_notes(result: dict, args: dict) -> Said:
             return _found_notes("", [], 0, f"Nothing matched “{query}”. Try other words, or browse them in Notes.")
         lead = f"Here are {newest}." if len(notes) > 1 else f"Here is {newest}."
         return _found_notes(lead, notes, total, f"I found no notes{about}.")
-    return _found_notes(f"I found {count_noun(total, 'note')}{about}.", notes, total, f"I found no notes{about}. Try other words, or browse them in Notes.")
+    return _found_notes(note_rank.found_lead(query, total, bool(result.get("not_matches"))), notes, total, f"I found no notes{about}. Try other words, or browse them in Notes.")
 
 
 def _filed_where(result: dict) -> str:
@@ -278,10 +281,7 @@ def _summary(result: dict, args: dict) -> Said:
     if not notes:
         empty = "You have no notes yet." if whole else f"You wrote no notes in the {period}."
         return empty, "", _chips(("Open your notes", NOTES))
-    kinds: dict[str, int] = {}
-    for note in notes:
-        kinds[str(note.get("category") or "Uncategorised")] = kinds.get(str(note.get("category") or "Uncategorised"), 0) + 1
-    top = sorted(kinds.items(), key=lambda kv: -kv[1])
+    top = Counter(str(note.get("category") or UNCATEGORISED) for note in notes).most_common()
     said = f"You have {count_noun(n, 'note')}" if whole else f"In the {period} you wrote {count_noun(n, 'note')}"
     lead = f"{said}, most in {top[0][0]}." if len(top) > 1 else f"{said}, all in {top[0][0]}."
     body = _table(["Category", "Notes"], [[k, v] for k, v in top]) + "\n\n" + "\n".join(_note_row(x) for x in notes[:6])
@@ -349,7 +349,7 @@ def _documents(result: dict, args: dict) -> Said:
     total = int(result.get("total_matching") or len(docs))
     if not docs:
         return "You have no documents" + (f" about “{args['query']}”." if args.get("query") else " yet."), "", _chips(("Open Documents", DOCUMENTS))
-    rows = [[link(d.get("title") or "Untitled", document_at(d.get("id"))), f"{d.get('words') or 0} words"] for d in docs[:10]]
+    rows = [[link(d.get("title") or "Untitled", document_at(d.get("id"))), f"{d.get('words') or 0} word{'' if d.get('words') == 1 else 's'}"] for d in docs[:10]]
     lead = f"You have {count_noun(total, 'document')}" + (", newest first." if total > 1 else ".")
     chips = [("Open " + cut_title(str(docs[0].get("title") or "it"), 30), document_at(docs[0].get("id")))]
     if result.get("has_more"):
@@ -573,7 +573,7 @@ def _check(result: dict, args: dict) -> Said:
 
 def _propose(result: dict, args: dict) -> Said:
     line = _sentence(str(result.get("line") or (result.get("act_card") or {}).get("label") or "Ready"))
-    return line, "Nothing changes until you confirm it on the card, and Undo takes it back.", ""
+    return line, "", ""  # its card says that nothing has changed yet
 
 
 def _web(result: dict, args: dict) -> Said:
@@ -710,13 +710,13 @@ def _audit_restored(result: dict, args: dict) -> Said:
 
 def _learned_checked(result: dict, args: dict) -> Said:
     retired, flagged = int(result.get("retired") or 0), int(result.get("flagged") or 0)
-    chips = _chips(("Open What it learned", settings_at("learned")))
+    chips = _chips(("Open what it learned from your notes", settings_at("learned")))
     if not (retired or flagged):
         return f"Checked {count_noun(int(result.get('checked') or 0), 'thing')} Atlas learned, and all of them still hold.", "", chips
     parts = [part for part in (f"retired {retired}" if retired else "", f"flagged {flagged}" if flagged else "") if part]
     rows = [[{"retire": "Retired", "flag": "Flagged"}.get(row.get("action"), ""), cut_title(str(row.get("text", "")), 80), row.get("reason", "")] for row in result.get("items") or []]
     body = _table(["What", "Learned", "Why"], rows) if rows else ""
-    undo = " Undo for the retired ones is in Settings, What it learned." if retired else ""
+    undo = " Undo for the retired ones is in Settings, What it knows about you." if retired else ""
     return f"Checked what Atlas learned: {' and '.join(parts)}.{undo}", body, chips
 
 
@@ -753,6 +753,10 @@ def _edited_document(result: dict, args: dict) -> Said:
 
 def _deleted_document(result: dict, args: dict) -> Said:
     return f"Moved the document “{result.get('title') or 'Untitled'}” to the bin.", "", _chips(("Open Documents", DOCUMENTS))
+
+
+def _reminder_binned(result: dict, args: dict) -> Said:
+    return re.sub(r"^ph:[\w-]+ ", "", str(result.get("label") or "Cancelled the reminder")).strip() + ".", "It is in the bin, so Undo brings it back.", _chips(("Open Reminders", REMINDERS))
 
 
 def _mindmap_made(result: dict, args: dict) -> Said:
@@ -822,8 +826,22 @@ def _reminder_set(result: dict, args: dict) -> Said:
     when = _when(result.get("due_at")) or str(result.get("due") or "")
     if result.get("existing"):
         return f"You already have that reminder, to {_lower_first(str(result.get('text') or args.get('text') or 'do that'))} on {when}.", "", _chips(("Open Reminders", REMINDERS))
-    again = {"daily": "every day", "weekly": "every week", "monthly": "every month"}.get(str(result.get("recurring") or ""))
+    repeat = str(result.get("recurring") or "none")
+    again = "" if repeat == "none" else rule_words(repeat)
     return f"I'll remind you to {_lower_first(str(result.get('text') or args.get('text') or 'do that'))} on {when}{f', then {again}' if again else ''}.", "", _chips(("Open Reminders", REMINDERS))
+
+
+def _event_added(result: dict, args: dict) -> Said:
+    text = str(result.get("text") or args.get("text") or "that event")
+    return f"Added the event “{text}” on {_when(result.get('start'))}.", "", _chips(("Open Reminders", REMINDERS))
+
+
+def _events(result: dict, args: dict) -> Said:
+    rows = [r for r in result.get("events") or [] if isinstance(r, dict)]
+    if not rows:
+        return "You have no events waiting.", "", _chips(("Open Reminders", REMINDERS))
+    table = _table(["Event", "When"], [[r.get("text"), _when(r.get("start"))] for r in rows[:12]])
+    return f"You have {count_noun(len(rows), 'event')} waiting.", table, _chips(("Open Reminders", REMINDERS))
 
 
 def _lower_first(text: str) -> str:
@@ -862,6 +880,12 @@ def _chats_edited(result: dict, args: dict) -> Said:
     return (label.rstrip(".") + "." if label else "Changed the chat list."), "", _chips(("Open Chat", CHATS))
 
 
+def _contacts_edited(result: dict, args: dict) -> Said:
+    label = str(result.get("label") or "")
+    label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
+    return (label.rstrip(".") + "." if label else "Changed your contacts."), "", _chips(("Open Contacts", CONTACTS))
+
+
 def _goals_edited(result: dict, args: dict) -> Said:
     label = str(result.get("label") or "")
     label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
@@ -874,6 +898,21 @@ def _goals_listed(result: dict, args: dict) -> Said:
         return "You have no goals or lists yet.", "", _chips(("Open Goals", GOALS))
     lines = [f"- {g.get('title')}: {g.get('progress')} done" + (f", by {g['target']}" if g.get("target") else "") for g in rows]
     return f"Your goals and lists ({len(rows)}):", "\n".join(lines), _chips(("Open Goals", GOALS))
+
+
+def _tasks_edited(result: dict, args: dict) -> Said:
+    label = str(result.get("label") or "")
+    label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
+    return (label.rstrip(".") + "." if label else "Changed a task."), "", _chips(("Open Tasks", TASKS), ("Open the note", note_at(result.get("id") or args.get("note_id"))))
+
+
+def _tasks_listed(result: dict, args: dict) -> Said:
+    rows = [n for n in result.get("tasks") or [] if isinstance(n, dict)]
+    said = {"open": "open ", "done": "done ", "someday": "someday "}.get(str(result.get("status")), "")
+    if not rows:
+        return f"You have no {said}tasks in your notes.", "", _chips(("Open Tasks", TASKS))
+    lines = [f"- [{n.get('title') or 'Untitled'}]({note_at(n.get('note_id'))}): " + "; ".join(str(t.get("text")) for t in (n.get("tasks") or [])[:6]) for n in rows]
+    return f"You have {count_noun(int(result.get('count') or 0), said + 'task')} in your notes:", "\n".join(lines), _chips(("Open Tasks", TASKS))
 
 
 def _skill_deleted(result: dict, args: dict) -> Said:
@@ -903,7 +942,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "add_event": _event_added, "list_events": _events, "list_entities": _entities, "render_mermaid": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),
@@ -923,7 +962,7 @@ SAYERS: dict[str, Callable[[dict, dict], Said]] = {
     "restore_board_item": _board_write("Put it back on the board"), "restore_link_reasons": _audit_restored, "generate_diagram": _diagram,
     "place_library_item": _placed, "set_reminder": _reminder_set, "complete_reminder": _reminder_done,
     "delete_note": _note_deleted, "restore_note": _note_restored, "save_user_preference": _preference,
-    "edit_chats": _chats_edited, "edit_goals": _goals_edited, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
+    "edit_chats": _chats_edited, "edit_contacts": _contacts_edited, "edit_goals": _goals_edited, "edit_tasks": _tasks_edited, "list_tasks": _tasks_listed, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
     "run_skill": _run_skill, "compress_chat": _compress,
 }
 

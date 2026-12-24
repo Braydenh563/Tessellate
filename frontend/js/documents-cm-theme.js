@@ -312,7 +312,8 @@
       },
       "&.cm-focused": { outline: "none" },
       ".cm-scroller": {
-        fontFamily: "var(--ui-font, system-ui, -apple-system, 'Segoe UI', sans-serif)",
+        //: The place's own face: Note text sets one on the note's box, and `--ui-font` here undid it (L-general-4817).
+        fontFamily: "inherit",
         lineHeight: "1.6",
         overflow: "auto",
       },
@@ -341,7 +342,8 @@
       //: up with the number beside it and with the text it folds. Without the
       //: explicit `lineHeight` the marker inherits the gutter's own, which is
       //: not the editor's line height, and every arrow sits a little high.
-      ".cm-foldGutter": { width: "1.1em" },
+      //: A press target of the app's own floor, not a 16px sliver (L-documents-2047).
+      ".cm-foldGutter": { width: "var(--target-min)" },
       ".cm-foldGutter .cm-gutterElement": {
         display: "flex",
         alignItems: "center",
@@ -356,6 +358,8 @@
         color: "var(--muted)",
       },
       ".cm-gutterElement:hover .cm-fold-caret": { color: "var(--text)" },
+      //: The "…" a fold leaves: the library draws it light grey in both themes.
+      ".cm-foldPlaceholder": { backgroundColor: "var(--hover-veil)", borderColor: "var(--border)", color: "var(--muted)" },
       //: **The numbers** (INBOX 590, the owner: "cleaner and more modern and
       //: professional"): a size under the text's, figures of one width so 9
       //: and 10 end on the same edge, right-aligned with room either side,
@@ -393,8 +397,9 @@
       ".cm-activeLine": { backgroundColor: "transparent" },
       "&.cm-focused .cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--hover-veil) 50%, transparent)" },
       ".cm-selectionMatch": { backgroundColor: "var(--accent-soft)" },
+      //: One fill per match while finding: the others a faint accent, the current one a clear accent, no outline.
       ".cm-searchMatch": { backgroundColor: "var(--accent-soft)" },
-      ".cm-searchMatch.cm-searchMatch-selected": { outline: "1px solid var(--accent)" },
+      ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "color-mix(in srgb, var(--accent) 45%, transparent)" },
       //: The empty page's words, on their layer (`docCmPlaceholder`), which sets where and how
       //: wide: absolute and never in a line, so a three-line placeholder never makes the empty
       //: line, or the caret, three lines tall (the owner, Capture: "the caret is 3 lines tall").

@@ -41,20 +41,18 @@ def test_a_title_ending_in_due_keeps_its_day_word():
     assert parse_reminder_text("buy milk friday 5pm", now)["text"] == "Buy milk"
 
 
-def test_quick_add_holds_a_day_that_asked_its_time():
-    # 7: "exam 12 dec" asks the time (decision 50: ask, never guess). The next
-    # phrase either answers it or is told what was left out.
+def test_quick_add_saves_a_day_with_no_time_and_drops_nothing():
+    """Source-read: the add is page code with a clock and a server, driven in the app.
+    7, superseded by L-general-4671: "exam 12 dec" is saved at once at the usual hour, the row saying so."""
     src = (JS / "quickadd.js").read_text()
-    assert "function qaHold" in src and "function qaResume" in src
-    assert "Left out “" in src
-    assert "09:00" not in src.split("function qaHold")[1].split("function quickAddClear")[0]
+    assert "function qaAssume" in src and "Left out “" not in src
     assert "reminder.duplicate" in src
 
 
 def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     # 15: promptDialog's Create closed silently on an empty name, and a new
     # document began with a "# Title" line under its own title field.
-    app = (JS / "app.js").read_text()
+    app = (JS / "dialogs.js").read_text()
     dialog = app[app.index("function promptDialog"):]
     dialog = dialog[: dialog.index("\n}\n")]
     #: Save and Enter share one `accept`, which validates before it closes (L-general-135).
@@ -81,7 +79,8 @@ def test_chat_with_no_model_does_not_name_one_or_send_you_to_notes_ask():
     # could not tell what "Default (off)" was); still no model named.
     assert '"Model: off"' in (JS / "ai-tools.js").read_text()
     assert "(not connected)`" not in (JS / "ai-tools.js").read_text()
-    assert '"Try in Ask:"' in (JS / "sheets-selects.js").read_text()
+    #: L-chat-773: Chat answers with no model (decision 75), so its starters are asked in Chat, never "Try in Ask:".
+    assert '"Try in Ask:"' not in (JS / "sheets-selects.js").read_text()
 
 
 def test_settings_search_opens_the_first_match():
@@ -99,7 +98,7 @@ def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # the chat column is narrower than the window whenever a side panel is open (the dock's
     # placeholder was cut mid-word at a 900px window). Same intent: the hint is whole or absent.
     js = frontend_text("editor.js")
-    assert "tall || fits()" in js
+    assert "tall || fits(joined)" in js  # fits() took the text to measure when the popup agent got a shorter prompt (2026-12-21); same intent
     assert "innerWidth < 800" not in js
 
 
@@ -120,8 +119,8 @@ def test_the_toolbar_arrow_keys_are_written_down_in_help_and_both_shortcut_lists
     # 21: Left and Right move inside a toolbar; the Guide and both key lists say so.
     from tessellate.ai import help_chat
 
-    index = (JS.parent / "index.html").read_text()
-    assert index.count("Move between a formatting toolbar's buttons") == 2
+    sheet = (JS / "shortcut-fixed.js").read_text(encoding="utf-8")  # one table, drawn in both lists
+    assert sheet.count("Move between a formatting toolbar's buttons") == 1
     body = " ".join(topic.get("body", "") for topic in help_chat.HELP_TOPICS)
     assert "A formatting toolbar, here or in a document, is one Tab stop" in body and "Left and Right move between its buttons" in body
 

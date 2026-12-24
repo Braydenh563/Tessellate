@@ -431,7 +431,7 @@ def test_lock_all_and_a_password_change_end_every_tool_token(client, act):
     from tessellate.core import mcp_clients
 
     headers = _setup(client)
-    made = client.post("/mcp-clients", json={"name": "Claude", "writes": True}, headers=headers).json()
+    made = client.post("/mcp-clients", json={"name": "Claude", "writes": True, "current_password": "first-pass"}, headers=headers).json()
     assert mcp_clients.match(made["token"]) is not None
     body = {"current_password": "first-pass", "new_password": "second-pass"} if act == "change-password" else None
     reply = client.post(f"/auth/{act}", json=body, headers=headers)

@@ -81,7 +81,7 @@
       match.classList.add("wb-colour-match");
       if (!isFill && fillOff) {
         match.disabled = true;
-        match.title = "The shape has no fill to match: pick a fill first";
+        match.title = "No fill to match: pick a fill first"; match.setAttribute("aria-description", "The shape has no fill to match: pick a fill first");
       }
       const swap = kit.wbColourButton("arrows-left-right", "Swap", "Swap the fill and border colours", () => {
         closeActionMenus();
@@ -90,7 +90,7 @@
       swap.classList.add("wb-colour-swap");
       if (pair.selection && fillOff) {
         swap.disabled = true;
-        swap.title = "The shape has no fill to swap: pick a fill first";
+        swap.title = "No fill to swap: pick a fill first"; swap.setAttribute("aria-description", "The shape has no fill to swap: pick a fill first");
       }
       const actions = document.createElement("div");
       actions.className = "wb-colour-actions";
@@ -144,7 +144,7 @@
     const take = document.createElement("label");
     take.className = "wb-snap-label wb-colour-take hidden";
     take.id = "wb-colour-take";
-    take.title = "Take a shape's border colour rather than its fill (Alt does the same)";
+    take.title = "Take the border colour, not the fill"; take.setAttribute("aria-description", "Take a shape's border colour rather than its fill (Alt does the same)");
     const takeBox = document.createElement("input");
     takeBox.type = "checkbox";
     takeBox.checked = wbColourState.takeBorder;
@@ -222,12 +222,20 @@
   //: a line its ink, a text box its fill or, with Alt, its edge. The press
   //: never reaches what is under it. A press on nothing with a colour, or
   //: Escape, puts it away.
+  //: The crosshair goes on what the pointer is over, not on the page: as `html.wb-eyedropping *` it restyled every element there is
+  //: (2,374 on a board of 40 notes, 160ms of the press and 149 of the way out at 4x CPU; the owner's log, 2026-12-22).
+  function wbEyedropCursor(e) {
+    document.querySelector(".wb-eyedropping")?.classList.remove("wb-eyedropping");
+    if (wbColourState.eyedrop) e?.target.classList.add("wb-eyedropping");
+  }
+
   function wbStartEyedrop() {
     const menu = wbColourState.menu;
     if (!menu || !wbColourState.input) return;
     wbColourState.eyedrop = true;
-    document.documentElement.classList.add("wb-eyedropping");
     const button = document.getElementById("wb-colour-eyedrop");
+    window.addEventListener("pointerover", wbEyedropCursor, true);
+    wbEyedropCursor({ target: button || menu });
     button?.setAttribute("aria-pressed", "true");
     document.getElementById("wb-colour-take")?.classList.remove("hidden");
     //: The "Take a shape's border" row made the box taller: place it again so its foot stays in the window.
@@ -240,7 +248,8 @@
   function wbStopEyedrop() {
     if (!wbColourState.eyedrop) return;
     wbColourState.eyedrop = false;
-    document.documentElement.classList.remove("wb-eyedropping");
+    window.removeEventListener("pointerover", wbEyedropCursor, true);
+    wbEyedropCursor();
     document.getElementById("wb-colour-eyedrop")?.setAttribute("aria-pressed", "false");
     document.getElementById("wb-colour-take")?.classList.add("hidden");
     const head = document.getElementById("wb-colour-head");

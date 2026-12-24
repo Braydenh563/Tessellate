@@ -91,16 +91,17 @@
   //: document's. `import` and `export` become the CommonJS names the runner
   //: defines, only when the file has them (the pass adds "use strict"). A
   //: parse error throws with its line, which the panel links.
+  const RUN_MODULE_WORDS = /^\s*(?:import|export)\b(?!\s*\()/m;
   async function runStripTypes(source, { jsx = false, types = true } = {}) {
     const sucrase = await runVendorScript("/vendor/sucrase/sucrase.min.js", "SUCRASE");
     const transforms = types ? ["typescript"] : [];
     if (jsx) transforms.push("jsx");
-    if (/^\s*(?:import|export)\b/m.test(source)) transforms.push("imports");
+    if (RUN_MODULE_WORDS.test(source)) transforms.push("imports");
     try {
       return sucrase.transform(source, { transforms, production: true }).code;
     } catch (error) {
       const where = /\((\d+):(\d+)\)/.exec(String(error?.message || ""));
-      const failure = new Error(`Couldn't read this as ${types ? "TypeScript" : "JSX"}: ${String(error?.message || error).replace(/\s*\(\d+:\d+\)$/, "")}`);
+      const failure = new Error(`Couldn't read this as ${types ? "TypeScript" : jsx ? "JSX" : "JavaScript"}: ${String(error?.message || error).replace(/\s*\(\d+:\d+\)$/, "")}`);
       if (where) failure.line = Number(where[1]);
       throw failure;
     }
@@ -124,7 +125,7 @@
     const interp = await runVendorFetch("/vendor/js-interpreter/js-interpreter.min.js");
     //: A file of tests debugs through the worker's own harness (L314), so a
     //: breakpoint in a test body stops there and each test is listed.
-    return { ...runBase(request, "jsdebug"), source: lowered.code, lib: { interp }, dom: lowered.dom, tests: runLooksLikeTests("js", source) };
+    return { ...runBase(request, "jsdebug"), source: lowered.code, lib: { interp }, dom: lowered.dom, module: RUN_MODULE_WORDS.test(String(request.source || "")), tests: runLooksLikeTests("js", source) };
   }
 
   //: JSX in a .js document (the jsx alias, OPEN 1072): a .jsx title, or
@@ -140,8 +141,10 @@
   const RUN_JSX_NOTICE = "JSX runs as plain objects here: nothing is drawn, so log a value to see it.";
 
   async function runJsRequest(request) {
-    const base = runBase(request, "js");
-    if (!runIsJsx(request)) return base;
+    //: `prompt()` reads the Input box, so the lines ride with a JavaScript run (L-documents-283).
+    const base = { ...runBase(request, "js"), stdin: String(request.stdin || "") };
+    //: A module's `export` and `import` go the way TypeScript's do: a worker is a script, so `export function` was a SyntaxError.
+    if (!runIsJsx(request)) return RUN_MODULE_WORDS.test(base.source) ? { ...base, source: await runStripTypes(base.source, { types: false }) } : base;
     const source = await runStripTypes(base.source, { jsx: true, types: false });
     //: Nothing here defines React, and the run is a worker with no page to draw into, so markup is
     //: lowered to plain objects (`{ type, props, children }`) you can log. One line, no newline, so
@@ -168,7 +171,7 @@
       label: "TypeScript",
       page: "main",
       notice: "TypeScript runs without type checking: the types are removed, not checked.",
-      run: async (request) => ({ ...runBase(request, "js"), source: await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") }) }),
+      run: async (request) => ({ ...runBase(request, "js"), stdin: String(request.stdin || ""), source: await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") }) }),
       test: async (request) => ({ ...(await RUN_LANGS.ts.run(request)), tests: true, harness: runTestHarnessSource() }),
       debug: async (request) => runDebugScript(request, await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") })),
     },
@@ -227,10 +230,13 @@
       //: test stops there (OPEN row 563).
       debug: (request) => ({
         ...RUN_LANGS.py.run(request), debug: true,
-        tests: runLooksLikeTests("py", String(request.source || "")),
+        tests: runOnlyTests("py", String(request.source || "")),
       }),
     },
   };
+
+  //: One line, so the document's line numbers hold; `??=` leaves a script's own function of that name alone.
+  const RUN_TEST_STUBS = `["describe","it","test","beforeEach","afterEach"].forEach((k)=>{self[k]??=Object.assign(()=>{},{skip(){},only(){},todo(){}})});`;
 
   //: The language a document runs as, or null. `ext` is the document's type.
   function runLanguage(ext) {
@@ -245,10 +251,17 @@
     if (!lang) throw new Error("This kind of file does not run here.");
     //: Run on a file of tests runs its tests (D7): `describe` and `it` mean
     //: nothing without the harness, and a TestCase does nothing on its own.
-    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) mode = "test";
+    //: A program that also holds a test runs as the program (audit b3).
+    let aside = "";
+    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) {
+      if (runOnlyTests(request.ext, String(request.source || ""))) mode = "test";
+      else aside = "Run tests runs the tests in this file.";
+    }
     const act = mode === "test" ? lang.test : mode === "debug" ? lang.debug : lang.run;
     if (typeof act !== "function") throw new Error(mode === "debug" ? `Debug steps JavaScript, TypeScript and Python; ${lang.label} runs with Run.` : `${lang.label} has no tests to run here.`);
     const { page, shows, preview, notice, ...message } = await act(request);
+    //: A script's own `test(...)` calls must not end the program when no harness is there to take them.
+    if (aside && request.ext !== "py") message.source = RUN_TEST_STUBS + message.source;
     return {
       page: page || lang.page,
       shows: Boolean(shows ?? lang.shows),
@@ -257,9 +270,27 @@
       //: Debug on a Python file of tests lists them too (row 563).
       tests: mode === "test" || Boolean(message.tests),
       debug: mode === "debug",
-      notice: notice || lang.notice || "",
+      notice: [notice || lang.notice, aside].filter(Boolean).join(" "),
       message,
     };
   }
-  Object.assign(window, { runVendorScript, runPrepare });
+  //: **A long run keeps its first and last lines** (audit b3: the 500th line ended the program, so the result after it
+  //: was never shown). Output holds `cap` rows, the first half and the newest half, and says how many are hidden between
+  //: them. A row leaves as one arrives, so a flood costs one removal a line.
+  function runTrimOutput(run, cap, lost = 0) {
+    let gap = run.log.querySelector(":scope > .cm-run-gap");
+    if (!lost && run.log.childElementCount <= cap + (gap ? 1 : 0)) return;
+    if (!gap) {
+      gap = document.createElement("li");
+      gap.className = "cm-run-row is-info cm-run-gap";
+      run.log.insertBefore(gap, run.log.children[cap / 2] || null);
+    }
+    let hidden = (Number(gap.dataset.hidden) || 0) + lost;
+    //: `lost` are lines the sandbox never sent: the gap stands for them, and the run counts them.
+    run.rows = (run.rows || 0) + lost;
+    for (; run.log.childElementCount > cap + 1; hidden += 1) gap.nextElementSibling.remove();
+    gap.dataset.hidden = String(hidden);
+    gap.textContent = `${nounCount(hidden, "line")} hidden`;
+  }
+  Object.assign(window, { runVendorScript, runPrepare, runTrimOutput });
 })();

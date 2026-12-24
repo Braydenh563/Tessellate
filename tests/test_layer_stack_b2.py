@@ -79,6 +79,16 @@ def test_the_lock_tier_is_the_top_and_the_splash_its_top():
     shows; the chord guide and the drag ghost and its grip sit just under it,
     over every menu and the toast."""
     splash, chord = z_of(".boot-splash"), z_of(".chord-guide")
-    ghost, grip = _js_layer("obj-drag.js", "ghost"), _js_layer("obj-drag.js", "grip")
+    ghost, grip = _js_layer("obj-drag.js", "ghost"), _js_layer("obj-drag.js", "node")  # the grip is `node` in obj-drag.js now
     assert z_of("#toast-box") < chord <= grip < ghost < splash
     assert chord == grip
+
+
+def test_ctrl_k_palette_opens_over_every_panel_and_dialog():
+    """L-general-881: `#palette-overlay` sat at the panel layer (42) under Find
+    anything (63) and Settings, and took focus there unseen. It is now the
+    finder's tier (drawn later in the page, so over it) and under the confirm."""
+    pal = z_of("#palette-overlay")
+    assert pal == z_of(".finder-overlay")
+    assert pal > z_of(".modal-overlay")
+    assert pal < z_of(".modal-overlay.confirm-overlay")

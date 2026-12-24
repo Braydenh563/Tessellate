@@ -26,7 +26,8 @@ def test_a_note_node_opens_the_shell_on_the_notebook_note():
 
 def test_closing_saves_the_text_once_with_undo_and_a_label_refresh():
     save = MAP[MAP.index("wbMapOpenNote.save = ") : MAP.index("function wbMapCloseNote(")]
-    assert 'method: "PUT"' in save and "wbPushCall(" in save  # the board's history, where Ctrl+Z reads
+    write = _body(MAP, "async function wbWriteNoteText(")  # shared with a rename's board history step
+    assert "wbWriteNoteText(" in save and "wbPutNoteText(" in write and 'method: "PUT"' in _body(MAP, "function wbPutNoteText(") and "wbPushCall(" in save  # the board's history, where Ctrl+Z reads
     assert "wbRefreshMapState()" in save
     close = _body(MAP, "function wbMapCloseNote(")
     assert "state.loaded && value !== state.before" in close  # nothing saved before it loaded or when unchanged

@@ -25,40 +25,34 @@ because the helpers it calls do, and `ai/` never imports `api/`).
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.ai import acts, consent_store
-from tessellate.api import chat_service, once_routes
+from tessellate.api import chat_cited, chat_command, chat_form, chat_slots, once_routes
 from tessellate.core.deps import get_session
-from tessellate.api.chat_request import ChatRequest, ChatResponse, CommandRunBody
+from tessellate.api.chat_request import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+router.include_router(chat_form.router)
 
 
 @router.post("/command/run")
-def run_command(body: CommandRunBody, session: Session = Depends(get_session)) -> dict:
-    """Run what an act's card showed, after Confirm, or take it back (Undo).
-    Only the steps `commands.RUNNABLE` names run, each through the agent's own tool door."""
-    from tessellate.ai import commands
+def run_command(body: chat_command.CommandRunBody, session: Session = Depends(get_session)) -> dict:
+    """What an act's card showed, after Confirm or Undo (`chat_command.run`)."""
+    return chat_command.run(body, session)
 
-    if not body.steps:
-        raise HTTPException(status_code=400, detail="There is nothing to run.")
-    if any(str(step.get("name") or "") not in commands.RUNNABLE for step in body.steps):
-        raise HTTPException(status_code=404, detail="That names a step this app does not run from Chat.")
-    if consent_store.was_spent(body.consent_id):
-        raise HTTPException(status_code=409, detail="That card was already answered.")
-    if body.consent_id and not consent_store.peek(body.consent_id):  # expired: the page's steps are not trusted once the parked card is gone
-        raise HTTPException(status_code=409, detail="This offer has expired. Ask again to redo it.")
-    done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id)
-    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "open": done.get("open")}
+
+@router.get("/related")
+def related_to_sources(ids: list[int] = Query(default=[], max_length=20), session: Session = Depends(get_session)) -> dict:
+    """The notes linked to an answer's sources, each with why, for the panel beside the chat (L-general-5701):
+    a live answer brings its own; one opened again, or written by a model, asks here."""
+    return {"items": chat_cited.linked_to(session, set(ids))}
 
 
 @router.post("", response_model=ChatResponse)
 @once_routes.json_route
 def chat(body: ChatRequest, session: Session = Depends(get_session)) -> ChatResponse:
-    return chat_service.blocking_turn(body, session)
+    return chat_slots.blocking_turn(body, session)
 
 
 @router.post("/stream")
@@ -76,8 +70,4 @@ def chat_stream(body: ChatRequest, session: Session = Depends(get_session)):
     """
     # X-Accel-Buffering: no tells reverse proxies (nginx) not to buffer the
     # stream, so tokens reach the browser as they're produced.
-    return StreamingResponse(
-        chat_service.stream_lines(body, session),
-        media_type="application/x-ndjson",
-        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
-    )
+    return chat_slots.stream_response(body, session)

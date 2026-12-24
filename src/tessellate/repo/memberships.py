@@ -2,9 +2,10 @@
 
 `EntryCategory` (a note's further categories, set by hand) and `NoteGroup`
 with its members (sets of notes a person gathered, apart from every sort).
-Nothing here is written by the filer or any model, so the single-category
-rule the janitor keeps is untouched: `entries.category_id` stays the one it
-decides, and a row naming that same category is simply never read.
+`entries.category_id` stays the one the filer decides, and a row naming that
+same category is simply never read. The filer adds one further category only
+for a near tie (L-general-695, `janitor.second_category`), as an undoable
+`filed` event; no model writes here.
 A repository flushes and never commits (`repo/__init__.py`).
 """
 
@@ -39,25 +40,6 @@ def in_any_category(category_ids):  # noqa: ANN001
 def also_ids(session: Session, category_id: int) -> set[int]:
     """The notes also put in this category (not those filed there)."""
     return set(session.scalars(select(EntryCategory.entry_id).where(EntryCategory.category_id == category_id)))
-
-
-def folded_names(session: Session, ids: list[int]) -> dict[int, set[str]]:
-    """Every category name a note is in, filed or also, case-folded: what the
-    search filters `in:`, `cat:` and `-cat:` compare."""
-    found: dict[int, set[str]] = {}
-    if not ids:
-        return found
-    for entry_id, name in session.execute(
-        select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-    ):
-        found.setdefault(entry_id, set()).add(str(name).casefold())
-    for entry_id, name in session.execute(
-        select(EntryCategory.entry_id, Category.name)
-        .join(Category, Category.id == EntryCategory.category_id)
-        .where(EntryCategory.entry_id.in_(ids))
-    ):
-        found.setdefault(entry_id, set()).add(str(name).casefold())
-    return found
 
 
 def also_in_bulk(session: Session, entries: list[Entry]) -> dict[int, list[str]]:
@@ -137,6 +119,20 @@ def set_also_in(session: Session, entry: Entry, categories: list[Category]) -> l
         session.add(EntryCategory(entry_id=entry.id, category_id=category.id))
     session.flush()
     return sorted(c.name for c in keep.values())
+
+
+def entry_also_ids(session: Session, entry_id: int) -> list[int]:
+    """The ids of the categories a note is also in, sorted: what a filing event and an undo carry."""
+    return sorted(session.scalars(select(EntryCategory.category_id).where(EntryCategory.entry_id == entry_id)))
+
+
+def set_entry_also_ids(session: Session, entry: Entry, ids: list[int]) -> None:
+    """Put a note's further categories back to exactly `ids` (an undo or a redo of `also_in`)."""
+    session.execute(delete(EntryCategory).where(EntryCategory.entry_id == entry.id))
+    live = set(session.scalars(select(Category.id).where(Category.id.in_(ids)))) if ids else set()
+    for category_id in sorted(live - {entry.category_id}):
+        session.add(EntryCategory(entry_id=entry.id, category_id=category_id))
+    session.flush()
 
 
 def move_also_in(session: Session, from_id: int, to_id: int) -> None:

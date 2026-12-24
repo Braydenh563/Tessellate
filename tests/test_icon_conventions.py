@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._design import design_text
 from tests._repo_files import repo_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,7 +134,7 @@ def test_the_list_view_toggle_is_not_a_hamburger() -> None:
 
 
 def test_design_md_has_the_row_and_names_this_lint() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "Overflow and menu icons" in design
     assert "tests/test_icon_conventions.py" in design
 
@@ -168,7 +169,7 @@ AGENT_ICON = "strategy"
 #: Where the agent glyph is drawn, by file. Each is the agent itself or one of
 #: its runs; a new place is a decision, so it is a line here.
 AGENT_ICON_PLACES = {
-    "index.html": 7,  # the popup agent's head and input, Agent mode (toggle, segment), the Activity popup's Agent runs tab and its This session card (INBOX 1478); Activity wears ph-activity (decision 70)
+    "index.html": 4,  # the popup agent's head (once, owner 2026-12-21), Agent mode (toggle, segment), the Activity popup's Agent runs tab (its This session card went with the redesign, 2026-12-22); Activity wears ph-activity (decision 70)
     "agent-activity.js": 1,  # the status bar's runs
     "chat-turn-stream.js": 1,  # an agent turn's run in the activity panel
     "answer-kit.js": 1,  # a past turn answered in Agent mode (chat.js's bubble meta line, moved)
@@ -177,7 +178,7 @@ AGENT_ICON_PLACES = {
     "app-features.js": 1,  # the command palette's Ask the agent anything (paletteCommands moved here, boot diet 3)
     "settings-wiring.js": 1,  # the tools popup's Popup agent
     "chat-nudge.js": 1,  # the nudge to switch to Agent mode
-    "status.js": 1,  # a run's notification
+    "notifications.js": 1,  # a run's notification
     "status-bar.js": 1,  # the status bar's agent button
 }
 
@@ -299,7 +300,7 @@ def test_ask_and_agent_wear_the_two_glyphs_in_the_chat_dock() -> None:
 
 
 def test_design_md_has_the_ai_and_agent_row() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     at = design.index("| AI and agent icons")
     row = design[at : design.index("\n", at)]
     assert f"ph-{AGENT_ICON}" in row and f"ph-{AI_ICON}" in row

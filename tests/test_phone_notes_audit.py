@@ -107,11 +107,12 @@ def test_the_command_palette_carries_the_notes_rows():
         assert label in rows, label
     # The palette's row shape (`docPaletteCommands`): group, label, run.
     #: Six, then three more for Tidy (INBOX 691): the reviews, and two by name;
-    #: then two for the note in hand (L693): ask Atlas about it, file it again.
-    assert rows.count("group: ") == rows.count("run: ") == 11
+    #: then two for the note in hand (L693): ask Atlas about it, file it again;
+    #: then "Sort unfiled notes into categories".
+    assert rows.count("group: ") == rows.count("run: ") == 12
     # Every run waits for Enter's keypress to finish, or a sheet that focuses
     # its first row takes that keypress as a press on the row.
-    assert rows.count("run: paletteLater(") == 11
+    assert rows.count("run: paletteLater(") == 12
     assert "filterNotesByTag(tag)" in rows
     assert "chooseNoteCategory(ids," in rows and "openManageCategories()" in rows
     assert "openBulkTags(ids)" in rows and "openTagsSheet()" in rows
@@ -136,8 +137,11 @@ def test_the_drawer_opener_says_what_it_holds_and_closes_on_a_choice():
     shell = (frontend_text("phone-shell.js") + frontend_text("phone-gestures.js"))
     assert '[data-dock-name="notes"]\', label: "Categories" }' in shell
     assert "Categories and tags" not in shell
-    close = shell[shell.index('("category-list")?.addEventListener("click"'):]
-    close = close[: close.index("\n});")]
+    # One closer for Notes' categories and Chat's conversations (chatpass: Chat's + left its drawer open).
+    # (`mountPhoneSidebarOpeners.closeOnChoose`: a property, not a global, so a load-time block names no surface id, test_surface_templates.)
+    assert 'onSurface("notes", () => mountPhoneSidebarOpeners.closeOnChoose("sidebar", ["category-list"]));' in shell
+    close = shell[shell.index("mountPhoneSidebarOpeners.closeOnChoose = "):]
+    close = close[: close.index("\n};\n")]
     # Through the one setter, which keeps the sidebar's inert in step (sheets-selects.js).
     assert "setSidebarSheet(aside, false)" in close
     assert 'setAttribute("aria-expanded", "false")' in close

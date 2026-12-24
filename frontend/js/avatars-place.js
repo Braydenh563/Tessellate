@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyLedges, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
   //: Chooses where it belongs on this tab now and goes there: your spot on
   //: this tab while its panel is there, the place you pinned it on every
   //: page, else the tab's best perch (the nearest good one, with `near`).
@@ -10,7 +10,61 @@
     if (!buddy || buddy.classList.contains("nm-buddy-dragging")) return;
     const tab = nameMarkBuddyTab();
     nmb.tab = tab;
-    nameMarkBuddyMoveTo(buddy, K.nameMarkBuddyNextSpot(tab, near), instant);
+    nameMarkBuddyMoveTo(buddy, nameMarkBuddySpotAtOwnSize(tab, near), instant);
+  }
+
+  //: **A choice it makes on its own is made in pieces** (L-general-3600: one look was 140 to 190ms at 4x CPU, nearly all of it
+  //: the search for a place, with a press or a key waiting). `nmb.spent` throws `nmb.piece` once `NMB_PIECE_MS` of new page reads
+  //: are done; the choice is asked again after the next frame and takes what is already read (`cells`, `words`), so it goes
+  //: through the same perches to the same pick. A page written or scrolled in between is read afresh; after `NMB_PIECES` the
+  //: rest is done in one go, so a page that never holds still still gets its answer. What came up meanwhile (a menu, a
+  //: drag, another move) has the say: the choice is dropped, and its own beat looks again.
+  const NMB_PIECE_MS = 12;
+  const NMB_PIECES = 10;
+  function nameMarkBuddyInPieces(buddy, move, choice = { left: NMB_PIECES, at: -1, movedAt: nmb.movedAt }) {
+    if (nmb.pageAt > choice.at || nmbFollow.scrollAt > choice.at) Object.assign(choice, { at: performance.now(), cells: new Map(), words: new Map() });
+    choice.until = 0;
+    choice.ms = NMB_PIECE_MS;
+    nmb.choice = nmb.piece = choice;
+    try {
+      move();
+    } catch (stopped) {
+      if (stopped !== choice) throw stopped;
+      choice.left -= 1;
+      nameMarkBuddyNextPiece(buddy, move, choice);
+    } finally {
+      nmb.piece = null;
+    }
+  }
+  function nameMarkBuddyNextPiece(buddy, move, choice = { left: NMB_PIECES, at: -1, movedAt: nmb.movedAt }) {
+    nmb.choice = choice;
+    nmb.afterClean(() => {
+      if (nmb.choice !== choice || !buddy.isConnected) return;
+      const taken = nmb.movedAt !== choice.movedAt || nmb.pinned || nmb.away || nmb.visit || nmb.outOfSight || nameMarkBuddyMenuOpen()
+        || buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing, .nmb-think") || nameMarkBuddyBehindCover();
+      if (taken) nameMarkBuddyQueuePlace();
+      else nameMarkBuddyInPieces(buddy, move, choice);
+    });
+  }
+
+  //: **Chosen at its own size, whatever size it stands at** (L-ui-modernisation-2029): the chooser tries the smaller size only from a
+  //: larger one, so a beat that came while it stood fitted (0.75) chose at 0.75, found no `fit` to hand over, and the move took the
+  //: spot at the saved size: over 768 px of words at 1093x614, then fitted again at the next beat, every 3 s. Standing fitted, the
+  //: choice is made as at the saved size, with that size's own walk of the page (kept and put back as the chooser's retry does).
+  function nameMarkBuddySpotAtOwnSize(tab, near) {
+    const own = K.nameMarkBuddyScaleSaved();
+    if (nmb.fitting || nmb.canvas || (nmb.scale || 1) > K.NMB_FIT_SCALE + 0.05 || own <= K.NMB_FIT_SCALE + 0.05) return K.nameMarkBuddyNextSpot(tab, near);
+    const was = { scale: nmb.scale, index: K.st.nameMarkBuddyIndex, covers: nmb.covers };
+    try {
+      nmb.scale = own;
+      K.st.nameMarkBuddyIndex = null;
+      nmb.covers = null;
+      return K.nameMarkBuddyNextSpot(tab, near);
+    } finally {
+      nmb.scale = was.scale;
+      K.st.nameMarkBuddyIndex = was.index;
+      nmb.covers = was.covers;
+    }
   }
 
   //: **Something under it** (INBOX 582, the owner: "bro's just perched on
@@ -146,7 +200,8 @@
     if (!buddy) return;
     const lock = document.querySelector("#lock-overlay:not(.hidden)");
     //: A minimised panel (`data-panel-min`, panel-movable.js) is a pill in the tray, not a cover (the owner, 2026-11-04).
-    const cover = lock ? "lock" : document.querySelector("dialog[open]:modal:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min]), .lock-overlay:not(.hidden)") ? "modal" : "";
+    //: Not while it visits the screensaver's home (screensaver.js): the script, not a `:not()` in the stylesheet, says the lock is no cover there.
+    const cover = lock && !nmb.visit ? "lock" : document.querySelector("dialog[open]:modal:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min]), .lock-overlay:not(.hidden)") ? "modal" : "";
     const was = buddy.dataset.cover;
     if (cover) buddy.dataset.cover = cover;
     else delete buddy.dataset.cover;
@@ -241,19 +296,21 @@
     }, { passive: true, capture: true });
   }
   document.addEventListener("visibilitychange", () => nmbTickArm(1500));
+  //: Resting, one look a minute (`nameMarkBuddyAtRest`).
+  const nmbIdleMs = (now) => (K.nameMarkBuddyAtRest(now) ? NMB_IDLE_LOOK_MS : NMB_CHECK_IDLE_MS);
   function nmbTick() {
     const now = Date.now();
     //: Two minutes without input: the marks hold still (CSS `.is-idle`).
     document.documentElement.classList.toggle("is-idle", now - nmbClock.inputAt > NMB_IDLE_MARK_MS);
     const toasting = !!document.querySelector("#toast-box > :not(.hidden)");
     if (!(nmb.away || !document.getElementById("nm-buddy") || K.nameMarkBuddyCurtained())
-        && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= NMB_CHECK_IDLE_MS)) {
+        && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= nmbIdleMs(now))) {
       nmb.idleLook = nmb.checkDue || toasting ? 0 : performance.now();
       nmb.checkDue = false;
       nmb.checkedAt = now;
       queueNameMarkBuddyCheck();
     }
-    nmbTickArm(nmb.checkDue || toasting ? 1500 : NMB_CHECK_IDLE_MS);
+    nmbTickArm(nmb.checkDue || toasting ? 1500 : nmbIdleMs(now));
   }
   nmbTickArm(1500);
 
@@ -265,14 +322,19 @@
   //: `NMB_MOVE_GAP_MS` at most. The look asks again when the wait is up. A modal cover and a drag are not here.
   const NMB_COVER_HOLD_MS = 600;
   const NMB_MOVE_GAP_MS = 3000;
+  //: **A page with no clear place is not searched for ever** (the owner's log, 2026-12-22: 205 to 328 ms every three seconds for
+  //: two minutes on a Library left alone). Each move doubles the wait for the next, to 96 s; a scroll, content added or removed, another tab or
+  //: window size, a place you gave it, or four quiet minutes starts again at three seconds.
   function nmbChurnClear(kind) {
     if (nmb.churn) nmb.churn[kind] = 0;
   }
-  function nmbChurnGate(kind) {
+  function nmbChurnGate(kind, tab) {
     const now = performance.now();
-    const c = (nmb.churn = nmb.churn || { last: -Infinity });
+    const c = (nmb.churn = nmb.churn || { last: -Infinity, tries: 0 });
+    const page = `${tab}|${innerWidth}x${innerHeight}|${nmb.perch === "yours" ? `${nmb.x},${nmb.y}` : ""}`;
+    if (c.page !== page || nmb.grewAt > c.last || nmbFollow.scrollAt > c.last || now - c.last > 240000) Object.assign(c, { page, tries: 0 });
     if (!c[kind]) c[kind] = now;
-    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS - (now - c.last));
+    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS * 2 ** Math.min(c.tries, 5) - (now - c.last));
     if (wait > 0) {
       clearTimeout(nmbFollow.recheck);
       nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, wait + 30);
@@ -280,6 +342,7 @@
     }
     c[kind] = 0;
     c.last = now;
+    c.tries += 1;
     return true;
   }
 
@@ -289,10 +352,12 @@
     if (!Number.isFinite(nmb.x) || nmb.perch === "errand" || nmb.outOfSight) return false;
     if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
     if (!nameMarkBuddySupported()) return false;
-    if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
+    //: Riding a card half under a bar it is clipped with it, not off the window: the card is still there (as the look, `cut`).
+    if (!nmb.ride && (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H * Number(nmb.legs !== "peek"))) return false;
     const buddy = document.getElementById("nm-buddy");
     if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
-    return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
+    const seen = nmb.ride?.lo ? obstacles.filter((b) => b.bottom + 4 > nmb.ride.lo) : obstacles;
+    return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(seen, nmb.spot) : seen, nmb.legs);
   }
 
   //: **The controls under its face, as drawn now** (L-world-class-900: the face covered the Graph's options
@@ -302,11 +367,18 @@
   //: A point above `cut` (the ride's clip line, `nameMarkBuddyCheck`) is behind the shutter, not drawn: a card
   //: scrolled up under the bars found the top bar's tabs under the hidden face and stepped it off the card
   //: (companionsmooth: 4 of 4 runs, off the card in 1; companionreact: its night tick met that walk, 3 of 14).
-  function nameMarkBuddyFaceControls(buddy, cut = -Infinity) {
+  function nameMarkBuddyFaceControls(buddy, cut = nmb.ride?.lo ?? -Infinity) {
     const face = buddy.querySelector(".nm-buddy-face");
     const box = face?.getBoundingClientRect();
     if (!box || !box.width) return [];
     const found = new Set();
+    //: **In its own box, not under its cover**: a card's title is laid over its whole card (`.card-open::after`), so the page
+    //: answers "the title" anywhere on the card, a control no step aside could clear: it moved for nothing, and each move
+    //: doubled the wait before the next (`nmbChurnGate`), so a title that did come under it stayed covered (perchall, CI 2026-12-23).
+    const holds = (el, x, y) => {
+      const b = el.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    };
     //: **Peeking, the drawn part is the eyes strip** (L-general-117): the chooser and the tuck place a peek by `nameMarkBuddyShape`'s
     //: strip, and the head's air above it is click-transparent; the five points are taken inside that same strip, as fractions of
     //: the drawn box (so the size it is drawn at needs no second formula), not through the air over the head.
@@ -316,11 +388,60 @@
       const py = box.top + box.height * (strip.top + (strip.bottom - strip.top) * fy) / NMB_H;
       if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
       const control = nmb.underFigure(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
-      if (control && !control.closest("#nm-buddy")) found.add(control);
+      if (control && !control.closest("#nm-buddy") && holds(control, px, py)) found.add(control);
     }
     //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
-    if (found.size) nameMarkBuddyIndexReset();
-    return [...found].map((el) => el.getBoundingClientRect());
+    //: On a place you put it, what may lie behind it there may here too: a landing before a wide field was kept, then sent off (L-general-3762).
+    //: Not what came up over the page since (a toast, a menu): it steps aside from those at any width.
+    const under = [...found].map((el) => [el, el.getBoundingClientRect()]).filter(([el, box]) => nmb.perch !== "yours"
+      || el.matches(".toast, .modal-card, .action-menu") || nameMarkBuddyYoursObstacles([box], nmb.spot).length);
+    if (under.length) nameMarkBuddyIndexReset();
+    return under.map(([, box]) => box);
+  }
+
+  //: **A scroll has put words under it** (L-ui-modernisation-1360): a perch is chosen clear and a list moves under it. Read once per
+  //: scroll (the look comes from `scrollend`, queued and throttled already), and the chooser runs again; a place you chose stays.
+  //: True when it has taken the look (moved, or held a moment and asked again).
+  function nameMarkBuddyWordsMove(buddy) {
+    if (nmb.wordsAt === nmbFollow.scrollAt) return false;
+    nmb.wordsAt = nmbFollow.scrollAt;
+    if (nmb.perch === "yours" || nameMarkBuddyWordsUnder(nmb.x, nmb.y, nmb.pose, nmb.legs) <= NMB_WORDS_PX) return false;
+    //: Held a moment (`nmbChurnGate` queues the look again), so the scroll is not spent: the next look reads it afresh.
+    if (!nmbChurnGate("words")) {
+      nmb.wordsAt = -1;
+      return true;
+    }
+    nameMarkBuddyIndexReset();
+    nameMarkBuddyNextPiece(buddy, () => placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]));
+    return true;
+  }
+
+  //: On a phone's Chat, with no clear place along its edge it tucks out of sight (L-ui-modernisation-3103: over Send).
+  //: Chat only: elsewhere the page scrolls under it and it dodges; hidden there, its menu was lost. No `under` shows it.
+  function nameMarkBuddyCrowd(buddy, under, tab) {
+    let crowded = false;
+    if (under?.length && tab === "chat" && innerWidth < 600) {
+      const spot = { ...nmb.spot, x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
+      const aside = nameMarkBuddyStepAside(spot, under);
+      crowded = aside.x === spot.x && aside.y === spot.y;
+    }
+    buddy.toggleAttribute("data-crowded", crowded);
+  }
+
+  //: **A control under it by the kept boxes is measured again before it moves** (perchall, CI 2026-12-23: over a clear
+  //: stretch of the bar it stepped 16px, onto a card's title). The boxes are kept up to 15 seconds, and cards that slid
+  //: with no write to the page (a picture arriving, a transition) left them behind: forced, 10 looks in 12 moved it off
+  //: nothing. Only the answer that would move it (`moves`) pays for the second read; the face's own scan already reads
+  //: afresh (`nameMarkBuddyFaceControls`).
+  function nameMarkBuddyAskAfresh(ask, moves) {
+    const kept = nmb.covers;
+    const said = ask();
+    if (said !== moves || !kept || nmb.covers !== kept) return said;
+    nmb.covers = null;
+    return ask();
+  }
+  function nameMarkBuddyCoversOne(tab, yours) {
+    return nameMarkBuddyAskAfresh(() => nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs), true);
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -328,6 +449,14 @@
   //: the same edge. Nothing else moves it from here: a panel that moved is
   //: followed (`nameMarkBuddyFollow`), and a new tab is looked at on its own
   //: next beat (`nameMarkBuddyQueuePlace`).
+  //: Carried to another page asleep, or its perch gone as it slept: down to the floor.
+  //: Held at the edge of the band, or floating with its panel gone, where it is is not a place yet: its next beat
+  //: (panel gone) or its own mind (held, after a few minutes) chooses one.
+  function nameMarkBuddyUnplaced(buddy) {
+    if (buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) return true;
+    return Boolean(nmb.glue && (nmb.glue.held || nmb.glue.lost));
+  }
+
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
     //: Not under a board pan or zoom (`nameMarkBuddyCanvasZoom`): the sweep reads a box per control, a 500-topic map's
@@ -366,10 +495,7 @@
     const tab = nameMarkBuddyTab();
     //: Another page than its room's: it is hidden with that page and moves nothing (INBOX 1673).
     if (tab !== nmb.tab) return;
-    //: Held at the edge of the band, or floating with its panel gone, where
-    //: it is is not a place yet: its next beat (panel gone) or its own mind
-    //: (held, after a few minutes) chooses one.
-    if (nmb.glue && (nmb.glue.held || nmb.glue.lost)) return;
+    if (nameMarkBuddyUnplaced(buddy)) return;
     //: Not while the page is moving under it: once it has been still a
     //: moment, looked at again. Whatever it is on: this was the glued case
     //: only, and hanging from the top bar every `scrollend` (one per wheel
@@ -398,7 +524,7 @@
         nmb.owed = "its perch went";
         return;
       }
-      if (!nmbChurnGate("perch")) return;
+      if (!nmbChurnGate("perch", tab)) return;
       nmb.unheldAt = Date.now();
       nmb.moves = (nmb.moves || 0) + 1;
       nmb.moveWhy = "its perch went";
@@ -418,7 +544,8 @@
     //: of the area it rides (under the top bar and the bars that stick in it, `nameMarkBuddyRideBox`), are not
     //: covered by what is drawn.
     const ride = nmb.ride;
-    const cut = ride && Number.isFinite(ride.lo) ? ride.lo : -Infinity;
+    const clipOf = (r) => (r && Number.isFinite(r.lo) ? r.lo : -Infinity);
+    const cut = clipOf(ride);
     const seen = (boxes) => (cut > -Infinity ? boxes.filter((box) => box.bottom + 4 > cut) : boxes);
     const yours = (boxes) => seen(nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(boxes, nmb.spot) : boxes);
     //: **Clear a moment ago, and nothing has been written since** (the lag log: this look ran twice a
@@ -432,7 +559,7 @@
     //: a minute, not 600ms, so it still looks once a minute for what changes with no write the page's observers see.
     const idle = nmb.idleLook && performance.now() - nmb.idleLook < 2000;
     nmb.idleLook = 0;
-    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
+    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.contentAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
     //: **A page being written is not scanned** (L-ui-modernisation-367: three scans in the half second after a Library press, 12 to 16
     //: hit tests, the first of each laid out a page still being drawn: 52 to 76ms of forced layout at 4x). Written to in the last 100ms
@@ -451,15 +578,18 @@
     //: the Timeline's view buttons, its legs on them, for a minute). Stamped before the scan, a look skipped above as "page being
     //: written" left a clear it never measured, the look 150ms on took it, and nothing asked again until the minute's look; and
     //: a face scan that found nothing while the legs hit a control was kept as a clear scan.
-    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+    if (!under.length && !nameMarkBuddyCoversOne(tab, yours)) {
+      if (nameMarkBuddyWordsMove(buddy)) return;
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");
+      nameMarkBuddyCrowd(buddy);
       return;
     }
     nmb.faceScan = "";
     nmb.lastClear = null;
-    if (!nmbChurnGate("cover")) return;
+    nameMarkBuddyCrowd(buddy, under, tab);
+    if (!nmbChurnGate("cover", tab)) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
     const aside = nameMarkBuddyStepAside(here, obstacles);
@@ -467,11 +597,26 @@
     nmb.moveWhy = "covering a control";
     //: Over a control with no clear place along its edge: the next beat is a quarter second away,
     //: not 1.2 to 2.5s (companion dive 1107: a hang on Graph covered Search and Options 2.3 to 3.1s).
-    if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
+    if (aside.x !== here.x || aside.y !== here.y) nameMarkBuddyMoveTo(buddy, aside);
     else {
       clearTimeout(nmb.placeTimer);
       nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 250);
     }
+  }
+
+  //: **It sleeps lying on something** (the owner: "the companion is sleeping while floating?"): hanging by one hand,
+  //: in open air, leaning on a side or with its perch gone, it goes down to the bottom bar first and sleeps there on a
+  //: later tick. A spot you pinned is yours, and so is its large view. Once a minute at most. True when it has set off.
+  function nameMarkBuddyToBed(buddy) {
+    if (nmb.pinned || nmb.visit || !Number.isFinite(nmb.x)) return false;
+    if (["sit", "stand"].includes(nmb.pose) && nameMarkBuddySupported()) return false;
+    if (Date.now() - (nmb.bedAt || 0) < 60000) return false;
+    const bar = nameMarkBuddyLedges().bottom;
+    const spot = nameMarkBuddyDrop(nmb.x, bar ? bar.top - NMB_FEET + 1 : innerHeight - NMB_H + 8, 320);
+    if (!spot || !["sit", "stand"].includes(spot.pose)) return false;
+    nmb.bedAt = Date.now();
+    nameMarkBuddyMoveTo(buddy, { ...spot, kind: "bar" });
+    return true;
   }
 
   //: **Its perch went while you are looking** (INBOX 582, never left on the
@@ -486,7 +631,7 @@
       nameMarkBuddyMoveTo(buddy, dropped);
       return;
     }
-    nameMarkBuddyMoveTo(buddy, nameMarkBuddyChoose(tab, nameMarkBuddyObstacles(tab), [nmb.x, nmb.y], 3));
+    nameMarkBuddyInPieces(buddy, () => nameMarkBuddyMoveTo(buddy, nameMarkBuddyChoose(tab, nameMarkBuddyObstacles(tab), [nmb.x, nmb.y], 3)));
   }
 
   //: A timer past the frame, not the frame callback: its sweep reads a box per
@@ -550,18 +695,29 @@
   function nameMarkBuddyBeat() {
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
+    //: **Which guard answered is kept** (L-general-1560: CI once left it floating on nothing for a whole visit, not reproduced):
+    //: `nmb.beatLog` holds the last eight skips, `[ms, guard]`. A skip that leaves its perch lost (`nmb.glue.lost`) asks again
+    //: in a few seconds, so no guard here can leave it floating until the next tab switch.
+    const skip = (why, again = true) => {
+      (nmb.beatLog ||= []).push([Math.round(performance.now()), why]);
+      if (nmb.beatLog.length > 8) nmb.beatLog.shift();
+      if (again && nmb.glue?.lost && !nmb.pinned && !nmb.placeTimer && buddy) nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 3000);
+    };
+    if (!buddy) return;
+    if (nmb.pinned) return skip("pinned", false);
+    if (nmb.away || nmb.visit) return skip(nmb.away ? "away" : "visit");
     //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113). And while the size grip is held (`nmb-sizing`, as `nameMarkBuddyCheck` waits): a beat that stepped it aside mid-pull moved the figure out from under the pointer (companionlife "size drag": the whole companion went 486 to 863).
     const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
+      skip(document.hidden ? "hidden" : "busy", false);
       nameMarkBuddyQueuePlace();
       return;
     }
     //: Not while it is out of your sight (INBOX 1673): owed, and looked at when it is seen.
     if (nmb.outOfSight) {
       nmb.owed = "beat";
-      return;
+      return skip("out of sight", false);
     }
     //: **Looked after a frame has drawn** (INBOX 1560, the owner's lag log:
     //: `nameMarkBuddyBeat` 156ms, 98 of it forced layout). A timer lands between
@@ -597,18 +753,22 @@
     //: card 400px away by 20 points).
     const fresh = nmb.fresh;
     nmb.fresh = false;
-    if (!own && nameMarkBuddyStillGood(Number.isFinite(nmb.x) ? nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab) : [])) {
+    const still = () => nameMarkBuddyStillGood(Number.isFinite(nmb.x) ? nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab) : []);
+    //: Read afresh before it goes: it neither leaves a place that is clear nor picks the next from where the controls were.
+    if (!own && nameMarkBuddyAskAfresh(still, false)) {
       nmb.tab = tab;
       if (fresh) K.nameMarkBuddyGlanceAtPage();
       return;
     }
-    nmb.quiet = fresh;
-    try {
-      placeNameMarkBuddy(buddy, false, fresh ? null : [nmb.x, nmb.y]);
-    } finally {
-      nmb.quiet = false;
-    }
+    nameMarkBuddyInPieces(buddy, () => {
+      nmb.quiet = fresh;
+      try {
+        placeNameMarkBuddy(buddy, false, fresh ? null : [nmb.x, nmb.y]);
+      } finally {
+        nmb.quiet = false;
+      }
+    });
   }
-  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
+  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyToBed, placeNameMarkBuddy, queueNameMarkBuddyCheck });
   Object.assign(window, { nameMarkBuddyBehindCover, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nmbTickArm, placeNameMarkBuddy, queueNameMarkBuddyCheck });
 })();

@@ -53,7 +53,8 @@ def test_find_anything_puts_the_named_place_above_content() -> None:
     assert re.search(r"place: Boolean\(command\.place\)", actions)
     sorted_ = search[search.index("function finderSorted(") :][:900]
     assert "b.place" in sorted_ and "a.place" in sorted_
-    render = search[search.index("function finderRender(") :][:4000]
+    start = search.index("function finderRender(")
+    render = search[start : search.index("\n}\n", start)]  # the whole function: it grew past the old 4000-character window
     assert "rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));" in render
     group_at = search[search.index("function finderGroupAt(") :][:200]
     assert "if (hit.place) return -1;" in group_at
@@ -61,3 +62,20 @@ def test_find_anything_puts_the_named_place_above_content() -> None:
     palette = _js_scope.unwrapped((JS / "app-palette.js").read_text(encoding="utf-8"))
     ranked = palette[palette.index("function paletteRanked(") :][:2400]
     assert "place: s.score === 5" in ranked
+
+
+def test_open_settings_is_first_for_settings_not_one_of_its_sections() -> None:
+    """A row that opens the place a word names in full ranks as a Go to row does.
+
+    Blind test 2026-12-21: "settings" in the palette put "Settings, Models" first
+    (every section row and Open settings scored 4; list position won), so a new
+    person landed on Models and its unreachable-server banners.
+    """
+    sections = [
+        {"group": "Settings", "label": "ph:cpu Settings, Models"},
+        {"group": "Settings", "label": "ph:palette Settings, Appearance"},
+    ]
+    opener = [{"group": "App", "label": "ph:gear Open settings"}]
+    for typed in ("settings", "setting"):
+        labels = _ranked(typed, sections + opener)
+        assert labels[0].endswith("Open settings"), labels

@@ -15,13 +15,22 @@ from starlette.requests import Request
 from tessellate.api.this_computer import is_another_device, this_computer_only
 
 HOST_ONLY = {
+    "routes_settings_logs": {"/logs"},  # a phone must not erase the record of its own sign-in (audit B11)
+    "routes_bench": {"", "/stop"},  # model-heavy, like /pull (L-chat-817)
     "routes_auth_lan": {"/lan-certificate"},  # moved out of routes_auth with its router (L-world-class-914)
     "routes_auth_recovery": {"/recovery-key/save"},
-    "routes_backups": {"/backups/restore", "/backups/bundle/restore"},
+    "routes_backups": {"/backups/restore", "/backups/bundle/restore", "/backups/retention", "/backups/replace",
+                       "/backups/{name:path}"},  # the copies are the way back from what a phone did (w-security-1222)
+    "routes_backup_inside": {"/backups/inside", "/backups/bring-back"},  # as a restore (L-general-4644)
+    "routes_desktop_print": {"/desktop/print", "/desktop/print/pdf"},  # this computer's printers and its disk
+    "routes_lag": {"/logs/lag"},
+    "routes_settings_audit": {"/audit"},
     "routes_folder_sync": {"/folder"},  # a path on this computer's disk (CodeQL path injection review)
     "routes_files_exports": {"/files/open-exports-folder", "/files/save"},  # moved out of routes_files
     "routes_maintenance": {"/system/maintenance", "/system/doctor", "/system/reinstall-on-start",
-                           "/system/open-logs-folder", "/system/desktop-shortcut"},
+                           "/system/open-logs-folder", "/system/desktop-shortcut", "/system/start-with-computer",
+                           "/system/open-notification-settings"},
+    "routes_mcp": {"/mcp-clients", "/mcp-clients/{client_id}/restore"},  # L-general-640: a long-lived token
     "routes_models": {"/provider", "/pull", "/delete", "/embedding-backend"},
     "routes_settings": {"/system/console-mode", "/system/restart"},
     "routes_settings_extras": {"/extras/bulk", "/extras/{extra_id}/install",

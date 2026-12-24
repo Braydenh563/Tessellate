@@ -8,7 +8,7 @@ read them. Imports nothing from `__main__`.
 
 import os
 
-from tessellate.core import launch_status
+from tessellate.core import launch_status, opening
 
 
 # Shown in the desktop window the instant it opens, before the server is
@@ -25,9 +25,8 @@ from tessellate.core import launch_status
 # Deliberately plain, inline HTML/CSS/JS rather than a page served from
 # `frontend/`, the whole point is that it must render with no server
 # listening on HOST:PORT yet, so it cannot be a request to that server. The
-# palette (#4664f0) matches index.html's own `theme-color` meta tag rather
-# than pulling in the real app's CSS, so the swap to the real window doesn't
-# jar even though nothing is actually shared between them.
+# colours and the places are the opening's (core/opening.py and the splash),
+# which the page's own boot splash and lock screen keep too.
 #
 # The logo is the same reason, and is why it is **copied** here as inline SVG
 # rather than referenced. Asked for directly ("add the logo to the loading
@@ -41,52 +40,52 @@ from tessellate.core import launch_status
 _LOADING_HTML = """<!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-  html, body { height: 100%; margin: 0; }
+  /* The colours are the opening's (core/opening.py): `_colour_loading_page`
+     fills both sets, and the system picks one when the look follows it. */
+  :root { /*colours*/ }
+  html, body { height: 100%; margin: 0; background: var(--ground); }
   body {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 18px; height: 100%; background: #12141c; color: #e7e9ee;
-    font: 14px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    color: var(--ink); font: 13px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   }
-  .mark { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
-  .mark svg { width: 46px; height: 46px; display: block; }
-  .tagline { color: #9aa1ad; font-size: 12px; margin-top: -12px; }
-  /* The step list, the same one scripts/splash.ps1 draws before this
-     window exists, so the handoff from that window to this one looks
-     like the same list carrying on rather than a restart. */
-  .steps { list-style: none; margin: 0; padding: 0; width: 300px; }
-  .steps li { display: flex; align-items: baseline; gap: 8px; padding: 3px 0;
-              color: #5d6472; }
-  .steps li .tick { width: 14px; flex: none; text-align: center; }
-  .steps li .name { flex: none; }
-  .steps li .detail { color: #5d6472; font-size: 12px; overflow: hidden;
-                      text-overflow: ellipsis; white-space: nowrap; }
-  .steps li.done { color: #9aa1ad; }
-  .steps li.done .tick { color: #4a9d7a; }
-  .steps li.active { color: #e7e9ee; }
-  .steps li.active .tick { color: #4f6df5; animation: mm-pulse 1.4s ease-in-out infinite; }
-  .steps li.active .detail { color: #9aa1ad; }
-  .steps li.failed { color: #e58f8f; }
-  .steps li.failed .tick { color: #e58f8f; }
-  @keyframes mm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-  .bar-track { width: 300px; height: 6px; border-radius: 3px; background: #262b3a; overflow: hidden; }
-  .bar-fill { height: 100%; width: 4%; background: #4f6df5; border-radius: 3px;
-              transition: width 300ms ease-out; }
-  .bar-fill.error { background: #e5a13a; }
-  #status { color: #9aa1ad; min-height: 1.2em; }
-  /* Two lines reserved, not one: the longest tip names the data folder,
-     which wraps, and a fixed 1.4em clipped its second line. min-height
-     rather than height so nothing can shift the bar and the step list
-     every six seconds either. */
-  #tip { color: #5d6472; font-size: 12px; min-height: 2.8em; max-width: 340px;
-         text-align: center; transition: opacity 200ms ease-out; }
-  /* Reduced motion: the pulse and both fades go, the information stays.
-     Nothing here is conveyed by movement alone. */
+  /* scripts/splash.ps1's own box and lines, so the window opens on the same
+     picture the splash left: the mark, name, bar and steps keep their places
+     (tests/test_opening.py holds the two together). */
+  .opening { box-sizing: border-box; flex: none; width: 440px; max-width: calc(100vw - 48px);
+             height: 440px; padding-top: 24px; }
+  .mark svg { width: 64px; height: 64px; display: block; margin: 0 auto 6px; }
+  .mark span { display: block; text-align: center; font-size: 24px; line-height: 34px; font-weight: 700; }
+  .tagline { text-align: center; color: var(--muted); font-size: 12px; }
+  .now { display: flex; gap: 12px; height: 20px; margin: 16px 0 6px; font-size: 12px; }
+  #status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #count { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar-track { height: 4px; background: var(--track); overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; background: var(--bar); transform: scaleX(0.04);
+              transform-origin: left; transition: transform 300ms ease-out; }
+  .steps { box-sizing: border-box; height: 148px; margin: 12px 0 0; padding: 9px 12px; list-style: none;
+           border-radius: 10px; background: var(--panel); overflow: hidden; }
+  .steps li { display: flex; align-items: baseline; height: 22px; line-height: 22px; color: var(--muted); }
+  .steps li .tick { flex: none; width: 20px; }
+  .steps li .name { flex: none; width: 134px; }
+  .steps li .detail { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis;
+                      white-space: nowrap; }
+  .steps li.done .tick { color: var(--good); }
+  .steps li.active { color: var(--ink); }
+  .steps li.active .tick { color: var(--bar); }
+  .steps li.active .detail { color: var(--muted); }
+  .steps li.failed, .steps li.failed .tick, .failed #status { color: var(--bad); }
+  /* A failure is said in full: the one-line cut is for the steps going by. */
+  .failed .now { height: auto; }
+  .failed #status { white-space: normal; }
+  .failed .bar-track, .failed #count { visibility: hidden; }
+  #tip { margin-top: 22px; color: var(--muted); font-size: 12px; text-align: center; overflow-wrap: anywhere;
+         transition: opacity 200ms ease-out; }
   @media (prefers-reduced-motion: reduce) {
-    .steps li.active .tick { animation: none; }
-    .bar-fill, #tip { transition: none; }
+    .bar-fill, #tip { transition: none; animation: none; }
   }
 </style></head>
 <body>
+  <main class="opening" id="opening">
   <div class="mark"><svg viewBox="0 0 100 100" role="img" aria-label="Tessellate">
     <defs>
       <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
@@ -106,10 +105,11 @@ _LOADING_HTML = """<!doctype html>
     <g filter="url(#lift)"><polygon points="57.3,18.4 67.5,27.0 65.2,40.0 52.7,44.6 42.5,36.0 44.8,23.0" fill="url(#pearl)" stroke="url(#pearl)" stroke-width="7" stroke-linejoin="round"/></g>
   </svg><span>Tessellate</span></div>
   <div class="tagline">Your notes, pieced together</div>
-  <ul class="steps" id="steps"></ul>
+  <div class="now"><div id="status" role="status">Starting</div><div id="count"></div></div>
   <div class="bar-track"><div class="bar-fill" id="bar"></div></div>
-  <div id="status">Starting…</div>
+  <ul class="steps" id="steps"></ul>
   <div id="tip"></div>
+  </main>
   <script>
     // Seeded by _loading_html() from the launcher's own status file before
     // this window is created: see core/launch_status.py. The launcher's
@@ -121,7 +121,7 @@ _LOADING_HTML = """<!doctype html>
     window.__mmSeed = [];
     window.__mmTips = [
       "Your notes never leave this machine.",
-      "Ctrl+K opens the command palette.",
+      "The command palette runs any command by name.",
       "The capture box files a thought for you, in the right place.",
       "The first run installs about 300 MB once. Later starts take seconds.",
       "Your notes live in your own data folder, as plain files you can copy."
@@ -132,16 +132,27 @@ _LOADING_HTML = """<!doctype html>
     // process's own phases divide up what is left, so the bar carries on
     // from where the pre-Python splash stopped rather than resetting.
     var mmBase = 0;
+    // The splash counts the running step as half done; the bar opens there,
+    // not at the step's start, or it would run backwards at the handoff.
+    var mmHalf = mmSteps.length ? 0.5 : 0;
     var mmOwn = null;   // the row this process is narrating into
 
     // Built from DOM nodes rather than an innerHTML string: every title
     // and detail here came out of a shell script by way of a text file,
     // and the project's own lint exists because the next author to touch
     // a line like this interpolates one.
+    function mmBar(pct) {
+      document.getElementById("bar").style.transform = "scaleX(" + Math.max(pct, 4) / 100 + ")";
+    }
+
+    // The newest six, as the splash shows: the running one is always last.
     function mmRender() {
       var list = document.getElementById("steps");
       list.textContent = "";
-      for (var i = 0; i < mmSteps.length; i++) {
+      var total = mmOwn ? mmOwn.total : 0;
+      document.getElementById("count").textContent = !mmOwn ? ""
+        : mmOwn.state === "done" ? "Done" : "Step " + Math.min(mmOwn.step, total) + " of " + total;
+      for (var i = Math.max(0, mmSteps.length - 6); i < mmSteps.length; i++) {
         var s = mmSteps[i];
         var mark = s.state === "done" ? "\\u2713"
                  : s.state === "failed" ? "\\u00d7"
@@ -182,7 +193,7 @@ _LOADING_HTML = """<!doctype html>
       }
       mmBase = Math.round(done * 100 / total);
       mmRender();
-      document.getElementById("bar").style.width = Math.max(mmBase, 4) + "%";
+      mmBar(mmBase + mmHalf * (100 - mmBase));
     }
 
     // Called from the Python side (window.evaluate_js) as the launcher
@@ -200,8 +211,8 @@ _LOADING_HTML = """<!doctype html>
       }
       // pct is this process's own progress through its own phases; the bar
       // shows it inside the slice the launcher's finished steps left.
-      var scaled = mmBase + (pct * (100 - mmBase) / 100);
-      document.getElementById("bar").style.width = Math.max(scaled, 4) + "%";
+      var scaled = mmBase + (100 - mmBase) * (mmHalf + (1 - mmHalf) * pct / 100);
+      mmBar(scaled);
     };
     // The last step really does finish, and this is the moment: the server
     // answered and the window is about to be pointed at the app. Without
@@ -216,15 +227,16 @@ _LOADING_HTML = """<!doctype html>
         mmOwn.detail = text;
         mmRender();
       }
-      document.getElementById("bar").style.width = "100%";
+      mmBar(100);
     };
     window.__mmSetError = function (text) {
       document.getElementById("status").textContent = text;
-      document.getElementById("bar").className = "bar-fill error";
-      document.getElementById("bar").style.width = "100%";
+      document.getElementById("opening").className = "opening failed";
+      document.getElementById("tip").textContent = "Your notes are untouched.";
+      window.__mmTips = ["Your notes are untouched."];
       if (mmOwn) {
         mmOwn.state = "failed";
-        mmOwn.detail = text;
+        mmOwn.detail = "Stopped";
         mmRender();
       }
     };
@@ -251,21 +263,6 @@ _LOADING_HTML = """<!doctype html>
 </body></html>"""
 
 
-#: The loading page's six colours, per look and mode: ground, text, faint
-#: text, secondary text, accent, bar track. The page's own stylesheet is
-#: written in the Classic set, which is the fallback for any other palette.
-_LOADING_CLASSIC = ("#12141c", "#e7e9ee", "#5d6472", "#9aa1ad", "#4f6df5", "#262b3a")
-_LOADING_LOOKS = {
-    ("utilitarian", "dark"): ("#161615", "#ecebe8", "#75736e", "#a09e98", "#5b95ff", "#2a2a27"),
-    ("utilitarian", "light"): ("#f4f3f1", "#1c1c1a", "#8a8883", "#66645f", "#2f5bd3", "#e3e1dd"),
-    ("paper", "dark"): ("#141312", "#f2efe9", "#77726a", "#a49f95", "#ff7a4d", "#2a2826"),
-    ("paper", "light"): ("#faf9f6", "#111111", "#8a867e", "#57544e", "#c63d17", "#e6e3dc"),
-    ("mono", "dark"): ("#0f1215", "#e6eaee", "#5f6a75", "#8f9aa6", "#42d67f", "#232a31"),
-    ("mono", "light"): ("#eceff2", "#15191e", "#7b8591", "#56606b", "#1a7f45", "#d5dae0"),
-}
-_LOOK_PALETTES = {"utilitarian": "utilitarian", "paper": "paper", "mono": "mono", "default": "default"}
-
-
 #: The loading page's two raw reduced-motion reads: the stylesheet's block and
 #: the tip fade's script. They live here, not in `frontend/`, because the page is
 #: shown from `html=` before the app and cannot read the app's `data-motion`.
@@ -286,38 +283,25 @@ def _loading_motion(html: str, choice: object) -> str:
     return html
 
 
-def _recolour_loading_page(html: str, data_dir: str | None) -> str:
-    """The loading page in the look the app will open in (owner: "some popup
-    ui's havent followed the theme change like the loading screen").
+def _colour_loading_page(html: str, data_dir: str | None) -> str:
+    """The loading page in the opening's colours and the person's motion choice.
 
     The page is shown before the app, from `html=`, so it cannot read the
-    browser storage the look lives in; the look is mirrored to the server's
-    preferences (`ui_state`), which this reads from the data folder. Only the
-    page's stylesheet is recoloured; the logo keeps its own colours. Any
-    failure leaves the page as written, which is a loading screen in the
-    Classic colours rather than no loading screen.
+    browser storage the look lives in; the app mirrors it to the server's
+    preferences, which core/opening.py reads.
     """
-    try:
-        from tessellate.core.config import ConfigManager
+    state, found = opening.saved(data_dir)
 
-        state = ConfigManager(data_dir or None).get_preference("ui_state", {}) or {}
-    except Exception:  # noqa: BLE001  # a cosmetic read must never stop the launch
-        return html
-    html = _loading_motion(html, state.get("motion"))
-    # The same order as `appearancePref` (settings.js): a palette chosen by
-    # hand, then the chosen look's palette, then the default look's.
-    preset = state.get("themePreset")
-    palette = state.get("palette") or (_LOOK_PALETTES.get(preset, "") if preset else "utilitarian")
-    mode = "light" if state.get("theme") == "light" else "dark"
-    colours = _LOADING_LOOKS.get((palette, mode))
-    if not colours:
-        return html
-    head, sep, rest = html.partition("</style>")
-    if not sep:
-        return html
-    for old, new in zip(_LOADING_CLASSIC, colours):
-        head = head.replace(old, new)
-    return head + sep + rest
+    def tokens(mode: str) -> str:
+        return " ".join(f"--{name}: {value};" for name, value in found[mode].items())
+
+    theme = found["theme"]
+    if theme == "system":
+        rule = (":root { color-scheme: light dark; " + tokens("light") + " }\n"
+                "  @media (prefers-color-scheme: dark) { :root { " + tokens("dark") + " } }")
+    else:
+        rule = f":root {{ color-scheme: {theme}; {tokens(theme)} }}"
+    return _loading_motion(html.replace(":root { /*colours*/ }", rule), state.get("motion"))
 
 
 def _loading_html(steps=None, data_dir: str | None = None) -> str:
@@ -336,7 +320,7 @@ def _loading_html(steps=None, data_dir: str | None = None) -> str:
     if data_dir is None:
         data_dir = os.environ.get("TESSELLATE_DATA_DIR") or ""
 
-    html = _recolour_loading_page(_LOADING_HTML, data_dir)
+    html = _colour_loading_page(_LOADING_HTML, data_dir)
     if steps:
         seed = [
             {

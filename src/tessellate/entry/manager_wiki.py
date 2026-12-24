@@ -9,8 +9,11 @@ import re
 from datetime import timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
-from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, like_escape, utcnow
-from tessellate.entry.manager import create_entry, log_action, record_revision, update_entry
+from tessellate.core import first_line
+from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, utcnow
+from tessellate.core.note_marks import HEADING_MARK
+from tessellate.repo.references import like_part
+from tessellate.entry.manager import create_entry
 from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
 
@@ -29,17 +32,8 @@ def wiki_link_targets(content: str) -> list[str]:
     return list(seen.values())
 
 
-def find_by_wiki_name(session: Session, name: str) -> Entry | None:
-    """The note a [[name]] refers to, or None.
-
-    Matched against the start of the note, because a note has no title, its
-    opening words are what a person would call it. An exact opening beats a
-    partial one, and among equals the oldest wins so a link doesn't silently
-    change meaning when a newer note happens to start the same way.
-    """
-    wanted = wiki_target(name).lower()
-    if not wanted:
-        return None
+def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[Entry]:
+    """The imported notes whose file is called `wanted` (lower case), oldest first."""
     #: **A vault's links name the file, not the first words.** An imported
     #: note carries the path it came from (`Entry.source_path`), and Obsidian
     #: writes `[[Roadmap]]` for `Projects/Roadmap.md`, so without this an
@@ -56,32 +50,62 @@ def find_by_wiki_name(session: Session, name: str) -> Entry | None:
     #: `escape=` beside it is what makes the escaped pattern mean anything.
     vault_clauses = []
     for suffix in (".md", ".markdown"):
-        stem = like_escape(wanted)
+        stem = like_part(wanted)
         vault_clauses.append(Entry.source_path.ilike(f"{stem}{suffix}", escape=LIKE_ESCAPE))
         vault_clauses.append(Entry.source_path.ilike(f"%/{stem}{suffix}", escape=LIKE_ESCAPE))
-    vault = session.scalars(
+    found = session.scalars(
         select(Entry)
         .where(
-            Entry.is_deleted == False,  # noqa: E712
+            Entry.is_deleted == deleted,
             Entry.is_private == False,  # noqa: E712
             or_(*vault_clauses),
         )
         .order_by(Entry.id)
     ).all()
-    for entry in vault:
-        stem = (entry.source_path or "").rsplit("/", 1)[-1].lower()
-        if stem.removesuffix(".md").removesuffix(".markdown") == wanted:
-            return entry
+    return [
+        entry for entry in found
+        if (entry.source_path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown") == wanted
+    ]
+
+
+#: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
+#: by its id, so a renamed board keeps the link.
+#: Only the browser read it, so a board named that way had no backlink and no line in the graph.
+_BOARD_REF = re.compile(r"(?:board|whiteboard|map|mindmap)\s*:\s*(\d{1,18})")
+
+
+def _note_of_heading(session: Session, wanted: str, deleted: bool) -> Entry | None:
+    """`[[Note#Heading]]` links the note; the whole name was tried first ("C# notes")."""
+    base = wanted.partition("#")[0].rstrip()
+    return find_by_wiki_name(session, base, deleted) if base and base != wanted else None
+
+
+def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
+    """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
+
+    Matched against the start of the note, because a note has no title, its
+    opening words are what a person would call it. An exact opening beats a
+    partial one, and among equals the oldest wins so a link doesn't silently
+    change meaning when a newer note happens to start the same way.
+    """
+    wanted = wiki_target(name).lower()
+    if not wanted:
+        return None
+    if board := _BOARD_REF.fullmatch(wanted):
+        found = session.get(Entry, int(board[1]))
+        return found if found and found.is_board and found.is_deleted == deleted and not found.is_private else None
+    for entry in vault_matches(session, wanted, deleted):
+        return entry
     #: **A note that opens with a heading is named by the heading** (INBOX
     #: 517). Most notes start `# Name`, and matching the raw text against
     #: `name%` never saw past the `#`, so `[[Name]]` linked to nothing. The
     #: SQL narrows (raw start, or a heading marker then the name); the
     #: opening line with its marker stripped decides.
-    escaped = like_escape(wanted)
+    escaped = like_part(wanted)
     candidates = session.scalars(
         select(Entry)
         .where(
-            Entry.is_deleted == False,  # noqa: E712
+            Entry.is_deleted == deleted,
             Entry.is_private == False,  # noqa: E712
             or_(
                 Entry.content.ilike(f"{escaped}%", escape=LIKE_ESCAPE),
@@ -94,23 +118,27 @@ def find_by_wiki_name(session: Session, name: str) -> Entry | None:
     ).all()
     candidates = [e for e in candidates if wiki_opening(e.content).startswith(wanted)]
     if not candidates:
-        return None
+        return _note_of_heading(session, wanted, deleted)
     for entry in candidates:
         if wiki_opening(entry.content) == wanted:
             return entry  # its name, exactly: the whole opening line
-    return candidates[0]
+    #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
+    return None if wanted.startswith("@") else candidates[0]
 
-
-_HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
 
 
 def wiki_opening(content: str | None) -> str:
-    """A note's name for [[links]]: its first line, heading marker stripped
-    (after its properties block, KG4)."""
+    """`opening_name`, lower-cased: what a [[link]] is compared with."""
+    return opening_name(content).lower()
+
+
+def opening_name(content: str | None) -> str:
+    """A note's name for [[links]] as written: its first line, heading marker
+    stripped (after its properties block, KG4)."""
     from tessellate.entry.properties import strip as strip_properties
 
-    first = strip_properties(content or "").strip().split("\n", 1)[0]
-    return _HEADING_MARK.sub("", first).strip().lower()
+    first = first_line.of(strip_properties(content or ""))
+    return HEADING_MARK.sub("", first).strip()
 
 
 def resolve_links_to(session: Session, entry: Entry) -> int:
@@ -127,12 +155,12 @@ def resolve_links_to(session: Session, entry: Entry) -> int:
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_escape(name)}]]%", escape=LIKE_ESCAPE),
+            Entry.content.ilike(f"%[[{like_part(name)}]]%", escape=LIKE_ESCAPE),
         )
     ).all()
     made = 0
     for holder in holders:
-        if find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
+        if f"[[{name}]]" in (holder.content or "").lower() and find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
             made += 1
     return made
 
@@ -169,53 +197,6 @@ def sync_wiki_links(session: Session, entry: Entry) -> list[str]:
     for link in stale:
         delete_link(session, link)
     return unresolved
-
-
-def _wiki_name_pattern(name: str) -> re.Pattern:
-    """`[[name]]`, `[[name|alias]]` and `[[name#part]]`, any case."""
-    return re.compile(r"\[\[\s*" + re.escape(name.strip()) + r"\s*(?=[\]|#])", re.IGNORECASE)
-
-
-def wiki_holders(session: Session, entry: Entry, name: str) -> list[Entry]:
-    """The other notes whose text has `[[name]]` in one of its forms."""
-    if not name or len(name) > 120:
-        return []
-    pattern = _wiki_name_pattern(name)
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-            Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_escape(name.strip())}%", escape=LIKE_ESCAPE),
-        )
-    ).all()
-    return [row for row in rows if pattern.search(row.content or "")]
-
-
-def rewrite_wiki_name(
-    session: Session, entry: Entry, old: str, new: str, saved: list[dict] | None = None
-) -> int:
-    """Rewrite `[[old]]` as `[[new]]` in every note that names it (GRAPH_PLAN
-    518: a renamed note offers this). Each note keeps its alias and part, gets
-    a revision first so it can be undone from its history, and is synced so
-    its links point where the names now do. Returns how many notes changed.
-
-    `saved`, when given, gets `{"id", "revision_id"}` for each note changed:
-    the version each held before, which is how Undo puts the old name back
-    (`POST /entries/{id}/history/{revision_id}/restore`, INBOX 898)."""
-    pattern = _wiki_name_pattern(old)
-    changed = 0
-    for holder in wiki_holders(session, entry, old):
-        revision = record_revision(session, holder)
-        if saved is not None:
-            saved.append({"id": holder.id, "revision_id": revision.id})
-        update_entry(session, holder, content=pattern.sub(lambda _m: f"[[{new.strip()}", holder.content))
-        sync_wiki_links(session, holder)
-        changed += 1
-    if changed:
-        log_action(session, "edited", "entry", entry.id, f"renamed [[{old}]] in {changed} notes")
-    session.commit()
-    return changed
 
 
 # ROADMAP.md's onboarding item: "seeded example notes so the graph, timeline

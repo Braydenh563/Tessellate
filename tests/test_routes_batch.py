@@ -296,9 +296,9 @@ def test_the_bench_can_be_stopped_and_the_link_reason_run_queues(client, monkeyp
 
 def test_accepting_a_filing_keeps_the_category(client):
     note_id = client.post("/entries", json={"content": "Bought bread and milk."}).json()["id"]
-    accepted = client.post(f"/review-queue/{note_id}/accept")
+    accepted = client.post(f"/entries/{note_id}/filing", json={"accepted": True})
     assert accepted.status_code == 200 and accepted.json()["user_filed"] is True
-    absent = client.post("/review-queue/99999/accept")
+    absent = client.post("/entries/99999/filing", json={"accepted": True})
     assert absent.status_code == 404
 
 

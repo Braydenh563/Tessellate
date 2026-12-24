@@ -11,7 +11,7 @@ from tessellate.core.extras_translate_data import (
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import extra_downloads
+from tessellate.core import bundled, extra_downloads, ocr_packs
 from tessellate.core.extra_downloads import Download
 
 
@@ -25,7 +25,12 @@ CAPTIONS_MODEL_VERSION = "hf-5359861-tiny.en-q5_1"
 NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 
 
-VAD_MODEL_VERSION = "silero-v5.1.2-6478567"
+#: From the one pins file: this model also comes with the app (LEDGER 2900).
+VAD_PIN = bundled.pins()[bundled.SPEECH_MODEL]
+VAD_MODEL_VERSION = VAD_PIN.marker
+#: Versions a source checkout or the slim Docker image may already have on disk:
+#: `ai/vad.py` reads them the same way, so an update doesn't ask for the file again.
+VAD_MODEL_OLDER = ("silero-v5.1.2-6478567",)
 
 
 @dataclass(frozen=True)
@@ -74,6 +79,12 @@ class Extra:
     downloads: tuple[extra_downloads.Download, ...] = ()
     #: The pinned release, recorded in the marker so a bump reinstalls.
     version: str = ""
+    #: Earlier releases the feature still reads: a copy of one counts as installed.
+    older: tuple[str, ...] = ()
+    #: An earlier package of the same feature, still read where somebody has it: it counts as
+    #: installed, Remove takes it too, and `former_note` says how to move off it.
+    former: tuple[str, ...] = ()
+    former_note: str = ""
     #: The licence of what is downloaded, said on the card.
     licence: str = ""
     #: The name in a progress line ("Downloading Pyodide: 3.1 of 6.8 MB").
@@ -185,3 +196,31 @@ def _translate_language_extras() -> tuple[Extra, ...]:
             )
         )
     return tuple(out)
+
+
+def _reading_language_extras() -> tuple[Extra, ...]:
+    """One download for each script RapidOCR reads with another model (`core/ocr_packs.py`), by the
+    owner's rule for language data (D30: optional, per language)."""
+    return tuple(
+        Extra(
+            id=pack.id,
+            label=f"Read {pack.name} in pictures (RapidOCR)",
+            short_label=f"{pack.name} in pictures",
+            enables=f"RapidOCR reads {pack.languages} as well. A page is tried with it by itself when the "
+            "usual reading looks wrong, so there is nothing to choose.",
+            packages=(pack.version,),
+            module="",
+            size=f"~{round(sum(size for _sha, size in pack.files) / 1_000_000)} MB",
+            caveat=" ".join(filter(None, ("Needs Read text in pictures (RapidOCR) as well.", pack.caveat))),
+            kind="download",
+            version=pack.version,
+            licence=ocr_packs.LICENCE,
+            downloads=tuple(
+                Download(url=pack.url(path), sha256=sha, size=size, unpack="file", members=(("", name),))
+                for (sha, size), path, name in zip(
+                    pack.files, ("inference.onnx", "inference.yml"), (ocr_packs.MODEL_FILE, ocr_packs.CHARACTERS_FILE)
+                )
+            ),
+        )
+        for pack in ocr_packs.PACKS
+    )

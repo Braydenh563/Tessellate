@@ -12,74 +12,6 @@ function makeMenuItem(label, title, run) {
   return { label, title, run };
 }
 
-// The same menu as `kebabMenu`, with a worded opener instead of a "⋯".
-//
-// Reported: "a lot of the dropdown menus aren't the same ui style??", and
-// they were not, because some of them were not this component at all. A
-// native `<select>` used as an action list is drawn by the operating system:
-// it cannot take the app's padding, radius, hover or icons, which is exactly
-// the "tight and right up against the edge of the text" the report describes.
-// A `<select>` is the right control for *choosing a value in a form*; an
-// action that happens the moment you pick it is a menu, and now uses the
-// app's own one.
-//
-// `openerClass` because the opener has to belong to the row it stands in: on
-// a `.small` toolbar it is a `.small` button, and on the capture panel's
-// 40px attach row it is a plain `.ghost` one beside "Attach" and "From
-// library". Defaulted to what every existing caller already got, so adding
-// the parameter changed nothing that was already on screen.
-function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
-  const wrap = document.createElement("span");
-  wrap.className = "menu-wrap";
-
-  const menu = document.createElement("div");
-  menu.className = "action-menu hidden";
-  menu.setAttribute("role", "menu");
-
-  const opener = document.createElement("button");
-  opener.type = "button";
-  opener.className = openerClass;
-  setLabel(opener, label);
-  opener.title = ariaLabel;
-  opener.setAttribute("aria-label", ariaLabel);
-  opener.setAttribute("aria-haspopup", "menu");
-  opener.setAttribute("aria-expanded", "false");
-  opener.addEventListener("click", (event) => {
-    event.stopPropagation();
-    const willOpen = menu.classList.contains("hidden");
-    if (willOpen) openActionMenu(menu, opener);
-    else closeActionMenus();
-  });
-
-  //: `group` is honoured here as `kebabMenu` honours it (a hairline where the
-  //: name changes): a worded menu past five rows was drawn ungrouped
-  //: (menus.js sweep, "Add this note to a document": 7 rows, no groups).
-  let lastGroup = null;
-  for (const item of items) {
-    if (lastGroup !== null && item.group && item.group !== lastGroup) {
-      const rule = document.createElement("div");
-      rule.className = "menu-sep";
-      rule.setAttribute("role", "separator");
-      menu.appendChild(rule);
-    }
-    if (item.group) lastGroup = item.group;
-    const button = document.createElement("button");
-    button.className = "menu-item";
-    button.setAttribute("role", "menuitem");
-    setLabel(button, item.label);
-    if (item.title) button.title = item.title;
-    menuRowFits(button, item.title || "");
-    button.addEventListener("click", async (event) => {
-      event.stopPropagation();
-      await buildMenuItemButton.run(button, item.run);
-    });
-    menu.appendChild(button);
-  }
-  wireMenuKeyboard(menu, opener);
-  wrap.append(opener, menu);
-  return wrap;
-}
-
 // --- every <select> in the app wears the app's own menu ---------------------
 //
 // **The last surface the stylesheet could not reach.** Reported repeatedly,
@@ -104,21 +36,6 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
 // often long after first render, so a MutationObserver re-reads the options
 // rather than trusting a one-time build.
 const SELECT_ENHANCED = "data-enhanced-select";
-
-//: **A row may draw a shorter face on a phone** (`data-face-narrow`, blind test
-//: 1031: the boards picker read "Min..." at 390 because every row opens with
-//: its kind and ends with its count). The menu still lists the whole row; only
-//: the closed button changes, and it follows the window across the breakpoint.
-const NARROW_FACE = window.matchMedia("(max-width: 599.98px)");
-const narrowFaceWatched = new WeakSet();
-function selectFaceText(option, resync) {
-  const short = option.dataset.faceNarrow;
-  if (short && !narrowFaceWatched.has(resync)) {
-    narrowFaceWatched.add(resync);
-    NARROW_FACE.addEventListener("change", resync);
-  }
-  return short && NARROW_FACE.matches ? short : option.textContent.trim();
-}
 
 //: Its opener's arrow keys do nothing as a row of an open menu (Notes, Sort and view): the menu's arrows walk
 //: past it (navigation.js), and opening here too left its list up, orphaned, once Escape closed the menu (L-world-class-875).
@@ -216,8 +133,9 @@ function enhanceSelect(select) {
   menu.setAttribute("aria-label", label); // the listbox is named like its button
   opener.title = select.title || label;
 
-  //: An option's `data-icon` picture (U27), decorative.
+  //: An option's `data-icon` picture (U27), or the mark of the category it names (`data-category`), decorative.
   const optionGlyph = (option) => {
+    if (option?.dataset.category) return categoryMark(option.dataset.category);
     const name = option?.dataset.icon;
     if (!name) return null;
     const glyph = document.createElement("i");
@@ -228,14 +146,13 @@ function enhanceSelect(select) {
   let faceGlyph = null; // the chosen option's picture, if it names one
   const syncValue = () => {
     const chosen = select.options[select.selectedIndex];
-    valueText.textContent = chosen ? selectFaceText(chosen, syncValue) : "";
+    //: Only a changed word is written: every fill sets its selects again, and a new text node restyled the row (`:has()`).
+    const words = chosen ? chosen.textContent.trim() : "";
+    if (valueText.textContent !== words) valueText.textContent = words;
+    if ("faceClass" in select.dataset) valueText.className = `select-value ${chosen?.dataset.menuClass || ""}`;
     faceGlyph?.remove();
     faceGlyph = optionGlyph(chosen);
     if (faceGlyph) opener.insertBefore(faceGlyph, valueText);
-    //: A face cut down for a phone keeps the whole row in the tooltip.
-    opener.title = chosen?.dataset.faceNarrow && NARROW_FACE.matches
-      ? chosen.textContent.trim()
-      : select.title || label;
     //: **The name contains what is written on the button** (WCAG 2.5.3, Label
     //: in Name; axe `label-content-name-mismatch`, 22 findings in 2026-10-10's
     //: sweep, every sort and model picker). "Sort notes" was the whole name
@@ -505,7 +422,7 @@ function enhanceDateField(input) {
   if (!input || input.dataset.dateField || !/^(date|time|datetime-local)$/.test(input.type)) return;
   input.dataset.dateField = "1";
   const isTime = input.type === "time";
-  const label = input.getAttribute("aria-label") || (isTime ? "Time" : input.type === "date" ? "Date" : "Date and time");
+  const label = input.getAttribute("aria-label") || input.labels[0]?.textContent.trim() || (isTime ? "Time" : input.type === "date" ? "Date" : "Date and time");
   const shell = document.createElement("span");
   shell.className = "select-shell date-field";
   const opener = document.createElement("button");
@@ -530,7 +447,7 @@ function enhanceDateField(input) {
   input.setAttribute("aria-hidden", "true");
   const paint = () => {
     const value = input.value;
-    face.textContent = value ? dateFieldFace(value, isTime) : label;
+    face.textContent = value ? dateFieldFace(value, isTime) : !isTime && input.labels[0] ? "Pick a date" : label;
     opener.setAttribute("aria-label", `${label}: ${value ? face.textContent : "not set"}`);
   };
   const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
@@ -540,6 +457,7 @@ function enhanceDateField(input) {
     set(value) { native.set.call(this, value); paint(); },
   });
   input.focus = (options) => opener.focus(options);
+  input.addEventListener("focus", input.focus); // a press on its label
   paint();
   const first = async (event) => {
     event.preventDefault();
@@ -645,6 +563,7 @@ function rowActions(actions, ariaLabel) {
     const b = smallButton(action.label, action.title, () => action.run());
     b.classList.add("quiet");
     if (action.danger) b.classList.add("danger");
+    if (action.description) b.setAttribute("aria-description", action.description);
     return b;
   };
   if (actions.length < 3) wrap.append(...actions.map(button));
@@ -721,6 +640,15 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
   refresh();
   return list._listFilter;
 }
+//: The words in a search box on screen: the name of what New makes beside it (L-general-3327). A filter (`tag:rent`) is no name.
+listFilter.words = (box) => (box?.offsetParent && !/\w:\S/.test(box.value) ? box.value.trim().slice(0, 100) : "");
+//: And into a writing box, if it is empty: what is already there is somebody's draft.
+listFilter.start = (id, words) => {
+  const box = $(id);
+  if (!words || !box || box.value.trim()) return;
+  box.value = words;
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+};
 
 //: **A menu row's words end inside its padding** (the owner 2026-10-11, in
 //: the mono font: "there's some overflowing text in some places on
@@ -826,6 +754,8 @@ kebabMenu.rows = (menu, items) => {
     //: `current`: the chosen row of a choice menu.
     if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true");
     if (item.title) button.title = item.title;
+    Object.assign(button.dataset, item.data); // a model gate: `needsModel`, `modelOffer`
+    if (item.description) button.setAttribute("aria-description", item.description);
     menuRowFits(button, item.title || "");
     // Muted, not `disabled`, a native disabled button also blocks its own
     // title tooltip on some platforms, which is the one piece of information
@@ -841,32 +771,16 @@ kebabMenu.rows = (menu, items) => {
 };
 
 //: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
-//: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
-//: `kebabMenu(items, label)` then, so the opener stays the one recipe, drawn here.
+//: wiring. A caller that hears the press itself (the model cards, one click on their pane) calls
+//: `kebabMenu.fill(wrap, items, label).press()` then, so the opener stays the one recipe and the one node.
 function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
 
-  const menu = document.createElement("div");
-  menu.className = "action-menu hidden";
-  menu.setAttribute("role", "menu");
-  //: A menu is named (APG menu button); the opener already is, by the same words.
-  if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
-
-  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener builds the real menu.
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
-    window.objKebabRows?.(menu);
-    if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
-      openKebabSheet(menu, opener, ariaLabel);
-      return;
-    }
-    const willOpen = menu.classList.contains("hidden");
-    if (willOpen) {
-      openActionMenu(menu, opener);
-      //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
-      if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
-    } else closeActionMenus();
-  }));
+  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener calls `kebabMenu.fill` on it.
+  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, null);
+  //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
+  if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
   //: buttons [should] be square, there should be no rectangle single icon
   //: buttons as that is not consistent with the rest of the application."
@@ -885,17 +799,35 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
-  if (!items) {
-    wrap.append(opener);
-    return wrap;
-  }
+  wrap.append(opener);
+  return items ? kebabMenu.fill(wrap, items, ariaLabel, anchor) : wrap;
+}
 
+//: **A stub is filled in place** (L-ui-modernisation-1367): a new wrap swapped in made the opener a new node after Escape.
+kebabMenu.fill = (wrap, items, ariaLabel, anchor = null) => {
+  const opener = wrap.firstElementChild;
+  const menu = Object.assign(document.createElement("div"), { className: "action-menu hidden" });
+  menu.setAttribute("role", "menu");
+  //: A menu is named (APG menu button); the opener already is, by the same words.
+  if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
+  //: `wrap.press` opens it from the press that filled it (`click()` mid-click is a no-op, HTML spec).
+  const press = (wrap.press = () => {
+    window.objKebabRows?.(menu);
+    if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
+      openKebabSheet(menu, opener, ariaLabel);
+      return;
+    }
+    if (menu.classList.contains("hidden")) {
+      openActionMenu(menu, opener);
+      //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
+      if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
+    } else closeActionMenus();
+  });
+  opener.addEventListener("click", press);
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);
-  wrap.append(opener, menu);
-  //: What a right-click on the row this menu belongs to opens at the pointer
-  //: (`openRowMenu`), and what F2 looks through for Rename: the same items,
-  //: so the two ways in cannot disagree about what the row can do.
+  wrap.append(menu);
+  //: What a right-click on the row opens at the pointer (`openRowMenu`) and F2 looks through for Rename: the same items.
   wrap.rowMenu = { items, ariaLabel };
   //: **Every ⋯ menu escapes its container, not just the ones somebody
   //: remembered.** Reported three times across three surfaces, the documents
@@ -916,7 +848,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: that function's own comment argues against.
   wireEscapedActionMenu(wrap);
   return wrap;
-}
+};
 
 //: **A formatting-toolbar menu has to stay inside its panel**, and until this
 //: ran it did not.
@@ -1127,7 +1059,7 @@ window.shortModelName = shortModelName;
 //: fold settled this exact question already (`renderLibraryImagesGallery`,
 //: library.js): "Tesseract's reading goes inside the same disclosure, under
 //: the vision one: it is the same question ('what does this say'), answered by
-//: the other reader", labelled "Also read with Tesseract OCR" and left out
+//: the other reader", labelled "Also read on this computer" and left out
 //: entirely when it is empty, which on a machine with no Tesseract is always.
 //: This applies that decision to the one surface that missed it, in the
 //: elements already there (`.lightbox-text`, `.lightbox-byline`), so there is
@@ -1154,7 +1086,7 @@ function lightboxReadingsFor(row) {
       //: Tesseract one is the reading, and it is returned as `text` below
       //: rather than as a footnote to an empty panel.
       altText: tesseract,
-      altByline: tesseract ? "Also read with Tesseract OCR" : "",
+      altByline: tesseract ? "Also read on this computer" : "",
       //: Which stored field each one is, so the lightbox can delete the
       //: reading it shows (INBOX 421 e) rather than guess at the reader.
       textSource: "vision",
@@ -1163,7 +1095,7 @@ function lightboxReadingsFor(row) {
   }
   return {
     text: tesseract,
-    byline: tesseract ? "Text read with Tesseract OCR" : "",
+    byline: tesseract ? "Text read on this computer" : "",
     altText: "",
     altByline: "",
     textSource: tesseract ? "tesseract" : "",
@@ -1212,7 +1144,9 @@ function relativeTime(iso) {
   // number.
   const weeks = Math.round(days / 7);
   if (days < 30) return `${nounCount(weeks, "week")} ago`;
-  return then.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  //: A date from another year says which (L-general-4634).
+  const year = then.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return then.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
 }
 
 //: How many chats the switcher shows. Searching and sorting all of them is
@@ -1228,7 +1162,7 @@ function editedMarker() {
   const tag = document.createElement("span");
   tag.className = "edited-marker muted";
   tag.textContent = "edited by you";
-  tag.title = "You changed this answer after the model wrote it";
+  tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
   return tag;
 }
 
@@ -1261,29 +1195,18 @@ async function loadChatSuggestions() {
   //: chips go in below in this same task, so no frame shows neither.
   $("chat-messages").querySelector(".chat-empty")?.classList.remove("chat-empty-waiting");
   if (!picks.length) return;
-  const label = document.createElement("span");
-  label.className = "muted";
-  //: UX-07: with no model a chip goes to Notes, Ask, and says so.
-  label.textContent = aiIsOff() ? "Try in Ask:" : "Try asking:";
-  box.appendChild(label);
+  //: Asked here, model or none (L-chat-773): Chat answers from the notes with no model too (decision 75), and
+  //: a chip that sent you to Notes, Ask sent the person away from the page they chose (UX-07 and INBOX 472 predate it).
+  //: Four equal cards say "press one" by themselves; the words over them are the group's name.
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Try asking");
   for (const question of picks) {
-    //: No model: the chips go to Notes, Ask, like the dashboard's Ask tile
-    //: (INBOX 472: they answered "no saved notes" over two notes).
-    const chipEl = chip(question, "", async () => {
-      if (aiIsOff()) {
-        await switchTab("notes");
-        showNotesSection("ask");
-        $("question").value = question;
-        askQuestion(question);
-        return;
-      }
-      sendChatMessage(question);
-    });
+    const chipEl = chip(question, "", () => sendChatMessage(question));
     box.appendChild(chipEl);
   }
   //: They arrive after the welcome was drawn, so the welcome takes them now.
   const empty = $("chat-messages").querySelector(".chat-empty");
-  if (empty && !empty.contains(box)) empty.appendChild(box);
+  if (empty && !empty.contains(box)) empty.insertBefore(box, empty.querySelector(":scope > .help-atlas"));
   // These chips arrive after the tab is drawn and are a row or two of height
   // the composer's fit was measured without.
   refitComposer();
@@ -1366,7 +1289,7 @@ function builtinThinkingWords() {
 
 //: **What rotates beside the thinking dots for a given persona.** A custom
 //: override (`PersonaItem.thinking_words`, saved through the persona editor
-//: or "Suggest with AI") wins; a built-in persona's own list is next; the
+//: or "Suggest with Atlas") wins; a built-in persona's own list is next; the
 //: app's default list is what everyone else, including a person's own
 //: from-scratch persona, gets. `personaName` is whatever `typingDots`/
 //: `progressLine` were handed, the same value `personaDisplayName` already
@@ -1417,8 +1340,6 @@ function builtinPersonas() {
       "from the notes and organise your answer clearly.",
   };
 }
-
-let personaEditing = null; // name currently in inline-edit mode
 
 //: "Same as Chat" follows Chat's picker, so its face does too.
 document.addEventListener("change", (event) => {

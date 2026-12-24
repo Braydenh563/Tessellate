@@ -19,6 +19,7 @@ import re
 from collections.abc import Callable
 
 from tessellate.ai import phrasing, question_noise
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Words that make a message a question or an order, never a remark.
@@ -27,7 +28,7 @@ _ASKING = frozenset(
     "show find search list tell give remind add make create open delete remove write note save set call send read help explain count "
     "summarise summarize compare plan draft translate convert calculate remember log record store jot put keep pin tag move rename archive mark schedule book buy text email message ring phone check cancel turn".split()
 )
-_TIMED = lazy_compile(r"\b(?:tomorrow|next|monday|tuesday|wednesday|thursday|friday|saturday|sunday|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
+_TIMED = lazy_compile(r"\b(?:tomorrow|next|" + WEEKDAY_ALT_LOWER + r"|at \d|\d{1,2}(?::\d\d)? ?(?:am|pm)|on the \d)\b")
 _END = r"[\s?.!,]*$"
 
 
@@ -76,7 +77,7 @@ def register(message: str) -> str:
 #: What may follow the hello word in a message that is still only a hello ("hey there", "hi how are you doing today").
 _HELLO_REST = frozenset(
     "there all everyone atlas mate buddy friend again you how are is it going things doing today u r ya whats what's hows up sup with the day "
-    "been good morning afternoon evening".split()
+    "been good morning afternoon evening whatcha watcha whatchu wassup".split()
 )
 
 
@@ -229,10 +230,6 @@ _WHATSUP_LINES = ("Not much, just keeping your notes in order. What is up with y
 _LIKE_LINES = ("I am a program, so I do not have tastes, but I am curious about yours. Do you like {what}?", "Not the way you do, being a program. What about you, do you like {what}?")
 
 
-def _is_question(said: str) -> bool:
-    return _asks(said) if said else True
-
-
 def _wish_back(said: str) -> tuple[str, str] | None:
     found = _WISH_NAMED.match(said)
     if not found:
@@ -302,6 +299,17 @@ def _life(said: str, pick: Callable[..., str]) -> tuple[str, str] | None:
     return None
 
 
+#: "that's a map tho" after an answer: a remark on what was just shown, taken up against it (L-chat-762).
+_ABOUT_LAST = lazy_compile(r"^(?:that|it|this|thats|its)(?:'s| is| was)? (?P<what>(?:a|an|the|just a|just an) [a-z][a-z ]{1,20}?) (?:tho|though|lol|haha)$")
+
+
+def _about_last(said: str, history: list[dict] | None) -> str:
+    about = _ABOUT_LAST.match(said)
+    if not about or not any(str(t.get("answer") or "").strip() for t in history or []):
+        return ""
+    return f"Fair, that came out as {about.group('what').removeprefix('just ')}. Tell me what you wanted instead and I will try again."
+
+
 def reply(question: str, history: list[dict] | None = None, seed: str = "", voice: str = "natural") -> tuple[str, str] | None:
     """`(the reply, a word a note may bear on it with)` for a remark, else None.
     The word is "" when no note could clearly bear on the turn ("what a day")."""
@@ -311,6 +319,8 @@ def reply(question: str, history: list[dict] | None = None, seed: str = "", voic
     #: A remark is a few words; a long message never reaches the patterns below.
     if not said or len(said.split()) > 10:
         return None
+    if retry := _about_last(said, history):
+        return retry, ""
     if (liked := _LIKE.match(said)) and not re.search(r"\b(?:note|notes|app|me|my)\b", said):
         return _pick(_LIKE_LINES, said, recent, seed).format(what=liked.group("what")), ""
     if _WHATSUP.match(said):

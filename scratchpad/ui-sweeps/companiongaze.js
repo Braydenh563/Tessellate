@@ -45,7 +45,8 @@ const KIND = process.env.KIND || 'atlas';
       // A fast move that lands inside 400px is a loud one (speed over 1800 and dist under 400) the companion holds its eye on, so the far case approaches from beyond 400.
       await page.mouse.move(head[0] + side * d + (d === 400 ? side * 12 : -side * 12), head[1], { steps: 2 });
       await page.mouse.move(head[0] + side * d, head[1], { steps: 3 });
-      await page.waitForTimeout(d === 400 ? 4500 : 500);
+      // A re-aim waits 700ms x (0.75 to 1.25) after the last (avatars-notice.js `wait`, random), so 500ms read a gaze that had not been re-aimed yet under load (L-world-class-1036): 1000ms is past its longest, 875ms.
+      await page.waitForTimeout(d === 400 ? 4500 : 1000);
       rows.push({ d: side * d, ...(await read()) });
     }
   }

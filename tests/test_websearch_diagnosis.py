@@ -251,8 +251,10 @@ def test_searxng_only_still_refuses_to_fall_back():
 def test_the_settings_copy_no_longer_calls_searxng_optional():
     from tessellate.api.app import FRONTEND_DIR
 
-    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
-    block = html.split("Your SearXNG instance", 1)[1][:1600]
+    # The Settings panes live in surfaces/settings.html now, and the pane tab bar names the fold first, so the block
+    # is read from the fold's own heading, not from the first mention of its name.
+    html = (FRONTEND_DIR / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    block = html.split('<h3 class="inline-h3">Your SearXNG instance', 1)[1][:1600]
     assert "optional, self-hosted" not in block
     assert "recommended" in block.lower()
 
@@ -366,3 +368,12 @@ def test_the_rate_limit_message_names_the_way_out(monkeypatch):
     assert "Settings" in message and "install" in message, (
         "the message has to name where the way out is, not only that one exists"
     )
+
+
+def test_a_challenge_page_is_named_as_what_was_seen_before_the_guess(monkeypatch):
+    """L-chat-794: the failure line says what came back (a check page), then what it usually means."""
+    page = "<html><body>Our systems have detected unusual traffic.</body></html>"
+    monkeypatch.setattr(websearch, "_private_session", _session_returning(_Response(page)))
+    with pytest.raises(websearch.WebSearchError) as caught:
+        websearch._search_duckduckgo("anything", 5)
+    assert str(caught.value).startswith("DuckDuckGo answered with a check page instead of results")

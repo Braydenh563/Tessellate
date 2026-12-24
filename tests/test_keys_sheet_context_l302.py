@@ -23,12 +23,12 @@ def _function(name: str) -> str:
     return IDE[start : IDE.index("\n  }\n", start) + 5]
 
 
-def test_ctrl_k_waits_for_the_second_chord_before_the_palette() -> None:
-    """L295: Ctrl+K starts a wait; only Ctrl+S opens the sheet, and the palette
-    opens at the end of the wait or on any other key, never before."""
+def test_ctrl_k_opens_the_palette_at_once_and_keeps_the_chord_open() -> None:
+    """L295, then L-documents-285: Ctrl+K opens the palette now and the chord stays
+    open for the wait, so Ctrl+S in it swaps the palette for the sheet."""
     start = _function("docIdeChordStart")
-    assert "DOC_IDE_CHORD_WAIT_MS" in start and "openPalette" not in start
-    assert "openPalette" in _function("docIdeChordEnd")
+    assert "DOC_IDE_CHORD_WAIT_MS" in start and "openPalette()" in start
+    assert "openPalette" not in _function("docIdeChordEnd")
     keydown = _function("docIdeKeydown")
     assert 'matchesShortcut(event, "Ctrl+K") && docIdeChordStart()' in keydown
 

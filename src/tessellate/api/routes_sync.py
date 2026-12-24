@@ -19,7 +19,7 @@ from tessellate.core import deps, lantrust, sync_state
 from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import sync_extras, sync_keys, sync_link, sync_pull, sync_segments
+from tessellate.entry import sync_extras, sync_keys, sync_left, sync_link, sync_pull, sync_segments
 
 router = APIRouter(tags=["sync"])
 #: Registered open in `app.ROUTER_ROWS`: its own gate takes a session or a sync pass.
@@ -48,39 +48,42 @@ def require_unlock_or_pass(
 def sync_segment(
     since: int = Query(default=0, ge=0),
     peer: str = Query(min_length=1, max_length=40),
+    reads: int = Query(default=2, ge=0),
+    whole: bool = False,
     session: Session = Depends(get_session),
 ) -> dict:
-    """This notebook's notes changed after `since`, for the computer named `peer`."""
+    """This notebook's notes changed after `since`, for the computer named `peer`; `reads` is what its version knows
+    (`sync_facts.CARRIES`), and one that says nothing is older. `whole`: its own notes too, when it put a backup back."""
     device = sync_state.device_id(deps.get_config().data_dir)
-    return sync_segments.export_segment(session, device, since, peer)
+    return sync_segments.export_segment(session, device, since, peer, reads, whole)
 
 
 @open_router.get("/sync/manifest", dependencies=[Depends(require_unlock_or_pass)])
 def sync_manifest(peer: str = Query(min_length=1, max_length=40), session: Session = Depends(get_session)) -> dict:
     """One line per document, board and file with the hash of its state (decision 13)."""
     data_dir = deps.get_config().data_dir
-    return sync_extras.manifest(session, data_dir, sync_state.device_id(data_dir))
+    return sync_extras.manifest(session, data_dir, sync_state.device_id(data_dir), peer=peer)
 
 
 @open_router.get("/sync/items", dependencies=[Depends(require_unlock_or_pass)])
 def sync_items(
-    kind: str = Query(pattern="^(document|board|file)$"),
+    kind: str = Query(pattern=f"^({'|'.join(sync_extras.ASKABLE)})$"),
     sid: list[str] = Query(default=[], max_length=sync_extras.MAX_ITEMS),
     peer: str = Query(min_length=1, max_length=40),
     session: Session = Depends(get_session),
 ) -> dict:
-    """The whole state of each asked document, board or file."""
+    """The whole state of each asked document, board, file or row."""
     data_dir = deps.get_config().data_dir
     return {"items": sync_extras.items(session, data_dir, sync_state.device_id(data_dir), kind, sid)}
 
 
 @open_router.get("/sync/file", dependencies=[Depends(require_unlock_or_pass)])
 def sync_file(
-    sid: str = Query(min_length=3, max_length=80),
+    sid: str = Query(min_length=3, max_length=120),
     peer: str = Query(min_length=1, max_length=40),
     session: Session = Depends(get_session),
 ) -> Response:
-    """An attached file's bytes, for the paired computer to keep."""
+    """An attached file's bytes, or a piece of a Library file or recording, for the paired computer to keep."""
     data_dir = deps.get_config().data_dir
     found = sync_extras.file_bytes(session, data_dir, sync_state.device_id(data_dir), sid)
     if found is None:
@@ -88,10 +91,15 @@ def sync_file(
     return Response(content=found[0], media_type="application/octet-stream")
 
 
+def _with_left(session: Session, state: dict) -> dict:
+    return {**state, "left": sync_left.line(session, state) if state["synced_at"] else ""}
+
+
 @router.get("/sync/status")
-def sync_status() -> dict:
-    """Settings, Import & export, Sync: the paired computer, the last sync, its counts and failure sentence."""
-    return sync_pull.status(deps.get_config().data_dir)
+def sync_status(session: Session = Depends(get_session)) -> dict:
+    """Settings, Import & export, Sync: the paired computer, the last sync, its counts, what it left here and its
+    failure sentence."""
+    return _with_left(session, sync_pull.status(deps.get_config().data_dir))
 
 
 class PassBody(BaseModel):
@@ -111,6 +119,10 @@ def sync_pass(body: PassBody, request: Request, session: Session = Depends(get_s
     this computer itself) is listed now, so Remove can always end the pass."""
     data_dir = deps.get_config().data_dir
     _check_current_password(request, session, body.password)
+    if body.want_key and request.headers.get("sec-fetch-site"):
+        #: Decision 12, enforced: a browser always sends `Sec-Fetch-*` (a page's script cannot drop it),
+        #: Tessellate's own pairing client sends none. The key is for a paired notebook, never a browser tab.
+        raise HTTPException(status_code=403, detail="The data key is only given to another Tessellate notebook, not to a browser.")
     raw = request.cookies.get(lantrust.DEVICE_COOKIE, "")
     if not 20 <= len(raw) <= 100:
         raise HTTPException(status_code=403, detail=NO_DEVICE)
@@ -163,7 +175,7 @@ def sync_now(session: Session = Depends(get_session)) -> dict:
     if not sync_pull.RUNNING.acquire(blocking=False):
         return {**sync_pull.status(data_dir), "error": sync_pull.BUSY}
     try:
-        return sync_pull.pull(session, data_dir)
+        return _with_left(session, sync_pull.pull(session, data_dir))
     finally:
         sync_pull.RUNNING.release()
 

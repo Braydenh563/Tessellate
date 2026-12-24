@@ -84,9 +84,12 @@ def test_a_list_answer_offers_a_row_beyond_the_first(client, session):
     assert any(c.startswith("What does “") for c in chips) and any(c.startswith("Open ") for c in chips), chips
 
 
-def test_two_budgets_offer_the_comparison(client, session):
+def test_two_budgets_offer_the_comparison_only_where_it_answers(client, session):
+    """Intent moved (L-chat-756): the chip was offered for any two budgets, and pressed on the compare answer's prose
+    ("rent 650 in both, groceries 120 against 140") it said "no pair of figures". It is offered only when the answer
+    above holds two labelled figures to weigh."""
     seed.seed(session)
-    assert "Which is higher?" in _ask(client, "compare october and november budget")["chips"]
+    assert "Which is higher?" not in _ask(client, "compare october and november budget")["chips"]
 
 
 def test_a_clarifying_question_offers_its_answers(client, session):

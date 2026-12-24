@@ -24,6 +24,13 @@
 /* Each preset overrides just the accent + its soft tint + the primary
    background blob; --page and text stay theme-driven, so every accent
    works in both light and dark. */
+/* The screensaver's colours (its rules are in screensaver-lazy.css): the time by the picture behind it, and dimmed. */
+.screensaver-shade { background: rgb(6 8 14); }
+.screensaver-time[data-ink="dark"] { color: rgb(28 28 32); }
+.screensaver-time[data-ink="dark"] .screensaver-shade { background: rgb(252 252 250); }
+.screensaver.is-dim .screensaver-time { color: rgb(156 156 152); }
+.screensaver-time::before { background: rgb(6 8 14); }
+.screensaver-hint { background: rgb(10 12 18 / 0.72); }
 :root[data-accent="emerald"] {
   --accent: #0e9f6e;
   --accent-soft: rgba(14, 159, 110, 0.16);
@@ -127,7 +134,7 @@
      difference is the gap that made "Chats", "Categories" and "Recent" all
      sit below the collapse button rather than level with it. The toggle is
      not moved: it was in the right place; the row comes up to meet it. */
-  margin-top: calc(var(--sidebar-toggle-inset) - var(--card-pad-y));
+  margin-top: calc(var(--sidebar-toggle-top) - var(--card-pad-y));
   margin-bottom: var(--space-5);
   padding-right: var(--sidebar-toggle-lane);
 }
@@ -146,7 +153,7 @@
   /* Not 1: the heading ellipsises (`overflow: hidden` below), so a line box
      the font's own height clipped the descender of "Categories" and "Skill
      logs" (INBOX 685). 1.25 holds the ink. */
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .sidebar-head>button {
   height: var(--sidebar-toggle-size);
@@ -156,7 +163,6 @@
      fixed hit target. */
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -249,7 +255,6 @@
   }
   #chat-sidebar,
   #doc-sidebar {
-    position: relative;
     align-self: stretch;
   }
   /* The side-by-side preview collapses back to a stack on a narrow screen.
@@ -271,72 +276,7 @@
    being the next block, undone the same shape #doc-sidebar's own reset
    uses, above. */
 @media (max-width: 819.98px) {
-  #skills-sidebar {
-    position: relative;
-    height: auto;
-    max-height: none;
-  }
 }
-/* PDF export prints the rendered preview and nothing else, the browser's own
-   "Save as PDF" then produces the file, which beats bundling a PDF engine.
-   `body.printing-doc` is now also set by a `beforeprint` listener
-   (documents.js), so a plain Ctrl+P from the editor prints the same page the
-   export button does rather than the whole application. What the printed page
-   *looks* like, its margins, its ink and where it may break, is the
-   `@media print` block in 09-editor.css, which loads after this file. */
-@media print {
-  /* **The page sits inside `<main id="app-main">` now**, so "every child of
-     body but the documents page" took the documents page with it: measured
-     2026-10-05 (`mmd2-1005-printprobe.js`), `#app-main` display none and a
-     long document printed as one blank page. The main is kept and its other
-     children go. */
-  body.printing-doc>*:not(#tab-documents):not(#app-main),
-  body.printing-doc ~ #nm-buddy-band,
-  body.printing-doc #nm-buddy-band,
-  body.printing-doc #app-main>*:not(#tab-documents),
-  body.printing-doc #tab-bar,
-  body.printing-doc .doc-sidebar,
-  body.printing-doc .doc-toolbar,
-  body.printing-doc .doc-dock,
-  body.printing-doc .doc-hint,
-  body.printing-doc #doc-content,
-  body.printing-doc #doc-status,
-  body.printing-doc .scroll-top,
-  body.printing-doc #bg-art {
-    display: none;
-  }
-  /* The shell's own window-high, scroll-inside boxes, let go, so the
-     document runs on to as many pages as it needs. */
-  body.printing-doc,
-  body.printing-doc #app-main,
-  body.printing-doc #tab-documents,
-  body.printing-doc .doc-panes {
-    display: block !important;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
-  body.printing-doc .doc-layout {
-    display: block;
-    padding: 0;
-  }
-  body.printing-doc .doc-main {
-    border: 0;
-    box-shadow: none;
-    background: none;
-    padding: 0;
-  }
-  body.printing-doc .doc-preview {
-    display: block !important;
-    max-height: none;
-    overflow: visible;
-    border: 0;
-    background: none;
-    padding: 0;
-    color: #000;
-  }
-}
-
 /* **44: above the top bar (40), under every menu (45), popover, panel and
    dialog** (INBOX 694, the owner: "the companion covers the attach popup").
    It was 50, which put it over each action menu (45), the dock's Attach
@@ -375,8 +315,8 @@
 .msg-edit {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 .msg-edit textarea {
   width: 100%;
@@ -389,7 +329,7 @@
   margin: 0;
 }
 .msg-edit-actions {
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 .msg-body.hidden,
 .msg-actions.hidden {
@@ -404,7 +344,8 @@ button.ai-unavailable,
 input.ai-unavailable,
 textarea.ai-unavailable,
 select.ai-unavailable,
-.editor-menu-item.ai-unavailable {
+.editor-menu-item.ai-unavailable,
+.action-menu .menu-item.ai-unavailable {
   /* The muted ink at full strength, not half opacity: a faded blue read 2.32:1 light and 3.05:1 dark
      (L-ui-modernisation-348). The dashed edge says "unavailable" without costing the contrast. */
   color: var(--muted);
@@ -512,6 +453,7 @@ select.ai-unavailable,
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: var(--space-1);
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -709,25 +651,12 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   :root:not([data-theme="light"]) .text-ink-orange { color: #fb923c; }
   :root:not([data-theme="light"]) .text-ink-red { color: #f87171; }
 }
-/* --- filter help (the list inside `#search-help-hint`, a `.help-body`) -------- */
-.search-help-list {
-  margin: 0;
-  padding-left: 1rem;
-  display: grid;
-  gap: 0.15rem;
-}
-.search-help-list code {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0 0.3em;
-}
 /* --- saved filters ----------------------------------------------------------- */
 .saved-searches {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 0.6rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
 }
 .saved-searches.hidden {
   display: none;
@@ -735,8 +664,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 .chip.saved-search {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-right: 0.4rem;
+  gap: var(--space-1);
+  padding-right: var(--space-2);
 }
 .saved-search-apply,
 .saved-search-remove {
@@ -751,7 +680,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   font-weight: 600;
 }
 .saved-search-remove {
-  font-weight: 700;
+  font-weight: 600;
   opacity: 0.6;
 }
 .saved-search-remove:hover {
@@ -772,7 +701,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .shortcut-list li>span {
   flex: 1 1 10rem;
@@ -784,11 +713,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 }
 /* The keys are the rebind button (INBOX 810): the chip draws itself, the
    button is only its hit area (`--target-min`, past WCAG 2.2's 24px), the
-   ghost tint under the pointer or the keyboard and the focus ring. A fixed
-   column, so the descriptions start on one edge. */
+   ghost tint under the pointer or the keyboard and the focus ring. */
 .shortcut-list button.shortcut-key {
-  justify-content: space-between;
-  min-width: 11rem;
   min-height: var(--target-min);
   padding: 0 var(--space-1);
 }
@@ -815,11 +741,13 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
 }
 .shortcut-list li>span.shortcut-keys {
+  order: 1;
   flex: 0 1 auto;
+  justify-content: flex-end;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem;
+  gap: var(--space-1);
 }
 .shortcut-list kbd.capturing {
   background: var(--accent-surface);
@@ -841,6 +769,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
   font: inherit;
   font-weight: 600;
+  text-align: start;
   padding: 0 0.3em;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -993,7 +922,9 @@ button.map-chip:focus-visible {
   gap: var(--space-2);
 }
 .note-tag-pop-head > strong {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .note-tag-pop-suggested {
   display: flex;
@@ -1061,7 +992,7 @@ button.map-chip:focus-visible {
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1118,10 +1049,10 @@ button.map-chip:focus-visible {
   z-index: calc(var(--layer-stuck) - 1);
   padding: var(--space-2) var(--space-3) var(--space-1);
   background: var(--modal-bg, var(--card));
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .rich-picker-row {
@@ -1187,13 +1118,23 @@ button.map-chip:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
+}
+/* Two people can share the start of a name: "@" rows wrap to a second line instead of being cut. */
+#editor-menu-list[data-trigger="@"] .rich-picker-label,
+#editor-menu-list[data-trigger="@"] .rich-picker-about {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rich-picker-hit {
   background: none;
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* The keycap: the way to do it without the picker (the markdown the row
    writes, or the chord that runs it). It teaches, so it stays legible rather
@@ -1208,7 +1149,7 @@ button.map-chip:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1298,7 +1239,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-1);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
 .rich-picker-preview-about {
@@ -1308,7 +1249,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
 }
 .rich-picker-preview-keys {
   margin: var(--space-3) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 /* The sample is a real render at a reading size a little under the page's,
@@ -1324,8 +1265,6 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
 .rich-picker-sample .md-toc,
 .rich-picker-sample .doc-cols {
   margin-block: 0;
-}
-.rich-picker-sample .doc-cols {
   gap: var(--space-4);
 }
 /* --- callouts ("specialised boxes and frames") -------------------------------
@@ -1346,14 +1285,12 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
      it, so fourteen kinds are fourteen one-line rules and every one of them
      has a light and a dark value because its ink does (INBOX 421 b). */
   --callout-accent: var(--accent);
-  --callout-tint: color-mix(in srgb, var(--callout-accent) 8%, transparent);
-  --callout-edge: color-mix(in srgb, var(--callout-accent) 26%, transparent);
   margin: var(--space-4) 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--callout-edge);
+  border: 1px solid color-mix(in srgb, var(--callout-accent) 26%, transparent);
   border-left: 3px solid var(--callout-accent);
   border-radius: var(--radius-md);
-  background: var(--callout-tint);
+  background: color-mix(in srgb, var(--callout-accent) 8%, transparent);
 }
 /* The Live view's callout lines and label chips, and the block toolbar's kind
    swatches, start from the same default ink as the rendered box. */
@@ -1575,10 +1512,10 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .md-toc-list {
@@ -1612,7 +1549,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   gap: var(--space-3);
   margin: var(--space-5) 0;
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .md-page-break::before,
 .md-page-break::after {
@@ -1655,7 +1592,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   padding-left: var(--space-5);
 }
 .md-fn-back {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Display maths, centred on its own line; the source, when the renderer is
    not loaded, set in the code face so it reads as notation. */
@@ -1702,9 +1639,9 @@ math .math-xcancel {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--text-sm);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 .note-embed-body > :first-child {
@@ -1714,13 +1651,12 @@ math .math-xcancel {
   margin-bottom: 0;
 }
 
-.notes-tidy > .tab-badge {
-  position: absolute;
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
+#notes-tidy > .tab-badge {
+  /* Beside the word, in the row: hung off the glyph's corner it crossed the
+     dock's edge, and a broom with a floating "41" said nothing. */
   margin-left: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   pointer-events: none;
 }
 
@@ -1824,33 +1760,33 @@ math .math-xcancel {
 }
 /* --- duplicate tidy-up -------------------------------------------------------- */
 .duplicate-group {
-  margin: 0.6rem 0;
-  padding: 0.6rem 0.8rem;
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--card);
 }
 .duplicate-group>p {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-base);
 }
 .duplicate-note {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.25rem 0;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
   font-size: var(--text-md);
   cursor: pointer;
 }
 .duplicate-note input {
   width: auto;
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   flex: 0 0 auto;
 }
 .duplicate-group .row {
-  margin-top: 0.5rem;
+  margin-top: var(--space-3);
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 .duplicate-group .row label {
   display: inline-flex;
@@ -1879,12 +1815,12 @@ math .math-xcancel {
 #history-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   max-height: 60vh;
   overflow-y: auto;
 }
 .history-entry {
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--card);
@@ -1895,11 +1831,11 @@ math .math-xcancel {
   background: var(--accent-soft);
 }
 .history-entry>p:first-child {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
 }
 .history-entry>p:nth-child(2) {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-md);
   white-space: pre-wrap;
 }
@@ -1950,9 +1886,6 @@ math .math-xcancel {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-}
-
-#skills-sidebar {
   max-height: 100cqh;
 }
 #skills-sidebar #skills-logs-list {
@@ -2024,10 +1957,55 @@ math .math-xcancel {
 .sidebar-resize:focus-visible {
   background: var(--accent);
   opacity: 0.5;
-}
-.sidebar-resize:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+/* **The four sidebars' and the Web panel's handle is itself the 24px target** (L-general-2071): the 11.2px box with a
+   24px ::after was read as 11.2x801 by pointer-target audits. Its 2px line is a gradient, from the edge touching the
+   content it resizes (right for the three left sidebars, left for Skills and the Web panel). At rest it is a short grip
+   at mid-height: a line the whole way down drew a second edge inside every sidebar. Hover draws the full line,
+   not the 24px box. Other `.sidebar-resize` users (diagram, code and prose splits) size themselves. */
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize,
+.web-panel-resize {
+  width: 1.5rem;
+  background: linear-gradient(var(--control-edge), var(--control-edge)) right 0.28rem center / 0.14rem 2rem no-repeat;
+}
+:is(#skills-sidebar) > .sidebar-resize,
+.web-panel-resize {
+  background-position: left 0.28rem center;
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to left, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
+  outline: none;
+}
+:is(#skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible),
+.web-panel-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to right, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
+  outline: none;
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:focus-visible,
+.web-panel-resize:focus-visible {
+  outline: 2px solid var(--accent);
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize::after,
+.web-panel-resize::after {
+  content: none;
+}
+/* The Notes Connections rail's handle (L-ui-modernisation-2101) is a grid item centred on the rail's edge: its own box is
+   the 24px target, the 2px line is a centred gradient, and no ::after reaches out. */
+.notes-rail-resize {
+  width: 1.5rem;
+  background: linear-gradient(var(--control-edge), var(--control-edge)) center / 0.14rem 2rem no-repeat;
+}
+.notes-rail-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to right, transparent calc(50% - 0.15rem), var(--accent) calc(50% - 0.15rem), var(--accent) calc(50% + 0.15rem), transparent calc(50% + 0.15rem));
+  outline: none;
+}
+.notes-rail-resize:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.notes-rail-resize::after {
+  content: none;
 }
 /* While dragging, stop the pointer selecting text across the whole page. */
 body.resizing-sidebar {
@@ -2068,7 +2046,7 @@ body.resizing-sidebar {
 /* The reduced-motion stand-in for the typing dots: a word, not a gesture. */
 .typing-label {
   display: inline-block;
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
   color: var(--muted);
   font-size: var(--text-lg);
   font-style: italic;
@@ -2121,8 +2099,8 @@ body.resizing-sidebar {
   --control-h: var(--control-h-lg);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem 0.4rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
@@ -2144,7 +2122,7 @@ body.resizing-sidebar {
      *"there should be the option to have the tool bar as a horizontal scroll
      or expanded."* */
   flex-wrap: wrap;
-  row-gap: 0.25rem;
+  row-gap: var(--space-1);
   overflow: visible;
 }
 /* Reported short a second time after the class rule above was already
@@ -2276,7 +2254,7 @@ body.resizing-sidebar {
 .doc-toolbar-tools {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin-left: auto;
   padding-left: var(--space-3);
 }
@@ -2296,13 +2274,12 @@ body.resizing-sidebar {
   order: 2;
   margin-left: var(--space-2);
 }
-/* The collapsed strip keeps its smaller base term and adds what is under a
-   bottom dock, which the `.doc-toolbar` rule in 07-whiteboard-misc.css cannot
-   give it: that one is (0,1,0) and this is (0,2,0), so it was overriding the
-   keyboard inset away in the strip's default state. See `--dock-bottom-inset`
-   in 00-tokens-shell.css for the measurement. */
+/* No keyboard inset, folded or open: the strip stands over the text, not at the
+   foot. Paid here, a 336px keyboard grew it from 59px to 335 and pushed the
+   text from 234 to 510 with 432 of the window in view. The page's own foot
+   pays it (`html.keyboard-open #tab-documents`, 10-responsive.css). */
 .doc-toolbar.is-collapsed {
-  padding-block: var(--space-1) calc(var(--space-1) + var(--dock-bottom-inset));
+  padding-block: var(--space-1);
 }
 /* Before documents.js has mounted the cluster (the markup says collapsed, so
    the first paint is the folded bar and not a two-row strip that folds when
@@ -2368,7 +2345,7 @@ body.resizing-sidebar {
      box, so anything less puts glyphs underneath it. */
   max-width: 12rem;
   margin: 0;
-  padding: 0.25rem var(--space-9) 0.25rem 0.4rem;
+  padding: var(--space-1) var(--space-9) var(--space-1) var(--space-2);
   font-size: var(--text-base);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -2405,10 +2382,6 @@ body.resizing-sidebar {
 .doc-toolbar .select-opener-icon {
   gap: var(--space-1);
   padding-inline: var(--space-3) var(--space-2);
-}
-.select-opener-icon .select-caret {
-  font-size: 0.75em;
-  color: var(--muted);
 }
 /* **An icon-only strip at every width** (INBOX 616, the owner: "one quiet
    icon-only toolbar"; before that, at the 1184px desktop window, "Preview"
@@ -2557,28 +2530,16 @@ body.resizing-sidebar {
 .doc-toolbar-sep {
   width: 1px;
   height: 1.1rem;
-  margin: 0 0.25rem;
+  margin: 0 var(--space-1);
   background: var(--border);
 }
 
-/* And on a touch-first tablet, the keyboard help too: the same Ctrl chords,
-   on a screen that is held rather than typed at (INBOX 430, "rework its
-   controls for phone and tablet"). A tablet with a keyboard attached reports
-   a fine pointer and keeps it. A short landscape window hides it too. */
-@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
-  #tab-documents .doc-hint {
-    display: none;
-  }
-}
 /* An inline explanation under a setting, shown only when that setting is
    being overridden by something else, so a control that looks like it did
    nothing can say why. */
 .hint-inline {
   display: block;
-  margin-top: 0.25rem;
-  padding-left: 0.5rem;
-  border-left: 2px solid var(--accent);
-  opacity: 0.85;
+  margin-top: var(--space-1);
 }
 /* --- chat: an organised sidebar, readable code, correctable answers -------------
    The list was flat and grew forever, code blocks had to be selected by hand,
@@ -2620,7 +2581,7 @@ body.resizing-sidebar {
   margin-inline: 0;
 }
 #conversation-list li {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 /* min-width: 0 is what lets a flex child actually shrink below its content.
@@ -2650,10 +2611,16 @@ body.resizing-sidebar {
    One line, ellipsised: it's context, never worth stealing a second row. */
 .conv-meta {
   font-size: var(--text-sm);
-  line-height: 1.2;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .conv-count {
+    display: none;
+  }
 }
 #conversation-list .entry-actions {
   flex: 0 0 auto;
@@ -2671,7 +2638,7 @@ body.resizing-sidebar {
   height: 1px;
   min-height: 0;
   padding: 0;
-  margin: 0.4rem 0.25rem;
+  margin: var(--space-2) var(--space-1);
   background: var(--border);
   border: 0;
   cursor: default;
@@ -2691,21 +2658,20 @@ body.resizing-sidebar {
 }
 /* The persona's actual system prompt, on demand. */
 .persona-prompt {
-  margin: 0 0 0.6rem;
-  padding: 0.6rem 0.8rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--chip-bg);
-  border-left: 3px solid var(--accent);
   font-size: var(--text-md);
 }
 .persona-prompt p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   white-space: pre-wrap;
   color: var(--muted);
 }
 /* Code blocks: a header strip naming the language, with a copy button. */
 .code-block {
-  margin: 0.6rem 0;
+  margin: var(--space-4) 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -2715,8 +2681,8 @@ body.resizing-sidebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.25rem 0.4rem 0.25rem 0.8rem;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 /* **The bar is one line** (wrap/zoom sweep, 2026-11-11): in a 331px chat
@@ -2730,12 +2696,12 @@ body.resizing-sidebar {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .code-copy {
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
   font-size: var(--text-sm);
 }
 /* **One control, divided** (the owner: "I want the buttons in the table to
@@ -2927,7 +2893,7 @@ body.resizing-sidebar {
 }
 .code-block pre {
   margin: 0;
-  padding: 0.8rem 0.8rem;
+  padding: var(--space-5) var(--space-5);
   overflow-x: auto;
   background: transparent;
 }
@@ -2945,32 +2911,32 @@ body.resizing-sidebar {
 }
 /* Editing an answer in place. */
 .answer-editor {
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 .answer-editor textarea {
   width: 100%;
   font-family: inherit;
   font-size: var(--text-lg);
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 /* Never let an edited answer pass as the model's own words. */
 .edited-marker {
   display: inline-block;
   font-size: var(--text-sm);
-  padding: 0.05rem 0.4rem;
+  padding: 0.05rem var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--warn-soft);
   color: var(--warn);
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 /* --- documents: outline, live stats, and where the file actually is ---------- */
 .doc-outline-wrap {
-  margin-top: 1rem;
+  margin-top: var(--space-6);
   border-top: 1px solid var(--border);
-  padding-top: 0.6rem;
+  padding-top: var(--space-4);
 }
 .doc-outline-wrap h3 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
 }
 .doc-outline {
   list-style: none;
@@ -2986,7 +2952,6 @@ body.resizing-sidebar {
   justify-content: center;
 }
 #doc-bookmarks-wrap:has(> .doc-outline:empty) {
-  margin-top: var(--space-3);
   padding-top: 0;
   border-top: none;
   min-height: 0;
@@ -3002,26 +2967,12 @@ body.resizing-sidebar {
      to. */
   flex: 0 0 auto;
 }
-/* The filter box above the list. The sidebar's own inset field, at the
-   control height every other input in this app uses, and `margin-bottom`
+/* The filter box above the list: the `.search-field` well (UX-10), with a
+   `margin-bottom`
    rather than a gap because `.doc-outline-wrap` is a flex column whose other
    children set their own spacing. */
 .doc-outline-filter {
-  width: 100%;
-  /* `--control-h-lg`, not `--control-h`: the second is scoped (the library
-     head rows and the chat dock each set their own) and is not declared
-     anywhere up this sidebar's chain, so it resolved to nothing and the box
-     measured 42px against every other input's 36. The `-lg` token is the
-     global one and is the 2.25rem the app's controls are built on. */
-  height: var(--control-h-lg);
   margin-bottom: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--field-inset);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-md);
-  padding: 0 var(--space-3);
 }
 /* The line that says what fills an empty outline. One sentence, the muted
    ink, and the same left edge as the entries that will replace it, so the
@@ -3072,7 +3023,7 @@ body.resizing-sidebar {
 }
 .storage-path {
   display: block;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   background: var(--chip-bg);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
@@ -3437,6 +3388,7 @@ body.resizing-sidebar {
    holds 5.3:1 on white; the grey ground is warm rather than blue-grey so the
    one blue on the page is the thing that acts. -------------------------------- */
 :root[data-palette="utilitarian"] {
+  --opening-hue: #4f6df5;
   --page: #f4f3f1;
   --blob-a: transparent;
   --blob-b: transparent;
@@ -3490,14 +3442,14 @@ body.resizing-sidebar {
   --card: #faf9f6;
   --inner: #f3f1ec;
   --input-bg: #ffffff;
-  --glass-border: rgba(17, 17, 17, 0.16);
+  --glass-border: var(--border);
   --modal-bg: #faf9f6;
   --glass-shadow: none;
   --ink: #111111;
   --muted: #57544e;
   --accent: #c63d17;
   --accent-soft: rgba(198, 61, 23, 0.1);
-  --border: rgba(17, 17, 17, 0.14);
+  --border: rgba(17, 17, 17, 0.16);
   --chip-bg: rgba(17, 17, 17, 0.05);
 }
 :root[data-palette="paper"][data-mode="dark"] {
@@ -3507,14 +3459,14 @@ body.resizing-sidebar {
   --card: #141312;
   --inner: #1c1b19;
   --input-bg: #1a1917;
-  --glass-border: rgba(242, 239, 233, 0.16);
+  --glass-border: var(--border);
   --modal-bg: #181715;
   --glass-shadow: none;
   --ink: #f2efe9;
   --muted: #a49f95;
   --accent: #ff7a4d;
   --accent-soft: rgba(255, 122, 77, 0.14);
-  --border: rgba(242, 239, 233, 0.14);
+  --border: rgba(242, 239, 233, 0.16);
   --chip-bg: rgba(242, 239, 233, 0.06);
 }
 /* --- Technical mono: a cool graphite ground, monospace for the numbers and
@@ -3527,14 +3479,14 @@ body.resizing-sidebar {
   --card: #f8f9fa;
   --inner: #f0f2f4;
   --input-bg: #ffffff;
-  --glass-border: #d5dae0;
+  --glass-border: var(--border);
   --modal-bg: #f8f9fa;
   --glass-shadow: 0 1px 2px rgba(21, 25, 30, calc(0.08 * var(--shadow-low) + 0.42 * var(--shadow-t)));
   --ink: #15191e;
   --muted: #56606b;
   --accent: #1a7f45;
   --accent-soft: rgba(26, 127, 69, 0.1);
-  --border: rgba(21, 25, 30, 0.13);
+  --border: rgba(21, 25, 30, 0.14);
   --chip-bg: rgba(21, 25, 30, 0.06);
 }
 :root[data-palette="mono"][data-mode="dark"] {
@@ -3544,7 +3496,7 @@ body.resizing-sidebar {
   --card: #161a1f;
   --inner: #1c2127;
   --input-bg: #12161a;
-  --glass-border: #262c33;
+  --glass-border: var(--border);
   --modal-bg: #161a1f;
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.5 * var(--shadow-low) + 0.4 * var(--shadow-t)));
   --ink: #e6eaee;
@@ -3637,11 +3589,11 @@ body.resizing-sidebar {
 /* The three flat looks draw no wash on the dashboard hero: its accent glow
    is the Classic look's light on glass, and on a solid panel it read as the
    lavender stain the new default exists to remove. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-hero {
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-head {
   background: var(--card);
 }
 :root[data-palette="paper"] .card,
-:root[data-palette="paper"] .dash-hero {
+:root[data-palette="paper"] .dash-head {
   box-shadow: none;
 }
 /* The mono look's one rule beyond colour: numbers and small print in the
@@ -3659,14 +3611,14 @@ body.resizing-sidebar {
   /* One card height for the whole grid, as `.theme-presets` (INBOX 437 (4)):
      the rows were 162 and 146px by how long each row's longest line ran. */
   grid-auto-rows: 1fr;
-  gap: 0.6rem;
-  margin: 0.4rem 0 1rem;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
 }
 .theme-card {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 0.8);
   background: var(--inner);
@@ -3708,7 +3660,7 @@ body.resizing-sidebar {
 .theme-card-name {
   font-size: var(--text-md);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 /* A ghost button that is currently *on*. Peek is the first of these: it is an
    action you hold rather than a setting you leave, so it needs to look pressed
@@ -3761,74 +3713,13 @@ button.is-on {
 .theme-name {
   font-size: var(--text-md);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .theme-note {
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
-  line-height: 1.35;
-}
-/* --- the first steps (first-run.js; the head row, the fold and the bar are
-   first-run-lazy.css) ------------------------------------------------------
-   Three tiles of one height in a row, one column on a phone: ticking a step
-   changes its words and its tone, never the card's size (INBOX 1301 D2). */
-.start-steps {
-  display: grid;
-  /* min(13rem, 100%) rather than a bare 13rem: a fixed track minimum cannot
-     shrink, so on a container narrower than one column the grid overflowed
-     its card and took the page with it. */
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  /* One row height for every tile, on the grid rather than the tile (a
-     touch rule floors a button at the target size and outranks a tile's own
-     min-height): the name field's tile is the tallest, so a step that ticks
-     moves nothing (INBOX 1301 D2). */
-  grid-auto-rows: minmax(3.75rem, auto);
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  text-align: left;
-  min-width: 0;
-}
-.start-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  /* A grid item's automatic minimum is its content, so a long step label
-     widened its track past the 1fr it was given, the same cause as the
-     chat-bubble overflow, in a different grid. */
-  min-width: 0;
-  /* Inside the empty-state card, so a tone, not a second bordered pane
-     (the border budget). Same radius as every other tile. Hover changes
-     tone, never position: a row that moves on hover is Phase 4's rule. */
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--ink);
-  box-shadow: none;
-  cursor: pointer;
-  text-align: left;
-}
-.start-step:hover,
-.start-step:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-3);
-}
-.start-step-icon {
-  font-size: var(--text-h3);
-  line-height: 1.2;
-}
-/* The Quick access tile's two lines, exactly (INBOX 472): the button's 600
-   made the description 600 and `strong` inside it 900, so the empty
-   dashboard drew one tile recipe two ways, a row apart. */
-.start-step strong {
-  display: block;
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-.start-step .muted {
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 /* Keyboard focus on the map. The graph takes one tab stop and the arrows move
    between notes inside it; without a visible ring there is no way to tell
@@ -3851,11 +3742,8 @@ button.is-on {
 @media (max-width: 599.98px) {
   header#top-bar {
     --header-pad-y: var(--space-2);
-    --header-pad-x: var(--space-5);
-    gap: 0.6rem;
     /* The header's own controls wrap rather than push the window sideways;
        the tab strip is not in it below 600 (`dockTabBar`). */
-    flex-wrap: wrap;
   }
   header#top-bar h1 {
     font-size: var(--text-body);
@@ -3864,18 +3752,15 @@ button.is-on {
      `#phone-tab-dock`, where `order: 3` put it after More (INBOX 1314). */
   #tab-bar {
     flex-wrap: nowrap;
-    overflow-x: auto;
   }
   /* Horizontal only. The height stays `--header-control-h` so a phone's tabs
      line up with its buttons exactly as a desktop's do: re-stating a vertical
      padding here is how one breakpoint quietly grows its own control size. */
   #tab-bar button {
-    flex: 0 0 auto;
-    padding-inline: 0.8rem;
+    padding-inline: var(--space-5);
   }
   .header-controls {
     margin-left: auto;
-    gap: 0.4rem;
   }
   /* Give content the screen back: 2rem of side padding is a tenth of a phone.
      One declaration, on the shell, this used to be four rules naming four
@@ -3917,12 +3802,6 @@ button.is-on {
   }
   #chat-sidebar {
     overflow: visible;
-  }
-  #conversation-list {
-    max-height: 40vh;
-  }
-  .start-steps {
-    grid-template-columns: minmax(0, 1fr);
   }
   .theme-grid {
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -3976,7 +3855,7 @@ button.is-on {
      goes one step deeper on hover; a surface of any colour takes the veil,
      a wash laid over whatever ground it has. */
   --accent-surface-hover: color-mix(in oklab, var(--accent-surface) 86%, #000);
-  --hover-veil: rgba(31, 36, 48, 0.07);
+  --hover-veil: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 :root[data-mode="dark"] {
   /* The accent is light here, so lighten it further and use dark ink on it. */
@@ -4018,16 +3897,6 @@ button.is-on {
   border: 0;
   border-radius: 0;
   box-shadow: inset 0 -1px 0 var(--border);
-}
-/* L414: a Notes sub-tab fades in (`.section-switch` only; the page has its own fade). A hidden
-   panel is `display: none`, so `@starting-style` runs as it is shown: no `:not(.hidden)` needed. */
-#tab-notes.section-switch #notes-subtabs ~ .card {
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-@starting-style {
-  #tab-notes.section-switch #notes-subtabs ~ .card {
-    opacity: 0.4;
-  }
 }
 .notes-subtabs,
 .library-subtabs {
@@ -4071,9 +3940,12 @@ button.is-on {
   #tab-notes #browse.selecting > .dock[data-dock-name="notes"] {
     position: static;
   }
+  /* Stuck, the card's head becomes a floating bar: its clear borders take their colour, so nothing moves. */
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
+    border-color: var(--border);
+    border-radius: var(--radius-lg);
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
+    box-shadow: var(--shadow-sm);
   }
 }
 /* **Nothing the keyboard reaches scrolls in under the strip** (WCAG 2.4.11,
@@ -4162,9 +4034,8 @@ button.is-on {
   transform: scaleX(1);
 }
 
-/* A sub-tab strip's indicator is its 2px line, a group's its rail. */
-.tabs-line,
-.settings-nav-groups {
+/* A sub-tab strip's indicator is its 2px line. */
+.tabs-line {
   --glide-radius: 0;
   --glide-ring: none;
 }
@@ -4186,42 +4057,14 @@ textarea.autogrow {
   resize: none;
   overflow-y: hidden;
   min-height: 2.75rem;
-  line-height: 1.45;
-}
-/* Magic add sits in a row beside its button, so it must not stretch that row. */
-#reminder-magic-row {
-  align-items: flex-start;
-  /* One field and its button: a control group, so the inside-a-group gap. */
-  gap: var(--space-3);
-  /* The form's own row rhythm places this; a private 4px on top of it was
-     one of the three off-steps measured in this stack. */
-  margin-top: 0;
-}
-#reminder-magic {
-  margin-bottom: 0;
-  /* One line at the form's own size: the row beneath it is 36px at
-     --text-md, and Magic add stood 44px at 16px above it (INBOX 446 (5)).
-     The autogrow script sizes from scrollHeight, so the padding is what
-     sets the resting height, not the min-height. */
-  min-height: max(var(--control-h-body), var(--target-min));
-  font-size: var(--text-md);
-  padding-block: var(--space-2);
-}
-/* Matches `textarea.autogrow`'s own 2.75rem min-height exactly, measured
-   2px short otherwise (a `.ghost` button's border, under
-   `box-sizing: border-box`), the same control-height shape documented in
-   DESIGN.md, just smaller. */
-#reminder-magic-row button {
-  flex: 0 0 auto;
-  height: max(var(--control-h-body), var(--target-min));
-  padding-block: 0;
+  line-height: 1.5;
 }
 /* The one-time offer to set a name for the greeting. Quiet enough to ignore. */
 .name-nudge {
   display: inline-flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   align-items: center;
-  margin-left: 0.6rem;
+  margin-left: var(--space-4);
   vertical-align: middle;
 }
 .name-nudge button {
@@ -4234,7 +4077,7 @@ textarea.autogrow {
      across seven tabs). */
   height: var(--control-h-dense);
   padding-block: 0;
-  padding-inline: 0.6rem;
+  padding-inline: var(--space-4);
 }
 /* Measured again after the density pass (INBOX 437 (4)): "Add your name" 32px
    from `.small`'s height, the X 28px from `.icon-only`'s, two heights on one
@@ -4285,7 +4128,7 @@ textarea.autogrow {
 /* "Go to it" beside the save confirmation. */
 .jump-to-note {
   font-size: var(--text-base);
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
 }
 /* --- top bar polish ----------------------------------------------------------
    The controls are a row of small buttons of slightly different content
@@ -4306,8 +4149,8 @@ textarea.autogrow {
   height: var(--header-control-h);
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-inline: 0.8rem;
+  gap: var(--space-1);
+  padding-inline: var(--space-5);
 }
 /* **A smaller tile** (INBOX 618): 28px, under the bar's 44px controls
    rather than one of them, so the mark sits beside the bar's controls
@@ -4323,7 +4166,7 @@ textarea.autogrow {
    few pixels below, larger than the icon above it. Measured: 28px against
    the frame's 16px. The wordmark stays and moves to the gutter, as it does on
    a phone; a browser tab has no title-bar icon of its own, so it keeps the
-   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app.js). */
+   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app-fullscreen.js). */
 html[data-chrome="native"] #top-bar #brand-logo {
   display: none;
 }
@@ -4336,10 +4179,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    Asked for: bring the generated content further left, and stop long links
    escaping the bubble on the right. */
 .msg.assistant {
-  padding-left: 0.8rem;
-}
-.msg.assistant .agent-steps {
-  margin-left: 0;
+  padding-left: var(--space-5);
 }
 /* A URL has no spaces, so without this it sets the bubble's minimum width and
    pushes itself past the right edge (user-reported). */
@@ -4373,11 +4213,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    stuck look the same. Reported: "the searxng reinstall doesn't have a
    progress bar so idk if it has frozen or is working". */
 .install-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
-  margin: 0.4rem 0 0.25rem;
-  accent-color: var(--accent);
+  margin: var(--space-2) 0 var(--space-1);
 }
 .install-line {
   font-family: var(--mono, ui-monospace, monospace);
@@ -4397,8 +4233,8 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .task-log-lines {
   max-height: 9rem;
   overflow: auto;
-  margin: 0.25rem 0 0;
-  padding: 0.4rem 0.5rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
   background: var(--chip-bg);
   border-radius: var(--radius);
   font-size: var(--text-sm);
@@ -4510,12 +4346,17 @@ html[data-chrome="native"] #top-bar #brand-logo {
   align-items: center;
   gap: var(--space-3);
   flex-wrap: nowrap;
-  margin-top: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  /* The card's gap is the space above it, and the buttons' 28px target is its
+     height: a margin and a 4px padding made it 38px, and 15px off the editor
+     (L-ui-modernisation-1369). */
+  margin-top: 0;
+  flex: 0 0 auto;
+  min-height: max(1.5rem, 24px);
+  padding: 0 var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .doc-statusbar > * {
   flex: 0 0 auto;
@@ -4523,6 +4364,9 @@ html[data-chrome="native"] #top-bar #brand-logo {
 
 @media (max-width: 599.98px) {
   #tab-documents .doc-statusbar {
+    /* A phone gives the strip its 24px floor and the editor the rest: the
+       44px targets inside would make it 46 (L-ui-modernisation-1369). */
+    flex-shrink: 1;
     overflow: hidden;
     /* The buttons keep their words, so the gaps give way: the mono font
        put the file type button 7px past the strip at 390px. */
@@ -4666,21 +4510,6 @@ html[data-chrome="native"] #top-bar #brand-logo {
 /* Accept and Ignore: quiet squares of one size, the ink arriving with the
    pointer. */
 
-/* A narrow panel (the right dock, focus mode, a phone) stacks the row the
-   same way, the words over the reason, rather than ellipsising both. */
-@container doc-prose (max-width: 34rem) {
-  .doc-finding-line-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-  }
-  .doc-finding-line-row > .doc-finding-dot {
-    grid-row: 1;
-  }
-  .doc-finding-line-row > .doc-finding-why {
-    grid-column: 2;
-  }
-}
 /* The head of the menu says the same three things stacked, because the menu is
    a column 15rem wide and the reason is a sentence. */
 .doc-finding-line-head {
@@ -4757,8 +4586,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
        which is the app's rule for a disclosure, at the width of its words
        rather than as a 1,200px bar. */
 .doc-list-title,
-.bookmark-title,
-.library-file-rows .library-image-tile > figcaption {
+.bookmark-title {
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -4876,10 +4704,10 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .doc-dictionary-section {
   margin: var(--space-5) 0 var(--space-2);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
 }
 /* A setting with a value: the name over its one line on the left, the control
    on the right, on the same padding `.setting-check` rows keep so the three
@@ -4923,20 +4751,17 @@ html[data-chrome="native"] #top-bar #brand-logo {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-
 /* 14. "Removing the badges background has made some areas look pretty plain
        and hard to read" (the owner). Quiet's `--chip-bg` is ink at 5%, so a
        chip with no border of its own is a 5% smudge: measured on a white
-       card, the skill cards' "2 steps" and "2 tools", a file's "Used in"
-       note and the Contents jump chips were grounds nobody could see around
+       card, the skill cards' "2 steps" and "2 tools" were grounds nobody could see around
        text set at the size of the facts beside them. The better look is the
        one the note meta row's category pill already settled on after the
        owner's "improve the look of the category chips": the soft ground plus
        a hairline edge, so a chip has a shape again without a fill that
        shouts. Only chips that are still chips; a fact that became text in
        the first pass stays text. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.skill-card-facts > .skill-fact):is(.skill-card-facts > .skill-fact, .library-image-tile .chip-interactive.library-image-usage-chip),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :is(.library-image-tile .chip-interactive.library-image-usage-chip) {
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .skill-card-facts > .skill-fact {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 /* A narrow panel: Fix N gives up its words too (the `.toolbar-word` way,
@@ -5073,7 +4898,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   min-height: 8rem;
   resize: vertical;
 }
-/* The outbox line above Capture: its words, then Try now at the end. */
+/* The outbox line above Capture: its words, then Try again at the end. */
 #note-outbox-notice {
   display: flex;
   align-items: center;
@@ -5107,12 +4932,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-/* A note template's page (INBOX 410) is its text as the Capture box will hold
-   it: plain, with its own line breaks, not rendered markdown. */
-.note-template-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* A note template's page (INBOX 410, L-chat-720) is the note as it will read,
+   drawn by the note renderer: headings, checklists, callouts and tables as
+   themselves. The row beside it leads its name with a glyph (inside the name,
+   so it takes the name's colour and needs no layout of its own). */
+/* A picture, not a table to use: the renderer's Copy bar has nothing to offer here. */
+.note-template-page .code-bar {
+  display: none;
 }
 .doc-template-page .md-h1,
 .doc-template-page .md-h2,
@@ -5190,7 +5016,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
      sharing the chip row, it shrank to whatever the chips left. */
   flex: 1 0 100%;
   width: 100%;
-  height: 1.625rem;
+  height: var(--target-min);
   margin: 0;
   padding: 0 var(--space-1);
   border: 0;
@@ -5296,10 +5122,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    the header stops holding five buttons. */
 @media (max-width: 599.98px) {
   header#top-bar {
-    gap: 0.4rem;
+    gap: var(--space-2);
   }
   .header-controls {
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 }
 /* --- and inside a small phone --------------------------------------------
@@ -5330,10 +5156,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    recognise the connection, not to read the note in the sidebar. */
 .doc-backlink-context {
   margin: 0;
-  padding-left: 0.25rem;
+  padding-left: var(--space-1);
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -5360,7 +5186,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding-left: 0.25rem;
+  padding-left: var(--space-1);
 }
 /* A list row's action is quiet (the recipe the insight verdicts and Tidy's
    dismiss share): no edge or fill at rest, the veil on hover and focus. It was
@@ -5481,11 +5307,11 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
 .embed-card-meta {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .embed-card-preview {
@@ -5625,7 +5451,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   --atl-rimh: none;
   --atl-rimb: none;
   --atl-riml: none;
-  --atl-sheen: white;
   --atl-aura: none;
   --atl-core: none;
   /* A chest star's brightness (atlas.js sets it per star). */
@@ -5794,28 +5619,18 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   background: #000;
 }
 /* A board minimap's label inside a filled shape: white or near-black ink by
-   the shape's own fill, not the theme. */
-.board-minimap-label-light {
+   the shape's own fill, not the theme. Both classes: `.board-minimap-label` (07) comes later and declares the
+   theme's ink, which drew white words on a yellow sticky in dark mode. */
+.board-minimap-label.board-minimap-label-light {
   fill: #ffffff;
 }
-.board-minimap-label-dark {
+.board-minimap-label.board-minimap-label-dark {
   fill: #12151c;
 }
-@media print {
-  /* A printed document is black ink on white, its link URLs a muted grey
-     (09-editor.css's print block holds the rest). */
-  body.printing-doc #doc-preview {
-    color: #000;
-  }
-  body.printing-doc #doc-preview a[href^="http"]::after {
-    color: #444;
-  }
+.board-minimap-label.board-minimap-label-root {
+  fill: var(--on-accent);
 }
-
-/* The image lightbox is dark chrome over a dark scrim in every theme: white
-   ink at a ladder of strengths (L-ui-modernisation-256; its rules are in
-   02-chat-graph.css). With it, a danger menu row's red wash and the graph
-   popup thumbnail's white ground. */
+/* A danger menu row's red wash and the graph popup thumbnail's white ground. */
 .menu-item.menu-danger:hover,
 .menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
   background: rgba(185, 28, 28, 0.10);
@@ -5823,74 +5638,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 .graph-popup-thumb {
   background: #fff;
 }
-.lightbox {
-  background: rgba(8, 10, 18, 0.82);
-}
-.lightbox .lightbox-actions button.ghost:not(.menu-item) {
-  border-color: rgba(255, 255, 255, 0.42);
-  color: #fff;
-}
-.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
-.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.6);
-}
-.lightbox-broken {
-  color: rgba(255, 255, 255, 0.85);
-}
-.lightbox-info {
-  background: rgba(10, 12, 20, 0.86);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
-}
-.lightbox-facts {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.62);
-}
-.lightbox-pages {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-.lightbox-pages-lead {
-  color: rgba(255, 255, 255, 0.62);
-}
-.lightbox-page-chip {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.72);
-}
-.lightbox-page-chip:hover,
-.lightbox-page-chip:focus-visible {
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-page-chip.is-read {
-  background: rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-page-chip.is-current {
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-text {
-  color: rgba(255, 255, 255, 0.78);
-}
-.lightbox-caption + .lightbox-text {
-  border-top-color: rgba(255, 255, 255, 0.12);
-}
-.lightbox-byline {
-  color: rgba(255, 255, 255, 0.55);
-}
-.lightbox-nav {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.lightbox-nav:hover,
-.lightbox-nav:focus-visible {
-  background: rgba(255, 255, 255, 0.22);
-}
 /* The graph's floating trace and topic cards at 80% of the opaque modal
    ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
    a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
 }
@@ -5998,18 +5749,17 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   border: 1px solid #e8d56a;
 }
 
-.wb-map-node {
-  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
-}
-
 .library-image-tile:has(> .library-image-frame) {
   --shadow-photo-tick:
     0 0 0 1px rgba(255, 255, 255, 0.5),
     0 1px 3px rgba(0, 0, 0, 0.45);
 }
-.library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
-  background: rgba(252, 253, 255, 0.96);
-  border-color: rgba(0, 0, 0, 0.45);
+@media not (pointer: coarse) {
+  .library-image-tile:has(> .library-image-frame) > .library-tile-tick:not(:checked) {
+    border-color: rgba(0, 0, 0, 0.45);
+    background: rgba(252, 253, 255, 0.96);
+    box-shadow: var(--shadow-photo-tick);
+  }
 }
 
 :is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
@@ -6147,3 +5897,20 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
   }
 }
+
+/* L-mindmap-46: the named fills of a map boundary, the frame palette's own colours. */
+.wb-map-boundary[data-fill="red"] { --wb-boundary: #da5252; }
+.wb-map-boundary[data-fill="amber"] { --wb-boundary: #c99a1c; }
+.wb-map-boundary[data-fill="green"] { --wb-boundary: #15952b; }
+.wb-map-boundary[data-fill="teal"] { --wb-boundary: #159172; }
+.wb-map-boundary[data-fill="blue"] { --wb-boundary: #387fe3; }
+.wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
+.wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
+.wb-map-sticky-text { fill: #2b2a1f; }
+
+/* Graph skins (L-graph-117, 118; GRAPH_PLAN decision 4.5): the canvas reads its tokens off the box, the same in
+   both themes, so a skin is the box's ground and the four tokens the canvas draws with (graph-canvas-legend.js). */
+:root[data-graph-skin="sky"] #graph-box, :root[data-graph-skin="sky"] #graph-pane-box { background: radial-gradient(120% 120% at 50% 0%, #1b2a5a, transparent 60%), #0b1430; }
+:root[data-graph-skin="sea"] #graph-box, :root[data-graph-skin="sea"] #graph-pane-box { background: radial-gradient(120% 120% at 50% 40%, #f8eed6, transparent 70%), #f2e4c4; }
+:root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) canvas { --card: #0b1430; --ink: #e3e9ff; --muted: #93a0c8; --accent: #a8bbff; }
+:root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) canvas { --card: #f2e4c4; --ink: #3f2c17; --muted: #7d6446; --accent: #1f5f80; }

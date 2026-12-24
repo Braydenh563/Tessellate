@@ -126,7 +126,7 @@
             stop.classList.add("hidden");
             if (end.state === "done") {
               close();
-              toastAction(`Made “${run.title}”.`, "Open", () => ensureModule("meetings").then(() => openRecordings(end.recording_id)));
+              toastAction(`Made “${run.title}”.`, "Open it", () => ensureModule("meetings").then(() => openRecordings(end.recording_id)));
               return;
             }
             status.textContent = end.state === "stopped" ? "Stopped. Nothing was kept." : end.error;
@@ -141,5 +141,6 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  speakNatural.playing = () => Boolean(reading.audio); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { openStudio, speakNatural });
 })();

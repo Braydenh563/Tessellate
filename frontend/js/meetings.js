@@ -134,7 +134,7 @@
   //: agenda, notes, decisions and action items are written. `notes` and
   //: `then` are the recorder's: a recording saved as a new meeting arrives
   //: with its transcript under Notes.
-  async function openNewMeeting({ title = "", notes = "", then = null } = {}) {
+  async function openNewMeeting({ title = "", notes = "", then = null, stay = false } = {}) {
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
@@ -236,17 +236,22 @@
           if (then) then(made);
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
+          //: From the "/" menu: the link is written where the person is, so they stay there.
+          if (stay && !record) return toastAction("Meeting started and linked here.", "Open it", () => openMeetingSheet(made.id));
           //: Straight into the note: the meeting is where the writing happens.
-          flashEntry(made.id);
+          await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
-          openNoteEditor(made.id);
-          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
+          await openNoteEditor(made.id);
+          //: After the editor's own focus frame, which was asked for first.
+          setTimeout(() => meetingCaretUnderNotes(made.id), 60);
+          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open it", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
         recordButton.type = "button";
         recordButton.className = "ghost small";
         recordButton.id = "meeting-new-record";
-        recordButton.title = "Start the meeting and open the recorder, writing into its Notes";
+        recordButton.title = "Start the meeting and the recorder";
+        recordButton.setAttribute("aria-description", "Start the meeting and open the recorder, writing into its Notes");
         setLabel(recordButton, "ph:microphone Start and open recorder");
         recordButton.addEventListener("click", () => make(true));
         create.addEventListener("click", () => make());
@@ -263,6 +268,14 @@
         requestAnimationFrame(() => titleInput.focus());
       },
     });
+  }
+
+  //: A meeting is written under Notes, so the caret starts on that empty line.
+  function meetingCaretUnderNotes(entryId) {
+    const box = noteRowFor(entryId)?.querySelector("textarea");
+    const surface = noteSurfaceIfAny(box) || box;
+    const at = surface?.value.indexOf("## Notes\n\n") ?? -1;
+    if (at >= 0) surface.setSelectionRange(at + 10, at + 10);
   }
 
   //: An action item's row: the box (done or not), the task and its owner, and
@@ -297,9 +310,7 @@
     const act = document.createElement("span");
     act.className = "meeting-action-act";
     if (item.reminder_id) {
-      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => {
-        switchTab("reminders");
-      }));
+      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => flashReminder(item.reminder_id)));
     } else if (!item.done) {
       const remind = smallButton("ph:alarm Remind me", "Make this action item a reminder: when it says, or when you say", () => meetingRemind(entryId, item, remind, redraw));
       remind.classList.add("meeting-remind");
@@ -319,13 +330,13 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show", () => switchTab("reminders"));
+      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it", () => openThing("reminder", made.id));
       redraw();
     } catch (error) {
       button.disabled = false;
       //: The line says no time: ask for one, read by the same rules.
       if (error.status === 422 && !when) {
-        const asked = await promptDialog(`When should “${item.text}” remind you?`, "tomorrow at 9am", { confirmLabel: "Remind me" });
+        const asked = await promptDialog(`When should “${item.text}” remind you?`, `tomorrow at ${presetDate.says()}`, { confirmLabel: "Remind me" });
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }
@@ -333,8 +344,8 @@
     }
   }
 
-  //: **The meeting sheet**: when and who in its head, the action items, the
-  //: decisions, and three things to do with the meeting. Reached from the
+  //: **The meeting sheet**: when and who in its head, the decisions, the
+  //: action items and the next date, and three things to do with the meeting. Reached from the
   //: meeting chip on the note's details line, the note's ⋯ menu, and after
   //: New meeting.
   async function openMeetingSheet(entryId) {
@@ -345,13 +356,20 @@
       toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
       return;
     }
+    //: Only a meeting has a sheet; any other note is told so (L-general-636).
+    if (data.is_meeting === false) {
+      toast("That note isn't a meeting, so it has no meeting sheet.", false);
+      return;
+    }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
     const when = data.date ? meetingWhenText(data.date) : "No date yet";
-    const who = data.attendees.length ? data.attendees.join(", ") : "nobody named yet";
+    const sub = document.createElement("span");
+    sub.append(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
     openSheet({
       label: entry?.title || "Meeting",
-      sub: `${when} · ${who}`,
+      sub,
       name: "meeting",
+      hasWork: () => kit.meetingWrapHasWork(entryId),
       build: (card, close) => {
         card.classList.add("inbox-card", "meeting-view");
         const body = document.createElement("div");
@@ -378,31 +396,21 @@
         const fill = () => {
           actionsList.replaceChildren();
           for (const item of data.actions) actionsList.appendChild(meetingActionRow(entryId, item, redraw));
-          if (!data.actions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them as “- [ ] Send the deck @Sam by Friday” under Action items.";
-            actionsList.appendChild(none);
-          }
           decisionsList.replaceChildren();
           for (const text of data.decisions) {
             const li = document.createElement("li");
             li.textContent = text;
             decisionsList.appendChild(li);
           }
-          if (!data.decisions.length) {
-            const none = document.createElement("li");
-            none.className = "muted meeting-empty";
-            none.textContent = "None yet. Write them under Decisions, or let Summarise find them in your notes.";
-            decisionsList.appendChild(none);
-          }
         };
         fill();
-        body.append(actionsHead, actionsList, decisionsHead, decisionsList, proposal);
-
         const status = document.createElement("p");
         status.className = "status";
         status.setAttribute("role", "status");
+        //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
+        const wrap = kit.meetingWrap(entryId, data, status, close);
+        body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
+
         const bar = document.createElement("div");
         bar.className = "row right space-dialog-actions meeting-view-actions";
         const details = smallButton("ph:users Date and people", "Change when it was and who was there", () => {
@@ -418,7 +426,7 @@
           meetingSummarise(entryId, proposal, status, summarise, redraw)
         );
         summarise.id = "meeting-summarise";
-        bar.append(details, record, summarise);
+        bar.append(details, record, summarise, wrap.save);
         card.append(body, status, bar);
       },
     });
@@ -530,7 +538,7 @@
     setLabel(status, "ph:spin Saving…");
     try {
       const saved = target !== null ? await meetingAppendUndoable(target, content) : await meetingCreateUndoable(content, title);
-      await loadEntries();
+      await refreshEntries([saved.id]);
       meetingShowSaved(content, "Open the meeting", () => openMeetingSheet(saved.id), target !== null ? "Added under the meeting's Notes." : "Saved as a meeting. Summarise finds its decisions and action items.");
     } catch (error) {
       status.textContent = error.message;
@@ -543,7 +551,7 @@
   //: Under the meeting's Notes, with Undo putting the note back as it was.
   async function meetingAppendUndoable(target, content) {
     const before = await apiJson(`/entries/${target}`);
-    const append = () => apiJson(`/entries/${target}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Notes", lines: [content] }) });
+    const append = () => apiJson(`/entries/${target}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Notes", lines: [content], transcript: true }) });
     const saved = await append();
     pushUndo(
       "Added a transcript to the meeting",
@@ -1193,7 +1201,7 @@
       setMeetingState("saved");
       meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
-      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open", () => kit.openRecordings(saved.id));
+      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open it", () => kit.openRecordings(saved.id));
       return;
     }
     return meetingTranscribeTake(saved, length);
@@ -1217,7 +1225,11 @@
         },
         here: () => meetingTake.id === saved.id && !$("meeting-overlay").classList.contains("hidden") && $("meeting-card").dataset.state === "transcribing",
         done: async (run) => {
-          const body = await apiJson(`/recordings/${saved.id}/transcript`).catch(() => ({ segments: [] }));
+          const body = await apiJson(`/recordings/${saved.id}/transcript`).catch(() => null);
+          if (!body) {
+            setMeetingState("saved");
+            return meetingSay(`Transcribed, but the text couldn't be read just now. It is kept with the ${length} of audio in Recordings.`, true);
+          }
           const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
           if (!text) {
             setMeetingState("saved");
@@ -1436,7 +1448,7 @@
     const button = $("meeting-save-doc");
     button.disabled = true;
     status.classList.remove("error");
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
     try {
       const title =
         ($("meeting-title")?.value || "").trim() ||
@@ -1477,7 +1489,7 @@
   //: so the lazy bundle is fetched only then.
   function noteRecoveredRecordings(rows) {
     for (const row of rows || []) {
-      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open", () => kit.openRecordings(row.id));
+      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open it", () => kit.openRecordings(row.id));
     }
   }
 
@@ -1600,9 +1612,9 @@
     ["micNoise", "Noise suppression", "Quietens steady background noise: fans, hum, traffic"],
     ["micEcho", "Echo cancellation", "Removes the speakers' sound coming back into the microphone"],
     ["micGain", "Automatic gain", "Evens out loud and quiet speech"],
-    ["micEnhance", "Enhance on save", "Cuts low rumble and evens the loudness of the kept audio, on this machine; the original goes to the bin"],
+    ["micEnhance", "Enhance on save", "Cuts rumble and evens the loudness; the original goes to the bin"],
     //: Off unless chosen, because it stores speech: the fourth element is the default (libr-1011 row 1226).
-    ["captionsKeepAudio", "Keep the audio of live captions", "Stop saves the captions as a note and the audio as a recording, with the lines as its transcript; off keeps only the note", false],
+    ["captionsKeepAudio", "Keep the audio of live captions", "Stop saves a recording beside the note; off keeps only the note", false],
   ];
   const MIC_TEST_MS = 3000;
 
@@ -1620,16 +1632,21 @@
       syncMicSelects(select);
     });
     const deviceRow = document.createElement("div");
-    deviceRow.className = "row space-between setting-row";
+    deviceRow.className = "setting-row";
     const label = document.createElement("label");
     label.htmlFor = id;
     label.textContent = "Microphone";
-    deviceRow.append(label, select);
+    const labelBox = document.createElement("div");
+    labelBox.className = "setting-label";
+    const name = document.createElement("span");
+    name.append(label);
+    labelBox.append(name);
+    select.classList.add("setting-control");
+    deviceRow.append(labelBox, select);
     host.appendChild(deviceRow);
     for (const [key, name, hint, fallback = true] of MIC_SWITCHES) {
       const row = document.createElement("label");
-      row.className = "check-row";
-      row.title = hint;
+      row.className = "setting-check";
       const box = document.createElement("input");
       box.type = "checkbox";
       box.dataset.micPref = key;
@@ -1641,7 +1658,11 @@
         document.querySelectorAll(`input[data-mic-pref="${key}"]`).forEach((other) => (other.checked = box.checked));
       });
       const words = document.createElement("span");
-      words.textContent = name;
+      //: Said under the name, not in a title: a tooltip is nothing on a touch screen.
+      const line = document.createElement("small");
+      line.className = "muted";
+      line.textContent = hint;
+      words.append(name, line);
       row.append(box, words);
       host.appendChild(row);
     }

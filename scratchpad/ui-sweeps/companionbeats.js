@@ -4,7 +4,7 @@
 // opens more than 24px from it, a pinned companion moves on its own, a
 // resize or a call back leaves any of it outside the window, or an idle
 // page still runs its frame loop. SCRATCH set: a shot of the menu.
-const { boot } = require('./lib.js');
+const { boot, watchMoves } = require('./lib.js');
 const SHOTS = `${process.env.SCRATCH || '.'}/shots`;
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
@@ -12,13 +12,8 @@ const SHOTS = `${process.env.SCRATCH || '.'}/shots`;
   await page.evaluate(async (k) => { await ensureModule('settingsControls'); const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, process.env.KIND || 'me');
   await page.evaluate(() => revealTab('dashboard'));
   await page.waitForTimeout(6000);
+  await watchMoves(page);
   await page.evaluate(() => {
-    window.__moves = [];
-    const orig = window.nameMarkBuddyMoveTo;
-    window.nameMarkBuddyMoveTo = function (b, spot, instant) {
-      window.__moves.push({ t: Math.round(performance.now()), kind: spot.kind, x: Math.round(spot.x), y: Math.round(spot.y), instant: !!instant, from: new Error().stack.split('\n')[2].trim().split(' ')[1] });
-      return orig.call(this, b, spot, instant);
-    };
     window.__op = 1;
     const buddy = document.getElementById('nm-buddy');
     const loop = () => { window.__op = Math.min(window.__op, Number(getComputedStyle(buddy).opacity)); if (!window.__stop) requestAnimationFrame(loop); };

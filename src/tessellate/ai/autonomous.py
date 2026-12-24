@@ -46,7 +46,7 @@ from datetime import timedelta
 from sqlalchemy import select, text
 
 from tessellate.ai.lazy import LazyModule
-from tessellate.core import deps, events, jobruns
+from tessellate.core import clock_sight, deps, events, jobruns
 from tessellate.core.database import Conversation, utcnow
 
 logger = logging.getLogger("tessellate.autonomous")
@@ -633,6 +633,15 @@ def _agent_pass(config, tasks: list[str], started: float, run: "jobruns.Run") ->
     logger.info("autonomous optimisation %s, %d change(s)", outcome, len(changes))
 
 
+def power_hold() -> str:
+    """Why a pass must not run now under Settings, Background tasks, Low power, or "" (core/power.py)."""
+    from tessellate.core import power
+
+    if power.allowed("jobs"):
+        return ""
+    return "Skipped: on battery and background jobs are switched off for battery in Settings, Background tasks, Low power."
+
+
 def _optimization_pass(started: float, run: "jobruns.Run") -> None:
     """The body of one pass, split out so the actor above wraps all of it.
 
@@ -648,6 +657,11 @@ def _optimization_pass(started: float, run: "jobruns.Run") -> None:
         if config.get_preference("battery_efficient_mode"):
             logger.info("skipped: battery efficient mode is on")
             run.result = "Skipped: battery efficient mode is on."
+            return
+        held = power_hold()
+        if held:
+            logger.info("skipped: %s", held)
+            run.result = held
             return
 
         run.step(0)
@@ -800,6 +814,8 @@ def purge_old_conversations() -> int:
         # filter would scope the purge to whichever space happened to be
         # active, and the others would grow forever regardless of the setting.
         session.info["workspace_id"] = "all"
+        if not clock_sight.believable(session):
+            return 0
         stale = list(
             session.scalars(
                 select(Conversation).where(

@@ -42,7 +42,7 @@
     //: not a private one, can be chatted about or filed by Atlas from here.
     const held = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
     if (held) {
-      rows.push({
+      if (atlasMayRead(held)) rows.push({
         group: "This note",
         label: "ph:chat-circle Ask Atlas about this note",
         about: "Start a chat about this note and what it connects to.",
@@ -65,6 +65,12 @@
       label: "ph:broom Tidy notes, links and tags",
       about: "Weak links, stray tags, notes without a category, duplicates, old reminders. No AI needed.",
       run: paletteLater(() => openTidySheet()),
+    });
+    rows.push({
+      group: "Notes",
+      label: "ph:folders Sort unfiled notes into categories",
+      about: "Groups notes without a category, names each group and files what you tick. No AI needed.", keywords: "organise organize group file uncategorised",
+      run: paletteLater(() => openTidySheet("shelves")),
     });
     rows.push({
       group: "Notes",
@@ -97,6 +103,7 @@
       rows.push({
         group: "Categories",
         label: `ph:folder Go to category: ${name}`,
+        category: name,
         about: `${n} ${n === 1 ? "note" : "notes"}`,
         run: paletteLater(() => paletteGoToCategory(name)),
       });

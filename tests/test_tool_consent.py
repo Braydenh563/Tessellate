@@ -36,7 +36,8 @@ NEW = "Day one\nTrain to York\nLunch\nDay two\nWalk the moor\nPub supper\nHome"
 
 def _card(client, fake_ollama, document, content=NEW):
     fake_ollama.calls(("edit_document", {"document_id": document["id"], "content": content}))
-    events = _events(client, "Change Leeds to York and add a pub supper")
+    # Not "change X to Y": L-chat-945's fact-edit reader owns that phrasing before the model is asked.
+    events = _events(client, "Edit the trip plan: Leeds to York, and add a pub supper")
     return next(e for e in events if e["type"] == "confirm")
 
 
@@ -153,3 +154,14 @@ process.stdout.write(JSON.stringify(out));
         assert [list(o) for o in ops] == want["ops"]
         assert [list(h) for h in linediff.hunks(ops)] == want["hunks"]
         assert [linediff.apply(before, after, {i})[0] for i in range(len(want["hunks"]))] == want["applied"]
+
+
+def test_a_write_the_question_did_not_ask_for_says_so(ai_client, fake_ollama):
+    document = _document(ai_client, OLD)
+    asked = _card(ai_client, fake_ollama, document)
+    assert asked["unasked"] is False
+    fake_ollama.calls(("delete_document", {"document_id": document["id"]}))
+    events = _events(ai_client, "what are my plain notes about")
+    card = next(e for e in events if e["type"] == "confirm")
+    assert card["unasked"] is True
+

@@ -68,9 +68,11 @@ def test_a_wiki_link_with_no_target_offers_to_create_it_in_the_card():
     src = frontend_text("notes-list.js")
     inline = _body(src, "function renderNoteInline(")
     assert "!mapTarget" in inline
-    assert 'chip("Create' in inline
-    assert "offerToCreateWikiTarget(name)" in inline
-    assert "stopPropagation()" in inline[inline.index('chip("Create'):][:260]
+    #: The chip is drawn by editor-inline-ai.js, which also words it for locked private notes (audit 1222).
+    assert "appendMissingLinkChip(element, name)" in inline
+    chip = _body(frontend_text("editor-inline-ai.js"), "function appendMissingLinkChip(")
+    assert '"Create"' in chip
+    assert "offerToCreateWikiTarget(name)" in chip and "stopPropagation()" in chip
 
 
 def test_the_picker_inserts_the_whole_title_up_to_what_a_link_can_hold():
@@ -93,8 +95,8 @@ def test_closing_the_graph_popup_keeps_the_keyboard_on_the_map():
     assert "returnFocus" in close
     assert '$("graph-box")?.focus(' in close
     wiring = frontend_text("settings-wiring.js")
-    # The graph pane is built on first open (X15), so the popup is looked up, not `$`-required.
-    esc = wiring[wiring.index('document.getElementById("graph-popup")?.classList.contains("hidden") === false'):][:140]
+    # The graph pane is built on first open (X15), so the popup is looked up (`inFront`), not `$`-required.
+    esc = wiring[wiring.index('inFront("graph-popup")'):][:80]
     assert "closeGraphPopup(true)" in esc
     assert 'addEventListener("click", closeGraphPopup)' not in frontend_text("wiring.js"), (
         "a click handler would pass the event as the argument"
@@ -108,8 +110,10 @@ def test_the_ocr_workspace_opens_with_focus_inside_and_says_why_read_is_off():
     opener = _body(lib, "function openOcrWorkspace(")
     assert opener.index('overlay.classList.remove("hidden")') < opener.index('$("ocr-close")?.focus(')
     can = _body(lib, "function ocrSyncCanRead(")
-    assert "ocr-empty-line" in can and "? ocrEmptyLine() : why" in can
-    assert "ocrReadersLoading.then(ocrSyncCanRead)" in _body(lib, "function ocrPaintEmpty(")
+    # The empty page is drawn again when a reader arrives or goes, and with
+    # none it says so and offers the install.
+    assert "ocr-empty-install" in can and "ocrPaintEmpty(" in can
+    assert "ocr-empty-install" in _body(lib, "function ocrPaintEmpty(")
 
 
 def test_one_failure_helper_marks_links_and_returns_focus():

@@ -148,7 +148,7 @@ def test_the_save_prompt_name_is_trimmed_and_an_empty_one_saves_nothing():
 def test_the_menu_rows_switch_save_and_delete():
     store = {"wb-workspaces": json.dumps([{"name": "Draw", "panels": {}}])}
     got = _run("console.log(JSON.stringify(wbFmtState.workspaces.rows().map((r) => [r.label, r.group || '', Boolean(r.danger)])));", store=store)
-    assert got == [["ph:layout Draw", "", False], ["ph:floppy-disk Save the open panels as a workspace…", "manage", False], ["ph:trash Delete Draw", "manage", True]]
+    assert got == [["ph:layout Draw", "", False], ["ph:floppy-disk Save the open panels as a layout…", "manage", False], ["ph:trash Delete Draw", "manage", True]]
 
 
 def test_the_wiring_is_in_the_source():
@@ -186,4 +186,5 @@ def test_a_connector_between_two_members_stays_undimmed_and_in_reach_inside_a_gr
 def test_find_and_overview_are_only_view_switches_now_l265():
     html = INDEX.read_text(encoding="utf-8")
     assert "wb-search-toggle" not in html and "wb-navigator-toggle" not in html
-    assert 'id="wb-panel-search"' in html and 'id="wb-panel-overview"' in html
+    #: Find is Edit's row and Ctrl+F; a second switch for it in View went on 2026-12-22 (one control per job).
+    assert "wb-panel-search" not in html and 'data-wb-cmd="find"' in html and 'id="wb-panel-overview"' in html

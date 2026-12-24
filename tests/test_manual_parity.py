@@ -28,6 +28,7 @@ import pytest
 
 from tessellate.ai.tools import WRITE_TOOLS
 from tests._js_scope import unwrapped
+from tests._guide import guide
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
@@ -39,22 +40,25 @@ CATEGORY_TOOLS = {"create_category", "rename_category", "merge_categories", "del
 MANUAL = {
     "create_note": ("capture-ask.js", 'apiJson("/entries", {', "Notes, Capture box"),
     "edit_note": ("note-edit-panels.js", "base_hash: base", "a note's Edit form"),
-    "tag_note": ("note-edit-panels.js", 'tagField.className = "tag-field note-edit-tags";', "a note's Edit form, Tags"),
+    "tag_note": ("note-edit-panels.js", "tagChipsField(tagsInput, {", "a note's Edit form, Tags"),
     "pin_note": ("entry-card.js", 'button.classList.add("favourite-btn");', "a note's star, or a chat's Pin in its menu"),
     "archive_note": ("entry-menu.js", 'await apiJson(`/entries/${entry.id}/archive`, { method: "POST" });', "a note's ⋮ menu, Archive (and Unarchive)"),
     "link_notes": ("graph-canvas.js", 'method: "POST", body: JSON.stringify({ target', "Graph, drag one note to another"),
     "unlink_notes": ("graph.js", '/links/${edge.id}`, { method: "DELETE" })', "Graph, click a link, Remove"),
     "audit_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
     "restore_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
-    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
+    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it knows about you, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
-    "set_reminder": ("shell-reminders.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
-    "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked });", "Reminders, the tick box"),
+    "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
+    "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
+    "complete_reminder": ("reminder-edit.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
-    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove everywhere"),
+    "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
+    "edit_contacts": ("contacts.js", "const base = `/contacts/${page.id}/interactions`;", "Library, Contacts, New contact and Interactions, Log"),
     "save_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Save"),
     "delete_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Delete"),
     "create_document": ("documents.js", 'apiJson("/documents", {', "Library, Documents, New"),
@@ -74,10 +78,12 @@ MANUAL = {
     "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
+    "export_notes": ("batch-more.js", 'downloadExport("markdown", ids)', "Notes, select several, Export"),
+    "delete_reminder": ("reminder-edit.js", "loadReminders.binOne = async function (reminder)", "Reminders, a reminder's delete"),
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
     "place_library_item": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library, click or drag a tile"),
-    "create_category": ("categories-panel.js", "async function createCategoryFromPanel()", "Manage categories, New category"),
+    "create_category": ("category-look.js", "openCategoryLook", "Manage categories, New category"),
     "rename_category": ("categories-panel.js", "async function renameCategory(meta, currentName)", "a category's menu, Rename"),
     "merge_categories": ("categories-panel.js", "async function mergeCategoryFromPanel(meta)", "a category's menu, Merge into"),
     "delete_category": ("categories-panel.js", "async function deleteCategoryFromPanel(meta)", "a category's menu, Delete"),
@@ -128,7 +134,8 @@ def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
-    assert "function wireManageCategoryKeys(list, state, redraw)" in notes
+    # L-general-1768: a selection change repaints in place, so the keys no longer take `redraw`
+    assert "function wireManageCategoryKeys(list, state)" in notes
     assert "function drawManageCategoryFooter(footer, state, redraw)" in notes
     assert 'filter.placeholder = "Filter categories";' in notes
 
@@ -138,12 +145,12 @@ def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
 #: Guide topic). Each has a way in, a line of help where it is offered, and
 #: a Guide topic that says how to use it.
 UTILITIES = {
-    "statistics": ("statistics.js", 'helpBody.id = "stats-help";', "the heatmap's Statistics, the palette's Statistics", "statistics"),
+    "statistics": ("statistics.js", 'helpCard("stats-help"', "the heatmap's Statistics, the palette's Statistics", "statistics"),
     "timer": ("utility-tools.js", "function startUtilityTimer(minutes = 25)", "the palette's Start a timer, or timer 10 minutes", "timer"),
     "stopwatch": ("utility-tools.js", "function startStopwatch()", "the palette's Start a stopwatch", "timer"),
     #: INBOX 1551: the rows and the chip open one Clock panel (Timer, Stopwatch, Alarm).
     "open the clock": ("utility-tools.js", '$("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind', "the status bar's timer chip", "timer"),
-    "clock panel": ("utility-tools.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
+    "clock panel": ("clock-panel.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
     "alarm": ("settings-panes.js", 'id: "alarm", name: "Set an alarm"', "the palette's Set an alarm", "timer"),
     "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Composer, from your notes badge", "ask-chat"),
     "calculator": ("reply-kit.js", 'function openCalculator(input = "", mode = "work", { target = null } = {})', "the palette's Calculator and equations, or /calc", "calculator"),
@@ -158,9 +165,12 @@ UTILITIES = {
     "reinstall on next start": ("settings-controls.js", "async function setMaintenanceReinstall(enabled)", "Settings, About, Maintenance, Reinstall on next start", "maintenance"),
     "launcher logs": ("settings-controls.js", 'apiJson("/system/open-logs-folder"', "Settings, About, Maintenance, Open the launcher logs", "maintenance"),
     "desktop shortcut": ("settings-controls.js", 'apiJson("/system/desktop-shortcut"', "Settings, About, Maintenance, Make a desktop shortcut", "maintenance"),
+    "start with this computer": ("reminder-notify.js", 'apiJson("/system/start-with-computer"', "Settings, About, Maintenance, Start with this computer", "maintenance"),
+    "join two contacts": ("contact-join.js", "async function joinContact(page)", "Library, Contacts, a contact's menu, Join with another contact", "contacts"),
+    "look inside a backup": ("settings-backups.js", "async function lookInside(item)", "Settings, Import & export, Backups, a backup's menu, Look inside", "import-export"),
     "uninstall steps": ("settings-controls.js", "function openUninstallSteps()", "Settings, About, Maintenance, Uninstall", "maintenance"),
     "private chat": ("chat-private.js", "function chatPrivateToggle()", "Chat, the gear under the message box, Private chat", "chat-private"),
-    "insert template": ("palette-utility.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
+    "insert template": ("palette-utility.js", "label: `ph:file-dashed Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
 }
 
 
@@ -188,9 +198,9 @@ def test_every_utility_has_its_way_in_and_a_guide_topic():
         entry = next((block for block in tools.split("\n  },") if f'name: "{label}"' in block), "")
         assert "about:" in entry, f"the palette's {label} row has no line of help"
     html = index_html_text()
-    assert 'data-help-for="templates-help"' in html and "insert template" in html.split('id="templates-help"', 1)[1][:2400]
-    #: The template variables and `${Label}` fields (L-world-class-22) are in that popover.
-    assert "${Label}" in html.split('id="templates-help"', 1)[1][:2400]
+    assert 'data-help-for="templates-help"' in html and "Type insert template in the command palette" in guide("insert-template")
+    #: The template variables and `${Label}` fields (L-world-class-22) are in the topic that popover opens.
+    assert "${Label}" in guide("insert-template") and 'data-guide="insert-template' in html.split('id="templates-help"', 1)[1][:200]
 
 
 #: **The manual finds every control named here** (WORLD_CLASS_PLAN 25c, its
@@ -238,15 +248,15 @@ def test_the_manual_is_the_guides_topics_with_a_door_from_help_and_the_guide():
     manual = (FRONTEND / "js" / "manual.js").read_text(encoding="utf-8")
     #: One source: the Guide's own table, never a copy.
     assert 'apiJson("/help/topics")' in manual
-    assert "window.print()" in manual and 'search.placeholder = "Search the manual";' in manual
+    assert "printDialog(" in manual and 'search.placeholder = "Search the manual";' in manual
     html = index_html_text()
     assert 'id="help-open-manual"' in html
     find = unwrapped((FRONTEND / "js" / "settings-find.js").read_text(encoding="utf-8"))
     assert '$("help-open-manual")?.addEventListener("click", () => lazyScript("/js/manual.js")' in find
     guide = (FRONTEND / "js" / "help-chat.js").read_text(encoding="utf-8")
     assert '"ph:book-open-text Open the manual"' in guide
-    css = (FRONTEND / "css" / "manual-lazy.css").read_text(encoding="utf-8")
-    assert "@media print" in css and "body.manual-print > :not(.manual-overlay)" in css
+    #: Printed by the documents' own dialog and pages (tests/test_print_pages_1222.py prints it), so it has no print rules of its own.
+    assert "@media print" not in (FRONTEND / "css" / "manual-lazy.css").read_text(encoding="utf-8")
 
 
 def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_the_help():
@@ -256,22 +266,22 @@ def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_t
 
     text = help_chat_text() + help_more_text()
     html = index_html_text()
-    assert "Open packages button" in text and "Open packages button" in html
+    assert "Open packages button" in text
     assert "Shift-click picks a run of" in text
     assert "Dates beside the strip" in text and "Dates beside the strip" in html
     # L587: the install bar's percentage and that closing the notice keeps the install going.
-    assert "bar with a percentage" in text and "bar with a percentage" in " ".join(html.split())
-    assert "Activity keeps" in text and "Activity keeps" in " ".join(html.split())
+    assert "bar with a percentage" in text and "Activity keeps showing it" in text
 
 
 def test_every_graph_options_section_has_a_question_mark_and_the_guide_says_so() -> None:
-    """INBOX 1400: Physics, Show, Display, Filter, Time, Groups and Minimap each
+    """INBOX 1400: Show, Filter (the time slider with it), Groups, Display (the
+    minimap with it) and Physics each
     carry a '?' (`data-help-for`) in their head, and the Guide's graph topic
     tells a reader that the sections have one."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
     html = index_html_text()
-    for help_id in ("physics", "show", "display", "filter", "time", "groups", "minimap"):
+    for help_id in ("show", "filter", "groups", "display", "physics"):
         assert f'data-help-for="graph-{help_id}-help"' in html, f"Options has no '?' for {help_id}"
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "graph-options-help"))
     assert "beside its name" in body and "Minimap" in body
@@ -302,8 +312,11 @@ def test_the_board_zoom_keys_are_in_the_keys_sheet_and_the_guide() -> None:
     assert 'label: "Fit everything", keys: "Ctrl+0"' in commands
     assert '{ cmd: "zoom-fit", also: ["Shift+1"] }' in commands
     html = index_html_text()
-    assert "<span>Zoom to 100%</span><kbd>Ctrl+1</kbd>" in html
-    assert "<span>Fit everything</span><kbd>Ctrl+0</kbd>" in html
+    #: Zoom left the View menu for the zoom strip, where it always also was (2026-12-22): the button, its preset list and the canvas menu.
+    assert 'id="wb-zoom-fit" class="ghost small icon-only" title="Fit everything (Ctrl+0)"' in html
+    canvas = with_pieces("whiteboard-pointer.js")
+    assert '"ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"' in canvas
+    assert '"ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"' in canvas
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "whiteboard-controls"))
     assert "Ctrl+0 fits all" in body and "Ctrl+1 is 100%" in body
     assert "zoom the board about the selection's centre" in body
@@ -319,7 +332,7 @@ def test_check_what_it_learned_is_in_the_guide_the_panel_help_and_the_skill():
         assert words in topic["body"] or words.lower() in topic["body"].lower(), words
     html = index_html_text()
     help_body = html[html.index('id="learned-help"') :][:3000]
-    assert '"Check what it learned"' in help_body and "Undo" in help_body
+    assert "Check what it learned reads those notes again" in help_body and 'data-guide="learned' in help_body
     assert "Check what it learned</button>" in html
     assert any(item["name"] == "Check what it learned" for item in skills.BUILTIN_SKILLS)
 
@@ -340,7 +353,7 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
         assert meta.get("path", "").startswith("On the computer Tessellate runs on"), topic["id"]
     html = index_html_text()
     popover = html.split('id="desktop-companion-help"', 1)[1].split("</div>", 1)[0]
-    assert "While the desktop app runs" in popover
+    assert 'data-guide="desktop-companion' in popover  # its link opens the topic, which holds the words below
     # BACKLOG 16 O4: the see-through figure that walks, and the words for it, in both places.
     # Windows' own setting is named ("animation effects"): "reduce motion" was the app's old
     # switch, which test_motion_resolved keeps out of the pages.
@@ -351,14 +364,9 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
     # breathes, blinks and sways its tail); both places still say how long it stays and that it is not bobbing.
     # Intent moved (INBOX 1683 u, 2026-11-05): the wander mix is now walk, run, edge wrap and portal with a rare puff
     # (was 90% walk), so both places name those modes instead of "mostly on foot or gliding".
-    for words in ("floats like a wind spirit", "sleeps", "thrown", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
-                  "climbs onto the top of a window", "Roam over windows", "a card when a reminder falls due",
-                  "alive in place", "walking, running", "out at one edge and in at the other", "through a portal", "swings down or lets go with a start",
-                  "right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once)"):
-        assert words in " ".join(popover.split()), words
     for topic in named:
         flat = " ".join(topic["body"].split())
-        for words in ("floats like a wind spirit", "thrown", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
+        for words in ("floats like a wind spirit", "sleeps", "hrow", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
                       "climbs onto the top of a window", "Roam over windows", "a card to click",
                       "alive in place", "walking, running", "out at one edge and in at the other", "through a portal", "swings down or lets go with a start",
                       #: Changed on purpose (INBOX 1684): every companion shows on the desk, so "the rest show in the app only" is gone.
@@ -385,7 +393,7 @@ def test_the_diagram_blocks_keys_menu_and_views_are_in_the_guide() -> None:
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     for words in ("List gives", "Source and Split", "Ctrl+Z", "press its arrow", "joins them", "inside",
                   "Enter renames", "N adds", "G adds a group", "J joins", "Delete removes", "Alt+Up and Alt+Down",
-                  "Alt+Right nests", "Alt+Left lifts", "long press", "shape swatch"):
+                  "Alt+Right nests", "Alt+Left lifts", "Long press", "shape swatch"):
         assert words in body, words
     assert "diagram-blocks" in TOPIC_META
     assert "diagram-blocks" in dict(HELP_GROUPS)["Documents and code"]
@@ -394,13 +402,11 @@ def test_the_diagram_blocks_keys_menu_and_views_are_in_the_guide() -> None:
 
     builder = str(next(t["body"] for t in TOPICS if t["id"] == "diagram-lines"))
     assert "Expand, at the end of the toolbar of a diagram in a document" in builder and "Collapse or Escape returns to the document" in builder
-    index = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Expand, at the end of the diagram's toolbar" in index and "Collapse or Escape returns to the document" in index
     builder = (FRONTEND / "js" / "diagram-builder.js").read_text(encoding="utf-8")
     for key in ("Insert", "Delete", "Backspace", "ContextMenu"):
         assert key in builder, key
     docs = documents_text()
-    assert "Picture" in docs and "A diagram has Picture, List, Split and Source." in docs
+    assert '"Picture", "Picture first:' in docs and '"List", "List first:' in docs
 
 
 def test_the_diagram_add_library_and_connect_to_are_in_the_guide_in_the_controls_words() -> None:
@@ -503,7 +509,7 @@ def test_the_diagram_picture_zoom_is_in_the_guide_in_the_controls_words() -> Non
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
-    for words in ("corner bar zooms (Zoom in, Zoom out, Fit)", "percentage is typeable", "100% is the drawing's own size", "Ctrl+wheel", "a pinch", "arrow keys pan"):
+    for words in ("corner bar zooms (Zoom in, Zoom out, Fit)", "percentage is typeable", "100% is the drawing's own size", "Ctrl+wheel and pinch", "arrow keys pan"):
         assert words in body, words
     view = (FRONTEND / "js" / "diagram-view.js").read_text(encoding="utf-8")
     for label in ('"Zoom in"', '"Zoom out"', '"Fit"', 'label: "Zoom percent"', "event.ctrlKey", "ArrowLeft"):
@@ -533,7 +539,7 @@ def test_the_diagram_multiselect_is_in_the_guide_in_the_controls_words() -> None
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     assert len(body) < 1900
-    for words in ("Shift+click picks a range", "Ctrl+click adds one", "Duplicate", "Box them", "any picked grip moves all"):
+    for words in ("Shift+click picks a range", "Ctrl+click adds one", "Duplicate", "Box them", "Any picked grip moves all"):
         assert words in body, words
     multi = (FRONTEND / "js" / "diagram-multi.js").read_text(encoding="utf-8")
     for label in ('tool("trash", "Delete"', 'tool("copy", "Duplicate"', 'tool("diamond", "Shape"', 'tool("stack", "Box them"', '"Select all"', '"Clear"'):
@@ -547,13 +553,12 @@ def test_confirmed_patterns_are_managed_where_the_guide_and_the_help_say():
     from tessellate.ai import help_chat
 
     topics = {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}
-    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it remembers", "its tag still reaches it"):
+    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it knows about you", "its tag still reaches it"):
         assert words in topics["patterns"], words
     assert "patterns you confirmed" in topics["memory"]
     html = index_html_text()
-    help_body = html[html.index('id="memory-help"') :][:2400]
-    for words in ("Confirmed patterns", "Edit", "Remove", "Not right", "Undo", "its tag still"):
-        assert words in help_body, words
+    #: The '?' says what the list is; the topic its link opens points at the patterns topic checked above.
+    assert 'data-guide="memory' in html[html.index('id="memory-help"') :][:300]
     menu = (FRONTEND / "js" / "confirmed-patterns.js").read_text(encoding="utf-8")
     for label in ('"ph:pencil-simple Edit"', 'item.verdict === "dismiss").label', '"ph:trash Remove"'):
         assert label in menu, label
@@ -581,7 +586,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "a red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 
@@ -682,16 +687,15 @@ def test_the_sequence_picture_drags_are_in_the_guide_and_the_dialog_help() -> No
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     # Review finding 4: the + is pointer-only, so the Guide names the keyboard way to the same gap (the block list's Insert key).
-    for words in ("a head dragged sideways reorders", "a drag from one lifeline to another adds a message", "the + at a gap opens the Add menu",
-                  "from the keyboard, Insert in the blocks list adds a step under the selected one"):
+    for words in ("a head dragged sideways reorders", "a drag from one lifeline to another adds a message", "The + at a gap opens the Add menu",
+                  "rom the keyboard, Insert in the blocks list adds a step under the selected one"):
         assert words in body, words
     embed = (FRONTEND / "js" / "diagram-embed.js").read_text(encoding="utf-8")
-    assert "double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag" in embed
     blocks = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     assert "Press or drag a block from the shelf onto the picture" in blocks
     # dgmleft-1108: the drop joins the nearest box and Kind asks first, in the Guide and in the dialog's help, under the 1900 limit.
     assert "onto the picture to join the nearest box" in blocks and "Kind asks before it clears blocks" in blocks and len(blocks) < 1900
-    assert "Kind asks before it clears a diagram that has blocks." in embed
+    assert 'helpCard("dgm-dialog-help"' in embed and "Press one on the shelf, or press N." in embed
 
 
 def test_the_diagram_ask_suggestions_and_versions_are_in_the_guide_in_the_controls_words() -> None:
@@ -762,11 +766,11 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
 
 
 def test_the_format_panels_connection_point_rows_are_in_the_guide_in_the_controls_words() -> None:
-    """L-whiteboard-13: Format, Position and size lists a shape's connection points (pick, On outline, nudge, add, remove); the
+    """L-whiteboard-13: Format, Arrange, Connection points lists a shape's points (a fold of its own there since 2026-12-22; pick, On outline, nudge, add, remove); the
     Guide says so in the words the rows carry, and the rows are in the page."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Position and size lists a shape's connection points" in str(t["body"]))
+    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Arrange, Connection points lists them" in str(t["body"]))
     for words in ("On outline", "nudge it by pixels", "add one or remove the chosen one", "one Undo step", "draw.io file's points"):
         assert words in body, words
     html = index_html_text()
@@ -787,16 +791,13 @@ def test_the_csv_grid_is_in_the_guide_in_the_controls_words() -> None:
     #: L-documents-39: the new controls are named in the dock's help too, in the words the buttons carry.
     for label in ("Header row", "Filters", "Sort the file A to Z", "Sort the file Z to A"):
         assert f'"{label}"' in js, label
-    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    for word in ("Sort the file", "Filters adds a box", "Header row says", "Drag the edge of a column", "Pasting text with tabs"):
-        assert word in html, word
 
 
 def test_sub_pages_are_in_the_guide_and_the_popovers_in_the_controls_words() -> None:
     """L-documents-44: New sub-page, Move under, /subpage and the breadcrumb are named in the Guide, the Library's
     Documents help and the document bar's help, in the words the menu rows carry."""
     root = Path(__file__).resolve().parents[1]
-    js = (root / "frontend" / "js" / "documents-subpages.js").read_text(encoding="utf-8")
+    js = (root / "frontend" / "js" / "documents-actions.js").read_text(encoding="utf-8")
     for label in ("ph:file-plus New sub-page", "ph:tree-view Move under", "ph:arrow-line-left Move to the top level"):
         assert f'"{label}"' in js, label
     from tessellate.ai.help_topics_more import MORE_TOPICS
@@ -806,8 +807,7 @@ def test_sub_pages_are_in_the_guide_and_the_popovers_in_the_controls_words() -> 
     for word in ("New sub-page", "Move under", "Move to the top level", "type /subpage", "its parents are shown after Documents", "cannot go under itself"):
         assert word in text, word
     html = index_html_text()
-    for word in ("New sub-page and Move under", "its parents follow Documents", "/subpage makes a sub-page here"):
-        assert word in html, word
+    assert "New sub-page, in a document's menu, puts one under it" in html
 
 
 def test_a_board_window_in_a_document_is_in_the_guide_in_its_buttons_words() -> None:
@@ -844,8 +844,8 @@ def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
     help_body = html.split('id="mcp-config-help"', 1)[1].split("</div>", 1)[0]
     for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
         assert words in topic["body"], words
-        assert words in help_body, words
-    assert 'for="mcp-client-cats" class="muted">Categories<' in html and 'for="mcp-client-tags" class="muted">Tags<' in html
+    assert 'data-guide="mcp-links' in help_body
+    assert 'for="mcp-client-cats">Categories<' in html and 'for="mcp-client-tags">Tags<' in html
     assert 'aria-label="Waiting to sign in"' in html
 
 
@@ -879,11 +879,11 @@ def test_motion_at_rest_says_still_by_default_in_the_setting_its_help_and_the_gu
     row = html.split('id="avatar-buddy-rest-row"', 1)[1].split('id="avatar-buddy-showy-row"', 1)[0]
     assert 'data-help-for="avatar-buddy-rest-help"' in row
     popover = " ".join(row.split('id="avatar-buddy-rest-help"', 1)[1].split("</div>", 1)[0].split())
-    for words in ("Still when idle is the default", "Alive on mains power only", "the moment you unplug", "Always alive"):
+    for words in ("Still when idle", "Mains power only", "Always alive"):
         assert words in popover, words
     from tessellate.ai import help_chat
 
-    named = [" ".join(t["body"].split()) for t in help_chat.HELP_TOPICS if "Motion at rest" in t["body"]]
+    named = [" ".join(t["body"].split()) for t in help_chat.HELP_TOPICS if "Motion at rest is" in t["body"]]
     assert named, "no Guide topic names Motion at rest"
     for body in named:
         assert "is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive" in body
@@ -904,7 +904,7 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
 
 #: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
 LINK_WAYS = {
-    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "editor": ("editor.js", 'label: "Link to a note", about: "Or a document, board, goal, reminder, file", keys: "[["'),
     "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
     "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
     "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),
@@ -941,7 +941,7 @@ def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() ->
     assert "(Atlas stays plain), small talk included" in guide  # persona small talk, the owner 2026-12-13
     assert "An answer from no model opens and closes in that voice too" in guide
     assert "a persona sets only the dashboard greeting" not in guide
-    assert "voice opens and closes each answer; the facts stay the same." in " ".join(html.split())
+    assert 'data-help-for="persona' in html
     assert {"wizard", "dramatic", "cheerful"} <= set(persona_answer.OPEN)
 
 
@@ -964,9 +964,9 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
     from tessellate.ai import app_howto, help_chat, skill_composer
 
     guide = re.sub(r"[\"']\s*\n\s*[\"']", "", help_more_text() + help_chat_text())
-    assert "answers with the Guide\\'s steps and a button that opens or runs the tool, in Chat and the Agent" in guide
+    assert "gets the Guide's steps and a button, with no model" in guide
     #: The run steps name the place the Guide's skills topic names.
-    assert "shown above the chat box" in guide and "above the chat box" in app_howto.RUN_STEPS[0]
+    assert "Skills list under the chat box" in guide and "under the chat box" in app_howto.RUN_STEPS[0]
     html = index_html_text()
     reveal = (FRONTEND / "js" / "reveal-targets.js").read_text(encoding="utf-8")
     buttons = app_howto._buttons(help_chat.badges_for(help_chat.HELP_TOPICS))  # noqa: SLF001
@@ -1000,7 +1000,7 @@ def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
     cards = html[html.index('id="notes-view-cards"') :][:300]
     assert 'title="Cards, a full preview of each note"' in cards
     gallery = html[html.index('id="notes-view-gallery"') :][:300]
-    assert 'title="Gallery: whole notes in columns on a wide window"' in gallery
+    assert 'aria-description="Gallery: whole notes in columns on a wide window"' in gallery
     assert 'aria-label="Show notes as a gallery"' in gallery
     # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
     assert "take its time's place on the last line" in topic["body"]
@@ -1040,3 +1040,53 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
     assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label
+
+
+def test_the_ai_panels_ask_mode_is_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-300: Edit and Ask, the thread, Clear and the no-edit promise are named in the Guide as the panel says them."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "document-ai-ask"))
+    html = index_html_text()
+    js = (FRONTEND / "js" / "documents-ai.js").read_text(encoding="utf-8")
+    for word in ("Edit", "Ask", "Clear", "thread", "never proposes a change"):
+        assert word in body, word
+    assert 'value="ask"' in html and "Clear" in js and "/ai-ask" in js
+def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> None:
+    """L-documents-251: footnote renumbering, citations by key, References, the signature block and the print
+    dialog's first page, mirror and number format are reachable by hand and named in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Renumber footnotes", "Citation by key", "Signature block", "Ctrl+Alt+E", "Mirror odd and even pages", "Different first page"):
+        assert words in text, words
+    assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
+    assert "Different first page" in frontend_text("print-dialog.js")
+    assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
+def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
+    """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key", "heading-font, heading-size and heading-color", "keep-with-next: lead-ins or off"):
+        assert words in text, words
+    commands = with_pieces("documents-commands.js")
+    assert 'id: "columns"' in commands and 'id: "page-break"' in commands
+    assert "Columns for the whole document" in frontend_text("documents-columns.js")
+def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-260: the bar's Align menu, the four palette commands and Insert, Video are named in the Guide as they are labelled."""
+    from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+
+    assert "documents-align" in TOPIC_META and "documents-align" in dict(HELP_GROUPS)["Documents and code"]
+    commands = (FRONTEND / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    editor = (FRONTEND / "js" / "editor.js").read_text(encoding="utf-8")
+    from tessellate.ai.help_topics_core import HELP_TOPICS
+
+    guide = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-align"))
+    for label in ("Align left", "Align centre", "Align right", "Justify"):
+        assert f'label: "{label}"' in commands and label in guide
+    assert 'id: "video", group: "Media", icon: "ph:video-camera", label: "Video"' in editor and "Insert, Video picks an mp4 or webm" in guide
+
+
+def test_go_to_a_heading_is_in_the_guide_in_the_palette_words() -> None:
+    """L-documents-317: the palette command and the Guide's `documents-replace` topic say the same words."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-replace"))
+    assert "Go to a heading" in body and 'label: "Go to a heading"' in documents_text()

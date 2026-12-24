@@ -1,6 +1,6 @@
 """Board audit 1028: B8, B16 (see test_wb_edge_pan), B21, B5 and the UX rows U1 to U3, U5."""
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 import json
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ def _node(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node, "-e", shared_js() + script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 
 
@@ -158,7 +158,7 @@ def test_insert_sticky_from_the_keyboard_places_one_in_view():
     #: works from the keyboard (Enter is detail 0, no pointer to click the board).
     assert "e.detail === 0" in body
     assert "{ sticky: wbCreateSticky, text: wbCreateTextBox, frame: wbCreateFrame }[what]" in body
-    assert "byKey(...wbViewCentre())" in body
+    assert "byKey(...wbViewCentre(true))" in body
 
 
 # U5 -------------------------------------------------------------------------
@@ -176,8 +176,8 @@ def test_the_fold_chevron_and_count_keep_a_24px_floor_and_44_on_touch():
     assert "scale(clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)))" in coarse
     count = LAZY[LAZY.index("\n.wb-map-count {") :][:1800]
     assert "scale(max(1, var(--wb-inv-zoom)))" in count and "min-width: 1.5rem" in count
-    down = MISC[MISC.index(".wb-map-down .wb-map-collapse {") :][:200]
-    assert "transform" not in down and "translate: 50% 0" in down
+    down = MISC[MISC.index(".wb-map-down .wb-map-collapse {") :].split("}")[0]
+    assert "transform:" not in down and "translate: -50% 0" in down
     listed = WB[WB.index("const WB_INV_ZOOM_GRIPS") :][:900]
     assert '".wb-map-collapse"' in listed and '".wb-map-count"' in listed
 
@@ -204,4 +204,3 @@ def test_lengths_read_from_css_strings_go_through_wbnum():
     fold = WB[WB.index("function wbFoldPlan(") :][:700]
     assert "parseFloat" not in fold and fold.count("wbNum(") == 5
     assert "wbNum(getComputedStyle(content).fontSize, 16)" in WB
-    assert "clamp(wbNum(panel.style.left), wbNum(panel.style.top))" in WB

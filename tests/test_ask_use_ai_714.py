@@ -22,6 +22,7 @@ from pathlib import Path
 
 from tests._css_paths import CSS_DIR
 from tests._app_js import index_html_text, frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -61,8 +62,9 @@ def test_the_pill_is_gone_and_one_switch_stands_in_the_input_row():
 def test_the_help_popover_names_the_switch_and_says_what_off_means():
     start = HTML.index('id="ask-source-help"')
     popover = HTML[start : HTML.index("</div>", start)]
-    assert "switch labelled AI" in popover
-    assert "From your notes" in popover
+    #: What each side of the switch does is a row; the switch itself is in the Guide topic its link opens.
+    assert "<b>On</b>" in popover and "<b>Off</b> The app joins sentences you wrote" in popover
+    assert "AI switch" in guide("answers-from-notes")
     assert "AI | From your notes" not in popover
 
 
@@ -95,7 +97,7 @@ def test_every_help_surface_names_the_switch():
     assert "Ask on the Notes tab has an AI switch beside its answer-length picker" in source
     assert "Notes tab, Ask, the AI switch" in source
     assert "Turn the AI switch off beside the answer length." in source
-    assert "Its AI switch " in chat
+    assert "The AI switch " in chat
     for text in (source, chat):
         assert "AI and From your notes switch" not in text
         assert "AI, or From your notes" not in text
@@ -108,7 +110,7 @@ def test_the_switch_is_drawn_from_the_first_status_not_the_preload():
     # loads, and that was a 3 s timer after boot; the status poll now loads it.
     status = frontend_text("status.js")
     assert 'ensureModule("askCompose");' in status
-    assert status.index('"No model connected. Ask shows the matching records below."') < status.index(
+    assert status.index('"No model needed: Ask answers from your notes. Connect one for AI answers."') < status.index(
         'ensureModule("askCompose");'
     )
 

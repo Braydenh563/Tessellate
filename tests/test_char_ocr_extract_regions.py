@@ -56,7 +56,7 @@ def test_a_block_box_is_the_union_of_its_words_and_confidence_their_mean(monkeyp
     assert region["box"] == {"x": 0.1, "y": 0.3, "w": 0.4, "h": 0.3}
     assert region["confidence"] == 85.5 and region["text"] == "one\ntwo"
     assert [w["text"] for w in region["words"]] == ["one", "two"]
-    assert region["words"][1] == {"text": "two", "x": 0.3, "y": 0.5, "w": 0.2, "h": 0.1}
+    assert region["words"][1] == {"text": "two", "x": 0.3, "y": 0.5, "w": 0.2, "h": 0.1, "confidence": 91.0}
 
 
 def test_a_block_much_taller_than_the_page_median_is_a_heading_and_equal_ones_are_text(monkeypatch):
@@ -79,9 +79,10 @@ def test_a_picture_with_no_size_is_none(monkeypatch):
 
 def test_the_rapidocr_engine_is_used_when_picked_and_none_when_chosen_but_not_picked(monkeypatch):
     monkeypatch.setattr(ocr, "engine", lambda choice="": "rapidocr")
-    monkeypatch.setattr(ocr, "_rapidocr_regions", lambda path: {"source": "rapidocr"})
+    monkeypatch.setattr(ocr.ocr_rapid, "regions", lambda path: {"source": "rapidocr"})
     assert ocr.extract_regions(Path("x.png"), "rapidocr") == {"source": "rapidocr"}
-    monkeypatch.setattr(ocr, "engine", lambda choice="": "tesseract")
+    # Why changed: a named engine that is missing is "" from `engine`, never the other one's name.
+    monkeypatch.setattr(ocr, "engine", lambda choice="": "" if choice == "rapidocr" else "tesseract")
     assert ocr.extract_regions(Path("x.png"), "rapidocr") is None
 
 

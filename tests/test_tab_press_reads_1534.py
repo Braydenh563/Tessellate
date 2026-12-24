@@ -25,8 +25,9 @@ def _body(text: str, head: str) -> str:
 
 
 def test_the_kept_accent_is_keyed_on_what_sets_it_not_on_every_attribute():
-    body = _body(frontend_text("settings.js"), "function currentAccentHex(")
-    assert "getAttribute(n)" in body and 'root.style.getPropertyValue("--accent")' in body
+    text = frontend_text("settings.js")
+    body = _body(text, "function currentAccentHex(") + text.split("currentAccentHex.worn = ", 1)[1].split("\n};\n")[0]
+    assert "root.dataset[one]" in body and '"--accent", ...more' in body
     assert "MutationObserver" not in body, "a watcher forgot it on every class flip and on a late task"
     assert "[...root.attributes]" not in body, "data-motion and the density say nothing about the colour"
 
@@ -87,8 +88,9 @@ def test_a_sheet_or_the_palette_takes_focus_after_the_first_paint():
     """The focus settled the page the press had just changed, and its focus events read more
     (Guide 203ms, the agent palette 348 to 560ms at 4x)."""
     sheet = _body(frontend_text("phone-shell.js"), "function openSheet(")
-    assert sheet.index("afterFrames(() => setTimeout(() => {") < sheet.index("target.focus?.()")
-    assert "card.contains(document.activeElement)) return" in sheet
+    assert sheet.index("afterFrames(() => setTimeout(() => {") < sheet.index("target?.focus?.()")
+    # Focus already inside the card is left alone (the guard wraps the focus loop now, so the re-measure below still runs).
+    assert "if (!card.contains(document.activeElement)) {" in sheet
     palette = _body(frontend_text("palette.js"), "function toggleAgentPalette(")
     assert "afterFrames(() => setTimeout(() => cmdPaletteOverlay.classList.contains(\"hidden\") || cmdPaletteInput.focus()), 1)" in palette
 
@@ -120,7 +122,9 @@ def test_the_icon_picker_and_the_equation_pane_lay_out_after_the_frame_that_open
     # before draw() is only clean when the press wrote nothing; the anchor is now read after the frame, beside the placing.
     assert block.index("afterFrames(() => setTimeout(() => {") < block.index("getBoundingClientRect") < block.index("placeHelpPopover(panel, anchor)"), "the anchor is read after the frame, never inside the press"
     assert block.index("afterFrames(() => setTimeout(() => {") < block.index("placeHelpPopover(panel, anchor)")
-    assert block.index("placeHelpPopover(panel, anchor)") < block.index("search.focus({ preventScroll: true })")
+    # Intent kept, name moved: `home` is the search, or the panel itself for a finger (no keyboard over the emoji).
+    assert block.index("placeHelpPopover(panel, anchor)") < block.index("home.focus({ preventScroll: true })")
+    assert "? panel : search;" in src
     assert 'panel.style.visibility = "hidden"' in block
     math = frontend_text("math-editor.js")
     assert "afterFrames(() => setTimeout(() => host.isConnected && pane.start()), 1)" in math
@@ -138,6 +142,6 @@ def test_the_companions_tempo_does_not_flush_style_while_a_popup_is_arriving():
 def test_the_notes_column_is_found_by_its_rule_before_any_style_read():
     #: L705: the first walk's getComputedStyle cost 93ms of style at 4x on the first Notes press.
     body = _body(frontend_text("notes-list.js"), "function notesScroller(")
-    assert body.index('list.closest("#tab-notes .layout > .tab-main")') < body.index("getComputedStyle(")
+    assert body.index('list.closest("#tab-notes .layout > .tab-main")') < body.index("nearestScrollParent.scrolls(")
     css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "#tab-notes .layout>.tab-main {\n  overflow-y: auto;" in css

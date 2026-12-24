@@ -50,5 +50,5 @@ def test_the_links_tab_filters_and_edits_by_tag() -> None:
     js = frontend_text("library.js")
     html = (root / "index.html").read_text(encoding="utf-8")
     assert 'id="bookmark-tags-input"' in html
-    for needle in ("bookmarkScope.tag", "tags: tagsInput.value", "b.tags", "bookmark-tag-chip"):
+    for needle in ("bookmarkScope.tag", 'tags: (tagsInput?.value || "").split(",")', "b.tags", "bookmark-tag-chip"):
         assert needle in js, needle

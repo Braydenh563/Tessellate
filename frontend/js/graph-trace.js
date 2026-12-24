@@ -1,72 +1,45 @@
 // graph-trace.js: trace routes, link drops, colour and size rules and groups.
 // Split out of graph.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
-// The panel as a readout: what is chosen, what the next click does, and the
-// two corrections worth having.
+// The ends picked so far, each a chip that takes itself back. An end not picked
+// yet is not drawn: the line beside the chips says which click comes next
+// (`traceHint`), and a dashed box saying it too was the same words twice.
 function renderTraceState() {
   const holder = $("graph-trace-ends");
   if (!holder) return;
-  holder.replaceChildren();
 
-  const chip = (node, role, which) => {
+  const chip = (node, which) => {
     const span = document.createElement("span");
-    span.className = "trace-chip" + (node ? " is-set" : " is-empty");
+    span.className = "trace-chip";
     span.dataset.end = which;
     const label = document.createElement("span");
     label.className = "trace-chip-label";
-    label.textContent = node ? traceLabel(node) : role;
-    span.append(label);
-    if (node) {
-      span.title = node.preview || "";
-      //: The chip clears itself: the att-chip remove recipe (att-chip.js), a
-      //: quiet X that reddens on hover, named for the note it takes back.
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "att-chip-x";
-      setLabel(remove, "ph:x");
-      remove.title = `Unpick “${traceLabel(node)}”`;
-      remove.setAttribute("aria-label", remove.title);
-      remove.addEventListener("click", () => unpickTraceEnd(which));
-      span.append(remove);
-    }
+    label.textContent = traceLabel(node);
+    span.title = node.preview || "";
+    //: The chip clears itself: the att-chip remove recipe (att-chip.js), a
+    //: quiet X that reddens on hover, named for the note it takes back.
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "att-chip-x";
+    setLabel(remove, "ph:x");
+    remove.title = `Unpick “${traceLabel(node)}”`;
+    remove.setAttribute("aria-label", remove.title);
+    remove.addEventListener("click", () => unpickTraceEnd(which));
+    span.append(label, remove);
     return span;
   };
 
-  //: The vendored set, not a typed arrow: this sits between two chips as a
-  //: mark, which is where an icon belongs, and a typed one drew at the system
-  //: face beside chips built from Phosphor.
+  //: The vendored set, not a typed arrow, which drew at the system face.
   const arrow = document.createElement("i");
   arrow.className = "ph ph-arrow-right graph-trace-arrow";
   arrow.setAttribute("aria-hidden", "true");
-  holder.append(chip(traceFromNode, "click a note to start", "from"), arrow,
-                chip(traceToNode, "then click where to end", "to"));
-
-  if (traceFromNode && traceToNode) {
-    const swap = document.createElement("button");
-    swap.type = "button";
-    swap.className = "ghost small";
-    setLabel(swap, "ph:arrows-left-right Swap");
-    swap.title = "Trace the other way round";
-    swap.addEventListener("click", () => {
-      [traceFromNode, traceToNode] = [traceToNode, traceFromNode];
-      renderTraceState();
-      runTrace();
-    });
-    holder.appendChild(swap);
-  }
-  if (traceFromNode) {
-    const back = document.createElement("button");
-    back.type = "button";
-    back.className = "ghost small";
-    setLabel(back, "ph:arrow-counter-clockwise Undo");
-    back.title = "Unpick the last note";
-    back.addEventListener("click", () => {
-      // One step back, not a reset. Mis-clicking the second note should not
-      // cost you the first one.
-      unpickTraceEnd(traceToNode ? "to" : "from");
-    });
-    holder.appendChild(back);
-  }
+  holder.replaceChildren(
+    ...[
+      traceFromNode && chip(traceFromNode, "from"),
+      traceFromNode && traceToNode && arrow,
+      traceToNode && chip(traceToNode, "to"),
+    ].filter(Boolean)
+  );
 }
 
 // Kept for the note context menu, which offers "trace from here".
@@ -102,7 +75,7 @@ function showTraceMessage(text) {
   if (!box) return;
   box.replaceChildren(document.createTextNode(text));
   box.classList.remove("hidden");
-  box.classList.add("is-empty");
+  $("graph-trace").classList.remove("is-found");
 }
 
 function clearTrace({ quiet = false } = {}) {
@@ -112,17 +85,14 @@ function clearTrace({ quiet = false } = {}) {
   traceFromNode = null;
   traceToNode = null;
   if (traceModeActive && !quiet) {
-    // This looked up a "graph-trace-status" element, which does not exist, 
-    // the readout is #graph-trace-result, and showTraceMessage is how you
-    // write to it. The lookup was guarded by `if (status)`, so the prompt
-    // simply never appeared and trace mode began with no instructions.
-    showTraceMessage("Click a starting note");
+    showTraceMessage(traceHint());
+    renderTraceState();
   } else {
     const box = $("graph-trace-result");
     if (box) {
       box.replaceChildren();
       box.classList.add("hidden");
-      box.classList.remove("is-empty");
+      $("graph-trace").classList.remove("is-found");
     }
   }
   // Both branches still have to repaint: clearing the readout without
@@ -143,7 +113,7 @@ async function runTrace() {
     return `${documents ? "&documents=true" : ""}${entities ? "&entities=true" : ""}`;
   }
   if (!traceFromNode || !traceToNode) {
-    showTraceMessage("Pick two notes to trace between.");
+    showTraceMessage(traceHint());
     return;
   }
   // Trace used to read two <select> values into local `from`/`to`. It became
@@ -205,23 +175,11 @@ function fitTraceToView() {
   if (framed.length) fitGraphToView(s.svg, s.zoom, framed, s.dims.w, s.dims.h);
 }
 
-// The chain in words, under the strip. The map shows the shape; this says what
+// The chain in words, in the same bar. The map shows the shape; this says what
 // each step *is*, which the map cannot, a line between two notes looks the
-// same whether you drew it or they merely share a tag.
-// Redesigned twice (ROADMAP.md item 5). The first redesign this session
-// put one row per note plus one row per connector, stacked vertically, 
-// reported back immediately as "crushes the graph, takes up most of the
-// page", because it was never actually looked at running: a path of even
-// four or five hops is eight-plus rows tall in a box that sits in normal
-// document flow directly above the canvas, so it pushed the whole map
-// down out of view. This version goes back to a single horizontal,
-// wrapping strip: the note chips and the arrow-plus-reason connectors
-// between them all flow and wrap together like a sentence, the same
-// footprint the *original* pre-redesign version had, but with the notes
-// as visually distinct chips and a real arrow glyph instead of an em-dash,
-// and `.graph-trace-path`'s own `max-height` + scroll (below, in the CSS)
-// as a hard floor under how tall this can ever get, so no path length can
-// repeat this mistake even if the wrapping math is ever wrong again.
+// same whether you drew it or they merely share a tag. One wrapping run of
+// chips and arrows with a capped height (`.graph-trace-path`): a row per note
+// "crushes the graph, takes up most of the page" (ROADMAP.md item 5).
 //: Switch which of the routes is being read. Everything downstream: 
 //: `graphTrace`, the readout, the highlighted nodes, which overlay line is
 //: solid: hangs off `graphTraceIndex`, so this is the one place that changes
@@ -350,7 +308,9 @@ function tracePathHandOff(route) {
 function renderTraceReadout(result) {
   const box = $("graph-trace-result");
   if (!box) return;
-  box.classList.remove("hidden", "is-empty");
+  box.classList.remove("hidden");
+  //: The route starts and ends on the two picked notes, so their chips step aside.
+  $("graph-trace").classList.add("is-found");
   const noteButton = (node) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -362,12 +322,12 @@ function renderTraceReadout(result) {
   };
   const byId = new Map(result.nodes.map((n) => [n.id, n]));
 
-  const header = document.createElement("div");
-  header.className = "graph-trace-header";
+  const tools = document.createElement("div");
+  tools.className = "graph-trace-tools";
   const summary = document.createElement("span");
   summary.className = "graph-trace-step";
   summary.textContent = nounCount(result.hops, "step");
-  header.appendChild(summary);
+  tools.appendChild(summary);
 
   const path = document.createElement("div");
   path.className = "graph-trace-path";
@@ -391,7 +351,7 @@ function renderTraceReadout(result) {
     path.append(connector, noteButton(byId.get(step.target)));
   }
 
-  const pieces = [header, path];
+  const pieces = [path, tools];
 
   //: **The route switcher.** Only drawn when there is more than one route, so
   //: the common case, the two notes connect one way, is exactly the row it
@@ -424,11 +384,13 @@ function renderTraceReadout(result) {
       chip.append(swatch, label);
       chip.title =
         index === 0
-          ? "The shortest route: the one the map draws solid by default"
+          ? "The shortest route, drawn solid"
           : "Another way these two notes connect";
       chip.addEventListener("click", () => selectTraceRoute(index));
       switcher.appendChild(chip);
     });
+    //: Every route chip says its own length, so the count would be there twice.
+    summary.remove();
     pieces.splice(1, 0, switcher);
   }
 
@@ -458,7 +420,8 @@ function renderTraceReadout(result) {
   const storyOpener = document.createElement("summary");
   storyOpener.className = "graph-trace-note story-mode-btn";
   setLabel(storyOpener, "ph:sparkle Generate from path");
-  storyOpener.title = "Build something out of this path, using Atlas locally";
+  storyOpener.title = "Build something from this path";
+  storyOpener.setAttribute("aria-description", "Build something out of this path, using Atlas locally");
   const caret = document.createElement("i");
   caret.className = "ph ph-caret-down doc-toolbar-menu-caret";
   caret.setAttribute("aria-hidden", "true");
@@ -480,7 +443,14 @@ function renderTraceReadout(result) {
     list.appendChild(item);
   }
   story.append(storyOpener, list);
-  header.appendChild(story);
+  //: The answer's own two corrections: the same route the other way round, and another pair.
+  const swap = smallButton("ph:arrows-left-right Swap", "Trace the other way round", () => {
+    [traceFromNode, traceToNode] = [traceToNode, traceFromNode];
+    renderTraceState();
+    runTrace();
+  });
+  const again = smallButton("ph:arrow-counter-clockwise Clear", "Pick two other notes", () => clearTrace());
+  tools.append(story, swap, again);
 
   box.replaceChildren(...pieces);
 }
@@ -626,26 +596,16 @@ function askLinkDetails(from, to) {
     const row = document.createElement("div");
     row.className = "row confirm-actions";
 
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(answer);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(null);
-      } else if (event.key === "Enter" && event.target.tagName === "INPUT") {
+    const { close, open } = dialogLife(overlay, resolve, {
+      leave: null,
+      keys: (event) => {
+        if (event.key !== "Enter" || event.target.tagName !== "INPUT") return false;
         event.stopPropagation();
         close({ link_type: chosen, reason: reasonBox.value.trim() || null });
-      }
-    };
+        return true;
+      },
+    });
 
-    const returnFocus = document.activeElement;
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "ghost small";
@@ -661,9 +621,7 @@ function askLinkDetails(from, to) {
     row.append(cancel, create);
     card.appendChild(row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(null));
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     // Cancel takes focus, not Create: a stray Enter arriving with the dialog
     // must not be the thing that writes a link into the notebook.
     cancel.focus();
@@ -693,7 +651,7 @@ async function linkByDrop(from, to) {
     return null;
   });
   if (!updated) return;
-  await loadEntries().catch(() => {});
+  await refreshEntries([from.id, to.id]).catch(() => {});
   renderGraph();
   // The new link's own id, so Undo removes *this* link rather than whatever
   // link happens to join them, they may have been linked twice by different
@@ -727,15 +685,22 @@ const GRAPH_COLOUR_RULES = ["category", "cluster", "topic", "kind", "type", "age
 //: INBOX 430, View > Size: what a node's size says. Connections (the default)
 //: is `4 + 2*sqrt(degree)`, GRAPH_PLAN §5 Phase 1; length is the note's words,
 //: on a log scale so a 3,000-word note is not a moon beside a 30-word one;
-//: recency halves every 30 days since it was last edited; none is one size.
-//: Every rule stays in the same [4, 18] band, so the labels, the hit test and
-//: the fit's padding need no second case.
-const GRAPH_SIZE_RULES = ["connections", "length", "recency", "none"];
+//: recency halves every 30 days since it was last edited; views is times opened
+//: (L-graph-117), log scale to 50; none is one size. All stay in [4, 18]: one hit test.
+const GRAPH_SIZE_RULES = ["connections", "length", "recency", "views", "none"];
 
 function graphSizeMode() {
   const value = document.getElementById("graph-size")?.value;
   return GRAPH_SIZE_RULES.includes(value) ? value : "connections";
 }
+
+//: A tile's share of the same rule (0 to 1 a note), so Size says one thing in the two tiled layouts as well; null for
+//: Connections, which a tile counts itself, and elsewhere. None is one size: every share 0. A property (the scope ratchet).
+graphSizeMode.share = (layout) => {
+  const mode = graphSizeMode();
+  if (mode === "connections" || !["tessellation", "treemap"].includes(layout)) return null;
+  return (node) => (mode === "none" ? 0 : graphSizeRadius(node, 0, 0, 1));
+};
 
 function graphSizeRadius(node, degree, low = 4, high = 18, maxDegree = 0) {
   const mode = graphSizeMode();
@@ -744,6 +709,7 @@ function graphSizeRadius(node, degree, low = 4, high = 18, maxDegree = 0) {
     const words = Math.max(0, Number(node.words) || 0);
     return low + (high - low) * Math.min(1, Math.log1p(words) / Math.log1p(2000));
   }
+  if (mode === "views") return low + (high - low) * Math.min(1, Math.log1p(Math.max(0, Number(node.access_count) || 0)) / Math.log1p(50));
   if (mode === "recency") {
     const at = Date.parse(node.updated_at || node.created_at || "");
     const days = Number.isFinite(at) ? Math.max(0, (Date.now() - at) / 86400000) : Infinity;
@@ -770,9 +736,17 @@ function graphSizeRadius(node, degree, low = 4, high = 18, maxDegree = 0) {
 }
 
 function graphColourMode() {
+  if (window.graphPeople?.on) return "category";
   const value = document.getElementById("graph-colour")?.value;
   return GRAPH_COLOUR_RULES.includes(value) ? value : "category";
 }
+
+//: Until a colouring is chosen, fewer than two categories colour by first tag: one grey said nothing (L-general-4732).
+graphColourMode.first = (nodes) => {
+  if (window.graphPeople?.on || prefs.get("graph-colour", null)) return;
+  const used = new Set(nodes.map((n) => n.category).filter((c) => c && c !== "Uncategorised"));
+  $("graph-colour").value = used.size < 2 && nodes.some((n) => n.tags?.length) ? "tag" : "category";
+};
 
 // --- Groups: a saved search painted one colour (GRAPH_PLAN Phase 3) -------------
 const GRAPH_GROUPS_KEY = "graph-groups";

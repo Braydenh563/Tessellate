@@ -50,10 +50,6 @@ def _act(frame: Any, seconds: tuple[float, float], keys: tuple, feeds: tuple, li
     return bh.Activity(frame, seconds, keys, feeds, likes=likes, **kw)
 
 
-def _breath(depth: float) -> tuple:
-    return ((0, 1, 1, 0), (0.5, 1, 1 + depth, 0), (1, 1, 1, 0))
-
-
 #: The prop acts: name -> (spec, activity, base weight).
 #: The L178 acts' hour weight (see the note in PROP_ACTS).
 L178_WEIGHT = 0.15
@@ -92,7 +88,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "lift_weights": (
         Spec("dumbbell", 2.0, 4, "strain", (0.28, 0.2)),
         _act("wave", (8.0, 14.0), ((0, 1, 1, 0), (0.1, 1, 1.03, 0), (0.3, 1, 0.97, 0), (0.5, 1, 1.03, 0), (0.7, 1, 0.97, 0), (0.9, 1, 1.02, 0), (1, 1, 1, 0)), (("play", -0.3),), "proud"),
-        2,
+        0.8,  # the catalogue's weight (act.lift_weights), not 2: it showed in 12 of 12 seeded hours against the table's 7
     ),
     "sip_tea": (
         Spec("cup", 1.0, 4, "content", (0.14, 0.62)),
@@ -296,7 +292,6 @@ LILAC = (186, 176, 238)
 CREAM = (244, 240, 252)
 TEAL = (110, 168, 196)
 WARM = (240, 196, 120)
-INK = (*sp.LID_INK,)
 
 
 def _spec_of(name: str) -> Any:
@@ -334,6 +329,26 @@ def layer_count() -> int:
     return len(_LAYERS)
 
 
+#: Output pixels of transparent room kept round the drawn region before the resize. LANCZOS reads 3 px each side at a 1/S
+#: scale, yet 8 px still moved faint edge alpha by 1 to 3 on the ledge; 20 px was exact for every prop, so 24 keeps a margin.
+DOWN_ROOM = 24
+
+
+def _down(big: Any, size: tuple[int, int]) -> Any:
+    """`big` (S times `size`) brought down by LANCZOS, only its drawn region (L-general-581: the whole 3x canvas took 20 ms at
+    dpi 192 for a prop of about 27 x 23 px). The crop is on the S grid, so each output pixel is the one the whole resize gives."""
+    from PIL import Image
+
+    box = big.getbbox()
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
+    if box is None:
+        return out
+    x0, y0 = max(0, box[0] // S - DOWN_ROOM), max(0, box[1] // S - DOWN_ROOM)
+    x1, y1 = min(size[0], -(-box[2] // S) + DOWN_ROOM), min(size[1], -(-box[3] // S) + DOWN_ROOM)
+    out.paste(big.crop((x0 * S, y0 * S, x1 * S, y1 * S)).resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS), (x0, y0))
+    return out
+
+
 def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: int) -> Any:
     """The prop alone at the picture's size plus its room, drawn at `S` times and brought down once per key."""
     from PIL import Image, ImageDraw
@@ -363,7 +378,7 @@ def _layer(spec: Any, prop: tuple[str, int, int], flip: bool, shape: tuple, m: i
             lying = big.getchannel("A").getbbox()
             if lying is not None:
                 big = big.transform(big.size, Image.Transform.AFFINE, (1, 0, 0, 0, 1, -((b + m) * S - lying[3])), resample=Image.Resampling.BICUBIC)
-        kept = big.resize((cw, ch), Image.Resampling.LANCZOS)
+        kept = _down(big, (cw, ch))
     _LAYERS[key] = kept
     while len(_LAYERS) > LAYER_KEEP:
         del _LAYERS[next(iter(_LAYERS))]
@@ -450,9 +465,6 @@ def _beanbag(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     g.line((x, y - 20 * u, x, y - 6 * u), fill=(*INDIGO, 160), width=max(1, int(u * 0.7)))
 
 
-WOOD = (176, 128, 92)
-
-
 def _notecard(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     """A note card lying flat under the sleeper, a ruled line or two on it and a folded corner; its near edge lifts a hair on the second beat."""
     w = max(1, int(u * 0.8))
@@ -480,7 +492,8 @@ def _rod(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
 def _mat(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     g.rounded_rectangle((x - 42 * u, y - 2 * u, x + 42 * u, y + 5 * u), radius=3 * u, fill=(*LILAC, 255), outline=(*INDIGO, 255), width=max(1, int(u * 0.7)))
     if phase % 2:  # a drop of effort
-        g.ellipse((x - d * 22 * u, y - 70 * u, x - d * 19 * u, y - 64 * u), fill=(*TEAL, 220))
+        x0, x1 = sorted((x - d * 22 * u, x - d * 19 * u))  # facing left the two sides swap (Pillow refuses x1 < x0)
+        g.ellipse((x0, y - 70 * u, x1, y - 64 * u), fill=(*TEAL, 220))
 
 
 def _map(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:

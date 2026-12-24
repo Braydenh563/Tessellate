@@ -19,6 +19,14 @@
 
   const CHAT_UNDO_WORDS = /^(undo|redo)( that| it| the (last |previous )?(change|delete|deletion|one))?( please| now)?[.!]*$/i;
 
+  //: What the same words asked again go out with (`questionForBubble.again`): a skill run's settings, and the whole text the
+  //: model read when more than the words shown went to it. That text has the added block in it already.
+  const rerunOf = (opts, question) => ({
+    ...Object.fromEntries(Object.entries(opts).filter(([key]) => key.startsWith("skill"))),
+    ...(opts.displayText && question !== opts.displayText && { modelText: question, displayText: opts.displayText, appended: undefined }),
+    ...((opts.skill || opts.displayText) && { skipPlanMode: true }),
+  });
+  const followsAPage = (opts) => !opts.modelText && chatWeb.lastUrl;
   async function chatSendTurn(preset, opts = {}) {
     const input = $("chat-input");
     const status = $("chat-status");
@@ -45,12 +53,18 @@
       chatSendTurn.stage.empty(t);
       //: A turn stopped before its first word is still saved, so the question survives a reload (L-chat-535).
       if (t.stopped && !opts.replaceLast) await chatSendTurn.stage.persist(t);
+      else if (!opts.replaceLast) await chatSendTurn.stage.unanswered(t);
       return;
     }
     await chatSendTurn.stage.persist(t);
     chatSendTurn.stage.afterAnswer(t);
   }
 
+
+  //: An answer nothing backs is saved with no rows, not with none asked: its count of none comes back on a reload.
+  function groundingToSave(t) {
+    return t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null;
+  }
 
   // The row the finished turn is saved as: its answer and everything a reload redraws it from.
   function chatTurnPayload(t, turnRecord) {
@@ -88,7 +102,8 @@
       resume:
         resumeState.stoppedAtStep !== null ||
         resumeState.stopped ||
-        resumeState.ranOutOfRounds
+        resumeState.ranOutOfRounds ||
+        resumeState.skill
           ? resumeState
           : null,
       // How long the answer took, measured here because the client is the only
@@ -111,7 +126,7 @@
       // The "Grounded in" chips' own data: same reasoning as raw_results
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
-      sentence_grounding: t.groundingSentences?.length ? t.groundingSentences : null,
+      sentence_grounding: groundingToSave(t),
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,
@@ -136,7 +151,7 @@
       // build one prompt and then forgotten, the bubble showed no sign the
       // answer had been given a note to read.
       note_ids: sentAttachments.length ? sentAttachments : null,
-      board_ids: sentBoards.length ? sentBoards : null,
+      ...streamChatEvents.heldBody(sentBoards),
       followup_of: followupOf,
       //: Who wrote it and why, so a reload draws the badge, note card and Why trail (INBOX 1693).
       by: t.meta && { composed: t.meta.composed, model },
@@ -161,11 +176,14 @@
       // sentence back to them would read as the app putting words in their mouth,
       // and hiding the request entirely would leave the plan looking as though it
       // came from nowhere; the button they pressed is the explanation.
+      //: What the person asks is shown, however far up they were reading; a message that waited its turn moves nothing.
+      if (!opts.skipUserBubble && !opts.waited) $("chat-messages").dataset.stuck = "1";
       const userBubble = opts.skipUserBubble
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
-      //: A chip's question names the one it was offered under (INBOX 490); a
-      //: regenerate keeps what the question it re-asks already had.
+      //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
+      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards, appended: opts.appended, rerun: rerunOf(opts, question) };
+      //: A chip's question names the one it was offered under (INBOX 490); a regenerate keeps it.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
       markFollowup(userBubble, followupOf);
       //: **Who answers this question, captured once**, the way `effectiveUseTools`
@@ -263,7 +281,7 @@
           );
         }
       };
-      paintHooks.afterAnswerPaint = placeLiveCitations;
+      paintHooks.afterAnswerPaint = () => (placeLiveCitations(), chatScrollToEnd()); // a live paint lands after its delta, so it pins the pane itself (L-chat-859)
       // INBOX 272 part 1: set when the model couldn't call tools and the turn
       // was silently answered as plain Q&A instead. Captured here, rendered
       // once the stream is over (same reason `groundingSentences` waits: a
@@ -315,15 +333,8 @@
       const convRef = chatConv;
       const viewing = () => chatConv === convRef;
 
-      // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
-      // back re-attaches these same still-streaming elements. Set once here, never
-      // by a switch, or the notice names the wrong conversation.
-      chatStreaming = {
-        conv: convRef,
-        title: $("chat-title").textContent || "that chat",
-        nodes: [userBubble, bubble].filter(Boolean),
-        announced: false,
-      };
+      chatSendTurn.stage.goLive({ opts, question, userBubble, bubble, controller, convRef });
+      t.status = chatSendTurn.stage.ownStatus(status, viewing);
 
       // --- checkpointing a long turn --------------------------------------------
       // A row for this turn already exists, so the save at the end has to update
@@ -338,6 +349,7 @@
       t.checkpointRun = null;
 
       Object.assign(t, { keepCard(card, mark = card) { mark.act_slot = (t.actCards ||= []).length; t.actCards.push(card); }, userBubble, followupOf, sentPersona, bubble, stepsHolder, recordsHolder, groundingHolder, timeline, paintHooks, pending, pendingLine, startedAt, toolEvents, touchedItems, controller, convRef, viewing, clearPending, placeLiveCitations });
+      chatStreaming.turn = t; // for `keepLiveAnswers`
       //: **A new chat gets its row at send time, not at the first agent round.**
       //: A plain answer has no round boundary, so a chat started with one had no
       //: row, and so no entry in the list, until the reply finished: start a new
@@ -356,6 +368,29 @@
       t.effectiveUseTools = effectiveUseTools;
       return t;
     },
+    // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
+    // back re-attaches these same still-streaming elements. Set once here, never
+    // by a switch, or the notice names the wrong conversation.
+    goLive({ opts, question, userBubble, bubble, controller, convRef }) {
+      chatStreaming = {
+        conv: convRef,
+        question,
+        title: $("chat-title").textContent || "that chat",
+        //: The question with it, asked again or new: coming back draws the pair from here.
+        nodes: [userBubble || [...$("chat-messages").querySelectorAll(".msg.user")].at(-1), bubble].filter(Boolean),
+        replaces: Boolean(opts.replaceLast),
+        controller,
+        announced: false,
+      };
+      chatQueue.live.set(convRef, chatStreaming);
+    },
+    //: The status line belongs to the chat on screen: a turn answering another one writes nothing there ("The model is
+    //: writing…" stood under a new, empty chat for good).
+    ownStatus: (status, viewing) => ({
+      classList: status.classList,
+      get textContent() { return status.textContent; },
+      set textContent(words) { if (viewing()) status.textContent = words; },
+    }),
     // What was typed, joined with the selection and cited page, for the model only.
     async ask(preset, opts, input) {
       const typed = chatTidyTyped((preset ?? input.value).trim());
@@ -369,8 +404,10 @@
       }
       if (preset == null && CHAT_UNDO_WORDS.test(typed)) {
         input.value = "";
-        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
+        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed), typed) };
       }
+
+      opts = chatSendTurn.stage.keepDraft(preset, opts, input, typed);
 
       // Plan mode is applied here, on the way out, rather than by whatever control
       // was pressed: so Send, Enter and a suggestion chip all get planned when the
@@ -381,6 +418,7 @@
       // for the model only. `displayText` already exists for exactly this.
       const planned = opts.plan || opts.skipPlanMode ? null : applyPlanMode(typed);
       let question = planned || typed;
+      const base = question;
       if (planned && !opts.displayText) opts = { ...opts, displayText: typed };
       //: **The selection joins the question here, and only for the model.** It is
       //: appended after Plan mode's own rewrite for the same reason that rewrite
@@ -403,17 +441,18 @@
       if (attachedWebPage) {
         if (!opts.displayText) opts = { ...opts, displayText: typed };
         question = `${question}\n\n${webPageContextBlock(attachedWebPage)}`;
-      } else if (chatWeb.lastUrl && (await ensureModule("webClip"))) {
+      } else if (followsAPage(opts) && (await ensureModule("webClip"))) {
         const page = await webFollowUp(typed, chatWeb.lastUrl);
         if (page) {
           if (!opts.displayText) opts = { ...opts, displayText: typed };
           question = `${question}\n\n${webPageContextBlock(page)}`;
         }
       }
+      ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
       if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
-      if (!opts.replaceLast) regenerateLastAnswer.retries = 0; // a new question is a first ask
+      if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
       // Consumed once: this send, button click or free-typed reply alike, is
       // the answer to whatever question was pending, and the next one after it
@@ -436,17 +475,10 @@
       // staged image has none until this runs. A failure stops the send and says
       // so: a message arriving without the picture it was written about is worse
       // than one that refuses and explains.
-      if (!opts.imageMediaIds) {
-        try {
-          await commitStagedImages();
-        } catch (error) {
-          toast(error.message || voiceLine("failed", "upload the attached image"), true);
-          return { done: true };
-        }
-      }
-      //: Staged files become documents only now, on send (the owner, 2026-11-22). The guard keeps the
-      //: lazy chat-docs bundle unfetched for a message with none.
-      if (!opts.documentIds && attachedDocuments.some((d) => d.file)) await commitStagedDocuments();
+      const importFiles = async () => {
+        if (attachedDocuments.some((d) => d.file)) await commitStagedDocuments();
+      };
+      if (!(await chatSendTurn.stage.upload(opts, input, status, importFiles))) return { done: true };
 
       // Snapshot the attachments for this message. A regenerate re-uses the same
       // ones; a fresh send clears them, so they don't silently ride along on
@@ -472,6 +504,7 @@
           // caption up from `GET /conversations/{id}`, which is where it lands.
           caption: "",
           text: "",
+          private: Boolean(img.private),
         })),
         ...attachedDocuments.map((d) => ({ kind: d.kind || "document", id: d.id, name: d.name })),
         // Library files: the same card list as the other kinds, so the bubble
@@ -480,7 +513,7 @@
         // A mind map, same card list again, the bubble has to show every
         // reference the question was given, and a map is the one whose absence
         // would be least obvious (its outline is invisible in the transcript).
-        ...attachedBoards.map((b) => ({ kind: "map", id: b.id, name: b.name })),
+        ...attachedBoards.map((b) => ({ kind: b.kind, id: b.kind === "map" ? b.id : Number(b.id.split(":")[1]), name: b.name })),
         // The paperclip's own attachments. Same card list as the other two kinds
         // so the bubble shows every reference this question was given, not two of
         // the three.
@@ -490,14 +523,7 @@
           name: noteLabel(entry, 60),
         })),
       ];
-      if (!opts.replaceLast) {
-        // Remembered so a regenerate re-runs with the same references, by then
-        // the picker has been cleared.
-        lastChatAttachments = sentAttachments;
-        lastChatImageAttachments = attachedImages.slice();
-        lastChatDocumentAttachments = attachedDocuments.slice();
-        lastChatFileAttachments = attachedFiles.slice();
-        lastChatBoardAttachments = attachedBoards.slice();
+      if (!opts.replaceLast && !opts.again) {
         // The staged bytes are on the server now, so the local Blob references
         // are dead weight: an object URL lives as long as the document unless it
         // is revoked, and a chat session sending several images would hold every
@@ -531,15 +557,6 @@
       //: element inside `#chat-messages`, and a caller that cleared the pane first
       //: would find it gone.
       $("chat-suggest")?.classList.add("hidden");
-      //: A queued send (`keepBox`) leaves the box to what is being typed now.
-      if (!opts.keepBox) {
-        input.value = "";
-        autoGrow(input); // a cleared box must not keep the height of what was in it
-        // The draft is gone, so the suggestions about it are too, including the
-        // ones that were dismissed, which belonged to that draft and not to the
-        // next one.
-        resetChatNudge();
-      }
       //: The box stays open while the answer streams, so the next message can
       //: be written and queued (INBOX 1321); Escape still stops the answer.
       hide("chat-send");
@@ -622,7 +639,7 @@
   // follow-ups it is fired after the turn is saved, never awaited, silent on
   // every failure, and only drawn if its bubble is still on screen.
   async function offerReminder(bubble, question) {
-    if (!bubble || !question) return;
+    if (!bubble || !question || bubble.querySelector(".tool-confirm")) return; // a card is already the act
     let found = null;
     try {
       const read = await apiJson("/reminders/suggest", {
@@ -659,7 +676,8 @@
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
     });
-    offer.title = "Makes a reminder from what you wrote; nothing is made until you press this";
+    offer.title = "Makes a reminder when you press this";
+    offer.setAttribute("aria-description", "Makes a reminder from what you wrote; nothing is made until you press this");
     row.appendChild(offer);
     bubble.appendChild(row);
     chatScrollToEnd();
@@ -687,7 +705,8 @@
     //: `given`: a composed answer's own next questions, already in hand.
     let picks = given || [];
     //: Asks the turn brought (a call's, a persona's hello) stand: no model call to replace them (the owner 2026-12-13).
-    const brought = bubble.dataset.followups && bubble.dataset.followups !== "[]";
+    //: "As typed: ..." is the way back from a slip, not a next question (L-chat-3247).
+    const brought = JSON.parse(bubble.dataset.followups || "[]").some((pick) => !pick.startsWith("As typed: "));
     if (!given && !brought) {
       try {
         picks = await apiJson("/chat/followups", {
@@ -702,7 +721,7 @@
     //: A call's asks arrive mid-stream and are only drawn then (ask-compose.js);
     //: saved here, after the turn, so they cannot race its save (INBOX 1300 C42).
     //: Merged with them, as Ask does: a hello's own chip and the notebook's subjects are one strip (2026-12-13).
-    picks = [...new Set([...(picks || []), ...JSON.parse(bubble.dataset.followups || "[]")])].slice(0, 4);
+    picks = AnswerKit.nextPicks(JSON.parse(bubble.dataset.followups || "[]"), picks);
     if (!Array.isArray(picks) || !picks.length) return;
     // `isConnected` is the check that matters: a deleted turn, a cleared chat or
     // a switched conversation all detach the bubble, and appending to a detached
@@ -755,6 +774,10 @@
       if (image.id) continue; // already on the server (a regenerate re-uses these)
       const form = new FormData();
       form.append("file", image.file);
+      //: A picture pasted or dropped into a chat is private to it (L-chat-680): not listed in the
+      //: Library, not searched, not read. The vision model still sees it for this reply; "Add to
+      //: library" on the picture files it and starts its readers. Settings can file them instead (L-chat-1108).
+      form.append("pasted", "true");
       // No explicit Content-Type: the browser sets its own multipart boundary
       // for a FormData body, and `api()`'s default JSON header would be wrong
       // here: the same reason the editor's own image-drop upload overrides
@@ -766,6 +789,7 @@
       });
       image.id = uploaded.id;
       image.url = uploaded.url;
+      image.private = true;
       image.name = uploaded.filename || image.name;
     }
     return attachedImages;
@@ -773,9 +797,9 @@
 
   async function saveFollowups(bubble, picks) {
     if (chatConv.id === null) return; // an unsaved chat has no turn to attach to
-    // Which turn this bubble is: its index among the assistant bubbles, which is
+    // Which turn this bubble is: its index among the saved assistant bubbles, which is
     // exactly how every other per-turn endpoint in this file addresses one.
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
     if (index === -1) return;
     const conversationId = chatConv.id;
@@ -863,7 +887,8 @@
         // An upload deleted from the Library long after this message was sent
         // resolves to a row that no longer has a file. Hiding the broken tile
         // is what the gallery does; saying so is better than a grey box.
-        img.addEventListener("error", () => {
+        img.addEventListener("error", async () => {
+          if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-970)
           figure.classList.add("msg-attachment-missing");
           img.remove();
           const gone = document.createElement("p");
@@ -874,6 +899,8 @@
         img.addEventListener("click", () =>
           openLightbox(
             images.map((i) => ({
+              id: i.id,
+              private: i.private,
               filename: i.name,
               getUrl: () => mediaSrc(i.url),
               caption: i.caption || "",
@@ -917,13 +944,16 @@
           badge.type = "button";
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
-          badge.title = "Text was found in this picture, click it to see the page";
+          badge.title = "Text found in this picture";
+          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.
           badge.addEventListener("click", () =>
             openLightbox(
               images.map((i) => ({
+                id: i.id,
+                private: i.private,
                 filename: i.name,
                 getUrl: () => mediaSrc(i.url),
                 caption: i.caption || "",
@@ -937,7 +967,17 @@
 
         const actions = document.createElement("div");
         actions.className = "msg-attachment-actions";
-        actions.appendChild(
+        if (item.private) {
+          // DELETE is the Undo: the picture is private to the chat again (L-chat-680).
+          const put = (on) => apiJson(`/media/${item.id}/library`, { method: on ? "POST" : "DELETE" }).then(() => (item.private = !on));
+          const keep = smallButton("ph:images Add to library", "Keep this picture in your Library: it is then searched and read", () =>
+            put(true).then(() => {
+              keep.remove();
+              offerUndo("Added a picture to the Library", "Added to your Library. Its caption is written in the background.", () => put(false).then(() => actions.prepend(keep)), () => put(true).then(() => keep.remove()));
+            }, () => toast("The picture could not be added to the Library.", true, { retry: () => keep.click() }))
+          );
+          actions.appendChild(keep);
+        } else actions.appendChild(
           smallButton("ph:image Library", `Find “${item.name}” in your library`, () =>
             // One helper, because the media view is two sub-tabs now and a PDF
             // has to land on Files rather than on Images. See
@@ -978,7 +1018,7 @@
     const ranOutOfRounds = Boolean(spec.ranOutOfRounds);
     const editStepAction = (index) => ({
       label: `ph:pencil-simple Edit step ${index + 1}`,
-      title: "Rewrite this step and run just it, leaving the rest for afterwards",
+      title: "Rewrite this step and run it", description: "Rewrite this step and run just it, leaving the rest for afterwards",
       onClick: async () => {
         const text = await promptDialog(
           `Rewrite step ${index + 1} and run just that step. Earlier steps are ` +
@@ -990,6 +1030,7 @@
         sendChatMessage(`${spec.skill}: step ${index + 1}`, {
           skill: spec.skill,
           skillInputs: spec.skillInputs || {},
+          skillCleanSig: spec.cleanSig,
           skillOnlyStep: index,
           skillStepText: text.trim(),
           skipPlanMode: true,
@@ -1008,6 +1049,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),
@@ -1017,17 +1059,22 @@
       //: A stopped run with no step to name, a plain agent turn, or a skill
       //: stopped before its first step finished. It still did work worth not
       //: repeating, so the offer is the same one the round limit gets.
+      //: Words with nothing done are one answer that grows: the question that was asked goes again with them
+      //: (`continue_from`). The notes were searched for the canned sentence's own words.
+      const words = !spec.skill && !spec.hasTools;
       bubble.appendChild(
         continueRunControls({
-          label: spec.skill || spec.hasTools ? "ph:play Resume" : "ph:arrow-right Continue",
-          hint: "Picks up from what it had already done.",
+          label: words ? "ph:arrow-right Continue" : "ph:play Resume",
+          hint: words ? "Picks up from where it stopped." : "Picks up from what it had already done.",
           onClick: () =>
-            sendChatMessage(
-              "Continue from where you stopped. Don't redo what you have " +
-                "already done: carry on with what is left, and say when it is " +
-                "all finished.",
-              { useTools: Boolean(spec.skill || spec.hasTools || spec.useTools) }
-            ),
+            words
+              ? regenerateFromBubble(bubble, { continueFrom: bubble.answerText })
+              : sendChatMessage(
+                  "Continue from where you stopped. Don't redo what you have " +
+                    "already done: carry on with what is left, and say when it is " +
+                    "all finished.",
+                  { useTools: true }
+                ),
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {
@@ -1037,6 +1084,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skillManual: true,
               skillManualNote: note,
@@ -1054,6 +1102,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),
@@ -1073,6 +1122,22 @@
             ),
         })
       );
+    } else if (!stopped && spec.skill) {
+      //: **Run again** (L-chat-831): a finished skill run, over a different scope. The same dialog the first run used,
+      //: filled with that run's values; a skill with no inputs has no scope to change and runs as it was.
+      bubble.appendChild(
+        continueRunControls({
+          label: "ph:arrow-clockwise Run again",
+          hint: "Pick a different scope or run it as before.",
+          onClick: async () => {
+            await ensureModule("skills");
+            const skill = (typeof skillsCache !== "undefined" && skillsCache.find((item) => item.name === spec.skill)) || null;
+            if (!skill) return toast(`“${spec.skill}” is no longer a skill.`, "info"), false;
+            if (!(skill.inputs || []).length) return startSkill(skill, {}), true;
+            return new Promise((resolve) => askSkillInputs(skill, (values) => resolve(startSkill(skill, values) || true), spec.skillInputs || {}, () => resolve(false)));
+          },
+        })
+      );
     }
   }
 
@@ -1085,6 +1150,7 @@
     //: question for editing without reading them back out of the rendered DOM.
     if (role === "user" && typeof text === "string") bubble.dataset.sent = text;
     //: The saved turn this question will be (E49): chat-edit.js cuts from it.
+    bubble.attachments = attachments; // read by `questionForBubble.carried`
     if (role === "user") bubble.dataset.turn = String(chatConv.turns.length);
 
     const label = document.createElement("div");
@@ -1113,6 +1179,7 @@
     const hard = long && /[\ud800-\udbff]/.test(text[BUBBLE_CLIP - 1]) ? BUBBLE_CLIP - 1 : BUBBLE_CLIP;
     const clipped = long ? `${text.slice(0, space > BUBBLE_CLIP * 0.8 ? space : hard).trimEnd()}\u2026` : text;
     body.textContent = long ? clipped : text;
+    if (role === "user") drawMentions(body);
     bubble.append(label, body);
     //: **A question past ten lines folds** (the owner, 2026-11-02, "auto collapse with the see more/see less
     //: at about like 10 lines", as Perplexity does): the body is the notes' clamp (`entry-clamped`, ten lines
@@ -1121,7 +1188,11 @@
     if (role === "user" && typeof text === "string") {
       body.classList.add("entry-clamped");
       requestAnimationFrame(() => {
-        if (!long && body.scrollHeight <= body.clientHeight + 1) return body.classList.remove("entry-clamped");
+        const fits = !long && body.scrollHeight <= body.clientHeight + 1; // read now, write after the frame (L-general-2208)
+        setTimeout(() => fold(fits));
+      });
+      const fold = (fits) => {
+        if (fits) return body.classList.remove("entry-clamped");
         body.classList.add("is-folded");
         const more = document.createElement("button");
         more.type = "button";
@@ -1137,7 +1208,7 @@
           more.setAttribute("aria-expanded", String(open));
         });
         body.after(more);
-      });
+      };
     }
     //: **The person's own mark** (INBOX 409: "auto generate other icons in
     //: other places like potentially the user chat bubbles"). Generated from
@@ -1176,10 +1247,8 @@
   //: floated over its corner, a row lay over text (B2's review); a question's
   //: row stays under its bubble.
   assistantMessageActions.models = [];
-  //: L-chat-361: an embedding model cannot answer, so no "answer with" list offers one.
-  const chatCapableModels = (installed) => (installed || []).map((m) => m.name).filter((n) => n && !/embed/i.test(n));
   apiJson("/models/status", { cacheMs: 600, silent: true })
-    .then((s) => Object.assign(assistantMessageActions.models, chatCapableModels(s.installed_models), { current: s.chat_model }))
+    .then((s) => Object.assign(assistantMessageActions.models, answeringNames(s), { current: s.chat_model }))
     .catch(() => {});
 
   //: L165: every version of an answer is kept; the pager (answer-versions.js) shows past one.
@@ -1241,7 +1310,7 @@
       prefs.set("notRightNoted", "1");
       offerUndo(
         "Marked an answer not right",
-        first ? "Stored only on this device. Clear it in Settings, What it learned." : "Marked not right. Those notes come last for a question like this.",
+        first ? "Stored only on this device. Clear it in Settings, What it knows about you." : "Marked not right. Those notes come last for a question like this.",
         async () => {
           await Promise.all(made.ids.map((id) => api(`/learned/corrections/${id}`, { method: "DELETE" })));
           delete bubble.dataset.notRight;
@@ -1291,7 +1360,9 @@
 
   function assistantMessageActions({ bubble, text, question, onEdit, message }) {
     const off = aiIsOff();
+    //: What the row's buttons act on is read at the press: an edit or another version changes the words after it is built.
     bubble.answerText = text;
+    const fullText = () => bubble.answerText;
     const row = chatMessageActions([
       {
         label: "ph:copy",
@@ -1299,7 +1370,7 @@
         onClick: async (e) => {
           const button = e.currentTarget;
           await ensureModule("gestureKit"); // chatTurnTranscript lives there, off the boot scripts
-          copyToClipboard(chatTurnTranscript(bubble, text), button);
+          copyToClipboard(chatTurnTranscript(bubble, fullText()), button);
         },
       },
       {
@@ -1313,7 +1384,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Rewrite your last answer to be shorter, keep every fact, cut the padding.",
-            "Make that shorter."
+            "Make that shorter.",
+            bubble
           ),
       },
       off ? null : {
@@ -1322,7 +1394,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Explain your last answer again in plain language, short sentences, no jargon.",
-            "Explain that more simply."
+            "Explain that more simply.",
+            bubble
           ),
       },
       {
@@ -1337,10 +1410,9 @@
         label: "ph:speaker-high",
         title: "Read aloud",
         speak: true,
-        //: Turns to Stop reading for as long as it speaks, the icon button and the same
-        //: item in the ⋯ menu alike (both carry `data-speak`, chatMessageActions).
+        //: Turns to Stop reading while it speaks, icon button and ⋯ menu item alike (`data-speak`, chatMessageActions).
         onClick: () => {
-          const said = speakText(text);
+          const said = speakText(fullText());
           const paint = (on) => {
             for (const row of document.querySelectorAll("[data-speak]")) {
               row.title = on ? "Stop reading" : "Read aloud";
@@ -1353,14 +1425,15 @@
         },
       },
       {
-        label: "ph:note-pencil",
+        label: "ph:note",
         title: "Save this answer as a draft note",
-        onClick: () => saveChatAnswerAsNote(question, text),
+        onClick: () => saveChatAnswerAsNote(question, fullText()),
       },
-      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", text)) },
+      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
+      { label: "ph:printer", title: "Print this answer, or save it as a PDF", onClick: () => ensureModule("skills").then(() => downloadBlob.printText(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
       //: Under a sentence there is no outline to draw (the server says 422).
-      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", text) },
-      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(text) },
+      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
+      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },
       //: **This answer is wrong, on the whole answer** (audit 1028 E59; not worded "Not right", that pair is status.js's): only where it cites a note, and never in a private chat (nothing is learned there).
       !chatConv?.private && question && bubble.querySelector(".chat-source-card[data-note-id]")
         ? { label: "ph:thumbs-down", title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question) }
@@ -1427,14 +1500,16 @@
   // Delete one Q&A exchange: its assistant bubble AND the user bubble just
   // above it, from the screen, memory, and the saved conversation.
   async function deleteChatTurn(assistantBubble) {
-    if (chatController) return; // don't edit a chat mid-stream
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish."); // don't edit a chat mid-stream
+    //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
+    const unsaved = Boolean(assistantBubble.dataset.unsaved);
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(assistantBubble);
-    if (index === -1) return;
+    if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
 
     let result = null;
-    if (chatConv.id !== null) {
+    if (chatConv.id !== null && !unsaved) {
       try {
         const id = chatConv.id;
         result = await apiJson(`/conversations/${id}/turns/${index}`, {
@@ -1454,16 +1529,19 @@
     // The user bubble is the one immediately before this assistant bubble.
     const userBubble = assistantBubble.previousElementSibling;
     //: Later questions move up one saved turn (E49).
-    for (let node = assistantBubble; (node = node.nextElementSibling); ) if (node.dataset.turn) node.dataset.turn -= 1;
+    for (let node = assistantBubble; !unsaved && (node = node.nextElementSibling); ) {
+      if (node.dataset.turn) node.dataset.turn -= 1;
+      if (node.turnIndex) node.turnIndex -= 1;
+    }
     if (userBubble?.classList.contains("user")) dropChatBubble(userBubble);
     assistantBubble.remove();
-    chatConv.turns.splice(index, 1);
+    if (!unsaved) chatConv.turns.splice(index, 1);
     //: The chat counts the turns that are left, said at once (L-chat-19, the owner: "the token
     //: usage I was at for that chat has lowered??"); the undo toast says the change.
     if (result && Number.isFinite(result.tokens)) renderChatUsage(result.tokens);
     else renderChatTurnCount();
     //: The meter read the last turn's prompt: with that turn gone it describes nothing left.
-    if (index === bubbles.length - 1) renderChatContextMeter(null);
+    if (!unsaved && index === bubbles.length - 1) renderChatContextMeter(null);
     // The turn below is the end of the thread now, so its saved chips come back.
     refreshFollowupVisibility();
     if (!$("chat-messages").querySelector(".msg")) renderChatEmptyState();
@@ -1489,14 +1567,17 @@
     row.className = "run-continue";
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "small";
+    button.className = "ghost small"; // Send is the one filled button on the page
     // continueRunControls is called with "ph:arrow-clockwise Resume from step N".
     setLabel(button, label);
     button.addEventListener("click", () => {
       // One press only: a second would start a duplicate run over the same
       // notes, and every step of it writes.
       button.disabled = true;
-      onClick();
+      //: A press that came to nothing (a cancelled dialog) answers `false` and leaves the offer standing.
+      Promise.resolve(onClick()).then((ran) => {
+        if (ran === false) button.disabled = false;
+      });
     });
     row.appendChild(button);
     if (also) {
@@ -1505,6 +1586,7 @@
       second.className = "ghost small";
       setLabel(second, also.label);
       second.title = also.title || "";
+      if (also.description) second.setAttribute("aria-description", also.description);
       second.addEventListener("click", () => {
         second.disabled = true;
         //: Re-enabled when the dialog is dismissed without a rewrite, because
@@ -1537,9 +1619,9 @@
     //: turn index on the server (0-based, inclusive), and a turn is one question
     //: and its answer: the first answer is turn 0 (audit 2026-12-06: `index + 1` forked
     //: one turn too many and 422d on the last answer).
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
-    if (index === -1) return;
+    if (index === -1) return toast("This answer is not saved, so there is nothing to fork.");
     try {
       const fork = await apiJson(`/conversations/${chatConv.id}/fork`, {
         method: "POST",
@@ -1595,12 +1677,8 @@
     const trail = followupTrail(chain.map((b) => b.dataset.sent), (i) => {
       const target = chain[i];
       if (!target.isConnected) return;
-      target.scrollIntoView({ behavior: reducedMotionWanted() ? "auto" : "smooth", block: "center" });
-      target.classList.remove("flash");
-      void target.offsetWidth; // restart the highlight on a second press
-      target.classList.add("flash-target", "flash");
-      clearTimeout(target.flashTimer);
-      target.flashTimer = setTimeout(() => target.classList.remove("flash"), 2700);
+      openConversation.earlier.show(target); // drawn again, when it is one of a long chat's older turns
+      flashRevealed(target); // lit as a search hit in the chat is
     });
     userBubble.querySelector(":scope > .msg-body")?.before(trail);
   }
@@ -1618,63 +1696,6 @@
     return deleteChatTurn(assistant);
   }
 
-  //: Moved from skills.js (boot) for the gzip ratchet: `runSkill` awaits this bundle first.
-  // One dialog for everything a skill asks for. Two window.prompt boxes in a
-  // row is how this started, and the second one gave no clue which skill it
-  // belonged to or what the first answer had been.
-  function askSkillInputs(skill, done) {
-    const overlay = $("skill-run-overlay");
-    const fields = $("skill-run-fields");
-    $("skill-run-title").textContent = skill.name;
-    $("skill-run-description").textContent = skill.description || skill.prompt;
-    fields.replaceChildren();
-    const inputs = [];
-    for (const item of skill.inputs || []) {
-      const label = document.createElement("label");
-      label.className = "field";
-      const text = document.createElement("span");
-      text.textContent = item.label || item.name;
-      const box = document.createElement("input");
-      box.type = "text";
-      box.value = item.default || "";
-      box.maxLength = 200;
-      box.placeholder = item.required ? "" : "optional";
-      label.append(text, box);
-      fields.appendChild(label);
-      inputs.push({ item, box });
-    }
-
-    const close = () => {
-      overlay.classList.add("hidden");
-      document.removeEventListener("keydown", onKey);
-    };
-    const submit = () => {
-      const values = {};
-      for (const { item, box } of inputs) {
-        const value = box.value.trim();
-        if (!value && item.required && !item.default) {
-          box.focus();
-          // Nothing is sent half-filled: a skill run with a blank {{topic}}
-          // searches the whole notebook for nothing and reads as being ignored.
-          toast(`“${skill.name}” needs ${item.label || item.name}.`, "info");
-          return;
-        }
-        values[item.name] = value;
-      }
-      close();
-      done(values);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") close();
-      else if (event.key === "Enter" && event.target.tagName === "INPUT") submit();
-    };
-
-    $("skill-run-go").onclick = submit;
-    $("skill-run-cancel").onclick = close;
-    document.addEventListener("keydown", onKey);
-    overlay.classList.remove("hidden");
-    inputs[0]?.box.focus();
-  }
-  Object.assign(Kit, { appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
-  Object.assign(window, { addBubble, appendRunResumeControls, askSkillInputs, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
+  Object.assign(Kit, { commitStagedImages, appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
+  Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
 })();

@@ -116,7 +116,7 @@ def test_arrows_text_fade_thickness_and_link_force_reach_the_drawing():
     canvas = canvas_text()
     assert 'else if (arrows && edge.kind === "link" && !edge.two_way) {' in canvas and "gcLinkSpark(bucket, a, bow, b, k, sparkRich);" in canvas
     # The width reaches the stroke through gcSetStroke (gr1-1101: a hairline only while the map moves).
-    assert "gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);" in canvas
+    assert "gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!plan.dash);" in canvas
     assert "k > labelZoom" in canvas and "linkForce: Number(" in canvas
     worker = worker_text()
     # Times a cross-category factor since INBOX 693 (`crossStrength`).

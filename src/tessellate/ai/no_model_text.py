@@ -12,6 +12,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from tessellate.core.note_marks import FENCE, HEADING_LEAD
 from tessellate.search import query as query_understanding
 
 #: `composer_voice.TITLE_WORDS`, repeated here so importing this module does
@@ -20,12 +21,7 @@ TITLE_WORDS = 7
 #: A part this short is a scrap ("Notes:", a bare marker word), not a note: it joins its neighbour.
 SCRAP_WORDS = 4
 
-# Prefixes only, each bounded: the rest of the line is trimmed in Python, so
-# no two unbounded runs of whitespace meet (CodeQL: a line of tabs went
-# polynomial through `\s+(\S.*?)(?:\s+#+)?\s*$`).
-_HEADING_LEAD = re.compile(r"[ \t]{0,3}#{1,6}[ \t]+")
 _RULE = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$")
-_FENCE = re.compile(r"^\s*(```|~~~)")
 _MARK = re.compile(r"[-*+>]|\d{1,9}[.)]|\[[ xX]\]|#{1,6}")
 
 
@@ -37,7 +33,7 @@ class Part:
 
 def _heading(line: str) -> str | None:
     """A Markdown heading's text, closing hashes dropped, or None."""
-    lead = _HEADING_LEAD.match(line)
+    lead = HEADING_LEAD.match(line)
     if not lead:
         return None
     text = line[lead.end() :].rstrip()
@@ -130,7 +126,7 @@ def _outside_fences(lines: list[str]) -> list[str]:
     draft's words, so neither can name it."""
     out, fenced = [], False
     for line in lines:
-        if _FENCE.match(line):
+        if FENCE.match(line):
             fenced = not fenced
         elif not fenced:
             out.append(line)
@@ -184,7 +180,7 @@ def _blocks(lines: list[str]) -> list[list[str]]:
     current: list[str] = []
     fenced = False
     for line in lines:
-        if _FENCE.match(line):
+        if FENCE.match(line):
             fenced = not fenced
         if not fenced and (not line.strip() or _RULE.match(line)):
             if current:
@@ -200,7 +196,7 @@ def _blocks(lines: list[str]) -> list[list[str]]:
 def _headings(lines: list[str]) -> list[int]:
     out, fenced = [], False
     for i, line in enumerate(lines):
-        if _FENCE.match(line):
+        if FENCE.match(line):
             fenced = not fenced
         elif not fenced and _heading(line):
             out.append(i)
@@ -210,7 +206,7 @@ def _headings(lines: list[str]) -> list[int]:
 def _strip_rules(lines: list[str]) -> list[str]:
     out, fenced = [], False
     for line in lines:
-        if _FENCE.match(line):
+        if FENCE.match(line):
             fenced = not fenced
         if fenced or not _RULE.match(line):
             out.append(line)
@@ -251,7 +247,7 @@ def _join_scraps(chunks: list[str]) -> None:
 
 
 #: A single paragraph this long, in this many sentences, may hold more than one subject.
-SUBJECT_WORDS = 30
+SUBJECT_WORDS = 20
 SUBJECT_SENTENCES = 3
 #: A group of sentences this short is not a note: it stays with its neighbour.
 SUBJECT_MIN_WORDS = 8

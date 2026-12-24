@@ -174,7 +174,7 @@
   //: Whether one point of the figure would be over something to read: 1 or 0.
   function nameMarkBuddyCoverPoint(px, py) {
     nmb.budget.left -= 1;
-    const el = nmb.under(px, py);
+    const el = nmb.underCell(px, py);
     if (!el || el === document.body || el === document.documentElement) return 0;
     //: A picture counts; a canvas or a drawing the size of a pane (the
     //: graph, a board) is a ground, not a picture, or every perch over it
@@ -217,7 +217,7 @@
   //: resizes or scrolls, or the tab page changes size (a ResizeObserver).
   const NAME_MARK_BUDDY_SURFACES = [
     ".card", ".dock", ".dash-hero", ".dash-widget", ".widget", ".panel", ".settings-group", "aside", "header", "nav",
-    "section", "form", "[role='toolbar']", "[role='tablist']", ".toolbar", ".sidebar", ".chip-row", ".chips",
+    "section", "form", "[role='toolbar']:not(.msg-actions)", "[role='tablist']", ".toolbar", ".sidebar", ".chip-row", ".chips",
     ".entry-list", ".msg", ".chat-composer", ".library-card", ".note-card", ".empty-state",
     //: The chat's own (INBOX 443): its dock's top edge, the ledge under
     //: the conversation and over everything you are about to send.
@@ -480,7 +480,7 @@
         const px = p.left + (p.right - p.left) * fx;
         const py = p.top + (p.bottom - p.top) * fy;
         if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
-        const el = nmb.under(px, py);
+        const el = nmb.underCell(px, py);
         if (!el || el === document.body || el === document.documentElement || el.closest("#top-bar, #status-bar")) continue;
         const root = el.closest(NMB_CARDS) || el.parentElement || el;
         if (!root.id?.startsWith("tab-")) roots.add(root);
@@ -495,6 +495,48 @@
           const h = Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top);
           if (w > 0 && h > 0) area += w * h;
         }
+      }
+    }
+    return area;
+  }
+
+  //: **Every line of the page under the figure, not five samples** (L-ui-modernisation-2029): the sampled count above
+  //: reads the block under a point, so words under a fade overlay or beside the sampled card read as 0 (dashboard
+  //: footer, Library bar: 24 to 303 square px chosen as clean). Asked only of a resting cat's final choice, once the
+  //: candidates are few; the page's line boxes are read once a placement (`nmb.wordsCache`).
+  function nameMarkBuddyDenseWords(tab, x, y, pose, legs = "") {
+    const page = document.getElementById(`tab-${tab}`);
+    if (!page) return 0;
+    const parts = nameMarkBuddyShape(x, y, pose, legs);
+    let lines = nmb.wordsCache?.get(page);
+    if (!lines) {
+      lines = [];
+      nmb.wordsCache?.set(page, lines);
+      const range = document.createRange();
+      const walker = nmb.drawnWords(page);
+      const areas = new Map();
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (n.nodeType !== 3 || !n.textContent.trim() || el.closest("#nm-buddy")) continue;
+        const box = el.getBoundingClientRect();
+        if (box.width <= 2 || box.height <= 2 || box.top >= innerHeight) continue;
+        if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const scroller = K.nameMarkBuddyScroller(el, areas);
+        const clip = scroller ? scroller.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+        range.selectNodeContents(n);
+        for (const raw of range.getClientRects()) {
+          const r = { left: Math.max(raw.left, clip.left, 0), right: Math.min(raw.right, clip.right, innerWidth), top: Math.max(raw.top, clip.top, 0), bottom: Math.min(raw.bottom, clip.bottom, innerHeight) };
+          if (r.right > r.left && r.bottom > r.top) lines.push(r);
+        }
+      }
+      nmb.spent();
+    }
+    let area = 0;
+    for (const r of lines) {
+      for (const p of parts) {
+        const w = Math.min(r.right, p.right) - Math.max(r.left, p.left);
+        const h = Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top);
+        if (w > 0 && h > 0) area += w * h;
       }
     }
     return area;
@@ -572,7 +614,7 @@
     });
     return out;
   }
-  Object.assign(K, { NMB_FIT_SCALE, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyResetSize, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddyShape, nameMarkBuddyShapeAt1, nameMarkBuddyStances, nameMarkBuddyWordsUnder });
+  Object.assign(K, { NMB_FIT_SCALE, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyResetSize, nameMarkBuddyScaleSaved, nameMarkBuddySetSize, nameMarkBuddyShape, nameMarkBuddyShapeAt1, nameMarkBuddyStances, nameMarkBuddyWordsUnder });
   //: The placement's own measures, read-only, for `scratchpad/ui-sweeps/perchall.js` (what a perch covers, what is
   //: free). On `nmb` and not in the list below: this closure's global names are a ratchet (test_global_scope_ratchet).
   Object.assign(nmb.measure ||= {}, { shape: nameMarkBuddyShape, perches: nameMarkBuddyPerches, hits: nameMarkBuddyHits, covers: nameMarkBuddyCovers, wordsUnder: nameMarkBuddyWordsUnder });

@@ -48,6 +48,7 @@ def test_a_drop_target_is_looked_for_only_while_alt_is_held() -> None:
         "let hits = 0; const graphNodeUnder = () => { hits += 1; return { id: 'b' }; };\n"
         + _function(CANVAS, "gcDropTargetFor")
         + """
+        const gcIsNote = () => true;
         const full = { size: "full", dragGroup: [], dragTopic: null };
         const node = { _dragAlt: false };
         const plain = gcDropTargetFor(full, node, { x: 1, y: 2 });
@@ -74,10 +75,6 @@ def test_the_drag_reads_alt_at_its_start_and_the_move_uses_the_helper() -> None:
 
 
 def test_help_says_how_to_link_by_drop() -> None:
-    panel = HTML[HTML.index('id="graph-help-panel"') :]
-    panel = panel[: panel.index("</div>")]
-    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", panel))
-    assert "Hold Alt and drop one note onto another" in text
     assert "Hold Alt and drop one note onto another to link" in HELP_CHAT
 
 

@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._design import design_text
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -55,7 +57,7 @@ def test_every_diagram_copy_confirms():
     out = embed[embed.index("async function out(how, source") :]
     out = out[: out.index("\n  }\n")]
     assert "copyToClipboard(" not in out
-    assert 'copyText(source, "Mermaid source")' in out and 'copyText(svg, "SVG")' in out
+    assert 'copyText(source, "Mermaid source")' in out and 'copyText(whole, "SVG")' in out
     copy = embed[embed.index("const copyText = async (text, what) =>") :]
     assert "toast(" in copy[: copy.index("\n")]
 
@@ -74,18 +76,17 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     and a bare 24x24 "×"; "(alpha" with Regexp said nothing and set no aria-invalid. findprobe.js at 1440 after:
     "Next | Previous | All | Match case | Regular expression | Whole word | ... | Replace all", the close button
     "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
-    cm = _read("documents-cm-load.js")
-    phrases = cm[cm.index("const DOC_CM_PHRASES = {") :]
-    phrases = phrases[: phrases.index("};")]
-    for word in ('"match case": "Match case"', 'regexp: "Regular expression"', '"by word": "Whole word"', 'close: "Close find"'):
-        assert word in phrases
+    cm = _read("documents-find-panel.js")
+    #: The words are the compact panel's own labels now (docFindPanel), no longer the library's phrase table.
+    panel = cm[cm.index("const DOC_FIND_OPTIONS = ") :]
+    for word in ('"Match case"', '"Regular expression"', '"Whole word"', 'docFindButton("close", "Close find"'):
+        assert word in panel, word
     replace = (JS.parent / "index.html").read_text(encoding="utf-8")
     for label in ("Regular expression", "Match case", "Whole word"):
         assert f"<span>{label}</span>" in replace  # the every-document dialog uses the same words
-    count = cm[cm.index("function docCmSearchCount(CM)") :]
-    assert count.index("CM.state.EditorState.phrases.of(DOC_CM_PHRASES)") < count.index("ViewPlugin.fromClass")
+    count = panel
     assert 'if (!query.valid) return "Not a valid pattern";' in cm
-    assert 'field?.setAttribute("aria-invalid", "true")' in count and 'field?.removeAttribute("aria-invalid")' in count
+    assert 'search.setAttribute("aria-invalid", "true")' in count and 'search.removeAttribute("aria-invalid")' in count
     css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
     close = css[css.index(':is(.doc-editor, .note-surface) .cm-search button[name="close"] {') :]
     close = close[: close.index("}")]
@@ -102,23 +103,26 @@ def test_the_replace_in_all_confirm_reads_as_a_sentence():
 def test_a_slash_word_that_matches_nothing_says_so():
     """Row 21: "/zzzz" closed the menu silently. It now stays open on one disabled row until Escape or a space."""
     src = (JS / "editor.js").read_text(encoding="utf-8")
+    #: L-ui-modernisation-476 widened the guard: the `[[` menu keeps its empty row too. The row's words are `editorMenuNote`'s.
+    note = src[src.index("function editorMenuNote()"):]
+    note = note[: note.index("\n}\n")]
+    assert 'if (items.length || (trigger !== "[[" && !(trigger === "/" && query))) return null;' in note
     body = src[src.index("function editorRenderMenu()"):]
     body = body[: body.index("\n}\n")]
-    assert 'if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();' in body
-    assert 'label: "No command matches"' in body and 'none.setAttribute("aria-disabled", "true");' in body
-    design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "editorMenuNote()" in body and "return editorCloseMenu();" in body
+    body += note
+    assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'said.setAttribute("aria-disabled", "true");' in body
+    design = design_text()
     assert "`.editor-menu-empty` row" in design
 
 
-def test_a_diagram_hint_names_the_builder_keys():
-    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there."""
-    html = (JS.parent / "index.html").read_text(encoding="utf-8")
-    line = html[html.index('<p class="muted doc-hint doc-hint-diagram">'):]
-    line = line[: line.index("</p>")]
-    assert "<kbd>Insert</kbd>" in line and "<kbd>J</kbd>" not in line and "<kbd>Enter</kbd> renames" in line
-    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert "#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code," in css
-    assert "#tab-documents.doc-is-diagram .doc-hint-diagram {" in css
+def test_the_guide_names_the_builder_keys():
+    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there. The hint line went
+    when help became short cards (2026-12-22, docs/DESIGN.md, Words); the diagram's Guide topic has the keys."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks")
+    assert "Enter renames" in body and "Delete removes" in body and "Ctrl+J" not in body and "Ctrl+Shift+Enter" not in body
 
 
 def test_diagram_announcements_name_the_item_and_say_connector():
@@ -138,7 +142,7 @@ def test_a_finding_with_one_answer_offers_change_and_fix_all_says_its_share():
     src = (JS / "documents-prose-check.js").read_text(encoding="utf-8")
     #: The one-answer pick moved into docProseOneAnswer (L-documents deep audit 1212, tested there); the spelling hint still follows it.
     assert "docProseOneAnswer(finding.alternatives) ?? (docSpellGuesses.hint(finding) || null)" in src
-    assert "docProseFix({ ...finding, replacement: one })" in src
+    assert "docProseFix({ ...finding, replacement: one })" in src  # a finding met once; a repeated one takes docProseFixEach
     assert '`Fix ${fixable.length.toLocaleString("en")} of ${n.toLocaleString("en")}`' in src
     fix_all = src[src.index("function docProseFixAll()"):]
     assert ".filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule))" in fix_all[:600]

@@ -433,7 +433,6 @@ S('dash-widgets-dialog', async (p) => { await density('full')(p); await p.evalua
 S('dash-more-menu', async (p) => { await density('full')(p); await p.evaluate(() => document.querySelector('#dash-more button')?.click()); await wait(p, 600); });
 S('dash-customise-menu', async (p) => { await density('full')(p); await p.evaluate(() => document.querySelector('#dash-customise button')?.click()); await wait(p, 600); });
 S('dash-help', async (p) => { await density('full')(p); await p.evaluate(() => document.getElementById('dash-help-toggle')?.click()); await wait(p, 500); });
-S('dash-quick-edit', async (p) => { await density('full')(p); await p.evaluate(() => { quickEditing = true; renderQuickLinks(); }); await wait(p, 700); }, { after: (p) => p.evaluate(() => { quickEditing = false; renderQuickLinks(); }) });
 S('dash-widget-menu', async (p) => { await density('full')(p); await p.evaluate(() => document.querySelector('#dash-grid .kebab-opener, #dash-grid [aria-haspopup="menu"]')?.click()); await wait(p, 600); });
 S('top-space-menu', async (p) => { await tab('dashboard')(p); await p.evaluate(() => document.getElementById('space-switcher-btn').click()); await wait(p, 700); });
 const pickSpace = (re) => async (p) => { await p.evaluate(() => document.getElementById('space-switcher-btn').click()); await wait(p, 600); await p.evaluate((src) => { const o = [...document.querySelectorAll('#space-menu [role^=menuitem], #space-menu button')].find((b) => new RegExp(src).test(b.textContent)); o?.click(); }, re); await wait(p, 2000); };

@@ -21,12 +21,19 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import NUMBERS
+from tessellate.core import clock
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
+from tessellate.core.listing import listed
+from tessellate.core.note_marks import NOTE_TARGET
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
+from tessellate.ai.thing_links import link as _link, thing_address, thing_link  # noqa: F401  # read as activity.thing_link
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said
 
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
@@ -74,7 +81,6 @@ _KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "
 #: What "what did I finish" reads with no kind named: reminders, goals and their steps ticked off.
 _DONE_KINDS = frozenset({"reminder", "goal", "step"})
 _LIMIT = 30
-_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
 
 @dataclass
@@ -209,8 +215,7 @@ def _local(at: datetime | None, zone) -> datetime | None:  # noqa: ANN001
     """A stored instant (UTC) on the person's clock, without its offset."""
     if at is None:
         return None
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    at = clock.aware_utc(at)
     return at.astimezone(zone).replace(tzinfo=None)
 
 
@@ -222,15 +227,6 @@ def _note_name(content: str) -> str:
     """A note's name as every surface says it (R9-15): its title, or its first words in quotes."""
     from tessellate.ai import composer_frame
     return composer_frame.feed_name(content)
-
-
-def _link(kind: str, ident: int, title: str) -> str:
-    #: Every kind a chat answer names has an address the peek and the router read (lane P, router.js `ROUTE_OBJECTS`).
-    path = {"note": "notes", "document": "docs", "diagram": "docs", "board": "library/board", "map": "library/board",
-            "image": "library/image", "file": "library/file", "recording": "library/recording"}.get(kind)
-    #: A title-less note's quoted words are not bold, as in the day lists (R9-15).
-    mark = "" if title.startswith("“") else "**"
-    return f"[{mark}{title}{mark}](#/{path}/{ident})" if path else f"**{title}**"
 
 
 _Event = tuple[datetime, str, str, str]
@@ -334,7 +330,7 @@ def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list
 
 
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
-    from tessellate.ai.tools import PRIVATE_REMINDER, private_note_ids
+    from tessellate.ai.tools.tool_write import reminder_texts
     from tessellate.core.database import Reminder
 
     out: list[_Event] = []
@@ -345,9 +341,9 @@ def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> li
     ).all()
     #: The answer is a statistic, so with a model up it goes to the model as
     #: facts: a reminder made from a private note says none of its words.
-    private = private_note_ids(session, [r.entry_id for r in reminders])
+    texts = reminder_texts(session, reminders)
     for reminder in reminders:
-        text = PRIVATE_REMINDER if reminder.entry_id in private else realise.cut_title((reminder.text or "").strip(), 80)
+        text = realise.cut_title(texts[reminder.id].strip(), 80)
         done, made = inside(reminder.done_at), inside(reminder.created_at)
         if reminder.done and done:
             out.append((done, "done", "reminder", text))
@@ -407,7 +403,7 @@ def _span(start: date, end: date, today: date) -> str:
 
 
 def _say_day(day: date, today: date) -> str:
-    return realise.localised_days(f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}")
+    return realise.localised_days(day_said(day, today))
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
@@ -415,11 +411,10 @@ _ARTICLE = {"note": "the note", "document": "the document", "board": "the board"
             "goal": "the goal", "step": "the step", "image": "the image", "file": "the file", "recording": "the recording"}
 #: An upload is added, not made.
 _ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
-_COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def _n(count: int) -> str:
-    return _COUNT[count] if count < len(_COUNT) else str(count)
+    return NUMBERS[count] if count < len(NUMBERS) else str(count)
 
 
 def _clause(doing: str, kind: str, said: str) -> str:
@@ -491,7 +486,7 @@ def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
             said = "added" if doing == "made" and kinds[doing] <= set(_ADDED) else word
             parts.append(f"{said} {_n(distinct)} {noun}{times}")
     if len(parts) > 1:
-        return ", ".join(parts[:-1]) + " and " + parts[-1]
+        return listed(parts)
     return parts[0] if parts else ""
 
 
@@ -535,11 +530,8 @@ def _filtered(rows: list[_Event], asked: Asked) -> list[_Event]:
 def _head(asked: Asked, today: date) -> str:
     when = _window_said(asked)
     #: "In October (1 to 31 October)" says the month twice: a window that names its month needs no span.
-    named = any(m in (asked.phrase or "").lower() for m in _MONTH_NAMES)
+    named = any(m in (asked.phrase or "").lower() for m in MONTHS_LOWER)
     return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
-
-
-_NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
 _HEADING = re.compile(r"^\s*#{1,6}\s")
@@ -552,7 +544,7 @@ def _first_sentence(text: str) -> str:
     lines = [" ".join(_MARKS.sub("", line).split()) for line in text.splitlines() if line.strip() and not _HEADING.match(line)] or [text.lstrip("# ")]
     if len(lines) > 1:
         return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
-    return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
+    return realise.cut_title(re.split(SENTENCE_END + r"\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
 _CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
@@ -577,7 +569,7 @@ def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
     from tessellate.ai import composer_read
     from tessellate.core.database import Entry
 
-    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))}
+    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))}
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(set(found.values())))).all()) if found else {}
     said: dict[str, str] = {}
     for key, ident in found.items():
@@ -608,7 +600,7 @@ def _named_on(session: Session, day: date) -> list[str]:
     from tessellate.ai import composer_ahead, composer_read
     from tessellate.core.database import LIKE_ESCAPE, Entry
 
-    month = _MONTH_NAMES[day.month - 1]
+    month = MONTHS_LOWER[day.month - 1]
     like = [f"%{day.day} {month}%", f"%{day.day:02d} {month}%", f"%{month} {day.day}%", f"%{day.isoformat()}%"]
     entries = session.scalars(
         select(Entry).where(
@@ -620,7 +612,7 @@ def _named_on(session: Session, day: date) -> list[str]:
     for entry in entries[:8]:
         title = _note_name(entry.content)
         _, start = composer_read._title(entry.content or "")  # noqa: SLF001
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", (entry.content or "")[start or 0:]):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", (entry.content or "")[start or 0:]):
             said = " ".join(sentence.split()).lstrip("#*>-[] ")
             if said and composer_ahead.date_in(said, date(day.year, 1, 1)) == day:
                 out.append(f"- {said} {_link('note', entry.id, title)}")
@@ -700,14 +692,14 @@ def _theme_names(links: list[str], cap: int) -> str:
     more = len(links) - len(shown)
     if more:
         return ", ".join(shown) + f" and {_n(more)} more"
-    return ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]
+    return listed(shown)
 
 
 def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
     """The made notes of `rows` as theme lines, or None when they are too few or no two share a theme."""
     from tessellate.core.database import Entry
 
-    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))]
+    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))]
     if len(made) < _THEME_MIN_NOTES:
         return None
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_({i for _l, i in made}))).all())

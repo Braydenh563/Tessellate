@@ -67,7 +67,7 @@ def test_settings_draws_no_blur_behind_its_scrolling_pane() -> None:
     #: The card blurs only under glass on (L-ui-modernisation-461, 462: a fixed 12px blur behind the slider's
     #: ground); glass off and Performance mode strip it (the glass-off list below).
     assert 'data-glass="off"] #settings-modal,' in css
-    glass_on = re.search(r"data-glass=\"off\"\]\)[^{]*#settings-modal > \.modal-card,[^{]*\{[^}]*backdrop-filter: var\(--glass-filter-clear\)", css)
+    glass_on = re.search(r"data-glass=\"off\"\]\)[^{]*#settings-modal:not\(\.peeking\) > \.modal-card::before,[^{]*\{[^}]*backdrop-filter: var\(--glass-filter-clear\)", css)
     assert glass_on, "the card's blur is the glass-on rule alone"
     card = re.search(r"#settings-modal > \.modal-card\s*\{([^}]*)\}", css).group(1)
     assert "var(--modal-bg-opaque)" in card

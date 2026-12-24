@@ -1,0 +1,177 @@
+/* The Notes tab's Promises view (promises-view.js loads it): what you owe and
+   what you are owed, side by side. The check and the chips are the Tasks
+   view's (goals-lazy.css); a row here is a sentence from a note, so what this
+   file adds is how a sentence sits under the thing it promises. */
+.promises-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.promises-sides.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.promises-side-head {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-md);
+}
+
+.promises-count {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.promises-list,
+.promises-none {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promises-nothing {
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+}
+
+.promise-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.promise-row:last-child {
+  border-bottom: 0;
+}
+
+.promise-body {
+  flex: 1 1 auto;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.promises-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* The person first and the thing beside them: "Lena  Send two case studies". */
+.promise-head {
+  min-height: var(--target-min);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.promise-head .promise-who {
+  height: auto;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-1) 0 0;
+  margin: 0;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Before "and" or a comma the words bring their own space. */
+.promise-head .promise-who:has(+ .muted) {
+  min-width: 0;
+  padding-inline-end: 0;
+}
+
+.promise-head .promise-who:hover,
+.promise-head .promise-who:focus-visible {
+  background: var(--surface-2);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.promise-what {
+  margin-inline-start: var(--space-2);
+  font-weight: 600;
+}
+
+/* The glyph's own lead margin is the gap. */
+.promise-chips .task-chip,
+.promises-side-head {
+  gap: 0;
+}
+
+.promises-side-head .promises-count {
+  margin-inline-start: var(--space-2);
+}
+
+.promise-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* The sentence, as it stands in the note, is the way into the note. */
+.promise-quote {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  margin-inline-start: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.promise-quote:hover,
+.promise-quote:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.promise-day {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.promise-day::before {
+  content: " · ";
+}
+
+.promise-word {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.promise-row.is-settled .promise-what {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+@media (max-width: 1099.98px) {
+  .promises-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

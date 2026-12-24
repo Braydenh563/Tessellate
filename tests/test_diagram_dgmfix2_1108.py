@@ -5,9 +5,11 @@ The numbers are in agent-remaining/dgmfix2-1108.md; these read the source for wh
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from tests._app_js import documents_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -61,9 +63,8 @@ def test_the_guide_answers_how_to_add_a_block_with_the_keys_the_shelf_and_the_sl
 
 
 def test_the_builder_help_is_short_lines_not_one_paragraph():
-    assert "const helpLines = [" in EMBED_JS and "...helpLines.map((line) => el(\"p\", \"\", line))" in EMBED_JS
-    lines = EMBED_JS.split("const helpLines = [")[1].split("];")[0]
-    assert lines.count('",\n') + lines.count("\",\n") >= 5
+    assert 'helpCard("dgm-dialog-help"' in EMBED_JS
+    #: Its rows, their number and their words are held by `tests/test_help_short.py`.
 
 
 def test_a_phone_is_told_to_tap_add_and_to_hold_a_shelf_tile_to_drag_it():
@@ -71,7 +72,7 @@ def test_a_phone_is_told_to_tap_add_and_to_hold_a_shelf_tile_to_drag_it():
     sheet's own words stay Tap, and the dialog help says how a finger drags."""
     assert "Tap to add it." in LIBRARY and 'matchMedia("(max-width: 599.98px), (pointer: coarse)")' in LIBRARY
     assert "Tap a shape to add it." in LIBRARY
-    assert "on a touch screen hold a tile a moment, then drag" in EMBED_JS
+    assert "(touch: hold)" in guide("diagram-blocks")
 
 
 EDGES = (JS / "diagram-edges.js").read_text(encoding="utf-8")
@@ -107,7 +108,10 @@ DRAW = (JS / "mermaid-draw.js").read_text(encoding="utf-8")
 def test_opening_a_document_closes_the_block_hover_toolbar():
     """Reopening from the embed's link left the pencil/copy/trash bar (1091,161 to 1193,199) over Suggest."""
     start = DOCS_JS.index("const seq = ++docOpenSeq;", DOCS_JS.index("async function openDocument("))
-    assert "docBlockBarClose();" in DOCS_JS[start : start + 400]
+    #: Before anything is awaited, so the bar never hangs over the next page. Anchored on the first await rather than a
+    #: count of characters: 428bdb9973 (L-documents-2121) only lengthened a comment above it.
+    first_await = re.compile(r"^\s*(?!//|\s).*\bawait\b", re.M).search(DOCS_JS, start)
+    assert "docBlockBarClose();" in DOCS_JS[start : first_await.start()]
 
 
 def test_a_decisions_second_branch_is_labelled_no_when_the_first_is_yes():

@@ -3,7 +3,7 @@
 # its seconds on the second pass (per run), then any env for it; a `|` value runs once
 # per value (scripts/ci_sweeps.sh). A sweep that turns flaky comes off with its reason.
 errors 185s WIDTHS=1440,1024|820,390
-fontmatrix 190s SHARD=1|2|3|4|5|6|7|8|9|10|11|12|13|14|15
+fontmatrix 190s SHARD=1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24
 contrast 32s
 leaks 28s
 keyboard 19s
@@ -33,7 +33,6 @@ mapmidpan 25s
 animcost 19s
 mapdoors 16s
 canvasconventions 66s
-libtlscroll 60s
 wbshapetext 24s
 calheadalign 16s
 maplayouts 26s
@@ -86,3 +85,6 @@ noteeditrerender 15s
 wbpresentcursor 23s
 dashstay 36s
 spacing 105s
+gaps 120s SHARD=1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8
+# Last: it puts 1,000 notes in the notebook its slice shares, and the graph's flows then found no link to press.
+libtlscroll 60s

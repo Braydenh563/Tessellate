@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tessellate.api.asset_strip import strip_js_comments
 from tests._js_scope import unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,8 @@ def test_the_per_frame_draws_read_no_style_and_write_no_custom_property() -> Non
     # `atlasBreathFrame.put` (L138's per-tick chest writes) left at the #230 merge: the chest is one compositor animation on its
     # own HTML layer (L-ui-modernisation-201, tests/test_atlas_breath_687.py), so no frame writes it at all.
     for start in ("function atlasTailDraw(", "atlasRigLower.morph.draw = ", "atlasRigLower.morph.run = "):
-        body = _block(start)
+        # Comments are not code: the settle note in `morph.run` names `getAnimations` to say why the step waits.
+        body = strip_js_comments(_block(start))
         for read in READS:
             assert read not in body, f"{start} reads {read} on its frame"
         assert not re.search(r"setProperty\(\s*[\"'`]--", body), f"{start} writes a custom property on its frame"

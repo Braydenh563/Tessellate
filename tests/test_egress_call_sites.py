@@ -16,8 +16,8 @@ from tests._repo_files import repo_files
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
 _CALL = re.compile(
-    r"requests\.(get|post|put|delete|head|request|Session)|httpx\.|urlopen|urllib\.request"
-    r"|http\.client|socket\.create_connection|hf_hub_download|snapshot_download"
+    r"requests\.(get|post|put|delete|head|request|Session)|httpx2?\.|urlopen|urllib\.request"
+    r"|http\.client|socket\.create_connection|hf_hub_download|snapshot_download|loopback_opener\(\)\."
 )
 _NAMED = re.compile(r"egress\.(purpose|labelled)")
 
@@ -33,12 +33,15 @@ UNNAMED = {
     "core/instance_lock.py",
 }
 
+#: Builds the loopback opener and opens nothing: each file that calls `loopback_opener()` is a call site above.
+BUILDS_ONLY = "core/netbind.py"
+
 
 def _outbound_files() -> dict[str, str]:
     found = {}
     for path in repo_files(SRC, suffixes=(".py",)):
         text = path.read_text(encoding="utf-8", errors="replace")
-        if _CALL.search(text):
+        if _CALL.search(text) and path.relative_to(SRC).as_posix() != BUILDS_ONLY:
             found[path.relative_to(SRC).as_posix()] = text
     return found
 

@@ -172,7 +172,6 @@
   // with no edit to their bodies: one small reviewable change each rather than
   // forty rewritten expressions.
 
-
   //: The fallback textarea itself. Named rather than looked up at each site
   //: because a few things genuinely are about the *element*: its placeholder,
   //: its disabled flag, the `doc-content-code` class and its line-number
@@ -181,7 +180,6 @@
   function docBoxEl() {
     return $("doc-content");
   }
-
 
   function docSetPlaceholder(text) {
     if (text === docPlaceholderText) return;
@@ -198,7 +196,7 @@
   //: What an empty page says, by the file type it holds (typepick-1031: an empty .py file said "Markdown works here"). A blank page asks `docBlankPlaceholder`.
   function docPlaceholderFor(type) {
     if (!currentDoc) return docBlankPlaceholder();
-    if (type.previewable) return "# Start writing\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+    if (type.previewable) return "Start writing.\n\nType / for headings, lists and tables. Markdown works too.";
     return `An empty .${type.ext} file. Start typing, or paste ${type.label} here.`;
   }
 
@@ -509,14 +507,21 @@
     handlers.push(handler);
   }
 
+  //: **Where "@" mentions somebody**: every box a person writes in, but for the ones holding code, a rule for the AI or
+  //: data (`spellcheck` off says most of those). A new textarea is in without asking; a one-line field asks (`data-mention`).
+  const MENTION_BOXES = "textarea, input[data-mention]";
+  const NOT_MENTIONS = "[readonly], [spellcheck='false'], [data-no-mention], .chart-maker-box, .dgm-source, .library-image-ocr-input, #persona-list textarea, " +
+    "#doc-ai-result, #chat-compress-text, #persona-prompt, #skill-prompt, #skill-inputs, #guide-body, #guide-examples, #template-body, #pref-profile";
+  asSurface.mentions = (el) => el instanceof Element && el.matches(MENTION_BOXES) && !el.matches(NOT_MENTIONS);
+
   //: An element, a surface, or nothing, as a surface. Call sites handed an
   //: `event.target` need this; ones that already hold a surface pass through.
   function asSurface(box) {
-    if (!box) return null;
-    if (box.kind === "textarea" || box.kind === "codemirror") return box;
+    if (!box || box.kind === "textarea" || box.kind === "codemirror") return box || null;
     //: documents.js declares the view after this file runs (L-documents-120).
     const view = typeof docCmView !== "undefined" ? docCmView : null;
     if (view && box instanceof Node && view.dom.contains(box)) return docSurface();
+    const half = window.docIdeToggleSplit?.sweep.split; if (half && box instanceof Node && half.dom.contains(box)) return cmSurface(half); //: the split's second half
     //: A note editor that has mounted the engine (Phase 8): the textarea is
     //: still the form's value carrier and still the thing every caller holds,
     //: so it has to resolve to the view that is editing for it. Both
@@ -524,11 +529,12 @@
     //: holds the textarea.
     const mounted = typeof noteSurfaceFor === "function" ? noteSurfaceFor(box) : null;
     if (mounted) return mounted;
-    return box instanceof HTMLTextAreaElement ? textareaSurface(box) : null;
+    return box instanceof HTMLTextAreaElement || asSurface.mentions(box) ? textareaSurface(box) : null;
   }
   // DOC-SURFACE-END
 
   function setDocView(mode, { persist = true } = {}) {
+    const left = renderDocCrumbs.read.moved(); //: where Read was scrolled to
     const type = docFileType();
     if (type.ext === "mmd" && (mode === "canvas" || mode === "blocks")) [docViewState.layout, mode] = [mode, "rendered"];
     // A code file has no rendered form, so it can only be one of the two views
@@ -552,8 +558,7 @@
     // Where the editor was scrolled to, as a fraction, taken *before* anything is
     // hidden. syncDocScroll can't do this for the "rendered" hand-off: a hidden
     // textarea reports scrollHeight === clientHeight === 0, so its own zero-range
-    // guard makes it a no-op and you land back at the top of a long document you
-    // were halfway down.
+    // guard makes it a no-op and you land back at the top of a long document.
     const editor = docSurface();
     //: Off the Documents tab the editor is hidden and reads 0: skipped, it forced a layout at load (27ms).
     //: Only Read uses it (below; the other views follow with `syncDocScroll`): read for
@@ -577,6 +582,7 @@
     //: which every other view (Live's decorations, Source's syntax colours)
     //: should not carry.
     $("doc-source-wrap").dataset.docView = docView;
+    const shown = !$("doc-preview").classList.contains("hidden");
     $("doc-preview").classList.toggle("hidden", !docPreviewShowing());
     $("doc-panes").classList.toggle("split", docView === "split");
     $("doc-panes").classList.toggle("reading", docView === "rendered");
@@ -594,12 +600,13 @@
       //: A diagram's Canvas, Blocks and Source are one tab stop (the chosen one), the arrows move between them.
       if (button.closest("#doc-diagram-seg")) button.tabIndex = on ? 0 : -1;
     }
+    docViewState.markRows(docView);
     //: A view with none of the three on (Split) still leaves the seg reachable.
     const diagramSeg = $("doc-diagram-seg");
     if (diagramSeg?.firstElementChild && !diagramSeg.querySelector('[tabindex="0"]')) diagramSeg.firstElementChild.tabIndex = 0;
 
     if (docPreviewShowing()) {
-      renderDocPreview();
+      renderDocPreview({ shown });
       // Opening the preview on a document you have already scrolled into
       // should show the part you are looking at, not the top of the file.
       if (docView === "rendered") {
@@ -633,6 +640,7 @@
     //: height is copied from a textarea that reports zeros while its wrapper is
     //: `display: none`.
     syncDocGutterMetrics();
+    renderDocCrumbs.read.follow(left);
   }
 
   async function loadDocuments(selectId = null) {
@@ -652,11 +660,10 @@
     //: Whether anything asked for a document since the loader last settled (a
     //: link to `#/docs/2`, New document), before or while this list loads: then
     //: that is the one to show, not the last.
-    // Before the list, not after: the file-type table decides how the editor
-    // behaves, and openDocument below reads it. Awaited rather than fired off,
+    // Before the list: the file-type table decides how the editor behaves and openDocument below reads it. Awaited,
     // so the picker is never briefly empty on the first visit to this tab.
     //: The list is asked for first and awaited after the table: two round trips that were in a row are side by side (L-documents-47, cold open).
-    const listing = apiPagedList("/documents", DOCUMENTS_PAGE_SIZE).catch(() => null);
+    const listing = (tabFirstRead.take("documents") || apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)).catch(() => null);
     await loadDocFileTypes();
     //: Paged, and read to the end: `GET /documents` hands back a page now
     //: (INBOX 117), and this list is not only the sidebar's eight rows. A
@@ -686,14 +693,29 @@
     if (!docs.length) showNoDocument();
   }
 
-  //: How many documents the switcher shows. Searching and sorting all of them
-  //: is the Library's job (§36G); this list is here so the document you were in
+  //: How many documents the switcher shows. Searching and sorting all of them is the Library's job (§36G); this list is here so the document you were in
   //: ten minutes ago is one click away without leaving the page you are writing
   //: on. The one you have *open* is always in it, however old, or the sidebar
   //: would stop showing you where you are.
   const RECENT_DOCS_SHOWN = 8;
 
+  //: A Recent row's second line; the live word count (documents-scroll-status.js) redraws it whole. It used to write into the
+  //: line's last piece, which became the "ago" span, so a new document read "0 words · just now · 2 words · just now".
+  function docItemFacts(doc) {
+    //: **What kind of file this is.** The list showed a word count and a
+    //: time, so a .py and a .md were the same row: reported as part of the
+    //: sidebar redesign. `file_type` is already in `GET /documents`'s summary
+    //: (`_summary` in routes_documents.py), so this costs nothing, no second
+    //: request and no per-row fetch.
+    const type = document.createElement("span");
+    type.className = "doc-item-type";
+    type.textContent = `.${doc.file_type || "md"}`;
+    //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
+    const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
+    return [type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago })];
+  }
   function renderDocList() {
+    document.dispatchEvent(new Event("docs-listed")); //: the tab strip follows the list (documents-tabs.js)
     const list = $("doc-list");
     list.replaceChildren();
     //: Last edited first, whatever order the list was fetched in: a save
@@ -728,18 +750,7 @@
       button.title = doc.title || "Untitled";
       const meta = document.createElement("span");
       meta.className = "muted doc-item-meta";
-      //: **What kind of file this is.** The list showed a word count and a
-      //: time, so a .py and a .md were the same row: reported as part of the
-      //: sidebar redesign. `file_type` is already in `GET /documents`'s summary
-      //: (`_summary` in routes_documents.py), so this costs nothing, no second
-      //: request and no per-row fetch.
-      const type = document.createElement("span");
-      type.className = "doc-item-type";
-      type.textContent = `.${doc.file_type || "md"}`;
-      meta.append(
-        type,
-        ` · ${docSizeText(doc)} · ${relativeTime(doc.updated_at)}`
-      );
+      meta.append(...docItemFacts(doc));
       button.append(title, meta);
       button.addEventListener("click", () => openDocument(doc.id));
       button.addEventListener("keydown", (event) => {
@@ -748,37 +759,10 @@
         openDocument(doc.id);
       });
 
-      const menu = kebabMenu(
-        [
-          makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-            const next = await promptDialog("Rename this document", doc.title || "", { required: true });
-            if (!next || next === doc.title) return;
-            await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
-          }),
-          //: INBOX 904 B17: the model names it when one runs, else the document's
-          //: own words do; renamed through Rename's undoable path.
-          makeMenuItem("ph:sparkle Suggest a name", "A name from what the document says", async () => {
-            const got = await apiJson(`/documents/${doc.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (got?.title && got.title !== doc.title) await renameDocumentWithUndo(doc, got.title).catch((e) => toast(e.message, true));
-          }),
-          appLinkMenuItem("document", doc.id),
-          // Not destructive, so not grouped with Delete below, same
-          // "keep it, but out of the way" action the Notes tab already has
-          // for entries (BACKLOG §30b's named remaining scope: chats and
-          // documents). Reachable again from the Library's Shelved filter.
-          makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
-            await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
-          }),
-          makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-            if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
-            // Cleared, not just left stale: loadDocuments() only opens a
-            // replacement when `currentDoc` is falsy - leaving it pointing at
-            // the doc that was just deleted would keep the editor showing it.
-            if (currentDoc && currentDoc.id === doc.id) currentDoc = null;
-            loadDocuments(currentDoc?.id);
-          }),
-        ],
-        `Actions for "${doc.title || "Untitled"}"`, { vertical: true });
+      //: Filled on its first press: eight full menus cost a redraw 20 to 34 ms (lag log 2026-12-13).
+      const label = `Actions for “${doc.title || "Untitled"}”`;
+      const menu = kebabMenu(null, label, { vertical: true });
+      menu.firstElementChild.addEventListener("click", () => kebabMenu.fill(menu, libraryNewDocument.actions(doc, () => loadDocuments(currentDoc?.id)), label).press(), { once: true });
       menu.classList.add("doc-item-menu");
       menu.addEventListener("click", (event) => event.stopPropagation());
       li.append(button, menu);
@@ -840,18 +824,21 @@
     //: the one it just made race, and the fetch that landed last won, leaving
     //: a person typing into an old document they took for the new one.
     const seq = ++docOpenSeq;
-    //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
-    const get = () => apiJson(`/documents/${id}`).catch(() => null);
-    const early = docDirty ? null : get();
     //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
-    docBlockBarClose();
+    docBlockBarClose(); docViewState.closeOverlays(id);
+    //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
+    const get = () => apiJson(`/documents/${id}`).catch((error) => (error.status === 404 ? "gone" : null));
+    const early = docDirty || docSaveQueue.inFlight ? null : get(); //: not while a save is in flight: stale text, then a false 409 (L-documents-2121)
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
     docRememberPositionNow();
     // Never lose unsaved work by switching away from it.
     //: A document waiting on its conflict asks now (not silently): leaving is
     //: the moment the answer is owed, and the banner is about to go.
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: !docConflictPending });
+    if (docSaveQueue.inFlight) await docSaveQueue.inFlight;
+    docSaveQueue.typed = false;
     //: A document restored with the page can get here while the Library bundle is still loading; the files later in it (documents-tabs.js, margin-reader.js)
     //: are reached by the steps below (INBOX 1530 f). The board code is not in this bundle (`boards`).
     await ensureModule("library");
@@ -865,12 +852,16 @@
     //: and everything below carries on against the textarea.
     //: The document is fetched while the bundle loads, not after it (L-documents-47, L-world-class-40).
     await ensureDocEditor();
+    //: One that is binned and reached by Back is stepped over without a toast (`goToTabHistory`).
     const doc = await (early || get());
     if (seq !== docOpenSeq) return;
+    //: Typed while the page was on its way (a slow server): saved first, then read again.
+    if (doc && docSaveQueue.typed === true) return (openDocument.back = Boolean(from)), openDocument(id);
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
-    if (!doc) {
-      toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+    if (!doc || doc === "gone") {
+      if (doc === "gone" && tabHistory.navigating) openHistoryEntry.gone = true;
+      else docOpenFailed(doc, id);
       renderDocList();
       return;
     }
@@ -894,7 +885,7 @@
     docResetDocument(doc.content, doc.id, { repaint: false });
     scheduleUndoBar();
     docDirty = false;
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     // Before the renders: it decides which are reachable (a code document has
     // no Live or Split) and sets the mode first, so nothing paints twice.
     syncDocFileType({ prose: false });
@@ -976,6 +967,7 @@
   function docRememberPositionNow() {
     clearTimeout(docPositionTimer);
     docPositionTimer = 0;
+    renderMarkdown.acts?.remember(); //: Read keeps its own place beside the editor's
     if (typeof currentDoc === "undefined" || !currentDoc?.id) return;
     const box = docSurface();
     //: Not while the editor is hidden (Read view): it measures 0x0 and would
@@ -985,8 +977,9 @@
     const top = docTopOffset(box.view);
     if (top === null) return;
     const map = docPositionsRead();
-    if (!head && !top) delete map[currentDoc.id];
-    else map[currentDoc.id] = { head, top, at: Date.now() };
+    const { read, hushed, folds } = map[currentDoc.id] || {};
+    if (!head && !top && !read && !folds) delete map[currentDoc.id];
+    else map[currentDoc.id] = { head, top, read, hushed, folds, at: Date.now() };
     docPositionsWrite(map);
   }
 
@@ -1000,138 +993,16 @@
   //: A reload or a closed tab inside the 600ms is one more write, not a lost one.
   window.addEventListener("pagehide", docRememberPositionNow);
 
-  //: **Words typed in the last 1.2 s survive a reload** (INBOX 648, the owner:
-  //: "unsaved edits survive tab switch, reload and restart"; measured by
-  //: tests-e2e/specs/documents.spec.js). Autosave waits for a pause, and a
-  //: Leave inside that pause, a closed desktop window (which asks nothing), or
-  //: a save the server refused ("Not saved") lost the newest words for good.
-  //: The text is kept on this device at that moment, dropped by the next save
-  //: that lands, and offered back the next time that document opens, the same
-  //: shape as the note form's kept edit (note-edit-panels.js).
-  //: One kept copy per document (audit 1028 D5), at most five, each for two weeks
-  //: and 2 MB (D4); a lock seals them (vault-unlock.js, L-documents-125).
-  const DOC_EDIT_KEPT = "doc-edit-drafts";
-  const DOC_KEPT_MAX = 5;
-  const DOC_KEPT_DAYS = 14;
-
-  function docKeptDrafts() {
-    let all = {};
-    try {
-      all = prefs.json(DOC_EDIT_KEPT, {}) || {};
-    } catch {
-      all = {};
-    }
-    const cutoff = Date.now() - DOC_KEPT_DAYS * 864e5;
-    const stale = Object.keys(all).filter((id) => !(all[id]?.at > cutoff));
-    for (const id of stale) delete all[id];
-    //: Gone from storage too, not only from the offer.
-    if (stale.length) prefs.setJSON(DOC_EDIT_KEPT, all);
-    return all;
-  }
-
-  //: **A document not yet made keeps its words too** (audit 1028 D3): typing into
-  //: the blank page makes the row on the first key, and a refused or offline POST
-  //: left the words nowhere. Kept under the id "new" with the file type the page
-  //: was opened for; the first create that lands forgets it.
-  function keepDocEditLocally() {
-    if (!currentDoc ? false : !docDirty) return;
-    //: Behind the lock the editor is emptied: a failed save kept "" over the sealed copy (L-documents-125).
-    if ($("lock-overlay")?.matches(':not(.hidden):not([data-mode="prompt"])')) return;
-    const content = docText();
-    if (content.length > 2e6) return;
-    try {
-      const all = docKeptDrafts();
-      if (!currentDoc) {
-        if (!content.trim() && !$("doc-title").value.trim()) return;
-        all.new = { id: "new", title: $("doc-title").value, content, at: Date.now(), type: docTypeState.pending || null };
-        const recent = Object.values(all).sort((a, b) => b.at - a.at).slice(0, DOC_KEPT_MAX);
-        return prefs.setJSON(DOC_EDIT_KEPT, Object.fromEntries(recent.map((kept) => [kept.id, kept])));
-      }
-      //: `base`: the hash of the server text this was typed over, so a later open can tell the copy is the newer (DX31).
-      all[currentDoc.id] = { id: currentDoc.id, title: $("doc-title").value, content, at: Date.now(), base: currentDoc.content_hash, private: Boolean(currentDoc.is_private) };
-      const newest = Object.values(all).sort((a, b) => b.at - a.at).slice(0, DOC_KEPT_MAX);
-      prefs.setJSON(DOC_EDIT_KEPT, Object.fromEntries(newest.map((kept) => [kept.id, kept])));
-    } catch {
-      /* storage full or blocked: nothing more can be done at unload */
-    }
-  }
-
-  function forgetDocEditLocally(id) {
-    try {
-      const all = docKeptDrafts();
-      if (!(id in all)) return;
-      delete all[id];
-      if (Object.keys(all).length) prefs.setJSON(DOC_EDIT_KEPT, all);
-      else prefs.remove(DOC_EDIT_KEPT);
-    } catch {
-      /* nothing kept, nothing to forget */
-    }
-  }
-
-  window.addEventListener("pagehide", keepDocEditLocally);
-
-  //: Called by openDocument once the document is on screen. A kept copy whose
-  //: text is already the document's is dropped without a word. One typed over
-  //: the text the server still holds (`base` is its `content_hash`) is the newer
-  //: by construction, so it goes straight into the editor, as an edit that the
-  //: ordinary autosave saves, with Undo in the toast (DX31: a fast reload showed
-  //: the older text until a button was pressed). Any other is offered, not
-  //: applied: the server has moved on since, and which text wins is the
-  //: writer's to say.
-  function offerKeptDocEdit(doc) {
-    //: No document: the unsaved new one, once per page load (`loadDocuments`). It comes back
-    //: as a new page filled with its words, saved by the ordinary autosave.
-    if (!doc) {
-      const fresh = docKeptDrafts().new;
-      if (!fresh || docSaveQueue.newOffered) return;
-      docSaveQueue.newOffered = true;
-      if (!fresh.content?.trim() && !fresh.title?.trim()) return forgetDocEditLocally("new");
-      toastAction(`Your unsaved new document \u201c${clipText(fresh.title || "Untitled", 40)}\u201d was kept.`, "Put it back", async () => {
-        await startBlankDocument(fresh.type);
-        if (currentDoc) return;
-        if (fresh.title) $("doc-title").value = fresh.title;
-        const box = docSurface();
-        if (box) docReplaceRange(box, 0, docText().length, String(fresh.content || ""));
-        markDocDirty();
-      });
-      return;
-    }
-    const kept = docKeptDrafts()[doc.id];
-    if (!kept) return;
-    if (kept.content === doc.content && (kept.title || "") === (doc.title || "")) {
-      forgetDocEditLocally(doc.id);
-      return;
-    }
-    const put = (title, content) => {
-      const box = docSurface();
-      if (!currentDoc || currentDoc.id !== kept.id || !box) return false;
-      if (title) $("doc-title").value = title;
-      docReplaceRange(box, 0, docText().length, String(content || ""));
-      return true;
-    };
-    const name = clipText(kept.title || "Untitled", 40);
-    if (kept.base && kept.base === doc.content_hash) {
-      if (!put(kept.title, kept.content)) return;
-      markDocDirty();
-      toastAction(`Restored your unsaved changes to \u201c${name}\u201d.`, "Undo", () => {
-        if (!put(doc.title, doc.content)) return;
-        forgetDocEditLocally(doc.id);
-        clearTimeout(docSaveTimer);
-        docDirty = false;
-        $("doc-saved").textContent = "Saved";
-      });
-      return;
-    }
-    toastAction(`Your unsaved changes to \u201c${name}\u201d were kept.`, "Put them back", () => {
-      if (put(kept.title, kept.content)) markDocDirty();
-    });
-  }
+  //: Read's half and the editor's stored map, for read-acts.js.
+  docRememberPosition.store = { read: docPositionsRead, write: docPositionsWrite };
 
   function docRestorePosition(id) {
+    const saved = docPositionsRead()[id];
+    //: Said once the page is drawn: "Continue at" in Read, "Back where you were" in the editor (read-acts.js).
+    if (saved || currentDoc?.archived_at || renderMarkdown.acts) lazyScript("/js/read-acts.js").then((ok) => ok && afterFrames(() => (renderMarkdown.acts.shelfLine(), renderMarkdown.acts.offerPlace(id)), 3));
     const box = docSurface();
     const CM = window.CM6;
     if (!box || box.kind !== "codemirror" || !CM) return;
-    const saved = docPositionsRead()[id];
     if (!saved) return;
     const view = box.view;
     const max = view.state.doc.length;
@@ -1145,7 +1016,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docIsOpen, docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition, keepDocEditLocally, forgetDocEditLocally });
+  Object.assign(window, { docIsOpen, docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, docItemFacts, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
@@ -1176,6 +1047,13 @@
   // delegation set up below, Escape for free from <dialog>.showModal().
   $("doc-storage-toggle").addEventListener("click", () => $("doc-storage-dialog").showModal());
 
+  //: The open document's Recent row says the title as it is typed, as its tab does; it kept the letter of the first save.
+  $("doc-title").addEventListener("input", (event) => {
+    const row = currentDoc && document.querySelector(`#doc-list [data-obj="document:${currentDoc.id}"] .doc-item-title`);
+    if (row && event.target.value.trim()) row.textContent = event.target.value;
+    if (currentDoc && event.target.value.trim()) historyTitles.set(`doc:${currentDoc.id}`, event.target.value.trim()); // Back too
+  });
+
   //: **Enter in the title starts the body** (audit 2026-10-05, UX-05), the way
   //: Notion, Apple Notes and Obsidian behave: "Trip plan", Enter, "Day one..."
   //: used to type on into the title and save it as one long name over an empty
@@ -1190,7 +1068,7 @@
     //: Enter goes back to the editing view last used, as the Edit button does.
     if (docView === "rendered") setDocView(lastEditView || "live");
     if (docCmView && docCmView.dom.isConnected && docCmView.dom.offsetParent !== null) {
-      docCmView.dispatch({ selection: { anchor: 0 }, scrollIntoView: true });
+      docCmView.dispatch({ selection: { anchor: docFrontmatterParse.bodyCaret(docText()) }, scrollIntoView: true });
       docCmView.focus();
       return;
     }
@@ -1199,7 +1077,7 @@
     if (docBoxEl()?.offsetParent !== null && docBoxEl()) {
       const surface = docSurface();
       surface.focus();
-      surface.setSelection(0);
+      surface.setSelection(docFrontmatterParse.bodyCaret(docText()));
     }
   });
 
@@ -1215,8 +1093,9 @@
   for (const button of document.querySelectorAll("#doc-view-seg [data-doc-view], #doc-diagram-seg [data-doc-view], #doc-view-menu [data-doc-view]")) {
     // The unmodified title is stashed before syncDocFileType ever overwrites it
     // with the "no rendered form" explanation, so switching back to a markdown
-    // document restores the real one rather than leaving the disabled text.
+    // document restores the real one (the description is always a string, put back as is).
     button.dataset.docTitle = button.title;
+    button.dataset.docDesc = button.getAttribute("aria-description") || "";
     button.addEventListener("click", () =>
       setDocView(button.dataset.docViewGroup === "edit" ? lastEditView : button.dataset.docView)
     );

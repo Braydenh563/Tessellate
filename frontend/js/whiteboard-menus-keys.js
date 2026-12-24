@@ -152,6 +152,26 @@
     return true;
   }
 
+  //: Shift+H and Shift+V flip what is selected (Figma's keys) when it can be
+  //: flipped; with nothing flippable they pick the hand and Select as before.
+  function wbFlipSelection(e, letter) {
+    if (!e.shiftKey || (letter !== "h" && letter !== "v") || !wbCommandApplies(WB_COMMAND_BY_ID.get(`flip-${letter}`))) return false;
+    e.preventDefault();
+    wbRunCommand(`flip-${letter}`);
+    return true;
+  }
+
+  //: **A letter on a selected shape types into it**, as on a map topic (`wbMapTypeKey`) and as the shape tools'
+  //: tip says (audit b2: "Budget" switched to the text tool). Escape first, and the letters pick tools again.
+  function wbTypeOnShape(e) {
+    if (wbIsMap() || wbSelectedItem?.kind !== "sketch" || wbMultiSelection.size > 1 || !/^[\p{L}\p{N}]$/u.test(e.key)) return false;
+    const sketch = (wbState.sketches || []).find((s) => s.id === wbSelectedItem.id);
+    if (!sketch || wbIsLocked("sketch", sketch) || !wbShapeLabelKind(wbSketchParsedData(sketch))) return false;
+    e.preventDefault();
+    wbEditShapeLabel(sketch, e.key);
+    return true;
+  }
+
   function wbMenusKeydownPart4({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, e, editKey, selectWbTool }) {
       //: Enter on one selected shape types into it (decision 12; tldraw's key).
       if (editKey && wbSelectedItem?.kind === "sketch" && wbMultiSelection.size <= 1) {
@@ -261,13 +281,7 @@
         return null;
       }
       const letter = e.key.toLowerCase();
-      //: Shift+H and Shift+V flip what is selected (Figma's keys) when it can be
-      //: flipped; with nothing flippable they pick the hand and Select as before.
-      if (e.shiftKey && (letter === "h" || letter === "v") && wbCommandApplies(WB_COMMAND_BY_ID.get(`flip-${letter}`))) {
-        e.preventDefault();
-        wbRunCommand(`flip-${letter}`);
-        return null;
-      }
+      if (wbFlipSelection(e, letter) || wbTypeOnShape(e)) return null;
       // Shift first: `e.key` for Shift+C is "C", which lower-cases onto the
       // unshifted tool, so reading the shift table second would make the two
       // connectors unreachable from each other.

@@ -76,13 +76,15 @@ def test_the_warm_route_refuses_past_the_cap_and_clips_what_it_embeds(client, mo
 def test_the_finder_route_bounds_what_it_searches_of_a_long_query(client, monkeypatch):
     """GET /search read the whole query: 2,233 ms for 20,000 characters."""
     seen = []
-    real = routes_search.engine.search
+    # L-general-797: a first page ranks once through `search_with_reach`; a typo retry still calls `search`.
+    for name in ("search", "search_with_reach"):
+        real = getattr(routes_search.engine, name)
 
-    def spy(session, q, *args, **kwargs):
-        seen.append(q)
-        return real(session, q, *args, **kwargs)
+        def spy(session, q, *args, _real=real, **kwargs):
+            seen.append(q)
+            return _real(session, q, *args, **kwargs)
 
-    monkeypatch.setattr(routes_search.engine, "search", spy)
+        monkeypatch.setattr(routes_search.engine, name, spy)
     long = " ".join(f"word{i}" for i in range(5000))
     r = client.get("/search", params={"q": long})
     assert r.status_code == 200

@@ -23,11 +23,11 @@ def _js(name: str) -> str:
 def test_the_no_model_banner_and_help_name_only_the_modes_that_need_a_model():
     banner = frontend_text("status.js")
     assert "nothing can be drafted" not in banner
-    assert "Carry on and Translate are off; the rest writes by rule." in banner
+    assert "the rest writes by rule. Connect one for Carry on and Translate." in banner
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     body = " ".join(html[html.index('id="draft-help-body"'):].split("</div>", 1)[0].split())
     assert "Drafting and Refine need a model" not in body
-    assert "Carry on and Translate need a model connected" in body and "left off" in body
+    assert "Carry on and Translate need one" in body and "Most kinds still work" in body
 
 
 def test_a_chip_press_clears_the_line_left_by_the_last_one():
@@ -77,5 +77,6 @@ def test_the_ask_foot_chips_keep_their_hit_area_in_a_lazy_sheet_not_the_boot_one
     lazy = (CSS / "ask-compose-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.answer-related-chip \{\s*overflow: visible;", lazy)
     coarse = lazy[lazy.index("@media (pointer: coarse)"):]
-    assert ".answer-related," in coarse and ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
+    #: L-chat-1656 grouped the related chips by reason: the row gap moved from `.answer-related` to each group's `.answer-related-chips`.
+    assert ".answer-related-chips," in coarse and ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
     assert (CSS / "writing-desk-lazy.css").exists()

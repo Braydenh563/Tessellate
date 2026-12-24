@@ -31,7 +31,7 @@
     },
     {
       id: "lecture", title: "Lecture notes", hint: "Cornell-style: cues, notes, summary.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Unit / lecturer:** \n\n## Key questions\n\n- \n\n## Notes\n\n\n## Terms\n\n| Term | Meaning |\n| --- | --- |\n|  |  |\n\n## Summary (three sentences)\n\n\n## To follow up\n\n- [ ] \n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Unit / lecturer:** \n\n## Key questions\n\n- \n\n## Notes\n\n\n## Terms\n\n| Term | Meaning |\n| --- | --- |\n|  |  |\n\n## Summary (three sentences)\n\n\n## To follow up\n\n- [ ] \n",
     },
     //: The writing staples (audit 1102 DX30): the gallery had no letter, report,
     //: essay, CV or one-pager, the five a word processor opens with.
@@ -41,7 +41,7 @@
     },
     {
       id: "report", title: "Report", hint: "Summary, background, findings, recommendations.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Prepared by:** \n\n## Summary\n\n\n## Background\n\n\n## Findings\n\n1. \n\n## Recommendations\n\n- \n\n## Appendix\n\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Prepared by:** \n\n## Summary\n\n\n## Background\n\n\n## Findings\n\n1. \n\n## Recommendations\n\n- \n\n## Appendix\n\n",
     },
     {
       id: "essay", title: "Essay", hint: "Thesis, three points, conclusion, references.",
@@ -53,19 +53,19 @@
     },
     {
       id: "proposal", title: "One-page proposal", hint: "The problem, the idea, why now, cost, the ask.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**From:** \n\n## The problem\n\n\n## The idea\n\n\n## Why now\n\n\n## Cost and time\n\n\n## The ask\n\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **From:** \n\n## The problem\n\n\n## The idea\n\n\n## Why now\n\n\n## Cost and time\n\n\n## The ask\n\n",
     },
     {
       id: "assignment", group: "planning", title: "Assignment plan", hint: "Brief, criteria, sections, sources, timeline.",
-      content: "# {{title}}\n\n**Due:** \n**Unit:** \n**Weight:** \n\n## The brief, in my own words\n\n\n## Marking criteria\n\n- [ ] \n- [ ] \n\n## Outline\n\n1. Introduction, \n2. \n3. \n4. Conclusion, \n\n## Sources\n\n- \n\n## Timeline\n\n| When | What |\n| --- | --- |\n| {{date}} | Plan written |\n|  | Draft |\n|  | Edit and submit |\n",
+      content: "# {{title}}\n\n- **Due:** \n- **Unit:** \n- **Weight:** \n\n## The brief, in my own words\n\n\n## Marking criteria\n\n- [ ] \n- [ ] \n\n## Outline\n\n1. Introduction, \n2. \n3. \n4. Conclusion, \n\n## Sources\n\n- \n\n## Timeline\n\n| When | What |\n| --- | --- |\n| {{date}} | Plan written |\n|  | Draft |\n|  | Edit and submit |\n",
     },
     {
       id: "meeting", group: "planning", title: "Meeting notes", hint: "Attendees, agenda, decisions, actions.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Attendees:** \n\n## Agenda\n\n1. \n\n## Notes\n\n\n## Decisions\n\n- \n\n## Actions\n\n- [ ] Who, what, by when\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Attendees:** \n\n## Agenda\n\n1. \n\n## Notes\n\n\n## Decisions\n\n- \n\n## Actions\n\n- [ ] Who, what, by when\n",
     },
     {
       id: "decision", group: "planning", title: "Decision record", hint: "Context, options, decision, consequences.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Status:** proposed\n\n## Context\n\n\n## Options considered\n\n1. \n2. \n\n## Decision\n\n\n## Consequences\n\n- \n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Status:** proposed\n\n## Context\n\n\n## Options considered\n\n1. \n2. \n\n## Decision\n\n\n## Consequences\n\n- \n",
     },
     {
       id: "weekly", group: "planning", title: "Weekly review", hint: "What happened, what's next, what to drop.",
@@ -86,6 +86,9 @@
       docTitle: "{{isodate}}",
       content: "# {{isodate}}\n\n## What happened\n\n- \n\n## Still open\n\n- [ ] \n\n## Next\n\n- \n",
     },
+    //: **An empty code file** (audit b3: New code file offered templates only). Its language is the picker under the
+    //: list, the last one used; the title carries the extension (`docChosenTemplate`).
+    { id: "code-blank", group: "code", title: "Blank file", hint: "An empty file in the language you pick.", fileType: "js", content: "" },
     //: **A p5.js sketch** (INBOX 735, the owner: "since p5.js is vendored, can
     //: it be a document option in the text editor??"). A JavaScript document
     //: whose Run shows the canvas beside the code, through the vendored p5
@@ -103,7 +106,7 @@
     //: lines. `group` puts them under the gallery's Code heading. Template
     //: literals, so a `${` inside the code is escaped as `\${`.
     {
-      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs the test.",
+      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs main, Run tests the test.",
       docTitle: "Script {{isodate}}", fileType: "py",
       content: `"""{{title}}: what this script does, in one line."""
 
@@ -116,8 +119,7 @@ def main() -> None:
     print(greet("world"))
 
 
-# Run (Ctrl+Shift+Enter) runs a file's tests when it has any, so it runs
-# this one; move the test to its own file to run main() instead.
+# Run (Ctrl+Shift+Enter) runs main(); Run tests in the panel runs this.
 def test_greet():
     assert greet("Ada") == "Hello, Ada"
 
@@ -350,10 +352,50 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     return top ? `Untitled document ${top + 1}` : "Untitled document";
   }
   function docIsUntouched(title, text) {
-    return /^(?:untitled(?: document)?(?: \d{1,6})?)?$/i.test(String(title || "").trim()) && !String(text || "").trim();
+    return /^(?:untitled(?: document)?(?: \d{1,6})?(?:\.[a-z0-9]{1,10})?)?$/i.test(String(title || "").trim()) && !String(text || "").trim();
+  }
+  function docCodeTitle(ext, titles) {
+    const taken = new Set((titles || []).map((t) => String(t).toLowerCase()));
+    let name = `untitled.${ext}`;
+    for (let n = 2; taken.has(name); n += 1) name = `untitled ${n}.${ext}`;
+    return name;
   }
   // DOC-UNTITLED-END
-  const docNextName = () => docUntitledName(docs.map((d) => d.title));
+  const DOC_CODE_EXT_KEY = "docNewCodeExt";
+  const docCodeLanguages = () => docFileTypes.filter((t) => !["md", "txt", "csv"].includes(t.ext));
+  function docChosenTemplate() {
+    if (docTemplateChoice.id !== "code-blank") return docTemplateChoice;
+    const ext = $("doc-template-lang").value || "js";
+    prefs.set(DOC_CODE_EXT_KEY, ext);
+    return { ...docTemplateChoice, fileType: ext, docTitle: docCodeTitle(ext, docs.map((d) => d.title)) };
+  }
+  //: The blank file's language, under the list: made once, shown while that row is chosen.
+  async function docCodeLanguageRow() {
+    //: The first "New code file" after a load drew an empty list (L-general-4643).
+    if (!docFileTypes.length) await loadDocFileTypes();
+    if (!$("doc-template-lang")) {
+      const row = document.createElement("div");
+      row.id = "doc-template-lang-row";
+      row.className = "row";
+      const label = document.createElement("label");
+      label.className = "form-label";
+      label.htmlFor = "doc-template-lang";
+      label.textContent = "Language";
+      const select = document.createElement("select");
+      select.id = "doc-template-lang";
+      row.append(label, select);
+      row.classList.toggle("hidden", docTemplateChoice?.id !== "code-blank");
+      $("doc-template-dialog").querySelector(".doc-template-body").after(row);
+    }
+    const select = $("doc-template-lang");
+    select.replaceChildren(...docCodeLanguages().map((t) => new Option(t.label, t.ext)));
+    const last = prefs.get(DOC_CODE_EXT_KEY);
+    //: JavaScript runs with nothing installed; Python, offered first, needs its runner.
+    select.value = docCodeLanguages().some((t) => t.ext === last) ? last : "js";
+  }
+  //: A code file with no name yet is `untitled.js`, as one from the templates is: "Untitled document" said nothing of its kind.
+  const docNextName = (ext = "md") => (docCodeLanguages().some((t) => t.ext === ext) ? docCodeTitle : (_, titles) => docUntitledName(titles))(ext, docs.map((d) => d.title));
+  docNextName.unnamed = (title) => docIsUntouched(title, "");
   //: Leaving a document that was made and never written in (a keystroke in the
   //: title, then undone; New, then another document) bins it, so the list does
   //: not fill with "Untitled document N". Anything with a word in it stays.
@@ -366,32 +408,59 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (!doc || !docsMadeThisSession.has(doc.id) || doc.id === nextId || creatingDocument || !untouched) return;
     currentDoc = null;
     docs = docs.filter((d) => d.id !== doc.id);
+    //: Back and Forward past it land on the page, not on a document that is gone.
+    for (const step of tabHistory.stack) if (step.section === `doc:${doc.id}`) step.section = null;
     //: A delete that failed leaves the row on the server, so it goes back in the list (D36).
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" }).catch(() => { docs = [doc, ...docs]; });
     renderDocList();
   }
+  //: On a phone the list is a sheet over the page: what was chosen in it (a document, a heading, New) is shown, as
+  //: Chat's and Notes' lists do. It stayed over four fifths of the document just opened.
+  function shutDocListSheet() {
+    const aside = $("doc-sidebar");
+    if (!aside.classList.contains("sidebar-sheet-open") || !window.matchMedia("(max-width: 599.98px)").matches) return;
+    aside.querySelector(".sidebar-collapse-toggle").click();
+    const opener = document.querySelector('.phone-sidebar-opener[aria-controls="doc-sidebar"]');
+    opener?.setAttribute("aria-expanded", "false");
+    if (aside.contains(document.activeElement) || document.activeElement === document.body) opener?.focus();
+  }
+  $("doc-sidebar").addEventListener("click", (event) => {
+    if (event.target.closest(".doc-item-button, .outline-link, #doc-new-diagram")) shutDocListSheet();
+  });
+
   //: **A blank document is not made until it is written in** (dog1-1025 item
   //: 16, decided): the editor opens empty and the first keystroke in the title
   //: or the text creates the row (`ensureDocumentExists`), so cancelling or
   //: walking away leaves nothing behind. A template has content, so it posts.
-  async function startBlankDocument(fileType = null) {
+  async function startBlankDocument(fileType = null, named = "") {
+    shutDocListSheet();
     const seq = ++docOpenSeq;
     docRememberPositionNow();
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: true });
+    docSaveQueue.typed = false;
     await docDropIfUntouched();
     await ensureDocEditor();
     if (seq !== docOpenSeq) return;
+    if (docSaveQueue.typed === true) return startBlankDocument(fileType, named); //: typed meanwhile: saved before the page goes blank, as `openDocument` does
     showNoDocument();
+    //: The blank page is a place of its own, so the address and the tab's name leave the old document.
+    recordTabVisit("documents", "blank", "New document");
     //: A file of another type (New's caret): said in the empty page's own words.
     docTypeState.pending = fileType && fileType !== "md" ? fileType : null;
     if (docTypeState.pending) docSetPlaceholder(docBlankPlaceholder());
     syncDocFileType({ prose: false });
     docDirty = false;
     renderDocList();
+    scheduleDocFacts(); //: the last file's line and column stayed on the blank page (L-general-4664)
+    //: Selected, to type over: the words searched for are only a first guess at its name.
+    $("doc-title").value = named;
     $("doc-title").focus();
+    $("doc-title").select();
   }
-  async function createDocument(template = null) {
-    if (!template) return startBlankDocument();
+  async function createDocument(template = null, named = "") {
+    if (!template) return startBlankDocument(null, named);
+    shutDocListSheet();
     //: A titled blank the person started and then swapped for a template is not
     //: left behind empty: its title carries into the template's document (U34).
     const started = currentDoc && docsMadeThisSession.has(currentDoc.id) && !docText().trim() ? $("doc-title").value.trim() : "";
@@ -426,6 +495,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       if (on && focus) row.focus();
     }
     showDocTemplatePreview(template);
+    $("doc-template-lang-row")?.classList.toggle("hidden", template.id !== "code-blank"); //: made once the file types are in.
   }
   async function useDocTemplate() {
     //: A double click is a click and then a dblclick, and Enter can follow
@@ -433,7 +503,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (docTemplateMade || !docTemplateChoice) return;
     docTemplateMade = true;
     $("doc-template-dialog")?.close();
-    await createDocument(docTemplateChoice);
+    await createDocument(docChosenTemplate());
   }
 
   //: The file's surface: what other files call (L335).
@@ -508,6 +578,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       list.appendChild(li);
     }
     dialog.showModal();
+    docCodeLanguageRow();
     chooseDocTemplate(DOC_TEMPLATES[0], { focus: true });
   }
 
@@ -542,15 +613,22 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (currentDoc) return currentDoc;
     if (creatingDocument) return creatingDocument;
     creatingDocument = (async () => {
+      const typed = $("doc-title").value.trim();
+      //: A title that ends in a known extension names the type (L-documents-2049: hello.js made a .md document);
+      //: a type picked on the blank page wins over the name.
+      const named = typed.includes(".") && docFileTypes.find((t) => t.ext !== "md" && typed.toLowerCase().endsWith(`.${t.ext}`));
       const doc = await apiJson("/documents", {
         method: "POST",
-        body: JSON.stringify({ title: $("doc-title").value.trim() || docNextName(), content: "", file_type: docTypeState.pending || "md" }),
+        body: JSON.stringify({ title: typed || docNextName(docTypeState.pending || "md"), content: "", file_type: docTypeState.pending || named?.ext || "md" }),
       });
       await ensureModule("library"); // the list redraw below reaches the files later in the bundle (INBOX 1530 f)
       docTypeState.pending = null;
       currentDoc = doc;
       docsMadeThisSession.add(doc.id);
+      docSyncFormatShow(); //: a page started from "+" had no Formatting button (L-general-4606)
       docs.unshift({ ...doc });
+      //: The blank page's own entry takes the address the document now has, so a reload finds it.
+      if (tabHistory.stack[tabHistory.index]?.tab === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title, { refine: true });
       // The list gains an "Untitled" row the moment this returns, so show the
       // same name in the title box, otherwise the document you're typing into
       // appears to have no name while the sidebar says it has one.
@@ -559,6 +637,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       $("doc-empty").classList.add("hidden");
       //: The tab strip meets the record the moment it exists (it only hears `doc-shown` from a document opened from the list).
       document.dispatchEvent(new CustomEvent("doc-made", { detail: doc }));
+      //: Its address, as an opened one gets: the page kept the last document's, so a reload opened that one instead.
+      if (prefs.get("activeTab", null) === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title);
       return doc;
     })();
     try {

@@ -13,24 +13,30 @@
     return text.slice(0, 90) || String(hit.where || "") || "Open this.";
   }
 
-  //: **Every kind the search finds, not notes only** (L-general-177): the glyph, the group and the
-  //: word each kind wears in Find anything (`FINDER_KINDS`, search.js), and the opener it uses
-  //: (`FINDER_OPEN`, loaded with the search module on the press). A board is its own row, a
+  //: **Every kind the search finds, not notes only** (L-general-177): the group each is listed under and what an
+  //: unnamed one is called; the glyph and the opener are the kind's own (things.js). A board is its own row, a
   //: picture is found by its caption, a recording by what was said, a goal by its items.
   const PALETTE_OPEN = {
-    note: { icon: "ph:note-pencil", group: "Notes", empty: "Untitled note" },
-    document: { icon: "ph:file-text", group: "Documents", empty: "Untitled document" },
-    board: { icon: "ph:squares-four", group: "Boards", empty: "Untitled board" },
-    map: { icon: "ph:tree-structure", group: "Mind maps", empty: "Untitled mind map" },
-    diagram: { icon: "ph:flow-arrow", group: "Diagrams", empty: "Untitled diagram" },
-    code: { icon: "ph:code", group: "Code", empty: "Untitled code file" },
-    file: { icon: "ph:paperclip", group: "Files", empty: "File" },
-    image: { icon: "ph:image", group: "Images", empty: "Picture" },
-    recording: { icon: "ph:microphone", group: "Recordings", empty: "Recording" },
-    bookmark: { icon: "ph:bookmark-simple", group: "Bookmarks", empty: "Bookmark" },
-    reminder: { icon: "ph:alarm", group: "Reminders", empty: "Reminder" },
-    goal: { icon: "ph:target", group: "Goals", empty: "Goal" },
-    chat: { icon: "ph:chat-circle", group: "Chats", empty: "Chat" },
+    note: { group: "Notes", empty: "Untitled note" },
+    document: { group: "Documents", empty: "Untitled document" },
+    board: { group: "Boards", empty: "Untitled board" },
+    map: { group: "Mind maps", empty: "Untitled mind map" },
+    diagram: { group: "Diagrams", empty: "Untitled diagram" },
+    code: { group: "Code", empty: "Untitled code file" },
+    file: { group: "Files", empty: "File" },
+    image: { group: "Images", empty: "Picture" },
+    recording: { group: "Recordings", empty: "Recording" },
+    bookmark: { group: "Bookmarks", empty: "Bookmark" },
+    reminder: { group: "Reminders", empty: "Reminder" },
+    goal: { group: "Goals", empty: "Goal" },
+    chat: { group: "Chats", empty: "Chat" },
+    //: The kinds the search reads when asked (`search/extras.py`): the palette said nothing matched a contact's name.
+    contact: { group: "Contacts", empty: "Contact" },
+    meeting: { group: "Meetings", empty: "Untitled meeting" },
+    space: { group: "Spaces", empty: "Space" },
+    view: { group: "Saved searches", empty: "Saved search" },
+    template: { group: "Templates", empty: "Template" },
+    study: { group: "Study sets", empty: "Study set" },
   };
 
   function paletteObjectRows(typed) {
@@ -39,13 +45,12 @@
       const kind = PALETTE_OPEN[hit.kind];
       return {
         group: kind.group,
-        label: `${kind.icon} ${hit.title || kind.empty}`,
+        label: `${thingIcon(hit.kind)} ${hit.title || kind.empty}`,
         about: [hit.type, paletteNoteAbout(hit)].filter(Boolean).join(" · "),
         paletteNote: true,
-        run: async () => {
+        run: () => {
           closePalette();
-          await ensureModule("search");
-          FINDER_OPEN[hit.kind](hit);
+          return openThing(hit.kind, hit.id, hit);
         },
       };
     });

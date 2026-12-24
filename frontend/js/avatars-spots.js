@@ -3,7 +3,18 @@
 (() => {
   const K = window.AvatarKit;
   const kst = K.st;
-  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
+  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
+  //: Dropped when the choosing call's stack unwinds, however it returns: the page can move after.
+  //: A choice made in pieces (`nameMarkBuddyInPieces`) goes on from what its last piece read.
+  nmb.freshCaches = () => {
+    kst.nmbCoverCache = new Map();
+    nmb.wordsCache = nmb.piece?.words || new Map();
+    nmb.cells = nmb.piece?.cells || new Map();
+    queueMicrotask(() => {
+      nmb.wordsCache = null;
+      nmb.cells = null;
+    });
+  };
   //: The best free perch: never over a control, then the least text hidden,
   //: then the tab's preference, then the right-hand end. The perch it is on
   //: already wins a close call, so a page that shifts a little does not send
@@ -18,18 +29,14 @@
   function nameMarkBuddyChoose(tab, obstacles, near = null, per = 12, visit = false) {
     let best = null;
     let soiled = null;
+    let smallSoiled = null;
     let scored = 0;
     //: The retry at the smaller size (below) sets its own; every other entry starts a new budget.
     if (!nmb.fitting) {
       nmb.budget.until = performance.now() + nmb.budget.ms;
       nmb.budget.left = nmb.budget.hits;
     }
-    kst.nmbCoverCache = new Map();
-    //: Dropped when this call's stack unwinds, however it returns: the page can move after.
-    nmb.wordsCache = new Map();
-    queueMicrotask(() => {
-      nmb.wordsCache = null;
-    });
+    nmb.freshCaches();
     for (const perch of nameMarkBuddyPerches(tab, near && per < 12 ? near[0] : null, visit)) {
       if (scored > 0 && (nmb.budget.left <= 0 || performance.now() > nmb.budget.until)) break;
       if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
@@ -56,6 +63,8 @@
       //: perch over words is kept only as the last resort: any clean one wins.
       perch.score = ceiling - (covers ? 25 + covers * 120 : 0);
       if (covers) {
+        //: Marked, so the smaller-size retry and the per-tab pick do not take it for a clean one (L-ui-modernisation-1360).
+        perch.words = covers;
         if (!soiled || perch.score > soiled.score) soiled = perch;
         scored += 1;
         if (scored >= (near ? 120 : 36)) break;
@@ -64,7 +73,7 @@
       scored += 1;
       if (!best || perch.score > best.score) {
         //: Clean by the samples; measured before it may win.
-        const words = nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs);
+        const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));
         if (words > NMB_WORDS_PX) {
           perch.score = ceiling - 25 - Math.min(120, words / 20);
           perch.words = words;
@@ -90,27 +99,31 @@
     //: search at `NMB_FIT_SCALE`, and a clean edge found so is taken with
     //: that size (`spot.fit`, applied by `nameMarkBuddyMoveTo`, eased).
     if (!settling && !nmb.fitting && (nmb.scale || 1) > NMB_FIT_SCALE + 0.05) {
-      const saved = nmb.scale || 1;
-      nmb.fitting = true;
-      nmb.scale = NMB_FIT_SCALE;
-      let small = null;
-      //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight).
-      const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
-      const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
-      try {
-        kst.nameMarkBuddyIndex = fit ? fit.index : null;
-        nmb.covers = fit ? fit.covers : null;
-        nmb.budget.until = performance.now() + nmb.budget.fitMs;
-        nmb.budget.left = nmb.budget.fitHits;
-        small = nameMarkBuddyChoose(tab, obstacles, near, per, visit);
-      } finally {
-        nmb.scale = saved;
-        nmb.fitting = false;
-        nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
-        kst.nameMarkBuddyIndex = full.index;
-        nmb.covers = full.covers;
-      }
+      //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight); its own function so this one stays small.
+      const small = (() => {
+        const saved = nmb.scale || 1;
+        nmb.fitting = true;
+        nmb.scale = NMB_FIT_SCALE;
+        const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
+        const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
+        try {
+          kst.nameMarkBuddyIndex = fit ? fit.index : null;
+          nmb.covers = fit ? fit.covers : null;
+          nmb.budget.until = performance.now() + nmb.budget.fitMs;
+          nmb.budget.left = nmb.budget.fitHits;
+          return nameMarkBuddyChoose(tab, obstacles, near, per, visit);
+        } finally {
+          nmb.scale = saved;
+          nmb.fitting = false;
+          nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
+          kst.nameMarkBuddyIndex = full.index;
+          nmb.covers = full.covers;
+        }
+      })();
+      //: The small size's own last resort competes below, measured at that size.
       if (small && !small.words && !["corner"].includes(small.kind) && small.legs !== "peek") return { ...small, fit: NMB_FIT_SCALE };
+      //: Anything else it found is a last resort at that size, and competes below on its words.
+      if (small) smallSoiled = { ...small, fit: NMB_FIT_SCALE };
     }
     //: **Never over words when it can help it**: nothing clean on any edge
     //: (a small window, a page of text), it tucks behind the bottom bar with
@@ -121,14 +134,7 @@
     if (bottom) {
       for (let x = innerWidth - NMB_GUTTER - NMB_W; x >= NMB_GUTTER; x -= 96) fallbacks.push({ kind: "bar", pose: "sit", legs: "peek", x, y: bottom.top - NMB_SEAT, edge: { el: document.getElementById("status-bar"), type: "top", kind: "bar", y: bottom.top } });
     }
-    if (settling) {
-      kst.nmbCoverCache = new Map();
-      const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
-      const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX;
-      const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
-      kst.nmbCoverCache = null;
-      return tuck || nmb.windowFit(tab, obstacles) || best;
-    }
+    if (settling) return nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best);
     const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
     fallbacks.push(corner);
     //: A peek is checked too now (`nameMarkBuddyHits`): its eyes were over
@@ -137,22 +143,97 @@
     const clear = (spot) => !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs);
     for (const spot of [...fallbacks.filter((f) => !nmb.rectHits(f.x, f.y, obstacles)), ...fallbacks]) {
       if (!clear(spot)) continue;
-      if (nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX) return spot;
+      if (nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX && nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX) return spot;
     }
     //: **Never the corner over a control** (INBOX 443): on the phone's Chat,
     //: with an answer filling the pane down to the dock, there was no clean
     //: edge and the corner was taken anyway, over Send by 32px
     //: (companionchat.js, 390). Tucked behind the bottom bar, only its eyes
     //: show, over words at worst and never over a control.
-    if (soiled) return soiled;
+    //: **Nothing clean: the fewest words** (the owner's rule, L-ui-modernisation-1360): the covered perch, the clear peeks and the
+    //: corner compete on the words under them, not on the order they were found in.
+    const rest = [...(soiled ? [soiled] : []), ...(smallSoiled ? [smallSoiled] : []), ...fallbacks.filter((spot) => spot.legs === "peek" && clear(spot)), ...(clear(corner) ? [corner] : [])];
+    if (soiled || smallSoiled) {
+      const fewest = nameMarkBuddyFewest(tab, rest);
+      //: **A clean place the budget never reached beats the fewest words** (L-ui-modernisation-2029, Library at 1093x614:
+      //: the 180 hit tests ended on the bar, and clean card perches stood unread further down the list): over words, it
+      //: reads on, hit-free perches only, for the first one with none under it by every line of the page.
+      return nameMarkBuddyWordsAt(tab, fewest) > NMB_WORDS_PX ? nameMarkBuddyCleanAnywhere(tab, obstacles) || fewest : fewest;
+    }
     //: None clear: never under a button floating over the page (the list
     //: scrolls out from under it, New note does not), then the least share
     //: of any control hidden.
     const floating = [...document.querySelectorAll(".dock-fab, #scroll-top.visible, .chat-jump-latest:not(.hidden)")].map((el) => nameMarkBuddyShown(el)).filter(Boolean);
     const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
     const harm = (spot) => (under(spot, floating) > 0 ? 100 : 0) + under(spot, over);
-    const tucked = fallbacks.filter((spot) => spot.legs === "peek").sort((a, b) => harm(a) - harm(b))[0];
-    return tucked && nameMarkBuddyHits(corner.x, corner.y, corner.pose, obstacles, corner.legs) ? tucked : corner;
+    const lowest = Math.min(...fallbacks.filter((spot) => spot.legs === "peek").map(harm));
+    const tucked = nameMarkBuddyFewest(tab, fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
+    return nameMarkBuddyFewest(tab, [tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+  }
+
+  //: A resting cat's choice when the best free perch is the tab's own dock or card (INBOX 1674: it does not settle there):
+  //: the tuck behind the bottom bar, the window's small perch, then that card, each only when no words are under it by
+  //: every line of the page (L-ui-modernisation-2029: five samples read a block under a point and missed 24 to 303
+  //: square px); with none clean, the one over the fewest.
+  function nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best) {
+    kst.nmbCoverCache = new Map();
+    const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
+    //: A tuck over a control is never one of the choices, the last included: a card's title under its head at 1152px
+    //: was taken for having the fewest words (CI, 2026-12-23). `best` is off every control already.
+    const tucks = pool.filter((spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs));
+    const fits = (spot) => nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX;
+    const tuck = tucks.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || tucks.find(fits);
+    const clean = tuck || nmb.windowFit(tab, obstacles) || (nameMarkBuddyWordsAt(tab, best) <= NMB_WORDS_PX ? best : null);
+    const pick = clean || nameMarkBuddyFewest(tab, [...tucks, best]) || best;
+    kst.nmbCoverCache = null;
+    return pick;
+  }
+
+  //: Every line of the page under a spot at the size it would take (`spot.fit`).
+  function nameMarkBuddyWordsAt(tab, spot) {
+    const own = nmb.scale;
+    if (spot.fit) nmb.scale = spot.fit;
+    try {
+      return Math.max(nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs), nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs));
+    } finally {
+      nmb.scale = own;
+    }
+  }
+
+  //: The first perch in the tab's own order that is clear of controls and has no words under it by the dense count, at
+  //: its own size and then the small one; no budget (the page's lines are read once), 300 perches at most for each size.
+  function nameMarkBuddyCleanAnywhere(tab, obstacles) {
+    const saved = nmb.scale || 1;
+    try {
+      for (const scale of saved > NMB_FIT_SCALE + 0.05 ? [saved, NMB_FIT_SCALE] : [saved]) {
+        nmb.scale = scale;
+        let seen = 0;
+        for (const perch of nameMarkBuddyPerches(tab, null, true)) {
+          if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
+          if (++seen > 300) break;
+          if (perch.legs === "peek" && nmb.rectHits(perch.x, perch.y, obstacles)) continue;
+          if (nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
+          if (nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs) <= NMB_WORDS_PX) return scale === saved ? perch : { ...perch, fit: NMB_FIT_SCALE };
+        }
+      }
+    } finally {
+      nmb.scale = saved;
+    }
+    return null;
+  }
+
+  //: The spot with the fewest words under it, each measured at the size it would take (`spot.fit`, a small perch).
+  function nameMarkBuddyFewest(tab, list) {
+    const words = (spot) => {
+      const own = nmb.scale;
+      if (spot.fit) nmb.scale = spot.fit;
+      try {
+        return Math.max(nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs), nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs));
+      } finally {
+        nmb.scale = own;
+      }
+    };
+    return list.map((spot) => [spot, words(spot)]).sort((a, b) => a[1] - b[1])[0]?.[0];
   }
 
   function nameMarkBuddySpots() {
@@ -261,6 +342,20 @@
   //: as long as it is there. The spot itself is kept.
   function nameMarkBuddyStepAside(spot, obstacles, far = 320) {
     if (!nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs)) return spot;
+    //: **A lean on a side steps along the side, up or down** (L-general-1004, the owner: "floating regardless of scroll and
+    //: not perched"): the edge runs vertically, so the old step along x carried it 128px into the panel's words, still
+    //: posed as leaning on nothing. Its x stays; y moves within the edge's own length.
+    if (spot.edge?.type === "side") {
+      const top = Math.max(0, spot.edge.top);
+      const bottom = Math.min(innerHeight, spot.edge.bottom) - NMB_H;
+      for (let d = 16; d <= far; d += 16) {
+        for (const y of [spot.y + d, spot.y - d]) {
+          if (y < top || y > bottom) continue;
+          if (!nameMarkBuddyHits(spot.x, y, spot.pose, obstacles, spot.legs)) return { ...spot, y };
+        }
+      }
+      return spot;
+    }
     //: Along its own edge, not off the end of it into the air (K25: Atlas
     //: stepped 96px aside off the board's dock and was then carried away).
     const along = spot.edge?.type === "top" || spot.edge?.type === "under" ? spot.edge : null;

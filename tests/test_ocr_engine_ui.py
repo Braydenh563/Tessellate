@@ -66,6 +66,12 @@ def test_no_copy_sends_anyone_to_a_section_that_is_not_there():
 def test_a_read_goes_through_the_chooser():
     """Every read in the workspace asks which reader can actually run."""
     library = frontend_text("library.js")
-    assert library.count("await ocrChooseReader()") >= 4
+    #: Four reads each asked for themselves; a page, a picture and a range now
+    #: go through one `runRead`, and a drawn region is the other.
+    actions = (ROOT / "frontend" / "js" / "library-ocr-actions.js").read_text(encoding="utf-8")
+    run = actions[actions.index("async function runRead(") :]
+    assert "await ocrChooseReader()" in run[: run.index("\n  }\n")]
+    assert actions.count("await runRead(") >= 3
+    assert library.count("await ocrChooseReader()") == 2
     # The old shape: the picker's raw value sent as the reader.
     assert "reader=${ocrReader()}" not in library

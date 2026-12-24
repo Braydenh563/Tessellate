@@ -127,7 +127,152 @@
     return docColumnsBlocks(text).find((block) => offset >= block.from && offset <= block.to) || null;
   }
 
+  //: **Wrapping and re-counting (L-documents-254).** Pure text in, one `{from, to, insert}` edit out, so
+  //: node can run them. Lines are split at the blank line nearest the middle of the run, the two halves
+  //: keeping their own blank lines; with no blank line the split is the middle line.
+  function docColumnsSplit(lines) {
+    const trim = (rows) => {
+      let a = 0;
+      let b = rows.length;
+      while (a < b && !rows[a].trim()) a += 1;
+      while (b > a && !rows[b - 1].trim()) b -= 1;
+      return rows.slice(a, b);
+    };
+    const rows = trim(lines);
+    if (rows.length < 2) return [rows, []];
+    const middle = (rows.length - 1) / 2;
+    let best = -1;
+    for (let i = 1; i < rows.length - 1; i += 1) {
+      if (!rows[i].trim()) {
+        if (best === -1 || Math.abs(i - middle) < Math.abs(best - middle)) best = i;
+      }
+    }
+    if (best === -1) return [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))];
+    return [trim(rows.slice(0, best)), trim(rows.slice(best + 1))];
+  }
+
+  function docColumnsJoin(columns) {
+    return `:::columns\n${columns.map((rows) => rows.join("\n")).join("\n:::column\n")}\n:::`;
+  }
+
+  //: The selected lines, whole, as two columns. A selection that ends at the start of a line leaves that
+  //: line out, as every line command here does. Null for no selection or only blank lines.
+  function docColumnsWrap(text, from, to) {
+    const source = String(text == null ? "" : text);
+    let a = Math.min(from, to);
+    let b = Math.max(from, to);
+    if (a === b) return null;
+    if (source[b - 1] === "\n") b -= 1;
+    a = source.lastIndexOf("\n", a - 1) + 1;
+    const nl = source.indexOf("\n", b);
+    b = nl === -1 ? source.length : nl;
+    const [left, right] = docColumnsSplit(source.slice(a, b).split("\n"));
+    if (!left.length) return null;
+    return { from: a, to: b, insert: docColumnsJoin([left, right.length ? right : [""]]) };
+  }
+
+  //: The block at `offset` made `count` columns wide (2 or 3), or taken apart with 0: its text kept in
+  //: order, columns joined by a blank line. Null where there is no block or nothing would change.
+  function docColumnsSet(text, offset, count) {
+    const block = docColumnsAt(text, offset);
+    if (!block) return null;
+    const cols = block.columns.map((c) => c.text.split("\n"));
+    if (count === 0) {
+      const kept = block.columns.map((c) => c.text.trim()).filter(Boolean);
+      return { from: block.from, to: block.to, insert: kept.join("\n\n") };
+    }
+    if (count === cols.length) return null;
+    while (cols.length > count) cols.splice(cols.length - 2, 2, [...cols[cols.length - 2], "", ...cols[cols.length - 1]]);
+    while (cols.length < count) {
+      let at = 0;
+      cols.forEach((rows, i) => { if (rows.length > cols[at].length) at = i; });
+      const [left, right] = docColumnsSplit(cols[at]);
+      cols.splice(at, 1, left, right.length ? right : [""]);
+    }
+    return { from: block.from, to: block.to, insert: docColumnsJoin(cols) };
+  }
+
+  //: The `columns` property: 2 or 3, anything else is one column (off).
+  function docColumnsCount(value) {
+    const found = /^\s*([23])\s*$/.exec(String(value == null ? "" : value));
+    return found ? Number(found[1]) : 1;
+  }
+
+  //: Document-wide heading styles (L-documents-1556): `heading-font` (serif, sans, mono), `heading-size` (small, large) and
+  //: `heading-color` (a hex colour) in the front matter set every heading of the document, in Read, print, the HTML export and
+  //: Word. The values are read from the entries, anything else is ignored, so a typo changes nothing.
+  const DOC_HEADING_FONTS = { serif: 'Georgia, "Times New Roman", serif', sans: 'system-ui, "Segoe UI", sans-serif', mono: 'ui-monospace, Consolas, monospace' };
+  const DOC_HEADING_SCALES = { small: 0.85, large: 1.2 };
+  //: `keep-with-next` (L-documents-2035): `headings` (the default: a heading stays with the block after it), `lead-ins` (a paragraph
+  //: that ends in a colon does too) or `off`. Read with columns, print, the HTML export and Word honour it; the plain screen has no
+  //: page to break, so it shows nothing there.
+  function docKeepOf(entries) {
+    const entry = (entries || []).find((e) => e.key === "keep-with-next");
+    const word = entry && entry.value ? String(entry.value.text).trim().toLowerCase() : "";
+    return word === "off" || word === "lead-ins" ? word : "headings";
+  }
+  function docHeadingStyleOf(entries) {
+    const get = (key) => {
+      const entry = (entries || []).find((e) => e.key === key);
+      return entry && entry.value ? String(entry.value.text).trim().toLowerCase() : "";
+    };
+    const font = get("heading-font"), size = get("heading-size"), color = get("heading-color");
+    return {
+      font: DOC_HEADING_FONTS[font] ? font : "",
+      size: DOC_HEADING_SCALES[size] ? size : "",
+      color: /^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(color) ? color : "",
+    };
+  }
+
+  //: `\newpage` as its own paragraph where the selection is: a blank line each side, the caret after it.
+  //: This is the one line Read, print, Word and the HTML export already read (`MD_PAGE_BREAK`).
+  function docPageBreakEdit(text, start, end) {
+    const prior = text.slice(0, start);
+    const next = text.slice(end);
+    const lead = !prior.length || prior.endsWith("\n\n") ? "" : prior.endsWith("\n") ? "\n" : "\n\n";
+    const trail = next.startsWith("\n\n") ? "" : next.startsWith("\n") ? "\n" : "\n\n";
+    const insert = `${lead}\\newpage${trail}`;
+    return { from: start, to: end, insert, caret: start + insert.length };
+  }
+
   // DOC-BLOCKS-END
+
+  //: One `:::` line of a block being written in, as a heading; the first carries the block's menu.
+  function docColumnsEdge(WidgetType) {
+    return class extends WidgetType {
+      constructor(number) {
+        super();
+        this.number = number;
+      }
+      eq(other) {
+        return other.number === this.number;
+      }
+      ignoreEvent(event) {
+        return event.target instanceof Element && Boolean(event.target.closest("button"));
+      }
+      toDOM(view) {
+        const edge = document.createElement("span");
+        edge.className = "doc-cols-edge";
+        const words = document.createElement("span");
+        words.textContent = this.number ? `Column ${this.number}` : "End of columns";
+        edge.append(words);
+        if (this.number === 1) {
+          const more = smallButton("ph:columns", "Change these columns", () => {
+            const at = more.getBoundingClientRect();
+            docColumnsMenu(docStr(view.state.doc), view.posAtDOM(edge), (changes) => {
+              //: The caret in the first column, where its line is not one of the markup lines.
+              const into = changes.insert.startsWith(":::") ? changes.insert.indexOf("\n") + 1 : 0;
+              view.dispatch({ changes, selection: { anchor: changes.from + into } });
+              view.focus();
+            }, at.left, at.bottom + 4);
+          });
+          more.classList.add("quiet", "icon-only");
+          edge.append(more);
+        }
+        return edge;
+      }
+    };
+  }
 
   // -----------------------------------------------------------------------------
   // Columns in Live: a block widget from a StateField
@@ -150,7 +295,6 @@
   // it (`docColumnsArrowKeymap`), because a block you can only reach with a
   // mouse is a block a keyboard user cannot edit.
   let docColumnsFieldCache = null;
-
   function docColumnsField(CM) {
     if (docColumnsFieldCache) return docColumnsFieldCache;
     const { StateField } = CM.state;
@@ -201,6 +345,20 @@
       }
     }
 
+    //: **While you write in the block its `:::` lines are its headings** ("Column 1", with the menu that changes the block, and a
+    //: plain end), so what is on screen is columns being filled and never markup (the owner, 2026-12-23). The caret on such a
+    //: line shows the line itself, as every mark in Live does.
+    const DocColumnsEdge = docColumnsEdge(WidgetType);
+
+    const edges = (state, block, ranges) => {
+      const sel = state.selection.main;
+      const lines = [...block.columns.map((column) => state.doc.lineAt(column.from - 1)), state.doc.lineAt(block.to)];
+      lines.forEach((line, i) => {
+        if (sel.from <= line.to && sel.to >= line.from) return;
+        ranges.push(Decoration.replace({ widget: new DocColumnsEdge(i < block.columns.length ? i + 1 : 0) }).range(line.from, line.to));
+      });
+    };
+
     const build = (state, tr) => {
       //: The cheap test first: a document with no `:::` in it at all is most of
       //: them, and this runs on every keystroke, so an edit asks only its own lines (`docStr.lacks`).
@@ -209,7 +367,10 @@
       const sel = state.selection.main;
       const ranges = [];
       for (const block of docColumnsBlocks(text)) {
-        if (sel.from <= block.to && sel.to >= block.from) continue;
+        if (sel.from <= block.to && sel.to >= block.from) {
+          edges(state, block, ranges);
+          continue;
+        }
         ranges.push(
           Decoration.replace({
             widget: new DocColumnsWidget(text.slice(block.from, block.to), block.from),
@@ -262,6 +423,257 @@
     ]);
   }
 
+  //: What a block can become: the other count, or its text with no columns.
+  function docColumnsMenu(text, offset, write, x, y) {
+    const block = docColumnsAt(text, offset);
+    if (!block) return;
+    const rows = [[2, "Two columns"], [3, "Three columns"], [0, "Remove columns"]]
+      .filter(([n]) => n === 0 || n !== block.columns.length)
+      .map(([n, label]) => ({ label, run: () => { const edit = docColumnsSet(text, offset, n); if (edit) write(edit); } }));
+    openMenuAtPoint(rows, "Columns", x, y);
+  }
+
+  //: The Columns and Page break commands, on the document's text box (`box.value`, as the notes' do).
+  //: Columns on a selection wraps it; with the caret in a block it asks 2, 3 or remove.
+  function docColumnsRun(kind, box, done) {
+    const { selectionStart: start, selectionEnd: end, value } = box;
+    const write = (edit) => {
+      box.value = value.slice(0, edit.from) + edit.insert + value.slice(edit.to);
+      const at = edit.from + edit.insert.length;
+      box.setSelectionRange(at, at);
+      done();
+    };
+    if (kind === "page-break") {
+      const edit = docPageBreakEdit(value, start, end);
+      box.value = value.slice(0, edit.from) + edit.insert + value.slice(edit.to);
+      box.setSelectionRange(edit.caret, edit.caret);
+      done();
+      return;
+    }
+    if (docColumnsAt(value, start)) {
+      const at = box.view ? box.view.coordsAtPos(box.view.state.selection.main.head) : null;
+      docColumnsMenu(value, start, write, at ? at.left : window.innerWidth / 2, at ? at.bottom + 4 : window.innerHeight / 3);
+      return;
+    }
+    const edit = docColumnsWrap(value, start, end);
+    if (!edit) return toast("Select the lines to put in columns", "info");
+    write(edit);
+  }
+
+  //: `columns: 2` or 3 sets the whole document in columns in Read and print (L-documents-254); one, or no
+  //: line, is off. Always offered, written only when chosen, so it is a row like the others, not a form.
+  function docColumnsPropsRow(host, fm, props) {
+    const entry = props.entry(fm, "columns");
+    const row = document.createElement("div");
+    row.className = entry ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const key = document.createElement("span");
+    key.className = "doc-prop-key";
+    key.textContent = "columns";
+    key.title = "Read view and print only";
+    const value = document.createElement("div");
+    value.className = "doc-prop-value";
+    const select = document.createElement("select");
+    select.className = "doc-prop-select";
+    select.setAttribute("aria-label", "Columns for the whole document");
+    for (const [n, label] of [[1, "One column"], [2, "Two columns"], [3, "Three columns"]]) {
+      select.append(new Option(label, String(n)));
+    }
+    select.value = String(entry ? docColumnsCount(entry.value.text) : 1);
+    select.addEventListener("change", () => {
+      const now = props.now();
+      if (!now) return;
+      props.dispatch(select.value === "1" ? props.remove(now, "columns") : props.set(now, "columns", select.value));
+      props.redraw();
+    });
+    value.append(select);
+    const spacer = props.icon("trash", "");
+    spacer.classList.add("doc-prop-spacer");
+    spacer.removeAttribute("aria-label");
+    spacer.removeAttribute("title");
+    row.append(key, value, spacer);
+    host.appendChild(row);
+  }
+
+  //: Whole-document columns for Read and print: `columns: 2` or 3 in the properties is a class on the
+  //: preview, which the stylesheet turns into CSS columns. Live editing stays one column.
+  function docColumnsApply(preview, fm) {
+    const entry = fm && fm.entries.find((e) => e.key === "columns");
+    const count = entry && entry.value ? docColumnsCount(entry.value.text) : 1;
+    preview.classList.toggle("doc-body-cols-2", count === 2);
+    preview.classList.toggle("doc-body-cols-3", count === 3);
+  }
+  //: The same count from a document's text, for the HTML and Word exports (L-documents-1104): 1, 2 or 3.
+  docColumnsApply.ofText = (text) => {
+    const entry = docFrontmatterParse(text)?.entries.find((e) => e.key === "columns");
+    return entry && entry.value ? docColumnsCount(entry.value.text) : 1;
+  };
+
+  const DOC_HEADING_KEYS = ["heading-font", "heading-size", "heading-color"];
+  //: One "headings" row of three controls: font, size and colour. A control left at its default removes its key.
+  function docHeadingsPropsRow(host, fm, props) {
+    const now = docHeadingStyleOf(fm.entries);
+    const row = document.createElement("div");
+    row.className = now.font || now.size || now.color ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const key = document.createElement("span");
+    key.className = "doc-prop-key";
+    key.textContent = "headings";
+    key.title = "Font, size and colour of every heading";
+    const value = document.createElement("div");
+    value.className = "doc-prop-value doc-prop-headings";
+    const write = (name, wanted) => {
+      const at = props.now();
+      if (!at) return;
+      const edits = wanted ? props.set(at, name, wanted) : props.remove(at, name);
+      if (edits.length) props.dispatch(edits);
+      props.redraw();
+    };
+    const pick = (name, label, current, options) => {
+      const select = document.createElement("select");
+      select.className = "doc-prop-select";
+      select.setAttribute("aria-label", label);
+      for (const [id, text] of options) select.append(new Option(text, id));
+      select.value = current;
+      select.addEventListener("change", () => write(name, select.value));
+      value.append(select);
+    };
+    pick("heading-font", "Heading font", now.font, [["", "Heading font"], ["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]]);
+    pick("heading-size", "Heading size", now.size, [["", "Heading size"], ["small", "Smaller"], ["large", "Larger"]]);
+    const color = document.createElement("input");
+    color.type = "color";
+    color.className = "doc-prop-colour";
+    color.setAttribute("aria-label", "Heading colour");
+    color.value = now.color.length === 4 ? "#" + [...now.color.slice(1)].map((c) => c + c).join("") : now.color || "#000000";
+    color.addEventListener("change", () => write("heading-color", color.value));
+    value.append(color);
+    const clear = props.icon("trash", "Clear heading styles");
+    clear.addEventListener("click", () => {
+      const at = props.now();
+      if (!at) return;
+      const edits = DOC_HEADING_KEYS.flatMap((name) => props.remove(at, name));
+      if (edits.length) props.dispatch(edits);
+      props.redraw();
+    });
+    row.append(key, value, clear);
+    host.appendChild(row);
+    //: Keep with next is its own row: it is about where a page may break, not how a heading looks.
+    const keep = docKeepOf(fm.entries);
+    const keepRow = document.createElement("div");
+    keepRow.className = fm.entries.some((e) => e.key === "keep-with-next") ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const keepKey = document.createElement("span");
+    keepKey.className = "doc-prop-key";
+    keepKey.textContent = "keep with next";
+    keepKey.title = "Where a page or column may break";
+    const keepValue = document.createElement("div");
+    keepValue.className = "doc-prop-value";
+    const keepSelect = document.createElement("select");
+    keepSelect.className = "doc-prop-select";
+    keepSelect.setAttribute("aria-label", "Keep with next");
+    for (const [id, text] of [["headings", "Headings stay with the next block"], ["lead-ins", "Headings and lines ending in a colon"], ["off", "Off"]]) keepSelect.append(new Option(text, id));
+    keepSelect.value = keep;
+    keepSelect.addEventListener("change", () => write("keep-with-next", keepSelect.value === "headings" ? "" : keepSelect.value));
+    keepValue.append(keepSelect);
+    const spacer = props.icon("trash", "");
+    spacer.classList.add("doc-prop-spacer");
+    spacer.removeAttribute("aria-label");
+    spacer.removeAttribute("title");
+    keepRow.append(keepKey, keepValue, spacer);
+    host.appendChild(keepRow);
+  }
+
+  //: The preview's side of the same setting, run after the body is drawn: written on each heading itself, because the
+  //: stylesheet's custom-property budget has no room for three values it would only carry.
+  function docHeadingsApply(preview, fm) {
+    const keep = docKeepOf(fm && fm.entries);
+    if (keep === "off") for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) head.style.breakAfter = "auto";
+    if (keep === "lead-ins") for (const p of preview.querySelectorAll(":scope > p")) if (/:\s*$/.test(p.textContent)) p.style.breakAfter = "avoid";
+    const style = docHeadingStyleOf(fm && fm.entries);
+    if (!style.font && !style.size && !style.color) return;
+    const bases = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+    for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
+      if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
+      if (style.color) head.style.color = style.color;
+      if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
+    }
+  }
+  //: The saved HTML's rules: that page's own h1 to h6 sizes times the scale.
+  docHeadingsApply.css = (text) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const rules = [];
+    const heads = "main :is(h1, h2, h3, h4, h5, h6)";
+    if (style.font) rules.push(heads + " { font-family: " + DOC_HEADING_FONTS[style.font] + "; }");
+    if (style.color) rules.push(heads + " { color: " + style.color + "; }");
+    if (style.size) {
+      [2, 1.5, 1.17, 1, 0.83, 0.67].forEach((rem, i) => rules.push("main h" + (i + 1) + " { font-size: " + +(rem * DOC_HEADING_SCALES[style.size]).toFixed(3) + "rem; }"));
+    }
+    return rules.length ? rules.join("\n") + "\n" : "";
+  };
+  //: Word's heading styles 1 to 3 laid over `base` (the print style's own): run sizes are half points (16, 13 and 12 pt).
+  docHeadingsApply.keepLeadIns = (text) => docKeepOf(docFrontmatterParse(text)?.entries) === "lead-ins";
+  docHeadingsApply.word = (text, base) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const out = { ...base };
+    if (docKeepOf(docFrontmatterParse(text)?.entries) === "off") {
+      for (const id of ["heading1", "heading2", "heading3"]) out[id] = { ...out[id], paragraph: { ...(out[id] && out[id].paragraph), keepNext: false } };
+    }
+    [32, 26, 24].forEach((half, i) => {
+      const run = {};
+      if (style.font) run.font = { serif: "Georgia", sans: "Segoe UI", mono: "Consolas" }[style.font];
+      if (style.color) run.color = style.color.length === 4 ? [...style.color.slice(1)].map((c) => c + c).join("") : style.color.slice(1);
+      if (style.size) run.size = Math.round(half * DOC_HEADING_SCALES[style.size]);
+      const id = "heading" + (i + 1);
+      if (Object.keys(run).length) out[id] = { ...out[id], run: { ...(out[id] && out[id].run), ...run } };
+    });
+    return out;
+  };
+
+  // -----------------------------------------------------------------------------
+  // The page break in Live: a labelled rule instead of `\newpage`
+  // -----------------------------------------------------------------------------
+  //: A line of its own that is exactly `\newpage` is replaced by the rule while the caret is elsewhere;
+  //: on it, the text shows so it can be edited. An inline replace inside one line, so a plugin may make it.
+  const DOC_PAGE_BREAK_LINE = /^[ \t]*\\newpage[ \t]*$/;
+
+  function docPageBreakPlugin(CM) {
+    const { ViewPlugin, Decoration, WidgetType } = CM.view;
+    class RuleWidget extends WidgetType {
+      eq() { return true; }
+      toDOM() {
+        const rule = document.createElement("span");
+        rule.className = "cm-page-break-rule";
+        rule.setAttribute("role", "separator");
+        rule.setAttribute("aria-label", "Page break");
+        const label = document.createElement("span");
+        label.className = "cm-page-break-label";
+        label.textContent = "Page break";
+        rule.append(label);
+        return rule;
+      }
+      ignoreEvent() { return false; }
+    }
+    const build = (view) => {
+      const ranges = [];
+      const sel = view.state.selection.main;
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to;) {
+          const line = view.state.doc.lineAt(pos);
+          if (DOC_PAGE_BREAK_LINE.test(line.text) && !(sel.from <= line.to && sel.to >= line.from)) {
+            ranges.push(Decoration.line({ class: "cm-page-break" }).range(line.from));
+            ranges.push(Decoration.replace({ widget: new RuleWidget() }).range(line.from, line.to));
+          }
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges, true);
+    };
+    return ViewPlugin.fromClass(class {
+      constructor(view) { this.decorations = build(view); }
+      update(update) {
+        if (update.docChanged || update.selectionSet || update.viewportChanged) this.decorations = build(update.view);
+      }
+    }, { decorations: (plugin) => plugin.decorations });
+  }
+
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
+  Object.assign(docColumnsField, { run: docColumnsRun, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin });
 })();

@@ -17,10 +17,12 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from sqlalchemy.orm import Session
 
 from tessellate.core import egress, netbind, qrsvg, security
 from tessellate.core.config import ConfigManager
-from tessellate.core.deps import DEFAULT_BASE_URLS, get_config
+from tessellate.core.deps import DEFAULT_BASE_URLS, get_config, get_session
+from tessellate.entry import private_check
 
 router = APIRouter(prefix="/privacy", tags=["privacy"])
 
@@ -32,6 +34,20 @@ _SWITCHES = (
     ("update_check_enabled", "Check for updates", "GitHub's releases page, with nothing about your notebook."),
     ("auto_update_enabled", "Pull new code at start", "GitHub, to fetch the latest code when a launcher copy starts."),
     ("searxng_autostart", "Start SearXNG with the app", "Only this computer, until a search is made."),
+)
+
+#: What reaches out only when you press a button for it: no switch, because the
+#: press is the permission, and the lock below refuses all of them.
+_ON_REQUEST = (
+    ("Install a search model, an OCR or voice model, or a Hugging Face model", "huggingface.co or the model's own pinned download address."),
+    ("Install SearXNG", "github.com and pypi.org, to fetch and install it."),
+    ("Check for updates or Install now (the buttons)", "GitHub's releases page."),
+    ("Check for a newer version (Settings, Packages)", "This project's list of bundled models on GitHub, then the model's own pinned address if you take it."),
+    ("Update rates (Settings, Search and index, or asked in Chat)", "ecb.europa.eu, the European Central Bank's daily list of rates, with nothing about your notebook."),
+    ("Get preview (on a link card)", "The page the link names, for its title and picture."),
+    ("Use an outside program's tools (Settings, Tools it can use)", "Wherever that program goes: it is not part of this app, so its connections are not in this receipt."),
+    ("Pair another computer", "The address you typed, on your own network."),
+    ("Pull a model", "Your model server, which may fetch it from the internet."),
 )
 
 _COVERS = (
@@ -63,7 +79,7 @@ def _model_server(config: ConfigManager) -> dict:
     scope = egress.scope_of(host) if host else "this_computer"
     where = _SCOPE_WORDS[scope]
     if scope == "this_computer":
-        note = "Your notes are read by a model on this computer."
+        note = "When a model reads your notes, it does so on this computer."
     else:
         note = (
             f"Your notes are sent to the model server at {host}"
@@ -125,6 +141,8 @@ def receipt(config: ConfigManager = Depends(get_config)) -> dict:
             {"key": key, "label": label, "on": bool(config.get_preference(key, False)), "reaches": reaches}
             for key, label, reaches in _SWITCHES
         ],
+        "offline_lock": bool(config.get_preference("offline_lock", False)),
+        "on_request": [{"label": label, "reaches": reaches} for label, reaches in _ON_REQUEST],
         "covers": _COVERS,
     }
 
@@ -143,3 +161,10 @@ def lan_qr(
     if address not in shown:
         raise HTTPException(status_code=404, detail="That is not an address this notebook shows.")
     return Response(qrsvg.svg(address), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/private-check")
+def private_check_route(session: Session = Depends(get_session)) -> dict:
+    """Is every private note sealed where it is stored? Read from the stored values, never decrypted ones, so a
+    fault in the sealing cannot hide behind the reader that undoes it. Changes nothing."""
+    return private_check.check(session, get_config().data_dir)

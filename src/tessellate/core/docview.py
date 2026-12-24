@@ -59,7 +59,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core import parse_guard, pdfpages
+from tessellate.core.atomic_io import atomic_write_text
+from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -169,6 +170,8 @@ class ViewedFile:
     #: The optional package (`core/extras.py` id) that would read it, when its
     #: absence is the reason: the viewer offers Install beside the message.
     extra: str = ""
+    #: What a text file was decoded as (`textdecode.decode`); "" for a converted one.
+    encoding: str = ""
 
 
 #: --- two readers that need nothing installed -------------------------------
@@ -343,10 +346,7 @@ def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
     """One XML part of the archive, parsed, or None when it is absent, too
     big or not XML: every part but the document itself is optional."""
     try:
-        info = archive.getinfo(name)
-        if info.file_size > _DOCX_PART_CAP:
-            return None
-        return parse(archive.read(name))
+        return parse(zipread.member_bytes(archive, archive.getinfo(name), _DOCX_PART_CAP))
     except Exception:  # noqa: BLE001 - an optional part never sinks the import
         logging.getLogger(__name__).debug("_docx_part: an optional part never sinks the import", exc_info=True)
         return None
@@ -377,10 +377,8 @@ def docx_has_revisions(path: Path) -> bool:
     """Whether the Word file carries tracked changes (`w:ins`, `w:del`)."""
     try:
         with zipfile.ZipFile(path) as archive:
-            if archive.getinfo("word/document.xml").file_size > _DOCX_PART_CAP:
-                return False
-            raw = archive.read("word/document.xml")
-    except (KeyError, OSError, zipfile.BadZipFile):
+            raw = zipread.member_bytes(archive, archive.getinfo("word/document.xml"), _DOCX_PART_CAP)
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):  # ValueError: over the cap, or damaged
         return False
     return b"<w:ins " in raw or b"<w:del " in raw
 
@@ -396,13 +394,10 @@ def _docx_parts(path: Path):  # noqa: ANN202
         return None
     try:
         with zipfile.ZipFile(path) as archive:
-            info = archive.getinfo("word/document.xml")
-            if info.file_size > _DOCX_PART_CAP:
-                return None
-            raw = archive.read("word/document.xml")
+            raw = zipread.member_bytes(archive, archive.getinfo("word/document.xml"), _DOCX_PART_CAP)
             rels = _docx_part(archive, "word/_rels/document.xml.rels", DefusedET.fromstring)
             numbering = _docx_part(archive, "word/numbering.xml", DefusedET.fromstring)
-    except (KeyError, OSError, zipfile.BadZipFile):
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
         return None
     try:
         return DefusedET.fromstring(raw), rels, numbering
@@ -706,21 +701,25 @@ def kind_for(suffix: str) -> str:
     return "plain"
 
 
-def _clip(text: str) -> tuple[str, bool]:
-    if len(text) <= MAX_VIEW_CHARS:
+def view_limit(suffix: str) -> int:
+    """How much of a file one view returns: a code file keeps what a document of its type may hold
+    (L-documents-291), so an import loses nothing the editor could keep; anything else is `MAX_VIEW_CHARS`."""
+    return filetypes.MAX_CODE_CHARS if suffix in CODE_SUFFIXES else MAX_VIEW_CHARS
+
+
+def _clip(text: str, limit: int = MAX_VIEW_CHARS) -> tuple[str, bool]:
+    if len(text) <= limit:
         return text, False
-    return text[:MAX_VIEW_CHARS], True
+    return text[:limit], True
 
 
-def _read_text_file(path: Path) -> str:
-    """A text file's contents, decoded forgivingly.
+def _read_text_file(path: Path) -> tuple[str, str]:
+    """A text file's contents and the encoding read (`textdecode`), decoded forgivingly.
 
-    `errors="replace"` rather than strict: a viewer whose job is to show you
-    what is in a file must not refuse the whole file over one bad byte, which
-    is what a log written by two different tools routinely contains. The
-    replacement character is visible, so nothing is silently altered.
+    Never strict: a viewer whose job is to show you what is in a file must not
+    refuse the whole file over one bad byte.
     """
-    return path.read_bytes().decode("utf-8", errors="replace")
+    return textdecode.decode(path.read_bytes())
 
 
 #: **The files this app may write back**, and the reason the set is smaller
@@ -751,17 +750,15 @@ def editability(path: Path, viewed: ViewedFile) -> tuple[bool, str]:
     if suffix not in EDITABLE_SUFFIXES:
         if suffix in CONVERTED_SUFFIXES:
             return False, (
-                f"A {suffix} file isn't the text pulled out of it. Saving this back "
-                "would replace the document with a plain-text copy, because its "
-                "formatting, images and layout are not in what you can see here. "
-                "Import it to a document if you want a version you can edit."
+                f"A {suffix} file holds formatting and images this text does not, "
+                "and saving would lose them. Import it to a document to edit it."
             )
         return False, f"There's no editor for {suffix or 'this kind of'} files yet."
     if not path.is_file():
         return False, "That file is missing."
     if viewed.truncated:
         return False, (
-            f"This file is longer than the {MAX_VIEW_CHARS:,} characters shown, so "
+            f"This file is longer than the {view_limit(suffix):,} characters shown, so "
             "saving would drop everything past the end of what you can read here."
         )
     if viewed.source != "file":
@@ -777,13 +774,14 @@ def write_text_file(path: Path, text: str) -> None:
     UTF-8 with no BOM, and `newline=""` so the text is written exactly as the
     editor produced it rather than having "\n" translated by the platform, 
     a Windows round trip would otherwise turn every line ending into "\r\n"
-    on save and grow the file a little each time.
+    on save and grow the file a little each time. Whole or not at all: a full
+    disk half way used to leave the old file cut short.
 
     Callers must have asked `editability` first; this does not re-check,
     because the route needs the message anyway and a second check here would
     be a second place to keep the rule.
     """
-    path.write_text(text, encoding="utf-8", newline="")
+    atomic_write_text(path, text, newline="")
 
 
 def extract(path: Path, vision_reader=None) -> ViewedFile:
@@ -811,8 +809,9 @@ def extract(path: Path, vision_reader=None) -> ViewedFile:
     if suffix in CONVERTED_SUFFIXES:
         return _extract_converted(path, suffix, vision_reader)
 
-    text, truncated = _clip(_read_text_file(path))
-    return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated)
+    read, encoding = _read_text_file(path)
+    text, truncated = _clip(read, view_limit(suffix))
+    return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated, encoding=encoding)
 
 
 def _first_conversion(path: Path, suffix: str) -> str:

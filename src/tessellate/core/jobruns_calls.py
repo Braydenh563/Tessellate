@@ -26,6 +26,10 @@ PURPOSES: dict[str, str] = {
 }
 
 
+#: Calls the page makes on its own when it opens, which nobody pressed a button for (L-chat-811).
+_BY_THE_APP = ("/insights/greeting", "/insights/day")
+
+
 def _outside(path: str) -> bool:
     return path.rstrip("/").endswith("/mcp")
 
@@ -66,7 +70,10 @@ def _named(provider, model: str) -> str:  # noqa: ANN001
 def _origin_of(scope) -> str:  # noqa: ANN001
     if not scope:
         return "app"
-    return "outside" if _outside(str(scope.get("path") or "")) else "you"
+    path = str(scope.get("path") or "")
+    if path.rstrip("/").endswith(_BY_THE_APP):
+        return "app"
+    return "outside" if _outside(path) else "you"
 
 
 def _why_of(scope) -> str:  # noqa: ANN001

@@ -242,6 +242,21 @@ function wbMapClearLinkCue() {
 //: Open the library item a reference node stands for. One place, because
 //: "double-click opens it" is the whole reason a reference node is different
 //: from a topic with the same words in it.
+//: **A note on a board opens its note, and the board is one tap back** (L-whiteboard-127).
+//: The card's own button, the command and the menu come here. The toast's
+//: "Show on board" returns to this board and selects the card, so the trip out
+//: is not a one-way door. `flashEntry` is the app's one door to a note.
+wbMapOpenReference.card = function card(nodeId) {
+  const card = (wbState.nodes || []).find((n) => n.id === nodeId);
+  if (!card?.entry_id || typeof flashEntry !== "function") return;
+  const boardId = window.currentBoardId ?? null;
+  flashEntry(card.entry_id);
+  toastAction("Opened the note.", "Show on board", async () => {
+    await openWhiteboardBoard(boardId);
+    selectWbItem("node", nodeId);
+  }, { go: { open: "board", id: boardId } });
+}
+
 function wbMapOpenReference(d) {
   const refId = d.data?.ref_id;
   if (!refId) return;
@@ -280,7 +295,7 @@ function wbMapOpenReference(d) {
       .catch(() => toast("That bookmark could not be opened.", "info"));
     return;
   }
-  toast(`This node points at a ${d.kind}, which has nothing to open here.`, "info");
+  toast(`This topic points at a ${d.kind}, which has nothing to open here.`, "info");
 }
 
 function wbMapNodeSize(d) {
@@ -602,7 +617,10 @@ function wbRenderMapEdgePluses(edges, layout, only = null) {
   if (!layer) {
     layer = document.createElement("div");
     layer.className = "wb-map-plus-layer";
-    host.appendChild(layer);
+    //: First, never last: raising a topic to drag it past a last layer ended that
+    //: layer's `:last-child`, which restyled every button in it (998 at 500
+    //: topics, 22ms or 72ms of the pick-up by luck). Under the topics either way.
+    host.prepend(layer);
   }
   //: **Kept, keyed by their two ends, and moved rather than rebuilt**
   //: (FEAT-02's 100ms gate). Every render threw away a button per line and
@@ -711,7 +729,7 @@ async function wbMapCreateNode({ parentId = null, kind = "topic", text = WB_MAP_
     wbPushUndo({ action: "create", kind: "object", id: created.id });
     return created;
   } catch (err) {
-    toast(err.message || voiceLine("failed", "add that node"), true);
+    toast(err.message || voiceLine("failed", "add that topic"), true);
     return null;
   }
 }

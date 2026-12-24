@@ -1,0 +1,107 @@
+/* features-lazy.css: the Tools and features browser, loaded by `openFeatures`
+   (dashboard.js), not at boot. Its parts down the left (the Settings nav's own
+   recipe, `.modal-nav`), the rows of the chosen part on the right in as many
+   columns as fit: 339 rows in one column were a list nobody could look over. */
+#features-card {
+  width: 100%;
+  max-width: 62rem;
+}
+
+/* Clear of the head: a focus ring spreads past the field's box, and flush
+   under the head it crossed the title row and the close button (INBOX 668). */
+#features-card > .search-field {
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+/* One height whatever is chosen, so the dialog does not jump under the pointer. */
+.features-body {
+  flex: 0 1 min(38rem, 64vh);
+  grid-template-columns: 16rem minmax(0, 1fr);
+}
+
+.features-nav > button {
+  justify-content: space-between;
+  flex: none;
+  gap: var(--space-2);
+  padding-inline: var(--space-4);
+}
+
+.features-nav-count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.features-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  /* `auto` rows stop at the touch target's 44px (a set `min-height` is an auto
+     row's whole minimum), and two-line rows ran into each other on a phone. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 2px var(--space-3);
+  overflow-y: auto;
+  padding: var(--ring-room);
+  scroll-padding-block: var(--ring-room);
+}
+
+.features-list > :not(.feature-row) {
+  grid-column: 1 / -1;
+}
+
+.features-group {
+  margin: var(--space-6) 0 var(--space-1);
+  padding-inline: var(--space-4);
+}
+
+.features-group:first-child {
+  margin-top: 0;
+}
+
+.feature-row {
+  display: flex;
+  flex-direction: column;
+  /* `text-align` cannot reach a flex item: the base `button` centres its
+     children, and a column inherits that as centred names and descriptions. */
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.1rem;
+  height: auto;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.feature-row:hover,
+.feature-row:focus-visible {
+  background: var(--accent-soft);
+}
+
+.feature-name {
+  font-weight: 600;
+  font-size: var(--text-md);
+}
+
+.feature-desc {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Narrower than a nav and a list side by side: the parts are one row above
+   the list that scrolls sideways. */
+@media (max-width: 819.98px) {
+  .features-body {
+    flex-basis: 68vh;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .features-body > .features-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}

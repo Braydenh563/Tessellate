@@ -79,16 +79,15 @@ def test_a_demonstrative_with_its_noun_keeps_the_noun():
     assert composer_dialogue.follow_on("list that month", history) is None
 
 
-def test_the_overview_and_the_card_count_alike(session):
+def test_the_overview_says_how_many_of_the_categories_are_in_use(session):
+    """The Statistics card counts the categories written in, and the overview says the same number of all there are."""
     _seed(session)
     session.add(Category(name="Unused"))
     manager.create_entry(session, "# Old\n\nArchived thing.", category_name="Old").archived_at = NOW
     session.commit()
     facts = {f["label"]: f["count"] for f in notebook_stats._general_stats(session).facts}  # noqa: SLF001
-    card = notebook_stats._notebook_block(session, NOW)  # noqa: SLF001
-    assert facts["notes"] == card["notes"] and facts["categories"] == card["categories"]
     said = notebook_stats._general_stats(session).text  # noqa: SLF001
-    assert f"in {notebook_stats.categories_in_use(session)} of your {card['categories']} categories" in said, "an empty category is counted by the card and said by the overview"
+    assert f"in {notebook_stats.categories_in_use(session)} of your {facts['categories']} categories" in said
 
 
 @pytest.mark.parametrize("dialogue", [pytest.param(d, id=d["name"]) for d in FIXTURE["dialogues"]])

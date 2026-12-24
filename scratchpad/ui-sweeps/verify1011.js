@@ -109,10 +109,10 @@ async function chatPart() {
     return { detail, overflowX: log.scrollWidth - log.clientWidth, pageX: document.documentElement.scrollWidth - document.documentElement.clientWidth, kids: log.children.length, controls: controls.length, allRound: radii.every(Boolean), notRound: controls.filter((b, i) => !radii[i]).map((b) => b.id || b.className.toString().slice(0, 30)) };
   });
   ok("206: Chat with a conversation: no sideways overflow", m.overflowX <= 0 && m.pageX <= 0 && m.kids >= 12, m);
-  // The model picker's face (.select-opener) and the icon-only "more" button are
+  // The icon-only "more" button is
   // radius-md by decision (08-consistency.css INBOX 813; DESIGN.md "An icon-only
   // button"); every other control in the row is a full pill.
-  const exempt = new Set(["select-opener", "chat-dock-more-btn"]);
+  const exempt = new Set(["chat-dock-more-btn"]);
   const rest = m.detail.filter((d) => !exempt.has(d[0]));
   ok("218: the chat dock's controls are full-round (999px) with a conversation present, except the two radius-md by decision", rest.length >= 5 && rest.every((d) => d[1] === "999px") && m.detail.filter((d) => exempt.has(d[0])).every((d) => d[1] !== "999px"), m.detail);
   ok("chat: no page errors", errors.length === 0, errors.slice(0, 2));

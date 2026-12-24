@@ -28,9 +28,9 @@ def test_palette_offers_three_matching_notes_after_commands():
     # The rows moved to palette-objects.js (L-general-177); the count stays three.
     assert "PALETTE_NOTE_ROWS = 3" in (ROOT / "frontend/js/palette-objects.js").read_text()
     # Commands first, then the notes, then the hand-off row; a typed sentence
-    # (more than two words) leads with the notes instead, and the notes are
-    # never in both places (`sentence ? noteRows : []` before, `[] : noteRows` after).
-    assert "...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff" in PALETTE
+    # (more than two words), or one no command is named by, leads with the notes
+    # instead, and the notes are never in both places (`lead`).
+    assert "...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff" in PALETTE
     # L-general-177: the box asks every kind, so no `kind=note` narrows the request.
     assert "&limit=${PALETTE_NOTE_ASK}" in PALETTE and "kind=note&limit=${PALETTE_NOTE_ASK}" not in PALETTE
 
@@ -66,5 +66,5 @@ def test_palette_note_rows_are_lexical_only():
 
 def test_redo_waits_for_an_undo_still_settling():
     status = (ROOT / "frontend/js/status.js").read_text()
-    assert "historyQueue.step.then(performUndoNow" in status
-    assert "historyQueue.step.then(performRedoNow" in status
+    assert "allSettled([historyQueue.step," in status and "historyQueue.step = run" in status
+    assert "historyTurn(performUndoNow)" in status and "historyTurn(performRedoNow)" in status

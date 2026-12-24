@@ -59,10 +59,10 @@ def test_the_subset_holds_every_icon_the_code_names():
 
 
 # VC14 (UI_MODERNISATION): the selected tab's glyph draws in Phosphor's fill
-# weight. The fill face is a vendored subset of the seven tab-bar icons (about
+# weight. The fill face is a vendored subset of the seven tab-bar icons (the Reminders tab is the alarm) (about
 # 1.5 KB against 131,744 for the whole fill font); the regular faces follow it in
 # the stack, so a tab icon the subset lacks still draws, in the regular weight.
-TAB_ICONS = {"bell", "books", "chat-circle", "clock-counter-clockwise", "graph", "layout", "note"}
+TAB_ICONS = {"alarm", "books", "chat-circle", "clock-counter-clockwise", "graph", "layout", "note"}
 
 
 def test_the_selected_tab_glyph_uses_the_fill_face_first():

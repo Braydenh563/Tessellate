@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, sampling
+from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -28,7 +28,7 @@ from tessellate.ai.model_manager import (
 )
 from tessellate.ai import ollama_client
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.core import deps, hardware, ocr, security
+from tessellate.core import bundled, deps, hardware, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
@@ -442,7 +442,7 @@ def warm_filing() -> dict:
     warm-up on the cpu lane so a note saved meanwhile is not queued behind
     it, the retry on the model lane with the filing it belongs to."""
     from tessellate.ai import janitor
-    from tessellate.entry import filing_background
+    from tessellate.entry import filing_retry
     from tessellate.core import jobs
 
     #: The graphics card is read by starting a program (up to 3s, cached five
@@ -468,8 +468,8 @@ def warm_filing() -> dict:
     #: Only when a note is waiting: queued unconditionally, a launch with no
     #: notes still showed "Filing a note" in Activity and in the bell (scan
     #: 2026-10-11, one more row per page load).
-    if filing_background.stand_ins_waiting():
-        jobs.enqueue("file-entry", filing_background.retry_stand_ins, dedupe_key="retry-stand-ins")
+    if filing_retry.stand_ins_waiting():
+        jobs.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
     #: Says what it did: `{"status": "ok"}` alone read as a warm model with
     #: none reachable (deep audit 1212 harness row 14).
     return {"status": "ok", "warming": reachable}
@@ -697,7 +697,10 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         #: Not downloaded because no one has said yes (the question is open,
         #: or was answered no): off by choice, never shown as an error
         #: (audit 1030 Y2).
-        "semantic_off": bool(getattr(embeddings, "awaiting_consent", False)),
+        "semantic_off": bool(getattr(embeddings, "awaiting_consent", False)) or (manager.embedding_backend() != "ollama" and bundled.switched_off("semantic")),
+        #: It came with the app and was turned off in Settings, Packages: nothing
+        #: to install or allow, only to turn on again.
+        "semantic_turned_off": bundled.switched_off("semantic"),
         #: Set when the old engine's copy of the model is on this computer:
         #: the one-time question then says the engine moved (semantic-notice.js).
         #: Read only while the question is open: it is a folder listing.
@@ -719,8 +722,7 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         # core/ocr.py's own module docstring) just silently produced nothing,
         # with no way to tell "it ran and found no text" from "it never ran
         # at all". A `shutil.which` check, cheap enough for every poll.
-        #: Any local engine (RapidOCR reads where Tesseract is not ready,
-        #: `ocr.engine`); the key keeps the name the frontend reads.
+        #: Any local engine (`ocr.engine`); the key keeps the name the frontend reads.
         "tesseract_available": ocr_probe()[0],
         "ocr_engine": ocr_probe()[1],
     }
@@ -751,6 +753,7 @@ def status(session: Session = Depends(get_session)) -> dict:
     pulls = jobs.pull_statuses()
     if running:
         installed, pulls = _installed_after_pulls(ollama, installed, pulls)
+        installed = model_digests.annotate(installed)
     chat_model = manager.chat_model()
     utility_resolved, utility_reason = manager.utility_resolution()
     # Resolved once. It walks the installed models asking each whether it can
@@ -766,6 +769,7 @@ def status(session: Session = Depends(get_session)) -> dict:
     # leaving the machine, which is the app's central promise.
     local_only = bool(config.get_preference("local_only_ai", True))
     _, privacy_note, is_local = security.check_backend_url(ollama.base_url)
+    privacy_note, is_local = cloud_models.warning(ollama.base_url, chat_model, local_only) or (privacy_note, is_local)
 
     #: Section 21 row 12: nothing answered, at an address the person set.
     #: The default address unanswered is a server not started ("isn't
@@ -821,7 +825,7 @@ def ocr_probe() -> tuple[bool, str]:
             _ocr_probe_state["refreshing"] = True
     if value is None:
         _ocr_probe_refresh()
-        return _ocr_probe_state["value"] or (False, "Tesseract")
+        return _ocr_probe_state["value"] or (False, "RapidOCR")
     if refresh:
         bgpool.thread("ocr-probe", _ocr_probe_refresh)
     return value
@@ -1114,6 +1118,19 @@ def _human_bytes(count: int) -> str:
     return f"{round(count / 1_000_000)} MB"
 
 
+def _check_can_answer(name: str) -> None:
+    """Refuse a model that is not installed, or one that only makes search
+    numbers (audit b1: nomic-embed-text "switched instantly" as the chat model)."""
+    models = _installed_models(True)
+    if not _name_matches(name, models):
+        raise HTTPException(status_code=400, detail=f"'{name}' isn't available on {_backend_label()}.")
+    if _name_matches(name, [m for m in models if m["uses"] == ["embeddings"]]):
+        raise HTTPException(
+            status_code=400,
+            detail=f"'{name}' only makes search numbers, so it cannot answer. Choose it as the search model instead.",
+        )
+
+
 @router.post("/chat-model")
 def set_chat_model(body: ChatModelBody, session: Session = Depends(get_session)) -> dict:
     """Switching the chat model applies immediately, no re-index (§6.5)."""
@@ -1122,11 +1139,7 @@ def set_chat_model(body: ChatModelBody, session: Session = Depends(get_session))
         raise HTTPException(
             status_code=409, detail=f"{_backend_label()} isn't running. Start it and try again."
         )
-    if not _name_matches(body.name, _installed_models(True)):
-        raise HTTPException(
-            status_code=400,
-            detail=f"'{body.name}' isn't available on {_backend_label()}.",
-        )
+    _check_can_answer(body.name)
     deps.get_model_manager().set_chat_model(body.name)
     deps.get_config().set_preference("chat_model_chosen_why", "")
     log_action(session, "edited", "preferences", detail=f"chat_model={body.name}")
@@ -1141,11 +1154,7 @@ def set_utility_model(body: UtilityModelBody, session: Session = Depends(get_ses
     the chat model."""
     name = body.name.strip()
     if name and deps.get_ollama().is_running():
-        if not _name_matches(name, _installed_models(True)):
-            raise HTTPException(
-                status_code=400,
-                detail=f"'{name}' isn't available on {_backend_label()}.",
-            )
+        _check_can_answer(name)
     deps.get_model_manager().set_utility_model(name)
     log_action(session, "edited", "preferences", detail=f"utility_model={name or '(chat)'}")
     session.commit()
@@ -1158,11 +1167,7 @@ def set_vision_model(body: VisionModelBody, session: Session = Depends(get_sessi
     (the first installed model that declares the "vision" capability)."""
     name = body.name.strip()
     if name and deps.get_ollama().is_running():
-        if not _name_matches(name, _installed_models(True)):
-            raise HTTPException(
-                status_code=400,
-                detail=f"'{name}' isn't available on {_backend_label()}.",
-            )
+        _check_can_answer(name)
     deps.get_model_manager().set_vision_model(name)
     log_action(session, "edited", "preferences", detail=f"vision_model={name or '(auto)'}")
     session.commit()
@@ -1179,11 +1184,7 @@ def set_ocr_model(body: VisionModelBody, session: Session = Depends(get_session)
     """
     name = body.name.strip()
     if name and deps.get_ollama().is_running():
-        if not _name_matches(name, _installed_models(True)):
-            raise HTTPException(
-                status_code=400,
-                detail=f"'{name}' isn't available on {_backend_label()}.",
-            )
+        _check_can_answer(name)
     deps.get_model_manager().set_ocr_model(name)
     log_action(session, "edited", "preferences", detail=f"ocr_model={name or '(vision)'}")
     session.commit()
@@ -1213,11 +1214,7 @@ def set_feature_model(
     #: installed would refuse the very setting that means "don't pin this to
     #: an installed name at all, track the other setting instead".
     if name and name not in FOLLOW_SENTINELS and deps.get_ollama().is_running():
-        if not _name_matches(name, _installed_models(True)):
-            raise HTTPException(
-                status_code=400,
-                detail=f"'{name}' isn't available on {_backend_label()}.",
-            )
+        _check_can_answer(name)
     try:
         deps.get_model_manager().set_feature_model(body.feature, name)
     except ValueError as exc:

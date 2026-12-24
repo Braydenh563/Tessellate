@@ -14,6 +14,7 @@ from tests._app_js import app_js_text, frontend_text, with_pieces
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 APP = app_js_text()
 LIBRARY = frontend_text("library.js")
+ACTIONS = (Path(__file__).resolve().parents[1] / "frontend/js/documents-actions.js").read_text(encoding="utf-8")
 #: The board code and the Boards & maps gallery split out of it (INBOX 1772).
 BOARDS = "".join(frontend_text(n) for n in ("whiteboard.js", "boards-gallery.js"))
 
@@ -28,11 +29,11 @@ def test_a_note_card_reaches_the_graph_and_the_chat():
     # group, the graph in the last, both before the Add rows.
     menu = _block(APP, "function fillEntryMenu(menu, entry) {", "const addItems = [")
     assert "showNoteInGraph(entry.id)" in menu
-    assert "askAtlasAboutNote(entry)" in menu
+    assert "...forAtlas(entry, {" in menu and "run: () => askAtlasAboutNote(entry)" in APP
 
 
 def test_library_notes_and_documents_reach_the_chat():
-    document = _block(LIBRARY, 'if (libraryIsDoc(item.kind)) {', 'if (item.kind === "archived") {')
+    document = ACTIONS  # one list for a document, wherever it is met
     note = _block(LIBRARY, 'if (item.kind === "note") {', "makeMenuItem(\"ph:archive Archive\", \"Keep it, but out of the way, not the bin\"")
     assert 'askAtlasAboutThing("document"' in document
     assert 'askAtlasAboutThing("note"' in note
@@ -43,8 +44,8 @@ def test_a_library_document_reaches_the_graph():
     """WORLD_CLASS_PLAN 1.3: the graph draws a document as `document:<id>`
     while its Documents switch is on, so the door turns the switch on and
     looks for that node, not the bare id a note has."""
-    document = _block(LIBRARY, 'if (libraryIsDoc(item.kind)) {', 'if (item.kind === "archived") {')
-    assert "showNoteInGraph(item.id, { document: true })" in document
+    document = ACTIONS  # one list for a document, wherever it is met
+    assert "showNoteInGraph(doc.id, { document: true })" in document
     assert "ph:graph Show in graph" in document
     #: The finding half moved to graph.js (2026-10-10, the boot budget).
     graph = with_pieces("graph.js")
@@ -65,23 +66,23 @@ def test_a_board_or_map_card_reaches_the_graph():
 
 
 def test_a_document_links_to_a_note_and_a_file_sets_a_reminder():
-    document = _block(LIBRARY, 'if (libraryIsDoc(item.kind)) {', 'if (item.kind === "archived") {')
+    document = ACTIONS  # one list for a document, wherever it is met
     assert "ph:link Link to" in document
-    assert "/documents/${item.id}/notes" in document
-    file_menu = _block(LIBRARY, 'if (item.kind === "file") {', "return [];\n}")
+    assert "/documents/${doc.id}/notes" in document
+    file_menu = _block(LIBRARY, 'if (item.kind === "file" || item.kind === "image") {', "return [];\n}")
     assert "remindAbout({ title: item.title })" in file_menu
 
 
 def test_a_board_or_map_card_reaches_the_chat():
-    assert "askAtlasAboutThing(board.type === \"map\" ? \"map\" : \"board\", board.title)" in BOARDS
+    assert "askAtlasAboutThing(board.type === \"map\" ? \"map\" : \"board\", board.title, board.id)" in BOARDS
 
 
 def test_a_file_and_a_reminder_reach_the_chat():
     """The ledger's "left: files, reminders" (OPEN.md, INBOX 393). A reminder
     already had the row; a file card's menu held Download and Delete only."""
-    file_menu = _block(LIBRARY, 'if (item.kind === "file") {', "return [];\n}")
-    assert 'askAtlasAboutThing("file", item.title)' in file_menu
-    assert 'askAtlasAboutThing("reminder", reminder.text)' in APP
+    file_menu = _block(LIBRARY, 'if (item.kind === "file" || item.kind === "image") {', "return [];\n}")
+    assert 'askAtlasAboutThing("file", item.title, ' in file_menu
+    assert 'askAtlasAboutThing("reminder", reminder.text, reminder.private)' in APP
 
 
 def test_the_shared_row_says_the_same_thing_everywhere():

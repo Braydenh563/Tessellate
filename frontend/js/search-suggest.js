@@ -144,8 +144,9 @@
     bookmarks: "#bookmark-list .bookmark-title",
     recordings: "#recordings-list .recording-title",
     skills: "#library-skills-section .skill-card-title",
+    contacts: "#contacts-list .contacts-row-name",
   };
-  const SEARCH_SUGGEST_ABOUT = { documents: "Document", boards: "Board", library: "Library item", bookmarks: "Bookmark", recordings: "Recording", skills: "Skill", images: "File" };
+  const SEARCH_SUGGEST_ABOUT = { documents: "Document", boards: "Board", library: "Library item", bookmarks: "Bookmark", recordings: "Recording", skills: "Skill", contacts: "Contact", images: "File" };
   const searchSuggestSeenTitles = new Map();
 
   function searchSuggestListTitles(scope) {
@@ -153,7 +154,7 @@
     const selector = SEARCH_SUGGEST_LISTS[scope];
     const drawn = selector ? [...document.querySelectorAll(selector)].map((el) => el.textContent) : [];
     //: Images and files keep their names in the page's cache, not in a title row.
-    if (scope === "images" && typeof libraryImagesCache !== "undefined") drawn.push(...libraryImagesCache.map((i) => i.original_name || ""));
+    if (scope === "images" && typeof libraryImagesCache !== "undefined") drawn.push(...libraryImagesCache.map((i) => pictureName(i)));
     for (const text of drawn) {
       const title = String(text || "").trim();
       if (title && title !== "Untitled") seen.add(title);
@@ -173,7 +174,16 @@
   }
 
   //: The suggestions for what is in the box now: [{kind, label, value, about}].
+  //: **A box with its own results drawn below it** (`data-suggest-pane`, Find anything: L-chat-958) offers no list
+  //: once a row is there: the list covered the kind tabs and the first results and repeated them. It still offers
+  //: recent searches while the pane is empty.
+  function searchSuggestCovers(input) {
+    const pane = input?.dataset?.suggestPane;
+    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row"));
+  }
+
   function searchSuggestItems(input) {
+    if (searchSuggestCovers(input)) return [];
     const scope = searchSuggestScopeOf(input);
     const value = input.value;
     const query = value.trim().toLowerCase();
@@ -240,7 +250,7 @@
   }
 
   const SEARCH_SUGGEST_ICONS = { recent: "ph:clock-counter-clockwise", item: "ph:list-magnifying-glass", title: "ph:note", tag: "ph:hash", category: "ph:folder-simple" };
-  const SEARCH_SUGGEST_GROUPS = { recent: "Recent searches", item: "In this list", title: "Notes", tag: "Tags", category: "Categories" };
+  const SEARCH_SUGGEST_GROUPS = { recent: "Recent searches", item: "In this list", title: "Note titles", tag: "Tags", category: "Categories" };
 
   function closeSearchSuggest() {
     if (!searchSuggest) return;
@@ -300,7 +310,10 @@
     const rect = input.getBoundingClientRect();
     const left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + searchSuggestCache.measure.measureText(typed).width - input.scrollLeft;
     const right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
-    if (left >= right - 4) {
+    //: Only a completion that fits whole, clear of the box's own X (a phone's graph box drew "harbor l" and half
+    //: an "a" under it); one that is not seen is not taken either, so Tab leaves the box as usual.
+    if (left + searchSuggestCache.measure.measureText(rest).width > right - parseFloat(style.fontSize) * 1.25) {
+      searchSuggest.ghostItem = null;
       ghost.classList.add("hidden");
       return;
     }
@@ -316,8 +329,11 @@
 
   function fillSearchSuggest() {
     const state = searchSuggest;
+    if (!state) return; // Find anything asks again when its rows are drawn, open or not
     const { input, list, foot } = state;
-    const items = state.quiet ? [] : searchSuggestItems(input);
+    //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];
     let group = "";
@@ -328,6 +344,7 @@
       }
       const row = richPickerRow({
         icon: SEARCH_SUGGEST_ICONS[item.kind],
+        face: item.kind === "category" ? categoryMark(item.label) : null,
         label: item.label,
         about: item.about,
         query: input.value.trim(),
@@ -589,6 +606,8 @@
   //: closes on a captured Escape of its own): this runs first, on the window.
   window.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !searchSuggest || searchSuggest.box.classList.contains("hidden")) return;
+    //: Find anything's own Escape closes the panel, list and all, in one press (L-chat-958).
+    if (searchSuggest.input.dataset.suggestPane) return;
     event.stopPropagation();
     event.preventDefault();
     searchSuggest.quiet = true;

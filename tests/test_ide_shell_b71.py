@@ -66,8 +66,8 @@ def test_the_head_is_a_dock_with_the_tabs_as_its_identity() -> None:
     assert '"cm-run-head dock"' in panel and '"dock-identity cm-run-identity"' in panel
     assert '"tabs-line cm-panel-tabs"' in panel and '"tablist"' in panel and '"tab"' in panel
     assert '"dock-actions cm-run-actions"' in panel
-    #: Worded ghosts first, the icon run (help, Close) last. L317 added the worded "Query as SQL" ghost for CSV.
-    assert "actions.append(made.live, made.stdinButton, made.tests, made.query, made.again, made.stopButton, made.clear, made.help, made.close)" in panel
+    #: Worded ghosts first, the icon run (help, Close) last. Run again and Input went to the dock's Run (w-dsgn-code-1222).
+    assert "actions.append(made.tests, made.query, made.live, made.stopButton, made.clear, made.help, made.close)" in panel
     #: A count is the dock's quiet `.dock-chip`, never a pill.
     assert '"dock-chip cm-panel-count"' in panel
 
@@ -116,7 +116,8 @@ def test_the_console_answers_are_routed_by_their_eval_number() -> None:
 
 def test_the_javascript_page_evaluates_in_the_workers_global() -> None:
     assert 'if (d.type === "eval") { evalJs(d); return; }' in RUN_SANDBOX_HTML
-    assert "(0,eval)(String(m.source))" in RUN_SANDBOX_HTML
+    #: The line's own const/let become var first (L-documents-282), then the indirect eval runs it at the global.
+    assert "var q=String(m.source)" in RUN_SANDBOX_HTML and "r=(0,eval)(q)" in RUN_SANDBOX_HTML
     assert "t:'eval-done'" in RUN_SANDBOX_HTML
     #: A console line's own `console.log` has no document line.
     assert r"if(/\\beval at /.test(s[3]||''))return null;" in RUN_SANDBOX_HTML
@@ -215,3 +216,12 @@ console.log(JSON.stringify(docHtmlDiagnostics(CM, st).map((d) => [d.severity, st
     assert out.returncode == 0, out.stderr[-2000:]
     assert __import__("json").loads(out.stdout) == [["error", 3], ["warning", 6]]
     assert 'ext === "html"' in _function(CODE, "docCodeLintSource")
+
+
+def test_a_split_stacks_on_a_phone():
+    """Side by side at 390 each half was 174px, 107 of them line numbers."""
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    phone = css.split("/* One above the other on a phone:")[1].split("\n}\n")[0]
+    assert "@media (max-width: 599.98px)" in phone and "flex-direction: column;" in phone

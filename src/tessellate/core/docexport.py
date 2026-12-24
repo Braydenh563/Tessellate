@@ -26,7 +26,8 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from tessellate.core import sealed_files
+from tessellate.core import first_line, sealed_files
+from tessellate.core.note_marks import HEADING_MARK
 
 #: Where a `%%…%%` is not a comment: inside a fence or inline code it is an
 #: example of the syntax, and in frontmatter it is a property's value. Same
@@ -95,44 +96,39 @@ def parse_comments(text: str) -> list[Comment]:
     return out
 
 
-def strip_comments(text: str) -> str:
-    """The document without its remarks. The highlights stay: a highlight is
-    something an author did to their own text and renders as one."""
-    body = text or ""
-    if not body:
-        return ""
-    out = body
-    for comment in reversed(parse_comments(body)):
-        start, end = comment.start, comment.end
-        #: The space the remark was written after belongs to the remark; left
-        #: behind it reads as a typo in the sentence it was about.
-        if start and out[start - 1] == " ":
-            start -= 1
-        elif end < len(out) and out[end] == " ":
-            end += 1
-        line_start = out.rfind("\n", 0, max(0, start)) + 1
-        line_break = out.find("\n", end)
-        line_end = len(out) if line_break == -1 else line_break
-        if not out[line_start:start].strip() and not out[end:line_end].strip():
-            #: A line that was nothing but a comment goes whole, newline and
-            #: all, or resolving the last remark leaves a paragraph break
-            #: nobody wrote.
-            out = out[:line_start] + out[min(line_end + 1, len(out)) :]
-            continue
-        out = out[:start] + out[end:]
-    return out
+def without_comments(text: str) -> str:
+    """The words as a reader has them: a remark is not part of a card's
+    preview, which showed "water butt %%Check it still holds water%%"."""
+    if "%%" not in text:
+        return text
+    for remark in reversed(parse_comments(text)):
+        text = text[: remark.target_start] + remark.target + text[remark.end :]
+    return text
 
 
 def with_title(content: str, title: str) -> str:
     """The first line is already the title as an H1 (the editor's habit), so
     an export does not put a second one above it."""
-    opening = next((ln for ln in content.splitlines() if ln.strip()), "")
+    opening = first_line.of(content)
     # String steps, not a regex: `(.*?)\s*#*\s*` over a line of spaces is
     # polynomial backtracking on user text (CodeQL, PR 204).
     heading = opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
     if heading is not None and heading.casefold() == title.strip().casefold():
         return content.lstrip("\n")
     return f"# {title}\n\n{content}"
+
+
+def markdown_download(content: str | None, title: str) -> str:
+    """A markdown document as it leaves the app: titled, comments and citations as footnotes.
+
+    A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the remarks
+    in `==words== %%about them%%` are part of the work, and a download that
+    dropped them would be the one copy of this document that silently says less
+    than the editor does. Markdown only, for the same reason the `# Title`
+    preamble is markdown only: `%%` is not a comment in python, so in a code
+    file it is text somebody typed.
+    """
+    return with_title(citations_to_footnotes(comments_to_footnotes(content or "")), title)
 
 
 def comments_to_footnotes(text: str, prefix: str = "c") -> str:
@@ -180,6 +176,65 @@ def citations_to_footnotes(text: str) -> str:
             line = _CITE_USE.sub(lambda m: f"[^{m.group(1)}]" if m.group(1) in keys else m.group(0), line)
         lines.append(line)
     return "\n".join(lines)
+
+
+_FENCE = re.compile(r"\s{0,3}(`{3,}(?=[^`]*$)|~{3,})")
+_QUOTE = re.compile(r"^(\s{0,3}>)+\s?")
+_PICTURE = re.compile(r"!\[([^\]\n]{0,200})\]\([^)\n]{0,500}\)")
+_LINK = re.compile(r"\[([^\]\n]{0,200})\]\(([^)\n]{0,500})\)")
+_WIKI = re.compile(r"\[\[([^\]\n|]{0,200})(?:\|([^\]\n]{0,200}))?\]\]")
+_HIGHLIGHT_COLOUR = re.compile(r"(?<![\w=])==(?:yellow|green|blue|pink|purple|orange|red|grey)\|")
+#: A pair is a mark only with words hard against it on the inside, so `x == 1 and y == 2`
+#: keeps both; `__` and `==` inside a word (`a__b__c`, `a==b`) are not marks either.
+_STRONG = (
+    re.compile(r"(\*\*|~~)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1"),
+    re.compile(r"(?<![\w=_])(__|==)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1(?![\w=_])"),
+)
+_EMPHASIS = re.compile(r"(?<![\w*_])([*_])(?!\s)([^*_\n]{1,300})(?<!\s)\1(?![\w*_])")
+#: What no other mark applies to: a code span (any run of backticks) and an escaped character.
+_LITERAL = re.compile(r"(?<!`)(`{1,3})(?!`)([^\n]{1,300}?)(?<!`)\1(?!`)|\\([\\`*_{}\[\]()#+\-.!|>~=])")
+
+
+def _plain_line(line: str) -> str:
+    """One line outside a fence, without its marks. Literals are set aside first and put back."""
+    kept: list[str] = []
+
+    def lift(found: re.Match[str]) -> str:
+        kept.append(found.group(3) or found.group(2))
+        return f"\x00{len(kept) - 1}\x00"
+
+    line = _LITERAL.sub(lift, line.replace("\x00", ""))
+    line = HEADING_MARK.sub("", line)
+    line = _QUOTE.sub("", line)
+    line = _PICTURE.sub(r"\1", line)
+    line = _LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})" if m.group(2) != m.group(1) else m.group(1), line)
+    line = _WIKI.sub(lambda m: m.group(2) or m.group(1), line)
+    line = _HIGHLIGHT_COLOUR.sub("==", line)
+    for strong in _STRONG:
+        line = strong.sub(r"\2", line)
+    line = _EMPHASIS.sub(r"\2", line)
+    return re.sub("\x00(\\d+)\x00", lambda m: kept[int(m.group(1))], line)
+
+
+def to_plain_text(markdown: str) -> str:
+    """The words of a markdown document without its marks (L-documents-316).
+
+    Headings lose their `#`, emphasis its stars, a link reads `text (address)`, a picture is its
+    caption, a `[[wikilink]]` its name and a quote its `>`. Code, fenced or inline, stays as typed,
+    and so does a `>`, `#`, `*` or `==` that is not a mark. Every pattern is bounded, so a long run
+    of marks in a document cannot make the export slow.
+    """
+    out: list[str] = []
+    fence = ""
+    for line in (markdown or "").split("\n"):
+        found = _FENCE.match(line)
+        if found and not fence:
+            fence = found.group(1)
+        elif found and found.group(1).startswith(fence) and not line[found.end():].strip():
+            fence = ""
+        else:
+            out.append(line if fence else _plain_line(line))
+    return "\n".join(out)
 
 
 #: Where an image goes inside the bundle. A folder rather than the root so the

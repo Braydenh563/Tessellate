@@ -18,16 +18,27 @@ is no longer in the deck, the quiz says so and starts over.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
+from datetime import date
 
-from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_rank, factgraph, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
+    _FLASH_LIST,
+    over,
     _RETRY,
     _continue_quiz,
     _flashcards,
     _last_header,
     _retry_quiz,
+    resumes,
+    _save_quiz,
+    settings,
     _start_quiz,
+    saving,
+    saving_deck,
+    save_deck,
     deck_text_titled as deck_text_titled,
 )
 from tessellate.ai.composer_study_base import (
@@ -37,12 +48,14 @@ from tessellate.ai.composer_study_base import (
     _link,
     _target,
     _titled_as,
+    ABOUT_LEAD,
     category_notes,
     match,
     pick,
     topic_notes,
 )
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 __all__ = ["deck_text_titled"]  # re-exported: routes_read reads it here
 
@@ -56,9 +69,11 @@ def owns(question: str, history: list[dict]) -> bool:
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
+    if saving_deck(question, last) or (quiz_set.parse(question) is not None and (over(last) or _FLASH_LIST.search(last))):
+        return True
     if "Quiz finished" in last:
-        return bool(_RETRY.match(question.strip()))
-    return _last_header(last) is not None
+        return bool(_RETRY.match(question.strip())) or saving(question, last)
+    return _last_header(last) is not None or resumes(question, history or [])
 
 
 def answer(ctx: Ctx) -> Reply | None:
@@ -71,6 +86,10 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
+    if saving(question, ctx.last_answer):
+        return _save_quiz(ctx)
+    if got := settings(ctx, match):
+        return got
     found = None if _retrying(ctx, question) else match(question)
     if found:
         kind, topic, count = found
@@ -80,7 +99,7 @@ def _answer(ctx: Ctx) -> Reply | None:
         if kind == "terms":
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
         if kind == "flash":
-            return _flashcards(ctx, topic)
+            return replace(_flashcards(ctx, topic), study=None)  # kept only on "save them" (L-chat-758)
         return _start_quiz(ctx, topic, count)
     return _retry_quiz(ctx) if _retrying(ctx, question) else _continue_quiz(ctx)
 
@@ -127,6 +146,19 @@ def _list_said(note: dict) -> str:
     return f"{_link(note)} is a {kind} of {count}{state}: {shown}."
 
 
+def _dated(parts: list, note: dict, today: date | None) -> list:
+    """A summary's sentences with the note's own relative days said as dates: "the 14th of next month" in a note of
+    November is 14 December (audit b1, 2026-12-22)."""
+    written = factgraph._anchor(note)  # noqa: SLF001
+    if written is None:
+        return parts
+    token = composer_day_said._TODAY.set(today or written)  # noqa: SLF001
+    try:
+        return [(title, [composer_day_said._pin(said, written) for said in sents]) for title, sents in parts]  # noqa: SLF001
+    finally:
+        composer_day_said._TODAY.reset(token)  # noqa: SLF001
+
+
 def _summary_text(ctx: Ctx, notes: list[dict], parts: list, level: int) -> str:
     note = notes[0]
     head = compose.head("study_summary", ctx.mood, link=_link(note)) if level <= 0 else f"{_link(note)} in more detail:"
@@ -167,7 +199,7 @@ def _summary(ctx: Ctx, topic: str, level: int) -> Reply | None:
         return reply
     if (many := _plural(ctx, topic, notes)) is not None:
         return many
-    parts = study.summary(str(notes[0].get("content") or ""), level)
+    parts = _dated(study.summary(str(notes[0].get("content") or ""), level), notes[0], ctx.now.date())
     if not parts:
         return Reply(_list_said(notes[0]) or _too_little(notes[0]))
     return Reply(_summary_text(ctx, notes, parts, level))
@@ -196,6 +228,7 @@ def _kin(ctx: Ctx, note: dict, subject: str) -> list[dict]:
 def _subject(topic: str) -> str:
     """The subject a summary was asked of, without "my", "the" or "notes"."""
     said = _FILLER.sub(" ", topic or "").strip(" ,")
+    said = ABOUT_LEAD.sub("", said)
     return re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", said, flags=re.I).strip()
 
 
@@ -206,7 +239,8 @@ def _too_little(note: dict) -> str:
     title = composer_frame.note_title(note)
     rest = body[len(title):].strip(" :-") if body.startswith(title) else body
     #: A title-less line longer than its name is said whole, never ": ."; a line that is all name is only a title (L-chat-485).
-    if not re.search(r"\w", rest) and body != title and not str(note.get("content") or "").lstrip().startswith("#"):
+    #: A name cut short ("“Onboarding: Cut sign-up from nine fields…”") has not said it either.
+    if not re.search(r"\w", rest) and (body != title or "…" in _link(note)) and not str(note.get("content") or "").lstrip().startswith("#"):
         rest = body
     if not rest:
         return f"{_link(note)} is only a title, so there is nothing more to summarise."
@@ -216,7 +250,7 @@ def _too_little(note: dict) -> str:
 _SUMMARY_CAP = 6
 
 
-def _summary_line(note: dict) -> str:
+def _summary_line(note: dict, today: date | None = None) -> str:
     """One note's bullet in a several-notes summary."""
     #: One sentence a section drops a short note's second fact (the date
     #: beside the topic), so a note with a single section gets its first
@@ -224,14 +258,14 @@ def _summary_line(note: dict) -> str:
     parts = study.summary(str(note.get("content") or ""), -1)
     if len(parts) < 2:
         parts = study.summary(str(note.get("content") or ""), 1)
-    body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
-    body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
+    body = " ".join(_stopped(sents) for _t, sents in _dated(parts[:3], note, today) if sents)
+    body = " ".join(re.split(SENTENCE_END + r"\s+", body)[:4]) if len(parts) < 2 else body
     body = composer_frame.name_rest(note, body) or _items_line(str(note.get("content") or ""))
     #: A one-line note's name is all of it: the line is the name, never "Only a title" (L-chat-485).
     return f"- {_link(note)}: {body}" if body else f"- {_link(note)}"
 
 
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)
+_LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)
 
 
 def _items_line(content: str) -> str:
@@ -249,6 +283,36 @@ def _items_line(content: str) -> str:
     return f"{realise.count_word(len(names)).capitalize()} items{tail}: {shown}."
 
 
+_BULLETS = lazy_compile(r"\b(?:in|as|with|into)\s+(?:just\s+|only\s+)?(?P<n>\d{1,2}|one|two|three|four|five|six|seven|eight)\s+(?:short\s+)?(?:bullet(?:ed)?\s*(?:points?|items?|lines?)?|bullets?|points?)\b", re.I)
+_COUNT_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight".split())}
+
+
+def _bullets_asked(question: str) -> int:
+    """"in 3 bullet points" is a parameter of the summary: how many bullets, 0 when none was asked."""
+    m = _BULLETS.search(question or "")
+    if not m:
+        return 0
+    n = m.group("n").lower()
+    return int(n) if n.isdigit() else _COUNT_WORDS[n]
+
+
+def _bulleted(notes: list[dict], n: int, subject: str) -> Reply:
+    """Exactly `n` bullets over `notes`: each note's first sentence, then its next, round and round, so one note
+    never fills the list while another is left out."""
+    pools = []
+    for note in notes:
+        parts = study.summary(str(note.get("content") or ""), 1)
+        sents = [x for _t, group in parts for x in group] or []
+        if sents:
+            pools.append((note, [_stopped([x]) for x in sents]))
+    lines = []
+    for depth in range(max((len(p[1]) for p in pools), default=0)):
+        lines += [f"- {_link(note)}: {texts[depth]}" for note, texts in pools if depth < len(texts)]
+    lines = lines[:n]
+    about = f" of your {subject} notes" if subject else ""
+    return Reply(f"The short version{about}, in {realise.count_word(len(lines))} points:\n\n" + "\n".join(lines))
+
+
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     """Several notes asked for together ("summarise my COMP2001 notes"): each
     in a line or two, newest first, never the first one alone."""
@@ -256,13 +320,15 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     #: the cap cuts the tail of that order, never the oldest, defining note.
     if subject:
         notes = composer_rank.ranked(notes, subject)
+    if (n := _bullets_asked(ctx.question)) and notes:
+        return _bulleted(notes, n, subject)
     shown = notes[:_SUMMARY_CAP]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
     if len(notes) > len(shown):
         lines = [f"{len(notes)} notes match. The short version of the first {realise.count_word(len(shown))}:", ""]
     else:
         lines = [pick(ctx.seed, "multihead", (f"{len(notes)} notes match. The short version of each:", f"Here are your {len(notes)} matching notes, one short paragraph each:")), ""]
-    lines += [_summary_line(note) for note in shown]
+    lines += [_summary_line(note, ctx.now.date()) for note in shown]
     if len(notes) > len(shown):
         lines += ["", f"And {len(notes) - len(shown)} more matching."]
     #: The subject as the notes write it ("Harbor"), not as it was typed.
@@ -297,7 +363,7 @@ def _terms(ctx: Ctx, topic: str, *, more: bool = False) -> Reply | None:
 _OPEN = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?P<verb>open|show me|show|go to|take me to|pull up|bring up|jump to|find and open)\s+(?:my |the |all my |all the )?(?P<t>.+?)\W*$", re.I)
 #: "the Sara note", "my Dentist note": a note said by its title and nothing more.
 _BARE_NOTE = lazy_compile(r"^(?:the|my)\s+(?P<t>[\w'’ -]{1,60}?)\s+note\W*$", re.I)
-_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b", re.I)
+_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b|(?:recycle |rubbish )?(?:bin|trash)$|(?:the )?archive$|appearance$|(?:keyboard )?shortcuts$|[\w ]+ settings$", re.I)
 
 
 #: "Show notes from October": the notes of a time, not a note called that
@@ -322,6 +388,11 @@ def _not_an_open(ctx: Ctx, found: re.Match) -> bool:
         return True
     topic = found.group("t")
     return bool(_OPEN_NOT.match(topic) or _lists_a_time(topic) or re.match(r"^(?:it|that|this)\b", topic, re.I))
+
+
+def deck_saved(ctx: Ctx) -> Reply | None:
+    """"Save them" after a deck, ahead of the readers that would take "them" as a follow-on (L-chat-758)."""
+    return save_deck(ctx) if saving_deck(ctx.asked or ctx.question, ctx.last_answer) else None
 
 
 def open_named(ctx: Ctx) -> Reply | None:

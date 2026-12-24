@@ -104,6 +104,10 @@ def _start_frozen_splash() -> None:
     icon = base / "frontend" / "icon.ico"
     if icon.is_file():
         argv += ["-IconPath", str(icon)]
+    #: The splash reads its colours (core/opening.py) and names the folder from here, as start.bat's does.
+    from tessellate.core.config import resolved_data_dir
+
+    argv += ["-DataDir", str(resolved_data_dir())]
     try:
         path.write_text("1|1|Start|Opening Tessellate|active\n", encoding="utf-8")
         subprocess.Popen(argv, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL,
@@ -365,7 +369,7 @@ def _apply_console_visibility(targets: dict[int, str], hidden: bool) -> None:
             )
 
 
-def _run_mcp() -> int:
+def _run_mcp(print_config: bool = False) -> int:
     """The stdio MCP server (`mcp_server.serve`) for the packaged app, which
     cannot run `python -m tessellate.mcp_server` (its exe is the interpreter).
 
@@ -375,23 +379,28 @@ def _run_mcp() -> int:
     an MCP client launches the exe with pipes on those descriptors. If they
     are not there the client gets a message on stderr and a non-zero exit
     instead of a hang. Live behaviour of a windowed exe is "needs device"."""
+    # Both descriptors open in one `with`, so each is closed however the block ends;
+    # an OSError from the opens themselves means no client is on the other end.
+    opened = False
     try:
-        stdin = open(0, encoding="utf-8", closefd=False)  # noqa: SIM115
-        stdout = open(1, "w", encoding="utf-8", newline="\n", closefd=False)  # noqa: SIM115
+        with open(0, encoding="utf-8", closefd=False) as stdin, open(1, "w", encoding="utf-8", newline="\n", closefd=False) as stdout:
+            opened = True
+            from tessellate import mcp_server
+
+            if print_config:  # `--mcp --print-config`: the client's JSON, then exit (no stdin needed)
+                code = mcp_server.print_config(stdout)
+                stdout.flush()
+                return code
+            mcp_server.serve(stdin=stdin, stdout=stdout)
     except OSError:
+        if opened:
+            raise
         print("Tessellate --mcp needs standard input and output from an MCP client.", file=sys.stderr)
         return 2
-    from tessellate import mcp_server
-
-    try:
-        mcp_server.serve(stdin=stdin, stdout=stdout)
-    finally:
-        stdin.close()
-        stdout.close()
     return 0
 
 
-def _export_markdown(destination: str) -> int:
+def _export_markdown(destination: str, leave_private: bool = False) -> int:
     """Write the Markdown export zip to `destination`, with no server.
 
     Exists for the uninstallers: `./uninstall.sh --export ~/notes.zip`
@@ -404,6 +413,8 @@ def _export_markdown(destination: str) -> int:
     directory gets the default filename inside it, which is what someone
     typing `--export .` means.
     """
+    from tessellate.ai import wiring
+    from tessellate.api.export_rows import export_rows
     from tessellate.api.routes_settings_transfer import build_markdown_export
     from tessellate.core import deps
 
@@ -418,15 +429,22 @@ def _export_markdown(destination: str) -> int:
         print(f"Could not create {target.parent}: {exc}")
         return 1
 
+    wiring.register()
     db = deps.get_db()
     with db.session() as session:
-        payload = build_markdown_export(session)
+        #: No password is asked for here, so a private note has no text to write: said, not silent.
+        private = 0 if leave_private else sum(1 for e in export_rows(session, ("note",))[1] if e.is_private)
+        payload = build_markdown_export(session, leave_private=leave_private)
     try:
         target.write_bytes(payload)
     except OSError as exc:
         print(f"Could not write {target}: {exc}")
         return 1
     print(f"Exported your notes to {target} ({len(payload) // 1024} KB).")
+    if private:
+        said = "1 private note is" if private == 1 else f"{private} private notes are"
+        print(f"{said} in it without the text. Export from the app after unlocking to take the text out, "
+              "or add --leave-private to leave them out.")
     return 0
 
 

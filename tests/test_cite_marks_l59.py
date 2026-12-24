@@ -58,6 +58,17 @@ def test_a_bracket_that_is_not_a_mark_is_kept():
     assert text == "Costs [about] ten [Spounds]."
 
 
+def test_a_mark_the_answer_ended_in_the_middle_of_is_taken_out():
+    """A reply cut at its token limit ends inside a mark ("Work [S"): the
+    stream is over, so it can never close and is not the person's to read.
+    A bracket on its own is kept (measured on a real 1.5B model, L-general-720)."""
+    for tail in (" [S", " [S1", " (S2", "[S"):
+        text, scrubber = _scrub(["Sync runs through a folder. Work", tail])
+        assert text == "Sync runs through a folder. Work", tail
+        assert scrubber.cites == []
+    assert _scrub(["Ends on a bracket ["])[0] == "Ends on a bracket ["
+
+
 def test_a_round_bracket_mark_is_taken_only_for_an_id_the_brief_gave():
     text, scrubber = _scrub(["Read Ways of Seeing (S2). Size (S", "9) stays."])
     assert text == "Read Ways of Seeing. Size (S9) stays."

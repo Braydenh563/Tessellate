@@ -80,7 +80,7 @@ def test_the_surfaces_ask_the_route():
     assert '"/read/words"' in (js / "meaning.js").read_text(encoding="utf-8")
 
 
-def test_a_private_note_or_a_board_is_never_a_filter_result(session):
+def test_a_private_note_or_a_board_is_never_a_filter_result(session, unlocked_vault):
     """Security review 2026-10-19: `resolve` started from not-binned, not-draft
     only, so "tagged work" returned a private note's id by its plaintext tags,
     and boards too. It starts from what the reading tools may see."""

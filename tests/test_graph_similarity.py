@@ -36,6 +36,7 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import canvas_text, worker_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 CANVAS_JS = ROOT / "frontend" / "js" / "graph-canvas.js"
@@ -53,7 +54,11 @@ def model_source() -> str:
     stop = text.find(END)
     assert start != -1, f"{BEGIN} marker is missing from graph-canvas.js"
     assert stop > start, f"{END} marker is missing or before {BEGIN}"
-    return text[start + len(BEGIN) : stop]
+    #: The dot grid `gcPlaceLabels` asks is a sibling file's, reached through the kit.
+    canvas = canvas_text()
+    at = canvas.index("\nfunction gcDotGrid(")
+    grid = canvas[at : canvas.index("\n}\n", at) + 3]
+    return f"const GC = {{ gcDotGrid }};{grid}" + text[start + len(BEGIN) : stop]
 
 
 DRIVER = r"""
@@ -320,9 +325,8 @@ def test_the_cutoff_and_the_key_are_in_the_options_panel() -> None:
     assert "Match strength" in panel[slider : slider + 400]
     help_body = panel[panel.find('id="graph-show-help"') :]
     help_body = help_body[: help_body.find("</div>")]
-    assert "Similarity" in help_body and "solid" in help_body.lower(), (
-        "the Show section's '?' must say what the two line styles mean"
-    )
+    assert "<b>Similar notes</b> A dashed line" in help_body, "the Show section's '?' must say what the dashed line means"
+    assert "Solid lines are links you or Atlas made" in guide("graph-lines")
 
 
 

@@ -76,7 +76,7 @@ async function openLibrary(page, subtab) {
     const reading = tile.querySelector('.library-image-reading');
     return {
       tile: Math.round(tile.getBoundingClientRect().height * 10) / 10,
-      summary: reading ? reading.querySelector('summary').textContent : null,
+      summary: (reading && reading.querySelector('summary') || tile.querySelector('.library-read-open') || {}).textContent || null,
       rows: reading ? eval(walk)(reading) : [],
       controls: [...tile.querySelectorAll('button, summary')].filter((e) => e.offsetParent).length,
       _f: Boolean(fold),
@@ -91,7 +91,13 @@ async function openLibrary(page, subtab) {
     const d = [...document.querySelectorAll('.library-image-tile .library-image-reading')].find((e) =>
       e.querySelector('.library-file-reading-text')
     );
-    if (d) { d.open = true; d.closest('.library-image-tile').dataset.rf = '1'; }
+    //: A file row has no `<details>` since the Library redesign: its Text button opens the reading.
+    if (d) {
+      const tile = d.closest('.library-image-tile');
+      const button = tile.querySelector('.library-read-open');
+      if (button.getAttribute('aria-expanded') === 'false') button.click();
+      tile.dataset.rf = '1';
+    }
   });
   await page.waitForTimeout(500);
   const fileOpen = await page.evaluate((walk) => {
@@ -163,10 +169,10 @@ async function openLibrary(page, subtab) {
   // rows of chrome under one thumbnail.
   const opened = await page.evaluate((walk) => {
     const tile = [...document.querySelectorAll('.library-image-tile')].find((t) =>
-      t.querySelector('.library-image-reading, .library-image-text-chip')
+      t.querySelector('.library-image-reading, .library-image-text')
     );
     if (!tile) return null;
-    const chip = tile.querySelector('.library-image-text-chip');
+    const chip = tile.querySelector('.library-image-text');
     const fold = tile.querySelector('.library-image-reading');
     // Same tile before and after: other cards (other sweeps' seeds) sit in
     // other grid rows and may be taller, so the last card is not the baseline.

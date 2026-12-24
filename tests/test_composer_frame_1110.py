@@ -18,7 +18,7 @@ import re
 
 import pytest
 
-from tessellate.ai import composer, composer_dialogue, composer_talk
+from tessellate.ai import composer, composer_turn_frame, composer_talk
 from tessellate.api.chat_request import ChatTurn
 from tessellate.core import clock
 import tests._seed_composer_1110 as seed
@@ -263,7 +263,7 @@ def test_a_question_answered_from_a_note_is_not_a_chart():
 
 
 def test_the_frame_reads_a_dated_answer():
-    frame = composer_dialogue.turn_frame(
+    frame = composer_turn_frame.turn_frame(
         "when is my dentist appointment",
         {"text": "Check-up booked for 21 November at 2:30pm with Dr Patel.", "grounding": [{"note_id": 6, "sentence": "Check-up booked for 21 November at 2:30pm with Dr Patel."}]},
         [{"id": 6, "title": "Dentist", "content": "# Dentist\n\nCheck-up booked for 21 November at 2:30pm with Dr Patel."}],
@@ -285,4 +285,4 @@ def test_an_act_or_a_pronoun_is_never_a_person_swap(question, ask):
 def test_a_month_is_not_a_person():
     lead = {"id": 9, "content": "# Call with Anna\n\nAnna is visiting on 28 November. She wants to try the new ramen place."}
     result = {"text": "Anna is visiting on 28 November.", "grounding": [{"note_id": 9, "sentence": "Anna is visiting on 28 November."}]}
-    assert composer_dialogue.turn_frame("the november one", result, [lead], NOW.date())["person"] == ""
+    assert composer_turn_frame.turn_frame("the november one", result, [lead], NOW.date())["person"] == ""

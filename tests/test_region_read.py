@@ -62,7 +62,7 @@ def _post(client, upload_id, mode="read", data=PNG, **extra):
 def test_reading_a_region_transcribes_the_crop(client, fake_ollama, monkeypatch):
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "TOTAL 42")
 
@@ -112,7 +112,7 @@ def test_a_region_is_never_stored(client, fake_ollama, monkeypatch):
     reading would destroy a transcription to save a note about one chart."""
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "TOTAL 42")
     _post(client, upload_id)
@@ -159,7 +159,7 @@ def test_the_file_id_is_a_real_check(client, fake_ollama):
 def test_nothing_found_is_an_answer_not_an_error(client, fake_ollama, monkeypatch):
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "")
 
@@ -180,7 +180,7 @@ def test_the_attachment_side_has_the_same_route(client, fake_ollama, monkeypatch
     )
     attachment_id = attached.json()["attachments"][-1]["id"]
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "from a file")
 
@@ -208,7 +208,7 @@ from pathlib import Path  # noqa: E402  (the lints below are a separate concern)
 LIBRARY = frontend_text("library.js")
 INDEX = index_html_text()
 CSS = unwrap_all(
-    Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + Path("frontend/css/library-lazy.css").read_text(encoding="utf-8")
+    Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + Path("frontend/css/ocr-lazy.css").read_text(encoding="utf-8")
 )  # L-ui-modernisation-51: moved rules end in :where(:not(...))
 
 
@@ -225,7 +225,7 @@ def test_the_boxes_layer_lets_the_drag_through_and_the_boxes_do_not():
     `pointer-events` it swallowed every press meant to start a drag."""
     boxes = CSS.split(".ocr-boxes {")[1].split("}")[0]
     assert "pointer-events: none" in boxes
-    box = CSS.split(".ocr-box {")[1].split("}")[0]
+    box = CSS.split("button.ocr-box {")[1].split("}")[0]
     assert "pointer-events: auto" in box
 
 
@@ -251,7 +251,7 @@ def test_the_offer_uses_the_apps_floating_panel_shell():
 def test_escape_clears_the_rectangle_before_it_closes_the_window():
     """Asked for by name, and the only sane order: having outlined something by
     mistake, Escape must undo the mistake, not the reading session."""
-    keys = LIBRARY.split('if (event.key === "Escape") {')[1].split("closeOcrWorkspace();")[0]
+    keys = LIBRARY.split("const escapes = [")[1].split("closeOcrWorkspace();")[0]
     assert "ocrClearRegionSelection();" in keys
 
 

@@ -45,6 +45,16 @@ export * as merge from "@codemirror/merge";
 export { showMinimap } from "@replit/codemirror-minimap";
 export { vb } from "@codemirror/legacy-modes/mode/vb";
 export { vbScript } from "@codemirror/legacy-modes/mode/vbscript";
+// Added 2026-12-21 (L-documents-2127): seven of the file types the editor offered and drew as plain text
+// (Lua, Perl, PowerShell, Protocol Buffers, Scala, Sass, Stylus). Makefile, Environment file and Vue borrow the
+// shell, properties and HTML modes already here; GraphQL has no mode in legacy-modes and stays plain.
+export { lua } from "@codemirror/legacy-modes/mode/lua";
+export { perl } from "@codemirror/legacy-modes/mode/perl";
+export { powerShell } from "@codemirror/legacy-modes/mode/powershell";
+export { protobuf } from "@codemirror/legacy-modes/mode/protobuf";
+export { scala } from "@codemirror/legacy-modes/mode/clike";
+export { sass } from "@codemirror/legacy-modes/mode/sass";
+export { stylus } from "@codemirror/legacy-modes/mode/stylus";
 // Added 2026-11-14 (L-documents-63): the Lezer runtime, so the lazy php.min.js
 // shares one copy of Tree, TreeBuffer and parseMixed with this bundle (PHP is
 // embedded in HTML, and two copies of @lezer/common break `instanceof` between

@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_dialogue, composer_threads, question_noise, realise
 from tessellate.ai import composer_oneword
-from tessellate.ai import composer_clean, composer_label_once
+from tessellate.ai import composer_account, composer_clean, composer_label_once, composer_said_twice, composer_tidy
 from tessellate.ai import composer_chip_subject, composer_jokes
 from tessellate.search import query as query_understanding
 from tessellate.ai.composer_clause import trailing_clause
@@ -139,8 +139,10 @@ def _polish_out(out: _Out, kind: str) -> None:
     if kind == "web":
         return
     keep = composer_jokes.kept(_VIEWS.get())
+    composer_said_twice.once([out.lines, out.more], out.rows)
     #: A quote is the note's own words, whatever frame said it (INBOX 1515).
-    pool = [t for v in _VIEWS.get() for t in (str(v.note.get("content") or ""), *map(str, (v.note.get("link_reasons") or {}).values()))]
+    #: Its links are said by their names, so a quote mended from it never brings "[[" back.
+    pool = [composer_tidy.unlinked(t) for v in _VIEWS.get() for t in (str(v.note.get("content") or ""), *map(str, (v.note.get("link_reasons") or {}).values()))]
     for lines in (out.lines, out.more, out.closing, out.next):
         lines[:] = [_plain_marks(composer_threads.own_words(polish(line, keep), pool)) for line in lines]
     _clean_out(out)
@@ -344,7 +346,7 @@ def _result(out: _Out, kind: str, question: str) -> dict:
     #: A full-width stop or closing bracket already ends the quoted sentence,
     #: so no ASCII stop follows it ("（笑）." read as a stray dot, INBOX 1524);
     #: after a bare CJK character the stop is the full-width one.
-    text = _CJK_STOP.sub(lambda m: m.group(1) + ("" if m.group(1) in _CJK_ENDS else "。"), "\n\n".join(paragraphs))
+    text = _CJK_STOP.sub(lambda m: m.group(1) + ("" if m.group(1) in _CJK_ENDS else "。"), composer_account.joined(paragraphs))
     n = len(out.rows)
     return {
         "text": text,
@@ -360,6 +362,7 @@ def _result(out: _Out, kind: str, question: str) -> dict:
         "next_parts": [[("template", n)] for n in out.next],
         "insights": list(out.insights),
         "broad": kind == "overview",
+        **({"held": True} if getattr(out, "held", False) else {}),
         "digest": True,
         "offer": out.offer,
     }
@@ -386,7 +389,7 @@ def filed_beside(asked: str, members: list, views: list) -> dict | None:
         out = _Out()
         out.lines.append(PHRASES["filed_more"].format(topic=_topic(asked, members), count=_count(len(rest)).split()[0], tag=tag))
         for v in rest:
-            line = "You wrote “" + " ".join(x.text.strip() for x in v.sentences[:2]).rstrip(".") + "”."
+            line = "You wrote " + " and ".join("“" + x.text.strip().rstrip(".") + "”" for x in v.sentences[:2]) + "."  # each sentence in its own pair (L-chat-1662)
             out.lines.append(line)
             out.rows.append(_row(line.rstrip("."), Fact(v, v.sentences[0], "", "")))
         return _result(out, "more", asked)

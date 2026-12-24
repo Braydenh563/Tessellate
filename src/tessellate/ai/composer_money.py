@@ -14,9 +14,15 @@ from __future__ import annotations
 
 import functools
 import re
-from datetime import date, timedelta
+from datetime import date
 from typing import NamedTuple
 
+from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise
+from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
+#: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
+from tessellate.ai.composer_money_scan import Scanned, left_out_line
+
+__all__ = ["left_out_line"]
 from tessellate.ai import composer, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 
@@ -94,7 +100,7 @@ _NOT_DONE = lazy_compile(_PLANNED.pattern + r"|\bbudget\w*|\blimits?\b|\baim\w*|
 #: A balance still owed, said beside the total so it is not mistaken as missed.
 _STILL_DUE = lazy_compile(r"\b(?:due|unpaid|balance|haven't paid|not paid)\b", re.I)
 #: A note is a spending note when its title or text says so.
-_SPENDING = lazy_compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*)\b", re.I)
+_SPENDING = lazy_compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*|subscriptions?)\b", re.I)
 _DATE_TAIL = lazy_compile(r"(?<!\s)\s+(?:on|in|at|from|for)\s+.*$", re.I)
 
 
@@ -155,8 +161,10 @@ def _moved(clause: str, said: list) -> bool:
 
 def _read(text: str, dimension: str = "money") -> list:
     """The measures of one dimension in `text`, left to right: money is read
-    by the same reader as a distance or a stretch of time."""
-    return [m for m in recognise.measures(text) if m[0] == dimension]
+    by the same reader as a distance or a stretch of time. A price with no sign is read
+    only when the clause holds no signed amount; a bare whole number may be a count."""
+    found = [m for m in recognise.measures(text) if m[0] == dimension]
+    return found or (recognise.bare_money(text) if dimension == "money" else [])
 
 
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001
@@ -168,116 +176,11 @@ def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> li
             continue
         #: "Discounted from $150 to $68": what was paid is where the price went.
         pick = said[-1] if len(said) > 1 and _moved(clause, said) else said[0]
-        last = _what(clause, pick.at, pick.end, last) or _note_name(view)
-        found.append(Item(last, pick[2], pick[1], view, sentence))
+        #: "2 x £45" is £90 spent (audit 1222).
+        whole = arithmetic.times(clause, pick.at, pick[1]) if dimension == "money" else None
+        last = _what(clause, whole[2] if whole else pick.at, pick.end, last) or _note_name(view)
+        found.append(Item(last, pick[2], whole[1] if whole else pick[1], view, sentence))
     return found
-
-
-def _month_asked(rest: str, today: date) -> int | None:
-    rest = rest.lower()
-    if "this month" in rest:
-        return today.month
-    if "last month" in rest:
-        return 12 if today.month == 1 else today.month - 1
-    #: "may" only after "in": "how much may I have spent" names no month.
-    named = [w for w in re.findall(r"(?:(?:in|during|for|on) )?\b([a-z]+)", rest) if w in recognise.MONTH_NAMES and w != "may"]
-    named += [w for w in re.findall(r"(?:in|during|for) (may)\b", rest)]
-    return recognise._MONTHS[named[0]] if named else None  # noqa: SLF001
-
-
-class _Win(NamedTuple):
-    """The window a question names: a month of a year, or a span of days."""
-
-    month: int | None = None
-    span: tuple | None = None
-    said: str = ""
-    year: int | None = None
-
-
-def _note_month(view) -> tuple[int | None, int | None]:  # noqa: ANN001
-    """(year, month) a note's title names ("Spending October"): its month,
-    in the year it was written, or the one before when the month is later
-    than the day it was written ("December" written on 2 January)."""
-    named = [recognise._MONTHS[w] for w in re.findall(r"[a-z]+", str(view.title).lower()) if w in recognise.MONTH_NAMES]  # noqa: SLF001
-    if not named:
-        return None, None
-    month, written = named[0], view.written
-    return (written.year - (1 if month > written.month + 1 else 0) if written else None), month
-
-
-def _month_dates(views: list, month: int) -> list[date]:
-    """The months of `month` the notes are of, as the first of each."""
-    found = []
-    for view in views:
-        year, named = _note_month(view)
-        if named == month and year:
-            found.append(date(year, month, 1))
-        elif named is None and view.written and view.written.month == month:
-            found.append(date(view.written.year, month, 1))
-    return found
-
-
-def _year_of(rest: str, month: int, today: date, views: list) -> int:
-    """The year a month asked means: the one said ("October 2025", "last
-    year"), else the latest year the notes hold that month, else the most
-    recent one that has begun."""
-    low = rest.lower()
-    if said := re.search(r"\b(20\d\d)\b", low):
-        return int(said.group(1))
-    if "last year" in low:
-        return today.year - 1
-    if "this year" in low or "this month" in low:
-        return today.year
-    if "last month" in low:
-        return today.year - (1 if month > today.month else 0)
-    held = [d.year for d in _month_dates(views, month) if d <= today]
-    return max(held) if held else today.year - (1 if month > today.month else 0)
-
-
-def _window_asked(rest: str, today: date, views: tuple | list = ()) -> _Win | None:
-    """"in October", "this month", "last week", "this year": the notes that
-    count, or None for all of them."""
-    month = _month_asked(rest, today)
-    if month is not None:
-        year = _year_of(rest, month, today, list(views))
-        return _Win(month=month, said=f"in {date(2000, month, 1):%B}" + (f" {year}" if year != today.year else ""), year=year)
-    for _s, _e, phrase in recognise.find(rest.lower()):
-        if got := recognise.span(phrase, today, "past"):
-            return _Win(span=got, said=phrase.lower().strip())
-    return None
-
-
-def _in_month(view, month: int | None, year: int | None = None) -> bool:  # noqa: ANN001
-    """Whether a note is of a month: by the month its title names, else by
-    the day it was written; of the year asked, when one is."""
-    if month is None:
-        return True
-    named_year, named = _note_month(view)
-    if named is not None:
-        return named == month and (year is None or named_year is None or named_year == year)
-    return bool(view.written and view.written.month == month and (year is None or view.written.year == year))
-
-
-def _months_of(first: date, last: date) -> set[tuple[int, int]]:
-    months, day = set(), first.replace(day=1)
-    while day <= last:
-        months.add((day.year, day.month))
-        day = (day.replace(day=28) + timedelta(days=4)).replace(day=1)
-    return months
-
-
-def _in_window(view, win: _Win | None) -> bool:  # noqa: ANN001
-    """Whether a note belongs to the window: by the month its title names,
-    else by the day it was written."""
-    if win is None:
-        return True
-    if win.span is None:
-        return _in_month(view, win.month, win.year)
-    first, last, grain = win.span
-    year, named = _note_month(view)
-    if named and grain in ("month", "year"):
-        return (year, named) in _months_of(first, last) if year else named in {m for _y, m in _months_of(first, last)}
-    return bool(view.written and first <= view.written <= last)
 
 
 def _about(view, sentence, subject: list[str], test=all) -> bool:  # noqa: ANN001
@@ -408,10 +311,6 @@ def _subject(rest: str) -> tuple[list[str], str]:
     return stems, said if stems else ""
 
 
-def _listed(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
-
-
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
     """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
     with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
@@ -453,7 +352,7 @@ def _note_name(view) -> str:  # noqa: ANN001
         return composer_lists._title(view)  # noqa: SLF001
     #: What it bought, unless that is a time or place ("bought in March") and no thing (R3-23).
     if (m := _BOUGHT.search(str(view.note.get("content") or ""))) and m.group("what").split()[0].lower() not in _WHEN_WORDS:
-        return m.group("what").strip()
+        return m.group("what").strip(" ,;:")
     #: "My phone is a Pixel 8" is the phone: the subject before its verb names the thing.
     if (subject := _SUBJECT.match(str(view.note.get("content") or "").strip())):
         return re.sub(r"^my\b", "your", subject.group(1), flags=re.I)
@@ -465,7 +364,7 @@ def _note_name(view) -> str:  # noqa: ANN001
     figure = re.search(r"\s\S*\d", named)
     if figure and figure.start() > 2:
         named, cut = named[: figure.start()], False
-    bare = " ".join(_FIGURE_IN_NAME.sub("", named).split())
+    bare = " ".join(_FIGURE_IN_NAME.sub("", named).split()).rstrip(" ,;:")
     #: Only the spending verb ("Spent") or a clause ("Prices: you spent", L-chat-478) names nothing.
     if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$|\byou\b", bare):
         return composer_frame.name_of(view.note)
@@ -489,19 +388,23 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
         by_label: dict[str, float] = {}
         for item in items:
             by_label[item.label] = by_label.get(item.label, 0) + item.value
-        listed = _listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
+        listed = realise.listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
         return f"You spent {_money(symbol, total)}{on}{when}, going by {next(iter(by_note))}: {listed}.", total
-    listed = _listed([f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}" for name, v in by_note.items()])
+    listed = composer_lists.listed_most(by_note, lambda name, v: f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}")
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
 
 
 _PAID = lazy_compile(r"\b(?:paid|spent|bought|booked|purchased|ordered|charged|got)\b", re.I)
 
 
+#: An order with its number has been placed: the day it arrives is no plan to spend ("Order 4471 arrives Tuesday").
+_PLACED = lazy_compile(r"\border\s+(?:(?:#|no\.?\s*|number\s+)[\w-]*\d|\d{4,}\b)", re.I)
+
+
 def _planned(view, today: date) -> bool:  # noqa: ANN001
     """A note about something still ahead (a dated trip) that says nothing was
     paid: its amounts are prices, not spending (audit 1030 Z30)."""
-    return not any(_PAID.search(s.text) for s in view.sentences) and bool(composer_lists._dated(view, today, "future"))  # noqa: SLF001
+    return not any(_PAID.search(s.text) or _PLACED.search(s.text) for s in view.sentences) and bool(composer_lists._dated(view, today, "future"))  # noqa: SLF001
 
 
 def spent_only(items: list[Item], today: date) -> list[Item]:
@@ -514,7 +417,7 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
     """Every amount found sits in a note about something ahead: said as a
     price, not as money spent."""
     parts = [f"{i.label.lower()} {_money(i.symbol, i.value)}" for i in items]
-    line = f"Nothing says that was paid yet; your notes price it: {_listed(parts)}."
+    line = f"Nothing says that was paid yet; your notes price it: {realise.listed(parts)}."
     out.lines.append(line)
     _cite_all(out, items, line)
     return True
@@ -566,19 +469,19 @@ def _rates_total(rates: list[tuple[str, Item]]) -> str:
 
 def _say_rates(out, rates: list[tuple[str, Item]], lead: str) -> bool:  # noqa: ANN001
     lead = lead.replace("a regular amount", "regular amounts") if len(rates) > 1 else lead
-    line = f"{lead} {_listed([said for said, _ in rates])}.{_rates_total(rates)}"
+    line = f"{lead} {realise.listed([said for said, _ in rates])}.{_rates_total(rates)}"
     out.lines.append(line)
     _cite_all(out, [item for _, item in rates], line)
     return True
 
 
-def _spent_nothing(out, every: list, rates: list, on: str, when: str) -> bool:  # noqa: ANN001
+def _spent_nothing(out, every: list, rates: list, on: str, when: str, others: bool = False) -> bool:  # noqa: ANN001
     """No amount spent: only prices (nothing paid yet), a regular amount, or nothing."""
     if every:
         return _only_priced(out, every) and (not rates or _say_rates(out, rates, "Your notes also give a regular amount:"))
     if rates:
         return _say_rates(out, rates, "Your notes give a regular amount:")
-    out.lines.append(f"I found no amounts spent{on}{when} in your notes.")
+    out.lines.append(f"I found no amounts spent{on}{when} in your notes." if not others else f"Your notes hold amounts, but I could not tell which were spent{on}{when}.")
     return True
 
 
@@ -593,6 +496,11 @@ def _spent_by_sign(out, items: list, views: list, ask: tuple, on: str, when: str
         _refunds_and_due(out, views, win, subject, "money", sign, total)
 
 
+def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN001
+    """Whether the notebook records amounts a named subject did not match."""
+    return bool(all(named) and _items(views, win, []))
+
+
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
@@ -601,7 +509,8 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
-        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when)
+        #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
+        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
@@ -628,7 +537,7 @@ def _refunds_and_due(out, views: list, win: _Win | None, subject: list[str], dim
     back = mine(_items(views, win, subject, refunds=True, dimension=dimension))
     if back:
         off = sum(i.value for i in back)
-        line = f"Less {_say(unit, off)} refunded ({_listed(sorted({_note_name(i.view) for i in back}))}), that is {_say(unit, total - off)} net."  # noqa: SLF001
+        line = f"Less {_say(unit, off)} refunded ({realise.listed(sorted({_note_name(i.view) for i in back}))}), that is {_say(unit, total - off)} net."  # noqa: SLF001
         out.lines.append(line)
         _cite_all(out, back, line)
     if due := mine(_still_due(views, win, subject, dimension)):
@@ -640,10 +549,10 @@ def _refunds_and_due(out, views: list, win: _Win | None, subject: list[str], dim
 def _due_line(due: list[Item], named: bool, dimension: str, unit: str, total: float) -> str:
     """A balance still due, added to the total when the ask named a subject."""
     if not named:
-        return f"Not counted: {_listed([f'{_say(unit, i.value)} still due ({i.label})' for i in due])}."
+        return f"Not counted: {realise.listed([f'{_say(unit, i.value)} still due ({i.label})' for i in due])}."
     owed = sum(i.value for i in due)
     paid = " once that is paid" if dimension == "money" else ""
-    return f"Another {_say(unit, owed)} is still {'due' if dimension == 'money' else 'to go'} ({_listed(sorted({i.label for i in due}))}), so {_say(unit, total + owed)} all up{paid}."
+    return f"Another {_say(unit, owed)} is still {'due' if dimension == 'money' else 'to go'} ({realise.listed(sorted({i.label for i in due}))}), so {_say(unit, total + owed)} all up{paid}."
 
 
 def _most(out, size: str, noun: str, views: list) -> bool:  # noqa: ANN001
@@ -736,7 +645,7 @@ def _due(out, rest: str, views: list, today: date, dimension: str = "money", ask
     if len(due) == 1:
         line = f"{_say(unit, due[0].value)} is still {owed}, going by {due[0].label}."
     else:
-        line = f"{_say(unit, sum(i.value for i in due))} is still {owed}: {_listed([f'{_say(unit, i.value)} ({i.label})' for i in due])}."
+        line = f"{_say(unit, sum(i.value for i in due))} is still {owed}: {realise.listed([f'{_say(unit, i.value)} ({i.label})' for i in due])}."
     out.lines.append(line)
     _cite_all(out, due, line)
     return True
@@ -865,10 +774,10 @@ def _measures_line(items: list[Item], unit: str, tail: str) -> str:
     total = _figure(sum(by_note.values()), unit)
     if len(by_note) == 1:
         #: One figure is said once ("14 km cycled, going by Bike commute"), several are listed after it.
-        listed = f": {_listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
+        listed = f": {realise.listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
         return f"Your notes record {total}{tail}, going by {next(iter(by_note))}{listed}."
-    ranked = sorted(by_note.items(), key=lambda kv: -kv[1])
-    return f"Your notes record {total}{tail}: {_listed([f'{name} {_figure(v, unit)}' for name, v in ranked])}."
+    ranked = dict(sorted(by_note.items(), key=lambda kv: -kv[1]))
+    return f"Your notes record {total}{tail}: {composer_lists.listed_most(ranked, lambda name, v: f'{name} {_figure(v, unit)}')}."
 
 
 def _which_measure(items: list[Item], noun: str) -> str:
@@ -1055,18 +964,29 @@ def _goal_forms(goal: Item | None, dimension: str) -> frozenset:
     return frozenset()
 
 
+def _budget_of(ask: _Target, views: list) -> tuple[list[str], list]:
+    """The thing a money figure is for ("the Harbor budget") and the notes about it, when one of them sets that figure:
+    another thing's spending is not taken off it (audit 1222: the electricity bill came off Harbor's)."""
+    if ask.dimension != "money" or ask.value is not None:
+        return [], views
+    subject = [w for w in composer._words(_TARGET_WORD.sub(" ", ask.after)) if w not in ("left", "remain", "spend", "spent")]  # noqa: SLF001
+    own = [v for v in views if subject and all(st in v.words or st in v.title_words or st in v.filed_words for st in subject)]
+    return (subject, own) if own and _goal_in(own, ask.dimension, ask.noun) else ([], views)
+
+
 def _toward(out, ask: _Target, views: list, today: date) -> bool:  # noqa: ANN001
     """What is left of a goal, target or budget: the figure aimed at less the
     quantity the notes record, both cited."""
     win = _window_asked(ask.after, today, views)
     aim, goal = ask.value, None
+    subject, views = _budget_of(ask, views)
     if aim is None:
         goal = _goal_in(views, ask.dimension, ask.noun)
         if goal is None:
             out.lines.append(f"I found no {ask.noun} figure in your notes.")
             return True
         aim = goal.value
-    items = _items(views, win, [], dimension=ask.dimension, forms=ask.forms or _goal_forms(goal or _goal_in(views, ask.dimension, ask.noun, ask.value), ask.dimension))
+    items = _items(views, win, subject, dimension=ask.dimension, forms=ask.forms or _goal_forms(goal or _goal_in(views, ask.dimension, ask.noun, ask.value), ask.dimension))
     pool = items or ([goal] if goal else [])
     unit = _unit_of(pool, ask.dimension, ask.unit) if pool else ask.unit or _DEFAULT_UNIT[ask.dimension]
     left: list[Item] = []
@@ -1191,7 +1111,7 @@ def _side(items: list[Item], win: _Win, unit: str) -> str:
     for item in items:
         name = _note_name(item.view)
         by_note[name] = by_note.get(name, 0) + item.value
-    return f"{_say(unit, sum(by_note.values()))} {win.said} ({_listed([f'{name} {_say(unit, v)}' for name, v in by_note.items()])})"
+    return f"{_say(unit, sum(by_note.values()))} {win.said} ({composer_lists.listed_most(by_note, lambda name, v: f'{name} {_say(unit, v)}')})"
 
 
 def _in_one_currency(*sets: list[Item]) -> tuple[list[list[Item]], list[Item]]:
@@ -1208,7 +1128,7 @@ def _in_one_currency(*sets: list[Item]) -> tuple[list[list[Item]], list[Item]]:
 def _left_out(out, left: list[Item]) -> None:  # noqa: ANN001
     """"Not counted": an amount in another currency, named beside the total."""
     if left:
-        line = f"Not counted, in another currency: {_listed([f'{_money(i.symbol, i.value)} ({_note_name(i.view)})' for i in left])}."  # noqa: SLF001
+        line = f"Not counted, in another currency: {realise.listed([f'{_money(i.symbol, i.value)} ({_note_name(i.view)})' for i in left])}."  # noqa: SLF001
         out.lines.append(line)
         _cite_all(out, left, line)
 
@@ -1313,7 +1233,7 @@ def _versus(out, v: _Versus, views: list) -> bool:  # noqa: ANN001
     gap = sum(i.value for i in sides[0]) - sum(i.value for i in sides[1])
     first, second = _past(v.a, v.dimension), _past(v.b, v.dimension)
     out.lines.append(f"You {first} {_say(unit, abs(gap))} {_word_for(v.comparative, gap)} than you {second}." if gap else f"You {first} and {second} the same, {_say(unit, sum(i.value for i in sides[0]))}.")
-    both = " against ".join(f"{_say(unit, sum(i.value for i in items))} {past}" + (f" ({_listed(sorted({_note_name(i.view) for i in items}))})" if items else "") for items, past in zip(sides, (_done(v.a), _done(v.b)), strict=True))
+    both = " against ".join(f"{_say(unit, sum(i.value for i in items))} {past}" + (f" ({realise.listed(sorted({_note_name(i.view) for i in items}))})" if items else "") for items, past in zip(sides, (_done(v.a), _done(v.b)), strict=True))
     out.lines.append(f"That is {both}.")
     _cite_all(out, sides[0] + sides[1], out.lines[-1])
     return True
@@ -1331,36 +1251,18 @@ def sums_a_measure(question: str) -> bool:
     """"How many km have I run" is a sum, asked before the one-value slots
     ("how many km is the walk") read a single sentence."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
-    return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
-
-
-#: The notes the money path reads: a page at a time, newest first, so a
-#: notebook past one page is scanned whole, and at most this many hits are
-#: read (the composer's cost, not the notebook's size, is the bound).
-SCAN_PAGE = 400
-SCAN_HITS = 400
-
-
-def recorded_notes(list_page, holds=None) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of (by default, that record an amount or a measure). `list_page` is
-    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS` hits, never at the first page
-    (second eye F1: a notebook past 400 notes answered "no amounts"). `chat_pool` scans through it too."""
-    holds = holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text))
-    found: list = []
-    offset = 0
-    while len(found) < SCAN_HITS:
-        page = list_page(limit=SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < SCAN_PAGE:
-            break
-        offset += SCAN_PAGE
-    return found[:SCAN_HITS]
+    return composer_money_goal.asked(q) is not None or _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
 
 
 def records_amounts(text: str) -> bool:
     """A note that names spending, a refund or a budget and holds an amount, or holds a measure."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
-    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_RATE.search(text)) or any(m[0] != "money" for m in recognise.measures(text))
+    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_RATE.search(text)) or composer_money_goal.holds_savings(text) or any(m[0] != "money" for m in recognise.measures(text))
+
+
+def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001
+    """The newest notes `holds` is true of (by default, that record an amount or a measure); see `composer_money_scan`."""
+    return composer_money_scan.recorded_notes(list_page, holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text)))
 
 
 def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -1370,6 +1272,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return True
     if verses := _versus_asked(q):
         return _versus(out, verses, views)
+    if composer_money_goal.answer(out, q, views, today, _BASE, _say, lambda v: frozenset(_forms(v) | _forms(_done(v)))):
+        return True
     if target := _target_asked(q):
         return _toward(out, target, views, today)
     if left := _left_asked(q):

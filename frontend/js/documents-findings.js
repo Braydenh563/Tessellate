@@ -361,7 +361,8 @@
   //: the selection moves the caret there first, as a native menu would. A word
   //: the app flagged keeps its suggestion popover, which is asked first.
   function docEditorMenuAtPoint(event, point) {
-    if (event.shiftKey || !(event.target instanceof Element)) return false;
+    //: A picture has the picture's own menu (attachment-actions.js: its text, copy, save), as it has everywhere else.
+    if (event.shiftKey || !(event.target instanceof Element) || event.target.matches("img")) return false;
     const surface = docToolsBoxFor(event.target);
     const view = surface && surface.view;
     if (!view || typeof docEditorMenuItems !== "function") return false;
@@ -584,9 +585,10 @@
 
   function docProseDockChoice() {
     try {
-      return prefs.get(DOC_PROSE_DOCK_KEY, null) === "right" ? "right" : "bottom";
+      const kept = prefs.get(DOC_PROSE_DOCK_KEY, null);
+      return ["right", "bottom"].includes(kept) ? kept : docProseRoomSide.side;
     } catch {
-      return "bottom";
+      return docProseRoomSide.side;
     }
   }
 
@@ -625,50 +627,52 @@
     }
   }
 
-  //: The grip, built once and moved with the panel: the sidebars' handle
-  //: (`.sidebar-resize`, the same role, keys and double click), on the panel's
-  //: leading edge because the panel grows away from the text, as the web panel's
-  //: does in chat.
+  //: The grip, built once and moved with the panel: the sidebars' handle, on the
+  //: panel's leading edge because the panel grows away from the text.
   let docProseGrip = null;
 
-  function docProseResizeHandle() {
-    let handle = docProseGrip;
-    if (handle) return handle;
-    handle = document.createElement("div");
-    docProseGrip = handle;
-    handle.className = "sidebar-resize doc-prose-resize";
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("tabindex", "0");
-    handle.setAttribute("aria-label", "Resize the suggestions: arrow keys, or drag");
+  //: One grip for a panel on the editor's right (L-documents-1343): drag left widens; `apply(px)` clamps, stores, returns the width.
+  function docSideGrip({ panel, apply, def, min, label, cls = [], handle = document.createElement("div") }) {
+    handle.classList.add("sidebar-resize", ...cls);
+    for (const [name, value] of Object.entries({ role: "separator", "aria-orientation": "vertical", tabindex: "0", "aria-label": label })) handle.setAttribute(name, value);
     handle.title = "Drag to resize, double-click to reset";
-    const panel = () => $("doc-prose-panel");
-    //: The value it says (WCAG 4.1.2): the panel's own width, at most half the
-    //: editor, so the stated maximum is the window's half.
-    if ($("doc-prose-panel")) trackSeparatorValue(handle, $("doc-prose-panel"), DOC_PROSE_WIDTH_MIN, Math.max(DOC_PROSE_WIDTH_MIN, Math.round(window.innerWidth / 2)));
+    if (panel()) trackSeparatorValue(handle, panel(), min, Math.max(min, Math.round(window.innerWidth / 2)));
     handle.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      const startX = event.clientX;
-      const startWidth = panel().getBoundingClientRect().width;
-      //: Dragging left (a negative delta) widens it: the mirror of a sidebar.
-      trackSeparatorValue.drag((e) => docProseApplyWidth(startWidth - (e.clientX - startX)));
+      const [startX, startWidth] = [event.clientX, panel().getBoundingClientRect().width];
+      trackSeparatorValue.drag((e) => apply(startWidth - (e.clientX - startX)), null, event);
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? 40 : 12;
       const current = panel().getBoundingClientRect().width;
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        docProseApplyWidth(current + step);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        docProseApplyWidth(current - step);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        docProseApplyWidth(DOC_PROSE_WIDTH_DEFAULT);
-      }
+      const to = { ArrowLeft: current + step, ArrowRight: current - step, Home: def }[event.key];
+      if (to !== undefined) apply(to, event.preventDefault());
     });
-    handle.addEventListener("dblclick", () => docProseApplyWidth(DOC_PROSE_WIDTH_DEFAULT));
+    handle.addEventListener("dblclick", () => apply(def));
     return handle;
+  }
+
+  //: The code panel's grip, wired once (documents-codekit.js asks).
+  function docCodeSideGrip() {
+    const side = $("doc-code-side");
+    if ($("doc-code-side-resize").tabIndex === 0) return side;
+    const min = 240;
+    const apply = (width) => {
+      //: The panes' width, not the wrapper's: in Split the wrapper has no box.
+      const room = $("doc-panes")?.getBoundingClientRect().width || window.innerWidth;
+      const px = Math.min(Math.max(Math.round(width), min), Math.max(min, Math.round(room * 0.5)));
+      side.style.flexBasis = `${px}px`;
+      prefs.set("docCodeSideWidth", String(px));
+      return px;
+    };
+    docSideGrip({ panel: () => side, apply, def: 320, min, label: "Resize the panel: arrow keys, or drag", handle: $("doc-code-side-resize") });
+    apply(Number(prefs.get("docCodeSideWidth", "")) || 320);
+    return side;
+  }
+  trackSeparatorValue.codeSide = docCodeSideGrip;
+
+  function docProseResizeHandle() {
+    return (docProseGrip ||= docSideGrip({ panel: () => $("doc-prose-panel"), apply: docProseApplyWidth, def: DOC_PROSE_WIDTH_DEFAULT, min: DOC_PROSE_WIDTH_MIN, cls: ["doc-prose-resize"], label: "Resize the suggestions: arrow keys, or drag" }));
   }
 
   //: Put the panel where the side in effect says, and say so on the head's
@@ -683,18 +687,21 @@
     const handle = docProseResizeHandle();
     const focus = $("tab-documents")?.classList.contains("doc-focus") === true;
     if (right) {
+      docProseApplyWidth(docProseSavedWidth()); // it measures the row: before the panel moves into it (39ms at 4x after)
       if (panel.parentElement !== panes) panes.append(handle, panel);
-      docProseApplyWidth(docProseSavedWidth());
+      handle.classList.remove("hidden");
     } else {
       //: In focus mode the panel is a fixed side panel whatever side was chosen,
       //: so it has the grip and the remembered width too (INBOX 1408); the grip
-      //: is fixed there, so it only has to sit before the panel.
-      handle.remove();
-      if (panel.previousElementSibling !== bar) bar.after(panel);
-      if (focus) {
+      //: is fixed there, so it only has to sit before the panel. It stays in the
+      //: page and is hidden outside focus mode: inserting and removing it under
+      //: `.doc-main` on each toggle restyled the whole subtree (L-documents-310).
+      if (focus) docProseApplyWidth(docProseSavedWidth());
+      if (handle.previousElementSibling !== bar || panel.previousElementSibling !== handle) {
+        bar.after(panel);
         panel.before(handle);
-        docProseApplyWidth(docProseSavedWidth());
       }
+      handle.classList.toggle("hidden", !focus);
     }
     panes.classList.toggle("doc-prose-right", right);
     panel.classList.toggle("doc-prose-right", right);
@@ -773,6 +780,7 @@
     const chip = $("doc-prose");
     if (!panel || !chip) return;
     const open = panel.classList.contains("hidden");
+    if (open) docProseRoomSide(), applyDocProseDock();
     panel.classList.toggle("hidden", !open);
     chip.setAttribute("aria-expanded", String(open));
     if (open) renderDocProsePanel();

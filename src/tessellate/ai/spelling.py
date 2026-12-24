@@ -30,6 +30,7 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from tessellate.ai import own_words, variants
+from tessellate.ai.key_distance import KEY_ROWS, _within, distance  # noqa: F401 - `distance` is what the other readers measure a slip with
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -209,13 +210,17 @@ def _dictionary() -> dict[str, float]:
     return weights
 
 
+#: Joined words people write in a reminder that no list holds: never split in two (L-general-3281).
+_JOINED = frozenset("standup signup catchup washup checkin dropoff writeup stocktake tidyup".split())
+
+
 @lru_cache(maxsize=1)
 def _recognised() -> frozenset:
     """Every word that is a word, so is left alone: the targets and all the
     documentation's words besides."""
     from tessellate.ai.common_words_more import MORE
 
-    return frozenset(_dictionary()) | MORE | english()
+    return frozenset(_dictionary()) | MORE | english() | _JOINED
 
 
 def _mask(word: str) -> int:
@@ -352,11 +357,13 @@ def _candidates(stem: str, distance):  # noqa: ANN001
     weights = _dictionary()
     mask = _mask(stem)
     out: list[tuple[float, float, str]] = []
+    most = max(1.0, _limit(len(stem)))  # what `_accept` can take
+    near = (lambda typed, base: _within(typed, base, most)) if distance is _default_distance else distance
     for n in range(len(stem) - 2, len(stem) + 3):
         for base, bmask in index.get(n, ()):
             if (mask ^ bmask).bit_count() > 5:
                 continue
-            d = distance(stem, base)
+            d = near(stem, base)
             if _accept(stem, base, d):
                 out.append((d, -weights[base], base))
     return tuple(out)
@@ -472,6 +479,10 @@ def _y_to_i(word: str) -> str | None:
     return rebuilt if rebuilt in _recognised() else None
 
 
+#: What a reading of the person's own word adds to its weight: more than any list count.
+OWN_TIE_LEAD = 1000.0
+
+
 def _scored_readings(word: str, after: str, before: str, distance, known) -> list[tuple[float, str, float]]:  # noqa: ANN001
     """Every reading of a misspelt word as a list word (with its ending put
     back), scored; the lowest score is the nearest."""
@@ -485,7 +496,8 @@ def _scored_readings(word: str, after: str, before: str, distance, known) -> lis
         for d, negw, base in near:
             row = _reading_row(word, before, after, prefix, ending, how, d, negw, base, distance)
             if row:
-                scored.append(row)
+                #: The notebook's own word leads a near tie whatever the app's help says more often ("clowd" is "cloud" in a notebook tagged cloud, not "close", L-chat-497).
+                scored.append((row[0], row[1], row[2] + OWN_TIE_LEAD) if row[1] in known else row)
     return scored
 
 
@@ -625,6 +637,15 @@ def _fixed_phrase(word: str, after: str) -> tuple[str, None] | None:
     return None
 
 
+def _own_before_article(special, word, after, before, distance, known):  # noqa: ANN001
+    """"acounting" in a notebook that holds "accounting" is that word, not "a counting" (L-chat-747)."""
+    if special[0].startswith("a ") and known:
+        own = _fix(word, after.lower(), before.lower(), distance, known)
+        if own and own[0] in known:
+            return own
+    return special
+
+
 def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None):  # noqa: ANN001
     """`(chosen, alternative)` for a misspelt lower-case word, else None.
     A word the list knows, the person's notes hold, or that carries a digit or
@@ -640,7 +661,7 @@ def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None
         return _respelt(word, distance) or _rare_real(word, distance)
     special = _fixed_phrase(word, after)
     if special:
-        return special
+        return _own_before_article(special, word, after, before, distance, known)
     read = _fix(word, after.lower(), before.lower(), distance, known)
     #: "it liks" is "it likes": a verb after a third-person subject.
     if read and read[0] == "like" and word.startswith("lik") and before.lower() in ("it", "he", "she", "who", "that", "everyone", "nobody"):
@@ -751,6 +772,14 @@ def _joined_or_cut(a: str, b: str, known) -> tuple[list[str], tuple[str, str]] |
     return ([cut[0], cut[1]], (f"{a} {b}", f"{cut[0]} {cut[1]}")) if cut else None
 
 
+#: A letter on each side of a small word is a pair of names, not a split word: "100 f to c" was read "100 f toc".
+_ONE_LETTER = lazy_compile(r"\d*[a-z]", re.I)
+
+
+def _letter_pair(before: str, a: str, b: str) -> bool:
+    return len(b) == 1 and a in ("to", "in", "into", "or", "and", "vs") and bool(_ONE_LETTER.fullmatch(before))
+
+
 def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None = None) -> list[str]:  # noqa: ANN001
     """Split words put back together and run-on pairs re-cut: "a nd" is "and",
     "whena ny" is "when any". Only where at least one piece is no word, and
@@ -763,7 +792,7 @@ def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None =
         core_b = b.rstrip("?!.,:;")
         tail = b[len(core_b):]
         done = None
-        if b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip:
+        if b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip and not _letter_pair(tokens[i - 1] if i else "", a, core_b):
             done = _joined_or_cut(a, core_b, known)
         if done is None:
             out.append(a)
@@ -807,63 +836,10 @@ def split_run_on(word: str, known=()) -> tuple[str, str] | None:  # noqa: ANN001
     m, n = max(map(len, small)), len(word)
     for cut in sorted({*range(2, min(m, n - 2) + 1), *range(max(2, n - m), n - 1)}):
         head, tail = word[:cut], word[cut:]
-        if (head in small or tail in small) and is_word(head, known) and is_word(tail, known) and min(len(head), len(tail)) >= 2:
+        #: "Grayson" and "Connor" are not "grays on" and "conn or": only an everyday word runs into those two.
+        if (head in small or tail in small) and is_word(head, known) and is_word(tail, known) and min(len(head), len(tail)) >= 2 and (tail not in ("on", "or") or head in _common()):
             return head, tail
     return None
-
-
-#: QWERTY neighbours: a slip to the next key is a cheaper edit than any other.
-_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
-_NEAR: dict[str, set[str]] = {}
-for _r, _row in enumerate(_ROWS):
-    for _c, _key in enumerate(_row):
-        near = _NEAR.setdefault(_key, set())
-        for dr in (-1, 0, 1):
-            rr = _r + dr
-            if 0 <= rr < len(_ROWS):
-                for dc in (-1, 0, 1):
-                    cc = _c + dc
-                    if (dr or dc) and 0 <= cc < len(_ROWS[rr]):
-                        near.add(_ROWS[rr][cc])
-
-
-_SOUNDS = frozenset(frozenset(pair) for pair in ("dt", "bp", "gk", "sz", "ck", "cs", "fv"))
-
-
-def _sub_cost(a: str, b: str) -> float:
-    if a == b:
-        return 0.0
-    if b in _NEAR.get(a, ()):
-        return 0.5
-    #: Letters that sound alike are mixed up by ear ("instand", "bolier" no, "seperate").
-    return 0.6 if frozenset((a, b)) in _SOUNDS else 1.0
-
-
-def _gap_cost(word: str, i: int) -> float:
-    """The cost of adding or dropping the i-th letter (1-based)."""
-    return 0.4 if i > 1 and word[i - 1] == word[i - 2] else 0.5 if word[i - 1] in "aeiou" else 1.0
-
-
-@lru_cache(maxsize=65536)  # L-chat-364: a pasted word repeated 3,000 times was 3,000 identical searches
-def distance(a: str, b: str) -> float:
-    """Weighted edit distance: a neighbouring key 0.5, a swap of two letters
-    0.6, a doubled letter added or dropped 0.4, a vowel 0.5, anything else 1."""
-    a, b = a.lower(), b.lower()
-    rows = [[0.0] * (len(b) + 1) for _ in range(len(a) + 1)]
-    for i in range(1, len(a) + 1):
-        rows[i][0] = i * 1.0
-    for j in range(1, len(b) + 1):
-        rows[0][j] = j * 1.0
-    for i in range(1, len(a) + 1):
-        for j in range(1, len(b) + 1):
-            #: A doubled letter, or a vowel dropped as people do when they
-            #: type fast ("lng", "whn", "mny"), is cheaper than other edits.
-            drop, add = _gap_cost(a, i), _gap_cost(b, j)
-            best = min(rows[i - 1][j] + drop, rows[i][j - 1] + add, rows[i - 1][j - 1] + _sub_cost(a[i - 1], b[j - 1]))
-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
-                best = min(best, rows[i - 2][j - 2] + 0.6)
-            rows[i][j] = best
-    return rows[-1][-1]
 
 
 _default_distance = distance

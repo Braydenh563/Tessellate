@@ -174,11 +174,12 @@ def test_the_thumbnail_is_not_drawn_again_for_an_unchanged_board():
     An unchanged board is now not drawn; a changed one, or a renamed card, still is."""
     from tests._app_js import frontend_text
 
-    js = frontend_text("whiteboard-interchange.js")
+    js = frontend_text("whiteboard-thumbs.js")
     fn = js[js.index("function wbThumbBoardId() {") : js.index("//: It watches the board canvas")]
     out = _node(
         """
 globalThis.window = { currentBoardId: 7 };
+const document = { documentElement: { dataset: { mode: "light" } } };
 let builds = 0, cardText = "Plan";
 const WB_THUMB = { width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 };
 const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
@@ -197,8 +198,10 @@ const wbRasterizeSvg = async () => ({ type: "image/webp", size: 10 });
   cardText = "Renamed";
   out.renamed = await flush();
   out.still = await flush();
+  document.documentElement.dataset.mode = "dark";
+  out.dark = await flush();
   process.stdout.write(JSON.stringify(out));
 })();
 """
     )
-    assert out == {"first": 1, "again": 1, "moved": 2, "renamed": 3, "still": 3}, out
+    assert out == {"first": 1, "again": 1, "moved": 2, "renamed": 3, "still": 3, "dark": 4}, out

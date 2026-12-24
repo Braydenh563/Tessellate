@@ -35,4 +35,6 @@ def test_the_accent_colour_is_kept_until_the_root_changes():
     body = _body("currentAccentHex", frontend_text("settings.js"))
     assert "currentAccentHex.kept" in body and "MutationObserver" not in body
     assert re.search(r"kept\?\.key !== key", body)
-    assert '"data-palette", "data-mode", "data-theme", "data-accent"' in body
+    assert "currentAccentHex.worn()" in body
+    worn = frontend_text("settings.js").split("currentAccentHex.worn = ", 1)[1].split("\n};\n")[0]
+    assert '"palette", "mode", "theme", "accent"' in worn

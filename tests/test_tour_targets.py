@@ -52,11 +52,11 @@ def test_a_step_on_a_control_a_phone_hides_is_left_out_by_media_not_dropped_mid_
     """Source text: ui-modernisation 60. At 390 wide `#wb-add-note` is
     display:none (07-whiteboard-misc.css, max-width 599.98px), so the step
     was planned, counted 4, then dropped mid-run and the counter read 4/4/3.
-    The step carries the phone's way in, View's sidebar switch, as `or` with
+    The step carries the phone's way in, Insert's library note row, as `or` with
     its own words (the base's fix, kept over a media rule that left the step
     out on a phone), and its words use the button's own name, Sidebar."""
     block = _step_block("#wb-add-note")
-    assert "or: '#wb-topbar [aria-controls=\"wb-view-menu\"]'" in block
+    assert "or: '#wb-topbar [aria-controls=\"wb-insert-menu\"]'" in block
     assert "orText:" in block
     assert "Sidebar" in block and "Notes opens" not in block
 
@@ -76,8 +76,9 @@ def test_the_widgets_step_points_at_one_widget_not_the_whole_grid():
     """Source text: L-ui-modernisation-435. `#dash-grid` is every widget at
     once, 2,684px tall at 390 (measured), so no side of the window had room
     for the card and it covered its own cut-out (toursteps.js, CI at 1440 and
-    390). The step lights the first shown widget, and Customise when the grid
-    has none."""
-    block = _step_block("#dash-grid > .dash-widget:not(.dash-hidden)")
+    390), and one widget full of notes outgrew the window too (CI sweeps-b,
+    b833bff4). The step lights the first shown widget's title row, and
+    Customise when the grid has none."""
+    block = _step_block("#dash-grid > .dash-widget:not(.dash-hidden) > .row")
     assert 'or: "#dash-customise"' in block
     assert 'target: "#dash-grid"' not in TOUR

@@ -5,7 +5,7 @@ on, and under it the stylesheet stops transitions outright (`transition-
 duration: 0s`, `tests/test_motion_tokens.py`) and several rules write
 `animation: none`. Neither starts anything, so neither ends: an
 `animationend` or `transitionend` listener on such an element never fires.
-Measured on `flashSaved` (settings-wiring.js), the ring a keyboard save
+Measured on `flashSaved` (settings-wiring-late.js), the ring a keyboard save
 draws on the control it pressed: `.just-saved` carries `animation: none`
 under the system hint, so the class and the inline `--just-saved-rest` it
 wrote stayed on the button for good, and every Ctrl+S added one more
@@ -71,7 +71,7 @@ def test_every_end_listener_has_a_way_to_finish_without_it():
 
 
 def test_the_save_ring_finishes_when_no_ring_runs():
-    text = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    text = (FRONTEND / "js" / "settings-wiring-late.js").read_text(encoding="utf-8")
     body = _enclosing_function(text, text.index("function flashSaved(el)") + 1)
     assert "getAnimations()" in body and "if (!ring)" in body, "flashSaved waits on a ring that reduced motion never starts"
     assert "ring.finished.then(finish, finish)" in body, "a cancelled ring must finish too"

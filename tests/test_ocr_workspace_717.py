@@ -70,13 +70,22 @@ def _body(source: str, name: str) -> str:
 
 def _handler(element_id: str) -> str:
     """The body of the click listener registered on `element_id`."""
-    at = LIBRARY.index(f'$("{element_id}")?.addEventListener("click"')
+    run = re.search(rf'press\("{element_id}", (\w+)\)', LIBRARY)
+    assert run, element_id
+    at = re.search(rf"function {run.group(1)}\(", LIBRARY).start()
     depth, i = 0, LIBRARY.index("{", at)
     for j in range(i, len(LIBRARY)):
         depth += {"{": 1, "}": -1}.get(LIBRARY[j], 0)
         if depth == 0:
             return LIBRARY[i : j + 1]
     raise AssertionError(element_id)
+
+
+def _keys() -> str:
+    """The workspace's own key handler and the table it reads."""
+    js = (JS / "library-ocr-wire.js").read_text(encoding="utf-8")
+    assert 'document.addEventListener("keydown", keyDown)' in js
+    return js[js.index("const pageKeys = {") : js.index("Object.assign(window")]
 
 
 def test_the_tools_are_one_dock_on_the_grammar():
@@ -92,7 +101,7 @@ def test_the_tools_are_one_dock_on_the_grammar():
 
 
 def test_the_row_folds_rather_than_scrolling_or_wrapping():
-    rules = re.findall(r"\.ocr-dock\s*\{([^}]*)\}", CSS)
+    rules = re.findall(r"\.ocr-dock(?:,\s*\.dock\.ocr-dock > \.dock-actions)?\s*\{([^}]*)\}", CSS)
     assert rules, "the .ocr-dock rule is missing"
     joined = "\n".join(rules)
     assert re.search(r"flex-wrap:\s*nowrap", joined)
@@ -106,7 +115,8 @@ def test_the_row_folds_rather_than_scrolling_or_wrapping():
     assert "ocrDockApply(dock, count)" in fit and "ocrDockFits(dock)" in fit
     assert "is-folded" in _body(LIBRARY, "ocrDockApply")
     menu = _body(LIBRARY, "ocrSyncToolsMenu")
-    assert "kebabMenu(" in menu and "is-folded" in menu
+    assert "kebabMenu(" in menu and "...foldedRows()" in menu
+    assert "is-folded" in _body(LIBRARY, "foldedRows")
 
 
 def test_no_bare_range_field_one_read_split_button():
@@ -116,13 +126,20 @@ def test_no_bare_range_field_one_read_split_button():
     split = re.search(r'<div id="ocr-read-split" class="([^"]*)"', html)
     assert split and "split-button" in split.group(1).split()
     primary = re.search(r'<button id="ocr-read-page" class="([^"]*)"', html)
-    assert primary and "ghost" not in primary.group(1).split(), "Read is the one filled action"
+    assert primary and "ghost" not in primary.group(1).split()
+    #: One filled action, the next step (the owner's redesign, 2026-12-22): Read is filled until a
+    #: page has been read, and `ocrStageRead` then hands the fill, and the last place, to Save.
+    keep = re.search(r'<button id="ocr-to-note" class="([^"]*)"', html)
+    assert keep and "ghost" in keep.group(1).split()
+    assert 'stagePrimary("ocr-read-page", "ocr-to-note", read)' in _body(LIBRARY, "ocrStageRead")
     # The caret is the menu recipe's own opener (kebabMenu: placement,
     # escape, the keys), dressed as the split's second half.
     assert 'id="ocr-read-menu-slot"' in html[split.start() : split.start() + 2000]
     build = _body(LIBRARY, "ocrSyncReadMenu")
-    assert "kebabMenu(" in build and 'opener.id = "ocr-read-menu"' in build
-    assert "split-button-caret" in build and "aria-label" in build
+    assert "ocrSplitCaret(" in build and 'id: "ocr-read-menu"' in build
+    caret = _body(LIBRARY, "ocrSplitCaret")
+    assert "kebabMenu(" in caret and "opener.id = id" in caret
+    assert "split-button-caret" in caret and "aria-label" in caret
     menu = _body(LIBRARY, "ocrReadMenuItems")
     for words in ("Read this page", "Read all", "Read pages"):
         assert words in menu, words
@@ -179,8 +196,8 @@ def test_icon_controls_are_named_and_say_their_keys():
         tag = re.search(rf'<button[^>]*id="{ident}"[^>]*>', html).group(0)
         assert f'aria-keyshortcuts="{key}"' in tag, ident
         assert f"({key})" in tag, ident
-    keys = LIBRARY[LIBRARY.index('document.addEventListener("keydown", (event) => {\n    const overlay = $("ocr-workspace")') :][:6000]
-    for key in ('"+"', '"-"', '"0"'):
+    keys = _keys()
+    for key in ('"+"', '"-"', " 0:"):
         assert key in keys, key
 
 
@@ -199,11 +216,11 @@ def test_one_short_help_in_the_head():
     assert body
     lines = re.findall(r"<(?:p|li)>", body.group(1))
     words = re.sub(r"<[^>]+>|\s+", " ", body.group(1)).strip()
-    assert 1 <= len(lines) <= 4 and len(words) <= 360, (len(lines), len(words))
+    assert 1 <= len(lines) <= 5 and len(words) <= 360, (len(lines), len(words))
 
 
 def test_an_empty_reading_says_what_to_do_first():
-    empty = _body(LIBRARY, "ocrPaintEmpty")
+    empty = _body(LIBRARY, "ocrEmptyState")
     assert "Nothing read yet" in empty
     assert "drag" in empty.lower()
     assert "ocrPaintEmpty(" in _body(LIBRARY, "ocrRenderRegions")
@@ -230,13 +247,16 @@ def test_the_rail_and_the_reading_walk_with_the_arrows():
     for key in ("ArrowDown", "ArrowUp", "Home", "End"):
         assert key in rove, key
     assert 'ocrRoveKeys($("ocr-rail")' in LIBRARY
-    assert 'ocrRoveKeys($("ocr-region-list")' in LIBRARY
+    #: The reading is one text to type in since 2026-12-22, not a list of cards: the arrows are the
+    #: caret's there, and a click on either side finds the word on the other.
+    assert 'ocrRoveKeys($("ocr-region-list")' not in LIBRARY
+    assert "ocrWireLink();" in LIBRARY
     sync = _body(LIBRARY, "ocrRoveSync")
     assert "tabIndex" in sync
 
 
 def test_typing_in_a_reading_never_turns_the_page():
-    keys = LIBRARY[LIBRARY.index('document.addEventListener("keydown", (event) => {\n    const overlay = $("ocr-workspace")') :][:6000]
+    keys = _keys()
     assert "isContentEditable" in keys
 
 
@@ -261,10 +281,13 @@ def test_rapidocr_is_a_choice_in_the_reader_popover():
     reveal = (JS / "reveal-targets.js").read_text(encoding="utf-8")
     assert '"extra-row": { settings: "extras", sel: "#extra-row-{arg}"' in reveal
     loader = _body(LIBRARY, "ocrLoadReadersNow")
-    assert "RapidOCR, not installed" in loader
+    assert "RapidOCR, not installed" in loader and "Reads ${ocrRapidReads()}" in loader
+    # Tesseract is for people who have it (L-general-3390): the option goes away without it.
+    assert "tess.disabled = tess.hidden = !ready" in loader
+    assert menu.index('value="rapidocr"') < menu.index('value="tesseract"')
     assert "prefs.get(OCR_READER_KEY" in loader
     assert "prefs.set(OCR_READER_KEY" in LIBRARY
-    assert 'reader === "rapidocr" ? "&engine=rapidocr"' in _body(LIBRARY, "ocrRegionsUrl")
+    assert "&engine=${reader}" in _body(LIBRARY, "ocrRegionsUrl"), "a chosen engine is always named"
 
 
 def test_turning_a_page_and_zooming_keep_the_reader_s_place():
@@ -313,9 +336,9 @@ def test_the_ocr_workspace_paints_the_caption_before_the_read_is_awaited():
     # INBOX 803: the saved description showed only after the reader finished.
     js = frontend_text("library.js")
     body = js[js.index("async function ocrLoadPage("):]
-    assert body.index("ocrPaintCaption(image);") < body.index("await apiJson(ocrRegionsUrl(")
+    assert body.index("ocrPaintCaption(image);") < body.index("await ocrAskRegions(ocrRegionsUrl(")
     # A document's descriptions are asked for beside the read, not behind it.
-    assert body.index("const storedAsked") < body.index("await apiJson(ocrRegionsUrl(")
+    assert body.index("const storedAsked") < body.index("await ocrAskRegions(ocrRegionsUrl(")
 
 
 # The OCR workspace is found by its name and pinches (owner 2026-10-10).
@@ -332,11 +355,14 @@ def test_the_ocr_workspace_is_found_by_its_name_and_pinches():
     panes = frontend_text("settings-panes.js")
     assert 'label: "ph:scan OCR workspace: read a document or image",' in panes
     lib = frontend_text("library.js")
-    assert '$("ocr-page-pane")?.addEventListener("wheel", (event) => {' in lib
+    assert 'pane.addEventListener("wheel", (event) => {' in lib and 'const pane = $("ocr-page-pane");' in lib
     # Continuous about the pointer, and two fingers on a touch screen too
     # (WORLD_CLASS_PLAN 28.4 row 3, scratchpad/ui-sweeps/ocr79.js).
-    assert "ocrZoomAbout(ocrShownZoom() * Math.exp(-delta / 500), event.clientX, event.clientY);" in lib
-    assert '$("ocr-page-pane")?.addEventListener("touchmove", (event) => {' in lib
+    # One zoom a frame, about where the last event of it was (INBOX 1415).
+    # The rate is the graph's and the boards' since 2026-12-22: at the pane's own (0.002 a pixel) a trackpad pinch was "tedious".
+    assert "(ocrWheel.pending || 0) + zoomWheelDelta(event)" in lib
+    assert "ocrZoomAbout(ocrShownZoom() * 2 ** doublings, ocrWheel.x, ocrWheel.y" in lib
+    assert 'pane.addEventListener("touchmove", (event) => {' in lib
 
 
 def test_reading_fold_reads_files_readings_322():

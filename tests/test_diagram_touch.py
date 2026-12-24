@@ -76,7 +76,7 @@ def test_a_phone_keeps_the_picture_and_opens_the_blocks_list_as_a_sheet_once_the
 
 def test_grips_are_44_pixels_on_a_touch_screen():
     coarse = CSS[CSS.index("@media (pointer: coarse), (max-width: 599.98px) {") :].split("\n}\n", 1)[0]
-    assert ".dgm-grip" in coarse and "min-inline-size: 2.75rem" in coarse and "min-block-size: 2.75rem" in coarse
+    assert ".dgm-grip" in coarse and "min-inline-size: var(--target-min)" in coarse and "min-block-size: var(--target-min)" in coarse
 
 
 def test_a_tap_on_connect_to_puts_the_cursor_in_the_search_field_and_the_keyboard_path_keeps_the_card():

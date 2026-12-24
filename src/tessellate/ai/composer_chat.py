@@ -20,7 +20,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import phrasing, recognise_questions
+from tessellate.ai import phrasing, realise, recognise_questions
+from tessellate.core.sentence_end import SENTENCE_END
 
 _END = r"[\s?.!]*$"
 
@@ -49,7 +50,7 @@ def _plain(text: str) -> str:
 
 
 def _sentences(text: str) -> list[str]:
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"])|\n+", _plain(text))
+    parts = re.split(SENTENCE_END + r"\s+(?=[A-Z0-9“\"])|\n+", _plain(text))
     return [p.strip(" -") for p in parts if p.strip(" -")]
 
 
@@ -86,16 +87,19 @@ def _lead(options: list[str], key: str, history: list[dict] | None, seed: str) -
 
 def _shorter(answer: str, history: list[dict] | None, seed: str) -> str:
     sentences = _sentences(answer)
-    if len(sentences) > 1 and sentences[0].endswith(":"):
+    #: "Okay." heads a boiled-down reply: the cut leads with the first sentence that says something.
+    at = next((i for i, s in enumerate(sentences) if len(s.split()) > 2), 0)
+    lead = sentences[at] if sentences else answer
+    if len(sentences) > at + 1 and lead.endswith(":"):
         #: A list's lead line alone says nothing: its items go on one line after it (L-chat-329).
         items = [re.sub(r"^\[[ xX]\]\s*", "", m.group(1)).strip() for m in re.finditer(r"^\s*(?:[-*]|\d+\.)\s+(.+)$", _plain(answer), re.M)]
         if items:
             shown = items[:5]
             more = f", and {len(items) - 5} more" if len(items) > 5 else ""
-            return f"{sentences[0]} {', '.join(shown)}{more}."
+            return f"{lead} {', '.join(shown)}{more}."
     if len(sentences) > 1:
-        return sentences[0]
-    return f"{sentences[0] if sentences else answer} {_lead(_SHORT_SAME, 'short', history, seed)}"
+        return lead
+    return f"{lead} {_lead(_SHORT_SAME, 'short', history, seed)}"
 
 
 def _simpler(answer: str, history: list[dict] | None, seed: str) -> str:
@@ -150,7 +154,7 @@ def meta(question: str, history: list[dict] | None, seed: str = "") -> str | Non
 
 _HIGH = r"higher|highest|bigger|biggest|larger|largest|greater|greatest|more|most|costlier|dearer|longer|longest"
 _LOW = r"lower|lowest|smaller|smallest|less|least|fewer|fewest|cheaper|cheapest|shorter|shortest"
-_COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| one is| one was| are| were| of them)*(?: the)? (?P<dir>{_HIGH}|{_LOW})(?: of the two| of them| one)?{_END}")
+_COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| are| were| of them)*(?: the)? (?P<dir>{_HIGH}|{_LOW})(?: of the two| of them| one)?{_END}")
 _NUM = r"[£$€]?\d[\d,]*(?:\.\d+)?%?"
 _STOP = {"this", "that", "and", "but", "so", "then", "in", "on", "at", "for", "to", "of", "the", "a", "an"}
 _AFTER = re.compile(rf"(?P<n>{_NUM})(?P<unit> [a-z]+)? (?:on|for|in|at|to|from) (?:the |a |an |my |your )?(?P<label>[a-z][a-z']*(?: [a-z][a-z']*)?)")
@@ -212,6 +216,11 @@ _NO_PAIR = [
 def comparable(answer: str) -> bool:
     """Whether an answer holds two labelled figures that "Which is higher?" can weigh."""
     return len(_amounts(answer)) >= 2
+
+
+def pressable(answer: str) -> bool:
+    """Whether "Which is higher?" has two figures to read in this answer: else it says it sees none (L-chat-756)."""
+    return len(_pairs(answer)) >= 2
 
 
 _DAYWORD = re.compile(r"^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|^\d", re.I)
@@ -355,7 +364,7 @@ _RE_DETAIL = re.compile(rf"^{_POLITE}(?:(?:give me |tell me |show me |i want |wi
 _RE_FIRST = re.compile(rf"^(?:what|which) (?:was|is) (?:my|the) (?:very )?first (?:question|message|thing i (?:asked|said))(?: (?:to you|today|here))?{_END}")
 
 _LINK = re.compile(r"\[([^\]]{1,300})\]\(#/notes/\d+\)")
-_CITED = re.compile(r"\bfrom your (?P<t>.+?) note\b|\[\*\*(?P<b>[^*\]]+)\*\*\]", re.I)
+_CITED = re.compile(r"\b(?:from|as|in) your (?P<t>.+?) note\b|\[\*\*(?P<b>[^*\]]+)\*\*\]", re.I)
 
 _SURE_LINES = [
     "As sure as your notes are: that comes from your {names} {note}.",
@@ -382,9 +391,11 @@ def _sources(history: list[dict] | None) -> list[str]:
     before it, so the answer looked at is the one before any such reply: "It
     is what your Dentist note says" named no source in the cited shape, and
     the "where did you get that" after it said there was none."""
-    said = next((a for a in (str(t.get("answer") or "").strip() for t in reversed(history or [])) if a and not _REACTIONS.match(a)), "")
+    turn = next((t for t in reversed(history or []) if (a := str(t.get("answer") or "").strip()) and not _REACTIONS.match(a)), {})
+    said = str(turn.get("answer") or "").strip()
     names = [m.group(1) for m in _LINK.finditer(said)] + [m.group("t") or m.group("b") for m in _CITED.finditer(said)]
-    return list(dict.fromkeys(n.strip().strip("“”\"").strip() for n in names if n and n.strip("“”\" ")))
+    #: "Passport expires 14 March 2027": quoted and not named; the server read which notes it used (`chat_extra._with_sources`).
+    return list(dict.fromkeys(n.strip().strip("“”\"").strip() for n in names or turn.get("sources") or [] if n and n.strip("“”\" ")))
 
 
 #: This module's own replies about an answer, which name no new source.
@@ -393,7 +404,7 @@ _REACTIONS = _reaction_pattern(_SURE_LINES + _SURE_NONE + _SOURCE_LINES + _SOURC
 
 def _named(names: list[str]) -> tuple[str, str]:
     quoted = [f"“{n}”" for n in names[:3]]
-    joined = quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " and " + quoted[-1]
+    joined = realise.listed(quoted)
     return joined, "note" if len(quoted) == 1 else "notes"
 
 

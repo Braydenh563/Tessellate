@@ -1,3 +1,27 @@
-/* The overdue triage sheet's rows (reminder-triage.js loads this; the Triage button itself is in the boot sheet). */
-.triage-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
-.triage-text { display: grid; flex: 1 1 6rem; overflow-wrap: anywhere; }
+/* The overdue triage sheet (reminder-triage.js loads this; the Triage button itself is in the Reminders list).
+   A line each, its words over its due time, then its three answers as words. The one filled act is Reschedule all,
+   since moving them on is what overdue reminders mostly need; Drop all is a word at the far end. */
+.triage-note { margin: 0; }
+.triage-bar { gap: var(--space-2); margin-block: var(--space-3); }
+#triage-drop-all { margin-inline-start: auto; }
+.triage-list { margin: 0; }
+.triage-list > .triage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+}
+.triage-text { display: grid; flex: 1 1 16rem; gap: var(--space-1); overflow-wrap: anywhere; }
+.triage-name { font-weight: 500; }
+.triage-when { font-size: var(--text-sm); color: var(--warn); }
+.triage-acts { gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-3)); }
+.triage-acts > button.ghost,
+#triage-drop-all { border-color: transparent; background: none; box-shadow: none; color: var(--accent-text); }
+@media (max-width: 599.98px) { .triage-bar > label { flex: 1 0 100%; } }

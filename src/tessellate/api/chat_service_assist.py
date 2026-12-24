@@ -12,18 +12,20 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import fact_check, composer, composer_compose, composer_digest, composer_lists
-from tessellate.ai import composer_dialogue, greeting_voice, persona_scope
+from tessellate.ai import greeting_voice, persona_scope
 from tessellate.ai import (
     context,
     intent,
     librarian,
+    tool_say_lists,
 )
 from tessellate.api import chat_chips
 from tessellate.core import deps, jobs
 from tessellate.core.config import user_now
+from tessellate.api import chat_nearest
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.api.chat_web import WEB_PAGES, _home_place, _unmatched_recents, _web_page_row
-from tessellate.api.chat_said import _says_cannot, _filed_or_counted_events, _reminder_window, _said_events
+from tessellate.api.chat_said import _filed_or_counted_events, _reminder_window, _said_events
 from tessellate.api.chat_turn import _composed_support
 
 
@@ -96,6 +98,57 @@ def _composer_embed():  # noqa: ANN202
         return None
 
 
+def _notes_share(req, prepared: dict) -> int | None:  # noqa: ANN001
+    """The notes' share of this turn's model window, in characters, or None
+    when the model's window is not known (the brief keeps its fixed size)."""
+    try:
+        budget = librarian.plan_budget(
+            req.model_manager.chat_model(), req.ollama, prepared["style"], prepared["profile"], req.persona_prompt, req.mode
+        )
+        return budget.notes_chars if budget else None
+    except Exception:  # noqa: BLE001  # no window is a state, not an error
+        logging.getLogger("tessellate.chat").debug("brief: no window size", exc_info=True)
+        return None
+
+
+def _draft(req: _StreamRequest, prepared: dict) -> dict | None:
+    """The answer shown while the model wakes: the one the app gives with no model, from the same function. It was `composer.compose` bare, and led "when is the Harbor launch?" with a note about bread
+    where the no-model answer said the date (audit 2026-12-22 a1 harness)."""
+    try:
+        result, follow, *_ = _cs()._composed_result(req, {**prepared, "drafting": True})
+        return {**result, "follow": follow}
+    except Exception:  # noqa: BLE001  # no draft; the model answers
+        logging.getLogger("tessellate.chat").exception("chat: the draft could not be composed")
+        return None
+
+
+def _not_for_the_composer(req: _StreamRequest, prepared: dict) -> bool:
+    """The turns `_assist` leaves alone (its docstring), and a continued answer: its own words are on screen."""
+    return bool(
+        req.skill
+        or prepared["stats"] is not None
+        or not prepared["notes"]
+        or not intent.needs_retrieval(prepared["intent"])
+        or req.images_raw
+        or req.body.continue_from
+        or librarian.PICTURE_ASK.search(req.question or "")
+    )
+
+
+def _kept_text(req: _StreamRequest, draft: dict) -> str:
+    """What a failed model leaves: the draft, or where the no-model answer would show the closest note in place of
+    a miss, that ("how is council tax paid?" kept "None of your notes give a price." over the note that says)."""
+    try:
+        follow = draft.get("follow")
+        result = chat_nearest.off_subject(req, draft, follow, composer._words)  # noqa: SLF001
+        missed = not result.get("grounding") and not result.get("answered")
+        nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)  # noqa: SLF001
+    except Exception:  # noqa: BLE001  # the draft as it is
+        logging.getLogger("tessellate.chat").exception("chat: the closest note could not be read")
+        return draft["text"]
+    return nearest[0]["delta"] if nearest else result["text"]
+
+
 def _assist(req: _StreamRequest, prepared: dict) -> None:
     """The composer's two parts in a turn a model answers (CHAT_PLAN, "the
     composer everywhere" 9 and 10; the owner, 2026-10-06: "ai should still be
@@ -115,14 +168,8 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
     """
     prepared["model_notes"] = [] if _unmatched_recents(req, prepared) else prepared["notes"]
     prepared["preview"] = None
-    if (
-        req.skill
-        or prepared["stats"] is not None
-        or not prepared["notes"]
-        or not intent.needs_retrieval(prepared["intent"])
-        or req.images_raw
-        or librarian.PICTURE_ASK.search(req.question or "")
-    ):
+    prepared["fallback_text"] = ""
+    if _not_for_the_composer(req, prepared):
         return
     recent = str(prepared.get("search_mode") or "").endswith("recent")
     embed = _composer_embed()
@@ -133,19 +180,24 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
             register=_cs()._chat_voice(req),
             style=_composer_style(),
         )
-        packed = composer.brief(req.question, prepared["notes"], recent=recent, embed=embed, composed=composed)
+        packed = composer.brief(
+            req.question, prepared["notes"], recent=recent, embed=embed, composed=composed,
+            notes_chars=_notes_share(req, prepared),
+        )
     except Exception:  # noqa: BLE001  # the model answers from the notes as they are
         logging.getLogger("tessellate.chat").exception("chat: the composer's brief failed")
         return
-    if chat_chips.shows_first(composed):
-        today = user_now(deps.get_config()).date()
-        composed["frame"] = composer_dialogue.turn_frame(req.question, composed, prepared["notes"], today)
+    draft = _draft(req, prepared)
+    #: Kept for a model that fails whether or not it is shown ahead of the model: a draft too weakly
+    #: quoted to flash is still the answer the app gives with no model, never an error-only bubble.
+    prepared["fallback_text"] = _kept_text(req, draft) if draft else ""
+    if draft and chat_chips.shows_first(draft):
         prepared["preview"] = {
             "type": "composed_preview",
-            "text": composed["text"],
-            "grounding": composed["grounding"],
-            #: The same chips as the no-model answer (F5): the frame's questions, none repeated.
-            "next": chat_chips.continue_chips(composed, req.question or "", req.history, prepared["notes"], today, _composer_voice(), _says_cannot),
+            "text": draft["text"],
+            "grounding": draft["grounding"],
+            "support": _composed_support(draft),
+            "next": draft["next"],
         }
     if packed and packed["shortened"]:
         prepared["model_notes"] = packed["notes"]
@@ -203,12 +255,12 @@ def _web_answer(req: _StreamRequest, question: str) -> tuple[dict, list[dict]] |
     half): the search the agent's `web_search` uses, the top pages read as
     text (`fetch_readable_cached`, the reader's own checks), each page a
     source of kind "web" cited by its address. None when nothing answers."""
-    from tessellate.search import websearch
+    from tessellate.search import web_expand, websearch
 
     config = deps.get_config()
     searxng_url, provider = websearch.settings_from(config)
     try:
-        results = websearch.search_web(composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
+        results = web_expand.search(config, composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
     except websearch.WebSearchError as exc:
         #: One line: a refused optional service (SearXNG not running) is not a bug.
         logging.getLogger("tessellate.chat").info("chat: web search failed for a composed answer: %s", exc)
@@ -283,7 +335,7 @@ def _tool_read_events(req: _StreamRequest, notes: list | None = None) -> list[di
     got = reading.read(asked, now=now, context={"birthday": b} if (b := str(deps.get_config().get_preference("birthday", "") or "")) else None)
     if got.tool not in act_registry.NO_MODEL_READS or got.intent in act_registry.ACTS or composer_slots.asks_state(asked):
         return []  # "which tasks are done" is a checklist's state (E21), never the reminders list
-    result = agent_tools.execute_tool(req.session, got.tool, {})
+    result = agent_tools.execute_tool(req.session, got.tool, tool_say_lists.read_args(got.tool, asked))
     if _notes_answer_due(req, got.tool, result, notes):
         return []
     drawn = realise.tool_answer(got.tool, result, now.date())

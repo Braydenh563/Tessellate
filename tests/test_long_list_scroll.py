@@ -68,7 +68,8 @@ def test_the_timeline_pages_into_the_shared_window_and_counts_from_the_data():
     assert "timelineRowElement(" not in body, "a page is never rendered whole"
     # Built rows are fewer than loaded rows, so the count is the data's.
     assert 'querySelectorAll(".timeline-row")' not in body
-    assert "visible.size" in body
+    # The count is the array's length, handed to the one writer of the line (it was a set's size over the same rows).
+    assert "timelineCountLine.show(shownRows.length" in body
     assert "windowRows(" in function_body(source, "newTimelineWindow")
     # The Notes list and the Timeline share the one window (S16, S53).
     assert "windowRows(" in function_body(frontend_text("notes-list.js"), "renderWindowed")
@@ -78,7 +79,9 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
     source = frontend_text("timeline.js")
     assert "fill(row)" in function_body(source, "timelineRowByKey")
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
-    assert "timelineRowEls()" in source[source.index('$("timeline-scroll").addEventListener("keydown"') :][:400]
+    # The keydown handler is the named timelineRowKeys (timeline-scrubber.js, 346603aa).
+    assert '$("timeline-scroll").addEventListener("keydown", timelineRowKeys)' in source
+    assert "timelineRowEls()" in function_body(source, "timelineRowKeys")
     # Leaving the feed (table, calendar) stops the window's observer.
     assert "timelineWindow.win?.stop()" in function_body(source, "paintTimeline")
 
@@ -132,11 +135,13 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     # grid's 3,135 at 57 cards) for menus nobody had opened. `rowMenu` keeps
     # the items, so a right-click and F2 do not need the rows built.
     selects = read("sheets-selects.js")
-    assert "kebabMenu.rows(menu, items);" in function_body(selects, "kebabMenu")
+    assert "kebabMenu.rows(menu, items);" in selects[selects.index("kebabMenu.fill = ") :][:1600]
     assert "kebabMenu.rows = (menu, items) => {" in selects
+    # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
+    # fills the stub in place, rows and all, on the first press (L-ui-modernisation-1367: the opener keeps its node).
     library = frontend_text("library.js")
-    card = library[library.index("const menu = kebabMenu([], label);") :][:700]
-    assert "menu.rowMenu = { items: actions, ariaLabel: label };" in card
-    # Capture phase, once: it runs before the opener's own handler, and so
-    # before `objKebabRows` counts the rows that are there.
-    assert "kebabMenu.rows(menu.lastChild, actions), { capture: true, once: true }" in card
+    assert "const stub = kebabMenu(null, label);" in library
+    assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
+    wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
+    assert "kebabMenu.fill(menu, rec.actions, rec.label).press();" in wire
+    assert "replaceWith" not in wire

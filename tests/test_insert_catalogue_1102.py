@@ -24,9 +24,10 @@ ROWS = EDITOR[EDITOR.index("function editorBlockRows") : EDITOR.index("const EDI
 BAR = INDEX[INDEX.index('id="doc-toolbar" role="toolbar"') : INDEX.index('id="doc-phone-bar"')]
 
 #: What was slash-only in the audit; each must be a catalogue row, and the
-#: toolbar reaches the catalogue through the one Insert button.
+#: toolbar reaches the catalogue through the one Insert button. The sample
+#: flowchart left with L-general-3322: a diagram is built in the Diagram builder.
 SLASH_ONLY = [
-    "image", "callout-note", "flowchart", "math", "footnote", "toc", "columns", "page-break",
+    "image", "callout-note", "math", "footnote", "toc", "columns", "page-break",
     "h4", "h5", "h6", "quote", "codeblock", "table", "divider", "wikilink", "file-link",
 ]
 
@@ -49,8 +50,14 @@ def test_the_toolbar_has_no_second_catalogue():
     for gone in ('id: "headings"', 'id: "blocks"', 'id: "insert"'):
         assert gone not in menus
     assert "<details" not in BAR[BAR.index('id="doc-toolbar-insert"') - 50 : BAR.index('id="doc-toolbar-insert"') + 400]
-    for kind in ("h1", "h2", "h3", "quote", "codeblock", "table", "hr", "wikilink", "footnote", "image"):
+    for kind in ("quote", "codeblock", "table", "hr", "wikilink", "footnote", "image"):
         assert f'data-md="{kind}"' not in BAR, f"{kind} is an Insert row, not a toolbar control"
+    #: L-documents-1354 moved the three headings into the Style menu on purpose (a heading is a style of a line, and the
+    #: Insert row stays too); they are in the bar once each, in that menu only.
+    style = BAR[BAR.index("Style: highlight") :]
+    style = style[: style.index("</details>")]
+    for kind in ("h1", "h2", "h3"):
+        assert BAR.count(f'data-md="{kind}"') == 1 and f'data-md="{kind}"' in style, f"{kind} is in the Style menu, once"
 
 
 def test_numbered_list_is_on_the_bar_once():

@@ -5,7 +5,8 @@ didnt open either".
 
 The Start a timer and Start a stopwatch rows (`POPUP_TOOLS`) started a clock
 on the status bar and toasted, though the "/" menu says "opens a panel". They
-open one Clock panel now (`openClockPanel`, utility-tools.js) on `openSheet`
+open one Clock panel now (`openClockPanel`, clock-panel.js since the 2026-12-22
+redesign, over the clocks in utility-tools.js) on `openSheet`
 with `modal: false`, so `panelMovable` drags, resizes and docks it. The clock
 code runs in node with stubs and a fixed clock; nothing here reads the real
 time."""
@@ -26,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
 SRC = unwrapped((JS / "utility-tools.js").read_text(encoding="utf-8"))
 CLOCK_PART = SRC[: SRC.index("//: The text a palette command acts on")]
+#: What draws the Clock (the 2026-12-22 redesign moved it out of utility-tools.js).
+PANEL = unwrapped((JS / "clock-panel.js").read_text(encoding="utf-8"))
 
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -187,9 +190,12 @@ def test_reset_puts_a_stopwatch_back_to_zero_and_a_timer_back_to_its_length_held
     assert got["finished"] == 0, "a held timer never runs out"
 
 
-def test_every_clock_row_has_a_reset_button():
-    row = SRC[SRC.index("function clockRow(id)"):][:1800]
-    assert '"ph:arrow-counter-clockwise"' in row and "utilityOps.reset(" in row
+def test_every_clock_card_has_a_reset_button():
+    #: Timer and stopwatch are two cards since the redesign, so both are held to it.
+    for start, end in (("function timerItem(id)", "function doneItem("), ("function watchItem(id)", "function watchPane(")):
+        card = PANEL[PANEL.index(start):PANEL.index(end)]
+        assert '"ph:arrow-counter-clockwise Reset"' in card and "resetClock(" in card, start
+    assert "utilityOps.reset(" in PANEL[PANEL.index("function resetClock("):][:900]
 
 
 # --- pause, resume, laps, several at once --------------------------------------
@@ -265,14 +271,19 @@ def test_a_typed_length_is_read_in_minutes_seconds_and_hours():
 @needs_node
 def test_an_alarm_time_is_today_if_it_is_ahead_else_tomorrow():
     #: 2023-11-14 22:13:20 UTC
-    got = _run("out({a: run('utilityOps.alarmValue(\"23:30\")'), b: run('utilityOps.alarmValue(\"07:05\")'), c: run('utilityOps.alarmValue(\"22:13\")'), d: run('utilityOps.alarmValue(\"\")')});")
+    #: `local(next(time))` is what the reminder is made with (alarmValue did both before days came in).
+    at = "((t) => { const d = utilityOps.alarm.next(t); return d && utilityOps.alarm.local(d); })"
+    got = _run(
+        "const at = (t) => run(" + json.dumps(at) + " + `(${JSON.stringify(t)})`);"
+        "out({a: at('23:30'), b: at('07:05'), c: at('22:13'), d: at('')});"
+    )
     assert got["a"] == "2023-11-14T23:30" and got["b"] == "2023-11-15T07:05"
     assert got["c"] == "2023-11-15T22:13", "a minute that has begun is passed"
     assert got["d"] is None
 
 
 def test_the_alarm_is_a_reminder_through_the_existing_api():
-    assert "addReminder(" in SRC[SRC.index("function alarmSet"):][:900]
+    assert "addReminder(" in SRC[SRC.index("async function set(time, label"):][:900]
 
 
 @needs_node
@@ -296,7 +307,7 @@ def test_the_focus_widget_has_a_row_for_the_clocks_and_opens_the_panel():
 # --- the panel itself ------------------------------------------------------------
 
 def test_the_panel_is_a_movable_modeless_sheet_with_three_tabs():
-    body = SRC[SRC.index("function openClockPanel"):]
+    body = PANEL
     assert "openSheet({" in body and "modal: false" in body and 'name: "clock"' in body
     for tab in ("timer", "stopwatch", "alarm"):
         assert f'["{tab}"' in body or f"'{tab}'" in body or f'"{tab}"' in body
@@ -304,17 +315,17 @@ def test_the_panel_is_a_movable_modeless_sheet_with_three_tabs():
 
 
 def test_a_stopped_clock_still_offers_undo_from_the_panel():
-    assert "stopUtilityClock(find())" in SRC[SRC.index("function openClockPanel"):]
+    #: The cross on a card stops through `utilityOps.stop`, which is `stopUtilityClock` and its Undo.
+    assert "stop: stopUtilityClock" in SRC and PANEL.count("utilityOps.stop(find())") == 2
 
 
 # L586: the Clock panel's head carries a '?' popover (data-help-for) for the Timer and Stopwatch tabs;
 # Count words has no surface of its own (a palette row that toasts), so its help is the Guide topic.
 def test_the_clock_panel_head_has_a_help_popover_naming_each_tab():
-    assert 'help.setAttribute("data-help-for", "clock-help")' in SRC
-    assert 'body.id = "clock-help"' in SRC
-    help_lines = SRC.split("const CLOCK_HELP = [", 1)[1].split("];", 1)[0]
-    for lead in ('"Timer: ', '"Stopwatch: ', '"Alarm: '):
-        assert lead in help_lines, lead
+    assert 'help.setAttribute("data-help-for", "clock-help")' in PANEL
+    card = PANEL.split('helpCard("clock-help"', 1)[1].split("]);", 1)[0]
+    for word in ("timer", "stopwatch", "Alarm"):
+        assert word in card, word
 
 
 def test_count_words_and_the_clock_have_guide_topics():

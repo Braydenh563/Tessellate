@@ -1,6 +1,35 @@
 // whiteboard-render.js: board init and the render passes.
 // Split out of whiteboard.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
+//: The dock's three folded lists (Shapes, Connect, More): each one's button, icon and tools, read from the markup.
+//: `last` is what a plain press picks: nothing until a shape is picked (L-whiteboard-1586), the link Connect already
+//: draws, never a tool for More, whose press opens the list.
+const wbToolFolds = () => ["shape", "connect", "extra"].map((name) => {
+  const menu = document.getElementById(`wb-${name}-menu`);
+  const icon = document.getElementById(`wb-${name}-toggle-icon`);
+  const tools = new Set([...(menu?.querySelectorAll("button[data-tool]") || [])].map((b) => b.dataset.tool));
+  return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
+}).filter((fold) => fold.menu && fold.toggle);
+
+//: A fold's button shows its tool in hand and reads as on. Shapes and Connect keep the last; More goes back to its dots.
+wbToolFolds.show = (folds, tool, close) => {
+  for (const fold of folds) {
+    close(fold.menu, fold.toggle);
+    const on = fold.tools.has(tool);
+    fold.toggle.classList.toggle("active", on);
+    if (on && fold.name !== "extra") fold.last = tool;
+    const chosen = on && fold.menu.querySelector(`button[data-tool="${tool}"] svg`);
+    if (chosen) fold.icon.innerHTML = chosen.innerHTML;
+    else if (fold.name === "extra") fold.icon.innerHTML = fold.rest;
+  }
+};
+
+//: A press picks what the button shows; with that tool already in hand it opens the list, so a finger (no caret on a
+//: phone's bar) reaches the other kinds too.
+wbToolFolds.wire = (folds, wire) => {
+  for (const fold of folds) wire(fold.toggle, fold.menu, () => (fold.tools.has(window.currentTool) ? null : fold.last));
+};
+
 //: **The whole bundle before the wiring** (owner report on #222): a board restored with the
 //: page opens while the later files are still arriving, and the wiring reaches into them
 //: (`wbFmtState` in whiteboard-format.js); a throw there left no handler wired, stuck on one
@@ -230,16 +259,10 @@ async function initWhiteboard() {
       if (e.target.closest("input, select, textarea, [contenteditable=true]")) return;
       e.preventDefault();
     });
-    //: One step each (FEAT-07); the bar's two are the step pair, and the
-    //: Arrange menu and the right-click menu add the front and back.
     const actions = {
       "wb-selbar-duplicate": () => {
         wbDuplicateSelection();
       },
-      "wb-selbar-back": () => wbStepSelectionZOrder(-1),
-      "wb-selbar-forward": () => wbStepSelectionZOrder(1),
-      "wb-selbar-to-back": () => wbSendSelectionZOrder(false),
-      "wb-selbar-to-front": () => wbSendSelectionZOrder(true),
       "wb-selbar-delete": () => deleteWbSelection(),
       "wb-selbar-export": () => wbExportBoard(document.getElementById("wb-selbar-export")),
     };
@@ -428,29 +451,18 @@ async function initWhiteboard() {
   const undoBtn = document.getElementById("wb-undo");
 
   function updateWbCursor() {
-    boardEl().setAttribute("data-current-tool", window.currentTool);
-    boardEl().style.cursor = wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width);
+    boardEl()?.setAttribute("data-current-tool", window.currentTool);
+    boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
-  // The six shape tools folded into the toolbar's own dropdown: asked for
-  // directly ("the tool bar is getting quite long"). Kept as one list so
-  // the toggle button's own icon/active-state and the arrow-style control's
-  // relevance can both key off it without drifting apart.
-  const WB_SHAPE_TOOLS = new Set(["line", "arrow", "rect", "circle", "triangle", "diamond", ...Object.keys(WB_MORE_SHAPES)]);
-  let lastShapeTool = "line"; // what a plain click on the toggle (not the caret) selects
-  const shapeToggle = document.getElementById("wb-shape-toggle");
-  const shapeToggleIcon = document.getElementById("wb-shape-toggle-icon");
-  const shapeMenu = document.getElementById("wb-shape-menu");
-
-  // The selection tools were a dropdown; they are three peer buttons now
-  // (see index.html) so there is no toggle left to keep in sync.
-
+  const toolFolds = wbToolFolds();
   // The one place a tool switch happens, so the toolbar click and the
   // keyboard shortcuts below can never drift out of sync with each other.
   function selectWbTool(tool) {
+    if (tool !== "pan" && wbFmtState.look?.looking()) return; // a board open to look at has the Hand only
     wbPen.abandon?.();
     wbPen.dropLost?.();
-    window.currentTool = tool;
+    window.currentTool = tool; wbInkWarm(tool); //: the ink bundle, for the tools that draw with it
     //: A link tool's anchor dots belong to that tool (INBOX 573).
     if (!String(tool).startsWith("link-") && !wbLinkDragActive) wbClearAnchorHints();
     // The zoom behaviour stays attached for every tool. It used to be
@@ -470,23 +482,12 @@ async function initWhiteboard() {
   //: its own tool (L-whiteboard-61): a stroke or a drag still going on is left alone (an embed's
   //: reload swaps boards for its draw, mid-stroke included), and no first-use hint is shown.
   function showWbTool(tool) {
+    //: Closed first: an open list in the side dock hangs off <body>, outside the group the next line marks.
+    wbToolFolds.show(toolFolds, tool, wbCloseDockedMenu);
     if (toolGroup) {
       //: The active tool is a state, not only a colour (L-whiteboard-92).
       toolGroup.querySelectorAll("button[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.classList.toggle("active", b.dataset.tool === tool))));
     }
-    // The toggle shows whichever shape is actually active (and reads as
-    // "on" the same way any other tool button does) instead of a fixed
-    // icon: picking "circle" from the menu should look exactly like
-    // picking "circle" used to when it was its own top-level button.
-    if (shapeToggle && WB_SHAPE_TOOLS.has(tool)) {
-      lastShapeTool = tool;
-      const chosen = shapeMenu?.querySelector(`button[data-tool="${tool}"] svg`);
-      if (chosen && shapeToggleIcon) shapeToggleIcon.innerHTML = chosen.innerHTML;
-      shapeToggle.classList.add("active");
-    } else if (shapeToggle) {
-      shapeToggle.classList.remove("active");
-    }
-    if (shapeMenu && shapeToggle) wbCloseDockedMenu(shapeMenu, shapeToggle);
     wbRefreshArrowStyleControlRef?.();
     wbToolsOpenerSync.fn?.();
     updateWbCursor();
@@ -506,14 +507,15 @@ async function initWhiteboard() {
   if (toolGroup) {
     toolGroup.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-tool]");
-      if (btn) selectWbTool(btn.dataset.tool);
+      //: Leaving Select drops the selection, as the tool keys do (L-whiteboard-1580).
+      if (btn) { if (btn.dataset.tool !== "select" && btn.dataset.tool !== window.currentTool) clearWbSelection(); selectWbTool(btn.dataset.tool); }
     });
   }
 
   //: Tools sheet and docked menus (whiteboard-toolsheet.js): it shares only the names passed and returned here.
   const { wbCloseDockedMenu, wbWireToggleGestures } = wbInitToolsSheet({ toolGroup, wbToolsOpenerSync, selectWbTool });
 
-  wbWireToggleGestures(shapeToggle, shapeMenu, () => lastShapeTool);
+  wbToolFolds.wire(toolFolds, wbWireToggleGestures);
 
   //: Board menus and keyboard shortcuts (whiteboard-menus.js): it shares only the names passed and returned here.
   wbInitMenus({ updateWbCursor, undoBtn, selectWbTool });
@@ -614,18 +616,17 @@ function renderWhiteboardNow() {
   }
   wbRenderQueued = false;
   renderWhiteboard();
-  if (cancelled) wbUpdateSelectionBar();
-  // A render replaces card elements, so the search highlight classes are gone
-  // with them and the navigator's item rectangles are stale. Both re-apply
-  // from state rather than being re-derived by their own callers.
-  wbApplySearchHighlight();
-  //: The navigator and the picker's count are the page board's chrome: an
-  //: embed's draw (wbInstances' `draw`) leaves them be (L-whiteboard-58).
-  if (!wbInstances.active.container) {
-    wbRenderNavigator();
-    wbSyncBoardCount();
-  }
-  wbMapAfterRender();
+  renderWhiteboard.parts.phases.step(() => {
+    if (cancelled) wbUpdateSelectionBar();
+    // A render replaces cards, so search highlights and the navigator's rectangles re-apply from state.
+    wbApplySearchHighlight();
+    //: The navigator and the picker's count are the page board's chrome, not an embed's (L-whiteboard-58).
+    if (!wbInstances.active.container) {
+      wbRenderNavigator();
+      wbSyncBoardCount();
+    }
+    wbMapAfterRender();
+  });
 }
 
 // Folded in whole from whiteboard-cull.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.
@@ -739,12 +740,12 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     const tiny = !WB_MAP_KINDS.has(d.kind) && ((d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_TINY_SCREEN_W || (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_TINY_SCREEN_H);
     //: Mid-zoom the marks wait for the settle's full cull: crossing the size flips hundreds of
     //: topics' grips on one step (mapperf 500, worst zoom 29 to 96ms).
-    if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) el.classList.toggle("wb-tiny", tiny);
+    if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) { el.classList.toggle("wb-tiny", tiny); wbArmHandles.mirror(el); }
     //: Small both ways but not tiny: the four edge grips go, the corners stay, so the box keeps a body
     //: to grab (L-whiteboard-115). Long in one direction it has that body already: a one-line text box
     //: fitted to its words (300 by 50) kept 4 grips of 8 when either side was enough.
     const thin = !tiny && !WB_MAP_KINDS.has(d.kind) && (d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_THIN_SCREEN_W && (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_THIN_SCREEN_H;
-    if (!unlessDrawn && el.classList.contains("wb-thin-grips") !== thin) el.classList.toggle("wb-thin-grips", thin);
+    if (!unlessDrawn && el.classList.contains("wb-thin-grips") !== thin) { el.classList.toggle("wb-thin-grips", thin); wbArmHandles.mirror(el); }
     const keep =
       el.classList.contains("wb-selected") ||
       el.classList.contains("dragging") ||

@@ -88,7 +88,7 @@ const SURFACES = Object.assign(new Map(), {
         SURFACES.warmLater(0);
       })
       .catch(() => {})
-      .finally(() => (entry.fetching = null));
+      .finally(() => ((entry.fetching = null), (entry.tried = true)));
     return entry.fetching;
   },
 
@@ -137,6 +137,7 @@ const SURFACES = Object.assign(new Map(), {
   //: Whether the surface not yet drawn holds the id: its parsed fragment when it has one, else the ids named in
   //: its raw text, listed once (a pass over 700 KB at the first miss, then a lookup).
   holds(name, entry, id) {
+    if (entry.slice) return entry.slice.some((part) => part.rest.getElementById(id));
     if (entry.frag || entry.tpl.content) return !!SURFACES.fragment(name, entry).getElementById(id);
     //: A fetched surface names its ids in the page (`tests/test_settings_surface_760.py` holds the list to the file).
     entry.ids ??= new Set(entry.tpl.dataset?.src ? entry.tpl.dataset.ids.split(" ") : Array.from(entry.tpl.text.matchAll(/\sid="([^"]+)"/g), (m) => m[1]));
@@ -149,6 +150,7 @@ const SURFACES = Object.assign(new Map(), {
     const entry = SURFACES.get(name);
     const live = document.getElementById(id);
     if (live || !entry || entry.done || !entry.tpl) return live;
+    if (entry.slice) return entry.slice.map((part) => part.rest.getElementById(id)).find(Boolean) ?? null;
     return SURFACES.fragment(name, entry)?.getElementById(id) ?? null;
   },
 
@@ -159,17 +161,26 @@ const SURFACES = Object.assign(new Map(), {
   firstPress: ["notesWire", "statusQuick", "captureAskMore", "askCompose", "notesSidebar", "notesRail", "categories", "connections", "featureModelSheet"],
   warm() {
     //: A tab page already parsed goes into the page now, hidden (L-ui-modernisation-391: its insert and sweeps were 90 to 135 ms of the first press at 4x).
-    const ready = ["notes", "chat", "reminders"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);
-    if (ready) return surfaceBuild(ready), SURFACES.warmLater(1000);
+    const ready = ["notes", "chat", "reminders", "library"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);
+    //: In pieces (L-general-1894): the insert was one 70 to 100 ms task at 4x; each slot now moves about 8 ms of it.
+    if (ready) return (SURFACES.insertSlice(ready), SURFACES.warmLater(30));
+    //: Its hooks one a slot (L-general-1894: the wiring of Notes was 37 ms and Chat's 50 ms in the slot that built them).
+    const owing = [...SURFACES].find(([, entry]) => entry.late?.length);
+    if (owing) return SURFACES.late(owing[1], 1), SURFACES.warmLater(owing[1].late.length ? 30 : 1000);
+    //: A fetched tab page marked `data-warm` (Reminders, Timeline: L-general-1630) is fetched here, one a slot, so its first press finds
+    //: the text in and parses ahead like an inlined one; any other fetched surface still waits for a sign of an open.
+    const fetching = [...SURFACES].find(([, entry]) => entry.tpl?.dataset?.src && "warm" in entry.tpl.dataset && !entry.tried && entry.fetched == null && !entry.frag && !entry.done);
+    if (fetching) return SURFACES.load(fetching[0]).then(() => SURFACES.warmLater(30));
     //: A fetched surface is parsed ahead only once its text is in: the fetch itself waits for a sign of an open.
     const waiting = [...SURFACES].filter(([, entry]) => entry.tpl && !entry.frag && !entry.done && !entry.tpl.content && (entry.fetched != null || !entry.tpl.dataset?.src));
     //: Notes before Settings (L603): the Notes press is the first interaction, and parsing
     //: its surface inside the press was 41 to 105ms of a 55 to 124ms click at 5,000 notes.
     //: The pages a tab press builds come next (L-ui-modernisation-391: Chat and Reminders parsed inside their first press, 38 to 61 ms of style at 4x).
-    const next = ["notes", "chat", "reminders", "timeline", "settings"].map((want) => waiting.find(([name]) => name === want)).find(Boolean) ?? waiting[0];
+    //: The Library with them: its own scripts used to build it in one task as they arrived; after Settings its first press paid 80 ms at 4x.
+    const next = ["notes", "chat", "reminders", "library", "timeline", "settings"].map((want) => waiting.find(([name]) => name === want)).find(Boolean) ?? waiting[0];
     //: **Notes' first-press bundles, one per slot, once the tab pages are in** (L-ui-modernisation-391, the owner: only a tab's first switch is slow).
     //: The first Notes press fetched and ran nine small bundles and four sheets in its own frame, 9 to 12 ms of script each at 4x. The heavy tabs stay on intent.
-    const bundle = !["notes", "chat", "reminders", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
+    const bundle = !["notes", "chat", "reminders", "library", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
     if (bundle) return Promise.resolve(window.ensureModule?.(bundle)).then(() => SURFACES.warmLater(300));
     //: Nothing left to warm: a sweep that counts growth waits for this (leaks.js), as warming is one-time work.
     if (!next) return void (SURFACES.warmed = true);
@@ -177,6 +188,31 @@ const SURFACES = Object.assign(new Map(), {
     if (SURFACES.splitMark(next[1]) && !SURFACES.parseNext(next[1], 8)) return SURFACES.warmLater(30);
     SURFACES.fragment(next[0], next[1]);
     SURFACES.warmLater(1000);
+  },
+  //: **A parsed tab page goes into the page a slice at a time** (L-general-1894). The first call puts each top-level
+  //: element in empty and keeps its children in `entry.slice` (a fragment each, so `holds` and `peek` still see their
+  //: ids); each call moves children until `budget` ms are spent. True once nothing is left to move and the surface is
+  //: built (`surfaceBuild` finishes whatever is left in one go when a press or a `$` asks first).
+  //: Runs the hooks a late build left, `count` of them; a press, a `$` or a new `onSurface` runs the rest first, in order.
+  late(entry, count = Infinity) {
+    for (const run of entry.late?.splice(0, count) ?? []) try { run(); } catch (error) { console.error(error); }
+  },
+  insertSlice(name, budget = 8) {
+    const entry = SURFACES.get(name);
+    if (!entry.slice) {
+      entry.slice = [...entry.frag.children].map((el) => {
+        const rest = document.createDocumentFragment();
+        rest.append(...el.childNodes);
+        return { el, rest };
+      });
+      entry.tpl.before(...entry.slice.map((part) => part.el));
+    }
+    const start = performance.now();
+    for (const part of entry.slice) {
+      while (part.rest.firstChild && performance.now() - start < budget) part.el.append(part.rest.firstChild);
+      if (part.rest.firstChild) return false;
+    }
+    return surfaceBuild(name, true) || true;
   },
   //: A listener for a control of an unbuilt surface, added when that surface is built instead of building it
   //: now (L675: each `$` in settings-controls.js built all of Settings). Nested surfaces are asked first.
@@ -267,11 +303,16 @@ SURFACES.register(document);
 SURFACES.warmLater(3000);
 
 //: Puts the surface in the page, once; false when it already is (or no such surface).
-function surfaceBuild(name) {
+//: `late`: the surface's `onSurface` hooks are left for the idle warm-up, a slot each (they run first at any press).
+function surfaceBuild(name, late = false) {
   const entry = SURFACES.get(name);
-  if (!entry || entry.done) return false;
+  if (!entry) return false;
+  if (entry.done) return SURFACES.late(entry), false;
   if (entry.parent) surfaceBuild(entry.parent);
   if (!entry.tpl) return false;
+  //: A page being inserted in slices is finished here, in one go, for whoever asked first.
+  for (const part of entry.slice ?? []) part.el.append(part.rest);
+  entry.slice = null;
   const frag = SURFACES.fragment(name, entry);
   if (!frag) return false;
   const { tpl } = entry;
@@ -294,9 +335,12 @@ function surfaceBuild(name) {
   for (const bar of host.querySelectorAll?.(".edge-fade") || []) window.edgeFadeWire?.(bar);
   //: The "Press / for blocks" hint went on the boxes present at DOM ready; this surface's are new.
   window.editorHintAllPlaceholders?.();
-  for (const run of entry.after.splice(0)) try { run(); } catch (error) { console.error(error); }
+  if (late) entry.late = entry.after.splice(0);
+  else for (const run of entry.after.splice(0)) try { run(); } catch (error) { console.error(error); }
   return true;
 }
+
+
 
 //: What `$` asks when `getElementById` found nothing: the element, its surface built on demand.
 //: A nested surface's ids are in its parent's text too, so the parent is built first and the walk goes on
@@ -316,14 +360,17 @@ function surfaceFind(id) {
 function onSurface(name, run) {
   const entry = SURFACES.get(name);
   if (entry && !entry.done) entry.after.includes(run) || entry.after.push(run);
-  else run();
+  else {
+    if (entry) SURFACES.late(entry);
+    run();
+  }
 }
 
-//: Runs `run` as each Settings pane is built. Settings is one surface per pane (L675), so a hook on "settings"
-//: alone ran before any pane existed: About's logo, the Logs buttons and the remembered folds (2026-12-07).
-function onSettingsPanes(run) {
-  onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
-}
+//: **A press never outruns the hooks a late build still owes** (L-general-1894 left `#dash-edit`, a tab page's other
+//: controls, dead until an idle slot: dashstay's Edit layout click did nothing under slow routes). The first
+//: pointer, key, click or input of the page runs every owed hook, in order, before its own target sees the event.
+for (const type of ["pointerdown", "keydown", "click", "input", "focusin"])
+  document.addEventListener?.(type, () => SURFACES.forEach((entry) => SURFACES.late(entry)), true);
 
 //: The motion sheet is linked at the end of the body (L-general-60), after
 //: theme-boot.js first ran `MOTION.apply`, so its media is set again here

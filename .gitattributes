@@ -43,3 +43,13 @@
 *.pdf binary
 *.woff binary
 *.woff2 binary
+
+# The record files every branch adds lines to. They were 1,203 of the 2,298
+# conflicted files in the merges of 2026-12-19 to 12-22, all settled by a
+# script that kept both sides, so git keeps both sides itself. LEDGER merges by
+# row id (`scripts/ledger.py merge`); scripts/orient.sh registers that driver,
+# and without it git falls back to an ordinary conflict.
+CHANGELOG.md merge=union
+docs/roadmap/HISTORY.md merge=union
+docs/roadmap/LEDGER.md merge=ledger
+scripts/ledger_ranges.txt merge=union

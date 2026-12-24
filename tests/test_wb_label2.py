@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.ai import help_chat
 from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text
 
@@ -108,9 +109,10 @@ def test_the_panel_the_rows_and_the_help_agree():
     fmt = frontend_text("whiteboard-format.js")
     assert '"tip", "loop", "label2", "label2-t"],' in fmt
     assert 'case "label2": return typeof s?.label2 === "string" ? s.label2 : "";' in fmt
-    assert '["wb-fmt-label2", "label2", "label2"], ["wb-fmt-label2-t", "label2-t", "label2-t"]' in fmt
+    #: Its position is a slider like the first label's (2026-12-22), so it is shown by the sliders' table and saved on change.
+    assert '["wb-fmt-label2", "label2", "label2"]' in fmt and '"label2-t": "label2-t"' in fmt and 'getElementById("wb-fmt-label2-t")?.addEventListener("change"' in frontend_text("whiteboard-draw-more.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-fmt="label2"' in html and 'id="wb-fmt-label2"' in html and 'data-fmt="label2-t"' in html and 'id="wb-fmt-label2-t"' in html
-    assert "<b>Second label, Second label along</b>" in html
+    assert "Second label adds a label for the other end" in "\n".join(str(t["body"]) for t in help_chat.HELP_TOPICS)
     src = script_file_text("whiteboard-draw-more.js")
     assert _js_scope.is_wrapped(src) and _js_scope.global_names(src) == set()

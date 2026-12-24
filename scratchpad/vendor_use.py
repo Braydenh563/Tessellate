@@ -49,10 +49,14 @@ LIBRARY_KEYS = {
     "D3": "d3",
     "p5.js": "p5",
     "Phosphor Icons": "phosphor",
+    "Emoji data": "emoji",
     "English word list": "wordlist",
     "Spelling second opinion": "spelling",
     "Python standard library table": "pystdlib",
     "Atkinson Hyperlegible": "atkinson",
+    "Lexend": "lexend",
+    "Literata": "literata",
+    "OpenDyslexic": "opendyslexic",
     "Mammoth": "mammoth",
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
@@ -918,12 +922,27 @@ def pypkg_reports() -> list[Report]:
     return [_capability_report(key, key, caps, ["a pip dependency, not vendored"]) for key, caps in PYPKG_CAPABILITIES.items()]
 
 
-def atkinson_report() -> Report:
-    """Each face shipped under `atkinson/` is available; one an @font-face names is called."""
+#: The emoji table (L-ui-modernisation-1375): what of it the app reads.
+EMOJI_CAPABILITIES = (
+    ("every emoji by group in the picker", ("frontend/js/icon-picker.js",), r'(?:fetch|api)\("/vendor/emoji/emoji\.json"'),
+    ("names and keywords searched", ("frontend/js/icon-picker.js",), r"\[value, name, words, codes, tones\]"),
+    ("skin tones", ("frontend/js/icon-picker.js",), r"iconPickerState\.toned\("),
+    ("shortcode completion in documents", ("frontend/js/documents-prose-fill.js",), r"window\.iconShortcodes\?\.\(\)"),
+)
+
+
+def emoji_report() -> Report:
+    data = json.loads(_read(VENDOR / "emoji" / "emoji.json"))
+    count = sum(len(group["items"]) for group in data["groups"])
+    return _capability_report("emoji", "Emoji data", EMOJI_CAPABILITIES, [f"{count} emoji in emoji.json ({data['source']})"])
+
+
+def face_report(key: str, name: str) -> Report:
+    """Each face shipped under `<key>/` is available; one an @font-face names is called."""
     css = "\n".join(_read(path) for path in sorted((ROOT / "frontend" / "css").glob("*.css")))
-    faces = sorted(path.name for path in (VENDOR / "atkinson").glob("*.woff2"))
-    called = [face for face in faces if f"vendor/atkinson/{face}" in css]
-    return Report("atkinson", "Atkinson Hyperlegible", faces, called, {})
+    faces = sorted(path.name for path in (VENDOR / key).glob("*.woff2"))
+    called = [face for face in faces if f"vendor/{key}/{face}" in css]
+    return Report(key, name, faces, called, {})
 
 
 #: Mammoth's public surface (mammoth.browser), and the docx classes a writer
@@ -1081,11 +1100,10 @@ def d3_report(scripts: dict[str, str]) -> Report:
 
 
 def p5_report(scripts: dict[str, str]) -> Report:
-    used: set[str] = set()
-    for text in scripts.values():
-        if "new p5(" in text:
-            used |= set(re.findall(r"(?<![\w.])p\.(\w+)", text))
-            used |= {f"class:{n}" for n in re.findall(r"\bp5\.([A-Z]\w+)", text)}
+    #: The app draws nothing with p5 itself since 2026-12-22 (the constellation is plain canvas): it is there for a
+    #: person's own sketch, so what counts is what the code editor offers in one (`DOC_P5_NAMES`).
+    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^\];", scripts["documents-code-check.js"], re.M | re.S)
+    used = set(re.findall(r'\["(\w+)", "', table[1])) if table else set()
     available = list(P5_FUNCTIONS) + [f"class:{n}" for n in P5_CLASSES]
     called = [n for n in available if n in used]
     return Report(
@@ -1170,10 +1188,14 @@ def collect() -> dict[str, Report]:
         jsinterpreter_report(),
         harper_report(scripts),
         phosphor_report(),
+        emoji_report(),
         wordlist_report(),
         spelling_report(),
         pystdlib_report(),
-        atkinson_report(),
+        face_report("atkinson", "Atkinson Hyperlegible"),
+        face_report("lexend", "Lexend"),
+        face_report("literata", "Literata"),
+        face_report("opendyslexic", "OpenDyslexic"),
         d3_report(scripts),
         p5_report(scripts),
         flashtext_report(sources),
@@ -1193,14 +1215,15 @@ def collect() -> dict[str, Report]:
 def third_party_libraries() -> list[str]:
     """The Library column of docs/THIRD_PARTY.md's tables.
 
-    The "Optional downloads" section is skipped: those are never in the
-    repository, so there is no vendored copy to count.
+    The "Optional downloads" and "Comes with the installers" sections are
+    skipped: those are never in the repository, so there is no vendored copy
+    to count.
     """
     names = []
     downloads = False
     for line in _read(THIRD_PARTY).splitlines():
         if line.startswith("## "):
-            downloads = line.startswith("## Optional downloads")
+            downloads = line.startswith(("## Optional downloads", "## Comes with the installers"))
         if (
             not downloads
             and line.startswith("| ")

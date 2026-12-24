@@ -94,3 +94,19 @@ def test_no_mood_closes_one_eye_alone_1607():
     # Both eyes blink together (one lid layer holds both); a mood that
     # shuts only the right eye leaves the left one blinking alone.
     assert not re.search(r"\.atl-eye-[lr]\s*\{[^}]*--atl-(open|happy|shut|squeeze)", CSS)
+
+
+def test_awake_resting_states_keep_the_eye_open_2112():
+    """Owner 2026-12-21: "why does the in-app atlas have this half lidded look". Drowsy (idle over three
+    minutes), groggy, pout and the up-and-about sleepy mood rested the upper lid at 0.08 and the lower at
+    0.14: 14% plus 17% of the eye, with small low pupils, which reads as half lidded. Their mood is carried by
+    pupils, brows and a slow blink; the lids stay (almost) out of the eye."""
+    for sel in ("#nm-buddy.nmb-drowsy .nm-atlas", "#nm-buddy.nmb-groggy .nm-atlas", "#nm-buddy.nmb-pout .nm-atlas",
+                '.nm-atlas[data-atlas-mood="sleepy"]'):
+        bodies = [b for s_, b in _rules() if s_.endswith(sel)]
+        assert bodies, sel
+        for body in bodies:
+            lid = re.search(r"--atl-lid:\s*([\d.]+)", body)
+            low = re.search(r"--atl-low:\s*([\d.]+)", body)
+            both = upper_closed(float(lid.group(1)) if lid else 0) + lower_closed(float(low.group(1)) if low else 0)
+            assert both <= 0.12, (sel, both)

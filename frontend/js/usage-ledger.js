@@ -2,10 +2,11 @@
 // row 27). Loaded when that section opens (settings.js).
 //
 // What you use reads the local usage ledger (core/usage.py, counted by
-// `usageCount` in navigation.js): the most used tabs and commands on one
-// facts line, and the ones not used in ninety days, which is the list a
-// person can act on. The known features are this page's own: its tabs and
-// its palette commands, so a command never run at all is named too.
+// `usageCount` in navigation.js): the most used tabs and commands as count
+// tiles that open them, and the ones not used in ninety days as chips, which
+// is the list a person can act on. The known features are this page's own:
+// its tabs and its palette commands, so a command never run at all is named
+// too. The tiles and chips are the Statistics page's (statistics.js).
 //
 // Simple mode is a per-device switch (`simpleMode` in localStorage, read by
 // theme-boot.js before first paint): `data-simple="on"` on <html> hides the
@@ -13,18 +14,18 @@
 // them). Every hidden place still opens from the palette.
 
 (() => {
-  const USAGE_TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "reminders"];
-  const SIMPLE_HIDDEN_TABS = ["graph", "timeline", "reminders"];
-
   async function usageLabels() {
     //: The palette's rows (`paletteCommands`) are in app-features.js, lazy.
     await lazyScript("/js/app-features.js");
     const labels = {};
-    for (const tab of USAGE_TABS) {
+    for (const tab of tabBarOrder.names()) {
       const button = document.querySelector(`#tab-bar button[data-tab="${tab}"]`);
       labels[`tab:${tab}`] = `${(button?.textContent || tab).trim()} tab`;
     }
     for (const command of paletteCommands()) {
+      //: "Go to Notes" is the Notes tab again: opening the tab counts `tab:notes`, so the
+      //: palette row read as never used beside a tab used daily.
+      if (command.tab && labels[`tab:${command.tab}`]) continue;
       const name = usageFeatureName(command.label);
       if (name && !labels[name]) labels[name] = String(command.label).replace(/(^|\s)ph:[\w-]+/g, " ").trim();
     }
@@ -45,27 +46,44 @@
       return;
     }
     surfaceRecovered(most);
-    const top = summary.features.slice(0, 5).map((f) => `${labels[f.name] || f.name} ${f.count}`);
-    most.textContent = top.length ? `Most used: ${top.join(" · ")}` : "Nothing counted yet.";
+    await ensureModule("statistics");
+    const line = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
+    //: Only features this page still offers: a retired command's count has no name to show.
+    const top = summary.features.filter((f) => labels[f.name]).slice(0, 6);
+    //: Settings goes first, or what a tile opens is behind it. Closing steps the history back to the
+    //: tab underneath a moment later, so a tab switched to before that was switched back again.
+    const open = (name) => async () => {
+      closeSettingsModal();
+      for (let i = 0; i < 40 && location.hash.startsWith("#/settings"); i += 1) await new Promise((done) => setTimeout(done, 25));
+      return statsCard.openFeature(name);
+    };
+    most.replaceChildren(
+      ...(top.length
+        ? [line("Most used"), statsCard.tiles(top.map((f) => [f.count, labels[f.name], labels[f.name], open(f.name)]))]
+        : [line("Nothing counted yet.")])
+    );
     const names = summary.unused.map((n) => labels[n] || n);
     //: Only claimed once the ledger reaches back that far; a younger notebook says "yet" (L-ui-modernisation-347).
     const ageDays = summary.since ? (Date.now() - Date.parse(summary.since)) / 86400000 : 0;
     const window = ageDays >= summary.unused_days ? `Not used in ${nounCount(summary.unused_days, "day")}` : "Not used yet";
-    unused.textContent = names.length
-      ? `${window} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
-      : `Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`;
+    unused.replaceChildren(
+      ...(names.length
+        ? [line(`${window} (${names.length})`), statsCard.chips(names)]
+        : [line(`Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`)])
+    );
   }
 
   function applySimpleMode(on) {
     if (on) document.documentElement.dataset.simple = "on";
     else delete document.documentElement.dataset.simple;
+    syncPhoneMoreButton(document.querySelector("#tab-bar .active")?.dataset.tab); //: More's lit state
     try {
       prefs.set("simpleMode", on ? "1" : "0");
     } catch {
       // A private window can refuse storage; the mode still applies for now.
     }
     //: The tab in front would vanish under the person: go to the dashboard.
-    if (on && SIMPLE_HIDDEN_TABS.includes(prefs.get("activeTab", null))) switchTab("dashboard");
+    if (on && document.querySelector("#tab-bar button.active[data-extra]")) switchTab("dashboard");
   }
 
   function renderSimpleMode() {
@@ -80,6 +98,28 @@
     if (!code) return;
     const reply = await apiJson("/capture/command", { silent: true }).catch(() => null);
     if (reply && reply.command) code.textContent = reply.command;
+    renderCaptureHotkey();
+  }
+
+  //: The global key (core/hotkey.py): its saved combination, and the system's answer when
+  //: another program already holds it, so the person can pick another.
+  async function renderCaptureHotkey() {
+    const input = $("pref-capture-hotkey");
+    if (!input) return;
+    input.value = prefsCache?.quick_capture_hotkey || "";
+    const on = $("pref-capture-hotkey-on");
+    if (on) on.checked = prefsCache?.quick_capture_hotkey_on !== false;
+    const s = await apiJson("/hotkey/status", { silent: true }).catch(() => null);
+    const line = $("capture-hotkey-status");
+    //: An empty preference means the server's default (core/hotkey.py), so it is the one that says it.
+    if (s && !input.value) input.value = s.combo || "";
+    if (!s || !s.supported) {
+      input.disabled = $("pref-capture-hotkey-on").disabled = true;
+      line.textContent = s ? s.reason : "";
+      return;
+    }
+    line.textContent = s.registered ? `${s.combo} opens a quick note over any app.` : s.reason;
+    line.classList.toggle("warn", Boolean(s.reason) && !s.registered && prefsCache?.quick_capture_hotkey_on !== false);
   }
 
   //: Wired when Settings is built, never by asking for its ids here: this file is preloaded after boot, and
@@ -92,6 +132,13 @@
       else toast(voiceLine("failed", "copy here", "select the command and copy it"), "info");
     });
 
+    const saveHotkey = async () => {
+      await setPreference("quick_capture_hotkey", $("pref-capture-hotkey").value.trim());
+      await setPreference("quick_capture_hotkey_on", $("pref-capture-hotkey-on").checked);
+      renderCaptureHotkey();
+    };
+    SURFACES.wire("pref-capture-hotkey", "change", saveHotkey);
+    SURFACES.wire("pref-capture-hotkey-on", "change", saveHotkey);
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
     SURFACES.wire("usage-clear", "click", async () => {
       try {
@@ -130,10 +177,10 @@
     $("chat-context-pop-fill").style.width = `${pct}%`;
     //: The window's reason; older turns keep the static sentence (L-chat-179).
     if (stats.context_reason) $("chat-context-pop-why").textContent = stats.context_reason;
-    $("chat-context-pop-rows").textContent = [["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
+    $("chat-context-pop-rows").replaceChildren(...[["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
       .filter(([key]) => parts[key])
-      .map(([key, label]) => `${label}: about ${compactTokens(parts[key])}`)
-      .join("\n");
+      .flatMap(([key, label]) => [["dt", label], ["dd", `about ${compactTokens(parts[key])}`]])
+      .map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })));
   }
 
   //: The pill opens what fills the window, and the thing that fixes it is the
@@ -147,7 +194,7 @@
     wireHelpPopover($("chat-context"), $("chat-context-pop"));
     $("chat-context-compact").addEventListener("click", () => {
       closeHelpPopovers();
-      $("chat-compress").click();
+      lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed()));
     });
     $("chat-context-window").addEventListener("click", () => {
       closeHelpPopovers();

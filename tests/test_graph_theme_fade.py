@@ -15,6 +15,7 @@ const src = process.argv[1];
 const run = new Function(`
   let still = false;
   const GC = { gcStill: () => still };
+  const uiTiming = () => ({ duration: 0, easing: 'ease-out' });  // the motion scale's reader (ac796631), which the ghost's fade asks for its easing
   const made = [], anims = [];
   const document = { createElement: () => ({ style: {}, attrs: {}, getContext: () => ({ drawImage: () => made.push("copy") }), setAttribute(k, v) { this.attrs[k] = v; }, remove() {}, animate(frames, o) { const a = {}; anims.push([frames, o, a]); return a; } }) };
   ${src}

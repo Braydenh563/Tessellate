@@ -15,23 +15,24 @@ after "you have", "there is", "only" or "just" is one, and "both" before a
 counted noun is two (`_article_counts`). A span ("120 minutes", "59 days", "8 weeks and 3 days")
 is checked against the spans the facts state, in any unit and with the
 rounding a person would use ("about 2 months"), and against the dates the
-facts carry (`_dated_spans`); a span from neither is the model's invention.
+facts carry (`fact_dates.dated_spans`); a span from neither is the model's invention.
 "one", "no", "none", "nothing" and "zero" are figures like any other.
 """
 
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from tessellate.ai import recognise
+from tessellate.ai import fact_dates, recognise
+from tessellate.core.sentence_end import SENTENCE_GAP
+from tessellate.entry.timewords import TENS
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
     "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
     "seventeen": 17, "eighteen": 18, "nineteen": 19,
 }
-_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 #: Said as nothing at all: a figure of zero standing on its own.
 _NONE_WORDS = {"none", "nothing"}
 
@@ -61,7 +62,7 @@ _CLOCK = {"am", "pm", "o'clock", "oclock"}
 #: After a figure, the unit that makes it a span ("3 days", "120 minutes"),
 #: in minutes. A span is read as (value, "~<minutes>") and checked only
 #: against the spans the facts state and the dates they carry
-#: (`_span_kept`, `_dated_spans`).
+#: (`_span_kept`, `fact_dates.dated_spans`).
 _SPAN_MINUTES = recognise.SPAN_MINUTES
 #: Before a span, the word that says it is rounded: "roughly 60 days" may be
 #: 5% off, "60 days" may not (`_span_kept`).
@@ -101,7 +102,7 @@ _TOKEN = re.compile(r"[#/]?\d+(?:[.,:/-]\d+)*(?:st|nd|rd|th|am|pm|%)?|[a-z]+(?:[
 #: "10-12": two figures, where "2026-10-28" (two hyphens) and "9-10am" are
 #: dates and times.
 _RANGE = re.compile(r"(\d++(?:[.,]\d++)?)-(\d++(?:[.,]\d++)?)$")
-_NUMBER_WORD = re.compile(r"(" + "|".join(_TENS) + r")(?:-(" + "|".join(k for k in _UNITS if 0 < _UNITS[k] < 10) + r"))?$")
+_NUMBER_WORD = re.compile(r"(" + "|".join(TENS) + r")(?:-(" + "|".join(k for k in _UNITS if 0 < _UNITS[k] < 10) + r"))?$")
 
 
 def _value(token: str) -> str | None:
@@ -118,13 +119,13 @@ def _value(token: str) -> str | None:
         return "0"
     spoken = _NUMBER_WORD.match(token)
     if spoken:
-        return str(_TENS[spoken.group(1)] + (_UNITS[spoken.group(2)] if spoken.group(2) else 0))
+        return str(TENS[spoken.group(1)] + (_UNITS[spoken.group(2)] if spoken.group(2) else 0))
     return None
 
 
 def _noun_after(tokens: list[str], i: int) -> str | None:
-    """The counted noun a figure at `i` is of, within two words, if any."""
-    for word in tokens[i + 1 : i + 4]:
+    """The counted noun a figure at `i` is of, within the next five words, up to a stop word, if any."""
+    for word in tokens[i + 1 : i + 6]:
         if word in _NOUNS:
             return _NOUNS[word]
         if word in _STOPS or not word[0].isalpha() or _value(word) is not None:
@@ -181,7 +182,7 @@ def _small_word(word: str, last: str) -> tuple[int, str] | None:
     if not ((word in _UNITS and _UNITS[word] > 0) or _NUMBER_WORD.match(word)):
         return None
     if last in ("", "hundred", "thousand", "and"):
-        return int(_value(word) or 0), ("tens" if word in _TENS else "small")
+        return int(_value(word) or 0), ("tens" if word in TENS else "small")
     if last == "tens" and word in _UNITS and _UNITS[word] < 10:
         return _UNITS[word], "small"
     return None
@@ -532,97 +533,6 @@ def _span_kept(value: str, noun: str, spans: list[float]) -> bool:
     return False
 
 
-_MONTH_NUMBER = {name: n + 1 for n, name in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
-_MONTH_WORD = "|".join(sorted(_MONTHS, key=len, reverse=True))
-_AT_TIME = r"(?:,?\s+(?:at\s+)?(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b)?"
-#: "Monday 12 October at 9am", "28 Oct", "Oct 28, 2026", "2026-10-28 09:00".
-_DAY_FIRST = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_WORD})\b(?:,?\s+(\d{{4}}))?{_AT_TIME}")
-_MONTH_FIRST = re.compile(rf"\b({_MONTH_WORD})\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}}))?")
-_ISO = re.compile(r"\b(\d{4})-(\d\d)-(\d\d)(?:[t ](\d\d):(\d\d))?")
-
-
-def _clock_hour(m: re.Match) -> int | None:
-    """The 24-hour hour a `_DAY_FIRST` match names, or None for no time."""
-    hour = int(m[4]) if m[4] and (m[5] or m[6]) else None
-    if hour is not None and m[6]:
-        hour = hour % 12 + (12 if m[6] == "pm" else 0)
-    return hour
-
-
-#: A yearless date whose other reading is no more than this much farther from now than the nearest one has no clear
-#: year: "20 April" in November is 160 days ahead or 205 back. Both stand then; "5 January" (55 or 310) has one.
-_YEAR_DOUBT = timedelta(days=90)
-
-
-def _add_moment(found: list[tuple[datetime, bool]], now: datetime, year: int | None, month: int, day: int, hour: int | None, minute: int, other: list[datetime | None] | None = None) -> None:
-    """A date into `found`; with no year, the year that puts it nearest `now`. When the year is a guess (`_YEAR_DOUBT`),
-    the next-nearest reading goes into `other`, as the same date's alternative at the same index."""
-    years = (year,) if year else (now.year - 1, now.year, now.year + 1)
-    tries = sorted((datetime(y, month, day, hour or 0, minute) for y in years if _valid(y, month, day)), key=lambda m: abs(m - now))
-    if tries:
-        found.append((tries[0], hour is not None))
-        if other is not None:
-            second = tries[1] if len(tries) > 1 and not year and abs(tries[1] - now) - abs(tries[0] - now) <= _YEAR_DOUBT else None
-            other.append(second)
-
-
-def _moments(text: str, now: datetime, other: list[datetime | None] | None = None) -> list[tuple[datetime, bool]]:
-    """The dates a text carries, as (when, whether it names a time of day).
-    A date with no year is the year that puts it nearest to `now`; `other`, if given, gets one entry per date: its
-    other reading when the year is a guess (`_YEAR_DOUBT`), else None."""
-    found: list[tuple[datetime, bool]] = []
-
-    def add(year: int | None, month: int, day: int, hour: int | None = None, minute: int = 0) -> None:
-        _add_moment(found, now, year, month, day, hour, minute, other)
-
-    lowered = (text or "").lower()
-    for m in _ISO.finditer(lowered):
-        add(int(m[1]), int(m[2]), int(m[3]), int(m[4]) if m[4] else None, int(m[5] or 0))
-    for m in _DAY_FIRST.finditer(lowered):
-        add(int(m[3]) if m[3] else None, _MONTH_NUMBER[m[2][:3]], int(m[1]), _clock_hour(m), int(m[5] or 0))
-    for m in _MONTH_FIRST.finditer(lowered):
-        add(int(m[3]) if m[3] else None, _MONTH_NUMBER[m[1][:3]], int(m[2]))
-    return found
-
-
-def _valid(year: int, month: int, day: int) -> bool:
-    try:
-        datetime(year, month, day)
-    except ValueError:
-        return False
-    return True
-
-
-def _dated_spans(facts: str, now: datetime | None) -> list[float]:
-    """The spans the dates in the facts make, in minutes: each date from
-    `now`, each from each, by the clock where it names a time and by the
-    calendar day where it does not ("in 2 days" for a date two days off)."""
-    if now is None:
-        return []
-    # The facts' dates are wall-clock dates with no zone; `user_now` is
-    # aware, so compare on the user's wall clock.
-    now = now.replace(tzinfo=None)
-    other: list[datetime | None] = []
-    moments = _moments(facts, now, other)
-    out: list[float] = []
-
-    def spans_between(dates: list[tuple[datetime, bool]]) -> None:
-        points = [(now, True)] + dates
-        for a in range(len(points)):
-            for b in range(a + 1, len(points)):
-                first, second = points[a][0], points[b][0]
-                out.append(abs((second - first).total_seconds()) / 60)
-                out.append(abs((second.date() - first.date()).days) * 1440.0)
-
-    spans_between(moments)
-    #: A date whose year is a guess is read the other way too, one date at a time: the two readings are alternatives,
-    #: so a span from one to the other ("1 year") is no span the facts carry.
-    for index, alternative in enumerate(other):
-        if alternative is not None:
-            spans_between([*moments[:index], (alternative, moments[index][1]), *moments[index + 1 :]])
-    return out
-
-
 def _kept(value: str, noun: str | None, counts: dict[str, set[str]], every: set[str], stated: set[str], spans: list[float]) -> bool:
     """One figure of the prose against the engine's counts and spans (`keeps`)."""
     if _is_span(noun):
@@ -649,12 +559,79 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     said = _figures(prose, _known(facts, question, now))
     stated = {v for v, _n in _figures(facts)} | {v for v, _n in _figures(question)}
     every = set().union(*counts.values()) if counts else set()
-    spans = _spans(facts) + _spans(question) + _dated_spans(facts, now)
+    spans = _spans(facts) + _spans(question) + fact_dates.dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
+        return False
+    if _denies_facts(prose, facts, question):
+        return False
+    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
         return False
     if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
+
+
+_MISS_WORDS = re.compile(r"\b(?:find|found|in your notes|no notes)\b", re.I)
+_FACT_ROW = re.compile(r"^[^\S\n]*(?:[-*]|\|)", re.M)
+
+
+def _denies_facts(prose: str, facts: str, question: str) -> bool:
+    """A reply that only says nothing was found, over facts that list something (L-chat-761: "I could not find
+    anything in your notes about that." above the week's reminders table). Facts with no list, or a lead that
+    itself says none, leave it to the figures check."""
+    if not _MISS_WORDS.search(prose) or not says_nothing_found(prose, question) or not _FACT_ROW.search(facts):
+        return False
+    return not _NEGATION.search(SENTENCE_GAP.split(facts.strip(), maxsplit=1)[0].lower())
+
+
+_CLAUSE = re.compile(r"[.;!?\n]+")
+_LABEL_WORD = re.compile(r"[a-z][a-z'-]{2,}")
+
+
+def _row_label(line: str) -> set[str]:
+    """The words that name a fact row: the text before its first colon, else its leading words, minus dates."""
+    head = line.lstrip("-*• 0123456789.)").split(":", 1)[0].lower()
+    return {w for w in _LABEL_WORD.findall(head) if w not in _STOPS and w not in _MONTHS and w not in _WEEKDAYS}
+
+
+def _clauses_tied(prose: str, facts: str, splitter, said_of, have_of, kept) -> bool:
+    """Each clause of the prose that names a fact row must say figures that are that row's own. A clause naming no row,
+    or a row with none of the kind, keeps the pooled check."""
+    rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
+    for clause in splitter.split(prose):
+        said = said_of(clause)
+        words = set(_LABEL_WORD.findall(clause.lower()))
+        have = [x for label, line in rows if label and label <= words for x in have_of(line)]
+        if said and have and not all(kept(s, have) for s in said):
+            return False
+    return True
+
+
+def _spans_tied(prose: str, facts: str, now: datetime | None) -> bool:
+    """Whether each span a clause of the prose says is one of the row that clause names ("book dentist is in 22 days"
+    is the dentist's own distance, not the gap between two other rows)."""
+    if now is None:
+        return True
+    return _clauses_tied(
+        prose, facts, _CLAUSE,
+        lambda c: [(v, n) for v, n in _figures(c) if _is_span(n)],
+        lambda line: _spans(line) + fact_dates.dated_spans(line, now),
+        lambda s, have: _span_kept(s[0], s[1], have),
+    )
+
+
+_COUNT_CLAUSE = re.compile(r"[.;!?\n,]+|\s(?:and|but|while)\s")
+
+
+def _counts_tied(prose: str, facts: str) -> bool:
+    """Whether each count a clause says is one of the row it names: "python has 7 notes" is travel's 7 where the facts
+    list "python: 4 notes" and "travel: 7 notes"."""
+    return _clauses_tied(
+        prose, facts, _COUNT_CLAUSE,
+        lambda c: [v for v, n in _figures(c) if n and n != "*" and not _is_span(n)],
+        lambda line: [v for v, n in _figures(line) if n and not _is_span(n)],
+        lambda v, have: v in set(have),
+    )
 
 
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:
@@ -696,11 +673,10 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 
 #: A reply to "nothing matched" (`says_nothing_found`). The figure check above reads numbers, and that answer has none,
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
-_NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|\bn't\b|\w+n't\b")
+_NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
 _PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
-_LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s", re.M)
+_LIST_LINE = re.compile(r"^[^\S\n]*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3
 _MAX_CHARS = 260
 
@@ -727,7 +703,7 @@ def says_nothing_found(prose: str, question: str) -> bool:
     ("but your note on Tokyo says ..."). A reply that claims a find, answers from the model's own knowledge or adds a
     fact fails, and the engine's plain miss stands (the check errs towards refusing: a refused reply costs a model call)."""
     text = (prose or "").strip()
-    sentences = [s.strip() for s in _SENTENCE.split(text) if s.strip()]
+    sentences = [s.strip() for s in SENTENCE_GAP.split(text) if s.strip()]
     if not sentences or len(text) > _MAX_CHARS or len(sentences) > _MAX_SENTENCES or _LIST_LINE.search(text):
         return False
     if _invents(sentences, text, (question or "").lower()):

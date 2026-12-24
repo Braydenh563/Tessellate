@@ -1,4 +1,4 @@
-// library-links.js: the Links tab's look, card, folders and views (INBOX 827 L3 to L6). Loaded with
+// library-links.js: the Links tab's look, acts, folders and views (INBOX 827 L3 to L6). Loaded with
 // library.js (`LAZY_MODULES.libraryList`), after it: library.js's `bookmarkRow`, `renderBookmarkGroupChips`
 // and `filterBookmarks` call `LinkShelf`, and this file uses their globals (`bookmarksCache`,
 // `renderBookmarks`, `pushBookmarksPutUndo`) at run time only. Wrapped whole: one export.
@@ -75,22 +75,10 @@
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card look-card";
     //: The head is the app's `.dialog-head` recipe (title and Close).
-    const returnFocus = document.activeElement;
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape" && !document.querySelector(".icon-picker")) {
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      }
-    };
+    const { close, open } = dialogLife(overlay, undefined, {
+      //: An open icon picker takes this Escape.
+      keys: () => !!document.querySelector(".icon-picker"),
+    });
     const name = document.createElement("p");
     name.className = "look-card-name";
     const preview = document.createElement("span");
@@ -126,9 +114,7 @@
     done.append(smallButton("Done", "Close", close, false));
     card.append(dialogHead("Icon and colour", close), name, colours.group, row, done);
     overlay.append(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.append(overlay);
+    open();
     paint();
     pick.focus();
   }
@@ -151,75 +137,111 @@
     });
   }
 
-  // ---- the details card ---------------------------------------------------------------------------------
+  // ---- what a bookmark can do: its row's menu and its page's (library-bookmark-page.js) share these --------
 
   const siteOf = (url) => bookmarkAddress(url).site || "";
 
-  //: The link as a card: its icon and title, the site, two lines of what the page said, and the whole text
-  //: only behind "Show page text" (it can be long, and the list never carries it).
-  function detailsCard(bookmark, { kind, done }) {
-    const box = document.createElement("div");
-    box.className = "bookmark-detail bookmark-card-detail";
-    const head = document.createElement("div");
-    head.className = "bookmark-detail-head";
-    const mark = document.createElement("span");
-    mark.className = "bookmark-mark bookmark-detail-mark";
-    mark.setAttribute("aria-hidden", "true");
-    fillMark(mark, bookmark, kind.icon);
-    const names = document.createElement("div");
-    names.className = "bookmark-detail-names";
-    const title = document.createElement("strong");
-    title.textContent = bookmark.title || siteOf(bookmark.url);
-    const site = document.createElement("span");
-    site.className = "muted text-sm";
-    site.textContent = siteOf(bookmark.url);
-    names.append(title, site);
-    head.append(mark, names);
-    box.append(head);
-    if (bookmark.excerpt) {
-      const excerpt = document.createElement("p");
-      excerpt.className = "bookmark-detail-excerpt";
-      excerpt.textContent = bookmark.excerpt;
-      box.append(excerpt);
-    }
-    const addr = document.createElement("code");
-    addr.className = "bookmark-detail-url";
-    addr.textContent = bookmark.url;
-    box.append(addr);
-    const facts = [kind.label];
-    if (bookmark.group_name) facts.push(bookmark.group_name.split("/").join(" / "));
-    if ((bookmark.tags || []).length) facts.push(bookmark.tags.map((tag) => `#${tag}`).join(" "));
-    const saved = new Date(bookmark.created_at);
-    if (!Number.isNaN(saved.getTime())) facts.push(`saved ${saved.toLocaleDateString()}`);
-    facts.push(bookmark.is_read ? "read" : "unread");
-    box.append(metaLine(facts, "bookmark-detail-meta"));
-    if (bookmark.note) {
-      const note = document.createElement("p");
-      note.className = "bookmark-detail-note";
-      note.textContent = bookmark.note;
-      box.append(note);
-    }
-    const actions = document.createElement("div");
-    actions.className = "row bookmark-detail-actions";
-    const text = document.createElement("div");
-    text.className = "bookmark-detail-text hidden";
-    if (bookmark.has_text) {
-      const show = smallButton("ph:article Show page text", "Read the text kept from this page", async () => {
-        const opening = text.classList.contains("hidden");
-        text.classList.toggle("hidden", !opening);
-        setLabel(show, opening ? "ph:article Hide page text" : "ph:article Show page text");
-        show.setAttribute("aria-expanded", String(opening));
-        if (opening && !text.childElementCount) await readText(bookmark, text);
-      });
-      show.setAttribute("aria-expanded", "false");
-      actions.append(show);
-    }
-    actions.append(
-      smallButton("ph:arrows-clockwise Refresh", "Fetch the page again for its icon and text (needs the web switched on)", () => refresh(bookmark, done)),
-      smallButton("ph:palette Icon and colour", "Choose an icon and a highlight colour", () => chooseBookmarkLook(bookmark, kind)),
+  //: A site with no colour chosen takes one from its name, the same one every time.
+  function siteLook(bookmark) {
+    const keys = Object.keys(LOOKS).filter((key) => key !== "gray");
+    const sum = [...siteOf(bookmark.url)].reduce((n, letter) => (n * 31 + letter.codePointAt(0)) % 9973, 7);
+    return bookmark.color || keys[sum % keys.length];
+  }
+
+  //: The page beside the list, or as a sheet in a narrow window; `how` is `{ edit: true }` to change it there.
+  const showPage = (bookmark, how) => ensureModule("bookmarkPage").then(() => LinkShelf.page.open(bookmark, how));
+
+  //: **Opening a link reads it**, and says when: a plain click, a middle click and Open all go to the new tab on their
+  //: own; this only notes it, on the row at once and on the server behind them, so "Unread" is a reading list that
+  //: empties as it is read rather than one you tick by hand.
+  function opened(bookmark) {
+    const unread = !bookmark.is_read;
+    bookmark.is_read = true;
+    const row = document.querySelector(`.bookmark-row[data-bookmark-id="${bookmark.id}"]`);
+    row?.classList.add("is-read");
+    row?.querySelector(".bookmark-unread-word")?.remove();
+    apiJson(`/bookmarks/${bookmark.id}/opened`, { method: "POST", silent: true })
+      .then((saved) => {
+        bookmark.opened_at = saved.opened_at;
+        LinkShelf.page?.wasOpened(bookmark);
+        if (unread) renderBookmarkGroupChips();
+      })
+      .catch(() => {});
+  }
+
+  function visit(bookmark) {
+    opened(bookmark);
+    window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer");
+  }
+
+  async function togglePin(bookmark) {
+    const setPin = async (pinned) => {
+      await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ pinned }) });
+      await renderBookmarks();
+    };
+    const next = !bookmark.pinned;
+    await setPin(next);
+    pushUndo(next ? "Pinned a bookmark" : "Unpinned a bookmark", () => setPin(!next), () => setPin(next));
+  }
+
+  async function toggleRead(bookmark) {
+    const was = Boolean(bookmark.is_read);
+    await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ is_read: !was }) });
+    pushBookmarksPutUndo(was ? "Marked a bookmark unread" : "Marked a bookmark read", [{ id: bookmark.id, before: { is_read: was }, after: { is_read: !was } }]);
+    renderBookmarks();
+  }
+
+  async function moveToFolder(bookmark) {
+    const was = bookmark.group_name || "";
+    const value = await promptDialog("Folder (e.g. Work/Reading: blank takes it out of its folder)", was, { leave: was });
+    //: An emptied field is a real answer ("out of its folder"), so Cancel answers the folder it has, not "".
+    if (value === was) return;
+    await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ group_name: value }) });
+    pushBookmarksPutUndo("Moved a bookmark to another folder", [{ id: bookmark.id, before: { group_name: was }, after: { group_name: value } }]);
+    renderBookmarks();
+  }
+
+  //: Past eight rows a menu is grouped (DESIGN.md): look at it, change it, remove it. The page has Open and Edit as
+  //: buttons of its own, so its menu is the rest (`page: true`).
+  function menuItems(bookmark, { page = false } = {}) {
+    const row = (group, label, title, run) => ({ ...makeMenuItem(label, title, run), group });
+    const read = bookmark.is_read
+      ? ["ph:bookmark-simple Read later", "Put this back on the reading list (Unread)"]
+      : ["ph:check-circle Mark as read", "Take this off the reading list"];
+    const pin = bookmark.pinned
+      ? ["ph:push-pin-slash Unpin", "Stop keeping this at the top"]
+      : ["ph:push-pin Pin", "Keep this at the top of the list"];
+    return [
+      !page && row("look", "ph:arrow-square-out Open", "Open this link in a new tab", () => visit(bookmark)),
+      !page && row("look", "ph:eye Details", "Its text, its facts and what in your notebook names it", () => showPage(bookmark, { focus: true })),
+      row("look", ...read, () => toggleRead(bookmark)),
+      row("look", ...pin, () => togglePin(bookmark)),
+      !page && row("change", "ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", () => showPage(bookmark, { edit: true })),
+      page && row("change", "ph:arrows-clockwise Refresh", "Fetch the page again for its icon, picture and text (needs the web switched on)", () => refresh(bookmark, renderBookmarks)),
+      row("change", "ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => chooseBookmarkLook(bookmark, bookmarkKind(bookmark.url))),
+      row("change", "ph:folder-simple Move to folder", "Move this bookmark to a folder", () => moveToFolder(bookmark)),
+      { ...filedLine.menu("bookmark", bookmark.id, renderBookmarks)[0], group: "change" },
+      row("change", "ph:copy Copy address", "Copy the address to the clipboard", async () => {
+        //: A menu row is gone by the time a copy could flash it, so it says so in a toast.
+        if (await copyToClipboard(bookmark.url)) toast("Address copied.");
+      }),
+      { ...row("danger", "ph:trash Delete", "Move this bookmark to the bin", () => deleteBookmarksWithUndo([bookmark])), danger: true },
+    ].filter(Boolean);
+  }
+
+  //: A bookmark just added, on the undo stack: Undo bins it, Redo takes it out of the bin.
+  function pushAddedUndo(created) {
+    pushUndo(
+      `Added the bookmark “${clipText(created.title || created.url, 40)}”`,
+      async () => {
+        await apiJson(`/bookmarks/${created.id}`, { method: "DELETE" });
+        await renderBookmarks();
+      },
+      async () => {
+        await apiJson(`/bin/bookmark/${created.id}/restore`, { method: "POST" });
+        await renderBookmarks();
+      }
     );
-    box.append(actions, text);
-    return box;
   }
 
   async function readText(bookmark, holder) {
@@ -242,10 +264,8 @@
       reading.append(p);
     }
     holder.append(reading);
-    //: After the card is in the page, so the column has a height to measure.
-    setTimeout(() => {
-      if (reading.isConnected && reading.scrollHeight > reading.clientHeight + 1) holder.insertBefore(buildReadingFind(reading), reading);
-    }, 0);
+    //: Past a screen of it, a way to find a word.
+    if (body.length > 2000) holder.insertBefore(buildReadingFind(reading), reading);
     const copy = smallButton("ph:copy Copy text", "Copy the page text", async () => {
       if (await copyToClipboard(body)) toast("Page text copied.");
     });
@@ -342,7 +362,7 @@
     }
     prefs.set(FOLDER_LOOKS_KEY, JSON.stringify(looks));
     if (bookmarkScope.group && inFolder(bookmarkScope.group, from)) bookmarkScope.group = renamed(bookmarkScope.group);
-    if (written.length) pushBookmarksPutUndo(`Moved the folder “${from}”`, written);
+    if (written.length) pushBookmarksPutUndo(`${parentOf(from) === parentOf(to) ? "Renamed" : "Moved"} the folder “${from}”`, written);
     await renderBookmarks();
     return true;
   }
@@ -457,8 +477,8 @@
     });
   }
 
-  //: The chip becomes a field: Enter keeps the name, Escape and a click away leave it as it was.
-  function renameInPlace(chip, folder) {
+  //: The chip becomes a field: Enter and a click away keep the name, Escape leaves it as it was (`undo`: a folder just made goes).
+  function renameInPlace(chip, folder, undo = null) {
     if (chip.querySelector("input")) return;
     const input = document.createElement("input");
     input.type = "text";
@@ -475,6 +495,7 @@
         const parent = parentOf(folder);
         if (await moveFolder(folder, parent ? `${parent}/${name}` : name)) return;
       }
+      if (!keep && undo) return undo();
       renderBookmarkGroupChips();
     };
     input.addEventListener("keydown", (event) => {
@@ -490,16 +511,25 @@
 
   //: New folder: made at once as an empty folder and opened for its name, so naming it is typing, not a dialog.
   async function newFolder(parent = "") {
+    const from = bookmarkScope.group;
     const taken = new Set(folders(allBookmarkGroups()));
     let name = parent ? `${parent}/New folder` : "New folder";
     for (let n = 2; taken.has(name); n++) name = `${parent ? `${parent}/` : ""}New folder ${n}`;
+    const look = async (folder) => {
+      bookmarkScope.group = folder;
+      const groupInput = $("bookmark-group-input");
+      if (groupInput) groupInput.value = folder || "";
+      await renderBookmarks();
+    };
     setEmptyBookmarkGroups([...emptyBookmarkGroups(), name]);
-    bookmarkScope.group = name;
-    const groupInput = $("bookmark-group-input");
-    if (groupInput) groupInput.value = name;
-    await renderBookmarks();
+    await look(name);
     const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === name);
-    if (chip) renameInPlace(chip, name);
+    if (chip) {
+      renameInPlace(chip, name, () => {
+        setEmptyBookmarkGroups(emptyBookmarkGroups().filter((folder) => folder !== name));
+        return look(from);
+      });
+    }
   }
 
   function chooseFolderLook(folder) {
@@ -530,6 +560,23 @@
     await putGroup(links, "", `Deleted the folder “${folder}”`);
   }
 
+  //: What a folder can do: the open folder's ⋯ and a right-click or a hold on any folder's chip.
+  function folderMenuItems(folder) {
+    const items = [
+      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a colour for this folder", () => chooseFolderLook(folder)), group: "change" },
+      { ...makeMenuItem("ph:pencil-simple Rename", "Rename this folder (double-click its chip to do it in place)", () => {
+        const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === folder);
+        if (chip) renameInPlace(chip, folder);
+      }), group: "change" },
+    ];
+    if (!folder.includes("/")) {
+      items.push({ ...makeMenuItem("ph:folder-plus New folder inside", "Make a folder inside this one", () => newFolder(folder)), group: "change" });
+    }
+    items.push({ ...makeMenuItem("ph:folders Manage folders", "Rename or delete any folder", () => manageBookmarkGroups()), group: "all" });
+    items.push({ ...makeMenuItem("ph:trash Delete folder", "Delete the folder and keep its bookmarks", () => deleteFolder(folder)), danger: true, group: "danger" });
+    return items;
+  }
+
   //: The bar over the list while a folder is open: its name and one menu for what you do to a folder.
   function scopeBar() {
     const bar = $("bookmark-folder-bar");
@@ -552,18 +599,7 @@
     fillMark(mark, look, "ph:folder-simple");
     const name = document.createElement("strong");
     name.textContent = folder.split("/").join(" / ");
-    const items = [
-      { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a colour for this folder", () => chooseFolderLook(folder)), group: "change" },
-      { ...makeMenuItem("ph:pencil-simple Rename", "Rename this folder (double-click its chip to do it in place)", () => {
-        const chip = [...document.querySelectorAll("#bookmark-group-chips [data-folder]")].find((el) => el.dataset.folder === folder);
-        if (chip) renameInPlace(chip, folder);
-      }), group: "change" },
-    ];
-    if (!folder.includes("/")) {
-      items.push({ ...makeMenuItem("ph:folder-plus New folder inside", "Make a folder inside this one", () => newFolder(folder)), group: "change" });
-    }
-    items.push({ ...makeMenuItem("ph:trash Delete folder", "Delete the folder and keep its bookmarks", () => deleteFolder(folder)), danger: true, group: "danger" });
-    bar.append(mark, name, kebabMenu(items, `Actions for the folder ${folder}`));
+    bar.append(mark, name, kebabMenu(folderMenuItems(folder), `Actions for the folder ${folder}`));
   }
 
   //: One chip per folder: its icon, its name, its count; a drag source and a drop target.
@@ -571,11 +607,12 @@
     const look = folderLook(name);
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.dataset.folder = name;
+    chip.dataset.folder = chip.dataset.chip = name;
     chip.className = `library-chip bookmark-folder-chip${active ? " active" : ""}`;
     withLook(chip, look.color);
     chip.setAttribute("aria-pressed", active ? "true" : "false");
-    chip.title = "Press to filter. Double-click or F2 to rename. Drag onto another folder to nest it.";
+    chip.title = "Press to filter; right-click for more";
+    chip.setAttribute("aria-description", "Press to filter. Right-click or hold for its menu, double-click or F2 to rename. Drag onto another folder to nest it.");
     const icon = document.createElement("span");
     icon.className = "bookmark-folder-icon";
     icon.setAttribute("aria-hidden", "true");
@@ -592,6 +629,12 @@
       if (event.detail >= 2) renameInPlace(chip, name);
       else onPress();
     });
+    const menu = (x, y) => openMenuAtPoint(folderMenuItems(name), `Actions for the folder ${name}`, x, y, chip);
+    chip.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      menu(event.clientX, event.clientY);
+    });
+    wireLongPress(chip, (event, point) => menu(point.x, point.y));
     wireChip(chip, name);
     box.append(chip);
     return chip;
@@ -605,8 +648,10 @@
     const list = $("bookmark-list");
     const mode = view();
     list?.classList.toggle("is-cards", mode === "cards");
-    const select = $("bookmark-view");
-    if (select && select.value !== mode) select.value = mode;
+    for (const button of $("bookmark-view")?.children || []) {
+      button.classList.toggle("active", button.dataset.view === mode);
+      button.setAttribute("aria-pressed", String(button.dataset.view === mode));
+    }
   }
 
   //: Two addresses are the same link when they differ only in scheme, a leading www, case, a trailing slash,
@@ -682,8 +727,10 @@
         globalThis.CSS.highlights.set("reading-find", new globalThis.Highlight(...ranges));
       }
       const rect = ranges[at].getBoundingClientRect();
-      const frame = box.getBoundingClientRect();
-      box.scrollTop += rect.top - frame.top - frame.height / 3;
+      //: A text that scrolls with its page is found by scrolling the page.
+      const scroller = box.scrollHeight > box.clientHeight + 1 ? box : nearestScrollParent(box) || box;
+      const frame = scroller.getBoundingClientRect();
+      scroller.scrollTop += rect.top - frame.top - frame.height / 3;
     };
     const search = () => {
       ranges = [];
@@ -719,17 +766,17 @@
   }
 
   window.LinkShelf = {
-    afterSave, applyView, chooseBookmarkLook, detailsCard, duplicateSets, fillMark, folderChip, folders, inFolder,
-    newFolder, readingFind: buildReadingFind, scopeBar, wireChip, wireRow, withLook,
+    afterSave, applyView, chooseBookmarkLook, duplicateSets, fillMark, folderChip, folders, inFolder, menuItems,
+    newFolder, opened, pushAddedUndo, readText, readingFind: buildReadingFind, refresh, scopeBar, showPage, siteLook, siteOf, visit, wireChip, wireRow, withLook,
   };
 
-  onDomReady(() => {
-    const select = $("bookmark-view");
-    if (!select) return;
-    select.value = view();
-    select.addEventListener("change", () => {
-      prefs.set(VIEW_KEY, select.value);
+  onDomReady(() => onSurface("library", () => {
+    $("bookmark-view")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (!button) return;
+      prefs.set(VIEW_KEY, button.dataset.view);
       applyView();
     });
-  });
+    applyView();
+  }));
 })();

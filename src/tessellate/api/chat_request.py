@@ -23,8 +23,8 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
-from tessellate.api import bounds, chat_held
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
@@ -88,6 +88,8 @@ class ChatTurn(BaseModel):
     #: The id the server parked that card under (`ai/consent_store.py`), sent with it so a typed
     #: yes runs what was proposed. The page never sends back steps or arguments.
     pending_id: str | None = Field(default=None, max_length=40)
+    #: The places still ticked on that card when some were unticked (`acts.picked`): a typed yes runs those alone.
+    pending_only: list[int] | None = Field(default=None, max_length=60)
     #: The id the server parked the answer's note offer under (Gather them, Track your lifts; `consent.py`),
     #: sent on the last turn while the offer stands, so a typed yes makes that note.
     offer_id: str | None = Field(default=None, max_length=40)
@@ -142,15 +144,18 @@ class ChatRequest(BaseModel):
         data = {k: v for k, v in data.items() if k != "raw_question"}
         typed = data.get("question")
         #: A curly apostrophe is read as a straight one by every reader ("I’ve"
-        #: is "I've", INBOX 1590: a phone keyboard types the curly one); the
-        #: model and the saved turn still get what was typed (`raw_question`).
-        scanned = bounds.squeeze_blanks(typed).replace("\u2019", "'") if isinstance(typed, str) else typed
+        #: is "I've", INBOX 1590), a comma inside a word ("i,mages") as none (owner, 2026-12-21);
+        #: the model and the saved turn still get what was typed (`raw_question`).
+        scanned = question_noise.unwedged(bounds.squeeze_blanks(typed).replace("\u2019", "'")) if isinstance(typed, str) else typed
         if isinstance(scanned, str):
             #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
             scanned = study_say.restate(scanned)
+            #: The app's readers get the user's words; the model gets Plan mode's sentence too (L-chat-876).
+            scanned = toolwords.without_plan_sentence(scanned)
         if isinstance(typed, str) and scanned != typed:
             data = {**data, "question": scanned, "raw_question": typed}
-        return data
+        #: A sentence command is its sentence to every reader, the model included ("/time perth", L-chat-851).
+        return {**data, "question": said, "raw_question": None} if isinstance(scanned, str) and (said := slash.spoken(scanned)) != scanned else data
 
     #: Answer from the notebook as it stood at the end of this day
     #: (WORLD_CLASS_PLAN I5, row 23). Read, never act: the turn runs without
@@ -166,13 +171,12 @@ class ChatRequest(BaseModel):
     model: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
     #: Answer this one turn from the notebook alone, as if no model ran (L165).
     composer_only: bool = False
-    # Persona name; None → the active persona preference.
-    persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
+    persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)  # None: the active persona preference
+    guides: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=3)  # writing guides by name (L-chat-842)
     #: Regenerate as <persona>: the person asked for it, so an edit ask is written in it too (`persona_scope`).
     persona_asked: bool = False
-    # Agent mode: may the model call tools to change things?
-    # None → the saved "tools_enabled" preference (default on).
-    use_tools: bool | None = None
+    use_tools: bool | None = None  # Agent mode; None is the saved "tools_enabled" preference (default on)
+    dry_run: bool = False  # L-chat-841: the agent says what each write would do and changes nothing
     # How much effort this turn is worth (§11): "quick", "normal" or
     # "detailed". None → the saved "response_mode" preference. Carries the
     # reply cap, the temperature, the thinking toggle and a length hint, so
@@ -217,6 +221,9 @@ class ChatRequest(BaseModel):
     # small model to act on. Capped at 4, matching `document_ids`/`file_ids`
     # and the composer's own ceiling.
     board_ids: list[int] = Field(default_factory=list, max_length=4)
+    # A goal, a reminder, a bookmark, a recording or a contact attached by hand, each as "kind:id" (L-general-5504): one
+    # field for them all, since the search index already holds the words of every one (`chat_items.attached`).
+    thing_refs: list[Annotated[str, Field(pattern=chat_items.THING_REF)]] = Field(default_factory=list, max_length=4)
     # Vision-capable models (ROADMAP.md's largest open item): ids from the
     # existing `/media/upload` (the same endpoint the document/note editors
     # already use for drag-and-drop images), not a second upload path. Small
@@ -246,6 +253,8 @@ class ChatRequest(BaseModel):
     # drop the condition it has to meet.
     skill_only_step: int | None = Field(default=None, ge=0, le=skills.MAX_STEPS)
     skill_step_text: str | None = Field(default=None, max_length=skills.MAX_STEP)
+    #: The stopped run's own word that it read nothing from outside (`result.clean_sig`).
+    skill_clean_sig: str | None = Field(default=None, max_length=64)
     # Manual (step-through) mode, asked for directly: a pause after every
     # completed step with a Continue button and a text box, rather than a
     # skill running straight through unattended. `skill_manual_note` is what
@@ -307,7 +316,7 @@ class ChatRequest(BaseModel):
     #: "questions": answer from the notes that still hold an unanswered question
     #: (WORLD_CLASS_PLAN I3, row 7: "what am I still undecided about?"), and
     #: only from them. Resolved into `note_ids` and `attached_notes_only` by
-    #: `_apply_scope` before anything reads either.
+    #: `chat_service_scope.apply` before anything reads either.
     scope: Literal["questions"] | None = None
     #: What is open where the question was asked (CHAT_PLAN B10): the note
     #: being read or edited, and the category the sidebar filters to. Read
@@ -330,12 +339,11 @@ class ChatRequest(BaseModel):
     #: Ask box's "From your notes" under an AI answer): read-only, so it is
     #: not saved as a second turn in Ask history, and always the composed one.
     peek: bool = False
-    #: One id per send (E70, L682): a repeated POST with the same id gets the first turn's
-    #: result back instead of a second run (`ai/turn_once.py`). A "Try again" is a new send, so a new id.
+    #: One id per send (E70, L682): a repeated POST gets the first turn's result (`ai/turn_once.py`); a "Try again" is a new id.
     turn_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
-    #: "Try again" on the same question (CHAT_PLAN decision 34): the how-many-
-    #: th retry, so an answer composed from the notes is worded anew rather
-    #: than repeated word for word. 0 for a first ask.
+    #: The words of a stopped answer Continue carries on from; `question` is still the one asked (`chat_carry`).
+    continue_from: str | None = Field(default=None, max_length=20_000)
+    #: "Try again" (CHAT_PLAN decision 34): the how-many-th retry, so a composed answer is worded anew. 0 for a first ask.
     attempt: int = Field(default=0, ge=0, le=10_000)
     #: **A private chat** (INBOX 1481): the turn answers from the notes and
     #: leaves nothing behind. No `queried` row (so no Ask again chip), no
@@ -367,21 +375,6 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
             wrong.append(("note_ids", "One of the attached notes does not exist."))
     if wrong:
         raise RequestValidationError([{"loc": ("body", field), "msg": msg, "type": "value_error"} for field, msg in wrong])
-
-
-def _apply_scope(session: Session, body: ChatRequest) -> None:
-    """Turn a scope into the closed set of notes it means.
-
-    With no unanswered question anywhere the turn falls back to ordinary
-    retrieval: an Ask over an empty set would answer from nothing, and the
-    Ask box says beforehand that there are none (`askScopeQuestions`).
-    """
-    if body.scope != "questions":
-        return
-    ids = questions.open_note_ids(session)
-    if ids:
-        body.note_ids = ids
-        body.attached_notes_only = True
 
 
 #: The most notes a "summarise Travel" reads: the overview's own limit.
@@ -474,10 +467,10 @@ def take_up_offer(req: _StreamRequest) -> bool:
     now = config.user_now(deps.get_config())
     offered = composer_talk.accepted_offer(req.question, req.history, now)
     req.offer_yes = offered is not None and consent.says(req.question) == "yes"
-    cited = offered or composer_talk.cited_question(req.question, req.history, now)
-    if cited is not None:
-        req.question = _bind_cited(req.session, req.body, cited)
-    return False
+    cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
+    made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
+    req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question
+    return made is not None
 
 
 def _titled_note(session: Session, body: ChatRequest, name: str) -> bool:
@@ -566,7 +559,7 @@ def _apply_open_this(session: Session, body: ChatRequest) -> bool:
 def _nothing_open(body: ChatRequest) -> bool:
     """"Summarise this" with nothing open: said plainly, not answered with
     the newest notes."""
-    return composer_digest_sentences.about_this(body.question) and not (body.note_ids or body.document_ids or body.board_ids)
+    return composer_digest_sentences.about_this(body.question) and not (body.note_ids or body.document_ids or body.board_ids or body.file_ids or body.media_file_ids or body.thing_refs)
 
 
 def _resolve_mode(requested: str | None) -> str:
@@ -839,9 +832,9 @@ class _StreamRequest:
     web_down: str = ""
     #: The bare answer the brevity words asked for ("count", "line", "plain"), read off before the question reaches here.
     bare: str = ""
-    #: The screen-aware next step ("Shall we carry on with ..."), sent as its own `tip` event so it is never
-    #: part of the answer's saved, copied or spoken text (audit 1028 E52).
+    #: The screen-aware next step ("Shall we carry on with ..."), its own `tip` event, never part of the answer's text (audit 1028 E52).
     tip: str = ""
+    tip_note: int = 0  # the open note the tip offers to pick up; chips and a `pickup` frame make it doable (`chat_service_walk`)
     #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
     #: yes is the consent, so its act runs with no second card (`_follow_up`).
     offer_yes: bool = False
@@ -864,15 +857,6 @@ def _composed(req: _StreamRequest, ollama_running: bool) -> bool:
     return bool(req.body.notes_only) and (req.body.answer_from == "notes" or not ollama_running)
 
 
-class CommandRunBody(BaseModel):
-    """A confirmed act's steps, or an act's undo steps (decision 38). `consent_id`
-    is the card's own id: the steps parked under it run, in the card's words."""
-
-    consent_id: str | None = Field(default=None, max_length=40)
-    steps: list[dict] = Field(default_factory=list, max_length=60)
-    skipped: list[dict] = Field(default_factory=list, max_length=60)
-
-
 @dataclass
 class _Turn:
     """What one streamed turn carries from its stages to the next. The stages
@@ -892,6 +876,8 @@ class _Turn:
     started: float = 0.0
     marks: dict = field(default_factory=dict)
     answer_text: str = ""
+    #: Where in it the skill step's present try begins: a refused try's words are cut from here.
+    try_from: int = 0
     in_prose: bool = False
     #: L-chat-350: why a web step failed this turn, "" when none did.
     web_failed: str = ""
@@ -993,11 +979,24 @@ class ToolExecuteBody(BaseModel):
     #: the card numbered them (`core/linediff`). Only with a `consent_id`, and
     #: only for the tools in `routes_chat.SUGGESTED_EDITS`.
     skip_hunks: list[int] = Field(default_factory=list, max_length=500)
+    #: The `content_hash` of the text the card last drew its changes against (`ai/edit_lock.py`): a text
+    #: changed since is refused with `stale_edit` and the card stays open, to be drawn again.
+    seen_hash: str | None = Field(default=None, max_length=64)
 
 
 #: The tools whose Confirm card draws the edit as a suggestion, and the
 #: argument that names what they edit (L-world-class-181).
-SUGGESTED_EDITS = {"edit_document": "document_id", "edit_note": "note_id"}
+SUGGESTED_EDITS = edit_lock.WHOLE_TEXT
+
+
+def _refuse_if_stale(session: Session, body: ToolExecuteBody) -> dict:
+    """The press's own arguments, locked to the text the person was shown; 409 when it is no longer that one."""
+    if not body.consent_id:
+        return body.arguments
+    if edit_lock.stale(session, body.name, body.arguments, body.seen_hash):
+        raise HTTPException(status_code=409, detail={"detail": edit_lock.SAID[body.name], "code": edit_lock.STALE})
+    locked = body.seen_hash and body.name in SUGGESTED_EDITS and "base_hash" in body.arguments
+    return {**body.arguments, "base_hash": body.seen_hash} if locked else body.arguments
 
 
 def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
@@ -1006,8 +1005,9 @@ def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
     from tessellate.core import linediff
     from tessellate.repo import documents as documents_repo
 
+    arguments = _refuse_if_stale(session, body)
     if not body.skip_hunks:
-        return body.arguments
+        return arguments
     key = SUGGESTED_EDITS.get(body.name)
     content = body.arguments.get("content")
     if not body.consent_id or key is None or not isinstance(content, str):
@@ -1024,4 +1024,4 @@ def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
         raise HTTPException(status_code=400, detail="That edit has fewer changes than the press skipped.")
     if len(set(body.skip_hunks)) == count:
         raise HTTPException(status_code=400, detail="Every change was skipped, so there is nothing to save: decline it instead.")
-    return {**body.arguments, "content": narrowed}
+    return {**arguments, "content": narrowed}

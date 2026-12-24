@@ -9,7 +9,7 @@ from tests._help_text import help_more_text
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
@@ -48,7 +48,7 @@ def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
     changed = changed[: changed.index("\n}\n")]
     bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
     #: The kept-spot shortcut (L-general-76) returns first; the look-again timer is on the path after it.
-    assert "setTimeout(queueNameMarkBuddyCheck, 900)" in bar[: bar.index("ensureModule")]
+    assert "setTimeout(queueNameMarkBuddyCheck, 300)" in bar[: bar.index("ensureModule")]
 
 
 JS = ROOT / "frontend" / "js"
@@ -67,12 +67,14 @@ def test_a_bare_companion_tells_a_new_person_how_to_use_it() -> None:
     assert "drag to move" in frontend_text("avatars.js")
 
 
-def test_the_menu_has_a_quieter_row_that_the_settings_select_agrees_with() -> None:
+def test_the_menu_has_the_behaviours_the_settings_select_has() -> None:
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Calm, Lively and Still in both, one saved value.
     menu = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-    assert "Quieter" in menu and "Livelier" in menu
+    for value, name in (("calm", "Calm"), ("normal", "Lively"), ("off", "Still")):
+        assert f'["{value}", "{name}"' in menu and f'<option value="{value}">{name}' in index_html_text(), name
     # Through the Appearance select's own change, as Size and Atlas look do.
-    assert 'choose("avatar-buddy-actions", lively ? "off" : "fewer")' in menu
-    assert "Quieter" in HELP, "help moves with the menu (standing order 13)"
+    assert 'choose("avatar-buddy-actions", value)' in menu
+    assert "Activity (Calm, Lively or Still" in HELP and "Behaviour is Calm (it rests" in HELP, "help moves with the menu (standing order 13)"
 
 
 def test_the_palette_can_put_the_keyboard_on_the_companion() -> None:
@@ -92,13 +94,14 @@ def test_the_keyboard_focus_on_the_figure_has_a_solid_ring_not_only_a_haze() -> 
     assert "outline: 2px solid var(--accent)" in ring, "a 2px accent ring on the ellipse, not a box"
 
 
-def test_quieter_and_livelier_answer_in_the_companions_voice() -> None:
+def test_a_behaviour_chosen_in_the_menu_is_answered_in_the_companions_voice() -> None:
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Quieter and Livelier are the Behaviour rows now.
     # The row only relabelled itself, so the press read as nothing (blind test, companion dive round 2).
     menu = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-    row = menu[menu.index('label: lively ? "ph:speaker-slash Quieter"') :]
+    row = menu[menu.index('label: "ph:lightning Behaviour"') :]
     row = row[: row.index("\n  });")]
-    assert "await choose(" in row and "nameMarkSay(buddy," in row
-    assert "Reduce actions" in row, "the row's hint names the Settings control it is"
+    assert re.search(r"await choose\(|choose\([^)]*\)\.then\(", row) and "nameMarkSay(buddy," in row
+    assert ">Behaviour<" in index_html_text(), "the row and the Settings control it is have one name"
 
 
 def test_hiding_from_the_keyboard_leaves_focus_on_the_way_back() -> None:

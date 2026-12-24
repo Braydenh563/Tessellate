@@ -110,11 +110,12 @@
   //: followed; L-ui-modernisation-98, a glance took it 40% of the time and every look back).
   atlasMicroDo.pointer = () => (document.documentElement.dataset.avatarFollow === "off" ? null : nmb.pointer);
   atlasMicroDo.glance = function (box) {
-    const field = document.activeElement;
-    const fr = field && field !== document.body ? field.getBoundingClientRect?.() : null;
     const r = Math.random();
+    //: The field's box only when the look would take it (reading it lays the page out: 43ms at 4x).
+    const field = r < 0.4 ? document.activeElement : null;
+    const fr = field && field !== document.body ? field.getBoundingClientRect?.() : null;
     let point;
-    if (fr && fr.width && r < 0.4) point = [fr.left + fr.width / 2, fr.top + Math.min(fr.height / 2, 80)];
+    if (fr && fr.width) point = [fr.left + fr.width / 2, fr.top + Math.min(fr.height / 2, 80)];
     else if (atlasMicroDo.pointer() && r < 0.8) point = atlasMicroDo.pointer();
     else point = [Math.random() * innerWidth, Math.random() * innerHeight];
     nameMarkBuddyAim(point);
@@ -303,6 +304,8 @@
   }
   function atlasMicroTick() {
     atlasMicroState.timer = 0;
+    //: A hidden page runs no micro tick (L-general-1103); the listener under `atlasMicroStart` starts it on return.
+    if (document.hidden) return;
     const box = document.querySelector("#nm-buddy .atl-figure-box");
     if (!box) return;
     atlasMicroState.timer = setTimeout(atlasMicroTick, atlasMicroGap());
@@ -321,7 +324,15 @@
     nmb.afterClean(() => atlasMicroMay(box) && atlasMicroDo(kind, box));
   }
   function atlasMicroStart() {
+    atlasMicroState.started = true;
     if (!atlasMicroState.timer) atlasMicroState.timer = setTimeout(atlasMicroTick, 2500 + Math.random() * 2500);
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    //: Back on the page: the parked micro-moves and blink start again (a blink start is a micro start too).
+    if (atlasMicroState.started) window.atlasBlinkStart?.();
+    //: The dress's step parks itself when hidden; any waker starts it (atlas-life.js).
+    window.atlasTailCalm?.rest?.stir?.();
+  });
   Object.assign(window, { atlasMicroCast, atlasMicroDo, atlasMicroStart });
 })();

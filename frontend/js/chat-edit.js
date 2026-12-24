@@ -17,7 +17,7 @@
 // drops every exchange after it (they were answers to the old wording), and
 // asks again from that point.
 function editAndResend(bubble, text) {
-  if (chatController) return; // not mid-stream
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
   if (bubble.querySelector(".msg-edit")) return; // already editing
   const body = bubble.querySelector(".msg-body");
   const actions = bubble.querySelector(".msg-actions");
@@ -27,6 +27,7 @@ function editAndResend(bubble, text) {
   const editor = document.createElement("div");
   editor.className = "msg-edit";
   const box = document.createElement("textarea");
+  box.className = "autogrow"; // as tall as its words wrap: on a phone a long question was edited through two lines
   box.value = original;
   box.rows = Math.min(8, Math.max(2, original.split("\n").length + 1));
   box.setAttribute("aria-label", "Edit your question");
@@ -80,10 +81,13 @@ function editAndResend(bubble, text) {
       save.click();
     }
   });
+  box.addEventListener("input", () => autoGrow(box));
   save.addEventListener("click", async () => {
     const edited = box.value.trim();
     if (!edited) return;
     if (edited === original) return close();
+    //: A message sent while this was open is being answered: the cut would take it out from under its own save.
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
     //: Over the limit is refused before the cut (W1 A4).
     if (edited.length > 2e4) return chatTooLong(edited, false);
 
@@ -123,7 +127,8 @@ function editAndResend(bubble, text) {
     chatConv.turns = chatConv.turns.slice(0, turnIndex);
     close();
     loadConversationList();
-    await sendChatMessage(edited, { priorVersions });
+    const [words, carried] = questionForBubble.again(questionForBubble.carried(bubble), bubble.dataset.sent, edited);
+    await sendChatMessage(words, { priorVersions, again: true, ...carried });
     //: Once the new answer is in, so the step knows the chat it landed in.
     if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
   });
@@ -132,6 +137,7 @@ function editAndResend(bubble, text) {
   actions?.classList.add("hidden");
   more?.classList.add("hidden");
   bubble.appendChild(editor);
+  autoGrow(box);
   box.focus();
   box.setSelectionRange(box.value.length, box.value.length);
 }
@@ -188,7 +194,7 @@ function showCopyFallback(text) {
 //: Regenerate from a given answer (chat.js `regenerateFromBubble` loads this file).
 //: `opts.persona` answers it once in another persona (audit 1028 E60), the picker unchanged.
 async function regenerateFrom(bubble, opts = {}) {
-  if (chatController) return toast("Wait for the current answer to finish.");
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish."), false;
   const asked = questionForBubble(bubble);
   if (!asked) return toast("There is no question above this answer to re-ask.");
   if (!(await confirmRerun(bubble))) return;
@@ -196,7 +202,9 @@ async function regenerateFrom(bubble, opts = {}) {
   const kept = [...host.children];
   const from = kept.indexOf(asked.bubble);
   //: Which turn this answer is, counted before anything is removed.
-  const turnIndex = [...host.querySelectorAll(".msg.assistant")].indexOf(bubble);
+  const answers = [...host.querySelectorAll(".msg.assistant")];
+  const turnIndex = answers.filter((n) => n === bubble || !n.dataset.unsaved).indexOf(bubble);
+  const unsaved = Boolean(bubble.dataset.unsaved);
   const later = kept.slice(from + 1).some((n) => n !== bubble && n.classList.contains("assistant"));
   //: The saved chat is cut the same way the screen is (edit-and-resend does
   //: this too): `replaceLast` overwrites the last saved turn, so without the
@@ -205,9 +213,9 @@ async function regenerateFrom(bubble, opts = {}) {
     try {
       await apiJson(`/conversations/${chatConv.id}/truncate`, {
         method: "POST",
-        body: JSON.stringify({ from_turn: turnIndex + 1 }),
+        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1) }),
       });
-      chatConv.turns = chatConv.turns.slice(0, turnIndex + 1);
+      chatConv.turns = chatConv.turns.slice(0, turnIndex + (unsaved ? 0 : 1));
     } catch (error) {
       return toast(voiceLine("failed", "regenerate that", error.message), true);
     }
@@ -218,9 +226,13 @@ async function regenerateFrom(bubble, opts = {}) {
   //: How many times this question has been asked again, kept on its bubble:
   //: the server words the answer anew and, from the first retry, reads more
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
+  //: Continue asks it no more often: the stopped answer grows, and comes back if nothing more is said.
+  const { continueFrom } = opts;
+  const [words, carried] = questionForBubble.again(asked.sent, asked.text);
+  if (continueFrom) return sendChatMessage(words, { ...carried, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { skipUserBubble: true, replaceLast: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(words, { ...carried, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer
@@ -261,27 +273,33 @@ function chatTooLong(text, fromBox) {
   );
 }
 
-// Try again on the last answer: lazy, reached only from its button.
-async function regenerateLast() {
-  if (!lastChatQuestion || chatController) return;
+// Try again on the last answer: lazy, reached only from its button. `from` is the bubble the button is in.
+async function regenerateLast(from = null) {
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
   const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
+  //: Further up the thread it asks its own question again, at the end: the last question is another one.
+  if (from && from !== lastAssistant) {
+    const asked = questionForBubble(from);
+    if (!asked) return;
+    if (from.dataset.unsaved) for (const node of [asked.bubble, from]) dropChatBubble(node);
+    const [words, carried] = questionForBubble.again(asked.sent, asked.text);
+    return sendChatMessage(words, { ...carried, again: true });
+  }
+  if (!lastChatQuestion) return;
   if (lastAssistant?.dataset.wrote && !(await confirmRerun(lastAssistant))) return;
   regenerateLastAnswer.retries = (regenerateLastAnswer.retries || 0) + 1;
   //: Put back by `sendChatMessage` if no new answer comes (audit 1029 H7).
   const versions = assistantMessageActions.versionsOf(lastAssistant);
+  const [words, carried] = questionForBubble.again(questionForBubble(lastAssistant)?.sent, lastChatQuestion);
   if (lastAssistant) lastAssistant.remove();
-  sendChatMessage(lastChatQuestion, {
+  sendChatMessage(words, {
     priorVersions: versions,
     skipUserBubble: true,
-    replaceLast: true,
+    //: A failed exchange was never saved, so there is no turn of its own to write over.
+    replaceLast: !lastAssistant?.dataset.unsaved,
+    again: true, // the composer's own draft files stay for the next message
     restore: lastAssistant,
-    noteIds: lastChatAttachments,
-    imageMediaIds: lastChatImageAttachments.map((img) => img.id),
-    documentIds: lastChatDocumentAttachments.map((d) => d.id),
-    //: Files and maps ride along on a retry too, or the new answer loses what the first one read (INBOX 1687).
-    fileIds: lastChatFileAttachments.filter((f) => typeof f.id === "number").map((f) => f.id),
-    mediaFileIds: lastChatFileAttachments.filter((f) => typeof f.id === "string").map((f) => Number(f.id.slice(1))),
-    boardIds: lastChatBoardAttachments.map((b) => b.id),
+    ...carried, // files and maps ride along on a retry too (INBOX 1687)
     attempt: regenerateLastAnswer.retries,
   });
 }
@@ -295,11 +313,37 @@ function questionForBubble(bubble) {
   while (node) {
     node = node.previousElementSibling;
     if (node && node.classList.contains("msg") && node.classList.contains("user")) {
-      return { bubble: node, text: (node.dataset.sent ?? node.querySelector(".msg-body")?.textContent ?? "").trim() };
+      return { bubble: node, sent: questionForBubble.carried(node), text: (node.dataset.sent ?? node.querySelector(".msg-body")?.textContent ?? "").trim() };
     }
   }
   return null;
 }
+
+//: The words and options a question is asked again with. The same words go as they went, with their skill and all that
+//: the model read; new words keep what was attached and the block added to them, never an old skill run.
+questionForBubble.again = (sent, text, words = text) => {
+  const { rerun, ...carried } = sent || {};
+  return words === text ? [rerun?.modelText || text, { ...carried, ...rerun }] : [words, carried];
+};
+
+//: What a question carried, read off the cards on its bubble, as the send takes it: asked again or edited, it went out
+//: without its notes, pictures and files, and the saved question lost them too. An upload is told from an attachment
+//: by its store (routes_conversations.py `_upload_cards`).
+questionForBubble.carried = (bubble) => {
+  if (bubble?.sent) return bubble.sent;
+  const cards = bubble?.attachments || [];
+  const ids = (test) => cards.filter(test).map((c) => c.id);
+  const THINGS = ["goal", "reminder", "bookmark", "recording", "contact"];
+  return {
+    noteIds: ids((c) => c.kind === "note"),
+    imageMediaIds: ids((c) => c.kind === "image"),
+    documentIds: ids((c) => !["note", "image", "file", "map", ...THINGS].includes(c.kind)),
+    fileIds: ids((c) => c.kind === "file" && c.store !== "media"),
+    mediaFileIds: ids((c) => c.kind === "file" && c.store === "media"),
+    boardIds: [...ids((c) => c.kind === "map"), ...cards.filter((c) => THINGS.includes(c.kind)).map((c) => `${c.kind}:${c.id}`)],
+    attachmentCards: cards,
+  };
+};
 
 //: Rename this conversation (wiring.js `renameCurrentConversation` fetches this file first). A pending title is kept for
 //: a chat not yet saved and wins over the AI's own retitle.

@@ -12,12 +12,13 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
 INLINE = frontend_text("editor-inline-ai.js")
 BAR = frontend_text("editor-selection-bar.js")
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _body(text: str, name: str) -> str:
@@ -51,10 +52,10 @@ def test_the_bar_does_not_hide_itself_while_the_ai_row_is_open() -> None:
     assert "inlineAiPosition()" in sync
 
 
-def test_the_bar_state_reads_its_own_buttons_only() -> None:
-    """The wrap check counts the bar's own buttons, not the AI row's."""
-    show = _body(BAR, "selectionBarShow")
-    assert 'querySelectorAll(":scope > button")' in show
+def test_the_bar_is_one_row_with_no_wrap_state() -> None:
+    """The bar fits one row at 390 since its headings and quote moved behind Turn into
+    (w-dsgn-editor-1222), so the state that squared a wrapped bar's corners is gone, here and in the AI row."""
+    assert "is-wrapped" not in BAR and "is-wrapped" not in INLINE
 
 
 def test_tab_stays_inside_the_ai_row() -> None:

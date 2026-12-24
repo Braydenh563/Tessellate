@@ -5,6 +5,55 @@
   //: the action has no chord: the shortcut sheet draws the rows that have one
   //: and the palette draws all of them, which is the division the plan asks for
   //: ("every editor action with its shortcut").
+  //: **Format painter** (L-documents-1544): "Copy format" reads the marks around the selection (or the word at the caret) and the line's
+  //: heading level; "Paste format" wraps the selection in the same marks and gives its line the same heading. Kept here, not on window.
+  let docPainted = null;
+  const docPainterRange = (box) => {
+    const text = String(box.value);
+    let from = box.selectionStart;
+    let to = box.selectionEnd;
+    if (from === to) {
+      while (from > 0 && /[\w'-]/.test(text[from - 1])) from -= 1;
+      while (to < text.length && /[\w'-]/.test(text[to])) to += 1;
+    }
+    return { text, from, to };
+  };
+  const docFormatCopy = () => {
+    const box = docSurface();
+    if (!box) return;
+    const { text, from, to } = docPainterRange(box);
+    const marks = [];
+    let a = from;
+    let b = to;
+    for (let again = true; again;) {
+      again = false;
+      for (const m of ["**", "~~", "==", "`", "*", "_"]) {
+        if (a >= m.length && text.slice(a - m.length, a) === m && text.slice(b, b + m.length) === m) {
+          marks.push(m);
+          a -= m.length;
+          b += m.length;
+          again = true;
+          break;
+        }
+      }
+    }
+    const lineStart = text.lastIndexOf("\n", from - 1) + 1;
+    const heading = /^(#{1,6})\s/.exec(text.slice(lineStart, lineStart + 8));
+    docPainted = { marks: marks.reverse(), heading: heading ? heading[1].length : 0 };
+    toast(docPainted.marks.length || docPainted.heading ? "Format copied. Select text and choose Paste format." : "Nothing to copy: that text is plain.", "info");
+  };
+  const docFormatPaste = () => {
+    const box = docSurface();
+    if (!box || !docPainted) return void toast("Copy a format first.", "info");
+    docUndoBreak();
+    const { text, from, to } = docPainterRange(box);
+    if (from === to) return;
+    box.setRangeText(docPainted.marks.reduce((t, m) => m + t + m, text.slice(from, to)), from, to, "select");
+    const lineStart = String(box.value).lastIndexOf("\n", from - 1) + 1;
+    const head = /^#{1,6}[ \t]*/.exec(String(box.value).slice(lineStart));
+    if (docPainted.heading) box.setRangeText(`${"#".repeat(docPainted.heading)} `, lineStart, lineStart + (head ? head[0].length : 0), "preserve");
+    box.focus?.();
+  };
   // DOC-COMMANDS-BEGIN
   const DOC_COMMANDS = [
     { id: "save", icon: "ph:floppy-disk", label: "Save this document", keys: "Ctrl+S",
@@ -36,7 +85,10 @@
       run: () => applyMarkdown("h5") },
     { id: "h6", icon: "ph:text-h-six", label: "Heading 6", keys: "Ctrl+Alt+6", prose: true,
       run: () => applyMarkdown("h6") },
-    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", keys: "Ctrl+/", prose: true,
+    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", prose: true,
+      run: () => applyMarkdown("annotate") },
+    //: Ctrl+/ wraps the whole paragraph line in `<!-- -->`; it was listed as the remark above.
+    { id: "hide-line", icon: "ph:eye-slash", label: "Hide the line as a comment", keys: "Ctrl+/", prose: true,
       run: () => toggleDocComment(docSurface()) },
     { id: "indent", icon: "ph:text-indent", label: "Indent the line or list item", keys: "Tab", run: null },
     { id: "outdent", icon: "ph:text-outdent", label: "Outdent the line or list item", keys: "Shift+Tab", run: null },
@@ -65,10 +117,30 @@
       run: () => applyMarkdown("symbol") },
     { id: "insert-equation", icon: "ph:function", label: "Insert an equation", keys: "Alt+=", prose: true,
       run: () => applyMarkdown("equation") },
+    //: L-documents-251, run by documents-notes.js. Ctrl+Alt+F is Replace's, so footnote takes Word's endnote key.
+    //: L-documents-254. Ctrl+Enter is a table's exit and a code file's run-cell, so the page break has no chord.
+    { id: "columns", icon: "ph:columns", label: "Columns: wrap the selected lines, or change the block the caret is in", keys: "none", prose: true,
+      run: () => applyMarkdown("columnsel") },
+    { id: "format-copy", icon: "ph:paint-brush", label: "Format painter: copy the format of the selection or word", keys: "none", prose: true,
+      run: () => docFormatCopy() },
+    { id: "format-paste", icon: "ph:paint-brush-broad", label: "Format painter: apply the copied format to the selection", keys: "none", prose: true,
+      run: () => docFormatPaste() },
+    { id: "page-break", icon: "ph:file-dashed", label: "Page break: what follows starts a new page when printed", keys: "none", prose: true,
+      run: () => applyMarkdown("pagebreak") },
+    { id: "insert-footnote", icon: "ph:push-pin", label: "Insert a footnote", keys: "Ctrl+Alt+E", prose: true,
+      run: () => applyMarkdown("footnote") },
+    { id: "renumber-footnotes", icon: "ph:list-numbers", label: "Renumber footnotes in reading order", keys: "none", prose: true,
+      run: () => applyMarkdown("renumber") },
+    { id: "insert-citation", icon: "ph:quotes", label: "Insert a citation by key", keys: "none", prose: true,
+      run: () => applyMarkdown("citekey") },
+    { id: "insert-references", icon: "ph:books", label: "Insert or refresh the References list", keys: "none", prose: true,
+      run: () => applyMarkdown("references") },
+    { id: "insert-signature", icon: "ph:signature", label: "Insert a signature block", keys: "none", prose: true,
+      run: () => applyMarkdown("signature") },
     { id: "insert-sections", icon: "ph:graph", label: "Insert a graph of this document's linked sections", keys: "none", prose: true,
       run: () => applyMarkdown("sections") },
     { id: "insert-calculator", icon: "ph:calculator", label: "Open the calculator", keys: "Ctrl+Shift+'",
-      run: () => applyMarkdown("calculator") },
+      prose: true, run: () => applyMarkdown("calculator") },
     { id: "view-edit", icon: "ph:pencil-simple", label: "Edit this document", keys: "none", prose: true,
       run: () => setDocView(lastEditView) },
     { id: "view-read", icon: "ph:book-open", label: "Read this document", keys: "none", prose: true,
@@ -88,7 +160,7 @@
     { id: "paste-special", icon: "ph:clipboard-text", label: "Paste special: plain text, Markdown source, code, quote, table, link or checklist", keys: "none", prose: true,
       run: () => docPasteSpecialMenu() },
     { id: "paste-plain", icon: "ph:clipboard-text", label: "Paste as plain text", keys: "Ctrl+Shift+V",
-      run: () => docPasteSpecial("plain") },
+      prose: true, run: () => docPasteSpecial("plain") },
     { id: "paste-source", icon: "ph:file-code", label: "Paste as Markdown source, no conversion", keys: "none", prose: true,
       run: () => docPasteSpecial("source") },
     { id: "paste-match", icon: "ph:text-indent", label: "Paste matching the surrounding text, list marks and quotes carried on", keys: "none", prose: true,
@@ -107,8 +179,18 @@
       run: () => docRunControl("doc-text-size", "Text size") },
     { id: "line-spacing", icon: "ph:arrows-vertical", label: "Line spacing: compact, comfortable or relaxed", keys: "none", prose: true,
       run: () => docRunControl("doc-line-spacing", "Line spacing") },
+    //: Paragraph alignment (documents-md-actions.js). No chords: Ctrl+Shift+L, E and R are the theme, the selection menu and
+    //: meeting recording app-wide, and Ctrl+Shift+J is the browser's console, which a page cannot take.
+    { id: "align-left", icon: "ph:text-align-left", label: "Align left", keys: "none", prose: true,
+      run: () => applyMarkdown("align-left") },
+    { id: "align-center", icon: "ph:text-align-center", label: "Align centre", keys: "none", prose: true,
+      run: () => applyMarkdown("align-center") },
+    { id: "align-right", icon: "ph:text-align-right", label: "Align right", keys: "none", prose: true,
+      run: () => applyMarkdown("align-right") },
+    { id: "align-justify", icon: "ph:text-align-justify", label: "Justify", keys: "none", prose: true,
+      run: () => applyMarkdown("align-justify") },
     { id: "stats", icon: "ph:chart-bar", label: "Document statistics: words, reading ease, repeated words", keys: "none",
-      run: () => docRunTextTool("stats") },
+      prose: true, run: () => docRunTextTool("stats") },
     { id: "case-upper", icon: "ph:text-aa", label: "Selection to UPPER CASE", keys: "none",
       run: () => docRunTextTool("upper") },
     { id: "case-lower", icon: "ph:text-aa", label: "Selection to lower case", keys: "none",
@@ -145,15 +227,13 @@
       run: () => docRunControl("doc-history", "Version history") },
     { id: "connections", icon: "ph:graph", label: "What this document is joined to", keys: "none",
       run: () => docRunControl("doc-connections", "Connections") },
+    { id: "page-view", icon: "ph:file-text", label: "Page view: the page as it prints", keys: "none", prose: true,
+      run: () => docRunControl("doc-page-view-menu", "Page view") },
     { id: "export-md", icon: "ph:download-simple", label: "Download as .md", keys: "none", prose: true,
       run: () => docRunControl("doc-export-md", "The markdown export") },
-    { id: "export-html", icon: "ph:file-html", label: "Download as one .html file", keys: "none", prose: true,
-      run: () => docRunControl("doc-export-html", "The HTML export") },
     { id: "export-slides", icon: "ph:presentation-chart", label: "Download as a slide deck (.html)", keys: "none", prose: true,
       run: () => docRunControl("doc-export-slides", "The slide deck export") },
-    { id: "export-docx", icon: "ph:file-doc", label: "Download as Word (.docx)", keys: "none", prose: true,
-      run: () => docRunControl("doc-export-docx", "The Word export") },
-    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or save as PDF", keys: "none",
+    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or export (PDF, Word, HTML)", keys: "none",
       run: () => docRunControl("doc-export-pdf", "The PDF export") },
     //: `code: true` rows are offered by the palette only while a code
     //: document is open; the shortcut sheet lists them always, marked by
@@ -182,7 +262,7 @@
       code: true, run: () => docEmmetBalance(false) },
     { id: "emmet-balance-in", icon: "ph:arrows-in-line-horizontal", label: "Select the tag inside (Emmet balance inward)", keys: "none",
       code: true, run: () => docEmmetBalance(true) },
-    //: VS Code's Ctrl+Shift+O, without the chord: the registry gives it to a
+    //: VS Code's Ctrl+Shift+O works in the editor too; elsewhere the registry gives it to a
     //: new chat. The outline panel lists the same symbols.
     { id: "symbols", icon: "ph:list-magnifying-glass", label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",
       code: true, run: () => docOpenSymbols() },
@@ -190,10 +270,10 @@
       code: true, run: () => docSetRunTimeout() },
     { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at the caret is defined", keys: "F12",
       code: true, run: () => docGoToDefinition() },
-    { id: "references", icon: "ph:list-magnifying-glass", label: "List every use of the name at the caret", keys: "Shift+F12",
+    { id: "references", icon: "ph:list-magnifying-glass", label: "Find uses of the name at the caret", words: "references usages list every use", keys: "Shift+F12",
       code: true, run: () => docShowReferences() },
-    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", keys: "F2",
-      code: true, run: () => docRenameSymbol() },
+    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", words: "symbol variable function refactor", keys: "F2",
+      code: true, run: () => docShowReferences.rename() },
     //: Every find chord named in one list, since Ctrl+G reads by file type
     //: (VS Code's Go to line in code, find next in prose, where F3 does it
     //: too and is the key listed; audit 1028 D32).
@@ -204,6 +284,8 @@
     //: Prose has Ctrl+G for find next, so its Go to line takes Ctrl+Alt+G (DOCUMENTS_PLAN 23 L4).
     { id: "goto-line-text", icon: "ph:arrow-line-down", label: "Go to a line in this text", keys: "Ctrl+Alt+G",
       prose: true, run: () => docCmView && window.CM6.search.gotoLine(docCmView) },
+    { id: "goto-heading", icon: "ph:text-h", label: "Go to a heading", keys: "none",
+      prose: true, run: () => docGoToHeading() },
     { id: "find-next", icon: "ph:arrow-down", label: "Find the next match", keys: "F3",
       prose: true, run: () => docCmView && window.CM6.search.findNext(docCmView) },
     //: The listener near `docFindingKeyBox` takes the keys; these rows put them
@@ -223,19 +305,21 @@
     { id: "replace-documents", icon: "ph:swap", label: "Replace in every document", keys: "none",
       run: () => openDocReplace() },
     { id: "run", icon: "ph:play", label: "Run this file and show its output", keys: "Ctrl+Shift+Enter",
-      code: true, run: () => docRunCode() },
+      code: true, runs: true, run: () => docRunCode() },
     { id: "run-tests", icon: "ph:flask", label: "Run the tests in this file", keys: "none",
-      code: true, run: () => docRunCode({ mode: "test" }) },
-    { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "none",
-      code: true, run: () => docRunSelection() },
+      code: true, runs: true, run: () => docRunCode({ mode: "test" }) },
+    { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "Shift+Enter",
+      code: true, runs: true, run: () => docRunSelection() },
+    { id: "run-data", icon: "ph:notebook", label: "Pick the CSV file or tagged notes the next run may read", keys: "none",
+      code: true, runs: true, run: () => docRunBits.data((data) => data.choose()) },
     //: The code panel (INBOX 788, documents-codekit.js).
     { id: "assistant", icon: "ph:sparkle", label: "Assistant: explain, fix, write tests or refactor", keys: "none",
       code: true, run: () => docCodeSideFrom("assist") },
     //: For prose too (INBOX 904 B18): there it lists the text sections.
     { id: "snippets", icon: "ph:puzzle-piece", label: "Snippets and sections: insert one, or save the selection as one", keys: "none",
       run: () => docCodeSideFrom("snippets") },
-    { id: "run-cell", icon: "ph:rows", label: "Run the cell at the caret (between # %% markers)", keys: "none",
-      code: true, run: () => docRunCell() },
+    { id: "run-cell", icon: "ph:rows", label: "Run the cell at the caret (between # %% markers)", keys: "Ctrl+Enter",
+      code: true, runs: true, run: () => docRunCell() },
     //: Brief 70 (DOCUMENTS_PLAN 23, I2): Debug on VS Code's own keys, bound in
     //: the editor by `docDebugExtension` for the kinds it steps.
     { id: "debug", icon: "ph:bug", label: "Debug this file, or continue to the next breakpoint", keys: "F5",
@@ -250,7 +334,7 @@
       code: true, run: () => docDebugAct("in") },
     { id: "debug-out", icon: "ph:arrow-elbow-left-up", label: "Step out of the function (while debugging)", keys: "Shift+F11",
       code: true, run: () => docDebugAct("out") },
-    { id: "debug-stop", icon: "ph:stop", label: "Stop debugging", keys: "Shift+F5",
+    { id: "debug-stop", icon: "ph:stop", label: "Stop the run, or debugging", keys: "Shift+F5",
       code: true, run: () => docDebugAct("stop") },
     { id: "code-wrap", icon: "ph:text-align-left", label: "Wrap long lines in a code file", keys: "Alt+Z",
       code: true, run: () => docToggleCodeDraw("codeWrap") },
@@ -305,6 +389,14 @@
   //: belongs in the shortcut sheet, which is a list of what the keys do, and not
   //: in a palette, which is a list of things a press can perform.
   // DOC-COMMANDS-END
+  //: **The one predicate for which commands fit a file type** (L-documents-298):
+  //: `code` rows are for code files, `prose` rows for prose ones, and `runs` rows
+  //: for a type the sandbox can run. A row with none of the three fits every type.
+  function docCommandFits(command, type) {
+    const code = !type.previewable;
+    return (!command.code || code) && (!command.prose || !code) && (!command.runs || !!window.docRunnable?.(type));
+  }
+
   function docPaletteCommands() {
     let tab = "";
     try {
@@ -314,10 +406,10 @@
       return [];
     }
     if (tab !== "documents" || !currentDoc) return [];
-    const code = !docFileType().previewable;
-    return DOC_COMMANDS.filter((command) => command.run && (!command.code || code) && (!command.prose || !code)).map((command) => ({
+    return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
+      keywords: command.words || "",
       keys: command.keys === "none" ? "" : (command.alt || command.keys),
       run: command.run,
     }));
@@ -350,6 +442,29 @@
       list.appendChild(li);
     }
   }
+  //: **Go to a heading** (L-documents-317): the outline's own scan and jump (`docScanHeadings`, `jumpToDocLine`) behind
+  //: the picker recipe, so a long document is reached by typing a few letters of a heading and Enter.
+  function docGoToHeading() {
+    const box = docSurface();
+    if (!box) return;
+    const headings = docScanHeadings(box.text);
+    const shell = pickerDialog({ title: "Go to a heading", placeholder: "Find a heading…", searchLabel: "Find a heading" });
+    const list = pickerListbox(shell, "Headings");
+    const paint = () => {
+      const term = shell.search.value.trim();
+      const items = headings
+        .filter((heading) => !term || heading.text.toLowerCase().includes(term.toLowerCase()))
+        .map((heading) => ({ icon: "ph:text-h", label: heading.text, about: `Level ${heading.level}, line ${heading.line + 1}`, value: heading.line }));
+      list.fill(items, term, pickerEmpty("headings", term, "ph:text-h", "Start a line with # to make one."));
+    };
+    shell.search.addEventListener("input", paint);
+    paint();
+    shell.open((line) => {
+      if (line === null || line === undefined) return;
+      jumpToDocLine(line);
+    });
+  }
+
   //: **Reordering the document from its outline** (DOCUMENTS_PLAN Phase 4 item
   //: 3, PLAN D6). Dragging a row moves the *section*, the heading and everything
   //: under it down to the next heading at the same level or shallower, which is
@@ -479,6 +594,46 @@
     });
   
   }
+  //: **The parse in slices, not in one task** (L-documents-292). The parser only works ahead of the view by about 100,000 characters, so a 5,000-line file is never whole on its own, and asking for the whole tree here ran the rest of the parse as one task of up to 50 ms. 10 ms at a time the work is kept (the parse context is shared), the rows stay as they are, and the walk comes once the tree is whole.
+  function docOutlineParsePending() {
+    //: A file with no grammar (a CSV) has no tree to wait for: the wait ran its whole four seconds with the last document's trail on screen.
+    if (!docCmView.state.facet(window.CM6.language.language)) return false;
+    const waits = (renderDocOutline.waits || 0) + 1;
+    if (waits <= 200 && !window.CM6.language.ensureSyntaxTree(docCmView.state, docCmView.state.doc.length, 10)) {
+      renderDocOutline.waits = waits;
+      clearTimeout(renderDocOutline.retry);
+      renderDocOutline.retry = setTimeout(renderDocOutline, 20);
+      return true;
+    }
+    renderDocOutline.waits = 0;
+    return false;
+  }
+  //: The heading count and the filter box, which follow the headings and the filter text.
+  renderDocOutline.chrome = function (headings, needle, shownCount) {
+    const count = $("doc-outline-count");
+    //: "3 of 18" while filtering, because a bare "3" over a list somebody has
+    //: just narrowed reads as a document with three headings in it.
+    if (count) {
+      count.textContent = !headings.length
+        ? ""
+        : needle
+          ? `${shownCount} of ${headings.length}`
+          : String(headings.length);
+    }
+    //: The box appears with the headings that make it worth having, and takes
+    //: its own text with it when it goes: a filter left set on a control nobody
+    //: can see is an outline that is mysteriously short.
+    const filterBox = $("doc-outline-filter");
+    if (filterBox) {
+      const wanted = headings.length >= DOC_OUTLINE_FILTER_FROM;
+      if (!wanted && filterBox.value) filterBox.value = "";
+      (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
+    }
+  };
+  //: A code file has no headings to write: its outline is its functions and classes.
+  renderDocOutline.emptyWords = () => (docFileType().previewable
+    ? "Headings you write appear here, and each one jumps to its place in the document."
+    : "Functions, classes and other named parts appear here, and each one jumps to its line.");
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -495,7 +650,7 @@
     const fileType = docFileType();
     let headings = [];
     if (fileType.previewable) headings = docScanHeadings(text);
-    else if (docCmView && window.CM6) headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext);
+    else if (docCmView && window.CM6) { if (docOutlineParsePending()) return; headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext); }
     //: Section links (L-documents-49): the `[[#^name|why]]` links between labelled sections, listed under Comments.
     docMathRender.sections.links(fileType.previewable ? text : "");
 
@@ -552,25 +707,7 @@
     const needle = docOutlineFilterText();
     const visible = docOutlineVisibility(headings, needle, folds);
     const shownCount = visible.filter((row) => row.shown).length;
-    const count = $("doc-outline-count");
-    //: "3 of 18" while filtering, because a bare "3" over a list somebody has
-    //: just narrowed reads as a document with three headings in it.
-    if (count) {
-      count.textContent = !headings.length
-        ? ""
-        : needle
-          ? `${shownCount} of ${headings.length}`
-          : String(headings.length);
-    }
-    //: The box appears with the headings that make it worth having, and takes
-    //: its own text with it when it goes: a filter left set on a control nobody
-    //: can see is an outline that is mysteriously short.
-    const filterBox = $("doc-outline-filter");
-    if (filterBox) {
-      const wanted = headings.length >= DOC_OUTLINE_FILTER_FROM;
-      if (!wanted && filterBox.value) filterBox.value = "";
-      filterBox.classList.toggle("hidden", !wanted);
-    }
+    renderDocOutline.chrome(headings, needle, shownCount);
     //: **Nothing the rows show has changed, so the rows stay.** This runs on
     //: every pause in the typing, and typing inside a paragraph changes no
     //: heading: rebuilding every row and then re-marking and re-scrolling the
@@ -592,7 +729,7 @@
       empty.classList.toggle("hidden", headings.length > 0);
       empty.textContent = headings.length
         ? ""
-        : "Headings you write appear here, and each one jumps to its place in the document.";
+        : renderDocOutline.emptyWords();
     }
     docOutlineRows = [];
     //: Built off the page and put in once (L-documents-26): the pass over a 20k-word document's
@@ -726,6 +863,26 @@
   //: document being rewritten around it.
   let docOutlineFocusKey = "";
   let docOutlineDragIndex = -1;
+  //: The source line at the top of the rendered page, from the line each block
+  //: carries. Halved rather than walked: this runs on scroll, and a long
+  //: document has thousands of blocks in reading order.
+  function docPreviewTopLine() {
+    const preview = $("doc-preview");
+    const blocks = preview?.children || [];
+    const edge = (preview?.getBoundingClientRect().top || 0) + 8;
+    let low = 0;
+    let high = blocks.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (blocks[mid].getBoundingClientRect().bottom <= edge) low = mid + 1;
+      else high = mid;
+    }
+    for (let at = Math.min(low, blocks.length - 1); at >= 0; at -= 1) {
+      const line = Number(blocks[at].dataset.srcLine) - docPreviewLineShift;
+      if (Number.isFinite(line)) return Math.max(0, line);
+    }
+    return 0;
+  }
   //: The first line of the document that is on screen, zero-based.
   //:
   //: CodeMirror is asked where the top-left of its own scroller lands, which is
@@ -743,6 +900,9 @@
     if (box.kind === "codemirror") {
       const view = box.view;
       const rect = view.scrollDOM.getBoundingClientRect();
+      //: Read view: the editor is hidden and measures nothing, and the page
+      //: being read is the preview, so the place is asked of that instead.
+      if (rect.height < 1) return docPreviewTopLine();
       const pos = view.posAtCoords({ x: rect.left + 4, y: rect.top + 4 }, false);
       const at = Math.max(0, Math.min(Number(pos) || 0, view.state.doc.length));
       return view.state.doc.lineAt(at).number - 1;

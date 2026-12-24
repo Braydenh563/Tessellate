@@ -12,9 +12,12 @@ anywhere in Settings, held here.
 
 The stylesheet half: no rule that reaches an element of the Settings dialog
 lets it scroll on the x axis (`overflow-x: auto|scroll`, or a two-value
-`overflow` whose first value is). The runtime half, every pane at 1440 and
-390, is `scratchpad/ui-sweeps/settingsnav.js` ("nothing in Settings scrolls
-sideways").
+`overflow` whose first value is).
+
+One exception, the owner's newer decision (2026-12-22): a pane's jump row,
+`.pane-tabs`, is one sticky line that scrolls ("a horizontal scroll bar ...
+sticky at the top and it has arrows on wither side to scroll it"), with the
+fades, the arrows and the current section kept in the middle. Nothing else.
 """
 
 from __future__ import annotations
@@ -36,17 +39,17 @@ def _settings_markup() -> str:
 
 def _settings_names() -> set[str]:
     """Every class and id written inside the Settings dialog, plus the ones
-    its scripts build there (the sidebar groups, the jump list)."""
+    its scripts build there (the jump list)."""
     markup = _settings_markup()
     names = {"." + c for attr in re.findall(r'class="([^"]+)"', markup) for c in attr.split()}
     names |= {"#" + i for i in re.findall(r'id="([^"]+)"', markup)}
-    names |= {".settings-nav-groups", ".settings-nav-group", "#settings-jump", ".settings-jump", ".settings-index"}
+    names |= {"#settings-jump", ".settings-jump"}
     #: Utility classes that also live far outside Settings say nothing about
     #: where a rule lands; a rule naming only these is not a Settings rule.
     #: `.code-block` too: outside Settings it holds a note's wide table, which
     #: must scroll; inside, `#settings-modal .code-block` wraps it (asserted
-    #: below).
-    return names - {".row", ".hidden", ".muted", ".small", ".ghost", ".icon-only", ".card", ".chip", ".code-block"}
+    #: below). `.pane-tabs` is the one row that may scroll (see the top).
+    return names - {".row", ".hidden", ".muted", ".small", ".ghost", ".icon-only", ".card", ".chip", ".code-block", ".pane-tabs"}
 
 
 def _sideways_rules() -> list[str]:
@@ -83,17 +86,6 @@ def test_the_lint_sees_a_strip():
     assert ".modal-nav" in names and "#settings-nav" in names
 
 
-def test_the_pane_index_is_the_sidebars_second_level():
-    """No strip in the pane: the groups are built into `#settings-nav`, after
-    the pane's own link, and into the phone's jump list."""
-    code = re.sub(r"//.*", "", FIND.read_text(encoding="utf-8"))
-    assert "settings-index" not in code, "the in-pane strip is gone"
-    assert '"settings-nav-groups"' in code and '"settings-nav-group"' in code
-    assert 'button[data-section="${CSS.escape(name)}"]`)?.after(list)' in code
-    assert ".settings-jump option[data-group]" in code and "row.dataset.group" in code
-    assert "aria-current" in code and "scrollIntoView" not in code
-
-
 def test_a_status_naming_an_address_wraps_inside_the_pane():
     """The Models pane at 390: "Saved, but nothing is answering at <address>"
     holds a word no line can break, and the pane grew to 581px in a 308px
@@ -101,7 +93,7 @@ def test_a_status_naming_an_address_wraps_inside_the_pane():
     Settings' status and muted lines take `overflow-wrap: anywhere`, which also
     lowers a flex item's minimum width, and the chip is capped at its parent."""
     css = re.sub(r"/\*.*?\*/", "", "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css"))), flags=re.S)
-    status = re.search(r"#settings-modal :is\(\.status, \.muted\) \{([^}]*)\}", css)
+    status = re.search(r"#settings-modal \.status,\s*#settings-modal \.muted \{([^}]*)\}", css)
     assert status and "overflow-wrap: anywhere" in status.group(1)
     chip = re.search(r"\.help-atlas > \.atlas-suggest \{([^}]*)\}", css)
     assert chip and "max-width: 100%" in chip.group(1)

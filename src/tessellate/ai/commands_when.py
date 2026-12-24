@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from tessellate.core.calendar_words import day_said, localised_days
+
 
 def _when_words(due: datetime) -> str:
-    return f"{due.strftime('%a')} {due.day} {due.strftime('%b')} at {due.strftime('%H:%M')}"
+    return localised_days(f"{due.strftime('%a')} {due.day} {due.strftime('%b')} at {due.strftime('%H:%M')}")
 
 
 def _clock(due: datetime) -> str:
@@ -56,7 +58,7 @@ def reminder_when(due: datetime, now: datetime, default_clock: bool = False) -> 
     elif 1 < days < 7:
         day = f"on {due.strftime('%A')}"
     else:
-        day = f"on {due.day} {due.strftime('%B')}" + (f" {due.year}" if due.year != now.year else "")
+        day = f"on {day_said(due, now)}"
     return f"{day} at {clock}"
 
 

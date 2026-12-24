@@ -20,6 +20,9 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from sqlalchemy.orm import Session
+
+from tessellate.core.listing import listed
 from tessellate.ai import follow_dates, task_acts
 
 #: The reading of a turn: what to say instead of the question, and/or what to ask.
@@ -37,7 +40,7 @@ class Shown:
 
 
 _BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
-_BOX_LINE = re.compile(r"^\s*[-*+]\s+\[[ xX]\]\s+\S", re.MULTILINE)
+_BOX_LINE = re.compile(r"^[^\S\n]*[-*+]\s+\[[ xX]\]\s+\S", re.MULTILINE)
 _CREATED = re.compile(r"\bcreated [“\"]([^”\"]+)[”\"]", re.I)
 _SET = re.compile(r"\bremind you (?P<when>[^:\n]+?): (?P<what>[^\n]+?)\.?\s*$", re.I | re.MULTILINE)
 
@@ -88,7 +91,7 @@ _NOT_AN_ITEM = re.compile(r"\b(?:notes?|tags?|categor(?:y|ies)|documents?|boards
 
 def _named(items: list[str]) -> str:
     quoted = [f"“{i}”" for i in items[:6]]
-    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " or " + quoted[-1]
+    return listed(quoted, "or")
 
 
 def _which(items: list[str], lead: str) -> str:
@@ -218,3 +221,11 @@ def read(question: str, history: list[dict] | None, now: datetime | None = None)
     if now is None:
         return None, None
     return follow_dates.read(question, history, now, shown(str(history[-1].get("answer") or "")))
+
+
+def ask(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:
+    """The line that asks which: a list just shown, or two live things sharing the framed one's title
+    (`frame_refs`, L-chat-932). One door for the composer, which counts its imports (`test_composer_boundary`)."""
+    from tessellate.ai import frame_refs
+
+    return read(question, history, now)[1] or frame_refs.ask(session, question, history)

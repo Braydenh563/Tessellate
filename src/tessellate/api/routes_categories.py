@@ -28,31 +28,36 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from tessellate.ai import learning, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core import deps
+from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
-from tessellate.entry import manager, moving
+from tessellate.core.emoji import icon_or_none
+from tessellate.core.validation_copy import Said
+from tessellate.entry import category_icons, manager, moving
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_text
+from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
 
+def _no_nul(value: str) -> str:
+    """A category name with a NUL can not be stored cleanly (L-general-1120)."""
+    if "\x00" in value:
+        raise Said("That name has a null character in it, which can not be stored. Take it out and try again.")
+    return value
+
+
 class RenameBody(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+    _clean = field_validator("name")(_no_nul)
 
 
-#: The swatches the Manage categories panel offers, in the order it draws them
-#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and
-#: `tests/test_category_colour.py` compares the two). Twelve hues picked so each
-#: reads at 3:1 or better as a dot on both the lightest and the darkest surface
-#: of either theme, so one hex serves light and dark.
-CATEGORY_PALETTE_KEYS = (
-    "red", "orange", "amber", "lime", "green", "teal",
-    "cyan", "blue", "indigo", "violet", "magenta", "pink",
-)
 _HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -72,16 +77,31 @@ class ColourBody(BaseModel):
     def _known_colour(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        if value in CATEGORY_PALETTE_KEYS:
+        if value in NOTE_COLOURS:
             return value
         if _HEX_COLOUR.fullmatch(value):
             return value.lower()
         raise ValueError("Pick one of the swatches, or a #rrggbb colour")
 
 
+class IconBody(BaseModel):
+    """`ph-` and a Phosphor name, one emoji, `dot` for the colour dot, or null
+    for automatic. Required, as `ColourBody` is."""
+
+    icon: str | None
+
+    @field_validator("icon")
+    @classmethod
+    def _one_icon(cls, value: str | None) -> str | None:
+        if value in (None, category_icons.DOT) or icon_or_none(value):
+            return value
+        raise ValueError("An icon is ph- and a Phosphor name, one emoji, or dot")
+
+
 class CreateBody(BaseModel):
     name: str = Field(min_length=1, max_length=100, pattern=r"\S")
     description: str = Field(default="", max_length=500)
+    _clean = field_validator("name")(_no_nul)
 
 
 class MergeBody(BaseModel):
@@ -129,7 +149,8 @@ def _move(
     session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
 ) -> list[dict]:
     """Move notes into a category by name (made if new); `entry/moving.py`."""
-    return moving.to_category(session, entries, name, user_filed, filing_state)
+    #: An Undo names how the notes were filed before; putting them back is not a choice of place.
+    return moving.to_category(session, entries, name, user_filed, filing_state, by_person=user_filed is None and filing_state is None)
 
 
 #: Same reasoning as the tag list: this feeds the sidebar and every filing
@@ -145,7 +166,7 @@ def list_categories(
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """Every category with its live note count, biggest first."""
-    rows = manager_categories.all_categories(session)
+    rows = manager_categories.all_categories(session, settle_icons=True)
     response.headers["X-Total-Count"] = str(len(rows))
     return rows[:limit]
 
@@ -164,8 +185,22 @@ def create_category(body: CreateBody, session: Session = Depends(get_session)) -
 def move_notes(body: MoveBody, session: Session = Depends(get_session)) -> dict:
     """Move chosen notes into a category, made if it does not exist yet."""
     entries = categories_repo.live_notes(session, body.entry_ids)
+    seen = audit_repo.newest_correction_id(session)
     previous = _move(session, entries, body.category.strip(), body.user_filed, body.filing_state)
-    return {"category": body.category.strip(), "moved": len(previous), "previous": previous}
+    return {"category": body.category.strip(), "moved": len(previous), "previous": previous, "learned": _learned(session, seen)}
+
+
+def _learned(session: Session, seen: int) -> list[dict]:
+    """What this move taught the filer (L-general-611): each correction made by it, from a named
+    category, with the note's first topic. `id` is what Undo deletes (`DELETE /learned/corrections/{id}`)."""
+    out = []
+    for row in learning.corrections(session, kind="refile"):
+        if row.id <= seen or not row.to_value or row.from_value in (None, "", UNCATEGORISED):
+            continue
+        topics = list(taxonomy.strong_topics(row.excerpt)) if row.excerpt else []
+        if topics:
+            out.append({"id": row.id, "topic": topics[0], "category": row.to_value})
+    return out
 
 
 @router.post("/{category_id}/merge")
@@ -174,12 +209,12 @@ def merge_category(category_id: int, body: MergeBody, session: Session = Depends
     source = _existing_category(session, category_id)
     target = _existing_category(session, body.into)
     _same_space(source, target)
-    moved_ids = categories_repo.note_ids_in(session, source.id)
+    moved_ids, library = categories_repo.note_ids_in(session, source.id), categories_repo.library_ids_in(session, source.id)
     try:
         result = _merge_categories(session, {"from": source.name, "into": target.name})
     except ToolError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids}
+    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids, "moved_library": library, "queries": result["queries"]}
 
 
 @router.post("/{category_id}/split")
@@ -342,6 +377,33 @@ def set_category_colour(
     return {"id": category.id, "name": category.name, "colour": category.colour}
 
 
+@router.put("/{category_id}/icon")
+def set_category_icon(
+    category_id: int, body: IconBody, session: Session = Depends(get_session)
+) -> dict:
+    """Choose a category's icon or its colour dot, or send null for automatic."""
+    category = _existing_category(session, category_id)
+    category.icon = body.icon
+    session.commit()
+    return _icon_said(session, category)
+
+
+def _icon_said(session: Session, category) -> dict:  # noqa: ANN001
+    category_icons.settle(session)
+    session.refresh(category)
+    worn = category_icons.worn(category, category_icons.automatic_on())
+    return {"id": category.id, "name": category.name, "picked": category.icon, **worn}
+
+
+@router.get("/icon-options")
+def category_icon_options(
+    name: str = Query(max_length=100), category_id: int | None = None, session: Session = Depends(get_session)
+) -> dict:
+    """The automatic icon and every other that fits, for a category or a name being typed."""
+    category = _existing_category(session, category_id) if category_id is not None else None
+    return category_icons.options(session, name, category)
+
+
 @router.put("/{category_id}")
 def rename_category(
     category_id: int, body: RenameBody, session: Session = Depends(get_session)
@@ -362,19 +424,19 @@ def delete_category(
     """Remove a category; its notes move to `into`, or survive as Uncategorised."""
     category = _existing_category(session, category_id)
     name = category.name
-    moved_ids = categories_repo.note_ids_in(session, category.id)
+    moved_ids, library = categories_repo.note_ids_in(session, category.id), categories_repo.library_ids_in(session, category.id)
     if into is not None:
         target = _existing_category(session, into)
         if target.id == category.id:
             raise HTTPException(status_code=400, detail="A category cannot be moved into itself.")
         _same_space(category, target)
         try:
-            manager_categories.rename_category(session, category.id, target.name)
+            merged = manager_categories.rename_category(session, category.id, target.name)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids}
+        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids, "moved_library": library, "queries": merged.get("queries")}
     try:
         result = manager_categories.delete_category(session, category_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {**result, "name": name, "into": None, "moved_ids": moved_ids}
+    return {**result, "name": name, "into": None, "moved_ids": moved_ids, "moved_library": library}

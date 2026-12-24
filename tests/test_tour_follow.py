@@ -120,3 +120,12 @@ def test_the_board_notes_step_is_left_out_of_a_phone_run() -> None:
     at = TOUR.index('target: "#wb-add-note"')
     step = TOUR[at : TOUR.index("},", at)]
     assert 'media: "(min-width: 600px)"' in step
+
+
+def test_a_tab_step_opens_the_fold_round_its_control_but_not_its_own_menu() -> None:
+    """toursteps at 1440: Quick set sits in Reminders' closed More options (L-ui-modernisation-603), so the step was
+    dropped mid-run ("3 cards walked of 4"); the fold round it opens, the Quick set menu itself stays shut."""
+    navigate = _body("tourNavigate")
+    tab = navigate[navigate.index("if (step.tab) {") :][:200]
+    assert 'tourOpenFoldsAround(step, "parent");' in tab
+    assert 'if (around === "parent") el = el?.parentElement;' in _body("tourOpenFoldsAround")

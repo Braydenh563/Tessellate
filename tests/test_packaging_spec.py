@@ -143,6 +143,7 @@ def test_the_bundle_carries_its_data_files(spec):
     assert '(str(MIGRATIONS_DIR), "migrations")' in text
     assert '(str(ALEMBIC_INI), ".")' in text
     assert "CHANGELOG" in text and 'CHANGELOG.md' in text
+    assert '(str(REPO_ROOT / "docs" / "changelog"), "docs/changelog")' in text, "What's new pages into the older months"
 
 
 def test_the_windows_build_carries_the_time_zone_database():
@@ -158,7 +159,7 @@ def test_the_windows_build_carries_the_time_zone_database():
 #: In requirements.txt and deliberately not in a packaged build: search by
 #: meaning's engine (an optional install Settings, Packages fetches; it was
 #: sentence-transformers and torch until 2026-10-27) and the test tools.
-NOT_BUNDLED = {"fastembed", "pytest", "httpx", "pytest-xdist"}
+NOT_BUNDLED = {"fastembed", "pytest", "httpx", "httpx2", "pytest-xdist", "hypothesis"}
 
 
 def _runtime_requirements() -> set[str]:
@@ -266,12 +267,14 @@ def test_the_app_id_never_changes():
 
 def test_uninstall_never_names_the_notes_folder():
     """Notes live in %APPDATA%\\MemoryMap AI; INSTALL.md promises the
-    uninstaller leaves them. Only {app} paths may be deleted."""
+    uninstaller leaves them. Only {app} paths may be deleted, and the app's
+    own shortcut in the Startup folder (L-general-4744)."""
     text = ISS_PATH.read_text(encoding="utf-8")
     section = text[text.index("[UninstallDelete]") : text.index("[Code]")]
     for line in section.splitlines():
         if line.startswith("Type:"):
-            assert 'Name: "{app}\\' in line, line
+            #: And the one shortcut "Start with this computer" writes (L-general-4744), by its whole name.
+            assert 'Name: "{app}\\' in line or line == 'Type: files; Name: "{userstartup}\\{#MyAppName}.lnk"', line
     assert "{userappdata}" not in section
     # The old in-folder `data` is emptied by name, never swept whole.
     assert 'filesandordirs; Name: "{app}\\data"' not in section

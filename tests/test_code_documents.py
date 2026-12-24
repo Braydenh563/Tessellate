@@ -303,7 +303,8 @@ def test_the_asks_that_need_a_model_say_so_and_fix_and_the_tools_do_not():
     #: Fix falls back to the quick fix, so it is never greyed.
     assert "data-needs-model" not in asks["fix"]
     tools = re.findall(r'data-assist-tool="(\w+)"', index)
-    assert tools == ["quick_fix", "format_code", "run_tests", "find_usages"]
+    #: The two with no other control in sight; Format and Run tests have theirs in the bar, and Fix is the quick fix (2026-12-22).
+    assert tools == ["find_usages", "rename_symbol"]
     #: Every tool the panel offers needle is one the browser can run.
     from tessellate.ai import code_assist
 
@@ -440,7 +441,8 @@ def test_the_panel_draws_a_row_with_children_as_a_disclosure():
     code = with_pieces("documents-code.js")
     row = _fn(code, "docDebugValueRow")
     assert 'createElement("details")' in row and "cm-debug-children" in row
-    assert code.count("row.children") >= 2
+    #: One place makes the rows of the locals and of the globals, with their children.
+    assert "row.children" in code.split("docDebugRender.rows = ", 1)[1].split("\n", 1)[0] and code.count("docDebugRender.rows(") >= 2
     theme = documents_text()
     assert '".cm-debug-children"' in theme
 
@@ -501,8 +503,8 @@ def test_the_split_carries_completions_lint_and_snippets_but_one_run_panel():
     assert "...docIdeSplitTools(CM)," in _fn(ide, "docIdeToggleSplit")
 
 
-# Row 1067: Ctrl+K Ctrl+S flashed the palette open before the sheet.
-def test_ctrl_k_waits_for_its_second_chord_before_the_palette():
+# Row 1067, then L-documents-285: Ctrl+K opens the palette at once; Ctrl+S in the chord closes it for the sheet.
+def test_ctrl_k_opens_the_palette_at_once_and_ctrl_s_swaps_it_for_the_sheet():
     ide = _js_scope.unwrapped((JS / "documents-ide.js").read_text(encoding="utf-8"))
     start = ide.index("const DOC_IDE_CHORD_WAIT_MS")
     end = ide.index("}, true);", start) + len("}, true);")
@@ -514,6 +516,7 @@ const docIde = { chordAt: 0, chordTimer: 0 };
 const input = { value: "", dispatchEvent: () => log.push("input:" + input.value) };
 const $ = (id) => (id === "palette-input" ? input : null);
 const openPalette = () => { log.push("palette"); };
+const window = { closePalette: () => log.push("close") };
 const docIdeOpenKeys = () => log.push("sheet");
 const setTimeout = (fn) => { timers.push(fn); return timers.length; };
 const clearTimeout = (n) => { if (n) timers[n - 1] = null; };
@@ -541,12 +544,12 @@ async function run(second) {
     done = subprocess.run([shutil.which("node") or "node", "-e", script], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
-    #: Ctrl+K alone opens nothing until the second chord or the wait.
-    assert all(v["opened"] == 0 for v in got.values())
-    assert got["s"]["log"] == ["sheet"] and got["s"]["stopped"] and got["s"]["left"] == 0
-    assert got["esc"]["log"] == [] and got["esc"]["stopped"] and got["esc"]["left"] == 0
-    assert got["letter"]["log"] == ["palette", "input:f"] and got["letter"]["stopped"]
-    assert got["arrow"]["log"] == ["palette"] and not got["arrow"]["stopped"]
+    #: Ctrl+K opens the palette at once, with no wait.
+    assert all(v["opened"] == 1 for v in got.values())
+    assert got["s"]["log"] == ["palette", "close", "sheet"] and got["s"]["stopped"] and got["s"]["left"] == 0
+    #: Any other key is the palette's own: the chord ends and the key is not taken.
+    for other in ("esc", "letter", "arrow"):
+        assert got[other]["log"] == ["palette"] and not got[other]["stopped"] and got[other]["left"] == 0
     assert got["wait"]["log"] == ["palette"]
     assert all(v["armed"] == 0 for v in got.values())
     assert "matchesShortcut(event, \"Ctrl+K\") && docIdeChordStart()" in _fn(ide, "docIdeKeydown")
@@ -574,7 +577,7 @@ def test_a_csv_document_the_query_names_is_a_table():
     code = with_pieces("documents-code.js")
     prelude = "\n".join(
         [
-            "const DOC_SQL_CSV_ROWS = 3;",
+            "const DOC_SQL_CSV_ROWS = 3, DOC_SQL_CSV_CELLS = 1000;",
             _fn(code, "docSqlTableName"),
             _fn(code, "docSqlCsvRows").replace("cap = DOC_SQL_CSV_ROWS + 2", "cap = 5"),
             _fn(code, "docSqlCsvTable"),
@@ -625,6 +628,7 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
             hint,
             notice,
             _fn(core, "runIsJsx"),
+            re.search(r"const RUN_MODULE_WORDS = .*", core).group(0),
             "const runVendorScript = async () => SUCRASE;",
             "async " + _fn(core, "runStripTypes"),
             "const runBase = (r, kind) => ({ kind, source: String(r.source || ''), path: String(r.path || '') });",
@@ -645,6 +649,8 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
         " const r = await runJsRequest({ source: 'let x: number = 1;\\nconst el = <b>{x}</b>;', path: 'a.js' }).catch((e) => ({ error: e.message }));"
         " out.typed = r.error || r.source;"
         " out.ran = (await runJsRequest({ source: cases.returned })).source;"
+        " out.module = (await runJsRequest({ source: 'export function scale(v) {\\n  return v / 2;\\n}\\nconsole.log(scale(4));' })).source;"
+        " out.plain = (await runJsRequest({ source: 'const m = import(\\'x\\');\\nimport(\\'y\\');' })).source;"
         " process.stdout.write(JSON.stringify(out)); })();"
     )
     #: From a file: the bundle's text holds "pip", which the installer guard
@@ -659,6 +665,9 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
     #: Only the JSX pass: a type annotation in a .js file is still an error.
     assert got["typed"].startswith("Couldn't read this as JSX")
     assert "React.createElement" in got["ran"] and "<div>" not in got["ran"]
+    #: A module runs: `export` in a worker, which is a script, was "Unexpected token 'export'". Every line stays its own.
+    assert "export function" not in got["module"] and got["module"].count("\n") == 3
+    assert got["plain"].startswith("const m = import("), "a dynamic import is not a module's own word"
 
 
 # Row 1070: Python's standard library had no completion after a dot.
@@ -832,17 +841,16 @@ def test_the_dashboard_question_line_shows_the_plain_words():
     assert "oldest.display || oldest.text" in dash
 
 
-# Row 1119: the "/" menu's Flowchart inserts a starter the Live view draws.
+# Row 1119: what the "/" menu's Diagram row opens on is a starter the Live view draws (its Flowchart row is gone, L-general-3322).
 def test_the_flowchart_starter_is_one_the_live_view_can_draw(tmp_path):
-    editor = frontend_text("editor.js")
-    row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
-    assert row, "the Flowchart row has moved"
     docs = documents_text()
+    row = re.search(r'diagramModel\.starter = "(.*?)";', docs)
+    assert row, "the builder's starter has moved"
     #: 1546: the starter is read by the diagram model (documents-mermaid.js, DIAGRAM-MODEL region).
     helpers = docs[docs.index("// DIAGRAM-MODEL-BEGIN") : docs.index("// DIAGRAM-MODEL-END")]
     source = row.group(1).replace("\\n", "\n")
     graph = _node(helpers, f"diagramModel.parse({json.dumps(source)})", tmp_path)
-    assert graph and len(graph["nodes"]) == 2 and graph["kept"] == [], graph
+    assert graph and len(graph["nodes"]) == 3 and graph["kept"] == [], graph
 
 
 # Row 1139: p5.js names in a sketch, each one the vendored bundle has.

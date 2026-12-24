@@ -79,7 +79,7 @@ def take(body: TakeIn | None = None) -> dict:
     """The held keys once, then nothing: a second call, or one after the
     window of two minutes, gets an empty set. A wrong secret gets an empty
     set and leaves the held keys for the right one."""
-    if not hmac.compare_digest(str(_held.get("secret", "")), (body or TakeIn()).secret) or not _held:
+    if not hmac.compare_digest(str(_held.get("secret", "")).encode(), (body or TakeIn()).secret.encode()) or not _held:
         return {"items": {}}
     items = _held.get("items")
     expires = float(_held.get("expires", 0.0))  # type: ignore[arg-type]

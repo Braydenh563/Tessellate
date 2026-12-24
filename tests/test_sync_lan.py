@@ -48,7 +48,11 @@ class Server:
         self.info = lancert.ensure(self.data, ["127.0.0.1"])
         self.authority = lancert.authority_pem(self.data).decode()
         self.port = _free_port()
-        self.log = root / f"{name}.log"
+        self.log, self.root = root / f"{name}.log", root
+        self.token = ""
+        self.start()
+
+    def start(self) -> None:
         env = {
             **os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_DATA_DIR": str(self.data),
             "TESSELLATE_NO_AUTO_INSTALL": "1",
@@ -57,9 +61,8 @@ class Server:
             [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory",
              "--host", "127.0.0.1", "--port", str(self.port),
              "--ssl-certfile", str(self.info.cert_path), "--ssl-keyfile", str(self.info.key_path)],
-            cwd=str(root), env=env, stdout=self.log.open("w"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            cwd=str(self.root), env=env, stdout=self.log.open("a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
         )
-        self.token = ""
 
     def wait(self) -> None:
         deadline = time.time() + 90
@@ -343,6 +346,18 @@ def test_with_asking_off_the_paired_computer_is_still_listed_so_remove_works(not
     assert issued.status_code == 200
     [listed] = lantrust.devices(data_dir)
     assert listed["id"] == lantrust.device_hash(COOKIE) and listed["name"].startswith("Paired notebook")
+
+
+def test_sync_pass_never_gives_the_data_key_to_a_browser(notebook):
+    """L-general-641 (decision 12): a browser marks every request `Sec-Fetch-Site`, which a page's script cannot
+    remove, so a phone browser signed in over the LAN gets a pass but never the key, even with the password."""
+    lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", False)
+    other = _other_computer(notebook)
+    signed_in = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
+    headers = {"X-Auth-Token": signed_in, "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors"}
+    asked = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True, "password": PASSWORD}, headers=headers)
+    assert asked.status_code == 403
+    assert "key" not in asked.text.lower() or "browser" in asked.text.lower()
 
 
 def test_sync_pass_gives_the_data_key_only_when_asked(notebook):

@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tessellate.core import companion_events, jobs
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine as eng, preload
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import pacing
 from tessellate.core.overlay import faces
@@ -267,19 +267,19 @@ class OverlayRunner:
     # --- life (any thread) ------------------------------------------------------------
 
     def start(self, timeout: float = 10.0) -> bool:
-        """Make the window and the engine. False (and logged) when either fails:
-        the coordinator then falls back to the card window."""
+        """Make the window and the engine. False (logged) when either fails: the card window then."""
         try:
             if self.w is None:
                 self.w = self.k.load()
             self.host = getattr(self.k, "Host", host_mod.OverlayHost)(self.w, on_event=self._on_event, on_exit=self._exited)
             ok = self.host.start(timeout)
-        except Exception:  # noqa: BLE001 - any failure means the card window instead
+        except Exception:  # noqa: BLE001 - the card window instead
             logger.warning("overlay: could not start", exc_info=True)
             return False
-        if not ok:
+        slow = not ok and getattr(self.host, "starting", False) is True  # slow, not broken (host.py start): kept, nothing shows until it comes
+        if not ok and not slow:
             self.stop()
-        return ok
+        return ok or slow
 
     def _exited(self) -> None:
         """The overlay thread ended without a `stop` (no polling: the thread says so)."""
@@ -777,7 +777,7 @@ class OverlayRunner:
         """On the overlay thread, once its window exists: monitors in its own
         awareness, the frames, the engine, and the first frame drawn (hidden)."""
         self.monitors = self._read_monitors()
-        spr = sprites.SpriteSet(self.look, self.frames)
+        spr = preload.take(self.look, self.frames)
         if spr.missing():
             raise OSError(f"overlay frames missing: {spr.missing()[:3]}")
         self.sprites = spr

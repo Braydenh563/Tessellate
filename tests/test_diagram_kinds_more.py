@@ -322,3 +322,12 @@ def test_picture_only_kinds_say_the_picture_is_not_clickable():
     # L-documents-129: Gantt, Pie, State, Class and ER have no overlay boxes; the pane says so instead of leaving a dead picture.
     text = (Path(__file__).resolve().parent.parent / "frontend/js/diagram-kinds.js").read_text()
     assert "Pick a block in the list to edit it. The picture of this" in text
+
+
+def test_switching_back_to_a_flowchart_opens_on_the_three_box_starter():
+    """The owner 2026-12-20: every kind showed an example on a switch but the flowchart came back empty."""
+    bar = (JS / "diagram-kindbar.js").read_text(encoding="utf-8")
+    fresh = bar[bar.index("const fresh = ") : bar.index("  };", bar.index("const fresh = "))]
+    assert 'to === "flowchart" && diagramModel.starter ? `${diagramModel.starter}\\n`' in fresh
+    mermaid = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
+    assert 'diagramModel.starter = "flowchart TD\\n  A[Start]' in mermaid

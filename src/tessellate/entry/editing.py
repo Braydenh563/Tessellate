@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import re
-from types import SimpleNamespace
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
@@ -20,7 +18,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_space
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, people, private_files, private_space, revision_sitting, wiki_names
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -34,16 +32,8 @@ def stored_form(entry, text: str, session: Session | None = None) -> str:  # noq
     if stored is None:
         raise private_space.NeedsKey("Unlock the app first: this version needs the encryption key.")
     if session is not None and entry.is_private:
-        manager_text.flag_private_media(session, readable(stored))
+        private_files.embed_media(session, manager_text.readable(stored))
     return stored
-
-
-def readable(content: str) -> str:
-    """Decrypt stored content for display, the same way a note itself is.
-
-    `manager.readable_content` reads one attribute, so an event's stored
-    content can borrow it without a row to hang it on."""
-    return manager_text.readable_content(SimpleNamespace(content=content or ""))
 
 
 def _content_change(entry, body) -> tuple[bool, str | None]:  # noqa: ANN001
@@ -62,7 +52,7 @@ def _content_change(entry, body) -> tuple[bool, str | None]:  # noqa: ANN001
     return content_changed, new_content
 
 
-def _after_content_edit(session: Session, entry, text: str | None) -> None:  # noqa: ANN001
+def _after_content_edit(session: Session, entry, text: str | None, before: str = "") -> None:  # noqa: ANN001
     """What an edited text sets going: the stale vector goes, links resolve, media settles."""
     # The old vector describes the old text, refresh it, best effort.
     try:
@@ -84,6 +74,7 @@ def _after_content_edit(session: Session, entry, text: str | None) -> None:  # n
     try:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry, before)
         session.commit()
     except Exception:
         session.rollback()
@@ -96,9 +87,13 @@ def _after_content_edit(session: Session, entry, text: str | None) -> None:  # n
 
 
 def _apply_flags(session: Session, entry, body) -> None:  # noqa: ANN001
-    """Colour (null clears it) and draft from an edit, each saved when it moves."""
+    """Colour (null clears it), pinned-as-context and draft from an edit, each saved when it moves."""
     if "colour" in body.model_fields_set and body.colour != entry.colour:
         entry.colour = body.colour
+        session.commit()
+    if body.pinned_context is not None and body.pinned_context != entry.pinned_context:
+        entry.pinned_context = body.pinned_context
+        manager.log_action(session, "edited", "entry", entry.id, "pinned as context" if body.pinned_context else "unpinned as context")
         session.commit()
     if body.is_draft is not None and body.is_draft != entry.is_draft:
         entry.is_draft = body.is_draft
@@ -109,14 +104,50 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     """Set when the opening line changed and other notes link to the old name."""
     if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
         return None
-    # Spelt as the holders wrote it, the opening line as the note does.
-    first = (entry.content or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    holders = manager_wiki.wiki_holders(session, entry, old_name)
-    if not holders or not new_name:
-        return None
-    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", holders[0].content, re.IGNORECASE)
-    return {"old": spelt.group(1) if spelt else old_name, "new": new_name, "notes": len(holders)}
+    return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
+
+
+EDITED_AWAY_CONFIDENCE = manager.EDITED_AWAY_CONFIDENCE
+#: A note a model or a match by meaning filed (L-general-1002) is read again only when the edit is a
+#: rewrite: fewer than this share of its old words are left. A small edit keeps the model's number.
+REWRITE_SHARE = 0.4
+MODEL_FILED = (manager.AUTO_FILED, manager.STAND_IN)
+
+
+def _kept_share(lexical_filing, before: str, after: str) -> float:  # noqa: ANN001
+    """The share of the old text's words the new text still holds (1.0 when the old had none to lose)."""
+    old = set(lexical_filing.tokens(before))
+    return len(old & set(lexical_filing.tokens(after))) / len(old) if old else 1.0
+
+
+def _reread_filing(session: Session, entry, text: str, before: str = "") -> None:  # noqa: ANN001
+    """L-general-616: read an edited note's words again where the words filed it.
+
+    The same category takes its new number. Another category is never a silent
+    move (the note may be open in the editor): the number drops under the review
+    line and the status offers the words' pick first. A model's filing is read the same way only
+    after a rewrite (`REWRITE_SHARE`), and then only to drop its number, never to renumber it. A
+    filing by the person or the folder of an import is left alone, as is a private note."""
+    from tessellate.ai import lexical_filing
+    from tessellate.entry import app_import
+
+    state = getattr(entry, "filing_state", "") or ""
+    if entry.user_filed or entry.is_private or state not in (manager.WORDS_FILED, *MODEL_FILED):
+        return
+    if state in MODEL_FILED and _kept_share(lexical_filing, before, text) >= REWRITE_SHARE:
+        return
+    if entry.ai_confidence == app_import.SOURCE_CONFIDENCE and app_import.source_why(entry.source_path, "x"):
+        return
+    try:
+        call = lexical_filing.filing_call(session, text, exclude_entry_id=entry.id)
+        if call.category == manager.category_name_for(session, entry):
+            entry.ai_confidence = call.confidence if state == manager.WORDS_FILED else entry.ai_confidence
+        elif call.category or call.choices:
+            entry.ai_confidence = min(entry.ai_confidence or 0, EDITED_AWAY_CONFIDENCE)
+        session.commit()
+    except Exception:  # noqa: BLE001  # never fail the edit over its filing
+        logging.getLogger("tessellate.filing").warning("couldn't re-read the filing of entry %s", entry.id, exc_info=True)
+        session.rollback()
 
 
 def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
@@ -126,6 +157,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     the old name. Raises `private_space.NeedsKey` for a private note's text
     when the key is not loaded."""
     content_changed, new_content = _content_change(entry, body)
+    before = entry.content or ""
     tags_changed = body.tags is not None and body.tags != manager.entry_tags(entry)
     #: The note's [[name]] before the edit (a private note is never a target).
     old_name = manager_wiki.wiki_opening(entry.content) if content_changed and not entry.is_private else ""
@@ -134,13 +166,15 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         # Snapshot BEFORE the change, so the newest revision is always the
         # version being replaced rather than the one replacing it.
         if content_changed or tags_changed:
-            manager.record_revision(session, entry)
-        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags)
+            revision_sitting.record(session, entry)
+        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags, by_person=True)
     if body.pinned is not None and body.pinned != entry.pinned:
         entry.pinned = body.pinned
         manager.log_action(session, "edited", "entry", entry.id, "pinned" if body.pinned else "unpinned")
         session.commit()
     _apply_flags(session, entry, body)
     if content_changed:
-        _after_content_edit(session, entry, body.content)
+        _after_content_edit(session, entry, body.content, before)
+        if body.category is None:
+            _reread_filing(session, entry, body.content or "", before)
     return _wiki_rename(session, entry, old_name)

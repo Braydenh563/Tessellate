@@ -112,7 +112,7 @@ function drawChatNudge() {
         text: `You have a skill for this: “${skill.name}”.`,
         action: "Run it",
         title: skillSummary(skill),
-        run: () => runSkill(skill),
+        run: () => ((renderChatNudge.taken = text.trim()), runSkill(skill)),
       });
     }
   }
@@ -135,7 +135,7 @@ function drawChatNudge() {
     chatNudgeDismissed.add(offer.kind);
     drawChatNudge();
     offer.run();
-  }, false);
+  });
   const dismiss = smallButton("ph:x", "Dismiss this suggestion", () => {
     chatNudgeDismissed.add(offer.kind);
     drawChatNudge();
@@ -151,6 +151,50 @@ function resetNudge() {
   drawChatNudge();
 }
 
-renderChatNudge.draw = drawChatNudge;
-renderChatNudge.reset = resetNudge;
+//: The writing guides a draft fits (L-chat-842), offered under the box beside the nudge; nothing attaches itself
+//: (prompt room is the cost). Typing draws both; an emptied box clears the offers and keeps the attached chips.
+Object.assign(chatGuides, {
+  render(offered = []) {
+    const box = $("chat-guide-attachments");
+    if (!box) return;
+    box.replaceChildren();
+    for (const name of chatGuides.attached) {
+      box.appendChild(attachmentChip({
+        name, icon: "ph-article", facts: "Writing guide", title: `Answers follow the ${name} writing guide`,
+        removeTitle: `Stop using the ${name} guide`,
+        onRemove: () => {
+          chatGuides.attached = chatGuides.attached.filter((n) => n !== name);
+          chatGuides.render();
+          announce(`The ${name} guide is off.`);
+        },
+      }));
+    }
+    for (const name of offered.slice(0, 3 - chatGuides.attached.length)) {
+      const offer = smallButton(`ph:article Use the ${name} guide`, `Answer in the form the ${name} writing guide sets`, () => {
+        chatGuides.attached = [...chatGuides.attached, name];
+        chatGuides.render();
+        announce(`The ${name} guide is on until you remove it.`);
+      });
+      offer.classList.add("chat-guide-offer");
+      box.appendChild(offer);
+    }
+    box.classList.toggle("hidden", !box.children.length);
+  },
+  async offer(text) {
+    if (chatGuides.attached.length >= 3 || !text.trim()) return chatGuides.render();
+    const query = new URLSearchParams({ text: text.slice(0, 2000) });
+    for (const name of chatGuides.attached) query.append("attached", name);
+    const { offer = [] } = await apiJson(`/guides/offer?${query}`, { silent: true }).catch(() => ({}));
+    chatGuides.render(offer);
+  },
+});
+
+renderChatNudge.draw = () => {
+  drawChatNudge();
+  chatGuides.offer($("chat-input").value);
+};
+renderChatNudge.reset = () => {
+  resetNudge();
+  chatGuides.render();
+};
 })();

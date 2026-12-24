@@ -169,6 +169,8 @@ def _relaunch_argv() -> list[str]:
             continue
         if arg in _NOT_CARRIED or arg.startswith("--restart-after="):
             continue
+        if arg == "--in-background" and sys.platform == "win32":
+            arg = "--desktop"  # a restart somebody asked for comes back with its window
         rest.append(arg)
     bat = _launcher_bat()
     if bat is not None:
@@ -274,12 +276,13 @@ def _stop_background_work() -> None:
     Never raises and never blocks for long: the process is going away, and a
     Quit button that hangs is worse than a stray subprocess.
     """
-    # The corner companion's window goes first: a hidden second window would
+    # The corner companion's window goes first, and the quick capture's: a hidden second window would
     # keep the web view's loop from ending, and it must not be shown by the
     # main window's own hide on the way out.
-    from tessellate.core import desk_companion
+    from tessellate.core import capture_window, desk_companion
 
     desk_companion.shutdown()
+    capture_window.shutdown()
     try:
         from tessellate.core import background, jobs
 
@@ -367,6 +370,16 @@ def _webview2_runtime_missing() -> bool:
         return False
 
 
+def message_box(message: str) -> None:
+    """A native message box: for what has to be said before there is a window to say it in."""
+    try:
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(0, message, "Tessellate", 0x30)  # MB_ICONWARNING
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("could not show a message box: %s", exc)
+
+
 def _warn_webview2_missing() -> None:
     """A native message box, since the thing it is reporting is the absence
     of the only rendering surface this launcher has. `ShellExecuteW` opens
@@ -380,12 +393,7 @@ def _warn_webview2_missing() -> None:
         "Opening the Microsoft installer page now. Run the installer, then "
         "start Tessellate again."
     )
-    try:
-        import ctypes
-
-        ctypes.windll.user32.MessageBoxW(0, message, "Tessellate", 0x30)  # MB_ICONWARNING
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("could not show the WebView2 message box: %s", exc)
+    message_box(message)
     try:
         import ctypes
 

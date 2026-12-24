@@ -46,39 +46,6 @@
     return { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
   }
 
-  //: The straight segments of a path, for hit-testing a ray against a drawn
-  //: shape. Curves (the circle tool's arcs) contribute their endpoints only;
-  //: the bbox fallback in `wbEdgePoint` covers a shape with no usable segment.
-  function wbPathPolyline(d) {
-    const tokens = (d || "").match(/[MLCHVAZmlchvaz]|-?\d*\.?\d+(?:[eE]-?\d+)?/g);
-    if (!tokens) return [];
-    const segs = [];
-    let i = 0, px = 0, py = 0, sx = 0, sy = 0, cmd = "";
-    const num = () => parseFloat(tokens[i++]);
-    const lineTo = (x, y) => { segs.push([px, py, x, y]); px = x; py = y; };
-    while (i < tokens.length) {
-      if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
-      if (i >= tokens.length && cmd !== "Z" && cmd !== "z") break;
-      switch (cmd) {
-        case "M": px = num(); py = num(); sx = px; sy = py; cmd = "L"; break;
-        case "m": px += num(); py += num(); sx = px; sy = py; cmd = "l"; break;
-        case "L": lineTo(num(), num()); break;
-        case "l": { const x = px + num(); lineTo(x, py + num()); break; }
-        case "H": lineTo(num(), py); break;
-        case "h": lineTo(px + num(), py); break;
-        case "V": lineTo(px, num()); break;
-        case "v": lineTo(px, py + num()); break;
-        case "C": i += 4; lineTo(num(), num()); break;
-        case "c": { i += 4; const x = px + num(); lineTo(x, py + num()); break; }
-        case "A": i += 5; lineTo(num(), num()); break;
-        case "a": { i += 5; const x = px + num(); lineTo(x, py + num()); break; }
-        case "Z": case "z": lineTo(sx, sy); cmd = ""; break;
-        default: i += 1;
-      }
-    }
-    return segs;
-  }
-
   //: Where a line from an item's centre toward (towardX, towardY) leaves the
   //: item: on its rotated border for a card or text box, on its own outline
   //: for a drawn shape.
@@ -87,8 +54,9 @@
     if (!box) return null;
     const c = wbBoxCenter(box);
     if (kind === "sketch") {
-      const parsed = typeof item._dragLiveD === "string" ? { d: item._dragLiveD } : wbSketchParsedData(item);
-      const segs = parsed ? wbPathPolyline(parsed.d) : [];
+      const live = item._dragLiveD ?? item._liveD; //: a group move keeps its path in `_liveD`
+      const parsed = typeof live === "string" ? { d: live } : wbSketchParsedData(item);
+      const segs = parsed ? wbRoundedPathD.flat(parsed.d) : [];
       const dx = towardX - c.x, dy = towardY - c.y;
       if (segs.length && (dx || dy)) {
         // Ray c + t·(dx,dy), t ≥ 0, against each segment; nearest hit wins.
@@ -161,15 +129,17 @@
         if (held && held.d === parsed.d && held.own === parsed.ports) return held.ports;
         const ports = own.map((q) => (q.perimeter ? wbFmtState.drawMore?.snapToOutline(q, parsed.d) || q : q));
         wbPortCache.set(item.id, { d: parsed.d, own: parsed.ports, ports });
-        return ports;
+        return wbItemBBox.framedPorts(item, ports);
       }
-      if (own.length) return own;
+      if (own.length) return wbItemBBox.framedPorts(item, own);
     }
+    //: A turned shape's ports are read off its upright path, so they ride its frame.
+    const upright = wbItemBBox.frame(item)?.d0 ?? parsed.d;
     const cached = wbPortCache.get(item.id);
-    if (cached && cached.d === parsed.d) return cached.ports;
-    const ports = wbPortsForPath(parsed.d, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
-    wbPortCache.set(item.id, { d: parsed.d, ports });
-    return ports;
+    if (cached && cached.d === upright) return wbItemBBox.framedPorts(item, cached.ports);
+    const ports = wbPortsForPath(upright, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
+    wbPortCache.set(item.id, { d: upright, ports });
+    return wbItemBBox.framedPorts(item, ports);
   }
 
   //: Pure (node-tested): the ports of a path as fractions of its box, or null
@@ -183,7 +153,7 @@
     const closed = /[Zz]\s*$/.test(String(d).trim());
     if (!closed && !shaped) return null;
     if (!curved) {
-      const segs = wbPathPolyline(d).filter(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) > 0.5);
+      const segs = wbRoundedPathD.flat(d).filter(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) > 0.5);
       if (segs.length >= 3 && segs.length <= 12) {
         const out = [];
         const add = (p) => {
@@ -207,11 +177,10 @@
 
   //: An item's connection points, in board space, rotated with it.
   function wbAnchorPositions(kind, item) {
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return [];
     const w = box.maxX - box.minX, h = box.maxY - box.minY;
     const c = wbBoxCenter(box);
-    const rot = wbItemRotation(kind, item);
     return wbPortFractions(kind, item).map((a) => {
       //: A port may carry a pixel offset from its place in the box (`dx`, `dy`; draw.io's `points` offsets).
       const pt = wbRotatePoint({ x: box.minX + a.x * w + (Number(a.dx) || 0), y: box.minY + a.y * h + (Number(a.dy) || 0) }, c, rot);
@@ -224,10 +193,10 @@
   //: changed (a box corner on an ellipse) keeps its end where it was.
   function wbAnchorPoint(kind, item, anchor) {
     if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return null;
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.anchorBox(kind, item, anchor);
     if (!box) return null;
     const pt = { x: box.minX + anchor.x * (box.maxX - box.minX) + (Number(anchor.dx) || 0), y: box.minY + anchor.y * (box.maxY - box.minY) + (Number(anchor.dy) || 0) };
-    return wbRotatePoint(pt, wbBoxCenter(box), wbItemRotation(kind, item));
+    return wbRotatePoint(pt, wbBoxCenter(box), rot);
   }
 
   //: The nearest of the 8 fixed points to a board-coordinate click, or `null`
@@ -239,7 +208,7 @@
       const d = Math.hypot(px - p.x, py - p.y);
       if (d <= bestDist) { bestDist = d; best = p.anchor; }
     }
-    return best;
+    return best || wbItemBBox.edgeAnchor(kind, item, px, py, thresholdPx);
   }
 
   //: The standard rectangle/ray intersection: where the line from this box's
@@ -270,15 +239,6 @@
     if (!dx && !dy) return null;
     if (Math.abs(dx) >= Math.abs(dy)) return { x: Math.sign(dx) || 1, y: 0 };
     return { x: 0, y: Math.sign(dy) || 1 };
-  }
-
-  //: Attach a direction to an endpoint without changing its shape, so every
-  //: existing `wbLinkPathD(type, endpoints.source, …)` call site keeps working
-  //: and simply gains the better curve. An endpoint with no direction (a free
-  //: dangling point, or the live drag preview) falls back to the old
-  //: behaviour.
-  function wbWithDir(pt, dir) {
-    return dir ? { x: pt.x, y: pt.y, dir } : pt;
   }
 
   //: A link's resolved end for the path: the point, the side it leaves by,
@@ -462,9 +422,8 @@
   //: the pointer crossed in and out of the unrotated box while visibly over
   //: (or off) the rotated card, so the hints came and went with every move.
   function wbPointInItem(kind, item, x, y, tol = 0) {
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return false;
-    const rot = wbItemRotation(kind, item);
     const p = rot ? wbRotatePoint({ x, y }, wbBoxCenter(box), -rot) : { x, y };
     return p.x >= box.minX - tol && p.x <= box.maxX + tol && p.y >= box.minY - tol && p.y <= box.maxY + tol;
   }
@@ -615,7 +574,7 @@
   //: One path for a link, shared by the render and the live drag preview.
   //: **A curved link leaves and enters along the edge it is attached to**, and
   //: its caps point along the curve: each end's control point is pushed along
-  //: its edge's outward normal (`wbEdgeNormal` via `wbWithDir`), by an offset
+  //: its edge's outward normal (`wbEdgeNormal` via `wbLinkEnd`), by an offset
   //: proportional to the ends' distance and clamped, and a cap's angle is read
   //: from that control point, so it always agrees with the drawn curve. An end
   //: with no edge (a free point, the preview) keeps the horizontal curve.
@@ -706,7 +665,7 @@
   // of the side it is anchored to, turns only at right angles, and goes round
   // the two shapes it joins rather than through them. `wbElbowRoute` is the
   // pure part (tested in node, `tests/test_wb_elbow.py`): the two ends with
-  // their outward direction (`wbWithDir`), the two boxes, and any waypoints the
+  // their outward direction (`wbLinkEnd`), the two boxes, and any waypoints the
   // person dragged in, to a polyline of axis-aligned segments.
 
   const WB_ELBOW_PAD = 24;

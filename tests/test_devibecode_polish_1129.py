@@ -24,7 +24,8 @@ def _rule(text: str, selector: str) -> str:
 def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
     css = _css("library-lazy.css")
     tick = _rule(css, ".library-card .library-card-tick")
-    assert "left: var(--space-3)" in tick and "right:" not in tick
+    # Drawn over the icon it stands in for, so the title beside it never moves (the owner, 2026-12-23).
+    assert "left: calc(var(--space-6)" in tick and "right:" not in tick
     # Rows keep the tick on the left too: no right inset survives there.
     rows = _rule(css, ".library-list .library-card .library-card-tick")
     assert "right:" not in rows
@@ -33,12 +34,16 @@ def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
 
 
 def test_897_focused_page_editor_draws_a_hairline_accent_edge():
+    """Intent moved (the design pass, 2026-12-22): the edge is still one accent hairline that shows while the
+    page takes keys, but it is the page's top line, under the dock, and not a frame round the text column."""
     css = _css("09-editor.css")
-    rule = _rule(css, ".doc-editor .cm-editor.cm-focused:not(.doc-content-code)")
-    assert "outline: 1px solid var(--accent)" in rule
-    # Inside the box, so no pane's overflow can clip it; tokens only.
-    assert "outline-offset: -1px" in rule
+    rule = _rule(css, ".doc-dock:has(~ .doc-panes .doc-editor:focus-within)")
+    assert "border-bottom-color: var(--accent)" in rule
+    # The line itself is the dock's own, always drawn, so nothing moves on focus.
+    assert "border-bottom: 1px solid var(--divider)" in _rule(_css("04-chat-dock-appearance.css"), ".doc-main > .doc-dock.dock:first-child")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)
+    # Forced colours draw every border alike, so the box stays there.
+    assert re.search(r"@media \(forced-colors: active\) \{\s*\.doc-editor \.cm-editor\.cm-focused \{\s*outline: 1px solid", css)
 
 
 def test_902_subtab_floor_is_off_the_box_and_the_line_is_the_box():
@@ -66,4 +71,5 @@ def test_903_first_run_dashboard_is_two_filled_columns_and_only_then():
     assert re.search(re.escape(state) + r"\s*>\s*#dash-grid\s*\{[^}]*grid-column: 2", block)
     # The grid's own auto-fill would leave the one card a third wide: a column.
     assert "display: flex" in block and "flex-direction: column" in block
-    assert "align-self: stretch" in block and "!important" not in block
+    # Owner 2026-12-14 (L-general-589, 590): each card is its own height and starts at the top of the row.
+    assert "align-self: start" in block and "align-self: stretch" not in block and "!important" not in block

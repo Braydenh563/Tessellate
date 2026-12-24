@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import frontend_text
+from tests._things import in_context
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -66,7 +67,7 @@ __out({ wrong, drawn, differ });
 def test_the_tenth_prints_what_the_rounded_double_printed() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         files = {name: Path(tmp) / name for name in ("h.js", "map.js", "body.js")}
-        files["h.js"].write_text(HARNESS, encoding="utf-8")
+        files["h.js"].write_text(in_context(HARNESS), encoding="utf-8")
         #: With its pieces, unwrapped, so the edges file's inner `wbMapTenth` is in scope.
         files["map.js"].write_text(frontend_text("whiteboard-map.js"), encoding="utf-8")
         files["body.js"].write_text(BODY, encoding="utf-8")

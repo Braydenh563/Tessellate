@@ -53,53 +53,23 @@ function highlighterWidth(penWidth) {
 }
 
 
-// --- Quick sketch: the app's half ---------------------------------------------------
+// --- Quick sketch: its door ------------------------------------------------------------
 //
-// The pad itself is sketch-pad.js and sketch-pad.css, loaded on the first
-// open: a self-contained paint pad (INBOX 1352) that asks the app for
-// everything through the one host object below, so it can also run on a
-// page of its own (tools/sketch-standalone/). What stays here is what
-// only the app can do: save as a note, the toast and confirm dialogs, the
-// stored preferences, the menu and help recipes and the highlighter's table.
+// The pad is the `sketchPad` bundle (lazy-entries.js), fetched on the first open: a self-contained paint pad (INBOX 1352)
+// that asks the app for everything through the host object sketch-host.js builds, so it also runs on a page of its own
+// (tools/sketch-standalone/).
 
-let sketchHostObject = null;
-
-function sketchHost() {
-  sketchHostObject ||= {
-    title: "Quick sketch",
-    save: saveSketch,
-    toast: (message, isError = false) => toast(message, isError),
-    toastAction: (message, label, run) => toastAction(message, label, run),
-    confirm: (message, options) => confirmDialog(message, options),
-    prefs: {
-      get: (key, fallback) => prefs.json(`sketch-pad-${key}`, fallback),
-      set: (key, value) => prefs.setJSON(`sketch-pad-${key}`, value),
-    },
-    highlighter: HIGHLIGHTER_STYLE,
-    menu: (items, label) => kebabMenu(items, label),
-    wireHelp: (button, panel) => wireHelpPopover(button, panel),
-    singleKeys: () => singleKeysOn(),
-    close: hideSketchOverlay,
-  };
-  return sketchHostObject;
-}
-
-//: `options.image` (a Blob) goes under the ink and `options.caption` into
-//: the caption: the Annotate action on a picture (attachment-actions.js).
-//: `options.host` stands in for the app's host: the capture card draws a
-//: picture for the note it is writing (capture-card-more.js).
+//: `options.image` (a Blob) goes under the ink and `options.caption` into the caption: "Draw on this picture"
+//: (attachment-actions.js). `options.host` replaces parts of the app's host: the capture card draws a picture for the
+//: note it is writing (capture-card-more.js).
 async function openSketch(options = {}) {
   overlayReturnFocus = document.activeElement;
-  const loaded = await Promise.all([lazyScript("/css/sketch-pad.css"), lazyScript("/js/sketch-pad.js")]);
-  //: The brush's smoothing library (5 KB), best effort: without it the brush draws the plain way.
-  const host = options.host || sketchHost();
-  if ((await lazyScript("/vendor/perfect-freehand/perfect-freehand.min.js")) && window.perfectFreehand) host.getStroke = window.perfectFreehand.getStroke;
-  if (!loaded.every(Boolean) || !window.SketchPad) {
+  if (!(await ensureModule("sketchPad"))) {
     toast(voiceLine("failed", "open the sketch pad"), true, { action: ["Try again", () => openSketch(options)] });
     return;
   }
   $("sketch-overlay").classList.remove("hidden");
-  window.SketchPad.open($("sketch-card"), host, options);
+  window.SketchPad.open($("sketch-card"), window.SketchParts.host(options.host), options);
 }
 
 //: Asks the pad first: a drawing not yet saved is confirmed before it goes.
@@ -117,159 +87,11 @@ function hideSketchOverlay() {
   overlayReturnFocus = null;
 }
 
-//: The pad hands over the finished picture (paper, picture and ink as one
-//: PNG) and the caption; a throw shows its message in the pad's status line.
-async function saveSketch(blob, caption) {
-  // **Through `/media/upload`, not `/entries/{id}/files`.** A sketch used
-  // to be saved as an *attachment*, which is a different table and a
-  // different pipeline: attachments are files hanging off a note, and only
-  // `MediaUpload` rows are captioned, OCR'd, read by a vision model, or
-  // listed in the Library's gallery. So a drawing was the one image in this
-  // app that none of that ever touched, reported directly: "add captioning
-  // and vision and ocr for sketches the user draws and saves as well".
-  //
-  // Uploading first and referencing the result in the note's markdown is
-  // exactly what dropping an image into the note editor already does, so
-  // this is now the same path rather than a second one: the picture appears
-  // inline in the note, in the gallery, and in `media_process`'s queue.
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  const form = new FormData();
-  form.append("file", blob, `sketch-${stamp}.png`);
-  const uploaded = await apiJson("/media/upload", {
-    method: "POST",
-    headers: authHeaders(),
-    body: form,
-  });
-  // The caption stays the note's own first line, it is what the person
-  // typed and what the note is called. The image follows it.
-  const entry = await apiJson("/entries", {
-    method: "POST",
-    body: JSON.stringify({
-      content: `${caption}\n\n![${caption}](${uploaded.url})`,
-      category: "Sketches",
-    }),
-  });
-  if (!entry?.id) throw new Error("Couldn't save the sketch note.");
-  // The pad closes right after this returns (`overlayReturnFocus` is still its opener); `focusOpener` waits for that.
-  announceSavedNote(entry, "", { message: "Sketch saved to your notebook.", undoLabel: "Saved a sketch", opener: overlayReturnFocus });
-  loadEntries().catch(() => {});
-}
-
 // --- Wave H: voice capture (local Whisper) ------------------------------------------
 
 //: Cached /voice/status; meetings.js reads it too. Dictation itself
 //: (`toggleDictation`) is in the lazy gesture-kit.js: only a mic click reaches it.
 let voiceStatus = null;
-
-// Live mic-level ring on a recording button, driven off the same MediaStream
-// the recorder already opened, no extra permission, no extra stream.
-// Returns a stop() that tears down the AudioContext; callers must invoke it
-// before the stream's tracks are stopped.
-// A small scrolling bar meter, Voice-Memos-style: five bars, oldest sample on
-// the left, newest on the right, each redrawn from the analyser at ~15fps, 
-// full 60fps would reshuffle the bars faster than a glance can read as a
-// wave. The plain ring this replaced was a single number's worth of signal
-// and, worse, was drawn in --warn-soft: a token pre-mixed pale enough that on
-// a near-white modal card it was measured, by screenshot, as functionally
-// invisible: that's what "no animation" on the meeting recorder turned out
-// to be. --recording-ring (a solid --warn mixed at capture time, defined
-// alongside button.recording below) replaced it there and is reused here.
-const MIC_BAR_COUNT = 5;
-const MIC_BAR_SAMPLE_EVERY = 4; // frames between bar updates, ~15fps at 60fps rAF
-// getByteFrequencyData's 128 bins (at fftSize=256) span the full 0-22kHz
-// range, but speech energy sits almost entirely under ~5.5kHz. Averaging
-// every bin, the previous behaviour, mixed a real voice signal with ~100
-// near-silent high-frequency bins and diluted it to a fraction of what a
-// human ear perceives as "there's sound". Restricting the average to the
-// low bins reflects what's actually in a voice.
-const MIC_BAR_SPEECH_BIN_FRACTION = 0.25;
-// Reported live as "the bars don't show even at minimum sound pick-up":
-// at a 0.12 floor, a 14px bar renders under 2px tall, not subtle, just
-// below what's visible. 0.12 was chosen to read as "listening, not
-// frozen" (see below) but never accounted for how few pixels that scale
-// actually leaves. Raised so the resting state itself is visible.
-const MIC_BAR_MIN_SCALE = 0.3;
-
-function startMicLevelMeter(stream, button) {
-  let ctx;
-  try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-  } catch {
-    return () => {}; // no Web Audio support, recording still works, just no meter
-  }
-  const source = ctx.createMediaStreamSource(stream);
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 256;
-  source.connect(analyser);
-  const data = new Uint8Array(analyser.frequencyBinCount);
-  const speechBinCount = Math.round(data.length * MIC_BAR_SPEECH_BIN_FRACTION);
-  button.classList.add("live-level");
-
-  const bars = document.createElement("span");
-  bars.className = "mic-bars";
-  bars.setAttribute("aria-hidden", "true");
-  const barEls = Array.from({ length: MIC_BAR_COUNT }, () => {
-    const bar = document.createElement("span");
-    bar.className = "mic-bar";
-    bars.appendChild(bar);
-    return bar;
-  });
-  button.appendChild(bars);
-  const history = new Array(MIC_BAR_COUNT).fill(0);
-
-  let tickCount = 0;
-  let frame = null;
-  let stopped = false;
-
-  function startLoop() {
-    if (stopped) return;
-    frame = requestAnimationFrame(function tick() {
-      if (stopped) return;
-      analyser.getByteFrequencyData(data);
-      let sum = 0;
-      for (let i = 0; i < speechBinCount; i++) sum += data[i];
-      const avg = sum / speechBinCount;
-      if (tickCount % MIC_BAR_SAMPLE_EVERY === 0) {
-        // sqrt, not linear: ordinary speaking volume sits low in the raw
-        // 0-255 range, and a linear map leaves it barely above the resting
-        // floor. The square root curve lifts quiet-to-moderate signal
-        // (where a voice actually lives) without letting loud input clip.
-        history.push(Math.sqrt(avg / 255));
-        history.shift();
-        history.forEach((level, i) => {
-          // A silent bar never fully flattens, Voice Memos' own resting bars
-          // read as "listening", a flat line reads as "frozen".
-          barEls[i].style.setProperty("--bar-scale", Math.max(level, MIC_BAR_MIN_SCALE).toFixed(3));
-        });
-      }
-      tickCount++;
-      frame = requestAnimationFrame(tick);
-    });
-  }
-
-  // Some browsers (including Chrome on Windows) create AudioContext suspended
-  // even inside a click handler. The analyser returns all-zero until the
-  // context is actually running. Wait for resume() to resolve rather than
-  // firing the loop immediately and reading silence on the first N frames.
-  // A small additional delay lets the OS audio stack fully open the device.
-  ctx.resume().then(() => {
-    setTimeout(startLoop, 150);
-  }).catch(() => {
-    // resume() failed: start anyway; if it's really suspended the bars just
-    // stay at their floor scale, which is still visible and shows the button
-    // is in recording state.
-    setTimeout(startLoop, 150);
-  });
-
-  return () => {
-    stopped = true;
-    if (frame !== null) cancelAnimationFrame(frame);
-    button.classList.remove("live-level");
-    bars.remove();
-    source.disconnect();
-    ctx.close().catch(() => {});
-  };
-}
 
 
 // --- Wave H: read-aloud (the browser's local voices) --------------------------------
@@ -350,7 +172,8 @@ function replaceMissingMedia(img) {
   //: Measured. Opening a text file (a .md attachment) in the workspace sets `img.src` to that file's own url before the text branch of `ocrLoadPage` runs, the browser cannot decode markdown as an image, this listener fired and `img.replaceWith(gone)` deleted `#ocr-image` from the document. After that the stage held `SPAN.media-missing` and no `<img>` at all, for the rest of the session: every later open threw "Cannot set properties of null (setting 'src')" at `ocrLoadPage`, so clicking the next file's name opened a workspace that never showed the page. CLAUDE.md's own shape: the damage lands nowhere near the code that caused it.
   //:
   //: Hidden rather than replaced, so nothing draws a torn-page glyph and the element the app is holding on to is still there. The surfaces that own such an image say what happened in their own words (`#ocr-message`), and they unhide it themselves the moment a page really loads.
-  if (img.id) {
+  //: The lightbox's one image is such an element too (L-general-790): swapped for a span it was gone for every later open, and a sealed picture could not come back when the vault opened.
+  if (img.id || img.closest(".lightbox")) {
     img.classList.add("hidden");
     return;
   }
@@ -368,16 +191,30 @@ function replaceMissingMedia(img) {
   }
   if (img.dataset.mediaMissing) return;
   img.dataset.mediaMissing = "1";
+  img.replaceWith(replaceMissingMedia.tile((img.getAttribute("alt") || "").trim()));
+}
+
+//: The "no longer in this notebook" box, also for a picture known to be gone before it is asked for.
+replaceMissingMedia.tile = (name) => {
   const gone = document.createElement("span");
   gone.className = "media-missing";
-  const name = (img.getAttribute("alt") || "").trim();
   setLabel(gone, `ph:image-broken ${name || "Image"}`);
   const note = document.createElement("span");
   note.className = "media-missing-note";
   note.textContent = "no longer in this notebook";
   gone.append(note);
-  gone.title = `${name || "This image"} was removed. The note still mentions it.`;
-  img.replaceWith(gone);
+  gone.title = `${name || "This image"} was removed`;
+  return gone;
+};
+
+//: **A sealed picture is not a missing one** (L-general-790). A picture a private note shares with a readable one
+//: is refused (423) while the vault is locked, and fails like a deleted file. locked-picture.js (lazy) asks the
+//: server and swaps in its "Locked picture" tile; true here means it has the picture and the caller leaves it
+//: be, so "deleted", the hidden thumbnail and the Notes list's placeholder all wait for its answer.
+async function keptAsLockedPicture(img) {
+  if (typeof vaultOpen === "undefined" || vaultOpen === true || img.closest(".lightbox")) return false;
+  if (!(img.getAttribute("src") || "").startsWith("/media/")) return false;
+  return (await lazyScript("/js/locked-picture.js")) && lockedPictureHolds(img);
 }
 
 //: **After the image's own handler, never before it.** A capturing listener
@@ -394,8 +231,8 @@ document.addEventListener(
   (event) => {
     const img = event.target;
     if (!(img instanceof HTMLImageElement)) return;
-    setTimeout(() => {
-      if (img.isConnected) replaceMissingMedia(img);
+    setTimeout(async () => {
+      if (img.isConnected && !(await keptAsLockedPicture(img)) && img.isConnected) replaceMissingMedia(img);
     }, 0);
   },
   true,

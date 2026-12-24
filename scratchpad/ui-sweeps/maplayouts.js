@@ -171,6 +171,9 @@ function outline(n, name) {
   for (const layout of ["tree-left", "tree-both", "logic-right", "timeline", "fishbone", "tree-table"]) {
     await page.selectOption("#wb-map-layout", layout);
     await page.waitForTimeout(1800);
+    //: The bar is opt-in (MINDMAP_PLAN 12.6): choose one, then read which edge it is on.
+    await page.evaluate(() => wbMapSetTheme({ spine: "solid" }));
+    await page.waitForTimeout(400);
     const after = await page.evaluate(async (want) => {
       const listed = await apiJson("/whiteboard/boards");
       const stored = listed.find((b) => b.id === window.currentBoardId)?.layout;

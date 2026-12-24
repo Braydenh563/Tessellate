@@ -12,7 +12,9 @@ much the app actually holds.
 
 from __future__ import annotations
 
-from tessellate.api.chat_said import _related_elsewhere
+import json
+
+from tessellate.api.chat_elsewhere import _related_elsewhere
 from tessellate.core.database import Conversation, Document, Reminder
 from tessellate.core import deps
 import pytest
@@ -189,7 +191,7 @@ def test_one_query_per_kind_however_many_words_the_question_has(session, monkeyp
     """
     from sqlalchemy import event
 
-    from tessellate.api.chat_said import _related_elsewhere
+    from tessellate.api.chat_elsewhere import _related_elsewhere
 
     statements: list[str] = []
 
@@ -205,3 +207,34 @@ def test_one_query_per_kind_however_many_words_the_question_has(session, monkeyp
 
     selects = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
     assert len(selects) == 3, f"expected one query per kind, got {len(selects)}: {selects}"
+
+
+def test_the_words_of_the_sentence_are_not_the_topic(ai_client):
+    """ "about" and "the" are in most documents; the reply said each "mentions it"."""
+    session = _session()
+    try:
+        session.add(Document(title="Rent", content="What I wrote about the flat and the lease"))
+        session.commit()
+        found = _related_elsewhere(session, "What did I write about the kiln?")
+        assert _related_elsewhere(session, "what did I write") == []
+    finally:
+        session.close()
+    assert found == []
+
+
+def test_the_chat_a_question_is_asked_in_is_not_another_item(ai_client):
+    """An empty notebook's first question was answered "There is 1 other item that mentions it, in your chats": itself."""
+    question = "What did I write about the kiln?"
+    session = _session()
+    try:
+        this = Conversation(title=question[:20] + "…", messages=json.dumps([{"role": "user", "content": question}]))
+        session.add(this)
+        session.commit()
+        assert _related_elsewhere(session, question) == []
+        #: Later in the same chat the page names it, whatever its other turns say.
+        this.messages = json.dumps([{"role": "user", "content": "kiln temperatures"}, {"role": "user", "content": question}])
+        session.commit()
+        assert [item["id"] for item in _related_elsewhere(session, question)] == [this.id]
+        assert _related_elsewhere(session, question, this.id) == []
+    finally:
+        session.close()

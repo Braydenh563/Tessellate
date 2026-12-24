@@ -247,4 +247,5 @@ def test_the_chat_find_call_sites_ask_for_related_words():
     from tessellate.search import search_manager
 
     assert "limit=POOL_COUNT_LIMIT, related=True" in Path(chat_pool.__file__).read_text(encoding="utf-8")
-    assert "limit=FUSION_DEPTH, related=True" in Path(search_manager.__file__).read_text(encoding="utf-8")
+    # f4df75d6: a subject that is a category's whole name is not widened by the thesaurus.
+    assert "limit=FUSION_DEPTH, related=_category_named_whole(session, subject) is None" in Path(search_manager.__file__).read_text(encoding="utf-8")

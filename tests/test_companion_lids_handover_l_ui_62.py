@@ -34,7 +34,8 @@ def test_lids_only_acts_skip_the_hand_over():
     # The leave into rest and the enter from rest: the two hand-overs a lids-only change can reach (the
     # same act twice is never `joined`, and a land is not lids-only).
     assert "if (lidsOnly) leave();\n      else nameMarkBuddyBlend(buddy, leave);" in body
-    assert "if (lidsOnly) change();\n      else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in body
+    # L-world-class-1039 added the peekdown -> peekback pair to this condition (one keyframe run); lids-only still skips it.
+    assert "if (lidsOnly || (was === \"peekdown\" && act === \"peekback\")) change();\n      else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in body
     assert body.index("const lidsOnly") < body.index("if (lidsOnly) leave();")
 
 

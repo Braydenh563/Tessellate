@@ -57,6 +57,18 @@
     }
   }
 
+  //: Only the installed app is a share target; a web page can send anyone here with `?share_text=` filled in, so
+  //: in a browser tab the person is asked before anything lands in Capture (L-general-628, `sharedIntakeAsk`).
+  function sharedIntakeInstalled() {
+    return window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+  }
+
+  async function sharedIntakeAsk(content, fileCount) {
+    if (sharedIntakeInstalled()) return true;
+    const what = content ? `"${content.slice(0, 120)}${content.length > 120 ? "…" : ""}"` : `${fileCount} shared file${fileCount === 1 ? "" : "s"}`;
+    return confirmDialog(`Something was sent to your notebook from outside it:\n\n${what}\n\nKeep it in Capture?`, { confirmLabel: "Keep it", danger: false });
+  }
+
   async function takeSharedIntake() {
     const params = new URLSearchParams(window.location.search);
     if (!SHARE_PARAMS.some((key) => params.has(key))) return;
@@ -67,6 +79,7 @@
     history.replaceState(null, "", `${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`);
     const files = await sharedFiles(fileCount);
     if (!content && !files.length) return;
+    if (!(await sharedIntakeAsk(content, files.length))) return;
     const box = $("entry-content");
     if (!box) return;
     switchTab("notes");

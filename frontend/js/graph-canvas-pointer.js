@@ -27,15 +27,16 @@
   //: radius is generous by exactly the slop a pointer needs at the current zoom:
   //: a 4px dot at k=0.3 is a one-pixel target otherwise.
   function gcNodeAtWorld(x, y, s = gcTab, dotOnly = false) {
-    if (!s.nodes.length) return null;
+    if (!s.nodes.length || s.bubbles) return null; //: Zoomed out to bubbles, a press is a category's (`gcBubbleAt`).
+    //: Q31, L-graph-131: in the Tessellation view the cell is the note and no
+    //: dot is drawn, so the whole cell answers a hover and a click. A gesture
+    //: (`dotOnly`: the pan filter, the lasso) finds no note at all: cells tile
+    //: the whole view, so a cell that refused the pan left only borders to drag
+    //: by (the owner, 2026-11-11: "it's hard to drag pan on the tessellation view").
+    if (s.tree && s.tree.tess) return dotOnly ? null : gcTess.nodeAt(x, y, s);
     const slop = GC_SLOP_PX / ((s.transform && s.transform.k) || 1);
     const found = gcTreeIndex(s).find(x, y, GC_MAX_RADIUS + slop + 8);
-    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop) return found;
-    //: Q31: in the Tessellation view the whole cell answers, not only its dot.
-    //: A gesture asks for the dot alone (`dotOnly`): cells tile the whole view,
-    //: so a cell that refused the pan left only borders to drag by (the owner,
-    //: 2026-11-11: "it's hard to drag pan on the tessellation view").
-    return !dotOnly && s.tree && s.tree.tess ? gcTess.nodeAt(x, y, s) : null;
+    return found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop ? found : null;
   }
 
   //: **A finger has its own point** (L-graph-35): `d3.pointer` follows
@@ -68,7 +69,7 @@
   //: Linear over the edges: about 10,000 distance checks a pointer move on
   //: 1,100 lines, and an index kept in step with a moving layout would cost
   //: more. 8px either side of the line on screen at any zoom.
-  const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map"]);
+  const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map", "contact"]);
 
   //: **Lines are found by a grid, not a walk of every line** (L-graph-49: 210 ms of
   //: the 2,000-note hover profile). Each peekable line is filed in the 128-unit
@@ -86,11 +87,13 @@
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
-      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / GC_EDGE_CELL);
-      const x1 = Math.floor(Math.max(a.x, b.x, c.x) / GC_EDGE_CELL);
-      const y0 = Math.floor(Math.min(a.y, b.y, c.y) / GC_EDGE_CELL);
-      const y1 = Math.floor(Math.max(a.y, b.y, c.y) / GC_EDGE_CELL);
+      const c = curved ? gcBowPoint(a, b, gcBowScratch, edge.lane) : a;
+      //: A layout that draws its own shape (`tree.box`) says where it reaches: the matrix's squares, a timeline's arcs.
+      const own = s.tree && s.tree.box ? s.tree.box(edge) : null;
+      const x0 = Math.floor((own ? own[0] : Math.min(a.x, b.x, c.x)) / GC_EDGE_CELL);
+      const x1 = Math.floor((own ? own[2] : Math.max(a.x, b.x, c.x)) / GC_EDGE_CELL);
+      const y0 = Math.floor((own ? own[1] : Math.min(a.y, b.y, c.y)) / GC_EDGE_CELL);
+      const y1 = Math.floor((own ? own[3] : Math.max(a.y, b.y, c.y)) / GC_EDGE_CELL);
       for (let cx = x0; cx <= x1; cx++) {
         for (let cy = y0; cy <= y1; cy++) {
           const key = cx * 100003 + cy;
@@ -104,7 +107,11 @@
     return s.edgeGrid;
   }
 
+  //: What the map under a point is called when no note, line or plate answers: a layout's own words, or the category rectangle's.
+  const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
+
   function gcEdgeAtWorld(x, y, s = gcTab) {
+    if (s.bubbles) return null;
     const tolerance = 8 / ((s.transform && s.transform.k) || 1);
     let best = null;
     let bestDistance = tolerance;
@@ -133,9 +140,11 @@
   function gcEdgeDistance(edge, x, y, tolerance, curved, s) {
     const a = edge.source;
     const b = edge.target;
+    //: The layout's own shape measures itself (`tree.dist`, graph-matrix.js and its siblings).
+    if (s.tree && s.tree.dist) return gcVisibleAtTime(a, s) && gcVisibleAtTime(b, s) ? s.tree.dist(edge, x, y) : Infinity;
     //: A line whose box (its ends, and the bow a curve stays inside) is out of
     //: reach is passed over before any distance is measured.
-    const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
+    const c = curved ? gcBowPoint(a, b, gcBowScratch, edge.lane) : a;
     if (
       x < Math.min(a.x, b.x, c.x) - tolerance ||
       x > Math.max(a.x, b.x, c.x) + tolerance ||
@@ -215,8 +224,8 @@
   //: **The zoom buttons say when there is no further** (L-graph-47). `aria-disabled`,
   //: not `disabled`: a button that goes disabled under the focus drops the focus.
   const GC_ZOOM_RANGE = [0.05, 5];
-  function gcZoomLimits(k) {
-    for (const [id, atLimit] of [["graph-zoom-out", k <= GC_ZOOM_RANGE[0] * 1.001], ["graph-zoom-in", k >= GC_ZOOM_RANGE[1] * 0.999]]) {
+  function gcZoomLimits(k, floor) {
+    for (const [id, atLimit] of [["graph-zoom-out", k <= floor * 1.001], ["graph-zoom-in", k >= GC_ZOOM_RANGE[1] * 0.999]]) {
       const button = document.getElementById(id);
       if (button && button.getAttribute("aria-disabled") !== String(atLimit)) button.setAttribute("aria-disabled", String(atLimit));
     }
@@ -237,7 +246,10 @@
       // this filter d3-zoom claims the gesture first and a node can never be
       // picked up.
       .filter((event) => {
-        if (event.type === "wheel") return true;
+        if (event.type === "wheel") {
+          if (!s.panning) GC.gcZoomFloor(s);
+          return true;
+        }
         //: **The wheel pressed down pans from anywhere, over a node too** (B37:
         //: "pressing down the scroll wheel and dragging sometimes glitches a
         //: little initially"). Only the primary button was let through, so a
@@ -249,13 +261,18 @@
         // Shift and drag on empty map is the lasso, not a pan.
         if (event.shiftKey) return false;
         //: Two fingers are a pinch wherever they land (L-graph-35: a finger now finds the note under it).
-        if (event.touches?.length > 1) return true;
+        if (event.touches?.length > 1) {
+          GC.gcZoomFloor(s);
+          return true;
+        }
         const [x, y] = gcWorldPoint(event, s);
         //: Nor a topic's name plate in the force layout: that is its handle.
         return !gcNodeAtWorld(x, y, s, true) && !(s.layoutKind === "force" && gcPlateAtWorld(x, y, s));
       })
-      .on("start", () => {
+      .on("start", (event) => {
         s.panning = true;
+        //: The wheel is the pointer taking over, as a press is: the keyboard's note let go keeps no name lit.
+        if (event.sourceEvent && s === gcTab) clearGraphKeyboardFocus();
         gcSetHovered(s, null);
         gcRequestDraw(s, true);
       })
@@ -284,7 +301,7 @@
           s.fitCheck = 0;
         }
         s.transform = event.transform;
-        if (s.size === "full") gcZoomLimits(event.transform.k);
+        if (s.size === "full") gcZoomLimits(event.transform.k, event.target.scaleExtent()[0]);
         //: The camera alone moved: the frame is the scene, moved (`gcDrawComposed`).
         s.cameraAt = performance.now();
         //: **A glide's sub-pixel steps are not drawn** (INBOX 1519): an eased
@@ -299,6 +316,7 @@
       .on("end", () => {
         s.panning = false;
         gcRequestDraw(s, true);
+        GC.gcKeyRest(s);
       });
   }
 
@@ -570,7 +588,7 @@
       if (s.panning || s.dragNode) return;
       const queued = s.pointerMove;
       s.pointerMove = event;
-      if (!queued) afterFrames(() => gcPointerHover(s), 1);
+      if (!queued) afterFrames(() => (s.bubbles ? GC.gcBubbleHover : gcPointerHover)(s), 1);
     });
     s.canvas.addEventListener("pointerleave", () => {
       s.pointerMove = null;
@@ -585,6 +603,8 @@
       gcRequestDraw(s, true);
     });
   }
+
+  const gcEdgeTitle = (edge, s) => edge.why || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
 
   //: The pointer's last move this frame: what is under it is hovered, titled and ringed. A move that
   //: keeps the same note, line, plate and band under it changes nothing and draws nothing.
@@ -616,8 +636,8 @@
       s.canvas.classList.toggle("graph-cat-hover", hoverCat != null);
       gcRequestDraw(s, true);
     }
-    if (!node && !edge && !plate && s.tree && s.tree.treemap) {
-      const title = gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+    if (!node && !edge && !plate && s.tree && (s.tree.treemap || s.tree.titleAt)) {
+      const title = gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       if (s.canvas.title !== title) s.canvas.title = title;
     }
     if (id !== s.hoveredId || edge !== s.hoverEdge) {
@@ -632,7 +652,7 @@
       // applies.
       //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
       //: so the native tooltip is only the pane's.
-      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? "Click to see this connection" : plate ? gcPlateTitle(plate, s) : gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? gcEdgeTitle(edge, s) : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       gcRequestDraw(s, true);
     }
   }
@@ -662,6 +682,11 @@
       //: tab's, and all three are placed against `#graph-box`. A pane that
       //: opened one would put it over a map on another tab.
       if (s.size !== "full") return;
+      const bubble = GC.gcBubbleAt(x, y, s);
+      if (bubble) {
+        GC.gcBubbleOpen(bubble, s);
+        return;
+      }
       const band = gcCat.at(x, y, s);
       if (band) {
         gcCat.select(band.category, s, event.shiftKey);
@@ -705,7 +730,7 @@
         // Grow the map: double-click empty space to add a note right there.
         //: The tab only, same reason as the click above: the form is placed
         //: against the tab's own box.
-        if (s.size === "full") openGraphNewNote(event);
+        if (s.size === "full" && !window.graphPeople?.on) openGraphNewNote(event);
         return;
       }
       //: A double click in a computed layout used to clear that one node's

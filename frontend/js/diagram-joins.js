@@ -43,6 +43,7 @@
         slot.append(glyph);
         return slot;
       },
+      radio: true,
       current: isKind(edge, kind),
       run: () => {
         const [style, arrow, name, both] = kind;
@@ -84,8 +85,8 @@
         },
         group: "edit",
       },
-      { label: `ph:arrow-elbow-down-right Go to ${to}`, title: "Pick this connector and the block it points at", run: () => go(S, { edge, end: "to" }, h), group: "go" },
-      { label: `ph:arrow-elbow-up-left Go to ${titleOf(h, S, edge.from)}`, title: "Pick this connector and the block it leaves", run: () => go(S, { edge, end: "from" }, h), group: "go" },
+      { label: `ph:arrow-elbow-down-right Go to ${to}`, title: "Pick the connector and its target", description: "Pick this connector and the block it points at", run: () => go(S, { edge, end: "to" }, h), group: "go" },
+      { label: `ph:arrow-elbow-up-left Go to ${titleOf(h, S, edge.from)}`, title: "Pick the connector and its source", description: "Pick this connector and the block it leaves", run: () => go(S, { edge, end: "from" }, h), group: "go" },
       { label: "ph:trash Remove connector", danger: true, run: () => (h.ops.unjoin(S.m, edge), h.commit(S, `Removed the connector to ${to}.`)), group: "edit" },
     ];
   }

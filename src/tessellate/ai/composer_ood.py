@@ -15,9 +15,9 @@ question back last; any other answer keeps its words as they were.
 
 from __future__ import annotations
 
-import calendar
 import re
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import act_registry, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
@@ -25,9 +25,11 @@ from tessellate.core.lazyre import lazy_compile
 #: Verbs a phone assistant runs and this app has no act for (the registry's
 #: verbs are remind, tick, tag, move, make, pin, link...): checked against
 #: `act_registry.ACTS` by `tests/test_composer_eval_1113.py`. A setting the app has is its own act ("turn off spell check").
+#: "order my documents by words" sorts what the notebook holds; "order me a pizza" is the phone's (L-chat-708).
+_SORTED_BY = r"\s+\w+(?:\s+\w+){0,6}?\s+(?:by|in)\s+(?:the\s+)?(?:number of\s+)?(?:words?|length|size|date|title|name|age|tags?)\b"
 NOT_AN_ACT = lazy_compile(
     r"^(?:(?:please|can you|could you|would you|will you|go and|just)\s+)*"
-    r"(?:call(?! me\b)|phone|ring|text|e-?mail|message|send|order|book|buy|purchase|play|stream|"
+    rf"(?:call(?! me\b)|phone|ring|text|e-?mail|message|send|order(?!{_SORTED_BY})|book|buy|purchase|play|stream|"
     rf"(?:turn|switch) (?:on|off)(?!\s+(?:the |my )?(?:{act_registry.SETTING_WORDS})\b)|post|tweet|navigate|drive|pay|transfer)\b",
     re.I,
 )
@@ -48,7 +50,7 @@ _CARE_FOR = lazy_compile(
 )
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 #: A month or a weekday is a date, not a typed name ("what is happening on 24 November", L-chat-557).
-_CALENDAR = {w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)}
+_CALENDAR = {*MONTHS_LOWER, *WEEKDAYS_LOWER}
 #: A body paragraph that only says nothing was found: the lead's own no already said it (L-chat-557).
 _SAYS_NOTHING = lazy_compile(
     r"^(?:i can'?t find anything|(?:there is|there'?s) nothing|nothing (?:i found|in your notes)|none of your notes|"
@@ -91,7 +93,17 @@ def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
     "three people asked for one" is an answer)."""
     found = _WHO_DID.match(question)
     verb = found.group(0).split()[1].lower() if found else ""
-    return bool(verb) and bool(result.get("grounding")) and not re.search(rf"\b{re.escape(verb)}", shown)
+    if not verb or not result.get("grounding") or re.search(rf"\b{re.escape(verb)}", shown):
+        return False
+    #: A shown sentence that holds every other word of the question and names a person beside it ("with Dr Patel")
+    #: is the answer in other words ("who teaches database systems"), not a miss (L-chat-751).
+    #: A year the notes lack, or a world topic ("who won the world cup in 2022"), is a fact of the world a note that merely
+    #: names the cup cannot give (L-chat-746).
+    if _WORLD_TOPIC.search(question) or any(y not in shown for y in re.findall(r"\b(?:1\d|20)\d\d\b", question)):
+        return True
+    rest = [w for w in re.findall(r"[a-z]{3,}", question[found.end():].lower()) if w not in _SMALL_WORDS]
+    named = re.search(r"\b(?:dr|mr|mrs|ms|prof|professor)\.? [a-z]+|\b(?:with|by|taught by) [a-z]+", shown)  # `shown` is lower case
+    return not (rest and all(re.search(rf"\b{w}", shown.lower()) for w in rest) and named)
 
 
 def _titled_for(thing: str, result: dict, notes: list[dict]) -> bool:
@@ -120,10 +132,15 @@ def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
     return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
 
 
+def phone_only(asked: str) -> bool:
+    """A phone assistant's verb with no act here; "call Genevieve Gen" is a nickname (`nickname_words`), no call."""
+    return bool(NOT_AN_ACT.match(asked)) and not act_registry.names_a_nickname(asked)
+
+
 def kind(question: str, result: dict, notes: list[dict]) -> str:
     """"act", "world" or "" for an answer that stays as it was."""
     asked = " ".join((question or "").split()).strip(" ?.!")
-    if NOT_AN_ACT.match(asked):
+    if phone_only(asked):
         return "act"
     if ("phrase", "utility_weather") in (result.get("parts") or []) or result.get("text") == PHRASES["utility_weather"]:
         return "world"
@@ -202,4 +219,4 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     #: A no-answer still ends on its question back ("Could it be under another name?").
     asks_back = not shown and found == "world" and len(parts) > 1 and str(parts[-1][1]).rstrip().endswith("?")
     parts = [*parts[:-1], ("template", PHRASES["ood_capability"]), ("template", " "), parts[-1]] if asks_back else [*parts, *line]
-    return {**result, "parts": parts, "text": realise.parts_text(parts, recognise._reads_month_first(None)), "out_of_domain": found}
+    return {**result, "parts": parts, "text": realise.parts_text(parts, recognise._reads_month_first(None)), "out_of_domain": found, "steps_unsaid": howto}

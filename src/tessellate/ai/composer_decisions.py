@@ -25,12 +25,16 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_records, realise
+from tessellate.ai import composer_frame, composer_records, factgraph, realise
+from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
 KIND = re.compile(
-    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b", re.I)
+    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|(?<!multiple )choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b"
+    r"|\A(?:which|what) [\w -]{2,40} did (?:we|i) (?:finally )?go with\b", re.I)
+#: "Which database did we choose" names its subject before the verb; "which decisions did I reverse" names the kind, no subject.
+_WHICH = re.compile(r"^(?:which|what) (?!(?:[\w-]+ )*?(?:decisions?|choices?|options?)\b)(?P<s>[\w -]{2,40}?) (?:did|have|had|was|were|is|are|do) ", re.I)
 #: The kind's own column word, beside the shared ones.
 WORDS = {"choice": ("choice", "choices", "decision", "decisions", "option", "what i chose", "what i decided")}
 _DEFAULT_COLUMNS = ("date", "subject", "choice", "replaced", "note")
@@ -38,12 +42,15 @@ COLUMNS_WORDS = composer_records.COLUMNS
 _HEADERS = {"date": "Date", "subject": "Subject", "choice": "Choice", "replaced": "Replaced", "note": "Note"}
 
 _PICK = re.compile(
-    r"\b(?:decided to use|decided on|decided to go with|chose|picked|going with|go with|settled on|(?:we|i) (?:now |will )?use|back to|switch(?:ed)? to)\s+"
+    r"\b(?:decided to use|decided on|decided to go with|chose|picked|going with|go with|settled on|(?:we|i) (?:now |will )?use|back to|switch(?:ed)? to)\s+(?!(?:it|that|this|them|these|those)\b)"
     r"(?P<v>[\w.+-]+)(?:,?\s+not\s+(?P<x>[\w.+-]+),?)?\s+for\s+(?P<s>[^,;]{3,80})", re.I)
+#: "We chose Stripe because the fees are lower": a choice said with no "for"; its subject is what the note is called.
+_CHOSE = re.compile(r"\b(?:we|i)(?:'ve| have)? (?:finally |all )?(?:chose|chosen|decided on|settled on|went with)\s+(?!to\b|not\b|it\b|that\b)(?P<v>[^,;]{2,60}?)(?P<why>\s+(?:because|since|over|instead of)\b.*)?$", re.I)
+#: "Decision: Postgres over Mongo" is the whole of it, in the note's own name.
+_TITLED = re.compile(r"^\W*(?:decision|decided)\s*[:\-–]\s*(?P<a>\S.*?)\W*$", re.I)
 _ACT = re.compile(r"\b(?:decided|agreed) to (?P<a>[^,;]{3,120})", re.I)
 _MOVE = re.compile(r"^(?P<s>.{2,60}?)\s+(?:moves?|moved|changes?|changed|goes|went|shifts?|shifted|is|are|will be)\s+(?:to\s+)?(?P<v>.{2,80})$", re.I)
 _CHANGED = re.compile(r"^\s*(?:changed (?:my|our) mind|back to|switch(?:ed)? (?:back )?to|on second thought)", re.I)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
 _STOP = frozenset("the my our a an of for to".split())
 
 
@@ -127,8 +134,22 @@ def of_note(note: dict) -> list[Decision]:
     if items:
         return [_item(i, day, note) for i in items if i.strip()]
     met = _meeting(note)
-    found = [_sentence(s.strip(), day, note) for s in _SENTENCE.split(content) if s.strip()]
-    return [replace(d, meeting=met) for d in found if d]
+    sentences = [s.strip() for s in SENTENCE_GAP.split(content) if s.strip()]
+    found = [d for s in sentences if (d := _sentence(s, day, note))] or _named(sentences, day, note)
+    return [replace(d, meeting=met) for d in found]
+
+
+def _named(sentences: list[str], day: date, note: dict) -> list[Decision]:
+    """The decision a note is named or tagged as, else the first choice it says with no "for"."""
+    title = _TITLED.match(sentences[0]) if sentences else None
+    if title:
+        return [Decision(day, _bare(title.group("a")), title.group("a"), title.group("a"), note)]
+    for sentence in sentences:
+        if chose := _CHOSE.search(sentence.rstrip(".")):
+            choice = chose.group("v").strip()
+            return [Decision(day, composer_frame.link_text(note), choice, choice + (chose.group("why") or ""), note)]
+    tagged = {str(t).lower().strip("#") for t in note.get("tags") or []} & {"decision", "decisions"}
+    return [_item(sentences[0], day, note)] if tagged else []
 
 
 def _terms(text: str) -> frozenset[str]:
@@ -259,9 +280,9 @@ def _table(rows: list[Decision], q: composer_records.Query, order: str, today: d
     return _lead(rows, q, order) + "\n\n" + realise.table(cells, _HEADERS)
 
 
-def said(q: composer_records.Query, notes: list[dict], today: date) -> str:
-    """The answer to `q` over the notes' decisions, in the shape asked."""
-    rows = matching(q, notes)
+def said(q: composer_records.Query, notes: list[dict], today: date, rows: list[Decision] | None = None) -> str:
+    """The answer to `q` over the notes' decisions (or over `rows`, already picked), in the shape asked."""
+    rows = matching(q, notes) if rows is None else rows
     if not rows:
         return f"I found no decisions {_scope(q)}." if not q.only else f"I found no {'change of mind' if q.only == 'changes' else 'reversed decision'} {_scope(q)}."
     if q.count:
@@ -297,9 +318,23 @@ def _settled(q: composer_records.Query, notes: list[dict], today: date) -> str |
             f"Before that, on {_when(before, today)}: {before.said} {_link(before)}.")
 
 
+def _of_kind(q: composer_records.Query, notes: list[dict], today: date) -> str | None:
+    """The decisions whose choice is the kind of thing asked about, for a word no note says: "Postgres over Mongo" is about
+    the database (L-general-3261). The kinds are the filing taxonomy's own lists, the one place that knows them."""
+    asked = _terms(q.subject)
+    if not asked or any(asked & _terms(str(n.get("content") or "")) for n in notes):
+        return None
+    rows = [d for d in sum(threads(notes), []) if _kept(d, q) and not d.by and factgraph.is_a(q.subject, d.choice)]
+    q = replace(q, subject=f"the {q.subject}" if _WHICH.match(q.text) else q.subject)
+    if len(rows) == 1:
+        return f"Your decision about {q.subject} was on {_when(rows[0], today)}: {rows[0].said} {_link(rows[0])}."
+    return said(q, [d.note for d in rows], today, rows) if rows else None
+
+
 def _say(q: composer_records.Query, fetch: composer_records.Fetch, today: date) -> str | None:
     if not (q.structured or q.count):
-        return _settled(q, fetch.notes(), today) if q.subject else None
+        notes = fetch.notes()
+        return (_settled(q, notes, today) if q.subject else None) or _of_kind(q, notes, today)
     return said(q, fetch.notes(), today)
 
 
@@ -309,7 +344,7 @@ SOURCE = composer_records.Source(
     columns={"date": C("Date", COLUMNS_WORDS["date"], "date"), "subject": C("Subject", COLUMNS_WORDS["subject"], "word"),
              "choice": C("Choice", WORDS["choice"], "text"), "replaced": C("Replaced", COLUMNS_WORDS["replaced"], "text"),
              "note": C("Note", COLUMNS_WORDS["note"], "text")},
-    default=_DEFAULT_COLUMNS, label="said", link="note", text=("subject", "said", "note"))
+    default=_DEFAULT_COLUMNS, label="said", link="note", leading=_WHICH, text=("subject", "said", "note"))
 
 
 def read(question: str, today: date) -> composer_records.Query | None:

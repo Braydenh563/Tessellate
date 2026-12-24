@@ -210,7 +210,7 @@ def test_the_switch_is_a_preference_off_by_default(client) -> None:
 
 def test_the_switch_is_in_settings_writing_and_the_dictionary_dialog() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert re.search(r'<input type="checkbox" id="pref-check-link-text">\s*<span>Check link text in documents</span>', html)
+    assert re.search(r'<input type="checkbox" id="pref-check-link-text">\s*<span>Check link text in documents\s*<small', html)
     assert 'id="doc-check-link-text"' in html
     rows = (JS / "settings-rows.js").read_text(encoding="utf-8")
     assert '{ key: "check_link_text", id: "pref-check-link-text" }' in rows
@@ -230,8 +230,7 @@ def test_the_help_surfaces_say_what_is_skipped_and_where_the_switch_is() -> None
     assert "Check link text" in chat and "file paths" in chat
     more = json.dumps(help_topics_more.MORE_TOPICS, default=str)
     assert "Check link text" in more
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'Check link text" below puts the link words back' in html
+    assert "turns link words back on" in chat
 
 
 def test_harper_rules_that_are_house_style_or_abbreviation_nags_are_off() -> None:

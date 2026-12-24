@@ -18,15 +18,21 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor
+from tessellate.ai import janitor, model_category
+from tessellate.ai import adapt, adapt_capture, filing_pace
 from tessellate.core import companion_events, deps, jobs
-from tessellate.core.database import Entry
+from tessellate.core.config import user_now
+from tessellate.core.database import Category, Entry
 from tessellate.entry import (
     filing_background,
     manager,
     manager_private,
     manager_wiki,
+    people,
+    private_files,
     private_space,
+    private_tags,
+    private_words,
     tag_suggestions,
 )
 from tessellate.entry import meetings as meeting_shape
@@ -75,6 +81,8 @@ def _mark_new_entry(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
         entry.map_topic = True
     if body.colour:
         entry.colour = body.colour
+    if body.pinned:
+        entry.pinned = True
     if body.source_url:
         entry.source_url = body.source_url
         entry.source_title = body.source_title
@@ -83,6 +91,9 @@ def _mark_new_entry(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
 #: L-chat-515: how long a save waits on the model before it stores the note under a stand-in and lets the
 #: model's late answer refile it (`_LateFiling`). The full filing wait held POST /entries for 15.1 s.
 FOREGROUND_FILING_SECONDS = 2.0
+#: L-general-602: the wait when the model's last filing answer ran past the one above. The model is
+#: still asked and its answer still refiles the note; the save just stops paying 2 s for a stand-in.
+SLOW_MODEL_WAIT_SECONDS = 0.05
 
 
 def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int, str, bool]:  # noqa: ANN001
@@ -110,8 +121,11 @@ def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int,
         #: The wait is bounded like the background pass's (INBOX 1313): this
         #: request holds a database connection while the model thinks, and the
         #: unbounded wait it had (three minutes) let twenty at once fill the pool.
+        wait = min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS)
+        if filing_pace.model_ran_past(deps.get_ollama(), wait):
+            wait = SLOW_MODEL_WAIT_SECONDS
         category, confidence, filed_by = filing_background._file_entry_now(
-            session, body.content, on_late_llm=late, model_deadline=min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS), release_session=True
+            session, body.content, on_late_llm=late, model_deadline=wait, release_session=True
         )
     return category, confidence, filed_by, defer
 
@@ -135,6 +149,10 @@ def _new_note_text(session: Session, body) -> tuple[str, list[str]]:
 def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # noqa: ANN001
     """Everything after the commit that must never cost someone their note."""
     if not defer:
+        #: A category the model named that the notebook lacks waits as a chip (L-general-600).
+        named = model_category.take_model_proposal()
+        if named:
+            model_category.remember_proposal(session, entry.id, named)
         #: Filed already: keep its tag suggestions now, from the notebook's
         #: own tags (no second model call on the request; a note filed in the background
         #: gets the model's in the background pass).
@@ -160,6 +178,7 @@ def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # no
     try:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry)
         session.commit()
     except Exception:
         session.rollback()
@@ -202,11 +221,15 @@ def _tidy_in_background(workspace_id: str) -> None:
 
 
 def _starts_sealed(session: Session, body) -> tuple[bool, bool]:
-    """INBOX 1695: (sealed, sealed by this note's own ask rather than its space)."""
+    """INBOX 1695: (sealed, sealed by this note's own ask rather than its space). A copy or a child of a private
+    note is private too, whatever was asked: its words come from that note."""
     if private_space.is_private_space(session, session.info.get("workspace_id")):
         return True, False
+    ids = (body.from_note_id, body.parent_id, *body.from_ids)
+    derived = private_words.made_from_private(session, ids, body.content if body.from_desk else None)
+    derived = derived or private_files.is_private_source(session, body.from_file)
     try:
-        ask = private_space.starts_private(body.private)
+        ask = private_space.starts_private(True if derived else body.private)
     except private_space.VaultLocked as locked:
         raise private_space.NeedsKey("Unlock the app first: the encryption key isn't loaded.") from locked
     return ask, ask
@@ -234,6 +257,46 @@ def _filing_for(session: Session, body, parent, sealed: bool) -> tuple:  # noqa:
     return (*_decide_filing(session, body, parent, late), late)
 
 
+def known_guesses(session: Session, ids: list[str]) -> list[str]:
+    """Which guessed ids ("category:X", "tag:y") may still be offered or taken here: one for a category or tag this
+    space has (or that the person named in Adapt to me), and none at all in a private space."""
+    if not ids or private_space.is_private_space(session, session.info.get("workspace_id")):
+        return []
+    split = [(item, *item.partition(":")[::2]) for item in ids]
+    named = {tag.lower() for tag in adapt_capture.named(deps.get_config().data_dir)}
+    #: Ordinary notes only, locked or not: a tag only a private note has is not offered.
+    has = {
+        "category": set(session.scalars(select(Category.name))),
+        "tag": named | private_tags.ordinary(session, {value.lower() for _, kind, value in split if kind == "tag"}),
+    }
+    return [item for item, kind, value in split if (value.lower() if kind == "tag" else value) in has.get(kind, ())]
+
+
+def _take_guesses(session: Session, body, sealed: bool) -> None:  # noqa: ANN001
+    """The category chip left on at save becomes the note's, unless it went meanwhile: filing a note under a category
+    deleted since the chip was drawn made that category again. A private note takes none. A tag chip is an offer, added
+    by pressing it, so a save never takes one."""
+    ids = [] if sealed else [i for i in body.guessed if i.startswith("category:")]
+    taken = []
+    for item in known_guesses(session, ids):
+        if not body.category:
+            body.category = item.partition(":")[2]
+            taken.append(item)
+    body.guessed = taken
+
+
+def _learn_capture(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
+    """What the person chose for a new note feeds the capture defaults (L-general-2322); never a private one's."""
+    if not adapt.on():
+        return
+    try:
+        config = deps.get_config()
+        tags = normalise_tags([*body.tags, *inline_tags(body.content)]) if body.inline_tags else list(body.tags)
+        adapt_capture.learn(config.data_dir, body.category if filed_by == "user" else None, tags, body.guessed, user_now(config), bool(entry.is_private))
+    except Exception:  # noqa: BLE001  # learning never costs someone their note
+        logger.warning("couldn't learn capture defaults from a new note", exc_info=True)
+
+
 def create(session: Session, body) -> Created:  # noqa: ANN001
     """Save a new note from a request body (the response is the route's)."""
     earlier = filing_background._already_delivered(session, body.client_key)
@@ -241,6 +304,7 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         return Created(earlier, None, None, False, False, body.client_key)
     parent = deps.get_or_404(session, Entry, body.parent_id, "That note could not be found.") if body.parent_id is not None else None
     sealed, by_ask = _starts_sealed(session, body)
+    _take_guesses(session, body, sealed)
     category, confidence, filed_by, defer, late = _filing_for(session, body, parent, sealed)
     content, tags = _new_note_text(session, body)
     try:
@@ -275,6 +339,8 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
     else:
         _cheer_note_count(session, entry)
+    if not sealed:
+        _learn_capture(entry, body, filed_by)
     _finish_new_entry(session, entry, body, defer)
     similar = None if defer else filing_background.near_duplicate(session, entry)
     return Created(entry, filed_by, similar, True, defer, body.client_key)
@@ -296,6 +362,8 @@ def _hand_on_late(session: Session, entry: Entry, late, category: str, confidenc
         return
     entry.filing_state = manager.STAND_IN
     session.commit()
+    if getattr(late, "is_deferred", False):
+        filing_background.filing_retry.queue()
 
 
 def start_background(made: Created) -> None:

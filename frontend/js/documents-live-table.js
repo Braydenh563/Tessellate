@@ -117,12 +117,32 @@
   //: `[TOC]`; Left or Right from the edge steps in. A drag begun at the edge still shows it.
   docLiveSpanTouched.anchorIn = (ranges, from, to) => ranges.some((range) => range.anchor >= from && range.anchor <= to && (!range.empty || (range.anchor > from && range.anchor < to)));
 
+  //: A `|` typed in a cell split it in two (audit b2): written `\|`, as a paste already is. Live only,
+  //: where pipes are drawn as borders; in Source they are what is being written. At a line's edges, or
+  //: closing a row still being typed, the pipe stays the table's own mark.
+  function docTableTypedPipe(line, at) {
+    const bare = /(?:^|[^\\])(?:\\\\)*\|/;
+    const before = line.slice(0, at);
+    if (/(?:^|[^\\])(?:\\\\)*\\$/.test(before) || /^[\s|:-]*$/.test(line)) return false;
+    return bare.test(line.slice(at)) && (bare.test(before) || !line.trimStart().startsWith("|"));
+  }
+
+  function docTablePipeInput(CM) {
+    return CM.view.EditorView.inputHandler.of((view, from, to, text) => {
+      if (text !== "|" || view.composing) return false;
+      const line = view.state.doc.lineAt(from);
+      if (to > line.to || !docTableTypedPipe(line.text, from - line.from) || !docTableParse.at(view.state.doc, from)) return false;
+      view.dispatch({ changes: { from, to, insert: "\\|" }, selection: { anchor: from + 2 }, userEvent: "input.type" });
+      return true;
+    });
+  }
+
   //: Live is three extensions rather than one now, and all three go in the same
   //: compartment, so a view switch turns them on and off together: the block
   //: widget and the arrow keys that step into it belong to Live exactly as the
   //: markdown decorations do.
   function docLiveExtensions(CM) {
-    return [docLivePlugin(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docMermaidField(CM), docMathRender.graphField(CM), docMathRender.baseField(CM), docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
+    return [docLivePlugin(CM), docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM), docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM), docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
   }
 
   //: The stretch that differs between two texts: common head length, common tail length.
@@ -160,7 +180,8 @@
           this.seen = -1;
           this.el = document.createElement("div");
           this.el.className = "doc-block-handle hidden";
-          this.el.title = "Drag to move this block. Alt+Up and Alt+Down move it from the keyboard";
+          this.el.title = "Drag to move this block";
+          this.el.setAttribute("aria-description", "Drag to move this block. Alt+Up and Alt+Down move it from the keyboard");
           this.el.setAttribute("aria-hidden", "true");
           const icon = document.createElement("i");
           icon.className = "ph ph-dots-six-vertical";

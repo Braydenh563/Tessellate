@@ -19,7 +19,63 @@
 //: already}`; answers the keys the person left unticked, or null when they
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
-  function importPreview({ label, rows, more = 0 }) {
+  //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
+  const importWords = (label, rows, more) => ({
+    title: "Import preview",
+    sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+    verb: "Import", what: "note", stop: "Import nothing", off: false,
+    count(ticked) {
+      const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
+      const n = ticked.filter(Boolean).length + more;
+      const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
+      return `${nounCount(n - mend, "note")} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+    },
+    state: (row) => (!row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+  });
+
+  //: Read on a row that carries all its words (`asks.find`): they open under it, drawn at the first press.
+  function readRow(row) {
+    const whole = document.createElement("div");
+    whole.className = "markdown-body import-read";
+    whole.hidden = true;
+    const button = smallButton("Read", `Read all of “${row.title || "Untitled"}”`, () => {
+      whole.hidden = !whole.hidden;
+      if (!whole.childNodes.length) renderMarkdown(whole, row.words);
+      button.setAttribute("aria-expanded", String(!whole.hidden));
+      setLabel(button, whole.hidden ? "Read" : "Close");
+    });
+    button.setAttribute("aria-expanded", "false");
+    return [button, whole];
+  }
+
+  //: The words around what was looked for, for a row whose first ones do not hold it.
+  function around(row, needle) {
+    const words = (row.words || "").replace(/\s+/g, " ");
+    const at = needle ? words.toLowerCase().indexOf(needle) : -1;
+    if (at < 0) return plainText(row.snippet || "");
+    const from = Math.max(0, at - 50);
+    return `${from ? "…" : ""}${plainText(words.slice(from, at + needle.length + 90))}`;
+  }
+
+  //: The search over the rows (`asks.find` is its placeholder): `narrow(needle)` on each change.
+  function findWell(placeholder, narrow) {
+    const well = document.createElement("div");
+    well.className = "search-field";
+    const lens = document.createElement("i");
+    lens.className = "ph ph-magnifying-glass search-field-icon";
+    lens.setAttribute("aria-hidden", "true");
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "search-field-input";
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", placeholder);
+    input.addEventListener("input", () => narrow(input.value.replace(/\s+/g, " ").trim().toLowerCase()));
+    well.append(lens, input);
+    return well;
+  }
+
+  //: Resolves to the keys left unticked, or null when it was closed.
+  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {} }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -28,11 +84,17 @@
         resolve(value);
       };
       //: Each row's tick, read by Import and set by Select all; the boxes write it.
-      const ticked = rows.map((row) => !row.already);
+      const ticked = rows.map((row) => !row.already || row.missing > 0);
+      if (asks.off) ticked.fill(false);
       const boxes = [];
+      //: What the search holds, and the rows it leaves: a tick stays while its row is out of sight.
+      let needle = "";
+      const hays = asks.find ? rows.map((row) => `${row.title}\n${row.words || row.snippet || ""}`.replace(/\s+/g, " ").toLowerCase()) : [];
+      const shows = (at) => !needle || hays[at].includes(needle);
+      const drawn = [];
       openSheet({
-        label: "Import preview",
-        sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+        label: asks.title,
+        sub: asks.sub,
         name: "import-preview",
         onClose: () => answer(null),
         build: (card, close) => {
@@ -40,34 +102,47 @@
           const summary = document.createElement("p");
           summary.className = "import-report-counts";
           summary.setAttribute("aria-live", "polite");
-          const run = smallButton("ph:check Import", "Bring the ticked notes in", () => {
+          const run = smallButton(`ph:check ${asks.verb}`, `Bring the ticked ${asks.what}s in`, () => {
             answer(rows.filter((row, at) => !ticked[at]).map((row) => row.key));
             close();
           }, false);
           run.classList.add("accent");
           const refresh = () => {
             const n = ticked.filter(Boolean).length + more;
-            summary.textContent = `${nounCount(n, "note")} will be imported.` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
-            setLabel(run, `ph:check Import ${n}`);
+            summary.textContent = asks.count(ticked);
+            setLabel(run, `ph:check ${asks.verb} ${n}`);
             run.disabled = n === 0;
           };
           const all = (on) => () => {
-            ticked.fill(on);
-            boxes.forEach((box) => { box.checked = on; });
+            if (!needle) ticked.fill(on);
+            else for (let at = 0; at < rows.length; at += 1) if (shows(at)) ticked[at] = on;
+            boxes.forEach((box, at) => { box.checked = ticked[at]; });
             refresh();
           };
           const tools = document.createElement("div");
           tools.className = "row";
           tools.append(
-            smallButton("Select all", "Tick every note", all(true)),
-            smallButton("Select none", "Untick every note", all(false)),
+            smallButton("Select all", `Tick every ${asks.what}`, all(true)),
+            smallButton("Select none", `Untick every ${asks.what}`, all(false)),
           );
+          //: The folders the notes were kept in are their categories unless this is off (L-general-4632).
+          if (rows.some((row) => row.folder)) {
+            const folders = document.createElement("label");
+            folders.className = "row align-center checkbox-label small";
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = true;
+            box.addEventListener("change", () => { choices.query = box.checked ? "" : "&folders=0"; });
+            folders.append(box, "Use folder names as categories");
+            tools.append(folders);
+          }
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
             const li = document.createElement("li");
             const tick = document.createElement("label");
-            tick.className = "row align-center checkbox-label small";
+            //: Not `.checkbox-label`: that is the switch, and its knob was drawn inside the list's own tick box.
+            tick.className = "row align-center small";
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = ticked[at];
@@ -81,9 +156,27 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            detail.textContent = (row.already ? "Already here. " : "") + (row.snippet || "");
-            li.append(tick, detail);
+            const say = () => {
+              li.hidden = !shows(at);
+              detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + around(row, needle);
+            };
+            say();
+            drawn.push(say);
+            const [read, whole] = row.words ? readRow(row) : [];
+            const top = document.createElement("div");
+            top.className = "row space-between";
+            top.append(tick, ...(read ? [read] : []));
+            li.append(top, detail, ...(whole ? [whole] : []));
             return li;
+          };
+          const none = document.createElement("p");
+          none.className = "muted small";
+          none.setAttribute("role", "status");
+          const narrow = (typed) => {
+            needle = typed;
+            for (const say of drawn) say();
+            const left = hays.filter((_, at) => shows(at)).length;
+            none.textContent = !needle ? "" : left ? `${left} of ${rows.length} shown.` : `Nothing here says “${typed}”.`;
           };
           //: A screenful now and the rest a hundred a task: a thousand rows built
           //: at once were one long task of 125 to 229 ms idle, 1.1 s on a loaded
@@ -100,32 +193,124 @@
           append(0, IMPORT_PREVIEW_FIRST);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          actions.append(smallButton("Cancel", "Import nothing", close), run);
-          card.append(summary, tools, list, actions);
+          actions.append(smallButton("Cancel", asks.stop, close), run);
+          const left = document.createElement("p");
+          left.className = "muted small";
+          left.textContent = skipped;
+          left.hidden = !skipped;
+          card.append(summary, left, ...(asks.find ? [findWell(asks.find, narrow), none] : []), tools, list, actions);
           refresh();
         },
       });
     });
   }
 
+  //: Why a picked file will not come in, or "" (the server's own tests, `read_markdown_upload`).
+  async function markdownRefusal(file) {
+    if (/\.zip$/i.test(file.name)) return "";
+    if (!/\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name)) return "is not Markdown";
+    if (file.size > 1024 * 1024) return "is larger than 1 MB";
+    const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
+    const wide = { 65534: "utf-16be", 65279: "utf-16le" }[bytes[1] * 256 + bytes[0]];
+    const binary = wide ? new TextDecoder(wide).decode(bytes).includes("\0") : bytes.includes(0);
+    return binary ? "is not a text file" : "";
+  }
+
+  //: The files that can come in, and a line naming the ones that cannot: none is dropped without a word.
+  async function pickedMarkdown(picked) {
+    const refusals = await Promise.all(picked.map(markdownRefusal));
+    const chosen = picked.filter((file, at) => !refusals[at]);
+    const left = picked.flatMap((file, at) => (refusals[at] ? [`${file.name} ${refusals[at]}`] : []));
+    const more = left.length > 3 ? ` and ${left.length - 3} more` : "";
+    const skipped = left.length ? `${nounCount(left.length, "file")} skipped: ${left.slice(0, 3).join("; ")}${more}.` : "";
+    return { chosen, skipped };
+  }
+
+  //: What of a picked folder is sent: its notes, and every file a note points at (L-general-4628: the pictures were
+  //: dropped here without a word). `.obsidian/` and other dot folders stay, and `unused` counts what no note names.
+  const NOTE_FILE = /\.(md|markdown|txt|html?)$/i;
+  const POINTS_AT = /\[\[([^\]|#]+)|\]\(<?([^()<>\s]+)|\bsrc="([^"]+)"/g;
+  async function pickedFolder(picked) {
+    const seen = picked.filter((file) => !/(^|\/)\./.test(file.webkitRelativePath || file.name));
+    const base = (path) => path.split("/").pop().trim().toLowerCase();
+    const named = new Set();
+    for (const file of seen.filter((one) => NOTE_FILE.test(one.name))) {
+      for (const [, wiki, link, src] of (await file.text().catch(() => "")).matchAll(POINTS_AT)) {
+        const target = wiki || link || src;
+        named.add(base(target));
+        try { named.add(base(decodeURIComponent(target))); } catch { /* a bare % is only itself */ }
+      }
+    }
+    const files = seen.filter((file) => NOTE_FILE.test(file.name) || named.has(base(file.name)));
+    return { files, unused: seen.length - files.length };
+  }
+
   const APP_IMPORTS = [
     { source: "notion", button: "import-notion", input: "import-notion-file", label: "Notion" },
-    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", keep: /\.(md|markdown|txt)$/i },
+    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
-    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", keep: /\.(md|markdown|txt|html?)$/i },
+    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
+    { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
+    { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
+    { source: "tasks", button: "import-tasks", input: "import-tasks-file", label: "a task list", none: "No tasks" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
+
+  //: A running import's status line: its count from Activity's own row, and that row's Stop (L-general-3193: one request
+  //: for a whole file said nothing until it was over). The words change in place, so Stop keeps the focus, and the
+  //: ticking count is not read out. It ends when the line says something else. `stopped`: Stop was pressed.
+  function watchImport(status, label) {
+    const watch = { stopped: false };
+    let count = null;
+    let running = null;
+    const stop = smallButton("ph:stop Stop", "Stop here. The notes already in stay, and the same files again bring the rest", async () => {
+      watch.stopped = true;
+      stop.disabled = true;
+      if (await ensureModule("activity")) await ActivityKit.stopJob(running, "import");
+    });
+    setLabel(status, `ph:spin ${label}…`);
+    const mark = status.firstChild;
+    const look = async () => {
+      const body = mark.isConnected && (await apiJson("/activity", { silent: true }).catch(() => null));
+      if (!mark.isConnected) return;
+      const job = (body?.jobs || []).find((row) => row.kind === "import" && row.stoppable);
+      if (job) {
+        running = job.id;
+        if (!count) {
+          count = document.createElement("span");
+          count.setAttribute("aria-live", "off");
+          status.append(" ", count, " ", stop);
+        }
+        count.textContent = job.detail;
+      }
+      setTimeout(look, 1000);
+    };
+    setTimeout(look, 1000);
+    return watch;
+  }
+
+  //: What an import did, for its status line. `nothing`: the words for none found; `unused`: files of the folder no note points at.
+  function importedLine(body, label, nothing, unused) {
+    const parts = [`Imported ${nounCount(body.imported, "note")} from ${label}.`];
+    if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
+    if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
+    if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
+    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
+    if (!body.found) parts.splice(0, parts.length, nothing);
+    if (body.stopped) parts.unshift("Stopped part way.");
+    return parts.join(" ");
+  }
 
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
-    //: A folder picker hands over everything in the folder (a vault's
-    //: `.obsidian/`, its pictures and PDFs); only the files a reader can use are
-    //: sent, as the markdown import does.
-    const files = [...input.files].filter((file) => !spec.keep || spec.keep.test(file.webkitRelativePath || file.name));
+    const picked = [...input.files];
+    const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
+    const { files, unused } = spec.folder ? await pickedFolder(picked) : { files: picked, unused: 0 };
     if (!files.length) {
-      $("import-app-status").textContent = `No ${spec.label} notes in what you chose.`;
+      $("import-app-status").textContent = nothing;
       return;
     }
     //: **Sent in parts** (L-world-class-891): one body of 5,000 files took the
@@ -136,6 +321,7 @@
     let batch = "";
     const drop = () => batch && api(`/import/app/batches/${batch}`, { method: "DELETE", silent: true }).catch(() => {});
     let left = [];
+    const choices = { query: "" };
     try {
       setLabel(status, `ph:spin Reading ${spec.label}…`);
       batch = (await (await api.upload("/import/app/batches")).json()).batch;
@@ -143,15 +329,15 @@
         if (files.length > PART) setLabel(status, `ph:spin Reading ${spec.label}: ${Math.min(at + PART, files.length)} of ${nounCount(files.length, "file")}…`);
         const part = new FormData();
         for (const file of files.slice(at, at + PART)) part.append("files", file, file.webkitRelativePath || file.name);
-        await api.upload(`/import/app/batches/${batch}`, part);
+        await api.upload(`/import/app/batches/${batch}?source=${spec.source}`, part);
       }
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
       if (!seen.found) {
         drop();
-        status.textContent = `No ${spec.label} notes in what you chose.`;
+        status.textContent = nothing;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
@@ -166,21 +352,16 @@
     }
     const form = new FormData();
     if (left.length) form.append("exclude", JSON.stringify(left));
-    setLabel(status, `ph:spin Importing from ${spec.label}…`);
+    watchImport(status, `Importing from ${spec.label}`);
     try {
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
-      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
+      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       const body = await response.json().catch(() => ({}));
-      const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
-      if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-      if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
-      if (!body.found) parts.splice(0, parts.length, `No ${spec.label} notes in what you chose.`);
-      if (body.stopped) parts.unshift("Stopped part way.");
-      status.textContent = parts.join(" ");
+      status.textContent = importedLine(body, spec.label, nothing, unused);
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
-      refreshEntries(body.ids || []).catch(() => {});
+      refreshEntries([...(body.ids || []), ...(body.mended || [])]).catch(() => {});
       refreshJobRuns();
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;
@@ -246,25 +427,38 @@
   }
 
   async function openImportReport(id) {
+    //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
+    let body = null;
+    const close = openSheet({
+      label: "Import report",
+      name: "import-report",
+      build: (card) => {
+        card.classList.add("import-report-card");
+        body = document.createElement("p");
+        body.className = "muted";
+        body.setAttribute("role", "status");
+        setLabel(body, "ph:spin Loading the report…");
+        card.appendChild(body);
+      },
+    });
     let report;
     try {
       report = await apiJson(`/import/reports/${encodeURIComponent(id)}`);
     } catch (error) {
+      close();
       toastAction(voiceLine("failed", "open the report", error.message), "Try again", () => openImportReport(id));
       return;
     }
+    if (!body?.isConnected) return; //: closed while it loaded
     const when = whenText(report.finished_at);
-    openSheet({
-      label: "Import report",
-      sub: `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`,
-      name: "import-report",
-      build: (card) => {
-        card.classList.add("import-report-card");
-        card.appendChild(importReportCounts(report.counts));
-        importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
-        if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
-      },
-    });
+    const card = body.parentElement;
+    const sub = document.createElement("p");
+    sub.className = "muted sheet-sub";
+    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
+    body.replaceWith(sub);
+    card.appendChild(importReportCounts(report.counts));
+    importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
+    if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, openImportReport });
+  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
 })();

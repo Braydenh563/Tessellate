@@ -149,7 +149,7 @@
       if (key) marginDismissed.add(key);
       box.remove();
     });
-    //: I9: the way into Settings, What it learned, from the card itself.
+    //: I9: the way into Settings, Learned from your notes, from the card itself.
     actions.append(openSettingsModal.learnedLink(""));
     box.append(head, text);
     if (card.reason) box.append(reason);
@@ -215,7 +215,7 @@
   function marginOffNote() {
     const p = document.createElement("p");
     p.className = "muted text-sm";
-    p.textContent = "The margin reader is switched off in Settings, What it learned.";
+    p.textContent = "The margin reader is switched off in Settings, What it knows about you.";
     return p;
   }
 
@@ -230,7 +230,7 @@
     const button = $("doc-margin-reader");
     if (button) {
       button.setAttribute("aria-pressed", String(on));
-      button.title = on ? "Hide the margin reader" : "Show notes of yours about the paragraph you are writing, in the margin";
+      button.title = on ? "Hide the margin reader" : "Show related notes in the margin";
     }
     $("doc-margin")?.classList.toggle("hidden", !on);
     $("doc-source-wrap")?.classList.toggle("has-margin", on);

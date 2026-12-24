@@ -3,6 +3,17 @@
 (() => {
   const K = window.AvatarKit;
   const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nameMarkBuddyYoursObstacles } = K;
+  //: The go has just written the limbs, travel and lean: ending the act then reads those parts to ease the
+  //: hand-over, a forced restyle of the rig inside the shared observer (77ms at 4x, L-chat-1642), and the figure
+  //: is about to move anyway. So the act ends without the ease.
+  function nameMarkBuddyEndAct() {
+    nmb.goWrote = true;
+    try {
+      nameMarkBuddyAct("");
+    } finally {
+      nmb.goWrote = false;
+    }
+  }
   function nameMarkBuddyGo(buddy, dx, dy, spot = {}, poseChanged = false, was = { x: nmb.x + dx, y: nmb.y + dy }, underway = false) {
     nmb.ghost?.remove();
     nmb.hopAnim?.cancel();
@@ -25,7 +36,7 @@
       nameMarkBuddyCrossfade(buddy, dx, dy, 900);
       return;
     }
-    nameMarkBuddyAct("");
+    nameMarkBuddyEndAct();
     const char = buddy.querySelector(".nm-buddy-char");
     //: **Always the way there, never a vanish** (INBOX 426 n). Reduced motion
     //: alone gets a short crossfade in place of the travel. **And a new view
@@ -336,7 +347,9 @@
     const hang = top ? roof - NMB_GRIP : null;
     const obstacles = hang === null ? [] : nameMarkBuddyYoursObstacles(all, { pose: "hang" });
     const room = (x) => hang !== null && !nameMarkBuddyHits(x, hang, "hang", obstacles);
-    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
+    //: `of`: whose outline a turned body's lowest point is read from (`companionThrowLand.reach`).
+    const of = nameMarkBuddyHasAtlas(document.getElementById("nm-buddy")) ? "atlas" : "me";
+    return { of, left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
   }
 
   //: **It settles where it lands** (INBOX 1402, the owner: "ill trow the

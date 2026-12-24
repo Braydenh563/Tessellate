@@ -64,10 +64,11 @@ def test_reaching_the_goal_starts_a_streak_and_a_next_day_extends_it_but_a_gap_e
 def test_the_menu_offers_four_goals_and_no_goal_and_marks_the_current_one():
     got = run(
         "count(1, 0); setGoal('500 words'); listeners.contextmenu({ preventDefault() {} });\n"
-        "return menu.map((i) => i.label);"
+        "return menu.map((i) => (i.current ? 'on ' : '') + i.label);"
     )
     assert got[0] == "ph:pencil-simple-line 0 of 500 words today"
-    assert "ph:check 500 words" in got and "ph:flag 250 words" in got and "ph:x No daily goal" in got
+    assert [row for row in got if row.startswith("on ")] == ["on ph:flag 500 words"]
+    assert "ph:flag 250 words" in got and "ph:x No daily goal" in got
 
 
 def test_the_bar_says_how_far_today_is_only_with_a_goal_and_a_streak_that_lapsed_is_not_shown():

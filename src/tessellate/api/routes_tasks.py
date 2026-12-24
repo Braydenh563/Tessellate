@@ -23,6 +23,7 @@ and records endings only, see `core/taskhistory.py`.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import time
@@ -33,7 +34,7 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
-from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, taskhistory
+from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.entry import import_report
@@ -440,6 +441,18 @@ def _fill_live_passes(tasks: list[dict]) -> None:
             row["detail"] = live["detail"]
 
 
+#: Runs whose Stop asks the model to stop; one list for Tasks and Activity.
+MODEL_CALL_KINDS = frozenset({"ai-call"})
+
+
+def _stop_model_calls() -> dict:
+    from tessellate.core import activity
+
+    stopped = activity.stop_kind("generation")
+    detail = "Asked the model to stop." if stopped else "No answer is being written right now."
+    return {"status": "ok", "stopped": bool(stopped), "detail": detail}
+
+
 def _mark_cancellable(tasks: list[dict]) -> None:
     """**One table decides, not eight hard-coded booleans.** Every entry used
     to carry its own `"cancellable": True/False`, and six of them said False
@@ -452,7 +465,7 @@ def _mark_cancellable(tasks: list[dict]) -> None:
 
     for task in tasks:
         task["cancellable"] = (
-            task["kind"] in bgpool.CANCELLABLE_KINDS
+            task["kind"] in bgpool.CANCELLABLE_KINDS | MODEL_CALL_KINDS  # a model request's Stop is `_stop_model_calls` (L-chat-809)
             # A running pass that has a step to stop at (INBOX 713).
             or (task["kind"] == "job-pass" and not task.get("queued") and passes.kind_for_label(task.get("name", "")) in passes.STOPPABLE)
             or task["kind"] in FILING_KINDS
@@ -482,6 +495,22 @@ def collect() -> list[dict]:
     return tasks
 
 
+#: `jobruns` kinds `collect()` already draws from their own state.
+_RUN_KINDS_IN_COLLECT = {"autonomous", "tidy", "embed-switch", "reindex"}
+
+
+def _shown_by(tasks: list[dict], live: dict) -> dict | None:
+    """The row in `tasks` that already shows this `listed` run: its kind, and the same thing worked on."""
+    for row in tasks:
+        if row.get("run_id") or row.get("queued") or row["kind"] not in (f"job-{live['kind']}", live["kind"]):
+            continue
+        if (row.get("about") or []) == live["about"] and (
+            live["about"] or not row.get("name") or row.get("name") in live["title"]
+        ):
+            return row
+    return None
+
+
 def _ledger_rows(tasks: list[dict]) -> None:
     """Every other run in the process ledger (INBOX 805): a chat answer, an
     Agent turn, a transcription, a pool job's lines. A run another row
@@ -494,17 +523,7 @@ def _ledger_rows(tasks: list[dict]) -> None:
         if live["kind"] in handled or any(t.get("run_id") == live["id"] for t in tasks):
             continue
         if live.get("listed"):
-            row = next(
-                (
-                    t
-                    for t in tasks
-                    if not t.get("run_id")
-                    and not t.get("queued")
-                    and t["kind"] in (f"job-{live['kind']}", live["kind"])
-                    and (not t.get("name") or t.get("name") in live["title"])
-                ),
-                None,
-            )
+            row = _shown_by(tasks, live)
             if row is not None:
                 row.update({"run_id": live["id"], "lines": live["lines"], "origin": live["origin"]})
                 row["log"] = row.get("log") or live["log"]
@@ -584,7 +603,8 @@ def list_tasks() -> dict:
     screen that you have to know to look at.
     """
     #: `now` so the panel counts elapsed time on the server's clock.
-    return {"tasks": collect(), "history": jobruns.merged_history(taskhistory.recent()), "now": time.time()}
+    seal = functools.partial(question_seal.hide_runs, deps.get_db())  # a locked session reads a chat run's question as the placeholder (L-general-973)
+    return {"tasks": seal(collect()), "history": seal(jobruns.merged_history(taskhistory.recent())), "now": time.time()}
 
 
 @router.get("/jobs/last-runs")
@@ -625,11 +645,11 @@ def run_pass_now(kind: str) -> dict:
 
 
 @router.get("/jobs")
-def list_jobs(limit: int = Query(default=50, ge=1, le=500)) -> dict:
+def list_jobs(limit: int = Query(default=50, ge=1, le=500), x_workspace_id: str | None = Header(default=None)) -> dict:
     """The durable job table (WORLD_CLASS_PLAN B2): what is queued and
     running, oldest first, then the latest endings. Survives a restart, like
-    `/jobs/last-runs` and unlike `/tasks`."""
-    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS)}
+    `/jobs/last-runs` and unlike `/tasks`. A space sees its own and notebook-wide jobs (L-general-1631)."""
+    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS, workspace=x_workspace_id)}
 
 
 @router.post("/jobs/{job_id}/cancel")
@@ -666,9 +686,10 @@ async def jobs_stream(
     does not close an idle stream, for at most a minute. `seconds=0` sends the one snapshot and
     ends, for a reader that wants it once."""
     db = deps.get_db()
+    space = request.headers.get("X-Workspace-ID")
 
     def snapshot() -> str:
-        rows = jobstore.list_jobs(db, limit=limit, labels=bgpool.LABELS)
+        rows = jobstore.list_jobs(db, limit=limit, labels=bgpool.LABELS, workspace=space)
         return f"event: jobs\ndata: {json.dumps({'jobs': rows})}\n\n"
 
     def runs() -> str:
@@ -755,6 +776,8 @@ def cancel_task(body: CancelTaskBody) -> dict:
     honest response is `stopped: false` and a sentence saying so.
     """
     kind = body.kind.strip()
+    if kind in MODEL_CALL_KINDS:
+        return _stop_model_calls()
     if kind == "job-pass":
         # A scheduled pass started by hand (INBOX 713): stopped at its next
         # step where it has one, said plainly where it has not.
@@ -965,206 +988,3 @@ def running_copies_shutdown(pid: int) -> dict:
 
 
 # --- Activity: one list, one Stop (WORLD_CLASS_PLAN 28.1 rule 5) -------------
-
-#: `jobruns` kinds `collect()` already draws from their own state.
-_RUN_KINDS_IN_COLLECT = {"autonomous", "tidy", "embed-switch", "reindex"}
-
-
-def _model_state() -> dict:
-    """The chat model and whether the backend holds it in memory now."""
-    try:
-        provider = deps.get_ollama()
-        model = deps.get_model_manager().chat_model()
-    except Exception:  # noqa: BLE001  # no backend configured is a state, not a 500
-        return {"model": "", "loaded": None, "stoppable": False}
-    from tessellate.api import routes_models
-
-    #: The bounded snapshot, not a live `/api/ps`: this route is polled, and a
-    #: busy runner held a worker for 2 s a poll (audit 1029 H5).
-    loaded = routes_models.loaded_snapshot() if callable(getattr(provider, "loaded_models", None)) else None
-    is_loaded = None if loaded is None else any(name == model or name.split(":")[0] == model.split(":")[0] for name in loaded)
-    return {"model": model, "loaded": is_loaded, "stoppable": loaded is not None}
-
-
-def activity_rows() -> list[dict]:
-    """Every running job: `collect()`'s rows, the booked runs it does not
-    draw, and what registered with `core/activity.py`."""
-    from tessellate.core import activity, passes
-
-    rows: list[dict] = []
-    for task in collect():
-        #: A ledger run's own row (`_ledger_rows`): drawn below from the run
-        #: or from `activity`, which carries its Stop.
-        if task.get("run_id") and task.get("name") == task["run_id"]:
-            continue
-        rows.append({
-            "id": f"task:{task['kind']}:{task.get('name', '')}",
-            "kind": task["kind"],
-            "label": task["label"],
-            "detail": task.get("detail", ""),
-            "progress": task.get("progress"),
-            "started": task.get("started"),
-            "queued": bool(task.get("queued")),
-            "stoppable": bool(task.get("cancellable")),
-            "run_id": task.get("run_id", ""),
-            "lines": task.get("lines") or [{"text": line} for line in task.get("log") or []],
-        })
-    tracked = activity.snapshot()
-    #: A job that registered with `activity` itself (an import, with Stop)
-    #: is that row, not a second one from its run record.
-    covered = {row["kind"] for row in rows + tracked} | set(passes.PASS_KINDS) | _RUN_KINDS_IN_COLLECT
-    for live in jobruns.live():
-        if live["kind"] in covered:
-            continue
-        rows.append({
-            #: One row per run: two model requests at once are two rows (audit 1206 #21).
-            "id": f"run:{live['id']}" if live["kind"] == "ai-call" else f"run:{live['kind']}",
-            "kind": live["kind"],
-            "label": live["title"],
-            "detail": live.get("detail", ""),
-            "progress": live.get("progress"),
-            "started": live.get("started"),
-            "queued": False,
-            #: A model request's Stop is the model's (`/activity/model/stop`).
-            "stoppable": live["kind"] == "ai-call",
-            "run_id": live["id"],
-            "lines": live["lines"],
-        })
-    rows.extend(tracked)
-    return rows
-
-
-@router.get("/activity")
-def list_activity() -> dict:
-    """What is running now, each with Stop where Stop does something, and
-    the chat model's state for "Stop the model"."""
-    return {"jobs": activity_rows(), "finished": finished_rows(), "model": _model_state(), "now": time.time()}
-
-
-@router.get("/activity/history")
-def activity_history() -> dict:
-    """Every AI and background run the app remembers, newest first (L669):
-    what started it, what it was, when, how long it took, how it ended and
-    why. The runs in flight come first, then the stored history."""
-    rows = [
-        {
-            "run_id": run["id"], "kind": run["kind"], "label": run["label"], "title": run["title"],
-            "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
-            "outcome": "running", "result": run.get("detail", ""), "started": run["started"],
-            "finished": None, "duration_ms": None, "count": 1,
-        }
-        for run in reversed(jobruns.live())
-    ]
-    rows.extend(
-        {
-            "run_id": run["run_id"], "kind": run["kind"], "label": run["label"], "title": run["title"],
-            "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
-            "outcome": run.get("outcome", "completed"), "result": run.get("detail", ""),
-            "started": run.get("started"), "finished": run.get("ended"),
-            "duration_ms": run.get("duration_ms"), "count": run.get("count", 1),
-        }
-        for run in jobruns.history()
-    )
-    for row in rows:
-        row["label"] = jobruns.KINDS.get(row["kind"]) or row["label"]
-    return {"runs": rows}
-
-
-#: Finished runs the Running tab lists under what is running, newest first.
-FINISHED_ROWS = 20
-
-
-def _finished_run_row(run: dict, report: dict | None) -> dict:
-    """One ledger run as a Running-tab row, with the report it left, if any."""
-    return {
-        "id": f"run:{run['run_id']}",
-        "kind": run["kind"],
-        "label": run["label"],
-        "title": run["title"],
-        "detail": run.get("detail", ""),
-        "outcome": run.get("outcome", "completed"),
-        "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""),
-        "why": run.get("why", ""),
-        "started": run.get("started"),
-        "finished": run.get("ended") or 0.0,
-        "duration_ms": run.get("duration_ms"),
-        "count": run.get("count", 1),
-        "run_id": run["run_id"],
-        "lines": run.get("lines") or [],
-        "report": report.get("report") if report else None,
-        "stoppable": False,
-        "queued": False,
-    }
-
-
-def _report_twin(rows: list[dict], extra: dict) -> dict | None:
-    """The reportless run row that the report job `extra` belongs to."""
-    return next(
-        (
-            row for row in rows
-            if not row.get("report") and row["kind"] == extra["kind"] and row["title"] == extra.get("title")
-            and abs((row.get("finished") or 0.0) - (extra.get("finished") or 0.0)) <= 5.0
-        ),
-        None,
-    )
-
-
-def _merge_report_jobs(rows: list[dict], reports: dict) -> None:
-    """A report job that kept no run of its own (an import opens its run
-    beside it) lends that run its report; one whose run has left the ring
-    is still a page to open."""
-    from tessellate.core import activity
-
-    for extra in activity.recent():
-        if not extra.get("report") or (extra.get("run_id") and extra["run_id"] not in reports):
-            continue
-        twin = _report_twin(rows, extra)
-        if twin is not None:
-            twin["report"] = extra["report"]
-            twin["detail"] = extra.get("detail") or twin["detail"]
-        else:
-            rows.append(extra)
-
-
-def finished_rows(now: float | None = None) -> list[dict]:
-    """What ended in the last half hour (INBOX 805: "when they are finished
-    as well"): every run in the ledger with its outcome, start, end, length
-    and lines, plus the activity jobs that left a report to open."""
-    from tessellate.core import activity
-
-    now = time.time() if now is None else now
-    cutoff = now - activity.RECENT_SECONDS
-    reports = {row.get("run_id"): row for row in activity.recent() if row.get("run_id")}
-    rows = [
-        _finished_run_row(run, reports.pop(run["run_id"], None))
-        for run in jobruns.finished()
-        if (run.get("ended") or 0.0) >= cutoff
-    ]
-    _merge_report_jobs(rows, reports)
-    rows.sort(key=lambda row: row.get("finished") or 0.0, reverse=True)
-    return rows[:FINISHED_ROWS]
-
-
-@router.post("/activity/{job_id:path}/stop")
-def stop_activity(job_id: str) -> dict:
-    """Stop one job by the id `/activity` gave it; `model` unloads the chat
-    model after stopping every answer that is using it."""
-    from tessellate.core import activity
-
-    if job_id == "model":
-        stopped = activity.stop_kind("generation")
-        state = _model_state()
-        if not state["model"]:
-            return {"status": "ok", "stopped": False, "detail": "No chat model is set, so there is nothing to stop."}
-        unload = getattr(deps.get_ollama(), "unload", None)
-        acted, detail = unload(state["model"]) if callable(unload) else (False, "This backend cannot unload its model.")
-        return {"status": "ok", "stopped": acted or bool(stopped), "detail": detail}
-    if job_id.startswith("task:"):
-        _, kind, name = (job_id.split(":", 2) + ["", ""])[:3]
-        if not kind or len(kind) > 40:
-            return {"status": "ok", "stopped": False, "detail": "That job has already finished."}
-        return cancel_task(CancelTaskBody(kind=kind, name=name))
-    if job_id.startswith("run:"):
-        return {"status": "ok", "stopped": False, "detail": "This job cannot be stopped part way; it will finish on its own."}
-    stopped, detail = activity.stop(job_id)
-    return {"status": "ok", "stopped": stopped, "detail": detail}

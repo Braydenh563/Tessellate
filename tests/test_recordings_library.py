@@ -50,11 +50,11 @@ def test_the_bin_restores_a_recording():
 
 
 def test_a_recording_is_a_card_with_a_playhead_and_the_time():
-    """Brief 96 (INBOX 859): the head line, the player with a playhead and
-    "1:12 / 4:30", a press or a drag seeks."""
-    row = JS.split("function recordingRow(rec) {")[1].split("\n}\n")[0]
-    for part in ('"recording-head"', '"recording-player"', '"muted recording-time"', "recordingMarksFill(li)"):
-        assert part in row
+    """Brief 96 (INBOX 859): the name, the wave with a playhead and "1:12 / 4:30", a press or a drag seeks. The row
+    is short since 2026-12-23 and these are its page (tests/test_recordings_page_2950.py)."""
+    page = JS.split("function recordingPage(li) {")[1].split("\n}\n")[0]
+    for part in ('"recording-act"', '"muted recording-time"', "recordingMarksFill(li)"):
+        assert part in page
     wave = JS.split("function recordingWave(rec, audio, time) {")[1].split("\n}\n")[0]
     assert "setPointerCapture" in wave and '"pointermove"' in wave
     assert "${meetingClockText(now * 1000)} / ${meetingClockText(length * 1000)}" in wave
@@ -69,7 +69,7 @@ def test_marks_at_the_playhead_with_a_comment_link_into_the_transcript():
     save = JS.split("async function saveRecordingMarks(li, marks) {")[1].split("\n}\n")[0]
     assert "{ at: m.at, note: m.note }" in save
     assert "recordingShowLine(li, ms)" in JS
-    assert 'event.key.toLowerCase() !== "m"' in JS.split("function recordingRow(rec) {")[1].split("\n}\n")[0]
+    assert 'event.key.toLowerCase() !== "m"' in JS.split("function recordingMarkKey(node, li) {")[1].split("\n}\n")[0]
 
 
 def test_transcription_is_a_background_run_with_stop_and_a_notification():
@@ -85,7 +85,7 @@ def test_transcription_is_a_background_run_with_stop_and_a_notification():
     ended = JS.split("async function recordingTranscriptionEnded(rec, run, hooks) {")[1].split("\n}\n")[0]
     assert 'action: { open: "recording", id: rec.id }' in ended and "recordNotification(" in ended
     status = unwrapped((ROOT / "frontend/js/notifications.js").read_text(encoding="utf-8"))
-    assert "recording: [(id) => apiJson(`/recordings/${id}`" in status and "openRecordings(id)" in status
+    assert "recording: [(id) => apiJson(`/recordings/${id}`" in status and 'openThing("recording", id)' in status
     assert 'id="meeting-stop-transcribe"' in HTML
 
 
@@ -277,7 +277,8 @@ def test_transcribe_is_always_in_the_menu_and_says_what_is_missing():
     never had it, and one with no add-on had no row to say why."""
     menu = JS.split("function recordingMenu(rec) {")[1].split("\n}\n")[0]
     assert "if (voiceStatus?.available) items.push" not in menu
-    row = menu.split('makeMenuItem("ph:text-aa Transcribe"')[1].split("\n  }));")[0]
+    assert "askTranscribe(rec)" in menu.split('makeMenuItem("ph:text-aa Transcribe"')[1].splitlines()[0]
+    row = JS.split("async function askTranscribe(rec) {")[1].split("\n}\n")[0]
     assert '"/voice/status"' in row
     assert "voiceStatus.hint" in row
 

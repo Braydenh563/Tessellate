@@ -103,8 +103,9 @@ jobs:
           # an awk range (`/^## x/,/^## /`): its end pattern matches the
           # start line itself, so the range was that one line and the notes
           # were always empty. The header is matched as text, so the dots
-          # in a version are not regex wildcards.
-          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 {on = 1; next} on && /^## / {exit} on' CHANGELOG.md)
+          # in a version are not regex wildcards. An older month's releases
+          # are in docs/changelog (scripts/by_month.py), so those are read on.
+          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 {on = 1; next} on && /^##? / {exit} on' < <(cat CHANGELOG.md docs/changelog/*.md 2>/dev/null))
           # A release body is capped at 125,000 characters and the API
           # refuses a longer one, failing the release (0.4.0's section is
           # about 278,000). Cut at a line end under the cap, in bytes, which
@@ -158,11 +159,10 @@ jobs:
           python-version: "3.13"
 
       - name: Install build dependencies
-        # The base app's own deps, minus fastembed: Settings -> Packages
-        # treats search by meaning as an optional install fetched after the
-        # app is running (core/extras.py id="semantic"), same as voice
-        # dictation and the desktop window itself, so the installer stays
-        # small and ONNX Runtime's native libraries stay out of the freeze.
+        # The base app's own deps, then search by meaning from its lock: it
+        # comes with the app (packaging/bundled_engine.py), so it works
+        # offline from the first launch. Dictation and the rest are still
+        # installed from Settings > Packages.
         shell: bash
         run: |
           python -m pip install --upgrade pip
@@ -171,11 +171,21 @@ jobs:
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          # Reading text in pictures (RapidOCR), which the Windows build carries.
+          pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
 
       - name: Build the frozen app (PyInstaller)
         shell: bash
         run: |
           pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
+          # The folder alone has what search by meaning and reading a picture need.
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
 
       # The frozen app has no console (`console=False` in the spec), and the
       # 0.2.x build died at launch because uvicorn's log formatter asked
@@ -296,8 +306,7 @@ jobs:
             python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 
       - name: Install build dependencies
-        # Same trimmed set as the Windows job (no fastembed, see that
-        # job's own comment) and no pystray/Pillow: this
+        # The same set as the Windows job, without pystray: this
         # build ships without a system tray, see packaging/linux/
         # tessellate.spec's own comment for why.
         run: |
@@ -307,10 +316,17 @@ jobs:
             python-multipart defusedxml tzdata pywebview pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
 
       - name: Build the frozen app (PyInstaller)
         run: |
           pyinstaller packaging/linux/tessellate.spec --distpath dist --workpath build --noconfirm
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
 
       # The frozen app has no console (`console=False` in the spec), and the
       # 0.2.x build died at launch because uvicorn's log formatter asked
@@ -322,21 +338,20 @@ jobs:
         env:
           TESSELLATE_DATA_DIR: ${{ runner.temp }}/mm-smoke
           TESSELLATE_PORT: "8765"
+        # In a network namespace with only loopback: the download has to answer,
+        # and search by meaning has to work, on a computer with no network.
         run: |
-          "dist/Tessellate/Tessellate" &
-          pid=$!
-          for i in $(seq 1 60); do
-            if curl -sf -o /dev/null http://127.0.0.1:8765/; then
-              echo "the frozen app served its page after ${i}s"
-              kill $pid || true
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "the frozen app did not answer within 60 s"
-          cat "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" 2>/dev/null || true
-          kill $pid || true
-          exit 1
+          sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" \
+            "TESSELLATE_DATA_DIR=$TESSELLATE_DATA_DIR" "TESSELLATE_PORT=$TESSELLATE_PORT" \
+            unshare --net -- bash -c '
+              ip link set lo up
+              "dist/Tessellate/Tessellate" &
+              pid=$!
+              failed=0
+              python packaging/frozen_smoke.py --base "http://127.0.0.1:$TESSELLATE_PORT" \
+                --data-dir "$TESSELLATE_DATA_DIR" --log "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" || failed=1
+              kill "$pid" || true
+              exit "$failed"' || exit 1
 
       - name: Pack the build
         env:

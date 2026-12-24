@@ -44,9 +44,9 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
-from tessellate.core import egress, update_verify
+from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only
 
 router = APIRouter(prefix="/update", tags=["system"])
 logger = logging.getLogger("tessellate.update")
@@ -55,6 +55,15 @@ DOWNLOAD_TIMEOUT = 300  # a ~150MB installer on a slow connection, generously
 CHUNK_SIZE = 1 << 16
 GITHUB_REPO_API = "https://api.github.com/repos/Braydenh563/Tessellate"
 GITHUB_HEADERS = {"Accept": "application/vnd.github+json"}
+#: The whole of one question to GitHub, and of a signature; `timeout=4` is for each read.
+GITHUB_DEADLINE_SECONDS = 15.0
+
+
+def _github(path: str, **params):  # noqa: ANN202
+    """GitHub's answer about this app's releases, whole and in time or an exception."""
+    asked = {"params": params} if params else {}
+    with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
+        return requests.get(f"{GITHUB_REPO_API}{path}", timeout=4, headers=GITHUB_HEADERS, **asked)
 ASSET_PREFIX = "Tessellate-Setup-"
 ASSET_SUFFIX = ".exe"
 
@@ -247,9 +256,10 @@ def _fetch_signature(url: str | None) -> bytes | None:
     if not url:
         return None
     try:
-        response = _open(url)
-        body = b"".join(response.iter_content(chunk_size=CHUNK_SIZE))
-        response.close()
+        with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
+            response = _open(url)
+            body = next(response.iter_content(chunk_size=CHUNK_SIZE), b"")
+            response.close()
     except Exception:
         logger.exception("update signature fetch failed")
         return None
@@ -546,16 +556,9 @@ def _fetch_release_answer(beta: bool):
     """
     try:
         if beta:
-            response = requests.get(
-                f"{GITHUB_REPO_API}/releases",
-                params={"per_page": 10},
-                timeout=4,
-                headers=GITHUB_HEADERS,
-            )
+            response = _github("/releases", per_page=10)
         else:
-            response = requests.get(
-                f"{GITHUB_REPO_API}/releases/latest", timeout=4, headers=GITHUB_HEADERS
-            )
+            response = _github("/releases/latest")
     except Exception:
         logger.info("update check could not reach GitHub", exc_info=True)
         return None, {
@@ -599,9 +602,15 @@ def _read_release(response, beta: bool):  # noqa: ANN001
     return release, None
 
 
+def _asked_here(manual: bool, request: Request | None) -> bool:
+    """A click on this computer is the person asking; another signed-in device cannot make this computer
+    call GitHub past the switch (L-general-2216)."""
+    return manual and not (request is not None and is_another_device(request))
+
+
 @router.get("/check")
 @egress.labelled("Checking GitHub for a new version")
-def check_for_update(manual: bool = False) -> dict:
+def check_for_update(manual: bool = False, request: Request = None) -> dict:  # noqa: RUF013  # None: a direct call has no request
     """Is a newer release on GitHub than the one running right now?
 
     Moved here from app.py (was inline) so it lives alongside the rest of
@@ -617,7 +626,7 @@ def check_for_update(manual: bool = False) -> dict:
     from tessellate.core import deps
 
     config = deps.get_config()
-    refusal = _update_check_refused(config, manual)
+    refusal = _update_check_refused(config, _asked_here(manual, request))
     if refusal:
         return refusal
     #: Opt-in beta (OPEN ledger 302): the recent list instead of `latest`,
@@ -667,12 +676,7 @@ def list_releases() -> dict:
     if not _can_auto_apply():
         return {"available": False, "reason": "not_supported", "releases": []}
     try:
-        response = requests.get(
-            f"{GITHUB_REPO_API}/releases",
-            params={"per_page": 10},
-            timeout=4,
-            headers=GITHUB_HEADERS,
-        )
+        response = _github("/releases", per_page=10)
         response.raise_for_status()
         releases = response.json()
     except Exception:
@@ -743,6 +747,17 @@ def source_update_status() -> dict:
         # start.bat's :read_version. start.sh already strips them via sed.
         from_v = os.environ.get("MM_UPDATED_FROM", "").strip().strip('"')
         to_v = os.environ.get("MM_UPDATED_TO", "").strip().strip('"')
+        #: The installed app has no launcher to say so: the version this notebook
+        #: last ran is kept, and a start on another one is the update. No record
+        #: yet (a new notebook, or one from before this) says nothing.
+        from tessellate.core import deps
+
+        config = deps.get_config()
+        last = str(config.get_preference("last_version_run", "") or "")
+        if last != __version__:
+            config.set_preference("last_version_run", __version__)
+        if not to_v and last and last != __version__:
+            from_v, to_v = last, __version__
         _source_state.just_updated = bool(to_v and from_v != to_v)
         _source_state.from_version = from_v
         _source_state.to_version = to_v
@@ -805,9 +820,8 @@ def apply_update(tag: str | None = None) -> dict:
         # even with that validation in place, so this removes the
         # client-influenced value from the URL entirely rather than trust
         # a sanitizer its data-flow analysis doesn't recognise.
-        url = f"{GITHUB_REPO_API}/releases" if tag else f"{GITHUB_REPO_API}/releases/latest"
         try:
-            response = requests.get(url, timeout=4, headers=GITHUB_HEADERS)
+            response = _github("/releases" if tag else "/releases/latest")
             response.raise_for_status()
             body = response.json()
         except Exception as exc:

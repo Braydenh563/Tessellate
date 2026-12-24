@@ -7,23 +7,23 @@ turn here: keeping the streaming path simple and the history durable.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from fastapi.exceptions import RequestValidationError
 
-from tessellate.api import bounds, conversation_drawn, paging
+from tessellate.api import bounds, chat_items, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_view, deps
+from tessellate.core import chat_view, deps, first_line, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store
+from tessellate.ai import consent_store, forms
 from tessellate.api.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -137,6 +137,8 @@ class TurnBody(BaseModel):
     #: model reads its outline), and stored so a reloaded chat draws the same
     #: card the send did (INBOX 1460: "Restored chats (reload) render the same").
     board_ids: list[int] | None = Field(default=None, max_length=4)
+    #: Goals, reminders, bookmarks, recordings and contacts attached, each "kind:id" (`chat_items.THINGS`).
+    thing_refs: list[Annotated[str, Field(pattern=chat_items.THING_REF)]] | None = Field(default=None, max_length=4)
     #: Which mode actually answered this turn, Ask (read-only) or Request
     #: (tools allowed). Reported directly: a conversation can span mode
     #: switches, and each past message should say what answered it, not what
@@ -249,6 +251,8 @@ def _user_message(turn: TurnBody, asked: datetime) -> dict:
         user["note_ids"] = turn.note_ids
     if turn.board_ids:
         user["board_ids"] = turn.board_ids
+    if turn.thing_refs:
+        user["thing_refs"] = turn.thing_refs
     followup_of = (turn.followup_of or "").strip()
     if followup_of:
         user["followup_of"] = followup_of
@@ -315,6 +319,11 @@ def _saved_act_extras(kind: str, act: dict, card: dict) -> None:
             card[key] = [step for step in act[key] if isinstance(step, dict)]
     if act.get("done") is True:
         card["done"] = True
+    if act.get("form") is not None:
+        try:
+            card["form"] = forms.check(act["form"])
+        except forms.Refused:
+            card.pop("consent_id", None)  # reads as expired, nothing to press
 
 
 def _saved_acts(acts: list[dict]) -> list[dict]:
@@ -362,6 +371,8 @@ def _acts_field(turn: TurnBody) -> dict:
 
 def _hydrate_act(message: dict, slot: int, act: dict) -> None:
     act["state"] = _act_state(act)
+    if act["state"] in ("done", "cancelled", "undone"):
+        act.pop("form", None)  # answered: drawn as any act card
     act["act_slot"] = slot
     act["notice"] = {"expired": EXPIRED, "undone": "Undone.", "cancelled": "Cancelled: nothing was changed."}.get(act["state"], act.get("notice", ""))
     if act.get("type") == "offer" and isinstance(message.get("support"), dict):
@@ -373,16 +384,29 @@ def _hydrate_act(message: dict, slot: int, act: dict) -> None:
         act["undo"] = [step for step in (result.get("undo") or []) if isinstance(step, dict)]
 
 
+def _uninvite(message: dict) -> None:
+    """An expired card cannot be pressed, so the answer's first line, when it asks for the press
+    ("Confirm when you are ready"), goes: the card under it names the change and says it expired."""
+    first, _, rest = str(message.get("content") or "").partition("\n")
+    if re.search(r"\bconfirm\b", first, re.I):
+        message["content"] = rest.lstrip("\n")
+
+
 def _hydrate_acts(messages: list[dict]) -> None:
     """Each saved card gets its state, and a pressed one the summary and Undo the server kept; a note offer goes back into the turn's support."""
     for message in messages:
-        for slot, act in enumerate(message.get("acts") or []):
+        acts = message.get("acts") or []
+        for slot, act in enumerate(acts):
             _hydrate_act(message, slot, act)
+        #: Only when every card under it expired: one still waiting keeps its invitation.
+        if acts and all(act["state"] == "expired" for act in acts):
+            _uninvite(message)
 
 
 def _frame_fields(turn: TurnBody) -> dict:
     """What the next turn leans on, kept only when the answer had any (O4)."""
     frame = turn.frame.model_dump() if turn.frame else {}
+    frame = {k: v for k, v in frame.items() if v or k not in ("refs", "pickup", "walk")}  # these keys are kept only when the answer used a typed source, offered a pickup or walked
     kept = {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
     return kept | ({"held": turn.held} if turn.held is not None else {})
 
@@ -459,7 +483,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["elapsed_ms"] = turn.elapsed_ms
     assistant.update(_search_fields(turn))
     assistant.update(_picture_fields(turn))
-    if turn.sentence_grounding:
+    if turn.sentence_grounding is not None:  # [] is a model's answer no note backs
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
         #: (`grounding.support`) the live stream used, so a reopened chat keeps
@@ -496,6 +520,9 @@ def _summary(conversation: Conversation) -> dict:
         "preview": first_question[:120],
         "tokens": sum(int(m.get("tokens") or 0) for m in messages),
         "archived_at": conversation.archived_at.isoformat() if conversation.archived_at else None,
+        #: Where a fork came from and the last turn it kept (L-chat-1654); None on a chat never forked.
+        "forked_from": conversation.forked_from_id,
+        "forked_at_turn": conversation.forked_at_turn,
         # When the chat was last spoken in, for the sessions list: the last
         # message's own stamp, or the row's time for a chat saved before
         # messages carried one.
@@ -572,7 +599,7 @@ def list_conversations(
         total, rows = conversations_repo.live_page(session, limit, offset)
         response.headers["X-Total-Count"] = str(total)
         paging.finish(response, offset, limit, total)
-        return [_summary(c) for c in rows]
+        return _with_fork_counts(session, rows)
 
     # A cheap SQL prefilter, which over-matches (JSON keys count as text), so
     # everything it returns is then checked properly in Python. The page is
@@ -583,7 +610,15 @@ def list_conversations(
     matched = [c for c in candidates if conversation_matches(c, term)]
     response.headers["X-Total-Count"] = str(len(matched))
     paging.finish(response, offset, limit, len(matched))
-    return [_summary(c) for c in matched[offset : offset + limit]]
+    return _with_fork_counts(session, matched[offset : offset + limit])
+
+
+def _with_fork_counts(session: Session, rows: list[Conversation]) -> list[dict]:
+    """The page's summaries, each with how many chats were forked from it, in
+    one grouped query: the sidebar marks a chat that has forks as well as a
+    fork, so the tree is reachable from where it starts (L-chat-1654)."""
+    counts = conversations_repo.fork_counts(session, [c.id for c in rows])
+    return [{**_summary(c), "forks": counts.get(c.id, 0)} for c in rows]
 
 
 class ViewBody(BaseModel):
@@ -674,6 +709,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -692,7 +728,7 @@ def _hydrate_attachments(session: Session, messages: list[dict]) -> None:
     which is what happened before this existed. Nothing here 404s.
     """
     #: In the order a bubble shows them: pictures, documents, files, notes, maps.
-    keys = ("image_media_ids", "document_ids", "file_ids", "media_file_ids", "note_ids", "board_ids")
+    keys = ("image_media_ids", "document_ids", "file_ids", "media_file_ids", "note_ids", "board_ids", "thing_refs")
     wanted = {key: {i for m in messages for i in (m.get(key) or [])} for key in keys}
     if not any(wanted.values()):
         return
@@ -704,6 +740,7 @@ def _hydrate_attachments(session: Session, messages: list[dict]) -> None:
         "media_file_ids": _upload_cards(session, wanted["media_file_ids"]),
         "note_ids": notes,
         "board_ids": maps,
+        "thing_refs": chat_items.thing_cards(session, wanted["thing_refs"]),
     }
     for message in messages:
         attachments = [cards[key][i] for key in keys for i in (message.get(key) or []) if i in cards[key]]
@@ -722,6 +759,7 @@ def _media_cards(session: Session, ids: set) -> dict:
             # picture reads the same way wherever it appears.
             "caption": upload.caption or "",
             "text": (upload.vision_ocr_text or upload.ocr_text or "").strip(),
+            "private": bool(upload.board_only),  # not yet filed: "Add to library" (L-chat-680)
         }
         for upload in uploads_repo.by_ids(session, ids)
     }
@@ -797,6 +835,7 @@ def append_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -814,7 +853,7 @@ def _question_title(question: str) -> str:
 
 
 def _clean_title(raw: str) -> str | None:
-    text = (raw or "").strip().splitlines()[0] if (raw or "").strip() else ""
+    text = first_line.of(raw)
     text = text.strip().strip("\"'`*#").rstrip(".!,;:\\").strip()
     if not text or len(text) > 60 or len(text.split()) > 8:
         return None
@@ -883,6 +922,7 @@ def replace_last_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -1002,67 +1042,6 @@ def restore_truncated(
     return _summary(conversation)
 
 
-class ForkBody(BaseModel):
-    """Where to cut the copy. Omitted means the whole conversation."""
-
-    #: The turn to keep *up to and including*. Same indexing `truncate` uses: 
-    #: one turn is a user message and its answer, so the message slice is
-    #: `(up_to + 1) * 2`. `None` means "all of it", which is the plain
-    #: duplicate case.
-    up_to: int | None = Field(default=None, le=bounds.HISTORY_MAX_TURNS * 100)
-    title: str | None = Field(default=None, max_length=120)
-    #: Words after the chat's own title, "Planning (before the edit)" (audit 1028
-    #: E48): the chat client holds no title, so it cannot build one. A `title` wins.
-    suffix: str | None = Field(default=None, max_length=40)
-
-
-@router.post("/{conversation_id}/fork", status_code=201)
-def fork_conversation(
-    conversation_id: int, body: ForkBody, session: Session = Depends(get_session)
-) -> dict:
-    """Copy a conversation, optionally only as far as one turn.
-
-    Asked for directly: *"ability to fork conversations"*. The need is the one
-    every chat interface eventually grows: a thread reaches a good state and
-    you want to try a different direction **without losing the one you have**.
-    Today the only way is to keep asking and then delete what you did not
-    want, which is destructive and cannot be undone.
-
-    A copy rather than a branch pointer, deliberately. Conversations here are
-    one JSON blob per row (see `Conversation`'s own docstring on why that is
-    the right size for a single-user app), and a real branch would mean
-    turning that into a tree with shared ancestry, a merge story and a
-    migration: an enormous amount of machinery so that two threads can share
-    the bytes of the first three messages. Copying is O(one chat) of disk and
-    behaves exactly as a reader expects: the fork is a normal conversation
-    from the moment it exists, and editing it cannot reach back into its
-    parent.
-    """
-    conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
-    if body.up_to is not None:
-        if body.up_to >= (len(messages) + 1) // 2:
-            #: Past the last turn is not a place to cut (audit AI18: 999 forked
-            #: the whole chat and answered 201): the one error shape names it.
-            raise RequestValidationError([{"loc": ("body", "up_to"), "msg": "That turn is past the end of this chat.", "type": "value_error"}])
-        #: `max(0, …)` rather than refusing a negative: a fork with nothing in
-        #: it is a new chat, which is a reasonable thing to have asked for and
-        #: a silly thing to return an error about.
-        messages = messages[: max(0, (body.up_to + 1) * 2)]
-    #: The name says where it came from, because a Library listing two
-    #: identically-named chats is the thing that makes forking unusable.
-    title = (body.title or "").strip() or f"{conversation.title} ({(body.suffix or '').strip() or 'fork'})"
-    fork = Conversation(
-        title=title[:120],
-        messages=json.dumps(messages),
-        workspace_id=conversation.workspace_id,
-    )
-    conversations_repo.add(session, fork)
-    session.commit()
-    log_action(session, "created", "conversation", fork.id)
-    return _summary(fork)
-
-
 class FollowupsBody(BaseModel):
     """The "what to ask next" chips a finished turn produced."""
 
@@ -1132,13 +1111,15 @@ class ActOutcomeBody(BaseModel):
 
 def _may_become(card: dict, outcome: str) -> bool:
     """The only moves a card makes: done once (a card the server saw pressed; an offer from the page),
-    cancelled once while it waits, undone only from done; an offer may be pressed again after its Undo."""
+    cancelled once while it waits, undone only from done, and done again from undone (Redo)."""
     state = _act_state(card)
     key = card.get("consent_id") or ""
     if outcome == "undone":
         return state == "done"
+    if outcome == "done" and state == "undone":
+        return True
     if card.get("type") == "offer":
-        return outcome == "done" and state in ("pending", "undone")
+        return outcome == "done" and state == "pending"
     if outcome == "cancelled":
         return state == "cancelled" or (state in ("pending", "expired") and not consent_store.was_spent(key))
     return state == "done" and not card.get("outcome") and not card.get("done")
@@ -1150,6 +1131,10 @@ def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if body.outcome == "done" and card.get("type") == "offer":
         consent_store.take(key)
         card["summary"] = body.summary
+    elif card.get("outcome") == "undone":
+        #: Redo ran the act afresh, so the steps kept from the first run would take back the wrong thing:
+        #: the page's own Undo has the new ones, and a reopened chat offers none.
+        card["undo"] = []
     elif body.outcome == "done":
         result = consent_store.result_of(key) or {}
         card["summary"] = str(result.get("summary") or result.get("label") or card.get("label") or "")[:600]
@@ -1249,6 +1234,9 @@ def edit_answer(
         raise HTTPException(status_code=404, detail="That turn could not be found.")
     messages[position]["content"] = body.content
     messages[position]["edited"] = True
+    if messages[position].get("versions"):
+        # The pager opens on the last version, which is this answer.
+        messages[position]["versions"][-1]["text"] = body.content
     steps = _rewrite_answer_steps(messages[position].get("steps"), body.content)
     if steps:
         messages[position]["steps"] = steps
@@ -1284,6 +1272,8 @@ def _restore_row(conversation: Conversation) -> dict:
         "created_at": iso(conversation.created_at),
         "updated_at": iso(conversation.updated_at),
         "workspace_id": conversation.workspace_id,
+        "forked_from_id": conversation.forked_from_id,
+        "forked_at_turn": conversation.forked_at_turn,
     }
 
 
@@ -1309,6 +1299,8 @@ class RestoreBody(BaseModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     workspace_id: str | None = Field(default=None, max_length=60)
+    forked_from_id: int | None = None
+    forked_at_turn: int | None = None
 
 
 @router.post("/restore", status_code=201)
@@ -1318,9 +1310,9 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
     so a second Undo cannot make a copy."""
     try:
         messages = json.loads(body.messages)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.") from error
-    if not isinstance(messages, list):
+    if not isinstance(messages, list) or not all(isinstance(turn, dict) for turn in messages):
         raise HTTPException(status_code=422, detail="That chat's turns could not be read.")
     if conversations_repo.exists(session, body.id):
         raise HTTPException(status_code=409, detail="That conversation is already here.")
@@ -1332,6 +1324,8 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
         archived_at=plain(body.archived_at),
         created_at=plain(body.created_at) or utcnow(),
         updated_at=plain(body.updated_at) or utcnow(),
+        forked_from_id=body.forked_from_id,
+        forked_at_turn=body.forked_at_turn,
     )
     if body.workspace_id:
         conversation.workspace_id = body.workspace_id

@@ -39,15 +39,21 @@ MAX_SCAN = 5000
 
 _NON_WORD = re.compile(r"[^\w\s]")
 _SPACES = re.compile(r"\s+")
+#: A figure as it was written, whole: "0.7", "130/80", "31:20", "8". Split at its
+#: punctuation it left no word behind, so "Boiler pressure 0.7" and "Boiler
+#: pressure 0.8" scored 1.0 and were offered as one note to merge.
+_FIGURE = re.compile(r"(?<!\w)\d+(?:[.,:/]\d+)*")
+#: "1. eggs", "2) milk": the number is the line's place, and the same list with dashes is the same list.
+_LIST_MARK = re.compile(r"^[ \t]*\d{1,3}[.)](?=[ \t]+\S)[ \t]*", re.MULTILINE)
+
+
+def _plain(text: str) -> str:
+    return _LIST_MARK.sub("", text or "")
 
 
 def normalise(text: str) -> str:
     """Lowercase, strip punctuation and collapse whitespace."""
-    return _SPACES.sub(" ", _NON_WORD.sub(" ", (text or "").lower())).strip()
-
-
-def _word_set(text: str) -> set[str]:
-    return {word for word in normalise(text).split() if len(word) > 1}
+    return _SPACES.sub(" ", _NON_WORD.sub(" ", _plain(text).lower())).strip()
 
 
 def _prepare(text: str) -> tuple[str, frozenset[str]]:
@@ -59,7 +65,19 @@ def _prepare(text: str) -> tuple[str, frozenset[str]]:
     about 196 ms of a request that does nothing else).
     """
     norm = normalise(text)
-    return norm, frozenset(word for word in norm.split() if len(word) > 1)
+    words = {word for word in norm.split() if len(word) > 1 and not word.isdigit()}
+    return norm, frozenset(words | _figures(text))
+
+
+def _figures(text: str) -> set[str]:
+    return set(_FIGURE.findall(_plain(text)))
+
+
+def another_reading(a: str, b: str) -> bool:
+    """The same words around a different figure: two readings, not one note twice."""
+    if _figures(a) == _figures(b):
+        return False
+    return normalise(_FIGURE.sub(" ", _plain(a))) == normalise(_FIGURE.sub(" ", _plain(b)))
 
 
 def _score(left: tuple[str, frozenset[str]], right: tuple[str, frozenset[str]]) -> float:
@@ -330,6 +348,11 @@ def _groups(n: int, blocks) -> tuple[list[int], dict[int, float]]:  # noqa: ANN0
 #: on the audit's notebook (ARCH-11).
 GROUP_TEXT_CHARS = 1000
 
+#: How many of a group's notes one response carries (L-general-2210, audit P-9: one group of 1,200 near-identical
+#: notes was 1.1 MB gzipped). The merge takes at most 20 ids (`MergeBody`), so a longer list was never usable
+#: whole; `count` says how many notes the group really holds.
+GROUP_ENTRIES_MAX = 20
+
 
 def find_duplicates(
     session: Session, threshold: float = DEFAULT_THRESHOLD
@@ -369,6 +392,7 @@ def find_duplicates(
         groups.append(
             {
                 "similarity": round(top[group], 3),
+                "count": len(members),
                 "entries": [
                     {
                         "id": m.id,
@@ -376,9 +400,34 @@ def find_duplicates(
                         "created_at": m.created_at.isoformat(),
                         "tags": m.tags,
                     }
-                    for m in sorted(members, key=lambda m: m.id)
+                    for m in sorted(members, key=lambda m: m.id)[:GROUP_ENTRIES_MAX]
                 ],
             }
         )
     groups.sort(key=lambda g: -g["similarity"])
     return groups
+
+
+#: How many of the newest notes a save compares itself against (no model).
+SAVE_SCAN = 500
+
+
+def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD) -> tuple[Entry, float] | None:
+    """The saved note whose words `entry` mostly repeats, as `(other, score)`,
+    or None: the save-time check that needs no embedder (L-general-605).
+    A private note neither matches nor is matched, as in `find_duplicates`."""
+    if entry.is_private:
+        return None
+    mine = _prepare(entry.content)
+    best: tuple[Entry, float] | None = None
+    others = session.scalars(
+        select(Entry)
+        .where(Entry.id != entry.id, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        .order_by(Entry.id.desc())
+        .limit(SAVE_SCAN)
+    )
+    for other in others:
+        score = _score(mine, _prepare(other.content))
+        if score >= threshold and (best is None or score > best[1]):
+            best = (other, score)
+    return best

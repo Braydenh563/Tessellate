@@ -16,6 +16,18 @@
 #saved-finds-box[data-folded] > ul {
   display: none;
 }
+@media (min-width: 600px) {
+  #sidebar #category-list > li.category-first {
+    margin-top: calc(2 * var(--space-4) + 1px);
+    position: relative;
+  }
+  #sidebar #category-list > li.category-first::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-4) - 1px) 0 auto;
+    border-top: 1px solid var(--border);
+  }
+}
 #sidebar li.category-empty {
   opacity: 0.6;
 }
@@ -93,4 +105,14 @@
 .entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
   display: inline;
   margin-inline: var(--space-2);
+}
+
+/* What a row opens to: the categories under "Uni", the tags under Tags (sidebar-more.js). One step in for each parent,
+   on the logical edge the row's own inset is on. */
+#sidebar #category-list li.category-nested .category-name {
+  padding-inline-start: calc(var(--space-4) * var(--nest));
+}
+#category-list .sidebar-nest-toggle {
+  flex: none;
+  margin-block: calc(var(--space-2) * -1);
 }

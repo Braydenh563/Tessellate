@@ -24,7 +24,7 @@ log = logging.getLogger("tessellate.secrets")
 #: Settings that are secrets: never written to `preferences.json`. Each maps to
 #: its own file name, a literal here, so no path below is ever built from a
 #: name that arrived in a request (CodeQL: path injection).
-SECRET_FILES = {"llm_api_key": "llm_api_key", "mcp_token": "mcp_token"}
+SECRET_FILES = {"llm_api_key": "llm_api_key", "mcp_token": "mcp_token", "hf_token": "hf_token"}
 SECRET_SETTINGS = frozenset(SECRET_FILES)
 _SERVICE_PREFIX = "setting|"
 
@@ -70,9 +70,14 @@ def _write_file(data_dir: Path, name: str, value: str) -> None:
     # 0600 from the first byte, so the value is never world-readable between
     # the write and a later chmod.
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        handle.write(value)
-    os.replace(temp, path)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(value)
+        os.replace(temp, path)
+    except BaseException:
+        # A half-written secret must not stay beside the real one (audit 2026-12-21, B9).
+        temp.unlink(missing_ok=True)
+        raise
 
 
 def write(data_dir: Path, name: str, value: str) -> bool:

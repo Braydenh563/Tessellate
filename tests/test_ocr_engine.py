@@ -38,7 +38,7 @@ def test_status_names_which_half_is_missing(monkeypatch):
     _engine(monkeypatch, binary=False, package=False)
     both = ocr.engine_status()
     assert both["ready"] is False and both["fix"] == "install"
-    assert "isn't installed" in both["reason"]
+    assert "RapidOCR isn't installed" in both["reason"]  # the one to install (L-general-3390)
 
     _engine(monkeypatch, binary=False, package=True)
     assert "program" in ocr.engine_status()["reason"]

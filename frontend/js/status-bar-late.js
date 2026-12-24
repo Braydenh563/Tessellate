@@ -6,3 +6,15 @@
 function withoutEndStop(text) {
   return String(text || "").trim().replace(/[.\s]+$/, "");
 }
+
+//: L-chat-839: after two failed tool requests, one tap makes Chat mode the saved way of working.
+//: Built for renderToolsUnsupportedNotice (reply-kit.js).
+function toolsOffButton() {
+  const off = smallButton("ph:chat-text Chat without tools", "Switch to Chat mode: answers without calling tools", async () => {
+    await setChatMode("chat");
+    off.remove();
+    toast("Chat mode is on. Switch back to Agent any time.");
+  });
+  off.classList.add("quiet");
+  return off;
+}

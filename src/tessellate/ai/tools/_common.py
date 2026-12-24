@@ -10,18 +10,21 @@ land somewhere with no dependency back on any of them.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import contextlib
 import contextvars
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 from typing import Callable
 
 
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
+from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
@@ -38,6 +41,8 @@ __all__ = [
     "ToolSpec",
     "PREVIEW_CHARS",
     "FULL_NOTE_CHARS",
+    "_none_matched",
+    "_page",
     "DEFAULT_LIST_LIMIT",
     "MAX_LIST_LIMIT",
     "DEFAULT_CONTEXT_TOKENS",
@@ -82,6 +87,12 @@ def mark_outside() -> None:
     flag = _OUTSIDE.get()
     if flag is not None:
         flag[0] = True
+
+
+def mark_outside_documents(session: Session, ids: Iterable[int]) -> None:
+    """An imported document's title or words in a result taint the turn, as an imported note's do (SEC-02)."""
+    if any(manager.document_came_from_outside(session, i) for i in ids):
+        mark_outside()
 
 
 #: Whether the agent turn running this call had already read outside text, so a tool that records who
@@ -184,9 +195,6 @@ FULL_NOTE_CHARS = 4_000
 DEFAULT_LIST_LIMIT = 10
 MAX_LIST_LIMIT = 25
 
-#: What `search_notes` assumes when the caller could not report a real window.
-DEFAULT_CONTEXT_TOKENS = 4_096
-
 #: The share of the model's window one search may fill by default. Only the
 #: default scales with the window, `MAX_LIST_LIMIT` still caps the result.
 SEARCH_CONTEXT_SHARE = 0.15
@@ -198,6 +206,22 @@ DOCUMENT_CHARS = 12_000
 
 def _clip(text: str, length: int = 300) -> str:
     return text if len(text) <= length else text[: length - 1] + "…"
+
+
+def _page(text: str, start, length: int, tool: str, field: str, ident: int) -> tuple[dict, str]:  # noqa: ANN001
+    """One part of a long text from `start`, and how much of it that is, said for a person.
+
+    "Read in full" came back over 4,000 of 274,000 characters with no way to ask for the next (audit 1222 B1)."""
+    start = min(max(0, int(start or 0)), max(0, len(text) - 1))
+    end = min(len(text), start + length)
+    row: dict = {"content": text[start:end], "truncated": end - start < len(text)}
+    if not row["truncated"]:
+        return row, "in full"
+    said = f"the first {end:,}" if not start else f"characters {start + 1:,} to {end:,}"
+    row["part"] = f"This is {said} of {len(text):,} characters." + (
+        f" Read on with {tool}({field}={ident}, start={end})." if end < len(text) else " That is the end."
+    )
+    return row, f"{said} of {len(text):,} characters"
 
 
 #: How much text either side of a keyword hit travels with it. Enough that a
@@ -304,6 +328,11 @@ def _visible(*extra):
     )
 
 
+def _listed(*extra):
+    """What a list or a count holds: the visible notes less the archived ones (L-general-4803)."""
+    return _visible(Entry.archived_at.is_(None), *extra)
+
+
 def _readable(entry: Entry) -> str:
     """Non-private notes are stored in the clear, but go through the manager
     anyway so this can never be the path that hands back ciphertext. Also the
@@ -387,6 +416,14 @@ def _undo_edit(session: Session, entry: Entry) -> dict:
 def outside_agent() -> bool:
     """True inside a tool call an outside agent (an MCP client) made."""
     return events.current_actor().startswith(events.ACTOR_AGENT_PREFIX)
+
+
+def _none_matched(newest: list[dict]) -> dict:
+    """What a search with no match hands over: the newest notes to the app's own model, none to another app,
+    which asked for one thing and was sent whatever was written last (audit 1222 C1)."""
+    if outside_agent():
+        return {"notes": [], "not_matches": "Nothing matched."}
+    return {"notes": newest, "not_matches": "Nothing matched. These are the newest notes, not matches: do not report them as found."}
 
 
 def outside_reminder_clauses(session: Session) -> list:
@@ -522,10 +559,7 @@ def _since_window(value) -> tuple[datetime, datetime | None] | None:
     ends = [closed[1]] if closed and closed[1] < now - timedelta(minutes=1) else []
     first = datetime.combine(now.date() - timedelta(days=days), time.min, now.tzinfo)
 
-    def stored(at: datetime) -> datetime:
-        return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
-
-    return stored(first), (stored(ends[0]) if ends else None)
+    return clock.naive_utc(first), (clock.naive_utc(ends[0]) if ends else None)
 
 
 #: **Written, or edited by a person; never `updated_at`** (L-chat-299): that
@@ -563,8 +597,7 @@ def _since_said(value) -> str:
 
 def _day_said(day) -> str:
     """"3 October", with the year when it is not this one ("1 August 2025")."""
-    this_year = user_now(deps.get_config()).year
-    return f"{day.day} {day:%B}" + (f" {day.year}" if day.year != this_year else "")
+    return day_said(day, user_now(deps.get_config()))
 
 
 def written_on(entry: Entry) -> str:
@@ -572,8 +605,7 @@ def written_on(entry: Entry) -> str:
     made = entry.created_at
     if made is None:
         return ""
-    if made.tzinfo is None:
-        made = made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     return _day_said(made.astimezone(user_now(deps.get_config()).tzinfo).date())
 
 
@@ -641,4 +673,4 @@ def proposer() -> str:
     actor = events.current_actor()
     if actor.startswith(events.ACTOR_AGENT_PREFIX) and "@" in actor:
         return f"mcp:{actor.split('@', 1)[1]}"[:60]
-    return "outside" if turn_tainted() else ""
+    return "outside" if turn_tainted() else "atlas"

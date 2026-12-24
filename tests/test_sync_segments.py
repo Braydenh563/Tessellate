@@ -23,7 +23,7 @@ from sqlalchemy import select
 from tessellate.core import crypto, sync_state, vault
 from tessellate.core.database import Entry, EntryRevision
 from tessellate.core.database_manager import DatabaseManager
-from tessellate.entry import manager, sync_extras, sync_pull, sync_segments
+from tessellate.entry import manager, sync_extras, sync_facts, sync_pull, sync_segments
 from tessellate.entry import manager_text
 from tessellate.entry.manager_private import set_private
 
@@ -65,19 +65,21 @@ class Link:
         self.fail: Exception | None = None
         self.tamper = False
         self.fetches = 0
+        #: What the asking computer says it can read (`sync_facts.CARRIES`); 1 plays an older version.
+        self.reads = sync_facts.CARRIES
 
     def fetch(self, since: int, me: str) -> dict:
         self.fetches += 1
         if self.fail:
             raise self.fail
-        segment = json.loads(json.dumps(sync_segments.export_segment(self.source.session, self.name, since, me)))
+        segment = json.loads(json.dumps(sync_segments.export_segment(self.source.session, self.name, since, me, self.reads, getattr(self, "whole", False))))
         if self.tamper and segment["notes"]:
             segment["notes"][0]["content"] += " (changed on the way)"
         return segment
 
     # Decision 13: documents, boards and files (`tests/test_sync_extras.py`).
     def manifest(self, me: str) -> dict:
-        return json.loads(json.dumps(sync_extras.manifest(self.source.session, self.source.dir, self.name)))
+        return json.loads(json.dumps(sync_extras.manifest(self.source.session, self.source.dir, self.name, peer=me)))
 
     def items(self, kind: str, sids: list[str], me: str) -> list:
         return json.loads(json.dumps(sync_extras.items(self.source.session, self.source.dir, self.name, kind, sids)))

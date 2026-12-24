@@ -230,5 +230,8 @@ def test_a_release_reads_the_page_before_it_writes_to_the_rig():
     body = AV[AV.index("const release = (event) => {") :]
     body = body[: body.index('face.addEventListener("pointerup", release)')]
     before = body[: body.index("nameMarkBuddyWorld(")]
+    # The grabbing cursor is cleared in a microtask (L-chat-992 b), which runs after the synchronous reads below, so it is
+    # not a write before the read.
+    before = before.replace('queueMicrotask(() => { face.style.cursor = ""; });', "")
     for write in ("follow()", "nameMarkBuddyFlip(", ".style.", "classList.", "nameMarkBuddySway(", "dataset."):
         assert write not in before, write

@@ -27,7 +27,7 @@ def _function(file: str, name: str) -> str:
 def test_the_api_error_carries_the_whole_refusal_body():
     """`device_pending` sits beside `detail`, so the error has to carry the
     body, not only its `detail` string."""
-    assert "error.body = detail;" in (JS / "app.js").read_text(encoding="utf-8")
+    assert "body: detail }" in (JS / "app.js").read_text(encoding="utf-8")
 
 
 def test_the_lock_form_waits_while_the_device_is_pending():

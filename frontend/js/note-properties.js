@@ -22,7 +22,7 @@
       return input;
     }
     input.type = kind === "number" ? "number" : kind === "date" ? "date" : "text";
-    input.value = kind === "list" ? v.join(", ") : kind === "note" ? (v[0] || "").replace(/^\[\[|\]\]$/g, "") : v[0] || "";
+    input.value = kind === "list" ? v.join(", ") : kind === "note" ? wikiLinks.name(v[0] || "") : v[0] || "";
     if (kind === "note") input.setAttribute("list", "prop-note-names");
     if (kind === "list") input.placeholder = "a, b, c";
     return input;
@@ -56,7 +56,7 @@
         body.className = "inbox-body";
         const names = document.createElement("datalist");
         names.id = "prop-note-names";
-        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).slice(0, 300)) {
+        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).filter((e) => !e.is_private).slice(0, 300)) {
           const opt = document.createElement("option");
           opt.value = noteNamePlain(e.title || e.content).slice(0, 80);
           names.appendChild(opt);
@@ -71,7 +71,7 @@
         const typeSelect = document.createElement("select");
         typeSelect.className = "prop-value";
         typeSelect.setAttribute("aria-label", "Note type");
-        for (const [value, label] of [["", "No type"], ...types.map((t) => [t.name, t.name])]) {
+        for (const [value, label] of [["", "No type"], ...types.map((t) => [t.name, t.icon && !/^ph-/.test(t.icon) ? `${t.icon} ${t.name}` : t.name])]) {
           const opt = document.createElement("option");
           opt.value = value;
           opt.textContent = label;
@@ -122,7 +122,7 @@
         });
         const add = smallButton("ph:plus Add a property", "A new name and value", () => {
           addRow("", "text", null);
-          list.lastElementChild?.querySelector(".prop-key")?.focus();
+          nearestScrollParent.revealAdded(list.lastElementChild, list.lastElementChild?.querySelector(".prop-key"));
         });
         const actions = document.createElement("div");
         actions.className = "row right space-dialog-actions";
@@ -156,7 +156,7 @@
           }
           close();
           toast("Properties saved.");
-          loadEntries().catch(() => {});
+          refreshEntries([entry.id]).catch(() => {});
         });
         actions.append(cancel, save);
         body.append(names, typeRow, list, add);
@@ -183,11 +183,12 @@
           const name = document.createElement("span");
           name.className = "relation-type-name";
           name.textContent = t.name;
+          if (t.icon) row.appendChild(noteTypeIconEl(t.icon));
           //: The type's colour (D5), the Manage categories dot, only when one
           //: was chosen: an automatic type has no colour of its own to show.
           if (t.colour) {
             const dot = document.createElement("span");
-            dot.className = "manage-cat-dot";
+            dot.className = "category-mark";
             dot.setAttribute("aria-hidden", "true");
             dot.style.setProperty("--category-dot", noteTypeColourHex(t.colour));
             row.appendChild(dot);
@@ -196,7 +197,7 @@
           fields.className = "muted relation-type-hint";
           fields.textContent = t.fields.map((f) => `${f.name} (${f.kind})`).join(", ") || "No fields";
           row.append(name, fields, kebabMenu([
-            { label: "ph:note-pencil New note of this type", title: `A new note with ${t.name}'s fields at the top`, run: async () => {
+            { label: "ph:note New note of this type", title: `A new note with ${t.name}'s fields at the top`, run: async () => {
               const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# New ${t.name.toLowerCase()}`, note_type: t.name, category: "Uncategorised" }) }).catch((e) => {
                 toast(e.message, true);
                 return null;
@@ -204,11 +205,11 @@
               if (!made) return;
               pushEntryCreateUndo(made, `Made a ${t.name} note`);
               close();
-              await loadEntries().catch(() => {});
+              await refreshEntries([made.id]).catch(() => {});
               await switchTab("notes");
               flashEntry(made.id);
             } },
-            { label: "ph:list-plus Fields", title: "Its fields, as name: kind, separated by commas", run: async () => {
+            { label: "ph:list-plus Fields", title: "Fields, as name: kind", description: "Its fields, as name: kind, separated by commas", run: async () => {
               const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "));
               if (text === null || text === undefined) return;
               const ok = await apiJson(`/note-types/${t.id}`, { method: "PATCH", body: JSON.stringify({ fields: noteTypeFieldsParse(text) }) }).catch((e) => {
@@ -220,11 +221,19 @@
               close();
               openNoteTypesSheet();
             } },
+            { label: "ph:smiley Icon…", title: `An emoji or icon shown beside ${t.name}`, run: () => {
+              close();
+              noteTypePickIcon(t);
+            } },
+            ...(t.icon ? [{ label: "ph:x-circle No icon", title: `Take the icon off ${t.name}`, run: () => {
+              close();
+              noteTypeSaveIcon(t, null);
+            } }] : []),
             { label: "ph:palette Colour…", title: `The colour ${t.name} notes take on the graph`, run: () => {
               close();
               noteTypePickColour(t);
             } },
-            { label: "ph:trash Delete", title: "Delete this type; its notes keep their properties", group: "delete", run: async () => {
+            { label: "ph:trash Delete", title: "Delete this type, keep the notes", description: "Delete this type; its notes keep their properties", group: "delete", run: async () => {
               if (!(await confirmDialog(`Delete the note type “${t.name}”?\n\nIts notes keep every property, type included.`))) return;
               const gone = await apiJson(`/note-types/${t.id}`, { method: "DELETE" }).catch((e) => {
                 toast(e.message, true);
@@ -267,6 +276,50 @@
         card.appendChild(list);
       },
     });
+  }
+
+  //: **A type's icon** (L-ui-modernisation-1378): an emoji as text, or `ph-` and
+  //: a name (the built-in types' and spaces' shape) as a Phosphor glyph. The
+  //: shape is checked here because the name becomes a class.
+  function noteTypeIconEl(icon) {
+    const mark = document.createElement("span");
+    mark.className = "note-type-icon";
+    mark.setAttribute("aria-hidden", "true");
+    const ph = /^ph-([a-z0-9-]+)$/.exec(icon);
+    if (ph) {
+      const glyph = document.createElement("i");
+      glyph.className = `ph ph-${ph[1]}`;
+      mark.append(glyph);
+    } else mark.textContent = icon;
+    return mark;
+  }
+
+  //: The one picker, emoji and icons; Undo puts the previous icon back.
+  function noteTypePickIcon(t) {
+    pickIconOrEmoji({
+      title: `Icon for ${t.name}`,
+      modes: ["emoji", "icon"],
+      onPick: ({ kind, value }) => noteTypeSaveIcon(t, kind === "icon" ? `ph-${value}` : value),
+    });
+  }
+
+  //: Undo and Redo repaint the sheet only when it is still open.
+  function noteTypesSheetRepaint() {
+    const open = document.querySelector('[data-sheet="note-types"] .sheet-close');
+    if (!open) return;
+    open.click();
+    openNoteTypesSheet();
+  }
+
+  async function noteTypeSaveIcon(t, icon) {
+    const before = t.icon || null;
+    const ok = await apiJson(`/note-types/${t.id}`, { method: "PATCH", body: JSON.stringify({ icon }) }).catch((e) => {
+      toast(e.message, true);
+      return null;
+    });
+    if (!ok) return;
+    pushRequestUndo(icon ? `Gave ${t.name} an icon` : `Took the icon off ${t.name}`, `/note-types/${t.id}`, "PATCH", { icon: before }, { icon }, noteTypesSheetRepaint);
+    openNoteTypesSheet();
   }
 
   //: A type's colour as stored: one of the category palette's keys (what the
@@ -312,7 +365,7 @@
               toast(error.message, true);
               return;
             }
-            const message = `${t.name} is now ${categoryColourName(key).toLowerCase()}.`;
+            const message = `${t.name} is now ${swatchPicker.colourName(key).toLowerCase()}.`;
             const action = pushUndo(message, () => save(before), () => save(key));
             toastAction(message, "Undo", async () => {
               settleUndoFromToast(action);
@@ -394,7 +447,7 @@
           tr.appendChild(name);
           for (const key of columns) {
             const td = document.createElement("td");
-            td.textContent = ((e.properties || {})[key] || []).join(", ").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+            td.textContent = wikiLinks.words(((e.properties || {})[key] || []).join(", "));
             tr.appendChild(td);
           }
           tbody.appendChild(tr);

@@ -20,7 +20,8 @@ from tessellate.ai.composer_dialogue import _MORE
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER  # shared with feature_link, outside the composer
+from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER, surface_word  # shared with feature_link, outside the composer
+from tessellate.core import shortcut_keys
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
@@ -54,6 +55,8 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     best = help_line(question, help_chat.topics_for(question or ""))
     if best is None:
         return None
+    if not _named_for(best[1], words):
+        return None
     #: The thing asked for is named in the help line itself: "spare key
     #: where" is a lost key, not the keyboard shortcuts (test_composer_eval_741).
     #: Outside the line's own examples: "who is Sam" is a person, not the
@@ -67,14 +70,30 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     return best
 
 
+def _named_for(topic_id: str, words: list[str]) -> bool:
+    """A tool is one the topic is named for, by its title or by the word it is
+    listed under first ("backup" is "Where your data lives"): "plant watering"
+    only shared a word with what the companion does (audit 1222 c1)."""
+    from tessellate.ai import help_chat
+
+    title = {_stem(w) for w in re.findall(r"[a-z]+", _topic_named(topic_id).lower())}
+    listed = any(t["id"] == topic_id and words == [t["keywords"][0]] for t in help_chat.HELP_TOPICS)
+    return bool(_undo_lead(words)) or listed or {_stem(w) for w in words} <= title
+
+
+def _or_keys(action: str) -> str:
+    keys = shortcut_keys.hint(action)
+    return f", or {keys}" if keys else ""
+
+
 def _undo_lead(words: list[str]) -> str:
     """Typed "undo" or "redo" after a change asks for the thing itself, so the
     keys come first, not a note that the word is not in the notes (round 2 E7)."""
     said = [w for w in words if w not in FEATURE_FILLER and w not in ("change", "changes", "action")]
     if said == ["undo"]:
-        return "Press Undo in the status bar, or Ctrl+Z when you are not typing in a box, to take back your last change. "
+        return f"Press Undo in the status bar{_or_keys('undo')} when you are not typing in a box, to take back your last change. "
     if said == ["redo"]:
-        return "Press Redo in the status bar, or Ctrl+Shift+Z or Ctrl+Y when you are not typing in a box, to bring back what you undid. "
+        return f"Press Redo in the status bar{_or_keys('redo')} when you are not typing in a box, to bring back what you undid. "
     return ""
 
 
@@ -264,6 +283,8 @@ def _help_shared(line: str, ask: dict) -> float:
 
 #: What a topic's first sentence earns over a later one that shares a word more: a topic opens on its point (L-chat-41).
 FIRST_LINE = 1.0
+#: A line this far down is as late as any: a topic is twenty short lines, and one said well at the end still leads.
+_LATE = 14
 _HOW_TOP = lazy_compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|where (?:do|can|is|are)|can i|is there)\b", re.I)
 
 
@@ -284,12 +305,21 @@ def _help_best(lines: list[str], ask: dict, doing: float = 0.0, first: bool = Fa
 
     #: The opening line keeps its lead unless a later one says the verb asked and it does not ("add a reminder": the second line says "add").
     opens = not says(lines[0]) and any(says(line) for line in lines[1:])
+    #: Nor does it keep the lead of a bare how-to ("how do I use streak") when it says none of the content words asked and a later
+    #: line says them: the opening line is the topic's point, not the answer to a question about one of its parts (L-chat-1383).
+    asked = {w for w in ask["wanted"] - ask["named"] - _HELP_WEAK - ask["doing"] if len(w) > 3}
+    if not opens and asked:
+        def names(line: str) -> bool:
+            have = _help_have(line, ask["doing"])
+            return any(_help_one(w, h) for w in asked for h in have)
+
+        opens = not names(lines[0]) and any(names(line) for line in lines[1:])
 
     def score(line: str) -> float:
         verb = says(line)
         #: A listing of what cannot be done leads for the ask that wants it.
         listed = 3.0 if ask.get("listed") and _NO_UNDO.search(line) else 0.0
-        return _help_shared(line, ask) + (doing if verb else 0.0) + listed - 0.05 * lines.index(line) + (FIRST_LINE if _opens_the_how_to(line, lines, first and not opens) else 0.0)
+        return _help_shared(line, ask) + (doing if verb else 0.0) + listed - 0.05 * min(lines.index(line), _LATE) + (FIRST_LINE if _opens_the_how_to(line, lines, first and not opens) else 0.0)
 
     return max(lines, key=lambda line: (score(line), -lines.index(line)))
 
@@ -438,16 +468,16 @@ def _act_sentence(question: str, topics: list[dict], act: str) -> tuple[str, str
 
 def _named_act(question: str) -> bool:
     """Whether a phrasing names an act the aliases know ("get rid of a note" is a delete): its own sentence leads."""
-    from tessellate.ai import guide_aliases
+    from tessellate.ai import help_chat
 
-    return any(name in guide_aliases.HARD for name, _ids in guide_aliases.intents(question))
+    return help_chat.names_a_topic_hard(question)
 
 
 def _title_lead(question: str, topic: dict) -> str:
     """A topic's own title asked as the question is answered by what the topic opens on (L195): it opens on its point, and the best-overlap pick landed mid-topic ("They lock again after...", "To change it, open...")."""
-    from tessellate.ai import guide_titles, help_chat
+    from tessellate.ai import help_chat
 
-    if [t["id"] for t in guide_titles.topic(question, [topic])] != [topic.get("id")]:
+    if [t["id"] for t in help_chat.guide_titles.topic(question, [topic])] != [topic.get("id")]:
         return ""
     sentences = help_chat.help_sentences(str(topic.get("body") or ""))
     return _headline(sentences[0]) if sentences else ""
@@ -487,6 +517,10 @@ def help_line(question: str, topics: list[dict]) -> tuple[str, str] | None:
     sentences = help_chat.help_sentences(str(topic.get("body") or ""))
     if not sentences:
         return None
+    #: "what can the reminders tab do" names the part itself: the topic opens on its point, not on the sentence
+    #: that shares the frame's own word ("tab" in "while a tab is open").
+    if surface_word(question):
+        return _headline(sentences[0]), str(topic.get("id", ""))
     ask = _help_ask(question, topic)
     lead = _help_best(sentences, ask, first=bool(_HOW_TOP.match(question or "")) and not act and not _RETITLING.search(question or "") and not _named_act(question))
     #: A lead is a line, not an inventory (INBOX 1406: "how do I see what

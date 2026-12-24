@@ -25,10 +25,12 @@ def test_an_installed_model_card_is_one_level_under_its_h3() -> None:
     assert 'listed: "installed"' in text, "the installed list marks its cards"
 
 
-def test_the_chat_title_is_a_heading_without_a_button_role() -> None:
-    page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    tag = re.search(r'<h2 id="chat-title"[^>]*>', page).group(0)
-    assert "role=" not in tag
-    assert 'tabindex="0"' in tag and "Click to rename" in tag
+def test_the_chat_title_is_a_heading_with_a_real_button_inside() -> None:
+    """A focusable `<h2>` was heard as a heading only, with nothing saying it renames (audit 1222): the heading holds a
+    button, which brings Enter and Space with it."""
+    page = (ROOT / "frontend" / "surfaces" / "chat.html").read_text(encoding="utf-8")
+    tag = re.search(r'<h2 class="chat-title-line"><button type="button" id="chat-title"[^>]*>', page).group(0)
+    assert "role=" not in tag and "Click to rename" in tag
     wiring = (ROOT / "frontend" / "js" / "wiring.js").read_text(encoding="utf-8")
-    assert '$("chat-title").addEventListener("keydown"' in wiring, "the keyboard still renames it"
+    assert '$("chat-title").addEventListener("click", renameCurrentConversation)' in wiring
+    assert '$("chat-title").addEventListener("keydown"' not in wiring, "a button's own keys; a second handler would open it twice"

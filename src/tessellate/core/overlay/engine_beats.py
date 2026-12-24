@@ -65,6 +65,11 @@ class BeatsMixin:
         self._perform("gap", now)  # an act on its feet: a seated one there drew on the spell's sitting (`Mind.weights`)
         return True
 
+    def _typing_hold(self) -> bool:
+        """L-general-1103: while keys are going down a figure standing, sitting or in a spell draws once in `POLL_QUIET_MS`, not at
+        its own cadence; a spell goes on in time and is drawn again once the keys stop (the runner reads them every `BUSY_EVERY` s)."""
+        return self.quiet and self.state in ("stand", "sit", "act") and self.flash is None and not self.reduced
+
     def _in_spell_act(self) -> bool:
         return self.spell is not None and self.act == self.spell["act"] and not self.reduced
 

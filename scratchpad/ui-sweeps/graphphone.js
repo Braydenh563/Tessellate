@@ -216,19 +216,19 @@ async function touch(cdp, type, points) {
     const [ex, ey] = points.empty;
     await hold(ex, ey);
     const armed = await page.evaluate(() => Boolean(gcTab.lasso));
-    // A box drawn around the node this probe already found, not a circle
-    // around wherever the empty spot happened to be: at 430x932 the first
-    // uncovered empty point is far from any note and the loop caught
-    // nothing, which says something about the probe's geometry and nothing
-    // about the lasso.
-    const [nx, ny] = points.onNode || [ex, ey];
-    const r = 70;
-    const corners = [[nx - r, ny - r], [nx + r, ny - r], [nx + r, ny + r], [nx - r, ny + r], [nx - r, ny - r]];
-    for (const [tx, ty] of corners) {
-      for (let i = 1; i <= 4; i++) {
-        await touch(cdp, 'touchMove', [{ x: tx, y: ty }]);
-        await page.waitForTimeout(16);
-      }
+    // The hold is one corner of a box and the finger the other (`gcArmTouchLasso`), so the drag goes to the corner of
+    // the map whose box holds the most notes: a loop back to where it began, as this drew before, is a box of nothing.
+    const [tx, ty] = await page.evaluate(([x0, y0]) => {
+      const map = gcTab.canvas.getBoundingClientRect(), pad = 12;
+      const { k, x: tx0, y: ty0 } = gcTab.transform;
+      const dots = gcTab.nodes.map((n) => [map.left + n.x * k + tx0, map.top + n.y * k + ty0]);
+      const inside = ([x, y]) => dots.filter(([dx, dy]) => (dx - x0) * (dx - x) < 0 && (dy - y0) * (dy - y) < 0).length;
+      return [[map.left + pad, map.top + pad], [map.right - pad, map.top + pad], [map.left + pad, map.bottom - pad], [map.right - pad, map.bottom - pad]]
+        .sort((one, two) => inside(two) - inside(one))[0];
+    }, [ex, ey]);
+    for (let i = 1; i <= 12; i++) {
+      await touch(cdp, 'touchMove', [{ x: ex + ((tx - ex) * i) / 12, y: ey + ((ty - ey) * i) / 12 }]);
+      await page.waitForTimeout(16);
     }
     await touch(cdp, 'touchEnd', []);
     await page.waitForTimeout(500);
@@ -302,6 +302,28 @@ async function touch(cdp, type, points) {
   }
 
   // --- 4. the controls are one sheet ----------------------------------------
+  // Saved views are an action, so the redesigned toolbar keeps them in the ⋯
+  // menu (Options is settings; the sheet carries the panel alone). The promise
+  // is unchanged, a finger can reach them on a phone, so it is checked there.
+  // The list is drawn only once a view exists, so one is made first.
+  await page.evaluate(() => {
+    prefs.set(GRAPH_VIEWS_KEY, JSON.stringify([{ name: 'phone probe', settings: {} }]));
+    renderGraphViews();
+  });
+  await page.click('#graph-more-menu > summary');
+  await page.waitForTimeout(500);
+  const views = await page.evaluate(() => {
+    const opener = document.getElementById('graph-view-picker')?.closest('.select-shell')?.querySelector('.select-opener');
+    if (!opener) return null;
+    const r = opener.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: opener.contains(hit), right: r.right <= innerWidth };
+  });
+  console.log('saved views      ', JSON.stringify(views));
+  check(Boolean(views) && views.hit && views.right && views.rect[3] >= 44, 'saved views are not reachable in the ⋯ menu: ' + JSON.stringify(views));
+  await page.click('#graph-more-menu > summary');
+  await page.waitForTimeout(300);
+
   const before = await rectOf('#graph-options');
   await page.evaluate(() => document.getElementById('graph-options-toggle').click());
   await page.waitForTimeout(600);
@@ -323,8 +345,8 @@ async function touch(cdp, type, points) {
     return {
       rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
       colour: has('graph-colour'),
-      layout: has('graph-layout'),
-      views: has('graph-view-picker'),
+      //: On the bar since 2026-12-22, one press nearer than in this sheet.
+      layoutOnBar: Boolean(document.querySelector('#graph-layout')?.closest('.dock')),
       groups: has('graph-groups-section'),
       show: has('graph-toggle-group'),
       small: small.slice(0, 10),
@@ -334,8 +356,7 @@ async function touch(cdp, type, points) {
   check(Boolean(sheet), 'the gear did not open a sheet at 390');
   if (sheet) {
     check(sheet.colour, 'the colour rule is not in the sheet');
-    check(sheet.layout, 'the layout picker is not in the sheet');
-    check(sheet.views, 'saved views are not in the sheet');
+    check(sheet.layoutOnBar, 'the layout picker is not on the bar');
     check(sheet.groups, 'groups are not in the sheet');
     check(sheet.show, "the display toggles are not in the sheet");
     check(sheet.rect[2] >= WIDTH - 2, `the sheet is ${sheet.rect[2]} wide in ${WIDTH}`);

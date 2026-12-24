@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
 
 #: "which came first", "which one was the oldest", "and which is newest".
@@ -41,9 +42,44 @@ def one_listed(answer: str) -> list[str]:
     return found if len(found) == 1 else []
 
 
+#: A name in an answer's sentence: a capitalised word not at the sentence's start, less the calendar's own.
+_NAME = lazy_compile(r"(?<=\s)([A-Z][\w&'-]+(?:\s[A-Z][\w&'-]+)*)")
+_CALENDAR = frozenset(
+    "January February March April May June July August September October November December "
+    "Monday Tuesday Wednesday Thursday Friday Saturday Sunday I".split()
+)
+
+
+def items_said(answer: str) -> list[str]:
+    """The names an answer that linked no note said, one per sentence, in its order: "the second one"
+    after "You applied to PwC ... Also: You applied to Deloitte ..." is Deloitte (L-chat-738)."""
+    text = re.sub(r"\*\*[^*\n]+:\*\*", " ", answer or "")
+    names = []
+    for sentence in re.split(r"(?<=[.?!])\s+", text):
+        found = [n for n in _NAME.findall(" " + sentence.strip()) if n.removesuffix("s") not in _CALENDAR and n.lower() not in WORDS]
+        if found and found[0] not in names and not sentence.strip().lower().startswith(("from ", "your ")):
+            names.append(found[0])
+    return names if len(names) >= 2 else []
+
+
 def app_verb(text: str) -> bool:
     """"merge them" after a comparison is the app's own verb, said to the wrong place, never a follow-on to search."""
     from tessellate.ai import act_registry
 
     #: "split that between 2" is the calculator's, not the app's Split (test_composer_figures_1110).
     return bool(act_registry.app_verb(text)) and not re.search(r"\d", text)
+
+
+#: "Order them by words" after a list: "them" is the kind the list was of, so it is asked again as
+#: "order my documents by words" (L-chat-708).
+_ORDER_THEM = lazy_compile(
+    r"^(?:(?:ok(?:ay)?|and|so|now|can you|could you|please)[, ]+)*(?P<verb>sort|order|rank|arrange)\s+(?:them|these|those)\s+(?P<rest>(?:by|on|in)\b.+)$", re.I
+)
+_LISTED_KIND = lazy_compile(r"\b(documents|notes)\b", re.I)
+
+
+def order_them(text: str, previous: str) -> str | None:
+    """The question "order them by words" means after `previous` listed documents or notes, else None."""
+    got = _ORDER_THEM.match((text or "").strip().rstrip(" ?.!"))
+    kinds = _LISTED_KIND.findall(previous or "") if got else []
+    return f"{got.group('verb').lower()} my {kinds[-1].lower()} {got.group('rest')}" if kinds else None

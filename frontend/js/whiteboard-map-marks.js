@@ -43,10 +43,11 @@
     remind.type = "button";
     remind.className = "ghost small";
     remind.textContent = "Remind me";
-    remind.title = "A reminder at the due time (9:00 with none), in Reminders";
+    remind.title = "A reminder at the due time";
+    remind.setAttribute("aria-description", `A reminder at the due time (${presetDate.says()} with none), in Reminders`);
     remind.addEventListener("click", async () => {
       const [y, m, d] = parts.due.split("-").map(Number);
-      const [h, min] = (parts.dueTime || "09:00").split(":").map(Number);
+      const [h, min] = (parts.dueTime || presetDate.time()).split(":").map(Number);
       const at = new Date(y, m - 1, d, h, min, 0);
       if (at < new Date()) {
         toast("That time has gone: pick a later due date for a reminder.", "info");
@@ -631,7 +632,7 @@
       title: "Branches from your notes",
       about: said,
       node,
-      meta: (row) => [`From your note "${row.note_title}"`],
+      meta: (row) => [`From your note “${row.note_title}”`],
     });
     await wbMapAddChosenBranches(node, boardId, chosen);
   }

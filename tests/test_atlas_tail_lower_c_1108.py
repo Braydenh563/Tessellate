@@ -26,7 +26,7 @@ const ctx = { atlasFix: (v) => v, console, Math, Map, Set, Object, Array, Number
   performance: { now: () => clock },
   atlasLowerState: (buddy, box) => box.base };
 vm.createContext(ctx);
-vm.runInContext(src + "\n;this.__x = { spell: atlasRigLower.spell, acts: ATLAS_TAIL_ACTS, byState: ATLAS_TAIL_BY_STATE, byMood: atlasTailPick.byMood, bend: atlasTailBend, lower: ATLAS_LOWER_STATES, calm: atlasTailCalm.states, rests: atlasRigLower.rests };", ctx);
+vm.runInContext(src + "\n;this.__x = { spell: atlasRigLower.spell, acts: ATLAS_TAIL_ACTS, byState: ATLAS_TAIL_BY_STATE, byMood: atlasTailPick.byMood, bend: atlasTailBend, lower: ATLAS_LOWER_STATES, calm: atlasTailCalm.states, rests: atlasRigLower.rests, same: atlasTailPick.same };", ctx);
 const x = ctx.__x;
 const mk = (base, mood = "calm", spin = false) => ({ base, dataset: { atlasMood: mood }, classList: { contains: (c) => (c === "atl-play-spin" ? spin : false) } });
 const buddy = (...cls) => ({ classList: { contains: (c) => cls.includes(c) } });
@@ -53,6 +53,7 @@ out.byStateKeys = Object.keys(x.byState);
 out.byMood = Object.keys(x.byMood);
 out.calm = [...x.calm];
 out.rests = [...x.rests];
+out.same = [x.same("happy", "hem_kick"), x.same("hem_kick", "happy"), x.same("happy", "happy"), x.same("happy", "flutter"), x.same("sit", "hem_kick")];
 console.log(JSON.stringify(out));
 """
 
@@ -107,7 +108,12 @@ def test_the_tip_twitch_moves_only_the_tip_and_the_hook_bends_the_tip_back(got: 
 def test_the_resting_states_re_read_on_their_timer_and_the_calm_ones_rest_on_the_compositor(got: dict) -> None:
     assert set(LOWERS) <= set(got["rests"]), "else a spell never ends: the rig re-reads the state only on this timer"
     assert {"coil", "ripple_calm", "pool", "heavy"} <= set(got["calm"])
-    assert not {"billow", "flutter", "hem_kick", "spiral"} & set(got["calm"]), "the lively ones keep the frame loop"
+    assert not {"billow", "spiral"} & set(got["calm"]), "the lively ones keep the frame loop"
+    # L-world-class-1560 (decision taken): the glad wag moved to the compositor, so its states rest as the calm ones do.
+    assert {"flutter", "hem_kick", "happy"} <= set(got["calm"])
+    # L-general-1778: a resting state outside the calm set runs the tail every frame at rest ("float": 59 calls a
+    # second at 4x). Only the lively ones may keep the frame loop; "curl" is spelled "lie" before it gets here.
+    assert set(got["rests"]) - set(got["calm"]) <= {"happy", "billow", "flutter", "hem_kick", "spiral", "curl"}
 
 
 def test_the_moods_pick_the_tails() -> None:
@@ -119,3 +125,9 @@ def test_the_moods_pick_the_tails() -> None:
 def test_a_shiver_springs_fast_and_every_goal_carries_the_tip_and_envelope() -> None:
     assert '["flick", "stiff", "shiver"].includes(tail.act) ? 7 : 2.6' in LIFE
     assert "tip: base.tip || 0, env: base.env || 1.5" in LIFE
+
+
+@needs_node
+def test_a_glad_tail_keeps_its_act_through_the_hem_kick(got: dict) -> None:
+    """L-world-class-1562: happy and its 2.5 s hem kick (twice every 12 s) re-picked the tail and drew it 1.6 s each time."""
+    assert got["same"] == [True, True, True, False, False]

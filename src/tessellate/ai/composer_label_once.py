@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-_LABEL = re.compile(r"^\*\*(?P<label>[^*:\n]{2,40}):\*\*(?P<rest>[ \n].*)?$", re.S)
+_LABEL = re.compile(r"^(?P<item>- )?\*\*(?P<label>[^*:\n]{2,40}):\*\*(?P<rest>[ \n].*)?$", re.S)
 
 
 def _bare(rest: str) -> str:
@@ -27,6 +27,6 @@ def once(shelves: list[list[str]], invented: frozenset[str]) -> None:
             label = found["label"].strip().lower()
             if label in invented or label in seen:
                 if found["rest"] and found["rest"].strip():
-                    lines[i] = _bare(found["rest"])
+                    lines[i] = (found["item"] or "") + _bare(found["rest"])
                 continue
             seen.add(label)

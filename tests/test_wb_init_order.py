@@ -148,7 +148,7 @@ def test_init_waits_for_the_whole_bundle():
 def test_opening_a_board_waits_for_the_whole_bundle_first():
     code = with_pieces("whiteboard.js")
     start = code.index("async function openWhiteboardBoard(")
-    body = code[start : code.index("wbShowCanvasView();", start)]
+    body = code[start : code.index("wbShowCanvasView(true);", start)]
     assert 'await ensureModule("boards")' in body, (
         "a restored board opens mid-bundle: its timers and Library side are in later files"
     )

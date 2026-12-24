@@ -19,11 +19,10 @@ def test_labels_help_says_what_is_drawn_36() -> None:
     """The Labels help names the policy (best-connected, more on zoom, never over a dot), not 'under every note'.
 
     Since L-graph-36 a zoomed-in name may cross a line on its plate, so the line half of the sentence moved."""
-    from pathlib import Path
+    from tessellate.ai.help_chat import HELP_TOPICS
 
-    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text()
-    assert "a short name under every note" not in html
-    assert "A name never covers a dot; zoomed in, it may cross a line on its plate." in html
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "graph-show")
+    assert "Labels name the best-connected notes and favourites, more as you zoom, and never cover a dot." in body
 
 
 def test_an_ink_line_is_lifted_to_three_to_one_after_antialiasing_38() -> None:

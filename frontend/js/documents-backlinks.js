@@ -51,10 +51,7 @@
   function docLinksTo(title) {
     const wanted = (title || "").trim().toLowerCase();
     if (!wanted) return false;
-    const pattern = /\[\[([^[\]]{1,120})\]\]/g;
-    const text = docText();
-    let match;
-    while ((match = pattern.exec(text)) !== null) {
+    for (const match of docText().matchAll(wikiLinks.pattern)) {
       if (wikiLinkTarget(match[1]).trim().toLowerCase() === wanted) return true;
     }
     return false;
@@ -63,6 +60,10 @@
   function docOpenBacklinkSource(row) {
     if (row.kind === "document") {
       openDocument(row.id);
+      return;
+    }
+    if (row.kind === "goal") {
+      openThing("goal", row.id);
       return;
     }
     switchTab("notes");
@@ -116,14 +117,14 @@
           "PUT",
           { content },
           { content: next },
-          () => (row.kind === "note" ? loadEntries() : loadDocuments(currentDoc?.id))
+          () => (row.kind === "note" ? refreshEntries([row.id]) : loadDocuments(currentDoc?.id))
         );
       if (row.kind === "note") {
         await apiJson(`/entries/${row.id}`, {
           method: "PUT",
           body: JSON.stringify({ content: next }),
         });
-        loadEntries();
+        refreshEntries([row.id]);
       } else {
         const saved = await apiJson(`/documents/${row.id}`, {
           method: "PUT",
@@ -151,11 +152,13 @@
     const open = document.createElement("button");
     open.type = "button";
     open.className = "outline-link doc-backlink-title";
-    setLabel(open, `${row.kind === "document" ? "ph:file-text" : "ph:note"} ${row.title}`);
-    open.title = row.kind === "document" ? "Open this document" : "Show this note";
+    setLabel(open, `${thingIcon(row.kind)} ${row.title}`);
+    open.title = `Open this ${thingKind(row.kind).one}`;
     open.addEventListener("click", () => docOpenBacklinkSource(row));
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
+    //: A goal has no `[[name]]` to write back.
+    if (row.kind === "goal") return item.append(open, ...(row.context ? [docBacklinkContext(row)] : [])), item;
     if (linked) {
       const already = docLinksTo(row.title);
       const back = smallButton(

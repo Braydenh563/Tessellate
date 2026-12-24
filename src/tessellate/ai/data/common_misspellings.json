@@ -1,7 +1,7 @@
 {
 "source": "https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings/For_machines",
 "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), by the Wikipedia contributors; see docs/THIRD_PARTY.md",
-"changes": "lower-cased; one correction kept per misspelling; keys that are real words or hold a space left out (question_noise.py)",
+"changes": "lower-cased; one correction kept per misspelling; keys that are real words or hold a space left out (question_noise.py), and three pairs whose key is nearer a commoner word (casion, dyas, eles)",
 "pairs": {
 "abandonned": "abandoned",
 "aberation": "aberration",
@@ -633,7 +633,6 @@
 "cartilidge": "cartilage",
 "cartrige": "cartridge",
 "casette": "cassette",
-"casion": "caisson",
 "cassawory": "cassowary",
 "cassowarry": "cassowary",
 "casue": "cause",
@@ -1237,7 +1236,6 @@
 "durig": "during",
 "durring": "during",
 "duting": "during",
-"dyas": "dryas",
 "eahc": "each",
 "ealier": "earlier",
 "earlies": "earliest",
@@ -1267,7 +1265,6 @@
 "elementay": "elementary",
 "eleminated": "eliminated",
 "eleminating": "eliminating",
-"eles": "eels",
 "eletricity": "electricity",
 "elicided": "elicited",
 "eligable": "eligible",

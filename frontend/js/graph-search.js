@@ -58,11 +58,13 @@ function graphPreviewLower(node) {
 }
 
 function graphNodeMatches(node, query) {
+  //: In its words, or the word is one of its tags (audit b3: `thesis` found half of what `#thesis` did).
+  const holds = (word) => graphPreviewLower(node).includes(word) || (node.tags || []).some((tag) => String(tag).toLowerCase() === word);
   const held = graphPhrase.q === query && Boolean(graphPhrase.words?.has(node.id));
   if (graphPhrase.ids && graphPhrase.q === query) {
-    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || graphPreviewLower(node).includes(graphPhrase.rest));
+    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || holds(graphPhrase.rest));
   }
-  return !query || held || graphPreviewLower(node).includes(query);
+  return !query || held || holds(query);
 }
 
 //: The notes `query` lights: `list` newest first (the order Enter walks them
@@ -80,16 +82,13 @@ function graphSearchFor(nodes, query) {
   return g;
 }
 
-function graphSearchNodes() {
-  return (typeof gcTab !== "undefined" && gcTab.nodes) || graphNodesRef || [];
-}
-
 //: "No matches", "1 match", "134 matches": the count beside the box (G11).
 function graphSearchCountText(n) {
   return n ? nounCount(n, "match", "matches") : "No matches";
 }
 
 //: "2 of 4" once Enter has stepped onto a match (L-graph-70: the position was only announced).
+graphSearch.listMax = 100;
 graphSearch.positionText = (at, n) => (at >= 0 && at < n ? `${at + 1} of ${n}` : graphSearchCountText(n));
 
 //: Matches the filters took off the map (L-graph-70): the legend, a group, Hide unlinked or a note
@@ -114,10 +113,17 @@ graphSearch.hiddenText = (n) => (n ? `${nounCount(n, "match", "matches")} hidden
 //: The set for what is in the box now, and the count said beside it. The count
 //: stays empty while a phrase that may be a filter is still being read.
 function graphSearchRefresh(query) {
-  const found = graphSearchFor(graphSearchNodes(), query);
+  const found = graphSearchFor((typeof gcTab !== "undefined" && gcTab.nodes) || graphNodesRef || [], query);
   const box = $("graph-search-count");
   const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearch.positionText(found.at, found.list.length);
-  if (box && box.textContent !== text) box.textContent = text;
+  if (box && box.textContent !== text) {
+    //: The word apart from the number: a phone's bar draws "4" and reads "4 matches" aloud.
+    const [, number, word] = text.match(/^(\d+)( .+)$/) || [null, text, ""];
+    const said = document.createElement("span");
+    said.className = "graph-search-word";
+    said.textContent = word;
+    box.replaceChildren(number, said);
+  }
   const hiddenBox = $("graph-search-hidden");
   const hiddenText = !query || graphPhrase.waiting ? "" : graphSearch.hiddenText(graphSearch.hiddenCount(found));
   if (hiddenBox && hiddenBox.textContent !== hiddenText) hiddenBox.textContent = hiddenText;
@@ -129,8 +135,10 @@ function graphSearchRefresh(query) {
   const items = query ? found.list : [];
   if (list && list._src !== items) {
     list._src = items;
+    //: **The first `graphSearch.listMax`, newest first** (L-graph-97): "note 1" at 2,000 notes made ~1,100
+    //: items per key, 160 ms of layout in a list nobody sees; the count beside the box still says the total.
     list.replaceChildren(
-      ...items.map((n) => {
+      ...items.slice(0, graphSearch.listMax).map((n) => {
         const li = document.createElement("li");
         li.dataset.id = String(n.id);
         li.textContent = n.preview || "Untitled note";
@@ -148,7 +156,8 @@ function graphSearchRefresh(query) {
 function applyGraphHighlight(cheap) {
   const query = $("graph-search").value.trim().toLowerCase();
   if (query) graphHighlightIds = null; // typing takes over the spotlight
-  graphReadPhrase(query);
+  //: The server's read of a phrase answers with note ids: people are found by name and what they share.
+  graphReadPhrase(window.graphPeople?.on ? "" : query);
   graphSearchRefresh(query);
   // Reported: no way to cancel the "≈ Similar" highlight - it only ever
   // reset as a side effect of something else (typing over it, or a full
@@ -189,9 +198,21 @@ function graphSearchTyped() {
 
 $("graph-search").addEventListener("input", graphSearchTyped);
 
+//: L-graph-112: a phone's toolbar leaves the box about 100 px, which cut "Highlight notes" short
+//: (97 px of text beside the field's own padding). One word fits; the label read aloud is unchanged.
+//: Wrapped: nothing else calls them (the global-name ratchet).
+(() => {
+  const graphSearchNarrow = window.matchMedia("(max-width: 600px)");
+  function graphSearchPlaceholder() {
+    $("graph-search").placeholder = graphSearchNarrow.matches ? "Find" : "Highlight notes";
+  }
+  graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);
+  graphSearchPlaceholder();
+})();
+
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.
-for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+for (const id of ["graph-tags", "graph-attachments", "graph-goals", "graph-reminders", "graph-bookmarks", "graph-recordings", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
 
 //: **Saved graph views, by name** (L-chat-422), hung on `graphSearch` so the shared scope gains no name. Each view is kept
 //: whole in this browser (`graphSavedViews`: every node's position is too long for the settings mirror's 400 characters a

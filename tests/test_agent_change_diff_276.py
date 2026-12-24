@@ -47,3 +47,15 @@ def test_a_renamed_tag_shows_the_old_name_and_the_new():
 def test_a_write_with_no_old_value_has_no_diff():
     assert _change_diff("create_note", {"content": "x"}, _undo("delete_note", note_id=3)) is None
     assert _change_diff("edit_document", {"document_id": 4, "content": "x"}, None) is None
+
+
+def test_a_filing_move_shows_each_note_out_of_and_into_its_category():
+    """L-general-758: the librarian's moves had a label and no before and after."""
+    undo = _undo("move_notes", ids=[1, 2], restore_categories=[
+        {"id": 1, "category": "Inbox", "title": "Pasta"}, {"id": 2, "category": "Work"}])
+    diff = _change_diff("move_notes", {"ids": [1, 2], "category": "Recipes"}, undo)
+    assert diff == {"removed": ["Pasta: Inbox", "Note 2: Work"], "added": ["Pasta: Recipes", "Note 2: Recipes"], "more": 0}
+
+
+def test_a_move_to_a_space_has_no_category_diff():
+    assert _change_diff("move_notes", {"ids": [1], "space": "S"}, _undo("move_notes", ids=[1], restore_spaces={"1": "x"})) is None

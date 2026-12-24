@@ -249,14 +249,10 @@
   // rgb()/rgba(); anything else falls back to the default indigo's hue.
   function bgColourHue(colour) {
     const c = String(colour || "").trim();
-    let r, g, b;
-    let m = /^#([0-9a-f]{3})$/i.exec(c);
-    if (m) {
-      [r, g, b] = m[1].split("").map((d) => parseInt(d + d, 16));
-    } else if ((m = /^#([0-9a-f]{6})/i.exec(c))) {
-      r = parseInt(m[1].slice(0, 2), 16);
-      g = parseInt(m[1].slice(2, 4), 16);
-      b = parseInt(m[1].slice(4, 6), 16);
+    let m;
+    let [r, g, b] = (c.startsWith("#") && hexRgb(c.slice(0, 7))) || [];
+    if (r !== undefined) {
+      // read as hex
     } else if ((m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/i.exec(c))) {
       r = Number(m[1]); g = Number(m[2]); b = Number(m[3]);
     } else {
@@ -302,6 +298,11 @@
   function bgClamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
+
+  //: This opening's own number: a style that lays out a place (hills, a meadow, a pane of rain) grows it from this and the
+  //: accent, so each opening has another, and a change of theme or of the window's size draws the same one again (L-general-5603).
+  let bgArtStart = Math.floor(Math.random() * 1e6);
+  const bgArtGrain = (ctx, by, add) => Math.round(ctx.baseHue * by) + add + (ctx.start || 0);
 
   // A seeded 0..1 generator for the CSS styles, which have no p5 to ask.
   function bgRandom(seed) {
@@ -656,7 +657,7 @@
     // upscale softens their edges by one pixel, which is the only difference.
     waves(p, ctx) {
       let fills = [];
-      let layers = 0;
+      let [layers, lead] = [0, 0];
       return {
         background: "wash",
         pixelDensity: 0.5,
@@ -665,6 +666,7 @@
         init() {
           // Five layers at full intensity, fewer at less.
           layers = Math.max(2, Math.round(5 * ctx.density));
+          lead = bgRandom(bgArtGrain(ctx, 3, 19))() * 2000; // each layer has a pace of its own, so another moment is another sea
           fills = [];
           for (let l = 0; l < layers; l++) {
             const hue = (ctx.baseHue + l * 12) % 360;
@@ -674,7 +676,7 @@
         frame(t0) {
           const g = p.drawingContext;
           const W = p.width, H = p.height;
-          const t = t0 * (Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()));
+          const t = lead + t0 * (Math.min(30, bgArtFrameRate()) / Math.min(15, bgArtFrameRate()));
           for (let l = 0; l < layers; l++) {
             const yBase = H * (0.35 + l * 0.13);
             const amp = 26 + l * 10;
@@ -728,7 +730,7 @@
         fps: 15,
         init() {
           W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 1000) + 7);
+          const rand = bgRandom(bgArtGrain(ctx, 1000, 7));
           const L = ctx.dark ? 62 : 52;
           const SPRITE = 160;
           const glass = (hue) => bgSprite(SPRITE, SPRITE, (g, w) => {
@@ -851,7 +853,7 @@
         lightFloor: 0.55,
         init() {
           W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 1000) + 3);
+          const rand = bgRandom(bgArtGrain(ctx, 1000, 3));
           ground = bgHsla(ctx.baseHue, ctx.dark ? 35 : 45, ctx.dark ? 13 : 95, 1);
           const n = bgClamp(Math.round(4 + 3 * ctx.density), 4, offsets.length);
           const l = ctx.dark ? 42 : 70;
@@ -900,328 +902,8 @@
       };
     },
 
-    // **The light end** (Brief 95, INBOX 858: "varied from simple, to complex,
-    // heavy, and light"). Four styles drawn for cost first: each is a handful
-    // of canvas calls a frame into a small backing store, at a low frame rate,
-    // with every colour and sprite built in `init`. Their measured frame costs
-    // are in `BG_ART_COST` below.
-    //
-    // Dusk: a sky graded from the accent's deep to a pale horizon, and a glow
-    // that breathes and drifts along the horizon. A tenth of the pixel density
-    // (144 by 90 backing pixels at 1440x900) and ten frames a second: the
-    // compositor's upscale is the softness a sky wants, and a frame is one
-    // stretched one-pixel-wide strip and one sprite copy.
-    dusk(p, ctx) {
-      let sky = null, glow = null, W = 0, H = 0, secs = 0;
-      return {
-        background: "keep",
-        pixelDensity: 0.1,
-        // The glow crosses 4 pixels a draw at 5 frames a second, 0.4 of this
-        // canvas's own: the compositor's upscale shows no step (INBOX 1436).
-        fps: 5,
-        darkCap: 0.05,
-        lightFloor: 0.55,
-        init() {
-          W = p.width; H = p.height;
-          const h = ctx.baseHue;
-          sky = bgSprite(1, 64, (g) => {
-            const grad = g.createLinearGradient(0, 0, 0, 64);
-            grad.addColorStop(0, bgHsla(h + 20, ctx.dark ? 45 : 50, ctx.dark ? 9 : 93, 1));
-            grad.addColorStop(0.6, bgHsla(h, ctx.dark ? 40 : 55, ctx.dark ? 16 : 90, 1));
-            grad.addColorStop(1, bgHsla(h - 30, ctx.dark ? 50 : 65, ctx.dark ? 24 : 86, 1));
-            g.fillStyle = grad;
-            g.fillRect(0, 0, 1, 64);
-          });
-          glow = bgSprite(64, 64, (g) => {
-            const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-            grad.addColorStop(0, bgHsla(h - 40, 70, ctx.dark ? 40 : 75, ctx.dark ? 0.6 : 0.7));
-            grad.addColorStop(1, bgHsla(h - 40, 70, ctx.dark ? 40 : 75, 0));
-            g.fillStyle = grad;
-            g.fillRect(0, 0, 64, 64);
-          });
-        },
-        frame() {
-          const g = p.drawingContext;
-          secs += 1 / Math.min(5, bgArtFrameRate());
-          g.drawImage(sky, 0, 0, W + 20, H + 20);
-          const r = Math.max(W, H) * (0.35 + 0.05 * Math.sin(secs * 0.3)) * (0.7 + 0.3 * ctx.density);
-          const x = W * (0.5 + 0.3 * Math.sin(secs * 0.05));
-          g.drawImage(glow, x - r, H * 0.95 - r, r * 2, r * 2);
-        },
-      };
-    },
-
-    // Ripples: rings widening and fading from a few points, as rain on still
-    // water seen from above. At most eight at once, each three strokes of one
-    // circle; half the pixel density, twenty frames a second at most.
-    ripples(p, ctx) {
-      const N = 8;
-      const rx = new Float32Array(N), ry = new Float32Array(N), age = new Float32Array(N), life = new Float32Array(N);
-      let ink = "", W = 0, H = 0, rand = Math.random;
-      const respawn = (i) => {
-        rx[i] = rand() * W; ry[i] = rand() * H;
-        life[i] = 5 + rand() * 4; age[i] = -rand() * 3;
-      };
-      return {
-        background: "clear",
-        pixelDensity: 0.5,
-        fps: 20,
-        darkCap: 0.22,
-        lightFloor: 0.2,
-        init() {
-          W = p.width; H = p.height;
-          rand = bgRandom(Math.round(ctx.baseHue * 7) + 11);
-          ink = bgHsla(ctx.baseHue, 60, ctx.dark ? 60 : 22, 1);
-          for (let i = 0; i < N; i++) { respawn(i); age[i] = rand() * life[i]; }
-        },
-        frame() {
-          const g = p.drawingContext;
-          const n = Math.max(3, Math.round(N * ctx.density));
-          const step = 1 / Math.min(20, bgArtFrameRate());
-          g.strokeStyle = ink;
-          g.lineWidth = 2.5;
-          for (let i = 0; i < n; i++) {
-            age[i] += step;
-            if (age[i] > life[i]) respawn(i);
-            if (age[i] < 0) continue;
-            const k = age[i] / life[i];
-            for (let ring = 0; ring < 3; ring++) {
-              const r = (k * 180) - ring * 22;
-              if (r <= 2) continue;
-              g.globalAlpha = (1 - k) * (1 - ring * 0.25);
-              g.beginPath();
-              g.arc(rx[i], ry[i], r, 0, Math.PI * 2);
-              g.stroke();
-            }
-          }
-          g.globalAlpha = 1;
-        },
-      };
-    },
-
-    // Fireflies: soft lights wandering on a slow noise field, each pulsing on
-    // its own period. One glow sprite made once, copied per light with a
-    // `globalAlpha`; positions in typed arrays.
-    fireflies(p, ctx) {
-      const MAX = 48;
-      const fx = new Float32Array(MAX), fy = new Float32Array(MAX), fp = new Float32Array(MAX), fs = new Float32Array(MAX);
-      let sprite = null, W = 0, H = 0, n = 0, secs = 0;
-      return {
-        background: "clear",
-        pixelDensity: 0.5,
-        // A light moves 0.5 to 1.1 pixels a frame at 20 (INBOX 1436): 15 a
-        // second, each draw carrying a third more motion.
-        fps: 15,
-        darkCap: 0.12,
-        lightFloor: 0.3,
-        init() {
-          W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 13) + 5);
-          n = Math.round(16 + 32 * ctx.density);
-          for (let i = 0; i < n; i++) {
-            fx[i] = rand() * W; fy[i] = rand() * H; fp[i] = rand() * 6.28; fs[i] = 0.6 + rand() * 0.8;
-          }
-          const hue = ctx.baseHue + 40;
-          sprite = bgSprite(32, 32, (g) => {
-            const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-            grad.addColorStop(0, bgHsla(hue, 90, ctx.dark ? 75 : 45, 1));
-            grad.addColorStop(0.25, bgHsla(hue, 90, ctx.dark ? 60 : 50, 0.6));
-            grad.addColorStop(1, bgHsla(hue, 90, ctx.dark ? 50 : 55, 0));
-            g.fillStyle = grad;
-            g.fillRect(0, 0, 32, 32);
-          });
-        },
-        frame() {
-          const g = p.drawingContext;
-          secs += 1 / Math.min(15, bgArtFrameRate());
-          const k = Math.min(20, bgArtFrameRate()) / Math.min(15, bgArtFrameRate());
-          for (let i = 0; i < n; i++) {
-            const a = bgFlow(i * 0.37, secs * 0.05) * 6.28;
-            fx[i] += Math.cos(a) * fs[i] * 0.8 * k;
-            fy[i] += (Math.sin(a) * fs[i] * 0.8 - 0.1) * k;
-            if (fx[i] < -20) fx[i] += W + 40; else if (fx[i] > W + 20) fx[i] -= W + 40;
-            if (fy[i] < -20) fy[i] += H + 40; else if (fy[i] > H + 20) fy[i] -= H + 40;
-            g.globalAlpha = 0.25 + 0.75 * Math.max(0, Math.sin(secs * fs[i] + fp[i]));
-            const s = 10 + fs[i] * 10;
-            g.drawImage(sprite, fx[i] - s, fy[i] - s, s * 2, s * 2);
-          }
-          g.globalAlpha = 1;
-        },
-      };
-    },
-
-    // Rain: fine slanted streaks at two depths, the far ones slower and
-    // fainter. Every streak of a depth is one segment in one path, stroked
-    // once: two strokes a frame however many drops.
-    rain(p, ctx) {
-      const MAX = 220;
-      const dx = new Float32Array(MAX), dy = new Float32Array(MAX), dv = new Float32Array(MAX);
-      const inks = [];
-      let W = 0, H = 0, n = 0;
-      return {
-        background: "clear",
-        pixelDensity: 0.5,
-        fps: 30,
-        darkCap: 0.1,
-        lightFloor: 0.35,
-        init() {
-          W = p.width; H = p.height;
-          const rand = bgRandom(Math.round(ctx.baseHue * 17) + 3);
-          n = Math.round(80 + 140 * ctx.density);
-          for (let i = 0; i < n; i++) {
-            dx[i] = rand() * W; dy[i] = rand() * H; dv[i] = i % 2 ? 9 + rand() * 4 : 5 + rand() * 3;
-          }
-          inks.length = 0;
-          inks.push(bgHsla(ctx.baseHue, 40, ctx.dark ? 60 : 45, ctx.dark ? 0.3 : 0.28));
-          inks.push(bgHsla(ctx.baseHue, 50, ctx.dark ? 70 : 40, ctx.dark ? 0.55 : 0.45));
-        },
-        frame() {
-          const g = p.drawingContext;
-          const step = 30 / Math.min(30, bgArtFrameRate());
-          g.lineWidth = 1.2;
-          for (let depth = 0; depth < 2; depth++) {
-            g.strokeStyle = inks[depth];
-            g.beginPath();
-            for (let i = depth; i < n; i += 2) {
-              dy[i] += dv[i] * step;
-              dx[i] += dv[i] * step * 0.18;
-              if (dy[i] > H + 20) { dy[i] = -20; dx[i] = (dx[i] * 7.31) % W; }
-              if (dx[i] > W) dx[i] -= W;
-              const len = dv[i] * 2.2;
-              g.moveTo(dx[i], dy[i]);
-              g.lineTo(dx[i] - len * 0.18, dy[i] - len);
-            }
-            g.stroke();
-          }
-        },
-      };
-    },
-
-    // Wander: pen strokes that walk. A few strokes (the accent's hue and two
-    // offsets from it) each take a handful of small random steps a frame, each
-    // frame's steps one path onto a canvas that is never cleared, so the drawing
-    // grows as it goes. A stroke that reaches the window's edge turns back. Old
-    // marks go by a faint clear every few seconds (`destination-out`, one
-    // fillRect), not a redraw: a frame is a few line segments and nothing
-    // else. The pen keeps a little of its last heading, so it travels instead of
-    // shivering in place. Still: a finished drawing (`settle` walks it ahead).
-    wander(p, ctx) {
-      const MAX = 6, STEPS = 7, LIFE = 2600;
-      const px = new Float32Array(MAX), py = new Float32Array(MAX);
-      const vx = new Float32Array(MAX), vy = new Float32Array(MAX), age = new Int32Array(MAX);
-      const inks = [];
-      let W = 0, H = 0, n = 0, rand = Math.random, fadeEvery = 80;
-      const respawn = (i) => {
-        px[i] = W * (0.1 + 0.8 * rand()); py[i] = H * (0.1 + 0.8 * rand());
-        vx[i] = 0; vy[i] = 0; age[i] = 0;
-      };
-      // One frame's steps for every stroke: a path per stroke, stroked once.
-      const walk = (g) => {
-        g.lineWidth = 2;
-        for (let i = 0; i < n; i++) {
-          g.strokeStyle = inks[i % inks.length];
-          g.beginPath();
-          g.moveTo(px[i], py[i]);
-          for (let s = 0; s < STEPS; s++) {
-            vx[i] = vx[i] * 0.82 + (rand() - 0.5) * 3.2;
-            vy[i] = vy[i] * 0.82 + (rand() - 0.5) * 3.2;
-            vx[i] = bgTurnBack(px[i], vx[i], 0, W);
-            vy[i] = bgTurnBack(py[i], vy[i], 0, H);
-            px[i] += vx[i]; py[i] += vy[i];
-            g.lineTo(px[i], py[i]);
-          }
-          g.stroke();
-          if (++age[i] > LIFE) respawn(i);
-        }
-      };
-      return {
-        background: "keep",
-        pixelDensity: 0.5,
-        fps: 20,
-        darkCap: 0.14,
-        lightFloor: 0.3,
-        init() {
-          W = p.width; H = p.height;
-          rand = bgRandom(Math.round(ctx.baseHue * 19) + 23);
-          n = Math.max(3, Math.round(MAX * (0.5 + 0.5 * ctx.density)));
-          inks.length = 0;
-          for (const off of [0, 40, -40]) inks.push(bgHsla(ctx.baseHue + off, ctx.dark ? 70 : 62, ctx.dark ? 66 : 42, ctx.dark ? 0.7 : 0.6));
-          for (let i = 0; i < n; i++) respawn(i);
-          fadeEvery = Math.round(Math.min(20, bgArtFrameRate()) * 4);
-        },
-        settle() {
-          const g = p.drawingContext;
-          for (let i = 0; i < 70; i++) walk(g);
-        },
-        frame() {
-          const g = p.drawingContext;
-          walk(g);
-          // Every few seconds the drawing loses a tenth of its ink.
-          if (p.frameCount % fadeEvery === 0) {
-            g.globalCompositeOperation = "destination-out";
-            g.globalAlpha = 0.1;
-            g.fillRect(0, 0, W, H);
-            g.globalAlpha = 1;
-            g.globalCompositeOperation = "source-over";
-          }
-        },
-      };
-    },
-
-    // Drift: value noise as slow weather. Three octaves of hashed-lattice noise
-    // (`bgFbmRow`) mapped through a table of colours between a dark and a light
-    // tone of the accent forty degrees apart, written into one reused
-    // ImageData at an eighth of the window a side, and put on a canvas the
-    // compositor stretches (never `drawImage`). The field slides slowly across
-    // the lattice; only a third of the rows are recomputed a frame, at twelve
-    // frames a second, so the whole picture is refreshed four times a second.
-    drift(p, ctx) {
-      const LUT = new Uint32Array(256);
-      let img = null, px = null, row = null, lat = null, bw = 0, bh = 0, ox = 0, oy = 0, phase = 0;
-      return {
-        background: "keep",
-        pixelDensity: 0.125,
-        fps: 12,
-        darkCap: 0.06,
-        lightFloor: 0.6,
-        init() {
-          const g = p.drawingContext;
-          bw = p.canvas.width; bh = p.canvas.height;
-          img = g.createImageData(bw, bh);
-          px = new Uint32Array(img.data.buffer);
-          const seed = Math.round(ctx.baseHue * 31) + 7;
-          lat = bgLattice(seed);
-          row = new Uint8Array(bw);
-          ox = (seed % 97) * 0.7; oy = (seed % 53) * 0.9;
-          // The tones: dark mode adds light (deep to glowing), light mode lays ink
-          // (pale wash to a mid tone), both capped by the runtime's luminance rules.
-          const lo = bgHslToRgb(ctx.baseHue, ctx.dark ? 50 : 55, ctx.dark ? 9 : 80);
-          const hi = bgHslToRgb(ctx.baseHue + 40, ctx.dark ? 60 : 62, ctx.dark ? 30 : 64);
-          for (let i = 0; i < 256; i++) {
-            const k = i / 255;
-            LUT[i] = (255 << 24) | ((lo[2] + (hi[2] - lo[2]) * k) << 16) | ((lo[1] + (hi[1] - lo[1]) * k) << 8) | (lo[0] + (hi[0] - lo[0]) * k);
-          }
-        },
-        settle() {
-          for (phase = 0; phase < 3; phase++) this.rows();
-        },
-        // Rows `phase`, `phase + 3`, ... at the field's present offset.
-        rows() {
-          const scale = 6 / bw; // about six lattice cells across the window
-          for (let y = phase; y < bh; y += 3) {
-            bgFbmRow(lat, row, bw, ox, scale, y * scale + oy);
-            const at = y * bw;
-            for (let x = 0; x < bw; x++) px[at + x] = LUT[row[x]];
-          }
-        },
-        frame() {
-          ox += 0.011; oy += 0.004;
-          phase = (phase + 1) % 3;
-          this.rows();
-          p.drawingContext.putImageData(img, 0, 0);
-        },
-      };
-    },
+    // **The light end** (dusk, ripples, fireflies, rain, wander, drift; Brief 95, INBOX 858: "varied from simple, to
+    // complex, heavy, and light") is bg-art-nature.js.
   };
 
   // --- the runtime ------------------------------------------------------------------
@@ -1234,7 +916,8 @@
   // alone, measured) and a 1MB script to load for nothing but that.
 
   let bgArtInstance = null; // the running loop, when a canvas style is moving
-  let bgArtLayer = null; // the element a CSS style or a still frame lives on
+  let bgArtLayer = null; // the element a `dom` style or a still frame lives on
+  let bgArtMounted = null; // what a `dom` style gave back: { ready, wake(on), stop() }
   let bgArtStillUrl = ""; // the captured still's object URL, revoked when replaced
   let bgArtGeneration = 0; // bumped by every run and halt; a late capture from an old run is dropped
   let bgArtSeedUsed = null; // the name a seeded style grew from, or null
@@ -1247,10 +930,8 @@
   let bgArtResizeTimer = 0;
   let bgArtRestart = null; // settings.js's startBgArt, for a resize to call
   let bgArtLastInput = 0;
-  // Pictures on their way out: [element, object URL] pairs kept on screen
-  // until whatever replaces them is ready, so a theme or accent change swaps
-  // one picture for the next instead of flashing the bare page between. A
-  // run that is itself replaced before it is ready hands them on.
+  // Pictures on their way out: [element, object URL] pairs kept on screen until what replaces them is ready,
+  // so a theme or accent change never flashes the bare page. A run replaced before it is ready hands them on.
   let bgArtRetiring = [];
   //: `pointerAt`: the last pointer move, press or touch, for the calm rate.
   const bgArtPaused = { hidden: false, blurred: false, covered: false, idle: false, pointerAt: performance.now() };
@@ -1292,7 +973,7 @@
   const BG_ART_CALM_FPS = 12;
 
   function bgArtCalm() {
-    return performance.now() - bgArtPaused.pointerAt > BG_ART_CALM_MS;
+    return bgArtLastInput !== Infinity && performance.now() - bgArtPaused.pointerAt > BG_ART_CALM_MS;
   }
 
   function bgArtFrameRate() {
@@ -1358,6 +1039,7 @@
     }
     if (bgArtLayer && bgArtLayer.classList.contains("bg-art-layer")) {
       bgArtLayer.classList.toggle("is-paused", paused);
+      bgArtMounted?.wake(!paused);
     }
   }
 
@@ -1437,10 +1119,10 @@
     clearInterval(bgArtCoverTimer);
     bgArtLastInput = performance.now();
     bgArtPaused.hidden = document.hidden;
-    bgArtPaused.covered = bgArtCovered();
+    bgArtPaused.covered = false;
     bgArtPaused.idle = false;
     bgArtApplyPause();
-    bgArtCoverTimer = setInterval(() => {
+    const look = () => {
       const covered = bgArtCovered();
       const idle = performance.now() - bgArtLastInput > BG_ART_IDLE_MS;
       if (covered !== bgArtPaused.covered || idle !== bgArtPaused.idle) {
@@ -1448,15 +1130,22 @@
         bgArtPaused.idle = idle;
         bgArtApplyPause();
       }
-    }, 2000);
+    };
+    //: After a frame, when the page is settled: read whenever the clock came round, it settled what a press had just
+    //: changed (300ms at 4x), and so did the press that chose the picture.
+    const soon = () => document.hidden || afterFrames(() => setTimeout(look), 1);
+    bgArtCoverTimer = setInterval(soon, 2000);
+    soon();
   }
 
   function bgArtRetire() {
-    for (const [el, url] of bgArtRetiring) {
+    for (const [el, url, mounted] of bgArtRetiring) {
+      mounted?.stop();
       el.remove();
       if (url) URL.revokeObjectURL(url);
     }
     bgArtRetiring = [];
+    window.BgArtKit.words?.(document.querySelector(".bg-art-canvas")); // quiet text a shade stronger over any of them
   }
 
   // Stops everything. `handingOver`: a new run is about to start, so the
@@ -1495,7 +1184,9 @@
         el.remove();
       }
     }
-    if (bgArtLayer) bgArtRetiring.push([bgArtLayer, bgArtStillUrl]);
+    bgArtMounted?.wake(false);
+    if (bgArtLayer) bgArtRetiring.push([bgArtLayer, bgArtStillUrl, bgArtMounted]);
+    bgArtMounted = null;
     bgArtLayer = null;
     bgArtStillUrl = "";
     if (!handingOver) bgArtRetire();
@@ -1521,6 +1212,38 @@
     }, "image/png");
   }
 
+  // A timestamp gate: the browser offers every display frame, and a frame
+  // is drawn only when a thirtieth (or twentieth) of a second has passed.
+  // `last` advances by whole intervals, so the rate holds steady instead of
+  // drifting down to every other offer at the edge.
+  //: **One wake per frame drawn** (L-general-633): the loop took every display frame, 60 a second, to draw 15 or 30.
+  //: It sleeps to just short of the next due frame (12 ms early, which the gate allows), so the frame it then takes is the one it draws.
+  function bgArtLoop(style, draw) {
+    let raf = 0, wait = 0, looping = false, last = 0;
+    const again = () => { if (looping) raf = requestAnimationFrame(tick); };
+    function tick(now) {
+      if (!looping) return;
+      // A style may ask for fewer (the mesh moves too slowly to need more than fifteen), never more.
+      const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
+      if (!last || now - last >= interval - 12) {
+        last = last && now - last < interval * 2 ? last + interval : now;
+        draw();
+      }
+      const sleep = Math.floor(last + interval - performance.now() - 12);
+      if (sleep >= 8) wait = setTimeout(again, sleep);
+      else again();
+    }
+    return {
+      isLooping: () => looping,
+      loop() { if (!looping) { looping = true; last = 0; again(); } },
+      noLoop() { looping = false; cancelAnimationFrame(raf); clearTimeout(wait); },
+    };
+  }
+
+  const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested, how: o.how || {} });
+  //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
+  const bgArtLoading = (style, entry) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: entry?.dom ? style : "" }));
+
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1529,32 +1252,24 @@
     const gen = bgArtGeneration;
     bgArtRestart = o.restart || null;
     const entry = BG_ART_BUILDERS[o.style] || BG_ART_BUILDERS.aurora;
-    const ctx = {
-      dark: o.dark,
-      baseHue: bgColourHue(o.accent),
-      density: o.density,
-      seedText: o.seedText,
-      still: !!o.still,
-    };
+    const ctx = bgArtContext(o);
+    bgArtLoading(o.style, entry);
 
     if (entry.dom) {
       const layer = document.createElement("div");
       layer.id = "bg-art-layer";
       layer.className = "bg-art-canvas bg-art-layer";
       layer.setAttribute("aria-hidden", "true");
-      kit.state.bgLumCap = o.dark ? entry.darkCap || 0 : 0;
-      bgLumFloor = o.dark ? 0 : entry.lightFloor || 0;
-      try {
-        entry.mount(layer, ctx, o.still);
-      } finally {
-        kit.state.bgLumCap = 0;
-        bgLumFloor = 0;
-      }
       if (!o.still) layer.classList.add("is-moving");
       if (o.requested) layer.classList.add("is-requested");
       document.body.appendChild(layer);
       bgArtLayer = layer;
-      retire();
+      const mounted = (bgArtMounted = entry.mount(layer, ctx, o.still));
+      mounted.ready.catch((err) => console.warn("Background failed:", err)).then(() => {
+        if (gen === bgArtGeneration) retire();
+        else if (bgArtMounted) return;
+        bgArtLoading("");
+      });
       if (!o.still) bgArtWatch();
       return;
     }
@@ -1614,10 +1329,7 @@
       return;
     }
 
-    document.body.appendChild(canvas);
-    if (twin) document.body.appendChild(twin.canvas);
-    retire();
-    let raf = 0, looping = false, last = 0;
+    const run = bgArtLoop(style, () => handle.draw());
     const handle = {
       drawingContext: g,
       // Called by the loop through the handle, so a measurement can wrap it
@@ -1634,17 +1346,7 @@
         }
         style.frame(surface.frameCount * 0.01);
       },
-      isLooping: () => looping,
-      loop() {
-        if (looping) return;
-        looping = true;
-        last = 0;
-        raf = requestAnimationFrame(tick);
-      },
-      noLoop() {
-        looping = false;
-        cancelAnimationFrame(raf);
-      },
+      isLooping: run.isLooping, loop: run.loop, noLoop: run.noLoop,
       remove() {
         handle.noLoop();
         canvas.remove();
@@ -1676,22 +1378,10 @@
         if (twin && !twin.canvas.isConnected) document.body.appendChild(twin.canvas);
       },
     };
-    // A timestamp gate: the browser offers every display frame, and a frame
-    // is drawn only when a thirtieth (or twentieth) of a second has passed.
-    // `last` advances by whole intervals, so the rate holds steady instead of
-    // drifting down to every other offer at the edge.
-    function tick(now) {
-      if (!looping) return;
-      raf = requestAnimationFrame(tick);
-      // A style may ask for fewer (the mesh moves too slowly to need more
-      // than fifteen), never more.
-      const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
-      if (last && now - last < interval - 1) return;
-      last = last && now - last < interval * 2 ? last + interval : now;
-      handle.draw();
-    }
     bgArtInstance = handle;
-    handle.draw();
+    handle.draw(); // before it is in the page: a canvas there settles the page's style to be drawn on
+    handle.attach();
+    retire();
     bgArtWatch();
   }
 
@@ -1701,9 +1391,11 @@
   // thread's own time, the least of three runs of 90 frames, the larger of
   // the two themes and of two sweeps). The Settings cards grade them from it:
   // Light under 0.5ms, Medium under 1.2ms, Heavy above; none may pass 2ms.
+  // The six of bg-art-nature.js: `bgartcost.js` with CPU=1, script and raster, the larger theme (2026-12-22; it reads
+  // Aurora at 1.08 against the 0.91 here).
   const BG_ART_COST = {
     aurora: 0.91, constellation: 1.47, waves: 0.97, bubbles: 1.59, mesh: 1.09, microbes: 1.68,
-    mycelium: 0.25, dusk: 0.05, ripples: 0.18, fireflies: 0.38, rain: 0.13, wander: 0.12, drift: 0.41,
+    mycelium: 0.25, dusk: 0.81, ripples: 0.91, fireflies: 1.76, rain: 1.41, wander: 0.19, drift: 0.63,
   };
 
   function bgArtTier(style) {
@@ -1719,9 +1411,10 @@
   // after.
   function bgArtPreview(name, o, target) {
     const entry = BG_ART_BUILDERS[name];
-    if (!entry || entry.dom) return;
+    if (!entry) return;
+    if (entry.dom) return entry.preview(target, o);
     const shim = {};
-    const ctx = { dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, still: true };
+    const ctx = bgArtContext({ ...o, still: true });
     const style = entry(shim, ctx);
     const pd = Math.min(style.pixelDensity || 1, 1);
     const surface = bgArtSurface(pd, Math.min(style.pixelDensityY || pd, pd), target.width * 3, target.height * 3);
@@ -1776,11 +1469,10 @@
     }
   });
 
-  // Any input ends idle at once; otherwise it only stamps the time, which
-  // is all a pointer move can afford to cost.
+  // Any input ends idle at once; otherwise it only stamps the time.
   for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]) {
     window.addEventListener(type, () => {
-      bgArtLastInput = performance.now();
+      if (bgArtLastInput !== Infinity) bgArtLastInput = performance.now();
       if (type !== "keydown") bgArtPaused.pointerAt = performance.now();
       if (bgArtPaused.idle) {
         bgArtPaused.idle = false;
@@ -1788,6 +1480,7 @@
       }
     }, { passive: true, capture: true });
   }
+  window.addEventListener("background-watched", ({ detail }) => { bgArtLastInput = detail ? Infinity : performance.now(); }); // View background: never idle while it is looked at
 
   // Every canvas style sizes its buffers and population to the window, and a
   // still is an image of one size, so a resize rebuilds either, once the
@@ -1807,6 +1500,6 @@
   // `__bgArtProbe` is a measurement hook (scratchpad/ui-sweeps/bgartcost.js, L-world-class-894): the sweep times the
   // running loop's draw, which lives in this scope. Read-only, and nothing in the app sets the flag.
   if (window.__bgArtProbe === true) Object.defineProperty(window, "__bgArtInstance", { get: () => bgArtInstance });
-  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHsla, bgMyceliumColony, bgSprite });
-  Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgArtTier });
+  Object.assign(kit, { BG_ALPHAS, BG_ALPHA_STEPS, BG_ART_BUILDERS, bgAlpha, bgArtFrameRate, bgArtGrain, bgArtGenome, bgArtSeedOf, bgArtSpeciesName, bgArtStrainCount, bgArtStrains, bgClamp, bgFbmRow, bgFlow, bgFlowFill, bgGlowSprite, bgGrid, bgHslToRgb, bgHsla, bgLattice, bgMyceliumColony, bgRandom, bgSprite, bgTurnBack, another: () => void (bgArtStart = Math.floor(Math.random() * 1e6)) });
+  Object.assign(window, { BG_ART_COST, bgArtHalt, bgArtPreview, bgArtRun, bgArtSeedStale, bgArtSeedText, bgArtTier });
 })();

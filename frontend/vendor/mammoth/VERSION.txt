@@ -1,0 +1,2 @@
+mammoth 1.13.0 (MIT, see LICENSE), mammoth.browser.min.js unchanged from the npm package (npm pack mammoth@1.13.0, lib: mammoth.browser.min.js).
+It is read by docx import only; nothing is fetched from a CDN. tests/test_vendor_advisories.py checks this stamp against PROVENANCE.json and the pinned advisory list.

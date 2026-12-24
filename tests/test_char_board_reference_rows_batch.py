@@ -107,7 +107,7 @@ def test_object_data_that_cannot_be_read_or_has_a_foreign_ref_is_skipped(session
         (None, board, json.dumps({"ref_id": note.id})),
         (board.id, board, None),
     ]
-    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w: objects)
+    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w, like: objects)
     assert _batch(session, [note.id]) == {note.id: []}
     objects.append((board.id, board, json.dumps({"ref_id": note.id})))
     assert [r["id"] for r in _batch(session, [note.id])[note.id]] == [board.id]
@@ -117,7 +117,7 @@ def test_a_card_with_no_board_id_is_skipped(session, monkeypatch):
     note = _entry(session)
     board = _entry(session, "# B", json.dumps({"type": "whiteboard"}))
     monkeypatch.setattr(refs.references_repo, "boards_holding_cards", lambda s, w: [(note.id, None, board)])
-    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w: [])
+    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w, like: [])
     assert _batch(session, [note.id]) == {note.id: []}
 
 
@@ -125,6 +125,6 @@ def test_a_note_is_capped_at_the_row_limit(session, monkeypatch):
     note = _entry(session)
     boards = [_entry(session, f"# B{i}", json.dumps({"type": "whiteboard"})) for i in range(refs.REFERENCE_ROWS_MAX + 5)]
     monkeypatch.setattr(refs.references_repo, "boards_holding_cards", lambda s, w: [(note.id, b.id, b) for b in boards])
-    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w: [])
+    monkeypatch.setattr(refs.references_repo, "boards_holding_note_objects", lambda s, w, like: [])
     rows = _batch(session, [note.id])[note.id]
     assert len(rows) == refs.REFERENCE_ROWS_MAX and rows[0]["id"] == boards[0].id

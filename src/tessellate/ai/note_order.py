@@ -10,10 +10,11 @@ as in `ai/filters.resolve`.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 from tessellate.ai import realise
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import NamedTuple
 
 from sqlalchemy import func, select
@@ -88,7 +89,7 @@ def _which(ask: Ask) -> str:
 
 
 def date_in_words(made: datetime, zone=None) -> str:  # noqa: ANN001
-    made = made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     made = made.astimezone(zone)
     return realise.localised_days(f"{made.day} {made.strftime('%B %Y')}")
 
@@ -97,7 +98,7 @@ def say(session: Session, ask: Ask, zone=None, linked: bool = True) -> tuple[str
     """(the sentence, the note's id or None). `linked` writes the title as the
     app's note link; the Statistics box shows plain words."""
     from tessellate.ai import tool_say
-    from tessellate.ai.composer_frame import note_title
+    from tessellate.ai.study import note_title
 
     total = count(session)
     if total == 0:

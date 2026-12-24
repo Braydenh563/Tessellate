@@ -47,7 +47,7 @@ function load(post) {
 }
 self.onmessage = async (e) => {
   const run = e.data.run;
-  const post = (msg) => postMessage({ run, msg });
+  const post = mmLimit((msg) => postMessage({ run, msg }));
   //: Warm-up (Brief 101c): load the runtime and say nothing; a failure is the
   //: first real run's to report. Never marks the worker busy.
   if (e.data.warm) {
@@ -57,7 +57,7 @@ self.onmessage = async (e) => {
   //: A new document's panel: the console must not read the last document's
   //: variables, and the runtime itself stays loaded.
   if (e.data.forget) {
-    if (py) { try { py.runPython("_MM_NS.clear()"); } catch (err) { /* nothing to forget */ } }
+    if (py) { try { py.runPython("_MM_NS.clear(); _MM_DATA.clear()"); } catch (err) { /* nothing to forget */ } }
     return;
   }
   shared = e.data.sab instanceof SharedArrayBuffer ? e.data.sab : null;
@@ -69,21 +69,10 @@ self.onmessage = async (e) => {
       interruptSet = true;
     }
     post({ t: "started" });
-    //: The app stops a run at 500 lines, but only once it has read 500:
-    //: measured in Chromium, a `while True: print(i)` posted lines far
-    //: faster than the app's tab could take them, and the backlog kept the
-    //: tab busy for minutes after Stop. So the cap is kept here too, at the
-    //: source: past it, nothing more is posted and the app's Stop arrives
-    //: behind at most 500 messages.
-    let sent = 0;
-    const emit = (level, text, line, uncaught) => {
-      sent += 1;
-      if (sent > MAX_LINES && !uncaught) return;
-      post({
-        t: "log", level: String(level), text: String(text),
-        line: line == null ? null : Number(line), uncaught: Boolean(uncaught),
-      });
-    };
+    const emit = (level, text, line, uncaught) => post({
+      t: "log", level: String(level), text: String(text),
+      line: line == null ? null : Number(line), uncaught: Boolean(uncaught),
+    });
     if (e.data.eval) {
       //: The console (D8): one line in the last run's namespace.
       const evaluate = p.globals.get("_mm_eval");
@@ -92,6 +81,9 @@ self.onmessage = async (e) => {
       postMessage({ run, idle: true });
       return;
     }
+    //: What the person picked for this run, or nothing: a run without a pick has no `notebook`.
+    const give = p.globals.get("_mm_data");
+    try { give(String(e.data.data || "")); } finally { give.destroy(); }
     const t0 = performance.now();
     const emitTest = (name, state, ms, text, line) => post({
       t: "test", name: String(name), state: String(state), ms: Number(ms) || 0,

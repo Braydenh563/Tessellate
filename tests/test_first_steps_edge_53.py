@@ -3,7 +3,8 @@
 sat its heading at 27px while every widget card below it starts its text at
 30px: the card's sides were `--space-4` (9.6px) where a Home widget's are
 `--panel-pad` (12.8px), a 3px ragged edge down the first column. The card
-takes the widgets' side padding, so the column shares one edge."""
+takes the widgets' side padding, so the column shares one edge.
+2026-12-22: top and bottom too, so its head lines up with the card beside it."""
 
 from __future__ import annotations
 
@@ -23,4 +24,4 @@ def test_first_steps_sides_match_the_home_widgets():
     first = _rule((CSS / "first-run-lazy.css").read_text(), ".first-steps")
     widget = _rule((CSS / "00-tokens-shell.css").read_text(), ".dash-widget")
     assert "--card-pad-x: var(--panel-pad);" in widget
-    assert re.search(r"padding: var\(--space-3\) var\(--panel-pad\);", first), first
+    assert re.search(r"padding: var\(--panel-pad\);", first), first

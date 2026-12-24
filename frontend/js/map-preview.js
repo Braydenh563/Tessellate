@@ -10,12 +10,9 @@
 //: `labels` is off at row size deliberately. Sixteen characters beside a 9×6 block is a legible texture in a
 //: 100×56 card; the same text in a 40×40 thumbnail is a smear.
 //:
-//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox: since the drawing is now made at the
-//: board's own ratio, the two are the same only for a board that happens to be shaped like the card. Everything
-//: else here (`pad`, `blockW`, `blockH`, `font`) is a size in that box, and `mapPreview` divides each of them
-//: by the scale the browser is about to apply, so a node in a tall map is drawn the same number of pixels
-//: across as a node in a wide one. Without that division the block sizes are in viewBox units and a square
-//: board's nodes come out 44% smaller than a wide board's, for no reason a reader could see.
+//: `w`/`h` are the *box the picture is letterboxed into*, not the viewBox (the drawing has the board's own ratio).
+//: The other sizes are in that box: `mapPreview` divides each by the scale the browser will apply, or a square
+//: board's nodes come out 44% smaller than a wide board's.
 (() => {
   const MAP_PREVIEW_SIZES = {
     card: { w: 100, h: 56, pad: 3, blockW: 9, blockH: 6, labels: true, font: 4.2 },
@@ -85,6 +82,13 @@
   const MAP_PREVIEW_TEXT_WIDTHS = new Map();
   const MAP_PREVIEW_MEASURE_SIZE = 100;
   let mapPreviewMeasureCtx = null;
+  //: Widths belong to the face they were measured in (dashboard-widgets.js `refreshArtForTheme.faces`).
+  document.addEventListener("appearance-changed", ({ detail }) => {
+    if (detail !== "face") return;
+    MAP_PREVIEW_TEXT_WIDTHS.clear();
+    mapPreviewMeasureCtx = null;
+    document.querySelector(".map-preview-measure")?.remove();
+  });
 
   function mapPreviewMeasurer() {
     if (mapPreviewMeasureCtx !== null) return mapPreviewMeasureCtx;
@@ -174,26 +178,35 @@
   //: paper and keeps `--ink` from the stylesheet, which is where the theme
   //: belongs.
   function mapPreviewOnColour(colour) {
-    const hex = String(colour || "").trim();
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-    if (!m) return null;
-    const value = parseInt(m[1], 16);
+    const rgb = hexRgb(colour);
+    if (!rgb) return null;
     const channel = (c) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     };
     const luminance =
-      0.2126 * channel((value >> 16) & 255) +
-      0.7152 * channel((value >> 8) & 255) +
-      0.0722 * channel(value & 255);
+      0.2126 * channel(rgb[0]) +
+      0.7152 * channel(rgb[1]) +
+      0.0722 * channel(rgb[2]);
     // 0.18 is where white and black are equally far in WCAG terms.
     return luminance > 0.18 ? "dark" : "light";
   }
+
+  //: A map's centre has no branch colour: its block is painted in the accent, as the canvas paints it.
+  const mapPreviewCentre = (board, item) => !item.color && board.type === "map" && item.kind === "topic";
+  const mapPreviewBlockClass = (board, item, grey) => (item.color ? "board-minimap-branch" : mapPreviewCentre(board, item) ? "board-minimap-root" : grey);
+  const mapPreviewInk = (board, item) => (item.color ? mapPreviewOnColour(item.color) : mapPreviewCentre(board, item) ? "root" : null);
+  //: A map of one topic: its name is the card's own heading, so it is not printed beside the block as well.
+  const mapPreviewAlone = (board, items) => board.type === "map" && items.length === 1;
 
   //: The shortest label worth putting inside a shape. Below this the block is
   //: too small to hold a word and the label goes beside it, where it has the
   //: whole margin to run into: "M…" on a node says less than nothing.
   const MAP_PREVIEW_MIN_INSIDE_CHARS = 5;
+
+  //: Past this many items a picture has no margin that is one item's own: a 300-item board drew five loose words
+  //: across its middle row.
+  const MAP_PREVIEW_CAPTION_ITEMS = 20;
 
   //: The shortest label worth drawing beside a shape. Under this the margin the
   //: label would hang into holds "C…" and nothing more, which is texture with
@@ -228,15 +241,14 @@
   //: uncoloured edge takes `.board-minimap-edge-accent` on top of it. The
   //: alternative, `el.style.stroke`, writes a `style` attribute, which this
   //: app's CSP drops and `mindmap3.js` asserts the absence of.
-  function mapPreviewEdge(NS, px, py, blockW, blockH, edge) {
+  function mapPreviewEdge(NS, px, py, edge) {
     const curve = document.createElementNS(NS, "path");
     curve.setAttribute("class", "board-minimap-edge");
-    // Half a block: a line should meet the centre of what it joins, and a block
-    // is drawn from its top-left corner.
-    const x1 = px(edge.x1) + blockW / 2;
-    const y1 = py(edge.y1) + blockH / 2;
-    const x2 = px(edge.x2) + blockW / 2;
-    const y2 = py(edge.y2) + blockH / 2;
+    // Centre to centre, as the server sends them.
+    const x1 = px(edge.x1);
+    const y1 = py(edge.y1);
+    const x2 = px(edge.x2);
+    const y2 = py(edge.y2);
     const dx = x2 - x1;
     const dy = y2 - y1;
     const d = Math.abs(dx) >= Math.abs(dy)
@@ -370,18 +382,21 @@
     return { ...board, preview_aspect: windowAspect, preview_items, preview_edges };
   }
 
+  //: **The board's own shape, letterboxed into the card's box**, `[width, height]`. The viewBox
+  //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
+  //: it inside the element rather than stretching it: stretched, every board
+  //: in the Library was the same shape, a picture of the card, not the board.
+  function mapPreviewPaper(board) {
+    const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
+    return aspect >= 1 ? [MAP_PREVIEW_BASE, MAP_PREVIEW_BASE / aspect] : [MAP_PREVIEW_BASE * aspect, MAP_PREVIEW_BASE];
+  }
+
   function mapPreviewDraw(svg, board, size) {
     if (svg.dataset?.crop) board = mapPreviewCrop(board, Number(svg.dataset.crop));
     const geo = MAP_PREVIEW_SIZES[size] || MAP_PREVIEW_SIZES.card;
     const items = Array.isArray(board?.preview_items) ? board.preview_items : [];
     const NS = "http://www.w3.org/2000/svg";
-    //: **The board's own shape, letterboxed into the card's box.** The viewBox
-    //: is drawn at `preview_aspect` (the board's width/height) and `meet` fits
-    //: it inside the element rather than stretching it: stretched, every board
-    //: in the Library was the same shape, a picture of the card, not the board.
-    const aspect = Number(board?.preview_aspect) > 0 ? Number(board.preview_aspect) : 1;
-    const vw = aspect >= 1 ? MAP_PREVIEW_BASE : MAP_PREVIEW_BASE * aspect;
-    const vh = aspect >= 1 ? MAP_PREVIEW_BASE / aspect : MAP_PREVIEW_BASE;
+    const [vw, vh] = mapPreviewPaper(board);
     svg.setAttribute("viewBox", `0 0 ${round2(vw)} ${round2(vh)}`);
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     // The scale `meet` is about to apply, so every fixed size below can be
@@ -391,12 +406,10 @@
     const pad = geo.pad * unit;
     const blockW = geo.blockW * unit;
     const blockH = geo.blockH * unit;
-    // The drawable box, inset by the padding on both sides so an item at the
-    // extreme edge of the board lands inside the thumbnail rather than half
-    // outside it. Floored at zero: an extreme ratio can leave less room than
-    // one block needs, and a negative span would mirror the whole picture.
-    const spanX = Math.max(0, vw - pad * 2 - blockW);
-    const spanY = Math.max(0, vh - pad * 2 - blockH);
+    // The drawable box, inset by the padding on both sides. The server's frame is edge to edge, each item's own
+    // size included (`_preview_frame`), so 1 is the far edge of the last item and nothing is cut.
+    const spanX = vw - pad * 2;
+    const spanY = vh - pad * 2;
     //: **Labels need width, and a letterboxed tall board has not got it.**
     //: Measured: a board half as wide as tall drew its paper 82px across in a 293px
     //: card, and sixteen-character labels overlapped their nodes ("First branchRoot").
@@ -430,18 +443,18 @@
       const isMap = board?.type === "map";
       const shape = isMap
         ? [
-            { x: 0.04, y: 0.5 },
-            { x: 0.72, y: 0.16 },
-            { x: 0.72, y: 0.84 },
+            { x: 0.12, y: 0.5 },
+            { x: 0.76, y: 0.2 },
+            { x: 0.76, y: 0.8 },
           ]
         : [
-            { x: 0.1, y: 0.18 },
-            { x: 0.52, y: 0.4 },
-            { x: 0.2, y: 0.7 },
+            { x: 0.2, y: 0.22 },
+            { x: 0.6, y: 0.45 },
+            { x: 0.3, y: 0.76 },
           ];
       for (const child of isMap ? shape.slice(1) : []) {
         ghost.appendChild(
-          mapPreviewEdge(NS, px, py, blockW, blockH, {
+          mapPreviewEdge(NS, px, py, {
             x1: shape[0].x,
             y1: shape[0].y,
             x2: child.x,
@@ -451,8 +464,8 @@
       }
       for (const node of shape) {
         const block = document.createElementNS(NS, "rect");
-        block.setAttribute("x", String(round2(px(node.x))));
-        block.setAttribute("y", String(round2(py(node.y))));
+        block.setAttribute("x", String(round2(px(node.x) - blockW / 2)));
+        block.setAttribute("y", String(round2(py(node.y) - blockH / 2)));
         block.setAttribute("width", String(round2(blockW)));
         block.setAttribute("height", String(round2(blockH)));
         block.setAttribute("rx", String(round2(Math.min(blockW, blockH) * MAP_PREVIEW_NODE_ROUNDING)));
@@ -468,7 +481,7 @@
     //: empty list and this loop does nothing, which is exactly the difference
     //: between the two kinds that a scatter of dots cannot show.
     for (const edge of Array.isArray(board.preview_edges) ? board.preview_edges : []) {
-      const curve = mapPreviewEdge(NS, px, py, blockW, blockH, edge);
+      const curve = mapPreviewEdge(NS, px, py, edge);
       // The branch's colour, from the server (`_map_branch_colors`), so the
       // thumbnail is the same picture as the canvas rather than a grey diagram
       // of it.
@@ -499,8 +512,8 @@
       const h = Number(item.h);
       if (!(w > 0) || !(h > 0)) return { w: blockW, h: blockH };
       return {
-        w: Math.min(spanX + blockW, Math.max(blockW * MAP_PREVIEW_MIN_BLOCK, w * spanX)),
-        h: Math.min(spanY + blockH, Math.max(blockH * MAP_PREVIEW_MIN_BLOCK, h * spanY)),
+        w: Math.min(spanX, Math.max(blockW * MAP_PREVIEW_MIN_BLOCK, w * spanX)),
+        h: Math.min(spanY, Math.max(blockH * MAP_PREVIEW_MIN_BLOCK, h * spanY)),
       };
     };
 
@@ -513,17 +526,8 @@
     //: units across "Ingest pipeline".
     const drawn = [];
 
-    //: **Nothing is drawn past the paper's edge.** `px`/`py` place an item's
-    //: *top-left corner* inside the drawable span, and the span is computed
-    //: from the default block's width, while `sizeOf` returns the item's own,
-    //: which can be many times larger. The server's `w` compounds it: it is a
-    //: fraction of the span between the items' corners (`_preview_items`), and
-    //: an item wider than the distance between the outermost two corners has a
-    //: `w` above 1 quite legitimately. Measured on a six-card board: cards
-    //: 39.06 units wide drawn at x=76.28 in a 100-unit-wide viewBox, so a third
-    //: of every card in the right-hand column was outside the thumbnail, which
-    //: is most of what "the boards and maps previews are kinda a mess" is
-    //: looking at.
+    //: **Nothing is drawn past the paper's edge.** Only the floor in `sizeOf` can still reach it: a mark smaller than
+    //: the floor at the far edge is drawn larger than it is.
     //:
     //: The left edge is kept and the far edge trimmed, rather than the block
     //: being moved: where a thing starts is its position, which is information;
@@ -575,7 +579,7 @@
       // A branch node takes its own class rather than the grey one, for the
       // reason on `mapPreviewEdge`: the fill arrives as an attribute, and the
       // grey classes declare `fill`, which would win.
-      dot.setAttribute("class", item.color ? "board-minimap-branch" : grey);
+      dot.setAttribute("class", mapPreviewBlockClass(board, item, grey));
       dot.setAttribute("x", String(round2(nx)));
       dot.setAttribute("y", String(round2(ny)));
       dot.setAttribute("width", String(round2(size.w)));
@@ -671,7 +675,7 @@
         //: Nearly all of it, or none: the earlier version cut to fit and drew
         //: "Retr…", "Inge…" and "Open…" on three cards, which is three cards
         //: that cannot be told apart by the one thing meant to tell them apart.
-        const insideRoom = row.w - perChar * 2;
+        const insideRoom = row.w - perChar;
         const tall = row.h >= fontUnits * 1.6;
         const full = mapPreviewTextWidth(item.label, fontUnits);
         const insideChars = Math.floor(insideRoom / perChar);
@@ -689,7 +693,7 @@
           y = row.y + row.h / 2 + fontUnits * 0.36;
           anchor = "middle";
           box = { x: x - full / 2, y: y - fontUnits * 0.8, w: full, h: lineH };
-        } else {
+        } else if (items.length <= MAP_PREVIEW_CAPTION_ITEMS) {
           //: Both margins measured from the block's own edges to the paper's,
           //: and the wider one tried first. `nx > vw / 2` was the old test and
           //: it reads the block's *left* edge, so a wide item just left of
@@ -804,6 +808,7 @@
         //: stacked cards, six pairs of identical titles across each other. It
         //: is not checked against the *blocks*, because sitting on a block is
         //: what an inside label is for.
+        if (!fits && mapPreviewAlone(board, items)) continue;
         if (fits && kept.some((other) => mapPreviewOverlaps(box, other))) continue;
         //: The paper's own edges for the inside case, which has only the one
         //: position to offer and so tests them here rather than in a loop. A
@@ -829,8 +834,8 @@
           //: presentation attribute however specific the attribute looks.
           //: Setting the attribute changed nothing at all, measured: 3.82:1
           //: before and after.
-          const onColour = item.color ? mapPreviewOnColour(item.color) : null;
-          if (onColour) text.classList.add(`board-minimap-label-${onColour}`);
+          const ink = mapPreviewInk(board, item);
+          if (ink) text.classList.add(`board-minimap-label-${ink}`);
         }
         text.textContent = shown;
         svg.appendChild(text);

@@ -11,7 +11,6 @@ import threading
 from tessellate.core import deps, webclip
 from tessellate.core.database import Bookmark
 from tests.test_webclip import FakeResponse, net, page  # noqa: F401  (net and page are fixtures)
-from tests._app_js import frontend_text
 
 ICON = "data:image/png;base64," + "A" * 40_000
 
@@ -36,7 +35,7 @@ def test_the_list_of_300_links_carries_no_icon_bytes_or_page_text(client):
     #: 300 links with a 40 KB icon and 20 KB of text each was about 18 MB; the list now carries an address.
     assert len(response.content) < 150_000, len(response.content)
     first = rows[0]
-    assert first["has_text"] is True and first["favicon"].startswith(f"/bookmarks/{first['id']}/icon")
+    assert first["has_text"] is True and first["favicon"].startswith(f"/media/bookmark/{first['id']}/icon")
 
 
 def test_the_icon_is_served_on_its_own_with_caching_headers(client):
@@ -48,18 +47,18 @@ def test_the_icon_is_served_on_its_own_with_caching_headers(client):
         bid = row.id
     finally:
         session.close()
-    response = client.get(f"/bookmarks/{bid}/icon")
+    response = client.get(f"/media/bookmark/{bid}/icon")
     assert response.status_code == 200 and response.headers["content-type"] == "image/png"
     assert response.content.startswith(b"\x89PNG")
     assert "max-age" in response.headers["cache-control"] and response.headers["etag"]
     assert response.headers["x-content-type-options"] == "nosniff"
-    again = client.get(f"/bookmarks/{bid}/icon", headers={"If-None-Match": response.headers["etag"]})
+    again = client.get(f"/media/bookmark/{bid}/icon", headers={"If-None-Match": response.headers["etag"]})
     assert again.status_code == 304
 
 
 def test_a_link_with_no_icon_has_none_to_serve(client):
     bid = client.post("/bookmarks", json={"url": "https://bread.example/"}).json()["id"]
-    assert client.get(f"/bookmarks/{bid}/icon").status_code == 404
+    assert client.get(f"/media/bookmark/{bid}/icon").status_code == 404
     assert client.get("/bookmarks").json()[0]["favicon"] == ""
 
 
@@ -132,9 +131,9 @@ def test_the_app_sends_the_fetch_flag_on_its_own_saves():
     from pathlib import Path
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    #: The add form and the edit form (library.js), and Save on a web result (web-results.js, lazy).
-    assert frontend_text("library.js").count("fetch: true") == 2
-    assert "fetch: true" in (js / "web-results.js").read_text()
+    #: The add form, the bookmark's own page (a new one, an edited one) and Save on a web result.
+    for name, saves in (("library-selectbars.js", 1), ("library-bookmark-page.js", 2), ("web-results.js", 1)):
+        assert (js / name).read_text(encoding="utf-8").count("fetch: true") == saves, name
 
 
 def test_an_icon_too_large_by_its_header_is_refused_before_reading(net):  # noqa: F811

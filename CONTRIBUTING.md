@@ -6,11 +6,14 @@ principle, so a little context goes a long way.
 ## The one rule that shapes everything
 
 **Tessellate is 100% offline and local-first.** Every feature must work on the
-user's own machine with no cloud dependency. Two features may reach the
-internet, web search and the update check, and both are opt-in: web search is
-off by default, the update check waits for your answer to a question the first
-start asks once, and both are clearly marked. If an idea needs to phone home, it is out of scope by
-design, but it is still welcome in a discussion.
+user's own machine with no cloud dependency. Anything that reaches the network
+is opt-in or started by a press: web search is off by default, the update check
+waits for your answer to a question the first start asks once, and downloads,
+exchange rates and sync happen only when you ask.
+[`docs/PRIVACY.md`](docs/PRIVACY.md) lists them all, and
+`tests/test_outbound_fetch_guard.py` names every module allowed to connect. If
+an idea needs to phone home, it is out of scope by design, but it is still
+welcome in a discussion.
 
 A few more principles (the full list is in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)):
@@ -49,12 +52,12 @@ Everything runs offline, with no Ollama and no models:
 ```bash
 bash scripts/gate.sh --changed   # lint set, node --check, ruff, and the tests that name your files
 ruff check .                     # lint (what CI runs)
-pytest -n auto                   # the whole suite: 23,000+ tests, under nine minutes on four cores
+pytest -n auto                   # the whole suite: tens of thousands of tests
 ```
 
-The full suite takes about 25 minutes serially, so run the gate while you work
-and leave the rest to CI, which runs everything on every push. `make check` runs
-lint and tests together, and `make help` lists the other tasks. Optionally,
+The full suite is long, so run the gate while you work and leave the rest to
+CI. `make check` runs lint and tests together, and `make help` lists the other
+tasks. Optionally,
 `ruff format .` tidies formatting.
 
 To run the lint and hygiene checks on every commit, install the hooks once:
@@ -63,8 +66,9 @@ To run the lint and hygiene checks on every commit, install the hooks once:
 pip install pre-commit && pre-commit install
 ```
 
-CI runs `ruff check`, the test suite on Python 3.11, 3.12 and 3.13, a Playwright
-smoke suite, and CodeQL. Keep all of them green.
+CI runs `ruff check`, the test suite (Python 3.13 on a pull request; 3.11, 3.12
+and 3.13 on `main` and nightly), a Playwright smoke suite, and CodeQL. Keep all
+of them green.
 
 A set of lints exists because the test suite cannot see the DOM or the prose:
 `test_style_scale.py`, `test_ui_signatures.py`, `test_ui_recipes.py`,
@@ -108,7 +112,7 @@ Nothing else needs it. The script downloads only when you ask, no mode of
   cover gets its recipe and its lint in the same commit as the feature.
 - Help moves with the UI. A change that adds, moves, renames or removes a control
   updates every help surface that names it: the `data-help-for` popovers, Settings
-  and the guide's topics (`ai/help_chat.py`, `ai/help_topics_more.py`).
+  and the guide's topics (`ai/help_chat.py`, `ai/help_topics*.py`).
 - Copy is sentence case, with no em-dashes, no exclamation marks and no "Oops".
   Errors say what happened and what to do.
 - A new or upgraded dependency, Python or vendored, is a release at least 30

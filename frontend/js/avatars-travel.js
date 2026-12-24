@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nmb, nmbFollow } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyMovesNothing, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nmb, nmbFollow } = K;
   //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
   //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
   //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
@@ -83,7 +83,7 @@
     nmbFollow.poll = g ? setInterval(() => {
       if (document.hidden || nmbFollow.frame || nmbFollow.pollWait || performance.now() < (window.uiSettlingUntil || 0)) return;
       nmbFollow.pollSkip = (nmbFollow.pollSkip || 0) + 1;
-      if (nmb.pageAt <= nmbFollow.pollAt && nmbFollow.pollSkip % 4) return;
+      if (nmb.contentAt <= nmbFollow.pollAt && nmbFollow.pollSkip % 4) return;
       nmbFollow.pollWait = 1;
       nmb.afterClean(() => {
         nmbFollow.pollWait = 0;
@@ -168,6 +168,7 @@
       //: transition every second kept the loop up for ever, and each look settled the page's style, 157
       //: forced settles in 30s at 4x CPU): one that places no box announces nothing.
       if (type.startsWith("transition") && event.propertyName && !NMB_PLACES.test(event.propertyName)) return;
+      if (nameMarkBuddyMovesNothing(event, el)) return;
       if (!el || event.target?.closest?.("#nm-buddy")) return;
       //: Not the companion's own (its drawing starts animations all day): only a page's can move its panel.
       if (type === "transitionrun" || type === "animationstart") nmbFollow.animAt = performance.now();
@@ -218,10 +219,15 @@
   //: restyled every frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
   //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
   //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
-  function nameMarkBuddyBoardMoves() {
+  //: **Held to the gesture's end** (L-mindmap-35): d3's `end` (`wbEndPanShield`) passes `true`; until it comes the mark
+  //: stays 4 s past the last frame, not 250 ms. At 4x a press's first move came 380 ms after it, the mark lapsed between,
+  //: and a queued perch check read every control on the board (mapperf 200 topics, Atlas on: 90 ms at the press).
+  function nameMarkBuddyBoardMoves(end) {
+    if (end === true && !nameMarkBuddyBoardMoves.on) return;
+    nameMarkBuddyBoardMoves.on = end !== true;
     const buddy = document.getElementById("nm-buddy");
     //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
-    if (buddy && !buddy.hasAttribute("data-board-moving")) {
+    if (end !== true && buddy && !buddy.hasAttribute("data-board-moving")) {
       buddy.setAttribute("data-board-moving", "");
       //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css);
       //: not Atlas's face, whose loops its rest holds (the class restyled the whole face for nothing).
@@ -233,7 +239,7 @@
       buddy?.removeAttribute("data-board-moving");
       buddy?.querySelector(".name-mark:not(.atl-face)")?.classList.remove("nm-board-held");
       window.atlasTailCalm?.rest.soon();
-    }, 250);
+    }, nameMarkBuddyBoardMoves.on ? 4000 : 250);
   }
   //: From the board's zoom (whiteboard.js, `wbZoomFrameWork`).
   function nameMarkBuddyCanvasZoom(k) {
@@ -257,6 +263,10 @@
     if (moving) char.animate([{ translate: "0px 0px" }, { translate: `0px ${nmb.edgeLine - 34}px` }], { duration: 240, easing: NMB_CURVE.launch });
   }
 
+  function nameMarkBuddyShowMoved(buddy, x, y) {
+    if (x !== nmb.x || y !== nmb.y) buddy.removeAttribute("data-crowded");
+  }
+
   function nameMarkBuddyLegsNow(spot, travels) {
     const legs = spot?.legs || "";
     return travels && legs === "peek" ? "" : legs;
@@ -270,7 +280,9 @@
     nmb.flight?.stop();
     const fromKind = nmb.perch;
     const x = Math.round(Math.min(Math.max(0, spot.x), innerWidth - NMB_W));
-    const y = Math.round(Math.min(Math.max(0, spot.y), innerHeight - NMB_H));
+    //: A tuck behind the bottom bar is chosen below the box's own limit (its body is behind the bar, `bottom.top - NMB_SEAT`); clamped to the box it sat 14px higher than the chooser measured, head over the words it had cleared (L-ui-modernisation-2029: 42 px of words chosen, 561 settled at 1093x614).
+    const y = Math.round(Math.min(Math.max(0, spot.y), innerHeight - NMB_H * Number(spot.legs !== "peek")));
+    nameMarkBuddyShowMoved(buddy, x, y);
     //: **Never a teleport** (the owner: "let the companions appear smoothly
     //: not just appear suddenly in different locations"): a move that starts
     //: while another is under way starts from where it is drawn now, not from
@@ -366,11 +378,21 @@
     //: from a throw): the blend's reads are two restyles of the rig.
     if (buddy.classList.contains("nmb-poofing") || buddy.classList.contains("nmb-walking")) nameMarkBuddyBlend(buddy, stop);
     K.nameMarkBuddyGo(buddy, dx, dy, spot, poseChanged, was, underway);
+    //: **A move puts it back in the hit test at once** (L-general-798, companionmenu "right-click mid-poof", CI on PR 391).
+    //: `data-nmb-far` is written on the mouse's own moves, so a figure that arrives under a still mouse stayed
+    //: click-through until the next move, and a right-click made that frame went to the page behind it. It is now
+    //: moving, and `away` says no while it is.
+    K.nameMarkBuddyPointer?.mark();
     const overBars = ["bar", "hang", "dock", "corner", "pinned"];
     nameMarkBuddyAloft(!overBars.includes(spot.kind) && !overBars.includes(fromKind));
     K.nameMarkBuddyState(buddy);
     const moving = nmb.anim;
+    //: L-general-799: the move's end looks at the pointer again, so a mouse that stayed far and still while it
+    //: walked puts it back out of the hit test (`away` answers no until every animation has finished).
     moving?.finished.then(() => nmb.anim === moving && K.nameMarkBuddyState(buddy), () => {});
+    moving?.finished.then(() => {
+      K.nameMarkBuddyPointer?.mark();
+    }, () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
       //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
       //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).

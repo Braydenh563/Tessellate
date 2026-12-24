@@ -32,7 +32,7 @@
       return nmb.absent && nameMarkBuddyMotion().mode !== "full";
     },
     //: Far moves (companion-travel.js, lazy): the player it sets, the last move, a move to force, and what a move has out.
-    travelPlay: null, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
+    travelPlay: null, menuAsked: false, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
     x: NaN, y: NaN, pose: "", legs: "", perch: "", tab: "", act: "", lastAct: "", timer: 0,
     lastInput: Date.now(), lastCheer: 0, lastPoke: 0, pointer: null, watchTimer: 0, watchAt: 0,
     cueTimer: 0, startledAt: 0, errandTimer: 0, readingErrand: false, shyAt: 0, shyTimer: 0, readTimer: 0, keyAt: 0, keyRun: 0,
@@ -46,7 +46,7 @@
     //: a Notes page of 200 notes took a median 302ms (max 397) at 4x CPU to place, 435 hit tests, and settled on the
     //: window's bar every time; at 100/180/50/80 the same pages settle on the same perch in a median 148ms (max 186),
     //: Library 119 to 75ms, the Graph 52 to 36ms.
-    budget: { ms: 100, hits: 180, fitMs: 50, fitHits: 80, until: 0, left: 0, coverStop: 3, wordsEl: 1500, noWords: /^(img|picture|canvas|video|audio|iframe|style|script|template|noscript)$/ },
+    budget: { ms: 70, hits: 180, fitMs: 35, fitHits: 80, cell: 12, until: 0, left: 0, coverStop: 3, wordsEl: 1500, noWords: /^(img|picture|canvas|video|audio|iframe|style|script|template|noscript)$/ },
     wordsCache: null,
     //: **The topmost thing under a point that is not the companion** (INBOX 1575). `elementsFromPoint`
     //: builds the whole stack at the point and was most of a placement: 1,010 to 1,412 calls a Library
@@ -57,11 +57,42 @@
       if (!top || !top.closest("#nm-buddy")) return top;
       return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
     },
+    //: **One hit test per 12px of page while a place is chosen** (L-general-4818, the owner's laptop: a look 78 to 213ms):
+    //: perches 12px apart ask nearly the same points, 110 to 200 hit tests a choice. The element is the cell's; the
+    //: words are still measured at the point itself, and a winner by every line of the page (`nameMarkBuddyDenseWords`).
+    //: Same picks on six pages, a third fewer hit tests. Kept only as long as `wordsCache` is.
+    cells: null,
+    underCell(px, py) {
+      if (!nmb.cells) return nmb.under(px, py);
+      const key = `${Math.floor(px / nmb.budget.cell)},${Math.floor(py / nmb.budget.cell)}`;
+      if (!nmb.cells.has(key)) {
+        nmb.cells.set(key, nmb.under(px, py) || null);
+        nmb.spent();
+      }
+      return nmb.cells.get(key);
+    },
+    //: Said after each new read of the page a choice makes: stops one made in pieces when its piece is up (`nameMarkBuddyInPieces`).
+    piece: null,
+    spent() {
+      const piece = nmb.piece;
+      if (!piece || piece.left < 1) return;
+      const now = performance.now();
+      if (!piece.until) piece.until = now + piece.ms;
+      else if (now > piece.until) throw piece;
+    },
     //: **What is under a point that is on the figure itself** (L-general-546: the face scan asks five points of the drawn face, every
     //: one answered by the companion, so each `elementFromPoint` was spent to learn that and the stack was built anyway: 16 of each
     //: per Notes view toggle at 4x): the stack is asked for at once.
     underFigure(px, py) {
       return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
+    },
+    //: **The words a page draws, and nothing inside what the browser is skipping** (`content-visibility: auto`: a row of
+    //: Contents, a Library card off the window): `checkVisibility` without `contentVisibilityAuto` lays such a row out to
+    //: answer, 1,200 of them one at a time, 2.5 s of one look at 4x CPU. The elements are walked so a hidden or skipped
+    //: one is passed with all it holds.
+    drawnWords(root) {
+      const drawn = (node) => node.nodeType !== 1 || (!nmb.budget.noWords.test(node.localName) && node.checkVisibility?.({ contentVisibilityAuto: true }) !== false);
+      return document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (node) => (drawn(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
     },
     //: **A block's line boxes, read once a placement** (INBOX 1575): the perches along a ledge sit
     //: over the same few blocks, and every one of them walked the block again and read every line's
@@ -93,7 +124,7 @@
           if (node.nodeType !== 1) return NodeFilter.FILTER_ACCEPT;
           looked += 1;
           if (looked > nmb.budget.wordsEl || nmb.budget.noWords.test(node.localName)) return NodeFilter.FILTER_REJECT;
-          return typeof node.checkVisibility === "function" && !node.checkVisibility() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+          return typeof node.checkVisibility === "function" && !node.checkVisibility({ contentVisibilityAuto: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         },
       });
       for (let n = walker.nextNode(); n && seen < 400 && looked <= nmb.budget.wordsEl; n = walker.nextNode()) {
@@ -109,6 +140,7 @@
           if (right > left && bottom > top) rects.push({ left, right, top, bottom });
         }
       }
+      nmb.spent();
       return rects;
     },
     //: **Not the pages that are not shown** (INBOX 1560, the owner's lag log:
@@ -134,6 +166,11 @@
     //: since that frame (`pageAt`, the views observer) or inside
     //: `uiSettlingUntil`, it waits one frame more, six at most.
     pageAt: 0,
+    //: The same stamp for a write that can move a control: not an editor's own text, nor a count rewritten (`nmbContentWrite`).
+    contentAt: 0,
+    grewAt: 0, // content added to or removed from the shown page
+    //: True while `nameMarkBuddyGo` ends the act it wrote over: the hand-over then makes its change without reading (L-chat-1642).
+    goWrote: false,
     //: When the layout hook last ran (`nmb.afterLayout`): the frame had laid out every write before it.
     laidAt: 0,
     //: Written to within the last 100ms (a frame at 4x CPU is 50): a read now would settle it (`nameMarkBuddyBlend`, the pacer).
@@ -159,12 +196,27 @@
     //: after the frame found whatever the app had written since (a list drawn, a tab's classes) and laid it out.
     afterClean(fn, tries = 6, snap = fn, calm = 0) {
       afterFrames(() => {
+        //: A page still arriving (`uiSettlingUntil`) is dirty to the end of that window: one timer to its end, not a
+        //: frame and two size-observer passes a try (L-chat-1643: 22 of 28 retries a 14-switch run were this).
+        const settling = (window.uiSettlingUntil || 0) - performance.now();
+        if (settling > 0 && tries > 1) return void setTimeout(nmb.afterClean, settling, fn, tries - 1, snap, calm);
         const frame = performance.now();
         (nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask() {
           const dirty = nmb.pageAt > frame || performance.now() < (window.uiSettlingUntil || 0);
           const moving = calm > 0 && Date.now() - nmb.lastInput < calm;
-          if ((dirty || moving) && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);
-          else (dirty ? snap : fn)();
+          if ((dirty || moving) && tries > 1) return void nmb.afterClean(fn, tries - 1, snap, calm);
+          //: **After the paint, on the layout this hook just saw clean** (the owner's log, 2026-12-22: `ResizeObserverCallback` 498ms, a
+          //: key and a press waiting on it). A whole look in the observer's report held the frame back: 1,453ms over eight Library
+          //: presses at 6x CPU, 198 in one. Ahead of the app's own timers, so it is still the first to read that layout; a write
+          //: that got in first (`pageAt`) asks for the next frame.
+          const laid = performance.now();
+          const look = function nameMarkBuddyLook() {
+            const written = dirty || nmb.pageAt > laid;
+            if (written && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);
+            else (written ? snap : fn)();
+          };
+          if (globalThis.scheduler?.postTask) scheduler.postTask(look, { priority: "user-blocking" });
+          else setTimeout(look);
         });
       }, 1);
     },
@@ -191,14 +243,16 @@
       kst.nmbCoverCache = new Map();
       try {
         nameMarkBuddyIndexReset();
-        let tried = 0;
+        //: **Sixty tries for each edge, not sixty in all** (perchall 1440x900, CI shard 2: graph, timeline, reminders and
+        //: three Library tabs on "dock/float on nothing"): a cat whose temper puts the bar first spent all sixty on the
+        //: crowded bottom bar, never reached the hang, and settled on the Chat dock, which a tab change leaves behind.
+        const tried = { hang: 0, bar: 0 };
         for (const perch of K.nameMarkBuddyPerches(tab, null, false)) {
           if (perch.kind !== "hang" && perch.kind !== "bar") break;
           if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
-          tried += 1;
-          if (tried > 60) break;
+          if (++tried[perch.kind] > 60) continue;
           if (K.nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
-          if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
+          if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX && K.nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
         }
         return null;
       } finally {
@@ -459,7 +513,7 @@
   //: The body's two colours come from the face it is drawn under: the ground
   //: for the clothes, the head for the hands. Atlas wears its accent.
   function nameMarkBuddyColours(svg) {
-    const hex = (value) => (/^#[0-9a-f]{6}$/i.test(value || "") ? value : null);
+    const hex = (value) => (hexRgb.six(value) ? value : null);
     if (svg?.classList.contains("nm-atlas")) {
       const accent = hex(typeof currentAccentHex === "function" ? currentAccentHex() : "") || "#6d5dfc";
       return { coat: nameMarkShade(accent, 0.15), skin: nameMarkShade(accent, -0.55) };

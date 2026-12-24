@@ -1,10 +1,14 @@
-// app-features.js: the rows "Tools and features" lists, as data. Moved out
-// of dashboard.js (Brief bootdiet, 2026-10-10): about 195 lines of strings the
-// first screen never reads. Lazy (app.js `LAZY_MODULES.appPalette`); the
-// palette's bundle names it too, so `paletteFeatureRows` always finds it, and
-// `openFeatures`, Quick access and `paletteAbouts` (below) wait
-// for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
-// the array straight away, and a stand-in returns a promise.
+// app-features.js: the rows "Tools and features" lists, the palette's registry and the Quick access row that reads it,
+// as data the first screen never needs. Lazy (app.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
+// `openFeatures` and `paletteAbouts` (below) wait for it. Not a `LAZY_ENTRY_POINTS` stand-in: callers read the array at once.
+//: What the palette caught from the field it was opened over (`paletteCaught`,
+//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
+//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
+//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
+function paletteCaughtNow() {
+  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
+}
+
 //: Two of the palette's row helpers live here, not in settings-panes.js (boot): every caller
 //: (the palette, Quick access, Tools and features) loads this file first, and the boot
 //: scripts have no room (test_static_compression.py).
@@ -32,7 +36,7 @@ function paletteAbouts() {
   const catalog = featureCatalog();
   for (const group of catalog) {
     for (const item of group.items || []) {
-      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.desc);
+      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.about || item.desc);
     }
   }
   return abouts;
@@ -46,6 +50,7 @@ function featureCatalog() {
   const groups = [
     { group: "Audio", items: [
       { name: "New meeting", desc: "A meeting note: when, who, agenda, notes, decisions and action items.", reveal: "meeting-new" },
+      { name: "Wrap up a meeting", desc: "Its decisions, action items and next date on one sheet, saved in one press.", reveal: "meeting-wrap" },
       { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; transcribed when the Voice notes add-on is installed.", reveal: "meeting" },
       { name: "Voice note", desc: "A voice memo, kept in Library, Recordings.", reveal: "voice-note" },
       { name: "Dictation", desc: "Speak a note into Capture; the Voice notes add-on types it.", reveal: "notes-dictation" },
@@ -54,14 +59,13 @@ function featureCatalog() {
       { name: "Live captions", desc: "Write what the microphone hears as you go, on this computer; run it again to stop and save a note.", act: () => toggleLiveCaptions() },
     ] },
     { group: "Capture & notes", items: [
-      { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture" },
+      { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes and was in the palette but in no catalogue row, the
-      // shape this audit was for: a surface that shipped, got a command, and never got its line in
-      // the list of what the app can do.
+      // The writing room is a sub-tab of Notes: it was in the palette but in no row of
+      // this list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
-      { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch" },
+      { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
       // Beside Attachments, which is the entry a person who has files in the
       // notebook is already reading. Asked for directly: "I want an easier and
@@ -71,34 +75,33 @@ function featureCatalog() {
       { name: "OCR workspace", desc: "Open a PDF or picture beside the text read from it, page by page.", reveal: "page-reader" },
       //: The reader's own row in Settings, Packages (the target `extra-row`,
       //: which the OCR workspace's Manage and Install also go to).
-      { name: "Reading engines", desc: "Tesseract and RapidOCR, which read the text in pictures, and whether each is installed.", reveal: "extra-row", arg: "ocr" },
+      { name: "Reading engines", desc: "RapidOCR and Tesseract, which read the text in pictures, and whether each is here.", reveal: "extra-row", arg: "rapidocr" },
       { name: "Threads", desc: "Continue a thought to build a train of related notes.", reveal: "notes-thread" },
       { name: "Note links", desc: "Type [[ to point one note at another; the link works both ways.", reveal: "notes-capture" },
       { name: "Checklists", desc: "Tick items off inside a note; the dashboard tracks what is left.", reveal: "notes-checklist" },
       { name: "Private notes", desc: "Encrypt a note so it is readable only while the app is unlocked.", reveal: "notes-private" },
       { name: "Pins & tags", desc: "Pin important notes and organise with tags.", reveal: "notes-favourite" },
-      //: INBOX 691: the tidying tools, each findable here (the owner: "no use
-      //: having them if the user doesnt know about them").
+      //: INBOX 691: the tidying tools, each findable here: no use having them unknown.
       { name: "Tidy", desc: "Reviews with no AI: weak links, stray tags, notes without a category, duplicates, old reminders.", reveal: "tidy" },
       { name: "Specific link reasons", desc: "Name what two linked notes share, a tag, a name, a week or a sentence each, instead of “similar in meaning”.", reveal: "tidy-links" },
       { name: "Find duplicates", desc: "Notes that say much the same thing, merged into one with nothing lost.", reveal: "tidy-duplicates" },
       { name: "Manage tags", desc: "Rename, merge or remove tags across every note.", reveal: "tag-manager" },
       { name: "Filings to check", desc: "Notes Atlas filed with little certainty, each with Accept, Refile and Split.", reveal: "notes-review" },
-      { name: "Bin", desc: "Deleted notes, documents, reminders and OCR readings are recoverable until the bin is cleared.", reveal: "recycle-bin" },
+      { name: "Bin", desc: "Deleted notes, documents, reminders, pictures, files, recordings and OCR readings are recoverable until the bin is cleared.", reveal: "recycle-bin" },
     ]},
     { group: "Ask & chat", items: [
-      { name: "Ask your notebook", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
+      { name: "Ask your notes", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
       { name: "Chat", desc: "A full conversation with your notebook, saved and resumable.", reveal: "chat-input" },
       { name: "Attach to a message", desc: "Point a message at notes, documents, files, images or a map you already have.", reveal: "chat-attach" },
       { name: "Saved conversations", desc: "Every chat is kept, searchable, and can be picked up later.", reveal: "chat-conversations" },
       { name: "Personas", desc: "Change the voice Atlas writes in: its own, Coach, Analyst, or yours.", reveal: "settings:personas" },
       { name: "Run a skill", desc: "One-click requests like “Summarise my week”; can act on your notes.", reveal: "settings:skills" },
-      { name: "Agent mode", desc: "Let Atlas use its tools, search your notes, open a page, create, tag, link and organise.", reveal: "chat-agent-mode" },
+      { name: "Agent mode", desc: "Let Atlas use its tools, search your notes, open a page, create, tag, link and organise.", reveal: "chat-agent-mode", chord: "agentMode" },
       // The popup agent has the same capability as Chat's agent mode and is
       // reachable from every tab, which is exactly why it needs a row: a chord
       // nobody has been told about is not a feature anyone has.
-      { name: "Ask from anywhere", desc: "Ctrl+Shift+A opens Atlas over whatever you are working on.", reveal: "agent-palette" },
-      { name: "What it remembers", desc: "See and edit the facts Atlas has kept about you.", reveal: "settings:memory" },
+      { name: "Ask from anywhere", desc: "The agent, over whatever you are working on, in any tab.", reveal: "agent-palette", chord: "askAgent" },
+      { name: "What it knows about you", desc: "See, correct or forget what Atlas remembers and has learned.", reveal: "settings:memory" },
       { name: "Web search", desc: "Opt-in, off by default: one of the two features that can go online.", reveal: "chat-web-search" },
       { name: "Export chat", desc: "Download a conversation as Markdown.", reveal: "chat-export" },
       { name: "Search relevance", desc: "How strict semantic search is about what counts as a real match.", reveal: "set-search-relevance" },
@@ -114,7 +117,7 @@ function featureCatalog() {
     // all it rings New document instead: a document-scoped action with no
     // document open is a row that would otherwise do nothing.
     { group: "Documents", items: [
-      { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new" },
+      { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new", chord: "newDocument" },
       { name: "Document templates", desc: "Start from a prefilled document instead of a blank page.", reveal: "doc-templates" },
       { name: "Code editor", desc: "A code file with highlighting, formatting and its own keys, kept beside your documents.", reveal: "doc-code" },
       { name: "Blocks and the “/” menu", desc: "Type / for headings, quotes, callouts, tables, columns and embeds.", reveal: "doc-insert" },
@@ -163,11 +166,11 @@ function featureCatalog() {
     ]},
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
-      { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
-      { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
+      { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
+      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline or Subway, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
-      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" },
+      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
       { name: "Kinds of link", desc: "Say what a link is (Part of, Cites, your own), with its name from the other end.", reveal: "relation-types" },
       { name: "Note types", desc: "Meeting, Book, your own: a kind of note with its fields, kept at the top of each note.", reveal: "note-types" },
       { name: "Timeline", desc: "Everything you have made, in order, as a grid or a branching line.", tab: "timeline" },
@@ -175,11 +178,11 @@ function featureCatalog() {
       { name: "Timeline bands", desc: "Group the timeline by category, tag or kind of thing.", reveal: "timeline-bands" },
       { name: "On this day", desc: "Notes you captured on this date in past months resurface.", reveal: "widget-on-this-day" },
       { name: "Related notes", desc: "See notes that mean something similar to the one you're reading.", reveal: "notes-related" },
-      { name: "Find on this screen", desc: "Ctrl+F searches whatever tab you are looking at.", reveal: "global-find" },
+      { name: "Find on this screen", desc: "Searches the words of whatever tab you are looking at.", reveal: "global-find", chord: "find" },
     ]},
     { group: "Plan & focus", items: [
       { name: "Reminders", desc: "Due dates with priority, repeats, snooze and notifications.", tab: "reminders" },
-      { name: "Magic add", desc: "Type “call mum tomorrow evening” and Atlas schedules it.", reveal: "reminder-magic" },
+      { name: "Reminders in plain words", desc: "Type “call mum tomorrow evening” and Atlas schedules it.", reveal: "reminder-magic" },
       { name: "Focus timer", desc: "A ring timer with 5 to 60 minute presets or any length from 1 to 180, optional breaks, a chime at the end and today's focused minutes.", reveal: "widget-focus" },
       { name: "Digest", desc: "Your day from the notes with no AI, and an AI recap of the week on request.", reveal: "widget-digest" },
       { name: "Tensions", desc: "Find where your notes contradict each other, a decision reversed, a date that moved.", reveal: "tensions" },
@@ -193,17 +196,17 @@ function featureCatalog() {
       { name: "Writing pace", desc: "How many words you have written each day this fortnight.", reveal: "widget-pace" },
       { name: "Activity heatmap", desc: "A year of capture activity at a glance.", reveal: "widget-heatmap" },
       { name: "The manual", desc: "Every help topic on one page, to search or print.", reveal: "manual" },
-      { name: "Statistics", desc: "Your notebook, reminders and usage, counted, with this week against last.", reveal: "statistics" },
+      { name: "Statistics", desc: "Your notebook, reminders and usage, counted over any stretch of days, with a box to ask it in.", reveal: "statistics" },
       { name: "This week", desc: "Notes made, words written and reminders done, against last week, and one feature not used lately.", reveal: "widget-week" },
       { name: "Streaks", desc: "How many days in a row you've captured something.", reveal: "widget-streak" },
     ]},
     { group: "Make it yours", items: [
-      { name: "Theme", desc: "Light, dark, or follow your system.", reveal: "set-theme" },
+      { name: "Theme", desc: "Light, dark, or follow your system.", reveal: "set-theme", chord: "toggleTheme" },
       { name: "Accent colour", desc: "Presets or any custom colour you like.", reveal: "set-accent" },
       { name: "Typography & density", desc: "Font, text size, and how roomy the layout feels.", reveal: "set-typography" },
       { name: "Corner rounding & glass", desc: "Tune the shape and blur of every surface.", reveal: "set-radius" },
-      { name: "Animated background", desc: "Aurora, constellations, blobs or particles behind the app.", reveal: "set-background" },
-      { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion" },
+      { name: "Animated background", desc: "Aurora, waves, rain or a place from the screensaver behind the app.", reveal: "set-background" },
+      { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
       { name: "Custom CSS", desc: "For tinkerers: your own style overrides.", reveal: "set-custom-css" },
@@ -224,39 +227,56 @@ function featureCatalog() {
       { name: "Models", desc: "Choose the chat, utility, vision and reading models, and download more.", reveal: "settings:models" },
       { name: "Search and index", desc: "The search engine, the index it builds, and how strict a match must be.", reveal: "settings:searchindex" },
       { name: "AI tool permissions", desc: "Decide exactly what Atlas is allowed to do.", reveal: "settings:tools" },
+      { name: "Filing and pictures", desc: "How a new note gets its category and tags, and what happens to a picture you save.", reveal: "settings:filing" },
       { name: "Background tasks", desc: "What the app is doing in the background, and what it has finished.", reveal: "settings:tasks" },
       { name: "Packages", desc: "The optional extras (OCR, speech, vision) and whether they are installed.", reveal: "settings:extras" },
       { name: "Account & security", desc: "Change your password, and what happens when the app locks.", reveal: "settings:account" },
       { name: "Where your data went", desc: "Every connection the app made, and whether anything left this computer.", reveal: "settings:privacy" },
       { name: "Logs", desc: "What the app and the models have been doing, in plain text.", reveal: "settings:logs" },
-      { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
-      { name: "Command palette", desc: "Ctrl/⌘-K to run a command or go to a place; its last row searches everything.", reveal: "palette" },
+      ...featureCatalog.restItems(),
+      { name: "Command palette", desc: "Run a command or go to a place; its last row searches everything.", reveal: "palette", chord: "palette" },
       //: Brief 90: the search over everything had no line here, so Ctrl+K
       //: "find anything" found nothing (deepen72b.js).
-      { name: "Find anything", desc: "One search over notes, documents, boards, files, bookmarks, reminders and chats, with filters.", reveal: "finder" },
-      { name: "Keyboard shortcuts", desc: "Press ? any time for the full list.", reveal: "shortcuts" },
+      { name: "Find anything", desc: "One search over notes, documents, boards, files, bookmarks, reminders and chats, with filters.", reveal: "finder", chord: "findAnything" },
+      { name: "Keyboard shortcuts", desc: "The full list, over any screen; change any of them in Settings.", reveal: "shortcuts", chord: "help" },
       { name: "Help", desc: "How the parts of the app fit together, in the app itself.", reveal: "settings:help" },
       { name: "Updates", desc: "Which version you are on, and whether a newer one is out.", reveal: "set-updates" },
-      { name: "Welcome tour", desc: "Replay the introduction to Tessellate.", reveal: "onboarding" },
+      { name: "Welcome card", desc: "Show the first start's card again.", reveal: "onboarding" },
     ]},
     //: Each row declares where it goes (`tab`, `reveal` or `act`) and
-    //: `catalogueRun` (settings-panes.js) makes the `run` the dialog calls, so every row
+    //: `catalogueRun` (below) makes the `run` the dialog calls, so every row
     //: lands on what it names (tests/test_catalogue_reveal.py).
   ];
   //: The popup tools (settings-panes.js `POPUP_TOOLS`) join their groups from
   //: the registry, so a new tool is listed here by adding one entry there.
   for (const tool of POPUP_TOOLS) {
-    groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys}.`, act: tool.open });
+    groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys.split(" or ").map(chordLabel).join(" or ")}.`, act: tool.open });
   }
-  return groups.map((group) => ({ ...group, items: group.items.map(catalogueRun) }));
+  return groups.map((group) => ({ ...group, items: group.items.map((item) => catalogueRun(item.chord && shortcutHint(item.chord) ? { ...item, about: item.desc, desc: `${item.desc} Keys: ${shortcutHint(item.chord)}.` } : item)) })); // a row with a chord says its keys as they are now
 }
 
-//: **Every palette row is in the catalogue** (audit 1031 Z3): "Count words",
-//: "Translate this", "Private chat", "Open the bin" and about fifty more were
-//: in the palette and not in "Tools and features", which is the answer to
-//: "where is". The rows the hand-written groups above have no line for (by
-//: name, or by the place they reveal) join one derived group, so a command
-//: added to `paletteCommands` is listed with no second edit.
+//: Lock and the screensaver, apart so the list above stays within its line seed.
+featureCatalog.restItems = () => [
+  { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start"), chord: "screensaver" },
+  { name: "View background", desc: "The animated background and the bottom bar, nothing else; Exit or any key brings the app back.", act: () => screensaverDo("view"), chord: "viewBackground" },
+  { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+  ...(window.screensaverScenes || []).map((scene) => ({ name: `Screensaver: ${scene.name}`, desc: scene.about, act: () => screensaverDo("start", scene.id) })),
+];
+
+//: A row's declaration, turned into the `run` the three lists call.
+function catalogueRun(row) {
+  if (typeof row.run === "function") return row;
+  let run = () => {};
+  if (row.reveal) run = () => revealFeature(row.reveal, row.arg);
+  else if (row.tab) run = () => switchTab(row.tab);
+  else if (typeof row.act === "function") run = row.act;
+  return { ...row, run };
+}
+
+//: **Every palette row is in the catalogue** (audit 1031 Z3): about fifty ("Count words", "Open the bin") were
+//: in the palette and not in "Tools and features". Rows the groups above have no line for (by name, or by the
+//: place they reveal) join one derived group, so a command added to `paletteCommands` needs no second edit.
 function featureCommandRows(groups) {
   const names = new Set();
   const places = new Map();
@@ -323,28 +343,19 @@ function renderToolShortcutList(list) {
   }
 }
 
-//: The palette's filter rows: the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
-function paletteFilterRows() {
+//: The palette's filter rows (a property of `paletteCommands`, not a shared name): the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
+paletteCommands.filterRows = function () {
   return [
-    ["ph:star Show favourites", "is:favourite"],
-    ["ph:tag Show untagged notes", "is:untagged"],
-    ["ph:lock Show private notes", "is:private"],
-    ["ph:link Show linked notes", "is:linked"],
+    ["ph:star Show favourites", "is:favourite"], ["ph:tag Show untagged notes", "is:untagged"],
+    ["ph:lock Show private notes", "is:private"], ["ph:link Show linked notes", "is:linked"],
     ["ph:check-square Show filings to check", "is:review"],
   ].map(([label, query]) => ({
     label,
     about: `The notes list, filtered to ${query}.`,
     act: () => showNotesFilter(query),
   }));
-}
+};
 
-//: **The palette's registry, and the Quick access row that reads it** (boot diet
-//: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
-//: 5 KB and 3 KB gzipped of boot script that only a dashboard draw, the palette
-//: and the lists of what the app can do read. `renderQuickLinks` is a
-//: `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return),
-//: so the dashboard draws the tiles once this file is in, as it did before when
-//: it waited for `featureCatalog`.
 //: The bell's count in words, for the palette's Open notifications row (L693).
 function notificationsUnreadSaid() {
   const readAt = notificationsReadAt();
@@ -352,6 +363,41 @@ function notificationsUnreadSaid() {
   const n = storedNotifications().filter((item) => isNotificationUnread(item, readAt, forced)).length;
   return n ? `${n} unread.` : "All caught up.";
 }
+
+//: Paper, lists brought in, notes brought back, what changed. Here: Quick access loads this file without palette-objects.
+paletteCommands.keepRows = () => [
+  { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
+  { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
+  { label: "ph:printer Print the tasks", reveal: "tasks-print", keywords: "print to do list todo checklist paper pdf hard copy", about: "Notes, Tasks as a list with boxes to tick by hand." },
+  { label: "ph:printer Print the reminders", reveal: "reminders-print", keywords: "print reminders list due paper pdf hard copy", about: "The reminders you see, by when they are due." },
+  { label: "ph:check-square Bring in a task list", reveal: "set-import-tasks", keywords: "import todoist tasks csv to do list asana ticktick from another app", about: "A Todoist export, or any CSV with a name, a date and a project." },
+  { label: "ph:clock-counter-clockwise Take one note back from a backup", reveal: "set-backups", keywords: "restore recover lost old note look inside backup previous version", about: "Look inside, in a backup’s menu, finds the note and brings it back." },
+];
+
+//: The dashboard hero's own menu (dash-hero.js), from anywhere.
+paletteCommands.hero = () =>
+  [
+    ["ph:arrows-clockwise Write the greeting again", "writeAgain", "regenerate dashboard message new line", "A new greeting on the dashboard, in the voice it has now."],
+    ["ph:mask-happy Change the greeting's voice", "openMenu", "persona dashboard message personality", "The dashboard greeting's voice, beside the greeting."],
+    ["ph:clock Clock and text look", "openLook", "dashboard clock font typeface size colour seconds dial style", "How the dashboard's time, date and greeting look."],
+  ].map(([label, run, keywords, about]) => ({
+    label,
+    keywords,
+    about,
+    act: async () => {
+      await switchTab("dashboard");
+      await ensureModule("dashHero");
+      refreshAiGreeting.dressHero();
+      refreshAiGreeting[run]();
+    },
+  }));
+
+paletteCommands.everyday = () => [
+  //: Everyday words for what lives on a note (L-general-4641).
+  { label: "ph:stack Move notes to another space", keywords: "move to workspace", about: "Tick the notes, then More, Move to space.", act: () => switchTab("notes").then(() => { enterSelectMode(); hud("Tick notes, then More, Move to space"); }) },
+  { label: "ph:export Share a note or copy its link", keywords: "share copy link export send", about: "A note's menu, Share and export.", act: () => switchTab("notes").then(() => hud("Open a note's menu, then Share and export")) },
+  { label: "ph:folders Note groups", keywords: "groups gather collection set", about: "Notes you gathered by hand.", act: () => openNoteGroupsSheet() },
+];
 
 //: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 function paletteCommands() {
@@ -368,7 +414,7 @@ function paletteCommands() {
     { label: "ph:magnifying-glass-plus Zoom in", about: "Make everything in the app a step larger.", act: () => nudgeZoom(1) },
     { label: "ph:magnifying-glass-minus Zoom out", about: "Make everything in the app a step smaller.", act: () => nudgeZoom(-1) },
     { label: "ph:arrow-counter-clockwise Reset zoom to 100%", about: "Back to the size the app was drawn at.", act: () => { setZoom(100); hud("Zoom 100%"); } },
-    { label: "ph:note-pencil Go to Notes", tab: "notes", about: "Every note, with capture, filters and the reading pane." },
+    { label: "ph:note Go to Notes", tab: "notes", about: "Every note, with capture, filters and the reading pane." },
     { label: "ph:chat-circle Go to Chat", tab: "chat", about: "A conversation with your notebook, saved as you go." },
     { label: "ph:graph Go to Graph", tab: "graph", about: "Your notes as a map of what links to what." },
     { label: "ph:file-text Go to Documents", tab: "documents", about: "Long-form writing, with blocks, an outline and history." },
@@ -379,13 +425,13 @@ function paletteCommands() {
     //: teaches people not to use it.
     { label: "ph:books Go to Library", tab: "library", about: "Documents, images, files, links, skills and boards." },
     { label: "ph:clock-counter-clockwise Go to Timeline", tab: "timeline", about: "Everything you have written, by the day it happened." },
-    { label: "ph:alarm Go to Reminders", tab: "reminders", about: "What is due, and what you asked to be told about." },
+    { label: "ph:calendar-blank Calendar", keywords: "month week day agenda birthdays", about: "A month, a week or a day, on the Timeline: what is due, birthdays and holidays.", reveal: "timeline-calendar" }, { label: "ph:alarm Go to Reminders", tab: "reminders", about: "What is due, and what you asked to be told about." },
     // Features reachable *only* from inside one surface are exactly the ones a
     // palette has to carry, or they are found by accident or not at all.
     // The inbox is a sheet; the board's overview and find bar live on a
     // board you have to be on already.
     { label: "ph:tray Suggestions: links, disagreements, names and link types", reveal: "suggestions" },
-    { label: "ph:users People and things in my notes", reveal: "entities" },
+    { label: "ph:users People and things in my notes", reveal: "entities" }, { label: "ph:hash Numbers I keep in my notes", reveal: "kept-numbers" },
     { label: "ph:tag Kinds of link: Part of, Cites and your own", reveal: "relation-types" },
     { label: "ph:list-bullets Note types: Meeting, Book and their fields", reveal: "note-types" },
     { label: "ph:scales Tensions: find where I disagreed with myself", reveal: "tensions" },
@@ -402,30 +448,26 @@ function paletteCommands() {
     //: board at all rings the button that makes one.
     { label: "ph:map-trifold Board overview", reveal: "board-overview", about: "The whole board at once, to jump to any part of it." },
     { label: "ph:magnifying-glass Find on this board", reveal: "board-find", about: "Search the open board's cards, text and labels; Ctrl+H replaces." },
-    //: Capture is a sub-tab of Notes, and focusing its box while another
-    //: sub-tab was showing did nothing (the dashboard's own New note says so).
+    //: Capture is a sub-tab of Notes: focusing its box while another was showing did nothing.
     { label: "ph:pencil-simple New note", reveal: "notes-capture", chord: "newNote" },
-    //: Ctrl+D had no palette row (tests/test_consistency_contract.py: every
-    //: chord is in the palette or says why it cannot be).
+    //: Every chord is in the palette or says why it cannot be (tests/test_consistency_contract.py).
     { label: "ph:calendar-check Open today's note", reveal: "todays-note", chord: "todaysNote", about: "Today's page, or a new one titled with the day." },
     { label: "ph:lightning Quick note", about: "A note saved without leaving this page.", chord: "quickNote", act: () => openQuickNote() },
     { label: "ph:clipboard-text Paste as a note", about: "What you copied, saved as a new note.", chord: "pasteNote", act: () => pasteClipboardAsNote() },
     { label: "ph:file-text New document", reveal: "doc-new", chord: "newDocument" },
+    { label: "ph:calendar-plus Import a calendar (.ics)", keywords: "ics calendar import events outlook google apple reminders file", about: "Events from another calendar become reminders, with Undo.", reveal: "reminders-import-ics" }, { label: "ph:calendar-blank Export reminders to a calendar (.ics)", keywords: "ics calendar export download events", about: "Every open reminder in this space, one file.", reveal: "reminders-export-ics" }, { label: "ph:clock-counter-clockwise Restore a full backup", keywords: "restore backup recover bundle zip everything back", about: "Bring back a whole notebook from a backup file.", reveal: "restore-bundle" }, { label: "ph:power Start with the computer", keywords: "startup autostart boot login sign in launch automatically", about: "Run in the background when you sign in, so reminders ring.", reveal: "start-with" }, { label: "ph:text-aa Text size", keywords: "font size bigger smaller larger zoom accessibility", about: "How big the app's words are drawn.", reveal: "text-size" }, { label: "ph:upload-simple Upload a file", keywords: "add picture image photo pdf video import library", about: "A picture, a PDF or any file, added to your Library.", act: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()) },
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
-    { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room" },
-    { label: "ph:sparkle New chat", reveal: "chat-new", chord: "newChat" },
+    { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
+    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" },
     { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
-    // The popup agent (Ctrl+Shift+A) has real capability, it's the same
-    // tool-calling agent as Chat's agent mode, just reachable from anywhere
-    //, but was reachable only by already knowing that chord. This palette
-    // is the app's own "what can I do here" list; it belongs in it.
+    // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
+    // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
-    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "draw drawing keep note save picture", about: "Draw something and keep it as a note." },
-    //: A command, not a search (INBOX 666: the palette is commands and
-    //: places; finding a meeting is Find anything's). INBOX 644: there was
-    //: no way to start a meeting note by name anywhere in the app.
+    { label: "ph:scribble-loop New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
+    //: Commands, not a search (INBOX 644 and 666: finding a meeting is Find anything's).
     { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." },
+    { label: "ph:checks Wrap up a meeting", reveal: "meeting-wrap", keywords: "decisions tasks action items next meeting finish end minutes", about: "The last meeting's decisions, tasks and next date, saved at once." },
     {
       // Reachable from anywhere, which is the point. Asked for directly: "I
       // would also like the meeting notes popup to be expanded as a proper
@@ -437,9 +479,9 @@ function paletteCommands() {
       reveal: "meeting",
       chord: "recordMeeting",
     },
-    { label: "ph:microphone-stage Voice note", reveal: "voice-note" },
+    { label: "ph:microphone Voice note", reveal: "voice-note" },
     { label: "ph:microphone Dictate a note", reveal: "notes-dictation" },
-    { label: "ph:waveform Recordings", reveal: "recordings" },
+    { label: "ph:microphone Recordings", reveal: "recordings" },
     { label: "ph:arrows-clockwise Sync between computers", reveal: "sync-group", keywords: "sync folder usb syncthing two computers merge devices pair network", about: "Keep two computers level, over the home network or through a folder." },
     { label: "ph:waveform Make an audio overview", reveal: "studio", about: "Your notes read aloud in a natural voice, saved as a recording." },
     {
@@ -471,22 +513,18 @@ function paletteCommands() {
       label: "ph:tree-structure New mind map",
       reveal: "map-create",
     },
-    {
-      //: The Library's sub-tabs, as commands. These are the two halves of the
-      //: file gallery, and getting to either meant three clicks through a tab
-      //: and a sub-tab strip that scrolls on a narrow window.
-      label: "ph:image Browse images",
-      reveal: "library-images",
-    },
-    {
-      label: "ph:paperclip Browse files",
-      reveal: "library-files",
-    },
+    //: The Library's sub-tabs, as commands. These are the two halves of the
+    //: file gallery, and getting to either meant three clicks through a tab
+    //: and a sub-tab strip that scrolls on a narrow window.
+    { label: "ph:image Browse images", reveal: "library-images" },
+    { label: "ph:paperclip Browse files", reveal: "library-files" },
     //: Named as the Library's tab names it (reach.js, L-world-class-132: "Library >
     //: Bookmarks" had no command, the row said "links").
-    { label: "ph:link Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
+    { label: "ph:bookmark-simple Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
     { label: "ph:folders Browse boards and maps", reveal: "library-boards", keywords: "boards whiteboards maps mind maps library gallery", about: "Every board and mind map, in the Library." },
-    { label: "ph:waveform Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
+    { label: "ph:microphone Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
+    { label: "ph:address-book Browse contacts", reveal: "library-contacts", keywords: "contacts people address book phone email library", about: "The people you keep records of, in the Library." },
+    { label: "ph:graph See the contacts web", reveal: "contacts-web", keywords: "contacts people connections web graph links who knows network", about: "The map of how the people you keep are linked." }, { label: "ph:address-book New contact", reveal: "contact-new", keywords: "contact person add address book", about: "Keep a person's details and a log of what happened." },
     { label: "ph:lightning Browse skills", reveal: "library-skills", keywords: "skills library run", about: "The skills you can run, in the Library." },
     { label: "ph:list-bullets Library contents", reveal: "library-contents", keywords: "contents table category tag library", about: "A table of contents for the whole notebook." },
     {
@@ -529,10 +567,12 @@ function paletteCommands() {
     { label: "ph:stack Board layers", reveal: "board-layers", keywords: "order front back paint sidebar", about: "The open board's layers: what sits in front, hide and lock." },
     { label: "ph:globe Browse the web in Chat", reveal: "chat-web-search", keywords: "web search online internet turn on off", about: "Chat's Web switch: search the web here, opt-in." },
     // Filters as commands: the fastest route to "the notes I mean", no operator syntax to remember.
-    ...paletteFilterRows(),
+    ...paletteCommands.filterRows(),
     { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." }, //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
     { label: "ph:archive Archived notes", reveal: "library-archived", keywords: "archive archived shelved hidden put away", about: "Notes you archived, in the Library, out of the notes list." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
+    { label: "ph:check-square Tasks in your notes", reveal: "notes-tasks", keywords: "tasks to do todo checklist sub-tasks projects someday", about: "Every checklist line of your notes in one list, by project." },
+    { label: "ph:handshake Promises in your notes", reveal: "notes-promises", keywords: "promises owe owed waiting on borrowed lent said I would follow up commitments people", about: "What you owe people and what they owe you, read from your notes." },
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
     //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
@@ -542,8 +582,8 @@ function paletteCommands() {
     { label: "ph:compass Take the guided tour", keywords: "tour walkthrough guide how to start show me around", about: "A short walk round the app, pointing at the real controls.", act: () => openTour("basics") },
     //: INBOX 1304: Get started, hidden or done, comes back from the palette too.
     { label: "ph:list-checks Show first steps", keywords: "unhide get started", act: () => lazyScript("/js/first-run.js").then(() => getStartedShow()) },
-    { label: "ph:arrow-u-up-left Undo", keywords: "undo take back revert", about: "Undo the last change, wherever it was made.", act: () => performUndo() },
-    { label: "ph:arrow-u-up-right Redo", keywords: "redo", about: "Do again what Undo took back.", act: () => performRedo() },
+    { label: "ph:arrow-u-up-left Undo", keywords: "undo take back revert", about: "Undo the last change, wherever it was made.", chord: "undo", act: () => performUndo() },
+    { label: "ph:arrow-u-up-right Redo", keywords: "redo", about: "Do again what Undo took back.", chord: "redo", act: () => performRedo() },
     {
       label: "ph:magnifying-glass What can I type in the filter?",
       reveal: "notes-filter-help",
@@ -557,20 +597,23 @@ function paletteCommands() {
     { label: "ph:user-circle Settings, Profile", reveal: "settings:preferences", about: "Your name, and what the app knows to call you." },
     { label: "ph:sliders Settings, General", reveal: "settings:general", keywords: "recycle bin auto-clear chat history notifications", chord: "settings" },
     { label: "ph:floppy-disk Settings, Import & export", reveal: "settings:data", keywords: "backup backups restore import export data", about: "Bring notes in, take everything out, and back up." },
-    { label: "ph:brain Settings, What it remembers", reveal: "settings:memory" },
-    { label: "ph:note-blank Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
-    { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", about: "The password, the lock and when it asks for it." },
+    { label: "ph:brain Settings, What it knows about you", reveal: "settings:memory", keywords: "what it remembers memory preference standing instruction forget everything privacy", about: "All it remembers or has learned, to correct, stop or forget." },
+    { label: "ph:file-dashed Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
+    { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", keywords: "recovery key forgot forgotten password reset", about: "The password, the lock and when it asks for it." },
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
+    { label: "ph:folder-simple Settings, Filing and pictures", reveal: "settings:filing", keywords: "filing notes style category tags ask when unsure captions background tasks", about: "How new notes are filed, and what happens to pictures." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
-    { label: "ph:lightbulb Settings, What it learned", reveal: "settings:learned", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
+    { label: "ph:currency-circle-dollar Update exchange rates", keywords: "currency rates exchange euro dollar pound convert european central bank refresh", about: "Gets the European Central Bank's daily rates, once. Rates you typed are kept.", act: () => ensureModule("settingsControls").then(() => showSettingsSection.updateCurrencyRates()) },
+    { label: "ph:lightbulb Learned from your notes", was: "what it learned", reveal: "learned-from-notes", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
+    { label: "ph:student Learned from you", was: "adapt to me", reveal: "learned-from-you", keywords: "adapt to me learned habits reset", about: "What the app learned from how you work, to edit or reset." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
-    { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
+    { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage what you use week review growth", about: "Your notebook, reminders and usage, counted over any stretch of days, with a box to ask it in.", act: () => openStatistics() },
+    ...paletteCommands.hero(), { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
     { label: "ph:book-open-text Open the manual", reveal: "manual" },
     //: The small tools (Brief 89, UI_MODERNISATION utilities rows 2 to 4):
-    //: "timer 10 minutes" and "insert template ..." also build their own rows
-    //: from the words (`utilityPaletteRows`, app-palette.js).
+    //: "timer 10 minutes" and "insert template ..." also build rows from the words (`utilityPaletteRows`, app-palette.js).
     ...POPUP_TOOLS.map((t) => ({ label: `${t.icon} ${t.name}`, keywords: t.keywords, about: t.about, keys: t.keys, quick: `tool-${t.id}`, act: () => t.open(paletteCaughtNow().target) })),
     //: The picker's three tabs, each its own row (INBOX 1544): a pick goes into the box the palette was opened over, or is copied.
     { label: "ph:smiley Emoji", keywords: "emoji emoticon smiley sticker kaomoji face insert", about: "Pick an emoji; it goes where you were writing, or is copied.", keys: "Ctrl+;", act: () => popupToolMaths.glyph("emoji") },
@@ -584,8 +627,11 @@ function paletteCommands() {
       { label: "ph:x-square Clear the selection", keywords: "deselect untick clear selection none", about: "Unticks every row.", keys: "Esc", act: () => openSelectionScope()?.clear() },
       { label: "ph:trash Delete what is selected", keywords: "delete remove selected ticked rows bin", about: "The ticked rows, with the same confirm or Undo as the bar's Delete.", keys: "Delete", act: () => openSelectionScope()?.remove() },
     ] : []),
-    { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
+    ...paletteCommands.captureRows(), ...paletteCommands.keepRows(),
     { label: "ph:text-aa Count words", keywords: "word count characters letters reading time selection length", about: "Words, characters and reading time of the selected text, or of the editor.", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("utilities").then(() => countSelection(caught)); } },
+    { label: "ph:cards Review due cards", keywords: "review spaced repetition flashcards study quiz due memory", about: "Cards from your notes, asked again just before you would forget them.", act: () => ensureModule("utilities").then(() => ensureModule.review()) },
+    { label: "ph:scales Compare two models blind", keywords: "blind ab compare models vote which answer better benchmark", about: "Two of your models answer one prompt as A and B; vote, then see who was who.", act: () => ensureModule("modelBench").then(() => ensureModule.blindCompare()) },
+    { label: "ph:cpu Local engine llama-server", keywords: "llama.cpp llama-server gguf engine download run model server", about: "Download llama.cpp's server once and run it on this computer.", act: () => ensureModule("modelBench").then(() => ensureModule.llamaEngine()) },
     { label: "ph:translate Translate this", keywords: "translate translation spanish french german italian portuguese language offline selection passage", about: "The selected passage into another language, offline (a package).", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("translate").then(() => translateCaught(caught)); } },
     { label: "ph:activity Activity", keywords: "running jobs stop background model unload memory agent runs", about: "Every job running now, with Stop, and the agent's runs.", act: () => openActivity("running") },
     { label: "ph:activity Activity, Agent runs", keywords: "agent runs plans steps past tasks", about: "The agent's runs this session, step by step.", act: () => openActivity("runs") },
@@ -598,12 +644,13 @@ function paletteCommands() {
     { label: "ph:archive Back up now", keywords: "backup snapshot save a copy", about: "Save a copy of the whole notebook, now.", act: () => { openSettingsModal("data"); backupNow(); } },
     { label: "ph:export Export markdown", about: "Every note as a Markdown file, in one download.", act: () => downloadExport("markdown") },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
+    { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
     { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", chord: "toggleTheme", act: toggleTheme },
     //: INBOX 430: also in Find anything, which lists these same commands;
     //: the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),
-    { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help" },
+    { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help", keywords: "bold italic underline heading formatting keys" }, ...paletteCommands.everyday(),
     //: INBOX 896: the status bar's wifi icon, by name, from anywhere.
     { label: "ph:wifi-high Other devices", keywords: "lan network wifi phone open close trusted networks address", about: "Whether a phone on this network can open the app, with the switch and the trusted networks.", chord: "lanPanel", act: () => openLanPanel() },
     { label: "ph:arrow-left Go back", about: "To the page or view you were on before.", chord: "navigateBack", act: () => stepTabHistory(-1) },
@@ -611,12 +658,12 @@ function paletteCommands() {
     { label: "ph:arrows-clockwise Reload the app", about: "Clears cached files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
     //: The one way in to private notes was a chip on a card (audit 1031 N49).
     { label: "ph:lock-key Unlock private notes", keywords: "unlock private notes vault password open", about: "Enter your password to read your private notes.", act: () => unlockPrivateNotes() },
-    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    ...paletteCommands.restRows(),
     { label: "ph:clock-counter-clockwise Where you left off", keywords: "unsaved typed draft recent resume pick up", about: "Every box that holds words you typed and have not saved, one press to jump back to it.", act: () => typedWords("open") },
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
     { label: "ph:bell Open notifications", keywords: "bell unread", about: notificationsUnreadSaid(), act: () => openNotifications() },
-    { label: "ph:squares-four Switch space", act: () => $("space-switcher-btn")?.click() },
+    { label: "ph:circles-four Switch space", act: () => $("space-switcher-btn")?.click() },
     { label: "ph:shield-check Privacy record", keywords: "local offline online chip what left this device", about: "What has and has not left this device.", act: () => openSettingsModal("privacy") },
     { label: "ph:pulse What Atlas is doing", keywords: "ai status dot model busy idle", about: "The status dot: what the model is doing right now.", act: () => $("ai-status")?.click() },
     { label: "ph:power Quit Tessellate", act: () => quitApp() },
@@ -638,6 +685,27 @@ paletteCommands.groups = () => {
   //: nothing unless a board is on screen, which needs the bundle in.
   const board = typeof wbPaletteCommands === "function" ? wbPaletteCommands() : [];
   return [editor, board];
+};
+
+//: The rows that bring words in by ear or by paste (libr-1011 1220, L-general-704, L-general-708), apart from `paletteCommands` so it stays within its line seed.
+paletteCommands.captureRows = function () {
+  return [
+    { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
+    { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
+    { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
+  ];
+};
+
+//: Lock, and the screensaver's two rows beside it, first for the words people use for it (`was`; the owner asked for it by name).
+paletteCommands.restRows = function () {
+  const was = ["screensaver", "screen saver", "lock screen picture", "lock screen scene"];
+  return [
+    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
+    { label: "ph:frame-corners View background", keywords: "animated background art wallpaper alone only without ui interface hide everything clean full screen see zen relax enjoy", about: "The background and the bottom bar, nothing else; Exit or any key brings the app back.", chord: "viewBackground", act: () => screensaverDo("view") },
+    { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
+    ...(window.screensaverScenes || []).map((scene) => ({ label: `ph:image Screensaver: ${scene.name}`, keywords: `scene lock picture ${scene.group === "saver" ? "battery saver" : scene.group}`, about: scene.about, act: () => screensaverDo("start", scene.id) })),
+  ];
 };
 
 //: **Quick access** (INBOX 461; the owner of the Start something row: "make
@@ -688,19 +756,15 @@ function quickAccessCurrent() {
 function renderQuickLinks() {
   const box = $("dash-quicklinks");
   if (!box) return;
-  if (quickEditing) return quickAccessEdit();
+  if (dashEditMode) return quickAccessEdit();
   const heading = document.createElement("p");
   heading.className = "launch-label";
   heading.textContent = "Quick access";
   const head = document.createElement("div");
   head.className = "launch-head";
-  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10:
-  //: "a subtle like meatball icon in the top right on the same line as the
-  //: quick access title ... for easier and more intuitive access to these
-  //: buttons"): the Quick access half of Customise (Edit, Reset highlights,
-  //: Reset), the same items, so the two cannot disagree. On the heading's
-  //: line it covers nothing, which was the fault of the ⋯ this row had once.
-  head.append(heading, kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options"));
+  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10: "a subtle like meatball icon in the
+  //: top right on the same line as the quick access title"). On the heading's line it covers nothing.
+  head.append(heading, kebabMenu(dashQuickItems(), "Quick access options"));
   const row = document.createElement("div");
   row.className = "launch-row launch-row-start edge-fade scroll-row";
   const tints = quickTints();
@@ -719,9 +783,10 @@ function paletteRowParts(match, abouts) {
     icon: icon || "ph:dot-outline",
     //: Atlas's own face stands in its tile (the owner: "find anything
     //: search" should have the avatar too).
-    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : null,
+    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : match.category ? categoryMark(match.category) : null,
     label: text,
     about: match.about || abouts.get(match.reveal) || chordLabel || "",
-    keys: paletteKeys(match),
+    //: A row whose only way in is the palette says nothing: "press Ctrl+K to do it without the palette" (L-timeline-3167).
+    keys: paletteKeys(match) === keysOr("palette", "the command palette") ? "" : paletteKeys(match),
   };
 }

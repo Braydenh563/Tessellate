@@ -10,10 +10,7 @@
 // already returned, so the picker appears a moment late on the first use of a
 // session and on time after that.
 
-//: A picture by its name, for the one store (`/media`) that also holds PDFs.
 (() => {
-  const NOTE_PICKER_IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif)$/i;
-
   // The picker's value for "one that doesn't exist yet". A string, so it can
   // never collide with a document id.
   const NEW_DOCUMENT = "new";
@@ -27,7 +24,8 @@
   async function renderAttachToBoard(entry, wrap) {
     const status = document.createElement("p");
     status.className = "muted";
-    status.textContent = "Loading boards\u2026";
+    status.setAttribute("role", "status");
+    setLabel(status, "ph:spin Loading boards…");
     wrap.appendChild(status);
 
     const boards = await apiJson("/whiteboard/boards", { silent: true }).catch(() => null);
@@ -94,7 +92,7 @@
             pushMadeUndo(`Put a note on “${title}”`, ["/whiteboard/nodes", "POST", card], made, (node) => `/whiteboard/nodes/${node.id}`, () => refreshEntries([entry.id]));
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Put on \u201c${title}\u201d.`, "Open", () => {
+            toastAction(`Put on \u201c${title}\u201d.`, "Open it", () => {
               openWhiteboardBoard(id);
             }, { go: { open: "board", id } });
           } catch (error) {
@@ -121,7 +119,8 @@
   async function renderAttachToDocument(entry, wrap) {
     const status = document.createElement("p");
     status.className = "muted";
-    status.textContent = "Loading documents…";
+    status.setAttribute("role", "status");
+    setLabel(status, "ph:spin Loading documents…");
     wrap.appendChild(status);
 
     //: To the end, same reason as `loadCaptureDocuments`.
@@ -167,7 +166,7 @@
           let id = picker.value;
           let title = picker.selectedOptions[0]?.textContent || "that document";
           if (id === NEW_DOCUMENT) {
-            const made = await createDocumentNamed(entry.content.trim().slice(0, 60));
+            const made = await createDocumentNamed(entry.is_private ? "" : entry.content.trim().slice(0, 60), entry.id);
             if (!made) return;
             id = String(made.id);
             title = made.title;
@@ -190,7 +189,7 @@
             );
             inlineAction = null;
             await refreshEntries([entry.id]);
-            toastAction(`Added to “${title}”.`, "Open", () =>
+            toastAction(`Added to “${title}”.`, "Open it", () =>
               openDocumentFromNote(Number(id)), { go: { open: "doc", id: Number(id) } }
             );
           } catch (error) {
@@ -224,23 +223,40 @@
   //: source's shape stay out of this file: the whiteboard's pickers draw the
   //: same row synchronously.
 
+  //: The rows of the More tab, read as every other picker reads them (pick-things.js), bookmarks last: they are the many.
+  //: One kind that would not load leaves the rest; null when none did.
+  async function pickedThings() {
+    await ensureModule("libraryPick");
+    const kinds = { goal: "goal", reminder: "reminder", contact: "contact", recording: "recording", link: "bookmark" };
+    const lists = await Promise.all(Object.entries(kinds).map(async ([from, kind]) => {
+      const source = LIBRARY_PICK_SOURCES.find((one) => one.kind === from);
+      const rows = await (source.read ? source.read() : apiPagedList(source.path, 200, { silent: true })).catch(() => null);
+      return rows && rows.map((row) => ({
+        id: row.id, kind, icon: thingIcon(kind), name: row.title || row.name || row.text || row.url || thingKind(kind).one,
+        about: source.about ? source.about(row) : row.note || row.url || "",
+      }));
+    }));
+    return lists.every((rows) => !rows) ? null : lists.flatMap((rows) => rows || []);
+  }
+
   async function notePickerRows(source) {
     if (source === "notes") return allEntries; // already in memory
-    if (notePickerCache[source]) return notePickerCache[source];
+    if (openNotePicker.cache[source]) return openNotePicker.cache[source];
     //: **Maps come from `/whiteboard/boards?type=map`**: a map is an Entry, but
     //: its node count, the fact its row adds over its title, lives only on
     //: `BoardOut`. Read to the end: the filter is server-side, the list a page.
     if (source === "maps") {
       const boards = await apiPagedList("/whiteboard/boards?type=map", 200, { silent: true }).catch(() => null);
       if (!Array.isArray(boards)) return null;
-      notePickerCache.maps = boards.filter((b) => b.id != null);
-      return notePickerCache.maps;
+      openNotePicker.cache.maps = boards.filter((b) => b.id != null);
+      return openNotePicker.cache.maps;
     }
     //: Files are both tables, the one list every picker shares (library-pick.js).
     if (source === "files") {
       await lazyScript("/js/library-pick.js");
-      return (notePickerCache.files = await pickLibraryItemDialog.fileRows());
+      return (openNotePicker.cache.files = await pickLibraryItemDialog.fileRows());
     }
+    if (source === "things") return (openNotePicker.cache.things = await pickedThings());
     const path = source === "documents" ? "/documents" : "/media";
     //: All three are paged, and `apiPagedList` reads each to the end: a picker
     //: that silently cannot reach half the library is worse than a slow one.
@@ -254,17 +270,18 @@
     //: and ticking one row lit every row in the other table with the same id.
     //: A note's picture now travels as the file it is (`file_ids`).
     if (source === "images") {
-      const attachments = await apiPagedList("/files/gallery", 200).catch(() => []);
+      const attachments = await apiPagedList("/files/gallery", 200).catch(() => null);
+      if (attachments == null) return null; //: half the pictures shown as all of them, and kept so
       list = [
         ...list
-          .filter((row) => NOTE_PICKER_IMAGE_EXT.test(row.original_name || row.url || ""))
+          .filter((row) => isPictureName(row.original_name || row.url))
           .map((row) => ({ ...row, store: "media" })),
         ...(Array.isArray(attachments) ? attachments : [])
           .filter((row) => (row.mime || "").startsWith("image/"))
           .map((row) => ({ ...row, store: "file" })),
       ];
     }
-    notePickerCache[source] = list;
+    openNotePicker.cache[source] = list;
     return list;
   }
 
@@ -285,10 +302,10 @@
     const query = search.value.trim().toLowerCase();
     const list = $("note-picker-list");
     const source = notePickerSource;
-    const shape = notePickerShape(source);
+    const shape = openNotePicker.shape(source);
     list.classList.toggle("is-grid", Boolean(shape.grid));
     list.setAttribute("aria-label", `Your ${shape.nouns}`);
-    if (source !== "notes" && !notePickerCache[source]) {
+    if (source !== "notes" && !openNotePicker.cache[source]) {
       const wait = document.createElement("li");
       wait.className = "note-picker-state";
       setLabel(wait, `ph:spin Loading your ${shape.nouns}…`);
@@ -303,14 +320,19 @@
         label: "ph:arrow-clockwise Try again",
         run: () => renderNotePickerList(),
       });
-      updateNotePickerCount();
+      notePickerRow.count();
       return;
     }
     // Attached rows stay on top even when the search would not match them, so
     // ticking one never makes it vanish from under the pointer.
     //: A note row holds its first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
     const served = source === "notes" && query ? noteEngine.literal(noteEngine.pick, query, renderNotePickerList) : null;
-    const matches = rows.filter(
+    //: A private note or document is never read for an answer, so it is counted here rather than offered
+    //: (audit 1222), but in a chat inside its own private space, which reads it.
+    const inside = spacesCache.find((s) => s.id === activeSpaceId())?.is_private;
+    const open = rows.filter((row) => inside || !row.is_private || shape.isOn(row));
+    const kept = rows.length - open.length;
+    const matches = open.filter(
       (row) => shape.isOn(row) || !query || shape.search(row).toLowerCase().includes(query) || served?.has(row.id)
     );
     matches.sort((a, b) => (shape.isOn(a) ? 0 : 1) - (shape.isOn(b) ? 0 : 1));
@@ -337,8 +359,14 @@
       more.textContent = `Showing ${NOTE_PICKER_LIMIT} of ${matches.length}. Search to find the rest.`;
       list.appendChild(more);
     }
-    notePickerRoving(list, 0);
-    updateNotePickerCount();
+    if (kept) {
+      const line = document.createElement("li");
+      line.className = "note-picker-state note-picker-more";
+      line.textContent = `${nounCount(kept, "private " + shape.nouns.replace(/s$/, ""))} ${kept === 1 ? "is" : "are"} not listed. Private ${shape.nouns} stay out of chat.`;
+      list.appendChild(line);
+    }
+    openNotePicker.roving(list, 0);
+    notePickerRow.count();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

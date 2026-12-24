@@ -31,6 +31,9 @@ from __future__ import annotations
 import hashlib
 import re
 
+from tessellate.core import shortcut_keys
+from tessellate.core.listing import listed
+
 IDEAS = "ideas"
 HELP = "help"
 ATLAS = "atlas"
@@ -120,7 +123,7 @@ _IDEAS_LEADS = (
 _IDEAS_TAILS = {
     "chat": "Typing / in the chat box opens its menu: attach a note or a file, web search, skills, commands such as /recent, and Agent or Ask mode.",
     "notes": "Ask answers from your notes' own words; Chat can also act on them.",
-    "reminders": "Ask these in Chat; the Reminders tab's Magic add line takes the reminders too.",
+    "reminders": "Ask these in Chat; the box on the Reminders tab takes the reminders too.",
 }
 
 _HELP_LINES = (
@@ -190,7 +193,7 @@ def _acts_said() -> str:
     from tessellate.ai import act_registry
 
     labels = [a.label for a in act_registry.ACTS.values() if a.writes and a.intent not in _UNDOING]
-    return ", ".join(labels[:-1]) + " or " + labels[-1]
+    return listed(labels, "or")
 
 
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
@@ -207,10 +210,25 @@ def _app_overview(by_id: dict[str, dict]) -> str:
     counted = _COUNTS[len(tabs)] if len(tabs) < len(_COUNTS) else str(len(tabs))
     lines = [f"Tessellate has {counted} tabs along the top:", "\n".join(f"- **{name}**: {what}." for name, what in tabs)]
     lines.append(
-        "Settings (the gear, or Ctrl+,) holds the rest. A new notebook's Dashboard shows a First steps checklist "
+        shortcut_keys.fill("Settings (the gear, or {keys:settings}) holds the rest.")
+        + " A new notebook's Dashboard shows a First steps checklist "
         "(your name, a first note, a first question), and Settings, Help starts the guided tour."
     )
     return "\n\n".join(lines)
+
+
+def changes_line(question: str) -> str:
+    """What Atlas can change, from the act registry: the Guide's answer, and Chat's to the same question."""
+    from tessellate.ai import act_registry
+
+    lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
+    example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
+    guard = (
+        "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
+        "links, added lines and deletes wait for you to confirm them."
+    )
+    model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
+    return f"{lead} {example}\n\n{guard} {model}"
 
 
 def reply(question: str, tab: str | None, by_id: dict[str, dict]) -> dict | None:
@@ -241,15 +259,8 @@ def reply(question: str, tab: str | None, by_id: dict[str, dict]) -> dict | None
     if kind == ATLAS:
         from tessellate.ai import act_registry
 
-        lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
-        example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
-        guard = (
-            "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
-            "links, added lines and deletes wait for you to confirm them."
-        )
-        model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
         return {
-            "content": f"{lead} {example}\n\n{guard} {model}",
+            "content": changes_line(question),
             "badges": [],
             "sources": ["Ask chat"],
             "asks": [act_registry.ACTS["tag"].chip, act_registry.ACTS["reminder"].chip],

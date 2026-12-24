@@ -62,6 +62,10 @@ CASES = [
     ({"tab": "timeline", "section": None}, "#/timeline"),
     ({"tab": "reminders", "section": None}, "#/reminders"),
     ({"tab": "settings", "section": "appearance"}, "#/settings/appearance"),
+    ({"tab": "reminders", "section": "reminder:4"}, "#/reminders/4"),
+    ({"tab": "notes", "section": "goal:2"}, "#/notes/goals/2"),
+    ({"tab": "library", "section": "bookmark:5"}, "#/library/links/5"),
+    ({"tab": "library", "section": "contact:6"}, "#/library/contacts/6"),
 ]
 
 
@@ -89,6 +93,14 @@ def test_an_address_that_is_not_a_view_is_ignored_or_lands_on_its_tab(hash_):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_link_to_one_thing_on_a_board_names_the_board_and_the_thing():
+    """L-ui-modernisation-3161: only a board's address goes on, and only to a kind a board holds."""
+    assert _run('routeEntry("#/library/board/12/object/34")') == {"tab": "library", "section": "board:12", "at": "object/34"}
+    assert _run('routeHash(routeEntry("#/library/board/12/sketch/3"))') == "#/library/board/12"
+    for hash_ in ("#/notes/12/object/3", "#/library/board/12/frame/3", "#/library/board/12/object/x"):
+        assert _run(f'routeEntry("{hash_}")') is None
+
+
 def test_an_overlay_with_an_entry_shows_its_own_address():
     # B43: the manual and Statistics wrote `#/dashboard` while open (Playwright,
     # 2026-11-10). They were routes added by the lazy router-overlays.js, which
@@ -151,6 +163,10 @@ OBJECT_CASES = [
     ("board", 3, "#/library/board/3"),
     ("map", 3, "#/library/board/3"),
     ("graph", 9, "#/graph/focus/9"),
+    ("reminder", 4, "#/reminders/4"),
+    ("goal", 2, "#/notes/goals/2"),
+    ("bookmark", 5, "#/library/links/5"),
+    ("contact", 6, "#/library/contacts/6"),
 ]
 
 
@@ -174,6 +190,26 @@ def test_a_kind_or_id_with_no_address_gives_none(kind, ident):
     assert _run_for(f"routeHashFor({json.dumps(kind)}, {json.dumps(ident)})") == ""
 
 
+def test_an_item_with_its_own_address_opens_as_itself():
+    """Owner, 2026-12-22: "there was no card or hyperlink to go to the
+    reminder". A link, a record card and Find anything share one opener."""
+    router = ROUTER.read_text(encoding="utf-8")
+    #: The router's one-item door (`routerOpen`) hands all four to the peek's, which opens each at its own list.
+    assert "reminder|goal|bookmark|contact):(\\d+)$" in router
+    peek = (ROOT / "frontend" / "js" / "citation-peek.js").read_text(encoding="utf-8")
+    assert "return flashReminder.one(own[1], own[2]);" in peek
+    #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
+    lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
+    opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]
+    #: A saved link's card is in the Links view, not the All grid `flashLibraryItem` reads.
+    for needle in ("flashReminder(id)", "data-goal=", "#bookmark-list [data-bookmark-id=", "openContact(id)"):
+        assert needle in opener_of_one, needle
+    things = (ROOT / "frontend" / "js" / "things-open.js").read_text(encoding="utf-8")
+    assert 'const inList = (kind) => (id) => ensureModule("captureAskMore").then(() => flashReminder.one(kind, id));' in things
+    for kind in ("goal", "reminder", "contact", "bookmark"):
+        assert f'{kind}: inList("{kind}")' in things, kind
+
+
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():
     router = unwrapped(ROUTER.read_text(encoding="utf-8"))
     helper = router[router.index("async function copyObjectAddress(") :]
@@ -189,7 +225,7 @@ COPY_LINK_SITES = [
     ("entry-menu.js", 'appLinkMenuItem("note", entry.id)'),
     ("library.js", "appLinkMenuItem(kind, id)"),
     ("boards-gallery.js", 'appLinkMenuItem(board.type === "map" ? "map" : "board", board.id)'),
-    ("documents.js", 'appLinkMenuItem("document", doc.id)'),
+    ("documents-actions.js", 'appLinkMenuItem("document", doc.id)'),
     ("documents.js", 'copyObjectAddress("document", currentDoc.id)'),
     ("chat-list.js", 'appLinkMenuItem("chat", conversation.id)'),
     ("chat.js", 'appLinkMenuItem("chat", () => chatConv.id)'),

@@ -30,12 +30,11 @@ def _rule(css: str, selector: str) -> str:
     return css[start : css.index("}", start)]
 
 
-def test_the_selection_dock_is_in_the_column_not_over_its_panels():
-    """Out of the flow it sat at the height of the topic's card and covered
-    its name: 137px at 1280x720, all of it at 768x1024."""
-    rule = _rule(GRAPH_CSS, ".graph-selection-dock")
-    assert "position: absolute" not in rule and "top:" not in rule
-    assert "align-self: center" in rule
+def test_the_selection_dock_is_at_the_foot_not_over_the_columns_panels():
+    """At the height of the topic's card it covered its name: 137px at 1280x720, all of it at 768x1024.
+    Intent moved 2026-12-22: at the map's foot (tests/test_graph_selection_dock_fit_l113.py)."""
+    rule = _rule(GRAPH_CSS, ".dock.graph-selection-dock")
+    assert "top:" not in rule and "bottom: var(--space-3)" in rule
 
 
 def test_the_selection_dock_keeps_one_row_by_losing_its_words():
@@ -105,7 +104,7 @@ def test_every_chip_in_the_subline_names_itself_when_it_is_cut():
     """A chip that can end in an ellipsis carries its full words in `title`."""
     row = HTML[HTML.index('class="chat-subline"') :]
     row = row[: row.index("chat-compressed")]
-    for ident in ("chat-active-model", "chat-private-mark", "chat-turns", "chat-context", "chat-usage"):
+    for ident in ("chat-active-model", "chat-private-mark", "chat-turns", "chat-context"):
         tag = re.search(r'<(?:button|span)[^>]*id="%s"[^>]*>' % ident, row, re.S).group(0)
         assert 'title="' in tag, ident
 

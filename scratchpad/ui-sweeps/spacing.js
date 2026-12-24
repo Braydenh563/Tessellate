@@ -1,10 +1,7 @@
 // Spacing faults, counted (lane W, the owner 2026-12-13: "there are a lot of ui
-// gap and spacing issues around"). Four kinds, each measured with
+// gap and spacing issues around"). Three kinds, each measured with
 // getBoundingClientRect and getComputedStyle on every surface the owner named:
 //
-//   (a) cramped: two interactive controls side by side on one line whose gap is
-//       under var(--space-1), where at least one draws a box (a fill or an edge at
-//       rest, or a fill on hover), so the boxes or the hover veil touch.
 //   (b) hugging: a button or link with words and a fill (at rest, or from a
 //       :hover/:active rule that matches it) whose inline padding is zero, so the
 //       fill ends at the first and last letter.
@@ -13,8 +10,7 @@
 //   (d) orphan: an icon-only button alone on its own line, with nothing beside it
 //       to say what it acts on.
 //
-// Joined controls (tab rows, segmented wells, split buttons) touch on purpose and
-// are not counted. Exits 1 when any count is above zero.
+// What stands too close to its neighbour is gaps.js's (it was kind (a) here). Exits 1 when any count is above zero.
 //
 //   BASE=http://127.0.0.1:8781 THEME=dark node scratchpad/ui-sweeps/spacing.js
 //   WIDTHS=1440,1920,390 (390 runs with touch); ONLY=settings to run one surface.
@@ -27,12 +23,6 @@ const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skil
 
 const AUDIT = () => {
   const px = (v) => parseFloat(v) || 0;
-  const probe = document.createElement('div');
-  probe.style.width = 'var(--space-1)';
-  probe.style.position = 'absolute';
-  document.body.append(probe);
-  const SPACE1 = probe.getBoundingClientRect().width;
-  probe.remove();
   const where = (el) => {
     const id = el.id ? `#${el.id}` : '';
     const cls = [...el.classList].slice(0, 2).join('.');
@@ -113,10 +103,6 @@ const AUDIT = () => {
     return hoverCache.get(el);
   };
   const boxed = (el) => restBox(el) || hoverFill(el);
-  //: Joined on purpose: a well of segments, a split control, a tab bar's cells, a table head, and the
-  //: code and table bar, which is the `.seg` grammar (one tinted shell, 2px between items; cdf881fba).
-  const JOINED = '[role="tablist"], [role="radiogroup"], .seg, .seg-multi, .code-actions, .split-button, .suggested-tag, .value-field, .timeline-days, .tab-bar, #phone-tab-dock, thead, .cm-editor, [role="grid"], [role="menu"], [role="listbox"]';
-  const joined = (a, b) => { for (let g = a.closest(JOINED); g; g = g.parentElement && g.parentElement.closest(JOINED)) if (g.contains(b)) return true; return false; };
   //: A text rect cut to what its overflow ancestors (up to `stop`) let show.
   const clip = (t, from, stop) => {
     let { left, right, top, bottom } = t;
@@ -137,28 +123,12 @@ const AUDIT = () => {
   };
   const words = (el) => (el.innerText || '').replace(/\s+/g, ' ').trim();
 
-  const out = { cramped: [], hugging: [], touching: [], orphan: [] };
+  const out = { hugging: [], touching: [], orphan: [] };
   const controls = [...document.querySelectorAll('button, a[href], select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, [role="button"], summary')]
     //: The resize grip is a sticky corner hung in the card's padding (panelMovable): it rides
     //: over the last row by design and has no hover fill, only opacity.
     .filter((el) => !el.closest('[inert], .hidden, [aria-hidden="true"]') && !el.matches('.panel-grip'))
     .map((el) => ({ el, r: shown(el) })).filter((x) => x.r && x.r.width >= 4 && x.r.height >= 4 && !covered(x.el, x.r));
-
-  // (a) cramped neighbours.
-  for (let i = 0; i < controls.length; i++) {
-    for (let j = 0; j < controls.length; j++) {
-      if (i === j) continue;
-      const A = controls[i], B = controls[j];
-      if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
-      const gap = B.r.left - A.r.right;
-      if (gap < -0.5 || gap >= SPACE1 - 0.5) continue;
-      const overlap = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
-      if (overlap < 0.5 * Math.min(A.r.height, B.r.height)) continue;
-      if (joined(A.el, B.el)) continue;
-      if (!boxed(A.el) && !boxed(B.el)) continue;
-      out.cramped.push(`${where(A.el)} | ${where(B.el)} gap ${gap.toFixed(1)}`);
-    }
-  }
 
   // (b) a fill that hugs the words.
   for (const { el } of controls) {
@@ -181,7 +151,9 @@ const AUDIT = () => {
     if (l === Infinity) continue;
     const gl = l - r.left - px(cs.borderLeftWidth), gr = r.right - px(cs.borderRightWidth) - rt;
     if (Math.min(gl, gr) >= 1.5) continue;
-    out.hugging.push(`${where(el)} ink ${gl.toFixed(1)}/${gr.toFixed(1)}`);
+    const said = `${where(el)} ink ${gl.toFixed(1)}/${gr.toFixed(1)}`;
+    if (!restBox(el)) el.setAttribute('data-hug', said); // a fill only a :hover rule promises: `painted` tries it
+    out.hugging.push(said);
   }
 
   // (c) text touching a card, pill or chip edge.
@@ -224,11 +196,14 @@ const AUDIT = () => {
   // (d) icon-only buttons alone on a line.
   for (const { el, r } of controls) {
     if (el.tagName !== 'BUTTON' && el.getAttribute('role') !== 'button') continue;
-    if (words(el)) continue;
+    //: A picture that opens is the card's content, not an icon left on a line of its own.
+    if (words(el) || el.tagName === 'IMG') continue;
     const pos = getComputedStyle(el).position;
     if (pos === 'absolute' || pos === 'fixed') continue;
     let row = el.parentElement;
     while (row && row !== document.body) {
+      //: A dissolved zone lays nothing out: its button stands in the bar around it (the Timeline's on a phone).
+      if (getComputedStyle(row).display === 'contents') { row = row.parentElement; continue; }
       const others = [...row.children].filter((k) => k !== el && !k.contains(el) && shown(k));
       if (others.length || (row.innerText || '').trim() !== (el.innerText || '').trim()) break;
       row = row.parentElement;
@@ -256,6 +231,21 @@ const AUDIT = () => {
   return out;
 };
 
+//: A :hover rule that matches may still lose to one that takes the fill away (a reminder's note,
+//: words on a line), so each such finding is hovered, and stands only if a fill is drawn.
+async function painted(page, list) {
+  const flat = new Set();
+  for (const h of await page.$$('[data-hug]')) {
+    const said = await h.getAttribute('data-hug');
+    await h.evaluate((e) => e.removeAttribute('data-hug'));
+    if (!list.includes(said) || !(await h.hover({ timeout: 1500 }).then(() => true, () => false))) continue;
+    await page.waitForTimeout(250);
+    if (await h.evaluate((e) => { const c = getComputedStyle(e); return c.backgroundImage === 'none' && /, 0\)$|transparent/.test(c.backgroundColor); })) flat.add(said);
+  }
+  if (flat.size) await page.mouse.move(0, 0);
+  return list.filter((f) => !flat.has(f));
+}
+
 async function sweep(width) {
   const phone = width < 600;
   //: The companion at its default (off): an earlier sweep on the same data dir left it parked asleep
@@ -276,6 +266,7 @@ async function sweep(width) {
       const again = await page.evaluate(AUDIT).catch(() => r);
       if (!again.error) for (const k of Object.keys(r)) r[k] = r[k].filter((f) => (again[k] || []).includes(f));
     }
+    if (r.hugging.length) r.hugging = await painted(page, r.hugging);
     for (const [k, list] of Object.entries(r)) for (const f of list) (found[k] ||= new Map()).set(f, `${width} ${view}`);
   };
   const run = async (view, fn) => {
@@ -339,7 +330,7 @@ async function sweep(width) {
     for (const [k, m] of Object.entries(f)) for (const [sig, at] of m) if (!(all[k] ||= new Map()).has(sig)) all[k].set(sig, at);
   }
   let total = 0;
-  for (const k of ['cramped', 'hugging', 'touching', 'orphan']) {
+  for (const k of ['hugging', 'touching', 'orphan']) {
     const m = all[k] || new Map();
     total += m.size;
     console.log(`${k}: ${m.size}`);

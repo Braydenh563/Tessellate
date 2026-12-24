@@ -44,12 +44,12 @@ from datetime import timedelta
 
 from sqlalchemy import func, or_, select
 
-from tessellate.core import events
+from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import link_facts, link_wording, manager
-from tessellate.entry import manager_categories
-from tessellate.entry import manager_links
+from tessellate.entry import link_facts, link_wording, manager, manager_categories, manager_links, move_lessons, saved_words
+from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.tidy")
@@ -199,7 +199,7 @@ def tag_fit(tag: str, words: set[str], peers_with: int, peers: int) -> float:
     """How well a tag fits its note, 0..1, from the notebook alone: 1 when the
     note's own words say it, otherwise the share of the other notes in its
     category that carry it."""
-    tag_words = link_wording.tokens(tag.replace("-", " ").replace("_", " ").replace("/", " "))
+    tag_words = link_wording.tag_words(tag.replace("-", " ").replace("_", " ").replace("/", " "))
     if tag_words and all(w in words for w in tag_words):
         return 1.0
     return round(peers_with / peers, 2) if peers else 0.0
@@ -294,7 +294,8 @@ def _tag_states(payload) -> tuple[dict, dict]:  # noqa: ANN001
 
 
 def _new_tags(after: dict, before: dict) -> set[str]:
-    return {str(t).casefold() for t in (after.get("tags") or [])} - {str(t).casefold() for t in (before.get("tags") or [])}
+    now, was = sealed_tags.tags_in(after.get("tags")) or [], sealed_tags.tags_in(before.get("tags")) or []  # L-general-779: sealed on a private note
+    return {t.casefold() for t in now} - {t.casefold() for t in was}
 
 
 def _auto_added(session) -> dict[int, dict[str, str]]:  # noqa: ANN001
@@ -357,7 +358,7 @@ def _rows_auto_tags(session, level: str) -> list[dict]:  # noqa: ANN001
         entry = entries.get(entry_id)
         if entry is None:
             continue
-        words = set(link_wording.tokens(entry.content or ""))
+        words = link_wording.fit_words(entry.content or "")
         peer_total = len(by_category.get(entry.category_id, [])) - 1
         for tag in _tags(entry):
             actor = tags.get(tag.casefold())
@@ -409,27 +410,33 @@ def _rows_lookalike_tags(session, _level: str) -> list[dict]:  # noqa: ANN001
     return rows
 
 
-def _rows_uncategorised(session, _level: str) -> list[dict]:  # noqa: ANN001
+def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
+    """One uncategorised note's row; one nothing files reads the note's own status (`filing_choices.by_hand_offer`)."""
     from tessellate.ai import lexical_filing
+    from tessellate.entry import filing_choices, manager_text
 
+    decision = lexical_filing.decide(session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id)
+    best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
+    if best is not None and best.name != manager.UNCATEGORISED:
+        row = _row(f"note:{entry.id}", _title(entry), best.why, f"Move to {best.name}", [entry.id])
+        if decision.held:
+            #: A sensitive note (WORLD_CLASS 23, decision 6): listed for the
+            #: person, unticked, and never moved by the automatic run.
+            row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
+            row["sensitive"] = True
+        return row
+    detail, change = filing_choices.by_hand_offer(session, entry)
+    return _row(f"note:{entry.id}", _title(entry), detail, change, [entry.id], selectable=False)
+
+
+def _rows_uncategorised(session, _level: str) -> list[dict]:  # noqa: ANN001
     entries = [e for e in _live_entries(session)]
     names = manager.bulk_category_names(session, entries)
     rows = []
     for entry in entries:
         if names.get(entry.category_id, manager.UNCATEGORISED) != manager.UNCATEGORISED:
             continue
-        decision = lexical_filing.decide(session, entry.content or "", exclude_entry_id=entry.id)
-        best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
-        if best is not None and best.name != manager.UNCATEGORISED:
-            row = _row(f"note:{entry.id}", _title(entry), best.why, f"Move to {best.name}", [entry.id])
-            if decision.held:
-                #: A sensitive note (WORLD_CLASS 23, decision 6): listed for the
-                #: person, unticked, and never moved by the automatic run.
-                row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
-                row["sensitive"] = True
-            rows.append(row)
-        else:
-            rows.append(_row(f"note:{entry.id}", _title(entry), "No clear match in your other notes", "File it by hand", [entry.id], selectable=False))
+        rows.append(_uncategorised_row(session, entry))
     return rows
 
 
@@ -590,13 +597,13 @@ def _rows_own_titles(session, ids: dict[str, int], taken: set[str], offered: set
     when `RENAME_SHARE` of its notes' titles carry it and the name does not."""
     from collections import Counter
 
-    from tessellate.ai import composer_frame, study
+    from tessellate.ai import study
 
     rows = []
     for name, (count, _profile, _own) in sorted(profiles.items(), key=lambda kv: kv[0].casefold()):
         if count < RENAME_MIN_NOTES or f"rename:{ids[name]}" in offered:
             continue
-        titles = [composer_frame.note_title(c) for c in session.scalars(
+        titles = [study.note_title(c) for c in session.scalars(
             select(Entry.content).where(Entry.category_id == ids[name], Entry.is_deleted == False))]  # noqa: E712
         titles = [t for t in titles if t]
         held: Counter = Counter()
@@ -728,9 +735,7 @@ _duplicates_seen: dict = {}
 
 
 def _count_duplicates(session) -> int:  # noqa: ANN001
-    #: The database's own address leads the signature: two notebooks (a test's
-    #: throwaway one, a space switch) must never share an answer.
-    signature = (str(session.get_bind().url), writes(Entry), *session.execute(
+    signature = (scope(session), writes(Entry), *session.execute(
         select(func.count(Entry.id), func.max(Entry.updated_at), func.max(Entry.id)).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.is_private == False,  # noqa: E712
@@ -837,16 +842,17 @@ def _apply_merge_tags(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa:
     counts, _holders = _tag_counts(session)
     groups = {f"tags:{lookalike_key(g[0])}": g for g in lookalike_groups(counts)}
     before: dict[int, list[str]] = {}
-    merged = 0
-    for row in chosen:
-        group = groups.get(row["id"])
-        if not group:
-            continue
+    library: dict[str, dict[int, list[str]]] = {}
+    queries, merged = [], 0
+    for group in filter(None, (groups.get(row["id"]) for row in chosen)):
+        for kind, rows in library_meta.retag_everywhere(session, group[1:], group[0]).items():
+            library[kind] = {**rows, **library.get(kind, {})}
         for entry_id, tags in tags_repo.rename(session, group[1:], group[0]).items():
             before.setdefault(entry_id, tags)
         session.commit()
+        queries.append(saved_words.follow(session, "tag", group[1:], group[0]))
         merged += 1
-    return merged, {"tags": {str(k): v for k, v in before.items()}}
+    return merged, {"tags": {str(k): v for k, v in before.items()}, "library_tags": library, "queries": [q for q in queries if q]}
 
 
 def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -857,6 +863,7 @@ def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN00
             continue
         undo.append({"id": entry.id, "category": manager.category_name_for(session, entry), "user_filed": bool(entry.user_filed)})
         manager.update_entry(session, entry, category_name=row["change"][len("Move to "):])
+        undo[-1]["to"] = entry.category_id
     return len(undo), {"moved": undo}
 
 
@@ -916,7 +923,7 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
     from tessellate.ai import learning, taxonomy
     from tessellate.core.database import Category
 
-    moved, aliases = [], []
+    moved, aliases, queries = [], [], []
     merged = 0
     for row in chosen:
         _kind, fold_ids, keep_id = row["id"].split(":")
@@ -928,13 +935,13 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
             if fold is None:
                 continue
             held = session.scalars(select(Entry).where(Entry.category_id == fold.id, Entry.is_deleted == False))  # noqa: E712
-            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed)} for entry in held)
+            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed), "to": keep.id} for entry in held)
             for topic in taxonomy.name_topics(fold.name):
                 correction = learning.record(session, kind="alias", subject={"topic": topic}, from_value=fold.name, to_value=keep.name)
                 aliases.append(correction.id)
-            manager_categories.rename_category(session, fold.id, keep.name)
+            queries.append(manager_categories.rename_category(session, fold.id, keep.name).get("queries"))
         merged += 1
-    return merged, {"moved": moved, "aliases": aliases}
+    return merged, {"moved": moved, "aliases": aliases, "queries": [q for q in queries if q]}
 
 
 def _apply_rename_categories(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -1025,7 +1032,7 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     for item in undo.get("unlinked", []):
         found.update((int(item["source"]), int(item["target"])))
     found.update(int(key) for key in (undo.get("tags") or {}))
-    found.update(int(item["id"]) for item in undo.get("moved", []))
+    found.update(int(item["id"]) for item in undo.get("moved", []) + undo.get("shelved", []))
     for item in undo.get("merged", []):
         found.add(int(item["keeper"]))
         found.update(int(entry_id) for entry_id in item["binned"])
@@ -1035,9 +1042,10 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     return sorted(found)
 
 
-def apply(session, key: str, ids: list[str], level: str | None = None) -> dict:  # noqa: ANN001
+def apply(session, key: str, ids: list[str], level: str | None = None, by_person: bool = False) -> dict:  # noqa: ANN001
     """Act on the ticked rows `review` still finds. One transaction, one log
-    row, one undo id. Raises KeyError for an unknown review."""
+    row, one undo id. Raises KeyError for an unknown review. `by_person`: they
+    pressed Apply, so an accepted filing teaches the capture defaults."""
     wanted = set(ids)
     chosen = [r for r in rows(session, key, level) if r["id"] in wanted and r["selectable"]]
     if not chosen:
@@ -1053,6 +1061,8 @@ def apply(session, key: str, ids: list[str], level: str | None = None) -> dict: 
         return {"applied": 0, "undo_id": None, "message": "Nothing to change."}
     row = _log(session, key, applied, undo)
     session.commit()
+    if by_person and key == "uncategorised":
+        move_lessons.taught_by(session, undo["moved"], manager.category_name_for)
     link_facts.forget()
     return {
         "applied": applied,
@@ -1087,9 +1097,8 @@ def _undo_unlinked(session, undo: dict) -> int:  # noqa: ANN001
 
 
 def _undo_tags(session, undo: dict) -> int:  # noqa: ANN001
-    if not undo.get("tags"):
-        return 0
-    restored = len(tags_repo.restore(session, {int(k): v for k, v in undo["tags"].items()}))
+    library_meta.restore_tags(session, {kind: {int(k): v for k, v in rows.items()} for kind, rows in (undo.get("library_tags") or {}).items()})
+    restored = len(tags_repo.restore(session, {int(k): v for k, v in (undo.get("tags") or {}).items()}))
     session.commit()
     return restored
 
@@ -1098,7 +1107,7 @@ def _undo_moved(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for item in undo.get("moved", []):
         entry = session.get(Entry, item["id"])
-        if entry is None:
+        if entry is None or item.get("to", entry.category_id) != entry.category_id:  # moved since: that stands
             continue
         manager.update_entry(session, entry, category_name=item["category"])
         entry.user_filed = item["user_filed"]
@@ -1155,9 +1164,9 @@ def _undo_aliases(session, undo: dict) -> int:  # noqa: ANN001
 def _undo_done(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for reminder_id in undo.get("done", []):
-        reminder = session.get(Reminder, reminder_id)
-        if reminder is not None and reminder.done:
+        if (reminder := session.get(Reminder, reminder_id)) is not None and reminder.done:
             reminder.done = False
+            manager.log_action(session, "edited", "reminder", reminder.id, "reopened")
             restored += 1
     return restored
 
@@ -1165,7 +1174,7 @@ def _undo_done(session, undo: dict) -> int:  # noqa: ANN001
 #: The parts of a tidy run's undo record, put back in this order.
 _UNDO_STEPS = (
     _undo_links, _undo_unlinked, _undo_tags, _undo_moved, _undo_merged,
-    _undo_binned, _undo_renamed, _undo_aliases, _undo_done,
+    _undo_binned, _undo_renamed, _undo_aliases, _undo_done, saved_words.undo_of,
 )
 
 

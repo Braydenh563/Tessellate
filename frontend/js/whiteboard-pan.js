@@ -43,6 +43,7 @@
     //: are told not to stop, which leaves d3-drag's own bookkeeping to run its
     //: course (it ends its gesture on the finger's lift, and its handlers read
     //: the cancelled gesture and save nothing).
+    wbTwoFingers(window);
     let wbPinching = false;
     window.addEventListener("touchstart", (event) => {
       if (event.touches.length < 2 || !event.target?.closest?.("#library-view-whiteboard")) return;
@@ -135,7 +136,7 @@
     // truthy, so `force === undefined` was never true and the toggle could
     // only ever turn full screen *on*. Reported as "I cant exit full screen
     // mode in the whiteboard".
-    document.getElementById("wb-fullscreen")?.addEventListener("click", () => toggleWhiteboardFullscreen());
+    document.getElementById("wb-fullscreen")?.addEventListener("click", () => appFullscreen.morph(() => toggleWhiteboardFullscreen()));
 
     // --- Navigator ----------------------------------------------------------
     document.getElementById("wb-navigator-close")?.addEventListener("click", () => wbToggleNavigator(false));
@@ -201,23 +202,11 @@
       else wbOpenSidebar(null);
     });
 
-    const btnAddSketch = document.getElementById("wb-add-sketch");
-    if (btnAddSketch) {
-      btnAddSketch.addEventListener("click", () => {
-        openSketch();
-      });
-    }
-
     const boardSelect = document.getElementById("wb-board-select");
     if (boardSelect) {
-      boardSelect.addEventListener("change", async (e) => {
-        window.currentBoardId = e.target.value || null;
-        await fetchWhiteboardState();
-        wbScheduleRender();
-        // The look is the board's, so switching boards redraws it.
-        await wbMigrateBackground();
-        wbApplyBackground();
-      });
+      //: Opened as any board is (L-mindmap-2192): the picker swapped the content and left the old board's camera on
+      //: it, so a map picked from a zoomed-out board stood off the screen.
+      boardSelect.addEventListener("change", (e) => openWhiteboardBoard(e.target.value ? Number(e.target.value) : null));
     }
     //: Not `createNewBoard` itself: passed as the listener it received the click
     //: event as `preset`, and an Event is truthy, so the dialog opened with a
@@ -230,17 +219,18 @@
       if (!boardId) return;
       const current = document.getElementById("wb-board-select")?.selectedOptions?.[0]?.dataset.title || "";
       const got = await apiJson(`/whiteboard/boards/${boardId}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-      if (!got?.title || got.title === current || window.currentBoardId !== boardId) return;
+      if (!got?.title || window.currentBoardId !== boardId) return;
+      if (got.title === current) return void toast("No better name found, so it keeps this one.");
       try {
         const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: got.title }) });
         await refreshBoardList(board);
         wbBoardPutStep(`Renamed the board to \u201c${board.title}\u201d`, boardId, { title: current }, { title: board.title });
+        offerWikiRename(boardId, { renamed_from: current });
       } catch (err) {
         toast(err.message || voiceLine("failed", "rename that board"), true);
       }
     });
     $("wb-map-layout")?.addEventListener("change", (e) => wbMapSetLayout(e.target.value));
-    $("wb-map-link-style")?.addEventListener("change", (e) => wbMapSetLinkStyle(e.target.value));
     for (const type of ["pointerover", "focusin"]) {
       wbInstances.on(type, (e) => {
         const node = e.target.closest?.(".wb-map-node");
@@ -257,7 +247,6 @@
     $("wb-map-numbered")?.addEventListener("change", (e) => wbMapSetNumbered(e.target.checked));
     $("wb-map-dim")?.addEventListener("change", (e) => wbMapSetDim(e.target.checked));
     $("wb-map-stats-item")?.addEventListener("click", wbShowMapStats);
-    $("wb-zoom-actual")?.addEventListener("click", wbZoomTo100);
     $("wb-map-expand-all")?.addEventListener("click", wbMapExpandAll);
     $("wb-map-fold-all")?.addEventListener("click", () => wbMapFoldToLevel(1));
     $("wb-map-focus-less")?.addEventListener("click", () => wbMapStepFocus(-1));
@@ -394,7 +383,7 @@
     $("wb-map-tidy")?.addEventListener("click", async () => {
       const moved = await wbMapTidy({ quiet: true });
       toast(moved
-        ? `Tidied ${nounCount(moved, "node")}.`
+        ? `Tidied ${nounCount(moved, "topic")}.`
         : "Everything is already where this layout puts it.");
     });
     //: A card put away leaves its one line on the empty board (`#wb-empty-cue`, audit 1028 B34).
@@ -420,6 +409,12 @@
       $("wb-empty-cue")?.classList.add("hidden");
     });
     $("wb-empty-hint-keys")?.addEventListener("click", () => wbOpenHelpSheet());
+    //: The two ways a board starts. The card steps aside so the sticky can land under it.
+    $("wb-empty-hint-sticky")?.addEventListener("click", () => {
+      $("wb-empty-hint")?.classList.add("hidden");
+      wbRunCommand("insert-sticky");
+    });
+    $("wb-empty-hint-template")?.addEventListener("click", () => wbOpenSidebar("library"));
 
     // Board background colour, asked for directly, the ambient generative-art
     // canvas showed straight through the board before this (`--wb-board-bg`,
@@ -450,111 +445,46 @@
         if (await wbSetBackground({ color: null })) toast("Board background reset to the theme default.");
       });
     }
-
-    // Draggable toolbar panels, asked for directly. Only the small ⠿ grip
-    // starts a drag: the panels are almost entirely buttons and inputs, so
-    // "grab anywhere on the panel" would fight every click they already
-    // handle. Clamped to `#library-view-whiteboard`'s own box, which is the
-    // visible window for this view (it fills the tab below the header), so a
-    // dragged panel stops at the edge instead of sliding out under the tab bar
-    // or off the side of the screen.
-    function makeWbPanelDraggable(panel, storageKey) {
-      const grip = panel.querySelector(".wb-panel-grip");
-      const bounds = document.getElementById("library-view-whiteboard");
-      if (!grip || !bounds) return;
-
-      function clamp(left, top) {
-        const boundsRect = bounds.getBoundingClientRect();
-        const panelRect = panel.getBoundingClientRect();
-        const maxLeft = Math.max(0, boundsRect.width - panelRect.width);
-        const maxTop = Math.max(0, boundsRect.height - panelRect.height);
-        return [Math.min(Math.max(0, left), maxLeft), Math.min(Math.max(0, top), maxTop)];
-      }
-
-      function place(left, top) {
-        panel.style.left = `${left}px`;
-        panel.style.top = `${top}px`;
-        panel.style.right = "auto";
-        panel.style.bottom = "auto";
-        // The bottom-center panel is horizontally centred via `left: 50%` +
-        // `transform: translateX(-50%)`, a centring trick, not a drag offset.
-        // Left uncleared, an explicit `left` still renders shifted left by
-        // half the panel's own width, so a drag ends up visibly ~200px from
-        // wherever the pointer actually released it (found by measuring, not
-        // by reading the CSS, the rendered box and the styled `left` disagreed
-        // by exactly panelWidth / 2).
-        panel.style.transform = "none";
-      }
-
-      const saved = prefs.get(storageKey, null);
-      if (saved) {
-        try {
-          const { left, top } = JSON.parse(saved);
-          const [cLeft, cTop] = clamp(left, top);
-          place(cLeft, cTop);
-        } catch {
-          // A corrupt saved value is not worth failing over, the panel just
-          // keeps its CSS-anchored corner instead.
-        }
-      }
-
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let startLeft = 0;
-      let startTop = 0;
-
-      grip.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        wbBoardState.capture(grip, e.pointerId);
-        grip.classList.add("is-dragging");
-        const panelRect = panel.getBoundingClientRect();
-        const boundsRect = bounds.getBoundingClientRect();
-        // Converts from whichever CSS corner (top-left/top-right/…) the panel
-        // started anchored to into an explicit left/top box, so the first drag
-        // of a session moves it from wherever it visually is rather than
-        // snapping somewhere else first.
-        startLeft = panelRect.left - boundsRect.left;
-        startTop = panelRect.top - boundsRect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        place(startLeft, startTop);
-        e.preventDefault();
-      });
-
-      grip.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const [left, top] = clamp(startLeft + (e.clientX - startX), startTop + (e.clientY - startY));
-        place(left, top);
-      });
-
-      function endDrag(e) {
-        if (!dragging) return;
-        dragging = false;
-        grip.classList.remove("is-dragging");
-        if (e?.pointerId != null) grip.releasePointerCapture?.(e.pointerId);
-        prefs.set(
-          storageKey,
-          JSON.stringify({ left: parseFloat(panel.style.left) || 0, top: parseFloat(panel.style.top) || 0 })
-        );
-      }
-      grip.addEventListener("pointerup", endDrag);
-      grip.addEventListener("pointercancel", endDrag);
-
-      // The box can resize (window resize, the library sidebar opening) after
-      // a position was saved for a larger one, reclamp so a panel never ends
-      // up partly or fully off-screen.
-      new ResizeObserver(() => {
-        if (!panel.style.left) return;
-        const [left, top] = clamp(wbNum(panel.style.left), wbNum(panel.style.top));
-        place(left, top);
-      }).observe(bounds);
-    }
-
-    document.querySelectorAll(".whiteboard-floating-panel[data-panel-id]").forEach((panel) => {
-      makeWbPanelDraggable(panel, `wb-panel-pos-${panel.dataset.panelId}`);
-    });
     return {};
+  }
+
+  function wbInitGridControls() {
+    // Grid, snap-to-grid and a board background image (all asked for
+    // directly). Each is a per-browser display preference like the board
+    // colour beside them, so all three live in localStorage rather than
+    // costing the notebook a schema column the server would never read.
+    const gridSelect = $("wb-grid-select");
+    if (gridSelect) {
+      gridSelect.value = wbGridType();
+      gridSelect.addEventListener("change", (e) => {
+        prefs.set("wb-grid", e.target.value);
+        //: The pattern the View menu's Grid switch and Ctrl+' bring back.
+        if (e.target.value !== "none") prefs.set("wb-grid-last", e.target.value);
+        wbApplyGrid();
+        // Snap only bites while a grid is visible, so the checkbox has to
+        // follow the grid going away rather than silently staying "on".
+        wbSyncSnapReason();
+      });
+    }
+    $("wb-sticky-fold")?.addEventListener("change", (e) => wbSetBackground({ sticky_fold: e.target.checked }));
+    $("wb-rough-toggle")?.addEventListener("change", (e) => wbSetBackground({ rough: e.target.checked }));
+    //: A disabled switch says why (L-whiteboard-148): the row's title names the way out.
+    const wbSyncSnapReason = () => {
+      const toggle = $("wb-snap-toggle");
+      if (!toggle) return;
+      const off = wbGridType() === "none";
+      toggle.disabled = off;
+      const row = toggle.closest(".wb-snap-label");
+      if (row) row.title = off ? "Choose a grid pattern first" : "Snap items to the grid while dragging";
+    };
+    const snapToggle = $("wb-snap-toggle");
+    if (snapToggle) {
+      snapToggle.checked = prefs.get("wb-snap", null) === "on";
+      wbSyncSnapReason();
+      snapToggle.addEventListener("change", (e) => {
+        prefs.set("wb-snap", e.target.checked ? "on" : "off");
+      });
+    }
   }
 
   function wbInitPanPart7() {
@@ -615,11 +545,11 @@
           // A hidden panel measures 0, and a 0 here would collapse the offset
           // of whatever is clearing it right on top of the panel above. The
           // CSS fallbacks stay in charge until there is a real size to use.
-          if (box.height > 0) wbPanelMetricsRoot.style.setProperty(`--wb-h-${name}`, `${Math.round(box.height)}px`);
+          if (box.height > 0) observeSize.vars(wbPanelMetricsRoot, { [`--wb-h-${name}`]: `${Math.round(box.height)}px` });
           // The tools panel's width is read back by its own side-dock rule
           // (`width: var(--wb-w-tools)`), so a width taken while it lay along the
           // bottom (758px at 768) became the side column's width.
-          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`, `${Math.round(box.width)}px`);
+          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) observeSize.vars(wbPanelMetricsRoot, { [`--wb-w-${name}`]: `${Math.round(box.width)}px` });
           if (name === "tools") panel.classList.toggle("wb-rail-wrapped", wrapped && panel.dataset.dock !== "side");
         };
         observeSize(panel, { read: panelRead, write: panelWrite });
@@ -649,52 +579,7 @@
       }
     }
 
-    // Asked for directly: once a panel's been dragged there was no way back to
-    // its default corner short of clearing localStorage by hand. Clears every
-    // panel's saved position and its drag-time inline styles (left/top/right/
-    // bottom/transform, all set by `place()` above) so each panel's own
-    // top-left/top-right/bottom-center CSS class: never removed, only ever
-    // overridden by the inline styles, takes back over.
-    const resetPanelsBtn = document.getElementById("wb-reset-panels");
-    if (resetPanelsBtn) {
-      resetPanelsBtn.addEventListener("click", () => {
-        document.querySelectorAll(".whiteboard-floating-panel[data-panel-id]").forEach((panel) => {
-          prefs.remove(`wb-panel-pos-${panel.dataset.panelId}`);
-          panel.style.left = "";
-          panel.style.top = "";
-          panel.style.right = "";
-          panel.style.bottom = "";
-          panel.style.transform = "";
-        });
-        toast("Panel positions reset.");
-      });
-    }
-
-    // Grid, snap-to-grid and a board background image (all asked for
-    // directly). Each is a per-browser display preference like the board
-    // colour beside them, so all three live in localStorage rather than
-    // costing the notebook a schema column the server would never read.
-    const gridSelect = $("wb-grid-select");
-    if (gridSelect) {
-      gridSelect.value = wbGridType();
-      gridSelect.addEventListener("change", (e) => {
-        prefs.set("wb-grid", e.target.value);
-        wbApplyGrid();
-        // Snap only bites while a grid is visible, so the checkbox has to
-        // follow the grid going away rather than silently staying "on".
-        $("wb-snap-toggle").disabled = e.target.value === "none";
-      });
-    }
-    $("wb-sticky-fold")?.addEventListener("change", (e) => wbSetBackground({ sticky_fold: e.target.checked }));
-    $("wb-rough-toggle")?.addEventListener("change", (e) => wbSetBackground({ rough: e.target.checked }));
-    const snapToggle = $("wb-snap-toggle");
-    if (snapToggle) {
-      snapToggle.checked = prefs.get("wb-snap", null) === "on";
-      snapToggle.disabled = wbGridType() === "none";
-      snapToggle.addEventListener("change", (e) => {
-        prefs.set("wb-snap", e.target.checked ? "on" : "off");
-      });
-    }
+    wbInitGridControls();
     const bgImageInput = $("wb-bg-image-input");
     return { bgImageInput };
   }
@@ -706,7 +591,7 @@
       // would be permanent clutter on a panel that is already busy.
       if (wbBoardBackground().image) {
         if (await confirmDialog("Remove this board's background image?")) {
-          if (await wbSetBackground({ image: null })) toast("Background image removed. Ctrl+Z puts it back.");
+          if (await wbSetBackground({ image: null })) toast(`Background image removed. ${keysOr("undo", "Undo")} puts it back.`);
         }
         return;
       }

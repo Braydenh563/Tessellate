@@ -1,5 +1,5 @@
 // Lazily loaded (LAZY_MODULES.phoneMore in lazy-entries.js): the sheet the phone bar's
-// More column opens. Boot keeps the button's listener, `PHONE_MORE_TABS` and
+// More column opens. Boot keeps the button's listener, ``tabBarOrder.behind()`` and
 // the badge sync (phone-shell.js); the sheet is built here on the first press,
 // which keeps it off the boot scripts' gzip budget (tests/test_boot_budget.py).
 //
@@ -33,10 +33,7 @@
           return row;
         };
         let pages = 0;
-        for (const tab of PHONE_MORE_TABS) {
-          //: Simple mode (Settings, General) hides these tabs everywhere, the
-          //: sheet included; the palette still opens them.
-          if (document.documentElement.dataset.simple === "on") continue;
+        for (const tab of tabBarOrder.behind()) {
           //: Read off the tab button rather than written out again here: the
           //: icon and the caption are then the same two things the strip shows
           //: at every other width.
@@ -51,6 +48,16 @@
           });
           //: The page you are on is marked, as the bar marks its four.
           if (button.classList.contains("active")) row.setAttribute("aria-current", "page");
+          //: The bar's own tab menu (tab-order.js), so a tab here can be moved up to the bar.
+          const tabMenu = (x, y) => {
+            close();
+            tabBarOrder.menu(tab, x, y, $("phone-more-btn"));
+          };
+          row.addEventListener("contextmenu", (event) => {
+            event.preventDefault();
+            tabMenu(event.clientX, event.clientY);
+          });
+          wireLongPress(row, (event, at) => tabMenu(at.x, at.y));
           list.appendChild(counted(row, tab === "reminders" ? phoneMoreDueCount() : 0));
           pages += 1;
         }
@@ -75,6 +82,11 @@
         list.appendChild(sheetRow("ph ph-question tab-icon", "Guide", () => {
           close();
           openHelpChat();
+        }));
+        //: The Statistics page, whose other doors are on dashboard cards a person may not have.
+        list.appendChild(sheetRow("ph ph-chart-bar tab-icon", "Statistics", () => {
+          close();
+          openStatistics();
         }));
         //: The agent's runs, which the status bar holds above 600 (INBOX 430).
         const runs = phoneMoreRunCount();

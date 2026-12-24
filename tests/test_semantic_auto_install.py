@@ -181,7 +181,7 @@ def test_the_notice_is_lazy_and_reached_from_the_status_poll():
     status = frontend_text("status.js") + (js / "status-settings.js").read_text(encoding="utf-8")
     assert "status.semantic_offer" in status
     assert "semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved)" in status
-    assert '"semanticOffer", "semanticOnboardingOffer"' in (js / "app.js").read_text(encoding="utf-8")
+    assert 'semanticNotice: ["semanticOffer"]' in (js / "app.js").read_text(encoding="utf-8")
     # Lazy means not a boot script.
     assert "semantic-notice.js" not in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
@@ -195,7 +195,8 @@ def test_the_notice_says_the_size_and_source_and_can_say_no():
     assert "\u2014" not in text
 
 
-def test_the_welcome_card_offers_the_same_choice():
+def test_the_welcome_card_no_longer_offers_the_download():
+    # L-chat-956: the welcome is one slide; the first-save toast and Settings ask the same question.
     js = ROOT / "frontend" / "js"
-    assert "semanticOnboardingOffer(box)" in (js / "onboarding.js").read_text(encoding="utf-8")
-    assert "function semanticOnboardingOffer" in (js / "semantic-notice.js").read_text(encoding="utf-8")
+    assert "semanticOnboardingOffer" not in (js / "onboarding.js").read_text(encoding="utf-8")
+    assert "semanticOnboardingOffer" not in (js / "semantic-notice.js").read_text(encoding="utf-8")

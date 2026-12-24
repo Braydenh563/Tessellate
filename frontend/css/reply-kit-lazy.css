@@ -30,22 +30,15 @@
   color: var(--ink);
 }
 
-.reply-open-rows {
+/* Open chips (L-chat-677): one wrapping row of ghost chips under the answer, no head, no box, no label column. */
+.reply-panel.reply-open {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.reply-open-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.reply-open-kind {
-  flex: 0 0 4.5rem;
-  font-size: var(--text-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .reply-open-button {
@@ -108,8 +101,27 @@
 }
 
 .reply-stat-line {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+/* A ranked count's card is a button: the stat card's ground, left-aligned, with the shared hover and focus. */
+.reply-rank {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reply-rank:hover {
+  background: var(--surface-3);
+}
+
+.reply-rank:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* The small charts: a spark line, a meter, two bars. Each fills by a
@@ -676,7 +688,22 @@ button.reply-by {
      overhang to the 20px box. `clip` with a margin keeps the ellipsis and
      lets the invisible hit area reach the target floor (L-ui-modernisation-352). */
   overflow: clip;
-  overflow-clip-margin: padding-box calc((var(--target-min) - 1.25rem) / 2);
+  overflow-clip-margin: padding-box calc((var(--target-min) - 1.5rem) / 2);
+  /* Painted 24px, not 20 (L-chat-2224: the audit measured 173x20 and 148x20 on touch); a touch pointer has the
+     whole floor as its own box, since the clipped overhang did not reach it there. */
+  min-block-size: 1.5rem;
+}
+/* `.chip.item-label` (07-whiteboard-misc.css) sets min-height 1.5em + 2px at three classes; this matches it. */
+button.reply-by.chip.item-label {
+  min-block-size: 1.5rem;
+}
+@media (pointer: coarse) {
+  button.reply-by.chip.item-label {
+    min-block-size: var(--target-min);
+    /* The finger's 44px, painted 24: the rest is a clear edge of the button, so the badge stays a chip. */
+    border-block: calc((var(--target-min) - 1.5rem) / 2) solid transparent;
+    background-clip: padding-box;
+  }
 }
 
 /* **A Matching records card** (INBOX 1735, the owner: "messy and
@@ -711,6 +738,26 @@ button.reply-by {
   mask:
     linear-gradient(currentColor, currentColor) top / 100% calc(100% - 1lh) no-repeat,
     linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .thumb-wrap,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content img.entry-inline-image {
+  display: none;
+}
+
+/* The row's hidden thumb, moved out of the clamped text by `excerpt` (reply-kit.js): the picture whole in a box of its own, under its words; a strip of the photo read as a cut-off card. */
+:is(#raw-results, .records-cards) > li.record-card > .entry-row-thumb {
+  display: block;
+  /* The box is the picture's own shape: a wider box showed as a grey strip beside a sketch (2026-12-24). */
+  inline-size: auto;
+  max-inline-size: min(100%, 20rem);
+  block-size: auto;
+  max-block-size: 8rem;
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  align-self: flex-start;
+  justify-self: start;
 }
 
 :is(#raw-results, .records-cards) > li.record-card > .record-index {
@@ -752,6 +799,8 @@ button.reply-by {
 :is(#raw-results, .records-cards) > li.record-card > .record-links-toggle {
   min-height: 0;
   margin-top: var(--space-1);
+  /* The box steps out by its own padding so the words sit on the card's text edge (L-chat-714, measured 7.4px in). */
+  margin-inline-start: calc(-1 * var(--space-2) - 1px); /* 1px: the button's border */
   padding: var(--space-1) var(--space-2);
   justify-content: flex-start;
   color: var(--muted);
@@ -794,8 +843,8 @@ button.reply-by {
 
 .answer-grounding-label {
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
 }
 
 /* The heading is the toggle (a native details, the Thinking fold's summary);
@@ -858,7 +907,7 @@ button.reply-by {
 
 .answer-grounding-chip,
 .answer-grounding-item {
-  border: 1px solid var(--divider);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--card);
 }
@@ -874,13 +923,12 @@ button.reply-by {
 }
 
 .answer-grounding-item > .answer-grounding-chip {
-  border: 0;
   background: none;
 }
 
 .answer-grounding-chip:is(:hover, :focus-visible),
 .answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
-  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .answer-grounding-chip .note-label-prefix {
@@ -939,7 +987,7 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 }
 
 .answer-grounding-more {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* The number badge leads; the note icon would be a second lead. */
@@ -1018,8 +1066,7 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   text-align: start;
 }
 
-.reply-layout .md-table .is-num,
-.reply-layout-record .is-num {
+.reply-layout .md-table .is-num {
   text-align: end;
   font-variant-numeric: tabular-nums;
 }

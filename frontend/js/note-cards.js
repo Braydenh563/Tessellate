@@ -32,8 +32,9 @@
 function mapPreview(board, { size = "card", crop = 0 } = {}) {
   //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
   const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
-  //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
+  //: The stored picture (board-picture.js) when this board has a current one; `drain` puts it in when that file is still coming.
+  const { mapRaster: stored } = window;
+  if (!cropped && stored?.kept(board)) return stored(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
@@ -53,7 +54,7 @@ mapPreview.drain = async () => {
     //: One bad board is logged and skipped, so the queue never sticks with an item in it.
     while (queue.length && performance.now() < end) {
       try {
-        mapPreviewDraw(...queue.shift());
+        mapPicture(...queue.shift());
       } catch (error) {
         console.error(error);
       }
@@ -93,55 +94,6 @@ function mapCountLabel(board) {
       : nounCount(objects, "item"));
   }
   return parts.length ? parts.join(" · ") : isMap ? "Empty map" : "Empty board";
-}
-
-//: **A map as a chip**: its icon, its title and how many nodes it holds, and
-//: pressing it opens the map. The one control every surface uses to refer to a
-//: map in passing: a note body, the timeline, a dashboard row, the chat
-//: transcript.
-//:
-//: A `<button>`, not a link: opening a map is a tab switch plus a board load
-//: (`openWhiteboardBoard` does both), not a navigation this app has a URL for.
-//: `.map-chip` sits on `.chip`, the app's own recipe, so it inherits the chip
-//: height, radius and hover state rather than inventing a fourth pill shape.
-//:
-//: `board` may be as little as `{id, title}`, the chat transcript has an id
-//: and a label and nothing else. The count line is simply omitted then, rather
-//: than the chip refusing to draw or claiming "0 nodes".
-//:
-//: **`interactive: false` draws the same chip as a `<span>` with no handler**,
-//: for the one context where the thing around it is already the control: the
-//: dashboard's board rows are `role="button"` list items, and a `<button>`
-//: inside one is a nested interactive control, two tab stops that do the same
-//: thing, which is worse for a keyboard user than no chip at all. The chip is
-//: identical to look at either way; only the element and the listener differ.
-function mapChip(board, { onOpen = null, count = true, interactive = true } = {}) {
-  const chip = document.createElement(interactive ? "button" : "span");
-  if (interactive) chip.type = "button";
-  chip.className = "chip map-chip";
-  const isMap = board?.type !== "board";
-  const title = board?.title || "Untitled map";
-  setLabel(chip, `${isMap ? "ph:tree-structure" : "ph:squares-four"} ${title}`);
-  const known = board && (board.object_count != null || board.node_count != null);
-  if (count && known) {
-    const meta = document.createElement("span");
-    meta.className = "map-chip-count";
-    meta.textContent = mapCountLabel(board);
-    chip.appendChild(meta);
-  }
-  chip.title = known
-    ? `${title}: ${mapCountLabel(board)}${interactive ? ". Press to open it." : ""}`
-    : interactive
-      ? `Open “${title}”`
-      : title;
-  if (interactive) {
-    chip.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (onOpen) onOpen(board);
-      else openWhiteboardBoard(board?.id ?? null);
-    });
-  }
-  return chip;
 }
 
 //: Every board the notebook has, by id, for the surfaces that are handed an
@@ -299,14 +251,31 @@ const expandedNotes = new Set();
 //: that is (shown, scrolled into a `content-visibility` window, a chunk
 //: landing) and again when the width changes, and a removed card leaves it.
 const noteClampFit = new ResizeObserver((seen) => {
+  //: Whether the whole of a trimmed note may fit its clamp: the height its preview takes, scaled by the words still
+  //: to come (`word_count` is the whole note's, counted by the server before the cut), against the clamp's lines.
+  function noteWholeMayFit(target) {
+    const style = getComputedStyle(target);
+    const room = parseFloat(style.lineHeight) * Number(style.getPropertyValue("--note-preview-lines"));
+    const shown = target.textContent.trim().split(/\s+/).length;
+    return room > 0 && target.scrollHeight * (target.wholeWords / Math.max(1, shown)) <= room * 1.25;
+  }
+
   //: Every read first, then the writes: an unclip between two cards' reads made each next read a forced layout.
   const fits = [];
   for (const { target } of seen) {
     if (!target.isConnected) noteClampFit.unobserve(target);
-    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push(target);
+    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
   }
-  for (const target of fits) target.unclip();
+  //: A trimmed preview that fits says nothing about the whole note (L-chat-710): the whole is read and measured
+  //: when it may fit, and a really long note keeps its toggle without a read.
+  for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
+
+//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+function noteClampRefit(content) {
+  noteClampFit.unobserve(content);
+  noteClampFit.observe(content);
+}
 
 
 
@@ -324,177 +293,6 @@ const MEDIA_PAGE_SIZE = 200;
 
 let notesSpanMemo = { list: null, many: false };
 
-//: **A note's details line is one line** (INBOX 455 (1), the owner: "note
-//: metadata wraps now and needs a better redesign"). Measured at 1100 before:
-//: six of ten seeded cards wrapped, and the time sat on a line of its own on
-//: some and beside the facts on others. The line is `nowrap`; what does not
-//: fit folds, from the end, into one "+N" chip: suggestions first, then tags.
-//: The other facts ellipsise if it is still too long (a component file (08-consistency.css until UI plan 13b)).
-//: Every line on a resize is reset in one pass, read in one layout and folded
-//: in a third, so a list of a hundred cards costs two layouts, not a hundred.
-//: The observer's own box says what a read would: a width of 0 is a row not drawn yet (it reports again when
-//: drawn), and the width a line was last fitted at needs no refit. The fit itself waits for a timer past the
-//: frame, all lines in one pass: inside the callback, while the row window was building rows, `checkVisibility`
-//: and then the width reads each paid a whole style pass, 476 ms in ten wheel steps at 4x CPU
-//: (L-ui-modernisation-334).
-const noteMetaFitWidth = new WeakMap();
-const noteMetaFitDue = new Set();
-const noteMetaFit = new ResizeObserver((seen) => {
-  for (const { target, contentRect: { width } } of seen) {
-    //: A line still measuring was never fitted (its list hid before the fit): shown again, it is fitted then.
-    if (!width || (noteMetaFitWidth.get(target) === width && !target.classList.contains("is-measuring"))) continue;
-    noteMetaFitWidth.set(target, width);
-    if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
-    noteMetaFitDue.add(target);
-  }
-});
-//: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
-//: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
-//: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
-//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
-//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
-noteMetaFit.observe = (meta) => {
-  const more = meta.querySelector(":scope > .note-meta-more");
-  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
-    const folds = meta.querySelectorAll(":scope > [data-tag]").length;
-    more.hidden = !folds;
-    more.firstChild.textContent = `+${folds}`;
-    more.style.visibility = "hidden";
-    meta.classList.add("is-measuring");
-  }
-  ResizeObserver.prototype.observe.call(noteMetaFit, meta);
-};
-function fitNoteMetasDue() {
-  const due = [...noteMetaFitDue];
-  noteMetaFitDue.clear();
-  fitNoteMetas(due);
-}
-//: The icon font landing changes a chip's width but not the line's.
-document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
-
-function fitNoteMetas(metas) {
-  if (!metas.length) return;
-  const drawn = [];
-  for (const meta of metas) {
-    const more = meta.querySelector(":scope > .note-meta-more");
-    if (!meta.isConnected) noteMetaFit.unobserve(meta);
-    else if (!more) continue;
-    //: A card a window off screen is not laid out (`content-visibility`,
-    //: 07-whiteboard-misc.css), and measuring it lays it out alone: 60 of
-    //: them cost 90ms. It is fitted when it is drawn.
-    else if (!meta.checkVisibility({ contentVisibilityAuto: true })) {
-      const row = meta.closest("li");
-      if (row && !row.metaWait) {
-        row.metaWait = 1;
-        //: One shot: it unhooks when the row is drawn, and a fit that finds the row off screen again re-arms it, so
-        //: scrolling a fitted row in and out measures nothing (L-ui-modernisation-334).
-        const drawnAgain = (event) => {
-          if (event.skipped) return;
-          row.removeEventListener("contentvisibilityautostatechange", drawnAgain);
-          row.metaWait = 0;
-          fitNoteMetas([meta]);
-        };
-        row.addEventListener("contentvisibilityautostatechange", drawnAgain);
-      }
-    } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
-  }
-  const right = (el) => el.getBoundingClientRect().right;
-  //: A first child has no left neighbour (a phone resize, seen in the perch
-  //: sweep): measure from its parent's left edge instead.
-  const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
-  const span = (el) => right(el) - before(el);
-  //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
-  //: Those are left alone (one shared read), and only the rest are refitted.
-  //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
-  const born = new Set();
-  const settled = [];
-  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
-  const lines = drawn.filter(({ meta, more }) => {
-    if (!meta.classList.contains("is-measuring")) {
-      return meta.scrollWidth > meta.clientWidth
-        || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
-    }
-    born.add(meta);
-    if (meta.scrollWidth - (more.hidden ? 0 : span(more)) > meta.clientWidth) return true;
-    settled.push({ meta, more, fits: true });
-    return false;
-  });
-  for (const { meta, more, folds } of lines) {
-    if (born.has(meta)) continue;
-    for (const el of folds) el.hidden = false;
-    const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
-    if (edited) edited.hidden = false;
-    for (const el of meta.querySelectorAll(":scope > .is-icon")) el.classList.remove("is-icon");
-    more.hidden = !folds.length;
-    more.firstChild.textContent = `+${folds.length}`;
-    meta.classList.add("is-measuring");
-  }
-  for (const line of lines) {
-    let over = line.meta.scrollWidth - line.meta.clientWidth;
-    line.fold = [];
-    line.icons = [];
-    //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
-    //: its title says it too. Kept, it cost the Atlas offer its words in a 362px
-    //: line 4px over (tagoffer.js in CI, where system-ui is DejaVu Sans).
-    line.edited = over > 0 ? line.meta.querySelector(":scope > .entry-date > .entry-edited") : null;
-    if (line.edited) over -= line.edited.getBoundingClientRect().width;
-    for (let i = line.folds.length - 1; i >= 0 && over > 0; i--) {
-      const el = line.folds[i];
-      over -= right(el) - before(el);
-      line.fold.push(el);
-    }
-    //: With every tag gone the "+N" stands alone, a group's gap from the
-    //: score rather than a tag's from the tag before it.
-    const first = line.meta.querySelector(":scope > .hashtag");
-    if (first && line.fold.includes(first)) {
-      const gap = (el) => el.getBoundingClientRect().left - before(el);
-      over += gap(first) - gap(line.more);
-    }
-    //: The "+N" is never one of them: its words are all it has, and folded it was a blank square (the owner, 2026-12-14).
-    //: Still too long (a phone, with its ⋯ on the line): the facts after
-    //: the tags keep their icon and lose their words, the words on the
-    //: title, from the end; the low-score warning goes last.
-    //: Ask's match reason folds last too (INBOX 728): an icon-only "70%
-    //: similar" beside a worded one read as two different facts.
-    //: The "Tag with Atlas" offer is an action named by its words (INBOX
-    //: 292): a gallery card folded it to a lone sparkle beside a worded
-    //: "Untagged" (L-ui-modernisation-414), so the status folds first.
-    const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], .note-meta-more) > .ph-text")]
-      .reverse().sort((x, y) => isLast(x) - isLast(y));
-    //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
-    //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
-    const lastAt = words.findIndex(isLast);
-    words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...line.meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
-    for (const text of words) {
-      if (over <= 0) break;
-      over -= right(text) - before(text);
-      line.icons.push(text.parentElement);
-    }
-  }
-  for (const line of lines) {
-    const { meta, more, fold, icons } = line;
-    if (line.edited) line.edited.hidden = true;
-    for (const el of fold) el.hidden = true;
-    for (const el of icons) {
-      el.classList.add("is-icon");
-      el.title ||= el.textContent;
-      //: Its words are hidden now, so the title alone named it.
-      if (el.getAttribute("role") === "button" && !el.matches(".category[aria-label]")) el.setAttribute("aria-label", el.title);
-    }
-    more.hidden = !fold.length;
-    more.firstChild.textContent = `+${fold.length}`;
-    more.setAttribute("aria-label", nounCount(fold.length, "more tag", "more tags"));
-    more.title = fold.map((el) => `#${el.dataset.tag}`).reverse().join(" ");
-    settled.push(line);
-  }
-  for (const { meta, more, fits } of settled) {
-    if (fits) more.hidden = true;
-    more.style.visibility = "";
-    meta.classList.remove("is-measuring");
-  }
-}
-
 //: A document is a node of its own (`document:<id>`, routes_graph.py) that the
 //: map draws only while its Documents switch is on, so asking for one turns
 //: that switch on first, the way the map's own Show switches would.
@@ -505,16 +303,9 @@ async function showNoteInGraph(id, options = {}) {
   return graphShowNote(id, options);
 }
 
-//: One door into the chat for any object: a note, a document, a board, a
-//: file. Named, so the agent's own tools find it.
-function askAtlasAboutThing(kind, name) {
-  const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
-  switchTab("chat");
-  const input = $("chat-input");
-  if (!input) return;
-  input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.focus();
+//: A private thing is offered to Atlas only where the chat itself is sealed: in an open private space.
+function atlasMayRead(thing) {
+  return !thing?.is_private || Boolean(spacesCache.find((space) => space.id === activeSpaceId())?.is_private);
 }
 
 //: UX-10: only the Notes list's stop card lends its controls to Tab (27
@@ -570,45 +361,4 @@ function makeUnlinkAccessible(span) {
       span.click();
     }
   });
-}
-
-//: **The row's small picture, in one place** (the owner, 2026-12-13: a sketch and a PDF showed none, and it sat before
-//: the text on one row and after the title on another). With `li` and `entry` (the card, after every fill, which
-//: empties the text): the first picture in the text, else the first picture attachment (a sketch is one), else a glyph
-//: tile for the first file, always first in the row's text cell: the title when there is one, the text otherwise.
-//: **What a collapsed Notes row shows in place of a table, a code block and a picture** (the owner,
-//: 2026-12-13: "I cant even see the images in this collapsed view", and a live table ran a row tall).
-//: Called by `renderNoteText` for a card's own text. A block gets a one-line brief ("Table, 3 columns")
-//: before it and the first picture a small copy leading the text; both are drawn only by the row
-//: (`.entry-md-brief`, `.entry-row-thumb`, 01-forms-settings.css), so a card is unchanged.
-function noteRowGlance(content, li, entry) {
-  if (li) {
-    li.querySelector(".entry-row-thumb")?.remove();
-    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
-    const files = entry.attachments || [];
-    const file = files.find((a) => a.is_image) || files[0];
-    let thumb;
-    if (inline || file?.is_image) {
-      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
-      if (inline) thumb.src = inline.currentSrc || inline.src;
-      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
-    } else if (file) {
-      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
-      thumb.setAttribute("aria-hidden", "true");
-      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
-    } else return;
-    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
-    return;
-  }
-  if (!content.classList.contains("entry-content")) return;
-  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
-    const table = block.querySelector("table");
-    const brief = document.createElement("span");
-    brief.className = "entry-md-brief";
-    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
-    glyph.setAttribute("aria-hidden", "true");
-    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
-    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
-    block.before(brief);
-  }
 }

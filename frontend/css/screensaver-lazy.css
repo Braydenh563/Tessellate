@@ -1,0 +1,427 @@
+/* The screensaver (screensaver.js, L-general-4650). `.screensaver` is the layer, a popover so that it lies over an open
+   dialog too; the scene is its `.screensaver-view`: a canvas behind the companion, the companion, a canvas before it, the
+   time. The figure is the large view's (`.nm-viewer-figure`, characters-lazy.css), moved and lit by script. Settings draws
+   the same view in a smaller box. The scenes paint themselves; no colour of theirs is here. */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-bar) + 2);
+  overflow: hidden;
+  container-type: size;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: white;
+  cursor: none;
+  background: black;
+}
+
+.screensaver:focus { outline: none; }
+
+.screensaver-view,
+.screensaver-back,
+.screensaver-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Painted a picture at a time, so it comes up when the last one is there. */
+.screensaver-view { opacity: 0; transition: opacity var(--ui-slow) var(--ease-out); }
+
+.screensaver[data-ready] .screensaver-view,
+.bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
+
+/* Over the window it comes slowly: the app goes dim, and the scene comes up over it once it is drawn, with no black wait
+   between (the owner, 2026-12-23: "an intro transition like a fade-in"). With motion reduced it is simply there. */
+body > .screensaver {
+  animation: screensaver-in calc(var(--ui-slow) * 3) var(--ease-out);
+  transition: background-color calc(var(--ui-slow) * 7) var(--ease-out);
+}
+
+body > .screensaver:not([data-ready], [data-turned]) { background: color-mix(in srgb, black 72%, transparent); }
+/* Not modal is the background looked at alone, on the screen already: no dark before it (it took a second and a half). */
+body > .screensaver[aria-modal="false"]:not([data-ready], [data-turned]) { background: transparent; }
+
+body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
+
+@keyframes screensaver-in { from { opacity: 0; } }
+
+[data-motion="reduced"] body > .screensaver,
+[data-motion="reduced"] .screensaver-loading { animation: none; transition: none; }
+
+/* From one scene to the next, through dark, and slower than it first comes up. */
+.screensaver[data-turned] > .screensaver-view { transition-duration: calc(var(--ui-slow) * 3); }
+
+.screensaver.is-changing > .screensaver-view { opacity: 0; }
+
+/* View background: only the art, as strong as it is painted, the bottom bar, and the companion, whole: with what its
+   drawing is painted from (`.atl-defs`), which hidden took its hair and eyes. The rest keeps its place, unseen: the `#none`s outrank any rule
+   that shows a part of it. */
+:root.is-bg-alone .screensaver { cursor: auto; background: transparent; }
+
+:root.is-bg-alone .screensaver.is-quiet { cursor: none; }
+
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #status-bar, #nm-buddy, .atl-defs, #none#none#none),
+:root.is-bg-alone body > :not(.bg-art-canvas, .screensaver, #status-bar, #nm-buddy, .atl-defs, #none#none#none) * { visibility: hidden; }
+
+:root.is-bg-alone .screensaver-hint,
+.screensaver-exit { background: color-mix(in srgb, black 72%, transparent); }
+
+.screensaver-exit {
+  position: absolute;
+  inset: var(--space-4) var(--space-4) auto auto;
+  color: white;
+  border-radius: var(--radius-md);
+  border-color: color-mix(in srgb, white 32%, transparent);
+  transition: opacity var(--ui-slow) linear;
+}
+
+.screensaver-exit:hover,
+.screensaver-exit:focus-visible { background: black; }
+
+.screensaver.is-quiet .screensaver-exit:not(:focus-visible) { opacity: 0; }
+
+/* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
+.bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
+
+.screensaver-front { pointer-events: none; }
+
+.screensaver-light { position: absolute; width: 0; height: 0; }
+
+.screensaver-view > .screensaver-figure {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 50% 224px;
+  will-change: transform;
+}
+
+.screensaver-view > .screensaver-figure .nm-viewer-ledge { display: none; }
+
+/* The time, over any scene: screensaver.js reads the picture under it, picks dark or light words (`data-ink`) and how
+   deep a shade 4.5 to 1 still asks for behind them. The shade is the corner of the picture itself, deeper or paler toward
+   its edge, so it has no outline of its own; the words' own soft edge is for the one bright leaf or star between them. */
+.screensaver-time {
+  position: absolute;
+  z-index: 1;
+  inset: 7% 6% auto auto;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.screensaver-time { text-shadow: 0 0 0.12em color-mix(in srgb, black 55%, transparent), 0 0 0.5em color-mix(in srgb, black 50%, transparent); }
+
+.screensaver-time[data-ink="dark"] { text-shadow: 0 0 0.12em color-mix(in srgb, white 55%, transparent), 0 0 0.5em color-mix(in srgb, white 50%, transparent); }
+
+.screensaver-time[data-ink="light"] { color: white; }
+
+.screensaver-shade,
+.screensaver-time::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12cqh -8cqw -90% -70%;
+  mask-image: radial-gradient(100% 100% at 100% 0, black 58%, color-mix(in srgb, black 72%, transparent) 70%, color-mix(in srgb, black 25%, transparent) 86%, transparent);
+  opacity: 0;
+}
+
+/* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
+.screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
+
+.screensaver-time .screensaver-date { font-size: max(var(--text-sm), 0.7cqw + 1cqh); }
+
+/* A postcard is a scene in a scene: its own canvases, the whole of the screen. */
+.screensaver-frame { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+
+.screensaver-ember { position: absolute; inset: 0 auto auto 0; }
+
+/* The one leaf's further ones, and the light on the ground they come to (screensaver-quiet.js). */
+.screensaver-ember.is-far { filter: blur(1.5px); }
+
+.screensaver-pool {
+  position: absolute;
+  inset: auto 5% -16% 5%;
+  height: 40%;
+  background: radial-gradient(closest-side, var(--halo), color-mix(in srgb, var(--halo) 35%, transparent) 55%, transparent);
+}
+
+/* The moon's own light is inside its picture; the words stand up into it. */
+.screensaver-face { justify-self: center; margin-block: calc(-1 * var(--space-6)); }
+
+/* What a saver changes fades out, changes and fades in (`swap`, screensaver-savers.js). */
+.screensaver-fades,
+.screensaver-saver { transition: opacity calc(var(--ui-slow) * 5) var(--ease-out); }
+
+div.screensaver-fades { position: absolute; inset: 0; }
+
+.screensaver-frame[data-ready] .screensaver-view { opacity: 1; }
+
+/* One postcard into the next, as slowly as the first one came. */
+.screensaver-frame > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
+/* A card not ready, or on its way out, is dark whatever the layer over it says. The new one lies under and is there at
+   once, so the old one thinning out over it is the whole change, with no dip between. */
+.screensaver .screensaver-frame:not([data-ready]) > .screensaver-view { opacity: 0; }
+
+.screensaver-frame[data-ready]:first-child:not(:only-child) > .screensaver-view { transition: none; }
+
+/* The battery savers' own (screensaver-savers.js): black, one thing on it, moved each minute. */
+.screensaver-saver {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.screensaver-saver .screensaver-hours { font-size: clamp(var(--text-display), 14cqw, calc(var(--text-display) * 5)); font-weight: 300; line-height: 1; }
+
+.screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
+
+.screensaver-saver.is-clock .screensaver-hours { font-weight: 200; }
+
+/* The hour's light (`lit`, screensaver-savers.js, which sets `--halo`): behind the clock, and behind the app's mark. */
+.screensaver-saver.is-clock::before,
+.screensaver-halo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -75% -22%;
+  background: radial-gradient(closest-side, var(--halo), color-mix(in srgb, var(--halo) 40%, transparent) 52%, transparent);
+  pointer-events: none;
+}
+
+.screensaver-arc { display: block; width: 100%; overflow: visible; }
+
+.screensaver-halo { position: relative; justify-self: center; display: grid; margin-bottom: var(--space-6); }
+
+.screensaver-halo::before { inset: -85%; }
+
+.screensaver-lattice { position: absolute; z-index: -1; inset: -100%; width: 300%; height: 300%; pointer-events: none; }
+
+/* The size chosen for the time: the words alone, so the box they stand in is measured round them. */
+.screensaver[data-size="small"] :is(.screensaver-hours, .screensaver-date) { zoom: 0.75; }
+
+.screensaver[data-size="large"] :is(.screensaver-hours, .screensaver-date) { zoom: 1.5; }
+
+/* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
+.screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
+
+.screensaver-saver .screensaver-mark { justify-self: center; opacity: 0.7; }
+
+.screensaver-halo > .screensaver-mark { margin: 0; opacity: 0.92; }
+
+.screensaver-hint {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 var(--space-6) 0;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: white;
+  transition: opacity var(--ui-slow) linear;
+}
+
+.screensaver-hint:empty,
+.screensaver.is-quiet .screensaver-hint { opacity: 0; }
+
+/* Dimmed after a while: the scene under a dark cover, nothing on it moving. The time is over the cover, low and still
+   read: 4.5 to 1 at no more than a third of the screen's light. */
+.screensaver::after,
+.screensaver-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: black;
+  opacity: 0;
+  transition: opacity var(--ui-slow) linear;
+  pointer-events: none;
+}
+
+.screensaver.is-dim::after,
+.screensaver.is-dim .screensaver-frame::after { opacity: 0.55; }
+
+/* A postcard has its own cover, under its own time. */
+.screensaver.is-dim .screensaver-frame { z-index: 1; }
+
+.screensaver.is-dim .screensaver-shade { display: none; }
+
+.screensaver.is-dim .screensaver-time::before { content: ""; opacity: 0.8; }
+
+/* Pale words on a dark cover now, whatever the scene: the pale edge for dark ones made them brighter than the third. */
+.screensaver.is-dim .screensaver-time { text-shadow: none; }
+
+.screensaver.is-dim .screensaver-saver { filter: brightness(0.85); }
+
+.screensaver.is-dim .screensaver-time .screensaver-mark { opacity: 0.45; }
+
+/* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
+.screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: auto; aspect-ratio: 16 / 9; }
+
+/* Settings, Appearance, Screensaver: the scene chosen, running, over the grid of them all. */
+.screensaver-room {
+  container-type: inline-size;
+  margin-block: var(--space-3);
+}
+
+.screensaver-choose { display: grid; gap: var(--space-3); isolation: isolate; }
+
+/* The cards go by under the preview. */
+.screensaver-choose > .screensaver-kinds { z-index: -1; }
+
+.screensaver-stand { display: contents; }
+
+/* The preview stays in sight while the grid under it is gone through, where the window has the height for both. */
+.screensaver-preview {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: black center / cover;
+}
+
+/* The scene is on its way: a ring and its name, for whoever is still waiting after half a second. */
+.screensaver-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: white;
+  text-shadow: 0 0 var(--space-1) black;
+  animation: screensaver-in var(--ui-slow) var(--ease-out) 500ms backwards;
+}
+
+.screensaver-preview > .screensaver-loading { inset: auto 0 var(--space-3); }
+
+.screensaver:is([data-ready], [data-turned], .is-dim) > .screensaver-loading { display: none; }
+
+.screensaver-preview > .screensaver:not([data-ready]) { background: transparent; }
+
+.screensaver-preview > .screensaver {
+  position: absolute;
+  z-index: 0;
+  cursor: auto;
+}
+
+.screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4)); }
+
+/* Room for it: the preview with its words beside it, one short band over a grid the full width of the group. It scrolls
+   away with the rest: kept in sight it was half the window, and on glass the grid showed through it (the owner,
+   2026-12-23). Two columns left the preview's half empty for the length of the grid (1,253px of it, at 1440). */
+@container (min-width: 600px) {
+  .screensaver-stand {
+    display: grid;
+    grid-template: "scene says" 1fr "scene acts" auto / minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  .screensaver-preview { grid-area: scene; max-width: none; }
+
+  .screensaver-words { grid-area: says; }
+
+  .screensaver-stand > .row { grid-area: acts; }
+}
+
+/* A date of four pixels is noise. */
+.screensaver-preview .screensaver-date { display: none; }
+
+.screensaver-words > p { margin: var(--space-1) 0 0; }
+
+.screensaver-stand > .row { flex-wrap: wrap; gap: var(--space-3); }
+
+/* The row's far end, on one line or wrapped under it: two ids, to stand over the rule that sets quiet buttons flush. */
+#screensaver-group #screensaver-reset { margin-inline-start: auto; }
+
+.screensaver-kinds { display: grid; gap: var(--space-4); }
+
+.screensaver-kind { display: grid; gap: var(--space-2); }
+
+.screensaver-kind > p { margin: 0; }
+
+.screensaver-kind > p strong { color: var(--ink); }
+
+.screensaver-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: var(--space-3);
+}
+
+.screensaver-pick-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  font-weight: inherit;
+  white-space: normal;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--inner);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Under the pointer a quiet edge; the one chosen has the accent's, twice as thick, and a tint. */
+.screensaver-pick-card:is(:hover, :focus-visible) { border-color: var(--muted); }
+
+.screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+
+.screensaver-pick-card canvas {
+  display: block;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: black;
+}
+
+/* Waiting for its picture (screensaver-settings.js marks it `data-done`): the skeleton's ground and sheen, not black. */
+.screensaver-pick-card canvas:not([data-done]) {
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+[data-motion="reduced"] .screensaver-pick-card canvas:not([data-done]) { animation: none; background-position: 200% 0; }
+
+.screensaver-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.screensaver-mix.hidden { display: none; }
+
+.screensaver-mix label { display: flex; align-items: center; gap: var(--space-2); }
+
+.screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
+
+[data-motion="reduced"] :is(.screensaver-view, .screensaver-fades, .screensaver-saver),
+[data-motion="reduced"] :is(.screensaver, .screensaver-frame)::after,
+[data-motion="reduced"] .screensaver-hint,
+[data-motion="reduced"] .screensaver-exit { transition: none; }

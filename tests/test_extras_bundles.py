@@ -99,7 +99,7 @@ def test_every_bundle_names_entries_of_the_allowlist():
 def test_the_bundles_the_owner_named_exist():
     by_id = {bundle.id: bundle for bundle in extras.BUNDLES}
     assert {"documents", "pdfpages"} <= set(by_id["documents"].extras)
-    assert {"ocr", "pdfpages"} <= set(by_id["vision"].extras)
+    assert {"rapidocr", "pdfpages"} <= set(by_id["vision"].extras)
     assert {"semantic", "localllm"} <= set(by_id["ai"].extras)
     assert by_id["voice"].extras == ("voice",)
     assert by_id["desktop"].extras == ("desktop",)
@@ -151,7 +151,7 @@ def test_a_bulk_install_runs_each_package_in_the_order_asked(client, fake_pip, m
     started, message = extras.start_bulk("install", ["voice", "rapidocr", "desktop"])
     assert started, message
     names = [_pip_packages(command) for command in fake_pip.commands]
-    assert names == [["faster-whisper"], ["rapidocr_onnxruntime"], ["pywebview", "pystray", "Pillow"]]
+    assert names == [["faster-whisper"], ["rapidocr", "onnxruntime"], ["pywebview", "pystray", "Pillow"]]
     items = extras.bulk_status()["items"]
     assert [item["id"] for item in items] == ["voice", "rapidocr", "desktop"]
     assert {item["outcome"] for item in items} == {"completed"}
@@ -159,7 +159,7 @@ def test_a_bulk_install_runs_each_package_in_the_order_asked(client, fake_pip, m
 
 def test_one_failure_does_not_stop_the_rest(client, fake_pip, monkeypatch):
     _installed(monkeypatch, set())
-    fake_pip.failing = {"rapidocr_onnxruntime"}
+    fake_pip.failing = {"rapidocr"}
     extras.start_bulk("install", ["voice", "rapidocr", "desktop"])
     items = {item["id"]: item for item in extras.bulk_status()["items"]}
     assert items["voice"]["outcome"] == "completed"
@@ -187,7 +187,7 @@ def test_a_bulk_install_skips_what_is_already_there(client, fake_pip, monkeypatc
     items = {item["id"]: item for item in extras.bulk_status()["items"]}
     assert items["voice"]["outcome"] == "skipped"
     assert items["rapidocr"]["outcome"] == "completed"
-    assert [_pip_packages(c) for c in fake_pip.commands] == [["rapidocr_onnxruntime"]]
+    assert [_pip_packages(c) for c in fake_pip.commands] == [["rapidocr", "onnxruntime"]]
 
 
 def test_a_bulk_install_skips_an_extra_that_is_not_ready(client, fake_pip, monkeypatch):
@@ -263,8 +263,11 @@ def test_one_bulk_at_a_time_and_no_single_install_beside_it(client, monkeypatch)
     assert extras.start_bulk("install", ["voice"])[0]
     started, message = extras.start_bulk("install", ["rapidocr"])
     assert not started and message.endswith(".")
+    #: A single install asked for meanwhile waits its turn (it was refused and
+    #: forgotten); it still does not run beside the bulk one.
     started, message = extras.start("rapidocr")
-    assert not started and "already running" in message
+    assert started and message.startswith("Queued")
+    assert extras.current().extra_id != "rapidocr"
     started, message = extras.remove("rapidocr")
     assert not started
 
@@ -335,12 +338,12 @@ def test_the_bulk_summary_reaches_the_history(client, fake_pip, monkeypatch):
     recorded = []
     monkeypatch.setattr(taskhistory, "record", lambda *a, **k: recorded.append(a))
     _installed(monkeypatch, set())
-    fake_pip.failing = {"rapidocr_onnxruntime"}
+    fake_pip.failing = {"rapidocr"}
     extras.start_bulk("install", ["voice", "rapidocr"])
     kind, label, outcome, detail = recorded[-1][:4]
     assert kind == "extra" and label == "Installing 2 packages"
     assert outcome == "failed"
-    assert "Read images without Tesseract" in detail
+    assert "Read text in pictures" in detail
 
 
 def test_offline_is_said_as_offline_on_each_row(client, fake_pip, monkeypatch):
@@ -400,7 +403,9 @@ def test_an_installed_rows_reinstall_is_in_its_kebab_menu():
     source = unwrapped(PACKAGES_JS.read_text(encoding="utf-8"))
     menu = _function(source, "packagesRowMenu")
     assert "kebabMenu(" in menu
-    assert "ph:arrow-clockwise Reinstall" in menu and "ph:trash Remove" in menu
+    items = _function(source, "packagesInstalledItems")
+    assert "packagesInstalledItems(extra, body)" in menu
+    assert "ph:arrow-clockwise Reinstall" in items and "ph:trash Remove" in items
     row = _function(source, "packagesRow")
     assert "packagesRowMenu(extra, body)" in row
     assert 'smallButton("ph:arrow-clockwise' not in row
@@ -432,7 +437,7 @@ def test_the_help_says_how_bundles_and_bulk_actions_work():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     popover = html[html.index('id="packages-help"') :]
     popover = popover[: popover.index("</div>")]
-    assert "bundle" in popover and "Reinstall" in popover
+    assert "<b>Add one</b>" in popover and "Reinstall" in popover
     topic = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "packages")
     assert "bundle" in topic["body"].lower() and "reinstall" in topic["body"].lower()
 

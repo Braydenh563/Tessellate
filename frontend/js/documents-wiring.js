@@ -236,12 +236,13 @@
     "entry-edit-content": { size: "inline", live: true },
     //: The graph's own two note boxes (Phase 8b): the node popup's editor and
     //: the new-note box beside it. Both are note text, and both had a bare
-    //: textarea.
-    "graph-popup-content": { size: "box", live: true },
-    "graph-new-content": { size: "box", live: true },
+    //: textarea. Each is one field of a small form over the map, so Tab goes on
+    //: to the next field (`tabMoves`); in a list item it still nests the item.
+    "graph-popup-content": { size: "box", live: true, tabMoves: true },
+    "graph-new-content": { size: "box", live: true, tabMoves: true },
     //: Write with the AI (Phase 8b). The draft is note text and gets Live; the
     //: thoughts pane above it is a scratch pad for what you want to say, so it
-    //: gets the engine (undo, the "/" menu, one behaviour) without the
+    //: gets the engine (undo, the "/" menu, grammar marks) without the
     //: rendering, which is the plan's own split.
     "draft-text": { size: "box", live: true },
     "draft-thoughts": { size: "box", live: false },
@@ -255,7 +256,7 @@
   let noteSurfaceMirroring = false;
 
   //: What the engine gives a note box. Deliberately smaller than the document's
-  //: set: no gutter, no folding, no find panel, no autosave, no typewriter.
+  //: set: no gutter, no find panel, no autosave, no typewriter; it folds what has an arrow to press, a toggle or a folding callout.
   //: What it shares is everything the owner's "consistent in form and function"
   //: is about, the Live decorations, the markdown grammar, undo, the selection,
   //: and this app's own theme and chords.
@@ -265,7 +266,7 @@
     //: grammar sit in a compartment of their own, so the strip's Source button
     //: swaps them out for the plain markdown and back without a remount, the
     //: text and the caret untouched (`setNoteSurfaceSource`).
-    const live = options.live ? [docLiveExtensions(CM), noteGrammarPlugin(CM)] : [];
+    const live = options.live ? [docLiveExtensions(CM), CM.language.codeFolding(), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)];
     host.noteLiveSlot = new CM.state.Compartment();
     host.noteLiveExtensions = live;
     //: **`box.readOnly = true` from script has to reach the editor** (the Write
@@ -285,6 +286,7 @@
             key: "Mod-h",
             run: (view) => {
               CM.search.openSearchPanel(view);
+              view.dom.querySelector(".cm-search")?.docFindReplace(true);
               view.dom.querySelector(".cm-search input[name=replace]")?.focus();
               return true;
             },
@@ -293,7 +295,7 @@
         ]
       : [];
     return [
-      ...(finds ? [CM.search.search({ top: true })] : []),
+      ...(finds ? [docCmSearch(CM)] : []),
       host.noteReadOnlySlot.of(host.noteReadOnlyExtensions(host.readOnly)),
       //: The same whole-line copy and cut the document has (INBOX 652).
       CM.state.Prec.high(docLineClipboardExtension(CM)),
@@ -307,6 +309,7 @@
       })),
       //: Bullets that do not nest when retyped, fences that close at their own indent, Enter on an empty item ending the list (dogfood round 1).
       docListFenceExtensions(CM, false),
+      docCmHands.disarm(CM),
       //: Grammar rides with the rendering: the note's own list (PROSE-TOOLS, `noteGrammarPlugin`).
       host.noteLiveSlot.of(noteSourceWanted() && NOTE_SOURCE_HOSTS.has(host.id) ? [] : live),
       (host.noteGutterSlot = new CM.state.Compartment()).of(noteSurfaceGutter(CM, host)),
@@ -345,7 +348,9 @@
         ...CM.commands.defaultKeymap,
       ]),
       CM.view.EditorView.updateListener.of((update) => noteSurfaceUpdate(host, update)),
+      CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave, press Escape, then Tab." }),
       CM.view.EditorView.contentAttributes.of({ "aria-label": noteSurfaceName(host) }),
+      NOTE_SURFACES[host.id]?.tabMoves ? [] : CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To move on, press Escape, then Tab." }),
     ];
   }
 
@@ -383,9 +388,13 @@
         key: "Mod-/",
         run: () => (typeof editorOpenMenuByShortcut === "function" ? editorOpenMenuByShortcut() : false),
       },
+      //: The document editor's way out, with no clock on it: the engine's own lets go two seconds after
+      //: Escape (measured: at 2.5 s the Tab indented).
+      { key: "Escape", run: docCmKeymap.arm },
       {
         key: "Tab",
         run: () => {
+          if (NOTE_SURFACES[host.id]?.tabMoves || docTakeTabEscape()) return false;
           indentDocSelection(surface(), false);
           return true;
         },
@@ -393,7 +402,7 @@
       {
         key: "Shift-Tab",
         run: () => {
-          if (!docCanOutdent(surface())) return false;
+          if (NOTE_SURFACES[host.id]?.tabMoves || docTakeTabEscape() || !docCanOutdent(surface())) return false;
           indentDocSelection(surface(), true);
           return true;
         },
@@ -853,7 +862,7 @@
   // growing to fill the card exactly as before, because nothing about a CSS
   // resize tells a flex *parent* to stop growing to fit it. The freed space
   // used to be trapped inside #doc-panes, below the now-shorter textarea and
-  // above .doc-hint: dead space in the middle of the card instead of at its
+  // above the status bar: dead space in the middle of the card instead of at its
   // bottom, where a person would expect it. There's no CSS-only fix: nothing
   // short of a user dragging the handle can tell us the textarea's size is no
   // longer meant to track the flex layout, so this is the one place app.js
@@ -880,11 +889,10 @@
   //: whole file (`docFormatCode`). The press takes the focus from the editor,
   //: so it is handed back: formatting is a step in the middle of typing.
   $("doc-code-run")?.addEventListener("click", () => docRunCode());
+  //: The focus stays on Run after the press: Shift+F5 stops from there, and F5 is not a reload.
+  $("doc-code-run")?.addEventListener("keydown", (event) => docDebugKey(event));
 
   $("doc-csv-grid")?.addEventListener("click", () => ensureModule("docCsvGrid").then(() => docViewState.csvGrid?.toggle()));
-
-  //: DOCUMENTS_PLAN 25 row 2: Run on a .py document with no Python yet is disabled, and this line beside it is the way to the install.
-  $("doc-code-run-why")?.addEventListener("click", () => docRunOpenPythonExtra());
 
   $("doc-code-format").addEventListener("click", async () => {
     await docFormatCode("auto");

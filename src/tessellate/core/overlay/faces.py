@@ -70,6 +70,8 @@ EXPRESSIONS: dict[str, Look] = {
     "miffed": Look(brow=-5.0, lift=-1.0, smile=-2.5, lid=0.25),
     "curious": Look(lift=3.0, askew=3.0, smile=1.0),
     "sleepy": Look(lid=0.6, smile=0.5, lift=-2.0),
+    # L-general-801: asleep is not sleepy. A doze wore the half-lid over the sat picture and a third of each iris showed for its first fifth.
+    "asleep": Look(lid=1.0, smile=0.5, lift=-2.0),
     "surprised": Look(lift=4.5, open=5.0),
     "focus": Look(brow=-2.5, lift=-1.0, smile=-0.5),
     "content": Look(lid=0.3, smile=3.5, blush=0.5),
@@ -109,7 +111,7 @@ ACT_FACES = {
     "yawn": "sleepy", "stretch": "content", "little_dance": "joy", "sway": "content", "wiggle": "smile", "bounce": "smile",
     "look_around": "curious", "ponder": "curious", "scan_horizon": "curious", "glance_pointer": "curious",
     "peek_down": "curious", "pose_proud": "proud", "shake_off": "surprised", "wave_idle": "smile", "float_loop": "joy", "back_float": "content",
-    "nod": "smile", "shrug": "smirk", "doze": "sleepy", "crouch_watch": "focus", "sit_down": "content",
+    "nod": "smile", "shrug": "smirk", "doze": "asleep", "crouch_watch": "focus", "sit_down": "content",
     "groom": "content", "scratch": "smile", "snack": "content", "peer_at_cursor": "curious", "pace": "focus",
     "invent_game": "joy", "tinker": "focus", "dust_off": "surprised",
 }

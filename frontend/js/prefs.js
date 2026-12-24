@@ -18,10 +18,22 @@
 // (`tests/test_prefs_module.py`) holds direct `localStorage.getItem` calls
 // at their count per file, a ratchet that only goes down.
 
+//: **A colour written as hex, read one way** (L-general-3732): `#rrggbb` or `#rgb` as [r, g, b], else null. `.six`: is it
+//: exactly `#rrggbb`, what a colour input and a stored colour hold. Here because every page of the app loads this file.
+function hexRgb(value) {
+  const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value || "").trim())?.[1];
+  if (!hex) return null;
+  const n = Number.parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+hexRgb.six = (value) => /^#[0-9a-f]{6}$/i.test(value || "");
+
 //: key -> { default, version, migrate(raw) }. Defaults only for keys whose
 //: absence a caller cannot be trusted to handle (a number that reaches CSS).
 const PREFS_SCHEMA = {
   zoom: { default: "100", version: 1 },
+  //: "on" hides the status bar until the pointer meets the foot, at any size (also hidden under 650px tall; syncStatusHide).
+  "status-autohide": { default: "off", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must
@@ -115,6 +127,12 @@ const prefs = {
     }
     return prefs.set(key, text);
   },
+  //: A note's unsaved words: as they are for an ordinary note, sealed for a private one (kept-words.js, lazy).
+  words(key, text, shut) {
+    if (!text.trim()) prefs.remove(key);
+    else if (!shut || !globalThis.keepWords) prefs.set(key, text);
+    if (shut || globalThis.keepWords?.read) globalThis.keepWords?.(key, text, shut);
+  },
   remove(key) {
     prefs.writes += 1;
     try {
@@ -200,17 +218,23 @@ prefsMigrate();
 const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
+
+//: What every request says: who asks, in which space (the server scopes each read to it), and the
+//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py). `api()`
+//: sends it; a call that replaces `api()`'s headers (a FormData body must not carry its JSON
+//: Content-Type) starts from it: one with the token alone filed an import in the wrong space.
+function authHeaders() {
+  return {
+    "X-Auth-Token": authToken(),
+    "X-Workspace-ID": activeSpaceId(),
+    "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
+  };
+}
 const SHORTCUT_SOURCE = { table: () => ({}) };
 const SHORTCUT_MAC_SYMBOLS = {
   Ctrl: "⌘",
   Alt: "⌥",
   Shift: "⇧",
-  //: Words, not arrow glyphs: a typed arrow is the lint's "glyph standing in
-  //: for an icon" (`tests/test_no_glyph_icons.py`).
-  ArrowLeft: "Left",
-  ArrowRight: "Right",
-  ArrowUp: "Up",
-  ArrowDown: "Down",
   Enter: "Return",
 };
 
@@ -218,11 +242,12 @@ const SHORTCUT_MAC_SYMBOLS = {
 //: "⇧⌘N" on a Mac (Apple's order is Option, Shift, Command, and the
 //: app's Ctrl is Command there: `matchesShortcut` treats the two as one).
 function chordLabel(keys) {
-  if (!keys || !SHORTCUT_MAC) return keys || "";
-  const parts = keys.split("+");
-  const key = parts.pop();
-  const order = ["Alt", "Shift", "Ctrl"];
-  const mods = order.filter((m) => parts.includes(m)).map((m) => SHORTCUT_MAC_SYMBOLS[m]);
+  //: "Left", not "ArrowLeft" and not a glyph (`tests/test_no_glyph_icons.py`).
+  keys = (keys || "").replace("Arrow", "");
+  if (!SHORTCUT_MAC) return keys;
+  //: From the last "+" but one: the key itself may be a plus sign.
+  const key = keys.slice(keys.slice(0, -1).lastIndexOf("+") + 1);
+  const mods = ["Alt", "Shift", "Ctrl"].filter((m) => keys.includes(`${m}+`)).map((m) => SHORTCUT_MAC_SYMBOLS[m]);
   return mods.join("") + (SHORTCUT_MAC_SYMBOLS[key] || key);
 }
 
@@ -231,6 +256,11 @@ function chordLabel(keys) {
 function shortcutHint(action) {
   const entry = SHORTCUT_SOURCE.table()[action];
   return entry ? chordLabel(entry.keys) : "";
+}
+
+//: The keys in a sentence a script writes ("Ctrl+Z puts it back"), or `word` ("Undo puts it back") with none set.
+function keysOr(action, word) {
+  return shortcutHint(action) || word;
 }
 
 //: "Bold" + the action's chord -> "Bold (Ctrl+B)". The one way a title gets
@@ -243,7 +273,7 @@ function shortcutTitle(base, action) {
 //: **The one plural helper** (sweep 1028b W14): "1 note", "3 notes", "2 categories".
 //: A count in words goes through this, never `${n} notes` (tests/test_plural_helper.py).
 function nounCount(n, one, many = `${one}s`) {
-  return `${n} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`; // 36,003, not 36003 (audit a3)
 }
 
 //: **One second's clock for every ticking display** (L-world-class-15): the
@@ -342,6 +372,12 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     resizePhase.observer ||= new ResizeObserver((entries) => {
       const now = new Map();
       for (const entry of entries) {
+        //: A box put away with its tab, Settings pane or Library section reports 0 by 0: its jobs then wrote zeros (fades, arrows, jump rows)
+        //: which the next show wrote back, restyling the arriving surface twice more. It reports again when shown.
+        if (!entry.contentRect?.width && entry.target.closest?.(".tab-page.hidden, .settings-section.hidden, .library-view-section.hidden")) {
+          resizePhase.size.delete(entry.target);
+          continue;
+        }
         //: A box whose size held reports only to the jobs that observed it since its last report: a tab
         //: press re-observed `#tab-bar` for the glide, and `tabBarJob`'s next-frame read forced a style
         //: and layout of the arriving page each press (25 to 76ms at 4x, the owner's `afterFrames 54ms`).
@@ -372,6 +408,13 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     if (!jobs?.delete(job) || jobs.size) return;
     resizePhase.on.delete(el);
     resizePhase.observer?.unobserve(el);
+  };
+  //: **A measured size written as a custom property, only when it changed**: a property is inherited, so each write
+  //: restyles everything under `el`, the same value included (500 elements a Settings press, 7,254 on a board).
+  observeSize.vars = (el, sizes) => {
+    for (const [name, value] of Object.entries(sizes)) {
+      if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+    }
   };
   return { resizeNextFrame, onViewportResize, observeSize };
 })();

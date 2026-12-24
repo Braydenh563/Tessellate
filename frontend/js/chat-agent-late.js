@@ -118,3 +118,31 @@ function draftTranslateKind() {
 function thinkingFoldIn(host) {
   return host.querySelector(".thinking-fold") || host.appendChild(thinkingFold(false));
 }
+
+//: An edit's lines out and in (`agent._change_diff`), on the diff recipe
+//: the confirm card already draws (`.diff-viewer`).
+function changeDiff(diff) {
+  const viewer = document.createElement("div");
+  viewer.className = "diff-viewer";
+  for (const [kind, sign] of [["removed", "-"], ["added", "+"]]) {
+    for (const line of diff[kind] || []) {
+      const el = document.createElement("div");
+      el.className = `diff-${kind}`;
+      el.textContent = `${sign} ${line}`;
+      viewer.appendChild(el);
+    }
+  }
+  if (diff.more) viewer.append(`${nounCount(diff.more, "more line", "more lines")} changed`);
+  return viewer;
+}
+
+//: Fill a writing guide picker (L-chat-842) from GET /guides, keeping the
+//: current choice when that guide still exists. The doc AI panel and the
+//: writing room share it (both bundles load this file first).
+async function fillGuideSelect(select) {
+  if (!select) return;
+  const kept = select.value;
+  const { guides = [] } = await apiJson("/guides", { silent: true }).catch(() => ({}));
+  select.replaceChildren(new Option("No writing guide", ""), ...guides.map((g) => new Option(g.name, g.name)));
+  select.value = guides.some((g) => g.name === kept) ? kept : "";
+}

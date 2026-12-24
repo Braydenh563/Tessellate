@@ -17,6 +17,7 @@ import logging
 import os
 import threading
 import time
+import weakref
 from typing import TYPE_CHECKING
 
 from sqlalchemy import delete as sa_delete
@@ -26,10 +27,10 @@ from sqlalchemy.orm import Session
 from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core import jobs
+from tessellate.core import first_line, jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
-from tessellate.search import matrix_hooks
+from tessellate.search import document_rows, matrix_hooks
 
 # Read from here, not from embeddings_pairs: manager_links and the search engine reach this module through
 # importlib (to dodge an import cycle), routes_graph aliases `derived_pairs`, and
@@ -71,11 +72,20 @@ class EmbeddingNeedsConsent(EmbeddingCacheBroken):
 ENGINE_MODULE = "fastembed"
 
 
+def _switched_off() -> bool:
+    """Whether the person turned off the search by meaning that came with the app."""
+    from tessellate.core import bundled
+
+    return bundled.switched_off("semantic")
+
+
 def _package_present() -> bool:
-    """Whether `fastembed` can be imported, without importing it."""
+    """Whether `fastembed` can be imported (and is not turned off), without importing it."""
     import importlib.util
     import sys
 
+    if _switched_off():
+        return False
     if sys.modules.get(ENGINE_MODULE) is not None:
         return True
     try:
@@ -333,9 +343,11 @@ def backfill_missing(
     if not service.is_ready():
         return 0
     from tessellate.core import jobruns
+    from tessellate.entry import category_icons
 
     with jobruns.job_run("embeddings-backfill") as run:
         fixed = _backfill_missing(service, session_factory, limit, run)
+    category_icons.backfill(service, session_factory)
     return fixed
 
 
@@ -413,13 +425,7 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         if stopped:
             run.cancel(f"stopped after {fixed} of {len(missing)} notes; the rest are done at the next start")
             return fixed
-        run.result = (
-            f"embedded {fixed} note{'' if fixed == 1 else 's'} that had no vector"
-            if fixed
-            else "every note already had a vector"
-        )
-        if chunked:
-            run.result += f"; {chunked} long note{'' if chunked == 1 else 's'} got paragraph vectors"
+        run.result = _backfill_said(fixed, chunked, _backfill_documents(service, session_factory, run))
     except Exception:  # noqa: BLE001  # a failed backfill must not stop startup
         session.rollback()
         #: A sentence, not `str(exc)` (ledger 1547); the traceback goes to the log.
@@ -427,13 +433,27 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         run.fail("Couldn't finish adding the missing search vectors. The log has the reason.")
     finally:
         session.close()
-        jobruns.stop_asked.discard("embeddings-backfill")
     return fixed
+
+
+def _backfill_said(fixed: int, chunked: int, documents: int) -> str:
+    said = f"embedded {fixed} note{'' if fixed == 1 else 's'} that had no vector" if fixed else "every note already had a vector"
+    if chunked:
+        said += f"; {chunked} long note{'' if chunked == 1 else 's'} got paragraph vectors"
+    if documents:
+        said += f"; {documents} document{'' if documents == 1 else 's'} got section vectors"
+    return said
 
 
 #: A note shorter than this is one paragraph however it is laid out, so the
 #: paragraph backfill does not look at it.
 CHUNK_BACKFILL_MIN_CHARS = 400
+
+
+def _backfill_documents(service, session_factory, run) -> int:  # noqa: ANN001
+    """The documents' sections, after the notes' (L-chat-837)."""
+    run.say("Checking documents for section vectors.")
+    return document_rows.embed_owed(service, session_factory, run)
 
 
 def _backfill_chunks(service, session: Session, limit: int, run=None) -> int:  # noqa: ANN001
@@ -531,6 +551,7 @@ def clean_orphaned_vectors(session_factory) -> int:  # noqa: ANN001
         stale_chunks = session.execute(
             sa_delete(ChunkVector).where(ChunkVector.embedding_id.notin_(select(EmbeddingRecord.id)))
         ).rowcount or 0
+        stale_chunks += document_rows.drop_orphans(session)
         if orphans or stale_chunks:
             session.commit()
 
@@ -645,10 +666,10 @@ def chunk_text(content: str, start: int, end: int) -> str:
     the title is what it is about. The first chunk already starts with it.
     """
     body = content[start:end]
-    first_line = content.lstrip().split("\n", 1)[0].strip().lstrip("#").strip()
-    if start == 0 or not first_line or body.startswith(first_line):
+    named = first_line.unmarked(content)
+    if start == 0 or not named or body.startswith(named):
         return body
-    return f"{first_line[:120]}\n{body}"
+    return f"{named[:120]}\n{body}"
 
 
 def _digest(text: str) -> str:
@@ -741,13 +762,25 @@ def _quiet_engine_log() -> None:
         logger.debug("couldn't quieten fastembed's log", exc_info=True)
 
 
-def _open_snapshot(engine, repo: str):  # noqa: ANN001, ANN202
+def _open_bundled(engine, repo: str, cause: Exception):  # noqa: ANN001, ANN202
+    """The copy that came with the app, when a downloaded one would not open;
+    None when there is none or it was the one that failed."""
+    from tessellate.core import embedmodels
+
+    shipped = embedmodels.bundled_copy(repo)
+    if shipped is None or embedmodels.snapshot_path(repo) == shipped:
+        return None
+    logger.warning("the downloaded %s would not load (%s); using the copy that came with the app", repo, safe_value(str(cause), 200))
+    return _open_snapshot(engine, repo, shipped)
+
+
+def _open_snapshot(engine, repo: str, snapshot=None):  # noqa: ANN001, ANN202
     """`repo` from its whole snapshot on this disk, never the network:
     fastembed is handed the folder itself (`specific_model_path`), with its
     session at `embed_threads()`."""
     from tessellate.core import embedmodels
 
-    snapshot = embedmodels.snapshot_path(repo)
+    snapshot = snapshot or embedmodels.snapshot_path(repo)
     if snapshot is None:
         raise FileNotFoundError(f"{repo} is not on this computer")
     _quiet_engine_log()
@@ -778,6 +811,18 @@ def _fetch_model_as_a_task(loader, repo: str, title: str):  # noqa: ANN001, ANN2
     with jobruns.job_run("embedding-fix", title=title) as run:
         run.say(f"{title}: fetching {repo}.")
         return loader(repo)
+
+
+#: Every live service, so a sealed note's text and vector go from each one's cache (core/text_memo.py).
+_SERVICES: "weakref.WeakSet[EmbeddingService]" = weakref.WeakSet()
+
+
+def _forget_texts() -> None:
+    for service in list(_SERVICES):
+        service.clear_embed_cache()
+
+
+text_memo.register(_forget_texts)
 
 
 class EmbeddingService:
@@ -815,6 +860,7 @@ class EmbeddingService:
         # random, under load. One lock, held for microseconds; the embedding
         # call itself runs outside it.
         self._cache_lock = threading.Lock()
+        _SERVICES.add(self)
 
     def use_client(self, ollama_client: OllamaClient) -> None:
         """Talk to a new chat client (Settings switched backend), keeping a
@@ -832,6 +878,7 @@ class EmbeddingService:
         since the same text then maps to a different vector."""
         with self._cache_lock:
             self._embed_cache.clear()
+        self.__dict__.pop("_query_vectors", None)  # the questions' vectors (search_manager.query_vector)
 
     def reset_failure_state(self) -> None:
         """Forget a cached load/embed failure so the very next attempt
@@ -938,6 +985,12 @@ class EmbeddingService:
         logger.info("embedding model unloaded after %.0f minutes idle", minutes)
         return True
 
+    def drop_model(self) -> None:
+        """Search by meaning was turned off: free the model and what it said."""
+        self._st_model, self._was_loaded = None, False
+        self.clear_embed_cache()
+        self.reset_failure_state()
+
     def _watch_idle(self) -> None:
         """One registered thread per loaded model: checks every five minutes and
         ends when it has unloaded (the next load starts a new one)."""
@@ -1011,6 +1064,15 @@ class EmbeddingService:
         Never downloaded, it downloads once, through `embedmodels.fetch`."""
         os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
         repo = self.st_repo()
+        if _switched_off():
+            self.awaiting_consent = False  # nothing to ask: turning it on is a switch, not a download
+            raise EmbeddingNeedsConsent("Search by meaning is turned off in Settings, Packages; search uses keywords.")
+        if self._bundled_files_gone(repo):
+            self.awaiting_consent = False  # not the first-time question: Packages offers the files again
+            raise EmbeddingNeedsConsent(
+                "The search files that came with the app are missing or damaged; search uses keywords. "
+                "Download them again from Search by meaning's menu in Settings, Packages."
+            )
         #: **No download without a yes** (the owner, 2026-10-27). Nothing is
         #: fetched, neither the package nor the model, until the one-time
         #: question has been answered yes; what is already on this computer
@@ -1028,7 +1090,18 @@ class EmbeddingService:
             logger.info("embedding model loaded from local cache")
             return model
         except Exception as exc:  # noqa: BLE001  # not cached, stale or corrupt
-            return self._load_after_a_miss(TextEmbedding, repo, exc)
+            shipped = _open_bundled(TextEmbedding, repo, exc)
+            return shipped if shipped is not None else self._load_after_a_miss(TextEmbedding, repo, exc)
+
+    def _bundled_files_gone(self, repo: str) -> bool:
+        """The app's own model is damaged, there is no other copy, and nothing may fetch
+        one by itself (no yes to downloads, or the Offline lock)."""
+        from tessellate.core import bundled, egress, embedmodels
+
+        if repo != embedmodels.EMBED_MODELS_BY_ID[bundled.SEARCH_MODEL].repo or not bundled.damaged("semantic"):
+            return False
+        may_fetch = self._download_allowed() and not egress.offline_lock() and not os.environ.get("TESSELLATE_NO_AUTO_INSTALL")
+        return not may_fetch and not self._model_on_disk(repo)
 
     def _load_after_a_miss(self, engine, repo: str, exc: Exception):  # noqa: ANN001, ANN202
         """The model did not load from disk: download it once, mend it, or
@@ -1262,9 +1335,11 @@ class EmbeddingService:
         logger.info("fastembed missing: installing it automatically")
 
         def _retry_once_installed() -> None:
-            while extras.current().running:
+            while extras.current().running and extras.current().extra_id == "semantic":
                 time.sleep(1)
-            if extras.current().outcome == "completed":
+            #: A queued install may be in hand by now: then ask what is there.
+            now = extras.current()
+            if now.outcome == "completed" if now.extra_id == "semantic" else extras.is_installed(extras.EXTRAS_BY_ID["semantic"]):
                 logger.info("fastembed auto-install finished: retrying the load")
                 # CPython's path-based import finders cache directory
                 # listings for speed, so a package that didn't exist the
@@ -1386,6 +1461,8 @@ class EmbeddingService:
                 )
             ).all()
         }
+        #: Never an id just deleted: `search/chunks.py` knows a row is new by its id.
+        above = session.scalar(select(func.max(ChunkVector.id))) or 0
         session.execute(sa_delete(ChunkVector).where(ChunkVector.entry_id == entry.id))
         if len(spans) < 2:
             return 0
@@ -1406,6 +1483,7 @@ class EmbeddingService:
                 return 0
             rows.append(
                 ChunkVector(
+                    id=above + 1 + ordinal,
                     entry_id=entry.id,
                     embedding_id=record.id,
                     ordinal=ordinal,

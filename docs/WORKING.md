@@ -135,10 +135,15 @@ disagree, the most recent dated entry wins.
    prose; five-line reports; briefs that name files and numbers rather than
    explain.
 13. **Help moves with the UI.** A commit that adds, moves, renames or
-   removes a control updates, in the same commit, every help surface that
-   names it: the `data-help-for` popovers, Settings, Help, the Guide's
-   topics (`ai/help_chat.py`, `ai/help_topics_more.py`) and the manual paths
-   (`tests/test_manual_parity.py`). Briefs say so; merges check it.
+   removes a control updates its Guide topic in the same commit
+   (`ai/help_topics*.py`; `tests/test_manual_parity.py` looks there), plus
+   any hint, tour or card that names it. The help card behind the '?' gets
+   it only if it earns one of the card's four rows, which means another row
+   goes: a card never grows. `tests/test_help_short.py` holds the limits
+   (`docs/DESIGN.md`, Words). Why: each feature used to add its own sentence
+   to the nearest popover and nothing took one out, until the '?' beside
+   "Your reminders" was 432 words with a scrollbar (owner, 2026-12-22:
+   "walls of text I cant be bothered to read"). Briefs say so; merges check it.
 
 ## 3. Where things are written down
 
@@ -154,7 +159,7 @@ superseded. Then:
 | [`docs/roadmap/WORLD_CLASS_PLAN.md`](docs/roadmap/WORLD_CLASS_PLAN.md) | The consistency contract with a lint per rule, competitor gaps, frontend dossiers, backend moves, security review, flaw classes with commands, execution order. |
 | [`docs/roadmap/UI_MODERNISATION_PLAN.md`](docs/roadmap/UI_MODERNISATION_PLAN.md) | Phases 0 to 9 of the UI work. |
 | [`DOCUMENTS_PLAN.md`](docs/roadmap/DOCUMENTS_PLAN.md), [`GRAPH_PLAN.md`](docs/roadmap/GRAPH_PLAN.md), [`TIMELINE_PLAN.md`](docs/roadmap/TIMELINE_PLAN.md), [`WHITEBOARD_PLAN.md`](docs/roadmap/WHITEBOARD_PLAN.md), [`CHAT_PLAN.md`](docs/roadmap/CHAT_PLAN.md), [`MINDMAP_PLAN.md`](docs/roadmap/MINDMAP_PLAN.md) | One plan per surface: what exists, why it disappoints (measured), target, decisions made, gated phases, not verified. |
-| [`docs/roadmap/HISTORY.md`](docs/roadmap/HISTORY.md), [`BACKLOG.md`](docs/roadmap/BACKLOG.md) | What is built (with every retraction) and the standing backlog. Retired roadmap docs' standing decisions are in ARCHITECTURE.md's last section. |
+| [`docs/roadmap/HISTORY.md`](docs/roadmap/HISTORY.md) (this month; older ones in `docs/roadmap/history/`, as `docs/changelog/` for CHANGELOG: `python scripts/by_month.py` cuts both), [`BACKLOG.md`](docs/roadmap/BACKLOG.md) | What is built (with every retraction) and the standing backlog. Retired roadmap docs' standing decisions are in ARCHITECTURE.md's last section. |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | The design system; `tests/test_style_scale.py` fails the build otherwise. |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the pieces fit. |
 | [`.claude/skills/README.md`](.claude/skills/README.md) | The one vendored design skill (`ui-ux-pro-max`); `docs/DESIGN.md` overrides it for anything in `frontend/`. |
@@ -248,11 +253,9 @@ here is new" is a fact rather than a guess.
 ## 7. Working here
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
-  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx ruff defusedxml rapidfuzz inflect Pillow` (Pillow: the overlay and desk tests draw frames with it)
-- The suite collects 61,121 tests (`pytest --collect-only -q`, measured
-  2026-12-06); the old "under 9 minutes with `python -m pytest -n auto
-  tests/` on four cores, about 25 serial" was timed at about 12,500. When to
-  run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
+  `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx2 ruff defusedxml rapidfuzz inflect holidays hypothesis fonttools brotli Pillow` (Pillow: the overlay and desk tests draw frames with it)
+- The suite is 82,160 tests, about 80 minutes on CI in two legs
+  (2026-12-22). When to run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
 - `scripts/gate.sh` is the merge gate in one command: the lint set,
   `node --check`, ruff. `--changed` adds the tests that name files changed
   since `origin/main` (the routine local gate). `--staged` runs the lint set
@@ -265,7 +268,7 @@ here is new" is a fact rather than a guess.
 - `node --check frontend/js/<file>.js` after any JS edit; there is no
   bundler. Scripts live in `frontend/js/`; only `frontend/sw.js` stays at
   the root, because a service worker controls only pages under its path.
-- **The app's code is 42 classic scripts**, `app.js` through
+- **The app's code is 45 classic scripts**, `app.js` through
   `agent-activity.js` in index.html's order, sharing one global scope; a
   file calls only upwards at load. A test that means "the app's code" reads
   `app_js_text()` from `tests/_app_js.py`, never `frontend/js/app.js`
@@ -273,7 +276,7 @@ here is new" is a fact rather than a guess.
   `grep -n "^function name" frontend/js/*.js` finds a function's file.
   `docs/CODEMAP.md` lists every function, id, route, CSS section, module,
   test file and plan heading as `name | file:line`; `python scripts/codemap.py`
-  regenerates it, and `tests/test_codemap_fresh.py` fails when it is stale.
+  builds it (1.5 s). It is not in git: the session hook and the gate build it.
 - These lints exist because the suite cannot see the DOM:
   `test_style_scale.py`, `test_ui_signatures.py`, `test_css_braces.py`,
   `test_frontend_ids.py`, `test_frontend_handlers.py`, `test_dock_grammar.py`,

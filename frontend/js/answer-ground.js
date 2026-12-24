@@ -1,11 +1,13 @@
 // Ask answers, part 3: grounding, the evidence strip and verification panels. Shares the AnswerKit object with answer-kit.js.
 (() => {
+  let evidenceViewCount = 0;
+
   const Kit = window.AnswerKit;
 
 
   function renderAnswerGrounding(
     target, sentences, rawResults, answerEl = null, question = "", orderedSources = null,
-    support = null, pictureAlts = null
+    support = null, pictureAlts = null, showPictures = true
   ) {
     if (!target) return;
     if (support?.digest) {
@@ -27,24 +29,21 @@
     Kit.renderAnswerSupport(answerEl, support);
     //: A model's answer sends the threads of the notes it cited too (L-chat-277, decision 75); the chips filter the
     //: same Matching records column, and the row clears when the next question is asked.
-    if (support.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
+    if (support?.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
     // The markers go in the answer itself; the chip row below is their key.
     // Both are built from the same `sentences` and the same numbering
     // (`citationNumbers`), so they cannot disagree about which note is number 2,
     // and passing the panel's order in makes the third thing on screen agree too.
     Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
     target.replaceChildren();
-    if (!sentences || !sentences.length) {
-      target.classList.add("hidden");
-      return;
-    }
+    if (!sentences?.length) return noneBacked(target, rawResults, answerEl, support);
     //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
     const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
     const byNote = new Map(); // citeKey -> { noteId, kind, said: sentences[] }
     const labelFor = new Map(); // citeKey -> backend label, for touched notes
     for (const g of sentences) {
       const key = Kit.citeKey(g.kind, g.note_id);
-      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, said: [] });
+      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, line: g.line, said: [] });
       byNote.get(key).said.push(g.sentence);
       if (g.label && !labelFor.has(key)) labelFor.set(key, g.label);
     }
@@ -66,18 +65,19 @@
     const chips = [...byNote.entries()].sort(
       (a, b) => (numberFor.get(a[0]) || 0) - (numberFor.get(b[0]) || 0)
     );
-    for (const [key, { noteId, kind, source, title, said: forSentences }] of chips) {
+    for (const [key, { noteId, kind, source, title, line, said: forSentences }] of chips) {
       const entry = Kit.isItemRow({ kind }) ? undefined : byId.get(noteId);
       const n = numberFor.get(key) || 0;
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip result-reason-chip result-reason-connected answer-grounding-chip";
-      setNoteLabel(chip, `ph:file-text ${n}`, entry?.content || labelFor.get(key) || "", 30);
+      chip.dataset.cite = key;
+      setNoteLabel(chip, `ph:file-text ${n}`, noteNamePlain(entry?.content) || labelFor.get(key) || "", 40);
       // A tooltip prints characters: `plainText` (chat-attach.js, run at render).
       chip.title = plainText(forSentences.join(" "));
       chip.addEventListener("click", () => {
         //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
-        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title });
+        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title, line });
         if (question) {
           apiJson("/learned/corrections", {
             method: "POST",
@@ -90,7 +90,8 @@
         }
         flashEntry(noteId);
       });
-      const pictures = Kit.notePictures(entry);
+      //: The items grid beside the answer already draws them (`showPictures` false), so a chip carries no thumbs.
+      const pictures = showPictures ? Kit.notePictures(entry) : [];
       if (pictures.length) {
         const item = document.createElement("span");
         item.className = "answer-grounding-item";
@@ -100,6 +101,19 @@
         body.appendChild(chip);
       }
     }
+    evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor);
+  }
+
+  //: Whether an answer has anything for `renderAnswerGrounding`: rows, or a model's count of none.
+  renderAnswerGrounding.due = (rows, support) => Boolean(rows.length || (support?.sentences && support.by_model !== false));
+
+  //: None of it backed is a count too: the evidence view with every sentence marked.
+  function noneBacked(target, rawResults, answerEl, support) {
+    if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
+    target.classList.add("hidden");
+  }
+
+  function evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor) {
     const foot = document.createElement("div");
     foot.className = "ev-foot";
     foot.appendChild(evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor));
@@ -128,7 +142,8 @@
   function evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor) {
     target.parentElement?.querySelector(":scope > .answer-evidence")?.remove();
     const counted = support && Number.isInteger(support.sentences) && support.sentences > 0;
-    const label = counted
+    const none = counted && !support.supported;
+    const label = none ? "ph:list-checks None of this is from your notes" : counted
       ? `ph:list-checks ${support.supported} of ${support.sentences} from your notes`
       : "ph:list-checks Show the evidence";
     const button = smallButton(label, "Show each sentence beside the passage it came from", () => {
@@ -152,6 +167,7 @@
       button.setAttribute("aria-expanded", "true");
     });
     button.classList.add("answer-evidence-toggle");
+    button.classList.toggle("answer-evidence-zero", Boolean(none));
     button.setAttribute("aria-expanded", "false");
     return button;
   }
@@ -216,10 +232,13 @@
         const evidence = evidenceBlock(g);
         if (evidence) card.append(evidence);
         const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
-        if (facts.length) card.append(evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · ")));
-        card.setAttribute("aria-label", `Open source ${number}: ${title}`);
+        const said = evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · "));
+        if (entry?.category) paintCategoryDot(said, entry.category);
+        if (facts.length) card.append(said);
+        //: No `aria-label`: it replaced the passage and the verdict for a screen reader (audit 1222). The press is the title's.
+        card.title = "Open this source";
         const board = g.kind === "board" || g.kind === "map";
-        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));
+        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line }) : openBeside("note", g.note_id, passage)));
         //: I7: the card and its verdict pair side by side, never a button in a button.
         const holder = evidenceSpan("answer-evidence-item", "", "div");
         holder.append(card);
@@ -279,7 +298,9 @@
     return figure;
   }
 
-  function placeAnswerFigures(answerEl, meta, question) {
+  //: `itemsPanel`: the reply carries its own pictures as the "From your notes" grid, the one presentation, so an answer with no
+  //: `[picture]` token adds no figure of its own after a citation (the owner, 2026-12-21: every image three times).
+  function placeAnswerFigures(answerEl, meta, question, itemsPanel = false) {
     const targets = answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : [];
     if (!targets.length || targets.some((t) => t.querySelector(".answer-figure"))) return;
     const notes = meta?.raw_results || [];
@@ -315,6 +336,7 @@
       }
     }
     if (wrote || !asked) return;
+    if (itemsPanel) return;
     //: Without a token, a picture is drawn only when the question is about
     //: one (INBOX 532, the owner: "make sure that images are used ...
     //: intentionally and not just to have it there"). A cited note that is
@@ -478,6 +500,8 @@
       chip = next;
     }
     chip.textContent = text;
+    const name = document.querySelector(".answer-title > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
+    if (name) name.hidden = text.startsWith(`${name.textContent},`);
     //: Removed rather than emptied: an empty `title` is still a title, and a
     //: tooltip that opens blank reads as a broken one.
     if (full) chip.title = full;
@@ -493,11 +517,12 @@
 
   function matchReasonBadge(info, scored = true) {
     if (!info || !Kit.MATCH_REASON_LABEL[info.type]) return null;
-    const { text, title } = Kit.MATCH_REASON_LABEL[info.type](info);
+    const { text, title, detail } = Kit.MATCH_REASON_LABEL[info.type](info);
     const badge = document.createElement("span");
     badge.className = `chip result-reason-chip result-reason-${info.type}`;
     setLabel(badge, scored ? text : text.replace(/\d+% similar/, "Similar"));
     badge.title = title;
+    if (detail) badge.setAttribute("aria-description", detail);
     return badge;
   }
 

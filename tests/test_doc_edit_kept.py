@@ -27,7 +27,7 @@ def _function(source: str, head: str) -> str:
 
 def test_kept_at_unload_and_on_a_refused_save_and_dropped_by_a_landed_one():
     source = documents_text()
-    assert 'window.addEventListener("pagehide", keepDocEditLocally);' in source
+    assert 'window.addEventListener("pagehide", keepDocEditLocally, true);' in source
     # The save body moved into docSaveOnce when saves were serialised.
     save = _function(source, "async function docSaveOnce(")
     landed = save[save.index("currentDoc = saved;") : save.index('$("doc-saved").textContent = "Saved";')]
@@ -41,6 +41,7 @@ def _run(kept: dict | None, doc: dict, *, dirty: bool = True, extra: str = "") -
     source = documents_text()
     parts = [
         _function(source, "function docKeptDrafts() {"),
+        _function(source, "function docStoreDrafts(all, kept) {"),
         _function(source, "function keepDocEditLocally() {"),
         _function(source, "function forgetDocEditLocally(id) {"),
         _function(source, "function offerKeptDocEdit(doc) {"),
@@ -62,6 +63,7 @@ function clipText(t) { return t; }
 const title = { value: "Packing list", matches: () => false }; // also the lock overlay keepDocEditLocally reads (L-documents-125)
 function $(id) { return title; }
 function docText() { return "Passport. Charger."; }
+function docEolApply(text) { return text; }
 """
         + f"let currentDoc = {json.dumps(doc)};\nlet docDirty = {json.dumps(dirty)};\n"
         # Kept copies are one per document, stamped now unless the test says.

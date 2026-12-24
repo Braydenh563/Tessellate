@@ -33,10 +33,10 @@ def _read(name: str) -> str:
 
 
 def _function(source: str, name: str) -> str:
-    start = re.search(rf"^(?:async )?function {name}\(", source, re.M)
+    start = re.search(rf"^( *)(?:async )?function {name}\(", source, re.M)
     assert start, f"{name} not found"
     rest = source[start.end():]
-    return rest[: re.search(r"^}", rest, re.M).start()]
+    return rest[: re.search(rf"^{start[1]}}}", rest, re.M).start()]
 
 
 def test_one_main_landmark_wraps_the_tab_pages():
@@ -59,8 +59,10 @@ def test_every_resize_grip_states_its_value():
         assert attr in track
     assert "ResizeObserver" in track
     assert "trackSeparatorValue(handle, aside, SIDEBAR_MIN, SIDEBAR_MAX)" in sheets
-    assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX)" in sheets
-    assert "trackSeparatorValue(handle, $(\"doc-prose-panel\")" in _read("documents.js")
+    assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, () => webPanelMaxWidth(panel))" in sheets
+    # the prose panel's grip is built by the shared `docSideGrip` in documents-findings.js (merge 187c1545)
+    assert "trackSeparatorValue(handle, panel()" in _read("documents-findings.js")
+    assert 'panel: () => $("doc-prose-panel")' in _read("documents-findings.js")
     # Every separator built anywhere goes through it. `js/`, not the root:
     # the root holds only the service worker, so this loop checked nothing
     # (found 2026-10-04).
@@ -86,13 +88,16 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 def test_a_list_of_button_rows_is_a_group():
     dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
-    assert 'list.setAttribute("role", "group");' in dash
+    #: The note rows (Pinned, Most opened, On this day) are drawn by miniEntryList: the same two roles.
+    notes = _function(_read("dashboard-cards.js"), "miniEntryList")
+    assert 'ul.setAttribute("role", "group");' in notes and 'li.setAttribute("role", "button");' in notes
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
 
 
 def test_the_editors_have_names():
     docs = _read("documents.js")
-    assert '"aria-label": "Document text"' in docs
+    assert '"aria-label": docCmEditorName()' in docs
+    assert '`Code editor, ${type.label}`' in docs
     assert '"aria-label": noteSurfaceName(host)' in _function(docs, "noteSurfaceExtensions")
     name = _function(docs, "noteSurfaceName")
     assert 'split("\\n")[0]' in name
@@ -101,7 +106,8 @@ def test_the_editors_have_names():
     assert 'id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"' in html
     for field in ("persona-prompt", "template-name", "template-description", "template-body"):
         tag = html[html.index(f'id="{field}"'):]
-        assert "aria-label=" in tag[: tag.index(">")], field
+        #: A visible label names a field as well as an aria-label does (the design pass, 2026-12-22).
+        assert "aria-label=" in tag[: tag.index(">")] or f'for="{field}"' in html, field
     assert 'textarea.setAttribute("aria-label", "Note text")' in _read("note-edit-panels.js")
 
 
@@ -127,9 +133,10 @@ def test_the_keyboard_lands_somewhere_after_every_note_step():
     contract = _function(notes, "restoreFocusTo")
     assert "here !== document.body" in contract and "el.focus(" in contract
     assert "if (!many) focusNoteRow(noteIds[0]);" in _js_scope.unwrapped(_read("categories-panel.js"))
-    sheet = _function(frontend_text("phone-shell.js"), "openSheet")
+    shell = frontend_text("phone-shell.js")
+    sheet = _function(shell, "openSheet")
     assert "'.sheet-row[aria-current=\"true\"]'" in sheet
-    assert "ArrowDown: 1, ArrowUp: -1" in sheet
+    assert "if (openSheet.walkRows(event, card)) return;" in sheet and "openSheet.walkRows = (event, card) => {\n  const step = { ArrowDown: 1, ArrowUp: -1," in shell
 
 
 def test_focus_is_never_hidden_under_sticky_or_floating_furniture():
@@ -188,6 +195,8 @@ EMPTY_MARKUP_BUTTONS = {
     #: The utility clock chip (Brief 89): hidden until a timer or stopwatch
     #: runs, and `paintUtilityChip` (utility-tools.js) names it before it shows.
     "status-timer",
+    #: The OCR page's two counts, hidden until there is one; each is written in the pass that shows it.
+    "ocr-check", "ocr-kept",
 }
 
 
@@ -245,7 +254,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     for marker in (
         'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
-        'link.setAttribute("aria-label", `Open the page this topic links to`);',
+        'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
         'badge.setAttribute("aria-label", label);',
     ):
@@ -256,7 +265,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = frontend_text("notes-list.js")
+    cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
@@ -265,7 +274,11 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
     """axe `scrollable-region-focusable` (serious, 2026-10-10): `.heatmap`
     scrolls sideways and held nothing focusable."""
-    dash = _function(frontend_text("dashboard.js"), "renderHeatmapWidget")
+    cards = frontend_text("dashboard-cards.js")
+    # The days grid is its own helper now, drawn for the dashboard and Statistics alike.
+    assert "renderHeatmapWidget.grid(" in _function(cards, "renderHeatmapWidget")
+    dash = cards[cards.index("renderHeatmapWidget.grid = function") :]
+    dash = dash[: dash.index("\n};\n")]
     assert "grid.tabIndex = 0;" in dash
     assert 'grid.setAttribute("aria-label"' in dash
     # The ring is the base `:focus-visible` rule's, not a heatmap rule: a tab
@@ -292,7 +305,7 @@ def test_an_icon_only_control_is_named_by_aria_label_not_title_alone():
     keeps its words as the name."""
     helper = _function(_read("note-cards.js"), "makeUnlinkAccessible")
     assert 'span.setAttribute("aria-label", span.title)' in helper
-    cards = _read("note-cards.js")
+    cards = _read("note-cards-late.js")
     assert 'el.setAttribute("aria-label", el.title)' in cards[cards.index('el.classList.add("is-icon")'):][:400]
 
 
@@ -391,7 +404,8 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for fragment in ('id="select-btn" class="ghost small" aria-pressed="false"', 'data-filter="open"'):
         assert fragment in html, fragment
-    assert re.search(r'data-view="list" class="active icon-only"[^>]*aria-pressed="true"', html)
+    #: Reminders' List and Calendar pair is gone: Calendar leaves for the Timeline, so it is a button, never a pressed state.
+    assert re.search(r'id="reminder-view-calendar" class="ghost small"(?![^>]*aria-pressed)', html)
     assert re.search(r'aria-pressed="true" data-filter="open"', html)
 
 
@@ -435,11 +449,12 @@ def test_a_range_input_keeps_the_target_floor():
 # Settings, Appearance at 390: the zoom row (minus, slider, plus, value, Reset)
 # is 264 px wide with 44 px buttons, and the slider was squeezed to 24 px, a
 # slider nobody can land a finger on (scratchpad/ui-sweeps/a11ysurfaces.js,
-# measured 24x44). The row wraps and the slider keeps 8rem.
+# measured 24x44). The row wraps, and the slider keeps a floor of its own: 155 px at 390 and 125 at 360, with plus and the
+# value still on its line (a floor of 8rem sent them to the next one).
 def test_the_zoom_slider_keeps_a_usable_width_on_a_phone():
     lazy = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.setting-control:has\(> #zoom-slider\) \{\s*flex-wrap: wrap;", lazy)
-    assert re.search(r"#zoom-slider \{\s*flex: 1 1 8rem;\s*min-width: 8rem;", lazy)
+    assert re.search(r"#zoom-slider \{\s*flex: 1 1 6rem;\s*min-width: 4\.5rem;", lazy)
 
 
 # A scroll asked for as "smooth" is not slowed by the system's reduced-motion
@@ -471,7 +486,8 @@ def test_the_skills_panel_hands_the_focus_back_to_its_trigger():
     close = source[source.index("  const close = (refocus) => {") :][:420]
     assert "panel.contains(document.activeElement)" in close and "trigger.focus()" in close
     assert 'if (event.key === "Escape") close(true);' in source
-    assert 'run.addEventListener("click", () => close(true));' in source
+    run = source.split('list.addEventListener("skillrun"', 1)[1][:200]
+    assert "close(true);" in run and run.index("close(true);") < run.index("runSkill(event.detail)")
 
 
 # Settings, Appearance at 390: a colour input is 2.6rem wide, but in a wrapping

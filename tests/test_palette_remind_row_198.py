@@ -14,7 +14,7 @@ def test_the_reminder_row_is_first_and_names_the_title_and_the_day():
     assert "return [...(act ? [act] : []), ...utilityPaletteRows(lowered)" in palette[start : start + 1400]
     row = frontend_text("quickadd.js")
     row = row[row.index("function quickAddPaletteRow") : row.index("async function qaPaletteRemind")]
-    assert 'label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`' in row and 'group: "Do it"' in row
+    assert 'label: `${thingIcon("reminder")} Remind you: ${slots.title || query.trim()} (${words})`' in row and 'group: "Do it"' in row
 
 
 def test_the_reading_behind_the_row_is_the_dentist_on_friday_at_nine(slots):  # noqa: F811

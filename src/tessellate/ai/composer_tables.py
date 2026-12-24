@@ -344,6 +344,13 @@ SHAPE_WORDS: dict[str, str] = {
     **dict.fromkeys(("money", "cost", "costs", "price", "paid", "pay", "spend", "spent", "amount", "cash"), "money"),
     **dict.fromkeys(("rate", "rated", "rating", "score", "scored", "stars", "mark"), "score"),
     **dict.fromkeys(("schedule", "timetable", "routine", "rota"), "schedule"),
+    **dict.fromkeys(("email", "emails", "e-mail"), "email"),
+    **dict.fromkeys(("phone", "telephone", "mobile", "cell"), "phone"),
+    **dict.fromkeys(("distance", "distances", "length", "height", "width", "depth"), "distance"),
+    **dict.fromkeys(("angle", "angles"), "angle"),
+    **dict.fromkeys(("weight", "weights"), "weight"),
+    **dict.fromkeys(("colour", "colours", "color", "colors", "shade"), "colour"),
+    **dict.fromkeys(("formula", "equation", "calculation"), "formula"),
     **dict.fromkeys(("temperature", "temperatures", "temp", "degrees", "oven", "hot", "heat"), "temperature"),
 }
 

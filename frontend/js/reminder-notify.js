@@ -5,10 +5,16 @@
 // With no push server nothing can wake the service worker at a time, so the
 // page's own timer is what fires: it runs in a hidden tab and in an installed
 // app's window. What the worker adds is a notification that outlives the
-// tab and carries Done and Snooze 10 minutes (`notificationclick`, sw.js).
+// tab and carries Done and Snooze (`notificationclick`, sw.js).
 // In the desktop app the launcher posts the system notification itself
 // (`/health`'s `os_notify`, core/reminder_notifier.py), so the page posts
 // none and keeps the toast, the chime and the centre.
+//
+// Also the lines about that permission (`.notif-blocked`: the Reminders tab and
+// Settings, General). A site can raise the browser's prompt only while the
+// permission is "default"; once "denied" it can neither prompt nor open browser
+// settings (chrome:// links are refused), so the line gives this browser's own
+// steps, a settings address to paste, and on this computer the system's page.
 
 (() => {
   const reminderNotify = { launcher: null, listening: false };
@@ -30,7 +36,8 @@
     navigator.serviceWorker.addEventListener("message", (event) => {
       const kind = event.data && event.data.type;
       if (kind === "reminders-changed") loadReminders().catch(() => {});
-      if (kind === "reminders-open") switchTab("reminders");
+      if (event.data?.entry_id) refreshEntries([event.data.entry_id]);
+      if (kind === "reminders-open") Number.isInteger(event.data.id) ? openThing("reminder", event.data.id) : switchTab("reminders");
     });
   }
 
@@ -64,7 +71,7 @@
         actions: scoped?.token
           ? [
               { action: "done", title: "Done" },
-              { action: "snooze", title: "Snooze 10 minutes" },
+              { action: "snooze", title: `Snooze ${presetDate.snooze()} minutes` },
             ]
           : [],
       });
@@ -85,6 +92,12 @@
   //: One notification for one reminder, a summary for several; the toast
   //: always, because Do Not Disturb can hide the system one without the app
   //: knowing. An early alert has no Done: it is not due yet.
+  let dueNote = null;
+  appState.subscribe("reminders", () => {
+    //: The list is open: a "9 reminders are due" still up has been answered.
+    if (dueNote && !document.getElementById("tab-reminders").classList.contains("hidden")) dismissToast(dueNote), (dueNote = null);
+  });
+
   async function announceReminders(fresh) {
     const one = fresh.length === 1 ? fresh[0] : null;
     const text = one ? one.text : `${fresh.length} reminders are due`;
@@ -97,48 +110,221 @@
     //: time to read up). A private space's reminder (its `notice`) asks nothing.
     const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
     if (brief) toastAction(text, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
-    else toast(text, false, { exempt: true });
+    //: Several at once is a page just opened: the Reminders list already leads with them, so it is not said again
+    //: over the list (TIMELINE_PLAN decision 32). Anywhere else the notice is the way there.
+    else if (one) toastAction(text, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
+    else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { ms: 12000 });
   }
 
   //: Null when the reminder names nobody the notebook knows, or the server did
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
+  //: The notes and what is open are two lookups, so whichever came is shown.
   async function reminderBrief(id) {
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
-    const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
-    const brief = await Promise.race([asked, late]);
-    return brief && brief.notes && brief.notes.length ? brief : null;
+    const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
+    const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
+    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
+    return brief.notes.length || brief.promises.length ? brief : null;
   }
 
   //: The span review's recipe (timeline.js): a sheet whose `sub` names who,
   //: one Connections row per note (`connectionRowEl`, lazy), a row closes the
   //: sheet and opens its note (DESIGN recipe index, "the last notes about the
   //: people a reminder names").
+  //: Above the notes, what is open between the person and whoever is named
+  //: (Notes, Promises): a row opens the note at the sentence that said it.
   async function reminderBriefSheet(reminder, brief) {
     if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
-      sub: `Last notes about ${brief.names.join(", ")}.`,
+      sub: brief.notes.length ? `Last notes about ${brief.names.join(", ")}.` : `Between you and ${brief.names.join(", ")}.`,
       name: "reminder-brief",
       build: (card, close) => {
-        const notes = document.createElement("div");
-        notes.className = "reminder-brief-notes";
-        notes.setAttribute("role", "list");
-        notes.setAttribute("aria-label", "Last notes");
-        for (const note of brief.notes) {
+        const listOf = (label, items, rowOf) => {
+          if (!items.length) return;
+          const list = document.createElement("div");
+          list.className = "reminder-brief-notes";
+          list.setAttribute("role", "list");
+          list.setAttribute("aria-label", label);
+          for (const item of items) {
+            const { icon, title, open, sub, go } = rowOf(item);
+            const row = connectionRowEl(icon, title, `Open ${open}`, sub, () => {
+              close();
+              go();
+            });
+            row.setAttribute("role", "listitem");
+            list.appendChild(row);
+          }
+          card.appendChild(list);
+        };
+        listOf("Promises", brief.promises, (promise) => {
+          const said = promise.said[promise.said.length - 1];
+          const mine = promise.side === "mine";
+          const whose = mine ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
+          const go = () => openNoteAtPassage(said.entry_id, said.quote);
+          return { icon: mine ? "ph:hand-heart" : "ph:hourglass", title: promise.what, open: said.note_title, sub: `${whose}, said ${relativeWhen(said.at)}`, go };
+        });
+        listOf("Last notes", brief.notes, (note) => {
           const title = note.title || "Untitled note";
-          const row = connectionRowEl("ph:note", title, `Open ${title}`, `Edited ${relativeWhen(note.updated_at)}`, () => {
-            close();
-            flashEntry(note.id);
-          });
-          row.setAttribute("role", "listitem");
-          notes.appendChild(row);
-        }
-        card.appendChild(notes);
+          return { icon: "ph:note", title, open: title, sub: `Edited ${relativeWhen(note.updated_at)}`, go: () => flashEntry(note.id) };
+        });
       },
     });
   }
 
+  // --- the lines about the permission ----------------------------------------
+
+  const notice = { last: null, watching: false };
+
+  //: This browser's own steps, naming what to press.
+  const STEPS = {
+    chrome: ["Chrome", ["Click the icon left of the address.", "Turn on the Notifications switch."]],
+    brave: ["Brave", ["Click the icon left of the address.", "Turn on the Notifications switch."]],
+    edge: ["Edge", ["Click the lock icon left of the address.", "Set Notifications to Allow."]],
+    firefox: ["Firefox", ["Click the permissions icon left of the address.", "Next to Send notifications, press the x beside Blocked.", "Reload the page, then press Allow."]],
+    safari: ["Safari", ["Open Safari, Settings, then Websites.", "Choose Notifications in the list.", "Set this site to Allow."]],
+    app: ["The desktop app", ["Open your system's notification settings.", "Turn on notifications for Tessellate."]],
+    other: ["This browser", ["Open its settings for this site.", "Set Notifications to Allow."]],
+  };
+  //: The Chromium browsers whose own page for one site can be pasted in.
+  const SETTINGS_SCHEMES = { chrome: "chrome", edge: "edge", brave: "brave" };
+
+  function browserKind() {
+    const agent = navigator.userAgent;
+    if (/Android|iPhone|iPad|Mobile|OPR\//.test(agent)) return "other";
+    if (navigator.brave) return "brave";
+    if (/Edg\//.test(agent)) return "edge";
+    if (/Firefox\//.test(agent)) return "firefox";
+    if (/Chrome\//.test(agent)) return "chrome";
+    return /Safari\//.test(agent) ? "safari" : "other";
+  }
+
+  function make(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function stepList(kind) {
+    const list = make("ol");
+    for (const step of STEPS[kind][1]) list.appendChild(make("li", step));
+    return list;
+  }
+
+  function actionButton(label, run) {
+    const button = make("button", label, "ghost small");
+    button.type = "button";
+    button.addEventListener("click", () => run(button));
+    return button;
+  }
+
+  function openSystemSettings() {
+    apiJson("/system/open-notification-settings", { method: "POST" }).catch((error) => toast(error.message, true));
+  }
+
+  //: This browser's steps into both popups, the others folded under them.
+  function fillSteps(health) {
+    const kind = health.desktop ? "app" : browserKind();
+    for (const slot of document.querySelectorAll(".notif-steps")) {
+      if (slot.dataset.kind === kind) continue;
+      slot.dataset.kind = kind;
+      slot.replaceChildren(stepList(kind));
+      const scheme = SETTINGS_SCHEMES[kind];
+      if (scheme) {
+        const address = `${scheme}://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}`;
+        slot.append(
+          make("p", "No switch there? Copy this site's settings address, paste it in the address bar and set Notifications to Allow."),
+          actionButton("Copy settings address", (button) => copyToClipboard(address, button)),
+        );
+      }
+      if (health.notification_settings) {
+        slot.append(
+          make("p", "Your system can also silence a browser or app."),
+          actionButton("Open notification settings", openSystemSettings),
+        );
+      }
+      const others = make("details");
+      others.appendChild(make("summary", "Other browsers"));
+      for (const other of ["chrome", "edge", "firefox", "safari"]) {
+        if (other !== kind) others.append(make("p", STEPS[other][0]), stepList(other));
+      }
+      slot.appendChild(others);
+    }
+  }
+
+  //: Heard once: the permission changed in the browser's own settings, or the
+  //: person is back from them. And the lines' own buttons.
+  function watchPermission() {
+    if (notice.watching) return;
+    notice.watching = true;
+    navigator.permissions?.query({ name: "notifications" }).then((status) => (status.onchange = () => syncNotice())).catch(() => {});
+    window.addEventListener("focus", () => syncNotice());
+    document.addEventListener("visibilitychange", () => document.hidden || syncNotice());
+    document.addEventListener("click", (event) => {
+      //: The prompt has to be asked from the press itself.
+      if (event.target.closest(".notif-allow")) Notification.requestPermission().then(syncNotice, syncNotice);
+      else if (event.target.closest(".notif-system")) openSystemSettings();
+      else if (event.target.closest("#notif-x")) {
+        prefs.set("notifOff", 1);
+        syncNotice();
+      }
+    });
+  }
+
+  async function syncNotice() {
+    watchPermission();
+    const health = (await healthFacts()) || {};
+    const state = window.Notification?.permission;
+    //: Where the launcher posts them, the page's permission is never used.
+    const posted = Boolean(health.os_notify);
+    if (!posted && notice.last && notice.last !== "granted" && state === "granted") toast("Notifications are on.");
+    notice.last = state || null;
+    if (state === "denied") fillSteps(health);
+    for (const line of document.querySelectorAll(".notif-blocked")) {
+      //: The Reminders line is the one with the x (owner, 2026-12-21).
+      const mine = Boolean(line.querySelector("#notif-x"));
+      //: Don't nag: the Reminders line asks only once there is a reminder to
+      //: announce (the count the tab badge is drawn from, so no fetch).
+      const off = state === "denied" || state === "default";
+      const show = posted
+        ? !mine && Boolean(health.notification_settings)
+        : off && !(mine && (prefs.get("notifOff") || (state === "default" && !reminderCounts.open)));
+      line.classList.toggle("hidden", !show);
+      line.querySelector(".notif-say").textContent = posted
+        ? "This computer posts reminder notifications itself."
+        : state === "denied" ? "Notifications are blocked." : "Notifications are off.";
+      line.querySelector(".notif-allow").classList.toggle("hidden", posted || state !== "default");
+      line.querySelector(".notif-how").classList.toggle("hidden", posted || state !== "denied");
+      line.querySelector(".notif-system")?.classList.toggle("hidden", !posted);
+    }
+  }
+
+  //: Settings, About, Maintenance's switch, and the one offer of it.
+  async function changeStartWith(on) {
+    const set = async (want) => {
+      const now = (await apiJson("/system/start-with-computer", { method: "POST", body: JSON.stringify({ on: want }) })).start_with;
+      const box = $("start-with-computer");
+      if (box) box.checked = now;
+      return now;
+    };
+    const now = await set(on);
+    pushUndo(on ? "Started with this computer" : "Stopped starting with this computer", () => set(!on), () => set(on));
+    return now;
+  }
+  //: A reminder rings only while the app runs, so the first one made here says so, once (L-general-4744).
+  async function offerStartWith() {
+    if (prefs.get("startWithOffered") || !(await healthFacts())?.this_computer) return;
+    const state = await apiJson("/system/maintenance", { silent: true }).catch(() => null);
+    if (!state) return;
+    prefs.set("startWithOffered", 1);
+    if (state.start_with) return;
+    toastAction("Reminders ring only while Tessellate is running.", "Start with this computer", () => changeStartWith(true).then(() => toast("Tessellate starts with this computer."), (error) => toast(error.message, true)), { ms: 15000 });
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { announceReminders });
+  announceReminders.notice = syncNotice;
+  offerStartWith.change = changeStartWith;
+  Object.assign(window, { announceReminders, offerStartWith });
 })();

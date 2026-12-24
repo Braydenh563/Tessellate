@@ -387,7 +387,7 @@ def test_the_tool_says_why_there_is_no_path(session):
     assert "connected to nothing at all" in result["note"]
 
 
-def test_the_tool_will_not_route_through_a_private_note(session):
+def test_the_tool_will_not_route_through_a_private_note(session, unlocked_vault):
     """Property 4. The model may not read a private note, so a chain that
     passes through one hands it a preview it is barred from."""
     a = _note(session, "one end")
@@ -469,7 +469,7 @@ def test_the_structure_route_maps_every_note_to_its_cluster(client, session):
     assert body["orphan_count"] == 1
 
 
-def test_the_graph_never_labels_a_note_with_its_ciphertext(client, session, monkeypatch):
+def test_the_graph_never_labels_a_note_with_its_ciphertext(client, session, monkeypatch, unlocked_vault):
     """A private note's `content` is encrypted at rest, and the graph route
     read the column directly, so a private note appeared on the map labelled
     with a base64 blob. `readable_content` names the graph in its own docstring

@@ -4,7 +4,7 @@ Driven in Chromium 2026-11-10: a map topic "Alpha" given the note "Remember the 
 (`wbSearchTextFor` returned "alpha" before and "alpha\\nremember the zebra crossing" after).
 """
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 WB = frontend_text("whiteboard.js")
 
@@ -39,7 +39,7 @@ def test_replace_all_note_text_is_replaced_in_node():
         return rest[: rest.index("\n}\n") + 3]
 
     script = (
-        fn("wbSearchPattern") + fn("wbReplaceText") + fn("wbReplaceInProps")
+        shared_js() + fn("wbSearchPattern") + fn("wbReplaceText") + fn("wbReplaceInProps")
         + "const wbSketchSetProps=()=>{};" + fn("wbReplaceWrite")
         + 'const it={data:{content:"a",note:"ship it, Ship"}};'
         + 'const t=wbReplaceText(it.data.content,"ship","send",{});'

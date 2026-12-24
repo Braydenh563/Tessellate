@@ -15,13 +15,14 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_import_over_the_cap_reports_what_it_kept(client):
-    big = ("x = 1\n" * 100_000).encode()
+    #: L-documents-291 moved this: a code file keeps up to the code limit (2,000,000), prose its 400,000.
+    big = ("x = 1\n" * 400_000).encode()
     r = client.post("/documents/import", files={"file": ("big.js", io.BytesIO(big), "text/plain")})
     assert r.status_code == 201
     body = r.json()
     assert body["truncated"] is True
-    assert body["kept_chars"] == 400_000
-    assert len(body["content"]) == 400_000
+    assert body["kept_chars"] == 2_000_000
+    assert len(body["content"]) == 2_000_000
 
 
 def test_all_import_callers_use_the_one_helper():

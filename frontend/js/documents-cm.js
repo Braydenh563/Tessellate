@@ -38,6 +38,8 @@
     const clean = String(url || "").trim();
     if (!clean || clean.startsWith("//")) return null;
     if (clean.startsWith("/")) return clean;
+    //: A picture waiting for its note is drawn from this tab's own bytes (`mediaSrc`), or stays words until they are back.
+    if (clean.startsWith("staged:")) return stagedImageByUrl(clean) ? clean : null;
     try {
       const parsed = new URL(clean, window.location.href);
       return parsed.origin === window.location.origin ? parsed.href : null;
@@ -45,6 +47,17 @@
       return null;
     }
   };
+
+  //: Every staged picture in the text as one step for the caret and one press of Backspace.
+  const stagedAtoms = (Decoration, doc) => {
+    if (!captureStagedImages.length) return Decoration.none;
+    const found = [...docStr(doc).matchAll(/!\[[^\]\n]*\]\((staged:[^)\n]+)\)/g)].filter((hit) => stagedImageByUrl(hit[1]));
+    return Decoration.set(found.map((hit) => Decoration.replace({}).range(hit.index, hit.index + hit[0].length)));
+  };
+
+  //: A staged picture never turns to its source: its address means nothing to a reader and goes when the note is saved
+  //: (L-general-3345), so the picture stands for it wherever the caret is, and moves and deletes as one (`stagedAtoms`).
+  const pictureRevealed = (c, src, node) => !src.startsWith("staged:") && c.widgetRevealed(node.from, node.to);
 
   //: The callout kinds the rest of the app already renders (`CALLOUT_KINDS` in
   //: editor.js) and the syntax GitHub, Obsidian and Typora all understand.
@@ -60,6 +73,17 @@
   //: The build's passes (L-documents-62): each takes the build's context `c` (the reveal rules, the ranges
   //: being collected, the tree) and `d` (the plugin's CM bindings and widget classes), and appends to `c.ranges`.
   //: The syntax-tree walk over one visible range.
+  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"], ["InlineCode", "cm-md-code"]]);
+  const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
+  //: A callout's first line is its title, set as one; its last closes the box.
+  const docCalloutEdges = (line, first, node) => (line.from === first.from ? " cm-md-callout-head" : "") + (line.to >= node.to ? " cm-md-callout-end" : "");
+  //: A quote's lines: a plain line under one is Markdown's "lazy" continuation, which Print, Read and notes leave out.
+  function* docQuoteLines(doc, node) {
+    for (let line = doc.lineAt(node.from); line.from <= node.from || /^[ \t]*>/.test(line.text); line = doc.lineAt(line.to + 1)) {
+      yield line;
+      if (line.to >= node.to) return;
+    }
+  }
   const docLiveTreePass = (c, d, visible) => {
     const { state, doc, ranges, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, calloutSpans, hide } = c;
     const { Decoration, hidden, DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget } = d;
@@ -86,17 +110,11 @@
           hide(node.from, end);
           return false;
         }
-        if (name === "StrongEmphasis" || name === "Emphasis" || name === "Strikethrough") {
-          const cls =
-            name === "StrongEmphasis" ? "cm-md-strong" : name === "Emphasis" ? "cm-md-em" : "cm-md-strike";
-          ranges.push(Decoration.mark({ class: cls }).range(node.from, node.to));
+        if (DOC_LIVE_EMPHASIS.has(name)) {
+          ranges.push(Decoration.mark({ class: DOC_LIVE_EMPHASIS.get(name) }).range(node.from, node.to));
           return undefined;
         }
-        if (name === "InlineCode") {
-          ranges.push(Decoration.mark({ class: "cm-md-code" }).range(node.from, node.to));
-          return undefined;
-        }
-        if (name === "EmphasisMark" || name === "StrikethroughMark" || name === "CodeMark" || name === "CodeInfo") {
+        if (DOC_LIVE_MARKS.has(name)) {
           const parent = node.node.parent;
           if (!parent) return false;
           //: A fence's own ``` (and the language word after it) is hidden
@@ -109,6 +127,7 @@
           if (!revealedBy(parent.from, parent.to)) hide(node.from, node.to);
           return false;
         }
+        if (d.DocLinkCardWidget.draw(c, node)) return false;
         if (name === "Link") {
           const text = doc.sliceString(node.from, node.to);
           const close = text.lastIndexOf("](");
@@ -138,7 +157,7 @@
           //: at the end of a note whose last line was the picture, so the
           //: line revealed as source and the picture went, which read as an
           //: image that never rendered. A widget after the source keeps it.
-          if (widgetRevealed(node.from, node.to)) {
+          if (pictureRevealed(c, src, node)) {
             ranges.push(
               Decoration.widget({ widget: new DocImageWidget(src, text.slice(2, close), true), side: 1 }).range(node.to)
             );
@@ -239,7 +258,11 @@
         //: four levels the indent signals depth better than it counts it, and an uncapped one would push a line off the measure.
         if (name === "ListItem") {
           const line = doc.lineAt(node.from);
-          const lead = /^[ \t]*/.exec(line.text)[0];
+          //: A list in a quote is read after its ">" (L-documents-3284): matched against the whole line, its marker
+          //: stayed, hung left of the quote's bar with the box over it.
+          const quoted = /^(?:[ \t]{0,3}>[ \t]?)*/.exec(line.text)[0];
+          const body = line.text.slice(quoted.length);
+          const lead = /^[ \t]*/.exec(body)[0];
           const depth = Math.min(
             LIST_DEPTH_MAX,
             Math.floor(lead.replace(/\t/g, "  ").length / 2)
@@ -261,9 +284,9 @@
           //: unordered take the same class: an editor that draws "1." in
           //: one colour and "-" in another is saying they are different
           //: kinds of thing, and they are not.
-          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(line.text);
+          const mark = /^[ \t]*([-*+]|\d+[.)])(?=\s)/.exec(body);
           if (mark) {
-            const from = line.from + mark[0].length - mark[1].length;
+            const from = line.from + quoted.length + mark[0].length - mark[1].length;
             const to = from + mark[1].length;
             //: A number carries information ("this is item 3") and stays as
             //: it was typed; a dash does not, and becomes a bullet while
@@ -274,11 +297,11 @@
             //: widget, 1.1em and its 0.4em margin) takes the hanging
             //: indent's 1.6em, so a wrapped line still aligns under its
             //: words.
-            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(line.text);
+            const taskLead = /^[ \t]*[-*+]\s+(?=\[[ xX]\]\s)/.exec(body);
             if (taskLead && !touched(line.from, line.to)) {
-              ranges.push(hidden.range(from, line.from + taskLead[0].length));
+              ranges.push(hidden.range(from, line.from + quoted.length + taskLead[0].length));
             } else if (/^[-*+]$/.test(mark[1]) && !touched(line.from, line.to)) {
-              const style = docLists.bulletStyle(line.text);
+              const style = docLists.bulletStyle(body);
               ranges.push(
                 Decoration.replace({ widget: new DocBulletWidget(style) }).range(from, to)
               );
@@ -294,7 +317,7 @@
               const space = doc.sliceString(to, to + 1) === " " ? 1 : 0;
               ranges.push(Decoration.mark({ class: "cm-md-li-mark cm-md-li-num" }).range(from, to + space));
             } else {
-              ranges.push(Decoration.mark({ class: "cm-md-li-mark" }).range(from, to));
+              ranges.push(Decoration.mark({ class: "cm-md-li-mark cm-md-li-num" }).range(from, to + (doc.sliceString(to, to + 1) === " " ? 1 : 0))); //: L-documents-241: the caret's marker keeps the 1.6em box of the unfocused one, so wrapped lines align.
             }
           }
           return undefined;
@@ -331,14 +354,10 @@
           const lastLine = doc.lineAt(Math.max(node.from, node.to - 1));
           const cites =
             !kind && lastLine.from > first.from && /^\s*>\s*(?:--|\u2014|\u2013)\s*\S/.test(lastLine.text);
-          for (let at = node.from; at <= node.to; ) {
-            const line = doc.lineAt(at);
+          for (const line of docQuoteLines(doc, node)) {
             let lineCls = cites && line.from === lastLine.from ? `${cls} cm-md-quote-cite` : cls;
-            //: A callout's first line is its title, set as one.
-            if (kind && line.from === first.from) lineCls += " cm-md-callout-head";
+            if (kind) lineCls += docCalloutEdges(line, first, node);
             ranges.push(Decoration.line({ class: lineCls }).range(line.from));
-            if (line.to >= node.to) break;
-            at = line.to + 1;
           }
           //: The `[!kind]` marker, on the callout's first line only, swapped
           //: for the kind's own label while the caret is elsewhere. Offsets
@@ -391,24 +410,18 @@
           return false;
         }
         if (name === "FencedCode") {
-          //: **The two fence lines are the block's padding, not two rows of
-          //: it.** Reported with a screenshot: "the md rendering on the live
-          //: view ... especially for codeblocks", a fenced block drawn as a
-          //: dark slab with an empty numbered row above and below the code.
+          //: **The two fence lines are the block's padding, not two rows of it.** Reported with a screenshot: "the md
+          //: rendering on the live view ... especially for codeblocks", a fenced block drawn as a dark slab with an
+          //: empty numbered row above and below the code.
           //:
-          //: Measured on a four-line Python block: five rows of 26px each,
-          //: two of them empty, so 52 of 130 pixels of the block said
-          //: nothing. That is INBOX 198's doing and INBOX 198 was right: the
-          //: backticks and the language word are syntax, and syntax is what
-          //: this view hides. What it did not do was give the now-empty
-          //: lines a height to match what was left on them, which is
-          //: nothing.
+          //: Measured on a four-line Python block: five rows of 26px each, two of them empty, so 52 of 130 pixels of
+          //: the block said nothing. That is INBOX 198's doing and INBOX 198 was right: the backticks and the
+          //: language word are syntax, and syntax is what this view hides. What it did not do was give the now-empty
+          //: lines a height to match what was left on them, which is nothing.
           //:
-          //: So they keep the tint, since they are part of the block, and
-          //: shrink to the padding a code block would have had anyway. The
-          //: language goes on the opening line as an attribute the theme
-          //: draws in the corner: outside the text flow, so it takes no row,
-          //: and it is the one thing the hidden `” ```python ”` was still
+          //: So they keep the tint, since they are part of the block, and shrink to the padding a code block would
+          //: have had anyway. The language goes on the opening line as an attribute the theme draws in the corner:
+          //: outside the text flow, so it takes no row, and it is the one thing the hidden `” ```python ”` was still
           //: telling you.
           const first = doc.lineAt(node.from);
           const last = doc.lineAt(node.to);
@@ -429,20 +442,15 @@
                 : line.from === last.from
                 ? "cm-md-fence-close"
                 : "";
-            //: The rounded corners are the block's shape and stay whatever
-            //: the caret is doing; only the height and the label are tied to
-            //: whether the row has text on it.
+            //: The rounded corners are the block's shape and stay whatever the caret is doing; only the height and
+            //: the label are tied to whether the row has text on it.
             //:
-            //: **And to whether the line numbers are on** (INBOX 262). A
-            //: gutter draws one element per line at that line's own height
-            //: while the number inside keeps the editor's line-height, so a
-            //: row collapsed to half a line leaves its digit standing 26px
-            //: tall in an 8px box. Measured with the gutter on: "6 paints
-            //: 18px into 7" and "8 paints 18px into 9", the pair in the
-            //: report's screenshot. One row, one number, in line with the
-            //: text it counts is the contract the gutter makes, so where
-            //: the two disagree the gutter wins and the fence keeps its
-            //: row.
+            //: **And to whether the line numbers are on** (INBOX 262). A gutter draws one element per line at that
+            //: line's own height while the number inside keeps the editor's line-height, so a row collapsed to half a
+            //: line leaves its digit standing 26px tall in an 8px box. Measured with the gutter on: "6 paints 18px
+            //: into 7" and "8 paints 18px into 9", the pair in the report's screenshot. One row, one number, in line
+            //: with the text it counts is the contract the gutter makes, so where the two disagree the gutter wins
+            //: and the fence keeps its row.
             const quiet = edge && !revealed && !gutterOn ? " cm-md-fence-quiet" : "";
             ranges.push(Decoration.line({ class: `cm-md-fence${edge ? ` ${edge}` : ""}${quiet}` }).range(line.from));
             if (edge === "cm-md-fence-open" && !revealed) {
@@ -523,6 +531,7 @@
     hide(from, from + match[1].length + 2);
     hide(to - match[1].length - 3, to);
   });
+  window.docAlign?.liveScan(scan, c, d); //: `<p align>` paragraphs (documents-md-actions.js)
   //: A run is drawn by the Read view's `mdRunNode`, which documents.js (this bundle) defines.
   scan(/\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,500}?)\}\}/g, (match, from, to) => {
     if (widgetRevealed(from, to)) return;
@@ -619,7 +628,11 @@
     //: inside a paragraph, which is where this matters.
     const mathTaken = [];
     scan(/\$\$([^$\n]{1,400})\$\$/g, (match, from, to) => {
-      if (!docMathLooksLikeMath(match[1])) return;
+      //: Alone on its line it is an equation whatever is in it, as the Read view has it (`mdMathBlockFrom`), and in a sentence the
+      //: space beside the dollars says nothing: `$$ x^2 $$` stayed raw text (the owner, 2026-12-23). The price rule is `$...$`'s.
+      const body = match[1].trim();
+      const line = doc.lineAt(from);
+      if (!body || (line.text.trim() !== match[0] && !docMathLooksLikeMath(body))) return;
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       ranges.push(
@@ -627,12 +640,12 @@
       );
     });
     //: A display block over several lines: a replace may not hold a line break, so the formula covers the first line and the rest fold.
-    const blockMath = (from, to, tex) => {
+    const blockMath = (from, to, tex, source) => {
       mathTaken.push([from, to]);
       if (widgetRevealed(from, to)) return;
       const first = doc.lineAt(from);
       ranges.push(
-        Decoration.replace({ widget: new DocMathWidget(tex, true, true) }).range(first.from, first.to)
+        Decoration.replace({ widget: new DocMathWidget(tex, true, source) }).range(first.from, first.to)
       );
       for (let at = first.to + 1; at <= to; ) {
         const line = doc.lineAt(at);
@@ -650,7 +663,7 @@
       if (!found || found.end - 1 <= at || !found.tex || found.end - at > 60) return;
       const to = doc.line(found.end).to;
       blockSkip = to;
-      blockMath(from, to, found.tex);
+      blockMath(from, to, found.tex, doc.sliceString(from, to));
     });
     scan(/\$([^$\n]{1,300})\$/g, (match, from, to) => {
       if (mathTaken.some(([start, end]) => from >= start && to <= end)) return;
@@ -735,25 +748,19 @@
         );
         return;
       }
-      //: **The target's own heading marker is markup here too.** Reported
-      //: twice: "note links have inline md not rendered or suppressed", then
-      //: "document reference links still show inline md" with a screenshot of
-      //: this editor drawing `# Girl with bell` inside the link chip. The
-      //: button renderers were fixed by cleaning their label
-      //: (`wikiLinkLabel`, app.js); here the text is the document's own
-      //: content, so nothing can be rewritten, only hidden.
+      //: **The target's own heading marker is markup here too.** Reported twice: "note links have inline md not
+      //: rendered or suppressed", then "document reference links still show inline md" with a screenshot of this
+      //: editor drawing `# Girl with bell` inside the link chip. The button renderers were fixed by cleaning their
+      //: label (`wikiLinkLabel`, app.js); here the text is the document's own content, so nothing can be rewritten,
+      //: only hidden.
       //:
-      //: Which is exactly what the two lines below already do to `[[` and
-      //: `]]`: they are syntax rather than words, they are concealed while
-      //: the caret is elsewhere, and `rangeRevealed` gives every character
-      //: back the moment you edit the link. The `# ` the `[[` picker copied
-      //: out of the target note's first line is the same kind of thing, and
-      //: it is the only part of a link's text that is never the note's name.
+      //: Which is exactly what the two lines below already do to `[[` and `]]`: they are syntax rather than words,
+      //: they are concealed while the caret is elsewhere, and `rangeRevealed` gives every character back the moment
+      //: you edit the link. The `# ` the `[[` picker copied out of the target note's first line is the same kind of
+      //: thing, and it is the only part of a link's text that is never the note's name.
       //:
-      //: The mark starts after it so the chip is drawn around the words
-      //: alone; `data-doc-wiki` keeps the whole spec, because that is what
-      //: the resolver matches against and every link ever written is in that
-      //: form.
+      //: The mark starts after it so the chip is drawn around the words alone; `data-doc-wiki` keeps the whole spec,
+      //: because that is what the resolver matches against and every link ever written is in that form.
       const marker = /^#{1,6}[ \t]*/.exec(name);
       const markerLength = marker ? marker[0].length : 0;
       //: **`[[Target|Shown]]`: only the shown words are drawn** (the bar is
@@ -769,7 +776,7 @@
       ranges.push(
         Decoration.mark({
           class: "cm-md-wiki",
-          attributes: { "data-doc-wiki": name, title: `Open “${wikiLinkTarget(name) || name}”` },
+          attributes: { "data-doc-wiki": name, title: `Open “${(name.startsWith("@") ? wikiLinkShown(name) : wikiLinkTarget(name)) || name}”` },
         }).range(from + 2 + lead + skip, to - 2)
       );
       if (rangeRevealed(from, to)) return;
@@ -778,9 +785,10 @@
     });
   };
 
+  //: `record.cells`, its own set at the lowest precedence: a cell wraps a selection, or "Porcelain" was two grid items on one track.
   const docLiveTablesPass = (c, d) => {
-    const { view, doc, sel, ranges, record, focused, touched, source, tableSeen, hide } = c;
-    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget } = d;
+    const { view, doc, sel, ranges, record, focused, touched, rangeRevealed, source, tableSeen, hide } = c;
+    const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget, docCellWords } = d;
     //: **Tables, from the model at the top of this file rather than from the
     //: syntax tree.** The tree's `Table` nodes would be enough to *find* one,
     //: and nothing like enough to edit one: the commands need each cell's own
@@ -881,7 +889,7 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              ranges.push(Decoration.mark({ class: cls }).range(span.from, span.to));
+              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); docCellWords(record, ranges, rangeRevealed, row.cells[c], cls, span, pad); // the padding space, drawn, indents only the first line
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
             }
@@ -941,12 +949,11 @@
     //: - `cm-md-gap-major` / `-minor`: above an h1 or h2 / an h3 to h6, `--space-9` / `--space-8`, so a section starts
     //:   visibly apart from the one before it;
     //: - `cm-md-gap-tight`: under a heading, `--space-3`, so it belongs to the text it introduces;
-    //: - `cm-md-gap-extra`: the second and later blank lines of a run, which the rendered view collapses to one gap.
+    //: - a second and later blank line of a run keeps the plain gap, so every typed empty line stays.
     //:
     //: **By `line-height`, never by `height`**, which is why the caret does not jump. A blank line's only content is
     //: the `<br>`, so its line height *is* its height, and the caret drawn on it is that tall: arrowing through a gap
-    //: moves nothing. The one exception is an extra blank line, zero tall until the caret arrives on it and then the
-    //: plain gap, because a caret with no height is a caret nobody can find.
+    //: moves nothing.
     //:
     //: Never inside a fenced block or the frontmatter, and only in the documents editor: the note editors mount this
     //: plugin too, and a note card is not a page.
@@ -985,9 +992,9 @@
           const line = doc.line(n);
           if (line.from <= fmEnd || fence(line.from)) continue;
           let cls = "cm-md-gap";
-          if (blank(n - 1)) {
-            if (!touched(line.from, line.to)) cls = "cm-md-gap cm-md-gap-extra";
-          } else {
+          //: Every typed blank line keeps the plain gap (L-documents-1342): a run once collapsed
+          //: to zero tall lines the caret could not be steered through.
+          if (!blank(n - 1)) {
             let next = n + 1;
             while (blank(next)) next += 1;
             const below = next <= doc.lines ? headingLevel(doc.line(next).text) : 0;
@@ -1052,7 +1059,7 @@
   //: `[from, to, revealed]`) and whether anything read the caret's exact
   //: position rather than "touched or not" (`selFree`: a table's active cell
   //: and its menu row do), which is what lets a caret move skip the rebuild.
-  function docLiveBuild(d, view, record = { probes: [], selFree: true }) {
+  function docLiveBuild(d, view, record = { probes: [], cells: [], selFree: true }) {
     const { Decoration, syntaxTree, hidden } = d;
     const state = view.state;
     const doc = state.doc;
@@ -1343,8 +1350,9 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], selFree: true };
+          this.record = { probes: [], cells: [], selFree: true };
           this.decorations = docLiveBuild(d, view, this.record);
+          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
@@ -1361,7 +1369,7 @@
             probes.push(update.changes.mapPos(was[i], -1), update.changes.mapPos(was[i + 1], 1), was[i + 2]);
           }
           if (!docLiveRevealSame(probes, update.state.selection.ranges)) return false;
-          const record = { probes: [], selFree: true };
+          const record = { probes: [], cells: [], selFree: true };
           const part = docLiveBuild(
             d,
             { state: update.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges: [region], viewport: region },
@@ -1378,43 +1386,38 @@
             add,
             sort: true,
           });
+          this.cells = this.cells.map(update.changes); //: a patch never touches a table (`docLivePatchRegion`)
           this.record = { probes: probes.concat(record.probes), selFree: this.record.selFree && record.selFree };
           this.visible = docLiveVisibleOf(view);
           return true;
         }
         update(update) {
-          //: Selection as well as document and viewport: the whole idea of this
-          //: view is that markers appear when the caret enters what they mark,
-          //: so a caret move is a repaint. Focus too, since the markers are
-          //: down entirely while the editor is not focused (`focused` in
-          //: `build`): without this the reveal would wait for the first caret
-          //: move after a click rather than happening on the click.
+          //: Selection as well as document and viewport: the whole idea of this view is that markers appear when the
+          //: caret enters what they mark, so a caret move is a repaint. Focus too, since the markers are down
+          //: entirely while the editor is not focused (`focused` in `build`): without this the reveal would wait for
+          //: the first caret move after a click rather than happening on the click.
           //:
-          //: And the line numbers, because one decoration reads them
-          //: (`cm-md-fence-quiet`, whose note in the theme says why). Toggling
-          //: them reaches the engine as a compartment reconfigure, which is an
-          //: update with none of the four flags above set, so without this the
-          //: fence rows kept whichever shape they were built with and the
-          //: collision came back the moment the numbers went on. Compared as a
-          //: value rather than sniffed out of `update.transactions`: the
-          //: preference is what the decoration actually depends on, and a
-          //: reconfigure that does not change it should not cost a rebuild.
+          //: And the line numbers, because one decoration reads them (`cm-md-fence-quiet`, whose note in the theme
+          //: says why). Toggling them reaches the engine as a compartment reconfigure, which is an update with none
+          //: of the four flags above set, so without this the fence rows kept whichever shape they were built with
+          //: and the collision came back the moment the numbers went on. Compared as a value rather than sniffed out
+          //: of `update.transactions`: the preference is what the decoration actually depends on, and a reconfigure
+          //: that does not change it should not cost a rebuild.
           //:
-          //: And the parse. The markdown parser works in slices, so a viewport
-          //: that moves into a long document (a jump, a dragged scrollbar, a
-          //: search hit) can arrive somewhere the tree has not reached yet; the
-          //: build then reads the partial tree, finds no headings, and draws
-          //: plain text. The parser catching up sets none of the flags above,
-          //: so the lines stayed raw until the next keystroke or scroll. Measured
-          //: (`doclonglive.js`): in a 21k-word document a jump to 30% drew its
-          //: heading as `### Section`, still so 2.5s later. Compared as the
-          //: tree object, a pointer check, so a keystroke inside a stable tree
-          //: costs nothing extra.
+          //: And the parse. The markdown parser works in slices, so a viewport that moves into a long document (a
+          //: jump, a dragged scrollbar, a search hit) can arrive somewhere the tree has not reached yet; the build
+          //: then reads the partial tree, finds no headings, and draws plain text. The parser catching up sets none
+          //: of the flags above, so the lines stayed raw until the next keystroke or scroll. Measured
+          //: (`doclonglive.js`): in a 21k-word document a jump to 30% drew its heading as `### Section`, still so
+          //: 2.5s later. Compared as the tree object, a pointer check, so a keystroke inside a stable tree costs
+          //: nothing extra.
           const gutterOn = docFenceGutterOn();
           if (update.docChanged && !update.focusChanged && gutterOn === this.gutterOn && this.patch(update)) return;
           const other = update.docChanged || update.viewportChanged || update.focusChanged
             || gutterOn !== this.gutterOn
-            || syntaxTree(update.startState) !== syntaxTree(update.state);
+            || syntaxTree(update.startState) !== syntaxTree(update.state)
+            || CM.language.foldedRanges(update.startState) !== CM.language.foldedRanges(update.state) // a toggle's arrow
+            || update.transactions?.some((tr) => tr.isUserEvent("redraw")); // a staged picture's bytes came back (held-files.js)
           if (!other && !update.selectionSet) return;
           //: **A caret move rebuilds only when it flips a reveal** (INBOX 1473
           //: b). With marks per span, most moves stay inside one span or
@@ -1428,6 +1431,10 @@
       },
       {
         decorations: (plugin) => plugin.decorations,
+        provide: (plugin) => [
+          CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
+          EditorView.atomicRanges.of((view) => stagedAtoms(Decoration, view.state.doc)),
+        ],
         eventHandlers: {
           mousedown: docLiveMousedown,
         },
@@ -1464,6 +1471,8 @@
       while (rest > 0) { rest -= 1; out = String.fromCharCode(97 + (rest % 26)) + out; rest = Math.floor(rest / 26); }
       return out;
     };
+    //: The two letter runs: the style, the token it starts at, and a token's number (0 when it is not one).
+    const RUNS = [["alpha", "a", (t) => (t.length === 1 ? t.charCodeAt(0) - 96 : 0)], ["roman", "i", fromRoman]];
     const BULLET = { disc: "-", circle: "*", square: "+", dash: "-" };
     const LINE = /^([ \t]*)(?:([-*+])( +)(\[[ xX]\] )?|(\d{1,9})([.)]) +|([a-z]{1,6})([.)]) +)/;
     //: One line as a list item, or null. A letter token is only a candidate here (`classify`).
@@ -1473,7 +1482,7 @@
       if (m[2]) {
         const task = Boolean(m[4]);
         const two = m[3].length >= 2 && m[3].length <= 3 && /\S/.test(text.slice(m[0].length));
-        const style = m[2] === "*" ? "circle" : m[2] === "+" ? "square" : !task && two ? "dash" : "disc";
+        const style = { "*": "circle", "+": "square" }[m[2]] ?? (!task && two ? "dash" : "disc");
         return { kind: "bullet", style, indent: m[1], head: m[1].length + 1 + m[3].length, task };
       }
       if (m[5]) return { kind: "ordered", style: m[6] === "." ? "decimal" : "paren", indent: m[1], head: m[0].length, token: m[5] };
@@ -1487,11 +1496,15 @@
       lines.forEach((text, i) => {
         const it = parse(text);
         if (it?.letters) {
-          const prev = out[i - 1];
+          //: The nearest line at this level or above it: a deeper sublist between two letters (a, i, b) does not end the run.
+          let k = i - 1;
+          while (k >= 0 && out[k] && out[k].indent.length > it.indent.length) k -= 1;
+          const prev = out[k];
           const same = prev && prev.indent === it.indent;
           const t = it.token;
-          if (t.length === 1 && ((same && prev.style === "alpha" && prev.token.charCodeAt(0) + 1 === t.charCodeAt(0)) || t === "a")) it.style = "alpha";
-          else if (fromRoman(t) && ((same && prev.style === "roman" && fromRoman(prev.token) + 1 === fromRoman(t)) || t === "i")) it.style = "roman";
+          //: A letter run continues the item before it at this level (a, b or i, ii), or starts at its first letter.
+          const run = RUNS.find(([style, first, value]) => value(t) && ((same && prev.style === style && value(prev.token) + 1 === value(t)) || t === first));
+          if (run) it.style = run[0];
           else { out.push(null); return; }
         }
         out.push(it);
@@ -1528,12 +1541,14 @@
         while (k >= 0 && k < lines.length && !lines[k].trim()) k += step;
         return k >= 0 && k < lines.length && cls[k] && own(k);
       };
-      let lo = pivot;
-      let hi = pivot;
-      while (lo > 0 && (member(lo - 1) || (!lines[lo - 1].trim() && bridged(lo - 1, -1)))) lo -= 1;
-      while (hi < lines.length - 1 && (member(hi + 1) || (!lines[hi + 1].trim() && bridged(hi + 1, 1)))) hi += 1;
-      lo = Math.min(lo, from);
-      hi = Math.max(hi, to);
+      //: How far the list runs from the pivot in one direction (-1 up, 1 down).
+      const reach = (step) => {
+        let at = pivot;
+        while (lines[at + step] !== undefined && (member(at + step) || (!lines[at + step].trim() && bridged(at + step, step)))) at += step;
+        return at;
+      };
+      const lo = Math.min(reach(-1), from);
+      const hi = Math.max(reach(1), to);
       let n = 0;
       const out = lines.slice(lo, hi + 1).map((text, k) => {
         const it = cls[lo + k];
@@ -1558,7 +1573,7 @@
       if (it.kind === "bullet" ? it.style !== "dash" || it.task : it.style !== "alpha" && it.style !== "roman") return null;
       if (empty) return { exit: it.indent + "- " };
       if (it.kind === "bullet") return { insert: `\n${it.indent}-  ` };
-      const n = it.style === "alpha" ? it.token.charCodeAt(0) - 96 : fromRoman(it.token);
+      const n = valueOf(it);
       return n === 26 && it.style === "alpha" ? null : { insert: `\n${it.indent}${marker(it.style, n + 1)}` };
     };
     const pasteFix = (text, first = true) => {
@@ -1585,14 +1600,14 @@
       box.setSelectionRange(at, at + body.length);
       finishMarkdownEdit(box, "doc-content");
     };
-    //: A menu beside each of the List and Numbered buttons (the kebab recipe), mounted once.
+    //: List's and Numbered's styles, each as its button's own arrow (the kebab recipe), mounted once.
     const mount = () => {
       if (typeof kebabMenu !== "function") return;
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
         const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
-        wrap.classList.add("doc-list-styles");
+        wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }
     };
@@ -1613,7 +1628,31 @@
       window.addEventListener("paste", pasted, true);
       mount();
     }
-    return { parse, classify, restyle, enter, pasteFix, marker, mount, apply, bulletStyle: (text) => { const it = parse(text); return it?.kind === "bullet" ? it.style : "disc"; } };
+    //: L-documents-244: Tab on a numbered item nests it and moves it down the 1, a, i cycle; Shift+Tab
+    //: moves it back out. The item carries on the nearest sibling at its new level (its style and next
+    //: number) when there is one, else starts the new level's cycle at 1, a or i. Null leaves Tab to the editor.
+    const CYCLE = ["decimal", "alpha", "roman"];
+    const valueOf = (c) => (c.style === "decimal" ? Number(c.token) : RUNS.find((r) => r[0] === c.style)?.[2](c.token) ?? 0);
+    const tab = (rows, out) => {
+      const at = rows.length - 1;
+      const cls = classify(rows);
+      const it = cls[at];
+      if (!it || it.kind !== "ordered" || !CYCLE.includes(it.style)) return null;
+      const indent = out ? it.indent.slice(0, Math.max(0, it.indent.length - 2)) : it.indent + "  ";
+      if (out && indent === it.indent) return null;
+      let style = CYCLE[(CYCLE.indexOf(it.style) + (out ? 2 : 1)) % 3];
+      let n = 1;
+      for (let j = at - 1; j >= 0 && cls[j]; j -= 1) {
+        if (cls[j].indent.length < indent.length) break;
+        if (cls[j].indent === indent && cls[j].kind === "ordered" && CYCLE.includes(cls[j].style) && valueOf(cls[j])) {
+          style = cls[j].style;
+          n = valueOf(cls[j]) + 1;
+          break;
+        }
+      }
+      return indent + marker(style, n) + rows[at].slice(it.head);
+    };
+    return { parse, classify, restyle, enter, tab, pasteFix, marker, mount, apply, bulletStyle: (text) => { const it = parse(text); return it?.kind === "bullet" ? it.style : "disc"; } };
   })();
   // list-styles:end
 

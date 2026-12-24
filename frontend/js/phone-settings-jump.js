@@ -29,11 +29,11 @@
 //: An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
 function echoSettingsPaneTitle(select) {
   //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
-  //: stale for the search index (L-world-class-359).
-  const head = !select.value.includes("#") && document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
+  //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
+  const head = document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
   //: A title with its '?' beside it stays: the '?' sits right after the words it explains (DESIGN.md "A help '?'").
   const want = head && !head.closest("summary") && !head.parentElement.querySelector(":scope > [data-help-for]") && head.textContent.trim().toLowerCase() === select.selectedOptions[0]?.textContent.trim().toLowerCase() && head;
-  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) h.classList.toggle("jump-echo", h === want);
+  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
   want && want.classList.toggle("jump-echo", true);
 }
 

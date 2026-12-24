@@ -18,9 +18,11 @@ existed) the note lands as it came, ciphertext only, and says so.
 from __future__ import annotations
 
 import base64
+import json
 from pathlib import Path
 
 from tessellate.core import crypto, sync_state, vault
+from tessellate.entry.sync_facts import SEALED_SOURCES
 
 #: (the other computer's data key, this computer's data key)
 Keys = tuple[bytes, bytes]
@@ -61,16 +63,14 @@ def opened(item: dict, both: Keys | None) -> dict:
         return item
     try:
         plain = crypto.decrypt(both[0], item["content"])
-    except crypto.DecryptionError:
+        tags = {"tags": _tags(crypto.decrypt(both[0], item["tags_sealed"]))} if item.get("tags_sealed") else {}
+        sources = {name: crypto.decrypt(both[0], text) for name, text in (item.get("sources_sealed") or {}).items()
+                   if name in SEALED_SOURCES}
+    except (crypto.DecryptionError, ValueError, TypeError):
         return item
-    return {**item, "plain": plain, "content": crypto.encrypt(both[1], plain)}
+    return {**item, **tags, **sources, "plain": plain, "content": crypto.encrypt(both[1], plain)}
 
 
-def local_plain(content: str, both: Keys | None) -> str | None:
-    """This notebook's copy in the clear, to compare with an `opened` item."""
-    if both is None or not crypto.is_encrypted(content):
-        return content
-    try:
-        return crypto.decrypt(both[1], content)
-    except crypto.DecryptionError:
-        return None
+def _tags(text: str) -> list[str]:
+    found = json.loads(text)
+    return [str(tag) for tag in found] if isinstance(found, list) else []

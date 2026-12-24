@@ -68,7 +68,7 @@
     docLastTranslateLanguage = language;
     const box = $("chat-input");
     if (!box) return toast("The chat isn't available right now.", "info");
-    switchTab("chat");
+    await switchTab("chat");
     box.value = `Translate this into ${language}, and keep the formatting:\n\n${text}`;
     box.focus();
     box.dispatchEvent(new Event("input", { bubbles: true }));
@@ -262,8 +262,8 @@
       id: "ignore",
       label: `ph:eye-slash ${docIgnoreLabel(finding)}`,
       title: finding.rule === "link-offer"
-        ? "Never offer a link to this name, in any document"
-        : "Stop flagging this wording in this document until Tessellate is restarted",
+        ? "Never offer a link to this name"
+        : "Stop flagging this until restart",
       run: (close = () => {}) => {
         close();
         docProseIgnore(finding);
@@ -350,7 +350,8 @@
       askAi.type = "button";
       askAi.className = "doc-suggest-item doc-suggest-ai";
       setLabel(askAi, "ph:sparkle Ask Atlas for wordings\u2026");
-      askAi.title = "Have the local model suggest two or three other ways to put this";
+      askAi.title = "Suggest other ways to put this";
+      askAi.setAttribute("aria-description", "Have the local model suggest two or three other ways to put this");
       askAi.addEventListener("click", async () => {
         if (!currentDoc || !currentDoc.id) return toast("Save the document first.", "info");
         setLabel(askAi, "ph:hourglass Thinking\u2026");

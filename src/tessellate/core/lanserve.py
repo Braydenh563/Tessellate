@@ -42,9 +42,8 @@ import socket
 import ssl
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 
-from tessellate.core import netbind
+from tessellate.core import jobs, netbind
 
 log = logging.getLogger(__name__)
 
@@ -54,7 +53,7 @@ FIRST_BYTE_SECONDS = 10.0
 HEAD_LIMIT = 8192
 #: Plain-http answers run on threads, because the Windows event loop
 #: (Proactor) has no `add_reader`; their request head is already in hand.
-_PEEKERS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="lan-http")
+_PEEKERS = jobs.executor(4, "lan-http")
 _SAFE_PATH = re.compile(r"^/[\x21-\x7e]*$")
 #: How long Settings' "Phone setup QR code" keeps the trust page answering.
 TRUST_WINDOW_SECONDS = 900.0
@@ -62,19 +61,6 @@ TRUST_PATH = "/lan/trust"
 #: Failed TLS handshakes since start (a phone refusing the certificate is the
 #: usual one): the number beside "connection was lost" in Settings.
 _stats = {"trust_until": 0.0, "handshake_failures": 0}
-#: The addresses a device beside this computer has: private (RFC 1918 and
-#: IPv6 unique-local), carrier-grade shared space (a phone hotspot, some
-#: mesh VPNs), link-local, and this computer itself. Listed rather than
-#: `is_private`, whose meaning has moved between Python versions.
-_NEARBY = tuple(
-    ipaddress.ip_network(n)
-    for n in (
-        "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16",
-        "127.0.0.0/8", "::1/128", "fc00::/7", "fe80::/10",
-    )
-)
-
-
 #: The /64 of each of this computer's global IPv6 addresses. An iPhone on the
 #: same Wi-Fi often connects from its own global IPv6 address, which is not
 #: private, but shares the /64 the router hands this whole network (the owner's
@@ -242,7 +228,7 @@ def client_allowed(address: str | None, prefixes: frozenset | None = None) -> bo
     except ValueError:
         return False
     ip = getattr(ip, "ipv4_mapped", None) or ip
-    if any(ip.version == net.version and ip in net for net in _NEARBY) or str(ip) in _own_addresses:
+    if any(ip.version == net.version and ip in net for net in netbind.NEARBY) or str(ip) in _own_addresses:
         return True
     shared = _own_v6_prefixes if prefixes is None else prefixes
     return ip.version == 6 and any(ip in net for net in shared)

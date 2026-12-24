@@ -16,11 +16,11 @@ from tessellate.core.database import (
     Entry,
     like_escape,
 )
-from tessellate.entry import manager_purge
-from tessellate.entry import manager_text
+from tessellate.entry import by_address, manager_purge, manager_text
 from tessellate.entry.service import REFERENCE_SOURCES_MAX
 from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, names_label
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import goal_links
 from tessellate.repo import references as references_repo
 
 
@@ -60,35 +60,33 @@ def _board_reference_rows_batch(session: Session, entry_ids: list[int]) -> dict[
     if not wanted:
         return {}
     return {
-        entry_id: [_board_row(board_id, board) for board_id, board in boards][:REFERENCE_ROWS_MAX]
+        entry_id: [_board_row(board_id, board, how) for board_id, board, how in boards][:REFERENCE_ROWS_MAX]
         for entry_id, boards in _boards_by_note(session, wanted).items()
     }
 
 
-def _boards_by_note(session: Session, wanted: set[int]) -> dict[int, list[tuple[int, Entry]]]:
-    """Each wanted note's (board id, board) pairs, a board once: its cards first, then the map objects."""
-    seen_boards: dict[int, set[int]] = {i: set() for i in wanted}
-    found: dict[int, list[tuple[int, Entry]]] = {i: [] for i in wanted}
+def _boards_by_note(session: Session, wanted: set[int]) -> dict[int, list[tuple[int, Entry, str]]]:
+    """Each wanted note's (board id, board, how) rows, a board once: its cards first, then the map objects, then the
+    objects that link to the note's address (L-general-3332)."""
+    found: dict[int, dict[int, tuple[int, Entry, str]]] = {i: {} for i in wanted}
+    linking = []
     for entry_id, board_id, board in references_repo.boards_holding_cards(session, wanted):
-        if board_id is None or board_id in seen_boards[entry_id]:
-            continue
-        seen_boards[entry_id].add(board_id)
-        found[entry_id].append((board_id, board))
-    for board_id, board, raw in references_repo.boards_holding_note_objects(session, wanted):
+        if board_id is not None:
+            found[entry_id].setdefault(board_id, (board_id, board, "on it"))
+    for board_id, board, raw in references_repo.boards_holding_note_objects(session, wanted, by_address.pattern_for("note", wanted)):
+        linking += [(entry_id, board_id, board) for entry_id in by_address.ids_in("note", raw) & wanted]
         try:
             ref_id = (json.loads(raw or "{}") or {}).get("ref_id")
         except (ValueError, AttributeError):
             continue
-        if board_id is None or not isinstance(ref_id, int) or ref_id not in wanted:
-            continue
-        if board_id in seen_boards[ref_id]:
-            continue
-        seen_boards[ref_id].add(board_id)
-        found[ref_id].append((board_id, board))
-    return found
+        if board_id is not None and isinstance(ref_id, int) and ref_id in wanted:
+            found[ref_id].setdefault(board_id, (board_id, board, "on it"))
+    for entry_id, board_id, board in linking:
+        found[entry_id].setdefault(board_id, (board_id, board, "links to it"))
+    return {entry_id: list(boards.values()) for entry_id, boards in found.items()}
 
 
-def _board_row(board_id: int, board: Entry) -> dict:
+def _board_row(board_id: int, board: Entry, how: str) -> dict:
     from tessellate.entry.manager_text import plain_label
 
     #: `board_settings` says whether this is a whiteboard or a mind map,
@@ -102,13 +100,13 @@ def _board_row(board_id: int, board: Entry) -> dict:
         "kind": kind,
         "id": board_id,
         "label": plain_label(board.content, 60) or ("Untitled map" if kind == "map" else "Untitled board"),
-        "how": "on it",
+        "how": how,
     }
 
 
 def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, list[dict]]:
     """Everything that points at each of these notes: documents, notes,
-    boards, maps. Four statements for the whole page, whatever its size.
+    boards, maps. Five statements for the whole page, whatever its size.
 
     INBOX 246, the owner's second sentence: "I want it to show in notes if
     they are attached to or referenced in/by a document, note, whiteboard, or
@@ -116,7 +114,8 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
 
     **Two kinds of pointing, and they are found two different ways.** A board
     or a map carries a note as a real row (`WhiteboardNode.entry_id`), so that
-    half is a join and is exact. A document or another note carries it as
+    half is a join and is exact; a connection someone made (`EntryLink`) is a
+    row too. A document or another note carries it as
     text, either a `[[wiki link]]` or a bare mention of its label, so that
     half is the same LIKE-then-verify scan `routes_documents._backlinks`
     runs, and it says which of the two it found because "it links to this"
@@ -146,36 +145,63 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
         if label:
             label_of[entry.id] = label
     distinct = sorted(set(label_of.values()))
-    document_hits = _document_mentions(session, distinct)
+    wanted = {entry.id for entry in entries}
+    document_hits, linked = _document_mentions(session, distinct, wanted)
     note_hits = _note_mentions(session, distinct)
+    for entry_id, rows in _linked_rows(session, wanted).items():
+        linked[entry_id] += rows
     for entry in entries:
-        rows = list(result.get(entry.id, []))
+        rows = result.get(entry.id, []) + linked.get(entry.id, [])
         label = label_of.get(entry.id)
         if label is not None:
             rows += _mention_rows(entry.id, label, document_hits[label], note_hits[label])
-            #: Links before mentions, so the rows someone chose come first, and the
-            #: boards before both because they are exact.
-            rows.sort(key=lambda row: {"on it": 0, "links to it": 1, "mentions it": 2}[row["how"]])
+        #: A link, by its row in the database or by the note's address (L-general-3332), outranks what the text
+        #: scan found in the same place.
+        by_link = {(row["kind"], row["id"]): row for row in linked.get(entry.id, [])}
+        rows = [row for row in rows if (row["kind"], row["id"]) not in by_link] + list(by_link.values())
+        #: Links before mentions, so the rows someone chose come first, and the
+        #: boards before both because they are exact.
+        rows.sort(key=lambda row: {"on it": 0, "links to it": 1, "mentions it": 2}[row["how"]])
         result[entry.id] = rows[:REFERENCE_ROWS_MAX]
     return result
 
 
-def _document_mentions(session: Session, distinct: list[str]) -> dict[str, list[tuple[int, str, str]]]:
-    """Per label, the documents (newest-updated first) that name it."""
+def _linked_rows(session: Session, wanted: set[int]) -> dict[int, list[dict]]:
+    """Per note, a row for each note linked to it, whatever the text says (audit 1222 b1), or by its address, and each goal."""
+    from tessellate.entry.manager_text import plain_label
+
+    found: dict[int, dict[int, dict]] = {}
+    for linked_id, note_id, content in references_repo.notes_linking_to(session, wanted, by_address.pattern_for("note", wanted)) if wanted else []:
+        for target_id in ({linked_id} | by_address.ids_in("note", content)) & wanted:
+            rows = found.setdefault(target_id, {})
+            if note_id != target_id and len(rows) < REFERENCE_SOURCES_MAX:
+                label = plain_label(content, 60) or "Untitled note"
+                rows[note_id] = {"kind": "note", "id": note_id, "label": label, "how": "links to it"}
+    out = {target_id: list(rows.values()) for target_id, rows in found.items()}
+    for target_id, goals in goal_links.pointing_at(session, "note", wanted).items():
+        out.setdefault(target_id, []).extend({"kind": "goal", "id": goal.id, "label": goal.title, "how": "links to it"} for goal, _ in goals)
+    return out
+
+
+def _document_mentions(session: Session, distinct: list[str], wanted: set[int]) -> tuple[dict[str, list[tuple[int, str, str]]], dict[int, list[dict]]]:
+    """Per label, the documents (newest-updated first) that name it; per note, a row for each that links to its address."""
     hits: dict[str, list[tuple[int, str, str]]] = {label: [] for label in distinct}
-    if not distinct:
-        return hits
+    linked: dict[int, list[dict]] = {i: [] for i in wanted}
+    if not wanted:
+        return hits, linked
     #: `like`, not `ilike`: on SQLite a plain LIKE already folds ASCII case
     #: (the pragma that turns that off is never set here), and `ilike`
     #: compiles to `lower(x) LIKE lower(?)`, which copies every row's text
     #: once per label. Measured over 60 labels on 500 notes, same answers:
     #: 74 ms per call with `ilike`, 35 ms with `like`
     #: (`test_a_mention_matches_whatever_the_case...` pins the folding).
-    for row in documents_repo.mention_rows(session, [_mention_like(label) for label in distinct]):
+    for row in documents_repo.mention_rows(session, [*map(_mention_like, distinct), by_address.pattern_for("note", wanted)]):
+        for entry_id in by_address.ids_in("note", row[2]) & wanted:
+            linked[entry_id].append({"kind": "document", "id": row[0], "label": row[1] or "Untitled", "how": "links to it"})
         for i, label in enumerate(distinct):
             if row[3 + i] and len(hits[label]) < REFERENCE_SOURCES_MAX and _names(row[2], label):
                 hits[label].append((row[0], row[1] or "Untitled", row[2] or ""))
-    return hits
+    return hits, linked
 
 
 def _note_mentions(session: Session, distinct: list[str]) -> dict[str, list[tuple[int, str]]]:

@@ -103,7 +103,7 @@ def test_a_note_card_files_its_handlers_with_the_list():
     assert "window.smallButton(label, title, null, ghost)" in card
     #: The menu's arrow keys arrive with its rows, on first open.
     assert "wireMenuKeyboard(menu, opener), true)" in card
-    for name, call in (("notes-list.js", "host: list })"), ("notes-list-view.js", "host: list })"), ("phone-gestures.js", "host: card })")):
+    for name, call in (("notes-list-late.js", "host: list })"), ("notes-list-view.js", "host: list })"), ("phone-gestures.js", "host: card })")):
         assert call in _js(name), name
 
 

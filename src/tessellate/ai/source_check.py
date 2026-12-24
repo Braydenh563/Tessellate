@@ -26,20 +26,17 @@ from datetime import date
 
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import without_clock_style
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, WEEKDAYS_LOWER
 
-_MONTHS = (
-    "january", "february", "march", "april", "may", "june", "july",
-    "august", "september", "october", "november", "december",
-)
-_MONTH_ABBR = {m[:3]: i + 1 for i, m in enumerate(_MONTHS)}
+_MONTH_ABBR = {m[:3]: i + 1 for i, m in enumerate(MONTHS_LOWER)}
 
 #: Never a claim about the notebook: calendar words, the app's own nouns and
 #: words a reply capitalises for emphasis or as a heading.
 _NOT_NAMES = frozenset(
     {
-        *_MONTHS,
-        *(m[:3] for m in _MONTHS),
-        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+        *MONTHS_LOWER,
+        *MONTHS_SHORT_LOWER,
+        *WEEKDAYS_LOWER,
         "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
         "today", "tomorrow", "yesterday", "i", "i'm", "i've", "i'll", "i'd", "ok", "okay",
         #: "Atlas's answer" is the fallback note's own name for the assistant (z69 on CI).
@@ -65,7 +62,7 @@ _COMPOUND = re.compile(
 #: Leaked bookkeeping (H3 strips it) and markdown list numbering are not claims.
 #: "the 24 hour clock" is not a figure from the notes either; `without_clock_style` takes it out (L-chat-409).
 _IGNORED = re.compile(
-    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
+    r"(?m)^[^\S\n]*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
     re.IGNORECASE,
 )
 _SENTENCE_START = re.compile(r"(?:^|[.!?:;]\s+|\n\s*(?:[-*+]|\d+[.)])?\s*|\(\s*|[\"“]\s*)$")
@@ -100,7 +97,7 @@ class Sources:
         #: "2026-10-30T17:00:00" holds 30, 10 and 17 as their own figures.
         self.numbers.update(_number_key(part, None) for part in recognise.iso_figures(self.text))
         for word in self.words:
-            month = _MONTH_ABBR.get(word[:3]) if word in _MONTHS or word in _MONTH_ABBR else None
+            month = _MONTH_ABBR.get(word[:3]) if word in MONTHS_LOWER or word in _MONTH_ABBR else None
             if month:
                 self.numbers.add(str(month))
         for text in texts:
@@ -238,9 +235,10 @@ def _without_computed(found: list[str], sources: Sources) -> list[str]:
 
 
 def heads_up(claims: list[str]) -> str:
-    """The line appended under an answer, in the voice of the act heads-up."""
+    """The line appended under an answer, in the voice of the act heads-up. It says only what was checked: this
+    turn's sources, not the whole notebook, which may well hold the name (a README picture, 2026-12-24)."""
     named = ", ".join(claims[:4]) + (" and more" if len(claims) > 4 else "")
     return (
-        f"\n\nHeads up: I could not find {named} in your notes or in anything I "
-        "read this turn, so check that before relying on it."
+        f"\n\nHeads up: I did not see {named} in what I read for this answer, "
+        "so check that before relying on it."
     )

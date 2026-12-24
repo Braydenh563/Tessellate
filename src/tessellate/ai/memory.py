@@ -21,10 +21,11 @@ importing it back would be the cycle CodeQL has flagged twice in this codebase.
 from __future__ import annotations
 
 import logging
+import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import directive_scope, librarian
+from tessellate.ai import adapt, directive_scope, librarian
 from tessellate.core import private_turn
 
 #: How much of the memory stream may ride along with the persona.
@@ -47,6 +48,14 @@ MEMORY_STREAM_BUDGET_CHARS = 600
 #: `tests/test_validation_copy.py` holds the field to it.
 MAX_PREFERENCE_CHARS = 200
 
+#: The recall tier (L-chat-845): facts searched per turn and carried only when they bear on the question. At most
+#: this many characters and `RECALL_MAX_FACTS` facts, in the user message (the persona stays byte-stable for the prefix cache).
+RECALL_BUDGET_CHARS = 450
+RECALL_MAX_FACTS = 3
+TIERS = ("core", "recall", "archive")
+#: A question that asks for the archive tier by name reads it (L-chat-1463); no other turn does.
+_ASKS_ARCHIVE = re.compile(r"\b(archive[ds]?|archiving)\b", re.I)
+
 
 def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     """The persona, plus the standing preferences the user has taught the AI.
@@ -65,9 +74,22 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     #: The conversation's own held directives ride on the persona (`directive_scope.prompt_line`):
     #: a private chat keeps them too, since they were said in it.
     base = " ".join(s for s in ((persona_prompt or librarian.DEFAULT_PERSONA).strip(), directive_scope.prompt_line()) if s)
-    if private_turn.active():
-        #: A private chat reads nothing it was taught (INBOX 1481).
+    if private_turn.active() or adapt.ignoring():
+        #: A private chat reads nothing it was taught (INBOX 1481); nor does a notebook with Adapt to me off.
         return base
+    # Oldest-first in the prompt even though newest-first won the budget, so
+    # the model reads them in the order they were taught.
+    return " ".join([base, *(_core_line(row) for row in reversed(core_in_prompt(session)))]).strip()
+
+
+def _core_line(row) -> str:  # noqa: ANN001  # a UserPreference
+    return f"USER PREFERENCE: {(row.content or '').strip()}"
+
+
+def core_in_prompt(session: Session) -> list:
+    """The always-sent rows that fit the budget, newest first: what the prompt holds, and what Settings says it holds.
+
+    A row that does not fit is passed over, not the end of the list: one long rule used to drop every older short one."""
     try:
         from sqlalchemy import select
 
@@ -75,25 +97,62 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
 
         rows = session.scalars(
             select(UserPreference)
-            .where(UserPreference.active == True)  # noqa: E712
-            .order_by(UserPreference.created_at.desc())
+            .where(UserPreference.active == True, UserPreference.tier == "core")  # noqa: E712
+            .order_by(UserPreference.created_at.desc(), UserPreference.id.desc())
         ).all()
-    except Exception:  # noqa: BLE001  # see the docstring: never fail the turn
+    except Exception:  # noqa: BLE001  # see `persona_with_memory`: never fail the turn
         logging.getLogger("tessellate.agent").debug(
             "memory stream unavailable for this turn", exc_info=True
         )
-        return base
-
-    kept: list[str] = []
-    spent = 0
+        return []
+    kept, spent = [], 0
     for row in rows:
-        line = f"USER PREFERENCE: {(row.content or '').strip()}"
-        if len(line) <= len("USER PREFERENCE: "):
+        size = len(_core_line(row))
+        if (row.content or "").strip() and spent + size <= MEMORY_STREAM_BUDGET_CHARS:
+            kept.append(row)
+            spent += size + 1
+    return kept
+
+
+def recalled_for(session: Session, question: str) -> str:
+    """The recall-tier facts that share a word with the question, best first, inside `RECALL_BUDGET_CHARS` ("" for none).
+
+    Active, answered facts only: an archived one is sent only when the question asks for the archive and a proposal is not yet a fact. A private chat reads
+    nothing it was taught, as the persona's memory stream does not (INBOX 1481)."""
+    if private_turn.active() or adapt.ignoring() or not (question or "").strip():
+        return ""
+    try:
+        from sqlalchemy import select
+
+        from tessellate.core.database import UserPreference
+
+        tiers = ("recall", "archive") if _ASKS_ARCHIVE.search(question) else ("recall",)
+        rows = session.scalars(
+            select(UserPreference).where(
+                UserPreference.active == True, UserPreference.proposed == False, UserPreference.tier.in_(tiers)  # noqa: E712
+            )
+        ).all()
+    except Exception:  # noqa: BLE001  # never fail the turn over memory
+        logging.getLogger("tessellate.agent").debug("recall tier unavailable for this turn", exc_info=True)
+        return ""
+    asked = _words(question)
+    scored = sorted(((len(asked & _words(row.content or "")), -row.id, row) for row in rows), key=lambda t: t[:2], reverse=True)
+    kept, spent = [], 0
+    for score, _, row in scored[:RECALL_MAX_FACTS]:
+        if score == 0 or spent + len(row.content) > RECALL_BUDGET_CHARS:
             continue
-        if spent + len(line) > MEMORY_STREAM_BUDGET_CHARS:
-            break
-        kept.append(line)
-        spent += len(line) + 1
-    # Oldest-first in the prompt even though newest-first won the budget, so
-    # the model reads them in the order they were taught.
-    return " ".join([base, *reversed(kept)]).strip()
+        kept.append((row.content or "").strip())
+        spent += len(row.content)
+    return "Remembered from before, use only if it applies: " + " | ".join(kept) + "\n\n" if kept else ""
+
+
+def _words(text: str) -> set:
+    """Lower-case words of four letters or more, with a plural s folded: "dentist" meets "dentists"."""
+    return {w[:-1] if w.endswith("s") and len(w) > 4 else w for w in re.findall(r"[a-z]{4,}", (text or "").lower())}
+
+
+def with_recalled(messages: list[dict], recalled: str) -> list[dict]:
+    """The recall tier on the turn's own user message (the last one), ahead of the notes; the system prompt is untouched."""
+    if recalled and messages and messages[-1].get("role") == "user":
+        messages[-1]["content"] = f"{recalled}{messages[-1]['content']}"
+    return messages

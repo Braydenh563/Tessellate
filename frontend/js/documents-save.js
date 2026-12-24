@@ -10,6 +10,7 @@
     //: Behind a lock the editor is emptied (`docWatchLock`): nothing it holds is a change to save.
     if (docSaveQueue.purged) return;
     docEditSeq += 1;
+    docSaveQueue.typed = true;
     // Read off the surface, so they are right even before the save lands: the
     // point of them is live feedback while writing. Scheduled rather than run
     // here, because each is a pass over the whole document, see
@@ -21,7 +22,7 @@
       //: and one retry runs after a pause (audit 1028 D3).
       if (docSaveQueue.newRetry) return keepDocEditLocally();
       const retryMs = 8000;
-      ensureDocumentExists().then(() => {
+      docSaveQueue.making = ensureDocumentExists().then(() => {
         forgetDocEditLocally("new");
         markDocDirty();
       }, (error) => {
@@ -50,7 +51,10 @@
   //: `newRetry`: the pause timer after a failed first save (`markDocDirty`); `newOffered`: the kept new document was offered.
   //: `purged`: from a lock's purge until unlock (L-documents-146): the save pending at a lock sent
   //: the emptied editor, and after unlock leaving the document wrote "" over the server copy.
-  const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
+  //: `making`: the first key's create and the save it arms, which an open waits for (another document opened
+  //: meanwhile was taken for the new one: its text was saved as a second document and the typed words were lost).
+  //: `typed`: set by every edit, cleared by an open once it has saved, so words typed while the page is on its way are seen.
+  const docSaveQueue = { making: null, typed: false, inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
   async function saveDocument({ silent = false } = {}) {
     if (docConflictPending && docConflictPending.id !== currentDoc?.id) docConflictPending = null;
     if (!currentDoc || docConflictOpen || docSaveQueue.purged) return;
@@ -81,10 +85,14 @@
   function docFillBlankTitle() {
     const field = $("doc-title");
     if (!currentDoc || field.value.trim()) return false;
-    field.value = /^untitled document \d+$/i.test(currentDoc.title || "") ? currentDoc.title : docNextName();
+    field.value = /^untitled document \d+$/i.test(currentDoc.title || "") ? currentDoc.title : docNextName(currentDoc.file_type || "md");
     return true;
   }
   let docSaveFailedSaid = false;
+  //: A refusal (4xx, the over-limit 422 among them) would be refused again, so the toast offers no retry (L-documents-2129).
+  function docSaveRetryOption(error) {
+    return { about: "doc-save", ...(error.status >= 400 && error.status < 500 ? {} : { action: ["Try again", () => saveDocument({ silent: false })] }) };
+  }
   async function docSaveOnce(silent) {
     clearTimeout(docSaveTimer);
     const savingId = currentDoc.id;
@@ -93,8 +101,10 @@
     //: stored one, and leaving the field (or saving by hand) names it (D17).
     if (!silent) docFillBlankTitle();
     const title = $("doc-title").value.trim() || currentDoc.title || docNextName();
-    const content = docText();
+    const content = docEolApply(docText());
     try {
+      //: Over the type's own limit (docMaxChars) is said here, with the same sentence the server gives, rather than sent (L-documents-291).
+      if (content.length > docMaxChars()) throw Object.assign(new Error(`The text can be at most ${docMaxChars().toLocaleString("en-US")} characters.`), { status: 422 });
       const saved = await apiJson(`/documents/${currentDoc.id}`, {
         method: "PUT",
         // `file_type` every time, not only when it changed: the server treats
@@ -121,6 +131,7 @@
       renderDocList();
       if (currentDoc?.id !== savingId) return;
       currentDoc = saved;
+      toast.over("doc-save");
       //: Typed during the request: still dirty (D2).
       if ((docDirty = docEditSeq !== seqAtStart)) {
         keepDocEditLocally();
@@ -128,7 +139,12 @@
       }
       forgetDocEditLocally(saved.id);
       docSaveFailedSaid = false;
-      $("doc-saved").textContent = "Saved";
+      //: A failure's sentence ("Kept on this device until Tessellate answers.") goes when a save succeeds (L-documents-272).
+      if ($("doc-status").classList.contains("error")) {
+        $("doc-status").classList.remove("error");
+        $("doc-status").textContent = "";
+      }
+      $("doc-saved").textContent = "Saved"; docStampSaved();
       if (!silent) toast("Document saved.");
       //: An open preview shows what was saved (D6).
       docRunAfterSave();
@@ -160,9 +176,8 @@
       //: retrying every pause must not stack a toast each time.
       if (!docSaveFailedSaid) {
         docSaveFailedSaid = true;
-        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true, {
-          action: ["Try again", () => saveDocument({ silent: false })],
-        });
+        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true,
+          docSaveRetryOption(error));
       }
     }
   }
@@ -172,6 +187,7 @@
   //: (4xx) is not retried: the same request would be refused again.
   const docSaveRetry = { timer: null, wait: 0 };
   function docRetrySave(error) {
+    if (error?.status === 409) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck()); //: archived or binned elsewhere: said above the page
     if (error?.status && error.status < 500) return;
     clearTimeout(docSaveRetry.timer);
     //: The first failure of a run (none said yet) starts again from two seconds.
@@ -191,7 +207,22 @@
   //: as every content change does). "Take theirs" puts the other text in the
   //: editor as saved. No answer leaves the text here, unsaved, and the next
   //: edit asks again.
+  //: Two windows on one list: this one only ticked, so its ticks go onto the other's words and nothing is asked
+  //: (read-tasks.js `rebase`). A changed name, a remark's thread or any other word is the person's to settle.
+  function docMergeTicks(current) {
+    const mine = docEolApply(docText());
+    const threads = (list) => JSON.stringify(list || []);
+    if (mine === currentDoc.content || $("doc-title").value.trim() !== currentDoc.title || threads(renderDocComments.threads()) !== threads(currentDoc.threads)) return false;
+    const merged = renderMarkdown.tasks.rebase(currentDoc.content, mine, current.content);
+    if (merged === null) return false;
+    docTakeTheirs(current);
+    docUndoBreak();
+    if (merged !== current.content) docSurface().text = merged;
+    toast(voiceLine("done", "Updated from another window"));
+    return true;
+  }
   async function docResolveConflict(current, mine, silent, fromSave = true) {
+    if (fromSave && currentDoc?.id === current.id && docMergeTicks(current)) return;
     $("doc-saved").textContent = "Not saved";
     if (silent) {
       docConflictPending = { id: current.id, current };
@@ -234,7 +265,7 @@
     renderDocComments();
     renderDocPreview();
     docDirty = false;
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     docs = docs.map((d) => (d.id === current.id ? { ...d, ...current } : d));
     renderDocList();
   }
@@ -242,17 +273,19 @@
   //: A second window's save reaches this one when it is looked at again, not on
   //: the next edit's 409 (L-documents-164): a clean document whose server copy
   //: moved is reloaded, and said once. An unsaved edit is never replaced.
-  async function docRefreshIfMoved() {
+  async function docRefreshIfMoved(quiet) {
     const open = currentDoc;
     if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
     const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
+    if (Boolean(fresh.archived_at) !== Boolean(currentDoc.archived_at)) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck());
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
-    toast(voiceLine("done", "Updated from another window"));
+    if (quiet !== true) toast(voiceLine("done", "Updated from another window")); // the events pass an event
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
+  document.addEventListener("links-rewritten", () => docRefreshIfMoved(true));
 
   //: **Private spaces closed** (private-spaces.js `closed`, L-documents-185, 186): an open
   //: private document leaves the screen, and every private document's kept copy, remembered
@@ -289,4 +322,19 @@
   $("doc-title").addEventListener("input", () => { markDocDirty(); scheduleDocPreview(); });
 
   $("doc-title").addEventListener("blur", () => { if (docFillBlankTitle()) markDocDirty(); });
+
+  //: A title changed by hand: once it is saved, offer to rewrite the [[links]] that name the old one (audit 1222 b2).
+  //: From focus to `change`, so an autosave mid-word never offers a half-typed name.
+  let titleAtFocus = "";
+  $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
+  $("doc-title").addEventListener("change", async () => {
+    const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
+    titleAtFocus = $("doc-title").value;
+    //: A name ending in a known extension sets the type, with Undo: "app.js" stayed Python and downloaded as app.js.py (L-general-4663).
+    const ext = /\.([a-z0-9]+)$/i.exec(titleAtFocus.trim())?.[1].toLowerCase();
+    if (id && ext && ext !== "md" && docFileTypes.some((type) => type.ext === ext)) await docTypeState.choose(ext);
+    if (!id || !old) return;
+    await saveDocument({ silent: true });
+    offerWikiRename(null, { renamed_from: old }, `/documents/${id}`);
+  });
 })();

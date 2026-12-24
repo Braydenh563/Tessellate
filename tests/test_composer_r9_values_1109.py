@@ -34,7 +34,8 @@ def test_a_table_row_is_not_quoted_raw(say):
 
 
 def test_a_remark_with_a_comma_is_not_made_a_list(say):
-    assert "nothing, he's your boss" in say("how many notes mention Raj")  # R9-4: not "nothing and he's"
+    #: Asked as a topic: "how many notes mention Raj" is answered by its count now (audit 1222).
+    assert "nothing, he's your boss" in say("tell me about Raj")  # R9-4: not "nothing and he's"
 
 
 def test_a_comma_inside_a_figure_is_not_a_split(say):

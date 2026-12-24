@@ -97,6 +97,13 @@
     }
     return 1;
   }
+  //: Only the document's own box is the document's edit: Tab in a note made an
+  //: empty "Untitled document" (L-general-4600).
+  function docEdited(box) {
+    if (box.isDocument === false) return;
+    markDocDirty();
+    renderDocGutter();
+  }
   function docCanOutdent(box) {
     if (!box) return false;
     if (box.selectionEnd > box.selectionStart) return true;
@@ -141,8 +148,7 @@
       const moved = next.length - leading.length + number.length - digits.length;
       const at = Math.max(start + next.length, caret + moved);
       box.setSelectionRange(at, at);
-      markDocDirty();
-      renderDocGutter();
+      docEdited(box);
       return;
     }
 
@@ -160,8 +166,7 @@
       //: so every Tab in the editor since the engine landed put the next
       //: keystroke on the wrong side of the indent it had just made.
       box.setSelectionRange(at + unit.length, at + unit.length);
-      markDocDirty();
-      renderDocGutter();
+      docEdited(box);
       return;
     }
 
@@ -190,8 +195,7 @@
       const at = Math.min(Math.max(start, caretWas + moved), start + joined.length);
       box.setSelectionRange(at, at);
     }
-    markDocDirty();
-    renderDocGutter();
+    docEdited(box);
   }
   function toggleDocComment(box) {
     if (docCodeCommentAtCaret(box)) return;
@@ -241,8 +245,7 @@
       // right: there is no sensible thing to insert.
       return;
     }
-    markDocDirty();
-    renderDocGutter();
+    docEdited(box);
   }
   //: **A code document comments by the language at the caret** (INBOX 402),
   //: as VS Code does: one HTML file is three languages, so a line inside its
@@ -285,8 +288,8 @@
     if (!edits || !edits.length) return false;
     const surface = context.surface;
     docUndoBreak();
-    if (docCmView && surface.kind === "codemirror") {
-      docCmView.dispatch({
+    if (surface.kind === "codemirror") {
+      surface.view.dispatch({
         changes: edits.map((edit) => ({ from: edit.from, to: edit.to, insert: edit.insert })),
         scrollIntoView: true,
         annotations: docCmIsolate(),
@@ -294,7 +297,7 @@
       return true;
     }
     surface.value = docTableApplyEdits(surface.text, edits);
-    finishMarkdownEdit(surface, "doc-content");
+    finishMarkdownEdit(surface, surface.isDocument === false ? surface.id : "doc-content");
     return true;
   }
   //: Run an operation and put the caret in a named cell, with that cell's text
@@ -439,6 +442,145 @@
     }
     return true;
   }
+  //: **What a key may touch in a Live table cell** (bug hunt 2026-12-22). The grid hides the pipes, and the keys that work
+  //: on a line of text ran through them: Home went in front of the row's first pipe and End past the next column, so the
+  //: next word landed in another cell; Backspace held a moment too long ate the border and moved every value after it one
+  //: column over; Delete joined the paragraph below onto the row; a typed `|` made a column only that row had; and a press
+  //: never became a drag, so a word in a cell could not be selected with the mouse.
+  docTableKeyMove.cell = {
+    //: The words of the cell at `offset`, `{ from, to }` without the padding, or null where no cell holds the caret: past
+    //: the closing pipe, before the first, on the delimiter line, or in a row still being typed by hand (no closing pipe
+    //: yet), where the pipes are the text being written.
+    words(table, offset) {
+      const cell = docTableCellAt(table, offset);
+      if (!cell || cell.row === table.delim || !table.rows[cell.row].trail || offset < cell.from || offset > cell.to) return null;
+      const raw = table.rows[cell.row].cells[cell.col];
+      const blank = cell.from + Math.min(1, raw.length);
+      if (!raw.trim()) return { from: blank, to: blank };
+      return { from: cell.from + /^[ \t]*/.exec(raw)[0].length, to: cell.to - /[ \t]*$/.exec(raw)[0].length };
+    },
+    //: What clearing `from`..`to` takes when it runs over several cells: the selected words of each, the grid kept, as
+    //: every other table editor does. Null when it does not: inside one cell, or past the table's edge.
+    clear(table, from, to) {
+      const [first, last] = [docTableCellAt(table, from), docTableCellAt(table, to)];
+      if (!this.words(table, from) || !this.words(table, to) || (first.row === last.row && first.col === last.col)) return null;
+      const edits = [];
+      table.rows.forEach((line, row) => line.cells.forEach((_raw, col) => {
+        const words = this.words(table, docTableCellSpan(table, row, col).from);
+        const edit = words && { from: Math.max(from, words.from), to: Math.min(to, words.to), insert: "" };
+        if (edit && edit.from < edit.to) edits.push(edit);
+      }));
+      return edits;
+    },
+    //: The table under the caret of a Live view, or null everywhere these rules do not hold.
+    at(view) {
+      if (docView !== "live" || view !== docCmView || view.state.selection.ranges.length > 1) return null;
+      return docTableParse.at(view.state.doc, view.state.selection.main.head);
+    },
+    edge(view, end, extend) {
+      const sel = view.state.selection.main;
+      const table = this.at(view);
+      const words = table && this.words(table, sel.head);
+      if (!words) return false;
+      const head = end ? words.to : words.from;
+      view.dispatch({ selection: { anchor: extend ? sel.anchor : head, head }, scrollIntoView: true, userEvent: "select" });
+      return true;
+    },
+    remove(view, forward) {
+      const sel = view.state.selection.main;
+      const table = this.at(view);
+      if (!table) return false;
+      if (sel.empty) {
+        const words = this.words(table, sel.head);
+        return !!words && (forward ? sel.head >= words.to : sel.head <= words.from);
+      }
+      const changes = this.clear(table, sel.from, sel.to);
+      if (!changes) return false;
+      view.dispatch({ changes, selection: { anchor: changes[0]?.from ?? sel.from }, scrollIntoView: true, userEvent: "delete.selection" });
+      return true;
+    },
+    //: Words typed over several cells go in the first of them; a pipe typed in a cell is one of its characters.
+    typed: (CM) => CM.state.Prec.high(CM.view.EditorView.inputHandler.of((view, from, to, text) => {
+      const cell = docTableKeyMove.cell;
+      const table = view.composing || text.includes("\n") ? null : cell.at(view);
+      const words = table && cell.words(table, from);
+      if (!words) return false;
+      const cleared = from === to ? null : cell.clear(table, from, to);
+      if (!cleared && text !== "|") return false;
+      const insert = text === "|" && view.state.sliceDoc(from - 1, from) !== "\\" ? "\\|" : text;
+      const at = cleared?.[0]?.from ?? Math.min(from, words.to);
+      const changes = cleared ? [{ from: at, insert }, ...cleared] : { from, to, insert };
+      view.dispatch({ changes, selection: { anchor: (cleared ? at : from) + insert.length }, scrollIntoView: true, userEvent: "input.type" });
+      return true;
+    })),
+  };
+  docTableKeyMove.cell.keys = [
+    ...["ArrowDown", "ArrowUp"].map((key) => ({ key, run: (view) => docTableKeyMove(view, key) })),
+    ...["Home", "End"].map((key) => ({
+      key,
+      run: (view) => docTableKeyMove.cell.edge(view, key === "End", false),
+      shift: (view) => docTableKeyMove.cell.edge(view, key === "End", true),
+    })),
+    ...["Backspace", "Delete"].flatMap((key) => {
+      const run = (view) => docTableKeyMove.cell.remove(view, key === "Delete");
+      return [{ key, run, shift: run }, { key: `Mod-${key}`, mac: `Alt-${key}`, run }];
+    }),
+  ];
+
+  //: **A click in a live-view table cell lands where it was pressed** (owner:
+  //: "I can't edit specific boxes in tables in the document editor live
+  //: view"). The cells are laid out as a CSS grid over one line of source, and
+  //: CodeMirror's own coordinate mapping reads that line as if it were flowing
+  //: text: measured, a click at the end of "r2b" put the caret at the cell's
+  //: start and a click inside "r1a" put it in the next cell. The browser's own
+  //: caret resolver does know the grid, so the press is resolved with it and
+  //: handed to the view as a position. Focus is taken explicitly because a
+  //: handled mousedown skips CodeMirror's own focus step: the first version of
+  //: this returned `true` without it, and every keystroke after the click went
+  //: nowhere. The drag that follows is resolved the same way. A Shift or Alt
+  //: click, and anything but the main button stay CodeMirror's.
+  function docTableCellClick(event, view) {
+    if (event.button !== 0 || event.shiftKey || event.altKey || event.detail > 1) return false;
+    if (!event.target.closest?.(".cm-md-td, .cm-md-th")) return false;
+    const pos = docTableCellClick.at(event, view);
+    if (pos === null) return false;
+    event.preventDefault();
+    view.focus();
+    const select = (head) => view.dispatch({ selection: { anchor: pos, head }, scrollIntoView: false, userEvent: "select.pointer" });
+    select(pos);
+    const letGo = new AbortController();
+    const { signal } = letGo;
+    window.addEventListener("mousemove", (move) => {
+      if (!move.buttons || !view.dom.isConnected) return letGo.abort();
+      const head = docTableCellClick.at(move, view);
+      if (head !== null && head !== view.state.selection.main.head) select(head);
+    }, { signal });
+    window.addEventListener("mouseup", () => letGo.abort(), { signal });
+    return true;
+  }
+  //: The document position under a pointer, by the browser's resolver, or null. A press on a cell's empty part resolves
+  //: past the padding, where the next word was written two spaces out and against the border: the end of its words is it.
+  docTableCellClick.at = (event, view) => {
+    let node = null;
+    let offset = 0;
+    if (document.caretPositionFromPoint) {
+      const hit = document.caretPositionFromPoint(event.clientX, event.clientY);
+      if (hit) ({ offsetNode: node, offset } = hit);
+    } else if (document.caretRangeFromPoint) {
+      const hit = document.caretRangeFromPoint(event.clientX, event.clientY);
+      if (hit) ({ startContainer: node, startOffset: offset } = hit);
+    }
+    if (!node || !view.contentDOM.contains(node)) return null;
+    try {
+      const pos = view.posAtDOM(node, offset);
+      const table = docTableParse.at(view.state.doc, pos);
+      const words = table && docTableKeyMove.cell.words(table, pos);
+      return words ? Math.max(words.from, Math.min(pos, words.to)) : pos;
+    } catch {
+      return null;
+    }
+  };
+
   //: A paste that is a spreadsheet's rows. Into a table, it fills cells from
   //: the caret's (`docTablePasteEdits`); anywhere else in a markdown document,
   //: it becomes a table of its own when the clipboard also carries an HTML
@@ -554,7 +696,7 @@
     });
   }
 
-  Object.assign(window, { docReplaceRange, docTakeTabEscape, docCanOutdent, indentDocSelection, toggleDocComment, docCodeCommentAtCaret, docTableContext, docTableDispatch, docTableGo, docTableTabStep, docTableCtrlEnter, docTableKeyMove, docTablePasteEvent, DOC_LINE_CLIP, docLineClipboardExtension });
+  Object.assign(window, { docReplaceRange, docTakeTabEscape, docCanOutdent, indentDocSelection, toggleDocComment, docCodeCommentAtCaret, docTableContext, docTableDispatch, docTableGo, docTableTabStep, docTableCtrlEnter, docTableKeyMove, docTableCellClick, docTablePasteEvent, DOC_LINE_CLIP, docLineClipboardExtension });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

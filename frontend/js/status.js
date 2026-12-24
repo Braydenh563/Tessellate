@@ -103,15 +103,6 @@ function recordNotification({ kind, title, detail = "", key = "", action = null,
   return id;
 }
 
-//: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
-function taskEndingWords(ended, label) {
-  const took = ended ? jobDurationWords(ended.duration_ms) : "";
-  const name = ended?.label || label;
-  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
-  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
-  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
-}
-
 function notificationsReadAt() {
   return Number(prefs.get(NOTIFICATIONS_READ_KEY, null) || 0);
 }
@@ -182,7 +173,7 @@ const NOTIFICATION_LOG_KINDS = new Set(["task", "job"]);
 
 function isNotificationUnread(item, readAt = notificationsReadAt(), forced = forcedUnreadIds(), read = forcedReadIds()) {
   if (forced.has(item.id)) return true;
-  if (read.has(item.id) || NOTIFICATION_LOG_KINDS.has(item.kind)) return false;
+  if (read.has(item.id) || item.reminderDone || NOTIFICATION_LOG_KINDS.has(item.kind)) return false;
   return item.at > readAt;
 }
 
@@ -240,10 +231,10 @@ function renderNotifMuteToggle() {
   const button = $("notif-mute-toggle");
   if (!button) return;
   const muted = notificationsMuted();
-  setLabel(button, muted ? "ph:bell-slash" : "ph:bell");
-  // button.textContent = muted ? "Bell Unmute" : "bell slash Mute";
+  //: Always the crossed bell, lit while on: an open bell here was the panel's own icon twice.
+  setLabel(button, "ph:bell-slash");
   button.title = muted
-    ? "Stop muting: everything will notify again"
+    ? "Stop muting notifications"
     : "Mute notifications except reminders";
   button.setAttribute("aria-pressed", muted);
   //: Icon-only since the head lost its second row, so the tooltip is no
@@ -274,20 +265,6 @@ $("notif-activity-mode")?.addEventListener("change", async (event) => {
   }
   renderAgentActivityMode();
 });
-
-//: Which icon a kind gets. Colour alone is never the signal (DESIGN.md), and
-//: these read as a list of *kinds* rather than a list of times.
-const NOTIFICATION_ICONS = {
-  reminder: "ph:alarm",
-  task: "ph:gear",
-  run: "ph:strategy",
-  error: "ph:warning",
-  export: "ph:download-simple",
-  assist: "ph:sparkle",
-  undo: "ph:arrow-counter-clockwise",
-  done: "ph:check-circle",
-  info: "•",
-};
 
 //: **Every toast with an action is kept in the bell, with that action**
 //: (INBOX 585, the owner: "all notifiactions that contain links or buttons
@@ -351,11 +328,14 @@ function closeNotifications() {
 // Asked when a reminder is SET, not on first load. A permission prompt with no
 // context is refused by default, and a refusal is close to permanent, the
 // browser will not ask again, and most people never find the site settings.
-//: A refused permission says so once, in the reminders list and in Settings,
-//: rather than every due reminder quietly falling back to a toast.
+//: The reminders list and Settings say when the system notification is off or
+//: blocked, rather than every due reminder quietly falling back to a toast. The
+//: words, buttons and steps are reminder-notify.js's (lazy: the boot gzip
+//: ratchet), fetched only while a line has something to say or is showing.
 function syncNotifBlocked() {
-  const blocked = "Notification" in window && Notification.permission === "denied";
-  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked);
+  const line = document.querySelector(".notif-blocked");
+  if (line && (window.Notification?.permission !== "granted" || !line.classList.contains("hidden")))
+    lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.notice());
 }
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
@@ -494,6 +474,31 @@ function setTitleView(view) {
   paintTitle();
 }
 
+//: A whole day is 00:00 to 23:59 of the last one (ai/event_times.py `whole_day`).
+reminderDueText.whole = (from, to) => {
+  if (!to || from.getHours() || from.getMinutes() || to <= from) return false;
+  const end = to.getHours() * 60 + to.getMinutes();
+  return end === 0 || end === 1439;
+};
+//: An event's times in words: "Wed 23 Dec, 9:00 AM to 12:00 PM", "Fri 25 Dec, all day", and both days of a longer one.
+reminderDueText.span = (start, end) => {
+  const [from, to] = [start, end].map((at) => (at instanceof Date ? at : parseServerTime(at)));
+  if (!to) return reminderDueText(from);
+  const day = (at) => at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const clock = (at) => at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  if (reminderDueText.whole(from, to)) {
+    const [first, last] = [day(from), day(new Date(to - 60000))]; // midnight ends the day before
+    return `${first === last ? first : `${first} to ${last}`}, all day`;
+  }
+  return to - from < 864e5 ? `${day(from)}, ${clock(from)} to ${clock(to)}` : `${reminderDueText(from)} to ${reminderDueText(to)}`;
+};
+reminderDueText.over = (r) => new Date((r.kind === "event" && r.end_at) || r.due_at);
+//: When it rings: its time, or nine in the morning for a whole day (core/reminder_notifier.py `_times`).
+reminderDueText.rings = (r) => {
+  const at = new Date(r.due_at);
+  return r.end_at && reminderDueText.whole(at, new Date(r.end_at)) ? at.getTime() + 9 * 36e5 : at.getTime();
+};
+
 //: **On time, not up to a minute late** (TIMELINE_PLAN 11 row 5): one
 //: timeout set to the soonest open reminder's due time, re-set by every
 //: check and every list load, so a reminder fires within a second of its
@@ -508,9 +513,12 @@ function armReminderTimer(list) {
   const now = Date.now();
   //: An early alert is a time of its own ("1 day before").
   const times = (list || []).filter((r) => !r.done).flatMap((r) => {
-    const due = new Date(r.due_at).getTime();
+    const due = reminderDueText.rings(r);
     return r.alert_minutes ? [due, due - r.alert_minutes * 60000] : [due];
   });
+  //: What quiet hours hold rings when they end.
+  const quiet = presetDate.quietEnd()?.getTime();
+  if (quiet && times.some((t) => t <= now)) times.push(quiet);
   const next = Math.min(...times.filter((t) => t > now));
   reminderAudio.nextAt = next;
   if (!Number.isFinite(next)) return;
@@ -539,7 +547,7 @@ function pollReminders() {
 
 //: What every tab does with a fresh list, the one that asked and the ones told.
 function paintReminderList(all) {
-  const due = all.filter((r) => !r.done && new Date(r.due_at).getTime() <= Date.now());
+  const due = all.filter((r) => !r.done && reminderDueText.rings(r) <= Date.now());
   armReminderTimer(all);
   updateReminderBadge(all);
   setTitleCount(due.length);
@@ -600,11 +608,13 @@ async function checkDueReminders() {
   //: own key, with how long is left; the due time is announced as before.
   const early = all
     .filter((r) => {
-      const at = new Date(r.due_at).getTime();
+      const at = reminderDueText.rings(r);
       return !r.done && r.alert_minutes && at > now && at - r.alert_minutes * 60000 <= now && !already.has(`e${r.id}`);
     })
     .map((r) => ({ ...r, id: `e${r.id}`, early: true, text: `${r.text}, ${relativeWhen(r.due_at)}` }));
-  const fresh = [...due.filter((r) => !already.has(r.id)), ...early].map((r) => ({ ...r, ...r.notice }));
+  //: Quiet hours hold all but an alarm: not marked announced, so each rings when they end.
+  const quiet = presetDate.quietEnd();
+  const fresh = [...due.filter((r) => !already.has(r.id)), ...early].filter((r) => !quiet || r.kind === "alarm" || r.text === "Alarm").map((r) => ({ ...r, ...r.notice }));
   if (!fresh.length) return;
   rememberAnnounced(fresh.map((r) => r.id));
   playReminderChime();
@@ -628,7 +638,7 @@ async function checkDueReminders() {
       title: reminder.text,
       detail: `${reminder.early ? "Coming up" : "Came due"}${reminder.target_title ? `, about ${toastName(reminder.target_title)}` : ""}`,
       key: reminderNoticeKey(reminder),
-      action: { tab: "reminders" },
+      action: { open: "reminder", id: reminder.id },
       //: Done from the bell (an early alert is not due yet, so it has none).
       reminderId: reminder.early ? null : reminder.id,
       reminderDue: reminder.due_at,
@@ -740,45 +750,10 @@ function agentActivityNotice(message, { isError = false, kind = "task", detail =
   //: A notice with somewhere to go carries the way there on the toast as
   //: well as on its row in the bell, so the reader who sees it fly past does
   //: not have to open the bell to act on it.
-  if (onOpen) toastAction(message, "Open", onOpen, { record: false });
+  if (onOpen) toastAction(message, "Open it", onOpen, { record: false });
   else toast(message, isError);
 }
 
-//: **An answer that finished while its panel was shut** (the owner,
-//: 2026-09-23: "if an AI response is started in the popup agent or the Atlas
-//: guide and the user closes the panel before it finishes, post a
-//: notification"). Closing either panel never stopped the run, the answer was
-//: still written into a transcript nobody could see, and nothing said it had
-//: arrived. Called by both panels at the end of a turn, only when that panel
-//: is closed at that moment: a panel that is open is its own notice.
-//:
-//: The action is plain data because notifications live in localStorage: the
-//: panel's name and the answer's id, which `reopenAnswerPanel` turns back
-//: into "open the panel on that answer". After a reload the transcript is
-//: gone and the id finds nothing, so it opens the panel and stops there.
-const ANSWER_PANEL_NAMES = { agent: "Popup agent", guide: "Atlas" };
-
-function reopenAnswerPanel({ panel, answer } = {}) {
-  let list = null;
-  if (panel === "agent") {
-    surfaceBuild("palette");
-    if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
-    list = cmdPaletteResults;
-  } else if (panel === "guide") {
-    openHelpChat();
-    list = $("help-chat-messages");
-  }
-  if (!list || !answer) return;
-  const row = [...list.querySelectorAll("[data-answer-id]")].find((el) => el.dataset.answerId === answer);
-  if (!row) return;
-  //: The list's own scrollTop, never `scrollIntoView`, which walks every
-  //: scrolling ancestor and moves the page under the panel (DESIGN.md's
-  //: recipe for a list that says where you are). After a frame, because the
-  //: guide's sheet is built by the call above and has no size until then.
-  requestAnimationFrame(() => {
-    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  });
-}
 
 function renderAgentActivityMode() {
   const select = $("notif-activity-mode");
@@ -816,16 +791,15 @@ function toastLive(box) {
     .sort((a, b) => (b.toastBorn || 0) - (a.toastBorn || 0));
 }
 
-//: Folds all but the newest `TOAST_VISIBLE` into one "+N more" card at the
-//: far end of the stack, away from the corner.
+//: Folds all but the newest `TOAST_VISIBLE`; the newest card says how many ("+N more").
 function toastLayout(box) {
   const live = toastLive(box);
   const folded = live.slice(TOAST_VISIBLE);
   for (const t of live) t.classList.toggle("is-folded", folded.includes(t));
   //: **One card at rest** (INBOX 1300 C33, the owner: "stacking
   //: notifications need to be cleaned up and not as intrusive and
-  //: obscuring"): the newest shows, the rest are counted on the "+N more"
-  //: card, and a pointer or the keyboard on the stack opens it to three.
+  //: obscuring"): the newest shows and counts the rest,
+  //: and a pointer or the keyboard on the stack opens it to three.
   const behind = live.slice(1, TOAST_VISIBLE);
   for (const t of live) t.classList.toggle("is-behind", behind.includes(t));
   for (const t of folded) {
@@ -833,21 +807,12 @@ function toastLayout(box) {
     t.toastFiled = true;
     recordNotification({ kind: t.classList.contains("error") ? "error" : "done", title: t.toastText || t.textContent.trim() });
   }
-  let more = box.querySelector(":scope > .toast-more");
-  if (!folded.length && !behind.length) {
-    more?.remove();
-    return;
-  }
-  if (!more) {
-    more = document.createElement("div");
-    more.className = "toast toast-more";
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "ghost small toast-more-open";
+  let open = box.querySelector(".toast-more-open");
+  if (!folded.length && !behind.length) return open?.remove();
+  if (!open) {
+    open = Object.assign(document.createElement("button"), { type: "button", className: "ghost small toast-more-open" });
     open.addEventListener("click", () => $("notif-btn")?.click());
-    more.append(open);
   }
-  const open = more.firstElementChild;
   const rest = folded.length + behind.length;
   //: Open, it counts what is still folded, or names the panel (a card that
   //: went away under the pointer would close the stack again).
@@ -855,8 +820,8 @@ function toastLayout(box) {
   open.replaceChildren(count("toast-more-rest", `+${rest} more`), count("toast-more-folded", folded.length ? `+${folded.length} more` : "All notifications"));
   open.title = "Open the notifications";
   open.setAttribute("aria-label", `${nounCount(rest, "more notification", "more notifications")}. Open the notifications`);
-  if (toastAtTop(box)) box.append(more);
-  else box.prepend(more);
+  //: On the newest card's own row of buttons, so the stack at rest is one card and covers one card's room.
+  (live[0].querySelector(":scope > .toast-actions") || live[0].appendChild(toastActions())).append(open);
 }
 
 //: The same notice again: the card it is already on counts it and starts its
@@ -910,38 +875,46 @@ function toastReduced() {
   return reducedMotionWanted();
 }
 
+//: The stack is settled in the frame that shows it, once for all the cards of one press: read here, its place laid out the
+//: page the press was still changing (80 to 90ms at 4x for a note duplicated, L-general-3212).
 function toastStack(box, change) {
   if (!box) return change();
+  if (box.toastSettling) return change();
+  box.toastSettling = true;
   const shown = (t) => t.getClientRects().length;
-  const was = new Map([...box.children].filter(shown).map((t) => [t, t.getBoundingClientRect().top]));
+  //: Where each card last settled, kept on it: asked here, a second notice laid the page out too (103 of a 325ms step at 4x).
+  const was = new Map([...box.children].filter((t) => t.toastTop != null).map((t) => [t, t.toastTop]));
   const before = new Set(box.children);
   change();
-  const top = toastAtTop(box);
-  //: Newest nearest the corner: a card the caller appended goes first when
-  //: the stack hangs from the top.
-  for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
-  toastLayout(box);
-  if (box.id === "toast-box") toastYield();
-  if (box.id === "toast-box") toastLift();
-  if (box.id === "toast-box") toastClear();
-  const cs = getComputedStyle(box);
-  const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
-  if (!ms || toastReduced()) return;
-  const ease = cs.getPropertyValue("--ease-out");
-  let shift = 0;
-  for (const [t, at] of was) {
-    if (!t.isConnected || !shown(t)) continue;
-    const dy = at - t.getBoundingClientRect().top;
-    if (!dy) continue;
-    shift = dy;
-    t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
-  }
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
-  for (const t of box.children) {
-    if (was.has(t) || !shown(t) || t.classList.contains("toast-more")) continue;
-    t.animate([{ translate: `0 ${shift || step}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
-  }
+  afterFrames(() => {
+    box.toastSettling = false;
+    const top = toastAtTop(box);
+    //: Newest nearest the corner: a card the caller appended goes first when
+    //: the stack hangs from the top.
+    for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
+    toastLayout(box);
+    if (box.id === "toast-box") toastYield();
+    if (box.id === "toast-box") toastLift();
+    if (box.id === "toast-box") toastClear();
+    const cs = getComputedStyle(box);
+    for (const t of box.children) t.toastTop = shown(t) ? t.getBoundingClientRect().top : null;
+    const { duration: ms, easing: ease } = uiTiming("base");
+    if (!ms || toastReduced()) return;
+    let shift = 0;
+    for (const [t, at] of was) {
+      if (!t.isConnected || t.toastTop === null) continue;
+      const dy = at - t.toastTop;
+      if (!dy) continue;
+      shift = dy;
+      t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
+    }
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
+    for (const t of box.children) {
+      if (was.has(t) || t.toastTop === null) continue;
+      t.animate([{ translate: `0 ${shift || step}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
+    }
+  }, 1);
 }
 
 //: **A toast leaves in place** (INBOX 399 (4)): it fades and shrinks on the
@@ -952,7 +925,13 @@ function toastStack(box, change) {
 function dismissToast(note) {
   if (!note.isConnected || note.classList.contains("is-leaving")) return;
   note.classList.add("is-leaving");
-  const done = () => note.isConnected && toastStack(note.parentElement, () => note.remove());
+  const done = () => {
+    if (!note.isConnected) return;
+    //: A press on Undo or Dismiss held the focus here; it goes to the page's list, not to the page's body.
+    const held = note.contains(document.activeElement);
+    toastStack(note.parentElement, () => note.remove());
+    if (held) focusPageList({ preventScroll: true });
+  };
   note.addEventListener("animationend", done, { once: true });
   setTimeout(done, 400);
 }
@@ -1020,33 +999,55 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 //: Tab stop under it on six tabs). Fades and lets clicks through until focus
 //: moves off it; focus inside the toast itself never counts, nor the body
 //: (the first-Tab reset focuses it, and its box covers every toast).
-//: A lasting toast (no timer: a question kept up until it is answered) also
-//: steps aside for the buttons of the form or section being worked in: at
-//: 1280 by 720 the search-by-meaning question sat on the composer's Save
-//: and Save as draft for as long as it went unanswered (E2E first-run,
-//: 2026-10-27), and the dialog's too: the search-by-meaning question sat on
-//: the import preview's Import press (E2E import, 2026-11-01). Checked again
-//: when a toast arrives over a focused control.
+//: A lasting toast (no timer: a question kept up until answered) also steps
+//: aside for the buttons of the form or dialog being worked in (E2E first-run
+//: 2026-10-27, import 2026-11-01: it sat on Save and on the preview's Import).
+//: Checked again when a toast arrives over a focused control.
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
+  const bare = (el) => !el || el === document.body;
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
   if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
-  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
+  if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
+  //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
+  target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
+  //: The button of an open panel stands for the panel: the gear keeps the focus, and a toast lay on the choices it opened.
+  const panelOf = (el) => {
+    const panel = el?.getAttribute?.("aria-expanded") === "true" && $(el.getAttribute("aria-controls"));
+    return panel && panel.matches("[role=dialog]:not(.hidden)") ? panel : el;
+  };
+  target = panelOf(target);
+  //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
+  const inToast = () => box?.contains(target);
+  if (inToast()) return box.classList.remove("is-yielding");
+  if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).
-  const wide = focused.width > innerWidth / 2 && focused.height > innerHeight / 2;
+  //: Nor does a row or a landing place focused after a tap: binning a note focuses the next one, and its Undo could not be pressed on a phone.
+  const place = target.matches?.('li, [tabindex="-1"]:not([role], button, a, input)') && !target.matches(":focus-visible");
+  const wide = place || (focused.width > innerWidth / 2 && focused.height > innerHeight / 2);
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
-  const area = target.closest("form, section, [role=dialog]");
+  //: The dialog before the section inside it: the Guide's own section holds only its topics, so a toast sat on its composer at 390.
+  const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
   //: Not the panel's resize grip (INBOX 1548): it is a button in the dialog's bottom-right corner, where every toast lands, so each one was drawn at 0.12 over Settings as if it were hiding a control.
-  const work = [...(area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)") || [])].map((el) => el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect());
+  //: A modal dialog's selects and fields count with its buttons: a toast sat over the map look dialog's Thickness and Arrowhead rows (L-whiteboard-1587); Settings has its own rule above.
+  const work = [...(area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)") || []), ...(area?.matches?.(".modal-overlay[aria-modal=true]:not(#settings-modal)") ? area.querySelectorAll("select, input, textarea") : [])].map((el) => el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect())
   //: In a dialog a timed toast steps aside too: the pointer resting on it
   //: holds its timer, so the last import's Undo sat on the next preview's
   //: Import for as long as the press was tried (E2E import, 2026-11-01).
   //: And the guided tour's lit control (L-general-14): focus is on the step
   //: card's Next, so the control the step points at was not counted, and at
   //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
+  //: A phone's sheet with room above it: the toast is read there, on the page behind, not ghosted over the sheet's rows.
+  const roomAbove = () => {
+    const sheet = innerWidth < 600 && area?.querySelector(":scope.sheet-overlay .sheet-card");
+    return Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24;
+  };
+  box.classList.toggle("is-above", roomAbove());
+  //: Measured where it would sit: a phone's error is read at the top while it yields (01-forms-settings.css, L-ui-modernisation-2931).
+  box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
@@ -1055,6 +1056,27 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+//: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
+//: up every press anywhere paid a whole layout (160 of a 196 ms press at 4x CPU, ra.js; the owner's log, 2026-12-23).
+document.addEventListener("click", () => {
+  if (toastYield.due || !$("toast-box")?.children.length) return;
+  toastYield.due = true;
+  afterFrames(() => {
+    toastYield.due = false;
+    toastYield();
+  }, 1);
+});
+//: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
+{
+  const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
+  //: No toast, no read: the box's rect forced a layout on every move of every drag (L-mindmap-49, 8 to 10ms of a 4x pick-up).
+  document.addEventListener("pointermove", ({ clientX: x, clientY: y }) => {
+    if (!$("toast-box")?.childElementCount) return $("toast-box")?.classList.contains("is-peek") && peek(false);
+    const r = $("toast-box").getBoundingClientRect();
+    peek(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  });
+  for (const k of ["keydown", "keyup"]) document.addEventListener(k, (e) => e.key === "Alt" && peek(k === "keydown"));
+}
 
 //: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
 //: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
@@ -1086,6 +1108,8 @@ function toastLift(arriving = false) {
     box?.style.removeProperty("bottom");
     box?._keepClear?.();
   }
+  //: Clear of the focused field, Send and the surface's title, at any width (toast-place.js, lazy).
+  if (box?.children.length) globalThis.lazyScript?.("/js/toast-place.js").then((ok) => ok && toastPlace());
   //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
   if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
@@ -1196,7 +1220,7 @@ function whenText(value = new Date()) {
 whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
-  const flat = String(text || "").replace(/\s+/g, " ").trim();
+  const flat = wikiLinks.unpictured(String(text || "")).replace(/\s+/g, " ").trim();
   if (!flat) return fallback;
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }
@@ -1208,9 +1232,9 @@ function voiceLine(key, what = "", why = "") {
 }
 
 //: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps); "" when nothing was cut.
+//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
 toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return "";
+  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
   return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
 };
 
@@ -1218,7 +1242,7 @@ toast.importCut = function (document_) {
 //: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.
 const TOAST_LIFE_MS = 6000;
 
-function toast(message, isError = false, { exempt = false, retry, action = retry && ["Try again", retry] } = {}) {
+function toast(message, isError = false, { exempt = false, about, retry, action = retry && ["Try again", retry] } = {}) {
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
@@ -1247,7 +1271,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
-  text.textContent = message;
+  toast.words(text, message, isError);
   note.appendChild(text);
   //: An error toast carries the way to report it (INBOX 256): one small
   //: button that saves the support bundle and opens a mail to the owner
@@ -1269,10 +1293,11 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
       emailSupportReport(message);
     });
     note.appendChild(toastActions(act, help));
-  }
-  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
-  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
-  note.info = isError === "";
+  } else if (action) note.appendChild(toastActions(toastActionButton(note, ...action)));
+  const life = toast.life(isError, action);
+  const timer = setTimeout(() => dismissToast(note), life);
+  toastMark(note, key, { act: action?.[1] || null, life, text: String(message) });
+  Object.assign(note, { about, info: isError === "" });
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go
@@ -1287,6 +1312,13 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
+toast.over = (about) => {
+  for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
+};
+toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
+//: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
+toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
 
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
@@ -1316,13 +1348,15 @@ function toastProgress(message) {
     say(next) {
       setLabel(text, `ph:spin ${next}`);
     },
+    //: What it was waiting for is on the screen, and says so itself.
+    drop: () => dismissToast(note),
     //: `done` swaps the spinner for the outcome and starts the ordinary
     //: six-second life every other toast has, so a finished job does not
     //: leave a permanent line on screen.
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
     done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      text.textContent = finalMessage;
+      toast.words(text, finalMessage, isError);
       note.classList.toggle("error", Boolean(isError));
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
@@ -1347,11 +1381,13 @@ function toastActions(...buttons) {
 
 //: One action on a toast (INBOX 584): a small button after the message,
 //: spaced by the toast's own gap, never a bare link glued to the words.
-function toastActionButton(note, label, run) {
+function toastActionButton(note, label, run, title = "", category = "") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "small toast-action";
   button.textContent = label;
+  if (category) paintCategoryDot(button, category);
+  if (title) button.title = title;
   button.addEventListener("click", async () => {
     clearTimeout(note.toastTimer);
     dismissToast(note);
@@ -1381,11 +1417,16 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   // file) is not timed out; its close button is the way to put it away.
   note.toastTimer = opts.sticky ? null : setTimeout(() => dismissToast(note), opts.ms || 8000);
   const buttons = [toastActionButton(note, actionLabel, run)];
-  if (opts.also) buttons.push(toastActionButton(note, opts.also.label, opts.also.run));
+  //: `also` is one more button or a list of them (a waiting note's categories, L-general-614).
+  for (const more of [opts.also || []].flat()) buttons.push(toastActionButton(note, more.label, more.run, more.title, more.mark));
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
-  note.toastKept = true;
+  Object.assign(note, { toastKept: true, toastUndo: /\b(undo|put it back)\b/i.test(actionLabel), about: opts.about });
+  //: A newer Undo replaces the older card, which surfaced again when this one left and stood over the page (L-ui-modernisation-3123).
+  //: The older change keeps its Undo in the bell and on Ctrl+Z. One under the pointer or the focus stays to be pressed.
+  if (note.toastUndo) for (const old of [...box.children]) if (old.toastUndo && !old.matches(":hover, :focus-within")) dismissToast(old);
   toastStack(box, () => box.appendChild(note));
+  return note;
 }
 
 //: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
@@ -1395,18 +1436,32 @@ function integrityWords() {
   return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
 }
 
-function noteDamagedNotebook(check) {
-  if (!check || check.ok !== false) return;
-  toastAction(integrityWords(), "Open backups", () => openSettingsModal("data", "backup-now"), {
+//: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
+function watchBackups(wait = 120000) {
+  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  setTimeout(watchBackups, wait, 6 * 3600 * 1000);
+}
+
+watchBackups.say = (check) => {
+  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
+  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
+  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
+  watchBackups.said = words;
+  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
     go: { settings: "data", focus: "backup-now" },
     sticky: true,
   });
-}
+};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
 //: this is the same place Settings and Ctrl+K "Open the bin" lead to.
-const GO_TO_BIN = { label: "Go to bin", run: () => revealFeature("library-bin") };
+const GO_TO_BIN = {
+  label: "Go to bin",
+  run: () => revealFeature("library-bin"),
+  //: What a delete says before it is pressed, with the days the preference gives.
+  promise: (n = 1) => `${n === 1 ? "It goes" : "They go"} to the bin and can be restored for ${nounCount(prefsCache?.recycle_bin_days ?? 30, "day")}.`,
+};
 
 // --- global undo/redo (status bar) ------------------------------------------------
 //
@@ -1422,68 +1477,17 @@ const GO_TO_BIN = { label: "Go to bin", run: () => revealFeature("library-bin") 
 // which is the same lifetime a browser's own Ctrl+Z already has.
 const undoStack = [];
 const redoStack = [];
-const UNDO_STACK_LIMIT = 50;
 
 function pushUndo(label, undo, redo) {
   //: `at`: a toast's Undo finds the entry it stands for (`keepToastAction`).
   const action = { label, undo, redo, at: Date.now(), space: activeSpaceId() };
   undoStack.push(action);
-  if (undoStack.length > UNDO_STACK_LIMIT) undoStack.shift();
+  if (undoStack.length > 50) undoStack.shift(); //: the stack keeps the last 50
   // A fresh action invalidates whatever was available to redo, the same
   // rule every text editor's undo stack already follows.
   redoStack.length = 0;
   renderUndoBar();
   return action;
-}
-
-//: **An insight line's two verdicts** (CHAT_PLAN decision 60): Confirm writes
-//: it as a fact the person vouched for ("Golf is a hobby of yours (confirmed
-//: by you, 10 October)"), said that way from the next answer on; Not right
-//: keeps it, and every near-variant of it, from being shown again. **One
-//: compact pair on the sentence's own row** (INBOX 782, the owner: "redesign
-//: the confirm and not right buttons ... and any other similar instances"): a
-//: check and a cross with their words, quiet at rest, right-aligned, drawn by
-//: `insightLine` for Chat and Tidy's Patterns and by `INSIGHT_VERDICT_ITEMS`
-//: for the dashboard's ⋯. `onDone(verdict, result)` lets the surface replace
-//: the line; a confirmed insight is drawn with no pair.
-const INSIGHT_VERDICT_ITEMS = [
-  { verdict: "confirm", label: "ph:check Confirm", title: "This is right: say it as a fact from now on" },
-  { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this or anything like it again" },
-];
-
-//: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "This plan is finished: stop saying it is open" };
-
-function insightVerdictItems({ rule, confirmed } = {}) {
-  const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
-  return rule === "drift" ? [...base, INSIGHT_DONE_ITEM] : base;
-}
-
-function insightSend(insight, verdict) {
-  return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
-}
-
-//: `send` is where the verdict goes: an insight's own route by default; a
-//: cited line's peek (B31, B32) sends it to `/learned/verdict` instead.
-function insightVerdicts(insight, onDone, send = insightSend) {
-  const group = document.createElement("span");
-  group.className = "insight-verdicts";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Is this right?");
-  for (const item of insightVerdictItems(insight)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `insight-verdict is-${item.verdict}`;
-    if (item.title) button.title = item.title;
-    setLabel(button, item.label);
-    button.addEventListener("click", () =>
-      send(insight, item.verdict)
-        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
-        .catch((error) => toast(error.message, true))
-    );
-    group.appendChild(button);
-  }
-  return group;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the
@@ -1506,6 +1510,13 @@ function offerUndo(label, message, undo, redo, opts = {}) {
   );
   return action;
 }
+
+//: The notice for an entry something else put on the stack (`pushEntriesPutUndo`): its Undo is that entry.
+offerUndo.shown = (action, message) =>
+  toastAction(message, "Undo", async () => {
+    settleUndoFromToast(action);
+    await action.undo().catch((error) => toast(error.message, true));
+  });
 
 // A few call sites also offer an immediate toast "Undo" button alongside the
 // global stack (Wave J's pattern, from before this stack existed). If that
@@ -1597,18 +1608,22 @@ function appStackIsNewer(dir) {
 //: server call is settling (the note is already gone, the action not yet on
 //: the other stack) used to find that stack empty and do nothing: Ctrl+Z then
 //: Ctrl+Shift+Z sometimes left the note deleted. It waits its turn instead.
+//: `drawing`: the list redraw (`refreshEntries`) an act pushes its step after. A press during it
+//: took back the act before (the timer lets that push run first).
 const historyQueue = { step: Promise.resolve() };
 
-function performUndo() {
-  const run = historyQueue.step.then(performUndoNow, performUndoNow);
+function historyTurn(now) {
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
   historyQueue.step = run.catch(() => {});
   return run;
 }
 
+function performUndo() {
+  return historyTurn(performUndoNow);
+}
+
 function performRedo() {
-  const run = historyQueue.step.then(performRedoNow, performRedoNow);
-  historyQueue.step = run.catch(() => {});
-  return run;
+  return historyTurn(performRedoNow);
 }
 
 async function performUndoNow() {
@@ -1816,7 +1831,7 @@ let settingsHistoryBusy = false;
       const was = settingsPrefsLast;
       settingsPrefsLast = JSON.stringify(data);
       if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) {
-        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body));
+        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body, options.noToast));
       }
     }
     return data;
@@ -1869,7 +1884,7 @@ function renderWebSearchToggle() {
   //: to say something a title can say.
   button.dataset.enabledTitle ??= button.title;
   button.title = !agentModeAvailable()
-    ? "Browse the web here. With no model, answers come from your notes only."
+    ? "Browse the web (notes only, no model)"
     : on && !$("tools-toggle").checked
       ? "Atlas searches in Agent mode, not Ask."
       : button.dataset.enabledTitle;

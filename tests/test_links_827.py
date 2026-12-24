@@ -56,16 +56,20 @@ def test_the_only_style_the_file_writes_is_the_swatch_property():
 
 
 def test_the_row_uses_the_shelf_for_mark_drag_card_and_menu():
-    for needle in ("LinkShelf.fillMark(", "LinkShelf.wireRow(", "LinkShelf.detailsCard(", "LinkShelf.chooseBookmarkLook(", "LinkShelf.afterSave()"):
+    #: The card that opened in the row is the bookmark's page since 2026-12-22 (tests/test_library_beside_pane_1222.py).
+    for needle in ("LinkShelf.fillMark(", "LinkShelf.wireRow(", "LinkShelf.menuItems(", "LinkShelf.afterSave()"):
         assert needle in LIB, needle
-    assert "ph:palette Icon and colour" in LIB and "ph:bookmark-simple Read later" in LIB
+    #: What a bookmark can do is the shelf's, so its row and its page share one list.
+    for needle in ("chooseBookmarkLook(", "ph:palette Icon and colour", "ph:bookmark-simple Read later"):
+        assert needle in JS, needle
 
 
 def test_the_chips_are_folders_that_drag_and_take_drops():
     for needle in ("LinkShelf.folderChip(", "LinkShelf.wireChip(allChip, null)", "LinkShelf.scopeBar()", "LinkShelf.duplicateSets()"):
         assert needle in LIB, needle
     assert 'id="bookmark-folder-bar"' in HTML and 'id="bookmark-view"' in HTML
-    assert 'option value="cards"' in HTML
+    # The Library's own Rows and Cards switch, not a dropdown (design pass, 2026-12-22).
+    assert 'data-view="list"' in HTML and 'data-view="cards"' in HTML
 
 
 def test_folders_nest_one_level_and_rename_in_place():
@@ -87,13 +91,26 @@ def test_duplicates_ignore_scheme_www_slash_fragment_and_tracking():
 
 
 def test_a_deleted_link_comes_back_with_its_look():
-    assert 'icon: b.icon || ""' in LIB and 'color: b.color || ""' in LIB
+    """It leaves the bin as the row it was, look included, rather than being posted again (L-general-3330); the
+    server half is test_bin_kept_things_1222."""
+    assert "/bin/bookmark/${" in LIB
+    assert 'icon: b.icon || ""' not in LIB
 
 
 def test_the_guide_topic_says_what_was_built():
     from tests._help_text import help_more_text
 
     text = help_more_text()
-    for phrase in ("Icon and colour", "Show page text", "Cards", "Duplicates", "double-click or F2 renames", "nest it, one level", "Read later"):
+    for phrase in ("Icon and colour", "A link's page is beside the list", "Cards", "Duplicates", "double-click or F2 renames", "nest it, one level", "Read later"):
         assert phrase in text, phrase
     assert "Add bookmark" in HTML and "Duplicates appears" in HTML
+
+
+def test_a_folder_chip_opens_the_folders_own_menu():
+    """Source text: a right-click, a hold and the open folder's ⋯ share one list, so none of them lacks Delete."""
+    items = JS.split("function folderMenuItems(folder)", 1)[1].split("\n  }\n", 1)[0]
+    for needle in ("ph:palette Icon and colour", "ph:pencil-simple Rename", "ph:folders Manage folders", "ph:trash Delete folder"):
+        assert needle in items, needle
+    chip = JS.split("function folderChip(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'addEventListener("contextmenu"' in chip and "wireLongPress(chip" in chip
+    assert "kebabMenu(folderMenuItems(folder)" in JS

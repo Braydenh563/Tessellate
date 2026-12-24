@@ -98,7 +98,7 @@ def _after_suffix(w: str, suffix: str) -> str:
 
 
 def _strip_suffix(w: str) -> str:
-    for suffix, keep, least in (("ies", "y", 4), ("ing", "", 3), ("ed", "", 4), ("es", "", 3), ("s", "", 3)):
+    for suffix, keep, least in (("ies", "y", 4), ("ied", "y", 2), ("ing", "", 3), ("ed", "", 4), ("es", "", 3), ("s", "", 3)):
         if not _suffix_fits(w, suffix, least):
             continue
         if suffix == "s" and w.endswith(("ss", "us", "is")):

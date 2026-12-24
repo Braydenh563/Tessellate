@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import guide_intent, persona_voices
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
@@ -35,6 +36,8 @@ _OVERVIEW = lazy_compile(
     r"|^what (?:are )?(?:your|atlas'?s?) (?:abilities|capabilities|features|skills|powers|tools)$"
     r"|^(?:what can i (?:ask|say|do)(?: (?:you|here|in (?:this|the) app|on (?:this|the) app))?)$"
     r"|^how can you help(?: me)?$|^what do you do$"
+    #: What it cannot do is the same tour, never the newest notes (L-chat-740).
+    r"|^what (?:can't|cannot|can not|couldn't|don't) (?:you|u|atlas) do(?: (?:here|for me))?$"
     #: "what can you do without a model", "are you a model": about Atlas, never the notes' "service models" (L-chat-480).
     r"|^what (?:can|could) (?:you|u) do (?:without|with no|offline)(?: (?:a|an|the|any))? ?(?:model|ai|llm|internet|wifi|connection)?$"
     r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
@@ -138,17 +141,18 @@ _LONG = lazy_compile(
     r"\b(?:everything|all (?:of )?(?:it|your|the)|in detail|detailed|full|complete|list|every|properly|fully|explain)\b", re.I
 )
 
+#: No opening names a speaker: the voice that says it is the active persona's (L-chat-769, 790), so none says "Atlas here" under Coach.
 _OPENING = {
     "natural": (
-        "I'm Atlas. I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
-        "I'm Atlas, the one that comes with Tessellate. On my own I read your notes, work things out and do small jobs.",
-        "Atlas here. Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
-        "I'm Atlas. With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
+        "I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
+        "On my own I read your notes, work things out and do small jobs in the app.",
+        "Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
+        "With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
     ),
     "professional": (
-        "I am Atlas. Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
-        "I am Atlas. On my own I search your notes, perform calculations and act on the app on request.",
-        "This is Atlas. It answers from your notes, works out sums and dates, and performs small tasks in the app.",
+        "Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
+        "On my own I search your notes, perform calculations and act on the app on request.",
+        "I answer from your notes, work out sums and dates, and perform small tasks in the app.",
     ),
 }
 _GROUPS = (
@@ -193,9 +197,9 @@ _MODEL = {
         "Connect a model in Settings, Models and I add writing and translating.",
     ),
     True: (
-        "Atlas, the model you connected, can also write and translate.",
-        "A model is connected, so Atlas can write and translate as well.",
-        "With your model running, Atlas can also write drafts and translate.",
+        "With the model you connected I can also write and translate.",
+        "A model is connected, so I can write and translate as well.",
+        "With your model running I can also write drafts and translate.",
     ),
 }
 _TRY = (
@@ -208,20 +212,24 @@ _TRY = (
 
 
 def overview(
-    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The composed rundown of what the assistant can do: shorter for "briefly",
-    longer for "everything", the same words never twice in a row."""
+    longer for "everything", the same words never twice in a row. `speaker` is
+    who says it: the chat's default voice is Atlas (L-chat-862, the owner's "the
+    Atlas voice stays"), so the chat names it; a persona's reply and the text a
+    model is handed name no one (L-chat-769, 790), which is the default here."""
     from tessellate.ai import phrasing
 
     pick = lambda key, options: phrasing.choose(options, f"capability:{key}", recent, seed)  # noqa: E731
     professional = voice == "professional"
     model = pick("model", _MODEL[model_running])
     asked = question or ""
+    named = f"I'm {speaker}. " if speaker else ""
     if _SHORT.search(asked):
-        return " ".join([pick("short", _SHORT_LINE), model])
+        return named + " ".join([pick("short", _SHORT_LINE), model])
     count = 6 if _LONG.search(asked) else 3
-    lines = [pick("open", _OPENING["professional" if professional else "natural"])]
+    lines = [named + pick("open", _OPENING["professional" if professional else "natural"])]
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
@@ -252,7 +260,10 @@ _SELF_FORMS = lazy_compile(
     r"|^what (?:can|could|do) (?:you|u) do (?:that(?:'s| is) )?" + _PRAISE + r"+$"
     r"|^what (?:are|r) (?:the|your|atlas'?s?) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
     r"|^(?:do|have) (?:you|u) (?:have |got )?(?:any |some )?" + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
-    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$",
+    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$"
+    #: "list your abilities", "what can the coach do": the persona is the one asked (L-chat-802).
+    r"|^(?:list|show|name|give|tell)(?: me)? (?:all )?(?:of )?(?:your|the) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
+    rf"|^what (?:can|could|does) (?:the |this |my )?(?:atlas|assistant|bot|app|ai|persona|{'|'.join(persona_voices.NAMES)}) (?:do|offer)(?: for me| here)?$",
     re.I,
 )
 
@@ -290,16 +301,50 @@ _PRIVACY = lazy_compile(
 )
 
 
+#: "what can you change?": the chip on Chat's empty page, typed. Never "what did you change?" (that lists changes).
+_CHANGES = lazy_compile(
+    r"^what (?:can|could) (?:you|u|atlas|the assistant|the ai) (?:change|edit|modify)(?: (?:in|on) (?:my |the |this )?(?:notebook|notes|app))?$",
+    re.I,
+)
+
+
+def asks_changes(question: str) -> bool:
+    """"what can you change?", which the activity reader would otherwise take for what changed."""
+    return bool(_CHANGES.match(_clean(question)))
+
+
+#: "Is it safe to eat raw dough": the safety of a doing, not of the notes, unless it is keeping something here.
+_SAFE_DOING = lazy_compile(r"^(?:is|are) (?:it|this) (?:\w+ )?(?:safe|secure|private)\b(?= (?:to|for|if|while|when|on|in|after)\b)"
+                           r"(?!.*\b(?:notes?|notebook|data|passwords?|files?|here|app|computer|information|documents?|you|atlas|tessellate|private(?:ly)?|online|offline|cloud|syncs?|backups?)\b)", re.I)
+
+
+def safe_doing(question: str) -> bool:
+    """"Is it safe to fly while pregnant": about the doing, never about where the notes are kept."""
+    return bool(_SAFE_DOING.match(_clean(question)))
+
+
+#: "tag Harbor project as work", "file the soup note under Cooking": the thing and what it gets are both said, so
+#: "could you ..." asks for it to be done ("can you tag my notes as work" is still a question of what the app can do).
+_GIVEN = lazy_compile(
+    r"^(?:please |just )*(?:tag|label|file|put|move) (?!(?:my |the |all )*(?:notes?|things?|stuff|everything)\b)\S.* (?:as|with|under|to|into|in) \S", re.I)
+
+
+def _names_its_object(rest: str) -> bool:
+    return bool(_GIVEN.match(rest))
+
+
 def asks(question: str) -> bool:
     """Whether `question` asks what Atlas can do rather than asking it to."""
     text = _clean(question)
-    if _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
+    if safe_doing(question):
+        return False
+    if _CHANGES.match(text) or _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
         return True
     m = _LEAD.match(text)
     if not m:
         return False
     rest = next(g for g in (m.group("rest"), m.group("rest2"), m.group("rest3"), m.group("rest4")) if g)
-    if _REQUEST.search(rest) or len(rest.split()) > 6:
+    if _REQUEST.search(rest) or len(rest.split()) > 6 or _names_its_object(rest):
         return False
     return any(c.words.search(rest) for c in CAPABILITIES) or bool(re.match(r"^(?:help|do (?:things|stuff|anything))\b", rest, re.I))
 
@@ -322,17 +367,20 @@ def privacy_line(question: str) -> str | None:
 
 
 def answer(
-    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The capability line for `question`: whether, how, and the switch.
     `prefs` are the saved preferences (the switches' state)."""
     prefs = prefs or {}
     text = _clean(question)
+    if _CHANGES.match(text):
+        #: The list the chip's own answer gives, so typed and pressed agree.
+        return guide_intent.changes_line(question)
     found = [c for c in CAPABILITIES if c.words.search(text)] if not _OVERVIEW.match(text) else []
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
     if not found:
-        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject)
+        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
     c = found[0]
     if c.key == "privacy":
         return _private(c, text)
@@ -346,3 +394,70 @@ def answer(
         on = bool(prefs.get(c.switch, False))
         lines.append(f"It is {'on' if on else 'off'} now, in {c.where}.")
     return " ".join(lines)
+
+
+# --- an ask with nothing to act on: "surprise me", "open", "make a note" ------------------------
+
+ASK_FILLER = r"(?:please |pls |can you |could you |would you |go ahead and )*"
+_VAGUE = re.compile(
+    rf"^{ASK_FILLER}(?:"
+    r"(?:do|show|give|tell|make|find|try|play|pick|get) (?:me )?(?:smth|something|somethin|sumthing|anything|stuff|a thing|one thing)(?: (?:cool|fun|nice|interesting|useful|good|awesome|neat|special|different|random|amazing|impressive))?(?: for me| now| please)?"
+    r"|(?:surprise|impress|amaze|entertain) me"
+    r"|(?:i'?m|im|i am) (?:so )?(?:bored|stuck|lost|unsure)"
+    r"|(?:what|anything) (?:else )?(?:cool|fun|interesting)(?: can you do)?"
+    r"|show off|do your thing|wow me"
+    r")[?.! ]*$",
+    re.I,
+)
+BARE_VERBS = {
+    "open": "open", "find": "find", "search": "find", "show": "find", "delete": "delete", "remove": "delete", "pin": "pin",
+    "unpin": "unpin", "summarise": "summarise", "summarize": "summarise", "tag": "tag", "rename": "rename", "link": "link",
+    "remind": "reminder", "move": "move", "create": "new", "make": "new", "add": "new", "write": "new", "start": "new", "new": "new",
+}
+_BARE = re.compile(
+    rf"^{ASK_FILLER}(?P<verb>{'|'.join(BARE_VERBS)})(?: me)?(?: (?:a|an|any|some|one|the|my))?(?: (?P<noun>note|notes|reminder|reminders|thing|file|one))?[?.! ]*$",
+    re.I,
+)
+#: "add a task", "new goal": the thing is named and what it is is not, so it is asked for.
+_BARE_PART = re.compile(
+    rf"^{ASK_FILLER}(?:add|create|make|new|set|start)(?: me)?(?: (?:a|an|another|the|my))?(?: new)? (?P<part>task|to[- ]?do|goal)(?: (?:to|on) (?:my |the )?(?:to[- ]?do )?list)?[?.! ]*$",
+    re.I,
+)
+#: The offered chips (`composer_suggest`) that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
+_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
+
+
+def open_ended(question: str) -> str:
+    """"vague" for a request with no direction, the act's name ("open",
+    "find", "delete", "pin", ...) for a bare action with no object, else ""."""
+    q = " ".join((question or "").split())
+    #: "can you do anything fun" asks what Atlas can do; it is answered, not
+    #: met with "Cool how?" (INBOX 1561).
+    if _VAGUE.match(q):
+        return "" if asks(q) else "vague"
+    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
+        return chip
+    if (part := _BARE_PART.match(q)):
+        return "goal" if part.group("part").lower() == "goal" else "task"
+    m = _BARE.match(q)
+    return _bare_kind(m) if m else ""
+
+
+def _bare_kind(m: re.Match) -> str:
+    """The act a bare verb (with or without its noun) starts, or "" when the
+    words are a request already (`open_ended`)."""
+    verb, noun = m.group("verb").lower(), (m.group("noun") or "").lower()
+    kind = BARE_VERBS[verb]
+    #: "show my reminders" names its object: the Reminders, read or
+    #: opened, never "What should I look for?" (audit 1028 E28).
+    if kind in ("find", "open") and noun.startswith("reminder"):
+        return ""
+    #: "make me a reminder" starts a reminder, not a note (INBOX 1668).
+    if kind == "new" and noun.startswith("reminder"):
+        return "reminder"
+    #: "new notes" is the newest notes, not the start of making one
+    #: (INBOX 1532); only the singular "new note" is unfinished.
+    if verb == "new" and noun == "notes":
+        return ""
+    #: "make me a" and "add" alone are unfinished, not requests.
+    return kind if (noun or verb in ("open", "find", "search")) else ""

@@ -5,6 +5,9 @@ Private then All lit both rows (the query stayed in the box); All clears every s
 
 from __future__ import annotations
 
+import json
+import subprocess
+
 from tests._app_js import frontend_text
 
 
@@ -20,3 +23,15 @@ def test_sidebar_picks_drop_the_query_rows() -> None:
 def test_one_current_row_for_every_query_row() -> None:
     js = frontend_text("notes-sidebar.js")
     assert "!SIDEBAR_QUERIES.includes(noteSearch)) markSidebarRowCurrent(li)" in js
+
+
+def test_notes_that_could_not_be_read_are_not_counted_as_none() -> None:
+    """L-general-4810: with GET /entries answering 500 the sidebar said All 0."""
+    body = frontend_text("notes-sidebar.js").split("drawSidebar.counted = ", 1)[1].split(";\n", 1)[0]
+    script = f"""const out = []; let allEntries = []; const loadEntries = {{ failed: true }}; const counted = {body};
+out.push(counted(0)); allEntries = [1, 2]; out.push(counted(2)); loadEntries.failed = false; allEntries = []; out.push(counted(0));
+process.stdout.write(JSON.stringify(out));"""
+    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(ran.stdout) == ["", 2, 0]
+    failed = frontend_text("notes-list-load.js").split("  if (loadEntries.failed) {", 1)[1].split("\n  }", 1)[0]
+    assert "renderSidebar();" in failed

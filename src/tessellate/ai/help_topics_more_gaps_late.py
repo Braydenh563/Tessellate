@@ -1,0 +1,150 @@
+"""Guide topics that follow `help_topics_more_gaps` (at its size cap), in the same shape.
+
+`help_topics_more_gaps` ends by taking `GAPS_LATE_TOPICS` and `GAPS_LATE_META` in, so a topic
+here reaches the Guide, the manual and the '?' cards as any other does.
+"""
+
+from __future__ import annotations
+
+GAPS_LATE_TOPICS: list[dict] = []
+GAPS_LATE_META: dict[str, dict] = {}
+
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "improve-writing",
+        "keywords": (
+            "improve writing", "improve my writing", "proofread", "proofread a note", "fix my spelling", "make it shorter", "make concise",
+            "wordy", "rewrite my note", "rewrite a note", "custom rewrite", "use the suggestion", "insert below", "undo a rewrite",
+        ),
+        "body": (
+            "Improve writing suggests a cleaner version of a note's words beside your own. Your note does not change until you use it.\n"
+            "## What each one does\n- Proofread fixes spelling, doubled words, capitals and spacing.\n"
+            "- Make concise takes out wordy phrases and fillers. Both work with no model, and leave words in quotes alone.\n"
+            "- Rewrite and Custom need a model. Custom does what you type, such as make it more formal.\n"
+            "## Open it\n- Press Improve writing under the note you are writing, or in a saved note's ⋯ menu.\n"
+            "- Select some words first and only those are read. With nothing written, type or paste some there.\n"
+            "## Choose what to keep\n- Each change is listed, and you can leave any of them out. Both boxes can be edited.\n"
+            "- Ask for something different and Suggest again; the arrows go back to an earlier version.\n"
+            "- Use the suggestion replaces the words, and Insert below adds it under them. Undo takes either back in one step."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    }
+)
+GAPS_LATE_META["improve-writing"] = {"title": "Improve writing", "path": "Notes, Capture, Improve writing"}
+
+#: L-general-4748: what changed after an update.
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "whats-new",
+        "keywords": (
+            "what's new", "whats new", "what is new", "what is new in this version", "new in this version",
+            "what changed", "what changed in this version", "what changed after the update", "recent changes",
+            "latest changes", "release notes", "changelog", "version history", "new features",
+        ),
+        "body": (
+            "What changed in each version is under Settings, About, What's new. The newest is first.\n"
+            "## Open it\n- Press {keys:palette} and type \"what's new\".\n"
+            "- After an update, Tessellate says once which version it is now, with a What's new button.\n"
+            "- Show older changes, at the end, reads further back.\n"
+            "## Where it comes from\n- The list ships with the app, so it opens with no connection."
+        ),
+        "badge": {"label": "About", "section": "about", "target": "changelog-fold"},
+    }
+)
+GAPS_LATE_META["whats-new"] = {"title": "What's new", "path": "Settings, About"}
+
+#: L-general-4749: print-lists.js, beside the documents' own topic (document-print).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "print-lists",
+        "keywords": (
+            "print calendar", "print my calendar", "print the calendar", "print a month", "print my week", "print tasks",
+            "print my tasks", "print to do list", "print reminders", "print my reminders", "print a list", "paper planner",
+        ),
+        "body": (
+            "The calendar, your tasks and your reminders print from their own menus, with the pages shown first.\n"
+            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen.\n"
+            "- Tasks: in Notes, Tasks, open the ⋯ menu and choose Print. Open, Someday or Done, as the list shows.\n"
+            "- Reminders: open the ⋯ menu on the Reminders tab and choose Print.\n"
+            "- Or press {keys:palette} and type Print.\n"
+            "## What is on the paper\n- What you see: a search or a filter narrows the paper too.\n"
+            "- A month is a grid on a sheet turned sideways; a week or a day is a list.\n"
+            "- A full day names four notes and says how many more there are.\n"
+            "- Tasks and reminders have a box to tick by hand.\n"
+            "- The dialog is the documents' own: paper, margins, text size, or save as a PDF."
+        ),
+        "badge": {"label": "Timeline", "tab": "timeline"},
+    }
+)
+GAPS_LATE_META["print-lists"] = {"title": "Printing the calendar, tasks and reminders", "path": "Timeline tab, Options, Print"}
+
+#: L-general-4746: beside the note sources' own topic (import-apps).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "import-tasks",
+        "keywords": (
+            "todoist", "import from todoist", "import tasks", "import my tasks", "import a task list", "bring in a task list",
+            "ticktick", "asana", "tasks from a csv", "tasks from another app",
+        ),
+        "body": (
+            "Bring in a task list from Todoist, or any CSV with a name, a date and a project.\n"
+            "## Bring it in\n- Settings, Import & export, Import notes: press From a task list and choose the CSV or the backup zip.\n"
+            "- Or open the ⋯ menu in Notes, Tasks and choose Bring in a list.\n"
+            "- A preview lists each project with a tick. Closing it imports nothing.\n"
+            "- Undo on the toast takes the notes and their reminders out again.\n"
+            "## What you get\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n"
+            "- Descriptions and comments become the task's notes, and labels become tags.\n"
+            "- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n"
+            "- Todoist's priority 1 becomes high.\n- A project already here is left alone."
+        ),
+        "badge": {"label": "Import from another app", "section": "data", "target": "import-tasks"},
+    }
+)
+GAPS_LATE_META["import-tasks"] = {
+    "title": "Bring in a task list", "path": "Settings, Import & export, Import from another app", "target": "import-tasks",
+}
+
+#: L-general-4710 to 4725: what the calendar does with an event, beside the Timeline's own keys (timeline-controls).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "calendar-events",
+        "keywords": (
+            "add an event", "add to the calendar", "all day event", "how long an event is", "event end time", "move an event",
+            "reschedule an event", "drag an event", "make an event longer", "repeating event", "repeat on the calendar", "jump to a date",
+        ),
+        "body": (
+            "On the Timeline's Calendar you add, move and finish reminders and events without leaving it.\n"
+            "## Add\n- Double-click a day or hour, or press Add or N. Add is in the Timeline's bar in every view.\n"
+            "- Words set it: \"Conference from 9am to 11am\", \"all day friday\" or \"every week\". A name alone takes the day and time shown.\n"
+            "- More options has Repeat and Alert. An event is a reminder with an end, a place and people, or All day.\n"
+            "## Change\n- Press one for a card to edit, finish or bin it.\n"
+            "- Drag it to another day or hour, or press Alt and an arrow on it. It keeps its length.\n"
+            "- Drag an event's foot, or press Alt, Shift and up or down, to change its end. Undo puts any of these back.\n"
+            "- A repeat is faint on its coming days, and only its next one moves.\n"
+            "## Find a day\n- Arrows walk the days, Page Up and Page Down the months, T is today and Enter or Space opens the day.\n"
+            "- The month's name opens a date picker.\n"
+            "- On a phone, press a day in the month to list it and what follows. Today comes back to now."
+        ),
+        "badge": {"label": "Timeline", "tab": "timeline"},
+    }
+)
+GAPS_LATE_META["calendar-events"] = {"title": "Events on the calendar", "path": "Timeline tab, Calendar"}
+
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "tab-order",
+        "keywords": (
+            "reorder tabs", "tab order", "move a tab", "rearrange tabs", "order of the tabs", "drag a tab",
+            "move left", "move right", "reset the tab order",
+        ),
+        "body": (
+            "The main tabs can be put in your own order. Dashboard stays first, because the app opens there.\n"
+            "## Moving a tab\n- Drag it. On a touch screen, hold it first, then drag.\n"
+            "- Or right-click or hold it and choose Move left or Move right. Ctrl+Shift+Left or Right moves the focused tab.\n"
+            "## Where it shows\n- The phone's bar holds the first four and More the rest.\n"
+            "- To go back: Reset the tab order, in the same menu or in Settings, General, Simple mode."
+        ),
+        "badge": {"label": "Tab order", "section": "general", "target": "tab-order-reset"},
+    }
+)
+GAPS_LATE_META["tab-order"] = {"title": "Changing the order of the tabs", "path": "Drag a tab, or right-click or hold one"}

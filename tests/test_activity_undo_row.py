@@ -85,6 +85,6 @@ def test_a_redo_brings_the_row_back_l805():
 
 
 def test_both_ai_undos_join_the_stack_with_a_redo_l805():
-    for name, marker in (("dashboard.js", "Undid what ${name} changed"), ("note-history.js", "Undid this run")):
+    for name, marker in (("note-history.js", "Undid what ${name} changed"), ("note-history.js", "Undid this run")):
         source = frontend_text(name)
         assert marker in source and '"/events/redo"' in source, name

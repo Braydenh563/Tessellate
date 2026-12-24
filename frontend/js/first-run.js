@@ -15,8 +15,9 @@
   //: so a new notebook learns the fastest way to capture on its first screen
   //: (audit 1028 S72).
   function writeNoteHint() {
-    const keys = typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
-    return `A half sentence is fine; add a #tag if you like.${keys ? ` ${keys} saves one from any tab.` : ""}`;
+    //: No chord on a phone, where there is no Alt to press (2026-12-22).
+    const keys = matchMedia("(hover: hover)").matches && typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
+    return `Half a sentence is fine.${keys ? ` ${keys} saves one from any tab.` : ""}`;
   }
 
   //: One in-flight read shared by the card, the Get started menu and the bell
@@ -24,6 +25,8 @@
   //: second /help/sample-notebook, blind test 2026-10-31). It is dropped as
   //: soon as it settles, so a later press reads fresh.
   let firstStepsPending = null;
+  //: Asked for by name since the page opened: a finished card then stays up too.
+  let askedFor = false;
 
   function firstStepsState() {
     if (!firstStepsPending) {
@@ -54,53 +57,66 @@
     return { named: named || marked, noted: noted || marked, asked: asked || marked, samples, offered: Boolean(sample.added) };
   }
 
-  function firstStepButton({ number, done, icon, label, note, doneNote, run }) {
+  //: The mark in front of a step, the bell's own pair: an open circle, then the tick.
+  function firstStepMark(done) {
+    const glyph = document.createElement("span");
+    glyph.className = "start-step-icon";
+    glyph.setAttribute("aria-hidden", "true");
+    setLabel(glyph, done ? "ph:check-circle" : "ph:circle");
+    return glyph;
+  }
+
+  function firstStepText(label, note) {
+    const text = document.createElement("span");
+    text.className = "start-step-text";
+    const title = document.createElement("strong");
+    title.textContent = label;
+    const line = document.createElement("span");
+    line.className = "muted";
+    line.textContent = note;
+    text.append(title, line);
+    return text;
+  }
+
+  function firstStepButton({ done, label, note, doneNote, run }) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "start-step";
     button.classList.toggle("is-done", done);
-    const glyph = document.createElement("span");
-    glyph.className = "start-step-icon";
-    glyph.setAttribute("aria-hidden", "true");
-    setLabel(glyph, done ? "ph:check-circle" : icon);
-    const text = document.createElement("span");
-    const title = document.createElement("strong");
-    title.textContent = `${number}. ${label}`;
-    const line = document.createElement("span");
-    line.className = "muted";
-    line.textContent = done ? doneNote : note;
-    text.append(title, line);
-    button.append(glyph, text);
+    const go = document.createElement("span");
+    go.className = "start-step-go";
+    go.setAttribute("aria-hidden", "true");
+    setLabel(go, "ph:caret-right");
+    button.append(firstStepMark(done), firstStepText(label, done ? doneNote : note), go);
     //: No `aria-label` when done: its note starts "Done.", and a name that is not
     //: the visible words fails WCAG 2.5.3 (axe label-content-name-mismatch).
     button.addEventListener("click", run);
     return button;
   }
 
-  //: Step one is typed where it is asked: a name field in the tile, Enter
+  //: Step one is typed where it is asked: a name field in the row, Enter
   //: saves it (`PUT /preferences`), rather than a door into Settings, Profile,
   //: whose Save button is three presses further on.
-  function firstStepName(host) {
+  function firstStepName(host, step) {
     const form = document.createElement("form");
     form.className = "start-step start-step-form";
-    const glyph = document.createElement("span");
-    glyph.className = "start-step-icon";
-    glyph.setAttribute("aria-hidden", "true");
-    setLabel(glyph, "ph:hand-waving");
-    const text = document.createElement("span");
-    const title = document.createElement("strong");
-    title.textContent = "1. Your name";
     const input = document.createElement("input");
     input.type = "text";
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    input.placeholder = "Your first name, then Enter";
+    input.enterKeyHint = "done";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
-    text.append(title, input);
-    form.append(glyph, text);
+    form.append(firstStepMark(false), firstStepText(step.label, step.note), input);
+    //: Leaving the field with a name in it saves it too: Enter is not on show
+    //: anywhere, and a phone's keyboard may offer no key for it.
+    input.addEventListener("change", () => {
+      if (input.value.trim() && form.isConnected) form.requestSubmit();
+    });
+    let saving = false;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (saving) return;
       const name = input.value.trim();
       //: Said, not silent, and focus kept on the step (audit 1030 Y9).
       if (!name) {
@@ -108,23 +124,25 @@
         input.focus();
         return;
       }
+      saving = true;
       try {
         prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ display_name: name }) });
       } catch (err) {
+        saving = false;
         toast(`Your name could not be saved: ${err.message}`, true);
         return;
       }
       renderDashboardGreeting();
-      renderFirstSteps(host);
-      host.querySelector("input, button")?.focus({ preventScroll: true });
+      //: Drawn first, then on to the next step: the field that held the focus is gone (audit 1222, it fell to the page).
+      await renderFirstSteps(host);
+      (host.querySelector("button.start-step:not(.is-done)") || host.querySelector("button"))?.focus({ preventScroll: true });
     });
     return form;
   }
 
-  async function firstStepsSample(host, add, event) {
+  async function firstStepsSample(host, add, button) {
     //: Eight saves, each indexed for search: seconds on a first launch, so the
     //: press says it is working and cannot be pressed twice.
-    const button = event?.currentTarget;
     if (button) {
       setBusy(button, true, add ? "Adding the sample notes" : "Removing the sample notes");
     }
@@ -133,7 +151,8 @@
       if (add) {
         const made = await apiJson("/help/sample-notebook", { method: "POST" });
         ids = made.ids || [];
-        toast(`Added ${made.created} sample notes. Try asking "where is the spare key?"`);
+        const line = `Added ${made.created} sample notes. Try asking "where is the spare key?"`;
+        offerUndo("Added the sample notes", line, () => firstStepsSample(host, false), () => firstStepsSample(host, true));
       } else {
         const gone = await apiJson("/help/sample-notebook", { method: "DELETE" });
         ids = gone.ids || [];
@@ -142,12 +161,16 @@
       }
     } catch (err) {
       toast(`The sample notes could not be ${add ? "added" : "removed"}: ${err.message}`, true);
+      if (button) setBusy(button, false);
       renderFirstSteps(host);
       return;
     }
     //: The eight notes it touched, and the categories it made or emptied.
     await Promise.all([refreshEntries(ids), loadCategories()]);
+    if (button) setBusy(button, false);
     renderFirstSteps(host);
+    //: The empty map offers them too (owner, 2026-12-22): draw what they make.
+    if ($("tab-graph")?.classList.contains("hidden") === false) renderGraph();
   }
 
   //: **Hide and Mark all as done** (INBOX 1301 D3, the owner: "the user should
@@ -160,16 +183,17 @@
   //: callers outside this file load it first (lazyScript), as it is lazy.
   function getStartedShow() {
     ["getStartedHidden", "getStartedDone", "firstStepsHidden"].forEach((key) => prefs.remove(key));
+    askedFor = true;
     revealTab("dashboard");
     renderFirstStepsLazy();
     renderDashMore();
   }
 
   function getStartedHide() {
+    askedFor = false;
     prefs.set("getStartedHidden", "1");
     prefs.set("firstStepsHidden", "1");
     $("dash-first-steps")?.replaceChildren();
-    $("dash-start")?.replaceChildren();
     renderDashMore();
     toastAction("First steps are hidden. Settings, Help, Customise or the palette brings them back.", "Show again", getStartedShow);
   }
@@ -178,7 +202,6 @@
     prefs.set("getStartedDone", "1");
     prefs.set("firstStepsHidden", "1");
     $("dash-first-steps")?.replaceChildren();
-    renderGetStarted();
     renderDashMore();
     toast("All the first steps are marked done.");
   }
@@ -191,21 +214,21 @@
     if (state.samples) {
       items.push({ label: "ph:trash Remove the sample notes", title: "Move the sample notes to the bin", group: "notes", run: () => firstStepsSample(host, false) });
     } else if (!state.noted && !state.offered) {
-      items.push({ label: "ph:books Try a sample notebook", title: "Add eight example notes to explore; remove them in one press", group: "notes", run: () => firstStepsSample(host, true) });
+      items.push({ label: "ph:books Try a sample notebook", title: "Add eight example notes", description: "Add eight example notes to explore; remove them in one press", group: "notes", run: () => firstStepsSample(host, true) });
     }
     items.push(
       { label: "ph:backpack Bring notes in", title: "Import from a file or another app", group: "notes", run: () => openSettingsModal("data") },
-      { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
+      { label: "ph:plugs-connected Connect a model", title: "Pick or download a chat model", group: "help", run: () => openSettingsModal("models") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
-      { label: "ph:eye-slash Hide first steps", title: "Hide this card and the First steps button; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
+      { label: "ph:eye-slash Hide first steps", title: "Hide the first steps card", description: "Hide this card; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
     );
     return items;
   }
 
   //: **One compact checklist** (INBOX 1301 D2): a head row (the name, "1 of 3
-  //: done", a progress bar, fold and menu) over three tiles of one fixed height,
-  //: so ticking a step changes a tile's words, never the card's size. It was a
+  //: done", a progress bar, fold and menu) over three rows of one fixed height,
+  //: so ticking a step changes a row's words, never the card's size. It was a
   //: centred 350px panel (658px on a phone) with a paragraph and a row of doors.
   function firstStepsCard(host, state) {
     const card = document.createElement("section");
@@ -223,18 +246,12 @@
     const count = document.createElement("span");
     count.className = "first-steps-count muted";
     count.textContent = `${done} of 3 done`;
-    const bar = document.createElement("span");
+    //: The one progress bar (DESIGN.md, "How far it has got"); a native bar is a progressbar to a screen reader.
+    const bar = document.createElement("progress");
     bar.className = "first-steps-progress";
-    bar.setAttribute("role", "progressbar");
     bar.setAttribute("aria-label", "First steps done");
-    bar.setAttribute("aria-valuemin", "0");
-    bar.setAttribute("aria-valuemax", "3");
-    bar.setAttribute("aria-valuenow", String(done));
-    const fill = document.createElement("span");
-    fill.className = "first-steps-fill";
-    //: CSSOM, not a style attribute (the CSP); a transform, not a width.
-    fill.style.transform = `scaleX(${done / 3})`;
-    bar.appendChild(fill);
+    bar.max = 3;
+    bar.value = done;
     const fold = smallButton("ph:caret-down", open ? "Fold the first steps" : "Show the first steps", () => {
       prefs.set("firstStepsCollapsed", open ? "1" : "0");
       renderFirstSteps(host);
@@ -242,45 +259,26 @@
     fold.classList.add("ghost", "first-steps-fold");
     fold.setAttribute("aria-expanded", String(open));
     fold.setAttribute("aria-controls", "first-steps-body");
+    const tour = smallButton("ph:compass Take the tour", "Four cards on the basics, then each part of Tessellate. Finish whenever you like.", () => openTour("basics"));
+    tour.classList.add("ghost", "first-steps-tour");
     const menu = kebabMenu(firstStepsMenuItems(host, state), "More about the first steps");
-    head.append(title, count, bar, fold, menu);
+    head.append(title, count, bar, tour, fold, menu);
     const steps = document.createElement("div");
     steps.className = "start-steps";
     steps.id = "first-steps-body";
     steps.hidden = !open;
-    steps.append(
-      state.named
-        ? firstStepButton({
-            number: 1, done: true, icon: "ph:hand-waving", label: "Your name",
-            doneNote: "Done. Change it in Settings, Profile.",
-            run: () => openSettingsModal("preferences"),
-          })
-        : firstStepName(host),
-      firstStepButton({
-        number: 2, done: state.noted, icon: "ph:pencil-simple", label: "Write a note",
-        note: writeNoteHint(), doneNote: "Done. Write another any time.",
-        run: () => startNewNote(),
-      }),
-      firstStepButton({
-        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notebook",
-        note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
-        run: () => openAskFromDashboard(),
-      })
-    );
+    //: The name is typed in its own row; the rest, and a name already given, are doors.
+    steps.append(...getStartedSteps(state).map((step, at) => (at || step.done ? firstStepButton(step) : firstStepName(host, step))));
     card.classList.toggle("is-folded", !open);
     card.append(head, steps);
     return card;
   }
 
-  async function renderFirstSteps(host, cardOff = false) {
-    //: Held for the opening curtain (`dashShown`): the menu joins the dock a
-    //: moment after the page, and moved its buttons in view (L-world-class-879).
-    dashLine.menu = renderGetStarted();
-    if (cardOff) return void host.replaceChildren();
+  async function renderFirstSteps(host) {
     lazyScript("/css/first-run-lazy.css");
     const state = await firstStepsState();
     //: All three done and no sample notes left: the steps have done their job.
-    if (state.named && state.noted && state.asked && !state.samples) {
+    if (state.named && state.noted && state.asked && !state.samples && !askedFor) {
       prefs.set("firstStepsHidden", "1");
       host.replaceChildren();
       return;
@@ -301,17 +299,17 @@
   }
 
   //: **The steps stay reachable** (INBOX 904 B01: a setup popup was closed by
-  //: accident and there was no way back). The card above hides itself once
-  //: there are notes or Hide is pressed; these two doors never do: the
-  //: dashboard's First steps menu (`renderGetStarted`, below) and the
-  //: same checklist as the first row of the notifications panel
-  //: (`firstStepsBellRow`, called from `openNotifications`). Both are built
-  //: from the steps below, so a step is worded once.
+  //: accident and there was no way back). Hidden, the card comes back from
+  //: Customise, the palette or Settings, Help (`getStartedShow`), and while a
+  //: step is left the same checklist is the first row of the notifications
+  //: panel (`firstStepsBellRow`, called from `openNotifications`).
+  //: One list for the card and the bell: each step's words are short enough for one line on a phone, so a tick
+  //: (whose words are short too) never changes a row's height.
   function getStartedSteps(state) {
     return [
       {
         done: state.named, label: "Add your name",
-        note: "For the greeting and Atlas.", doneNote: "Done. Change it in Settings, Profile.",
+        note: "Used in greetings.", doneNote: "Done. Change it in Settings, Profile.",
         run: () => openSettingsModal("preferences"),
       },
       {
@@ -320,38 +318,15 @@
         run: () => startNewNote(),
       },
       {
-        done: state.asked, label: "Ask your notebook",
-        note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
+        done: state.asked, label: "Ask your notes",
+        note: "No AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       },
     ];
   }
 
-  function getStartedItems(state) {
-    const items = getStartedSteps(state).map((step) => ({
-      label: `${step.done ? "ph:check-circle" : "ph:circle"} ${step.label}${step.done ? " · done" : ""}`,
-      title: step.done ? step.doneNote : step.note,
-      group: "steps",
-      run: step.run,
-    }));
-    items.push(
-      { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "more", run: () => openTour("basics") },
-      { label: "ph:hand-waving Replay the welcome", title: "The first screen a new notebook shows", group: "more", run: () => openOnboarding() },
-      { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "more", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) }
-    );
-    if (state.samples) {
-      const host = $("dash-first-steps");
-      items.push({ label: "ph:trash Remove the sample notes", title: "Move the sample notes to the bin", group: "more", run: () => firstStepsSample(host, false) });
-    }
-    if (!(state.named && state.noted && state.asked)) {
-      items.push({ label: "ph:checks Mark all as done", title: "Tick every step and put the card away", group: "away", run: getStartedMarkDone });
-    }
-    items.push({ label: "ph:eye-slash Hide first steps", title: "Hide this button and the card; Customise shows them again", group: "away", run: getStartedHide });
-    return items;
-  }
-
   //: A row for the notifications panel while a step is left; none once all three
-  //: are done (the dashboard's menu still lists them, ticked).
+  //: are done.
   async function firstStepsBellRow() {
     if (prefs.get("getStartedHidden", "") === "1") return null;
     lazyScript("/css/first-run-lazy.css");
@@ -390,28 +365,6 @@
     row.append(icon, body);
     return row;
   }
-
-  //: **Get started, the menu** (INBOX 904 B01): the same steps ticked, in the
-  //: dock beside Customise, whatever the card did. Built once first-run.js and
-  //: the three ticks have arrived, so the dock gains it a moment after the page.
-  async function renderGetStarted() {
-    const slot = $("dash-start");
-    if (!slot) return;
-    if (prefs.get("getStartedHidden", "") === "1") return void slot.replaceChildren();
-    const state = await firstStepsState().catch(() => null);
-    if (!state) return;
-    const menu = kebabMenu(getStartedItems(state), "First steps");
-    const opener = menu.querySelector("button");
-    setLabel(opener, "ph:list-checks");
-    opener.querySelector("i")?.classList.add("ph-lead");
-    const word = document.createElement("span");
-    word.className = "dock-word";
-    word.textContent = "First steps";
-    opener.append(word);
-    opener.classList.remove("icon-only");
-    opener.classList.add("ghost");
-    opener.id = "dash-start-menu";
-    slot.replaceChildren(menu);
-  }
+  renderFirstSteps.addSamples = (button) => firstStepsSample($("dash-first-steps"), true, button);
   Object.assign(window, { firstStepsBellRow, getStartedShow, renderFirstSteps });
 })();

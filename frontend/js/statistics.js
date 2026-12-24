@@ -1,79 +1,88 @@
-// statistics.js: the Statistics page and the weekly review card
-// (UI_MODERNISATION_PLAN "Deepened 2026-10-10: statistics", rows 1 and 2;
-// Brief 89).
+// statistics.js: the Statistics page and the dashboard's This week card
+// (owner, 2026-12-22: "improve and expand on the statistics page").
 //
 // Lazy (`LAZY_MODULES.statistics`, with ask-chart.js and utilities-lazy.css):
-// the palette's "Statistics" row, the heatmap's Statistics button and the
-// dashboard's This week card reach it through `openStatistics`'s stand-in or
-// `ensureModule`. Every figure comes from one `GET /statistics`, counted from
-// rows with no model (ai/notebook_stats.py `page`); the charts are the Ask
-// chart recipe (`drawAskChart`), never a second chart. The one figure made
-// here is "not used", because the features the app offers are this page's
-// own (its tabs and palette rows, `usageLabels` in usage-ledger.js); the
-// counts it compares against are the ledger's, from the same call.
+// reached through `openStatistics`'s stand-in or `ensureModule`. One period
+// for the whole page, chosen in one place; every figure and every bar comes
+// from `GET /statistics?period=` (ai/stats_page.py) with the question that
+// lists exactly what it counted (`opens`, `GET /statistics/items`), so the
+// number opened is the number shown. The ask box is statistics-ask.js; saving
+// and arranging the page is statistics-save.js, loaded when first used. The
+// one figure made here is what of the app was never opened, because the
+// features the app offers are this page's own (`usageLabels`, usage-ledger.js).
 
 (() => {
-  const STATS_USAGE_TOP = 8;
+  const STATS_PERIODS = [
+    ["week", "This week"],
+    ["month", "This month"],
+    ["year", "This year"],
+    ["all", "All time"],
+    ["range", "Choose dates"],
+  ];
+  const STATS_VIEW_KEY = "stats-view";
+  const STATS_USAGE_TOP = 6;
+
+  const statsCard = { close: null };
+  let shown = null;
+
+  const el = (tag, className = "", text = "") => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  //: This page's own choices, on this device: the period last looked at, and
+  //: which sections show in what order.
+  const statsView = () => prefs.json(STATS_VIEW_KEY, {}) || {};
+  const statsKeepView = (change) => prefs.setJSON(STATS_VIEW_KEY, { ...statsView(), ...change });
+
+  // --- tiles and chips Settings draws with ---------------------------------
 
   function statsTile(value, label, go) {
     //: A tile that can open what it counts is a button; one that cannot stays a block.
-    const tile = document.createElement(go ? "button" : "div");
-    tile.className = "stats-tile";
+    const tile = el(go ? "button" : "div", go ? "stats-tile is-link" : "stats-tile");
     if (go) {
       tile.type = "button";
-      tile.classList.add("is-link");
       tile.title = `Open ${label}`;
       tile.addEventListener("click", () => statsGo(go));
     }
-    const number = document.createElement("strong");
-    number.className = "stats-tile-value";
-    number.textContent = Number(value || 0).toLocaleString();
-    const name = document.createElement("span");
-    name.className = "muted stats-tile-label";
-    name.textContent = label;
-    tile.append(number, name);
+    //: A reading that is already words ("15.7 GB") is shown as it is.
+    tile.append(
+      el("strong", "stats-tile-value", typeof value === "string" ? value : Number(value || 0).toLocaleString()),
+      el("span", "muted stats-tile-label", label),
+    );
     return tile;
   }
 
-  function statsSection(title, about) {
-    const section = document.createElement("section");
-    section.className = "stats-section";
-    const head = document.createElement("h3");
-    head.textContent = title;
-    section.appendChild(head);
-    if (about) {
-      const line = document.createElement("p");
-      line.className = "muted stats-about";
-      line.textContent = about;
-      section.appendChild(line);
-    }
-    return section;
-  }
-
   function statsTiles(pairs) {
-    const grid = document.createElement("div");
-    grid.className = "stats-tiles";
+    const grid = el("div", "stats-tiles");
     //: [value, "note", "notes", go]: the one form a count of 1 takes, and
     //: where a click on the tile goes (none: the tile only counts).
     for (const [value, one, many = one, go] of pairs) grid.appendChild(statsTile(value, value === 1 ? one : many, go));
     return grid;
   }
 
-  function statsChart(chart) {
-    const host = document.createElement("div");
-    host.className = "ask-chart stats-chart";
-    //: Every chart here answers the pointer and the keyboard (INBOX 1319).
-    drawAskChart(host, { ...chart, interactive: true });
-    return host;
+  //: A list a person scans (feature names): chips, the first twelve, the rest one press away.
+  function statsChips(names, limit = 12, make = (name) => chip(name)) {
+    const row = el("div", "stats-chips");
+    const draw = (all) => {
+      row.replaceChildren(...(all ? names : names.slice(0, limit)).map(make));
+      if (names.length <= limit) return;
+      const more = smallButton(all ? "Show fewer" : `Show all (${names.length})`, all ? "Show the first ones only" : "Show every one", () => {
+        draw(!all);
+        row.lastElementChild.focus();
+      });
+      more.setAttribute("aria-expanded", String(all));
+      row.appendChild(more);
+    };
+    draw(false);
+    return row;
   }
 
-  //: Closes the open Statistics card, if one is open (set by `openStatistics`),
-  //: so what a click opens is not behind it.
-  const statsCard = { close: null };
+  // --- going where a thing is ----------------------------------------------
 
-  //: A click on the page acts: it closes the card and goes where the thing is.
-  //: Month points open the Timeline at that month; a feature bar opens that
-  //: feature, a tab or the palette command the ledger counted it under.
+  //: Closes the card, or what it opens would be behind it, then opens the thing.
   async function statsGo(go) {
     statsCard.close?.({ stay: true });
     try {
@@ -81,28 +90,6 @@
     } catch {
       toast(voiceLine("failed", "open that"), true, { action: ["Try again", () => statsGo(go)] });
     }
-  }
-
-  const statsOpenTab = (tab) => () => switchTab(tab);
-
-  async function statsOpenReminders(filter) {
-    await switchTab("reminders");
-    document.querySelector(`#reminder-filter [data-filter="${filter}"]`)?.click();
-  }
-
-  async function statsOpenLooseEnds() {
-    await switchTab("dashboard");
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    const card = document.querySelector('.dash-widget[data-widget="orphans"]:not(.dash-hidden)');
-    if (card) card.scrollIntoView({ block: "center" });
-    else toast("Loose ends isn't on your Dashboard. Add it from Widgets.");
-  }
-
-  function statsOpenMonth(row) {
-    return statsGo(async () => {
-      await switchTab("timeline");
-      timelineJumpToDay(`${row.label}-01`);
-    });
   }
 
   function statsOpenFeature(name) {
@@ -114,76 +101,235 @@
     });
   }
 
-  function statsDay(iso) {
-    return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const statsPeek = (path) => async () => {
+    await ensureModule("replyKit");
+    return openCitationPeek.openAddress(`#/library/${path}`);
+  };
+
+  //: One counted thing that opens in its peek; the rest open by kind (things.js), and what is kept on a note opens that note.
+  const STATS_OPENERS = {
+    image: (row) => statsPeek(`image/${row.id}`)(),
+    goal: (row) => statsPeek(`goal/${row.id}`)(),
+    step: () => switchTab("notes").then(() => showNotesSection("goals")),
+  };
+
+  const statsOpenRow = (row) => statsGo(() => (STATS_OPENERS[row.kind] ? STATS_OPENERS[row.kind](row) : thingKind(row.kind) ? openThing(row.kind, row.id) : flashEntry(row.note)));
+
+  // --- words ----------------------------------------------------------------
+
+  function statsNumber(value, said) {
+    return said || Number(value || 0).toLocaleString();
   }
 
-  //: "up from 3 last week", "the same as last week": said in words beside the
-  //: count, so the line reads without comparing two numbers by eye ("14 more
-  //: than last week (0)" said the 0 twice; audit 1030 Y10).
-  function statsChange(now, before) {
-    if (now === before) return "the same as last week";
-    return `${now > before ? "up" : "down"} from ${before.toLocaleString()} last week`;
+  //: "up from 3", said beside the count so nobody compares two numbers by eye.
+  function statsChange(figure) {
+    if (figure.before == null || figure.standing) return "";
+    if (figure.before === figure.value) return "the same";
+    return `${figure.value > figure.before ? "up" : "down"} from ${statsNumber(figure.before, figure.shown_before)}`;
   }
 
-  //: This week against last, day by day: last week's seven days as a quiet
-  //: line, this week's so far on top in the accent, both from the week's first
-  //: day so the two are read against each other. Said in words beside it, so
-  //: it is a picture only.
-  function statsSpark(values, days) {
-    const w = 84;
-    const h = 22;
-    const top = Math.max(1, ...values);
-    const line = (part, cls) => {
-      const points = part.map((v, i) => `${(2 + (i * (w - 4)) / 6).toFixed(1)},${(h - 2 - (v / top) * (h - 4)).toFixed(1)}`).join(" ");
-      return askChartSvgEl("polyline", { points, class: cls });
-    };
-    const svg = askChartSvgEl("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: "stats-spark", "aria-hidden": "true" });
-    svg.append(line(values.slice(0, 7), "stats-spark-last"), line(values.slice(7, 7 + days), "stats-spark-this"));
-    //: A dot on today, so a week that has only just begun still shows where it is.
-    const now = values[6 + days];
-    svg.appendChild(askChartSvgEl("circle", { cx: 2 + ((days - 1) * (w - 4)) / 6, cy: h - 2 - ((now || 0) / top) * (h - 4), r: 2.25, class: "stats-spark-dot" }));
-    return svg;
+  function statsDate(iso) {
+    const day = new Date(iso.length > 10 ? iso : `${iso}T00:00:00`);
+    const year = day.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+    return day.toLocaleDateString(undefined, { day: "numeric", month: "short", year });
   }
 
-  //: Screen Time's weekly report: each line one count, this week so far
-  //: against the whole of last week, both weeks named.
-  function statsWeekCard(week) {
-    const card = document.createElement("div");
-    card.className = "stats-week";
-    const span = document.createElement("p");
-    span.className = "muted stats-week-span";
-    span.textContent = `This week, ${statsDay(week.this.start)} to ${statsDay(week.this.end)}, against ${statsDay(week.last.start)} to ${statsDay(week.last.end)}`;
-    const list = document.createElement("ul");
-    list.className = "stats-week-list";
-    for (const [key, label] of [["notes", "Notes made"], ["words", "Words written"], ["edited_words", "Words added to older notes"], ["reminders_done", "Reminders done"]]) {
-      const now = week.this[key] || 0;
-      const before = week.last[key] || 0;
-      const li = document.createElement("li");
-      li.className = "stats-week-row";
-      li.dataset.stat = key;
-      const name = document.createElement("span");
-      name.className = "stats-week-label";
-      name.textContent = label;
-      const value = document.createElement("strong");
-      value.className = "stats-week-value";
-      value.textContent = now.toLocaleString();
-      const change = document.createElement("span");
-      change.className = "muted stats-week-change";
-      change.textContent = statsChange(now, before);
-      const daily = week.daily && week.daily[key];
-      if (daily) {
-        //: Days of this week so far: Monday on the clock to the week's last counted day.
-        const days = Math.max(1, Math.round((new Date(`${week.this.end}T00:00:00`) - new Date(`${week.this.start}T00:00:00`)) / 864e5) + 1);
-        li.append(name, statsSpark(daily, Math.min(7, days)), value, change);
-      } else {
-        li.append(name, value, change);
-      }
-      list.appendChild(li);
+  // --- figures, bars, charts -------------------------------------------------
+
+  //: One count: the number, what it is of, and the change. It opens the list of what it counted.
+  function statsFigure(figure, open) {
+    const button = el("button", "stats-figure");
+    button.type = "button";
+    button.dataset.stat = figure.key;
+    button.append(el("strong", "", statsNumber(figure.value, figure.shown)), el("span", "", figure.label));
+    const change = statsChange(figure);
+    if (change) {
+      const said = button.appendChild(el("span", "muted stats-change"));
+      const way = figure.value === figure.before ? "" : figure.value > figure.before ? "ph:trend-up " : "ph:trend-down ";
+      setLabel(said, `${way}${change}`);
     }
-    card.append(span, list);
-    return card;
+    button.addEventListener("click", () => open(figure.opens));
+    return button;
   }
+
+  function statsFigures(figures, open, className = "stats-figures") {
+    const row = el("div", className);
+    row.append(...figures.map((figure) => statsFigure(figure, open)));
+    return row;
+  }
+
+  //: Counts by name: the dashboard's category bars (`.cat-row`), each pressed for its things.
+  //: `kind` "category": each row in its category's own colour and mark, as everywhere else.
+  function statsBars(rows, open, says, kind = "") {
+    const list = el("div", "cat-bars");
+    const top = Math.max(...rows.map((row) => row.value), 1);
+    for (const row of rows) {
+      const line = el("button", "cat-row stats-bar");
+      line.type = "button";
+      const track = el("span", "cat-track");
+      const fill = el("span", "cat-fill");
+      fill.style.width = row.value ? `${Math.max(2, (row.value / top) * 100)}%` : "0";
+      track.appendChild(fill);
+      const name = el("span", "cat-name");
+      if (kind === "category") {
+        fill.style.setProperty("--cat-fill", categoryDotColour(row.label));
+        name.append(categoryMark(row.label));
+      }
+      name.append(row.label);
+      name.title = row.label;
+      line.append(name, track, el("span", "cat-count", says(row)));
+      line.addEventListener("click", () => open(row.opens));
+      list.appendChild(line);
+    }
+    return list;
+  }
+
+  function statsBlock(title, ...inside) {
+    const block = el("div", "stats-block");
+    block.append(el("h4", "", title), ...inside);
+    return block;
+  }
+
+  const statsCount = (n, [one, many]) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+
+  //: The categories' shares of the notes counted, as a ring in their own colours with the whole in the middle. Its key is
+  //: the bars beside it: a row under the pointer or the focus lifts its slice. What has no row is the muted rest.
+  function statsRing(chart, bars) {
+    const rest = chart.whole - chart.rows.reduce((sum, row) => sum + row.value, 0);
+    const slices = [...chart.rows, ...(rest > 0 ? [{ label: "Other", value: rest, other: true }] : [])];
+    const ring = askChartSvgEl("svg", { viewBox: "0 0 100 100", class: "stats-ring", role: "img", "aria-label": `${chart.title}: each one's share of ${statsCount(chart.whole, chart.unit)}` });
+    let from = 0;
+    for (const [i, row] of slices.entries()) {
+      const share = (row.value / chart.whole) * 100;
+      //: A hair between neighbours, and never so much that a small slice goes.
+      const drawn = slices.length > 1 ? Math.max(share - 1, share / 2) : 100;
+      const slice = askChartSvgEl("circle", { cx: 50, cy: 50, r: 41, pathLength: 100, "stroke-dasharray": `${drawn} ${100 - drawn}`, "stroke-dashoffset": 25 - from, class: "stats-slice", "data-i": i });
+      if (!row.other) slice.style.stroke = categoryDotColour(row.label);
+      const tip = askChartSvgEl("title");
+      tip.textContent = `${row.label}: ${statsCount(row.value, chart.unit)} (${Math.round(share)}%)`;
+      slice.appendChild(tip);
+      ring.appendChild(slice);
+      from += share;
+    }
+    const whole = askChartSvgEl("text", { x: 50, y: 52, class: "stats-ring-whole" });
+    whole.textContent = chart.whole.toLocaleString();
+    const unit = askChartSvgEl("text", { x: 50, y: 63, class: "stats-ring-unit" });
+    unit.textContent = chart.unit[chart.whole === 1 ? 0 : 1];
+    ring.append(whole, unit);
+    const lift = (event) => {
+      const at = ["pointerleave", "focusout"].includes(event.type) ? -1 : [...bars.children].indexOf(event.target.closest(".stats-bar"));
+      ring.classList.toggle("is-lifted", at >= 0);
+      ring.querySelectorAll(".stats-slice").forEach((slice, i) => slice.classList.toggle("is-on", i === at));
+    };
+    for (const name of ["pointerover", "pointerleave", "focusin", "focusout"]) bars.addEventListener(name, lift);
+    return ring;
+  }
+
+  function statsChart(chart, open) {
+    if (chart.counts) return statsHeat(chart, open);
+    if (chart.kind === "bars") {
+      const bars = statsBars(chart.rows, open, (row) => row.value.toLocaleString(), chart.share ? "category" : "");
+      const shares = chart.share && el("div", "stats-shares");
+      if (shares) shares.append(statsRing(chart, bars), bars);
+      const block = statsBlock(chart.title, shares || bars);
+      if (chart.total > chart.rows.length) block.appendChild(smallButton(`Show all ${chart.total.toLocaleString()}`, `Every one of the ${chart.title.toLowerCase()}`, () => open(chart.opens)));
+      return block;
+    }
+    const host = el("div", "ask-chart stats-chart");
+    //: A day's bar says no address of its own: it is the chart's, on the day the bar is named for.
+    const picked = (row) => open(row.opens || { ...chart.opens, from: row.label, to: row.label });
+    drawAskChart(host, { ...chart, plain: true, columns: ["When", chart.unit[1][0].toUpperCase() + chart.unit[1].slice(1)], onPick: picked });
+    return host;
+  }
+
+  //: The days as the dashboard's grid; each opens that day. One tab stop: the
+  //: arrow keys move by a day and by a week.
+  function statsHeat(chart, open) {
+    const first = new Date(`${chart.from}T12:00:00`);
+    const [grid, legend] = renderHeatmapWidget.grid(chart.counts, chart.from, chart.title);
+    const cells = [...grid.querySelectorAll("[data-i]")].sort((a, b) => a.dataset.i - b.dataset.i);
+    grid.setAttribute("role", "group");
+    grid.removeAttribute("tabindex");
+    //: An eighth row: each month's name under the week it begins in.
+    [...grid.children].filter((_, i) => i % 7 === 6).forEach((saturday) => {
+      const week = [saturday];
+      while (week.length < 7) week.unshift(week[0].previousElementSibling);
+      const begins = week.map((cell) => cell.dataset.i).filter(Boolean).map((i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + Number(i))).find((day) => day.getDate() === 1);
+      const name = el("span", "stats-heat-month muted", begins ? begins.toLocaleDateString(undefined, { month: "short" }) : "");
+      name.setAttribute("aria-hidden", "true");
+      saturday.after(name);
+    });
+    const at = cells.length - 1;
+    cells.forEach((cell, i) => {
+      cell.setAttribute("role", "button");
+      cell.setAttribute("aria-label", cell.title);
+      cell.tabIndex = i === at ? 0 : -1;
+    });
+    const press = (cell) => {
+      const day = new Date(first);
+      day.setDate(day.getDate() + Number(cell.dataset.i));
+      const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+      open({ thing: "notes", from: iso, to: iso });
+    };
+    grid.addEventListener("click", (event) => event.target.dataset.i && press(event.target));
+    grid.addEventListener("keydown", (event) => {
+      const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
+      if (!event.target.dataset.i || !(step || event.key === "Enter" || event.key === " ")) return;
+      event.preventDefault();
+      if (!step) return press(event.target);
+      const next = cells[Number(event.target.dataset.i) + step];
+      if (!next) return;
+      event.target.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    });
+    const block = statsBlock(chart.title, grid, legend);
+    block.classList.add("is-wide");
+    return block;
+  }
+
+  function statsList(list, open) {
+    if (list.moved) {
+      return statsBlock(list.title, statsBars(list.rows.map((row) => ({ ...row, label: row.title })), open, (row) => `${row.value.toLocaleString()}, was ${row.before.toLocaleString()}`));
+    }
+    return statsBlock(list.title, statsRows(list.rows, open));
+  }
+
+  //: Things by name, each a row that opens it, or the narrower list it stands for.
+  function statsRows(rows, open) {
+    const list = el("ul", "stats-rows");
+    for (const row of rows) {
+      const line = el("button", "stats-row");
+      line.type = "button";
+      const day = row.at ? statsDate(row.at) : "";
+      line.append(el("span", "stats-row-name", row.title || day), el("span", "muted", [row.side, row.title ? day : ""].filter(Boolean).join(", ")));
+      line.addEventListener("click", () => (row.opens ? open(row.opens) : statsOpenRow(row)));
+      const item = el("li");
+      item.appendChild(line);
+      list.appendChild(item);
+    }
+    return list;
+  }
+
+  function statsSection({ key, title, figures = [], charts = [], lists = [], note = "" }, open) {
+    const section = el("section", "stats-section");
+    section.dataset.section = key;
+    //: Two or more charts and lists take the page's width; a smaller section shares its row (`statsPaint`).
+    section.classList.toggle("is-wide", charts.length + lists.length > 1);
+    section.appendChild(el("h3", "", title));
+    if (note) section.appendChild(el("p", "muted stats-note", note));
+    if (figures.length) section.appendChild(statsFigures(figures, open));
+    const blocks = [...charts.map((chart) => statsChart(chart, open)), ...lists.map((list) => statsList(list, open))];
+    if (blocks.length) {
+      const grid = el("div", "stats-blocks");
+      grid.append(...blocks);
+      section.appendChild(grid);
+    }
+    section.classList.toggle("is-empty", !figures.length && !blocks.length);
+    return section;
+  }
+
+  // --- what of the app is used -----------------------------------------------
 
   //: Which of the app's own features have no use in the ledger's window: the
   //: page knows what it offers, the ledger knows what was used.
@@ -202,281 +348,289 @@
     return { labels, unused };
   }
 
-  const STATS_RANGES = [
-    ["12", "The last year", "the last year"],
-    ["3", "The last 3 months", "the last 3 months"],
-    ["all", "Since the first note", "since the first note"],
-  ];
-
-  function statsGrowthChart(book) {
-    const total = book.growth.reduce((sum, row) => sum + row.value, 0);
-    const words = (STATS_RANGES.find(([value]) => value === book.growth_range) || STATS_RANGES[0])[2];
-    return statsChart({ title: `Notes made per month, ${words}`, kind: "line", by: "month", rows: book.growth, total, onPick: statsOpenMonth });
-  }
-
-  function statsRangeControl(holder, book) {
-    const label = document.createElement("label");
-    label.className = "stats-range";
-    const text = document.createElement("span");
-    text.className = "muted text-sm";
-    text.textContent = "Range";
-    const select = document.createElement("select");
-    select.id = "stats-range";
-    for (const [value, name] of STATS_RANGES) select.add(new Option(name, value));
-    select.value = book.growth_range || "12";
-    select.addEventListener("change", async () => {
-      try {
-        const data = await apiJson(`/statistics?growth=${encodeURIComponent(select.value)}`, { silent: true });
-        holder.replaceChildren(statsGrowthChart(data.notebook));
-      } catch {
-        toast(voiceLine("failed", "change the range"), true, { action: ["Try again", () => select.dispatchEvent(new Event("change"))] });
-      }
-    });
-    label.append(text, select);
-    return label;
-  }
-
-  //: Why words, tags, links and growth count fewer notes (X13); none if nothing is left out.
-  function statsLeftOutLine(left) {
-    const parts = [];
-    for (const kind of ["private", "archived"]) {
-      const n = left?.[kind];
-      if (n) parts.push(`${n} ${kind} ${n === 1 ? "note" : "notes"}`);
-    }
-    if (!parts.length) return null;
-    const line = document.createElement("p");
-    line.className = "muted stats-about";
-    line.textContent = `Words, tags, links and growth leave out ${parts.join(" and ")}.`;
-    return line;
-  }
-
-  function statsNotebookSection(book) {
-    const section = statsSection("Notebook", "What is in it, and how it grew. Click a count to open what it counts.");
-    section.appendChild(
-      statsTiles([
-        [book.notes, "note", "notes", statsOpenTab("notes")],
-        [book.words, "word", "words"],
-        [book.tags, "tag", "tags", statsOpenTab("notes")],
-        [book.categories, "category", "categories", statsOpenTab("notes")],
-        [book.documents, "document", "documents", statsOpenTab("library")],
-        [book.links, "link", "links", statsOpenTab("graph")],
-        [book.orphans, "note with no link", "notes with no link", statsOpenLooseEnds],
-      ])
-    );
-    const left = statsLeftOutLine(book.left_out);
-    if (left) section.appendChild(left);
-    const holder = document.createElement("div");
-    holder.className = "stats-growth";
-    holder.appendChild(statsGrowthChart(book));
-    section.append(statsRangeControl(holder, book), holder);
-    return section;
-  }
-
-  function statsRemindersSection(rem) {
-    const section = statsSection("Reminders", "Made, ticked off, and past their time. Click a count to open them.");
-    const open = (filter) => () => statsOpenReminders(filter);
-    section.appendChild(statsTiles([[rem.made, "made", "made", open("all")], [rem.done, "done", "done", open("done")], [rem.open, "open", "open", open("open")], [rem.late, "late", "late", open("open")]]));
-    return section;
-  }
-
+  //: The ledger keeps no days, so this section says since when it counts and does not follow the period.
   async function statsUsageSection(usage, asOf) {
-    const section = statsSection("Usage", `Counted on this computer only, over the last ${usage.unused_days || 90} days.`);
+    if (!usage?.features.length) return null;
     const { labels, unused } = await statsUnused(usage, asOf).catch(() => ({ labels: {}, unused: null }));
-    const usedNames = usage.features.filter((f) => labels[f.name] || f.name.startsWith("tab:"));
-    section.appendChild(
-      statsTiles([
-        [usage.features.length, "feature used", "features used"],
-        [usage.uses, "use counted", "uses counted"],
-        ...(unused ? [[unused.length, "not used lately"]] : []),
-      ])
-    );
-    const top = usedNames.slice(0, STATS_USAGE_TOP).map((f) => ({ label: labels[f.name] || f.name, value: f.count, name: f.name }));
+    const top = usage.features.filter((f) => labels[f.name]).slice(0, STATS_USAGE_TOP);
+    usage.labels = labels;
+    const section = statsSection({
+      key: "usage", title: "Use of the app",
+      note: `Counted on this computer only${usage.since ? `, since ${statsDate(usage.since)}` : ""}.`,
+    });
+    const grid = el("div", "stats-blocks");
     if (top.length) {
-      section.appendChild(
-        statsChart({
-          title: "Most used", kind: "bar", by: "feature", rows: top, total: usage.uses, columns: ["Feature", "Uses"],
-          source: "uses on this computer", unit: ["use", "uses"], onPick: (row) => statsOpenFeature(row.name),
-        })
-      );
+      const rows = top.map((f) => ({ label: labels[f.name], value: f.count, opens: f.name }));
+      grid.appendChild(statsBlock("Most used", statsBars(rows, statsOpenFeature, (row) => statsCount(row.value, ["use", "uses"]))));
     }
-    if (unused && unused.length) {
-      const line = document.createElement("p");
-      line.className = "muted stats-unused";
-      const names = unused.map((name) => labels[name] || name);
-      line.textContent = `Not used lately: ${names.slice(0, 12).join(", ")}${names.length > 12 ? `, and ${names.length - 12} more` : ""}.`;
-      section.appendChild(line);
+    if (unused?.length) {
+      grid.appendChild(statsBlock(`Not opened in ${nounCount(usage.unused_days, "day")}`, statsChips(unused, 12, (name) => smallButton(labels[name] || name, `Open ${labels[name] || name}`, () => statsOpenFeature(name)))));
     }
-    return section;
+    section.appendChild(grid);
+    section.classList.remove("is-empty");
+    section.classList.toggle("is-wide", grid.children.length > 1);
+    return grid.children.length ? section : null;
   }
 
-  //: "Ask about your statistics": the Guide's pattern (a box, three starters,
-  //: the answer under it) over `POST /statistics/ask`, which counts the answer
-  //: from the rows with no model (ai/stats_ask.py). Nothing is kept: a new
-  //: question replaces the last answer.
-  const STATS_ASK_STARTERS = ["Summarise my month", "What do I use most?", "Am I writing more than last month?"];
+  // --- the list behind a number ----------------------------------------------
 
-  function statsAskBox() {
-    const form = document.createElement("form");
-    form.className = "stats-ask";
-    const label = document.createElement("label");
-    label.className = "stats-ask-label";
-    label.htmlFor = "stats-ask-input";
-    label.textContent = "Ask about your statistics";
-    const row = document.createElement("div");
-    row.className = "stats-ask-row";
-    const input = document.createElement("input");
-    input.id = "stats-ask-input";
-    input.type = "text";
-    input.maxLength = 300;
-    input.autocomplete = "off";
-    input.placeholder = "How many notes did I write in July?";
-    const send = document.createElement("button");
-    send.type = "submit";
-    send.className = "primary small";
-    send.textContent = "Ask";
-    //: Clear: only while there is an answer to clear.
-    const clear = document.createElement("button");
-    clear.type = "button";
-    clear.className = "ghost small stats-ask-clear";
-    clear.textContent = "Clear";
-    clear.hidden = true;
-    clear.title = "Clear the answer and the question";
-    row.append(input, send, clear);
-    const chips = document.createElement("div");
-    chips.className = "stats-ask-chips";
-    const answer = document.createElement("div");
-    answer.className = "stats-ask-answer hidden";
-    answer.setAttribute("aria-live", "polite");
-    const ask = async (question) => {
-      const text = question.trim();
-      if (!text) return;
-      input.value = text;
-      send.disabled = true;
-      try {
-        const done = await apiJson("/statistics/ask", { method: "POST", body: JSON.stringify({ question: text }), readOnly: true, silent: true });
-        const line = document.createElement("p");
-        line.className = "stats-ask-text";
-        line.textContent = done.text;
-        answer.replaceChildren(line);
-        if ((done.facts || []).length > 1 && done.kind !== "none") {
-          const list = document.createElement("ul");
-          list.className = "muted stats-ask-facts";
-          for (const fact of done.facts.slice(0, 8)) {
-            const li = document.createElement("li");
-            li.textContent = `${fact.label}: ${Number(fact.count).toLocaleString()}`;
-            list.appendChild(li);
-          }
-          answer.appendChild(list);
-        }
-        answer.classList.remove("hidden");
-        clear.hidden = false;
-      } catch {
-        toast(voiceLine("failed", "answer that"), true, { action: ["Try again", () => ask(text)] });
-      } finally {
-        send.disabled = false;
-      }
+  const statsQuery = (opens, offset = 0) => new URLSearchParams({ ...opens, ...(offset ? { offset } : {}) }).toString();
+
+  //: The things one number counted, in the page's place, with the way back.
+  //: `upto`: how many rows were read when the page was left here.
+  async function statsShowList(page, opens, upto = 0) {
+    //: "Your longest note" is one thing, opened as it is.
+    if (opens.kind) return statsOpenRow(opens);
+    const { body } = page;
+    const from = { nodes: [...body.childNodes], top: body.scrollTop, focus: document.activeElement };
+    page.trail = [...page.trail, opens];
+    const back = () => {
+      page.back = from.back;
+      page.trail = page.trail.slice(0, -1);
+      body.replaceChildren(...from.nodes);
+      page.card.classList.toggle("is-list", Boolean(from.back));
+      body.scrollTop = from.top;
+      from.focus?.focus?.({ preventScroll: true });
     };
-    for (const starter of STATS_ASK_STARTERS) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "ghost quiet small stats-ask-chip";
-      chip.textContent = starter;
-      chip.addEventListener("click", () => ask(starter));
-      chips.appendChild(chip);
+    from.back = page.back;
+    const view = el("div", "stats-list");
+    const head = el("div", "stats-list-head");
+    const backButton = smallButton("ph:arrow-left Back", "Back to the page", back);
+    const said = el("p", "stats-said", "Counting…");
+    said.setAttribute("role", "status");
+    head.append(backButton, said);
+    view.appendChild(head);
+    body.replaceChildren(view);
+    page.back = back;
+    page.card.classList.add("is-list");
+    body.scrollTop = 0;
+    backButton.focus();
+    const open = (deeper) => statsShowList(page, deeper);
+    const add = async (offset) => {
+      const found = await apiJson(`/statistics/items?${statsQuery(opens, offset)}`, { silent: true });
+      if (!offset) {
+        said.textContent = found.said;
+        const copy = smallButton("ph:copy Copy", "Copy this sentence", () => copyText(found.said).then(() => toast(voiceLine("done", "Copied"))));
+        head.appendChild(copy);
+      }
+      if (found.rows.length) view.appendChild(statsRows(found.rows, open));
+      if (!found.more) return;
+      if (offset + found.rows.length < upto) return add(offset + found.rows.length);
+      const more = smallButton("Show more", `${(found.total - offset - found.rows.length).toLocaleString()} more`, async () => {
+        const list = more.previousElementSibling;
+        more.disabled = true;
+        try {
+          await add(offset + found.rows.length);
+          more.remove();
+          list.nextElementSibling?.querySelector("button")?.focus();
+        } catch {
+          more.disabled = false;
+          toast(voiceLine("failed", "read the rest"), true, { action: ["Try again", () => more.click()] });
+        }
+      });
+      view.appendChild(more);
+    };
+    try {
+      await add(0);
+    } catch {
+      surfaceFailed(view, "the list", () => {
+        back();
+        statsShowList(page, opens);
+      });
     }
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      ask(input.value);
-    });
-    clear.addEventListener("click", () => {
-      answer.replaceChildren();
-      answer.classList.add("hidden");
-      input.value = "";
-      clear.hidden = true;
-      input.focus();
-    });
-    form.append(label, row, chips, answer);
-    return form;
   }
 
-  async function paintStatistics(body) {
+  // --- the page ---------------------------------------------------------------
+
+  //: The sections in the order the person put them, without the ones they put away.
+  function statsArranged(sections) {
+    const { order = [], hidden = [] } = statsView();
+    const place = (key) => (order.includes(key) ? order.indexOf(key) : order.length);
+    return sections.filter(({ key }) => !hidden.includes(key)).sort((a, b) => place(a.key) - place(b.key));
+  }
+
+  //: The sections as they fill the page: the small ones two to a row, an odd one out the whole of its row, and those with
+  //: nothing for these days in one line at the foot rather than a heading over nothing each.
+  function statsLaidOut(sections, open) {
+    const made = sections.map((section) => ({ title: section.title, node: section.node || statsSection(section, open) }));
+    const drawn = made.filter(({ node }) => !node.classList.contains("is-empty")).map(({ node }) => node);
+    const small = drawn.filter((node) => !node.classList.contains("is-wide"));
+    if (small.length % 2) small.at(-1).classList.add("is-wide");
+    const none = made.filter(({ node }) => node.classList.contains("is-empty")).map(({ title }) => title);
+    return { drawn, quiet: none.length ? el("p", "muted stats-note", `Nothing for these days: ${none.join("; ")}.`) : null };
+  }
+
+  //: Chosen dates that are not both there (kept half chosen by an older page) are this month.
+  const statsDays = ({ period = "month", from = "", to = "" }) => (period !== "range" ? { period } : from && to ? { period, from, to } : { period: "month" });
+  const statsAddress = (view) => `/statistics?${new URLSearchParams({ sections: "true", ...statsDays(view) })}`;
+
+  async function statsPaint(page) {
+    const { body } = page;
+    const view = statsView();
+    const turn = (page.turn = (page.turn || 0) + 1);
+    body.setAttribute("aria-busy", "true");
     let data;
     try {
-      data = await apiJson("/statistics");
+      data = await apiJson(statsAddress(view), { silent: true });
     } catch {
-      surfaceFailed(body, "the statistics", () => paintStatistics(body));
+      if (turn !== page.turn) return;
+      page.say();
+      surfaceFailed(body, "the statistics", () => statsPaint(page));
       return;
+    } finally {
+      if (turn === page.turn) body.removeAttribute("aria-busy");
     }
+    const usage = await statsUsageSection(data.usage, data.as_of).catch(() => null);
+    if (turn !== page.turn) return;
     surfaceRecovered(body);
-    const week = statsSection("This week", "Every line is a count, against last week.");
-    week.appendChild(statsWeekCard(data.week));
-    body.replaceChildren(
-      statsAskBox(),
-      week,
-      statsNotebookSection(data.notebook),
-      statsRemindersSection(data.reminders),
-      await statsUsageSection(data.usage, data.as_of)
-    );
+    page.data = data;
+    page.keys = [...data.sections.map(({ key, title }) => ({ key, title })), ...(usage ? [{ key: "usage", title: "Use of the app" }] : [])];
+    page.say(data);
+    const open = (opens) => statsShowList(page, opens);
+    page.ask ||= statsCard.askBox(open);
+    page.ask.starters(data.ask);
+    const { drawn, quiet } = statsLaidOut(statsArranged([...data.sections, ...(usage ? [{ key: "usage", title: "Use of the app", node: usage }] : [])]), open);
+    const none = el("p", "muted stats-note", "Save some notes and they are counted here.");
+    body.replaceChildren(...(data.headline.length ? [statsFigures(data.headline, open, "stats-headline"), page.ask.node, ...drawn] : [none, ...drawn]));
+    if (quiet) body.appendChild(quiet);
+    if (page.keys.length && !drawn.length && !quiet) {
+      const line = el("p", "muted stats-note", "Every section is hidden. ");
+      line.appendChild(smallButton("Choose sections", "Which sections show, and their order", () => page.choose()));
+      body.appendChild(line);
+    }
+    if (data.archived) body.appendChild(el("p", "muted stats-note", `${statsCount(data.archived, ["archived note is", "archived notes are"])} not counted.`));
+    page.back = null;
+    page.trail = [];
+    page.card.classList.remove("is-list");
   }
 
-  function openStatistics() {
+  //: The one period control, with the days it stands for and what they are set against.
+  function statsPeriodBar(page) {
+    const bar = el("div", "stats-period");
+    const select = el("select");
+    select.id = "stats-period";
+    select.setAttribute("aria-label", "Period");
+    for (const [value, name] of STATS_PERIODS) select.add(new Option(name, value));
+    const view = statsView();
+    select.value = view.period || "month";
+    const dates = el("span", "stats-dates");
+    const field = (name, label) => {
+      const input = el("input");
+      input.type = "date";
+      input.setAttribute("aria-label", label);
+      input.value = view[name] || "";
+      input.addEventListener("change", () => {
+        if (!input.value) return;
+        const [first, last] = [from.value, to.value];
+        if (!first || !last) return;
+        if (first > last) [from.value, to.value] = [last, first];
+        statsKeepView({ from: from.value, to: to.value });
+        statsPaint(page);
+      });
+      return input;
+    };
+    const from = field("from", "From");
+    const to = field("to", "To");
+    dates.append(from, el("span", "muted", "to"), to);
+    dates.hidden = select.value !== "range";
+    const days = el("p", "muted stats-days");
+    select.addEventListener("change", () => {
+      const kept = { period: select.value };
+      if (select.value === "range") {
+        //: The dates start as the period just looked at, all time from the first note, so the page never goes blank.
+        from.value ||= page.data?.period.from || page.data?.period.since || "";
+        to.value ||= page.data?.period.to || "";
+        Object.assign(kept, { from: from.value, to: to.value });
+      }
+      dates.hidden = select.value !== "range";
+      statsKeepView(kept);
+      statsPaint(page);
+    });
+    //: Nothing said while the figures under it could not be read.
+    page.say = ({ period, as_of: asOf } = {}) => {
+      if (!period) return days.replaceChildren();
+      from.max = to.max = asOf.slice(0, 10);
+      days.textContent = period.against ? `${period.days}, against ${period.against}` : period.days;
+    };
+    bar.append(select, dates, days);
+    return bar;
+  }
+
+  //: Where the page was left for a thing it opened: the lists above it, the rows read, the scroll, the button pressed.
+  let left = null;
+  const statsPressable = (page) => [...page.body.querySelectorAll("button, [role=button]")];
+
+  async function statsReturn(page, was) {
+    if (was.asked) await page.ask.ask(...was.asked);
+    for (const [i, opens] of was.trail.entries()) await statsShowList(page, opens, i === was.trail.length - 1 ? was.rows : 0);
+    page.body.scrollTop = was.top;
+    statsPressable(page)[was.at]?.focus({ preventScroll: true });
+  }
+
+  //: `again`: the browser's Back, which returns to the place the page was left at.
+  function openStatistics(at, again = false) {
     if (document.querySelector(".stats-overlay")) return;
     const returnFocus = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay stats-overlay";
+    const overlay = el("div", "modal-overlay stats-overlay");
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "stats-title");
-    const card = document.createElement("div");
-    card.className = "card modal-card stats-card";
-    const head = document.createElement("div");
-    head.className = "dialog-head";
-    const title = document.createElement("h2");
-    title.className = "dialog-head-title";
+    const card = el("div", "card modal-card stats-card");
+    const page = { card, body: el("div", "stats-body", "Counting…"), trail: [] };
+    const head = el("div", "dialog-head");
+    const title = el("h2", "dialog-head-title", "Statistics");
     title.id = "stats-title";
-    title.textContent = "Statistics";
-    const actions = document.createElement("span");
-    actions.className = "dialog-head-actions";
+    const actions = el("span", "dialog-head-actions");
     const help = smallButton("ph:question", "About statistics", () => {});
     help.classList.add("icon-only", "graph-help-toggle");
     help.dataset.helpFor = "stats-help";
     help.setAttribute("aria-controls", "stats-help");
     help.setAttribute("aria-expanded", "false");
     const close = (opts) => {
+      //: Gone to open a thing: the browser's Back finds the list, the row and the last question again.
+      if (opts?.stay) left = { trail: page.trail, rows: page.body.querySelectorAll(".stats-row").length, top: page.body.scrollTop, at: statsPressable(page).indexOf(page.body.contains(document.activeElement) ? document.activeElement : null), asked: page.ask?.last() };
       statsCard.close = null;
+      shown = null;
       document.removeEventListener("keydown", onKey, true);
       overlay.remove();
       if (returnFocus?.isConnected) returnFocus.focus?.();
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
-      close();
+      if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
+      else if (page.back) page.back();
+      else close();
     };
+    const later = (run) => async () => {
+      if (!page.data) return;
+      await lazyScript("/js/statistics-save.js");
+      return run();
+    };
+    page.choose = later(() => statsCard.save.arrange(page));
+    const menu = kebabMenu(
+      [
+        makeMenuItem("ph:list-checks Choose sections", "Which sections show, and their order", page.choose),
+        makeMenuItem("ph:table Save as CSV", "Every number on this page, for a spreadsheet", later(() => statsCard.save.saveCsv(page))),
+        makeMenuItem("ph:image Save as a picture", "This page as one PNG", later(() => statsCard.save.savePicture(page))),
+      ],
+      "More for statistics",
+    );
     const x = smallButton("ph:x", "Close", close);
     x.classList.add("icon-only", "dialog-head-btn");
-    actions.append(help, x);
+    actions.append(help, menu, x);
     head.append(title, actions);
-    const about = document.createElement("p");
-    about.className = "muted stats-lede";
-    about.textContent = "Your notebook, your reminders and what you use, counted.";
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "stats-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About statistics");
-    const helpText = document.createElement("p");
-    helpText.textContent =
-      "Every number here is counted from your notes, reminders and this computer's usage counts, with no model. Private and binned notes are left out. This week runs from Monday on your clock; words written are the words in the notes made that week; a reminder counts as done in the week it was ticked off. Hover or focus a point or bar for its exact value, use the arrow keys to move between them, and click or press Enter to open it: a month opens the Timeline there, a feature bar opens that feature. The counts open what they count, the range picks how far back the growth chart goes, and the small line beside each week row is this week's days against last week's. The Ask box answers from these same counts, with no model: try the three starters. Usage is counted on this computer and never leaves it.";
-    helpBody.appendChild(helpText);
-    const body = document.createElement("div");
-    body.className = "stats-body";
-    body.setAttribute("aria-busy", "true");
-    body.textContent = "Counting…";
-    card.append(head, about, helpBody, body);
+    const helpBody = helpCard("stats-help", "About statistics", "Your notebook in numbers, counted on this computer.", [
+      ["The period", "For the whole page. Changes are against the same days before."],
+      ["Look closer", "Press a figure, bar or day to see what it counts."],
+      ["Ask", "Composer counts with no model, AI words the same counts."],
+      ["Left out", "Private, archived, draft and binned notes."],
+    ], "statistics#What it shows");
+    card.append(head, helpBody, statsPeriodBar(page), page.body);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
+    shown = page;
     statsCard.close = close;
     recordTabVisit("Statistics");
     ensureModule("quickNote");
@@ -484,12 +638,18 @@
     document.addEventListener("keydown", onKey, true);
     initHelpToggles(card);
     x.focus();
-    return paintStatistics(body).finally(() => body.removeAttribute("aria-busy"));
+    return lazyScript("/js/statistics-ask.js").then(() => statsPaint(page)).then(() => {
+      const was = again && left;
+      left = null;
+      if (was && page.ask) return statsReturn(page, was);
+      return at?.thing && statsShowList(page, at);
+    });
   }
 
+  // --- the dashboard's This week card --------------------------------------------
+
   //: One of the features not used lately, the same all week (Monday to
-  //: Sunday) and the next one the week after: the usage list feeds the weekly
-  //: offer (L595, UI_MODERNISATION statistics row 4). None when all are used.
+  //: Sunday) and the next one the week after (L595). None when all are used.
   function statsWeeklyOffer(unused, asOf) {
     if (!unused || !unused.length) return null;
     //: 1970-01-01 was a Thursday, so three days on makes every week start on a Monday.
@@ -498,32 +658,37 @@
     return unused[((week % unused.length) + unused.length) % unused.length];
   }
 
-  //: The dashboard's This week card (DASH_WIDGETS.week): the page's first
-  //: section, with the way into the rest.
+  //: The page's own headline for this week, each figure opening its list there.
   async function renderWeekWidget(body) {
     let data;
     try {
-      data = await apiJson("/statistics", { silent: true });
+      data = await apiJson("/statistics?period=week", { silent: true });
     } catch {
       surfaceFailed(body, "this week's counts", () => renderWeekWidget(body));
       return;
     }
-    body.replaceChildren(statsWeekCard(data.week));
-    const more = smallButton("ph:chart-bar All statistics", "Open the Statistics page", () => openStatistics());
-    const foot = document.createElement("div");
-    foot.className = "row stats-more";
-    foot.appendChild(more);
-    body.appendChild(foot);
+    const { days, against } = data.period;
+    const span = el("p", "muted stats-days", against ? `${days}, against ${against}` : days);
+    const foot = el("div", "row stats-more");
+    foot.appendChild(smallButton("ph:chart-bar All statistics", "Open the Statistics page", () => openStatistics()));
+    body.replaceChildren(span, statsFigures(data.headline, (opens) => openStatistics(opens), "stats-headline"), foot);
     if (!data.usage) return;
     const { labels, unused } = await statsUnused(data.usage, data.as_of).catch(() => ({ labels: {}, unused: null }));
     const offer = statsWeeklyOffer(unused, data.as_of);
     if (!offer) return;
     const label = labels[offer] || offer;
-    const tip = document.createElement("p");
-    tip.className = "muted stats-unused stats-offer";
+    const tip = el("p", "muted stats-offer");
     tip.append("Not used lately: ", smallButton(label, `Open ${label}`, () => statsOpenFeature(offer)));
     foot.before(tip);
   }
+
+  //: Settings draws with these too (What you use, the health readings, the hardware), and the page's other two files
+  //: with the rest, so they hang on the one object this file already shares rather than on new globals.
+  Object.assign(statsCard, {
+    tiles: statsTiles, chips: statsChips, openFeature: statsOpenFeature,
+    el, date: statsDate, bars: statsBars, change: statsChange, number: statsNumber, days: statsDays, view: statsView, keepView: statsKeepView, arranged: statsArranged,
+    repaint: () => shown && statsPaint(shown),
+  });
 
   Object.assign(window, { openStatistics, renderWeekWidget, statsCard });
 })();

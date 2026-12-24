@@ -9,16 +9,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
-COMPOSE = (ROOT / "docker" / "compose.yaml").read_text(encoding="utf-8")
+COMPOSE = (ROOT / "compose.yaml").read_text(encoding="utf-8")
 
 
 def test_the_compose_build_context_is_the_repo_root():
-    """compose resolves `context` against the compose file's own folder, so
-    `docker/` plus `..` is the repo; `../..` was this repo's parent and the
-    first `docker compose build` found no requirements.txt."""
+    """compose resolves `context` against the compose file's own folder; the
+    file sits at the repo root (one `docker compose up -d`), so `.` is the repo."""
     match = re.search(r"context:\s*(\S+)", COMPOSE)
     assert match
-    context = (ROOT / "docker" / match.group(1)).resolve()
+    context = (ROOT / match.group(1)).resolve()
     assert context == ROOT
     dockerfile = re.search(r"dockerfile:\s*(\S+)", COMPOSE).group(1)
     assert (context / dockerfile).is_file()

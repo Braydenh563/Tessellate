@@ -132,11 +132,13 @@ def test_links_wear_their_category_and_curve_by_default():
     assert '"graph-curved": true,' in graph
     # Restored when graph.js loads, not only by the SVG render the canvas
     # path never runs (a stored "off" came back on after a reload).
-    stored = graph[graph.index("const GRAPH_STORED_SWITCHES") :].split("\n", 1)[0]
-    for box in ("graph-curved", "graph-label-plates", "graph-nebula", "graph-length-score", "graph-group"):
+    stored = graph[graph.index("const GRAPH_STORED_SWITCHES") :].split("];", 1)[0]
+    for box in ("graph-curved", "graph-nebula", "graph-length-score", "graph-group"):
         assert f'"{box}"' in stored, box
+    # Off unless asked for since 2026-12-22 (a box behind every name: "looks really busy again").
+    assert '"graph-label-plates"' in graph[graph.index("const GRAPH_STORED_OFF") :].split("\n", 1)[0]
     assert "if (box) box.checked = prefs.get(id, null) !== \"0\";" in graph
-    assert "\ngraphRestoreSwitches();\n" in graph
+    assert "\n(function graphRestoreSwitches() {\n" in graph
     assert 'id="graph-curved" checked' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     # The pointer finds a link where it is drawn: the hit test samples the
     # same bow the paint strokes.
@@ -179,44 +181,46 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
     nicer??" with labels in white over the lines. Measured with
     `scratchpad/ui-sweeps/graphlook.js` (labelOverEdge, labelsOnALine)."""
     canvas = canvas_text()
-    draw = canvas[canvas.index("function gcDrawLabels") :]
-    draw = draw[: draw.index("\n}\n")]
+    # From the plates (their own function since L-graph-2702, one fill a strength) to the end of the names.
+    draw = canvas[canvas.index("function gcDrawPlates") :]
+    draw = draw[: draw.index("\n}\n", draw.index("function gcDrawLabels"))]
     # A plate in the card's colour under each name, not a stroked halo
     # around each glyph (which left the lines showing between the letters).
-    assert "ctx.roundRect(" in draw and "ctx.fillStyle = gcTokens.card;" in draw
+    assert ".roundRect(" in draw and "ctx.fillStyle = gcTokens.card;" in draw
     assert draw.count("strokeText") == 1  # only the Label backgrounds off branch
     # The placement is told where the lines are, except while the layout moves.
     assert "gcPlaceLabels(items, discs, lines ?" in canvas
     # L-graph-67: decided in the frame, built by the seating step.
     assert "s.alpha > 0.03);" in canvas and "job.lineless ? null : gcLineGrid(s, job.curvedLinks)" in canvas
-    # Every automatic palette on the map is the calmed one; a chosen colour is not.
+    # Every automatic palette on the map is the categories' ring; a chosen colour is not
+    # (L-ui-modernisation-1369: Tableau ten and Set3 at 78% gave way to the ring L-graph-1806 made).
     graph = with_pieces("graph.js")
-    assert "c.s *= 0.78;" in graph
-    assert "d3.schemeTableau10.concat(d3.schemeSet3)" not in canvas
-    assert graph.count("d3.schemeTableau10.concat(d3.schemeSet3)") == 1  # inside graphCalmScheme
-    assert "return (name) => categoryColour(name, scale(name));" in graph
+    assert "return categoryRing(Math.min(Math.max(n, 6), 24));" in graph
+    assert "schemeSet3" not in canvas and "schemeSet3" not in graph
+    assert "graphCategoryScale" not in graph and "categoryDotColour" in canvas_text()  # L-ui-modernisation-487: one automatic palette, the rail's
 
 
 def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
-    """The owner: "can we make the dark background behind the graph labels
+    """Off by default since 2026-12-22 ("my graph looks really busy again": 42 names, each in a dark box); a stored
+    choice is kept. The owner: "can we make the dark background behind the graph labels
     togglable??". On: the plate. Off: the 3px card-coloured halo; the
     placement (clear of lines) is the same either way."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     fold = html[html.index('id="graph-display"') : html.index("</details>", html.index('id="graph-display"'))]
-    assert 'id="graph-label-plates" checked' in fold
+    assert 'id="graph-label-plates"' in fold and 'id="graph-label-plates" checked' not in fold
     for moved in ("graph-labels", "graph-curved", "graph-nebula"):
         assert f'id="{moved}"' in fold, moved
     canvas = canvas_text()
-    assert 'prefs.get("graph-label-plates", null) !== "0"' in canvas
+    assert 'prefs.get("graph-label-plates", null) === "1"' in canvas
     draw = canvas[canvas.index("function gcDrawLabels") :]
     draw = draw[: draw.index("\n}\n")]
     assert "const plates = gcLabelPlates(s);" in draw
     # The halo is drawn by `say` in screen pixels since 2026-11-10 (labels set
     # at 12 screen px, not 12 / k under the zoom); the halo itself is unchanged.
-    assert "say(draw.spot.text, x, y, true);" in draw and "ctx.strokeText(text, 0, 0);" in draw
+    assert "say(text, x, y, true, name.angle);" in draw and "ctx.strokeText(text, 0, 0);" in draw
     #: The 3px halo is set where it is drawn, in `say`, in screen pixels: the `3 / k` set before the loop was
     #: overwritten there on every name and went with the per-name card colour (e3f9b273b).
     assert "ctx.lineWidth = 3;" in draw and draw.index("ctx.lineWidth = 3;") < draw.index("ctx.strokeText(text, 0, 0);")
     graph = with_pieces("graph.js")
-    assert '"graph-label-plates": true,' in graph
+    assert '"graph-label-plates": false,' in graph
     assert 'prefs.set("graph-label-plates"' in graph

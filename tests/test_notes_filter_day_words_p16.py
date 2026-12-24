@@ -30,13 +30,16 @@ def _source() -> str:
         m = re.search(rf"^const {name} =.*?;\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))
-    for name in ("parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"):
+    for name in ("foldText", "parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesTagCount", "matchesSearch"):
         m = re.search(rf"^function {name}\(.*?^\}}\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))
     day = re.search(r"^parseNoteQuery\.day = function .*?^\};\n", text, re.M | re.S)
     assert day, "parseNoteQuery.day"
     out.append(day.group(0))
+    made = re.search(r"^parseNoteQuery\.made = .*?^\};\n", text, re.M | re.S)
+    assert made, "parseNoteQuery.made"
+    out.append(made.group(0))
     return "\n".join(out)
 
 

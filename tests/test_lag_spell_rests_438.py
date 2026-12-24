@@ -123,13 +123,13 @@ def test_the_flat_swap_does_not_poll_animations_through_a_spell() -> None:
         "const later = []; const setTimeout = (fn) => (later.push(fn), 1);\n"
         "const document = { documentElement: { hasAttribute: () => false } };\n"
         "globalThis.requestIdleCallback = (fn) => (fn(), 1);\n"
-        + _block(FLAT, "atlasTailCalm.flat.still = (buddy) =>", "\n  atlasTailCalm.flat.times")
+        + _block(FLAT, "atlasTailCalm.flat.running = (buddy) =>", "\n  atlasTailCalm.flat.times")
         + "\n"
         + _block(FLAT, "atlasTailCalm.flat.soon = (buddy) => {", "\n  //: ")
         + r"""
 let asked = 0, drawn = 0;
 atlasTailCalm.flat.prepare = () => (drawn += 1);
-const buddy = { id: "nm-buddy", className: "nmb-act-stars nmb-arms", getAnimations: () => ((asked += 1), [{ playState: "running" }]) };
+const buddy = { id: "nm-buddy", className: "nmb-act-stars nmb-arms", hasAttribute: () => false, getAnimations: () => ((asked += 1), [{ playState: "running" }]) };
 atlasTailCalm.flat.soon(buddy);
 const spell = { asked, drawn, again: later.length };
 buddy.className = ""; buddy.getAnimations = () => ((asked += 1), []);

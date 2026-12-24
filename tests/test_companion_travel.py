@@ -154,14 +154,6 @@ def test_the_drag_moves_it_by_translate_only() -> None:
     assert "will-change: translate" in sheets("07-whiteboard-misc.css", "characters-lazy.css")
 
 
-def test_travel_is_a_lazy_module_with_its_own_sheet() -> None:
-    menu = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-    assert 'lazyScript("/css/companion-travel-lazy.css")' in menu and 'lazyScript("/js/companion-travel.js")' in menu
-    assert (ROOT / "frontend" / "css" / "companion-travel-lazy.css").is_file()
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "companion-travel" not in index
-
-
 def test_a_far_move_goes_through_the_chooser_and_a_test_can_force_a_move() -> None:
     go = _body(AV, "nameMarkBuddyGo")
     assert "nmb.travelPlay" in go

@@ -219,7 +219,7 @@ def test_without_tesseract_the_sections_come_from_the_reading(client, monkeypatc
     # Nothing measured where these are, so nothing claims to have.
     assert all(r["box"] is None for r in body["regions"])
     # With no local reader, the message tells you to install one, the honest instruction for this case.
-    assert "Install Tesseract" in body["message"]
+    assert "Install RapidOCR" in body["message"]
 
 
 def test_with_tesseract_already_installed_the_message_says_switch_not_install(client, monkeypatch):
@@ -287,7 +287,8 @@ def test_both_stored_readings_come_back_labelled_by_source(client, monkeypatch):
     readings = {r["source"]: r for r in body["readings"]}
     assert readings["vision"]["text"] == "Read by the model"
     assert readings["tesseract"]["text"] == "Read by Tesseract"
-    assert "Tesseract" in readings["tesseract"]["label"]
+    # Either local engine may have read it, and the row does not keep which: it names neither.
+    assert readings["tesseract"]["label"] == "Read on this computer"
     # The sections above are the vision reading's, the same one the lightbox
     # puts first; the other is the one listed beside them.
     assert readings["vision"]["in_regions"] is True
@@ -323,8 +324,10 @@ def test_each_word_keeps_its_own_box_for_live_text(monkeypatch):
     assert 0 < first["w"] < 1 and 0 < first["h"] < 1
 
 
-def test_rapidocr_lines_are_cut_into_words_in_order():
-    words = ocr._line_words("Read chapter 7", 0, 0, 140, 10, 200, 100)
-    assert [w["text"] for w in words] == ["Read", "chapter", "7"]
-    assert words[0]["x"] < words[1]["x"] < words[2]["x"]
-    assert abs(words[-1]["x"] + words[-1]["w"] - 0.7) < 0.01
+def test_one_line_paragraphs_in_one_block_keep_their_lines(monkeypatch):
+    """Tesseract numbers lines from one in every paragraph: a whiteboard's five lines came back as one run-on line."""
+    data = _rows([("Ship", 96, 1, 1, 1, 10, 10, 40, 12), ("Friday.", 95, 1, 1, 1, 55, 10, 40, 12), ("Book", 96, 1, 1, 1, 10, 40, 40, 12)])
+    data["par_num"] = [1, 1, 2]
+    _install_fake(monkeypatch, data)
+    found = ocr.extract_regions(Path("x.png"))
+    assert [region["text"] for region in found["regions"]] == ["Ship Friday.\nBook"]

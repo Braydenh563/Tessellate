@@ -112,16 +112,19 @@ const measure=(page)=>page.evaluate(()=>{
   // the room <main> leaves the conversation (`webPanelMaxWidth`), and before
   // that existed it was min(900, 0.6 * innerWidth).
   const widths=await page.evaluate(()=>{toggleWebPanel(true);const p=document.getElementById('web-panel');
-    const max=typeof webPanelMaxWidth==='function'?webPanelMaxWidth(p):Math.min(WEB_PANEL_MAX,window.innerWidth*0.6);
-    return [WEB_PANEL_MIN,null,max];});
+    const edge=p.querySelector('[role="separator"]')||document.querySelector('[role="separator"][aria-controls="web-panel"]');
+    return [Number(edge.getAttribute('aria-valuemin')),null,Number(edge.getAttribute('aria-valuemax'))];});
   const theme=process.env.THEME||'light';const tag=process.env.TAG||'x';
   for(const w of widths){
     await page.evaluate((w)=>{
       toggleWebPanel(false);
-      const p=document.getElementById('web-panel');if(w)applyWebPanelWidth(p,w);else resetWebPanelWidth(p);
       document.getElementById('web-query').value='';document.getElementById('web-results').replaceChildren();
       document.getElementById('web-status').textContent='';document.getElementById('web-reader').classList.add('hidden');toggleWebPanel(true);
     },w);
+    // The width is set as a person sets it: a double press on the edge resets it, a drag widens or narrows it.
+    const edge=page.locator('#web-panel [role="separator"]');await page.waitForTimeout(400);await edge.dblclick();
+    if(w){const b=await edge.boundingBox(),now=await page.evaluate(()=>document.getElementById('web-panel').getBoundingClientRect().width);
+      await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2+now-w,b.y+b.height/2,{steps:8});await page.mouse.up();}
     await page.waitForTimeout(500);
     const label=w?String(Math.round(w)):'default';
     const e=await measure(page);

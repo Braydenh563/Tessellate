@@ -17,8 +17,8 @@ CARD = (ROOT / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8")
 
 
 def _block() -> str:
-    start = CARD.index("if (entry.source_kind && entry.source_label) {")
-    return CARD[start : CARD.index("meta.insertBefore(provenance, date);", start)]
+    start = CARD.index("function sourceProvenanceChip(entry, meta, before) {")
+    return CARD[start : CARD.index("meta.insertBefore(provenance, before);", start)]
 
 
 def test_one_chip_per_kind_and_none_for_a_typed_note() -> None:

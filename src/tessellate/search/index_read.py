@@ -18,7 +18,7 @@ def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[st
         marks = ", ".join(f":i{n}" for n in range(len(ids)))
         params = {"kind": kind, "source": source, **{f"i{n}": i for n, i in enumerate(ids)}}
         rows = session.execute(
-            text(f"SELECT ref_id, source, title, body, written FROM search_index WHERE kind = :kind AND source = :source AND ref_id IN ({marks})"),  # noqa: S608  # only placeholders are formatted in
+            text(f"SELECT ref_id, source, title, body, written FROM search_rows WHERE kind = :kind AND source = :source AND ref_id IN ({marks})"),  # noqa: S608  # only placeholders are formatted in
             params,
         ).mappings()
         for row in rows:
@@ -30,7 +30,18 @@ def newest(session: Session, kinds: list[str], cap: int) -> dict[tuple[str, str,
     """The `cap` newest indexed rows of `kinds`, keyed as `indexed` keys them, newest first."""
     marks = ", ".join(f":k{n}" for n in range(len(kinds)))
     rows = session.execute(
-        text(f"SELECT kind, ref_id, source, title, body, written FROM search_index WHERE kind IN ({marks}) ORDER BY written DESC LIMIT :cap"),  # noqa: S608  # only placeholders are formatted in
+        text(f"SELECT kind, ref_id, source, title, body, written FROM search_rows WHERE kind IN ({marks}) ORDER BY written DESC LIMIT :cap"),  # noqa: S608  # only placeholders are formatted in
         {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap},
     ).mappings()
     return {(row["kind"], row["source"], int(row["ref_id"])): {key: row[key] for key in ("title", "body", "source", "written")} for row in rows}
+
+
+def titles(session: Session, kinds: list[str], cap: int) -> list[tuple[str, str, int, str]]:
+    """(kind, source, ref_id, title) of the `cap` newest rows of `kinds` in the space being read."""
+    from tessellate.search import engine
+
+    params = {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap}
+    space = " ".join(engine._space_clause(engine._session_space(session), params))
+    marks = ", ".join(f":k{n}" for n in range(len(kinds)))
+    rows = session.execute(text(f"SELECT kind, source, ref_id, title FROM search_docs WHERE kind IN ({marks}) {space} ORDER BY written DESC LIMIT :cap"), params)  # noqa: S608  # only placeholders are formatted in
+    return [(row[0], row[1], int(row[2]), row[3]) for row in rows]

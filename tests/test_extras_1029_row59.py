@@ -27,7 +27,7 @@ import pytest
 
 from tests import _js_scope
 from tests._app_js import with_pieces
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, shared_js
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -47,7 +47,7 @@ def _function(text: str, name: str) -> str:
 
 
 def _run(script: str):
-    run = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, timeout=60)
+    run = subprocess.run([shutil.which("node"), "-e", shared_js() + script], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
 
@@ -69,7 +69,7 @@ def _chips_offered(off: bool) -> list[str]:
         const made = [];
         const host = {{ replaceChildren() {{ made.length = 0; }}, appendChild(c) {{ made.push(c.label); }}, children: [] }};
         const $ = () => host;
-        globalThis.document = {{ getElementById: () => host, createElement: () => ({{ dataset: {{}}, addEventListener() {{}} }}) }};
+        globalThis.document = {{ getElementById: () => host, createElement: () => ({{ dataset: {{}}, addEventListener() {{}}, setAttribute() {{}} }}) }};
         const setLabel = (chip, text) => {{ chip.label = text.replace(/^ph:\\S+ /, ""); }};
         const aiIsOff = () => {str(off).lower()};
         const markDraftQuickstart = () => {{}};
@@ -186,6 +186,7 @@ def test_the_greeting_clips_a_long_name_at_a_word_with_an_ellipsis() -> None:
     assert greeting_name.endswith("…") and len(greeting_name) <= limit
     kept = greeting_name.removesuffix("…")
     assert name.startswith(kept) and name[len(kept)] == " ", "cut between words"
+    assert not out["long"].endswith("….")
 
 
 # --- X27 --------------------------------------------------------------------

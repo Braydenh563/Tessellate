@@ -20,6 +20,8 @@ renderWhiteboard.parts.wbSyncEmptyHint = function wbSyncEmptyHint() {
     document.getElementById("wb-empty-hint")?.classList.toggle("hidden", wbHintHidden);
     //: A card turned off still leaves one line on an empty board (audit 1028 B34).
     document.getElementById("wb-empty-cue")?.classList.toggle("hidden", !(wbHintHidden && !wbIsMap() && wbBoardHolds === 0));
+    //: Nothing to present yet, so the empty card's own button is the one filled action.
+    for (const id of ["wb-present-btn", "wb-present-more"]) document.getElementById(id)?.classList.toggle("ghost", wbBoardHolds === 0);
   }
 };
 
@@ -85,7 +87,7 @@ renderWhiteboard.parts.wbSketchDragMove = function wbSketchDragMove(event, d) {
   // here rather than "start" (see its own comment) specifically so
   // a zero-movement click never reaches this at all.
   if (d._bulkOrigin === undefined) {
-    d._bulkOrigin = wbDragIsBulkMove("sketch", d.id)
+    d._bulkOrigin = wbDragIsBulkMove.starts("sketch", d.id, event.sourceEvent)
       ? wbCaptureBulkMoveOrigin(wbMultiKey("sketch", d.id))
       : null;
   }
@@ -343,8 +345,9 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: label and a rough look. 300 strokes cost 90ms a render at 4x throttle
   //: whatever had moved; a gesture that moved a stroke's drawn path and did
   //: not put it back is caught by the skip's own check of that path.
+  //: `faces`: another face, or one that has arrived, changes where a shape's and a connector's words wrap (L-general-4817).
   wbBoardBgCache.pass = false; // a second render in one task re-reads the colour
-  const strokeInk = `${wbBoardBg()}|${document.documentElement.dataset.mode}`;
+  const strokeInk = `${wbBoardBg()}|${document.documentElement.dataset.mode}|${wbBoardBgCache.faces || 0}`;
   wbBoardBgCache.pass = true;
   queueMicrotask(() => { wbBoardBgCache.pass = false; });
   //: A shape (W30 B4) adds its id (the rough seed) and the board's rough default; a connector
@@ -352,15 +355,17 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: placeholder (`%date%`, `%page%`, `%length%` change with the day, the frames and the line),
   //: a map's cross-links and a raw path string never skip.
   const linkEnds = new Map();
+  const late = [];
   const strokePaintKey = (d) => {
     if (typeof d.data !== "string" || !d.data.startsWith("{")) return null;
     if (!d.data.includes("link-")) {
       if (/"shape":\s*"(?:draw|highlighter)"/.test(d.data)) return `${d.data}|${strokeInk}`;
       return d.data.includes('"d"') && !d.data.includes("%") ? `${d.data}|${d.id}|${strokeInk}|${wbBoardBackground().rough}` : null;
     }
-    if (d.data.includes("%") || wbIsMap()) return null;
     let parsed = null;
     try { parsed = JSON.parse(d.data); } catch (e) { return null; }
+    if (renderWhiteboard.parts.wbLinkEndMissing(parsed)) late.push(d);
+    if (d.data.includes("%") || wbIsMap()) return null;
     if (!String(parsed?.type || "").startsWith("link-") || wbMapCrossLinkLook(parsed)) return null;
     const ends = wbResolveLinkEndpoints(parsed);
     linkEnds.set(d.id, ends);
@@ -377,7 +382,31 @@ renderWhiteboard.parts.wbSketchPaintKeys = function wbSketchPaintKeys() {
   //: (`wbItemElement`): the walk over all 500 and their reads were 2.3 ms of a 10 ms render.
   const hasLinks = wbIsMap() || (wbState.sketches || []).some((s) => typeof s.data === "string" && s.data.includes("link-"));
   if (hasLinks && wbState.sketches?.length) wbIndexMapNodeElements(!wbIsMap());
-  return { strokePaintKey, linkEnds };
+  return { strokePaintKey, linkEnds, late };
+};
+
+//: An end this render has not put in the document yet, so its size is the stored one and not the drawn one.
+renderWhiteboard.parts.wbLinkEndMissing = (link) => ["source", "target"].some((end) => {
+  const kind = link?.[`${end}Kind`];
+  return (kind === "object" || kind === "node") && link[`${end}Id`] != null && !wbItemElement(kind, link[`${end}Id`]);
+});
+
+//: **The lines are painted before the cards**, so on a board just opened a connector took its end from the card's stored
+//: box: one under a 44px reference card stored at 120 started 76px below it, and a picture exported then kept it there.
+//: Those whose end was not drawn yet are painted once more when it is; every other render has none.
+renderWhiteboard.parts.wbSettleLinks = (late, groups, painted) => {
+  if (!late.length) return;
+  wbItemElCache.clear();
+  wbItemElIndex.count = -1;
+  const { strokePaintKey, linkEnds } = renderWhiteboard.parts.wbSketchPaintKeys();
+  for (const d of new Set(late)) {
+    const el = groups.get(d.id);
+    if (el) renderWhiteboard.parts.wbPaintSketch.call(el, d, strokePaintKey, linkEnds);
+  }
+  if (!wbIsMap()) {
+    wbClearMapNodeSizeCache();
+    wbApplyLineJumps(painted);
+  }
 };
 
 //: What a sketch looks like, read from its data: path, ink, fill, dash and the link it is.
@@ -385,7 +414,7 @@ renderWhiteboard.parts.wbSketchLook = function wbSketchLook(d, linkEnds) {
   let pathData = d.data;
   let hitboxData = null;
   let shapedLine = false;
-  let stroke = "var(--text-color)";
+  let stroke = "var(--ink)";
   let strokeWidth = "3";
   let strokeOpacity = 1;
   let fill = "none";
@@ -400,6 +429,7 @@ renderWhiteboard.parts.wbSketchLook = function wbSketchLook(d, linkEnds) {
       shapeData = parsed;
       pathData = parsed.d;
       //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
+      wbInkNeeded(parsed);
       if (wbSketchTakesCaps(parsed)) {
         const caps = wbSketchCaps(parsed);
         const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);
@@ -434,7 +464,7 @@ renderWhiteboard.parts.wbSketchLook = function wbSketchLook(d, linkEnds) {
       }
     } else if (parsed.type && parsed.type.startsWith("link-")) {
       linkData = parsed;
-      stroke = parsed.color || stroke;
+      stroke = wbDefaultInk(parsed.color) || stroke;
       strokeWidth = String(parsed.width || 3);
       dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
       const look = wbMapCrossLinkLook(parsed);

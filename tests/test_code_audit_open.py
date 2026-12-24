@@ -34,14 +34,16 @@ def test_the_keys_a_code_file_really_has_are_listed():
         assert re.search(rf'keys: "{re.escape(keys)}", code: true', commands), keys
 
 
-def test_debug_and_tests_rows_are_not_phone_only():
+def test_debug_and_tests_are_reached_at_every_width():
+    """They were rows of the More menu; they are rows of Run's own menu now, which a phone has too."""
     kind = _read("documents-file-kind.js")
-    assert '["Debug", "Tests"].includes(label)' in kind
+    rows = kind[kind.index("function docRunMenuRows") : kind.index("function docRunMenuMount")]
+    assert 'docRunMenuRow("debug", "Debug"' in rows and 'docRunMenuRow("run-tests", "Run tests"' in rows
 
 
 def test_a_code_file_hides_the_prose_menu_rows():
     kind = _read("documents-file-kind.js")
-    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]' in kind
+    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-goal-row"]' in kind
     assert 'toggle("hidden", code || type.ext === "mmd")' in kind
 
 

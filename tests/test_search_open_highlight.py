@@ -6,7 +6,7 @@ be found, and with it the highlight the filter's own cards have; the finder
 now hands its terms over, `noteEngine.opened` holds them for that one note, and
 `searchHighlightTerms(id)` returns them while no filter of its own is typed."""
 
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 TEXT = app_js_text()
 
@@ -23,7 +23,9 @@ def test_flash_entry_takes_terms_and_records_them_for_that_note():
 
 
 def test_the_finder_hands_its_query_words_to_the_note_it_opens():
-    assert 'note: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },' in TEXT
+    assert 'terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });' in _body("finderState.openHit = (hit) =>")
+    opener = frontend_text("js/things-open.js")
+    assert "flashEntry(id, item.terms ? { terms: item.terms } : undefined)" in opener
     helper = _body("finderState.terms = () =>")
     assert "parseNoteQuery(finderQuery)" in helper
     assert "query.phrases" in helper and "query.words" in helper

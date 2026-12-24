@@ -18,9 +18,9 @@
 // Settings, Logs alongside the server's records.
 
 const browserLogs = [];
-const MAX_BROWSER_LOGS = 500;
 
 function recordBrowserLog(level, parts) {
+  const MAX_BROWSER_LOGS = 500;
   const record = {
     time: new Date().toISOString(),
     level,
@@ -29,12 +29,7 @@ function recordBrowserLog(level, parts) {
   browserLogs.push(record);
   if (browserLogs.length > MAX_BROWSER_LOGS) browserLogs.shift();
 
-  // Live-push into the Logs page if it is currently open.
-  // `logRecords`, `logScreenOpen`, `sortLogRecords`, `renderActiveLogView`,
-  // `scrollLogToBottom` and `bumpLogErrorBadge` all live in settings.js now
-  // (§88.3 item 4; previously later in this same file), which loads after
-  // this one: so any `console.*` call during app.js's own early boot,
-  // before settings.js has run, skips the live push rather than throwing.
+  // Live-push into the Logs page if it is currently open. `logRecords`, `logScreenOpen`, `sortLogRecords`, `renderActiveLogView`, `scrollLogToBottom` and `bumpLogErrorBadge` all live in settings.js now (§88.3 item 4; previously later in this same file), which loads after this one: so any `console.*` call during app.js's own early boot, before settings.js has run, skips the live push rather than throwing.
   if (typeof logRecords !== "undefined" && typeof logScreenOpen !== "undefined") {
     logRecords.push({ ...record, source: "browser", logger: "browser", key: `b-live-${Math.random()}` });
     //: The four are settings.js's, beside `logRecords`.
@@ -64,12 +59,7 @@ for (const level of ["log", "info", "warn", "error"]) {
     original(...parts);
   };
 }
-//: "ResizeObserver loop completed with undelivered notifications" is the
-//: browser saying it delayed a resize callback one frame, not an
-//: exception (no `e.error`, nothing thrown): logged as ERROR it filled the
-//: owner's console from the Library's Files view (release, 2026-09-27).
-//: The observer behind it is in the carry-over list; this only stops the
-//: notice being reported as a failure.
+//: "ResizeObserver loop completed with undelivered notifications" is the browser saying it delayed a resize callback one frame, not an exception (no `e.error`, nothing thrown): logged as ERROR it filled the owner's console from the Library's Files view (release, 2026-09-27). The observer behind it is in the carry-over list; this only stops the notice being reported as a failure.
 const BENIGN_BROWSER_NOTICE = /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/;
 window.addEventListener("error", (e) =>
   BENIGN_BROWSER_NOTICE.test(e.message || "") || !e.filename ? undefined :
@@ -88,20 +78,11 @@ window.addEventListener("unhandledrejection", (e) =>
   ])
 );
 
-// Below this confidence an entry gets a "check this" flag (plan Phase 3).
-const REVIEW_THRESHOLD = 50;
-
 let allEntries = []; // latest GET /entries result, newest first
 // Whether that has ever come back. An empty notebook and a notebook that
 // has not loaded yet look identical from `allEntries.length` alone.
 let entriesEverLoaded = false;
-// Bumped by every loadEntries() call, checked by its own background page
-// fetches before they touch allEntries, the same "stale response" guard
-// loadOnboardingDiagnostics uses. loadEntries can page in the background for
-// a large notebook (see ENTRIES_PAGE_SIZE below), and loadEntries can also
-// be called again mid-page-load (saving a note, deleting a category), a
-// slow page from the *first* call landing after a second call already
-// replaced allEntries would silently splice stale/duplicate rows back in.
+// Bumped by every loadEntries() call, checked by its own background page fetches before they touch allEntries, the same "stale response" guard loadOnboardingDiagnostics uses. loadEntries can page in the background for a large notebook (see ENTRIES_PAGE_SIZE below), and loadEntries can also be called again mid-page-load (saving a note, deleting a category), a slow page from the *first* call landing after a second call already replaced allEntries would silently splice stale/duplicate rows back in.
 let _entriesLoadGeneration = 0;
 let activeCategory = null; // sidebar filter; null = All
 // A second, orthogonal sidebar filter (not a category): asked for
@@ -110,22 +91,7 @@ let activeCategory = null; // sidebar filter; null = All
 // exclusive with activeCategory: picking one clears the other, same as
 // switching categories already does.
 let draftsOnly = false;
-// **Favourites, as a third sidebar filter over a flag that already existed.**
-// Asked for: "there should be a favourites folder or side parallel category
-// that isnt an actual category but could be treated as one if toggled?? for
-// notes??"
-//
-// Built on `entry.pinned` rather than on a new "starred" column, and that is
-// the whole design decision. `pinned` is already per-note, already persisted,
-// already toggled from a note's own chip, and already searchable as
-// `is:pinned`, a second boolean meaning almost the same thing would be two
-// half-used flags and two places to star something, which is exactly the
-// "everything is different from everything else" this round is undoing. What
-// was missing was never the data; it was the *place*: a row in the sidebar you
-// can click, alongside the categories, the way Drafts already is.
-//
-// So `pinned` keeps its sort meaning (float to the top) and gains a collection
-// meaning (a group you can go to). The same note is in both readings.
+// **Favourites, as a third sidebar filter over a flag that already existed.** Asked for: "there should be a favourites folder or side parallel category that isnt an actual category but could be treated as one if toggled?? for notes??" Built on `entry.pinned` rather than on a new "starred" column, and that is the whole design decision. `pinned` is already per-note, already persisted, already toggled from a note's own chip, and already searchable as `is:pinned`, a second boolean meaning almost the same thing would be two half-used flags and two places to star something, which is exactly the "everything is different from everything else" this round is undoing. What was missing was never the data; it was the *place*: a row in the sidebar you can click, alongside the categories, the way Drafts already is. So `pinned` keeps its sort meaning (float to the top) and gains a collection meaning (a group you can go to). The same note is in both readings.
 let favouritesOnly = false;
 let linkSource = null; // entry id waiting for its link partner
 //: Set by the "No tags yet" chip: the next edit form for this id opens with
@@ -135,25 +101,15 @@ let focusTagsAfterRender = null;
 let focusBodyAfterRender = null;
 let inlineAction = null; // {id, kind: "context"|"continue"} open on a card
 let busyEntryId = null; // entry the AI is currently working on (spinner shown)
-let flashConfidenceId = null; // entry whose confidence badge just changed (flash once)
+let flashConfidenceId = null; // entry whose filing a re-read just changed (flash once)
 let noteSearch = ""; // Notes-tab text filter (Wave J)
-// Why each note is in the filtered list, keyed by id: `{explain, scores}` from
-// `GET /search` (the retrieval engine, Brief 11). The list itself is still
-// filtered here in the browser, which is what keeps typing instant; this is
-// the *explanation* the browser cannot produce, because two of the three
-// signals (meaning, and distance over the links) only exist on the server.
-// Cleared whenever the box is, so a stale reason can never outlive its query.
+// Why each note is in the filtered list, keyed by id: `{explain, scores}` from `GET /search` (the retrieval engine, Brief 11). The list itself is still filtered here in the browser, which is what keeps typing instant; this is the *explanation* the browser cannot produce, because two of the three signals (meaning, and distance over the links) only exist on the server. Cleared whenever the box is, so a stale reason can never outlive its query.
 const noteSearchWhy = new Map();
 //: UX-04: /search's typo correction for the Notes box.
 let noteSearchCorrection = null;
 let noteSearchCorrectionShown = false;
 let noteSort = "newest"; // newest | oldest | az | most-used (Wave J)
-// BACKLOG §77 item 1. "all" (the default) keeps the existing continuous
-// scroll (§86's renderIncrementally) untouched; a numeric size switches
-// renderEntries to a single flat page of that many notes instead. Persisted
-// the same way graph-gravity/graph-spread are, a plain localStorage read at
-// declaration time, not the async preferences endpoint, since this is a
-// display choice with no reason to round-trip the server.
+// BACKLOG §77 item 1. "all" (the default) keeps the existing continuous scroll (§86's renderIncrementally) untouched; a numeric size switches renderEntries to a single flat page of that many notes instead. Persisted the same way graph-gravity/graph-spread are, a plain localStorage read at declaration time, not the async preferences endpoint, since this is a display choice with no reason to round-trip the server.
 let notesPageSize = localStorage.getItem("notes-page-size") || "all";
 let notesCurrentPage = 1;
 
@@ -171,13 +127,7 @@ function authToken() {
 // resource load never sends X-Auth-Token, so each was a silent 401 on a locked
 // notebook. `require_unlock_media` takes the media cookie for those two prefixes
 // only; `mediaSrc` stays the one door every such URL goes through.
-//: **Declared up here, and the reason is the `SPACE_ALL` story below.** A
-//: `const` is in the temporal dead zone until its own line runs, and
-//: `mediaSrc` is called during boot, long before the capture composer's own
-//: section of this file is reached. Left where they logically belong (beside
-//: `handleFileUpload`), the very first render would throw
-//: `ReferenceError: Cannot access 'STAGED_URL_PREFIX' before initialization`,
-//: which `node --check` cannot see because the file is syntactically perfect.
+//: **Declared up here, and the reason is the `SPACE_ALL` story below.** A `const` is in the temporal dead zone until its own line runs, and `mediaSrc` is called during boot, long before the capture composer's own section of this file is reached. Left where they logically belong (beside `handleFileUpload`), the very first render would throw `ReferenceError: Cannot access 'STAGED_URL_PREFIX' before initialization`, which `node --check` cannot see because the file is syntactically perfect.
 const STAGED_URL_PREFIX = "staged:";
 
 //: Images waiting for a note to exist, the bytes stay in the browser until
@@ -195,7 +145,7 @@ function stagedImageByUrl(url) {
 //: REDESIGN.md §R7.2 held this feature back for a whole session over exactly
 //: this failure mode, and the wording is worth keeping: every path that can
 //: save the composer has to rewrite the staged markers first, and one that
-//: does not leaves `staged:`/`blob:` URLs inside saved note content, 
+//: does not leaves `staged:`/`blob:` URLs inside saved note content,
 //: *corrupted notes, which is worse than the recoverable orphan it replaces*
 //: (orphans already have a collector; a note whose picture is a dead
 //: in-memory key has nothing).
@@ -216,7 +166,9 @@ function stagedImageByUrl(url) {
 //: is a link target this app wrote and never a sentence a person typed.
 const STAGED_IN_BODY = /]\((?:staged|blob):/;
 
-function refuseStagedUrls(body) {
+//: The settings' own refusal goes through here too, so `api()` asks once.
+function refuseStagedUrls(body, path, method) {
+  if (path === "/preferences" && method === "PUT") loadPreferences.known(body);
   if (typeof body !== "string" || !STAGED_IN_BODY.test(body)) return;
   throw new Error(
     "That still holds an image that hasn't finished uploading: try saving again in a moment."
@@ -226,39 +178,18 @@ function refuseStagedUrls(body) {
 function mediaSrc(url) {
   //: A staged picture has no server url yet; its bytes are a Blob in this
   //: tab. Resolved here rather than at each `<img>` so every surface that
-  //: renders note markdown, the composer preview, the live view, a widget , 
-  //: shows it without knowing staging exists.
-  if (typeof url === "string" && url.startsWith(STAGED_URL_PREFIX)) {
-    return stagedImageByUrl(url)?.objectUrl || url;
-  }
-  //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used
-  //: to append the session token as a query parameter, which put the key to
-  //: the whole notebook into history, the server's access log and any note an
-  //: image address was pasted into. The media cookie the server sets at
-  //: unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by
-  //: itself, opens `/media` and `/files` only, and no script can read it;
-  //: `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
-  return url;
+  //: renders note markdown, the composer preview, the live view, a widget,
+  //: shows it without knowing staging exists. Any other url comes back as it was.
+  //: **No credential goes in the URL** (WORLD_CLASS_PLAN §12, S1). This used to append the session token as a query parameter, which put the key to the whole notebook into history, the server's access log and any note an image address was pasted into. The media cookie the server sets at unlock (`MEDIA_COOKIE`, routes_auth.py) rides along on these loads by itself, opens `/media` and `/files` only, and no script can read it; `refreshMediaSession` (shell-reminders.js) re-asks for it when a token is restored.
+  return stagedImageByUrl(url)?.objectUrl || url;
 }
 
-//: The media cookie for a token this tab already holds: called on the boot
-//: path before anything renders a picture, because a profile that kept the
-//: token in localStorage may have lost its cookies (cleared site data, a
-//: browser that drops them on exit). Unlock, setup and a password change set
-//: the cookie in their own responses, so they never need this. Never throws:
-//: a failure here is a broken picture, not a broken boot, and the first
-//: locked request will show the lock screen anyway if the token is stale.
+//: The media cookie for a token this tab already holds: called on the boot path before anything renders a picture, because a profile that kept the token in localStorage may have lost its cookies (cleared site data, a browser that drops them on exit). Unlock, setup and a password change set the cookie in their own responses, so they never need this. Never throws: a failure here is a broken picture, not a broken boot, and the first locked request will show the lock screen anyway if the token is stale.
 
 // A page-load-order bug lived here: this was declared down in the spaces section (appended at the end of the file), and `api()`, called from `initAuth()` at module load, long before that point in the script runs, reads it via `activeSpaceId()` on every request's headers below. A `const` is in the temporal dead zone until its own declaration executes, so the very first request the app ever made threw `ReferenceError: Cannot access 'SPACE_ALL' before initialization`, caught by api()'s own try/catch and surfaced only as "Can't reach the Tessellate server", the lock screen never appeared, with no console error and no failed network request, because the fetch was never reached. `node --check` cannot catch this: the file is syntactically valid, only wrong in execution order. Declared here, before `api()` is ever callable, so this cannot happen again regardless of what gets appended below.
 const SPACE_ALL = "all";
 
-//: Here and not with the spaces code: `api()` calls it on every request, and
-//: the first one is made at load, before spaces-find.js (a later classic
-//: script) has run ("activeSpaceId is not defined" on GET /health). prefs.js
-//: also loads after this file, so its absence reads as the default space.
-//: The space THIS window shows (`api.space`, read once from the pref, set by space-swap.js),
-//: not the pref itself: another window's switch writes the pref, and this window's open
-//: work must go on reaching its own space until it has heard and swapped (spaces-find.js).
+//: Here and not with the spaces code: `api()` calls it on every request, and the first one is made at load, before spaces-find.js (a later classic script) has run ("activeSpaceId is not defined" on GET /health). prefs.js also loads after this file, so its absence reads as the default space. The space THIS window shows (`api.space`, read once from the pref, set by space-swap.js), not the pref itself: another window's switch writes the pref, and this window's open work must go on reaching its own space until it has heard and swapped (spaces-find.js).
 function activeSpaceId() {
   if (typeof prefs === "undefined") return SPACE_ALL;
   return (api.space ??= prefs.get("spaceId", null) || SPACE_ALL);
@@ -271,7 +202,7 @@ async function api(path, options = {}) {
   if (lockedByHand && !authToken() && !ownsAuthErrors && !path.startsWith("/auth/") && !path.startsWith("/health")) {
     throw Object.assign(new Error("Locked"), { isLockout: true });
   }
-  refuseStagedUrls(fetchOptions.body);
+  refuseStagedUrls(fetchOptions.body, path, fetchOptions.method);
   // Any write invalidates the read cache above, see clearApiCache().
   if (!readOnly && fetchOptions.method && fetchOptions.method !== "GET") clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
@@ -298,12 +229,7 @@ async function api(path, options = {}) {
       ...fetchOptions,
       headers: {
         ...(fetchOptions.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-        "X-Auth-Token": authToken(),
-        // Which space this request is scoped to. The server reads it in
-        // get_session() and adds a loader criterion for it, so leaving it off
-        // means every request silently sees every space, the switcher would
-        // change the label in the header and nothing else.
-        "X-Workspace-ID": activeSpaceId(),
+        ...authHeaders(),
         ...fetchOptions.headers,
       },
     });
@@ -324,13 +250,7 @@ async function api(path, options = {}) {
         `[Network] ${fetchOptions.method || 'GET'} ${path}: ${networkErr.message}`
       ]);
     }
-    //: **The backend is not there to answer, not just this one request.**
-    //: A `TimeoutError` is a slow answer (see the comment above), not proof
-    //: the server is down, so it does not raise the banner; every other
-    //: `fetch()` throw here (connection refused, DNS failure, offline) does.
-    //: `noteServerDown` (status.js) is idempotent, so the dozen requests a
-    //: busy tab fires while the server is stopped raise one banner, not
-    //: twelve.
+    //: **The backend is not there to answer, not just this one request.** A `TimeoutError` is a slow answer (see the comment above), not proof the server is down, so it does not raise the banner; every other `fetch()` throw here (connection refused, DNS failure, offline) does. `noteServerDown` (status.js) is idempotent, so the dozen requests a busy tab fires while the server is stopped raise one banner, not twelve.
     if (networkErr?.name !== "AbortError" && networkErr?.name !== "TimeoutError") {
       noteServerDown();
     }
@@ -358,31 +278,13 @@ async function api(path, options = {}) {
     //: the server restarted) got "Locked" in a toast with no lock screen.
     if (!silent || fetchOptions.method) showLockScreen(false); // token expired (e.g. app restarted)
     const locked = new Error("Locked");
-    // Marked, so `startApp()`'s bootstrap loop can tell "the session expired"
-    // apart from "this one endpoint failed". Reported: *"before signing in, a
-    // popup shows a message saying failed to load entries"*, a stale token
-    // in localStorage (server restarted since the last visit) makes `startApp`
-    // fire a dozen requests in parallel before the user has unlocked
-    // anything, every one of them hits this 401, and every one of them used
-    // to toast its own "Couldn't load X: Locked" on top of the lock screen
-    // that had already, correctly, just appeared. One state: not logged in
+    // Marked, so `startApp()`'s bootstrap loop can tell "the session expired" apart from "this one endpoint failed". Reported: *"before signing in, a popup shows a message saying failed to load entries"*, a stale token in localStorage (server restarted since the last visit) makes `startApp` fire a dozen requests in parallel before the user has unlocked anything, every one of them hits this 401, and every one of them used to toast its own "Couldn't load X: Locked" on top of the lock screen that had already, correctly, just appeared. One state: not logged in
     //, was being reported as a dozen unrelated failures.
     locked.isLockout = true;
     throw locked;
   }
   if (!response.ok) await api.refuse(response, path, fetchOptions, silent);
-  //: A write that can leave a model running on a background thread gets the
-  //: task poll looked at now, rather than up to ten seconds from now.
-  //:
-  //: Reported as *"notifications dont appear when generating image
-  //: captions"*, and the cause is a cadence, not a missing notification.
-  //: `refreshModelStatus` idles at 10s (120s behind a hidden tab), and
-  //: `noticeTaskTransitions` can only announce a job it has actually *seen*
-  //: in a `/tasks` payload. A caption is one model round-trip, often
-  //: shorter than the gap between two idle polls, so it began and ended
-  //: unobserved: no "Started" line, no status-bar job slot, nothing. The
-  //: long jobs this panel was built for (a re-index, a model pull) never hit
-  //: this because they outlive any poll interval.
+  //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
   if (fetchOptions.method && fetchOptions.method !== "GET" && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
@@ -395,14 +297,7 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   const detail = await response.json().catch(() => ({}));
   const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
   let errMsg = plainHttpError(response.status, detail.detail);
-  //: **Out of space is the one failure the person can act on, so the part
-  //: that says how travels with it.** The server answers 507 with a
-  //: `hint` naming the folder, the room left and roughly how much to free
-  //: up (INBOX 266, item 6); every call site in this app toasts
-  //: `error.message` and nothing has ever read `hint`, so the actionable
-  //: half was being thrown away at this line. Appended here rather than
-  //: at fifty call sites, which is the only version that cannot be
-  //: forgotten by the next one.
+  //: **Out of space is the one failure the person can act on, so the part that says how travels with it.** The server answers 507 with a `hint` naming the folder, the room left and roughly how much to free up (INBOX 266, item 6); every call site in this app toasts `error.message` and nothing has ever read `hint`, so the actionable half was being thrown away at this line. Appended here rather than at fifty call sites, which is the only version that cannot be forgotten by the next one.
   if (response.status === 507 && typeof detail.hint === 'string' && detail.hint) {
     errMsg = `${errMsg} ${detail.hint}`;
   }
@@ -418,12 +313,8 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
-  const error = new Error(errMsg);
-  error.status = response.status;
   if (response.status < 500) toast.refused.add(errMsg);
-  error.detail = detail.detail;
-  error.body = detail;
-  throw error;
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -433,7 +324,8 @@ api.stream = api;
 //
 // `GET /documents`, `GET /media`, `GET /reminders` and the rest each return a page and an `X-Total-Count` header saying how big the selection really is (INBOX 117; `GET /entries` has worked this way for longer, see `loadEntries`). A caller that needs every row asks for the next page until it has them all, which is the half that makes a cap safe: a cap with no offset makes everything past it permanently unreachable, and that is exactly the failure the old uncapped list was avoiding.
 //
-// **It lives here, immediately below `api()`, and that placement is the whole of a crash report.** It used to live in documents.js, whose own comment argued that "both call it from inside a function body, so load order is satisfied either way". That stopped being true the moment app.js called it from boot code: index.html loads app.js first and documents.js ten lines later, so `initNotesSubtabs` running at the bottom of this file reached a function that did not exist yet, and the Notes tab died with `ReferenceError: apiPagedList is not defined` before it drew anything. Six frontend files call this now; the file every one of them is loaded after is this one. `tests/test_frontend_load_order.py` is the rule, so the next shared helper cannot be put somewhere only some callers can see.
+// **It lives here, right below `api()`, because boot code calls it**: from documents.js, loaded ten lines later, the Notes
+// tab died with `ReferenceError: apiPagedList is not defined`. `tests/test_frontend_load_order.py` holds the rule.
 //
 // `options` is passed through to `api()` untouched (library.js wants `{ silent: true }`). A page that comes back empty ends the loop whatever the header says, so a stale or wrong total can never spin forever.
 async function apiPagedList(path, pageSize, options = {}) {
@@ -452,28 +344,11 @@ async function apiPagedList(path, pageSize, options = {}) {
 }
 
 
-//: Paths whose response can leave captioning, OCR or a librarian pass running
-//: on a background thread. Deliberately a short list rather than "every
-//: write": filing a note or a message is exactly when an attached image
-//: starts being read (`core/media_process.py` runs at *commit*, not at
-//: upload), but a rename or a preference save can start nothing and should
-//: not cost a poll.
+//: Paths whose response can leave captioning, OCR or a librarian pass running on a background thread. Deliberately a short list rather than "every write": filing a note or a message is exactly when an attached image starts being read (`core/media_process.py` runs at *commit*, not at upload), but a rename or a preference save can start nothing and should not cost a poll.
 const JOB_STARTING_PATH =
   /^\/(entries|documents|media\/upload|media\/\d+\/|files\/\d+\/|conversations\/\d+\/messages|extras\/|models\/pull|search\/reindex|tasks\/trigger-autonomous)/;
 
-// A short-lived cache for GET responses, opt-in per call.
-//
-// Every dashboard widget fetches its own data, and switching away from the
-// Dashboard and back re-ran all of them against data that is, in practice,
-// seconds old: a network round trip and a re-render for nothing new to
-// show. Opt-in (`cacheMs`) rather than global: silently serving a stale
-// answer to something that must be current the instant it changes (reminder
-// due-times, model status) would be a worse bug than the one this fixes.
-//
-// Invalidated wholesale by any mutating request (see `api()` below) rather
-// than tracked per-endpoint: simpler, and correct: the common case this
-// exists for is "nothing changed since I was last on this tab", and any
-// write at all means that's no longer true.
+// A short-lived cache for GET responses, opt-in per call. Every dashboard widget fetches its own data, and switching away from the Dashboard and back re-ran all of them against data that is, in practice, seconds old: a network round trip and a re-render for nothing new to show. Opt-in (`cacheMs`) rather than global: silently serving a stale answer to something that must be current the instant it changes (reminder due-times, model status) would be a worse bug than the one this fixes. Invalidated wholesale by any mutating request (see `api()` below) rather than tracked per-endpoint: simpler, and correct: the common case this exists for is "nothing changed since I was last on this tab", and any write at all means that's no longer true.
 const _apiCache = new Map();
 
 function clearApiCache() {
@@ -485,14 +360,7 @@ async function apiJson(path, options = {}) {
   if (cacheMs && (!rest.method || rest.method === "GET")) {
     const hit = _apiCache.get(path);
     if (hit && Date.now() - hit.at < cacheMs) return hit.pending || hit.data;
-    //: **A request already in flight is shared, not repeated.** Measured at
-    //: boot (`scratchpad/ui-sweeps/oi-dupfetch.js`): the Notes tab's "Ask
-    //: again" row and the dashboard's Recent questions widget both asked for
-    //: `/chat/recent` within the same second, and the same for
-    //: `/entries/most-accessed`, because the second caller arrived before the
-    //: first answer did and the cache only held finished answers. The promise
-    //: is cached with the entry and replaced by the data when it lands; a
-    //: failure is dropped from the cache so the next caller asks again.
+    //: **A request already in flight is shared, not repeated.** Measured at boot (`scratchpad/ui-sweeps/oi-dupfetch.js`): the Notes tab's "Ask again" row and the dashboard's Recent questions widget both asked for `/chat/recent` within the same second, and the same for `/entries/most-accessed`, because the second caller arrived before the first answer did and the cache only held finished answers. The promise is cached with the entry and replaced by the data when it lands; a failure is dropped from the cache so the next caller asks again.
     const pending = api(path, rest).then((response) => response.json());
     const entry = { pending, at: Date.now() };
     _apiCache.set(path, entry);
@@ -506,33 +374,16 @@ async function apiJson(path, options = {}) {
     }
   }
   const data = await (await api(path, options)).json();
-  //: A new note is a small event worth a cheer from the companion, and a
-  //: proud look from Atlas (atlas.js).
-  if (path === "/entries" && options.method === "POST") {
-    if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("carry");
-    if (typeof atlasOn === "function") atlasOn("saved");
-  }
-  return data;
+  //: What a write sets off elsewhere; the guard is for a read answered before that file ran.
+  return typeof afterWrite === "function" ? afterWrite(path, options, data) : data;
 }
 
 // --- auth gate (Phase 4) -----------------------------------------------------
 
-//: **Optional sign-in** (INBOX 426 aa): "Ask for a password when the app
-//: opens", a switch in Settings, Account and security. Off, the server hands
-//: this computer a session without the password (`/auth/auto-session`,
-//: routes_auth.py, which decides from the connection itself and refuses
-//: anyone else), and the boot path skips the lock screen. The vault is not
-//: opened by that: private notes ask for the password when they are wanted,
-//: through the lock screen's own card in a prompt mode (`askPasswordPrompt`).
-//:
-//: `autoSessionOffered`: `/auth/status` said this caller may have one.
-//: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken).
-//: `vaultOpen`: null until an unlock, the auto-session or the account
-//: answer says; false only when it is known to be locked.
+//: **Optional sign-in** (INBOX 426 aa): "Ask for a password when the app opens", a switch in Settings, Account and security. Off, the server hands this computer a session without the password (`/auth/auto-session`, routes_auth.py, which decides from the connection itself and refuses anyone else), and the boot path skips the lock screen. The vault is not opened by that: private notes ask for the password when they are wanted, through the lock screen's own card in a prompt mode (`askPasswordPrompt`). `autoSessionOffered`: `/auth/status` said this caller may have one. `lockedByHand`: the person pressed Lock, so a 401 afterwards must not quietly start a new session; the next load does (the decision taken), but not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once). `vaultOpen`: null until an unlock, the auto-session or the account answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
-let lockedByHand = false;
-let vaultOpen = null;
+let lockedByHand = sessionStorage.getItem("locked-by-hand");
+sessionStorage.removeItem("locked-by-hand");
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -596,16 +447,9 @@ function showLockScreen(setupMode) {
   settleLockPrompt(false);
   $("lock-overlay").classList.remove("hidden");
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
-  //: **The trust moment, and it used to say nothing about trust.** This is the
-  //: first screen of the app and it asks for a credential; a person deciding
-  //: whether to hand one over is deciding whether to believe the product, and
-  //: the sentence that would persuade them ("it runs here, nothing goes out")
-  //: was three screens later, after the account already existed. It is here
-  //: now, along with the two facts that cost something to learn late: the
-  //: length rule, which was only ever shown after a failed attempt, and that
-  //: `/auth/setup` derives an encryption key from this password on the spot.
+  //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here, and nothing goes online unless you turn it on later."
+    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
@@ -618,11 +462,12 @@ function showLockScreen(setupMode) {
   }
   $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
+  screensaverArm(); // the companion's home after a while locked (lazy-entries.js)
   lockFieldForPin(setupMode ? false : pinHere);
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
   // saved password into a first-run "choose a new one" field.
-  if (setupMode) $("lock-password").setAttribute("aria-label", "Choose a password");
+  if (setupMode) Object.assign($("lock-password"), { ariaLabel: null, placeholder: "" });
   $("lock-password").autocomplete = setupMode ? "new-password" : "current-password";
   if (!setupMode && autoSessionOffered && !lockedByHand) resumeWithoutPassword();
   //: A PIN set or forgotten since the last look (Settings, or five wrong
@@ -655,15 +500,7 @@ function lockFieldForPin(pin) {
   }
 }
 
-//: **The containers that hold the user's own words**, cleared when the
-//: notebook locks. Enumerated explicitly rather than derived, because this is
-//: a privacy boundary and a reviewer should be able to read exactly what is
-//: purged without running anything.
-//:
-//: Static UI text (the Settings panels, the capture form's own labels) is
-//: deliberately not here: it belongs to the app, not to the user, and
-//: clearing markup that `startApp()` does not rebuild would break the app on
-//: unlock.
+//: **The containers that hold the user's own words**, cleared when the notebook locks. Enumerated explicitly rather than derived, because this is a privacy boundary and a reviewer should be able to read exactly what is purged without running anything. Static UI text (the Settings panels, the capture form's own labels) is deliberately not here: it belongs to the app, not to the user, and clearing markup that `startApp()` does not rebuild would break the app on unlock.
 const LOCK_PURGE_IDS = [
   "entry-list", // notes
   "chat-messages", // the conversation
@@ -679,34 +516,33 @@ const LOCK_PURGE_IDS = [
   "dash-more", // and its More menu, whose Continue row names the last note
 ];
 
-//: Empty everything the lock screen is covering.
-//:
-//: **The lock overlay was a visual cover, not a purge**, and the roadmap ranked auditing it first precisely because it is this app's only privacy boundary. Measured with the notebook locked: `#entry-list` still held 61 notes and 3,431 characters of their text, `#library-grid` 5,089, the documents list 6,422: all of it one devtools click, one screen reader, or one browser extension away from being read.
-//:
-//: The server side was already right (every endpoint answers 401 while locked, verified in the same audit), so this closes the client half.
-//:
-//: Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
+//: Empty everything the lock screen is covering. **The lock overlay was a visual cover, not a purge**, and the roadmap ranked auditing it first precisely because it is this app's only privacy boundary. Measured with the notebook locked: `#entry-list` still held 61 notes and 3,431 characters of their text, `#library-grid` 5,089, the documents list 6,422: all of it one devtools click, one screen reader, or one browser extension away from being read. The server side was already right (every endpoint answers 401 while locked, verified in the same audit), so this closes the client half. Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
 function purgeLockedContent() {
-  for (const id of LOCK_PURGE_IDS) {
-    const el = $(id);
-    if (el) el.replaceChildren();
+  const draftBox = $("entry-content");
+  if (draftBox) {
+    clearTimeout(draftBox.draftTimer);
+    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
+    draftBox.value = "";
   }
+  prefs.remove("captureDraft"); //: its title and tags in settings-wiring.js
+  for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
-  for (const el of document.querySelectorAll("[data-holds-notebook]")) {
+  //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
+  for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
   }
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {
     chatController?.abort();
+    chatQueue.drop?.();
     chatConv = { id: null, turns: [] };
   } catch {
     /* chat.js not loaded yet (a lock at boot): nothing in memory to drop */
   }
-  // `.value` survives `replaceChildren`, so the editor's text needs its own clear.
-  for (const id of ["doc-content", "doc-title"]) if ($(id)) $(id).value = "";
-  //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
+  //: The debugger's breakpoints hold code: they go with the lock (L-documents-174).
   try {
+    typedWords("drop");
     localStorage.removeItem("doc-debug-breakpoints");
   } catch {
     /* blocked site data: nothing stored to drop */
@@ -715,32 +551,21 @@ function purgeLockedContent() {
 
 async function lockNow() {
   //: The typed words are sealed and emptied before the key goes (INBOX 1747, row 22).
-  await typedWords("keep").catch(() => false);
-  try {
-    await api("/auth/lock", { method: "POST" });
-  } catch {
-    /* locking locally regardless */
-  }
+  const kept = await typedWords("keep").catch(() => false);
+  //: Locking locally regardless of the answer.
+  const told = await api("/auth/lock", { method: "POST" }).then(() => true, () => false);
   localStorage.removeItem("token");
   lockedByHand = true;
   vaultOpen = false;
   purgeLockedContent();
   showLockScreen(false);
+  //: Then the page itself goes (`loadAfresh`). Not when that would lose something: words that could
+  //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
+  if (kept && told && !recordingLive()) typedWords("afresh");
 }
 
-// Fades out and removes #boot-splash (index.html): called once, from
-// initAuth() below, the moment its /auth/status round trip resolves,
-// whichever of that function's four branches it turns out to be. Removed
-// from the DOM after the fade rather than left `hidden`: nothing should
-// keep sitting fixed over the whole viewport, even invisibly, once the app
-// has decided what it's actually showing.
-//:
-//: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose
-//: `display: none !important` (02-chat-graph.css) beat the splash's own
-//: opacity rule, so the fade written for it never ran and `transitionend`
-//: never came: the splash vanished between two frames and stayed in the DOM
-//: for good (measured: still there, `display: none`, after every boot). Its
-//: own leaving class, and a timer behind the event.
+// Fades out and removes #boot-splash (index.html): called once, from initAuth() below, the moment its /auth/status round trip resolves, whichever of that function's four branches it turns out to be. Removed from the DOM after the fade rather than left `hidden`: nothing should keep sitting fixed over the whole viewport, even invisibly, once the app has decided what it's actually showing.
+//: **It fades; it used to cut** (INBOX 577). The class was `hidden`, whose `display: none !important` (02-chat-graph.css) beat the splash's own opacity rule, so the fade written for it never ran and `transitionend` never came: the splash vanished between two frames and stayed in the DOM for good (measured: still there, `display: none`, after every boot). Its own leaving class, and a timer behind the event.
 function hideBootSplash() {
   const splash = $("boot-splash");
   if (!splash || splash.classList.contains("boot-splash-leaving")) return;
@@ -776,7 +601,7 @@ async function initAuth() {
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
-  if (autoSessionOffered) {
+  if (autoSessionOffered && !lockedByHand) {
     const started = await startWithoutPassword();
     if (started) {
       enterWithoutPassword(started);
@@ -804,32 +629,22 @@ async function initAuth() {
 }
 
 function startApp() {
-  // Whatever the shell was last saying about being unable to reach the server
-  // is now provably false, we are about to talk to it. Left uncleared, the
-  // "check it's running, then refresh" line sat under the capture form for the
-  // whole session after one slow start, telling the user the app was broken
-  // while it worked perfectly. Screenshotted.
-  const shellStatus = document.getElementById("save-status");
-  if (shellStatus) shellStatus.textContent = "";
+  //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
+  //: Not `$`: on a boot to any other tab it built the whole Notes page here, 64 ms at 4x (L-general-1627); an unbuilt box holds no draft.
+  const draftBox = document.getElementById("entry-content");
+  if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
+  if (draftBox) draftBox.held = "";
+  //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
+  if (prefs.has("heldFilesWaiting") || prefs.has("sealedWords")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
+  // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
+  document.getElementById("save-status")?.replaceChildren();
   // Warm the filing model, retry stand-ins (routes_models.warm_filing).
   api("/models/warm-filing", { method: "POST", silent: true }).catch(() => {});
   // The notebook file's quick check at start: silent when it passed.
-  apiJson("/backups/integrity", { silent: true }).then(noteDamagedNotebook).catch(() => {});
+  watchBackups();
 
-  // The desktop window's own title bar already shows the app's icon, so the
-  // header's logo tile under it is the same mark twice (INBOX 705). The server
-  // says whether this page runs in that window (`window_hook`, the same
-  // answer the documents full screen asks); the answer is kept on this
-  // device so the next launch paints without the tile, rather than drawing
-  // it and pulling it back when the reply lands. A browser tab keeps it.
-  document.documentElement.dataset.chrome = prefs.get("windowChrome", "");
-  apiJson("/desktop/fullscreen", { silent: true })
-    .then((state) => {
-      const chrome = state?.available ? "native" : "";
-      document.documentElement.dataset.chrome = chrome;
-      prefs.set("windowChrome", chrome);
-    })
-    .catch(() => {});
+  appFullscreen.ask();
 
   // A failed load must be visible, and one broken endpoint must never stop the
   // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
@@ -851,7 +666,7 @@ function startApp() {
     if (!prefsCache) {
       await loadPreferences().catch(() => null);
     }
-    const restored = prefsCache ? seedUiStateFromServer(prefsCache.ui_state) : false;
+    const restored = prefsCache && seedUiStateFromServer(prefsCache.ui_state);
     //: The server has had its say, so mirrored writes may be saved from here on (A2);
     //: set before the repaint, so a throw there cannot stop backing up a setting.
     uiStateSeeded = true;
@@ -861,9 +676,8 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
-    // Always check battery efficient mode regardless of ui_state seeding
-    const indicator = $("power-saver-indicator");
-    indicator?.classList.toggle("hidden", !prefsCache?.battery_efficient_mode);
+    //: Low power (chat-progress.js): the saver chip, and the battery reading sent now and at each plug or unplug.
+    Power.start((body) => api("/power/state", { method: "POST", silent: true, readOnly: true, body }));
     // The bell's own icon reads the mute preference, re-render now that
     // prefsCache actually has it, rather than leaving the pre-load default
     // (unmuted) on screen until the notifications panel happens to be opened.
@@ -890,13 +704,7 @@ function startApp() {
     }))
   );
   step("load answer-length options", loadResponseModes);
-  // Here, not at module level beside initSpaceSwitcher(). The switcher's
-  // LISTENERS can be bound before there is a token, nothing about a click
-  // handler needs the server, but the LIST cannot: /spaces 401s before
-  // unlock, the catch leaves spacesCache empty, and nothing ever asks again.
-  // The menu would then offer "All spaces" and nothing else, for the whole
-  // session, on every fresh start. This is the same shape as the comment
-  // below about switchTab painting from a pile of 401s.
+  // Here, not at module level beside initSpaceSwitcher(). The switcher's LISTENERS can be bound before there is a token, nothing about a click handler needs the server, but the LIST cannot: /spaces 401s before unlock, the catch leaves spacesCache empty, and nothing ever asks again. The menu would then offer "All spaces" and nothing else, for the whole session, on every fresh start. This is the same shape as the comment below about switchTab painting from a pile of 401s.
   step("load spaces", loadSpaces);
   //: Only a page opened from the share sheet carries `share_*`; the rest of the
   //: intake is a lazy file (shared-intake.js).
@@ -911,12 +719,7 @@ function startApp() {
     if (prefsCache?.update_choice_made === false) return askUpdateChoiceOnce();
     if (prefsCache?.update_check_enabled) return checkForUpdate(true);
   }));
-  // Independent of update_check_enabled above, this isn't a network
-  // check, it's reporting a fact: start.sh/start.bat already git-pulled a
-  // real update before this process even started (their own step 0, no
-  // preference gates it either). "Only if the app auto updates though,
-  // not every time they login", the endpoint self-clears after one read,
-  // so this only ever fires the run right after a real update landed.
+  // Independent of update_check_enabled above, this isn't a network check, it's reporting a fact: start.sh/start.bat already git-pulled a real update before this process even started (their own step 0, no preference gates it either). "Only if the app auto updates though, not every time they login", the endpoint self-clears after one read, so this only ever fires the run right after a real update landed.
   step("check for an update notice", checkForSourceUpdateNotice);
   step("load conversations", () => onSurface("chat", () => revealTab.onFirst("chat", loadConversationList)));
   step("check the model status", refreshModelStatus);
@@ -926,9 +729,9 @@ function startApp() {
   // pile of pre-auth 401s, one endpoint earlier.
   step("watch reminders", startReminderWatch);
 
-  // Re-render whichever tab is on screen. This used to be switchTab() itself, called at module level before initAuth() has a token, so a tab that fetches its own data painted itself from a pile of 401s and then never tried again. On the dashboard that meant an empty grid until you opened Edit layout and cancelled out of it, which re-ran renderDashboard by hand (user-reported). Now the module-level call is revealTab(), DOM only, no fetch: and this is the one place the real data load happens. *After* the entries land, not alongside them. These two ran concurrently, so on a cold load the dashboard rendered against an `allEntries` that was still `[]` and drew its brand-new-notebook card instead of the widgets, reported as "the dashboard widgets are missing until I refresh or change tabs". Every tab wants the notes; none of them wants to guess.
+  // Draw the tab on screen, and only here: at load `revealTab()` changes the DOM alone, since a tab that fetched before `initAuth()` had a token painted itself from 401s and never tried again. *After* the notes land, not beside them: a dashboard drawn on an empty `allEntries` showed its brand-new-notebook card instead of the widgets.
   //: The view the address names, when the page was opened on one (a reload, a bookmark, a pasted link: router.js); it loads its own tab, so the Dashboard is not loaded under it first.
-  const tabReady = entriesReady.then(() => step("load this tab", async () => {
+  const tabReady = entriesFirstPage(entriesReady).then(() => step("load this tab", async () => {
     if (await routerRestore()) return;
     return refreshActiveTab();
   }));
@@ -951,34 +754,27 @@ function startApp() {
 // The per-tab data loads switchTab performs, without the tab-switching itself.
 // Kept beside switchTab's own dispatch so the two can't drift apart.
 async function refreshActiveTab() {
-  //: The tab on screen, not the stored name. Every load opens on the Dashboard
-  //: (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just
-  //: restored the notebook's mirrored `activeTab` over it, so the stored name
-  //: could say "notes" under a Dashboard that nothing drew (blind test 1031:
-  //: blank after unlock, no /statistics). The stored name is set back to what
-  //: is shown, so the readers of `activeTab` agree with the screen.
+  //: The tab on screen, not the stored name. Every load opens on the Dashboard (`revealTab("dashboard")`, phone-shell.js) and `looksReady` has just restored the notebook's mirrored `activeTab` over it, so the stored name could say "notes" under a Dashboard that nothing drew (blind test 1031: blank after unlock, no /statistics). The stored name is set back to what is shown, so the readers of `activeTab` agree with the screen.
   const name = document.body.dataset.tab || "dashboard";
   prefs.set("activeTab", name);
   //: The tab on screen may be one whose code arrives on demand (A1), and this
   //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
   //: and `loadLibrary` below are all defined in a file that is fetched here.
-  const lazy = TAB_MODULES[name];
-  if (lazy) await ensureModule(lazy);
+  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
 
   // Relocate the back-to-top button so it aligns with the chat area bounds
-  const scrollTopBtn = document.querySelector(".scroll-top");
-  if (scrollTopBtn) (name === "chat" ? document.querySelector(".chat-dock") : document.body)?.appendChild(scrollTopBtn);
+  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
 
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
   if (name === "documents") return loadDocuments();
   if (name === "library") return loadLibrary();
+  if (name === "timeline") return openTimelineTab();
   if (name === "reminders") {
     refreshReminderDefaults();
     return loadReminders();
   }
-  if (name === "chat") return loadChatSuggestions();
-  return undefined; // the notes tab is covered by loadEntries above
+  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
 }
 
 // --- rendering ---------------------------------------------------------------
@@ -993,7 +789,7 @@ async function refreshActiveTab() {
 //
 // So the label grammar gains one form: a leading `ph:name ` marker.
 //
-//     chip("ph:file-text Notes")   ->   <i class="ph ph-file-text"></i> Notes
+//     chip("ph:note Notes")   ->   <i class="ph ph-note"></i> Notes
 //     smallButton("ph:trash", …)   ->   <i class="ph ph-trash"></i>
 //
 // Everything else about a label is unchanged, and a label with no marker is
@@ -1123,244 +919,6 @@ function setBusy(button, busy, label = null) {
   button.disabled = was.disabled;
 }
 
-// --- asking before something irreversible (§35F) ----------------------------------
-//
-// `window.confirm` is not dependable in pywebview: a backend without it
-// returns `undefined`, which `if (!confirm(...)) return;` reads as "no", so
-// the button silently did nothing ("the recycle bin empty now button doesn't
-// work either"). This dialog is styled like the app and can mark danger.
-//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
-const CONFIRM_VERBS = new Set(
-  "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
-);
-function confirmVerb(message) {
-  const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
-  return CONFIRM_VERBS.has(first.toLowerCase())
-    ? first[0].toUpperCase() + first.slice(1).toLowerCase()
-    : "OK";
-}
-
-// One confirm at a time (HR20): a second ask waits for the first to close, so
-// each takes focus and Esc answers the one the person can see.
-//: `host`: inside the open modal `<dialog>` (top layer, makes the rest inert), else the page: a confirm on <body> sat beneath it (L453). A property, not a global (the scope ratchet).
-confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() || document.body;
-
-function confirmDialog(message, options = {}) {
-  confirmDialog.n = confirmDialog.n || 0;
-  const {
-    confirmLabel = confirmVerb(message),
-    cancelLabel = "Cancel",
-    danger = true,
-    checkbox = null,
-  } = options;
-  const show = () => new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay confirm-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    const card = document.createElement("div");
-    card.className = "card modal-card confirm-card";
-    const text = document.createElement("p");
-    text.className = "confirm-text";
-    // Blank lines in these messages are deliberate paragraphs, the second is
-    // usually the consequence ("This cannot be undone"), which is the part
-    // worth reading, so it is not run together with the first.
-    //: With more than one paragraph the first is the question ("Quit Tessellate?", "Delete this note?") and is set as the dialog's title, the consequence under it in the body voice, the shape every native confirm has. One paragraph stays one paragraph.
-    const parts = String(message).split(/\n{2,}/);
-    parts.forEach((part, index) => {
-      const line = document.createElement(index === 0 && parts.length > 1 ? "strong" : "span");
-      if (index === 0 && parts.length > 1) line.className = "confirm-title";
-      line.textContent = part;
-      text.append(line, document.createElement("br"));
-      //: Named and described as every reference dialog is (APG alert dialog, Radix AlertDialog): the question is the name, the whole text the description.
-      if (index === 0) line.id = `confirm-name-${++confirmDialog.n}`;
-    });
-    text.id = `confirm-text-${confirmDialog.n}`;
-    overlay.setAttribute("aria-labelledby", parts.length > 1 ? `confirm-name-${confirmDialog.n}` : text.id);
-    overlay.setAttribute("aria-describedby", text.id);
-    const row = document.createElement("div");
-    row.className = "row confirm-actions";
-
-    //: Built before `close`, which reads it.
-    let extra = null;
-    if (checkbox) {
-      const label = document.createElement("label");
-      label.className = "checkbox-label confirm-extra";
-      extra = document.createElement("input");
-      extra.type = "checkbox";
-      extra.checked = Boolean(checkbox.checked);
-      const caption = document.createElement("span");
-      caption.textContent = checkbox.label;
-      label.append(extra, caption);
-      if (checkbox.title) label.title = checkbox.title;
-      card.appendChild(label);
-    }
-
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(checkbox ? { ok: answer, checked: answer && !!extra?.checked } : answer);
-    };
-    const onKey = (event) => {
-      // Escape cancels and Enter confirms, but only while this dialog is up, 
-      // captured, so a keyboard shortcut elsewhere can't fire underneath it.
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(); // undefined, not false: leaving is not a "no" (X12)
-      } else if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
-        event.stopPropagation();
-        close(true);
-      }
-    };
-
-    const returnFocus = document.activeElement;
-    const cancel = smallButton(cancelLabel, cancelLabel, () => close(false));
-    const go = smallButton(confirmLabel, confirmLabel, () => close(true), false);
-    if (danger) go.classList.add("danger");
-    row.append(cancel, go);
-    //: `insertBefore`, because the checkbox above was appended to the card already and the buttons belong under it.
-    card.insertBefore(text, card.firstChild);
-    card.appendChild(row);
-    overlay.appendChild(card);
-    // Clicking the backdrop cancels, the way every other overlay here behaves.
-    wireBackdropClose(overlay, () => close());
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
-    // Cancel takes focus, not the dangerous one: a stray Enter or Space
-    // arriving with the dialog must not be the thing that deletes the notes.
-    cancel.focus();
-  });
-  return (confirmDialog.q = (confirmDialog.q || Promise.resolve()).then(show, show));
-}
-
-// `confirmDialog`'s missing sibling: ask for a line of text.
-//
-// DESIGN.md bans `window.confirm` because the desktop shell does not reliably
-// implement it, and a button gated behind one that returns `undefined`
-// silently does nothing. `window.prompt` is the same trap with the same shell,
-// and the app has been calling it for every rename, so this is not a new
-// dialog for a new feature, it is the one the rule always implied.
-//
-// Resolves to the trimmed text, or "" for cancel/empty. "" rather than null so
-// every caller's guard is the same shape as the confirm one.
-//: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
-//: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
-//: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null } = {}) {
-  return new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay confirm-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-
-    const card = document.createElement("div");
-    card.className = "card modal-card confirm-card prompt-card";
-    //: **A title row, not a sentence above a field.** Reported as one of two dialogs off the modal recipe: this card's first child was a `<p>`, so the "New board" dialog had no heading at all while every other dialog in the app leads with one. Every `promptDialog` message is a short prompt ("Name the new board", "Rename this chat", "Tag to add to the selected notes"), which is a title, so all twenty-odd callers are right to promote it rather than only this one.  `confirmDialog`'s message stays a `<p>`: that one really is a sentence, often two, and a question is body copy.
-    const head = document.createElement("div");
-    head.className = "row confirm-head";
-    const text = document.createElement("h3");
-    text.className = "confirm-title";
-    text.textContent = message;
-    text.id = `prompt-name-${promptDialog.n = (promptDialog.n || 0) + 1}`;
-    overlay.setAttribute("aria-labelledby", text.id);
-    head.appendChild(text);
-    const input = document.createElement("input");
-    //: `type: "date"` asks for a day: the page watcher gives it the date field recipe (`enhanceDateField`:
-    //: a month grid, a typed phrase read by ai/when, Today and Clear).
-    input.type = type;
-    input.value = initial;
-    input.setAttribute("aria-label", message);
-
-    //: The optional segmented control. `.seg`, the app's own recipe: the same one the Library's Cards/Rows switch and the dashboard's range pickers use: so this is a control the user has already met.
-    let chosen = segment?.value ?? segment?.options?.[0]?.value ?? null;
-    //: The choice's builder is menus.js's `promptSegmentField` (its three callers are lazy files).
-    const segField = segment?.options?.length ? promptSegmentField(segment, message, chosen, (value) => {
-      chosen = value;
-      input.focus();
-    }) : null;
-
-    let settled = false;
-    const accept = () => {
-      const text = input.value.trim();
-      //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
-      if (required && !text) input.setCustomValidity("Type a name first");
-      else if (check) input.setCustomValidity(check(text) || "");
-      if (input.checkValidity()) close(text);
-      else promptDialog.says(input);
-    };
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      // The shape changes only when a segment was asked for, so every existing
-      // caller keeps the bare string it has always awaited.
-      resolve(segment ? { text: answer, choice: chosen } : answer);
-    };
-    const onKey = (event) => {
-      // Captured, so a shortcut elsewhere cannot fire underneath the dialog.
-      // preventDefault, not just stopPropagation: close() hands focus back to
-      // the opener while this Enter is still in flight, and the browser would
-      // then click that button again and open a second, blank dialog.
-      //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
-      //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
-      //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
-      //: that only meant to shut the calendar cancelled the whole dialog.
-      const inPanel = !!event.target.closest?.(".timeline-monthpop");
-      if (event.key === "Escape" && inPanel) return;
-      if (event.key === "Enter" && (inPanel || event.target.closest?.("button"))) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        close("");
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        event.stopPropagation();
-        accept();
-      }
-    };
-    //: Create with nothing typed said nothing (dog2 item 15).
-
-    const returnFocus = document.activeElement;
-    const row = document.createElement("div");
-    row.className = "row confirm-actions";
-    row.append(
-      smallButton(cancelLabel, cancelLabel, () => close("")),
-      smallButton(confirmLabel, confirmLabel, accept, false)
-    );
-    card.append(head, input);
-    if (segField) card.append(segField);
-    card.append(row);
-    overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(""));
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
-    // The text, selected: a rename usually replaces the name rather than
-    // editing it, and a caret at position 0 makes you clear it by hand first.
-    input.focus();
-    input.select();
-  });
-}
-
-//: Shared by every overlay's backdrop-click-to-close.  Reported directly: "when I try to highlight text in text boxes in popup displays, the popup often just closes." `click` fires wherever the mouse went *up*, not where it went down, so starting a text selection inside the card and releasing outside it (a completely normal way to select the last word or two) fires a click whose target is the backdrop, which every one of these listeners used to read as "the backdrop was clicked" and close on. Recording where the *mousedown* started tells the two apart: a real backdrop click starts and ends on the backdrop; a selection drag starts inside the card. `alsoBackdrop` is a selector for elements that *look* like empty space even though they are not the overlay itself, a full-width layout column whose own box extends well past the thing it is centring.  Reported: "I cant click off the documents or images to close the lightbox and the close button doesnt work all the time." Measured with the viewer open on a 1440x900 window: `.lightbox-column` is **1396px wide and 134px tall**, so the whole horizontal band either side of the picture belongs to the column, not the backdrop. The four screen edges did close it, which is why this reads as intermittent rather than broken: whether a click "off the image" works depends on whether it landed above or beside it.  The elements named by the caller are the ones with no content of their own. `e.target === el` still has to hold for each: a click that lands on the picture, the caption, a button or any other real child is a click on that child, and closes nothing.
-function wireBackdropClose(overlay, close, alsoBackdrop = "") {
-  const isBackdrop = (target) =>
-    target === overlay || (alsoBackdrop && target instanceof Element && target.matches(alsoBackdrop));
-  let downOnBackdrop = false;
-  overlay._backdropWired = true;
-  overlay.addEventListener("mousedown", (e) => {
-    downOnBackdrop = isBackdrop(e.target);
-  });
-  overlay.addEventListener("click", (e) => {
-    if (isBackdrop(e.target) && downOnBackdrop) close();
-  });
-}
-
 function smallButton(label, title, onClick, ghost = true) {
   const button = document.createElement("button");
   button.className = ghost ? "ghost small" : "small";
@@ -1380,39 +938,37 @@ function smallButton(label, title, onClick, ghost = true) {
   return button;
 }
 
-//: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
+//: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1): most sessions never open the boards, the documents or the graph.  Two bundles, not five: library.js draws the boards from whiteboard.js and the documents from documents.js, and both call back into it, so splitting that cycle would only load two thirds of it and wait for the rest. The graph pair has no edge into it.  `async = false` on an inserted script keeps them in document order.
 const LAZY_MODULES = {
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
+  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/picture-name.js", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
-  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/categories-panel.js"],
+  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/sidebar-more.js", "/js/categories-panel.js", "/js/category-look.js"],
   //: The tag manager and the bulk tag dialog (INBOX 447): see tag-manager.js.
   tagManager: ["/js/phone-shell-late.js", "/js/tag-manager.js"],
   //: The menus a note card's category and tag chips open: see chip-menus.js.
-  chipMenus: ["/js/chip-menus.js"],
-  //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
-  noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
+  chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
   noteHistory: ["/js/note-history.js"],
   //: The chart maker (ask-chart.js).
-  chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
-  askHistory: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
+  chartMaker: ["/css/utilities-lazy.css", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
+  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/sheets-selects-late.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
-  goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/goals-view.js"],
-  settingsData: ["/js/settings-data.js"],
-  //: settings-pane-tools.js is in settingsControls too: the palette's settings rows (settings-find.js) read `settingsSectionText` without the Settings window.
-  settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
+  goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/goals-view.js"],
+  settingsData: ["/js/settings-backups.js", "/js/settings-data.js", "/js/settings-exports.js"],
+  //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
+  settingsUi: ["/js/settings-pane-tools.js", "/js/help-page.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
   ndjson: ["/js/ndjson-read.js"],
   //: meaning.js first: suggestions use its words (L199).
-  searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"],
+  searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"],
   //: The writing desk's model passes (compose, title, save as note); see writing-desk.js.
   writingDesk: ["/css/writing-desk-lazy.css", "/js/chat-agent-late.js", "/js/writing-desk.js"],
   //: An attachment card's click (INBOX 440 (2)): attachment-actions.js.
@@ -1421,33 +977,31 @@ const LAZY_MODULES = {
   ocrEngine: ["/js/ocr-engine.js"],
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
-  //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
-  dateField: ["/js/date-field.js"],
+  dateField: ["/css/date-field-lazy.css", "/js/date-field.js"],
   //: The app emblem as an assistant head (INBOX 463 (2)): assistant-avatar.js.
   assistantAvatar: ["/js/assistant-avatar.js"],
   //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.
-  quickAccess: ["/css/quick-access-lazy.css", "/js/app-features.js", "/js/quick-access.js"],
-  notesRail: ["/js/notes-rail-spy.js"],
-  //: The dashboard's Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
+  quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
+  notesRail: ["/js/notes-list-late.js", "/css/page-aside-lazy.css", "/js/page-aside.js", "/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/pick-row.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
-  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
+  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
   onboarding: ["/js/onboarding.js"],
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
-  appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
-  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
-  attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
+  appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
+  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
+  attachTo: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
   iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
   vf: ["/css/value-field.css", "/js/value-field.js"],
+  //: The print dialog and the pages it shows (print-dialog.js's header).
+  printer: ["/css/print-lazy.css", "/css/value-field.css", "/css/print-dialog-lazy.css", "/js/value-field.js", "/js/print-pages.js", "/js/print-dialog.js"],
   //: Settings groups, each file's header says which (WORLD_CLASS_PLAN rows 21 to 27).
   modelBench: ["/js/model-bench.js"],
   //: The web panel: web-clip.js, and its search, result rows and recents (web-results.js).
@@ -1455,26 +1009,23 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
-  //: The Capture box's template picker (note-templates.js's header).
-  noteTemplates: ["/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
-  quickAdd: ["/css/quickadd-lazy.css", "/js/quickadd.js"],
+  libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  //: Capture's template picker (note-templates.js's header).
+  noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
+  quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
-  statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/utility-tools.js"],
+  statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/sheets-selects-late.js", "/js/ask-chart.js", "/js/statistics.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).
   translate: ["/css/utilities-lazy.css", "/js/translate.js"],
   //: The search box, Find anything, and its saved searches (search.js's header).
-  search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/search.js", "/js/search-kinds.js"],
+  search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"],
   //: Atlas the Guide as a chat (help-chat.js's header), on first ask.
-  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
+  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
   //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
   atlasFaces: ["/css/atlas-lazy.css"],
-  //: A selection's Move to space (batch-space.js's header).
-  batchSpace: ["/js/batch-space.js"],
   undoKit: ["/js/undo-kit.js"],
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
@@ -1493,23 +1044,25 @@ const LAZY_MODULES = {
   //: "Forgot your password?" and the recovery key (INBOX 663): account-recovery.js.
   accountRecovery: ["/css/recovery-lazy.css", "/js/account-recovery.js"],
   //: The bell's panel and what a row's action does (notifications.js's header).
-  notifications: ["/js/notifications.js"],
+  notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
-  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js"],
+  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
+  selectionPopup: ["/js/selection-popup.js"],
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
+    "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
+    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
     "/css/value-field.css",
     "/js/value-field.js",
+    "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
-    "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.
+    "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -1523,7 +1076,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-fill.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
-    "/js/documents-print.js",
+    "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
     "/js/documents-outline.js",
     "/js/documents-cm.js",
     "/js/documents-cm-widgets.js",
@@ -1536,6 +1089,7 @@ const LAZY_MODULES = {
     "/js/documents-embeds.js",
     "/js/documents-tables.js",
     "/js/documents-columns.js",
+    "/js/documents-notes.js",
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js, which calls into it at load.
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
@@ -1545,6 +1099,7 @@ const LAZY_MODULES = {
     "/js/documents-commands.js",
     "/js/documents-templates.js",
     "/js/documents-cm-load.js",
+    "/js/documents-find-panel.js",
     "/js/documents-tablemenu.js",
     "/js/documents-preview.js",
     "/js/documents-edit-keys.js",
@@ -1557,6 +1112,7 @@ const LAZY_MODULES = {
     "/js/documents-live-table.js",
     "/js/documents-undo.js",
     "/js/documents-surface.js",
+    "/js/documents-kept.js",
     "/js/documents-file-kind.js",
     "/js/documents-export-ops.js",
     "/js/documents-md-actions.js",
@@ -1564,11 +1120,12 @@ const LAZY_MODULES = {
     "/js/documents-ai-edit.js",
     "/js/documents-findings.js",
     "/js/documents-focus.js",
+    "/js/doc-view.js",
     "/js/documents-instruments.js",
     "/js/documents-wiring.js",
     "/js/documents.js",
     "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-tabs.js", //: After documents.js: the open code files as a strip; documents.js calls it only once a document opens.
+    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
     "/js/margin-reader.js",
   ],
 };
@@ -1579,19 +1136,11 @@ function whenScriptsLoaded() {
   return new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
 }
 
-const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library" };
+const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library", reminders: "reminders" };
 
 const lazyModuleLoads = new Map();
 
-//: **The stamp is read off the page, never rebuilt from `__version__`.** Every
-//: local URL carries `?v=<version>`, and `RevalidatedStatic`
-//: (src/tessellate/api/app.py) rewrites it in index.html's served body to
-//: `?v=<version>-<hash of that file>`, so an edited file is a new URL and an
-//: unchanged one keeps its cache across launches (audit 2026-10-05, FE-02).
-//: A script inserted later (a lazy bundle, a worker) takes its own file's
-//: stamp from the map the page carries (`<meta name="asset-stamps">`);
-//: a hard-coded `?v=0.3.0` here would be a second, staler cache key for the
-//: same file, which is the exact bug those stamps exist to prevent.
+//: **The stamp is read off the page, never rebuilt from `__version__`.** Every local URL carries `?v=<version>`, and `RevalidatedStatic` (src/tessellate/api/app.py) rewrites it in index.html's served body to `?v=<version>-<hash of that file>`, so an edited file is a new URL and an unchanged one keeps its cache across launches (audit 2026-10-05, FE-02). A script inserted later (a lazy bundle, a worker) takes its own file's stamp from the map the page carries (`<meta name="asset-stamps">`); a hard-coded `?v=0.3.0` here would be a second, staler cache key for the same file, which is the exact bug those stamps exist to prevent.
 let assetStampMap = null;
 function lazyAssetStamp(file) {
   if (assetStampMap === null) {
@@ -1746,7 +1295,7 @@ const LAZY_ENTRY_POINTS = {
   embedChoices: ["renderEmbedChoices"],
   chordGuide: ["showTabJumpHint"],
   //: A click on Ask, Enter in its box, an example or a recent question; nobody reads its return.
-  askCompose: ["askQuestion", "renderAskTrail"],
+  askCompose: ["askQuestion", "askReloadAnswer", "renderAskTrail"],
   //: The icon and emoji picker: reached through `pickIconOrEmoji` (editor.js).
   iconPicker: ["openIconPicker"],
   //: Async, and reached from a Settings pane drawn before the window's own await.
@@ -1759,24 +1308,24 @@ const LAZY_ENTRY_POINTS = {
   companionMenu: ["nameMarkBuddyMenu", "openNameMarkViewer", "mountBuddyPresets"],
   //: Opened, asked or drawn for their effect; `openHelpChat`'s close is read by no caller.
   helpChat: ["openHelpChat", "toggleHelpChat", "askAtlas", "renderAtlasStarters"],
-  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace"],
   notifications: ["openNotifications"],
   webClip: ["runWebSearch", "renderWebSearchHistory", "startSearxng"],
   sharedIntake: ["takeSharedIntake"],
   undoKit: ["pushEntryCreateUndo", "pushLinkCreateUndo", "pushRequestUndo", "pushEntriesPutUndo", "pushBinPairUndo", "pushRoutePairUndo", "pushTensionLinkUndo", "pushTokenUndo", "pushUploadUndo", "pushCorrectionUndo", "pushMadeUndo", "pushTextUndo", "pushWikiRenameUndo"],
   tidy: ["openTidySheet"],
-  semanticNotice: ["semanticOffer", "semanticOnboardingOffer"],
+  selectionPopup: ["showSelectionPopupAt"],
+  semanticNotice: ["semanticOffer"],
   questionsView: ["initQuestionsView", "loadQuestions"],
   //: 2026-10-05, the next six: async or unread, reached by a gesture.
-  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "flashRevealed", "renderShortcutList"],
+  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "openShortcutRow", "flashRevealed", "renderShortcutList"],
   onboarding: ["openOnboarding", "maybeShowConsoleViewIntro"],
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
   appPalette: ["openPalette"],
-  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote"],
+  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],
-  attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList"],
+  attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList", "openNotePicker", "setNotePickerSource", "notePickerKeydown"],
   noteTemplates: ["openNoteTemplateDialog", "useNoteTemplate", "templateCatalogue"],
   quickAdd: ["quickAddAttach", "quickAddSlots", "quickAddAsk", "quickAddClear", "magicAddReminder"],
   //: Opened by a gesture; the closers are called only once it is open.
@@ -1784,9 +1333,9 @@ const LAZY_ENTRY_POINTS = {
   statistics: ["openStatistics", "renderWeekWidget"],
   meetings: ["openNewMeeting", "openMeetingSheet", "openMeetingRecorder", "noteRecording"],
   askHistory: ["toggleAskHistoryPanel", "loadAskHistoryPage", "clearAskHistory", "viewAskHistoryTurn"],
-  categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "pickCategoryColour", "foldSide"],
+  categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "openCategoryLook", "foldSide"],
   tagManager: ["openTagsSheet", "openBulkTags", "openBulkProperty", "renameTagEverywhere", "removeTagFromNote"],
-  chipMenus: ["openCategoryChipMenu", "openTagChipMenu"],
+  chipMenus: ["openCategoryChipMenu", "openFilingCheckMenu", "openTagChipMenu"],
   noteGroups: ["openNoteGroupsSheet"],
   attachments: ["attachmentAction"],
   ocrEngine: ["ocrEngineMount"],
@@ -1794,31 +1343,11 @@ const LAZY_ENTRY_POINTS = {
   quickAccess: ["quickAccessEdit"],
   inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
-  quickNote: ["openQuickNote", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
-  graph: [
-    "clearTrace",
-    "closeGraphNewNote",
-    "openGraphControlsSheet",
-    "closeGraphPopup",
-    "exportGraphPng",
-    "openGraphNewNote",
-    "placeGraphPopup",
-    "renderGraph",
-    "saveGraphNewNote",
-    "saveGraphPopup",
-    //: The layout picker's change handler (navigation.js) calls it: on the
-    //: Graph tab before the bundle has arrived (a cold first visit, the
-    //: picker changed at once) it threw "setGraphPhysicsEnabled is not
-    //: defined" and the change was lost (the companion agent's
-    //: companionreact.js, 2026-09-26). Nobody reads its return value.
-    "setGraphPhysicsEnabled",
-    "setTracePanelOpen",
-    "syncGraphPopupSave",
-  ],
+  quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
+  //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
+  graph: ["clearTrace", "closeGraphNewNote", "openGraphControlsSheet", "closeGraphPopup", "exportGraphPng", "openGraphNewNote", "placeGraphPopup", "renderGraph", "saveGraphNewNote", "saveGraphPopup", "setGraphPhysicsEnabled", "setTracePanelOpen", "syncGraphPopupSave"],
   library: ["applyDocGutter", "applyMarkdown", "closeDocAiPanel", "createDocument", "expandNoteIntoDocument", "initDocSidebarTabs", "loadDocuments", "markDocDirty", "mountDocToolbarControlsFor", "mountGutterFor", "openDocDictionary", "openDocTemplateDialog", "openDocument", "renderDocStorage", "saveDocument", "showDocSidebarSection", "toggleDocFindBar", "wireMarkdownToolbar", "wireMdFormatShortcuts", "offerCreateUndo", "offerCreatedDocsUndo", "jumpToDocLine", "renameDocumentWithUndo", "archiveDocumentWithUndo", "deleteDocumentWithUndo"],
-  //: The Library's own list (audit FE-03(c)): library.js alone. A call from
-  //: it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js),
-  //: which fetch the editors on first use.
+  //: The Library's own list (audit FE-03(c)): library.js alone. A call from it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js), which fetch the editors on first use.
   libraryList: ["closeBinnedReader", "flashLibraryItem", "focusLibraryFile"],
 };
 
@@ -1831,19 +1360,13 @@ function installStandIns(table) {
       const standIn = (...args) =>
         ensureModule(module).then(() => {
           const real = window[name];
-          //: The module failed to load (offline, or the file is gone). Calling
-          //: the stand-in again here would recurse forever, so this is where it stops.
-          if (typeof real !== "function" || real === standIn) return lazyLoadFailed();
-          return real(...args);
+          //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
+          return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
     }
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment
-//: the server is gone, when no script can be fetched (quick-note.js).
-//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
-//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
-whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "captureSave", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

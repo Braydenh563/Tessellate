@@ -14,6 +14,7 @@ import re
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
+from tessellate.core import zipread
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
 from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
@@ -47,7 +48,7 @@ class MapImport(BaseModel):
 #: the exports above; FreeMind `.mm` is the format Coggle, Freeplane, XMind and
 #: MindMeister all write, which is what section 4's list meant by "an existing
 #: map can come in".
-IMPORT_FORMATS = ("markdown", "opml", "freemind", "xmind", "text")
+IMPORT_FORMATS = ("markdown", "opml", "freemind", "xmind", "text", "mermaid")
 
 
 def _parse_xml_document(content: str, label: str):
@@ -344,15 +345,21 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
 MAX_XMIND_JSON_BYTES = 8_000_000
 
 
+def _part(holder: dict, name: str) -> dict:
+    """A named part of an XMind topic, or an empty one: a file edited by hand may hold anything there."""
+    part = holder.get(name)
+    return part if isinstance(part, dict) else {}
+
+
 def _xmind_style(topic: dict) -> dict:
     """What an XMind topic carries that a topic here can hold: its plain
     notes, link, labels, first callout, priority and task markers and its
     branch's structure (canvasdepth2). Validated by `_clean_import_style`."""
     labels = topic.get("labels")
-    callouts = (topic.get("children") or {}).get("callout")
+    callouts = _part(topic, "children").get("callout")
     first = callouts[0] if isinstance(callouts, list) and callouts else {}
     return {
-        "note": ((topic.get("notes") or {}).get("plain") or {}).get("content"),
+        "note": _part(_part(topic, "notes"), "plain").get("content"),
         #: `_clean_import_style` holds the link to http, https and mailto.
         "link": topic.get("href"),
         "labels": [str(label)[:30].replace(",", " ") for label in labels[:8]] if isinstance(labels, list) else None,
@@ -364,7 +371,7 @@ def _xmind_style(topic: dict) -> dict:
 
 def _xmind_marks(markers) -> dict:
     """XMind's `priority-N` and `task-*` markers as a priority and a task."""
-    marks = [str(m.get("markerId") or "") for m in markers or [] if isinstance(m, dict)]
+    marks = [str(m.get("markerId") or "") for m in (markers if isinstance(markers, list) else []) if isinstance(m, dict)]
     priority = next((int(m[9:]) for m in marks if re.fullmatch(r"priority-[1-5]", m)), None)
     task = None
     if any(m.startswith("task-") for m in marks):
@@ -384,14 +391,13 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     how to get the newer file, rather than guessed at.
     """
     import base64
-    import binascii
     import io
     import zipfile
 
     try:
         raw = base64.b64decode(content, validate=True)
         archive = zipfile.ZipFile(io.BytesIO(raw))
-    except (binascii.Error, ValueError, zipfile.BadZipFile) as err:
+    except zipread.UNOPENABLE as err:  # text that is not base64 is a `ValueError` too
         raise HTTPException(status_code=422, detail="That is not an XMind file (it should be a .xmind archive).") from err
     names = set(archive.namelist())
     if "content.json" not in names:
@@ -401,21 +407,13 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
             else "That XMind file has no map in it."
         )
         raise HTTPException(status_code=422, detail=detail)
-    info = archive.getinfo("content.json")
-    if info.file_size > MAX_XMIND_JSON_BYTES:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
     #: The header's size is the zip's own claim; the read is bounded too, so a
     #: header that lies cannot unpack more than the cap (audit 1028 K15).
     try:
-        with archive.open(info) as member:
-            body = member.read(MAX_XMIND_JSON_BYTES + 1)
-    except (zipfile.BadZipFile, OSError) as err:  # a header that lies fails its own check
-        raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
-    if len(body) > MAX_XMIND_JSON_BYTES:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
-    try:
-        sheets = json.loads(body.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError) as err:
+        sheets = json.loads(zipread.member_bytes(archive, archive.getinfo("content.json"), MAX_XMIND_JSON_BYTES).decode("utf-8"))
+    except zipread.MemberTooLarge as err:
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.") from err
+    except (ValueError, RecursionError) as err:  # damaged in the zip, not text, not JSON, or nested without end
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
     root = sheet.get("rootTopic") if isinstance(sheet, dict) else None
@@ -427,8 +425,8 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
         out: list[dict] = []
         if depth >= MAX_IMPORT_DEPTH:
             return out
-        children = (topic.get("children") or {}).get("attached") or []
-        for child in children:
+        children = _part(topic, "children").get("attached")
+        for child in children if isinstance(children, list) else []:
             if not isinstance(child, dict):
                 continue
             counted[0] += 1
@@ -470,7 +468,7 @@ def _outline_note_line(stack: list, line: str, stripped: str, blank: bool) -> No
         if lines and blank:
             lines.append("")
         lead = len(line) - len(line.lstrip(" "))
-        text = line[min(lead, stack[-1][0] + 2):].lstrip("\t")
+        text = line[min(lead, max(0, stack[-1][0] + 2)):].lstrip("\t")
         lines.append(_MARKDOWN_NOTE_UNESCAPE.sub(r"\1", text))
 
 
@@ -497,15 +495,74 @@ def _outline_node(text: str) -> dict:
     return node
 
 
+#: A Mermaid mindmap node line: an optional id, then the words in one of the shapes (`((round))`, `(soft)`, `[box]`,
+#: `{{hexagon}}`, `))bang((`, `)cloud(`) or bare. Icon and class lines (`::icon(..)`, `:::name`) carry no topic.
+_MERMAID_NODE = re.compile(r"^(?:[^\s()\[\]{}]+)?(?:\(\(|\)\)|\{\{|[(\[)])(.*?)(?:\)\)|\(\(|\}\}|[)\](])$")
+
+
+def _mermaid_mindmap_outline(content: str) -> str:
+    """A Mermaid `mindmap` as the bullet outline `_parse_markdown_outline` reads: indentation is the depth, so each
+    distinct indent is one level, a jump of several columns is one level, and the root is the title."""
+    levels: list[int] = []
+    out: list[str] = []
+    started = False
+    for raw in content.splitlines():
+        line = raw.split("%%", 1)[0].rstrip().replace("\t", "    ")
+        words = line.strip()
+        if not words:
+            continue
+        if not started:
+            started = words.lower().startswith("mindmap")
+            continue
+        if words.startswith("::") or words.startswith(":::"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        shaped = _MERMAID_NODE.match(words)
+        text = (shaped.group(1) if shaped else words).strip().strip("\"`").strip()
+        if not text:
+            continue
+        while levels and levels[-1] >= indent:
+            levels.pop()
+        levels.append(indent)
+        out.append(f"{'  ' * (len(levels) - 1)}- {text}")
+    return "\n".join(out) + "\n"
+
+
+_MARKDOWN_HEADING = re.compile(r"(#{1,6})\s+(\S.*)")
+
+
+def _outline_title(content: str) -> str:
+    """The heading that names the whole outline, or "": the first one, unless another stands level with it or
+    above, when each of them is a topic of its own (a file of only `##` headings made an empty map)."""
+    found = [_MARKDOWN_HEADING.match(line.strip()) for line in content.splitlines() if line[:1] == "#"]
+    depths = [len(match[1]) for match in found if match]
+    return next(match[2] for match in found if match) if depths and depths[0] < min(depths[1:], default=7) else ""
+
+
+def _outline_keep_notes(roots: list[dict]) -> None:
+    """The note lines gathered under each topic become its note."""
+    for node in _flatten_parsed(roots):
+        note = "\n".join(node.pop("note_lines", None) or []).strip()
+        if note:
+            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+
+
+def _outline_indent(heading: re.Match | None, prefix: str) -> int:
+    """A heading stands above every bullet, shallower the fewer its marks. A tab counts as one level however wide it is
+    drawn, so a file indented with tabs nests the same way one indented with spaces does."""
+    return len(heading[1]) - 7 if heading else len(prefix) + prefix.count("\t")
+
+
 def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
-    """An indented `- bullet` outline in, `(title, nested nodes)` out.
+    """An indented `- bullet` outline, or headings with bullets under them, in; `(title, nested nodes)` out.
 
     Indentation decides depth, and a jump of more than one level is treated
     as one level: a hand-written outline that indents four spaces in one
     place and two in another is a normal thing to be handed, and refusing it
     would make the import useless for exactly the files people have.
     """
-    title = ""
+    title = _outline_title(content)
+    titled = not title
     roots: list[dict] = []
     #: (indent, node) down the path from the current root to the last node
     #: seen: the standard outline-parsing stack.
@@ -520,11 +577,11 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
         if not stripped:
             blank = True
             continue
-        if stripped.startswith("#"):
-            if not title:
-                title = stripped.lstrip("#").strip()
+        heading = _MARKDOWN_HEADING.match(stripped) if line[0] == "#" else None
+        if heading and not titled:
+            titled = True
             continue
-        if stripped[0] not in "-*+":
+        if not heading and stripped[0] not in "-*+":
             #: **Text indented under a bullet is that topic's note**
             #: (decision 18): what `_export_markdown` writes, and what a
             #: paragraph under a hand-written bullet means. Anything else
@@ -533,7 +590,7 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
             blank = False
             continue
         blank = False
-        text = stripped[1:].strip()
+        text = heading[2] if heading else stripped[1:].strip()
         if not text:
             continue
         counted += 1
@@ -542,17 +599,10 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
                 status_code=422,
                 detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
             )
-        # A tab counts as one level however wide it is drawn, so a file
-        # indented with tabs nests the same way one indented with spaces does.
-        prefix = line[: len(line) - len(stripped)]
-        indent = len(prefix) + prefix.count("\t")
+        indent = _outline_indent(heading, line[: len(line) - len(stripped)])
         node = _outline_node(text)
         stack = _outline_attach(stack, roots, node, indent)
-    for node in _flatten_parsed(roots):
-        lines = node.pop("note_lines", None)
-        note = "\n".join(lines or []).strip()
-        if note:
-            node["style"] = {**(node.get("style") or {}), "note": note[:MAX_TOPIC_NOTE_CHARS]}
+    _outline_keep_notes(roots)
     return title, roots
 
 

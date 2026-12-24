@@ -284,8 +284,10 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     if (returnFocusTo && returnFocusTo.isConnected) returnFocusTo.focus();
     returnFocusTo = null;
   };
+  let fromNote = null; // read before full view moves the block out of its note
   full.addEventListener("click", () => {
     if (block.classList.contains("is-full")) return leave();
+    fromNote = noteIdOf(block);
     //: Read before the move: `document.activeElement` is the ⋯ opener the row
     //: was chosen from, and one line later that button is inside a panel that
     //: has left its bubble.
@@ -331,14 +333,14 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
         run: () => copyToClipboard(rawTable.join("\n")),
       },
       {
-        label: "ph:note-pencil Save as a note",
-        title: "File this table in your notebook as a new note",
-        run: () => saveSelectionAsNote(rawTable.join("\n")),
+        label: "ph:note Save as a note",
+        title: "Save the table as a new note", description: "File this table in your notebook as a new note",
+        run: () => saveSelectionAsNote(rawTable.join("\n"), { from: block.classList.contains("is-full") ? fromNote : noteIdOf(actions) }),
       },
       {
         label: "ph:file-csv Save as CSV",
-        title: "Save this table as a CSV file in the exports folder",
-        run: () => saveFile(`table-${Date.now()}.csv`, new Blob([csv], { type: "text/csv" })),
+        title: "Save the table as CSV", description: "Save this table as a CSV file in the exports folder",
+        run: () => buildTableBlock.saveCsv(block, csv, block.classList.contains("is-full") ? fromNote : noteIdOf(actions)),
       },
       { label: "ph:frame-corners", title: full.title, run: () => full.click() },
     ],
@@ -372,6 +374,14 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   block.append(bar, scroller);
   return block;
 }
+
+//: The table as a spreadsheet, named after the heading it stands under, else the note it is in (L-general-5521).
+buildTableBlock.saveCsv = async function tableSaveCsv(block, csv, note) {
+  if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => buildTableBlock.saveCsv(block, csv, note)] });
+  const { name, headingOver } = saveFile.picture;
+  const title = headingOver(block) || allEntries.find((entry) => entry.id === note)?.title;
+  return saveFile(name(title, "csv", "Table"), new Blob([csv], { type: "text/csv" }));
+};
 
 //: **What full view adds round the panel** (the owner, 2026-12-13, light theme: a grey body, a
 //: 2px ring round it). The dim is its own element under the panel: as the panel's `::before` it

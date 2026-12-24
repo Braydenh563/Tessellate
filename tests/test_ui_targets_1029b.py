@@ -109,7 +109,7 @@ def test_the_graph_legend_is_one_tab_stop():
     for key in ("ArrowRight", "ArrowLeft", "Home", "End"):
         assert key in body, key
     assert 'tabIndex = ' in body
-    assert 'graphLegendRove(document.getElementById("graph-legend"))' in text
+    assert 'graphLegendWire(document.getElementById("graph-legend"))' in text and "graphLegendRove(legend)" in text
 
 
 def test_a_space_menu_row_and_its_actions_are_the_floor():
@@ -117,8 +117,9 @@ def test_a_space_menu_row_and_its_actions_are_the_floor():
     its rename and delete 16 by 20 (audit 1029 X22, measured at 390)."""
     text = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     main = re.findall(r"\n\.space-option-main \{([^}]*)\}", text)[-1]
-    assert "align-self: stretch" in main and "min-height: var(--target-min)" in main
-    actions = _rule(text, ".space-option-actions>button")
-    assert "min-width: var(--target-min)" in actions and "min-height: var(--target-min)" in actions
+    assert "align-self: stretch" in main and re.search(r"min-height: max\([^;]*var\(--target-min\)\)", main)
+    #: The actions are one `kebabMenu` since 2026-12-22, whose opener takes the shared
+    #: button floor (measured 28 by 28 at 1440, 44 by 44 at 390): no size of its own here.
+    assert not re.search(r"\.space-option[^{]*(?:button|menu-wrap)[^{]*\{[^}]*(?:height|width):", text)
     row = re.search(r"\n\.space-option \{([^}]*)\}", text).group(1)
     assert "padding: 0 var(--space-2) 0 var(--space-3)" in row

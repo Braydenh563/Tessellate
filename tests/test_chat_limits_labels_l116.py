@@ -30,5 +30,8 @@ def test_each_limit_is_named_with_its_step(ask, question, line):
 
 @pytest.mark.parametrize("question", ["hello", "what is 2+2", "tell me a joke", "what did I write yesterday", "call me Sam", "write me a poem", "thanks"])
 def test_every_composed_bubble_has_a_meta_event_and_no_model_name(ask, question):
-    metas = [e for e in ask(question)["events"] if e.get("type") == "meta"]
-    assert len(metas) == 1 and not metas[0].get("answered_by"), metas
+    got = ask(question)
+    metas = [e for e in got["events"] if e.get("type") == "meta"]
+    #: One meta, plus the one rows meta (L-chat-962, 1100) an answer that links notes in its words carries: both unnamed.
+    expected = 2 if "](#/notes/" in got["text"] else 1
+    assert len(metas) == expected and not any(m.get("answered_by") for m in metas), metas

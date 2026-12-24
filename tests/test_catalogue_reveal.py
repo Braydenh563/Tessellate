@@ -73,6 +73,9 @@ SCRIPTS = (
     "meetings.js",
     #: Tidy (INBOX 691), a lazy bundle.
     "tidy.js",
+    #: Contacts (L-general-747), a lazy bundle.
+    "contacts.js",
+    "other-names.js",
 )
 
 
@@ -170,6 +173,13 @@ def _palette_rows() -> list[tuple[str, str]]:
     for match in re.finditer(r"\(\{\s*label,\s*(\w+):", body):
         end = _match_brace(body, match.start() + 1)
         rows.append(("(mapped filter rows)", body[match.start() + 1 : end + 1]))
+    #: Paper, imports and What's new are a table of their own, spread into the list. Every
+    #: spread helper must sit in app-features.js: other bundles call `paletteCommands` without the palette.
+    features = _strip_comments(_read("app-features.js"))
+    for helper in re.findall(r"\.\.\.paletteCommands\.(\w+)\(", body):
+        assert re.search(rf"^paletteCommands\.{helper} = ", features, re.M), f"{helper} is not in app-features.js"
+    start = features.index("paletteCommands.keepRows = ")
+    rows += _objects(features[start : features.index("\n];", start)], "label")
     return rows
 
 

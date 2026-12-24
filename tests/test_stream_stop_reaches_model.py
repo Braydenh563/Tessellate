@@ -107,6 +107,6 @@ def test_format_declines_before_producing_a_file_the_save_would_refuse():
     from pathlib import Path
 
     source = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-format.js").read_text(encoding="utf-8")
-    assert f"grown > {routes_documents.MAX_CONTENT}" in source
+    assert "grown > docMaxChars(type)" in source  # L-documents-291: the type's own limit (filetypes.max_chars)
     assert "Your text is unchanged." in source
-    assert source.index("grown > 500000") < source.index("view.dispatch({\n      changes,")
+    assert source.index("grown > docMaxChars(type)") < source.index("view.dispatch({\n      changes,")

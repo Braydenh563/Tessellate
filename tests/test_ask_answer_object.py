@@ -252,11 +252,14 @@ def test_the_palette_can_keep_its_conversation_and_says_where_it_went():
         "clamps, escapes a clipping ancestor and closes on an outside click"
     )
     assert "Save as chat" in menu and "Start over" in menu
-    assert "disabled: !saved" in menu, (
+    #: Moved 2026-12-22: three disabled rows behind a lone ⋯ in an empty foot were still
+    #: rows that do nothing, so the whole menu waits for the first question.
+    assert "if (!cmdPaletteTurns.length) return host.replaceChildren();" in menu, (
         "with nothing asked yet there is nothing to save and nothing to clear, "
         "and a row that does nothing when pressed is what this app keeps being "
         "told about"
     )
+    assert "disabled" not in menu
     #: The menu is rebuilt when the thing it depends on changes, or it offers a
     #: dead row for the whole of the first conversation.
     assert _app().count("renderCmdPaletteMenu()") >= 3
@@ -332,6 +335,9 @@ def test_the_agents_field_stays_open_with_no_model():
 def test_a_link_on_its_own_line_is_a_card_and_one_in_a_sentence_is_not():
     start = _app().index("function renderMarkdown(")
     body = _app()[start : _app().index("\n// --- tabs", start)]
+    #: The plain paragraph moved out of the loop into `renderMarkdown.paragraph` (same behaviour, a size cap), so the check reads both.
+    para_at = _app().index("renderMarkdown.paragraph = function")
+    body += _app()[para_at : _app().index("\n};\n", para_at)]
     assert "LONE_LINK" in body
     #: Only when the paragraph is that one line: a link on the third line of a
     #: paragraph is inside a sentence whatever it looks like on its own.

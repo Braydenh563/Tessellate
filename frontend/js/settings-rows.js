@@ -36,11 +36,16 @@
     { key: "personal_wording", id: "pref-personal-wording" },
     { key: "writing_style", id: "pref-writing-style" },
     { key: "week_start", id: "pref-week-start" },
+    { key: "briefing_frequency", id: "pref-briefing-frequency" },
+    { key: "briefing_time", id: "pref-briefing-time" },
     { key: "season_hemisphere", id: "pref-season-hemisphere" },
     { key: "holiday_region", id: "pref-holiday-region" },
     { key: "before_includes_day", id: "pref-before-includes-day" },
     { key: "date_order", id: "pref-date-order" },
     { key: "time_format", id: "pref-time-format" },
+    { key: "reminder_time", id: "pref-reminder-time", ui: "09:00" },
+    { key: "snooze_minutes", id: "pref-snooze-minutes" },
+    { key: "quiet_hours", id: "pref-quiet-hours" },
     { key: "birthday", id: "pref-birthday" },
     { key: "insight_level", id: "pref-insight" },
     { key: "smart_punctuation", id: "pref-smart-punctuation" },
@@ -52,6 +57,7 @@
     { key: "session_idle_ttl_minutes", id: "account-idle-ttl" },
     { key: "private_space_idle_minutes", id: "account-private-idle" },
     { key: "semantic_auto_install", id: "pref-semantic-auto-install" },
+    { key: "search_rerank_enabled", id: "pref-search-rerank" },
     { key: "ai_first_filing", id: "pref-ai-first-filing" },
     { key: "auto_file_sensitive", id: "pref-auto-file-sensitive" },
     { key: "ask_when_unsure", id: "pref-ask-when-unsure" },
@@ -62,7 +68,9 @@
     { key: "filing_wait_seconds", id: "pref-filing-wait", ui: 15 },
     { key: "auto_caption_images", id: "pref-auto-caption-images" },
     { key: "auto_read_image_text", id: "pref-auto-read-image-text" },
+    { key: "file_pasted_pictures", id: "pref-file-pasted-pictures" },
     { key: "autonomous_tasks_enabled", id: "pref-autonomous-tasks" },
+    { key: "category_icons_auto", id: "pref-category-icons" },
     { key: "auto_tag_enabled", id: "pref-auto-tag" },
     { key: "auto_link_enabled", id: "pref-auto-link" },
     { key: "auto_dedupe_enabled", id: "pref-auto-dedupe" },
@@ -76,12 +84,27 @@
     { key: "smart_model_routing_enabled", id: "pref-smart-model-routing" },
     { key: "pick_model_by_task", id: "pref-pick-model-by-task" },
     { key: "local_only_ai", id: "local-only-ai" },
+    { key: "offline_lock", id: "privacy-offline-lock" },
+    { key: "search_provider", id: "search-provider-auto", radio: "search-provider" },
+    { key: "dashboard_persona", id: "dashboard-persona-select" },
     { key: "tool_focus", id: "tool-focus-auto", radio: "tool-focus" },
     { key: "small_model_mode", id: "small-model-mode" },
     { key: "run_budget_tokens", id: "run-budget-tokens" },
     { key: "run_budget_seconds", id: "run-budget-seconds" },
     { key: "web_search_enabled", id: "pref-web-search" },
     { key: "web_store_enabled", id: "pref-web-store" },
+    { key: "web_browser_reads", id: "pref-web-browser-reads" },
+    { key: "quick_capture_hotkey", id: "pref-capture-hotkey" },
+    { key: "quick_capture_hotkey_on", id: "pref-capture-hotkey-on" },
+    { key: "power_animations_battery", id: "pref-power-animations-battery" },
+    { key: "power_animations_mains", id: "pref-power-animations-mains" },
+    { key: "power_art_battery", id: "pref-power-art-battery" },
+    { key: "power_art_mains", id: "pref-power-art-mains" },
+    { key: "power_jobs_battery", id: "pref-power-jobs-battery" },
+    { key: "power_jobs_mains", id: "pref-power-jobs-mains" },
+    { key: "power_warmup_battery", id: "pref-power-warmup-battery" },
+    { key: "power_warmup_mains", id: "pref-power-warmup-mains" },
+    { key: "web_search_expand", id: "pref-web-expand" },
     { key: "searxng_url", id: "pref-searxng" },
     { key: "searxng_autostart", id: "searxng-autostart" },
     { key: "update_check_enabled", id: "pref-update-check" },
@@ -109,6 +132,8 @@
     { key: "fontsize", id: "fontsize-seg", seg: "fontsize" },
     { key: "font", id: "font-seg" },
     { key: "density", id: "density-seg", ui: "auto" },
+    { key: "note-font", id: "note-font" },
+    { key: "code-font", id: "code-font" },
     { key: "read-leading", id: "read-leading" },
     { key: "read-measure", id: "read-measure" },
     { key: "contrast", id: "contrast-toggle", on: "on", base: "off" },
@@ -121,10 +146,10 @@
     { key: "show-thinking-words", id: "pref-show-thinking-words", on: "on", off: "off" },
     { key: "perf", id: "perf-mode" },
     { key: "glass", id: "glass-toggle", on: "on", off: "off" },
-    { key: "glass-sheen", id: "glass-sheen-toggle", on: "on", off: "off" },
     { key: "glass-controls", id: "glass-controls-toggle", on: "on", off: "off" },
     { key: "page-wash", id: "page-wash-toggle", on: "on", off: "off" },
-    { key: "glass-sheen-strength", id: "glass-sheen-strength" },
+    //: One dial over two keys: 0 is the sheen off, which is how it starts.
+    { key: "glass-sheen-strength", id: "glass-sheen-strength", ui: "0", by: "glass-sheen" },
     { key: "glass-blur", id: "glass-blur" },
     { key: "glass-opacity", id: "glass-opacity" },
     { key: "radius", id: "radius-slider" },
@@ -134,6 +159,14 @@
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
     { key: "bg-intensity", id: "bg-intensity" },
+    { key: "bg-intensity", id: "glass-bg" },
+    { key: "bg-turn", id: "bg-turn" },
+    { key: "bg-hour", id: "bg-hour" },
+    { key: "bg-pace", id: "bg-pace" },
+    { key: "bg-colours", id: "bg-colours" },
+    { key: "bg-sky", id: "bg-sky" },
+    { key: "bg-year", id: "bg-year" },
+    { key: "bg-face", id: "bg-face" },
     { key: "avatar-motion", id: "avatar-motion" },
     { key: "avatar-follow", id: "avatar-follow", on: "on", off: "off" },
     { key: "avatar-buddy", id: "avatar-buddy" },
@@ -142,6 +175,38 @@
     { key: "atlas-look", id: "atlas-look" },
     { key: "face-look", id: "face-look" },
     { key: "dash-mark", id: "dash-mark" },
+  ];
+
+  //: Kept in this browser like the look, but not part of it: no theme sets them and the settings file does
+  //: not carry them. `base` is what the reader of each key takes when nothing is stored.
+  const DEVICE_ROWS = [
+    { key: "hideOfflineNotice", id: "pref-hide-offline-notice", on: "on", base: "off" },
+    { key: "hideBigModels", id: "suggested-hide-big", on: "1", base: "0" },
+    { key: "ask-answer-from", id: "ask-answerer-select", base: "ai" },
+    { key: "searchSuggest", id: "pref-search-suggest", on: "on", base: "on" },
+    { key: "singleKeys", id: "pref-single-keys", on: "on", base: "on" },
+    { key: "simpleMode", id: "pref-simple-mode", on: "1", base: "0" },
+    { key: "read-aloud-voice", id: "pref-read-aloud-voice", base: "browser" },
+    { key: "read-aloud-voice-name", id: "pref-read-aloud-voice-name", base: "" },
+    { key: "read-aloud-rate", id: "pref-read-aloud-rate", base: "1" },
+    { key: "status-autohide", id: "status-autohide-toggle", on: "on", base: "off" },
+    { key: "lock-notices", id: "lock-notices-toggle", on: "on", base: "off" },
+    { key: "avatar-buddy-size", id: "avatar-buddy-size", base: "1" },
+    { key: "avatar-buddy-actions", id: "avatar-buddy-actions", base: "calm" },
+    { key: "avatar-buddy-motion", id: "avatar-buddy-motion", base: "follow" },
+    { key: "avatar-buddy-rest", id: "avatar-buddy-rest", base: "still" },
+    { key: "avatar-buddy-entrances", id: "avatar-buddy-showy", on: "showy", base: "quiet" },
+  ];
+
+  //: Saved by a route of their own, so `/preferences/defaults` has no word on them: `own` is the default, in
+  //: the control's terms. "Let other devices in" is left out on purpose: a pane-wide reset from a phone would
+  //: put that phone out.
+  const OWN_ROWS = [
+    { key: "backup-retention", id: "backup-retention", own: "10" },
+    { key: "password-on-open", id: "account-password-on-open", own: "true" },
+    { key: "lan-ask", id: "account-lan-ask", own: "true" },
+    { key: "lan-any", id: "account-lan-any", own: "false" },
+    { key: "lan-plain", id: "account-lan-plain", own: "false" },
   ];
 
   //: The defaults the server gives a fresh notebook, fetched once per page.
@@ -200,14 +265,32 @@
 
   //: The value a reset puts back, in the control's own terms.
   function settingDefaultShown(row) {
+    if (row.own !== undefined) return row.own;
     if (row.look) return settingShows(row, row.ui ?? lookBase(row));
     const value = row.ui ?? settingRowsState.defaults?.[row.key];
     return settingShows(row, value);
   }
 
+  //: The default in words a person reads, for the reset's own title: the choice's name, On or Off, the number.
+  function settingDefaultWords(row) {
+    const shown = settingDefaultShown(row);
+    const el = $(row.id);
+    if (el?.type === "checkbox" && !row.radio) return shown === "true" ? "on" : "off";
+    if (row.seg) return settingSegButton(row, shown)?.textContent.trim() || "";
+    if (row.radio) return settingRadio(row, shown)?.closest("label")?.querySelector("strong")?.textContent.trim() || "";
+    if (el?.tagName === "SELECT") return [...el.options].find((option) => option.value === shown)?.textContent.trim() || "";
+    return shown.length > 40 ? "" : shown || "empty";
+  }
+
   function settingIsModified(row) {
+    if (row.own !== undefined) {
+      //: An empty box has not been filled from its route yet.
+      const now = settingNow(row);
+      return Boolean(now) && !sameSettingValue(now, row.own);
+    }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
+      if (row.by) return appearancePref(row.by) === "on";
       const stored = prefs.get(row.key, null);
       if (stored == null) return false;
       return row.ui !== undefined || !sameSettingValue(String(stored), String(lookBase(row)));
@@ -256,9 +339,9 @@
     const label = own?.labels?.[0];
     if (label && rowEl === own.parentElement && !rowEl.matches(".setting-row, .row, .setting-check, .check-row, .select-shell")) return { host: label, before: null };
     const named = rowEl.querySelector(":scope > .setting-label > span:first-child");
-    if (named) return { host: named, before: null };
+    if (named) return { host: named.matches(".setting-hint-row") ? named : settingNameLine(named.parentElement), before: null };
     const words = rowEl.matches("label.setting-check") ? rowEl.querySelector(":scope > span") : null;
-    if (words?.querySelector(":scope > small")) return { host: settingNameLine(words), before: null };
+    if (words) return { host: settingNameLine(words), before: null };
     return { host: rowEl, before: null };
   }
 
@@ -285,7 +368,8 @@
     button.className = "icon-only ghost small setting-reset";
     button.dataset.settingKey = row.key;
     const name = settingRowName(row, rowEl);
-    button.title = "Reset to default";
+    const words = settingDefaultWords(row);
+    button.title = words ? `Reset to default: ${words}` : "Reset to default";
     button.setAttribute("aria-label", `Reset ${name} to its default`);
     const icon = document.createElement("i");
     icon.className = "ph ph-arrow-counter-clockwise";
@@ -297,7 +381,10 @@
       event.stopPropagation();
       resetSettingRow(row);
     });
-    const place = settingMarkHost(rowEl, $(row.id));
+    //: **Always beside the control it resets** (the owner, 2026-12-23, on these rows: "shocking in structure"): at the
+    //: far end of the name's line, or on a switch's row between the words and the switch. It stood under the name, or
+    //: between the name and its "?", wherever the words had left it.
+    const place = rowEl.matches("label.setting-check") && rowEl.querySelector(":scope > span") ? { host: rowEl, before: null } : settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(button, place.before);
     //: A reset beside or inside a dropdown's shell keeps its gap from it in
     //: settings-controls-lazy.css (an inline margin here missed the inside case).
@@ -307,10 +394,19 @@
   function settingScopeChip(row, rowEl) {
     if (!row.look || rowEl.querySelector(".setting-scope")) return;
     if (mirroredUiKeys().includes(row.key)) return;
-    const scope = chip("On this device", "setting-scope");
-    scope.title = "Kept on this device only: another browser, computer or phone has its own";
+    const scope = chip("", "setting-scope");
+    //: A small screen on the page; the words are its tooltip and what a screen reader hears.
+    const screen = document.createElement("i");
+    screen.className = "ph ph-monitor";
+    screen.setAttribute("aria-hidden", "true");
+    const words = document.createElement("span");
+    words.className = "sr-only";
+    words.textContent = "On this device";
+    scope.replaceChildren(screen, words);
+    scope.title = "On this device only";
+    scope.setAttribute("aria-description", "Another browser, computer or phone has its own.");
     const place = settingMarkHost(rowEl, $(row.id));
-    place.host.insertBefore(scope, place.before);
+    place.host.insertBefore(scope, place.before || place.host.querySelector(":scope > :is(.graph-help-toggle, .setting-hint-toggle)"));
   }
 
   function paintSettingRow(row, pane) {
@@ -325,7 +421,7 @@
   }
 
   function allSettingRows() {
-    return [...SETTING_ROWS, ...LOOK_ROWS.map((row) => ({ ...row, look: true }))];
+    return [...SETTING_ROWS, ...OWN_ROWS, ...[...LOOK_ROWS, ...DEVICE_ROWS].map((row) => ({ ...row, look: true }))];
   }
 
   function settingRowsIn(pane) {
@@ -357,8 +453,30 @@
     offerUndo("Link offers back on for every name", "Every name is offered as a link again.", () => put(before), () => put([]));
   });
 
+  //: What the word suggestions learned (documents-complete.js `word_tune`): how many words carry a
+  //: weight, and the way to forget them all, with Undo.
+  function renderWordTuneRow() {
+    const kept = Object.keys(prefsCache?.word_tune || {});
+    $("pref-word-tune-row").classList.toggle("hidden", !kept.length);
+    $("pref-word-tune-count").textContent =
+      kept.length === 1 ? "Word suggestions have learned 1 word." : `Word suggestions have learned ${kept.length} words.`;
+  }
+
+  SURFACES.wire("pref-word-tune-reset", "click", async () => {
+    const before = { ...(prefsCache?.word_tune || {}) };
+    const put = async (weights) => {
+      prefsCache = await apiJson("/preferences", {
+        method: "PUT",
+        body: JSON.stringify({ word_tune: weights }),
+      }).catch(() => prefsCache);
+      renderWordTuneRow();
+    };
+    await put({});
+    offerUndo("Word suggestions reset", "Word suggestions start fresh.", () => put(before), () => put({}));
+  });
+
   function paintSettingRows(name) {
-    if (name === "general") renderLinkIgnoredRow();
+    if (name === "general") { renderLinkIgnoredRow(); renderWordTuneRow(); }
     const pane = $(`settings-${name}`);
     if (!pane) return;
     const changed = settingRowsIn(pane).filter((row) => paintSettingRow(row, pane));
@@ -380,7 +498,8 @@
     if (!button) return;
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
-    button.title = "Put every changed setting in this section back to its default";
+    button.title = "Put changed settings back to default";
+    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
   }
 
   // --- resetting ------------------------------------------------------------------
@@ -390,10 +509,9 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  //: Puts the control at its default and lets the control's own handler save
-  //: it, so a reset writes exactly what choosing the default by hand writes.
-  function resetSettingRow(row) {
-    const shown = settingDefaultShown(row);
+  //: Puts the control at `shown` and lets the control's own handler save it, so a reset writes exactly
+  //: what choosing that value by hand writes, and so does its Undo.
+  function putSettingRow(row, shown) {
     const el = $(row.id);
     if (!el) return;
     if (row.radio) {
@@ -411,13 +529,28 @@
       el.value = shown;
       fireSettingEvents(el);
     }
-    scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
+  }
+
+  //: One reset for a row and for a pane: every row named goes to its default, with one Undo over the lot.
+  function resetSettingRows(rows, label, message) {
+    const put = (which) => {
+      for (const { row, was, base } of kept) putSettingRow(row, which === "was" ? was : base);
+      scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
+    };
+    const kept = rows.map((row) => ({ row, was: settingNow(row), base: settingDefaultShown(row) }));
+    put("base");
+    offerUndo(label, message, () => put("was"), () => put("base"));
+  }
+
+  function resetSettingRow(row) {
+    const name = settingRowName(row, settingRowEl(row));
+    resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
   function resetSettingSection(pane) {
     const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
-    for (const row of rows) resetSettingRow(row);
-    toast(rows.length === 1 ? "1 setting reset to its default." : `${rows.length} settings reset to their defaults.`);
+    if (rows.length === 1) return resetSettingRow(rows[0]);
+    resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }
 
   // --- when to paint --------------------------------------------------------------
@@ -429,7 +562,7 @@
     }, ms));
   }
 
-  //: Called by `settingsIndexWatchSection` (settings-find.js) on every section
+  //: Called by `settingsSectionOpened` (settings-find.js) on every section
   //: shown. The panes fill from their own fetches after they are shown, so the
   //: rows are painted again once those have had time to land; a change made in
   //: the window repaints at once.
@@ -563,8 +696,10 @@
     if (!s.synced_at) return s.paired ? "Not synced yet." : "Not synced yet: pair over the home network, or sync through a folder.";
     const when = relativeTime(new Date(s.synced_at * 1000).toISOString());
     const way = s.via === "folder" ? "through a folder" : "over the home network";
-    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History.` : "";
-    return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")} brought in.${both}`;
+    const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History, a board's in a copy beside it.` : "";
+    const links = s.links ? ` and ${nounCount(s.links, "link")}` : "";
+    //: `left` is the server's sentence: what waits for an unlock, and what a sync does not carry.
+    return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")}${links} brought in.${both}${s.left ? ` ${s.left}` : ""}`;
   }
 
   //: The paired computer, or the form to pair one (WORLD_CLASS_PLAN B6, decision 10).
@@ -587,6 +722,7 @@
       line.textContent = syncLine(s);
     } catch (error) {
       line.textContent = error.message;
+      line.append(" ", smallButton("ph:arrow-clockwise Try again", "Try the sync again", () => paintSync(request)));
       $("sync-now").disabled = false;
     }
   }
@@ -642,15 +778,21 @@
     });
   });
 
+  //: Settings, Appearance, Screensaver: its own file, once the pane is built.
+  onSurface("settings-appearance", () => ensureModule("screensaverSettings"));
+
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {
       const box = $(id);
       box.checked = prefs.get(key, "on") !== "off";
       box.addEventListener("change", () => prefs.set(key, box.checked ? "on" : "off"));
     }
+    const hide = $("status-autohide-toggle");
+    hide.checked = prefs.get("status-autohide", "off") === "on";
+    hide.addEventListener("change", () => { prefs.set("status-autohide", hide.checked ? "on" : "off"); syncStatusHide(); });
   });
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
-  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
+  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
 })();

@@ -14,6 +14,7 @@ import subprocess
 import pytest
 
 from tests._app_js import frontend_text, script_file_text
+from tests._guide import guide
 
 
 def _function(source: str, name: str) -> str:
@@ -133,9 +134,10 @@ def test_the_panel_has_every_row_with_help_and_a_script_to_wire_them():
         "wb-fmt-lpad0", "wb-fmt-lpad1", "wb-fmt-lpad2", "wb-fmt-lpad3",
     ):
         assert f'id="{ident}"' in html, ident
-    assert 'data-help-for="wb-fmt-help-shapelabel"' in html and 'id="wb-fmt-help-shapelabel"' in html
-    for word in ("Background, Outline", "Position", "Width", "Wrap words", "Spacing"):
-        assert f"<b>{word}</b>" in html, word
+    #: The panel has one short card (2026-12-22); the rows are written down in its Guide page.
+    words = guide("board-format-text").split("## Shape label")[1].split("## ")[0]
+    for word in ("Background and Outline", "Position", "Width", "Wrap words", "Spacing"):
+        assert word in words, word
     entries = frontend_text("lazy-entries.js")
     assert entries.index("whiteboard-format.js") < entries.index("whiteboard-label.js") < entries.index("whiteboard-interchange.js")
     label = frontend_text("whiteboard-label.js")

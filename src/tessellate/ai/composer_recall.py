@@ -17,7 +17,7 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
 from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_ask import _MONTHS, _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
+from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _overview_line
 from tessellate.ai.composer_dialogue import Dialogue, NEXT_MAX_CHARS
 from tessellate.ai.composer_empty import _as_typed, window_said
@@ -26,6 +26,7 @@ from tessellate.ai.composer_intent import AROUND_DAYS, Plan, plan
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, as_written, read_note
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS
 
 
 #: A recall by time lists at most this many notes; the count says how many.
@@ -53,12 +54,26 @@ _BROAD = lazy_compile(
 _WINDOW_NOUN = lazy_compile(r"\b(weekend|week|month|year|fortnight)\b", re.I)
 
 
+def _named_in_notes(p: Plan, views: list[NoteView]) -> bool:
+    """"am I working on christmas day?" with a note that says "Christmas Day off": the day is named in a note, so it
+    is the subject, not a window with nothing written in it (L-chat-746)."""
+    named = (p.window_phrase or "").strip().lower()
+    if p.kind == "recall" or not named or any(_in_window(v, p.window) for v in views):
+        return False
+    if not any(re.search(rf"\b{re.escape(named)}\b", str(v.note.get("content") or ""), re.I) for v in views):
+        return False
+    p.window, p.terms = None, list(dict.fromkeys([*p.terms, *named.split()]))
+    return True
+
+
 def window_as_topic(p: Plan, views: list[NoteView]) -> bool:
     """Whether the window's noun is a note's title word ("plans for the weekend"
     with a note called "Weekend plans", R3-20). The title is then the subject:
     the window is dropped and the noun searched as a word, so no note written
     in the window is not "nothing". Ahead, not behind ("last week" with a
     "Weekly review" is a recall), and the word itself, not its stem."""
+    if _named_in_notes(p, views):
+        return True
     noun = _WINDOW_NOUN.search(p.window_phrase or "")
     if not (noun and p.window and p.terms and p.kind != "recall") or re.match(r"(?:the )?last\b", p.window_phrase, re.I):
         return False
@@ -99,14 +114,14 @@ def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], sai
         out.t("recall_no_notes").asked(said).t("recall_but_made").m(out.count(len(docs))).t("recall_doc_end" if len(docs) == 1 else "recall_docs_end")
         return
     lead = "recall_a_changed" if any(v.note.get("changed_in_window") for v in notes) else "recall_a"
+    #: A window read through a cut pool counts the notes it holds (L-general-468), a document beside them or not (audit 1222 c1).
+    whole = _overview().pooled(len(notes))
     if docs and notes:
-        out.t(lead).m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
+        out.t(lead).m(out.count(whole)).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
         out.m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     elif docs:
         out.t("recall_made").m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     else:
-        #: A window read through a cut pool counts the notes it holds (L-general-468).
-        whole = _overview().pooled(len(notes))
         out.t(lead).m(out.count(whole)).t("recall_note" if whole == 1 else "recall_notes").asked(said)
 
 
@@ -205,7 +220,7 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
     wrote = bool(_WROTE_VERB.search(question or ""))
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
-        (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
+        (v for v in views if _in_window(v, p.window, mentions=not wrote) and v.kind not in ("board", "map")),
         key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
     said = said or window_said(_as_typed(p.window_phrase, question), p.window)
@@ -219,7 +234,8 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
         out.t("line", "bullet")
         _recall_row(out, view)
     if len(inside) > RECALL_NOTES:
-        whole = _overview().pooled(len(inside))
+        documents = sum(v.kind == "document" for v in inside)
+        whole = _overview().pooled(len(inside) - documents) + documents
         out.t("para", "recall_more_a").m(out.count(whole - RECALL_NOTES)).t("recall_more_b")
         for view in inside[RECALL_NOTES:]:
             out.listed(view)
@@ -349,7 +365,7 @@ def _overview_rest(out: _Answer, left: int) -> None:
 def _month(out: _Answer, when: date) -> str:
     """"July", or "July 2025" outside this year: a span's ends, by month, so
     the days the lines below give are not said twice (decision 52)."""
-    name = _MONTHS[when.month - 1]
+    name = MONTHS[when.month - 1]
     return name if when.year == out.today.year else f"{name} {when.year}"
 
 

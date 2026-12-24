@@ -39,7 +39,7 @@
       if ("palette" in patch) await wbRefreshMapState();
       wbApplyMapFont();
       renderWhiteboardNow();
-      wbSyncMapLinkStyle();
+      window.wbFormatSyncSoon?.();
       //: New gaps mean new places: the whole map, laid out again.
       if ("spacing" in patch && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
       const selected = wbSelectedMapNode();
@@ -274,13 +274,9 @@
     const index = wbMapIndex();
     const open = wbMapFoldToLevel.open(index);
     const folded = index.nodes.filter((n) => n.data?.collapsed).length;
-    for (const id of ["wb-map-fold-all", "wb-side-map-fold"]) {
+    for (const [id, any] of [["wb-map-fold-all", open], ["wb-map-expand-all", folded]]) {
       const el = document.getElementById(id);
-      if (el) el.disabled = !open;
-    }
-    for (const id of ["wb-map-expand-all", "wb-side-map-expand"]) {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !folded;
+      if (el) el.disabled = !any;
     }
   };
 
@@ -505,7 +501,7 @@
       wbState.objects = (wbState.objects || []).filter((o) => o !== row);
       const step = wbStacks.undo.find((e) => e.action === "create" && e.id === tempId);
       if (step) wbDropUndoEntry(step);
-      toast(err.message || voiceLine("failed", "add that node"), true);
+      toast(err.message || voiceLine("failed", "add that topic"), true);
       wbScheduleRender();
       return false;
     }
@@ -554,9 +550,13 @@
   async function wbMapAddRootAt(x, y) {
     const created = await wbMapCreateNode({ parentId: null });
     if (!created) return null;
-    created.x = Math.round(x - (created.width || WB_MAP_NODE_W) / 2);
-    created.y = Math.round(y - (created.height || WB_MAP_NODE_H) / 2);
     created.data = { ...created.data, pinned: true };
+    //: Centred on the box the topic is drawn at, not the stored one: a topic's text owns its height, so the server's
+    //: default (120) put a 44px topic 38px above the press (mapdoors).
+    renderWhiteboardNow();
+    const drawn = wbInstances.query(`.wb-object[data-id="${created.id}"]`);
+    created.x = Math.round(x - (drawn?.offsetWidth || created.width || WB_MAP_NODE_W) / 2);
+    created.y = Math.round(y - (drawn?.offsetHeight || created.height || WB_MAP_NODE_H) / 2);
     await wbSaveObject(created);
     selectWbItem("object", created.id);
     renderWhiteboardNow();
@@ -583,15 +583,14 @@
   const wbMapAddReference = wbRecorded("wbMapAddReference",
   async function wbMapAddReference(parentId) {
     if (typeof pickLibraryItemDialog !== "function") return null;
-    const chosen = await pickLibraryItemDialog("Point a new node at…", { noUploads: true });
+    const chosen = await pickLibraryItemDialog("Point a new topic at…", { all: true });
     if (!chosen) return null;
-    const created = await wbMapCreateNode({
-      parentId,
-      kind: chosen.kind,
-      text: "",
-      refId: chosen.id,
-    });
+    //: The kinds the map has a node for; a goal, a contact and the rest are a topic of that name that links to it, as the
+    //: topic's own Link makes one (L-general-3324); an upload is one of the rest.
+    const pointer = WB_MAP_REFERENCE_KINDS.has(chosen.kind);
+    const created = await wbMapCreateNode(pointer ? { parentId, kind: chosen.kind, text: "", refId: chosen.id } : { parentId, text: chosen.label });
     if (!created) return null;
+    if (!pointer) await wbMapSetNodeStyle(created, { link: pickLibraryItemDialog.address(chosen) });
     const parent = (wbState.objects || []).find((o) => o.id === parentId);
     if (parent?.data?.collapsed) {
       parent.data = { ...parent.data, collapsed: false };
@@ -614,7 +613,7 @@
     const index = wbMapIndex();
     const parentId = node.parent_id != null && index.byId.has(node.parent_id) ? node.parent_id : null;
     const created = await wbMapCreateNode({
-      parentId, kind: node.kind, text: node.data?.text ?? "", refId: node.data?.ref_id ?? null,
+      parentId, kind: node.kind, text: node.data?.content ?? "", refId: node.data?.ref_id ?? null,
     });
     if (!created) return null;
     const siblings = wbMapSiblingsOf(index, node);
@@ -623,7 +622,7 @@
     const look = { ...(node.data || {}) };
     delete look.collapsed;
     delete look.order;
-    created.data = { ...look, ...created.data, text: node.data?.text ?? "" };
+    created.data = { ...look, ...created.data };
     if (neighbour) created.data.order = wbMapKeyBetween(node, neighbour);
     await wbSaveObject(created);
     selectWbItem("object", created.id);
@@ -673,7 +672,7 @@
       wbPushUndo(history.length === 1 ? history[0] : { action: "batch", entries: history });
       renderWhiteboardNow();
     } catch (err) {
-      toast(err.message || voiceLine("failed", "move that node"), true);
+      toast(err.message || voiceLine("failed", "move that topic"), true);
     }
   });
 
@@ -762,6 +761,31 @@
     return origin.size;
   });
 
+  //: **A topic whose new name changed its height** has its lines drawn to its
+  //: new middle and, in a layout, its branch laid out again: a pasted sentence
+  //: wrapped to eight lines over the topics below it and hid them until a
+  //: reopen. Part of `step`, the rename's own Undo step, while that is still
+  //: the last one; inside a recorded gesture the recorder keeps the moves.
+  wbMapTidy.makeRoom = async function (node, step) {
+    const live = (wbState.objects || []).find((o) => o.id === node.id);
+    if (!live || !wbIsMap()) return;
+    const origin = wbMapLaysOut() ? wbMapTidyOrigin(wbMapTidyBranchScope(live.parent_id ?? null)) : new Map();
+    const moves = [...origin.values()].map(({ kind, id, item }) => ({ action: "move", kind, id, before: WB_KIND_INFO[kind].payload(item) }));
+    if (origin.size) wbApplyBulkMove(origin, 0, 0);
+    renderWhiteboardNow();
+    if (!origin.size) return;
+    if (wbStacks.depth === 0) {
+      const undo = wbStacks.undo;
+      if (step && undo[undo.length - 1] === step) {
+        //: The step already holds this topic as it was; the others go first.
+        undo[undo.length - 1] = { action: "batch", entries: [...moves.filter((m) => m.id !== live.id), ...(step.entries || [step])] };
+      } else wbPushUndo({ action: "batch", entries: moves });
+    }
+    //: A topic still on its way to the server is saved once it has its id.
+    await Promise.all([...origin.values()].map(({ item }) => item._creating));
+    await wbSaveBulkMove(origin);
+  };
+
   //: The moves a tidy would make, as a bulk-move origin, touching nothing
   //: (`wbMapTidy` applies, paints and saves them; the optimistic add applies
   //: them and leaves the paint to its one render).
@@ -806,12 +830,10 @@
   }
 
   //: A whole-map tidy that spilled fits the map, as it always did; only a narrow
-  //: canvas (`wbMapFrameScales`) takes the phone frame, where a fit reads at 4px.
-  //: On desktop `wbFrameMapOnOpen` would jump a large map to its root at 1:1
-  //: instead of showing all of it.
+  //: canvas takes the 1:1 frame of `wbFrameMapOnOpen`, where a fit reads at 4px.
   function wbFrameSpilledMap() {
     const container = wbInstances.container();
-    if (container && wbMapFrameScales(container).open < 1) wbFrameMapOnOpen();
+    if (container && container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH) wbFrameMapOnOpen();
     else wbZoomToFit({ animate: false });
   }
 
@@ -926,8 +948,8 @@
   //: And a note (decision 18): a reset is about looks, never about words.
   //: And a boundary and a summary (decisions 19, 20): what the map says.
   const WB_MAP_CONTENT_KEYS = [
-    "image", "task", "note", "boundary", "boundary_label", "boundary_set", "summary", "summary_span",
-    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped",
+    "image", "task", "note", "boundary", "boundary_label", "boundary_fill", "boundary_set", "summary", "summary_span",
+    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped", "topic_sticky",
   ];
 
   //: Remove this topic and keep its branch: the children move up to its parent
@@ -1131,7 +1153,7 @@
       if (quiet) return;
       toast(layout === "free"
         ? "Layout set to Free, nodes stay where you put them."
-        : `Laid out ${nounCount(moved, "node")}.`);
+        : `Laid out ${nounCount(moved, "topic")}.`);
     } catch (err) {
       toast(err.message || voiceLine("failed", "change the layout"), true);
     }

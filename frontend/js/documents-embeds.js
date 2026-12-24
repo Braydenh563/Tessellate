@@ -168,7 +168,7 @@
     if (target.kind === "board") {
       const box = document.createElement("span");
       box.className = "doc-embed-map";
-      box.appendChild(mapChip(target.entry, { interactive: false }));
+      lazyScript("/js/notes-list-late.js").then((ok) => ok && box.prepend(mapChip(target.entry, { interactive: false })));
       box.appendChild(mapPreview(target.entry, { size: "card" }));
       box.appendChild(boardEditButton(target.entry.id, () => target.entry.title, () => {
         //: Looked up again: the board index the panel refreshed holds a new row, and the old one still says the old count.
@@ -195,7 +195,7 @@
     if (target.kind === "file") {
       const file = target.file;
       const url = file.url || `/files/${file.id}`;
-      const label = file.original_name || file.filename || name;
+      const label = file._isImage ? pictureName(file) : file.original_name || file.filename || name;
       if (file._isImage) {
         //: An image embed is the image. `fileCard` would be a tile with the
         //: picture's *name* on it, which is what `![[photo.png]]` is asking not
@@ -234,7 +234,53 @@
       return true;
     };
     const widest = () => Math.max(IMAGE_MIN, Math.floor(view.contentDOM.getBoundingClientRect().width - 48));
-    const controls = imageWireEdit(frame, options, { write, widest });
+    //: Remove picture (L-documents-253): the picture's markdown goes, and its line with it when nothing else is on it.
+    const remove = () => {
+      let at;
+      try {
+        at = view.posAtDOM(root());
+      } catch {
+        return;
+      }
+      const doc = view.state.doc;
+      const m = /^!\[[^\]\n]*\]\([^)\n]*\)/.exec(doc.sliceString(at, Math.min(doc.length, at + 2000)));
+      if (!m) return;
+      const line = doc.lineAt(at);
+      const alone = line.text.trim() === m[0] && line.number < doc.lines;
+      const from = alone ? line.from : at;
+      const to = alone ? line.to + 1 : at + m[0].length;
+      view.dispatch({ changes: { from, to }, selection: { anchor: from } });
+      view.focus();
+    };
+    const controls = imageWireEdit(frame, options, { write, widest, remove });
+    //: A click on the picture selects it (an outline, `:focus` on the frame), and its keys open a text line: Enter or Down
+    //: below, Up above, Delete removes it (L-documents-1355, 1543). The grip and the align button keep their own keys.
+    frame.tabIndex = 0;
+    frame.addEventListener("keydown", (event) => {
+      if (event.target !== frame || event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (!["Enter", "ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Delete", "Backspace"].includes(key)) return;
+      let at;
+      try {
+        at = view.posAtDOM(root());
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (key === "Delete" || key === "Backspace") return remove();
+      const line = view.state.doc.lineAt(at);
+      const above = key === "ArrowUp" || key === "ArrowLeft";
+      if (above) {
+        if (line.number > 1) view.dispatch({ selection: { anchor: view.state.doc.line(line.number - 1).to }, scrollIntoView: true });
+        else view.dispatch({ changes: { from: line.from, insert: "\n" }, selection: { anchor: line.from } });
+      } else if (key !== "Enter" && line.number < view.state.doc.lines) {
+        view.dispatch({ selection: { anchor: view.state.doc.line(line.number + 1).from }, scrollIntoView: true });
+      } else {
+        view.dispatch({ changes: { from: line.to, insert: "\n" }, selection: { anchor: line.to + 1 }, scrollIntoView: true });
+      }
+      view.focus();
+    });
     //: The control that had the keys (the grip, or the align button after its
     //: menu) keeps them after its write redraws the picture.
     const held = docPhase2State.imageRefocus;
@@ -263,7 +309,7 @@
     chip.className = "chip doc-embed-chip";
     chipWords(chip, name);
     chip.title = target
-      ? `\u201c${name}\u201d opens in Documents; there is no inline preview for a document yet`
+      ? `\u201c${name}\u201d opens in Documents`
       : `Nothing called \u201c${name}\u201d yet`;
     if (!target) chip.classList.add("muted");
     return chip;
@@ -396,6 +442,7 @@
     if (target.kind === "block") return `${target.doc.title || ""} (a block)`;
     if (target.kind === "document") return target.doc.title || "";
     if (target.kind === "board") return target.entry.title || "";
+    if (target.kind === "person") return wikiLinkLabel(target.name);
     const entry = target.entry || {};
     const text =
       typeof notePreviewText === "function"
@@ -411,7 +458,7 @@
 
   function docOpenResolvedWikiTarget(target, name) {
     if (!target) {
-      toast(`Nothing called "${name}" yet.`, "info");
+      toast(`Nothing called “${name}” yet.`, "info");
       return;
     }
     if (target.kind === "block") {
@@ -428,6 +475,7 @@
       openDocument(target.doc.id);
     }
     else if (target.kind === "board") openWhiteboardBoard(target.entry.id);
+    else if (target.kind === "person") openMention(target.name);
     else flashEntry(target.entry.id);
   }
 
@@ -477,6 +525,14 @@
     return parts;
   };
   const SKIP_TAG_CHIPS = "code, pre, a, button, h1, h2, h3, h4, h5, h6, .wiki-link, .doc-tag-chip, .katex, .mermaid";
+  //: An empty page read on a phone was a title over a blank card with nothing saying how to write (L-documents-1351).
+  docEmbedFill.readEmpty = (preview) => {
+    const edit = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Edit" });
+    edit.addEventListener("click", () => setDocView(lastEditView || "live", { persist: false }));
+    const cue = Object.assign(document.createElement("p"), { className: "muted doc-read-empty", textContent: "Nothing written yet. " });
+    cue.append(edit);
+    preview.append(cue);
+  };
   docEmbedFill.tagChips = (root) => {
     const found = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

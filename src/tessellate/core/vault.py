@@ -10,6 +10,7 @@ open?" without importing the API layer.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -18,7 +19,7 @@ from typing import Iterator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto
+from tessellate.core import crypto, text_memo
 from tessellate.core.database import LinkReason, Vault, utcnow
 
 # Set on unlock, cleared on lock. Deliberately module-level: this app is
@@ -42,7 +43,7 @@ _dek: bytes | None = None
 _granted: set[str] = set()
 
 #: The session token of the request being served. Set by
-#: `routes_auth.VaultScope`, an ASGI middleware, from the X-Auth-Token header;
+#: `vault_scope.VaultScope`, an ASGI middleware, from the X-Auth-Token header;
 #: FastAPI copies the context into the threadpool that runs sync routes and
 #: dependencies, and into a streaming body's iterator, so every read on a
 #: request's behalf sees it. `_OUTSIDE` is no request at all: a background
@@ -103,6 +104,16 @@ def grant(token: str | None) -> None:
     """Let this session use the loaded key. Only after the password was checked."""
     if token and _dek is not None:
         _granted.add(token)
+        for hook in granted_hooks:
+            try:
+                hook(token)
+            except Exception:  # noqa: BLE001  # a hook's failure must not refuse an unlock
+                logging.getLogger(__name__).warning("an after-grant step failed", exc_info=True)
+
+
+#: Told each session granted the key, so work that needs it can start as that
+#: session (`entry/private_files.after_grant`, L-general-643).
+granted_hooks: list[Callable[[str], None]] = []
 
 
 def is_granted(token: str | None) -> bool:
@@ -111,7 +122,7 @@ def is_granted(token: str | None) -> bool:
 
 #: Told which sessions ended (None: every one), so what a job was handed for
 #: a session goes with it (`docreader.forget_sessions`, SECURITY.md T28).
-ended_hooks: list[Callable[[list[str] | None], None]] = []
+ended_hooks: list[Callable[[list[str] | None], None]] = [lambda _tokens: text_memo.forget()]
 
 
 def _ended(tokens: list[str] | None) -> None:

@@ -51,11 +51,14 @@ def test_the_dashboard_headline_has_twenty_phrases_per_day_and_none_is_false():
     from datetime import datetime, timedelta
 
     from tessellate.ai import greeting_compose as g
+    from tessellate.ai import greeting_voice as gv
+
+    atlas = gv.Voice(names=("atlas",))
 
     start = datetime(2026, 11, 2)
     facts = g.NotebookFacts(total=40, today=0, this_week=2, days_since_last=1, streak=0)
-    seen = {g.compose(start + timedelta(days=d, hours=h), facts)[0] for d in range(14) for h in range(24)}
+    seen = {gv.compose(start + timedelta(days=d, hours=h), facts, atlas)[0] for d in range(14) for h in range(24)}
     assert len(seen) >= 20, len(seen)
     busy = g.NotebookFacts(total=40, today=3, this_week=12, days_since_last=0, streak=5)
-    said = {g.compose(start + timedelta(days=d, hours=h), busy)[0] for d in range(30) for h in range(24)}
-    assert "A fresh page" not in said and "Welcome back" not in said
+    said = {gv.compose(start + timedelta(days=d, hours=h), busy, atlas)[0] for d in range(30) for h in range(24)}
+    assert "The page is fresh today" not in said and "Welcome back" not in said

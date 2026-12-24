@@ -29,9 +29,17 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/kept-numbers": "the numbers a person writes down again and again: one per thing followed, not per note (four in a month of notes)",
+    "/mcp-servers": "the outside programs the person added by hand on this computer; a handful",
+    "/guides": "the writing guides: four built in plus at most MAX_GUIDES (20) of the person's own",
+    "/adapt/capture/guess": "one category and at most MAX_TAGS (3) tags for the note being written",
+    "/resurface/connection": "the day's one pair of notes, always two cards or none",
     "/read/fold-check": "the folds a search box asked about, cut at 40 pairs by the route",
     "/files/readings": "one file's readings: a caption, two OCR texts and its page reads, bounded by the file's page count",
+    "/reminders/now": "the reminders whose ids the page names, cut at REMINDER_COUNT_IDS_MAX by the route",
+    "/entries/now": "the notes whose ids the page names, cut at REFERENCE_COUNT_IDS_MAX by the route",
     "/reminders/{reminder_id}/brief": "a reminder's last notes, cut at BRIEF_NOTES (5)",
+    "/reminders/{reminder_id}/brief/promises": "what is open with whoever a reminder names, cut at BRIEF_NOTES (5)",
     "/timeline/holidays": "a window's public holidays, at most 400 days (the route refuses a longer one), about a dozen a year",
     "/timeline/holidays/regions": "one country's subdivisions in the holidays library, a fixed set of at most 114 (Italy)",
     "/timeline/digest": "a span's notes, cut at SPAN_NOTES_MAX (200); `more` says how many were left out",
@@ -49,6 +57,7 @@ BOUNDED = {
     "/documents/contents": "Replace in every document reads them whole, capped at CONTENTS_READ_MAX (1,000)",
     "/documents/outline": "capped at OUTLINE_DOCUMENTS documents",
     "/documents/{document_id}/ai-edit-log": "one document's AI edits",
+    "/documents/{document_id}/ai-ask": "one document's Ask thread, cut at MAX_TURNS_PER_DOCUMENT (50)",
     "/documents/{document_id}/bookmarks": "the bookmarks attached to one document",
     "/documents/{document_id}/revisions": "one document's revisions",
     "/embedding-models": "the embedding models this app offers, and its own install log",
@@ -61,6 +70,7 @@ BOUNDED = {
     "/graph/match": "ids only, capped at 5,000 matches",
     "/graph/path": "one path between two notes",
     "/insights/on-this-day": "the first five matches, read as five",
+    "/insights/sky": "at most 96 notes in each of 24 categories, cut in the query",
     "/insights/stats": "per category, and categories are few by design",
     "/insights/tag-cloud": "the top sixty tags",
     "/learned/export": "an export, read whole on purpose, capped at 10,000 facts",

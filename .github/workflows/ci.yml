@@ -7,12 +7,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 15 * * *" # nightly, every Python version
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
-# Cancel superseded runs on the same branch/PR so pushes don't pile up.
+# A run that has started is left to finish; of the pushes that arrive meanwhile only the newest waits, so runs do not pile
+# up. Cancelling it on every push left 43 of the 74 runs of 2026-12-19 to 12-22 with no whole suite on any version, and
+# nobody knew the state of the branch.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -86,6 +90,8 @@ jobs:
           python -m pytest -q -n auto -p no:warnings "${lints[@]}"
 
   test:
+    # A pull request runs 3.13, the version the packaged app ships; a merge into main, the nightly run and a run by hand
+    # run all three (the owner, 2026-12-22: 701 of 739 failures compared were the same on every version, L-general-3703).
     # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
     # together in leg 1). Four legs were tried (2026-12-06) and put back: the free plan's 20 concurrent jobs are shared
     # by every repo on the account, so twelve test jobs starved the other project's CI for the same runner-minutes.
@@ -98,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.13"]' || '["3.11", "3.12", "3.13"]') }}
         shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,19 +133,35 @@ jobs:
           pip install -r requirements.txt
           pip install -e ".[test]"
 
+      - name: Install the JS property-test dependency
+        run: npm ci --prefix tests/js_props
+
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
+      # Each run also records which functions of the app each test file runs (tests/_test_map.py, no measurable cost):
+      # `gate.sh --changed` picks its tests from the last run's map (scripts/pick_tests.py, L-general-3701).
       - name: Run the test suite
+        env:
+          TESSELLATE_TEST_MAP: ${{ runner.temp }}/test-map
         run: python -m pytest -n auto --shard ${{ matrix.shard }}/2 --durations=0 --durations-min=1.0 --junitxml=junit.xml
 
       - name: Test time by file
         if: always()
         run: python scripts/ci_durations.py junit.xml 40 >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Keep the test map
+        if: ${{ !cancelled() && matrix.python-version == '3.13' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-map-${{ matrix.shard }}
+          path: ${{ runner.temp }}/test-map
+          if-no-files-found: ignore
+          retention-days: 14
+
   test-result:
-    # The "Protect Main Branch" ruleset requires "Tests (Python 3.11)", "3.12" and "3.13", the names from before the
-    # suite split into two legs (W24). One small job per version carries the old name and passes only when every leg
-    # passed (a matrix `needs` waits on all six; a cancelled run skips it rather than failing), so the ruleset needs no edit (the owner, 2026-11-11).
+    # The "Protect Main Branch" ruleset requires "Tests (Python 3.13)", the name from before the suite split into two legs
+    # (W24). One small job per version run carries that name and passes only when every leg passed (a matrix `needs` waits
+    # on all of them; a cancelled run skips it rather than failing).
     name: Tests (Python ${{ matrix.python-version }})
     needs: test
     if: ${{ !cancelled() }}
@@ -147,7 +169,7 @@ jobs:
     timeout-minutes: 2
     strategy:
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.13"]' || '["3.11", "3.12", "3.13"]') }}
     steps:
       - name: Every leg passed
         run: test "${{ needs.test.result }}" = "success"
@@ -218,7 +240,9 @@ jobs:
     # spread over the account's shared 20 job slots (2026-12-06).
     needs: [lint, gate]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # For a job that hangs; each test and budget has its own limit. The steps take 11 minutes on a usual runner, and one
+    # half again as slow was stopped at 15 with every flow passed (2026-12-23).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -344,9 +368,9 @@ jobs:
     # before this they ran only through a local `gate.sh --sweeps`. The list is
     # scratchpad/ui-sweeps/stable.txt; scripts/ci_sweeps.sh says how a sweep
     # gets on it and comes off it.
-    # Over an hour of runs in all, so four jobs each run a share balanced by
+    # Over an hour of runs in all, so five jobs each run a share balanced by
     # the list's seconds (SLICE in scripts/ci_sweeps.sh).
-    name: UI sweeps (stable list, ${{ matrix.slice }} of 4)
+    name: UI sweeps (stable list, ${{ matrix.slice }} of 5)
     # The heavy jobs wait for the two fast lint jobs, so a red lint costs minutes, not the run's ~480 runner-minutes
     # spread over the account's shared 20 job slots (2026-12-06).
     needs: [lint, gate]
@@ -355,7 +379,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slice: [1, 2, 3, 4]
+        slice: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -393,9 +417,9 @@ jobs:
           SWEEP_LOGS: ${{ runner.temp }}/sweeps
           # lib.js and errors.js require('playwright') by name; this is where it is linked above.
           NODE_PATH: /opt/node22/lib/node_modules
-          SLICE: ${{ matrix.slice }}/4
-          # companionsmooth (slice 3) writes a Chrome trace into the failure artifact (L-general-173).
-          SMOOTH_TRACE: ${{ matrix.slice == 3 && '1' || '' }}
+          SLICE: ${{ matrix.slice }}/5
+          # companionsmooth (slice 4) writes a Chrome trace into the failure artifact (L-general-173).
+          SMOOTH_TRACE: ${{ matrix.slice == 4 && '1' || '' }}
         run: VENV="$pythonLocation" bash scripts/ci_sweeps.sh
 
       - name: Upload the sweep logs on failure

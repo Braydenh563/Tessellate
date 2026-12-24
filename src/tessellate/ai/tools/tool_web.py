@@ -10,13 +10,13 @@ from __future__ import annotations
 import logging
 from sqlalchemy.orm import Session
 from tessellate.ai.tools._common import ToolError, _clip
-from tessellate.core import deps
+from tessellate.core import deps, jobs
 
 def _web_search(session: Session, args: dict) -> dict:
     """Only offered to the model when the user has opted in (the agent
     loop filters it out otherwise), but check again anyway, because a
     stale conversation could still name it."""
-    from tessellate.search import websearch
+    from tessellate.search import web_expand, websearch
 
     config = deps.get_config()
     if not config.get_preference("web_search_enabled", False):
@@ -26,18 +26,13 @@ def _web_search(session: Session, args: dict) -> dict:
     # ends up quietly ignoring a setting the rest of the app honours.
     searxng_url, provider = websearch.settings_from(config)
     try:
-        results = websearch.search_web(
-            str(args["query"]),
-            limit=5,
-            searxng_url=searxng_url or None,
-            provider=provider,
-        )
+        results = web_expand.search(config, str(args["query"]), limit=5, searxng_url=searxng_url or None, provider=provider)
     except websearch.WebSearchError as exc:
         raise ToolError(str(exc), reason=exc.reason) from exc
     return {
         "results": results,
         "provider": provider,
-        "label": f"ph:globe Searched the web for “{_clip(str(args['query']), 40)}”",
+        "label": f"ph:globe Searched the web for “{_clip(str(args['query']), 200)}”",
     }
 
 
@@ -53,12 +48,10 @@ PREFETCH_WORKERS = 4
 def prefetch_web(calls: list[tuple[str, dict]]) -> None:
     """Run these `web_search` / `read_url` calls' network halves in parallel,
     filling `websearch`'s caches so the calls themselves, run afterwards in
-    order, are answered from memory (INBOX 527; see `agent._prefetch_outbound`).
+    order, are answered from memory (INBOX 527; see `agent_outbound.prefetch`).
     Nothing here raises: a failed fetch is simply not cached, and the real
     call meets the same failure and reports it the ordinary way.
     """
-    from concurrent.futures import ThreadPoolExecutor
-
     from tessellate.search import websearch
 
     config = deps.get_config()
@@ -76,7 +69,7 @@ def prefetch_web(calls: list[tuple[str, dict]]) -> None:
         except Exception:  # noqa: BLE001  # the real call reports it
             logging.getLogger(__name__).debug("one: the real call reports it", exc_info=True)
 
-    with ThreadPoolExecutor(max_workers=min(PREFETCH_WORKERS, len(calls))) as pool:
+    with jobs.executor(min(PREFETCH_WORKERS, len(calls)), "web-prefetch") as pool:
         list(pool.map(one, calls))
 
 

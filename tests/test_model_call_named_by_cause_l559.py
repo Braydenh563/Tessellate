@@ -26,11 +26,12 @@ def _rows():  # noqa: ANN202
 
 def test_a_thread_started_inside_a_request_names_the_request():
     jobruns.clear_finished()
-    scope = {"type": "http", "path": "/insights/greeting", "method": "GET"}
+    #: A request the person made; the dashboard greeting was the example until L-chat-811 made it the app's own.
+    scope = {"type": "http", "path": "/improve", "method": "POST"}
     with jobruns.for_request(scope):
-        jobs.future("greeting", lambda: _Fake().chat("llama3.2", [])).result(timeout=5)
+        jobs.future("improve", lambda: _Fake().chat("llama3.2", [])).result(timeout=5)
     (row,) = _rows()
-    assert row["title"] == "Write the dashboard greeting"
+    assert row["title"] == "Improve writing"
     assert row["origin"] == "you" and row["why"] == "Your request needed the model."
 
 

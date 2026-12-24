@@ -37,3 +37,18 @@ def test_words_that_are_not_a_time_are_a_422_with_a_sentence(client):
     assert "date or time" in got.json()["detail"]
     empty = client.post("/reminders/when", json={"text": ""})
     assert empty.status_code == 422
+
+
+@pytest.mark.parametrize("text", ["a day next week, by its date", "yesterday", "last friday"])
+def test_a_field_of_days_gone_by_reads_the_last_one_and_never_a_day_to_come(client, text):
+    """The Statistics page's dates end today: "1 june" typed there picked next year's (blind test, 2026-12-22)."""
+    today = utcnow().date()
+    ahead = today + timedelta(days=9)
+    named = f"{ahead.day} {ahead:%B}" if text.startswith("a day next") else text
+    got = client.post("/reminders/when", json={"text": named, "tz_offset_minutes": 0, "past": True})
+    assert got.status_code == 200 and got.json()["date"] < today.isoformat(), got.text
+
+
+def test_a_day_to_come_is_said_to_be_one_in_a_field_of_days_gone_by(client):
+    got = client.post("/reminders/when", json={"text": "tomorrow", "tz_offset_minutes": 0, "past": True})
+    assert got.status_code == 422 and got.json()["detail"] == "That day is still to come."

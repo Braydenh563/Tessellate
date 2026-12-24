@@ -20,6 +20,7 @@ function dashEmpty(body, text, action) {
     button.dataset.emptyAction = action.run;
     if (action.tab) button.dataset.emptyTab = action.tab;
     if (action.sub) button.dataset.emptySub = action.sub;
+    if (action.section) button.dataset.gotoSection = action.section; // settings.js opens it
     box.appendChild(button);
   }
   body.appendChild(box);
@@ -68,11 +69,10 @@ const NIGHT_PAGE = 5;
 // the handful of new rows rather than the log again. No timer: the widget is
 // redrawn when the dashboard is, and an idle tab polling a log for a strip
 // nobody is looking at is the cost INBOX 266 (7) took out of this app.
-const DASH_ACTIVITY_KINDS = "entry,document,board,reminder";
+const DASH_ACTIVITY_KINDS = "entry,document,board,reminder,goal,bookmark,contact,recording";
 const DASH_ACTIVITY_ROWS = 8;
 let dashActivity = { items: [], cursor: null };
 
-const DASH_ACTIVITY_NOUNS = { entry: "Note", document: "Document", board: "Board", reminder: "Reminder" };
 
 async function dashActivityItems() {
   const first = dashActivity.cursor === null;
@@ -85,6 +85,19 @@ async function dashActivityItems() {
     cursor: feed.cursor ?? dashActivity.cursor ?? 0,
   };
   return dashActivity.items;
+}
+
+//: Newest first, and the same thing done to the same item in a row is one line: three saves of one document read
+//: "Edited, 3 times", not three rows of it.
+function dashActivityFold(items) {
+  const lines = [];
+  for (const item of [...items].reverse()) {
+    const last = lines.at(-1);
+    const times = item.snapshot || 1;
+    if (last && ["entity_type", "entity_id", "action", "actor"].every((key) => last[key] === item[key])) last.times += times;
+    else lines.push({ ...item, times });
+  }
+  return lines;
 }
 
 async function renderActivityWidget(body) {
@@ -103,27 +116,24 @@ async function renderActivityWidget(body) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const ul = document.createElement("ul");
   ul.className = "dash-list";
-  for (const item of [...items].reverse()) {
-    const entry = item.entity_type === "entry" || item.entity_type === "board" ? byId.get(item.entity_id) : null;
-    const noun = DASH_ACTIVITY_NOUNS[item.entity_type] || "Item";
-    const name = entry ? noteNamePlain(entry.content, 60) : "";
-    const verb = HISTORY_ACTION_WORDS[item.action] || item.action.replace(/_/g, " ");
-    //: A compacted run is one line, not a burst of edits (the feed's own
-    //: `snapshot` count says how many it stands for).
-    const run = item.snapshot ? ` (${item.snapshot} edits)` : "";
-    const who = historyActorLabel(item.actor);
-    const meta = [who, relativeTime(item.created_at)].filter(Boolean).join(" · ");
-    const open = entry && !entry.is_deleted
-      ? () => flashEntry(entry.id)
-      : item.entity_type === "document" && item.action !== "deleted"
-        ? () => {
-            switchTab("documents");
-            openDocument(item.entity_id);
-          }
-        : null;
-    const title = `${verb}${run}: ${name || noun.toLowerCase()}`;
+  for (const item of dashActivityFold(items)) {
+    const entry = item.entity_type === "entry" ? byId.get(item.entity_id) : null;
+    const noun = thingKind(item.entity_type).one;
+    //: The feed names everything else it lists; a note is named by the notes list.
+    const name = entry ? noteNamePlain(entry.content, 60) : item.name;
+    //: Words are written; a reminder, a goal, a saved link, a contact and a recording are added.
+    const added = item.action === "created" && !["entry", "document"].includes(item.entity_type);
+    const said = item.action.replace(/_/g, " ");
+    const verb = added ? "Added" : item.action === "binned" ? HISTORY_ACTION_WORDS.deleted : HISTORY_ACTION_WORDS[item.action] || said[0].toUpperCase() + said.slice(1);
+    //: Said once, with how many times (`dashActivityFold`; a compacted run counts as its `snapshot`).
+    const run = item.times > 1 ? `, ${item.times} times` : "";
+    const meta = [`${verb}${run}`, historyActorLabel(item.actor), relativeTime(item.created_at)].filter(Boolean).join(" · ");
+    const gone = ["deleted", "binned", "purged"].includes(item.action);
+    const open = entry && !entry.is_deleted ? () => flashEntry(entry.id)
+      : item.name && !gone ? () => openThing(item.entity_type, item.entity_id) : null;
+    const title = name || (item.entity_type === "entry" ? "A note that is gone" : `Untitled ${noun}`);
     if (open) {
-      dashActionRow(ul, { title, meta, hint: `Open this ${noun.toLowerCase()}`, onOpen: open });
+      dashActionRow(ul, { title, meta, hint: `Open this ${noun}`, onOpen: open });
       continue;
     }
     //: Something that is gone (a note deleted for good, a reminder) has
@@ -168,75 +178,6 @@ function activityActorName(actor) {
   if (actor === "system:librarian") return "Atlas's background pass";
   if (actor.startsWith("ai:")) return `Atlas (${actor.slice(3).split("@")[0].replace(/_/g, " ")})`;
   return historyActorLabel(actor) || actor;
-}
-
-function activityPlanText(plan, byId, name) {
-  const undo = plan.items.filter((item) => item.status === "undo");
-  const titled = undo.slice(0, 3).map((item) => {
-    const entry = byId.get(item.entity_id);
-    const first = entry ? noteNamePlain(entry.content, 40) : "";
-    return first ? `“${first}”` : `note ${item.entity_id}`;
-  });
-  const more = undo.length > titled.length ? ` and ${undo.length - titled.length} more` : "";
-  const lines = [
-    `${undo.length} note${undo.length === 1 ? " goes" : "s go"} back to how ${undo.length === 1 ? "it was" : "they were"} before ${name} changed ${undo.length === 1 ? "it" : "them"}: ${titled.join(", ")}${more}.`,
-  ];
-  const since = plan.items.filter((item) => item.status === "changed since").length;
-  if (since) lines.push(`${since} you changed since stay${since === 1 ? "s" : ""} as ${since === 1 ? "it is" : "they are"}.`);
-  const cannot = plan.items.filter((item) => ["too old", "not undoable", "gone"].includes(item.status)).length;
-  if (cannot) lines.push(`${cannot} can't be undone (a board item, or a change too old to have kept its values).`);
-  return lines.join(" ");
-}
-
-async function undoActorFrom(actor, since, byId, rerender) {
-  const name = activityActorName(actor);
-  let plan;
-  try {
-    plan = await apiJson("/events/undo", { method: "POST", body: JSON.stringify({ actor, since }) });
-  } catch (error) {
-    toast(error.message || voiceLine("failed", "read what would be undone"), true);
-    return;
-  }
-  const undoable = plan.items.filter((item) => item.status === "undo").length;
-  if (!undoable) {
-    const already = plan.items.every((item) => item.status === "already undone");
-    toast(already ? `Already undone: nothing ${name} changed is left to put back.` : `Nothing ${name} changed can be put back from here.`);
-    return;
-  }
-  const ok = await confirmDialog(
-    `Undo what ${name} changed?\n\n${activityPlanText(plan, byId, name)}`,
-    { confirmLabel: "Undo", danger: false }
-  );
-  if (!ok) return;
-  try {
-    const body = JSON.stringify({ actor, since, dry_run: false });
-    const done = await apiJson("/events/undo", { method: "POST", body });
-    //: The server's redo (L805): Redo re-applies the reversed events, and the
-    //: next Undo reverses them again, so this joins the normal stack.
-    //: Only the notes the undo touched are re-read (test_refresh_entries).
-    const ids = (done.items || []).filter((item) => item.entity_type === "entry").map((item) => item.entity_id);
-    const settle = async () => {
-      await refreshEntries(ids).catch(() => {});
-      rerender();
-    };
-    if (done.restored?.length) {
-      pushUndo(
-        `Undid what ${name} changed`,
-        async () => {
-          await apiJson("/events/redo", { method: "POST", body: JSON.stringify({ restored: done.restored }) });
-          await settle();
-        },
-        async () => {
-          done.restored = (await apiJson("/events/undo", { method: "POST", body })).restored;
-          await settle();
-        }
-      );
-    }
-    toast(`Put back ${nounCount(done.undone, "note")}.`);
-    await settle();
-  } catch (error) {
-    toast(error.message || voiceLine("failed", `undo what ${name} changed`), true);
-  }
 }
 
 //: Per actor that is not the person, the oldest shown entry event that no
@@ -332,7 +273,7 @@ async function renderDocumentsWidget(body) {
 async function renderBookmarksWidget(body) {
   const bookmarks = await apiJson("/bookmarks", { cacheMs: 4000, silent: true }).catch(() => null);
   if (!bookmarks || !bookmarks.length) {
-    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:link-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
+    dashEmpty(body, "Save a link to a website you visit often and it will show up here.", { label: "ph:bookmark-simple Add a bookmark", run: "add-link", tab: "library", sub: "library-view-links" });
     return;
   }
   const ul = document.createElement("ul");
@@ -410,7 +351,7 @@ async function renderTensionsWidget(body) {
   //: contradicting. The review itself still runs only when asked.
   const [entries, known] = await Promise.all([
     dashEntries(),
-    apiJson("/entries/tensions/known?limit=3", { silent: true }).catch(() => null),
+    apiJson("/entries/tensions/known?limit=3&unprompted=1", { silent: true }).catch(() => null),
   ]);
   const counts = (known && known.counts) || {};
   const pending = (known && known.tensions) || [];
@@ -423,7 +364,9 @@ async function renderTensionsWidget(body) {
     ? [`${nounCount(counts.open, "disagreement")} to look at`, linked].filter(Boolean).join(", ") + "."
     : accepted
       ? `${nounCount(accepted, "place")} where your notes contradict each other.`
-      : "Nothing here can tell you where you changed your mind, until you look.";
+      : "Your notes have not been checked for disagreements yet.";
+  //: A quiet hour (L-general-2321): nothing offered; the review button below still opens them all.
+  if (known?.quiet) blurb.textContent = "Disagreements are not suggested during your quiet hours.";
   body.appendChild(blurb);
 
   if (pending.length) {
@@ -441,7 +384,7 @@ async function renderTensionsWidget(body) {
     };
     for (const tension of pending) list.appendChild(dashTensionRow(tension, gone));
     body.appendChild(list);
-  } else {
+  } else if (!known?.quiet) {
     const explain = document.createElement("p");
     explain.className = "muted dash-tension-explain";
     explain.textContent =
@@ -563,31 +506,9 @@ function renderOnThisDayWidget(body) {
     shown.push({ entry, when });
     if (shown.length >= 4) break;
   }
-  const list = document.createElement("ul");
-  list.className = "dash-list";
-  list.setAttribute("role", "group"); // rows are buttons (dashActionRow says why)
-  for (const { entry, when } of shown) {
-    const li = document.createElement("li");
-    li.setAttribute("role", "button");
-    li.tabIndex = 0;
-    const stamp = document.createElement("span");
-    stamp.className = "chip dash-onthisday-when";
-    chipWords(stamp, when);
-    const text = document.createElement("span");
-    text.className = "dash-list-text";
-    renderInlineMarkdown(text, noteLabel(entry, 90), null, true);
-    li.append(stamp, text);
-    const open = () => flashEntry(entry.id);
-    li.addEventListener("click", open);
-    li.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        open();
-      }
-    });
-    list.appendChild(li);
-  }
-  body.appendChild(list);
+  //: The shared note row: the note's title, its words, its picture or its file, under when it was written.
+  const when = new Map(shown.map((row) => [row.entry.id, row.when]));
+  miniEntryList(body, shown.map((row) => row.entry), "", null, (entry) => when.get(entry.id));
 }
 
 //: **Writing pace.** The streak widget answers "did I show up"; this answers
@@ -667,8 +588,43 @@ function renderPaceWidget(body) {
 const startAppBeforeRecover = window.startApp;
 window.startApp = async function () {
   if (startAppBeforeRecover) await startAppBeforeRecover.apply(this, arguments);
-  streamAgentLogs();
   wireHorizontalWheelScrolling();
-  apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+  //: Not beside the first page: they held it back, and the write emptied what it had asked for (`pageAhead`).
+  pageArrives.after(() => {
+    streamAgentLogs();
+    apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
+  });
   window.dispatchEvent(new Event("app-started"));
+};
+
+//: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
+//: in place moves); null when the person has left the page, which is then drawn afresh on their return.
+renderDashboard.filled = async () => {
+  const grid = $("dash-grid");
+  //: (A draw that stopped because the person left keeps its veil: the wait ends with them.)
+  while (grid.classList.contains("dash-filling") && !renderDashboard.away()) await new Promise((done) => afterFrames(done, 1));
+  return renderDashboard.away() ? (renderDashboard.drawn = null) : grid;
+};
+//: A category's colour moved: the widgets that paint one, not the page. The categories land while the first draw fills,
+//: and the whole page was drawn again for it.
+renderDashboard.recolour = async () => {
+  const grid = await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.colours);
+};
+//: **The rest of a big notebook lands under a page drawn from its first notes** (`entriesEarly`): the whole page was
+//: drawn a second time, every read with it. The widgets that read the list draw again, each in its place; the rest
+//: asked the server and stay. A draw that has not reached its grid reads the whole list by itself. A page drawn
+//: before this load (a space switch, an unlock) is drawn whole. Not one written to since: every start saves something
+//: of its own (a preference, a count), and a small notebook's page waits for the next visit then too.
+renderDashboard.grown = async () => {
+  const grid = await renderDashboard.filled();
+  if (!grid) return;
+  const cards = grid.querySelector(".dash-widget");
+  if (cards && (renderDashboard.load !== _entriesLoadGeneration || dashEditMode)) return renderDashboard();
+  renderDashGlance();
+  renderDashMore();
+  if (!cards) return;
+  if (renderDashboard.drawn) renderDashboard.drawn.seen = renderDashboard.seen(dashGridShape(dashLayout()));
+  if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
+  refreshDashWidgets(grid, (widget) => widget.whole);
 };

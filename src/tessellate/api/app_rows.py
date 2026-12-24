@@ -46,12 +46,16 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_entries_links", "router", LOCKED, "/entries"),
     Row("routes_entries_history", "router", LOCKED, "/entries"),
     Row("routes_entries_reevaluate", "router", LOCKED, "/entries"),
+    Row("routes_entries_offer", "router", LOCKED, "/entries"),
     Row("routes_entries", "router", LOCKED, "/entries"),
+    Row("routes_wiki", "router", LOCKED, "/documents /entries /files /media /recordings"),  # [[name]] links, by every kind that has one
+    Row("routes_references", "router", LOCKED, "/references"),
     Row("routes_mentions", "router", LOCKED, "/entries"),
     Row("routes_meetings", "router", LOCKED, "/entries /meetings"),
     Row("routes_inbox", "router", LOCKED, "/suggestions"),
     Row("routes_entities", "router", LOCKED, "/entities"),
     Row("routes_relations", "router", LOCKED, "/relation-types"),
+    Row("routes_kept_numbers", "router", LOCKED, "/kept-numbers"),
     Row("routes_kept_words", "router", LOCKED, "/kept-words"),
     Row("routes_properties", "router", LOCKED, "/entries /note-types"),
     Row("routes_property_table", "router", LOCKED, "/property-table"),
@@ -59,7 +63,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_chat_meta", "router", LOCKED, "/chat"),  # its side routes (L624)
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
-    Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
+    Row("routes_hf_token", "router", LOCKED, "/models"),
+    Row("routes_settings", "router", LOCKED, "/hotkey /personas /power /preferences /skills /system /templates"),
     Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
     Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
     Row("routes_settings_transfer", "router", LOCKED, "/export /import"),  # export and import routes (K24)
@@ -89,40 +94,57 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_websearch", "router", LOCKED, "/websearch"),
     Row("routes_webclip", "router", LOCKED, "/links"),
     Row("routes_backups", "router", LOCKED, "/backups /storage"),
+    Row("routes_backup_inside", "router", LOCKED, "/backups"),  # one thing out of a backup (L-general-4644)
+    Row("routes_erase", "router", LOCKED, "/notebook"),
     Row("routes_spaces", "router", LOCKED, "/spaces"),
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
     Row("routes_files_exports", "router", LOCKED, "/files /media"),  # exports and the media upload routes of files (L-world-class-914)
-    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr /ocr-readers"),  # the OCR routes of files and media (K24)
+    Row("routes_desktop_print", "router", LOCKED, "/desktop"),  # the desktop window's own printing
+    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr-readers"),  # the OCR routes of files and media (K24)
     Row("routes_files_readings", "router", LOCKED, "/files /media"),  # the reading-side routes of files and media (K24)
+    Row("routes_ocr_corrections", "router", LOCKED, "/files /media /ocr"),  # a corrected section or page of a reading
     Row("routes_reading_bin", "router", LOCKED, "/files /media /reading-bin"),  # bin, restore and purge a reading (split from the readings routes)
     # A plain `<img src>` (or a note's own inline `![]()` markdown) never
     # attaches the X-Auth-Token header, so only these routes also accept the
     # media cookie, on their own gate rather than widening `locked` for every
     # route. See require_unlock_media's docstring.
     Row("routes_files", "media_router", MEDIA, "/files /media"),
+    Row("routes_file_bin", "router", LOCKED, "/file-bin"),  # deleted pictures and files in the bin (L-general-4623)
+    Row("routes_file_bin", "media_router", MEDIA, "/media"),
     Row("routes_search", "router", LOCKED, "/search"),
     Row("routes_tags", "router", LOCKED, "/tags"),
     Row("routes_categories", "router", LOCKED, "/categories"),
     Row("routes_groups", "router", LOCKED, "/entries /groups"),
     Row("routes_conversations", "router", LOCKED, "/conversations"),
     Row("routes_chat_folders", "router", LOCKED, "/chat-folders"),  # the chat sidebar's folders (L-chat-300)
+    Row("routes_conversation_forks", "router", LOCKED, "/conversations"),  # a fork and the tree of forks (L-chat-1654)
     Row("routes_documents", "router", LOCKED, "/documents"),
     Row("routes_duplicates", "router", LOCKED, "/duplicates"),
     Row("routes_tidy", "router", LOCKED, "/tidy"),
     Row("routes_drafts", "router", LOCKED, "/drafts"),
+    Row("routes_guides", "router", LOCKED, "/guides"),  # writing guides: the list and the composer's offer (L-chat-842)
+    Row("routes_adapt", "router", LOCKED, "/adapt"),  # Settings, Learned from you: the registry of everything learned (L-world-class-2074)
     Row("routes_learned", "router", LOCKED, "/learned"),
     Row("routes_learned_audit", "router", LOCKED, "/learned"),
     Row("routes_night", "router", LOCKED, "/night"),
     Row("routes_bench", "router", LOCKED, "/models"),
+    Row("routes_llama_server", "router", LOCKED, "/models"),  # llama.cpp server download and lifecycle (L-chat-873)
+    Row("routes_blind", "router", LOCKED, "/models"),  # blind A and B model comparison (L-chat-822)
+    Row("routes_review", "router", LOCKED, "/review"),  # the spaced-repetition queue (L-chat-828)
+    Row("routes_mcp_servers", "router", LOCKED, "/mcp-servers"),  # outside MCP servers the agent may call (L-chat-2033)
     Row("routes_editor", "router", LOCKED, "/editor"),
     Row("routes_import", "router", LOCKED, "/export /import"),
     Row("routes_usage", "router", LOCKED, "/usage"),
     Row("routes_usage", "capture_router", LOCKED, "/capture"),
     Row("routes_questions", "router", LOCKED, "/questions"),
+    Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
+    Row("routes_promises", "router", LOCKED, "/promises"),  # what is owed, both ways, read from the notes
+    Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
     Row("routes_insights_merge", "router", LOCKED, "/insights"),
+    Row("routes_insights_sky", "router", LOCKED, "/insights"),
     Row("routes_graph", "router", LOCKED, "/graph"),
     Row("routes_graph_paths", "router", LOCKED, "/graph"),  # the path finder and the pins of the graph (L-world-class-914)
     Row("routes_graph_projection", "router", LOCKED, "/graph"),
@@ -135,14 +157,18 @@ ROUTER_ROWS: tuple[Row, ...] = (
     # `routes_reminders.act_from_notification` and tests/test_every_route_is_locked.py.
     Row("routes_reminders", "open_router", OPEN, "/reminders"),
     Row("routes_bookmarks", "router", LOCKED, "/bookmarks"),
+    Row("routes_bookmarks", "media_router", MEDIA, "/media"),  # a saved link's icon and picture
     Row("routes_goals", "router", LOCKED, "/goals"),
+    Row("routes_contacts", "router", LOCKED, "/contacts"),
     Row("routes_voice", "router", LOCKED, "/voice"),
     Row("routes_studio", "router", LOCKED, "/studio"),
     Row("routes_folder_sync", "router", LOCKED, "/sync"),
     Row("routes_recordings", "router", LOCKED, "/recordings"),
     Row("routes_recordings", "media_router", MEDIA, "/media"),
     Row("routes_captions", "router", LOCKED, "/voice"),
-    Row("routes_tasks", "router", LOCKED, "/activity /desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_tasks", "router", LOCKED, "/desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_activity", "router", LOCKED, "/activity"),  # the Activity panel: running, ended, history, Stop
+    Row("routes_activity_runs", "router", LOCKED, "/activity"),
     Row("routes_timeline", "router", LOCKED, "/timeline"),
     Row("routes_library", "router", LOCKED, "/bin /library"),
     Row("routes_library_meta", "router", LOCKED, "/library"),
@@ -152,6 +178,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_board_convert", "router", LOCKED, "/whiteboard"),
     Row("routes_code_snippets", "router", LOCKED, "/code-snippets"),
     Row("routes_code_assist", "router", LOCKED, "/documents"),
+    Row("routes_document_ask", "router", LOCKED, "/documents"),
     Row("routes_board_history", "router", LOCKED, "/whiteboard"),
     Row("routes_map_suggest", "router", LOCKED, "/whiteboard"),
     Row("routes_board_affinity", "router", LOCKED, "/whiteboard"),
@@ -159,6 +186,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_document_story", "router", LOCKED, "/documents"),
     Row("routes_map_from_notes", "router", LOCKED, "/whiteboard"),
     Row("routes_documents_from_notes", "router", LOCKED, "/documents"),
+    Row("routes_run_data", "router", LOCKED, "/documents"),
     Row("routes_debug", "router", LOCKED, "/debug"),
     Row("routes_privacy", "router", LOCKED, "/privacy"),
     Row("routes_capabilities", "router", LOCKED, "/capabilities"),

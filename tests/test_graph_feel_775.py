@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import canvas_text, worker_text
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -94,7 +94,7 @@ def test_the_frame_is_fitted_before_the_playback_and_the_fits_wait_for_it():
     body = CANVAS[CANVAS.index("\nfunction gcFrameIntro(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcFrameIntro("))]
     assert 'fitGraphToView(s.svg, s.zoom, target, s.dims.w, s.dims.h, s.canvas?.style.opacity === "0");' in body
     assert "gcReveal(s);" in body
-    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {" in CANVAS
+    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro && !s.tree) {" in CANVAS  # a tree layout is computed, not settled, so it has no fit to wait for
     # Balancing on dots still on their way would undo the frame.
     assert "|| s.intro || s.fitPart) return;" in CANVAS
 
@@ -143,17 +143,18 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
     # INBOX 792, the owner: fitting "should be based on what panels are
     # currently showing". Measured (scratchpad/ui-sweeps/graphfeel.js's panel
     # probe): Options open, the dots' right edge 998 against the panel's 1079.
+    # Options and Help left the list on 2026-12-22 (the owner: "idk if the layout should even adjust
+    # based on if the options panel is open or not"): they float (tests/test_graph_panels_float_1222.py).
     overlays = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") : CANVAS.index("];", CANVAS.index("const GC_FIT_OVERLAYS = ["))]
-    for panel in ("#graph-options", "#graph-help-panel", "#graph-selection-dock", "#graph-trace", "#graph-topic"):
+    for panel in ("#graph-selection-dock", "#graph-trace", "#graph-topic"):
         assert f'"{panel}"' in overlays, panel
     # The panels ride the canvas's job in the one resize phase (L-graph-89).
     assert 'for (const el of document.querySelectorAll(GC_FIT_OVERLAYS.join(","))) observeSize(el, s.sizeJob);' in CANVAS
     # The owner, 2026-10-11: opening or closing the gear panel or the dock's
     # menu must not move a node or the camera, so those two never refit
-    # (graphmenustill.js measures it), and so must the help panel (2026-10-12:
-        # it moved the camera 215px); the other panels still do.
+    # (graphmenustill.js measures it); the other panels still do.
     assert "if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC_FIT_MENUS))) gcRefitForPanels(s);" in CANVAS
-    assert 'const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";' in CANVAS
+    assert 'const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock";' in CANVAS
     refit = CANVAS[CANVAS.index("\nfunction gcRefitForPanels(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcRefitForPanels("))]
     assert "s.userZoomed || s.intro || s.refitPending || !s.zoom" in refit  # the read-again guard joined the list (L-graph-20) and "else if (s.fittedOnce) fitGraphToView(" in refit
 
@@ -161,7 +162,7 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
 def test_the_zoom_buttons_count_as_moving_the_camera_and_fit_as_fitting_it():
     zoom = GRAPH[GRAPH.index("\nfunction graphZoomBy(") : GRAPH.index("\n}\n", GRAPH.index("\nfunction graphZoomBy("))]
     assert "gcTab.userZoomed = true;" in zoom
-    assert "if (tab) gcTab.userZoomed = nodes.length !== gcTab.nodes.length;" in GRAPH
+    assert "if (tab) gcTab.userZoomed = !all;" in GRAPH
 
 
 def test_a_map_already_showing_is_never_hidden_to_relayout():
@@ -219,7 +220,10 @@ def test_a_computed_layout_glides_from_where_the_notes_were_and_new_ones_fade_in
 
 def test_topic_hulls_belong_to_the_force_layout_and_a_tree_fits_at_0_4():
     assert '|| s.tree || graphColourMode() !== "topic"' in CANVAS
-    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF)
+    # The 0.4 rule moved to graph-tree-wrap.js (2026-12-22): past it a tree pans at the zoom its columns were chosen for.
+    assert "const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);" in GRAPH
+    wrap = frontend_text("graph-tree-wrap.js")
+    assert "const WHOLE = 0.4;" in wrap and "both >= WHOLE ? both : own &&" in wrap  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
     assert "gcTweenFromPrior(s, nodes, prior);" in CANVAS
 
 

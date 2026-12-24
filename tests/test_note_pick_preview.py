@@ -34,7 +34,7 @@ def _function(name: str, file: str) -> str:
 
 
 def _constant(name: str, file: str) -> str:
-    match = re.search(rf"^const {name} =.*?;$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
+    match = re.search(rf"^const {name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
     assert match, f"{name} is gone from {file}"
     return match.group(0)
 
@@ -49,6 +49,7 @@ def _excerpt(content: str) -> list[str]:
     head = re.search(r"^const NOTE_PICK_LINES.*?^function notePickThumb", preview, re.S | re.M).group(0).rsplit("//:", 1)[0]
     script = f"""
 {_constant("INLINE_MD", "notes-list.js")}
+{_constant("wikiLinks", "shell-reminders.js")}
 {_function("footnoteMarks", "markdown.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
 {_function("previewBlocks", "shell-reminders.js")}
@@ -71,6 +72,11 @@ const mapBoardRows = () => [{{ id: 0 }}];
 const loadMapBoardIndex = () => {{}};
 // editorLinkMatches names a note by noteNamePlain (chat-attach.js, INBOX 820); its own tests cover the Markdown.
 const noteNamePlain = (content, limit = 0) => {{ const name = String(content).split('\\n').find((l) => l.trim()).replace(/^#+\\s*/, '').trim(); return limit ? name.slice(0, limit) : name; }};
+{_constant("INLINE_MD", "notes-list.js")}
+{_constant("wikiLinks", "shell-reminders.js")}
+{_function("stripFrontmatter", "shell-reminders.js")}
+const editorMenuState = {{}};
+const editorServed = () => null;
 {match.group(0)}
 process.stdout.write(JSON.stringify(editorLinkMatches("gary")[0].label));
 """
@@ -103,7 +109,7 @@ def test_a_note_that_opens_on_a_picture_keeps_its_first_words_as_the_title():
 def test_the_preview_file_rides_the_note_panels_bundle():
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
     assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in app
-    assert '"renderEditForm", "richPickerNote"]' in app
+    assert '"renderEditForm", "richPickerNote", "holdDraft", "heldDraft"]' in app
 
 
 def _thumb(entry: dict, fail: bool = False) -> dict:

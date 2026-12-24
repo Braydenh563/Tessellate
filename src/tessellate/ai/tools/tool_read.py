@@ -7,8 +7,9 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
+from tessellate.ai.context import CHARS_PER_TOKEN
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _since_said, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
@@ -33,16 +34,16 @@ def _named(entry: Entry) -> str:
     return f"“{link_wording.title(entry.content or '', limit=48) or 'Untitled note'}”"
 
 
+def _in_ask_order(found, query: str) -> list:
+    """The same order Ask lists in (audit 1029 C20), unless the search gave the newest; only what a token's scope
+    (core/mcp_scope.py) lets it see."""
+    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, query)
+    return [entry for entry in entries if mcp_scope.in_scope(entry.id)]
+
+
 def _search_notes(session: Session, args: dict) -> dict:
-    # A big window earns more results than the flat five this used to return, 
-    # a 32k model reading five previews is the tool being timid, and the model
-    # then pages through with repeated calls it does not need.
-    #
-    # But it earns *more*, not *unbounded*. The first version of this scaled
-    # the ceiling with the window too (`max_limit = default * 2`), so a 128k
-    # model's search could return 768 previews, about 38k tokens of notes for
-    # one call, which is not a search result, it is the notebook. Only the
-    # default moves; MAX_LIST_LIMIT stays the ceiling it was written to be.
+    # A big window earns more results than a flat five, but not unbounded: scaled with the window too, the ceiling let a
+    # 128k model's search return 768 previews (about 38k tokens), so only the default moves.
     ctx = args.get("__context_tokens__") or DEFAULT_CONTEXT_TOKENS
     earned = int((ctx * SEARCH_CONTEXT_SHARE * CHARS_PER_TOKEN) / PREVIEW_CHARS)
     default = min(max(5, earned), MAX_LIST_LIMIT)
@@ -52,17 +53,13 @@ def _search_notes(session: Session, args: dict) -> dict:
         session, str(args["query"]), deps.get_embeddings(), limit=limit if mcp_scope.current.get() is None else MAX_LIST_LIMIT
     )
     notes = []
-    #: The same order Ask lists in (audit 1029 C20), unless the search gave the newest.
-    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, str(args["query"]))
-    entries = [entry for entry in entries if mcp_scope.in_scope(entry.id)][:limit]  # a token's scope (core/mcp_scope.py)
+    entries = _in_ask_order(found, str(args["query"]))[:limit]
     for entry in entries:
         summary = _note_summary(session, entry)
         if entry.id in found.connected_ids:
-            # **Why this note is here.** It did not match the search, it is
-            # connected to something that did. Without saying so the model
-            # reports it as a result, which is a quiet fabrication: the user
-            # asked about X and is told a note about Y "came up", when what
-            # actually happened is that they once linked the two.
+            # **Why this note is here.** It did not match the search, it is connected to something that did.
+            # Without saying so the model reports it as a result, a quiet fabrication: the user asked about X
+            # and is told a note about Y "came up", when what happened is that they once linked the two.
             summary["why"] = "not a match: connected to one of the matches above"
         notes.append(summary)
     fell_back = found.mode == "recent" and bool(entries) and note_recency.recency(str(args["query"]), bare=True) is None  # none matched (L-chat-362)
@@ -74,7 +71,9 @@ def _search_notes(session: Session, args: dict) -> dict:
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
     if fell_back:
-        result["not_matches"] = "Nothing matched. These are the newest notes, not matches: do not report them as found."
+        result.update(_none_matched(notes))
+    elif found.mode != "recent" and (missed := note_rank.not_matches(entries, notes, str(args["query"]))):  # newest asked for: no words to find
+        result["not_matches"] = missed
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
         # so the model does not answer "you have no notes about that" when the
@@ -88,14 +87,14 @@ def _search_notes(session: Session, args: dict) -> dict:
 
 
 def _get_note_tool(session: Session, args: dict) -> dict:
-    """One note, in full. The only tool that returns whole text, which is
-    exactly why it takes an id and reads one note at a time."""
+    """One note's whole text, a part at a time when it is long, which is why it takes one id."""
     entry = _require_note(session, args)
-    result = _note_summary(session, entry, chars=FULL_NOTE_CHARS)
+    part, how_much = _page(_readable(entry), args.get("start"), FULL_NOTE_CHARS, "get_note", "note_id", entry.id)
+    result = {**_note_summary(session, entry), **part}
     result["links"] = [
         other.id for _link, other in manager_links.links_for_entry(session, entry) if mcp_scope.in_scope(other.id)
     ]
-    result["label"] = f"ph:file-text Read {_named(entry)} in full"
+    result["label"] = f"ph:file-text Read {_named(entry)}, {how_much}" if part["truncated"] else f"ph:file-text Read {_named(entry)} in full"
     return result
 
 
@@ -411,7 +410,7 @@ def _find_similar_notes(session: Session, args: dict) -> dict:
     return {
         "note_id": entry.id,
         "similar": suggestions,
-        "label": f"ph:sparkle Found {len(suggestions)} similar notes to #{entry.id}",
+        "label": f"ph:sparkle Found {len(suggestions)} notes like {_named(entry)}",
         "how_to_read_more": (
             "These notes share conceptual similarities based on their semantic "
             "embeddings, even if they don't share exact keywords. Use link_notes "
@@ -639,7 +638,7 @@ def _count_scoped(session: Session, args: dict, wanted: str, extra: list) -> dic
     """A filtered count, whatever the other filters say. The tag branch cannot
     answer this in SQL (tags are a JSON string), so a tag asked for as well
     goes to `_count_tagged` with these clauses added."""
-    filters = list(_visible(*extra))
+    filters = list(_listed(*extra))
     if wanted:
         filters.append(_category_clause(session, wanted))
     count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
@@ -654,7 +653,7 @@ def _count_tagged(session: Session, tag: str, wanted: str, extra: list) -> dict:
     """Notes carrying the tag: ilike pre-filters (fast), Python exact-match
     removes false hits ("work" matching "homework")."""
     filters = list(
-        _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
+        _listed(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
     )
     if wanted:
         filters.append(_category_clause(session, wanted))
@@ -675,7 +674,7 @@ def _count_in_category(session: Session, wanted: str) -> dict:
     """Category-filtered count: resolve the id, then aggregate in SQL."""
     cat_clause = _category_clause(session, wanted)
     count = session.scalar(
-        select(func.count(Entry.id)).where(*_visible(cat_clause))
+        select(func.count(Entry.id)).where(*_listed(cat_clause))
     ) or 0
     return {
         "category": wanted,
@@ -690,13 +689,13 @@ def _count_by_category(session: Session) -> dict:
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps
         #: counted here said "Uni (5)" beside /categories' "Uni (3)" (INBOX 1357).
-        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_visible()))
+        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_listed()))
         .group_by(Category.name)
     ).all()
     # Uncategorised entries (category_id IS NULL) aren't in the join above.
     uncategorised = session.scalar(
         select(func.count(Entry.id)).where(
-            *_visible(Entry.category_id.is_(None))
+            *_listed(Entry.category_id.is_(None))
         )
     ) or 0
     counts: dict[str, int] = {name: cnt for name, cnt in rows if cnt > 0}
@@ -712,14 +711,14 @@ def _list_categories(session: Session, args: dict) -> dict:
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps
         #: counted here said "Uni (5)" beside /categories' "Uni (3)" (INBOX 1357).
-        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_visible()))
+        .outerjoin(Entry, and_(Entry.category_id == Category.id, *_listed()))
         .group_by(Category.name)
         .having(func.count(Entry.id) > 0)
         .order_by(Category.name)
     ).all()
     uncategorised = session.scalar(
         select(func.count(Entry.id)).where(
-            *_visible(Entry.category_id.is_(None))
+            *_listed(Entry.category_id.is_(None))
         )
     ) or 0
     categories = [{"name": name, "notes": cnt} for name, cnt in rows]
@@ -745,7 +744,7 @@ def _list_tags(session: Session, args: dict) -> dict:
     counts: dict[str, int] = {}
     # Select only the columns we need to reduce data transfer.
     for (tags_json,) in session.execute(
-        select(Entry.tags).where(*_visible())
+        select(Entry.tags).where(*_listed())
     ):
         for tag in manager.tags_from_json(tags_json):
             counts[tag] = counts.get(tag, 0) + 1
@@ -906,7 +905,7 @@ def _summarize_notes(session: Session, args: dict) -> dict:
     can summarise them in its answer."""
     from tessellate.core.database import utcnow
 
-    query = select(Entry).where(*_visible())
+    query = select(Entry).where(*_listed())
     period = "all time"
     days = _since_days(args.get("days"))
     if days is not None:
@@ -939,4 +938,3 @@ def _summarize_notes(session: Session, args: dict) -> dict:
             "list_notes to page through the rest."
         )
     return result
-CHARS_PER_TOKEN = 4  # close enough for a stop rule; a real tokeniser per model is not

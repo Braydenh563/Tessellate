@@ -2,16 +2,25 @@
 
 - [The app will not start](#the-app-will-not-start)
 - [The port is already in use](#the-port-is-already-in-use)
-- [A phone or another computer cannot open it, or warns about the certificate](#a-phone-or-another-computer-cannot-open-it-or-warns-about-the-certificate)
-- [The first launch is slow or downloads something](#the-first-launch-is-slow-or-downloads-something)
-- [Upgraded from a version with PyTorch: the old files](#upgraded-from-a-version-with-pytorch-the-old-files)
+- [A phone or another computer cannot open it, or warns about the
+  certificate](#a-phone-or-another-computer-cannot-open-it-or-warns-about-the-certificate)
+- [The first launch is slow or downloads
+  something](#the-first-launch-is-slow-or-downloads-something)
+- [Upgraded from a version with PyTorch: the old
+  files](#upgraded-from-a-version-with-pytorch-the-old-files)
 - [Linux: the packaged app has no window](#linux-the-packaged-app-has-no-window)
 - [The AI status says the AI is off](#the-ai-status-says-the-ai-is-off)
-- [Web search returns nothing, or says DuckDuckGo is rate-limiting](#web-search-returns-nothing-or-says-duckduckgo-is-rate-limiting)
-- [SearXNG will not start, or starts and never answers](#searxng-will-not-start-or-starts-and-never-answers)
-- [Live captions or the second grammar checker do not start](#live-captions-or-the-second-grammar-checker-do-not-start)
+- [Web search returns nothing, or says DuckDuckGo is
+  rate-limiting](#web-search-returns-nothing-or-says-duckduckgo-is-rate-limiting)
+- [SearXNG will not start, or starts and never
+  answers](#searxng-will-not-start-or-starts-and-never-answers)
+- [Live captions or the second grammar checker do not
+  start](#live-captions-or-the-second-grammar-checker-do-not-start)
 - [I forgot my password](#i-forgot-my-password)
-- [Something looks wrong and I want to see what happened](#something-looks-wrong-and-i-want-to-see-what-happened)
+- [Windows: the window will not snap to half the
+  screen](#windows-the-window-will-not-snap-to-half-the-screen)
+- [Something looks wrong and I want to see what
+  happened](#something-looks-wrong-and-i-want-to-see-what-happened)
 
 ## The app will not start
 
@@ -59,13 +68,24 @@ again. If nothing answers, check that this computer's firewall allows port 8443.
 
 ## The first launch is slow or downloads something
 
-Search and filing by meaning use a built-in model that needs the
-`fastembed` package. The first time it is needed, and it is not
-installed, the app asks once (Download or No thanks). After a yes it installs it by
-itself, and Settings, Search and index, Download search by meaning turns it on
-later: a one-time download of about 130 MB that needs the internet. Settings, Search and index, Search engine says when it is
-running, and Settings, Background tasks lists the job. Search falls back to
-keywords until it finishes, and nothing else waits for it.
+The installed app and the Docker image carry the search model and download
+nothing. On the first launch after an install they read your notes for search by
+meaning in the background; Settings, Background tasks lists the job, and search
+uses keywords until it finishes.
+
+**Files missing, in Settings, Packages**, means the search files that came with the
+app are gone or damaged (a security program removed one, or a copy stopped half
+way). Search uses keywords. The row's ... menu has Download the missing files (67 MB,
+from huggingface.co); installing Tessellate again also puts them back.
+
+**If you said No thanks to that download in an earlier version**, search by meaning
+starts turned off after the update. Settings, Packages, Search by meaning, Turn on
+starts it with nothing to download.
+
+A copy run from source needs the `fastembed` package and the model. The first time
+search by meaning is needed the app asks once (Download or No thanks): about 130 MB
+that needs the internet. Settings, Search and index, Download search by meaning
+turns it on later, and Search engine on the same page says when it is running.
 
 To avoid the download, pick an Ollama embedding model (`nomic-embed-text`) in the
 same place, or set `TESSELLATE_NO_AUTO_INSTALL` to stop the download whatever the answer.
@@ -74,10 +94,11 @@ same place, or set `TESSELLATE_NO_AUTO_INSTALL` to stop the download whatever th
 
 Search by meaning ran on `sentence-transformers` and PyTorch until October
 2026; it runs on `fastembed` (ONNX Runtime) now. The old model files do not
-work with it, so after an upgrade search by meaning needs one download (about
-130 MB, replacing the old engine) and Tessellate asks first: the notice and
-the welcome card say the engine moved, and search uses keywords until you
-answer yes. Nothing is downloaded without that yes. Notes embedded with
+work with it. The installed app carries the new model and uses it at once. From
+source, search by meaning needs one download (about 130 MB, replacing the old
+engine) and Tessellate asks first: the notice and the welcome card say the
+engine moved, and search uses keywords until you answer yes. Nothing is
+downloaded without that yes. Notes embedded with
 BGE Small or Multilingual E5 Small keep their search data and none is
 embedded again; notes embedded with any other model are read again in the
 background once the download lands.
@@ -88,7 +109,7 @@ lists the old model folders with their sizes, and Remove deletes one; in the
 packaged app it also removes PyTorch and sentence-transformers from the
 extras folder. From a source install, remove the packages by hand:
 
-```
+```bash
 pip uninstall -y sentence-transformers torch
 ```
 
@@ -101,7 +122,7 @@ about 130 MB) is what Remove deletes; the new one is
 
 The window needs GTK and WebKit as system packages. On Debian and Ubuntu:
 
-```
+```bash
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 ```
 
@@ -173,7 +194,9 @@ program on this computer that the app starts on first use, never at launch.
 Press **Forgot your password?** on the lock screen, on the computer the notebook
 lives on. With your recovery key (shown when you set up, or made in Settings,
 Account & security) you choose a new password and keep your private notes.
-Without it, "I don't have it" asks for a six-digit code that Tessellate prints in the terminal it runs in (ten minutes, one use), then resets the password, as
+Without it, "I don't have it" asks for a six-digit code (ten minutes, one use)
+that Tessellate prints in the terminal it runs in, or saves to `reset-code.txt`
+in your data folder when there is none. It then resets the password, as
 `python -m tessellate --reset-password` does in a terminal: ordinary notes,
 documents, boards and settings are kept; **private notes stay sealed**, because
 only the password or the recovery key opens them. The reset also turns off
@@ -215,5 +238,5 @@ appears as `str, 31 chars`), a user name and password typed into the model serve
 address are left out, and no note, document, chat or reminder content is
 included. A README inside the zip says exactly what it holds.
 
-**Odd behaviour after an update?** Settings, Import & export, App cache, Clear app
-cache reloads the app with fresh files. Nothing in your notebook is touched.
+**Odd behaviour after an update?** Settings, Import & export, Clear and forget, Clear
+app cache reloads the app with fresh files. Nothing in your notebook is touched.

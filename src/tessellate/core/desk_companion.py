@@ -52,6 +52,7 @@ from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported
     TODAY_SCRIPT,
     WALK_SCRIPT,
 )
+from tessellate.core import desk_companion_tray as _tray
 from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
     HWND_TOPMOST,
     LOOK_SCRIPT,
@@ -74,6 +75,10 @@ from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported:
     window_handle,
 )
 
+#: Read here by __main__ and the tests; the tray code lives in desk_companion_tray.
+tray_marshal = _tray.tray_marshal
+WM_TRAY_MENU = _tray.WM_TRAY_MENU
+
 logger = logging.getLogger(__name__)
 
 #: The preference the Settings switch and the tray item write.
@@ -85,6 +90,9 @@ POS_PREF = "desktop_companion_pos"
 #: clicks through its clear parts without a native region, so the least it covers is what it leaves clickable. A page
 #: resizes it within MIN_SIZE and MAX_SIZE (a panel for a note or a search is the biggest it gets).
 REST_SIZE = (112, 152)
+
+#: The back colour the see-through card window is keyed on: near black, never the page's own white.
+KEY_COLOUR = "#010101"
 MIN_SIZE = (96, 96)
 MAX_SIZE = (480, 560)
 #: Clear of the screen's edge and of the taskbar's.
@@ -97,7 +105,7 @@ ROAM_PREF = "desktop_companion_roam"
 STAY_PREF = "desktop_companion_stay"
 #: The menu's Activity (research DG5): how lively the figure is.
 LIVELY_PREF = "desktop_companion_lively"
-LIVELY_LEVELS = ("calm", "usual", "lively")
+LIVELY_LEVELS = ("calm", "usual", "lively", "still")
 #: "Hide for 10 minutes" (menu): minutes, and the menu requests the figure takes.
 SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
@@ -590,9 +598,9 @@ def clean_size(width: Any, height: Any) -> tuple[int, int]:
 
 
 def _lively_pref() -> str:
-    """The saved Activity, Usual when none or an unknown one is saved."""
-    saved = _pref(LIVELY_PREF, "usual")
-    return saved if saved in LIVELY_LEVELS else "usual"
+    """The saved Activity, Calm when none or an unknown one is saved (the owner, 2026-12-22)."""
+    saved = _pref(LIVELY_PREF, "calm")
+    return saved if saved in LIVELY_LEVELS else "calm"
 
 
 class DeskApi:
@@ -876,6 +884,9 @@ class DeskCompanion:
             "easy_drag": False,
             "transparent": see_through,  # the resting figure only: the overlay's quick panel keeps its surface
             "shadow": not see_through,  # the Windows drop shadow outlines the whole window
+            # WinForms keys the window's transparency on its back colour: pywebview's default is white, which
+            # shows as an opaque white box when the key does not take (owner, 2026-12-21).
+            "background_color": KEY_COLOUR,
             "hidden": True,
             "js_api": DeskApi(self),
             # Does not take focus when shown; the taskbar button is removed in
@@ -887,11 +898,15 @@ class DeskCompanion:
             "min_size": MIN_SIZE,
         }
         try:
+            logger.info(
+                "desk companion: card window options: transparent=%s, shadow=%s, url=%s",
+                options["transparent"], options["shadow"], url,
+            )
             return self.webview.create_window("Tessellate companion", **options)
         except TypeError:
             # An older pywebview without one of the newer options: a plainer
             # window beats none.
-            for name in ("hidden", "easy_drag", "transparent", "shadow", "focus", "min_size"):
+            for name in ("hidden", "easy_drag", "transparent", "shadow", "focus", "min_size", "background_color"):
                 options.pop(name, None)
             return self.webview.create_window("Tessellate companion", **options)
 
@@ -1190,7 +1205,7 @@ class DeskCompanion:
         return bool(runner.command(name))
 
     def set_lively(self, name: str) -> bool:
-        """The menu's Activity: Calm, Usual or Lively, saved, and the running figure follows. False for another name."""
+        """The menu's Activity (`LIVELY_LEVELS`), saved, and the running figure follows. False for another name."""
         if name not in LIVELY_LEVELS:
             return False
         _set_pref(LIVELY_PREF, name)
@@ -1584,6 +1599,15 @@ class DeskCompanion:
         finally:
             _lock.release()
 
+    def preload(self) -> None:
+        """Read the saved look's frames off the main thread at app start (L-general-2324)."""
+        if self._overlay_factory is not None and enabled():
+            from tessellate.core.overlay import preload
+
+            saved = _pref(LOOK_PREF, None)
+            look = saved if _drawable_look(saved) else "masculine"
+            self._dispatch("overlay-preload", lambda: preload.preload(look))
+
     def sync(self) -> None:
         """Show it when it is due (on, and the main window minimised or in the tray), else hide it."""
         if not _lock.acquire(timeout=LOCK_WAIT):
@@ -1749,7 +1773,12 @@ def _default_overlay_factory() -> Callable[..., Any] | None:
         if note:
             logger.info("desk companion: %s", note)
         return None
-    from tessellate.core.overlay.runner import OverlayRunner
+    try:
+        from tessellate.core.overlay.runner import OverlayRunner
+    except Exception as exc:  # noqa: BLE001 - a failed import must leave the card window, with the reason in the log
+        OVERLAY_NOTE = f"the see-through figure could not be loaded ({type(exc).__name__}: {exc})"
+        logger.warning("desk companion: the overlay could not be loaded, using the card window instead", exc_info=True)
+        return None
 
     return OverlayRunner
 
@@ -1781,9 +1810,14 @@ def attach(
     )
     companion.on_change = on_change
     companion.overlay_note = OVERLAY_NOTE if overlay_factory == "auto" else ""
+    if factory is None and companion.overlay_note:
+        companion.overlay_why = companion.overlay_note
+        logger.info("desk companion: using the card window (%s)", companion.overlay_why)
     followed = _follow(main_window, companion)
     with _lock:
         _active = companion
+    if overlay_factory == "auto":
+        companion.preload()
     #: At start, so a log with no later companion line still says it was wired (INBOX 1633).
     logger.info("desk companion: attached (on=%s, follows %s)", enabled(), ", ".join(followed))
     return companion
@@ -1889,43 +1923,6 @@ def tray_menu_item(pystray: Any) -> Any:
                 logger.debug("could not show the companion balloon", exc_info=True)
 
     return pystray.MenuItem("Show desktop companion", _toggle, checked=lambda item: enabled())
-
-#: A message id of the app's own on the tray's window (WM_APP + 0x51; pystray uses WM_USER + 10 and 11).
-WM_TRAY_MENU = 0x8000 + 0x51
-
-
-def tray_marshal(icon: Any, post: "Callable[..., Any] | None" = None) -> "Callable[[], Any] | None":
-    """The tray's `update_menu`, called where the backend wants it.
-
-    pystray's win32 backend rebuilds the menu (DestroyMenu, then a new one) on
-    whatever thread calls it, which raced the tray thread showing that menu
-    (review 5899359161); there the call is posted to the tray's own window and
-    runs in its message loop. GTK and AppIndicator already hop to their main
-    loop, Xorg has no menu, so those are called as they are.
-    """
-    update = getattr(icon, "update_menu", None)
-    if update is None:
-        return None
-    handlers = getattr(icon, "_message_handlers", None)
-    if not isinstance(handlers, dict):
-        return update
-    if post is None:
-        #: Private to pystray (pinned in the desktop extra); a pystray that
-        #: moves it gets the plain call, as on the backends that marshal.
-        try:
-            from pystray._util import win32  # noqa: PLC0415 - Windows only, pystray is optional
-        except ImportError:
-            return update
-        post = win32.PostMessage
-    handlers[WM_TRAY_MENU] = lambda wparam, lparam: update()
-
-    def refresh() -> None:
-        #: None until the tray runs; its first menu is built then anyway.
-        if getattr(icon, "_hwnd", None):
-            post(icon._hwnd, WM_TRAY_MENU, 0, 0)
-
-    return refresh
-
 
 #: The tray icon's `update_menu`: a backend without dynamic menus redraws the snooze line only when told.
 _tray_refresh: "Callable[[], Any] | None" = None

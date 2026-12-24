@@ -172,8 +172,6 @@ test_code_editor_leftovers.py
 test_code_file_chords.py
 test_code_ide_b42.py
 test_code_vscode.py
-test_codemap_closure_z10.py
-test_codemap_fresh.py
 test_codeql_shapes.py
 test_command_row_shape.py
 test_companion_band_html_1726.py
@@ -592,7 +590,6 @@ test_inbox_435.py
 test_inbox_436_dashboard.py
 test_inbox_675_hero.py
 test_inbox_677_quick_access.py
-test_inbox_732_733.py
 test_injection_guard.py
 test_inline_citations.py
 test_inline_math.py
@@ -645,7 +642,6 @@ test_library.py
 test_library_activity_rows.py
 test_library_board_card.py
 test_library_board_counts.py
-test_library_boards_ticks.py
 test_library_docs_import.py
 test_library_image_origin.py
 test_library_images_poll.py
@@ -735,7 +731,6 @@ test_models_composer_line_k13.py
 test_models_doc_sizes.py
 test_models_offline_cards_e38.py
 test_models_status_cold_1591.py
-test_module_line_caps.py
 test_motion_endings.py
 test_motion_recipes.py
 test_motion_resolved.py
@@ -964,7 +959,6 @@ test_settings_bugs_1017.py
 test_settings_field_edge.py
 test_settings_group_heads.py
 test_settings_help_lazy_1029.py
-test_settings_index_layout_free.py
 test_settings_lag_1696.py
 test_settings_no_sideways.py
 test_settings_open_weight_1108.py
@@ -984,7 +978,6 @@ test_sheet_modeless_resize.py
 test_shell_fixes.py
 test_shell_halfwindow.py
 test_shell_ux_1030.py
-test_shell_zoom_1111.py
 test_shortcut_chip_pencil.py
 test_shortcut_hints.py
 test_shortcuts_focus_s58.py
@@ -1019,7 +1012,6 @@ test_starter_acts_tabs.py
 test_state_machines_1747.py
 test_static_freshness.py
 test_statistics_ask_1319.py
-test_statistics_left_out_1029.py
 test_stats_fit_1319.py
 test_stats_interactive_1319.py
 test_status_bar_fit.py

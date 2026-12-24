@@ -58,7 +58,7 @@ def test_case_and_spacing_do_not_hide_a_number():
 
 def test_creation_paths_use_the_rule():
     text = frontend_text("documents.js")
-    assert text.count("docNextName()") >= 3, "template, first keystroke, empty title (a blank draft names itself on first edit)"
+    assert text.count("docNextName(") >= 3, "template, first keystroke, empty title (a blank draft names itself on first edit)"
 
 
 def test_only_an_unnamed_empty_document_counts_as_untouched():
@@ -121,5 +121,7 @@ def test_a_failed_save_says_so_once_with_try_again():
     text = frontend_text("documents.js")
     start = text.index("async function docSaveOnce(silent)")
     body = text[start: text.index("\n}\n", start)]
-    assert "if (!docSaveFailedSaid) {" in body and 'action: ["Try again", () => saveDocument({ silent: false })]' in body
+    assert "if (!docSaveFailedSaid) {" in body and "docSaveRetryOption(error));" in body
+    retry = text[text.index("function docSaveRetryOption(") :][:900]
+    assert '"Try again"' in retry and "saveDocument({ silent: false })" in retry
     assert body.index("docSaveFailedSaid = false;") < body.index('$("doc-saved").textContent = "Saved";')

@@ -15,8 +15,7 @@ import html
 import json
 import re
 import threading
-from typing import Annotated
-from datetime import timezone
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -24,23 +23,24 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
+from tessellate.api import bounds, contact_between
+from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
-from tessellate.core.database import (
-    Entry,
-    writes,
-)
+from tessellate.core.database import Entry, writes
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
+from tessellate.entry.manager import PRIVATE_LABEL
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import graph_layers
+from tessellate.repo import graph_kept, graph_layers
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import entities as entities_repo
 from tessellate.repo import relation_types
 from tessellate.repo import relations as relations_repo
 from tessellate.entry import topics as topic_finder
@@ -53,14 +53,14 @@ def _age_days(created_at, now) -> int:  # noqa: ANN001  # datetime, kept off the
     """Whole days since the note was written, never negative."""
     if created_at is None:
         return 0
-    stamp = created_at if created_at.tzinfo else created_at.replace(tzinfo=timezone.utc)
+    stamp = clock.aware_utc(created_at)
     return max(0, int((now - stamp).total_seconds() // 86400))
 
 
 def _tags_of(entry: Entry) -> list[str]:
     """The note's tags as a list, whatever shape the column holds. Empty for a
-    private note while the vault is locked: they are as private as its text."""
-    if manager.note_is_sealed(entry.is_private):
+    private note, unlocked too: the hover card and legend show them to anyone looking."""
+    if entry.is_private:
         return []
     try:
         tags = json.loads(entry.tags or "[]")
@@ -118,12 +118,11 @@ def _graph_fingerprint(session: Session) -> tuple:
         # collide trivially, and so do two tests. Without this, restoring a
         # backup or pointing TESSELLATE_DATA_DIR somewhere else could be served
         # the previous notebook's centrality.
-        str(deps.get_config().data_dir),
-        # Which space. Every count below is already narrowed to it (the
+        # And which space. Every count below is already narrowed to it (the
         # session's workspace filter), but two spaces with equal counts and
-        # an equal newest edit would otherwise share one centrality.
-        str(session.info.get("workspace_id") or ""),
-        tuple(sorted(session.info.get("hidden_workspaces") or ())),
+        # an equal newest edit would otherwise share one centrality. First,
+        # because `remarks_warm` reads it back to build for the same space.
+        scope(session),
         *graph_layers.live_count_and_newest(session),
         # Two note writes in one clock tick share a newest edit.
         writes(Entry),
@@ -174,9 +173,6 @@ def reset_graph_cache() -> None:
 _text_memo: dict[tuple[str, int], tuple] = {}
 
 
-#: What a private note is called on the map while the vault is locked.
-SEALED_LABEL = "Private note"
-
 
 def _label(entry: Entry, length: int = 40) -> str:
     """A node's one-line label through the vault gate: the node stays on the
@@ -184,8 +180,8 @@ def _label(entry: Entry, length: int = 40) -> str:
     #: A private note is "Private note" on the map whether the vault is open or locked, as in Connections
     #: (`service.connection_label`, audit 1031): its words show in its own row and editor only (L-general-464).
     if entry.is_private:
-        return SEALED_LABEL
-    return _preview(manager_text.readable_content(entry), length)
+        return PRIVATE_LABEL
+    return manager_text.display_title(manager_text.readable_content(entry), length)
 
 
 def _words(entry: Entry) -> int:
@@ -195,10 +191,10 @@ def _words(entry: Entry) -> int:
     return _word_count(manager_text.readable_content(entry))
 
 
-def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
-    """{id: (preview, words)} for these notes, reading only what changed."""
+def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
+    """{id: (preview, words, full title)} for these notes, reading only what changed."""
     notebook = str(deps.get_config().data_dir)
-    out: dict[int, tuple[str, int]] = {}
+    out: dict[int, tuple[str, int, str]] = {}
     fresh: dict[tuple[str, int], tuple] = {}
     with _cache_lock:
         memo = dict(_text_memo)
@@ -209,12 +205,12 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
             out[e.id] = hit[1]
         else:
             if manager.note_is_sealed(e.is_private):
-                out[e.id] = (SEALED_LABEL, 0)
+                out[e.id] = (PRIVATE_LABEL, 0, PRIVATE_LABEL)
             elif e.is_private:  # open vault: the count is real, the words are not shown
-                out[e.id] = (SEALED_LABEL, _word_count(manager_text.readable_content(e)))
+                out[e.id] = (PRIVATE_LABEL, _word_count(manager_text.readable_content(e)), PRIVATE_LABEL)
             else:  # one read for both numbers
                 text = manager_text.readable_content(e)
-                out[e.id] = (_preview(text), _word_count(text))
+                out[e.id] = (_preview(text), _word_count(text), _preview(text, FULL_TITLE_CHARS))
             if not e.is_private:
                 fresh[key] = (e.updated_at, out[e.id])
                 continue
@@ -233,50 +229,17 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
 # direction: `core/` is the bottom layer. This says "empty me when the
 # singletons go" without `core` needing to know this file exists.
 deps.register_cache_reset(reset_graph_cache)
+text_memo.register(reset_graph_cache)
 
 
-_HEADING_MD = re.compile(r"^\s{0,3}#{1,6}\s+", re.M)
-# A callout's own opening line, `> [!tip] Remember`, is a blockquote marker
-# plus the `[!kind]` tag (editor.js's mdCalloutElement parses the same shape).
-# Left unstripped, a note that opens with a callout showed as a graph node
-# label reading literally "Review > [!tip] Remem…", reported directly, and
-# the fix is the callout equivalent of what _HEADING_MD already does for `#`.
-_CALLOUT_MD = re.compile(r"^\s{0,3}>\s*\[!\w+\]\s*", re.M)
-_WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")
+FULL_TITLE_CHARS = 120
 
 
 def _preview(text: str, length: int = 40) -> str:
-    """One line of a note as plain words, markers stripped, not rendered.
-
-    Mirrors the frontend's notePreviewText: these labels are clipped to ~40
-    characters, and a clip that lands mid-`**` shows scaffolding
-    ("**Seraphine…") instead of the note. Inline marker stripping is
-    `manager.strip_inline_markdown`, heading/wiki-link handling stays here
-    since those are specific to what a graph label is for.
-
-    The first line with words in it (INBOX 446 (5)): every line used to be
-    joined, so "# Tomato soup" over a paragraph was labelled "Tomato soup A
-    few lin…", its title run into its body, while a longer title happened
-    to clip before the body and read correctly. A line that strips to
-    nothing (a picture, a bare rule) is passed over for the next one.
-    """
-    from tessellate.entry.properties import strip as strip_properties
-
-    #: KG4: a note's properties block is never its label.
-    for line in manager_text.strip_bidi(strip_properties(text)).splitlines():
-        words = _preview_line(line)
-        if words:
-            return words if len(words) <= length else words[: length - 1] + "…"
-    return ""
-
-
-def _preview_line(line: str) -> str:
-    """One line as plain words: the marker stripping `_preview` applies."""
-    line = _HEADING_MD.sub("", line)
-    line = _CALLOUT_MD.sub("", line)
-    line = _WIKI_LINK.sub(lambda m: manager_text.wiki_shown(m.group(1)), line)
-    line = manager_text.strip_inline_markdown(line)
-    return " ".join(line.split())
+    """A node's one line of a note as plain words (`manager_text.display_title`, the one title every surface
+    reads): the first line with words in it, markers stripped, never rendered. A clip that landed mid-`**`
+    showed scaffolding ("**Seraphine…") instead of the note, and a properties block is never the label."""
+    return manager_text.display_title(text, length)
 
 
 def _similarity_edges(
@@ -452,7 +415,7 @@ def _centrality(
 
 
 @router.get("/graph/match")
-def graph_match(q: str = Query(default="", max_length=200), session: Session = Depends(get_session)) -> dict:
+def graph_match(q: bounds.SearchWords = Query(default=""), session: Session = Depends(get_session)) -> dict:
     """The note ids a group's words match (GRAPH_PLAN Phase 3).
 
     A group is a saved search painted one colour, resolved on every render
@@ -468,10 +431,9 @@ def graph_match(q: str = Query(default="", max_length=200), session: Session = D
     hits = search_manager.keyword_search(session, words, limit=5000)
     return {"ids": [entry.id for entry in hits]}
 
-#: Co-mention edges between entities (KG5): named together this often, in
-#: notes naming no more than the cap.
+#: Co-mention edges between entities (KG5): named together this often, in notes naming no more than
+#: `entities_repo.COMENTION_NOTE_CAP`.
 COMENTION_MIN = 2
-COMENTION_NOTE_CAP = 12
 
 
 def _add_entity_nodes(
@@ -519,7 +481,7 @@ def _add_entity_nodes(
         together: dict[tuple[int, int], int] = {}
         for named in by_note.values():
             named = sorted(set(named))
-            if len(named) > COMENTION_NOTE_CAP:
+            if len(named) > entities_repo.COMENTION_NOTE_CAP:
                 continue
             for i, a in enumerate(named):
                 for b in named[i + 1:]:
@@ -736,6 +698,22 @@ def _add_attachment_nodes(
         edges.append({"source": key, "target": row.entry_id, "kind": "attachment"})
 
 
+def _add_kept_nodes(session: Session, entries: list, nodes: list[dict], edges: list[dict], kinds: list[str]) -> None:
+    """L-general-5406: goals, reminders, bookmarks and recordings joined to what the map has already."""
+    drawn = {("note", entry.id) for entry in entries if not entry.is_private}
+    drawn |= {("document", int(n["id"].split(":")[1])) for n in nodes if n.get("type") == "document"}
+    things, ties = graph_kept.joined(session, kinds, drawn, GRAPH_DOCUMENT_CAP)
+    nodes.extend(
+        {
+            "id": f"{thing['kind']}:{thing['id']}", "type": thing["kind"], "preview": thing["title"],
+            "category": thing["kind"].capitalize(), "created_at": thing["created_at"].isoformat(),
+        }
+        for thing in things
+    )
+    key = lambda end: end[1] if end[0] == "note" else f"{end[0]}:{end[1]}"  # noqa: E731
+    edges.extend({"source": key(one), "target": key(other), "kind": "kept"} for one, other in ties)
+
+
 def _word_count(text: str | None) -> int:
     """Words in a note's text, for the map's size-by-length rule."""
     return cjk.word_count(text)
@@ -766,6 +744,7 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
     feed(categories_repo.id_names(session))
     feed(relations_repo.columns(session, ordered=True))
     feed(graph_layers.fingerprint_attachments(session))
+    feed(graph_layers.fingerprint_references(session))
     feed(graph_layers.fingerprint_map_objects(session))
     digest.update(repr(sorted(relation_types.kinds(session).items())).encode())
     config = deps.get_config()
@@ -789,9 +768,14 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
         # A private note's label is its text while this request may read it,
         # a placeholder otherwise; a new key reads differently again.
         hashlib.blake2b(vault_key, digest_size=8).hexdigest() if vault_key else None,
-        # Which private spaces this request may not read (INBOX 1727).
-        tuple(sorted(session.info.get("sealed_workspaces") or ())),
     )
+
+
+@router.get("/graph/contacts")
+def graph_contacts(group: Literal["", "company", "tag", "email", "initial"] = "", session: Session = Depends(get_session)) -> dict:
+    """The contacts web in this graph's own shape (`contact_between.web`): people, and a line for each way two
+    are linked. Built each time: it reads names, so it is never kept."""
+    return contact_between.web(session, group)
 
 
 @router.get("/graph")
@@ -803,16 +787,19 @@ def graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
+    kept: str = "",
     slim: bool = False,
     session: Session = Depends(get_session),
 ) -> Response:
     """The notebook as nodes and edges, served from a cache of the encoded
     payload while nothing it is made of has moved (`_payload_key`).
 
-    Only the common shape is cached: entities, documents, unresolved links
-    and attachments as nodes read tables the key does not hash, so a request
-    for any of them is built every time, as before.
+    Only the common shape is cached: entities, documents, unresolved links,
+    attachments and the `kept` kinds (`goal,reminder,bookmark,recording`) as
+    nodes read tables the key does not hash, so a request for any of them is
+    built every time, as before.
     """
+    kept_kinds = [kind for kind in kept.split(",") if kind in graph_kept.KINDS]
     build = lambda: _build_graph(  # noqa: E731
         similarity=similarity,
         include_entities=include_entities,
@@ -821,10 +808,11 @@ def graph(
         include_tags=include_tags,
         include_unresolved=include_unresolved,
         include_attachments=include_attachments,
+        kept_kinds=kept_kinds,
         slim=slim,
         session=session,
     ).body
-    if include_entities or include_documents or include_unresolved or include_attachments:
+    if include_entities or include_documents or include_unresolved or include_attachments or kept_kinds:
         companion_events.record("graph_laid")
         return Response(content=build(), media_type="application/json")
     key = _payload_key(session, similarity, include_maps, include_tags)
@@ -882,7 +870,7 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
     #: Each note's label and word count, read once per version (`_note_texts`).
     labels = _note_texts(entries)
     type_of = graph_layers.note_types_of(session, node_ids)
-    return [
+    nodes = [
         {
             "id": e.id,
             "kind": "note",
@@ -899,6 +887,8 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
             # private note: it decrypts while the vault is open and hands back
             # "Private note: unlock to read it." while it is locked.
             "preview": labels[e.id][0],
+            # The hover card names the note in full (L-graph-1808); the dot keeps the short preview.
+            "title": labels[e.id][2],
             "category": category_names.get(e.category_id, manager.UNCATEGORISED),
             "access_count": e.access_count,
             "pinned": e.pinned,
@@ -942,6 +932,12 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
         }
         for e in entries
     ]
+    #: A note with a saved link attached (its References) says so; the key is left out when false (L-graph-127).
+    with_refs = graph_layers.referenced_note_ids(session)
+    for node in nodes:
+        if node["id"] in with_refs:
+            node["has_refs"] = True
+    return nodes
 
 
 def _link_edges(session: Session, node_ids: set[int], taken: set[frozenset[int]]) -> list[dict]:
@@ -987,6 +983,8 @@ def _link_edges(session: Session, node_ids: set[int], taken: set[frozenset[int]]
                 if kind:
                     edges[-1]["type_name"] = kind["name"]
                     edges[-1]["type_inverse"] = kind["inverse"]
+                if link.props:  # its own properties, so that Undo of a removed link has them
+                    edges[-1]["props"] = link.props
     return edges
 
 
@@ -1127,6 +1125,7 @@ def _build_graph(
     include_tags: bool = False,
     include_unresolved: bool = False,
     include_attachments: bool = False,
+    kept_kinds: list[str] | None = None,
     session: Session | None = None,
     slim: bool = False,
 ) -> JSONResponse:
@@ -1156,6 +1155,8 @@ def _build_graph(
         "attachments": include_attachments,
     }
     _add_optional_layers(session, entries, nodes, edges, node_ids, taken, flags)
+    if kept_kinds:
+        _add_kept_nodes(session, entries, nodes, edges, kept_kinds)
     if with_similarity:
         on_map = {n["id"] for n in nodes if n.get("type") in ("document", "entity")}
         edges.extend(_layer_similarity_edges(session, include_documents, include_entities, on_map))
@@ -1227,6 +1228,8 @@ def _slim_note(node: dict) -> None:
         if isinstance(node.get(key), str) and "." in node[key]:
             head, _, tail = node[key].partition(".")
             node[key] = head + tail.lstrip("0123456789")
+    if "updated_at" in node and node["updated_at"] == node.get("created_at"):
+        del node["updated_at"]  # never changed since it was made: `graphFill` copies it back
     if isinstance(node.get("centrality"), float):
         node["centrality"] = float(f"{node['centrality']:.6g}")
 

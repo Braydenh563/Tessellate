@@ -56,7 +56,7 @@
     } else {
       note.textContent =
         `${nounCount(overrides.length, "setting")} you changed ` +
-        `(${overrides.join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
+        `(${overrides.map((key) => (key === "theme" ? "mode" : key.replace(/-/g, " "))).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
         (active ? `the ${THEME_PRESETS[active].label} theme.` : "the default look.");
     }
     $("theme-clear-overrides").disabled = overrides.length === 0;
@@ -77,6 +77,8 @@
     if (themeDefaultAccent.kept?.key === key) return themeDefaultAccent.kept.value;
     const chosen = root.dataset.accent;
     const inline = root.style.getPropertyValue("--accent");
+    //: Nothing chosen: what the page wears is the theme's own, and is already known.
+    if (chosen === undefined && !inline) return currentAccentHex();
     const priority = root.style.getPropertyPriority("--accent");
     delete root.dataset.accent;
     root.style.removeProperty("--accent");
@@ -92,22 +94,61 @@
   //: `.dependent-off` stays usable, and using it turns its parent on
   //: (`glassWake`, settings-controls.js). Only Performance mode, which says
   //: why, still holds the glass rows down (`.disabled-row`).
+  //: `GLASS_LOOKS` are the ready-made ones: a look is an opacity and a blur, and the pressed one is whichever the two
+  //: dials now say, so moving a dial off a look leaves none pressed. Clear is of no use over a faint picture, so it
+  //: also raises the background to `ground` when the person has it lower (settings-controls-appearance.js). Each is a
+  //: clear step in opacity from the next: Thick and Frosted were both solid, and told apart by blur alone they looked
+  //: the same (the owner, 2026-12-23). Thick is the glass the app starts with.
+  const GLASS_LOOKS = {
+    thick: { "glass-opacity": APPEARANCE_DEFAULTS["glass-opacity"], "glass-blur": APPEARANCE_DEFAULTS["glass-blur"] },
+    frosted: { "glass-opacity": "70", "glass-blur": "24", ground: 40 },
+    light: { "glass-opacity": "35", "glass-blur": "8", ground: 60 },
+    clear: { "glass-opacity": "5", "glass-blur": "0", ground: 100 },
+  };
+
+  //: The look the dials make, or "" for a mix of the person's own.
+  function glassLookNow() {
+    return Object.keys(GLASS_LOOKS).find((name) => ["glass-opacity", "glass-blur"].every((key) => Number(GLASS_LOOKS[name][key]) === Number(appearancePref(key)))) || "";
+  }
+
   function renderGlassRows() {
     const perf = perfModeOn();
     const glassOff = appearancePref("glass") !== "on";
+    $("glass-perf-hint").classList.toggle("hidden", !perf);
     $("glass-row").classList.toggle("disabled-row", perf);
-    for (const id of ["glass-sheen-row", "glass-controls-row", "glass-blur-row", "glass-opacity-row"]) {
+    for (const id of ["glass-look-row", "glass-opacity-row", "glass-blur-row", "glass-sheen-strength-row", "glass-controls-row"]) {
       $(id).classList.toggle("disabled-row", perf);
       $(id).classList.toggle("dependent-off", glassOff && !perf);
     }
-    const sheenOff = glassOff || appearancePref("glass-sheen") !== "on";
-    $("glass-sheen-strength-row").classList.toggle("disabled-row", perf);
-    $("glass-sheen-strength-row").classList.toggle("dependent-off", sheenOff && !perf);
+    const look = glassOff ? "" : glassLookNow();
+    for (const button of $("glass-looks").children) {
+      const { glassLook: name } = button.dataset;
+      button.setAttribute("aria-pressed", String(name === look));
+      //: Each preview is drawn from the numbers its press sets.
+      button.style.setProperty("--look-pane", `${GLASS_LOOKS[name]["glass-opacity"]}%`);
+      button.style.setProperty("--look-blur", `${GLASS_LOOKS[name]["glass-blur"]}px`);
+    }
+    //: No shine is the strength at 0, one dial where there were a switch and a dial.
+    const shown = {
+      "glass-opacity": [appearancePref("glass-opacity"), "%"],
+      "glass-blur": [appearancePref("glass-blur"), "px"],
+      "glass-sheen-strength": [appearancePref("glass-sheen") === "on" ? appearancePref("glass-sheen-strength") : "0", "%"],
+      "glass-bg": [appearancePref("bg-intensity"), "%"],
+      "bg-intensity": [appearancePref("bg-intensity"), "%"],
+    };
+    for (const [id, [value, unit]] of Object.entries(shown)) {
+      if ($(id).value !== value) $(id).value = value;
+      $(`${id}-value`).textContent = `${value}${unit}`;
+    }
+    for (const id of ["glass-bg-row", "bg-intensity-row"]) $(id).classList.toggle("dependent-off", !bgArtOn());
   }
+  renderGlassRows.looks = GLASS_LOOKS;
+  renderGlassRows.look = glassLookNow;
 
   function renderAppearance() {
     //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
     window.renderThemePresets();
+    document.dispatchEvent(new Event("appearance-rendered")); // the per-tab colours redraw on it (settings-controls-appearance.js)
     const holder = $("accent-swatches");
     holder.replaceChildren();
     for (const accent of ACCENTS) {
@@ -146,7 +187,7 @@
     //: log: 295ms of a 376ms press, forced).
     afterFrames(() => setTimeout(() => {
       const showing = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-      if (/^#[0-9a-f]{6}$/i.test(showing)) $("harmony-base").value = showing;
+      if (hexRgb.six(showing)) $("harmony-base").value = showing;
     }), 1);
     $("contrast-toggle").checked = prefs.get("contrast", null) === "on";
     _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));
@@ -185,22 +226,13 @@
     $("perf-mode-hint").textContent = perfWhy;
     $("perf-mode-hint").classList.toggle("hidden", !perfWhy);
     $("glass-toggle").checked = appearancePref("glass") === "on";
-    $("glass-sheen-toggle").checked = appearancePref("glass-sheen") === "on";
     $("glass-controls-toggle").checked = appearancePref("glass-controls") === "on";
     if ($("page-wash-toggle")) $("page-wash-toggle").checked = appearancePref("page-wash") === "on";
-    $("glass-sheen-strength").value = appearancePref("glass-sheen-strength");
-    $("glass-sheen-strength-value").textContent = `${appearancePref("glass-sheen-strength")}%`;
     renderGlassRows();
-    $("bg-intensity").value = appearancePref("bg-intensity");
-    $("bg-intensity-value").textContent = `${appearancePref("bg-intensity")}%`;
     renderBgStyleGrid();
     renderBgStyleHint();
     $("radius-slider").value = appearancePref("radius");
     $("radius-value").textContent = `${appearancePref("radius")}px`;
-    $("glass-blur").value = appearancePref("glass-blur");
-    $("glass-blur-value").textContent = `${appearancePref("glass-blur")}px`;
-    $("glass-opacity").value = appearancePref("glass-opacity");
-    $("glass-opacity-value").textContent = `${appearancePref("glass-opacity")}%`;
     $("zoom-slider").value = appearancePref("zoom");
     $("zoom-value").textContent = `${appearancePref("zoom")}%`;
     _segActive("border-style-seg", "borderChoice", appearancePref("border-style", "solid"));
@@ -210,8 +242,6 @@
     $("accent-custom").value = prefs.get("accent-custom", null) || "#4664f0";
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
     $("custom-css").value = prefs.get("custom-css", null) || "";
-    // Intensity only matters while the background art is on; using it turns the art on.
-    $("bg-intensity-row").classList.toggle("dependent-off", !bgArtOn());
     renderPaletteGrid();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
@@ -219,8 +249,11 @@
     //: saved look set that the list does not offer) leaves the list on its
     //: first row rather than on a blank.
     $("font-seg").value = appearancePref("font");
+    lazyScript("/css/fonts-lazy.css"); // each row of the two lists is set in its own face
     $("density-seg").value = prefs.get("density", null) || "auto";
     $("read-leading").value = appearancePref("read-leading");
+    $("note-font").value = appearancePref("note-font");
+    $("code-font").value = appearancePref("code-font");
     $("read-measure").value = appearancePref("read-measure");
     settingsReadouts.auto?.();
   }
@@ -246,6 +279,7 @@
       card.className = "theme-card";
       card.setAttribute("aria-pressed", String(palette.id === current));
       card.title = palette.note;
+      card.setAttribute("aria-description", palette.note);
 
       const preview = document.createElement("span");
       preview.className = "theme-preview";
@@ -258,11 +292,7 @@
       const name = document.createElement("span");
       name.className = "theme-name";
       name.textContent = palette.name;
-      const note = document.createElement("span");
-      note.className = "theme-note";
-      note.textContent = palette.note;
-
-      card.append(preview, name, note);
+      card.append(preview, name);
       card.addEventListener("click", () => {
         // A palette brings its own accent, and an accent chosen earlier sits at
         // higher specificity: leaving it would make every palette come out the
@@ -285,27 +315,131 @@
     }
   }
 
-  function resetAppearance() {
-    for (const key of [
-      "fontsize", "font", "density", "glass", "perf", "motion", "ui-motion", "reply-motion", "progress-motion", "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances", "bg-intensity", "accent",
-      "contrast", "bgArt", "theme", "radius", "glass-blur", "glass-opacity",
-      "glass-sheen", "glass-sheen-strength", "glass-controls", "page-wash", "bg-style", "bg-motion", "palette", "themePreset",
-      "accent-custom", "page-bg", "custom-css", "zoom",
-    ]) {
-      prefs.remove(key);
-    }
-    delete document.documentElement.dataset.accent;
-    delete document.documentElement.dataset.contrast;
-    delete document.documentElement.dataset.theme;
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyCustomCss("");
-    stopBgArt();
-    applyAppearance();
-    renderBrandLogo();
-    renderAppearance();
-    toast("Appearance reset to defaults.");
+  //: What each section of the page owns, by its fold's key (the page's own nav names them), so Reset can leave the ones
+  //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
+  const RESET_KEYS = {
+    themes: () => ["themePreset"],
+    colour: () => ["palette", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
+    type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
+    glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
+    effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],
+    faces: () => [
+      "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style",
+      "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances",
+    ],
+    background: () => ["bgArt", ...BG_KEYS],
+    screensaver: () => ["screensaver"],
+    statusbar: () => ["status-autohide"],
+    advanced: () => ["custom-css"],
+  };
+  const barChanged = () => Boolean(prefsCache?.status_bar_clock || prefsCache?.status_bar_hidden?.length);
+
+  //: **Which sections go back** (the owner, 2026-12-24: "untick sections I dont want to reset"). Every changed one is
+  //: ticked; one still at its defaults says so. Answers the ticked keys, or null.
+  function askResetSections() {
+    return new Promise((resolve) => {
+      const overlay = make("div", "modal-overlay confirm-overlay");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "reset-sections-name");
+      const title = make("h3", "confirm-title", "Reset appearance");
+      title.id = "reset-sections-name";
+      const list = make("div", "reset-sections");
+      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
+      const boxes = [];
+      const ticked = () => boxes.filter((box) => box.checked).map((box) => box.value);
+      for (const tab of document.querySelectorAll("#appearance-tabs [data-target]")) {
+        const key = tab.dataset.target.match(/appearance-([a-z]+)/)?.[1];
+        if (!RESET_KEYS[key]) continue;
+        const label = make("label", "checkbox-label");
+        const box = make("input");
+        box.type = "checkbox";
+        box.value = key;
+        box.checked = RESET_KEYS[key]().some((name) => prefs.has(name)) || (key === "statusbar" && barChanged());
+        box.disabled = !box.checked;
+        label.append(box, make("span", "", tab.textContent.trim()));
+        if (box.disabled) label.append(make("small", "muted", "Already the default"));
+        list.append(label);
+        boxes.push(box);
+      }
+      const go = smallButton("Reset", "Reset the ticked sections", () => close(ticked()), false);
+      go.classList.add("danger");
+      const ready = () => { go.disabled = !ticked().length; };
+      list.addEventListener("change", ready);
+      ready();
+      const cancel = smallButton("Cancel", "Cancel", () => close(null));
+      const row = make("div", "row confirm-actions");
+      row.append(cancel, go);
+      const card = make("div", "card modal-card confirm-card");
+      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, row);
+      overlay.append(card);
+      open(confirmDialog.host());
+      (boxes.find((box) => !box.disabled) || cancel).focus();
+    });
   }
+  function make(tag, className = "", text = "") {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  //: The page drawn again from what is stored now.
+  function paintLook(background) {
+    const root = document.documentElement;
+    for (const key of ["accent", "contrast", "theme"]) delete root.dataset[key];
+    applyCustomAccent(prefs.get("accent-custom", null));
+    applyPageBackground(prefs.get("page-bg", null));
+    applyCustomCss(prefs.get("custom-css", ""));
+    if (background) stopBgArt();
+    applyAppearance();
+    syncStatusHide();
+    renderBrandLogo();
+  }
+  async function resetAppearance() {
+    const sections = await askResetSections();
+    if (!sections) return;
+    const keys = sections.filter((section) => section !== "screensaver").flatMap((section) => RESET_KEYS[section]());
+    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+    for (const [key] of was) prefs.remove(key);
+    resetAppearance.quiet();
+    const bar = sections.includes("statusbar") && barChanged() ? [prefsCache.status_bar_hidden || [], Boolean(prefsCache.status_bar_clock)] : null;
+    if (bar) resetAppearance.bar([], false);
+    paintLook(sections.includes("background"));
+    //: The rows read the colours the page now has. In the press that was a restyle of the whole page, and what they write
+    //: a second (400ms at 4x): they follow the frame that shows the reset.
+    afterFrames(resetAppearance.after);
+    const saver = sections.includes("screensaver") ? await screensaverDo("reset") : null;
+    resetAppearance.undo = () => {
+      resetAppearance.quiet();
+      for (const [key, value] of was) prefs.set(key, value);
+      if (bar) resetAppearance.bar(...bar);
+      if (saver) screensaverDo("set", saver);
+      paintLook(sections.includes("background"));
+      afterFrames(renderAppearance);
+    };
+  }
+  //: The notebook's copy of each of these raises its own "changed" notice with an Undo of its own, which lay over the
+  //: reset's: pressing it put nothing back.
+  resetAppearance.quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Reset appearance" });
+  resetAppearance.bar = (hidden, clock) => {
+    Object.assign(prefsCache, { status_bar_hidden: hidden, status_bar_clock: clock });
+    applyStatusBarSlots();
+    applyStatusClock();
+    setPreference("status_bar_hidden", hidden);
+    setPreference("status_bar_clock", clock);
+    renderStatusBarSettings();
+  };
+  resetAppearance.after = () => {
+    renderAppearance();
+    //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
+    //: seeds the old theme back from it (L-documents-267).
+    clearTimeout(uiStateSaveTimer);
+    resetAppearance.quiet();
+    flushUiState();
+    //: Here, not in the press: the toast places itself with a rect read (L-general-564).
+    toast("Appearance reset to defaults.", false, { action: ["Undo", () => resetAppearance.undo?.()] });
+  };
 
 
   function applyAccent(name, remember = true) {
@@ -320,7 +454,9 @@
   }
 
   function manualOverrides() {
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null);
+    //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
+    const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
+    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
   }
 
   // The two seeded styles say what they grew from and what grew, so the
@@ -329,14 +465,15 @@
   function renderBgStyleHint() {
     const hint = $("bg-style-hint");
     if (!hint) return;
-    if (typeof bgArtStrains !== "function") {
+    if (typeof bgArtSeedText !== "function") {
       ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
       return;
     }
-    const style = bgArtStyle();
+    const style = styleNow();
     let text = "";
     if ((style === "microbes" || style === "mycelium")) {
       const seed = bgArtSeedText();
+      const { bgArtSpeciesName, bgArtStrainCount, bgArtStrains } = window.BgArtKit;
       const names = bgArtStrains(seed, bgArtStrainCount(seed)).map(bgArtSpeciesName);
       const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
       text = `Grown from "${seed}": ${list}. A new display name grows a new one.`;
@@ -355,17 +492,81 @@
     mesh: ["Mesh gradient", "Slow colour fields"],
     microbes: ["Microbes", "An ecosystem grown from your name"],
     mycelium: ["Mycelium", "A network grown from your name"],
-    dusk: ["Dusk", "A sky and a slow glow"],
-    ripples: ["Ripples", "Rings on still water"],
-    fireflies: ["Fireflies", "Soft lights wandering"],
-    rain: ["Rain", "Fine streaks falling"],
-    wander: ["Wander", "Pen strokes that walk"],
-    drift: ["Drift", "Slow colour noise"],
+    dusk: ["Dusk", "Hills, mist and the last light"],
+    ripples: ["Ripples", "Rain and a strider on still water"],
+    fireflies: ["Fireflies", "A meadow after dark"],
+    rain: ["Rain", "Drops running down a window"],
+    wander: ["Wander", "A broad pen, writing nothing"],
+    drift: ["Drift", "Silk in slow air"],
   };
 
-  //: Built once, then only marked; the previews are drawn when the cards are
-  //: on screen and again only when what they show (mode, accent, intensity,
-  //: name) has changed.
+  //: The groups the cards stand in: what a style is made of says what it costs and what can be chosen in it.
+  const BG_KINDS = {
+    art: ["From your colour", "Drawn in the accent colour, always a little on the move."],
+    quiet: ["Nearly still", "Drawn once a minute or less, so they cost next to nothing."],
+    place: ["Places", "From the screensaver. They use the most power and stay faint enough to read over."],
+  };
+  const placeOf = (style) => screensaverScenes.find((scene) => scene.behind && scene.id === style);
+  const kindOf = (style) => (window.BgArtKit.quiet.has(style) ? "quiet" : placeOf(style) ? "place" : "art");
+  //: What is up now: with "Change it" on, not always the one picked.
+  const styleNow = () => (bgArtOn() && startBgArt.style) || bgArtStyle();
+  const bgLabel = (style) => (BG_ART_INFO[style] || [placeOf(style).name, placeOf(style).about.replace(/\.$/, "")]);
+  function bgCard(name) {
+    const [label, note] = bgLabel(name);
+    const tier = bgArtTier(name);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "theme-card bg-style-card";
+    card.dataset.bgStyle = name;
+    const often = kindOf(name) === "quiet" ? "about once a minute" : `about ${BG_ART_COST[name].toFixed(1)}ms a frame`;
+    card.title = `${label}: ${note.toLowerCase()}. ${tier}, ${often}.`;
+    const preview = document.createElement("canvas");
+    preview.className = "theme-preview bg-style-preview";
+    preview.width = 160;
+    preview.height = 90;
+    const title = document.createElement("span");
+    title.className = "theme-name";
+    title.textContent = label;
+    //: The cost is a facts row of its own, so a long name never pushes the
+    //: label onto a second line on some cards and not others.
+    const facts = document.createElement("span");
+    facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
+    facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`));
+    const line = document.createElement("span");
+    line.className = "theme-note";
+    line.textContent = note;
+    card.append(preview, title, facts, line);
+    card.addEventListener("click", () => chooseBackground(name));
+    return card;
+  }
+  function buildBgGrid(grid) {
+    const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
+    for (const [kind, [name, about]] of Object.entries(BG_KINDS)) {
+      const part = Object.assign(document.createElement("div"), { className: "bg-style-kind" });
+      part.setAttribute("role", "group");
+      part.setAttribute("aria-label", name);
+      const says = Object.assign(document.createElement("p"), { className: "muted", textContent: ` ${about}` });
+      says.prepend(Object.assign(document.createElement("strong"), { textContent: name }));
+      const row = Object.assign(document.createElement("div"), { className: "theme-grid bg-style-grid" });
+      for (const style of order.filter((one) => kindOf(one) === kind)) {
+        row.append(bgCard(style));
+        const tick = document.createElement("label");
+        tick.append(Object.assign(document.createElement("input"), { type: "checkbox", value: style }), bgLabel(style)[0]);
+        $("bg-mix").append(tick);
+      }
+      part.append(says, row);
+      grid.append(part);
+    }
+    //: A card that comes into view is drawn then.
+    bgSeen = new IntersectionObserver((all) => all.some((one) => one.isIntersecting) && drawBgCards(), { rootMargin: "160px" });
+    for (const card of grid.querySelectorAll(".bg-style-card")) bgSeen.observe(card);
+  }
+
+  //: Built once, then only marked; a preview is drawn when its card is on
+  //: screen and again only when what it shows (mode, accent, intensity, name,
+  //: hour) has changed.
+  let bgSeen = null;
+  let bgDrawing = false;
   function renderBgStyleGrid() {
     const grid = $("bg-art-style");
     if (!grid) return;
@@ -373,75 +574,134 @@
       ensureModule("bgArt").then((ok) => ok && renderBgStyleGrid());
       return;
     }
-    if (!grid.childElementCount) {
-      const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
-      for (const name of order) {
-        const [label, note] = BG_ART_INFO[name];
-        const tier = bgArtTier(name);
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "theme-card bg-style-card";
-        card.dataset.bgStyle = name;
-        card.title = `${label}: ${note.toLowerCase()}. ${tier}, about ${BG_ART_COST[name].toFixed(1)}ms a frame.`;
-        const preview = document.createElement("canvas");
-        preview.className = "theme-preview bg-style-preview";
-        preview.width = 160;
-        preview.height = 90;
-        const title = document.createElement("span");
-        title.className = "theme-name";
-        title.textContent = label;
-        //: The cost is a facts row of its own, so a long name never pushes the
-        //: label onto a second line on some cards and not others.
-        const facts = document.createElement("span");
-        facts.className = "bg-style-facts"; // not a `.row`: a Settings row wraps, and this line never does
-        const ms = document.createElement("span");
-        ms.className = "theme-note";
-        ms.textContent = `${BG_ART_COST[name].toFixed(1)}ms a frame`;
-        facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`), ms);
-        const line = document.createElement("span");
-        line.className = "theme-note";
-        line.textContent = note;
-        card.append(preview, title, facts, line);
-        card.addEventListener("click", () => {
-          prefs.set("bg-style", name);
-          if (!bgArtOn()) toggleBgArt(true);
-          else startBgArt();
-          renderAppearance();
-        });
-        grid.append(card);
+    if (!grid.childElementCount) buildBgGrid(grid);
+    markBgCards(bgArtOn() ? styleNow() : "");
+    renderBackground();
+    drawBgCards();
+  }
+  function markBgCards(style) {
+    for (const card of $("bg-art-style").querySelectorAll(".bg-style-card")) {
+      const on = card.dataset.bgStyle === style;
+      card.classList.toggle("active", on);
+      card.setAttribute("aria-pressed", String(on));
+    }
+  }
+  //: **The chosen card says it is loading while its scene is on the way** (the owner, 2026-12-24), in the place of its
+  //: note; not for one that is there within a quarter of a second.
+  document.addEventListener("bg-art-loading", ({ detail: style }) => {
+    clearTimeout(markBgCards.wait);
+    const say = () => {
+      for (const card of $("bg-art-style")?.querySelectorAll(".bg-style-card") || []) {
+        const busy = card.dataset.bgStyle === style;
+        const line = card.querySelector(".theme-note");
+        if (busy === Boolean(line.querySelector(".spinner"))) continue;
+        const [name, note] = bgLabel(card.dataset.bgStyle);
+        if (busy) setLabel(line, `ph:spin Loading ${name}…`);
+        else line.textContent = note;
       }
-    }
-    const current = bgArtStyle();
-    for (const card of grid.children) {
-      const on = card.dataset.bgStyle === current;
-      card.classList.toggle("active", on && bgArtOn());
-      card.setAttribute("aria-pressed", String(on && bgArtOn()));
-    }
-    if (!grid.closest("details")?.open) return;
-    const o = {
+    };
+    if (style) markBgCards.wait = setTimeout(say, 250);
+    else say();
+  });
+  async function drawBgCards() {
+    const grid = $("bg-art-style");
+    if (bgDrawing || !grid.closest("details")?.open) return;
+    bgDrawing = true;
+    const near = (card) => { const { top, bottom, width } = card.getBoundingClientRect(); return width > 0 && bottom > -160 && top < window.innerHeight + 160; };
+    const looks = () => ({
       dark: document.documentElement.dataset.mode === "dark",
       accent: currentAccentHex(),
       density: Math.max(0.25, (Number(appearancePref("bg-intensity")) || 90) / 90),
       seedText: bgArtSeedText(),
-    };
-    const key = JSON.stringify(o);
-    if (grid.dataset.drawn === key) return;
-    grid.dataset.drawn = key;
-    //: One preview a frame, so opening the section never holds a frame for
-    //: all eleven at once.
-    const cards = [...grid.children];
-    const next = () => {
-      const card = cards.shift();
-      if (!card || grid.dataset.drawn !== key) return;
-      try {
-        bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
-      } catch (err) {
-        console.warn("Background preview failed:", err);
+      how: { hour: appearancePref("bg-hour"), face: appearancePref("bg-face"), colours: appearancePref("bg-colours") },
+    });
+    try {
+      for (;;) {
+        //: One preview a frame, so opening the section never holds a frame for all of them at once (a place's own picture
+        //: is painted over some); after the frame, when where the cards stand is known and asking costs nothing.
+        await new Promise((go) => afterFrames(() => setTimeout(go), 1));
+        const o = looks();
+        const key = JSON.stringify(o);
+        const card = [...grid.querySelectorAll(".bg-style-card")].find((one) => one.dataset.drawn !== key && near(one));
+        if (!card) return;
+        card.dataset.drawn = key;
+        try {
+          await bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
+        } catch (err) {
+          console.warn("Background preview failed:", err);
+        }
       }
-      requestAnimationFrame(next);
-    };
-    requestAnimationFrame(next);
+    } finally {
+      bgDrawing = false;
+    }
   }
+
+  // --- the rest of the fold --------------------------------------------------------
+  const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
+  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", ...Object.keys(BG_OWN)];
+  //: **The press marks the card, and the rest waits for that to be painted** (L-general-5608; the owner's log, 2026-12-23:
+  //: 150 to 330 ms a press, nearly all of it the page's layout, settled for the swap inside it). Pressed twice, the last counts.
+  let choosing = 0;
+  function chooseBackground(style) {
+    prefs.set("bg-style", style);
+    prefs.remove("bg-turn"); // a style picked by hand stays
+    markBgCards(style);
+    const mine = (choosing += 1);
+    afterFrames(() => setTimeout(() => {
+      if (mine !== choosing) return;
+      if (!bgArtOn()) toggleBgArt(true);
+      else startBgArt();
+      renderAppearance();
+    }), 1);
+  }
+  renderBgStyleGrid.choose = chooseBackground;
+  function renderBackground() {
+    const [on, style] = [bgArtOn(), styleNow()];
+    const turns = appearancePref("bg-turn") !== "never";
+    const ticked = window.BgArtKit.ticked(BG_ART_STYLES);
+    const live = (turns ? ticked : [style]).flatMap((one) => placeOf(one)?.own || []);
+    for (const [id, own] of Object.entries(BG_OWN)) {
+      $(id).value = appearancePref(id);
+      $(id).closest(".setting-row").classList.toggle("hidden", !on || !live.includes(own));
+    }
+    $("bg-turn").value = appearancePref("bg-turn");
+    $("bg-turn-row").classList.toggle("hidden", !on);
+    $("bg-mix").classList.toggle("hidden", !on || !turns);
+    for (const tick of $("bg-mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
+    //: The two grown from the display name are the same each time, by design.
+    $("bg-another").classList.toggle("hidden", !on || ["microbes", "mycelium"].includes(style));
+    $("bg-as-screensaver").classList.toggle("hidden", !on || !placeOf(style));
+    $("bg-reset").disabled = !BG_KEYS.some((key) => prefs.has(key));
+  }
+  const restartBackground = () => { if (bgArtOn()) startBgArt(); renderAppearance(); };
+  onSurface("settings-appearance", () => {
+    for (const id of ["bg-turn", ...Object.keys(BG_OWN)]) $(id).addEventListener("change", (e) => { prefs.set(id, e.target.value); restartBackground(); });
+    //: At least one stays ticked: none would be a change to nothing.
+    $("bg-mix").addEventListener("change", (e) => {
+      const on = [...$("bg-mix").querySelectorAll("input:checked")].map((one) => one.value);
+      if (!on.length) { e.target.checked = true; return void toast("It needs at least one background."); }
+      if (on.length === BG_ART_STYLES.length) prefs.remove("bg-mix");
+      else prefs.set("bg-mix", on.join(" "));
+      restartBackground();
+    });
+    $("bg-view").addEventListener("click", () => screensaverDo("view"));
+    $("bg-another").addEventListener("click", () => {
+      window.BgArtKit.another();
+      startBgArt.drawn = null;
+      startBgArt();
+    });
+    $("bg-as-screensaver").addEventListener("click", async () => {
+      const scene = placeOf(styleNow());
+      const { was } = await screensaverDo("set", { scene: scene.id });
+      toast(`The screensaver shows ${scene.name} now.`, false, { action: ["Undo", () => screensaverDo("set", { scene: was.scene })] });
+    });
+    $("bg-reset").addEventListener("click", () => {
+      const was = BG_KEYS.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+      for (const key of BG_KEYS) prefs.remove(key);
+      restartBackground();
+      toast("The background is back to its defaults.", false, { action: ["Undo", () => { for (const [key, value] of was) prefs.set(key, value); restartBackground(); }] });
+    });
+  });
 
   function toggleBgArt(on) {
     prefs.set("bgArt", on ? "on" : "off");
@@ -450,8 +710,6 @@
     //: X15). A second `startBgArt` here mounted it twice per switch.
     applyAppearance();
     if (!on) stopBgArt();
-    //: The constellation moves only with it on (INBOX 1530 d).
-    refreshArtForTheme();
   }
 
 
@@ -479,6 +737,8 @@
       text = MOTION.cause === "os"
         ? "Held still because your system asks for reduced motion. Choose Moving here, or set Motion to Always on."
         : "Held still because Motion is off above. Choose Moving to override it just for the background.";
+    } else if (choice === "auto" && document.querySelector('.bg-art-layer[data-drawn="software"]')) {
+      text = "Held still because this device draws without a graphics card. Choose Moving to have the scene move slowly anyway.";
     }
     hint.textContent = text;
     hint.classList.toggle("hidden", !text);

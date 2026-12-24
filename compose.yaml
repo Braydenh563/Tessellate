@@ -1,0 +1,49 @@
+# One command from the repository root: `docker compose up -d --build`, then
+# open http://localhost:8000. The port is published on the host's loopback so
+# the notebook is not on the network by accident; put a reverse proxy with TLS
+# in front for other devices. Nothing here needs the internet at run time:
+# the model server is the one on the host (OLLAMA_URL), and every download
+# (dictation, OCR) waits for a click in Settings.
+name: tessellate
+services:
+  memorymap:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        WITH_EMBEDDER: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - memorymap-data:/data      # notebook: database, files, certificate
+      - memorymap-models:/models  # embedding model, whisper, OCR, Pyodide
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      # Used only while no password is set; remove it from this file after the
+      # first start, the password lives in the notebook from then on.
+      TESSELLATE_FIRST_PASSWORD: ${TESSELLATE_FIRST_PASSWORD:-}
+      # Behind a reverse proxy, the public name it forwards (comma-separated);
+      # without it the app answers 421 to a Host that is not this container.
+      TESSELLATE_ALLOWED_HOSTS: ${TESSELLATE_ALLOWED_HOSTS:-}
+      # The port is published on the host's loopback only (above), so the tool
+      # server at /mcp and its OAuth sign-in take the bridge address as this
+      # computer. Remove it if you change the mapping (docs/DOCKER.md).
+      TESSELLATE_PUBLISHED_ON_LOOPBACK: "1"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux needs this line
+    # The image carries the same check (docker/Dockerfile); spelled out so a
+    # reader of this file sees it. /health needs no password.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('TESSELLATE_PORT', '8000'), timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+# Pinned names: they are what earlier copies of this file created (the project
+# was the folder `docker`), so an existing notebook is found, not orphaned.
+volumes:
+  memorymap-data:
+    name: docker_memorymap-data
+  memorymap-models:
+    name: docker_memorymap-models

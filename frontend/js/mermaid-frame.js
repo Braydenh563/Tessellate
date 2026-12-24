@@ -71,6 +71,7 @@
       root.setAttribute("height", String(Math.ceil(box[3])));
     }
     root.removeAttribute("style");
+    mermaidFrameSized.clean(root);
     const walk = doc.createTreeWalker(root, 4);
     for (let node = walk.nextNode(); node; node = walk.nextNode()) if (node.nodeValue.includes("&")) node.nodeValue = mermaidFrameSized.entities(node.nodeValue);
     //: The picture carries its own ground, so it reads the same on a printed
@@ -78,8 +79,9 @@
     //: a transparent picture vanished on white paper).
     if (background) {
       const rect = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
-      rect.setAttribute("width", "100%");
-      rect.setAttribute("height", "100%");
+      //: From the picture's own corner: a sequence diagram's box starts left of nought, and a ground from nought left a bare strip.
+      const [x, y, width, height] = box.length === 4 ? box : [0, 0, "100%", "100%"];
+      for (const [name, value] of Object.entries({ x, y, width, height, "data-ground": "" })) rect.setAttribute(name, String(value));
       rect.setAttribute("fill", background);
       root.insertBefore(rect, root.firstChild);
     }
@@ -93,6 +95,18 @@
   mermaidFrameSized.entities = (text) =>
     String(text).replace(/&(quot|lt|gt|amp|apos|#\d{1,7});/g, (all, k) => ({ quot: '"', lt: "<", gt: ">", amp: "&", apos: "'" })[k] ?? (Number(k.slice(1)) <= 0x10ffff ? String.fromCodePoint(Number(k.slice(1))) : all));
   // MERMAID-ENTITY-END
+  //: A label such as `<img src=x onerror=...>` can come through Mermaid as markup (L-documents-2123). The picture is an <img>, where
+  //: nothing runs, but the same text is kept for the saved .svg and the export, which a browser opens as a page. Active elements,
+  //: every `on*` attribute and script URLs go here, once, before the text leaves the frame. A property of the one function.
+  mermaidFrameSized.clean = (root) => {
+    root.querySelectorAll("script, iframe, object, embed, audio, video, img, link, meta, base").forEach((el) => el.remove());
+    for (const el of [root, ...root.querySelectorAll("*")]) {
+      for (const attr of [...el.attributes]) {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith("on") || (/(^|:)href$|^src$|^action$/.test(name) && /^\s*(javascript|data\s*:\s*text\/html)/i.test(attr.value))) el.removeAttribute(attr.name);
+      }
+    }
+  };
 
   function mermaidFrameConfigure(variables) {
     //: `htmlLabels: false` everywhere: labels as SVG text, not foreignObject

@@ -113,8 +113,22 @@
       nmb.warming = false;
       if (!nmb.flight && !document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) return;
       if (nmb.coversCool()) nmb.covers = null;
-      nameMarkBuddyControlBoxes(nameMarkBuddyTab());
+      const tab = nameMarkBuddyTab();
+      nameMarkBuddyControlBoxes(tab);
+      //: **The throw's world is read here too** (L-general-1005, the owner's log: release 7411ms, 7175 of it forced layout):
+      //: the pointer-up is the first read after the carry's writes, and at 4x it paid 36 to 81ms for the ledges alone before
+      //: the plan. Carried, the page is clean; the release uses this while the boxes and the index it was made from are still
+      //: the ones kept (`nmb.worldKept`, avatars-build.js).
+      if (nmb.flight || !K.nameMarkBuddyWorld) return;
+      const world = K.nameMarkBuddyWorld(tab);
+      nmb.warmWorld = { tab, world, covers: nmb.covers, index: kst.nameMarkBuddyIndex, at: performance.now() };
     }), 1);
+  };
+  //: The carried world, if nothing it was made from has changed since (the observers drop the boxes and the index on any change).
+  nmb.worldKept = (tab, since) => {
+    const w = nmb.warmWorld;
+    nmb.warmWorld = null;
+    return w && w.tab === tab && w.at >= since && w.covers && w.covers === nmb.covers && w.index && w.index === kst.nameMarkBuddyIndex ? w.world : null;
   };
   //: **Kept warm the whole flight, whatever dropped them** (wc-lane-cp: a 36-read landing frame, 130ms at 4x, 1 run in 3): a
   //: bar's new size and an index reset drop the boxes without the views observer's warm, and boxes kept from before the
@@ -161,7 +175,10 @@
   function nameMarkBuddyAttention() {
     const boxes = [];
     const el = document.activeElement;
-    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")) {
+    //: **Nor its own menu's focused row** (L-general-798, companionmenu "right-click mid-poof"): the menu escapes to
+    //: `<body>`, out of `.pointer-menu-host`, so its focused row read as a control to keep clear of, the companion went
+    //: click-through under the press that opened it, and the next right-click fell to the page behind.
+    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host") && !nmb.menu?.contains(el)) {
       const box = nameMarkBuddyShown(el);
       if (box && box.width * box.height <= NMB_FOCUS_AREA) boxes.push(box);
     }
@@ -311,10 +328,8 @@
     //: **It looks before it steps aside** (Brief 88, N8): the first look that finds a popup over it turns its eyes to
     //: the popup, a beat that costs no layout (the box is already read), and lets go when it has gone.
     if (over && !buddy.classList.contains("nmb-dodge")) nameMarkBuddyDodge.glance(hit);
+    if (buddy.classList.contains("nmb-dodge") !== over) nameMarkBuddyDodge.ghost(buddy, over);
     buddy.classList.toggle("nmb-dodge", over);
-    //: Faded to a ghost, it is not a place the keyboard may stop either: a
-    //: face nobody can see took Tab and left focus on nothing (AI3).
-    buddy.toggleAttribute("inert", over);
     if (!over) return;
     if (!nmb.pinned) queueNameMarkBuddyCheck();
     //: Looked at again while it is faded, so it fades back as soon as it has
@@ -322,6 +337,26 @@
     clearTimeout(nmbDodgeTimer);
     nmbDodgeTimer = setTimeout(nameMarkBuddyDodge, 500);
   }
+  //: Faded to a ghost, it is not a place the keyboard may stop either: a face nobody can see took Tab and left focus on
+  //: nothing (AI3). **Not `inert`** (L-general-1786): it is inherited, so each toggle restyled all 930 parts drawn inside
+  //: the face (11 to 17ms at 1x, frames of 92ms at 4x on a tab switch). Its controls leave the tab order and the
+  //: accessibility tree instead, and the CSS takes their pointer (`#nm-buddy.nmb-dodge`, characters-lazy.css).
+  nameMarkBuddyDodge.ghost = function nameMarkBuddyDodgeGhost(buddy, over) {
+    for (const el of buddy.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")) {
+      if (over) {
+        if (!el.hasAttribute("data-nmb-tab")) el.setAttribute("data-nmb-tab", el.getAttribute("tabindex") ?? "");
+        el.tabIndex = -1;
+        el.setAttribute("aria-hidden", "true");
+        if (el === document.activeElement) el.blur();
+      } else if (el.hasAttribute("data-nmb-tab")) {
+        const was = el.getAttribute("data-nmb-tab");
+        if (was === "") el.removeAttribute("tabindex");
+        else el.setAttribute("tabindex", was);
+        el.removeAttribute("data-nmb-tab");
+        el.removeAttribute("aria-hidden");
+      }
+    }
+  };
   //: Its box from where it was put (the shape's union), as long as it stands or sits still: only a walk in
   //: flight (a running animation) has moved from `nmb.x, y`, and a settled page has the rect for the asking.
   nameMarkBuddyDodge.box = function nameMarkBuddyDodgeBox(face) {
@@ -381,7 +416,8 @@
       nmbDodgeLate = setTimeout(afterPaint, 700);
     }, { passive: true, capture: true });
   }
-  Object.assign(K, { NMB_COVERS_MAX_MS, nameMarkBuddyAfterWarm, nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShown, nameMarkBuddyTab });
+  function nameMarkBuddyUnghost(buddy) { nameMarkBuddyDodge.ghost(buddy, false); }
+  Object.assign(K, { NMB_COVERS_MAX_MS, nameMarkBuddyAfterWarm, nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyUnghost });
   //: avatars-shape.js loads after this file and fills the rest of `nmb.measure`; whichever runs first makes it.
   (nmb.measure ||= {}).obstacles = nameMarkBuddyObstacles;
   Object.assign(window, { nameMarkBuddyLedges, nameMarkBuddyMeasureOnce, nameMarkBuddyTab, nameMarkBuddyTakeSurfaces });

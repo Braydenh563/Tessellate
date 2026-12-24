@@ -37,7 +37,7 @@
     padding-inline: var(--space-4);
   }
   #tab-bar .tab-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   /* The band's own rule, applied to the one strip that was exempt from it by
      accident. Below 820 a hit target is 44px (`--target-min`, set once at the
@@ -101,7 +101,7 @@
    at 820. The reason was arithmetic at full size (696px of captions beside
    the wordmark's 521px at 1024), and the tabs are the one control that
    says what the app has, so a word beats a glyph wherever the word fits.
-   So the captions stay, at the band's small step (`--text-xs`, the
+   So the captions stay, at the band's small step (`--text-sm`, the
    padding a step tighter), and the strip is placed the way every width
    places it (`syncTabOverflowFade`): centred on the window, else centred in
    the gap between the two groups, else on a row of its own, still named.
@@ -125,7 +125,7 @@
      not below it). Three things closed 57px and then some, and each is worth
      having on its own:
      - The buttons take the same padding step band 3 takes, `--space-4`, and
-       the same `--text-xs` caption. In a strip of icons the padding is most of
+       the same `--text-sm` caption. In a strip of icons the padding is most of
        the width: measured, an icon-only button was 49px of which 33 was air.
      - So they get a floor instead, on both axes, which is the second fault
        fixed by the first one's cure: `--target-min` redeclared **on the strip
@@ -151,7 +151,7 @@
     --topbar-h: 3.25rem;
   }
   #tab-bar {
-    --target-min: max(2.75rem, 44px);
+    --target-min: 44px;
   }
   #tab-bar button {
     min-height: var(--target-min);
@@ -161,7 +161,7 @@
     justify-content: center;
   }
   #tab-bar .tab-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   /* The header holds the 44px strip in every mode. Centred, the strip is
      absolutely placed and adds no height, so the header stayed at its 44px
@@ -170,7 +170,7 @@
      This is the height the strip gives the header when it is in the flow
      (56px at 1000), so the two modes are one height. */
   header#top-bar {
-    min-height: calc(max(2.75rem, 44px) + 4px + 2 * var(--header-pad-y) + 1px);
+    min-height: calc(44px + 4px + 2 * var(--header-pad-y) + 1px);
   }
   /* **A mouse keeps the laptop bar** (WORLD_CLASS_PLAN 22.4, shell pass): the
      44px strip is for an iPad in landscape. At 1093x614 with a mouse it made
@@ -185,21 +185,15 @@
     }
   }
 }
-/* A count on a tab is a badge on its glyph, not a word beside it, wherever the
-   strip is narrow enough to care (everything below 1100: band 2's icons, band
-   3's small captions, band 4's five columns). In the flow it cost 31px of a
-   448px row; on the corner it costs nothing and is the shape a badge on an icon
-   has everywhere else. `position: relative` on the button rather than on the
-   strip: the badge belongs to the tab it counts. */
+/* Below 1100 the strip is words alone, so a count follows its word in the room the button's end padding gives it:
+   on the corner it covered the last 16px of "Reminders" (TIMELINE_PLAN 13). The phone's glyphs take it on the corner
+   (the rule below). */
 @media (max-width: 1099.98px) {
   #tab-bar button {
     position: relative;
   }
   #tab-bar .tab-badge {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
-    margin-left: 0;
+    margin-left: var(--space-1);
   }
 }
 
@@ -209,8 +203,10 @@
    it touched it (L426). */
 @media (max-width: 599.98px) {
   #tab-bar .tab-badge {
-    right: auto;
+    position: absolute;
+    top: var(--space-1);
     left: calc(50% + var(--space-1));
+    margin-left: 0;
   }
 }
 /* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):
@@ -238,8 +234,8 @@
   opacity: 0;
   scale: 0.96;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out),
-    display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete;
 }
 /* The rule that hid the agent's wand and the Guide's '?' on phones is gone
    with the buttons: measured at 390 with them in the header, the bar's
@@ -327,16 +323,15 @@
     -webkit-backdrop-filter: none;
     padding-bottom: 0;
   }
-  /* The three that moved into the sheet. `display: none` rather than a
+  /* The tabs past the fourth, which the More sheet holds; simple mode shows
+     only four, so none. `display: none` rather than a
      narrower strip: a tab button with no box is not in the roving tabindex's
      way and not in `tabContentWidth`'s sum either.
      Qualified by the strip, and measured rather than assumed: `#tab-bar
      button` in 07-whiteboard-misc.css is (1,0,1) and an id on its own is
      (1,0,0), so the bare ids lost to it and all seven columns stayed on
      screen. */
-  #tab-bar #tab-btn-graph,
-  #tab-bar #tab-btn-timeline,
-  #tab-bar #tab-btn-reminders {
+  :root:not([data-simple="on"]) #tab-bar button:nth-of-type(n+5) {
     display: none;
   }
   /* The fifth column, which mirrors `#tab-bar button`'s phone block in
@@ -360,7 +355,7 @@
     background: none;
     box-shadow: none;
     color: var(--muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   .phone-tab-more.active {
     color: var(--accent-surface);
@@ -436,6 +431,7 @@
    does not need a group boundary on its left. */
 @media (max-width: 599.98px) {
   #top-bar #theme-btn,
+  #top-bar #fullscreen-btn,
   #top-bar #settings-btn,
   #top-bar #lock-btn,
   #top-bar #quit-btn,
@@ -541,6 +537,29 @@
   #top-bar .header-cluster-nav {
     gap: var(--space-1);
   }
+  /* **At large text the bar's air gives, not its buttons** (L-ui-modernisation-3100). Padding and gaps grow with
+     the text and the buttons do not need them to: at 200% the row was 437px in a 390 window, which widened the
+     page and carried every floating Create button 47px off its right edge. So they are capped at a share
+     of a button. The switcher shrinks last, to its icon. */
+  header#top-bar {
+    --header-pad-x: min(var(--space-4), calc(var(--target-min) / 4));
+    column-gap: min(var(--space-2), calc(var(--target-min) / 6));
+  }
+  #top-bar :is(.header-controls, .header-cluster) {
+    column-gap: min(var(--space-1), calc(var(--target-min) / 11));
+  }
+  #top-bar .space-switcher {
+    flex-shrink: 1;
+    min-width: var(--target-min);
+  }
+  #top-bar .space-switcher-btn.ghost {
+    max-width: 100%;
+    overflow: hidden;
+    padding-inline: min(var(--space-5), calc(var(--target-min) * 0.3));
+  }
+  #top-bar :is(.notif-wrap, .menu-wrap) > button.icon-only {
+    padding-inline: 0;
+  }
   /* The status bar's own item style, at the header's height and the band's
      floor, so the two moved squares match the bell beside them. */
   #top-bar .header-cluster-nav > .status-item,
@@ -548,6 +567,10 @@
     width: var(--target-min);
     height: var(--target-min);
     min-height: var(--target-min);
+  }
+  /* No ground at rest, like every square beside it. */
+  #top-bar .ai-status-wrap > .ai-status:not(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: none;
   }
   /* The AI message hung upward from the dot at the foot of the window; in the
      header it hangs from the bar's left gutter (L-ui-modernisation-440). */
@@ -573,6 +596,31 @@
   #top-bar .header-cluster > .menu-wrap > button {
     min-height: var(--target-min);
   }
+  /* The Timeline table's rows were 41.6px under a finger. */
+  .timeline-row > td {
+    height: var(--target-min);
+  }
+}
+
+/* **A dialog stands on the keyboard, not behind it.** iOS lays a fixed box out
+   against the whole window, so with a 336px keyboard up at 390x844 the new
+   reminder's sheet was drawn at 552 to 844 with 508 of it in view. The class
+   and the length are `initKeyboardInset`'s (phone-shell.js). */
+html.keyboard-open .modal-overlay {
+  padding-bottom: var(--keyboard-inset);
+}
+html.keyboard-open .modal-overlay > .modal-card {
+  max-height: calc(100dvh - var(--keyboard-inset) - var(--space-4) - env(safe-area-inset-top, 0px));
+}
+html.keyboard-open .sheet-overlay > .sheet-card {
+  padding-bottom: var(--space-4);
+}
+/* The document ends on the keys, so its last line can be scrolled into view. */
+html.keyboard-open #tab-documents {
+  padding-bottom: calc(var(--page-bottom) + var(--dock-bottom-inset));
+}
+html.keyboard-open #tab-documents.doc-focus {
+  padding-bottom: var(--keyboard-inset);
 }
 
 /* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */
@@ -632,7 +680,6 @@
 #learned-run-note:not(:empty),
 #learned-list:not(:empty),
 #prefs-unsaved:not(.hidden),
-#template-cancel,
 .task-log-lines,
 .log-error-badge,
 .dash-wordmark {

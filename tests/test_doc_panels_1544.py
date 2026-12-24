@@ -41,7 +41,8 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not avai
 HARNESS = r"""
 const vm = require("node:vm");
 const fs = require("node:fs");
-const ctx = { JSON, Array, Object, Set, Map, console, prefs: { json: (k, f) => f, set() {} } };
+// The picker asks for its emoji table as it loads (L-ui-modernisation-1375): a request that never answers (through `api()`, the one door).
+const ctx = { JSON, Array, Object, Set, Map, console, fetch: () => new Promise(() => {}), api: () => new Promise(() => {}), prefs: { json: (k, f) => f, set() {} } };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
@@ -86,6 +87,18 @@ def test_the_symbols_are_a_real_set_of_single_characters():
 
 
 @node
+def test_the_symbols_tab_holds_what_a_keyboard_lacks_beyond_the_first_nine_groups():
+    """Source text: L-ui-modernisation-1380, the owner (2026-12-21) asked for the symbols to be
+    expanded. Pins the groups that were missing (accented letters, units, Roman numerals, box
+    drawing, more arrows and maths) and a set over 500 characters, so a trim shows."""
+    out = _run()
+    assert out["total"] >= 500
+    sizes = dict(out["groups"])
+    for key in ("arrows_more", "math_more", "accents", "units", "scripts", "roman", "shapes_more", "box"):
+        assert sizes.get(key, 0) >= 9, key
+
+
+@node
 def test_a_symbol_is_inserted_as_itself_an_emoji_as_itself_and_an_icon_as_its_token():
     out = _run()
     assert out["textSymbol"] == "π"
@@ -102,9 +115,9 @@ def test_the_picker_offers_symbols_as_a_third_tab_and_keeps_two_for_everyone_els
 
 
 def test_the_openers_share_one_door_that_takes_the_tab():
-    assert "function editorPickGlyph(box, anchor = null, mode = \"emoji\")" in EDITOR
+    assert "function editorPickGlyph(box, anchor = null, mode = \"emoji\"" in EDITOR  # a fourth `modes` argument came with the symbol tabs (L-ui-modernisation-1380)
     body = EDITOR[EDITOR.index("function editorPickGlyph(") : EDITOR.index("// Apply one MD_ACTIONS-shaped action")]
-    assert 'modes: ["emoji", "icon", "symbol"]' in body
+    assert 'modes = ["emoji", "icon", "symbol"]' in body and "    modes," in body  # the default list, passed on
     assert "mode," in body
     # a pick that is not an icon is the text itself
     assert 'choice.kind === "icon"' in body

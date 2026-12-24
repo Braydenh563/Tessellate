@@ -134,3 +134,11 @@ def test_graph_endpoint_includes_entities_only_when_asked(client):
         e["kind"] == "entity" and e["source"] == entity_nodes[0]["id"] and e["target"] == entry_id
         for e in with_entities["edges"]
     )
+
+
+def test_calendar_words_and_clock_times_are_never_entities():
+    """A real small model (L-graph-119, 2026-12-20) named "October", "Wednesday" and "2pm" as
+    entities of notes that only dated themselves by them: a date is when, never who or what."""
+    ollama = _FakeOllama(["Anika|person, Wednesday, 2pm, October|thing, 14:30, Tomorrow, Northwind Bank|organisation"])
+    names = suggest_entities("text", _FakeModelManager(), ollama)
+    assert names == ["Anika", "Northwind Bank"]

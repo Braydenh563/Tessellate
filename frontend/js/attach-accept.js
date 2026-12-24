@@ -14,9 +14,18 @@
     // textarea whose content becomes a note with an id a moment later. A
     // document's own editor writes into a document, which has no attachment
     // table, so it keeps the inline-markdown path for everything.
+    if (textarea.id === "quick-note-text") return quickNoteFiles.add(files); // chips under its box, sent with the note
     const canStage = textarea.id === "entry-content";
     const images = canStage ? files.filter((f) => f.type.startsWith("image/")) : files;
-    const others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
+    let others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
+    //: What no note takes is said now, not after the save (L-general-4612); the Library keeps any file.
+    const takes = ATTACH_ACCEPT.split(",");
+    const refused = others.filter((f) => !takes.includes(/\.[^.]+$/.exec(f.name)?.[0].toLowerCase()));
+    if (refused.length) {
+      others = others.filter((f) => !refused.includes(f));
+      const what = refused.length === 1 ? `“${refused[0].name}”` : `${refused.length} files`;
+      toastAction(`${what} can't be attached to a note.`, "Keep in Library", () => ensureModule("libraryAdd").then(() => addLibraryFiles(refused)), { sticky: true });
+    }
     if (others.length) {
       captureStagedFiles.push(...others);
       renderCaptureFiles();
@@ -58,6 +67,9 @@
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
       const at = cursorPosition + inserted.length;
       textarea.setSelectionRange(at, at);
+      //: Kept at once, words and bytes: a crash inside the draft's own delay lost the line that names the picture (L-general-3340).
+      noteBoxPrivate.keep("entry-content");
+      renderCaptureFiles();
       toast(
         files.length === 1
           ? `“${files[0].name}” will be saved with the note.`
@@ -77,12 +89,9 @@
     for (const file of files) {
       const formData = new FormData();
       formData.append("file", file);
+      if (textarea.dataset.private) formData.append("private", "true"); // a private note being edited: sealed as it lands
       try {
-        const res = await apiJson("/media/upload", {
-          method: "POST",
-          headers: authHeaders(),
-          body: formData
-        });
+        const res = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData }));
         // Image syntax (`![]()`) unconditionally became an <img> at render
         // time (renderInlineMarkdown): a non-image upload (PDF, docx, audio)
         // failed to decode as an image and the img.onerror handler then
@@ -106,7 +115,9 @@
         console.error("Upload failed", err);
         textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, "");
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
-        toast(err.message || voiceLine("failed", `upload "${file.name}"`), true);
+        //: Refused, it would be again; not reached, the file is still held (held-files.js) and one press sends it.
+        if (err.status && err.status < 500) toast(`${file.name}: ${err.message}`, "info");
+        else toastAction(`${file.name}: ${err.message || "the upload failed"}`, "Try again", () => run(textarea, [file]), { sticky: true });
       }
     }
     if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);
@@ -115,4 +126,7 @@
   //: is still the lazy stand-in, so `.run` landed on the stand-in and the real function never had it (L-general-460).
   //: The desk window has no `handleFileUpload` at all (L-ui-modernisation-350).
   Object.assign(window, { ATTACH_ACCEPT, attachAcceptRun: run });
+  //: The note form's file picker greys out what the note route refuses (L-chat-728), as the capture bar and Chat do.
+  const entryPick = document.getElementById("entry-attach-file-input");
+  if (entryPick) entryPick.accept = ATTACH_ACCEPT;
 })();

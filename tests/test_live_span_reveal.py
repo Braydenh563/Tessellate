@@ -108,7 +108,7 @@ def test_inline_spans_reveal_through_the_span_rule():
     )
     assert "docLiveSpanTouched(" in build, "the plugin no longer asks docLiveSpanTouched"
     assert "state.selection.ranges" in build, "only the main cursor reveals; every cursor must"
-    emphasis = build[build.index('name === "EmphasisMark"'):]
+    emphasis = build[build.index("DOC_LIVE_MARKS.has(name)"):]
     emphasis = emphasis[: emphasis.index('if (name === "Link")')]
     assert "revealedBy(parent.from, parent.to)" in emphasis
     assert ": rangeRevealed;" in emphasis, "an inline span's marks no longer use the span rule"
@@ -121,7 +121,7 @@ def test_code_fences_keep_their_block_rule():
     assert "const blockRevealed" in build
     fenced = build[build.index('if (name === "FencedCode")'):]
     assert "blockRevealed(node.from, node.to)" in fenced[: fenced.index("return undefined;")]
-    mark = build[build.index('name === "EmphasisMark"'):]
+    mark = build[build.index("DOC_LIVE_MARKS.has(name)"):]
     assert 'parent.name === "FencedCode" ? blockRevealed' in mark[: mark.index('if (name === "Link")')]
 
 

@@ -98,13 +98,11 @@ WATCH_ONLY_KINDS: dict[str, str] = {
     "filing-late": "Late filing answer",
 }
 
-#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a
-#: person asked for and watches where they started it: an answer or a draft
-#: streaming, a transcription, and the model calls the app makes for those
-#: (`ai-call`, `model-info`). Everything else is "background". The server says
-#: it on every running and finished row so the panel, the Tasks history fold and
-#: the bell read one field and keep no list of their own.
-USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run"})
+#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a person
+#: asked for and watches where they started it (a streaming answer, a transcription, the
+#: model calls made for those); everything else is "background". The server says it on
+#: every row, so the panel, the Tasks history fold and the bell keep no list of their own.
+USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
 
 
 def lane_of(kind: str) -> str:
@@ -125,10 +123,8 @@ def _clip(text: object) -> str:
 def failure_reason(exc: BaseException) -> str:
     """The short worded reason an exception leaves on the last-run line.
 
-    An `OSError`'s `str()` is "[Errno 28] No space left on device: '/home/x/
-    backups/memorymap-...db'": the person's own path and an errno, on a line
-    meant for a sentence. Its `strerror` is the sentence ("No space left on
-    device"), so that is what is kept; the full text stays in the log.
+    An `OSError`'s `str()` carries an errno and the person's own path; its
+    `strerror` is the sentence, so that is kept. The full text stays in the log.
     """
     if isinstance(exc, OSError) and exc.strerror:
         return str(exc.strerror)
@@ -199,7 +195,7 @@ ORIGIN_WHY: dict[str, str] = {
 }
 
 #: What the History tab keeps across restarts lives in `jobrun_log.py` (the file size cap).
-from tessellate.core import jobrun_log  # noqa: E402
+from tessellate.core import jobrun_log, run_about  # noqa: E402
 from tessellate.core.jobrun_log import KEEP_DAYS, KEEP_ROWS  # noqa: E402, F401
 
 _finished: deque[dict] = deque(maxlen=FINISHED_KEEP)
@@ -256,8 +252,8 @@ def clear_finished() -> None:
     _bump()
 
 
-def _persist(entry: dict, replaced: str = "", db=None) -> None:  # noqa: ANN001
-    jobrun_log.persist(entry, replaced, _database(db), _clip, KEEP_ROWS, KEEP_DAYS)
+def _persist(entry: dict, replaced: str = "", db=None, quotes: bool = False) -> None:  # noqa: ANN001
+    jobrun_log.persist(entry, replaced, _database(db), _clip, KEEP_ROWS, KEEP_DAYS, quotes)
 
 
 def _forget_logged(db=None) -> None:  # noqa: ANN001
@@ -286,9 +282,8 @@ _live_lock = threading.Lock()
 #: so the owner decides, not the times.
 _owners: dict[str, "Run"] = {}
 
-#: The scheduled passes someone pressed Stop on (`core/passes.py` adds and
-#: clears; a pass's own loop reads it between steps). Here, below both, so
-#: `ai/embeddings.py` can read it without importing the module that imports it.
+#: The passes someone pressed Stop on (`core/passes.py` adds; a pass's own loop reads it between steps). Cleared as
+#: that run ends (`Run.finish`): kept, it would end the next scheduled run at its first step.
 stop_asked: set[str] = set()
 
 
@@ -330,11 +325,12 @@ def current(kind: str) -> "Run":
 class Run:
     """The handle `job_run` yields. Set `result`; call `cancel` for a stop.
 
-    While it runs, `step`, `plan` and `say` feed the Background tasks row:
-    a bar, named steps and a short plain-sentence log. Say what is being
-    done in words; never put exception text in a line (it reaches the screen,
-    and a traceback belongs in the server log).
+    While it runs, `step`, `plan` and `say` feed the Background tasks row: a bar, named
+    steps and a short plain-sentence log. Say what is being done in words; never put
+    exception text in a line (it reaches the screen; a traceback is the server log's).
     """
+
+    log_title = ""  # the app log's words for a chat run, whose title is the person's (L-general-804)
 
     def __init__(
         self,
@@ -362,6 +358,7 @@ class Run:
         #: run (a pool job's): `/tasks` then adds its lines, not a second row.
         self.listed = False
         self.result = ""
+        self.about: list[list] = []  # what it works on (`run_about`)
         self.started_at = clock.utc()
         self._t0 = time.monotonic()
         self._db = db
@@ -445,8 +442,14 @@ class Run:
             "log": [text for _, text in list(self._log)],
             "lines": self.lines(),
             "listed": self.listed,
+            "about": self.about,
             "steps": steps,
         }
+
+    def backdate(self, ms: float) -> None:
+        """This run began `ms` before the object did: it was only seen late."""
+        back = ms / 1000
+        self.started_at, self._t0, self._started_epoch = clock.utc() - timedelta(seconds=back), time.monotonic() - back, time.time() - back
 
     def skip(self) -> None:
         """This was not a run after all (the switch is off, nothing was due):
@@ -476,7 +479,7 @@ class Run:
         _bump()
         #: In the app log under its run id, so Settings, Logs can show this
         #: run's lines (the Logs button filters on "[run-12]").
-        title = str(self.title).replace("\r", " ").replace("\n", " ")
+        title = str(self.log_title or self.title).replace("\r", " ").replace("\n", " ")
         logger.log(jobrun_log.level(self.kind, title), "[%s] %s started", self.id, title)
         if self._db is None:
             return
@@ -516,10 +519,11 @@ class Run:
         with _live_lock:
             if self in _live:
                 _live.remove(self)
+        stop_asked.discard(self.kind)
         self._to_ledger()
         if not self._skipped and not self._finished:
             word = "failed" if self._status == "failed" else "finished"
-            logger.log(jobrun_log.level(self.kind, self.title, word), "[%s] %s %s", self.id, self.title, word)
+            logger.log(jobrun_log.level(self.kind, self.log_title or self.title, word), "[%s] %s %s", self.id, self.log_title or self.title, word)
         if self._db is None or self._finished:
             return
         self._finished = True
@@ -584,12 +588,11 @@ class Run:
             "why": self.why,
             "outcome": outcome,
             "detail": self._error if outcome == "failed" else _clip(self.result),
-            "started": self._started_epoch,
-            "ended": ended,
+            "started": self._started_epoch, "ended": ended,
             "at": datetime.fromtimestamp(ended, timezone.utc).isoformat(),
             "duration_ms": round((time.monotonic() - self._t0) * 1000, 1),
             "lines": self.lines(),
-            "count": 1,
+            "count": 1, "about": self.about,
         }
         replaced = ""
         with _live_lock:
@@ -602,11 +605,10 @@ class Run:
                 and entry["ended"] - run["ended"] <= MERGE_WITHIN_S
             ), None)
             if last is not None:
-                entry["count"] = last["count"] + 1
-                replaced = last["run_id"]
+                replaced = run_about.fold(entry, last)
                 _finished.remove(last)
             _finished.append(entry)
-        _persist(entry, replaced, self._db)
+        _persist(entry, replaced, self._db, quotes=bool(self.log_title))  # a chat run's title quotes the question
 
 
 def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict]:
@@ -689,8 +691,7 @@ def note_finished(
     """
     run = Run(kind, _database(db), ledger=False)
     if isinstance(duration_ms, (int, float)) and duration_ms >= 0:
-        run.started_at = clock.utc() - timedelta(milliseconds=duration_ms)
-        run._t0 = time.monotonic() - duration_ms / 1000
+        run.backdate(duration_ms)
     if outcome == "failed":
         run.fail(detail or "Failed.")
     elif outcome == "cancelled":
@@ -700,12 +701,10 @@ def note_finished(
     run.finish()
 
 
-def mark_interrupted(db=None) -> int:  # noqa: ANN001
-    """At startup: a row still "running" belongs to a process that is gone.
-
-    Without this a job killed with the app would say "Running…" for ever,
-    the one state the screen could never correct on its own.
-    """
+def mark_interrupted(db=None, *, restored: bool = False) -> int:  # noqa: ANN001
+    """At startup and after a restore (`restored`): a row still "running" has no
+    process, and the screen could never correct it. A restored backup row says
+    running inside its own snapshot, so the file is the proof it finished."""
     db = _database(db)
     if db is None:
         return 0
@@ -717,8 +716,11 @@ def mark_interrupted(db=None) -> int:  # noqa: ANN001
         with db.session() as session:
             rows = list(session.scalars(select(JobRun).where(JobRun.status == "running")))
             for row in rows:
+                if restored and row.kind == "backup":
+                    row.status = "ok"
+                    continue
                 row.status = "failed"
-                row.error = "The app closed before this finished."
+                row.error = "It was still running when this backup was taken." if restored else "The app closed before this finished."
                 # No `finished_at`: nobody knows when it ended, and stamping the
                 # start-up time made "Last run 26 min ago" of a run from days
                 # before (B66). The line then reads the run's own start.

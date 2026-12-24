@@ -49,6 +49,11 @@
     //: ends), so it comes with none, and the geometry rows skip it.
     return item ? [{ kind: wbSelectedItem.kind, id: wbSelectedItem.id, item, bbox: wbItemBBox(wbSelectedItem.kind, item) }] : [];
   }
+  //: A picture on a board is the board's own until asked for (L-whiteboard-129): the right-click Library row files it.
+  wbFmtState.imageLibraryRow = (sub) => {
+    if (!wbFmtEntries().some((e) => e.kind === "object" && e.item.kind === "image")) return;
+    sub("Add to the image library", "Keep the selected pictures in the Library, searchable and captioned", () => wbFmtState.saveImagesToLibrary());
+  };
 
   //: What one entry is, for the panel: which fields it shows.
   function wbFmtKind(entry) {
@@ -81,9 +86,9 @@
     line: ["stroke", "strokealpha", "width", "dash", "alpha", "shadow", "shadowset", "rough", "geometry", "flip", "style-lib", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "tip"],
     //: A straight line or arrow: a line that takes ends.
     arrow: ["stroke", "strokealpha", "width", "dash", "caps", "alpha", "shadow", "shadowset", "rough", "geometry", "flip", "style-lib", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "tip"],
-    link: ["stroke", "width", "dash", "alpha", "rough", "route", "edgeshape", "arrowbody", "arrowhead", "waypoints", "textpath", "jumps", "caps", "label-t", "linklook", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "jumpsize", "gapstart", "gapend", "tip", "loop", "label2", "label2-t"],
+    link: ["stroke", "width", "dash", "alpha", "rough", "route", "edgeshape", "arrowbody", "arrowhead", "waypoints", "textpath", "jumps", "caps", "label-t", "linklook", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "jumpsize", "gaps", "gapstart", "gapend", "tip", "loop", "label2", "label2-t"],
     text: ["stroke", "fill", "fillalpha", "alpha", "shadow", "shadowset", "radii", "pad", "fold", "text", "tshadow", "flip", "geometry", "angle", "style-lib", "props", "tags", "rawstyle"],
-    image: ["alpha", "shadow", "shadowset", "radii", "imageborder", "crop", "trim", "cropbox", "pixels", "replace", "flip", "geometry", "angle", "props", "tags"],
+    image: ["alpha", "shadow", "shadowset", "radii", "imageborder", "crop", "trim", "cropbox", "pixels", "replace", "alt", "flip", "geometry", "angle", "props", "tags"],
     frame: ["alpha", "pad", "stack", "collapse", "flip", "geometry", "props", "tags"],
     table: ["alpha", "shadow", "shadowset", "radii", "tableheader", "stripes", "geometry", "props", "tags"],
     note: ["geometry", "angle"],
@@ -106,17 +111,17 @@
     return entry.item.kind === "diagram" || (bg && bg !== "transparent") ? {} : { bg: colour };
   }
 
-  //: The fill's own opacity (draw.io's "Fill opacity", PaintZ's fill toggle) and
-  //: the line's: each a slider with its number and the five presets, the preset
-  //: that matches lit. The line and the words keep theirs.
-  function wbFmtShowAlpha(name, isMixed, value) {
+  //: Every share the panel sets with a slider: the item's opacity, its fill's (draw.io's "Fill opacity",
+  //: PaintZ's fill toggle), its line's and its words', and where a connector's labels sit. The number beside
+  //: the slider says it (value-field.js makes it a field to type in), and an opacity has the five presets.
+  const WB_FMT_SLIDERS = { alpha: "alpha", fillalpha: "fillalpha", strokealpha: "strokealpha", inkalpha: "text", "label-t": "label-t", "label2-t": "label2-t" };
+
+  function wbFmtShowSlider(name, isMixed, value) {
     const slider = document.getElementById(`wb-fmt-${name}`);
     const out = document.getElementById(`wb-fmt-${name}-out`);
     if (slider && document.activeElement !== slider) slider.value = value;
     if (out) out.textContent = isMixed ? "Mixed" : `${value}%`;
-    for (const button of document.querySelectorAll(`[data-alpha-for="${name}"]`)) {
-      button.setAttribute("aria-pressed", !isMixed && Number(button.dataset.alphaPreset) === value ? "true" : "false");
-    }
+    slider?.vfRefresh?.();
   }
 
   function wbFmtCanRound(entry) {
@@ -139,14 +144,17 @@
     const kind = wbFmtKind(entry);
     const s = entry.kind === "sketch" ? wbFmtSketch(entry) : null;
     const o = entry.kind === "object" ? entry.item.data || {} : null;
+    //: An arrow's ends are a sketch's caps; any other line's are the link's.
+    const caps = () => (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s));
     switch (field) {
-      case "stroke": return s ? s.color || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
+      case "stroke": return s ? wbDefaultInk(s.color) || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
       case "width": return s?.width || 3;
       case "dash": return s?.dash || "solid";
       case "pattern": return s?.dashPattern || "";
       case "round": return Number(s?.round) || 0;
       case "linestyle": return s?.curve ? "curved" : s?.round ? "rounded" : "sharp";
       case "crop": return o?.crop || "";
+      case "alt": return typeof o?.alt === "string" ? o.alt : "";
       case "ibcolor": return o?.border_color && o.border_color !== "transparent" ? o.border_color : "#333333";
       case "ibwidth": return o?.border_width || "";
       case "turn": return Number(o?.turn) || 0;
@@ -184,10 +192,10 @@
       case "tip": return typeof s?.tip === "string" ? s.tip : "";
       case "gapstart": return wbLinkGap(s)?.start || 0;
       case "gapend": return wbLinkGap(s)?.end || 0;
-      case "startcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startCap;
-      case "endcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endCap;
-      case "startsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startSize || "m";
-      case "endsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endSize || "m";
+      case "startcap": return caps().startCap;
+      case "endcap": return caps().endCap;
+      case "startsize": return caps().startSize || "m";
+      case "endsize": return caps().endSize || "m";
       case "label-t": return Math.round(wbLinkLabelT(s) * 100);
       case "label2": return typeof s?.label2 === "string" ? s.label2 : "";
       case "label2-t": return Math.round(wbFmtState.drawMore.label2T(s) * 100);
@@ -446,7 +454,7 @@
           sy: axis === "v" ? -1 : 1,
           anchorX: (e.bbox.minX + e.bbox.maxX) / 2,
           anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-        }));
+        }), parsed.turned ? (t) => -t : null);
         rows.push({ kind: "sketch", item: e.item });
       }
       rows.push(...(wbFmtState.effects?.flipObjects(axis, objects) ?? []));
@@ -534,7 +542,19 @@
     }
     wbFmtMarkButton(true);
     wbFormatSync();
-    if (focus) panel.querySelector(`[data-format-tab="${wbFmtState.fmtTab}"]`)?.focus();
+    wbRevealSig = ""; // on a phone the panel covers the board's foot: what is being styled slides clear of it
+    wbQueueReveal();
+    //: Once painted, unless shut or focused elsewhere meanwhile: in the press it laid the board out (54ms at 4x).
+    const from = document.activeElement;
+    if (focus) afterFrames(() => setTimeout(() => wbFormatIsOpen() && [from, document.body].includes(document.activeElement) && wbFmtFocusIn(panel)), 1);
+  }
+
+  //: The tab, or with nothing selected (no tabs) the first control of what the panel does show.
+  function wbFmtFocusIn(panel) {
+    const seen = (el) => el.getClientRects().length > 0;
+    const tab = panel.querySelector('[data-format-tab][aria-selected="true"]');
+    const first = tab && seen(tab) ? tab : [...panel.querySelectorAll("#wb-format-body :is(button, input, select)")].find(seen);
+    (first || document.getElementById("wb-format-close"))?.focus();
   }
 
   function wbFormatClose({ restoreFocus = true } = {}) {
@@ -624,11 +644,52 @@
   }
 
   //: A group's head shows while one of its rows does (INBOX 1510(a)): a
-  //: line's Style tab has no Fill head over nothing.
+  //: line's Style tab has no Fill head over nothing. So does its More fold.
+  const WB_FMT_LIVE = "[data-fmt]:not([hidden]), .wb-fmt-commands:not([hidden])";
   function wbFmtShowGroups(panel) {
-    for (const group of panel.querySelectorAll(".wb-fmt-group")) {
-      group.hidden = !group.querySelector("[data-fmt]:not([hidden]), .wb-fmt-commands:not([hidden])");
+    for (const group of panel.querySelectorAll("[data-format-panel] .wb-fmt-group")) {
+      group.hidden = !group.querySelector(WB_FMT_LIVE);
+      for (const fold of group.querySelectorAll(".wb-fmt-more")) fold.hidden = !fold.querySelector(WB_FMT_LIVE);
     }
+  }
+
+  //: **Only the tabs with something in them** (a board with nothing selected has none, a picture has no Text):
+  //: the wanted tab stays wanted (`fmtTab`), so it comes back with the next selection that has it; the first one
+  //: with rows stands in. With one tab or none there is nothing to choose, and the row of tabs goes too.
+  function wbFmtShowTabs(panel, fields, live) {
+    const has = (tab) => live && (tab === "arrange" || [...panel.querySelectorAll(`[data-format-panel="${tab}"] [data-fmt]`)].some((row) => fields.has(row.dataset.fmt)));
+    const tabs = WB_FMT_TABS.filter(has);
+    const shown = tabs.includes(wbFmtState.fmtTab) ? wbFmtState.fmtTab : tabs[0] || null;
+    for (const tab of panel.querySelectorAll("[data-format-tab]")) {
+      const on = tab.dataset.formatTab === shown;
+      tab.hidden = !tabs.includes(tab.dataset.formatTab);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    document.getElementById("wb-format-tabs").hidden = tabs.length < 2;
+    document.getElementById("wb-format-body")?.setAttribute("aria-labelledby", tabs.length > 1 ? `wb-format-tab-${shown}` : "wb-format-title");
+    for (const section of panel.querySelectorAll("[data-format-panel]")) section.hidden = section.dataset.formatPanel !== shown;
+    wbFmtState.fmtShown = shown;
+  }
+
+  //: **A row that needs another one on is offered when it is**: a fill's opacity, hatching and fade once there is a
+  //: fill, a shadow's offset once there is a shadow, and so on. Any selected item that has it keeps the row.
+  function wbFmtDropIdle(fields, sharing) {
+    const any = (field, is = Boolean) => sharing.some((entry) => is(wbFmtValue(entry, field)));
+    const idle = (on, ...names) => on || names.forEach((name) => fields.delete(name));
+    //: A fill slid down to 0 reads as off but keeps its colour: its slider stays, or it would go from under the hand.
+    if (fields.has("fill")) idle(sharing.some((entry) => !Object.keys(wbFmtFillFirst(entry)).length), "fillalpha");
+    if (fields.has("fill")) idle(any("fill-on"), "fillstyle", "gradient");
+    if (fields.has("shadow")) idle(any("shadow"), "shadowset");
+    if (fields.has("linestyle")) idle(any("linestyle", (v) => v === "rounded"), "round");
+    if (fields.has("jumps")) idle(any("jumps", (v) => v && v !== "none"), "jumpsize");
+    if (fields.has("edgeshape")) idle(any("edgeshape", (v) => v === "block" || v === "flex"), "arrowbody", "arrowhead");
+    if (fields.has("label2")) idle(any("label2"), "label2-t");
+  }
+
+  function wbFmtTitle(selected) {
+    const title = document.getElementById("wb-format-title");
+    if (title) title.textContent = selected ? "Format" : wbIsMap() ? "Map settings" : "Board settings";
   }
 
   function wbFormatSync() {
@@ -638,14 +699,6 @@
     //: dropped its element, ends it.
     const cropping = wbFmtState.cropEdit;
     if (cropping && (wbFmtEntries().length !== 1 || wbFmtEntries()[0].id !== cropping.id || !document.querySelector(".wb-crop-frame"))) cropping.close();
-    for (const tab of panel.querySelectorAll("[data-format-tab]")) {
-      const on = tab.dataset.formatTab === wbFmtState.fmtTab;
-      tab.setAttribute("aria-selected", String(on));
-      tab.tabIndex = on ? 0 : -1;
-    }
-    const body = document.getElementById("wb-format-body");
-    body?.setAttribute("aria-labelledby", `wb-format-tab-${wbFmtState.fmtTab}`);
-    for (const section of panel.querySelectorAll("[data-format-panel]")) section.hidden = section.dataset.formatPanel !== wbFmtState.fmtTab;
     const entries = wbFmtEntries();
     const kinds = new Set(entries.map(wbFmtKind).filter(Boolean));
     //: **What the selection shares** (the owner, 2026-10-11: "if I highlight
@@ -663,34 +716,31 @@
       fields.delete("round");
       fields.delete("linestyle");
     }
+    wbFmtDropIdle(fields, entries.filter((e) => wbFmtKind(e) && wbFmtKind(e) !== "topic"));
+    const map = wbIsMap() || kinds.has("topic");
     const boardStyle = document.getElementById("wb-board-style");
-    if (boardStyle) wbFmtState.board.show(boardStyle, !entries.length && wbFmtState.fmtTab === "style");
+    if (boardStyle) wbFmtState.board.show(boardStyle, !entries.length && !map);
+    wbMapThemeDialog.sync();
     const boardOptions = document.getElementById("wb-board-options");
-    if (boardOptions) boardOptions.hidden = entries.length > 0 || wbFmtState.fmtTab !== "style" || wbIsMap();
-    const empty = document.getElementById("wb-format-empty");
-    const map = kinds.has("topic");
-    if (empty) {
-      empty.hidden = Boolean(entries.length) && !map;
-      empty.textContent = map
-        ? "A topic is styled from its ring: right-click it, or press Shift+F10."
-        : "Select something on the board to format it.";
-    }
-    const section = panel.querySelector(`[data-format-panel="${wbFmtState.fmtTab}"]`);
-    let shown = 0;
-    for (const row of panel.querySelectorAll("[data-fmt]")) {
-      const on = fields.has(row.dataset.fmt) && !map;
-      row.hidden = !on;
-      if (on && section?.contains(row)) shown += 1;
-    }
-    const none = document.getElementById("wb-format-none");
-    if (none) none.hidden = !entries.length || map || shown > 0;
+    if (boardOptions) boardOptions.hidden = entries.length > 0 && !map;
+    //: **With nothing selected the panel is the board's own settings, and says so**; with something, it formats that.
+    //: On a map it is always the map's: a topic's own look is on the strip over it (MINDMAP_PLAN 12.6).
+    wbFmtTitle(entries.length > 0 && !map);
+    wbFmtShowTabs(panel, fields, entries.length > 0 && !map);
+    for (const row of panel.querySelectorAll("[data-fmt]")) row.hidden = map || !fields.has(row.dataset.fmt);
     const arrange = document.getElementById("wb-format-commands");
-    if (arrange) arrange.hidden = !entries.length || map;
-    wbSyncCommandRows(arrange);
-    wbFmtShowGroups(panel);
+    if (arrange) {
+      arrange.hidden = !entries.length || map;
+      wbSyncCommandRows(arrange);
+      //: One item has nothing to line up with: a row whose every button is greyed is not drawn.
+      for (const row of arrange.children) row.hidden = !row.querySelector('[aria-disabled="false"]');
+    }
     if (fields.has("props")) wbFmtSyncProps(entries);
     wbFmtState.structure?.sync(entries);
     if (fields.has("rawstyle")) wbFmtState.raw.sync(entries);
+    wbFmtState.drawMore?.syncLoopRow(fields, entries);
+    wbFmtState.drawMore?.syncPortsRow(fields, entries);
+    wbFmtShowGroups(panel);
     const first = entries.find((e) => wbFmtKind(e) && wbFmtKind(e) !== "topic");
     if (!first) return;
     const set = (id, value, prop = "value") => {
@@ -702,8 +752,10 @@
     //: showing the first item's as if it were everyone's.
     const sharing = entries.filter((e) => wbFmtKind(e) && wbFmtKind(e) !== "topic");
     const mixed = (field) => new Set(sharing.map((e) => JSON.stringify(wbFmtValue(e, field)))).size > 1;
-    //: A shape's or a text box's line is its border, and says so.
-    const bordered = [...kinds].every((k) => k === "shape" || k === "text");
+    //: The line round a shape, a box, a picture or a table is its border, and says so.
+    const bordered = [...kinds].every((k) => k === "shape" || k === "text" || k === "image" || k === "table");
+    const boxWord = document.getElementById("wb-fmt-box-word");
+    if (boxWord) boxWord.textContent = kinds.has("frame") ? "Frame" : "Box";
     const strokeWord = document.getElementById("wb-fmt-stroke-word");
     if (strokeWord) strokeWord.textContent = bordered ? "Border" : "Line";
     const strokeField = document.getElementById("wb-fmt-stroke");
@@ -715,13 +767,13 @@
       ["wb-fmt-stroke", "stroke", "stroke"], ["wb-fmt-width", "width", "width"], ["wb-fmt-dash", "dash", "dash"],
       ["wb-fmt-fill", "fill", "fill"], ["wb-fmt-route", "route", "route"], ["wb-fmt-edgeshape", "edgeshape", "edgeshape"], ["wb-fmt-jumps", "jumps", "jumps"], ["wb-fmt-startcap", "startcap", "caps"],
       ["wb-fmt-fillstyle", "fillstyle", "fillstyle"], ["wb-fmt-gradient-dir", "gradient-dir", "gradient"], ["wb-fmt-gradient", "gradient", "gradient"],
-      ["wb-fmt-waypoints", "waypoints", "waypoints"], ["wb-fmt-arrowbody", "arrowbody", "arrowbody"], ["wb-fmt-arrowhead", "arrowhead", "arrowhead"], ["wb-fmt-jumpsize", "jumpsize", "jumpsize"], ["wb-fmt-gapstart", "gapstart", "gapstart"], ["wb-fmt-gapend", "gapend", "gapend"], ["wb-fmt-tip", "tip", "tip"], ["wb-fmt-label2", "label2", "label2"], ["wb-fmt-label2-t", "label2-t", "label2-t"],
-      ["wb-fmt-pattern", "pattern", "pattern"], ["wb-fmt-round", "round", "round"], ["wb-fmt-linestyle", "linestyle", "linestyle"], ["wb-fmt-crop", "crop", "crop"], ["wb-fmt-endcap", "endcap", "caps"], ["wb-fmt-startsize", "startsize", "caps"], ["wb-fmt-endsize", "endsize", "caps"], ["wb-fmt-label-t", "label-t", "label-t"], ["wb-fmt-lsize", "lsize", "linklook"], ["wb-fmt-lcolor", "lcolor", "linklook"], ["wb-fmt-size", "size", "text"],
+      ["wb-fmt-waypoints", "waypoints", "waypoints"], ["wb-fmt-arrowbody", "arrowbody", "arrowbody"], ["wb-fmt-arrowhead", "arrowhead", "arrowhead"], ["wb-fmt-jumpsize", "jumpsize", "jumpsize"], ["wb-fmt-gapstart", "gapstart", "gapstart"], ["wb-fmt-gapend", "gapend", "gapend"], ["wb-fmt-tip", "tip", "tip"], ["wb-fmt-label2", "label2", "label2"],
+      ["wb-fmt-pattern", "pattern", "pattern"], ["wb-fmt-round", "round", "round"], ["wb-fmt-linestyle", "linestyle", "linestyle"], ["wb-fmt-crop", "crop", "crop"], ["wb-fmt-alt", "alt", "alt"], ["wb-fmt-endcap", "endcap", "caps"], ["wb-fmt-startsize", "startsize", "caps"], ["wb-fmt-endsize", "endsize", "caps"], ["wb-fmt-lsize", "lsize", "linklook"], ["wb-fmt-lcolor", "lcolor", "linklook"], ["wb-fmt-size", "size", "text"],
       ["wb-fmt-shx", "shx", "shadowset"], ["wb-fmt-shy", "shy", "shadowset"], ["wb-fmt-shb", "shb", "shadowset"], ["wb-fmt-pad", "pad", "pad"],
       ["wb-fmt-bright", "bright", "pixels"], ["wb-fmt-contrast", "contrast", "pixels"], ["wb-fmt-trim0", "trim0", "trim"], ["wb-fmt-trim1", "trim1", "trim"], ["wb-fmt-trim2", "trim2", "trim"], ["wb-fmt-trim3", "trim3", "trim"],
       ["wb-fmt-ibcolor", "ibcolor", "imageborder"], ["wb-fmt-ibwidth", "ibwidth", "imageborder"],
       ["wb-fmt-r0", "r0", "radii"], ["wb-fmt-r1", "r1", "radii"], ["wb-fmt-r2", "r2", "radii"], ["wb-fmt-r3", "r3", "radii"],
-      ["wb-fmt-ink", "ink", "text"], ["wb-fmt-alpha", "alpha", "alpha"], ["wb-fmt-lh", "lh", "text"], ["wb-fmt-ls", "ls", "text"], ["wb-fmt-dir", "dir", "text"], ["wb-fmt-inkalpha", "inkalpha", "text"],
+      ["wb-fmt-ink", "ink", "text"], ["wb-fmt-lh", "lh", "text"], ["wb-fmt-ls", "ls", "text"], ["wb-fmt-dir", "dir", "text"],
     ]) {
       if (!takes.has(row)) continue;
       const el = document.getElementById(id);
@@ -739,7 +791,7 @@
     }
     // The second colour is dimmed while there is no gradient for it to belong to.
     document.getElementById("wb-fmt-gradient")?.classList.toggle("wb-colour-off", !mixed("gradient-dir") && wbFmtValue(first, "gradient-dir") === "none");
-    for (const [id, field] of [["wb-fmt-shadow", "shadow"], ["wb-fmt-rough", "rough"], ["wb-fmt-flow", "flow"], ["wb-fmt-textpath", "textpath"]]) {
+    for (const [id, field] of [["wb-fmt-shadow", "shadow"], ["wb-fmt-rough", "rough"], ["wb-fmt-flow", "flow"], ["wb-fmt-textpath", "textpath"], ["wb-fmt-fit", "fit"]]) {
       const box = document.getElementById(id);
       if (!takes.has(field) || !box || document.activeElement === box) continue;
       box.checked = wbFmtValue(first, field);
@@ -759,10 +811,7 @@
         document.getElementById(id)?.setAttribute("aria-pressed", mixed(field) ? "mixed" : String(wbFmtValue(first, field)));
       }
     }
-    const alphaOut = document.getElementById("wb-fmt-alpha-out");
-    if (alphaOut && takes.has("alpha")) alphaOut.textContent = mixed("alpha") ? "Mixed" : `${wbFmtValue(first, "alpha")}%`;
-    if (takes.has("fillalpha")) wbFmtShowAlpha("fillalpha", mixed("fillalpha"), wbFmtValue(first, "fillalpha"));
-    if (takes.has("strokealpha")) wbFmtShowAlpha("strokealpha", mixed("strokealpha"), wbFmtValue(first, "strokealpha"));
+    for (const [name, field] of Object.entries(WB_FMT_SLIDERS)) if (takes.has(field)) wbFmtShowSlider(name, mixed(name), wbFmtValue(first, name));
     if (takes.has("linklook")) {
       for (const [id, field] of [["wb-fmt-lbold", "lbold"], ["wb-fmt-lchip", "lchip"]]) {
         document.getElementById(id)?.setAttribute("aria-pressed", mixed(field) ? "mixed" : String(wbFmtValue(first, field)));
@@ -770,8 +819,6 @@
     }
     wbFmtState.label?.sync(takes, sharing);
     wbFmtState.effects?.sync(takes, sharing);
-    wbFmtState.drawMore?.syncLoopRow(takes, sharing);
-    wbFmtState.drawMore?.syncPortsRow(takes, sharing);
     if (takes.has("text")) {
       const pressed = (field, value) => {
         const some = sharing.map((e) => wbFmtValue(e, field) === value);
@@ -783,7 +830,6 @@
       document.getElementById("wb-fmt-italic")?.setAttribute("aria-pressed", pressed("italic", true));
       document.getElementById("wb-fmt-underline")?.setAttribute("aria-pressed", pressed("underline", true));
       document.getElementById("wb-fmt-strike")?.setAttribute("aria-pressed", pressed("strike", true));
-      if (takes.has("fit")) document.getElementById("wb-fmt-fit")?.setAttribute("aria-pressed", pressed("fit", true));
       const fontField = document.getElementById("wb-fmt-font");
       if (fontField && document.activeElement !== fontField) wbFmtShowMixed(fontField, mixed("font"), wbFmtValue(first, "font"));
     }
@@ -803,7 +849,7 @@
   //: until it was released. A held pointer over the board now re-reads just
   //: those four fields, once a frame, and only while the Arrange tab shows them.
   function wbFormatLiveSoon(event) {
-    if (wbFmtState.fmtLiveQueued || !(event.buttons & 1) || !wbFormatIsOpen() || wbFmtState.fmtTab !== "arrange") return;
+    if (wbFmtState.fmtLiveQueued || !(event.buttons & 1) || !wbFormatIsOpen() || wbFmtState.fmtShown !== "arrange") return;
     wbFmtState.fmtLiveQueued = true;
     wbFmtFrameSoon();
   }
@@ -892,7 +938,7 @@
       }
       props[name] = row.querySelector(".wb-fmt-prop-value").value.slice(0, 200);
     }
-    if (refused) toast(`"${refused}" cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
+    if (refused) toast(`“${refused}” cannot be a name: start with a letter, then letters, digits, spaces, dots, dashes or underscores.`, "info");
     const keys = Object.keys(props).slice(0, 30);
     const value = keys.length ? Object.fromEntries(keys.map((k) => [k, props[k]])) : undefined;
     return wbFmtApply("props", () => ({ props: value }), "Data saved.");
@@ -930,7 +976,7 @@
         button.type = "button";
         button.className = "ghost small icon-only";
         button.dataset.wbCmd = id;
-        const words = command.keys ? `${command.label} (${command.keys})` : command.label;
+        const words = command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label;
         button.title = words;
         button.setAttribute("aria-label", command.label);
         if (command.keys) button.setAttribute("aria-keyshortcuts", command.keys.replace(/Ctrl/g, "Control"));
@@ -952,6 +998,18 @@
       return { d, startCap: caps.startCap, endCap: caps.endCap, ...wbCapSizeFields(caps) };
     }
     return { startCap: caps.startCap, endCap: caps.endCap, endStyle: undefined, ...wbCapSizeFields(caps) };
+  }
+
+  //: Escape closes the Format panel; so does its own shortcut (Ctrl or Cmd, Shift, P), which the page must not also act on.
+  function wbFmtPanelKeydown(e) {
+    if (e.key === "Escape" && !e.defaultPrevented) {
+      e.preventDefault();
+      wbFormatClose();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      e.stopPropagation();
+      wbFormatClose();
+    }
   }
 
   onSurface("board", () => {
@@ -985,30 +1043,23 @@
     });
     //: The tabs are one Tab stop; Left and Right (and Home, End) walk them.
     panel.querySelector(".wb-format-tabs")?.addEventListener("keydown", (e) => {
-      const i = WB_FMT_TABS.indexOf(wbFmtState.fmtTab);
-      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: WB_FMT_TABS.length - 1 }[e.key];
+      const tabs = [...panel.querySelectorAll("[data-format-tab]:not([hidden])")];
+      const i = tabs.findIndex((tab) => tab.dataset.formatTab === wbFmtState.fmtShown);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (next === undefined) return;
       e.preventDefault();
-      wbFmtState.fmtTab = WB_FMT_TABS[(next + WB_FMT_TABS.length) % WB_FMT_TABS.length];
+      const to = tabs[(next + tabs.length) % tabs.length];
+      wbFmtState.fmtTab = to.dataset.formatTab;
       wbFormatSync();
-      panel.querySelector(`[data-format-tab="${wbFmtState.fmtTab}"]`)?.focus();
+      to.focus();
     });
-    panel.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) {
-        e.preventDefault();
-        wbFormatClose();
-      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
-        e.preventDefault();
-        e.stopPropagation();
-        wbFormatClose();
-      }
-    });
+    panel.addEventListener("keydown", wbFmtPanelKeydown);
 
     on("wb-fmt-stroke", "change", (e) => wbFmtApply("stroke", (entry) => (entry.kind === "sketch" ? { color: e.target.value } : { border_color: e.target.value }), "Line colour changed."));
     on("wb-fmt-width", "change", (e) => {
       const width = Math.max(1, Math.min(40, Number(e.target.value) || 3));
       //: A smoothed stroke is an outline, so its new width is drawn again from its points (L-whiteboard-31).
-      wbFmtApply("width", (entry) => ({ width, ...(entry.kind === "sketch" ? wbFmtState.inkMore.rebuild(wbSketchParsedData(entry.item), width, wbPathBBox) : {}) }), `Line width ${width}.`);
+      wbFmtApply("width", (entry) => ({ width, ...(entry.kind === "sketch" ? wbFmtState.inkMore?.rebuild(wbSketchParsedData(entry.item), width, wbPathBBox) : {}) }), `Line width ${width}.`);
     });
     on("wb-fmt-pattern", "change", (e) => {
       const typed = e.target.value.trim();
@@ -1022,6 +1073,7 @@
       }
       wbFmtApply("pattern", () => ({ dashPattern: numbers ? numbers.join(" ") : undefined }), numbers ? "Custom dashes set." : "Custom dashes cleared.");
     });
+    on("wb-fmt-alt", "change", (e) => { const alt = e.target.value.replace(/\s+/g, " ").trim().slice(0, 200); wbFmtApply("alt", () => ({ alt: alt || undefined }), alt ? "Alt text set." : "Alt text removed."); }); //: Alt text, L-whiteboard-181
     on("wb-fmt-crop", "change", (e) => {
       const crop = e.target.value;
       wbFmtApply("crop", () => ({ crop: crop || undefined }), crop ? `Picture cropped to ${e.target.selectedOptions[0].textContent.toLowerCase()}.` : "Picture crop taken off.");
@@ -1029,7 +1081,7 @@
     //: Save to Library and Show captions (owner-1026b K18). A picture on a board stays on the board: it is
     //: not in the Library, not searched, not read. Save to Library files it (and starts its readers); Show
     //: captions draws a saved picture's caption as one muted line under it, off until asked for.
-    on("wb-fmt-tolibrary", "click", async () => {
+    wbFmtState.saveImagesToLibrary = async () => {
       const urls = wbFmtEntries().filter((e) => e.kind === "object" && e.item.kind === "image").map((e) => e.item.data?.url).filter(Boolean);
       let saved = 0;
       try {
@@ -1041,20 +1093,20 @@
           saved += 1;
         }
       } catch (err) {
-        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => document.getElementById("wb-fmt-tolibrary")?.click()] });
+        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => wbFmtState.saveImagesToLibrary()] });
       }
-      toast(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.");
-    });
-    on("wb-fmt-showcaption", "click", (e) => {
-      const next = prefs.get("wb-show-captions", null) !== "1";
-      prefs.set("wb-show-captions", next ? "1" : "0");
-      e.currentTarget.setAttribute("aria-pressed", String(next));
+      const show = () => revealFeature("library-images");
+      toastAction(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.", "Show it", show, { go: { tab: "library", media: "images" } });
+    };
+    on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());
+    on("wb-fmt-showcaption", "change", (e) => {
+      prefs.set("wb-show-captions", e.target.checked ? "1" : "0");
       wbFmtState.captions = new Map();
       wbFmtState.paintCaptions();
       //: The same pref draws under a note's pictures in a card and a graph popup.
       if (typeof imageLayout === "function") imageLayout.paintCaptions();
     });
-    document.getElementById("wb-fmt-showcaption")?.setAttribute("aria-pressed", String(prefs.get("wb-show-captions", null) === "1"));
+    if (document.getElementById("wb-fmt-showcaption")) document.getElementById("wb-fmt-showcaption").checked = prefs.get("wb-show-captions", null) === "1";
     //: Replace picture: the button opens the file box; the new file is uploaded and the picture's address
     //: swapped in one Undo step, so its place, size, crop and style stay.
     on("wb-fmt-replace", "click", () => document.getElementById("wb-fmt-replace-file")?.click());
@@ -1097,8 +1149,7 @@
       }
     };
     const cropClose = () => {
-      cropBox.frame?.remove();
-      cropBox.frame = null;
+      const cropHost = cropBox.frame?.parentNode; cropBox.frame?.remove(); cropBox.frame = null; if (cropHost) wbArmHandles.mirror(cropHost);
       wbFmtState.cropEdit = null;
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "false");
       document.removeEventListener("keydown", cropKey, true);
@@ -1120,7 +1171,7 @@
         grip.setAttribute("aria-label", `Crop handle ${name.toUpperCase()}`);
         rect.append(grip);
       }
-      el.append(frame);
+      el.append(frame); wbArmHandles.mirror(el);
       cropBox.frame = frame;
       wbFmtState.cropEdit = { id: entry.id, close: cropClose };
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "true");
@@ -1276,29 +1327,20 @@
     });
     on("wb-fmt-fill", "change", (e) => wbFmtApply("fill", (entry) => kit.wbColour.fillColour(entry.kind === "sketch" ? "sketch" : entry.item.kind === "diagram" ? "diagram" : "object",
       entry.kind === "sketch" ? wbFmtSketch(entry) : entry.item.data, e.target.value), "Fill colour changed."));
-    on("wb-fmt-alpha", "input", (e) => {
-      const out = document.getElementById("wb-fmt-alpha-out");
-      if (out) out.textContent = `${e.target.value}%`;
-    });
     on("wb-fmt-alpha", "change", (e) => {
       const pct = Math.max(10, Math.min(100, Number(e.target.value) || 100));
       wbFmtApply("alpha", () => ({ alpha: pct >= 100 ? undefined : pct / 100 }), `Opacity ${pct}%.`);
     });
     //: A fill's opacity on a shape with no fill yet fills it first, so the
     //: slider and the presets always do what they say. 0 is a real answer.
-    const alphaSetters = { fillalpha: (pct) => kit.wbColour.setAlpha("fillalpha", pct), strokealpha: (pct) => kit.wbColour.setAlpha("strokealpha", pct) };
-    const alphaPct = (value) => Math.max(0, Math.min(100, Number.isFinite(Number(value)) && value !== "" ? Number(value) : 100));
-    for (const name of Object.keys(alphaSetters)) {
+    for (const name of Object.keys(WB_FMT_SLIDERS)) {
       on(`wb-fmt-${name}`, "input", (e) => {
         const out = document.getElementById(`wb-fmt-${name}-out`);
         if (out) out.textContent = `${e.target.value}%`;
       });
-      on(`wb-fmt-${name}`, "change", (e) => alphaSetters[name](alphaPct(e.target.value)));
     }
-    panel.addEventListener("click", (e) => {
-      const button = e.target.closest?.("[data-alpha-preset]");
-      if (button) alphaSetters[button.dataset.alphaFor]?.(alphaPct(button.dataset.alphaPreset));
-    });
+    const alphaPct = (value) => Math.max(0, Math.min(100, Number.isFinite(Number(value)) && value !== "" ? Number(value) : 100));
+    for (const name of ["fillalpha", "strokealpha", "inkalpha"]) on(`wb-fmt-${name}`, "change", (e) => kit.wbColour.setAlpha(name, alphaPct(e.target.value)));
     on("wb-fmt-fold", "change", (e) => wbFmtApply("fold", (entry) => (entry.kind === "object" && wbIsSticky(entry.item) ? { fold: e.target.checked } : null), e.target.checked ? "Corner folded." : "Corner flat."));
     on("wb-fmt-tableheader", "change", (e) => wbFmtApply("tableheader", (entry) => (entry.item.kind === "table" ? { header: e.target.checked || undefined } : null), e.target.checked ? "First row is a header." : "First row is plain."));
     //: A frame marked Stack keeps what it holds in a column; turning it on stacks at once, as one Undo step with the switch
@@ -1426,11 +1468,7 @@
       const dir = e.target.value || undefined;
       wbFmtApply("text", textPatch("label_dir", "text_dir", dir), dir ? `Text ${e.target.selectedOptions[0]?.textContent.toLowerCase()}.` : "Text left to right.");
     });
-    on("wb-fmt-inkalpha", "change", (e) => {
-      const pct = Math.max(10, Math.min(100, Math.round(Number(e.target.value) || 100)));
-      wbFmtApply("text", textPatch("label_alpha", "text_alpha", pct === 100 ? undefined : pct / 100), `Text opacity ${pct}%.`);
-    });
-    on("wb-fmt-fit", "click", () => wbToggleLabelFit());
+    on("wb-fmt-fit", "change", () => wbToggleLabelFit());
     on("wb-fmt-align", "click", (e) => {
       const button = e.target.closest("[data-align]");
       if (!button) return;
@@ -1518,7 +1556,7 @@
           if (typeof parsed?.d !== "string") continue;
           wbSketchSetD(e.item, wbTransformPathD(parsed.d, {
             rotate: degrees, anchorX: (e.bbox.minX + e.bbox.maxX) / 2, anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-          }));
+          }), (t) => t + degrees);
           saves.push({ kind: "sketch", item: e.item });
         } else {
           if (wbFmtKind(e) === "topic") continue;

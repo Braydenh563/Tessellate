@@ -16,7 +16,7 @@ from tests._help_text import help_chat_text, help_more_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend/js/whiteboard-present.js").read_text(encoding="utf-8")
-CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8").replace(":is(.wb-presenting, .wb-viewing)", ".wb-presenting")  # a board open to look at shares the slide's rules
 HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
 
 
@@ -72,11 +72,12 @@ def test_the_board_edit_keys_do_nothing_while_presenting():
 
 def test_a_soft_ring_follows_the_pointer_and_the_tab_key_toggled_and_kept():
     """Source-text: hover and prefs need a browser; measured live: opacity 1 on, 0 off, radius-md, 0s under reduced motion."""
-    assert 'id="wb-present-ring"' in HTML and 'aria-pressed="true"' in HTML.split('id="wb-present-ring"')[1].split(">")[0]
-    assert "(O)" in HTML.split('id="wb-present-ring"')[1].split(">")[0]
+    # The switch is a row of the bar's menu (1222: eight icons nobody could tell apart), with its key and its state in words.
+    assert 'label: `Outline what I point at: ${wbPresentRingOn() ? "on" : "off"}`, keys: "O"' in JS
+    assert "wbLaser.menu();" in JS[JS.index("function wbPresentRingToggle") :][:300], "the row follows the O key"
     assert 'const WB_PRESENT_RING_KEY = "wb-present-ring"' in JS
     assert 'prefs.get(WB_PRESENT_RING_KEY, "1") === "1"' in JS  # on unless turned off
-    assert 'event.key === "o" || event.key === "O"' in JS
+    assert "o: wbPresentRingToggle" in JS and "letters[event.key.toLowerCase()]()" in JS  # the letters table (54559259)
     assert 'event.key === "Tab"' in JS and "wbPresentRingWalk(" in JS
     assert "wbAnnounce(" in JS[JS.index("function wbPresentRingWalk"):]
     _, ring = _rule_with(".wb-present-ring {")

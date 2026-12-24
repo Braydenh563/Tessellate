@@ -13,6 +13,7 @@ import subprocess
 
 import pytest
 
+from tessellate.ai.help_chat import HELP_TOPICS
 from tessellate.api.routes_whiteboard import WhiteboardObjectData
 from tests._app_js import frontend_text
 
@@ -26,9 +27,13 @@ def test_the_panel_has_both_rows_with_help():
     html = frontend_text("index.html")
     assert 'id="wb-fmt-dir"' in html and 'id="wb-fmt-inkalpha"' in html
     assert '<option value="rtl">Right to left</option>' in html
-    assert "<b>Direction</b>" in html and "<b>Text opacity</b>" in html
+    #: The name is one word under its group's head (2026-12-22): Font, Opacity. The panel's card is four rows, so the
+    #: two are said in the Guide's topic it opens.
+    guide = next(t["body"] for t in HELP_TOPICS if t["id"] == "board-format-text")
+    assert "Opacity of the words" in guide and "Direction is left to right, right to left or vertical." in guide
+    assert 'data-guide="board-format"' in html and 'aria-label="Text opacity"' in html
     fmt = frontend_text("whiteboard-format.js")
-    assert '["wb-fmt-dir", "dir", "text"]' in fmt and '["wb-fmt-inkalpha", "inkalpha", "text"]' in fmt
+    assert '["wb-fmt-dir", "dir", "text"]' in fmt and 'inkalpha: "text"' in fmt
     assert '"label_dir", "label_alpha"' in fmt and '"text_dir", "text_alpha"' in fmt
 
 

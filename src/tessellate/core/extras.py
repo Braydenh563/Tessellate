@@ -50,7 +50,9 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
+from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID, Bundle  # noqa: F401 (read as extras.*)
+from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -79,66 +81,6 @@ from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers 
 #:    since the change: reproducing one (`tests/test_extras.py`) is what
 #:    found it. Both worker functions call `_logger` now.
 _logger = logging.getLogger("tessellate.extras")
-
-# Lines that are never the reason something failed, however last they are.
-#
-# Pip's parting "[notice] To update, run: ...python.exe -m pip install
-# --upgrade pip" is printed on almost every run and is always the last line, 
-# taking the last line unconditionally would report that instead of the
-# actual failure. Same list, same reasoning, as
-# `search/searxng_manager._NOT_A_REASON`.
-_NOT_A_REASON = (
-    "[notice]",
-    "to update, run",
-    "you should consider upgrading",
-    "warning: you are using pip version",
-)
-
-
-#: What pip (through urllib3 and the resolver) prints when it cannot reach
-#: the package index at all: no route, no name lookup, nothing listening.
-_OFFLINE_MARKERS = (
-    "newconnectionerror",
-    "failed to establish a new connection",
-    "temporary failure in name resolution",
-    "name or service not known",
-    "getaddrinfo failed",
-    "network is unreachable",
-)
-
-PIP_OFFLINE_MESSAGE = "Couldn't reach PyPI to download it. Check the internet connection, then try again."
-
-
-def _pip_reason(log: list[str], prefix: str) -> str:
-    """`prefix`, plus the most useful line pip actually printed.
-
-    Prefers a line that names an error, falls back to the last line that
-    isn't boilerplate, and falls back to `prefix` alone rather than guessing.
-    Mirrors `search/searxng_manager._reason`, which solved the same "the last
-    line is pip's update nag, not the failure" problem for the SearXNG
-    installer; extracted here rather than imported because the source is a
-    line list already split into `_state.log`, not a `CompletedProcess`.
-
-    **Offline is said as offline.** Without a network pip retries, then ends
-    on "Could not find a version that satisfies the requirement", which reads
-    as a package that does not exist; its retry lines name the real cause, so
-    those win, as one plain sentence (INBOX 595: a bulk install offline would
-    otherwise print that misleading line under every row).
-    """
-    if any(marker in line.lower() for line in log for marker in _OFFLINE_MARKERS):
-        return PIP_OFFLINE_MESSAGE
-    useful = [
-        line for line in log if not any(marker in line.lower() for marker in _NOT_A_REASON)
-    ]
-    if not useful:
-        return prefix
-    named = [
-        line
-        for line in useful
-        if line.lower().startswith(("error", "fatal", "exception")) or "error:" in line.lower()
-    ]
-    return f"{prefix}: {(named or useful)[-1]}"
-
 
 def find_system_python() -> str | None:
     """A real Python interpreter to hand to `subprocess`, or `None` if
@@ -380,106 +322,6 @@ def download_mb(extra: "Extra") -> int:
 EXTRAS_BY_ID = {extra.id: extra for extra in EXTRAS}
 
 
-@dataclass(frozen=True)
-class Bundle:
-    """A named group of extras that one kind of work needs together.
-
-    INBOX 595, the owner: "should we bundle multiple packages together for
-    bulk download if various features need multiple libraries". A bundle is
-    only a list of ids from the allowlist above, so it can never name a
-    package the allowlist does not: installing one is installing each of its
-    entries in turn, with each entry's own guards (`start_bulk`).
-    """
-
-    id: str
-    label: str
-    #: One sentence, said under the bundle's name.
-    about: str
-    extras: tuple[str, ...]
-
-
-#: Defined once, here; `GET /extras` carries them and the Packages screen
-#: draws them. An entry may be in more than one (pdfpages reads scans for
-#: both Documents and Vision), and every entry is in at least one
-#: (`tests/test_extras_bundles.py`), so nothing is reachable only by hand.
-BUNDLES: tuple[Bundle, ...] = (
-    Bundle(
-        id="documents",
-        label="Documents",
-        about="Import PDFs, Word files and slides, and read scanned PDFs.",
-        extras=("documents", "pdfpages"),
-    ),
-    Bundle(
-        id="vision",
-        label="Vision",
-        about="Read the text in pictures and in scanned pages.",
-        extras=("ocr", "rapidocr", "pdfpages"),
-    ),
-    Bundle(
-        id="ai",
-        label="AI",
-        about="Search by meaning, and tool calling and models without a separate runner.",
-        extras=("semantic", "needle", "localllm"),
-    ),
-    Bundle(
-        id="voice",
-        label="Voice",
-        about="Dictate notes and questions, transcribed on this computer.",
-        extras=("voice",),
-    ),
-    Bundle(
-        id="speakers",
-        label="Speakers",
-        about="Label who speaks in a transcript by their voice, on this computer.",
-        extras=("speakers", "speakermodels"),
-    ),
-    Bundle(
-        id="captions",
-        label="Live captions",
-        about="Captions over any screen as you speak, written on this computer.",
-        extras=("captions", "captionmodel"),
-    ),
-    Bundle(
-        id="naturalvoice",
-        label="Natural voice",
-        about="Read aloud and audio overviews in a natural voice, made on this computer.",
-        extras=("naturalvoice", "naturalvoice-voice"),
-    ),
-    Bundle(
-        id="vad",
-        label="Speech detection",
-        about="Find where speech is in a recording, on this computer.",
-        extras=("vad", "vad-model"),
-    ),
-    Bundle(
-        id="desktop",
-        label="Desktop",
-        about="Tessellate in its own window, with a tray icon on Windows.",
-        extras=("desktop",),
-    ),
-    Bundle(
-        id="languages",
-        label="Languages",
-        about="Translate a passage into Spanish, check grammar a second way, and spell-check French, German and Spanish, on this computer.",
-        extras=("translate", "languagetool", "spell-fr", "spell-de", "spell-es"),
-    ),
-    Bundle(
-        id="translate-languages",
-        label="More translation languages",
-        about="French, German, Italian and Portuguese with English, and Spanish back to English, for Translate this.",
-        extras=("translate", *(f"translate-{lang}" for lang, _n, _p in _TRANSLATE_LANGUAGES)),
-    ),
-    Bundle(
-        id="code",
-        label="Code",
-        about="Run Python files inside the app, and lint them, offline.",
-        extras=("pyodide", "ruff"),
-    ),
-)
-
-BUNDLES_BY_ID = {bundle.id: bundle for bundle in BUNDLES}
-
-
 @dataclass
 class InstallState:
     """What one install is doing, for `/tasks` and the panel."""
@@ -509,6 +351,7 @@ class InstallState:
     #: its package missing) rather than a person pressing Install, so the
     #: interface can say so and offer "Don't install" (routes_tasks, `auto`).
     auto: bool = False
+    landed: Callable[[], None] | None = None  # see `start`
 
 
 #: One at a time, process-wide. Two pips against one environment is a way to
@@ -558,11 +401,40 @@ class BulkState:
 
 _bulk = BulkState()
 
+#: A person's installs asked for while the installer was busy, in order (`_next_queued`): the second was forgotten.
+_queue: list[tuple[Extra, bool]] = []
+
 #: An installed extra's version and its own files' size, by id. Reading
 #: package metadata walks `sys.path`, and the Packages screen polls while
 #: anything runs, so it is read once and forgotten whenever an install or a
 #: removal ends (`_forget_footprints`).
 _footprints: dict[str, tuple[str, int | None]] = {}
+_footprint_lock = threading.RLock()
+
+
+def _importable(module: str) -> bool:
+    try:
+        return importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        # A half-installed package can raise here rather than returning None.
+        # "Not usable" is the honest answer either way.
+        return False
+
+
+def _own_packages(extra: Extra) -> list[str]:
+    """The distributions that are this entry's: the one it is about, its former names, the rest."""
+    first, *rest = [_requirement_name(package) for package in extra.packages]
+    return [first, *extra.former, *rest]
+
+
+def _caveat(extra: Extra, installed: bool) -> str:
+    #: The OCR caveat explains how the program gets installed; once it
+    #: can read, it is noise under a green "Installed".
+    if extra.id == "ocr" and installed:
+        return ""
+    if installed and extra.former and not bundled.extra_bundled(extra.id) and not _importable(extra.module):
+        return extra.former_note
+    return extra.caveat
 
 
 def is_installed(extra: Extra) -> bool:
@@ -575,14 +447,11 @@ def is_installed(extra: Extra) -> bool:
     A download extra has no module: it is installed when its folder holds
     the pinned version (`extra_downloads.is_installed`), a disk look.
     """
+    if bundled.extra_bundled(extra.id):
+        return not bundled.switched_off(extra.id)
     if extra.kind == "download":
         return extra_downloads.is_installed(extra)
-    try:
-        found = importlib.util.find_spec(extra.module) is not None
-    except (ImportError, ValueError):
-        # A half-installed package can raise here rather than returning None.
-        # "Not usable" is the honest answer either way.
-        return False
+    found = _importable(extra.module) or any(_importable(name.replace("-", "_")) for name in extra.former)
     #: **OCR is two halves, and the row said "Installed" for one** (INBOX 443
     #: (3)). `pytesseract` importing proves the Python wrapper, not the
     #: `tesseract` program, so the Packages row showed a green tick on a
@@ -593,52 +462,62 @@ def is_installed(extra: Extra) -> bool:
     return found
 
 
-def status() -> list[dict]:
+def _waiting(extra_id: str) -> bool:
+    """Waiting its turn, on its own or in a bulk action."""
+    return any(extra.id == extra_id for extra, _ in _queue) or (
+        _bulk.running and any(item["id"] == extra_id and item["outcome"] == "queued" for item in _bulk.items)
+    )
+
+
+def queued() -> bool:
+    return bool(_queue)
+
+
+def status(sizes: bool = True) -> list[dict]:
     """Every extra, with whether it is installed and whether it is installing,
-    and once installed its version and the size of its own files."""
+    and once installed its version and the size of its own files. A screen that
+    only asks "is it here" passes `sizes=False`: just after launch the walk
+    behind them is still running, and the answer waited 3.1 s for it."""
     rows = []
     for extra in EXTRAS:
         row = _status_row(extra)
-        version, disk = footprint(extra) if row["installed"] else ("", None)
-        row["version"] = version
-        row["disk_bytes"] = disk
+        found = (footprint(extra) if sizes else _footprints.get(extra.id)) if row["installed"] else None
+        row["version"], row["disk_bytes"] = found or ("", None)
         row["bundles"] = [bundle.id for bundle in BUNDLES if extra.id in bundle.extras]
         #: Waiting its turn in a bulk action, so the row can say so rather
         #: than offering an Install that would be refused.
-        row["queued"] = _bulk.running and any(
-            item["id"] == extra.id and item["outcome"] == "queued" for item in _bulk.items
-        )
+        row["queued"] = _waiting(extra.id)
         rows.append(row)
     return rows
 
 
 def _status_row(extra: Extra) -> dict:
+    installed, locked = is_installed(extra), removal_locked(extra)
     return {
         "id": extra.id,
         "label": extra.label,
         "enables": extra.enables,
         "size": extra.size,
-        #: The OCR caveat explains how the program gets installed; once it
-        #: can read, it is noise under a green "Installed".
-        "caveat": "" if extra.id == "ocr" and is_installed(extra) else extra.caveat,
+        "caveat": _caveat(extra, installed),
         "unavailable": unavailable_reason(extra),
         #: No build for this computer, which waiting will not change (the
         #: chip says "Not for this computer", not "Not ready yet").
         "no_build": _no_build(extra),
         #: Whether Settings may offer Remove: a packaged build is its own
         #: desktop window, so that one is kept (INBOX 904 B27).
-        "removable": not removal_locked(extra),
-        "locked": removal_locked(extra),
+        "removable": not locked,
+        "locked": locked,
         "packages": list(extra.packages),
         "kind": extra.kind,
         "licence": extra.licence,
         #: Where a download comes from, for the confirm dialog ("pypi.org"
         #: for pip, which is what pip reaches by default).
         "source": extra_downloads.source(extra) if extra.kind == "download" else "pypi.org",
-        "installed": is_installed(extra),
+        "installed": installed,
         "installing": _state.running and _state.extra_id == extra.id,
         "step": _state.step if _state.running and _state.extra_id == extra.id else "",
         "fraction": _state.fraction if _state.running and _state.extra_id == extra.id else None,
+        **bundled_extras.facts(extra, frozen_extras_dir()),
     }
 
 
@@ -654,23 +533,23 @@ def footprint(extra: Extra) -> tuple[str, int | None]:
     """(version, bytes on disk) of an installed extra, or ("", None).
 
     A pip extra is read from its packages' own metadata: the version of the
-    first package it names (the one the label is about), and the size its
-    RECORD files list for every package it names, never their dependencies,
-    the same line `_run_uninstall` draws: fastembed is a few hundred
-    kilobytes, and the ONNX Runtime it pulled in belongs to whoever else uses it.
+    first package it names (the one the label is about), and the size its RECORD files list for every package it
+    names, never their dependencies, the same line `_run_uninstall` draws: fastembed is a few hundred kilobytes, and
+    the ONNX Runtime it pulled in belongs to whoever else uses it.
     A packaged build reads its own folder (`frozen_extras_dir`). A download
     extra is its pinned version and its folder.
     """
-    cached = _footprints.get(extra.id)
-    if cached is not None:
-        return cached
-    try:
-        found = _read_footprint(extra)
-    except Exception:  # noqa: BLE001  # a status row must never fail on odd metadata
-        _logger.debug("couldn't read the footprint of %s", extra.id, exc_info=True)
-        found = ("", None)
-    _footprints[extra.id] = found
-    return found
+    if extra.id in _footprints:
+        return _footprints[extra.id]
+    #: One walk, whoever asks: the first request after launch used to walk the same files as the warm-up beside it.
+    with _footprint_lock:
+        if extra.id not in _footprints:
+            try:
+                _footprints[extra.id] = _read_footprint(extra)
+            except Exception:  # noqa: BLE001  # a status row must never fail on odd metadata
+                _logger.debug("couldn't read the footprint of %s", extra.id, exc_info=True)
+                _footprints[extra.id] = ("", None)
+        return _footprints[extra.id]
 
 
 def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
@@ -694,14 +573,16 @@ def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
 
 
 def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if bundled.extra_bundled(extra.id):
+        return bundled_extras.footprint(extra)
     if extra.kind == "download":
         folder = extra_downloads.folder(extra)
         if not folder.is_dir():
             return "", None
         total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
+        return extra_downloads.version_here(extra), total
     target = frozen_extras_dir()
-    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
+    wanted = [_canonical(name) for name in _own_packages(extra)]
     found = _found_distributions(wanted, target)
     if not found:
         return "", None
@@ -711,18 +592,29 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
 
 
 def installed_bytes() -> int:
-    """What the installed extras weigh together, from their own files only
-    (the same line `footprint` draws), for the storage breakdown. Reads the
-    cache the Packages screen fills, so it costs one metadata walk the first
-    time and nothing after."""
+    """What the installed extras weigh together, from their own files only (the same line `footprint` draws), for the
+    storage breakdown. Reads the cache the Packages screen fills: one metadata walk the first time, nothing after."""
     total = 0
     for extra in EXTRAS:
         try:
-            if is_installed(extra):
+            if is_installed(extra) and not bundled.extra_bundled(extra.id):
                 total += footprint(extra)[1] or 0
         except Exception:  # noqa: BLE001  # a number for a bar must never fail the page
             _logger.debug("couldn't weigh %s", extra.id, exc_info=True)
     return total
+
+
+def warm_footprints() -> None:
+    """Read every installed extra's version and size once, off any request
+    (L-general-566: the first `GET /extras` walked every installed package's
+    files, 5,058 ms on the owner's machine, the first open of Settings). Run
+    at launch on a thread; an extra that fails to read is left for the request."""
+    for extra in EXTRAS:
+        try:
+            if is_installed(extra):
+                footprint(extra)
+        except Exception:  # noqa: BLE001  # a warm-up must never stop the launch
+            _logger.debug("couldn't warm the footprint of %s", extra.id, exc_info=True)
 
 
 def _forget_footprints() -> None:
@@ -758,7 +650,7 @@ def removal_locked(extra: Extra) -> str:
     """
     if extra.id == "desktop" and getattr(sys, "frozen", False):
         return "The desktop window is how the packaged app opens, so it stays. Reinstall it if it misbehaves."
-    return ""
+    return bundled_extras.removal_refusal(extra, frozen_extras_dir())
 
 
 def _no_build(extra: Extra) -> bool:
@@ -802,6 +694,8 @@ def cancel(_name: str = "") -> tuple[bool, str]:
     (`_roll_back`) and removes pip's temporary folder. The extras panel
     re-reads `is_installed` on its next poll and says "not installed".
     """
+    #: What waited is dropped with what is in hand: Quit means stop installing.
+    _queue.clear()
     if _bulk.running:
         #: A bulk action stops whole: the package in hand the way a single
         #: one stops (below), and none of the rest starts (`_run_bulk`).
@@ -865,7 +759,7 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
     from importlib import metadata
 
     root = target.resolve()
-    wanted = {_canonical(_requirement_name(package)) for package in extra.packages}
+    wanted = {_canonical(name) for name in _own_packages(extra)}
     removed: list[str] = []
     stuck: list[str] = []
     touched_dirs: set[Path] = set()
@@ -940,12 +834,22 @@ def _shared_with_others(names: list[str], leaving: set[str]) -> set[str]:
 
 def _removable_names(extra: Extra) -> list[str]:
     """The entry's packages pip may remove: not those another project needs (logged)."""
-    names = [_requirement_name(package) for package in extra.packages]
+    names = _own_packages(extra)
     shared = _shared_with_others(names, {_canonical(name) for name in names})
     for name in names:
         if _canonical(name) in shared:
             _state.log.append(f"Kept {name}: another package needs it.")
     return [name for name in names if _canonical(name) not in shared]
+
+
+#: The extras whose files a reading process (`parse_guard`) may have loaded.
+_READER_IDS = frozenset({"rapidocr", "ocr", *(pack.id for pack in ocr_packs.PACKS)})
+
+
+def _stop_readers(extra: Extra) -> None:
+    """End the reading processes before their files are removed: Windows keeps an open library."""
+    if extra.id in _READER_IDS:
+        parse_guard.stop_all()
 
 
 def _run_uninstall(extra: Extra) -> None:
@@ -957,6 +861,7 @@ def _run_uninstall(extra: Extra) -> None:
     thing" must not quietly take five.
     """
     try:
+        _stop_readers(extra)
         target = frozen_extras_dir()
         if target is not None:
             _remove_from_frozen_target(extra, target)
@@ -1074,11 +979,13 @@ EXTRA_BOUNDS = (
     "pystray>=0.19.5,<0.20",
     "markitdown>=0.1.9,<0.2",
     "pytesseract>=0.3.13,<0.4",
-    "rapidocr_onnxruntime>=1.4,<2",
+    "rapidocr>=3.10,<4",
+    "opencv-python-headless>=5.1,<6",
     "llama-cpp-python>=0.3.37,<0.4",
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
+    "curl_cffi>=0.17,<0.18",
 )
 
 
@@ -1304,6 +1211,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # The readers' children started with the old sys.path and PATH:
             # the next file starts fresh ones that see the new package.
             parse_guard.stop_all()
+            ocr.forget_load_failure()
     except (OSError, subprocess.SubprocessError):
         # See `_run_uninstall`'s except block: same CodeQL
         # `py/stack-trace-exposure` shape, same fix: full detail to the log,
@@ -1327,6 +1235,8 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     downloads afresh and replaces the folder whole."""
     try:
         extra_downloads.install(extra, _state)
+        if _state.landed is not None:
+            _state.landed()
         _state.outcome = "completed"
         _state.step = f"{extra.label} installed. It works now, offline."
     except extra_downloads.DownloadFailed as exc:
@@ -1363,6 +1273,7 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
 def _run_download_uninstall(extra: Extra) -> None:
     """Remove a download extra's folder."""
     try:
+        _stop_readers(extra)
         extra_downloads.uninstall(extra)
         _state.outcome = "completed"
         _state.step = f"{extra.label} removed."
@@ -1384,7 +1295,7 @@ def _claim(extra: Extra, step: str) -> None:
     _state.log = []
     _state.started = time.time()
     _state.cancelled = False
-    _state.auto = False
+    _state.auto, _state.landed = False, None
 
 
 def _busy() -> bool:
@@ -1405,6 +1316,7 @@ def _dispatch(func, *args: object, name: str = "") -> None:  # noqa: ANN001
     """
     if jobs.enqueue("extras", func, *args, name=name):
         return
+    _queue.clear()
     _state.running = False
     _state.outcome = "failed"
     _state.step = "Tessellate is shutting down, so nothing was started."
@@ -1419,9 +1331,47 @@ def _run_single(worker, extra: Extra, *args: object) -> None:  # noqa: ANN001
         worker(extra, *args)
     finally:
         _forget_footprints()
+        _next_queued()
 
 
-def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[bool, str]:
+def _not_now(extra: Extra, reinstall: bool, queues: bool) -> tuple[bool, str] | None:
+    """Refused or queued, or None to go ahead. The caller holds `_lock`."""
+    if _busy() and not queues:
+        return False, "Another install is already running."
+    if is_installed(extra) and not reinstall:
+        return False, f"{extra.label} is already installed."
+    if not _busy():
+        return None
+    if _state.running and _state.extra_id == extra.id:
+        return False, f"{extra.label} is already installing."
+    if _waiting(extra.id):
+        return False, f"{extra.label} is already waiting its turn."
+    _queue.append((extra, reinstall))
+    return True, f"Queued: {extra.label} installs when what is in hand has finished."
+
+
+def _next_queued() -> None:
+    """Start the next one waiting; asked again, the Offline lock may have gone on."""
+    with _lock:
+        if _busy() or not _queue:
+            return
+        extra, reinstall = _queue.pop(0)
+        done = is_installed(extra) and not reinstall  # something else got there first
+        refused = "" if done else _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
+        if not done:
+            _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
+        if refused:
+            _state.running, _state.outcome, _state.step = False, "failed", refused
+    if done or refused:
+        return _next_queued()
+    _release_captions_helper(extra)
+    worker = _run_download_install if extra.kind == "download" else _run_install
+    _dispatch(_run_single, worker, extra, reinstall, name=extra.label)
+
+
+def start(
+    extra_id: str, reinstall: bool = False, auto: bool = False, newer: Extra | None = None, landed: Callable[[], None] | None = None
+) -> tuple[bool, str]:
     """Begin an install. Returns (started, message).
 
     Never raises on a bad id, the id comes from a request, and an unknown one
@@ -1430,21 +1380,31 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
     `reinstall` is the escape hatch for the state this cannot detect: the module
     imports, so the app reports it installed, and it does not actually work.
     Detection is `find_spec`, which answers "is it there", not "is it sound".
-    """
-    extra = EXTRAS_BY_ID.get(extra_id)
+
+    `newer` is the same entry at a later pin, never a caller's (`bundled_updates`);
+    `landed` runs once its files matched their hashes.
+
+    While another is in hand a person's request waits its turn; the app's own
+    (`auto`, `newer`) is refused, and its caller asks again."""
+    extra = newer or EXTRAS_BY_ID.get(extra_id)
     if extra is None:
         return False, "No such extra."
-    refused = _install_refusal(extra, reinstall)
+    extra = newer or bundled_extras.current(extra)
+    refused = _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
     if refused:
         return False, refused
+    queues = not auto and newer is None
+    with _lock:
+        answer = _not_now(extra, reinstall, queues)
+    if answer:
+        return answer
     _release_captions_helper(extra)
     with _lock:
-        if _busy():
-            return False, "Another install is already running."
-        if is_installed(extra) and not reinstall:
-            return False, f"{extra.label} is already installed."
+        answer = _not_now(extra, reinstall, queues)
+        if answer:
+            return answer
         _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
-        _state.auto = auto
+        _state.auto, _state.landed = auto, landed
     worker = _run_download_install if extra.kind == "download" else _run_install
     _dispatch(_run_single, worker, extra, reinstall, name=extra.label)
     return True, f"{'Reinstalling' if reinstall else 'Installing'} {extra.label}."
@@ -1472,6 +1432,19 @@ def _release_captions_helper(extra: Extra) -> None:
         hook()
 
 
+def _locked_refusal(what: str) -> str:
+    """The Offline lock refuses an install before pip or a download starts: pip is a child
+    process the connect hook cannot see (L-general-2211), and a download would only fail
+    with a word about the connection (L-general-2214). A sentence, or ''."""
+    try:
+        egress.refuse_if_locked(what)
+    except egress.OfflineLockError:
+        # A fixed sentence built here, not the exception's text: nothing raised reaches a client.
+        _logger.info("offline lock refused %s", what)
+        return f"Offline lock is on: {what} needs the internet. Turn it off in Settings, Privacy."
+    return ""
+
+
 def _install_refusal(extra: Extra, reinstall: bool) -> str:
     """Why `extra` may not be installed now, or "". Checked before the lock
     and before `reinstall` is considered: an extra nothing calls is not made
@@ -1480,9 +1453,9 @@ def _install_refusal(extra: Extra, reinstall: bool) -> str:
         return f"{extra.label} isn't ready to install yet. {extra.unavailable}"
     if unavailable_reason(extra):
         return f"{extra.label} can't be installed here. {unavailable_reason(extra)}"
-    if reinstall:
+    if reinstall and not bundled.extra_bundled(extra.id):
         return _loaded_in_process_reason(extra)
-    return ""
+    return bundled_extras.install_refusal(extra, reinstall)
 
 
 def remove(extra_id: str) -> tuple[bool, str]:
@@ -1575,6 +1548,8 @@ def start_bulk(action: str, ids: list[str] | None = None, bundle: str = "") -> t
         return False, "Choose at least one package."
     if any(extra_id not in EXTRAS_BY_ID for extra_id in wanted):
         return False, "No such extra."
+    if action != "uninstall" and egress.offline_lock():
+        return False, _locked_refusal("Installing packages")
     ordered = list(dict.fromkeys(wanted))
     with _lock:
         if _busy():
@@ -1629,6 +1604,7 @@ def _run_bulk() -> None:
                 _forget_footprints()
     finally:
         _finish_bulk()
+        _next_queued()
 
 
 def _uninstall_skip(extra, installed: bool) -> str:  # noqa: ANN001
@@ -1780,6 +1756,7 @@ def reset_for_tests() -> None:
     """Process-global state, like the job registry, tests have to clear it or
     one test's install leaks into the next one's assertions."""
     global _state, _bulk
+    _queue.clear()
     _state = InstallState()
     _bulk = BulkState()
     _footprints.clear()
@@ -1830,6 +1807,7 @@ def download_ready(extra_id: str) -> Path | None:
     imports anything to find out. Here rather than in `extra_downloads` so
     that module never imports this one (CodeQL 429 to 431: an import cycle)."""
     extra = EXTRAS_BY_ID.get(extra_id)
+    extra = bundled_extras.current(extra) if extra is not None else None
     if extra is None or extra.kind != "download" or not extra_downloads.is_installed(extra):
         return None
     return extra_downloads.folder(extra)

@@ -61,11 +61,8 @@ function autoGrow(el) {
   // measurement taken while invisible is meaningless, and the right place to
   // say so is here, once, rather than at every call site that might run early.
   //
-  // `offsetParent` is null for a display:none element and for any element
-  // inside one, which is exactly the condition. (It is also null for
-  // position:fixed elements: none of the app's autogrow boxes are fixed, and
-  // the cost of being wrong would be one un-resized box, not a collapsed one.)
-  if (el.offsetParent === null) {
+  // False inside display:none, the condition; reads no layout (L-ui-modernisation-505).
+  if (!el.checkVisibility()) {
     // Marked so the box gets its size the moment it becomes visible, instead
     // of waiting for a focus that may never come.
     el.dataset.autogrowPending = "1";
@@ -77,11 +74,10 @@ function autoGrow(el) {
   // Reset first: without it the height only ever ratchets upwards, because
   // scrollHeight is measured against the height already set.
   el.style.height = "auto";
-  const limit = autoGrowLimit(el);
   // **A height somebody dragged to is a floor, not just a ceiling.** Driven in
   // a browser: dragging the composer taller stored the new height and then
   // snapped the box straight back to one line, because this took
-  // `min(scrollHeight, limit)` and an empty box has a scrollHeight of one row.
+  // `min(scrollHeight, limit)` (autoGrowLimit) and an empty box has a scrollHeight of one row.
   // The setting was saved and instantly undone, which is worse than not
   // offering the drag at all.
   //
@@ -109,12 +105,12 @@ function autoGrow(el) {
   //: A drag may exceed the automatic ceiling (that is what the drag is for),
   //: but not the window: past this the conversation above is gone entirely.
   const dragLimit = Math.round(window.innerHeight * COMPOSER_DRAG_MAX_VIEWPORT);
-  const auto = Math.min(el.scrollHeight, viewportLimit);
+  const nat = el.scrollHeight, inp = autoGrowInputs(el);
+  const auto = Math.min(nat, viewportLimit);
   //: **INBOX 37: an empty box is pinned to its CSS floor, not measured.**
-  //: Reported with a screenshot: Reminders' Magic add field taller than its
-  //: own Add button on the owner's desktop shell; measured 44/44 (equal) in
-  //: this sandbox's headless Chromium, on the bundled system font, in light
-  //: mode. `el.scrollHeight` on an *empty* box is still a function of the
+  //: Reminders' Magic add field was taller than its Add button on the owner's
+  //: desktop shell (44/44 here, in headless Chromium's bundled font).
+  //: `el.scrollHeight` on an *empty* box is still a function of the
   //: rendered line box, which is a function of the actual font in use, and
   //: that is exactly what differs: a fallback font before a webfont has
   //: finished loading, a heavier weight dark mode's own stylesheet may pick,
@@ -138,14 +134,13 @@ function autoGrow(el) {
       //: what was in it" still holds: scrollHeight at height:auto is the
       //: empty box's own size, not the old text's.
       ? Math.max(parseFloat(getComputedStyle(el).minHeight) || 0, auto)
-      : Math.min(el.scrollHeight, limit);
+      : Math.min(nat, autoGrowLimit(el));
   el.style.height = `${next}px`;
-  const overflows = el.scrollHeight > next;
   //: What this height was measured against, read while the layout the
   //: `scrollHeight` above just flushed is still clean (see `autoGrowVisible`).
   el._autoGrownValue = el.value;
-  el._autoGrownFor = autoGrowInputs(el);
-  el.style.overflowY = overflows ? "auto" : "hidden";
+  el._autoGrownFor = inp;
+  el.style.overflowY = nat > next ? "auto" : "hidden";
   el._autoGrownTrimmed = false;
   // What this function chose, so a later resize can be told apart from a drag
   // by the user: the two are indistinguishable to a ResizeObserver otherwise.
@@ -209,12 +204,12 @@ function autoGrowInputs(el) {
 //: already the height `autoGrow` would give it. So every check is read first,
 //: in one pass (one layout for all of them), and only the boxes that were
 //: measured while hidden or whose inputs changed are grown, after it.
-//: `root` narrows the walk to what was just shown: each box's `offsetParent` forces a layout,
+//: `root` narrows the walk to what was just shown: each box's `offsetParent` forced a layout,
 //: 5 to 11ms of the first Notes press at 5,000 notes for boxes in sections that stayed hidden (L603).
 function autoGrowVisible(root = document) {
   const due = [];
   for (const box of root.querySelectorAll("textarea.autogrow")) {
-    if (box.classList.contains("note-surface-mirror") || box.offsetParent === null) continue;
+    if (box.classList.contains("note-surface-mirror") || !box.checkVisibility()) continue;
     if (
       box.dataset.autogrowPending ||
       box._autoGrownValue !== box.value ||
@@ -328,10 +323,12 @@ function fitChatEmpty() {
   //: **Starters that do not fit are not drawn** (L-ui-modernisation-446: 390x844 with the no-model notice, the 4th
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
-  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive")];
+  //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
+  //: The fact over them went last of all but whole too: a 134px pane (200% zoom) cut it through its words.
+  const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; i > 0 && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
@@ -428,7 +425,6 @@ function initComposerResize() {
     toast("Composer height reset.");
   });
 
-  if (typeof ResizeObserver !== "function") return;
   // The observer used to re-run autoGrow on every size change, including
   // the ones the grabber drag itself was making: autoGrow reset the height,
   // the drag set it again, the observer fired again (reported: "it just
@@ -457,13 +453,15 @@ function initComposerResize() {
     dragging = event.clientX >= rect.right - GRABBER && event.clientY >= rect.bottom - GRABBER;
     if (dragging) box.dataset.resizing = "1";
   });
-  window.addEventListener("pointerup", () => {
+  const release = () => {
     held.pressed = false;
     if (!dragging) return;
     dragging = false;
     delete box.dataset.resizing;
     record();
-  });
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
   const observer = new ResizeObserver(() => {
     if (dragging || !held.pressed) return;
     record();
@@ -633,6 +631,14 @@ function loadPreferences({ refresh = false } = {}) {
   return prefsInflight;
 }
 
+//: A setting that is a list or a map is saved whole, from the copy `prefsCache` holds. Before the settings were ever read
+//: that copy is empty, and one new persona, theme or saved search would be written over all the others: refused, and read.
+loadPreferences.known = (body) => {
+  if (!Object.entries(JSON.parse(body)).some(([key, value]) => value && typeof value === "object" && !(key in (prefsCache || {})))) return;
+  loadPreferences().catch(() => {});
+  throw new Error("Your saved settings have not been read yet, so nothing was changed. Try again in a moment.");
+};
+
 // A source checkout (start.sh/start.bat) auto-updates via `git pull` before
 // the server even starts, asked for directly, the same "popup after
 // login, only if the app auto updates" the packaged-Windows dialog above
@@ -674,13 +680,15 @@ async function setPreference(key, value) {
     prefsCache = await put;
     for (const id of MIRRORED_PREFS[key] || []) {
       const box = $(id);
-      if (box && box.checked !== value) box.checked = value;
+      if (box) box.checked = value;
     }
+    //: The lists behind the window say their times over again (L-general-4738).
+    if (key === "time_format") refreshActiveTab();
     if (key === "autonomous_tasks_enabled") {
       $("autonomous-settings-panel")?.classList.toggle("hidden", !value);
     }
   } catch (error) {
-    toast(error.message || voiceLine("failed", "save that setting"), true);
+    toast(window.keepPreferences?.(error, { [key]: value }) || error.message || voiceLine("failed", "save that setting"), true);
   }
 }
 
@@ -703,11 +711,7 @@ async function savePrefs(options = {}) {
   const quiet = options?.quiet === true;
   clearTimeout(prefsAutoSaveTimer);
   try {
-    const binDaysRaw = Number($("pref-bin-days").value);
-    const recycleBinDays = Number.isFinite(binDaysRaw) && binDaysRaw >= 1
-      ? Math.min(365, Math.round(binDaysRaw))
-      : 30;
-    $("pref-bin-days").value = recycleBinDays;
+    const recycleBinDays = savePrefs.days("pref-bin-days", prefsCache?.recycle_bin_days ?? 30);
     const minSimRaw = Number($("pref-search-min-sim").value);
     const searchMinSim = Number.isFinite(minSimRaw) ? Math.min(1, Math.max(0, minSimRaw)) : 0.25;
     const zMarginRaw = Number($("pref-search-z-margin").value);
@@ -721,7 +725,7 @@ async function savePrefs(options = {}) {
       display_name: $("pref-display-name").value.trim(),
       avatar_style: typeof ownNameMarkStyle === "function" ? ownNameMarkStyle() : undefined,
       recycle_bin_days: recycleBinDays,
-      conversation_retention_days: Number($("pref-chat-retention").value) || 0,
+      conversation_retention_days: savePrefs.days("pref-chat-retention", prefsCache?.conversation_retention_days ?? 0),
       search_min_similarity: searchMinSim,
       search_relative_z_margin: searchZMargin,
       communication_style: $("pref-style").value,
@@ -756,6 +760,8 @@ async function savePrefs(options = {}) {
     });
     try {
       prefsCache = await prefsSaveInFlight;
+    } catch (error) {
+      throw Error(window.keepPreferences?.(error, payload) || error.message);
     } finally {
       prefsSaveInFlight = null;
     }
@@ -811,18 +817,6 @@ function markPrefsSaved() {
   //: `getElementById`, not `$`: an unbuilt pane already looks saved, and `$` would build it (L675).
   document.getElementById("prefs-save")?.classList.remove("primary");
   document.getElementById("prefs-unsaved")?.classList.add("hidden");
-}
-
-// Downloads need the auth header, so plain <a href> won't do: fetch the
-// bytes and hand the browser a blob instead.
-async function downloadExport(kind) {
-  const response = await api(`/export/${kind}`);
-  // Markdown and the full backup arrive as zips; the rest are single files.
-  const name =
-    kind === "markdown" ? "tessellate-markdown.zip" :
-    kind === "backup" ? "tessellate-backup.zip" :
-    `tessellate-export.${kind}`;
-  await saveFile(name, await response.blob());
 }
 
 // --- Wave F: backups UI -------------------------------------------------------------
@@ -939,16 +933,6 @@ document.addEventListener(
   true
 );
 
-//: A row's declaration, turned into the `run` the three lists call.
-function catalogueRun(row) {
-  if (typeof row.run === "function") return row;
-  let run = () => {};
-  if (row.reveal) run = () => revealFeature(row.reveal, row.arg);
-  else if (row.tab) run = () => switchTab(row.tab);
-  else if (typeof row.act === "function") run = row.act;
-  return { ...row, run };
-}
-
 //: **The popup tools, one registry** (INBOX K27): the palette, Tools and
 //: features, the shortcuts dialog's Tools list, both "/" menus and the Guide
 //: read it; tests/test_popup_tools.py fails for a tool missing from any. `widget`
@@ -967,28 +951,28 @@ const POPUP_TOOLS = [
     id: "convert", name: "Convert units", icon: "ph:ruler", group: "Ask & chat", widget: "convert",
     keywords: "convert conversion unit units miles km kg pounds celsius fahrenheit litres currency",
     about: "Length, weight, temperature, volume and currency, with no model; the second tab of Calculator and equations.",
-    keys: "/calc", where: "Convert units, in Calculator and equations",
+    keys: "/convert", where: "Convert units, in Calculator and equations",
     guide: "calculator", open: () => ensureModule("replyKit").then(() => openCalculator("", "convert")),
   },
   {
     id: "timer", name: "Start a timer", icon: "ph:timer", group: "Plan & focus", widget: "clock",
     keywords: "timer countdown pomodoro",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Start a timer",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Start a timer",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("timer")),
   },
   {
     id: "stopwatch", name: "Start a stopwatch", icon: "ph:timer", group: "Plan & focus", widget: "stopwatch",
     keywords: "stopwatch count up",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Start a stopwatch",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Start a stopwatch",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("stopwatch")),
   },
   {
     id: "alarm", name: "Set an alarm", icon: "ph:alarm", group: "Plan & focus", widget: "alarm",
     keywords: "alarm",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Set an alarm",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Set an alarm",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("alarm")),
   },
   //: The Diagram builder (INBOX 1588): one opener, `diagramModel.door` (documents-mermaid.js), for every list.
@@ -997,16 +981,8 @@ const POPUP_TOOLS = [
     id: "diagram", name: "Diagram builder", icon: "ph:flow-arrow", group: "Documents", widgetExempt: "It needs a full dialog or a document, too big for a card.",
     keywords: "flowchart mind map timeline sequence mermaid mmd draw process boxes arrows",
     about: "Build a flowchart, mind map, timeline or sequence diagram from blocks, into what you write, a board or a new .mmd file.",
-    keys: "/diagram", where: "Diagram builder, from Insert or Ctrl+K",
+    keys: "/diagram", where: "Diagram builder, from Insert or the command palette",
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },
 ];
-
-//: What the palette caught from the field it was opened over (`paletteCaught`,
-//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
-//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
-//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
-function paletteCaughtNow() {
-  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
-}
 

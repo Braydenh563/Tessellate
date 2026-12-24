@@ -20,11 +20,18 @@
   // a title, then a date/turns/tokens line, so it starts wider than a list of
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
-  const sidebarDefault = (id) => SIDEBAR_DEFAULTS[id] || 260;
+  //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
+  //: Read once a task: read again after a fold's own writes, it laid the folded page out inside the press (36ms at 4x).
+  const textScale = () => {
+    if (!textScale.now) queueMicrotask(() => { textScale.now = 0; });
+    return (textScale.now ||= Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16) || 1);
+  };
+  const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
-  function sidebarWidth(id, fallback = 260) {
-    const saved = Number(prefs.get(`sidebarWidth:${id}`, null));
-    return Number.isFinite(saved) && saved >= SIDEBAR_MIN ? saved : fallback;
+  function sidebarWidth(id) {
+    const saved = Number(prefs.get(`sidebarWidth:${id}`));
+    //: The bare default counts as unsized: every load used to save it, so nobody's was.
+    return saved >= SIDEBAR_MIN && saved !== SIDEBAR_DEFAULTS[id] ? saved : sidebarDefault(id);
   }
 
   // Below this the layout stacks into one column and there is no column to size.
@@ -38,6 +45,20 @@
   // width from 721 to 819 silently two-column with a stylesheet that said
   // otherwise. Verified at 721, 780 and 819 after the move.
   const STACKED_LAYOUT = "(max-width: 819.98px)";
+
+  //: **A fold ends the peek under the pointer** (L-documents-1548): the toggle sits inside the aside, so a pointer
+  //: resting on it after the click matched `:hover` at once and the 260px flyout stood over the title it had just
+  //: made room for. The aside takes no pointer for the moment (`.sidebar-peek-held`), so the page under it is the
+  //: hover target; the first move of 8px or more gives the hover peek back.
+  function holdPeekOff(aside, event) {
+    aside.classList.add("sidebar-peek-held");
+    const release = (move) => {
+      if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) < 8) return;
+      aside.classList.remove("sidebar-peek-held");
+      document.removeEventListener("pointermove", release);
+    };
+    document.addEventListener("pointermove", release);
+  }
 
   function layoutIsStacked() {
     return window.matchMedia(STACKED_LAYOUT).matches;
@@ -80,9 +101,10 @@
   //: where there is room for it, less where there is not, never below the
   //: floor a category name needs to stay readable.
   function sidebarFittedWidth(saved) {
-    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_VIEWPORT_SHARE));
+    const cap = Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * Math.min(0.34, SIDEBAR_VIEWPORT_SHARE * textScale())));
     const banded = window.matchMedia(SIDEBAR_TABLET_BAND).matches ? Math.min(cap, SIDEBAR_TABLET_MAX) : cap;
-    return Math.min(saved, banded);
+    //: The saved width is at 16px text; larger text widens it with the names in it (L-general-3132).
+    return Math.min(Math.round(saved * textScale()), banded);
   }
 
   //: The skill logs sidebar sits *after* `main` in `.skills-split`
@@ -101,7 +123,8 @@
     // with no way to notice it had happened. Widening the window restores it.
     // `remember: false` is for the re-fit on resize, which is the app
     // reacting rather than the user choosing.
-    if (remember) prefs.set(`sidebarWidth:${aside.id}`, String(clamped));
+    //: The unsized width is kept as none, so it goes on following the text size.
+    if (remember) prefs.set(`sidebarWidth:${aside.id}`, clamped === sidebarDefault(aside.id) ? "" : `${clamped}`);
     aside.style.setProperty("--saved-width", `${clamped}px`);
     //: The documents list as focus mode's side panel is not a grid column, so
     //: its width is the page's own property (INBOX 1408): one number, the one
@@ -145,7 +168,7 @@
       for (const id of ["sidebar", "chat-sidebar", "doc-sidebar", "skills-sidebar"]) {
         const aside = $(id);
         if (aside?.dataset.resizable) {
-          applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
+          applySidebarWidth(aside, sidebarWidth(id), { remember: false });
         }
       }
     },
@@ -164,7 +187,7 @@
       for (const id of SIDEBAR_IDS) {
         const aside = document.getElementById(id);
         if (aside?.dataset.resizable) {
-          applySidebarWidth(aside, sidebarWidth(id, sidebarDefault(id)), { remember: false });
+          applySidebarWidth(aside, sidebarWidth(id), { remember: false });
         }
       }
     });
@@ -214,6 +237,20 @@
   function setSidebarSheet(aside, open) {
     aside.classList.toggle("sidebar-sheet-open", open);
     syncSidebarInert();
+    //: Over a phone's page it is a dialog: it says so, and the focus goes in, not left on the button it covers.
+    const dialog = open && window.matchMedia(SIDEBAR_PHONE).matches;
+    if (!dialog && aside.getAttribute("role") !== "dialog") return open;
+    const say = { role: "dialog", "aria-modal": "true", "aria-label": SIDEBAR_RAIL_NAMES[aside.id] };
+    for (const [name, value] of Object.entries(say)) dialog ? aside.setAttribute(name, value) : aside.removeAttribute(name);
+    //: What it covers cannot be tabbed to; a tap there still closes it (the press lands on the layout).
+    for (const under of aside.parentElement.children) {
+      if (under === aside || under.inert === dialog) continue;
+      if (dialog) under.dataset.underSheet = "";
+      else if (!("underSheet" in under.dataset)) continue;
+      else delete under.dataset.underSheet;
+      under.inert = dialog;
+    }
+    if (dialog) aside.querySelector(".sidebar-collapse-toggle")?.focus({ preventScroll: true });
     return open;
   }
 
@@ -222,14 +259,18 @@
       if (stacked) {
         // Remember the desktop state exactly once, so a second call inside the
         // band cannot record "not collapsed" over the user's real preference.
-        if (aside.dataset.deskCollapsed === undefined) {
+        const entering = aside.dataset.deskCollapsed === undefined;
+        if (entering) {
           aside.dataset.deskCollapsed = aside.classList.contains("sidebar-collapsed") ? "1" : "";
         }
         aside.classList.remove("sidebar-collapsed");
         aside.parentElement?.classList.remove("layout-sidebar-collapsed");
         // A sheet opens closed. Arriving with the content already covered is
-        // the failure a sheet exists to avoid.
-        setSidebarSheet(aside, false);
+        // the failure a sheet exists to avoid. Only on arrival: every surface
+        // build re-runs this (initResizableSidebars' wire), and a late build
+        // (the documents surface on a slow runner) shut a sheet the user had
+        // just opened, so phonedocs.js failed on CI about half the runs.
+        if (entering) setSidebarSheet(aside, false);
       } else {
         setSidebarSheet(aside, false);
         if (aside.dataset.deskCollapsed) {
@@ -262,17 +303,28 @@
   // makes: the sidebar sheet's Escape was a bubbling listener, so any handler
   // bound further down the page that stops an Escape took it first. `openSheet`
   // has always captured for exactly that reason.
+  //
+  // What a row opened over the sheet (its ⋯ actions, a question, a picker, the notice with Undo) is not the page behind:
+  // a press in it, or its own Escape, used to shut the list under it and leave the focus nowhere.
   function wireInPlaceSheetDismissal({ find, close }) {
+    const over = ".modal-overlay, .sheet-overlay, .action-menu, dialog";
+    const covered = () => [...document.querySelectorAll(over)].some((el) => el.checkVisibility({ visibilityProperty: true }) && !el.matches(".sheet-leaving")); // a shut Settings keeps its box
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const open = find();
-      if (!open) return;
+      if (!open || covered()) return;
       event.stopPropagation();
+      //: The first Escape clears a search with words in it: the browser cleared it as the list shut and said no `input`.
+      const field = event.target;
+      if (field.type === "search" && field.value) {
+        field.value = "";
+        return field.dispatchEvent(new Event("input"));
+      }
       close(open);
     }, true);
     document.addEventListener("pointerdown", (event) => {
       const open = find();
-      if (!open || open.contains(event.target)) return;
+      if (!open || open.contains(event.target) || event.target.closest(`${over}, #toast-box`)) return;
       close(open);
     }, true);
   }
@@ -290,16 +342,13 @@
         const opener = open.querySelector(".sidebar-collapse-toggle");
         opener?.setAttribute("aria-expanded", "false");
         opener?.focus();
-        //: Below 600 that toggle is not on the page once the sheet is shut
-        //: (the head's `.phone-sidebar-opener` stands for it), so the focus
-        //: went nowhere, measured by `sheetdismiss.js` at 390: activeElement
-        //: was the body. The phone's own opener takes it there.
+        //: Below 600 that toggle is off the page with the shut sheet, and the head's `.phone-sidebar-opener` stands for it.
         const phoneOpener = open.id
           ? document.querySelector(`.phone-sidebar-opener[aria-controls="${CSS.escape(open.id)}"]`)
           : null;
         if (phoneOpener) {
           phoneOpener.setAttribute("aria-expanded", "false");
-          if (document.activeElement !== opener) phoneOpener.focus();
+          phoneOpener.focus(); // off the page above 600, where this does nothing
         }
       },
     });
@@ -315,22 +364,24 @@
 
   //: A resize grip says its value (WCAG 4.1.2: a focusable separator requires
   //: `aria-valuenow`). Read by an observer, so every way of resizing reports it.
+  //: `max` is a number, or a function where the room beside the panel decides it.
   function trackSeparatorValue(handle, panel, min, max, axis = "width") {
     handle.setAttribute("aria-valuemin", min);
-    handle.setAttribute("aria-valuemax", max);
     //: A horizontal separator (the code editor's output panel) reports its height.
     const tall = axis === "height";
     const size = () => (tall ? panel.getBoundingClientRect().height : panel.getBoundingClientRect().width);
-    const write = (px) => {
+    //: At setup the most is not asked for: the function reads a box.
+    const write = (px, most = Math.round(max.call?.() ?? max)) => {
       const now = Math.round(px);
       if (!now) return; // hidden or folded away: keep the last real value
-      handle.setAttribute("aria-valuenow", Math.min(Math.max(now, min), max));
+      handle.setAttribute("aria-valuemax", most);
+      handle.setAttribute("aria-valuenow", Math.min(Math.max(now, min), most));
       handle.setAttribute("aria-valuetext", `${now} pixels ${tall ? "tall" : "wide"}`);
     };
     //: The observer's first delivery reports the width before the first paint, so the grip's setup reads no box (a read there forced a layout of the whole page, 110 ms on the Documents cold open, L-documents-106).
     if (typeof ResizeObserver !== "function") write(size() || min);
     else {
-      write(min);
+      write(min, max.call ? min : max);
       new ResizeObserver((entries) => {
         const box = entries[entries.length - 1].borderBoxSize?.[0];
         write((tall ? box?.blockSize : box?.inlineSize) ?? size());
@@ -338,10 +389,48 @@
     }
   }
 
+  //: One grip drag, for every grip (sidebars, the web panel, the notes rail, the
+  //: diagram split, the prose panel, the code run panel): `move` takes each
+  //: pointermove, `after` runs once at the end. A drag whose release never
+  //: arrived (over a webview edge, a blur, the grip redrawn under the press)
+  //: once left `body.resizing-sidebar` and the move listener live, the cursor
+  //: stuck on col-resize (INBOX 1921 q, 1922 k). So: one drag at a time, the
+  //: grip captures the pointer, and it ends on release, cancel, lost capture,
+  //: blur, Escape, the grip leaving the page, or a move with no button held.
+  trackSeparatorValue.drag = (move, after, event) => {
+    trackSeparatorValue.drag.end?.();
+    const grip = event?.currentTarget;
+    try { grip?.setPointerCapture(event.pointerId); } catch { /* a synthetic press has no live pointer */ }
+    document.body.classList.add("resizing-sidebar");
+    const step = (e) => (e.buttons === 0 || (grip && !grip.isConnected) ? end() : move(e));
+    //: Escape ends the drag and goes no further: it also closed the ER builder underneath (L-ui-modernisation-502).
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      end();
+    };
+    const ENDS = ["pointerup", "pointercancel", "blur"];
+    const end = () => {
+      trackSeparatorValue.drag.end = null;
+      document.body.classList.remove("resizing-sidebar");
+      window.removeEventListener("pointermove", step);
+      for (const kind of ENDS) window.removeEventListener(kind, end);
+      window.removeEventListener("keydown", esc, true);
+      grip?.removeEventListener("lostpointercapture", end);
+      after?.();
+    };
+    trackSeparatorValue.drag.end = end;
+    window.addEventListener("pointermove", step);
+    for (const kind of ENDS) window.addEventListener(kind, end);
+    window.addEventListener("keydown", esc, true);
+    grip?.addEventListener("lostpointercapture", end);
+  };
+
   function makeSidebarResizable(aside) {
     if (!aside || aside.dataset.resizable) return;
     aside.dataset.resizable = "1";
-    applySidebarWidth(aside, sidebarWidth(aside.id, sidebarDefault(aside.id)));
+    applySidebarWidth(aside, sidebarWidth(aside.id));
 
     const handle = document.createElement("div");
     handle.className = "sidebar-resize";
@@ -364,10 +453,10 @@
     collapseBtn.setAttribute("aria-expanded", "true");
     collapseBtn.setAttribute("aria-controls", aside.id);
     //: A flex button, so the markup carries no whitespace between its icons.
-    collapseBtn.innerHTML = `<svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg><i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>`;
+    collapseBtn.innerHTML = `<svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg><svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg><i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>`;
     //: The peek's icon is a pin, "keep it open": it was drawn as a bell, the
     //: notifications glyph (INBOX 432).
-    collapseBtn.addEventListener("click", () => {
+    collapseBtn.addEventListener("click", (event) => {
       // Stacked, this same button is the sheet's opener. The desktop classes
       // are not applied in that band (applySidebarSheetMode takes them off), so
       // toggling them here would put back exactly the rules the sheet was built
@@ -377,8 +466,10 @@
         collapseBtn.setAttribute("aria-expanded", open);
         return;
       }
+      const width = sidebarWidth(aside.id); // read before the fold: its text size settled the folded page (86ms at 4x)
       const folded = aside.classList.toggle("sidebar-collapsed");
       collapseBtn.setAttribute("aria-expanded", String(!folded));
+      if (folded && event.detail > 0) holdPeekOff(aside, event);
       aside.parentElement.classList.toggle("layout-sidebar-collapsed", folded);
       //: Remembered, like its width (INBOX 432: a reload unfolded it).
       try {
@@ -391,8 +482,7 @@
       // routed through applySidebarWidth so the left/right branch lives in one
       // place rather than being re-decided here, which is how a right-side
       // sidebar's collapse used to put its rail column on the wrong edge.
-      const saved = Number(prefs.get(`sidebarWidth:${aside.id}`, null)) || sidebarDefault(aside.id);
-      applySidebarWidth(aside, saved, { remember: false });
+      applySidebarWidth(aside, width, { remember: false });
     });
     // First in flow so it can stick with Notes' sticky head (INBOX 1311).
     if (aside.id === "sidebar") aside.prepend(collapseBtn);
@@ -432,19 +522,10 @@
       event.preventDefault();
       const startX = event.clientX;
       const startWidth = aside.getBoundingClientRect().width;
-      document.body.classList.add("resizing-sidebar");
-
-      const move = (e) => {
+      trackSeparatorValue.drag((e) => {
         const delta = e.clientX - startX;
         applySidebarWidth(aside, startWidth + (onRight ? -delta : delta));
-      };
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      }, null, event);
     };
     handle.addEventListener("pointerdown", startDrag);
 
@@ -557,7 +638,7 @@
   window.matchMedia(WEB_PANEL_NARROW).addEventListener("change", () => {
     const panel = $("web-panel");
     if (!panel?.dataset.resizable) return;
-    const saved = Number(prefs.get("webPanelWidth", null));
+    const saved = Number(prefs.get("webPanelWidth"));
     if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN && !webPanelIsNarrow()) {
       panel.style.flex = `0 0 ${saved}px`;
       panel.style.width = `${saved}px`;
@@ -571,7 +652,7 @@
     if (!panel || panel.dataset.resizable) return;
     panel.dataset.resizable = "1";
 
-    const saved = Number(prefs.get("webPanelWidth", null));
+    const saved = Number(prefs.get("webPanelWidth"));
     if (Number.isFinite(saved) && saved >= WEB_PANEL_MIN) applyWebPanelWidth(panel, saved);
 
     const handle = document.createElement("div");
@@ -581,25 +662,16 @@
     handle.setAttribute("tabindex", "0");
     handle.setAttribute("aria-label", "Resize the web panel, arrow keys, or drag");
     panel.appendChild(handle);
-    trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX);
+    trackSeparatorValue(handle, panel, WEB_PANEL_MIN, () => webPanelMaxWidth(panel));
 
     const startDrag = (event) => {
       event.preventDefault();
       const startX = event.clientX;
       const startWidth = panel.getBoundingClientRect().width;
-      document.body.classList.add("resizing-sidebar");
-
       // The panel sits to the *right* of the conversation, so dragging the
       // handle left (a negative clientX delta) is what widens it, the mirror
       // image of the sidebars, whose handle is on their trailing (right) edge.
-      const move = (e) => applyWebPanelWidth(panel, startWidth - (e.clientX - startX));
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      trackSeparatorValue.drag((e) => applyWebPanelWidth(panel, startWidth - (e.clientX - startX)), null, event);
     };
     handle.addEventListener("pointerdown", startDrag);
 
@@ -620,5 +692,6 @@
     });
     handle.addEventListener("dblclick", () => resetWebPanelWidth(panel));
   }
+
   Object.assign(window, { initResizableSidebars, setSidebarSheet, trackSeparatorValue, webPanelIsNarrow });
 })();

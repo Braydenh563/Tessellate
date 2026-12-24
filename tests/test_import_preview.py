@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 
+from tests._design import design_text
 from tests.test_app_import import OBSIDIAN, _post
 
 
@@ -63,6 +64,13 @@ def _text(*parts: str) -> str:
     return Path(__file__).resolve().parents[1].joinpath(*parts).read_text(encoding="utf-8")
 
 
+def test_a_picked_vault_sends_every_file_its_notes_point_at():
+    """L-general-4628: the page cut a picked folder to its text files, so the pictures were never sent."""
+    app = _text("frontend", "js", "app-import.js")
+    assert "keep: /" not in app, "a picked folder is cut to its text files again"
+    assert "pickedFolder(" in app and "no note points at" in app and "row.missing" in app
+
+
 def test_every_multi_note_import_shows_the_preview_before_it_runs():
     app = _text("frontend", "js", "app-import.js")
     data = _text("frontend", "js", "settings-data.js")
@@ -75,7 +83,7 @@ def test_every_multi_note_import_shows_the_preview_before_it_runs():
 
 
 def test_the_recipe_names_the_preview_and_its_lint():
-    design = _text("docs", "DESIGN.md")
+    design = design_text()
     row = next(line for line in design.splitlines() if line.startswith("| Choosing files to bring in"))
     assert "importPreview" in row and "dry_run=1" in row and "tests/test_import_preview.py" in row
     assert "**One step**" not in row

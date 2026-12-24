@@ -8,17 +8,26 @@
 
 async function loadSkills() {
   const body = await apiJson("/skills").catch(() => null);
+  loadSkills.failed = !body;
   if (!body) return skillsCache;
   skillsCache = body.skills || [];
   if (body.limits) skillsState.limits = body.limits;
   skillsState.folder = body.folder || null;
   return skillsCache;
 }
+//: A read that failed is said, in the list it was for, never shown as "none yet".
+loadSkills.saidFailed = (list, tag, again) => {
+  if (!loadSkills.failed || skillsCache.length) return false;
+  const failed = document.createElement(tag);
+  failed.className = "empty-state";
+  list.replaceChildren(failed);
+  surfaceFailed(failed, "your skills", again);
+  return true;
+};
 
 
-
-//: Stand-in: the skill form's fill, reset, tool pickers and verify row live in the lazy skill-editor.js.
-//: `step` is start, stop, tools, verify or sync; the form is only drawn once Settings, Skills is open.
+//: Stand-in for the lazy skill-editor.js: `step` is edit (a skill, in its own row), add (the Add form's button) or blank (that form, emptied).
+//: Settings, Skills is open by then.
 function skillEditor(step, arg) {
   return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
 }
@@ -43,13 +52,9 @@ async function startSkill(skill, values) {
   // Both entry points land here, the Skill dropdown and a run the agent started
   // itself (§33): so the dashboard's recent-skill buttons cover both.
   noteSkillRun(skill.name);
-  // **And so does the dashboard's Skill chip, which is why this is here.**
-  // Reported: *"when I click on the suggested skills in the dashboard, it runs
-  // the skill but doesn't navigate me to it."* Exactly right: the run started,
-  // the answer streamed into a tab nobody was looking at, and the dashboard sat
-  // there as though the button had done nothing. A skill *is* a message in the
-  // conversation, so starting one has to take you to the conversation. From
-  // the Skill dropdown, where you are already here, this is a no-op.
+  // **So does the dashboard's Skill chip.** Reported: *"when I click on the suggested skills in the dashboard, it runs
+  // the skill but doesn't navigate me to it."* A skill is a message in the conversation, so starting one goes there;
+  // from the Skill dropdown, already here, this is a no-op.
   switchTab("chat");
   //: **A skill runs in Agent mode, and says so** (INBOX 39, the owner's
   //: decision).
@@ -107,7 +112,6 @@ async function startSkill(skill, values) {
 // the pill is what a person operates. Two named options rather than a tickbox,
 // because a tickbox states one mode and leaves the other implied, "not
 // step-by-step" had no name and no description.
-const SKILL_MANAGE_VALUE = "__manage__";
 
 //: The dropdown's two dismissal listeners on `document`, dropped with the
 //: build they belong to: `loadChatSkills` runs at boot and again after every
@@ -119,40 +123,12 @@ async function loadChatSkills() {
   const box = $("chat-skills");
   box.replaceChildren();
 
-  const label = document.createElement("span");
-  label.className = "muted chat-skill-mark";
-  setLabel(label, "ph:lightning");
-  label.title = "Skills: saved jobs you can run over your notes";
-
-  const select = document.createElement("select");
-  select.className = "small-select chat-skill-select";
-  select.id = "chat-skill-select";
-  select.setAttribute("aria-label", "Activate a skill");
-  fillSkillSelect(select);
-
-  // Chosen, then run: rather than running on change. A dropdown that fires an
-  // action the instant it changes cannot be browsed, and these actions edit
-  // the notebook. "Add or edit skills…" is the exception: it opens a settings
-  // pane, which is safe and is the whole reason to pick it.
-  const run = smallButton("ph:play Run", "Run the selected skill", () => {
-    const chosen = allSkills().find((s) => s.name === select.value);
-    if (chosen) runSkill(chosen);
-  });
-  run.disabled = true;
-  select.addEventListener("change", () => {
-    if (select.value === SKILL_MANAGE_VALUE) {
-      select.value = "";
-      run.disabled = true;
-      openSettingsModal("skills");
-      return;
-    }
-    run.disabled = !select.value;
-    // What the skill does lives in the select's own tooltip rather than a line
-    // of prose beside it, it was the widest thing in the dock and clipped at
-    // 120 characters anyway.
-    const chosen = allSkills().find((s) => s.name === select.value);
-    select.title = chosen ? skillSummary(chosen) : "Run one of your saved skills";
-  });
+  const list = document.createElement("div");
+  list.id = "chat-skill-list";
+  list.className = "chat-skill-list";
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", "Skills");
+  fillSkillList(list);
 
   // **One "Skills" dropdown, not four controls loose in the strip.** Asked for
   // directly, twice: the selector, the Auto|Manual pill and Run belong inside
@@ -170,7 +146,8 @@ async function loadChatSkills() {
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-controls", "chat-skills-panel");
-  trigger.title = "Skills: saved jobs you can run over your notes";
+  trigger.title = "Skills: saved jobs";
+  trigger.setAttribute("aria-description", "Skills: saved jobs you can run over your notes");
   setLabel(trigger, "ph:lightning Skills");
   //: B8: a skill file dropped into the skills folder is in the list the next
   //: time the menu opens, without a restart, so opening it asks again.
@@ -180,70 +157,58 @@ async function loadChatSkills() {
     //: Filled from the cache first, so the list and its "Greyed skills" note
     //: are right as the menu opens; the fetch then refills it (the owner,
     //: 2026-11-12: the note took a second to appear).
-    fillSkillSelect(select);
-    loadSkills().then(() => fillSkillSelect(select));
+    fillSkillList(list);
+    loadSkills().then(() => fillSkillList(list));
   });
-  buildSkillsPanel(box, label, select, run, trigger);
+  buildSkillsPanel(box, list, trigger);
 }
 
-//: The select's options from `allSkills()`, keeping what was chosen when it is
-//: still there; run again each time the Skills menu opens (B8).
-function fillSkillSelect(select) {
-  const chosen = select.value;
-  select.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Activate a skill…";
-  select.appendChild(placeholder);
-
-  //: "Edits notes" is a group, not a suffix: a suffix wrapped long names onto two lines.
+//: A row for each of `allSkills()`, its name over what it does; a press runs it. Yours come first, and "edits notes" is
+//: a heading, not a suffix: a suffix wrapped long names onto two lines. Run again each time the Skills menu opens (B8).
+function fillSkillList(list) {
   const groups = {};
-  let blocked = 0;
   for (const skill of allSkills()) (groups[`${skill.builtin ? "Built-in" : "Yours"}, ${skill.changes ? "edits notes" : "read only"}`] ||= []).push(skill);
-  for (const [key, list] of Object.entries(groups).sort()) {
-    const group = document.createElement("optgroup");
-    group.label = key;
-    for (const skill of list) {
-      const option = document.createElement("option");
-      option.value = option.textContent = skill.name;
-      option.title = skillSummary(skill);
-      //: Phase E, decision 2: measured below the bar on a small model, so
-      //: shown with why rather than offered and hoped.
-      //: O7 (B69): with no model, a skill the composer cannot read off the
-      //: notes says so and waits; the ones it runs stay open.
-      if (aiIsOff() && !skill.composer) {
-        option.textContent += "  (needs a model)";
-        option.title = runSkill.why;
-        option.disabled = true;
+  let blocked = 0;
+  const parts = Object.entries(groups).sort().sort((a, b) => b[0].startsWith("Yours") - a[0].startsWith("Yours")).map(([key, skills]) => {
+    const group = document.createElement("div");
+    group.className = "chat-skill-group";
+    const head = document.createElement("p");
+    head.className = "eyebrow";
+    head.textContent = key;
+    group.append(head, ...skills.map((skill) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "chat-skill";
+      row.dataset.skill = skill.name;
+      const name = document.createElement("span");
+      name.textContent = skill.name;
+      const does = document.createElement("span");
+      does.className = "muted";
+      does.textContent = skill.description || skill.prompt || "";
+      row.title = skillSummary(skill);
+      //: Phase E, decision 2: measured below the bar on a small model, so shown with why rather than offered and hoped.
+      //: O7 (B69): with no model, a skill the composer cannot read off the notes says so; the ones it runs stay open.
+      const why = aiIsOff() && !skill.composer ? runSkill.why : skill.needs_larger_model;
+      if (why) {
+        does.textContent = aiIsOff() ? "Needs a model" : "Needs a larger model";
+        row.title = why;
+        row.setAttribute("aria-disabled", "true");
         blocked += 1;
-      } else if (skill.needs_larger_model) {
-        option.textContent += "  (needs a larger model)";
-        option.title = skill.needs_larger_model;
-        option.disabled = true;
       }
-      group.appendChild(option);
-    }
-    select.appendChild(group);
-  }
-
-  // Managing skills is one of the things you come to this control to do, so it
-  // is in the list rather than beside it as an unlabelled "＋". Its own group,
-  // at the bottom, so it never sits among the runnable options.
-  const manageGroup = document.createElement("optgroup");
-  manageGroup.label = "Manage";
-  const manage = document.createElement("option");
-  manage.value = SKILL_MANAGE_VALUE;
-  manage.textContent = "Add or edit skills…";
-  manageGroup.appendChild(manage);
-  select.appendChild(manageGroup);
-
-  if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
+      row.append(name, does);
+      row.addEventListener("click", () => (why ? toast(why, "info") : list.dispatchEvent(new CustomEvent("skillrun", { detail: skill }))));
+      return row;
+    }));
+    return group;
+  });
+  list.replaceChildren(...parts);
+  list._listFilter?.refresh();
   //: Each open refills the list, so the note under it follows (INBOX 1780).
-  select.closest(".chat-skills-panel")?.querySelector(".chat-skills-note")?.classList.toggle("hidden", !blocked);
+  list.closest(".chat-skills-panel")?.querySelector(".chat-skills-note")?.classList.toggle("hidden", !(blocked && aiIsOff()));
 }
 
-//: The Skills menu around the select: built once per `loadChatSkills`.
-function buildSkillsPanel(box, label, select, run, trigger) {
+//: The Skills menu around the list: built once per `loadChatSkills`.
+function buildSkillsPanel(box, list, trigger) {
   const panel = document.createElement("div");
   panel.id = "chat-skills-panel";
   panel.className = "chat-skills-panel hidden";
@@ -256,13 +221,6 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   skillsState.dismissChat = new AbortController();
   const { signal } = skillsState.dismissChat;
 
-  const pickRow = document.createElement("label");
-  pickRow.className = "chat-skills-row";
-  const pickLabel = document.createElement("span");
-  pickLabel.className = "muted";
-  pickLabel.textContent = "Skill";
-  pickRow.append(pickLabel, select);
-
   const paceRow = document.createElement("div");
   paceRow.className = "chat-skills-row";
   const paceLabel = document.createElement("span");
@@ -270,15 +228,19 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   paceLabel.textContent = "Pace";
   paceRow.append(paceLabel, skillPacePill(signal));
 
-  const runRow = document.createElement("div");
-  runRow.className = "chat-skills-run";
-  runRow.appendChild(run);
+  const manage = smallButton("ph:pencil-simple Add or edit skills", "Open Settings, Skills", () => {
+    close();
+    openSettingsModal("skills");
+  });
+  manage.className = "ghost small quiet";
+  paceRow.append(manage);
 
   const note = document.createElement("p");
   note.className = "muted small chat-skills-note hidden";
   note.textContent = "Greyed skills need a model.";
 
-  panel.append(pickRow, note, paceRow, runRow);
+  panel.append(list, note, paceRow);
+  const filter = listFilter(list, { label: "Find a skill", rows: ".chat-skill" });
 
   //: `refocus`: Escape or Run, with the focus inside, hands it back to the
   //: trigger; hidden with the focus in it, it fell to the page (WCAG 2.4.3).
@@ -293,9 +255,10 @@ function buildSkillsPanel(box, label, select, run, trigger) {
     const open = trigger.getAttribute("aria-expanded") === "true";
     trigger.setAttribute("aria-expanded", !open);
     panel.classList.toggle("hidden", open);
-    //: See `focusSelect`: a bare `select.focus()` here left the skills panel
-    //: open with nothing focused, so the first Tab went to the top of the page.
-    if (!open) focusSelect(select);
+    if (open) return;
+    //: A finger's keyboard would cover the list, so there the first row takes the focus.
+    const field = !filter.field.classList.contains("hidden") && !matchMedia("(pointer: coarse)").matches;
+    (field ? filter.input : list.querySelector(".chat-skill"))?.focus();
   });
   document.addEventListener("click", (event) => {
     if (!box.contains(event.target)) close();
@@ -303,23 +266,25 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") close(true);
   }, { signal });
+  //: Up and Down walk the rows, Up from the first is the field again; Enter in the field runs the first row left.
+  panel.addEventListener("keydown", (event) => {
+    if (event.target !== filter.input && !event.target.matches(".chat-skill")) return;
+    const rows = [...list.querySelectorAll(".chat-skill:not([hidden])")];
+    const at = rows.indexOf(event.target);
+    if (event.key === "Enter" && at < 0) rows[0]?.click();
+    else if (event.key === "ArrowDown") rows[Math.min(at + 1, rows.length - 1)]?.focus();
+    else if (event.key === "ArrowUp") (at > 0 ? rows[at - 1] : filter.input).focus();
+    else return;
+    event.preventDefault();
+  });
   // Running one is the end of the interaction, so the menu gets out of the way.
-  run.addEventListener("click", () => close(true));
-
-  // The trigger says which skill is armed, so the dock still answers "what is
-  // this about to do?" without being opened.
-  select.addEventListener("change", () => {
-    setLabel(
-      trigger,
-      select.value && select.value !== SKILL_MANAGE_VALUE
-        ? `ph:lightning ${select.selectedOptions[0].textContent}`
-        : "ph:lightning Skills"
-    );
+  list.addEventListener("skillrun", (event) => {
+    close(true);
+    runSkill(event.detail);
   });
 
   box.append(trigger, panel);
   box.classList.remove("hidden");
-  void label; // the group's mark is the trigger's own icon now
 }
 
 // Auto | Manual, over the hidden #skill-manual-toggle checkbox that the rest of
@@ -409,27 +374,30 @@ function resetChatNudge() {
 }
 
 function skillSummary(skill) {
-  const lines = [skill.description || skill.prompt];
-  if (skill.changes) lines.push("(This one changes your notes, deletes still ask first.)");
-  if ((skill.steps || []).length) {
-    lines.push("", ...skill.steps.map((step, i) => `${i + 1}. ${step}`));
-  }
-  if ((skill.tools || []).length) lines.push("", `Tools: ${skill.tools.join(", ")}`);
-  if ((skill.inputs || []).length) {
-    lines.push("", `Asks you for: ${skill.inputs.map((i) => i.name).join(", ")}`);
-  }
+  //: What a press does, not how: the steps and tools (a dozen lines) are in Settings, Skills, where they are edited.
+  const lines = [skill.description || skill.name];
+  if (skill.changes) lines.push("Changes your notes; a delete still asks first.");
+  if ((skill.inputs || []).length) lines.push(`Asks you for: ${skill.inputs.map((i) => i.name).join(", ")}.`);
   return lines.join("\n");
 }
 
 async function saveSkillList(skills) {
+  //: The built-ins are always in the list, so an empty one was never read: saving over it would drop the person's own.
+  if (!skillsCache.length && !(await loadSkills()).length) throw new Error(voiceLine("failed", "read your skills, so nothing was changed"));
   prefsCache = await apiJson("/preferences", {
     method: "PUT",
     body: JSON.stringify({ skills }),
   });
-  await loadSkills();
-  renderSkillSettings();
-  loadChatSkills();
+  await saveSkillList.shown();
 }
+//: Every list of skills, drawn from what is saved now: after a save, and after its Undo (settings-data.js), which left the
+//: Library's cards and `skillsCache` as they were, for the next save to write back.
+saveSkillList.shown = async () => {
+  await loadSkills();
+  loadChatSkills();
+  await renderSkillSettings();
+  if ($("skills-dashboard-list")?.checkVisibility?.()) window.renderSkillsDashboard?.();
+};
 
 // --- Wave M: share skills/personas as JSON ------------------------------------------
 
@@ -473,8 +441,7 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
   try {
     const response = await api(path);
     const disposition = response.headers.get("Content-Disposition") || "";
-    const named = /filename="([^"]+)"/i.exec(disposition);
-    await saveFile(named ? named[1] : fallbackName, await response.blob());
+    await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
   } catch (error) {
     //: A locked private note answers 409 "Unlock first." (INBOX 1437): ask for
     //: the password through the usual prompt, then download once.
@@ -483,6 +450,50 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
     }
     if (!error?.isLockout && error?.detail !== "Unlock first.") toast(error.message || voiceLine("failed", "download that"), true);
   }
+}
+
+//: A backup made before a note was sealed still has its text readable: say how many are kept and offer
+//: a fresh one in their place (`backupNow(names)`; the server takes it before it deletes). `since`: the note's
+//: `created_at`, so copies made before the note existed are left out. `names`: only those copies (private-check.js).
+async function offerFreshBackup(since = "", names = null) {
+  try {
+    const at = (stamp) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(stamp) ? stamp : `${stamp}Z`);
+    const held = (await apiJson("/backups?elsewhere=true", { silent: true })).filter((copy) => (names ? names.includes(copy.name) : !since || at(copy.created_at) >= at(since)));
+    if (!held.length) return;
+    const ask = `Replace older backups?\n\nKept backups made before this, with the text still readable in them: ${held.length}. A fresh backup is made first, then those are deleted, with the only copy of any note deleted since.`;
+    if (!(await confirmDialog(ask, { confirmLabel: "Replace backups" }))) return;
+    const done = await backupNow(held.map((copy) => copy.name));
+    if (done.kept_elsewhere) toast(done.kept_elsewhere, "info");
+    else toast("Older backups replaced by a fresh one.");
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+//: **A private note goes out readable**, so the person says first how many and may leave them out (audit
+//: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
+async function askPrivateExport(ids = [], kind = "markdown", space = "") {
+  const { count } = await apiJson(`/export/private?${new URLSearchParams({ kind, ...(space && { space }), ...(ids.length && { ids: ids.join(",") }) })}`);
+  if (!count) return { leave: false };
+  const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
+    confirmLabel: "Export",
+    danger: false,
+    checkbox: { label: "Leave private notes out" },
+  });
+  if (!answer?.ok) return null;
+  //: Locked, the file would hold the placeholder instead of the text.
+  if (!answer.checked && !(await ensureVaultOpen())) return null;
+  return { leave: Boolean(answer.checked) };
+}
+
+//: Downloads need the auth header, so not a plain `<a href>`.
+async function downloadExport(kind, ids = []) {
+  const asked = await askPrivateExport(ids, kind);
+  if (!asked) return;
+  const query = new URLSearchParams(ids.length ? { ids: ids.join(",") } : {});
+  if (asked.leave) query.set("leave_private", "true");
+  const name = kind === "folder" ? "tessellate-notebook.zip" : `tessellate-export.${kind === "markdown" ? "zip" : kind}`;
+  await downloadFromApi(`/export/${kind}?${query}`, name);
 }
 
 //: The browser's own download of a Blob: the one copy of the hidden-anchor
@@ -511,6 +522,45 @@ downloadBlob.asWord = async (title, markdown) => {
   return docWordExport.save(title, markdown);
 };
 
+//: One note or several as one text, each under its title when the text does not already say it, a rule between them.
+downloadBlob.notes = async (ids) => {
+  const notes = await Promise.all(ids.map(fullEntry));
+  const parts = notes.map((note) => (note.title && !(note.content || "").includes(note.title) ? `# ${note.title}\n\n` : "") + (note.content || ""));
+  const title = notes.length === 1 ? notes[0].title || noteNamePlain(notes[0].content, 80) : nounCount(notes.length, "note");
+  return [title, parts.join("\n\n---\n\n")];
+};
+//: **Print or save notes or a chat answer as PDF** (L-general-4601, L-documents-4200): the document print sheet.
+//: Callers `ensureModule("skills")` first.
+downloadBlob.printText = async (title, markdown) => {
+  if (!(await ensureModule("library")) || !(await lazyScript("/js/documents-export.js"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => downloadBlob.printText(title, markdown)] });
+  return docExportHtmlRun.markdown(title, markdown);
+};
+downloadBlob.print = async (ids) => downloadBlob.printText(...(await downloadBlob.notes(ids)));
+
+//: One category, tag or search taken out, as files or on paper (L-general-4635).
+downloadBlob.rows = (how, rows) => {
+  const ids = rows.map((note) => note.id);
+  if (!ids.length) return toast("There are no notes there.", "info");
+  return how === "print" ? downloadBlob.print(ids) : downloadExport("markdown", ids);
+};
+
+//: A file written to the exports folder, said out loud (the print dialog's PDF too): there is no downloads shelf on the desktop, so
+//: the toast opens the folder ("I have to dig in the app data files to find them"), and a notification keeps the path when the
+//: toast has gone (INBOX 159). A property of `saveFile`: one name in the shared scope.
+saveFile.tell = (saved) => {
+  toastAction(`Saved to ${saved.path}`, "Open folder", async () => {
+    if (await ensureModule("notifications")) openNotifications.exportsFolder();
+  }, { record: false });
+  renderExportsList();
+  recordNotification({
+    kind: "export",
+    title: `Saved ${saved.filename}`,
+    detail: saved.path,
+    key: `export:${saved.path}`,
+    action: { exports: true },
+  });
+};
+
 // Save a Blob under `filename`. Resolves once the file is somewhere the user
 // can find it, and says where when that isn't the browser's own downloads.
 async function saveFile(filename, blob) {
@@ -523,29 +573,7 @@ async function saveFile(filename, blob) {
           content_base64: await blobToBase64(blob),
         }),
       });
-      // Where it went matters more here than in a browser: there is no
-      // downloads shelf to look at, so an unannounced file is a lost one.
-      // An action button on the toast itself, not just a path in the text,
-      // is what makes that true rather than aspirational, asked for
-      // directly after "I have to dig in the app data files to find them".
-      toastAction(`Saved to ${saved.path}`, "Open folder", () => {
-        apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-          toast(error.message || voiceLine("failed", "open the exports folder"), true);
-        });
-      }, { record: false });
-      renderExportsList();
-      //: **A saved file is a notification, not only a toast.** Asked for
-      //: (INBOX 159): "exported or downloaded files and images etc should
-      //: appear in the notifications to be accessible". A toast is gone in
-      //: seconds and the path in it was the only record of where the file
-      //: went; the notification stays, and opening it opens the folder.
-      recordNotification({
-        kind: "export",
-        title: `Saved ${saved.filename}`,
-        detail: saved.path,
-        key: `export:${saved.path}`,
-        action: { exports: true },
-      });
+      saveFile.tell(saved);
       return saved;
     } catch (error) {
       toast(voiceLine("failed", `save ${filename}`, error.message), true);
@@ -600,14 +628,13 @@ function fillBatchCategories(hostId = "batch-category-host") {
   //: Every category, not only those with a note on the loaded page: one
   //: made empty in Manage categories was missing from this menu (INBOX 432).
   const names = [...new Set([...categoryMeta.keys(), ...allEntries.map((e) => e.category)])].filter(Boolean).sort(compareCategoryNames);
-  const items = names.map((name) =>
-    makeMenuItem(`ph:folder ${name}`, `Move the selected notes to ${name}`, () =>
-      batchMove(name)
-    )
-  );
+  const items = names.map((name) => ({
+    ...makeMenuItem(name, `Move the selected notes to ${name}`, () => batchMove(name)),
+    lead: () => categoryMark(name),
+  }));
   items.push(
     makeMenuItem("ph:plus New category…", "Move them to a category you name now", async () => {
-      const category = await promptDialog("New category name", "", { confirmLabel: "Move" });
+      const category = await openCategoryLook();
       if (category) await batchMove(category);
     })
   );
@@ -641,8 +668,8 @@ function enterSelectMode() {
 
 function exitSelectMode() {
   selectMode = false;
-  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11).
-  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : document.querySelector("#entry-list > li")));
+  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11), and on the Timeline its Options.
+  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : [...document.querySelectorAll("#timeline-options-menu > summary, #entry-list > li")].find((el) => el.offsetParent)));
   selectedIds.clear();
   hide("batch-bar");
   $("browse").classList.remove("selecting");
@@ -694,13 +721,13 @@ async function batchEach(labelFor, ids, forward, backward) {
     }
   }
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const missed = ids.length - done.length;
   if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
   const label = labelFor(done);
   const each = async (step) => {
     for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const undo = () => each(backward);
   const redo = () => each(forward);
@@ -710,6 +737,25 @@ async function batchEach(labelFor, ids, forward, backward) {
     await undo();
   });
 }
+
+//: **Join notes into one**, the first ticked keeping its place, with one Undo (the others go to the bin). The
+//: selection bar and Tidy's duplicates both call it, so the two cannot drift.
+batchEach.merge = async (ids, useAi = false) => {
+  const keeper = await fullEntry(ids[0]).catch(() => null);
+  const result = await apiJson("/duplicates/merge", { method: "POST", body: JSON.stringify({ ids, use_ai: useAi }) });
+  const binned = result.binned_ids || [];
+  const swap = (back) => async () => {
+    if (keeper) await api(`/entries/${result.id}`, { method: "PUT", body: JSON.stringify(back ? { content: keeper.content, tags: keeper.tags } : { content: result.content }) });
+    for (const id of binned) await api(back ? `/entries/${id}/restore` : `/entries/${id}`, { method: back ? "POST" : "DELETE" });
+    await refreshEntries([result.id, ...binned]);
+  };
+  const action = pushUndo(`Merged ${nounCount(result.merged_count, "note")}`, swap(true), swap(false));
+  toastAction(`Merged ${nounCount(result.merged_count, "note")}${result.used_ai ? " with Atlas" : ""}.`, "Undo", async () => {
+    settleUndoFromToast(action);
+    await swap(true)();
+  });
+  await refreshEntries([result.id, ...binned]);
+};
 
 
 //: Stand-in: the selection bar's More menu and the actions it holds live in the lazy batch-more.js.
@@ -730,19 +776,19 @@ async function batchDelete() {
   // redundant friction, not extra safety (Tier 3 §30e).
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const binAll = async () => {
     for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
   toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {
     settleUndoFromToast(action);
     await restoreAll();
     toast("Notes restored.");
-  });
+  }, { also: GO_TO_BIN });
 }

@@ -34,39 +34,12 @@
 //: `paletteCommands()` is the existing list, so a command added there appears
 //: here without anyone remembering this exists.
 
-//: One icon per kind, the same glyph that kind wears everywhere else, plus
+//: One icon per kind, the glyph that kind wears everywhere (things.js), plus
 //: "action", which is this surface's own and is not a kind the index knows.
 const FINDER_KINDS = [
-  { key: "note", icon: "ph:note-pencil", one: "note", many: "notes" },
-  { key: "document", icon: "ph:file-text", one: "document", many: "documents" },
-  { key: "board", icon: "ph:squares-four", one: "board", many: "boards" },
-  //: Its own kind since the index learned to tell a map from a board.
-  //: Reported: "Mind maps don't show in the Find anything universal search".
-  //: A previous pass renamed the board chip "boards & maps" and left the
-  //: map filed as a board, so a map still wore a board's meaning and could
-  //: not be asked for on its own; `search/index.py` now indexes it as `map`,
-  //: with the words on its topics, and it wears the glyph a map wears in the
-  //: Library and the tab strip.
-  { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
-  //: A Mermaid diagram, a code file and a picture are kinds of their own (L-general-177, 178): each was
-  //: found as a document or a file, so a chip could not ask for it and a row could not say what it was.
-  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
-  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
-  { key: "file", icon: "ph:paperclip", one: "file", many: "files" },
-  { key: "image", icon: "ph:image", one: "image", many: "images" },
-  { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
-  { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
-  //: A saved chat and an Ask turn, both `chat` in the index (decision 46).
-  { key: "chat", icon: "ph:chat-circle", one: "chat", many: "chats" },
-  //: A kept recording, found by its name and by what was said in it.
-  { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
-  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
-  //: Read when asked, not indexed (`search/extras.py`, L-general-183).
-  { key: "meeting", icon: "ph:users-three", one: "meeting", many: "meetings" },
-  { key: "study", icon: "ph:cards", one: "study set", many: "study sets" },
-  { key: "space", icon: "ph:circles-four", one: "space", many: "spaces" },
-  { key: "view", icon: "ph:funnel", one: "saved search", many: "saved searches" },
-  { key: "template", icon: "ph:file-dashed", one: "template", many: "templates" },
+  //: A map is its own kind since the index learned to tell it from a board; a diagram, a code file and a picture are
+  //: too (L-general-177, 178). From `space` on they are read when asked, not indexed (`search/extras.py`, L-general-183).
+  ...thingKind.rows("note", "document", "board", "map", "diagram", "code", "file", "image", "bookmark", "reminder", "chat", "recording", "goal", "meeting", "study", "space", "view", "template", "contact"),
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -85,38 +58,8 @@ const finderState = { total: null, corrected: "", nearest: "", notices: [], page
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
 //: row the keyboard is on, `opener` what to give focus back to.
 
-//: What pressing a result does, per kind. A row whose kind has no opener is
-//: still drawn: knowing the thing exists and where it lives is most of the
-//: answer, and a control that does nothing when pressed is the one thing worse
-//: than no control, so those rows are not buttons.
-//: Through the Library's own `openLibraryItem` wherever a kind is one of its
-//: rows, rather than a second set of "how do I open a board" rules. That
-//: function already knows a board opens its board and not the empty note the
-//: board is stored in, which is exactly the mistake a fresh copy would make.
-const FINDER_OPEN = {
-  note: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  document: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  board: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "board", id: hit.id })),
-  map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
-  //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
-  diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), openDocument(hit.id))),
-  image: (hit) => finderState.kinds.openUpload(hit),
-  //: Kinds the index does not hold (`search/extras.py`, L-general-183): a space, a saved search or filter, a template, a
-  //: flashcard or quiz set (a document) and a meeting (a note).
-  space: (hit) => setActiveSpace(hit.id),
-  view: (hit) => finderState.kinds.openView(hit),
-  template: () => openSettingsModal("templates"),
-  study: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
-  file: (hit) => finderState.kinds.openUpload(hit),
-  bookmark: (hit) => flashLibraryItem("link", hit.id),
-  reminder: () => switchTab("reminders"),
-  recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
-  //: A chat opens in Chat, an Ask turn in the Ask section (`finderState.kinds.openChat`, search-kinds.js).
-  chat: (hit) => finderState.kinds.openChat(hit),
-};
+//: What pressing a result does: the app's one way to open a thing (`openThing`, things.js), at the words searched for.
+finderState.openHit = (hit) => openThing(hit.kind, hit.id, { ...hit, terms: ["note", "meeting", "chat"].includes(hit.kind) ? finderState.terms() : null });
 
 //: The query's words and phrases, as the Notes filter would mark them.
 finderState.terms = () => {
@@ -177,7 +120,7 @@ async function finderSearch(append = false) {
       open.textContent = "Open the note";
       open.addEventListener("click", () => {
         closeFinder();
-        FINDER_OPEN.note({ id });
+        openThing("note", id, { terms: finderState.terms() });
       });
       line.appendChild(open);
     }
@@ -206,17 +149,18 @@ async function finderSearch(append = false) {
   //: the previous count stays on screen until the new one replaces it, so
   //: the line never empties between two answers.
   const slow = setTimeout(() => {
-    if (run === finderState.run) summary.textContent = "Searching…";
+    if (run === finderState.run) setLabel(summary, "ph:spin Searching…");
   }, 400);
   //: `kind` is passed to the route, not filtered here, so a filtered search
   //: gets a *full page* of that kind rather than whatever survived a page of
   //: everything. Actions are filtered here because the route has never heard
   //: of them.
   const kindParam = finderKind && finderKind !== "action" ? `&kind=${finderKind}` : "";
-  const body = await apiJson(
-    `/search?q=${encodeURIComponent(clipFor("search", query))}${kindParam}&limit=30&page=${finderState.page}`,
-    { silent: true }
-  ).catch(() => null);
+  const ask = `/search?q=${encodeURIComponent(clipFor("search", query))}`;
+  const [body, whole] = await Promise.all([
+    apiJson(`${ask}${kindParam}&limit=30&page=${finderState.page}`, { silent: true }).catch(() => null),
+    finderState.kinds.wholeFor(query, kindParam, `${ask}&limit=30&page=1`),
+  ]);
   clearTimeout(slow);
   if (run !== finderState.run) return; // a newer keystroke owns the screen now
   if (!body) {
@@ -239,27 +183,14 @@ async function finderSearch(append = false) {
     return;
   }
   //: The palette's file is lazy; in by now on any second search.
-  if (!(finderKind && finderKind !== "action")) await ensureModule("appPalette");
+  if (whole || !kindParam) await ensureModule("appPalette");
   if (run !== finderState.run) return;
   const actions = finderKind && finderKind !== "action" ? [] : finderActions(query);
   const hits = finderKind === "action" ? [] : body.hits || [];
   //: Atlas's face answers a search (INBOX 742: it barely changed): glad at
   //: something found, puzzled at nothing; the last of a burst only (atlas.js).
   if (finderKind !== "action") atlasOn(hits.length ? "found" : "nothing");
-  //: **A chip counts what this search found, not what the index holds.**
-  //: `body.counts` is the index's size per kind (the route says so), and
-  //: beside "3 results" a chip reading "Notes 46" was read as 46 matches.
-  //: Counted from an unfiltered page of hits, and kept while a kind filter
-  //: is on, so the other chips still say how many of theirs the query
-  //: found. A kind the index holds none of stays a zero either way.
-  if (!finderKind) {
-    const found = hits.length ? {} : { ...(body.found || {}) };
-    for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
-    for (const [kind, total] of Object.entries(body.counts || {})) {
-      if (!total) found[kind] = 0;
-    }
-    finderCounts = found;
-  }
+  finderState.kinds.tally(query, whole || (kindParam ? null : body));
   finderHits = [...hits, ...actions];
   finderRender();
   finderAnswerLine(query, run);
@@ -338,15 +269,19 @@ function finderRenderNothing(results) {
   box.append(title, body, action);
   results.appendChild(box);
   if (indexed && query) finderOffer(action, query);
+  if (query) finderState.kinds.makeOffer(box, query);
 }
 
 function finderWhyNothing(query) {
   const kind = FINDER_KINDS.find((k) => k.key === finderKind);
-  //: Private notes are never indexed, so an empty answer is not the whole truth when the notebook holds some (W6).
-  const sealed = (finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? " Private notes are not searched." : "";
+  const sealed = finderSealed() && ` ${finderSealed()}`;
   if (kind) return `No ${kind.many} hold “${query}”.${sealed}`;
   return `No note, document, board, file, bookmark, reminder or chat holds “${query}”, and no part of the app is called that.${sealed}`;
 }
+
+//: Private notes are never indexed, so no answer about notes is the whole truth when the notebook holds some (W6):
+//: beside results as much as without any (b3: a note in an open private space, and "1 result" with no word on it).
+const finderSealed = () => ((finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? "Private notes are not searched." : "");
 
 async function finderOffer(button, query) {
   const run = finderState.run;
@@ -417,67 +352,8 @@ async function finderFeatureOffer(query) {
   };
 }
 
-//: **Built once, updated in place.** Every search refreshes the counts, and a
-//: first version rebuilt the whole row to show them. Measured: the chip you
-//: had just pressed was replaced by a new node a moment later, so it reported
-//: itself unpressed to anything reading it, and a keyboard user lost focus to
-//: <body> on every filter change. The row is furniture; only its numbers and
-//: its pressed state change.
-function finderRenderFilters() {
-  const bar = document.getElementById("finder-filters");
-  if (!bar) return;
-  edgeFadeWire(bar);
-  const wanted = [
-    { key: "", label: "Everything", count: null },
-    ...FINDER_KINDS.map((kind) => ({
-      key: kind.key,
-      label: kind.many.charAt(0).toUpperCase() + kind.many.slice(1),
-      //: A kind with nothing indexed still gets a chip, showing its own zero,
-      //: because "there are no files" is an answer and a missing chip is not.
-      //: Actions are counted by whatever the current query matches, so they
-      //: carry no number at all rather than a misleading one.
-      count: kind.key === "action" ? null : finderCounts[kind.key] ?? 0,
-    })),
-  ];
-  if (!bar.children.length) {
-    for (const row of wanted) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      //: `.library-chip`, the app's own interactive filter chip
-      //: (UI_MODERNISATION_PLAN Phase 2), not `.chip`, which is a *display*
-      //: chip: accent-soft, 0.75rem, weight 600, meant for a status label.
-      //: Reported with a screenshot: eight of them in a row read as eight
-      //: badges rather than eight controls, at a size nothing else here uses.
-      chip.className = "library-chip finder-chip";
-      chip.dataset.kind = row.key;
-      chip.addEventListener("click", () => {
-        finderKind = finderKind === row.key ? "" : row.key;
-        finderSearch();
-      });
-      bar.appendChild(chip);
-    }
-  }
-  [...bar.children].forEach((chip, index) => {
-    const row = wanted[index];
-    if (!row) return;
-    //: **A count only once there is something to count.** The chips used to
-    //: read "Notes 0, Documents 0, Boards 0" before a single character had
-    //: been typed, which is eight confident zeroes about a notebook nobody
-    //: had searched: they are the index's counts for the *query*, and with
-    //: no query they mean nothing. Reported with a screenshot.
-    const showCount = row.count != null && finderQuery.trim();
-    chip.textContent = showCount ? `${row.label} ${row.count}` : row.label;
-    //: Kept, by the decision above ("there are no files" is an answer), but
-    //: quieter: a zero is a fact, not a filter worth reaching for.
-    chip.classList.toggle("is-zero", Boolean(showCount && row.count === 0 && finderKind !== row.key));
-    //: `aria-pressed`, not a class alone: this is a filter that is on or off
-    //: and a screen reader has to hear which. `.active` is the class the
-    //: chip recipe paints from, and it is painted from the same fact rather
-    //: than being the fact.
-    chip.setAttribute("aria-pressed", String(finderKind === row.key));
-    chip.classList.toggle("active", finderKind === row.key);
-  });
-}
+//: The kind row (Everything, the kinds found by count, More) is drawn by search-kinds.js (L-chat-724).
+const finderRenderFilters = () => finderState.filters.render();
 
 //: Where a row's group goes when grouped by kind: a place named in full first
 //: (L-ui-modernisation-32), then the chips' order, an unknown kind last.
@@ -503,10 +379,12 @@ function finderRender() {
     return;
   }
   if (summary) {
+    const notices = [...finderState.notices, finderSealed()].filter(Boolean);
     summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
-    }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
+    }${notices.length ? `. ${notices.join(" ")}` : ""}`;
   }
+  const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
   const names = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k]));
   //: **Grouped by kind, once there is more than one kind on screen.**
@@ -539,31 +417,37 @@ function finderRender() {
     rows = [...rows].sort((a, b) => first.get(groupOf(a)) - first.get(groupOf(b)));
   }
   let lastKind = null;
+  //: "In Default space" under every row says nothing when every row says it (L-chat-959).
+  const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
+  const groupHead = (hit) => {
+    const head = document.createElement("p");
+    head.className = "finder-group muted";
+    const many = rows.filter((row) => groupOf(row) === groupOf(hit)).length;
+    const kind = names[hit.kind];
+    //: A heading, so it starts with a capital: the names are the in-sentence
+    //: nouns ("3 notes"), and printed alone they read as lowercase labels
+    //: once the uppercase transform went (the owner: "all lowercase and
+    //: hard to see"). The group's size beside it, muted.
+    const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
+    const label = document.createElement("span");
+    label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
+    if (groupOf(hit).startsWith("c:")) paintCategoryDot(label, word);
+    const count = document.createElement("span");
+    count.className = "finder-group-count";
+    count.textContent = String(many);
+    head.replaceChildren(label, count);
+    //: Not a `role="option"` inside the listbox: a heading is not
+    //: selectable, and a screen reader walking the options would otherwise
+    //: read the word "notes" as a result.
+    head.setAttribute("aria-hidden", "true");
+    return head;
+  };
   rows.forEach((hit, index) => {
     if (grouped && groupOf(hit) !== lastKind) {
       lastKind = groupOf(hit);
-      const head = document.createElement("p");
-      head.className = "finder-group muted";
-      const many = rows.filter((row) => groupOf(row) === lastKind).length;
-      const kind = names[hit.kind];
-      //: A heading, so it starts with a capital: the names are the in-sentence
-      //: nouns ("3 notes"), and printed alone they read as lowercase labels
-      //: once the uppercase transform went (the owner: "all lowercase and
-      //: hard to see"). The group's size beside it, muted.
-      const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
-      const label = document.createElement("span");
-      label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
-      const count = document.createElement("span");
-      count.className = "finder-group-count";
-      count.textContent = String(many);
-      head.replaceChildren(label, count);
-      //: Not a `role="option"` inside the listbox: a heading is not
-      //: selectable, and a screen reader walking the options would otherwise
-      //: read the word "notes" as a result.
-      head.setAttribute("aria-hidden", "true");
-      results.appendChild(head);
+      results.appendChild(groupHead(hit));
     }
-    const open = hit.run || FINDER_OPEN[hit.kind];
+    const open = hit.run || finderState.openHit;
     const row = document.createElement(open ? "button" : "div");
     if (open) row.type = "button";
     row.className = "finder-row";
@@ -606,40 +490,15 @@ function finderRender() {
     }
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    if (hit.snippet && hit.snippet !== hit.title) {
-      const snippet = document.createElement("span");
-      snippet.className = "finder-row-snippet muted";
-      //: **Rendered, not printed.** Reported: "in the universal search,
-      //: inline md isnt rendered or handled". `textContent` on a note's own
-      //: text prints its asterisks and the literal text of any image it
-      //: holds, which is the same report the chat's source cards had and is
-      //: fixed here the same way. `compact`, because this is a two-line
-      //: preview inside a row rather than a note body, and wiki links are
-      //: unwrapped first since `renderInlineMarkdown` is inline-only and does
-      //: not know `[[…]]`: without that a linked note prints its brackets.
-      renderInlineMarkdown(
-        snippet,
-        //: Block markers go too: the snippet is a note's lines run together,
-        //: so a heading's `##` lands mid-line ("test ## Introduction ... ###
-        //: Adding"), where an inline renderer prints it. Stripped wherever
-        //: one starts a word, the same rule the link labels use.
-        hit.snippet
-          .slice(0, 200)
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
-          .replace(/(^|\s)#{1,6}\s+/g, "$1")
-          .replace(/(^|\s)>\s+/g, "$1"),
-        null,
-        true
-      );
-      row.appendChild(snippet);
-    }
+    const snippet = finderState.kinds.snippetLine(hit);
+    if (snippet) row.appendChild(snippet);
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
-    //: dot separators, `--text-xs`, `--muted`, one rank"). Chips here read as
+    //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [hit.where, ...(hit.explain || [])].filter(Boolean);
+    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
@@ -664,6 +523,8 @@ function finderRender() {
     more.addEventListener("click", () => finderSearch(true));
     results.after(more);
   }
+  //: The suggestion list gives way once rows are drawn (search-suggest.js `data-suggest-pane`, L-chat-958).
+  window.fillSearchSuggest?.();
 }
 
 //: Up and down move a highlight rather than focus, so the input keeps the
@@ -702,7 +563,7 @@ function openFinder(prefill = "", opts = {}) {
   surfaceBuild("finder");
   const overlay = finderOverlay();
   if (!overlay) return;
-  if (typeof opts.kind === "string") finderKind = opts.kind;
+  finderKind = finderState.kinds.openKind(opts.kind);
   finderState.opener = document.activeElement;
   overlay.classList.remove("hidden");
   const input = document.getElementById("finder-input");
@@ -744,7 +605,7 @@ function syncFinderStar() {
   button.firstElementChild?.classList.toggle("star-fill", on);
   button.setAttribute("aria-pressed", String(on));
   button.setAttribute("aria-label", on ? "Remove this saved search" : "Save this search");
-  button.title = on ? "Remove this saved search from the Notes sidebar" : "Save this search to the Notes sidebar";
+  button.title = on ? "Remove this saved search" : "Save this search to the Notes sidebar";
 }
 
 function wireFinder() {
@@ -779,9 +640,7 @@ function wireFinder() {
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
     document.getElementById("finder-close")?.addEventListener("click", closeFinder);
   });
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) closeFinder();
-  });
+  wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {
     //: A dialog over the box (naming a saved search) takes its own Escape.
     if (event.key === "Escape" && !overlay.classList.contains("hidden") && !document.querySelector(".confirm-overlay")) {
@@ -836,7 +695,7 @@ async function saveFinderSearch() {
   const next = savedFinds().filter((item) => item.name !== name);
   next.push({ name: name.slice(0, 40), query: query.slice(0, 200) });
   await persistSavedFinds(next.slice(-30));
-  toast(`Saved "${name}" to the Notes sidebar.`);
+  toast(voiceLine("done", `Saved “${name}” to the Notes sidebar`));
 }
 
 async function renameSavedFind(item) {
@@ -850,7 +709,7 @@ async function renameSavedFind(item) {
 
 async function forgetSavedFind(item) {
   await persistSavedFinds(savedFinds().filter((other) => other.name !== item.name));
-  toast(`Forgot "${item.name}".`);
+  toast(`Forgot “${item.name}”.`);
 }
 
 //: The sidebar's row recipe (notes-list.js `renderSidebar`): an `li` that is

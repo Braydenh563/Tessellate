@@ -44,9 +44,12 @@ const { boot } = require('./lib.js');
   const eyes = [];
   for (const dx of [-120, -60, 60, 120]) {
     await page.mouse.move(f[0] + dx, f[1] - 40, { steps: 2 });
-    await page.waitForTimeout(160);
+    //: Sampled once the gaze has settled (two equal non-zero reads), not on a timer: one run read 0 at 160ms (L-general-1773).
     // The look is written on the elements that read it, each property only on its own readers (`nameMarkBuddyAim.reads`, L-ui-modernisation-367), not on #nm-buddy.
-    eyes.push(await page.evaluate(() => { const r = document.querySelector('#nm-buddy').querySelector(nameMarkBuddyAim.reads['--nmb-ex']); return Number(r && r.style.getPropertyValue('--nmb-ex')) || 0; }));
+    const readEye = () => page.evaluate(() => { const r = document.querySelector('#nm-buddy').querySelector(nameMarkBuddyAim.reads['--nmb-ex']); return Number(r && r.style.getPropertyValue('--nmb-ex')) || 0; });
+    let last = await readEye();
+    for (let t = 0; t < 30; t += 1) { await page.waitForTimeout(100); const now = await readEye(); if (now !== 0 && now === last) break; last = now; }
+    eyes.push(last);
   }
   const tracked = eyes[0] < 0 && eyes[3] > 0;
   if (!tracked) fails.push(`eyes near: ${eyes}`);

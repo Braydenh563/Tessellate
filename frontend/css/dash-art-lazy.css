@@ -1,0 +1,161 @@
+/* The Notebook constellation (dash-art.js and its pieces), fetched with its bundle. */
+.art-holder {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* The sketch's own height (dash-art.js `ART_HEIGHT`): a theme change swaps the canvas for a
+     veil that is absolutely placed, and the holder must not fall to 0 for that frame (INBOX 838). */
+  min-block-size: 280px;
+  line-height: 0;
+}
+.art-holder:focus-visible {
+  outline-offset: -2px;
+}
+.art-holder.is-on-star,
+.art-holder.is-on-cluster {
+  cursor: pointer;
+}
+.art-holder canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-lg);
+}
+/* The sky has no fade of its own (2026-12-22): it comes with the page, or late with its card (`clearSkeletons`), and a
+   card drawn again in place blanked for one. A theme change's fade is the old sky's, over it (`.art-veil`). */
+/* The old sky over the new one for a theme change, fading out (`refreshArtForTheme`).
+   `--ui-slow` (one of the three motion durations), which is 0 with interface animations
+   off, so that case is instant (L-general-584). */
+.art-holder > .art-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+.art-holder > .art-veil.is-leaving {
+  opacity: 0;
+}
+/* The note a star is, beside it. */
+.art-tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  gap: var(--space-1);
+  max-width: min(16rem, calc(100% - var(--space-5)));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+}
+.art-tip.is-on {
+  opacity: 1;
+}
+.art-tip > strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.art-tip > span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.art-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-block: var(--space-3) var(--space-1);
+  /* The first name starts on the sky's edge, not a button's padding in from it. */
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+/* Every name is in the sky: no row at all. */
+.art-legend:empty {
+  display: none;
+}
+.art-legend > .art-legend-item {
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  color: var(--ink);
+}
+.art-legend-item[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+/* One line of two: what the sky says, which wraps in its own room, and the controls beside it. */
+/* One row where the line keeps 24 letters beside the controls; else they go under it (four short lines at 390). */
+.art-foot {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  line-height: 1.4;
+}
+.art-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--control-h);
+  font-size: var(--text-md);
+  flex: 1 1 24ch;
+}
+.art-controls {
+  flex: none;
+  margin-inline-start: auto;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+}
+/* The larger view (dash-art-view.js): a sheet that is mostly sky. */
+.sheet-card.sheet-card-panel.art-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(82rem, 100%);
+  height: 88dvh;
+}
+.art-view > * {
+  flex-shrink: 0;
+}
+.art-view > .art-holder {
+  flex: 1 1 280px;
+}
+.art-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.art-time[hidden] {
+  display: none;
+}
+.art-time > input[type="range"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+/* Wide enough for the longest day, so the slider keeps its width while it is moved. */
+.art-time-said {
+  min-width: 18rem;
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 599.98px) {
+  /* Under the words here, never beside them: its words start where theirs do. */
+  .art-caption > button {
+    margin-inline-start: calc(-1 * var(--space-5));
+  }
+  .art-bar > .dock-group {
+    flex: 1 1 100%;
+  }
+  .art-bar > .dock-group > .select-shell {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .art-bar button {
+    white-space: nowrap;
+  }
+}

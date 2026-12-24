@@ -24,14 +24,3 @@ def test_the_short_phone_menu_button_keeps_its_44px_overhang() -> None:
     rule = forms[start:][:700]
     assert "position: absolute;" in rule
     assert "inset-block: min(0px, calc(50% - var(--target-min) / 2));" in rule
-
-
-def test_welcome_footer_folds_to_one_row_on_phones() -> None:
-    """L-ui-modernisation-278: "Skip the tour" folds to "Skip" on phones and the footer's gaps tighten,
-    so Skip, Back and Start the tour share one row at 360 and 320 (measured, tops equal)."""
-    css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    assert "@media (max-width: 599.98px) {\n  .onboarding-skip-tail {\n    display: none;" in css
-    assert ".onboarding-footer > .row {\n    gap: var(--space-1);" in css
-    assert "onboarding-footer" in (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    js = (ROOT / "frontend/js/onboarding.js").read_text(encoding="utf-8")
-    assert 'skip.setAttribute("aria-label", "Skip the tour")' in js

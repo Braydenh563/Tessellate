@@ -4,10 +4,13 @@ WORLD_CLASS B4). See `repo/__init__.py` for the rules every repository keeps.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
+
+#: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
+COMENTION_NOTE_CAP = 12
 
 
 def visible_note_ids(session: Session) -> set[int]:
@@ -38,6 +41,20 @@ def note_ids_naming(session: Session, entity_id: int) -> list[int]:
 
 def entity_ids_in_note(session: Session, entry_id: int) -> set[int]:
     return set(session.scalars(select(EntityMention.entity_id).where(EntityMention.entry_id == entry_id)))
+
+
+def add_mention(session: Session, entity_id: int, entry_id: int) -> None:
+    session.add(EntityMention(entity_id=entity_id, entry_id=entry_id))
+
+
+def drop_mention(session: Session, entity_id: int, entry_id: int) -> None:
+    session.execute(delete(EntityMention).where(EntityMention.entity_id == entity_id, EntityMention.entry_id == entry_id))
+
+
+def newest_of(session: Session, ids: set[int]) -> list[int]:
+    """`ids` that are live and not private, newest first."""
+    query = select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+    return list(session.scalars(query.order_by(Entry.created_at.desc(), Entry.id.desc())))
 
 
 def mention_pairs(session: Session, note_ids: list[int]) -> list[tuple[int, int]]:

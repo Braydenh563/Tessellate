@@ -38,16 +38,19 @@ async function signIn(baseURL, statePath) {
   // mid-transition right after a submit.
   await page.waitForFunction(() => !!localStorage.getItem("token"), null, { timeout: 20_000 });
   // Unlocked, or asked once more (a new account then signs in): whichever
-  // comes, waited for rather than guessed at.
-  const unlocked = () =>
-    page.waitForFunction(() => document.getElementById("lock-overlay")?.classList.contains("hidden"), null, { timeout: 5_000 }).then(() => true, () => false);
-  if (!(await unlocked()) && (await stillLocked())) {
+  // comes, waited for rather than guessed at. A slow runner took over 5 s to
+  // open the app after the token was stored, and the second press then waited
+  // for a button that was on its way out until the test timed out: the press
+  // is bounded, and what is judged is the overlay gone.
+  const unlocked = (timeout) =>
+    page.waitForFunction(() => document.getElementById("lock-overlay")?.classList.contains("hidden"), null, { timeout });
+  if (!(await unlocked(5_000).then(() => true, () => false)) && (await stillLocked())) {
     const field = page.locator("#lock-password");
     if (await field.isVisible().catch(() => false)) {
-      await field.fill(config.E2E_PASSWORD);
-      await page.click("#lock-submit");
-      await unlocked();
+      await field.fill(config.E2E_PASSWORD, { timeout: 2_000 }).catch(() => {});
+      await page.click("#lock-submit", { timeout: 2_000 }).catch(() => {});
     }
+    await unlocked(20_000);
   }
 
   // A new account is offered a recovery key first (INBOX 663), in a modal

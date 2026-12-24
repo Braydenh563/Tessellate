@@ -2,7 +2,12 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  //: A nap's weight: wanted after 90s of quiet; at night after a quiet half minute, and none just after it was woken (it nodded off again at once).
+  function nameMarkBuddyNapWeight(idle, night, now) {
+    if (idle > 90 * 1000) return 3;
+    return night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
+  }
   //: The weighted pick: every behaviour that suits where it is and is off
   //: its cooldown, weighted by the moment. No layout is read here: the pose,
   //: the perch and the times are all kept in `nmb`.
@@ -41,7 +46,7 @@
       let w = spec.w * nameMarkBuddySpellFactor(act, hour, nmb.cat.state.mood);
       if (act === "yawn") w = idle > NMB_YAWN_MS ? 4 : night ? 2 : 0;
       //: At night a nap still wants a quiet half minute, and none just after it was woken (it nodded off again at once).
-      if (act === "nap") w = idle > 90 * 1000 ? 3 : night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
+      if (act === "nap") w = nameMarkBuddyNapWeight(idle, night, now);
       if (act === "glance" && !nmb.pointer) w = 0;
       //: The wave is the pointer-idle trigger's alone (`nmb.waveRest`); the card nap needs a card under it (INBOX 1711).
       if (act === "wavepointer" || (act === "cardnap" && !nmb.cardEdge())) w = 0;
@@ -69,9 +74,9 @@
       //: A stance is Atlas's, in the look it was drawn for.
       const stance = NMB_STANCES[act];
       if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;
-      if (spec.atlas && !nmb.atlasLook) w = 0;
+      if (spec.atlas && !spec.plain && !nmb.atlasLook) w = 0;
       if (spec.generated && nmb.atlasLook) w = 0;
-      if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;
+      if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, calm: Number(!!nmb.visit), fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0;
       w *= drive[act] ?? 1;
       w *= nmb.cat.weigh(act, now, hour);
       if (NMB_LOUD_ACTS.includes(act)) w *= loud;
@@ -101,6 +106,27 @@
 
   //: The one timer: every few seconds, one decision, and a check that its
   //: perch is still clear.
+  //: Resting (`nameMarkBuddyAtRest`; Still, always): no act and nothing read. It still nods off, and `nmbTick` looks once a minute.
+  function nameMarkBuddyRests(buddy) {
+    if (!K.nameMarkBuddyAtRest() && (nmb.visit || nameMarkBuddyActions() !== "off")) return false;
+    if (buddy.classList.contains("nmb-sleep")) return true;
+    if (Date.now() - nmb.lastInput > NMB_SLEEP_MS) return false;
+    //: Not `nameMarkBuddySchedule`, which measures what it stands on.
+    nmb.timer = setTimeout(nameMarkBuddyTick, 60000);
+    return true;
+  }
+  //: Now and then, about one tick in twenty, it says something from your notes; Calm and Still, only when something happens.
+  function nameMarkBuddyRemarks() {
+    return Math.random() < 0.05 && !["calm", "off"].includes(nameMarkBuddyActions()) && !nameMarkBuddyActOff("remark") && nameMarkBuddyReact("remark");
+  }
+  //: True when it has set off for a ledge instead; else it drifts off over seconds, not snapping shut.
+  function nameMarkBuddyDropOff(buddy) {
+    if (buddy.classList.contains("nmb-sleep")) return false;
+    if (nameMarkBuddyToBed(buddy)) return true;
+    K.nameMarkBuddyEase(buddy, 3200);
+    return false;
+  }
+
   function nameMarkBuddyTick(clean = false) {
     nmb.timer = 0;
     //: **On a page a frame has drawn** (INBOX 1667: `avatars.js TimerHandler:setTimeout 336ms (forced
@@ -138,6 +164,7 @@
       nameMarkBuddySchedule();
       return;
     }
+    if (nameMarkBuddyRests(buddy)) return;
     //: Its look for controls under it a frame on, when the layout is clean.
     queueNameMarkBuddyCheck();
     const state = nameMarkBuddyState(buddy);
@@ -153,8 +180,11 @@
       //: An act under way ends as it drops off (the owner, 2026-10-11, the
       //: large view: a wave played on under the Zs, a pose stuck half way).
       if (nmb.act && !NMB_RESTING_ACTS.has(nmb.act)) nameMarkBuddyAct("");
-      //: Drifting off over seconds, not snapping shut.
-      if (!buddy.classList.contains("nmb-sleep")) K.nameMarkBuddyEase(buddy, 3200);
+      //: Not in mid-air: to a ledge first, asleep on a later tick.
+      if (nameMarkBuddyDropOff(buddy)) {
+        nameMarkBuddySchedule();
+        return;
+      }
       buddy.classList.remove("nmb-drowsy");
       if (!buddy.classList.contains("nmb-sleep") && nmb.act !== "lie" && !nameMarkBuddyActOff("lie") && nameMarkBuddyLieRoom()) nameMarkBuddyAct("lie", 20 * 60 * 1000);
       buddy.classList.add("nmb-sleep");
@@ -185,8 +215,7 @@
     //: an hour at most, `NMB_REACTIONS.yawn`). The yawn is this tick's act and
     //: its face, so it takes the place of the drift and the pick, not the mood.
     if (night && nameMarkBuddyReact("yawn")) return;
-    //: Now and then, about one tick in twenty, it says something from your notes.
-    if (Math.random() < 0.05 && !nameMarkBuddyActOff("remark") && nameMarkBuddyReact("remark")) return;
+    if (nameMarkBuddyRemarks()) return;
     if (Math.random() < 0.35) nameMarkBuddyDrift();
     //: **Its arms do not hang the whole time it stays** (the owner,
     //: 2026-10-10: "atlas's arm movements on both versions ... are basically
@@ -275,6 +304,7 @@
     //: The mood its arms take (the CSS's `data-feel`): this face, or its own.
     buddy.dataset.feel = want || nmb.reading?.mood || "";
     nmbTempo.seen = 0;
+    nmb.tempoWake();
   }
   //: Its faces drawn ahead, one per idle moment: a face drawn the first time
   //: is a 57ms task (drawn, cut up, turned into pictures), which would be a

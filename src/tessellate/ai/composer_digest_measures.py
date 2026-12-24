@@ -7,8 +7,9 @@ import re
 from datetime import date
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_ask
+from tessellate.ai import composer
 from tessellate.ai.composer_digest_sentences import PHRASES, _day, _spans
+from tessellate.core.calendar_words import MONTHS
 
 #: The word a measure is of: "squats" in "squats up to 90 kg".
 _MEASURE_OF = lazy_compile(r"\b([a-z]+)(?: up to| down to| at)? $", re.I)
@@ -69,5 +70,5 @@ def _gone_quiet(members: list[composer.NoteView]) -> str:
         for s in v.sentences:
             for word, *_rest in _measures(s.text):
                 if word not in said_last:
-                    return PHRASES["gone_quiet"].format(word=word, month=composer_ask._MONTHS[v.written.month - 1])
+                    return PHRASES["gone_quiet"].format(word=word, month=MONTHS[v.written.month - 1])
     return ""

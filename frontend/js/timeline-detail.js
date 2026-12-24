@@ -4,7 +4,8 @@
 // timeline.js the first time a row opens, so the boot carries none of it.
 
 (() => {
-  async function timelineRowDetail(detail, row) {
+  //: `beside`: in the panel beside the feed (timeline-aside.js), where a day read past is not a note opened.
+  async function timelineRowDetail(detail, row, beside = false) {
     const actions = document.createElement("div");
     actions.className = "row timeline-row-actions";
 
@@ -30,8 +31,9 @@
     if (row.kind === "reminder") {
       const line = document.createElement("p");
       line.className = "timeline-row-body";
-      line.textContent = row.done ? "Done." : "Open.";
+      line.textContent = row.event ? timelineEvent.line(row) : row.done ? "Done." : `Not done yet, due ${TIMELINE_ROW_FULL_DATE.format(row.when)}.`;
       detail.appendChild(line);
+      if (row.event && row.people.length) detail.appendChild(timelineEvent.people(row.people));
       //: A reminder attached to a note can reach it, which is the one link the
       //: Reminders tab has that a row here would otherwise lose.
       if (row.entryId) {
@@ -42,10 +44,20 @@
         );
       }
       actions.appendChild(
-        smallButton("ph:bell Open in reminders", "Show this in the Reminders tab", () => {
-          switchTab("reminders");
+        smallButton("ph:alarm Open in reminders", "Show this in the Reminders tab", () => {
+          flashReminder(row.id);
         })
       );
+      detail.appendChild(actions);
+      return;
+    }
+
+    if (row.kind === "photo") {
+      const line = document.createElement("p");
+      line.className = "timeline-row-body";
+      line.textContent = row.snippet || "Taken on this day.";
+      detail.appendChild(line);
+      actions.appendChild(smallButton("ph:image Open the picture", "View this picture", () => openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0)));
       detail.appendChild(actions);
       return;
     }
@@ -57,8 +69,7 @@
       detail.appendChild(line);
       actions.appendChild(
         smallButton("ph:target Open in goals", "Show this in the Goals list", () => {
-          switchTab("notes");
-          showNotesSection("goals", { focus: true });
+          ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
         })
       );
       detail.appendChild(actions);
@@ -80,7 +91,7 @@
 
     const body = document.createElement("div");
     body.className = "timeline-row-body";
-    body.textContent = "Loading…";
+    body.appendChild(loadingLine("Loading the note…"));
     const media = document.createElement("div");
     media.className = "timeline-row-media hidden";
     detail.append(body, media, actions);
@@ -93,7 +104,7 @@
       })
     );
 
-    const entry = await apiJson(`/entries/${row.id}?open=1`).catch(() => null);
+    const entry = await apiJson(`/entries/${row.id}${beside ? "" : "?open=1"}`).catch(() => null);
     // The row may have been closed, or the feed repainted, while this was in
     // flight; writing into a detached node would be invisible and confusing.
     if (!detail.isConnected) return;
@@ -101,8 +112,23 @@
       body.textContent = "Couldn't load this note.";
       return;
     }
-    body.replaceChildren();
-    renderMarkdown(body, entry.content || "");
+    //: Its boxes tick here, as in a document's Read (read-tasks.js).
+    const draw = (content) => {
+      const back = renderMarkdown.tasks?.keep(body, row.id);
+      renderMarkdown(body, content);
+      dropSaidTitle(detail, body, row);
+      ensureModule("readTasks").then((ok) => {
+        if (!ok || !body.isConnected) return;
+        renderMarkdown.tasks.note(body, { id: row.id, content }, redraw);
+        back?.();
+      });
+    };
+    const redraw = async (content) => {
+      draw(content);
+      await lazyScript("/js/image-layout.js");
+      imageWireAll(body);
+    };
+    draw(entry.content || "");
     //: A picture here takes the same grip and align menu as in the note form
     //: (image-layout.js), and the view draws itself again with the saved text.
     body.dataset.imageEdit = String(row.id);
@@ -112,12 +138,9 @@
     //: The save repaints the feed, which closes an open row: it is opened
     //: again (it reads the saved note), or drawn again when it stayed open.
     body.imageEditAfter = (content) => {
-      const el = document.querySelector(`[data-key="${row.key}"][aria-expanded]`);
-      if (el && el.getAttribute("aria-expanded") !== "true") toggleTimelineRow(el, row);
-      else {
-        renderMarkdown(body, content);
-        imageWireAll(body);
-      }
+      const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
+      if (!beside && el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
+      else redraw(content);
     };
     renderTimelineRowMedia(entry, media);
   }
@@ -129,6 +152,17 @@
   //: transcript and the widgets use, so a file looks the same wherever the app
   //: shows it. Kept through the redesign on purpose: the popup went, the two
   //: fixes it carried did not.
+  //: The note's first line is its row's title, read a moment ago and 40px above. It is left out when the
+  //: row shows it whole and the note has more to say; a title cut short by the row is still said here.
+  function dropSaidTitle(detail, body, row) {
+    const holder = detail.closest(".timeline-row") || detail.closest("tr")?.previousElementSibling;
+    const title = holder?.querySelector(".timeline-row-title, .timeline-col-title");
+    const first = body.firstElementChild;
+    const cut = title && title.scrollWidth > title.clientWidth + 1;
+    const said = first && body.childElementCount > 1 && first.textContent.trim() === row.title.trim();
+    if (said && title && !cut) first.classList.add("hidden");
+  }
+
   function renderTimelineRowMedia(entry, box) {
     box.replaceChildren();
     const all = entry.attachments || [];
@@ -145,8 +179,10 @@
     for (const attachment of images) {
       const img = document.createElement("img");
       img.className = "timeline-row-thumb";
-      img.alt = attachment.filename;
-      img.title = `${attachment.filename}: click to view full size`;
+      sayPictureName({ ...attachment, original_name: attachment.filename }, (called) => {
+        img.alt = called;
+        img.title = `${called}: click to view full size`;
+      });
       attachmentObjectUrl(attachment)
         .then((url) => {
           img.src = url;

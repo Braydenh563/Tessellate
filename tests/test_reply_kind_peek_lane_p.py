@@ -6,6 +6,7 @@ the running app at 1440 and 390, light and dark: 8 of 8 linked kinds peek (befor
 
 from __future__ import annotations
 
+import re
 import shutil
 
 import pytest
@@ -14,6 +15,7 @@ from tests._app_js import frontend_text
 from tests.test_router import _run
 
 PEEK = frontend_text("js/citation-peek.js")
+THINGS = frontend_text("js/things.js")
 KIT = frontend_text("js/reply-kit.js")
 ROUTER = frontend_text("js/router.js")
 CSS = frontend_text("css/reply-kit-lazy.css")
@@ -25,17 +27,20 @@ def test_every_app_link_in_a_reply_is_wired_to_the_one_peek():
     assert "openCitationPeek.forLink(link, () => {" in KIT, "a note link keeps its own door through the same wiring"
     assert 'link.addEventListener("mouseenter"' not in KIT, "no second hover wiring in reply-kit.js"
     #: `kinds` is the attached-file peek's tile table (the owner, 2026-12-13), on the same name.
-    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });" in PEEK
+    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK, prose: PROSE_TYPES });" in PEEK
 
 
 @pytest.mark.parametrize(("kind", "glyph", "what"), [
     ("board", "ph-squares-four", "board"), ("map", "ph-tree-structure", "mind map"),
     ("document", "ph-file-text", "document"), ("diagram", "ph-flow-arrow", "diagram"),
     ("code", "ph-code", "code file"), ("image", "ph-image", "image"),
-    ("file", "ph-file", "file"), ("recording", "ph-waveform", "recording"),
+    ("file", "ph-paperclip", "file"), ("recording", "ph-microphone", "recording"),
 ])
 def test_each_kind_has_its_glyph_and_its_open_button(kind, glyph, what):
-    assert f'{kind}: ["{glyph}", "{what}",' in PEEK
+    #: The glyph and the word are the one table's (things.js, L-general-3334), not a list of the peek's own.
+    listed = PEEK.split("const KIND_PEEK = Object.fromEntries(", 1)[1].split("\n  );", 1)[0]
+    assert f'"{kind}"' in listed and "thingIcon.glyph(kind)" in listed and "thingKind(kind).one" in listed
+    assert re.search(rf'^ *{kind}: \{{\s*icon: "{glyph.replace(chr(45), chr(58), 1)}",\s*one: "{what}"', THINGS, re.M)
     #: The foot's button is the peek's own: "Open " and the kind's word.
     assert "smallButton(`ph:arrow-square-out Open ${source.what || \"note\"}`" in PEEK
 
@@ -73,6 +78,8 @@ def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
 
 
 def test_the_router_opens_a_library_item_as_its_card_does():
-    assert 'const item = /^(image|file|recording):(\\d+)$/.exec(entry.section || "");' in ROUTER
+    #: The same door now takes the items with a list of their own (owner, 2026-12-22), so the pattern names more kinds.
+    assert 'const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\\d+)$/.exec(entry.section || "");' in ROUTER
+    assert "if (boot) await openCitationPeek.restore(item[1], item[2]);" in ROUTER and "return routerOpen(entry, true);" in ROUTER
     assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
     assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK

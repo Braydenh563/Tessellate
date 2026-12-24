@@ -89,6 +89,26 @@
      "source": "https://github.com/googlefonts/atkinson-hyperlegible"
     },
     {
+     "name": "Lexend",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/lexend"
+    },
+    {
+     "name": "Literata",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/literata"
+    },
+    {
+     "name": "OpenDyslexic",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/antijingoist/opendyslexic"
+    },
+    {
+     "name": "Emoji data",
+     "licence": "MIT",
+     "source": "https://github.com/milesj/emojibase"
+    },
+    {
      "name": "Phosphor Icons",
      "licence": "MIT",
      "source": "https://phosphoricons.com"
@@ -136,6 +156,111 @@
    ]
   },
   {
+   "title": "Comes with the installed app",
+   "rows": [
+    {
+     "name": "BGE Small (English), ONNX build",
+     "licence": "MIT",
+     "source": "https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q"
+    },
+    {
+     "name": "Silero VAD",
+     "licence": "MIT",
+     "source": "https://github.com/snakers4/silero-vad"
+    },
+    {
+     "name": "ONNX Runtime",
+     "licence": "MIT",
+     "source": "https://github.com/microsoft/onnxruntime"
+    },
+    {
+     "name": "fastembed",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/qdrant/fastembed"
+    },
+    {
+     "name": "tokenizers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/tokenizers"
+    },
+    {
+     "name": "huggingface_hub and hf-xet",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/huggingface_hub"
+    },
+    {
+     "name": "Loguru",
+     "licence": "MIT",
+     "source": "https://github.com/Delgan/loguru"
+    },
+    {
+     "name": "mmh3",
+     "licence": "MIT",
+     "source": "https://github.com/hajimes/mmh3"
+    },
+    {
+     "name": "py-rust-stemmers",
+     "licence": "MIT",
+     "source": "https://github.com/qdrant/py-rust-stemmers"
+    },
+    {
+     "name": "FlatBuffers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/google/flatbuffers"
+    },
+    {
+     "name": "Protocol Buffers",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/protocolbuffers/protobuf"
+    },
+    {
+     "name": "tqdm",
+     "licence": "MPL-2.0 and MIT",
+     "source": "https://github.com/tqdm/tqdm"
+    },
+    {
+     "name": "PP-OCRv6 tiny, finds text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx"
+    },
+    {
+     "name": "PP-OCRv6 tiny, reads text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx"
+    },
+    {
+     "name": "RapidOCR",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/RapidAI/RapidOCR"
+    },
+    {
+     "name": "OpenCV",
+     "licence": "Apache-2.0, with the third-party texts in cv2/LICENSE-3RD-PARTY.txt",
+     "source": "https://github.com/opencv/opencv-python"
+    },
+    {
+     "name": "Shapely, with GEOS",
+     "licence": "BSD-3-Clause; GEOS is LGPL-2.1, a separate library in shapely.libs",
+     "source": "https://github.com/shapely/shapely"
+    },
+    {
+     "name": "pyclipper",
+     "licence": "MIT",
+     "source": "https://github.com/fonttools/pyclipper"
+    },
+    {
+     "name": "OmegaConf",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/omry/omegaconf"
+    },
+    {
+     "name": "colorlog, six",
+     "licence": "MIT",
+     "source": "https://github.com/borntyping/python-colorlog, https://github.com/benjaminp/six"
+    }
+   ]
+  },
+  {
    "title": "Optional downloads",
    "rows": [
     {
@@ -157,11 +282,6 @@
      "name": "WeSpeaker ResNet34 (English, VoxCeleb), sherpa-onnx export",
      "licence": "Apache-2.0",
      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models"
-    },
-    {
-     "name": "Silero VAD v5.1.2",
-     "licence": "MIT",
-     "source": "https://github.com/snakers4/silero-vad"
     },
     {
      "name": "Live captions model, whisper.cpp tiny.en (q5_1)",

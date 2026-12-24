@@ -17,19 +17,21 @@
 const { boot } = require("./lib.js");
 
 const FAKE = process.env.FAKE || "http://127.0.0.1:8801/v1";
+// MODEL names a real server's model instead (llama-server --alias).
+const MODEL = process.env.MODEL || "fake-local-tools";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function pointAtFake(page) {
-  await page.evaluate(async (base) => {
+  await page.evaluate(async ([base, model]) => {
     await api("/models/provider", {
       method: "POST",
       body: JSON.stringify({ provider: "openai", base_url: base }),
     });
     await api("/models/chat-model", {
       method: "POST",
-      body: JSON.stringify({ name: "fake-local-tools" }),
+      body: JSON.stringify({ name: model }),
     });
-  }, FAKE);
+  }, [FAKE, MODEL]);
 }
 
 async function waitIdle(page) {

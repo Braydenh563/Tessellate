@@ -31,7 +31,8 @@ def _node(body: str):
 def test_polygon_is_in_the_insert_menu_and_the_command_table():
     assert 'data-wb-cmd="insert-polygon"' in HTML
     assert re.search(r'id: "insert-polygon", group: "Insert".*polygonStart', CMDS)
-    assert "/js/whiteboard-shapes-js.js" in frontend_text("lazy-entries.js")
+    # Folded into whiteboard-shape-more.js (the boards pack request count): the host is what the pack lists.
+    assert "/js/whiteboard-shape-more.js" in frontend_text("lazy-entries.js")
 
 
 def test_clicked_corners_close_into_one_path():

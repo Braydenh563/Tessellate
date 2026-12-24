@@ -367,7 +367,7 @@ function wbMapStructureText(cls, x, y, anchor, words, colour) {
 function wbRenderMapStructure() {
   const zoomGroup = wbInstances.layer("wb-zoom-group");
   if (!zoomGroup) return;
-  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary);
+  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.topic_sticky);
   if (!marked) {
     zoomGroup.querySelector(":scope > .wb-map-boundaries")?.remove();
     zoomGroup.querySelector(":scope > .wb-map-summaries")?.remove();
@@ -401,12 +401,17 @@ function wbRenderMapStructure() {
         path.setAttribute("data-topic", String(node.id));
         path.setAttribute("d", style === "cloud" ? wbMapCloudD(x, y, w, h)
           : `M${x + 16} ${y} H${x + w - 16} Q${x + w} ${y} ${x + w} ${y + 16} V${y + h - 16} Q${x + w} ${y + h} ${x + w - 16} ${y + h} H${x + 16} Q${x} ${y + h} ${x} ${y + h - 16} V${y + 16} Q${x} ${y} ${x + 16} ${y} Z`);
-        path.style.setProperty("--wb-boundary", tint(node.id));
+        //: A named fill (L-mindmap-46) is the sheet's colour for it; none keeps the branch colour.
+        if (node.data?.boundary_fill) path.setAttribute("data-fill", node.data.boundary_fill);
+        else path.style.setProperty("--wb-boundary", tint(node.id));
         shapes.push(path);
         const label = String(node.data?.boundary_label || "").trim();
-        if (label) shapes.push(wbMapStructureText("wb-map-boundary-label", x + 6, y - (style === "cloud" ? 16 : 10), "start", label, null));
+        const labelY = y - (style === "cloud" ? 16 : 10);
+        if (label) shapes.push(wbMapLazy.labelChip(x + 6, labelY, label), wbMapStructureText("wb-map-boundary-label", x + 6, labelY, "start", label, null));
       }
     }
+    const sticky = String(node.data?.topic_sticky || "").trim();
+    if (sticky) marks.push(...wbMapLazy.stickyMarks(node, sticky));
     const words = String(node.data?.summary || "").trim();
     const parent = node.parent_id != null ? index.byId.get(node.parent_id) : null;
     if (words && parent) {
@@ -906,22 +911,14 @@ function wbOutlineShowing() {
   return Boolean(panel && !panel.classList.contains("hidden") && wbSideState().tab === "outline" && wbIsMap());
 }
 
-//: View's Outline switch says whether the tab is showing.
-function wbOutlineSwitchShows() {
-  const sw = document.getElementById("wb-panel-outline");
-  if (sw) sw.checked = wbOutlineShowing();
-}
-
 function wbOutlineToggle(on = !wbOutlineShowing()) {
   if (on && wbIsMap()) wbOpenSidebar("outline", { focus: false });
   else if (!on && wbOutlineShowing()) wbCloseSidebar();
-  wbOutlineSwitchShows();
 }
 
 //: A map opening, or the board switching to one that is not: the sidebar
 //: keeps its own tab (`wbSyncSidebarKind`); the rows and the switch follow.
 function wbOutlineAfterSurface() {
-  wbOutlineSwitchShows();
   wbOutlineSync(true);
 }
 
@@ -966,7 +963,8 @@ function wbOutlineRowEl(node, depth) {
   row.appendChild(field);
   //: A reference's name is the note or file behind it, not the map's to edit.
   if (node.kind !== "topic") {
-    field.title = "This topic's name comes from the item it points at. Press F2 on the map to give it a caption.";
+    field.title = "Its name comes from the linked item";
+    field.setAttribute("aria-description", "This topic's name comes from the item it points at. Press F2 on the map to give it a caption.");
   } else {
     const pencil = document.createElement("button");
     pencil.type = "button";
@@ -1088,7 +1086,7 @@ function wbOutlineFocus(node, { caret = null, select = false } = {}) {
 //: inline drawing, the one a rename on the canvas ends with.
 function wbOutlineMirror(node, text) {
   const el = wbInstances.query(`.wb-object[data-id="${node.id}"] .wb-map-text`);
-  if (el && el !== document.activeElement) wbMapInlineText(el, text);
+  if (el && el !== document.activeElement) (wbMapInlineText(el, text), wbTextLinks(el));
 }
 
 //: The rename's save, as the canvas makes it: one Undo step for a real
@@ -1201,6 +1199,9 @@ onSurface("board", () => {
     if (row && row._node.kind === "topic" && wbOutlineEditing(row)) wbOutlineMirror(row._node, event.target.value);
   });
 
+  //: An input always matches `:focus-visible`, so a click wore the keyboard's ring; the stylesheet drops it by this class.
+  document.getElementById("wb-outline-tree")?.addEventListener("pointerdown", (event) => event.currentTarget.classList.add("by-pointer"));
+
   document.getElementById("wb-outline-tree")?.addEventListener("dblclick", (event) => {
     const row = event.target.closest(".wb-outline-row");
     if (row && event.target.matches(".wb-outline-text")) wbOutlineEdit(row);
@@ -1226,6 +1227,7 @@ onSurface("board", () => {
   });
 
   document.getElementById("wb-outline-tree")?.addEventListener("keydown", (event) => {
+    event.currentTarget.classList.remove("by-pointer");
     const field = event.target;
     const row = field.closest?.(".wb-outline-row");
     if (!row || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -1268,7 +1270,6 @@ onSurface("board", () => {
     }
   });
 
-  document.getElementById("wb-panel-outline")?.addEventListener("change", (event) => wbOutlineToggle(event.target.checked));
 });
 
 // --- Markers (MINDMAP_PLAN §12.2 item 4, the audit's M4) --------------------
@@ -1420,9 +1421,9 @@ async function wbMapExpandFromNote(node) {
   }
   const chosen = await wbMapBranchPicker(rows, {
     title: "Expand from your note",
-    about: `Under "${got.topic}", from the note's headings and the notes it links to.`,
+    about: `Under “${got.topic}”, from the note's headings and the notes it links to.`,
     node,
-    meta: (row) => [row.kind === "link" ? "A note it links to" : `A heading in "${row.note_title}"`],
+    meta: (row) => [row.kind === "link" ? "A note it links to" : `A heading in “${row.note_title}”`],
   });
   await wbMapAddChosenBranches(node, boardId, chosen);
 }
@@ -1543,5 +1544,5 @@ async function wbMapAddChosenBranches(node, boardId, chosen) {
   });
   if (!made.length) return;
   selectWbItem("object", made[0].id);
-  wbAnnounce(`Added ${made.length} branch${made.length === 1 ? "" : "es"} from your notes. Ctrl+Z takes them back.`);
+  wbAnnounce(`Added ${made.length} branch${made.length === 1 ? "" : "es"} from your notes. ${keysOr("undo", "Undo")} takes them back.`);
 }

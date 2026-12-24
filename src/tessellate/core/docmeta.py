@@ -28,6 +28,8 @@ Anything else is skipped rather than guessed at.
 
 from __future__ import annotations
 
+import re
+
 from tessellate.core.lazyre import lazy_compile
 
 #: A fence line: exactly three dashes and nothing but whitespace after them
@@ -61,8 +63,12 @@ def _split_key(line: str) -> tuple[str, str] | None:
         return None
     return head, rest
 
-#: A block list item under a key: `  - value`.
-_ITEM = lazy_compile(r"^[ \t]*-[ \t]?(.*)$")
+
+def _item(line: str) -> str | None:
+    """The value of a block list item under a key (`  - value`), or None."""
+    line = line.lstrip(" \t")
+    return line[2 if line[1:2] in (" ", "\t") else 1 :] if line.startswith("-") else None
+
 
 #: Bounds, because this runs per row of a list that can be the whole notebook.
 #: A document with three hundred tags is not a document anybody filters by; it
@@ -80,10 +86,42 @@ MAX_VALUES_PER_KEY = 40
 MAX_FENCE_LINES = 200
 
 
+def _quoted_end(text: str, at: int) -> int:
+    """Where the quoted item starting at `at` ends (its comma or the end of the text), or -1: not one."""
+    while at < len(text) and text[at].isspace():
+        at += 1
+    mark = text[at : at + 1]
+    if mark not in ('"', "'"):
+        return -1
+    at += 1
+    while at < len(text) and text[at] != mark:
+        at += 2 if mark == '"' and text[at] == "\\" else 1
+    at += 1
+    while at < len(text) and text[at].isspace():
+        at += 1
+    return at if at == len(text) or text[at : at + 1] == "," else -1
+
+
+def _list_items(text: str) -> list[str]:
+    """The items of an inline `[a, "b, c"]` list: a quoted one keeps its commas."""
+    items: list[str] = []
+    at = 0
+    while at < len(text):
+        end = _quoted_end(text, at)
+        if end < 0:
+            comma = text.find(",", at)
+            end = len(text) if comma < 0 else comma
+        items.append(text[at:end])
+        at = end + 1
+    return [item for item in items if item]
+
+
 def _unquote(value: str) -> str:
     text = value.strip()
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
-        return text[1:-1]
+        inner = text[1:-1]
+        #: `\"` and `\\` are the two escapes `entry/properties` writes in double quotes.
+        return re.sub(r'\\(["\\])', r"\1", inner) if text[0] == '"' else inner
     return text
 
 
@@ -106,10 +144,10 @@ def _block_list(lines: list[str], index: int, close: int) -> tuple[list[str], in
     values: list[str] = []
     look = index + 1
     while look < close:
-        item = _ITEM.match(lines[look])
-        if not item:
+        item = _item(lines[look])
+        if item is None:
             break
-        values.append(_unquote(item.group(1)))
+        values.append(_unquote(item))
         look += 1
     return values, look - 1
 
@@ -138,7 +176,7 @@ def properties(text: str) -> dict[str, list[str]]:
         rest = rest.strip()
         values: list[str] = []
         if rest.startswith("[") and rest.endswith("]"):
-            values = [_unquote(part) for part in rest[1:-1].split(",")]
+            values = [_unquote(part) for part in _list_items(rest[1:-1])]
         elif rest:
             values = [_unquote(rest)]
         else:
@@ -167,3 +205,33 @@ def block_end(text: str) -> int:
             return min(len(source), offset + len(line) + 1)
         offset += len(line) + 1
     return 0
+
+
+#: What makes a span or token a path or identifier rather than words: a backslash, a slash with a
+#: dot or a second slash, a dotted or snake_case name, a wildcard, a drive (L-chat-718).
+_PATHLIKE = lazy_compile(r"\\|[A-Za-z]:|\*|\w_\w|[A-Za-z]\.[A-Za-z]|/[^/\s]*/|\w/[^/\s]*\.\w")
+_SPAN = lazy_compile(r"`([^`\n]*)`")
+#: A bare path outside a span ("C:\Users\me", "src/app/main.py"): stricter, since a bare "e.g." or "github.com" is a word.
+#: Anchored at a token start: unanchored, a long run with no spaces (base64) was quadratic (deep audit N-1).
+_TOKEN = lazy_compile(r"(?<!\S)(?:[^\s\\]*\\\S*|[^\s/]+/[^\s/]+/\S+)")
+
+
+def prose(text: str) -> str:
+    """`text` with its path-like code spans and path-like bare tokens blanked (L-chat-718, the owner 2026-12-14).
+
+    "uni classes" was answered from a document whose only hit was "Classes" in a registry path in
+    inline code. A path or an identifier is a name for a machine, not a word of the person's, so
+    matching reads past it. A span with plain words ("`git rebase`") is still prose."""
+    text = _SPAN.sub(lambda m: " " if _PATHLIKE.search(m.group(1)) else m.group(0), text or "")
+    return _TOKEN.sub(" ", text)
+
+
+def with_filed(text: str, filed: dict) -> dict:
+    """What a listed document is filed under (`library_meta.shown`), for its card; and `properties`, which the list's
+    filter offers, with what was set on it from outside its text beside what its front matter says."""
+    pairs = properties(text)
+    outside = [("category", filed["category"]), *(("tags", tag) for tag in filed["tags"]), *filed["properties"].items()]
+    for key, value in outside:
+        if value and value not in pairs.get(key, []):
+            pairs.setdefault(key, []).append(value)
+    return {"tags": filed["tags"], "category": filed["category"], "properties": pairs}

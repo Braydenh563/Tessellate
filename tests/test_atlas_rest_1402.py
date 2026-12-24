@@ -102,7 +102,7 @@ def test_no_quiet_mood_curves_the_mouth_down():
         body = _rule(f'.nm-atlas[data-atlas-mood="{mood}"]')
         assert mouths[_mouth_of(body)] > 0.3, (mood, _mouth_of(body), mouths[_mouth_of(body)])
     # And the companion's own quiet states: asleep, waking, yawning.
-    for sel in ("#nm-buddy:is(.nmb-sleep, .nmb-act-lie) .nm-atlas",):
+    for sel in ("#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas",):
         assert mouths[_mouth_of(_rule(sel))] > 0.3, sel
 
 

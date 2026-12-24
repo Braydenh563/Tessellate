@@ -12,7 +12,8 @@ test("a reminder typed in plain words gets a due time, survives a reload, and ca
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "reminders");
-  const who = `Sam ${Date.now() % 10000}`;
+  // Five figures: four can be a clock time ("Sam 2109"), and the box then rightly asks whether it is one.
+  const who = `Sam ${70000 + (Date.now() % 10000)}`;
   await page.click("#reminder-magic");
   await page.keyboard.insertText(`call ${who} tomorrow evening`);
   await page.click("#reminder-magic-add");
@@ -42,6 +43,8 @@ test("a reminder moved to the bin comes back with Undo", async ({ page }) => {
   await openApp(page);
   await openTab(page, "reminders");
   const text = `Return the drill ${Date.now() % 10000}`;
+  // The pickers and their own text field are behind More options (L-ui-modernisation-603).
+  await page.click("#reminder-more > summary");
   await page.fill("#reminder-text", text);
   await page.click("#reminder-add");
   const row = reminderRow(page, text);

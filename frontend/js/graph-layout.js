@@ -90,8 +90,10 @@ function graphNodeRadius(node) {
 }
 
 function graphLayout() {
+  //: The contacts web is a web: the other shapes read notes' own filing and dates.
+  if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway"].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
@@ -134,7 +136,7 @@ function setGraphPhysicsEnabled(layoutKind) {
     radial: ["graph-gravity", "graph-spread"],
     arc: ["graph-spread"],
   }[layoutKind] || [];
-  const why = "Only applies to the Force (web) layout here: this layout's positions come from the filing hierarchy, not physics.";
+  const why = "Only applies to the Web layout: this layout's positions come from the filing hierarchy, not physics.";
   box.classList.toggle("is-disabled", !live.length);
   box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {
@@ -148,7 +150,7 @@ function setGraphPhysicsEnabled(layoutKind) {
       ? {
           "graph-gravity": "How strongly notes pull together",
           "graph-spread": "How far apart linked notes sit",
-          "graph-link-force": "How hard each link pulls its two notes together",
+          "graph-link-force": "How hard each link pulls",
         }[id]
       : why;
     // The labels are separate elements, so they need the attribute too or the
@@ -164,10 +166,12 @@ function setGraphPhysicsEnabled(layoutKind) {
   //: The Tessellation view's Look row (Cells or Hexes) shows under that layout only.
   const tess = $("graph-tess-row");
   if (tess) tess.hidden = layoutKind !== "tessellation";
+  const lines = $("graph-lines-row");
+  if (lines) lines.hidden = !applies;
   const shape = $("graph-shape");
   if (shape) {
     shape.disabled = !applies;
-    shape.title = applies ? "How the force layout arranges itself" : "Shape applies to the Force layout only: pick Force under Layout to use it.";
+    shape.title = applies ? "The outline the Web layout takes" : "Web layout only: pick Web first";
     $("graph-shape-row")?.classList.toggle("is-disabled", !applies);
     const label = $("graph-shape-label");
     if (label) label.title = applies ? "" : shape.title;
@@ -231,7 +235,7 @@ const REPLY_RING = 78;
 //: under its dot; `below` the dot and two rows of names under the line; `beside` the names to the
 //: right of a row running down; `top` the air over the tallest arc. `rise` is `arcPath`'s ry over rx;
 //: `step` the world spacing per node before Spread.
-const ARC_FIT = { minStep: 22, minBeside: 12, end: 90, below: 56, beside: 170, top: 18, rise: 0.6, step: 58 };
+const ARC_FIT = { minStep: 22, minBeside: 9.4, end: 90, below: 56, names: 170, beside: 170, top: 18, rise: 0.6, step: 58 };
 
 // Where each ring goes. Every constraint here is a thing that was measured
 // going wrong: categories too tight to name, notes too tight to label, the
@@ -355,6 +359,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
   };
   const spreadBy = scale(physics?.spread);
   const nearBy = scale(100 - Number(physics?.gravity ?? 50));
+  if (window.gcLayouts && window.gcLayouts[kind]) return window.gcLayouts[kind].layout(nodes, width, height, info, physics); //: Matrix, Timeline, Subway: a file each (graph-matrix.js and siblings).
   if (kind === "map") return graphLate.layoutMap(nodes, width, height);
   if (kind === "treemap") return layoutTreemap(nodes, width, height, info);
   if (kind === "tessellation") return gcTess.layout(nodes, width, height, info, prefs.get("graph-tess-look", null));
@@ -446,7 +451,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       }
     });
   } else {
-    d3.tree().nodeSize([Math.max(24, TREE_ROW * spreadBy), TREE_COL * nearBy])(laid);
+    gcLayouts.treeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: a bracket per category, long lists in columns.
   }
 
   const placed = [];
@@ -484,16 +489,16 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
         // By what it hangs from, not by `parent_id`: a reply whose thread
         // loops, or whose parent is filtered off the map, is filed.
         kind: point.parent.data.isGroup ? "filing" : "thread",
+        route: point.route, // a tree's bracket (graph-tree-wrap.js)
       });
     }
   });
-  return { nodes: placed, links, radial, arc, vertical };
+  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant" };
 }
 
-// A tree drawn with straight diagonals reads as a fan of loose string. Elbows
-// (horizontal out, vertical across, horizontal in) are what makes it look
-// like a tree diagram, and on the radial one, arcs that follow the rings.
+// Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
 function hierarchyPath(link, radial) {
+  if (link.route) return gcLayouts.treeWrap.path(link);
   const { source: a, target: b } = link;
   if (radial) {
     return d3
@@ -547,12 +552,14 @@ function arcFrame(nodes, links, width, height, vertical) {
   const room = vertical ? height : width;
   const across = vertical ? width : height;
   const end = vertical ? ARC_FIT.top : ARC_FIT.end;
-  const under = vertical ? ARC_FIT.beside : ARC_FIT.below;
+  //: Room for the names hung at a slant under the row: two fifths of the height, within reason (graph-row-names.js).
+  const under = vertical ? ARC_FIT.beside : Math.max(ARC_FIT.below, Math.min(ARC_FIT.names, across * 0.4));
   const fit = length > 0 ? (room - 2 * end) / length : 1;
   const floor = Math.min(1, (vertical ? ARC_FIT.minBeside : ARC_FIT.minStep) / step);
   //: **An arc that fits at a quarter is framed whole** (L-graph-85, the owner 2026-12-13: "the arc
   //: view doesnt fit properly again"): the L770 floor (0.45) cut both ends at Spread 100, 24 of 41
   //: dots in view at 1280x800. At 0.25 a dot is still 2px or more; below it the floor stays.
+  //: A row down a phone is framed whole to 7 px a dot (its names are thinned): the floor ran it under the key.
   const ARC_WHOLE_FIT = 0.25;
   //: L-graph-71's band: a row that nearly fits (three quarters of the floor, or `ARC_WHOLE_FIT`) is
   //: framed whole; a row far too long keeps the readable floor and is panned along (L770).
@@ -572,7 +579,12 @@ function arcFrame(nodes, links, width, height, vertical) {
     : (lo + hi) / 2;
   const alongT = room / 2 - scale * dense;
   const acrossT = baseS - scale * baseW;
-  return { scale, riseBy, step, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
+  //: The drawing's box in the frame's own px (`box`), for the caller's overlap test: the row's ends, the
+  //: tallest arc and the names under it (L-graph-92).
+  const row = [alongT + scale * lo, alongT + scale * hi];
+  const cross = [baseS - riseS, baseS + under];
+  const box = vertical ? { left: cross[0], right: cross[1], top: row[0], bottom: row[1] } : { left: row[0], right: row[1], top: cross[0], bottom: cross[1] };
+  return { scale, riseBy, step, box, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }
 
 // A tall tree does not want to be squeezed into the panel: zoomed to fit, 29
@@ -580,36 +592,27 @@ function arcFrame(nodes, links, width, height, vertical) {
 // start at the top, the panel pans, and a readable tree you scroll beats a
 // complete one you can't read.
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
-  //: In the part of the map the overlays and open panels leave (INBOX 792,
-  //: `gcFitInsets`), as the force layout's fit is.
-  const ins = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcFitInsets(gcTab, true) : null;
-  const offX = ins ? ins.left : 0;
-  const offY = ins ? ins.top : 0;
-  if (ins) {
-    width = Math.max(1, width - ins.left - ins.right);
-    height = Math.max(1, height - ins.top - ins.bottom);
-  }
-  if (arc && nodes.length) {
-    const tree = typeof gcTab !== "undefined" ? gcTab.tree : null;
-    const xs0 = nodes.map((n) => n.x);
-    const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
-    const a = arcFrame(nodes, tree?.links, width, height, vertical);
-    for (const l of tree?.links || []) l.riseBy = a.riseBy;
-    if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
-    const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
-    if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
-    else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
-    return;
-  }
+  //: In the part of the map the overlays and open panels leave (INBOX 792, `gcFitInsets`), as the force fit is.
+  const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
+  if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
+  if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
+  if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
+  //: A treemap's boxes, framed whole, hide the minimap (`graph-minimap-redundant`): its corner is theirs to use.
+  const whole = nodes.length > 0 && nodes.every((n) => n.corner);
+  const ins = !own ? { left: 0, top: 0, right: 0, bottom: 0 } : whole ? gcFitInsets(gcTab, false) : gcFitInsets(gcTab, true);
+  const { left: offX, top: offY } = ins;
+  width = Math.max(1, width - offX - ins.right);
+  height = Math.max(1, height - offY - ins.bottom);
   const xs = nodes.map((n) => n.x);
   const ys = nodes.map((n) => n.y);
-  // Labels stick out past the node they belong to: to the right in a tree, in
-  // every direction on a radial. The canvas has no element to measure, so the
-  // box is the node positions plus a margin for them.
+  //: Labels stick out past their node (right in a tree, every side on a radial; no element to measure on a canvas).
+  //: **A tree's names are measured, not padded** (L-graph-1800: a fixed 200 px put the column 10.7% right of
+  //: centre at 1280x800): `over` is the widest drawn name in screen px, which keeps its size under any zoom.
+  const over = !radial && own && !whole ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
   let box = {
-    x: Math.min(...xs) - 40,
+    x: Math.min(...xs) - (over ? 8 : 40),
     y: Math.min(...ys) - 30,
-    width: Math.max(...xs) - Math.min(...xs) + 200,
+    width: Math.max(...xs) - Math.min(...xs) + (over ? 16 : 200),
     height: Math.max(...ys) - Math.min(...ys) + 60,
   };
   //: **A radial's names hang under its dots on every side** (the canvas
@@ -627,8 +630,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   }
   //: **A treemap is framed by its rectangles** (the caller passes their
   //: corners, `corner: true`): the headers sit above and beside the dots, so
-  //: the dots' own box would crop them and let the minimap sit on a name.
-  const whole = nodes.length > 0 && nodes.every((n) => n.corner);
+  //: the dots' own box would crop them.
   if (whole) {
     box = {
       x: Math.min(...xs),
@@ -648,16 +650,17 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   // exactly what made 29 rows unreadable, but a notebook that *nearly* fits
   // is worth a small zoom-out to see whole, and only falls back to panning
   // when the price of fitting would be text you can't read.
-  const both = Math.min((width - 20) / spanX, (height - 20) / spanY);
+  const both = Math.min((width - 20 - over) / spanX, (height - 20) / spanY);
   //: An arc is framed by `arcFrame` (above). A tree fits when it nearly does and otherwise fits its width.
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
   //: based on ... the screen resolution/size"), so it is 0.4 now.
-  const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;
+  const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
   const floor = radial || whole ? 0 : 0.35;
   const scale = Math.max(floor, Math.min(1, fit));
+  graphZoomFloor(svg, zoomBehavior, scale);
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
@@ -666,8 +669,8 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20
-      ? width / 2 - scale * (minX + maxX) / 2
+    spanX * scale + over <= width - 20
+      ? (width - over) / 2 - scale * (minX + maxX) / 2
       : 10 - scale * minX;
   const ty =
     spanY * scale <= height - 20
@@ -682,8 +685,18 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: on its next timer frame, and the canvas paints one frame before it.
   //: As long as the notes' own glide (`GC_LAYOUT_MS`), so frame and notes
   //: arrive together.
-  if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
-  else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
+  //: **A radial is balanced on its names too** (L-graph-93: the disc was 67% of the height at 2000x1100, a
+  //: cap of 1:1 on a shape read whole): once the camera has arrived `gcBalanceFit` fits the dots and the
+  //: names they drew to the map less its overlays, magnifying past 1:1 where the room allows.
+  const balance = () => {
+    if (!radial || !own) return;
+    gcTab.fitCheck = 2;
+    gcRequestDraw(gcTab);
+  };
+  if (instant) {
+    svg.interrupt().call(zoomBehavior.transform, framed);
+    balance();
+  } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
 }
 
 // The graph was redrawn, so the two picked nodes are stale objects from the
@@ -711,22 +724,11 @@ function setTracePanelOpen(open) {
   prefs.set("graph-trace-open", open ? "1" : "0");
   if (open) {
     renderTraceState();
-    // Re-opening the panel: most commonly by coming back to the Graph tab
-    // after clicking a note in the trace path's own readout, which jumps to
-    // the Notes tab (flashEntry) and left the panel "open" in localStorage: 
-    // used to unconditionally overwrite #graph-trace-result with the opening
-    // prompt, discarding a trace someone had already run (reported: "trace
-    // resets when a note hyperlink in the trace path is clicked on"). Show
-    // whatever's actually true instead of always restarting the script.
-    if (!traceFromNode) {
-      showTraceMessage(traceHint());
-    } else if (!traceToNode) {
-      showTraceMessage(traceHint());
-    } else if (graphTrace) {
-      renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
-    }
-    // else: both ends picked but no result yet, a trace is mid-flight,
-    // leave whatever runTrace() last wrote (e.g. "Tracing…") alone.
+    //: Coming back to the tab with a trace already run (a note in the path was
+    //: opened) shows that trace, not the opening prompt over it. Both ends
+    //: picked and no answer yet: one is on its way, so its line stays.
+    if (graphTrace) renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
+    else if (!traceFromNode || !traceToNode) showTraceMessage(traceHint());
   }
 }
 
@@ -765,10 +767,18 @@ function pickTraceEnd(node) {
   else showTraceMessage(traceHint());
 }
 
-//: What the next click does, said in the result line.
+//: In Trace the search box picks an end too: the one note a search has come down to (a picked row always is one).
+pickTraceEnd.searched = (list) => {
+  const [node] = list;
+  if (!traceModeActive || list.length !== 1) return;
+  if ([traceFromNode, traceToNode].some((end) => end && String(end.id) === String(node.id))) return;
+  pickTraceEnd(node);
+  graphSearchClear();
+};
+
+//: What the next click or tap does, the bar's one line until there is an answer.
 function traceHint() {
-  if (traceFromNode) return "Click where to end, or click the start again or press Escape to unpick it.";
-  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+  return traceFromNode ? "Now pick the note to end at, on the map or by searching" : "Pick the note to start from, on the map or by searching";
 }
 
 //: Takes one end back and the path with it: a path needs both. The other end

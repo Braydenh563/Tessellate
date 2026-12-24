@@ -74,18 +74,48 @@ _SECTION_ALIASES = {
     "transcript": NOTES,
 }
 
-_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
+_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t]*)?$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
-_TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(.*)$")
-_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(.*)$")
+#: Only the marker is a regex; the words after it are read by hand
+#: (`_rest`), so no pattern ends in a space run that a long line of
+#: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
+_TASK_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_BULLET_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+")
+
+
+def _rest(head: re.Pattern, line: str) -> str | None:
+    """The words after a list marker, or None when `line` is not one: they
+    start at a non-space and run to the end of the line (a final newline
+    is left off, as `$` would)."""
+    line = line.lstrip(" \t")  # the indent by hand: a leading `[ \t]*` backtracked (CodeQL)
+    found = head.match(line)
+    if not found:
+        return None
+    rest = line[found.end() :].lstrip(" \t")
+    body = rest.removesuffix("\n")
+    if "\n" in body or (body and body[0].isspace()):
+        return None
+    return body
+
+
+def _task_words(line: str) -> str | None:
+    return _rest(_TASK_HEAD, line)
+
+
+def _bullet_words(line: str) -> str | None:
+    return _rest(_BULLET_HEAD, line)
+
+
 #: The owner: the first `@Name` in the line. A word, as a mention is
 #: everywhere else in the app; "Sam Lee" is written `@Sam`.
 _OWNER = re.compile(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})")
 #: The citation the Summarise pass writes after a line it filled in:
 #: `, from “the words it came from”`. Read off before the line's due is
 #: parsed, so a quoted "by Friday" never sets a reminder's day.
-CITE = re.compile(r",?[ \t]*from[ \t]+“[^”]*”[ \t]*$")
+#: Read by hand, not one regex: a `[^”]*` tried from every "from “" in a
+#: long line is quadratic (CodeQL polynomial regex).
+_CITE_OPEN = re.compile(r"from[ \t]+“")
 
 #: How long a typed title or attendee name may be: a line of a list, not a
 #: paragraph.
@@ -136,6 +166,21 @@ def is_meeting(content: str, tags: list[str] | None = None) -> bool:
     return bool(kind) and kind.strip().lower() == MEETING_TYPE.lower()
 
 
+def blank_preview(content: str) -> str:
+    """A card's line for a meeting with nothing written, in place of its empty headings; "" for any other note."""
+    if not is_meeting(content):
+        return ""
+    start, lines = _body_offset(content)
+    for line in lines[start:]:
+        said = _labelled(line)
+        if said and said[0].lower() in _ATTENDEE_LABELS:
+            continue
+        if line.strip() and not _HEADING.match(line) and not _is_placeholder(line.rstrip()):
+            return ""
+    people = attendees(content)
+    return "No notes yet" + (f" · with {', '.join(people)}" if people else "")
+
+
 def _section_of(heading_text: str) -> str | None:
     return _SECTION_ALIASES.get(heading_text.strip().rstrip(":").lower())
 
@@ -170,7 +215,17 @@ def _sections(content: str) -> dict[str, tuple[int, int]]:
 
 
 def strip_cite(text: str) -> str:
-    return CITE.sub("", text or "").strip()
+    """The line without its `, from “...”` tail: the first "from “" after the
+    line's second-last closing quote, with the comma and spaces before it."""
+    text = text or ""
+    said = text.removesuffix("\n").rstrip(" \t")
+    if not said.endswith("”"):
+        return text.strip()
+    found = _CITE_OPEN.search(said, said.rfind("”", 0, len(said) - 1) + 1)
+    if not found:
+        return text.strip()
+    head = said[: found.start()].rstrip(" \t")
+    return head.removesuffix(",").strip()
 
 
 def action_items(content: str) -> list[dict]:
@@ -182,10 +237,10 @@ def action_items(content: str) -> list[dict]:
     start, lines = _body_offset(content)
     items = []
     for index in range(start, len(lines)):
-        match = _TASK.match(lines[index])
-        if not match:
+        words = _task_words(lines[index])
+        if words is None:
             continue
-        raw = match.group(2).strip()
+        raw = words.strip()
         task = strip_cite(raw)
         if not task:
             continue
@@ -194,7 +249,7 @@ def action_items(content: str) -> list[dict]:
             {
                 "line": index,
                 "text": task,
-                "done": match.group(1) in "xX",
+                "done": _TASK_HEAD.match(lines[index].lstrip(" \t")).group(1) in "xX",
                 "owner": owner.group(1) if owner else None,
                 "cited": task != raw,
             }
@@ -205,12 +260,18 @@ def action_items(content: str) -> list[dict]:
 #: "Decisions: ship Friday; hire Sam." and "Actions: Mia sends the deck." on one
 #: line, the way people type a meeting with no headings (G14 h: the sheet was
 #: empty for a note Ask read fine).
-_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:[ \t]*(\S.*?)[ \t]*$")
+_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:")
+
+
+def _labelled(line: str) -> tuple[str, str] | None:
+    found = _LABELLED.match(line)
+    value = line[found.end() :].strip() if found else ""
+    return (found[1].strip(), value) if value else None
 
 
 def _split_inline(value: str) -> list[str]:
-    parts = re.split(r";|\.(?=\s+[A-Z])|\s+and\s+(?=[A-Z])|,\s*(?:and\s+)?", value)
-    return [p.strip(" .") for p in parts if p.strip(" .")]
+    parts = re.split(r";|\.(?=\s+[A-Z])|(?<=\s)and\s+(?=[A-Z])|,\s*(?:and\s+)?", value)
+    return [p for p in (part.strip(" \t.") for part in parts) if p]
 
 
 def _inline(lines: list[str], start: int, section: str) -> list:
@@ -218,10 +279,10 @@ def _inline(lines: list[str], start: int, section: str) -> list:
     section's list: strings for Decisions, task dicts for Action items."""
     out: list = []
     for index in range(start, len(lines)):
-        found = _LABELLED.match(lines[index])
-        if not found or _section_of(found.group(1)) != section:
+        found = _labelled(lines[index])
+        if not found or _section_of(found[0]) != section:
             continue
-        texts = _split_inline(found.group(2)) if section == DECISIONS else [found.group(2).strip(" .")]
+        texts = _split_inline(found[1]) if section == DECISIONS else [found[1].strip(" .")]
         out.extend({"line": index, "text": text, "done": False, "owner": None, "cited": False} if section == ACTIONS else text for text in texts)
     return out
 
@@ -235,12 +296,11 @@ def section_items(content: str, section: str) -> list[str]:
     lines = str(content or "").split("\n")
     out = []
     for line in lines[span[0] : span[1]]:
-        match = _BULLET.match(line)
-        if match:
-            text = match.group(1)
-            task = _TASK.match(line)
-            if task:
-                text = task.group(2)
+        text = _bullet_words(line)
+        if text is not None:
+            task = _task_words(line)
+            if task is not None:
+                text = task
             text = text.strip()
             if text:
                 out.append(text)
@@ -260,9 +320,9 @@ _EMPTY_BULLET = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
 def _is_placeholder(line: str) -> bool:
     """`- `, `1. ` or `- [ ] ` with nothing after: the empty row a new
     meeting starts each list with, replaced by the first real line."""
-    task = _TASK.match(line)
-    if task:
-        return not task.group(2).strip()
+    task = _task_words(line)
+    if task is not None:
+        return not task.strip()
     return bool(_EMPTY_BULLET.fullmatch(line))
 
 
@@ -297,6 +357,9 @@ def meeting_date(content: str) -> str:
     return values[0] if values else ""
 
 
+_ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
+
+
 def attendees(content: str) -> list[str]:
     found, _ = note_properties.split(content or "")
     listed = [v for v in found.get("attendees") or [] if v]
@@ -305,9 +368,9 @@ def attendees(content: str) -> list[str]:
     #: "Attendees: Mia, Priya, Jon." as a line of the body.
     start, lines = _body_offset(content)
     for index in range(start, len(lines)):
-        said = _LABELLED.match(lines[index])
-        if said and said.group(1).strip().lower() in ("attendees", "present", "in attendance", "who was there"):
-            return [n.strip() for n in re.split(r",|\band\b|;", said.group(2).strip(" .")) if n.strip()]
+        said = _labelled(lines[index])
+        if said and said[0].lower() in _ATTENDEE_LABELS:
+            return [n.strip() for n in re.split(r",|\band\b|;", said[1].strip(" .")) if n.strip()]
     return []
 
 
@@ -328,7 +391,6 @@ def reminder_text(item: dict) -> str:
 # when there is one, rewrites the same list in its own words
 # (`routes_meetings.summarise_meeting`).
 
-_SENTENCE = re.compile(r"(?<=[.!?])[ \t]+(?=[\"“A-Z@])|\n+")
 _ACTION_MARK = re.compile(
     r"^(?:action(?:[ \t]+item)?|todo|to[ -]do|next[ \t]+step|follow[ -]up)[ \t]*[:\-][ \t]*", re.I
 )
@@ -364,14 +426,43 @@ _FILLER = frozenset(
 MAX_FOUND = 30
 
 
+def _split_sentences(text: str) -> list[str]:
+    """Pieces between sentence breaks: spaces after `.`, `!` or `?` before a
+    capital, a quote or `@`, and any run of newlines. A loop, not a regex,
+    so a long run of tabs is read once (CodeQL polynomial regex)."""
+    out, start, i, n = [], 0, 0, len(text)
+    while i < n:
+        if text[i] == "\n":
+            j = i
+            while j < n and text[j] == "\n":
+                j += 1
+            out.append(text[start:i])
+            start = i = j
+            continue
+        if text[i] in ".!?" and i + 1 < n and text[i + 1] in " \t":
+            j = i + 1
+            while j < n and text[j] in " \t":
+                j += 1
+            if j < n and (text[j] in '"“@' or "A" <= text[j] <= "Z"):
+                out.append(text[start : i + 1])
+                start = j
+            i = j
+            continue
+        i += 1
+    out.append(text[start:])
+    return out
+
+
 def _sentences(source: str) -> list[str]:
     out = []
-    for raw in _SENTENCE.split(str(source or "")):
+    for raw in _split_sentences(str(source or "")):
         #: A checkbox is an action item already, wherever it was written
         #: (`action_items`); offered again it would be a second checkbox.
-        if _TASK.match(raw):
+        if _task_words(raw) is not None:
             continue
-        line = _BULLET.sub(r"\1", raw.strip()).strip()
+        bare = raw.strip()
+        words = _bullet_words(bare)
+        line = (bare if words is None else words).strip()
         if len(line) >= 8:
             out.append(line)
     return out
@@ -418,6 +509,11 @@ def _named_commit(text: str, names: set[str]) -> bool:
     return bool(said and said.group(1).lower() in names)
 
 
+#: A transcript's own line ("[0:14] Priya: I will send it"): its "I" is that person.
+_SPOKEN = re.compile(r"^[ \t]*(?:\[[\d:]+\][ \t]*)?([A-Z][\w'-]{1,39}):[ \t]+(.+)$", re.M)
+_I_WILL = re.compile(r"(?:I will|I'll|I\u2019ll|I am going to|I'm going to) ")
+
+
 def _read_line(line: str, now, names: set[str]) -> tuple[str, dict] | None:  # noqa: ANN001
     from tessellate.ai.recognise import recognise
 
@@ -437,6 +533,19 @@ def _read_line(line: str, now, names: set[str]) -> tuple[str, dict] | None:  # n
     return None
 
 
+def _read_said(line: str, said_by: dict[str, str], now, names: set[str]) -> tuple[str, tuple[str, dict] | None]:  # noqa: ANN001
+    """`(the sentence without its speaker label, what it is)`; "I will" is the speaker's."""
+    label = _SPOKEN.match(line)
+    if label and label.group(1).lower() in names:
+        line = label.group(2)
+    who = said_by.get(line)
+    mine = who and _I_WILL.match(line)
+    read = _read_line(f"{who} will {line[mine.end():]}" if mine else line, now, names)
+    if read and mine:
+        read[1]["quote"] = line
+    return line, read
+
+
 def find_items(source: str, people: list[str] | None = None, now=None) -> dict:  # noqa: ANN001
     """`{"decisions", "actions", "dropped": 0}` read from the meeting's notes
     by rules alone, in the shape `ai/meeting_summary.parse_reply` returns,
@@ -446,8 +555,9 @@ def find_items(source: str, people: list[str] | None = None, now=None) -> dict: 
     names = {str(p).lstrip("@").split(" ")[0].lower() for p in people or [] if p}
     found: dict[str, list[dict]] = {"decisions": [], "actions": []}
     seen: set[str] = set()
+    said_by = {said: who for who, rest in _SPOKEN.findall(str(source or "")) if who.lower() in names for said in _sentences(rest)}
     for line in _sentences(source):
-        read = _read_line(line, now or clock.wall(), names)
+        line, read = _read_said(line, said_by, now or clock.wall(), names)
         key = line.lower()
         if read is None or key in seen:
             continue
@@ -472,3 +582,24 @@ def already_written(content: str, section: str, text: str) -> bool:
         if len(words & have) >= 0.75 * len(words):
             return True
     return False
+
+
+#: The line that sets a recording's words apart from the bullets typed while it ran.
+TRANSCRIPT_LABEL = "**Transcript**"
+
+
+def merge_transcript(content: str, lines: list[str]) -> list[str]:
+    """The lines to add under Notes for a recording's transcript (L-general-710).
+
+    Bullets typed during the recording stay where they are, first. The transcript follows under a
+    label, and a transcript sentence a typed bullet already says (`already_written`: three in four
+    of its words) is left out of it, so the same point is not in the note twice. The recording keeps
+    its whole transcript. With no typed bullets the lines come back as they were."""
+    if not section_items(content, NOTES):
+        return list(lines)
+    kept: list[str] = []
+    for line in lines:
+        said = [s for s in _sentences(line) if not already_written(content, NOTES, s)]
+        if said:
+            kept.append(" ".join(said))
+    return [TRANSCRIPT_LABEL, *kept] if kept else []

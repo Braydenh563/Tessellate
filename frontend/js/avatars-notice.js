@@ -68,7 +68,7 @@
     const r = el?.isConnected && el.getBoundingClientRect();
     return r && r.top > 0 && r.top < innerHeight - 40 && r.width > 0 ? r : null;
   };
-  function nameMarkBuddyNotice(x, y, now, salient = "") {
+  function nameMarkBuddyNotice(x, y, now, salient = "", rest = false) {
     const buddy = document.getElementById("nm-buddy");
     //: A pan's pointer is the board's (`nameMarkBuddyBoardMoves`): each sample aimed and leaned it, and the eased looks repainted the figure through the gesture.
     if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) return;
@@ -128,7 +128,9 @@
     if (nmb.grumpyUntil > now) return;
     const t = nmb.target;
     const wait = (now < nmb.groggyUntil ? 1500 : 700) * (0.75 + Math.random() * 0.5);
-    if (!loud && !near && t && (Math.hypot(x - t[0], y - t[1]) < 80 || now - nmb.targetAt < wait)) return;
+    //: A pointer that has come to rest is looked at whatever the last look was (L-chat-1381): the 80px and wait rules
+    //: keep a moving pointer from re-aiming every sample, and left a resting one outside 160px read stale.
+    if (!loud && !near && !rest && t && (Math.hypot(x - t[0], y - t[1]) < 80 || now - nmb.targetAt < wait)) return;
     nmb.target = [x, y];
     nmb.targetAt = now;
     nameMarkBuddyAim([x, y], near);
@@ -295,6 +297,9 @@
     ["nmb-act-hiccup", "hiccuping"],
     ["nmb-act-hug", "hugging itself"],
     ["nmb-act-tap", "tapping a foot"],
+    ["nmb-act-shudder", "shuddering"],
+    ["nmb-act-rubeyes", "rubbing its eyes"],
+    ["nmb-act-nodoff", "nodding off"],
     ["nmb-act-firefly", "chasing a firefly"],
     ["nmb-act-starpile", "counting a pile of stars"],
     ["nmb-act-cardnap", "napping on a note card"],
@@ -380,25 +385,27 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
-  //: The pointer's place is kept for a glance; while it peeks, at most ten
-  //: times a second, a pointer within reach sends it ducking behind its
+  //: The pointer's place is kept for a glance; while it peeks, at most five
+  //: times a second (the owner, 2026-12-20: the gaze follows at half the rate it did, L-ui-modernisation-641), a pointer within reach sends it ducking behind its
   //: panel, and a moment after the pointer leaves it peeks out again. No
   //: layout is read: its own place is in `nmb`.
   document.addEventListener("pointermove", (event) => {
     nmb.pointer = [event.clientX, event.clientY];
     nmb.mouse = event.pointerType === "mouse";
     const now = Date.now();
+    clearTimeout(nmb.restTimer);
+    nmb.restTimer = setTimeout(() => nmb.pointer && nameMarkBuddyNotice(nmb.pointer[0], nmb.pointer[1], Date.now(), "", true), 350);
     if (now - nmb.lastInput > 1000) nameMarkBuddyAwake();
     if (!document.getElementById("nm-buddy")) return;
     nameMarkBuddyPointer.mark();
-    //: At most ten a second, and the last move of a burst is never lost: a
+    //: At most five a second (`gapMs`), and the last move of a burst is never lost: a
     //: pointer that stops inside the burst is looked at a moment later.
-    if (now - nmb.shyAt < 100) {
+    if (now - nmb.shyAt < nameMarkBuddyPointer.gapMs) {
       if (!nmb.trail) {
         nmb.trail = setTimeout(() => {
           nmb.trail = 0;
           nameMarkBuddyPointer(Date.now());
-        }, 100 - (now - nmb.shyAt));
+        }, nameMarkBuddyPointer.gapMs - (now - nmb.shyAt));
       }
       return;
     }
@@ -432,6 +439,7 @@
   //: scroll area (its place there goes stale), with its menu open, or for a
   //: touch or a pen, which hit-test where they land.
   nameMarkBuddyPointer.farPx = 24;
+  nameMarkBuddyPointer.gapMs = 200;
   //: Not while it is going somewhere: `nmb.x` and `nmb.y` are where it is going, not where it is drawn, so a mouse on the
   //: walking figure read as far from it and the right-click went through to the page behind (companionmenu.js,
   //: "right-click mid-walk" and "mid-poof": the face answered 'pointer-events: none').
@@ -492,7 +500,7 @@
     const aside = nameMarkBuddyStepAside(here, [...nameMarkBuddyObstacles(nameMarkBuddyTab()), reach]);
     nmb.moves = (nmb.moves || 0) + 1;
     nmb.moveWhy = "making room for the pointer";
-    if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
+    if (aside.x !== here.x || aside.y !== here.y) nameMarkBuddyMoveTo(buddy, aside);
     else nameMarkBuddyQueuePlace();
   }
   Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice, nameMarkBuddyPointer });

@@ -5,6 +5,13 @@
 
 (() => {
   const LOG_WINDOW = 200; // rows drawn at once; "Show earlier" draws the next window
+  //: The first draw of an empty list is the newest rows only (a pane shows about 30); the rest of the window is added above in
+  //: idle chunks, so the response callback lays out 50 rows, not 200 (L-general-651: 114 ms forced at 4x).
+  const LOG_FIRST_ROWS = 50;
+  const LOG_CHUNK_ROWS = 50;
+  let logWidenToken = 0;
+  let logOpening = false; // the next list draw is the screen opening (`renderLogs`), not a filter or a new record
+  let logWidening = false; // older rows of the window are still to come
 
 
   // The ring buffer discards its oldest record silently once it is full, which
@@ -209,6 +216,47 @@
     renderCopyLogsLabel();
   }
 
+  function earlierLogRow(list, cap, more) {
+    const li = document.createElement("li");
+    li.className = "log-earlier";
+    li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
+      list.dataset.window = cap + more;
+      logFollowPinned = false;
+      const top = list.scrollHeight;
+      renderLogList();
+      list.scrollTop += list.scrollHeight - top;
+    }));
+    return li;
+  }
+
+  //: Both views: the drawn nodes stay, those off the top go and the new ones join at the end; false when they don't line up.
+  function appendLogNodes(el, cur, nodes) {
+    if (!cur.length || !nodes.length) return false;
+    const dropped = cur.indexOf(nodes[0]);
+    if (dropped < 0 || cur.length - dropped > nodes.length) return false;
+    for (let i = dropped; i < cur.length; i++) if (cur[i] !== nodes[i - dropped]) return false;
+    for (let i = 0; i < dropped; i++) cur[i].remove();
+    const fresh = nodes.slice(cur.length - dropped);
+    if (fresh.length) el.append(...fresh);
+    return true;
+  }
+
+  //: A new record appends to the rows already drawn instead of rebuilding the list (L-general-1626:
+  //: replaceChildren relaid every row on each live record, 70 to 190 ms forced layout at 4x, 200 rows).
+  //: Only when the drawn rows are the wanted ones in order, less any that fell off the top, and the
+  //: "earlier" line is unchanged; anything else (a filter, the clock format, a wider window) returns
+  //: false and the caller redraws everything.
+  function appendLogRows(list, wanted, sig, earlierCount, cap) {
+    const head = list.firstElementChild;
+    const hasEarlier = !!head?.classList.contains("log-earlier");
+    if (hasEarlier !== (earlierCount > 0)) return false;
+    const cur = Array.from(list.children).filter((el) => !el.classList.contains("log-earlier"));
+    if (!appendLogNodes(list, cur, wanted.map((record) => cachedLogNode(record, "row", sig, logRow)))) return false;
+    //: The count on the "earlier" line grows with each record, and its click reads the cap it was drawn with.
+    if (hasEarlier && head.textContent !== `Show ${earlierCount} earlier records`) head.replaceWith(earlierLogRow(list, cap, earlierCount));
+    return true;
+  }
+
   function renderLogList() {
     const list = $("log-list");
     const shouldStick = $("log-follow").checked && logFollowPinned;
@@ -218,19 +266,20 @@
     //: on open, HR23); a row at the top draws the next window. The newest stays
     //: last, so follow mode is unchanged.
     const cap = Number(list.dataset.window) || LOG_WINDOW;
-    list.replaceChildren();
-    if (visible.length > cap) {
-      const more = Math.min(LOG_WINDOW, visible.length - cap);
-      const li = document.createElement("li");
-      li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
-        list.dataset.window = cap + more;
-        logFollowPinned = false;
-        const top = list.scrollHeight;
-        renderLogList();
-        list.scrollTop += list.scrollHeight - top;
-      }));
-      list.appendChild(li);
+    const windowRows = visible.slice(-cap);
+    const opening = logOpening || !list.firstElementChild;
+    logOpening = false;
+    //: A redraw while the window is still filling (the stream's first record) keeps the rows drawn so far, not the whole window.
+    const drawn = logWidening ? list.querySelectorAll(":scope > li:not(.log-earlier)").length : 0;
+    const sig = logRowSignature();
+    if (!opening && !logWidening && appendLogRows(list, windowRows, sig, visible.length > cap ? Math.min(LOG_WINDOW, visible.length - cap) : 0, cap)) {
+      ++logWidenToken;
+      renderLogSharedUI(visible.length);
+      if (shouldStick) scrollLogToBottom();
+      return;
     }
+    list.replaceChildren();
+    if (visible.length > cap) list.appendChild(earlierLogRow(list, cap, Math.min(LOG_WINDOW, visible.length - cap)));
     // **Deliberately not `renderIncrementally`, unlike every other list here.**
     // Two reasons, and the second is the disqualifying one. This list is already
     // bounded, `MAX_LOG_ROWS` (1000) is a real cap, not an unbounded notebook , 
@@ -240,12 +289,38 @@
     // towards the end as you scroll would leave follow mode scrolling to the
     // bottom of whatever happened to be painted, not to the newest line. Making
     // this incremental would mean inverting the window, which is a different
-    // mechanism built to fix a cost that is already capped.
-    const sig = logRowSignature();
-    for (const record of visible.slice(-cap)) list.appendChild(cachedLogNode(record, "row", sig, logRow));
+    // mechanism built to fix a cost that is already capped. (What `widenLogList` does is that inversion, on the
+    // first draw only: the newest rows first, the older ones above in idle chunks.)
+    const token = ++logWidenToken;
+    const partial = opening && !list.dataset.window ? LOG_FIRST_ROWS : logWidening ? drawn : windowRows.length;
+    const first = Math.min(Math.max(partial, LOG_FIRST_ROWS), windowRows.length);
+    logWidening = first < windowRows.length;
+    for (const record of windowRows.slice(windowRows.length - first)) list.appendChild(cachedLogNode(record, "row", sig, logRow));
 
     renderLogSharedUI(visible.length);
     if (shouldStick) scrollLogToBottom();
+    if (first < windowRows.length) widenLogList(list, windowRows.slice(0, windowRows.length - first), sig, token, shouldStick);
+  }
+
+  //: Older rows go in above, a chunk per idle slice; the one layout read per chunk is of that chunk only (the rest is laid out),
+  //: and it keeps the reader's place. A newer draw (`logWidenToken`) ends this one, having drawn the whole window itself.
+  function widenLogList(list, older, sig, token, pinned) {
+    const step = () => {
+      if (token !== logWidenToken) return;
+      const chunk = older.splice(Math.max(0, older.length - LOG_CHUNK_ROWS));
+      const head = list.firstElementChild;
+      const anchor = head?.classList.contains("log-earlier") ? head.nextSibling : head;
+      const before = list.scrollHeight;
+      const top = list.scrollTop;
+      const fragment = document.createDocumentFragment();
+      for (const record of chunk) fragment.appendChild(cachedLogNode(record, "row", sig, logRow));
+      list.insertBefore(fragment, anchor);
+      if (pinned) list.scrollTop = top + list.scrollHeight - before;
+      if (older.length) schedule();
+      else logWidening = false;
+    };
+    const schedule = () => (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 400 }) : setTimeout(step, 50));
+    schedule();
   }
 
   // One line the way it would print to a real console: "HH:MM:SS LEVEL   logger
@@ -299,11 +374,19 @@
       nodes.push(cachedLogNode(record, "line", sig, logTerminalRow));
       if (record.trace) nodes.push(cachedLogNode(record, "trace", sig, logTerminalTraceRow));
     }
-    el.replaceChildren(...nodes);
+    if (!appendLogNodes(el, Array.from(el.children), nodes)) el.replaceChildren(...nodes);
 
     renderLogSharedUI(visible.length);
     if (shouldStick) scrollLogToBottom();
   }
+
+  //: What the badge's menu says for each state, and its one row.
+  const LOG_LIVE_MENU = {
+    live: ["New records show here as they happen.", "ph:pause Pause live updates"],
+    paused: ["Paused. New records are kept and show when you resume.", "ph:play Resume live updates"],
+    offline: ["The app stopped answering. Trying again every two seconds.", "ph:arrow-clockwise Try again now"],
+    connecting: ["Connecting to the log.", "ph:pause Pause live updates"],
+  };
 
   function setLogLive(state, detail) {
     //: Not built until Logs is visited (L675); its markup starts paused.
@@ -311,7 +394,25 @@
     if (!pill) return;
     setLabel(pill, detail);
     pill.dataset.state = state;
+    const [note, act] = LOG_LIVE_MENU[state];
+    $("log-live-note").textContent = note;
+    setLabel($("log-live-toggle"), act);
   }
+
+  //: Pausing closes the stream; the cursor stays, so resuming reads what was missed. The browser's own
+  //: records keep arriving in `logRecords`, and `renderActiveLogView.soon` leaves them undrawn while paused.
+  //: (wired beside the console's other controls, settings-controls-appearance.js)
+  renderLogs.toggleLive = () => {
+    $("log-live-menu").open = false;
+    const state = $("log-live").dataset.state;
+    if (state === "live" || state === "connecting") {
+      stopLogStream();
+      setLogLive("paused", "ph:pause paused");
+      return;
+    }
+    renderActiveLogView();
+    startLogStream();
+  };
 
   // NDJSON over fetch rather than an EventSource, for one blunt reason:
   // EventSource cannot set request headers, and this app authenticates with
@@ -372,7 +473,7 @@
     if (logScreenOpen) {
       logStreamRetry = setTimeout(startLogStream, 2000);
     } else {
-      setLogLive("paused", "paused");
+      setLogLive("paused", "ph:pause paused");
     }
   }
 
@@ -410,6 +511,7 @@
     logRecords = [...served.map(serverLogRecord), ...browserLogRecords()];
     sortLogRecords();
     renderLogGap(stats);
+    logOpening = true;
     renderActiveLogView();
     scrollLogToBottom();
     logFollowPinned = true;
@@ -422,10 +524,13 @@
   function closeLogs() {
     logScreenOpen = false;
     stopLogStream();
+    //: A draw still due is dropped: up to 500 rows laid out behind the closed window (24ms forced at 4x). Opening Logs draws them.
+    clearTimeout(renderActiveLogView.frame);
+    renderActiveLogView.frame = 0;
     // Said here rather than left to the stream's own exit path: a deliberate
     // abort returns early from there, so the pill would still read "● live"
     // with nothing behind it, a status that lies is worse than none.
-    setLogLive("paused", "paused");
+    setLogLive("paused", "ph:pause paused");
   }
 
   // The button copies what is ON SCREEN, not the whole buffer, so it has to say
@@ -443,8 +548,8 @@
     //: dropped its own icon), fixed the same way.
     setLabel(button, filtering ? `ph:copy Copy ${shown} shown` : "ph:copy Copy all");
     button.title = filtering
-      ? "Copies only the records the filters are showing"
-      : "Copies every record in this list, tracebacks included";
+      ? "Copies only the shown records"
+      : "Copies every record, tracebacks too";
   }
 
   // Jump straight from "something failed while I was elsewhere" to the failures

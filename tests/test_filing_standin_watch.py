@@ -41,7 +41,6 @@ def test_the_watch_follows_a_stand_in_to_the_models_answer():
     script = (
         """
 const Node = { TEXT_NODE: 3 };
-const REVIEW_THRESHOLD = 50;
 const FILING_POLL_STEPS = [1];
 const FILING_WATCH_LIMIT_MS = 5000;
 const filingWatches = new Set();
@@ -55,6 +54,7 @@ const answers = [
   { id: 7, filing_state: "auto", category: "Work", filed_by: "llm", ai_confidence: 100 },
 ];
 let polls = 0;
+function nameMarkBuddyFiled() {}
 async function apiJson() { return answers[Math.min(polls++, answers.length - 1)]; }
 const text = { nodeType: 3, nodeValue: "" };
 const line = { firstChild: text, dataset: { entryId: "7" }, offsetParent: {}, querySelector: () => null, querySelectorAll: () => [], appendChild() {} };

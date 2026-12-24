@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_counter
+from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter"})
 
@@ -22,40 +23,42 @@ INTENTS = frozenset({"delete_document", "delete_skill", "board_card", "make_map"
 #: the card's Confirm, the page applies it, and patches the undo with the theme that was showing.
 THEMES = ("light", "dark", "system")
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _VERB = r"(?:delete|remove|bin|trash|get rid of)"
 _DOCUMENT = (
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:document|doc)\s+(?:called |named |titled )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc|diagram|flowchart)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:document|doc)\s+(?:called |named |titled )?(?P<name>.+)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc|diagram|flowchart)$", re.I),
 )
 _SKILL = (
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:saved )?skill\s+(?:called |named )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+skill$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:saved )?skill\s+(?:called |named )?(?P<name>.+)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+skill$", re.I),
 )
 _BOARD = re.compile(
-    rf"{_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:(?P<b>.+?)\s+)?(?:white)?board$", re.I)
+    rf"{ACT_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:(?P<b>.+?)\s+)?(?:white)?board$", re.I)
 #: "add a card to the Japan board" names the board, not the note: it asks which note (L-chat-500).
-_BOARD_CARD = re.compile(rf"{_LEAD}(?:add|put|place|make|pin)\s+(?:a |an |one )?(?:new )?card\s+(?:on|onto|to|in|into)\s+(?:the |my )?(?P<b>.+?)\s+(?:white)?board$", re.I)
+_BOARD_CARD = re.compile(rf"{ACT_LEAD}(?:add|put|place|make|pin)\s+(?:a |an |one )?(?:new )?card\s+(?:on|onto|to|in|into)\s+(?:the |my )?(?P<b>.+?)\s+(?:white)?board$", re.I)
 _MAP_OF = re.compile(
-    rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
-_MAP_INTO = re.compile(rf"{_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
+    rf"{ACT_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
+_MAP_INTO = re.compile(rf"{ACT_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
 #: The sentence the tool cue `save_user_preference` names (act_registry `TOOL_CUES`): a preference of the person's, never a note.
-_REMEMBER = re.compile(rf"{_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+_REMEMBER = re.compile(rf"{ACT_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+#: "remember that I am allergic to nuts" (b1 1222): what is so of the person, for What it remembers. Something they did is a note.
+_REMEMBER_ME = re.compile(rf"{ACT_LEAD}(?:remember|keep in mind|bear in mind)(?: that)?\s+(?P<t>i(?:['’]m| am|(?: really| always| never| usually)?(?: can['’]?t| cannot| don['’]?t| do not)?(?: really| always| never| usually)? (?:eat|drink|hate|love|dislike|live|work|speak|drive|use|write|answer|sleep|wake))\b(?!.*\b(?:today|tonight|tomorrow|yesterday|this (?:week|morning|evening))\b).+)$", re.I)
 #: "I prefer short answers, remember that" and "from now on use British spelling" (L-chat-346).
-_REMEMBER_AFTER = re.compile(rf"{_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
-_REMEMBER_FROM = re.compile(rf"{_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
+_REMEMBER_AFTER = re.compile(rf"{ACT_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
+_REMEMBER_FROM = re.compile(rf"{ACT_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
+_REMEMBERS = (_REMEMBER, _REMEMBER_ME, _REMEMBER_AFTER, _REMEMBER_FROM)
 _THEME = (
-    re.compile(rf"{_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
-    re.compile(rf"{_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
     #: "change the theme to light", "set the theme to system", "follow the system theme" (L-chat-346).
-    re.compile(rf"{_LEAD}(?:switch|change|set|swap|put|make|use|follow)\s+(?:the |my )?(?:app |colou?r )?theme\s+(?:to |on |into )?(?:the )?(?P<t>dark|light|system)$", re.I),
-    re.compile(rf"{_LEAD}(?:follow|match|use)\s+(?:the )?(?P<t>system)\s+(?:mode|theme|setting)$", re.I),
-    re.compile(rf"{_LEAD}(?:make (?:it|this|everything|the app)|go|switch to|turn (?:it|the app))\s+(?P<t>dark|light)$", re.I),
-    re.compile(rf"{_LEAD}(?P<t>dark|light) (?:mode|theme) (?:on|please)$", re.I),
-    re.compile(rf"{_LEAD}(?P<t>night) mode(?: on| please)?$", re.I),
-    re.compile(rf"{_LEAD}(?:the )?lights?\s+(?P<t>on|off)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|change|set|swap|put|make|use|follow)\s+(?:the |my )?(?:app |colou?r )?theme\s+(?:to |on |into )?(?:the )?(?P<t>dark|light|system)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:follow|match|use)\s+(?:the )?(?P<t>system)\s+(?:mode|theme|setting)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:make (?:it|this|everything|the app)|go|switch to|turn (?:it|the app))\s+(?P<t>dark|light)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?P<t>dark|light) (?:mode|theme) (?:on|please)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?P<t>night) mode(?: on| please)?$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:the )?lights?\s+(?P<t>on|off)$", re.I),
 )
-_THEME_OFF = re.compile(rf"{_LEAD}(?:turn off|disable|switch off)\s+(?:the |my )?dark\s+(?:mode|theme)$", re.I)
+_THEME_OFF = re.compile(rf"{ACT_LEAD}(?:turn off|disable|switch off)\s+(?:the |my )?dark\s+(?:mode|theme)$", re.I)
 _NOTE_WORD = re.compile(r"\b(?:note|entry)\b|#\d|\bnumber \d", re.I)
 _NO_NAME = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved", "all", "every"})
 
@@ -88,7 +91,7 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
         return {"intent": "delete_document", "name": name}
     if name := _named(_SKILL, text):
         return {"intent": "delete_skill", "name": name}
-    if found := _REMEMBER.match(text) or _REMEMBER_AFTER.match(text) or _REMEMBER_FROM.match(text):
+    if found := next((m for r in _REMEMBERS if (m := r.match(text))), None):
         said = _name(found.group("t"))
         return {"intent": "remember", "preference": said[:1].upper() + said[1:]} if said and len(said) <= 200 else None
     if found := _BOARD_CARD.match(text):
@@ -139,7 +142,7 @@ def _counter(session: Session, parsed: dict, c: dict) -> dict:
     found = composer_counter.find(notes, parsed["name"])
     line = composer_counter.line_for(parsed["n"], today)
     if found is None:
-        label = f"Start a counter for {parsed['name']} with {parsed['n']} today"
+        label = _beside_a_goal(session, parsed["name"]) + f"Start a counter for {parsed['name']} with {parsed['n']} today"
         steps = [{"name": "create_note", "arguments": {"content": composer_counter.new_content(parsed["name"], parsed["n"], today)}}]
         return {"line": c["confirm"](label), "card": c["card"](label, steps)}
     entry = session.get(Entry, found["id"])
@@ -148,6 +151,18 @@ def _counter(session: Session, parsed: dict, c: dict) -> dict:
     steps = [act_steps.locked_edit(entry.id, entry.content, f"{entry.content.rstrip()}\n{line}")]
     label = f"Add {parsed['n']} to your {parsed['name']} counter ({composer_counter.total(found, None, None) + parsed['n']} in all)"
     return {"line": c["confirm"](label), "card": c["card"](label, steps, [], [c["item"](entry)])}
+
+
+def _beside_a_goal(session: Session, name: str) -> str:
+    """"Your Running goal keeps steps, not figures. " when a counter is being started for an open goal's
+    figure (L-general-3070), so it is not read as written on the goal; "" otherwise."""
+    from tessellate.core.database import Goal
+
+    said = set(name.lower().split())
+    for title in session.scalars(select(Goal.title).where(Goal.done_at.is_(None))):
+        if title and set(title.lower().split()) <= said:
+            return f"Your {title} goal keeps steps, not figures. "
+    return ""
 
 
 def _delete_document(session: Session, parsed: dict, c: dict) -> dict:
@@ -208,7 +223,10 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "counter":
-        return _counter(session, parsed, c)
+        counted = _counter(session, {**parsed, "name": composer_counter.key(parsed["name"])}, c)
+        if parsed.get("for_goal"):  # "log 12 km on my running goal" (L-general-3070)
+            counted["line"] = f"Goals keep steps, not figures, so this is a counter of its own. {counted['line']}"
+        return counted
     if intent == "set_theme":
         label = "Follow the system theme" if parsed["name"] == "system" else f"Switch to the {parsed['name']} theme"
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "set_theme", "arguments": {"theme": parsed["name"]}}])}
@@ -217,7 +235,8 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     if intent == "delete_skill":
         return _delete_skill(parsed, c)
     if intent == "remember":
-        label = f"Suggest remembering that {parsed['preference'][:1].lower()}{parsed['preference'][1:]}"
+        what = parsed["preference"]
+        label = "Suggest remembering that " + (what if what.split(" ")[0] == "I" else what[:1].lower() + what[1:])
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "save_user_preference", "arguments": {"preference": parsed["preference"]}}])}
     if intent == "make_map" and parsed.get("title"):
         label = f"Start a mind map called “{parsed['title']}”"

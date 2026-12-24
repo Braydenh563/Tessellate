@@ -19,14 +19,16 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, presets, skill_composer, skills
+from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
+from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
+    _heard,
     _validated_preference,
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import deps, desktop_entry
+from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -179,7 +181,7 @@ class SuggestThinkingWordsBody(BaseModel):
 
 @router.post("/personas/suggest-thinking-words")
 def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
-    """"Suggest with AI" in the persona editor: about sixteen thinking
+    """"Suggest with Atlas" in the persona editor: about sixteen thinking
     words in this persona's own voice, from its prompt, the same
     utility-model-completion shape `POST /suggest-tags` uses. Takes the name
     and prompt directly (not a saved persona) so this works for one not
@@ -196,6 +198,24 @@ def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
         )
         words = []
     return {"thinking_words": words}
+
+
+class DraftPersonaBody(BaseModel):
+    words: str = Field(min_length=3, max_length=300)
+    #: What the form holds: a name already typed is kept, and the voice there is not written again.
+    name: str = Field(default="", max_length=40)
+    current: str = Field(default="", max_length=2000)
+
+
+@router.post("/personas/draft")
+def draft_persona(body: DraftPersonaBody) -> dict:
+    """"Draft with Atlas" in Settings, Personas: a name and a voice from a few words, for the form. Nothing is saved.
+    With no model, or one that failed, `source` is "words": written from the words alone, and `reason` says why."""
+    saved = deps.get_config().get_preference("personas", [])
+    taken = [str(one.get("name", "")) for one in [*librarian.BUILTIN_PERSONAS, *saved]]
+    return persona_draft.draft(
+        body.words, body.name.strip(), body.current, taken, deps.get_model_manager(), deps.get_ollama()
+    )
 
 
 class DraftTemplateBody(BaseModel):
@@ -334,12 +354,19 @@ class PreferencesBody(BaseModel):
     #: a Python weekday, 0 Monday to 6 Sunday).
     week_start: Literal["auto", "monday", "saturday", "sunday"] | None = None
     week_start_locale: int | None = Field(default=None, ge=0, le=6)
+    #: The scheduled briefing written into Chat (`ai/briefing.py`): how often, and at what time of day.
+    briefing_frequency: Literal["off", "daily", "weekdays", "weekly"] | None = None
+    briefing_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     #: Whether `before:` in a search counts its own day (Q25); off by default.
     before_includes_day: bool | None = None
     #: The order a numeric date such as 3/4 is read in; "auto" follows the browser's region.
     date_order: Literal["auto", "day", "month"] | None = None
     #: A 12 or 24 hour clock everywhere; "auto" follows the browser's region.
     time_format: Literal["auto", "12", "24"] | None = None
+    #: When reminders ring (`core/ring_times.py`).
+    reminder_time: str | None = Field(default=None, pattern=ring_times.TIME_PATTERN)
+    snooze_minutes: Literal[ring_times.SNOOZE_CHOICES] | None = None
+    quiet_hours: str | None = Field(default=None, pattern=ring_times.QUIET_PATTERN)
     #: Which half of the year "summer" and "last winter" mean: the person's
     #: pick, or "auto" to follow the locale the browser reports (`season_locale`).
     season_hemisphere: Literal["auto", "north", "south"] | None = None
@@ -393,6 +420,9 @@ class PreferencesBody(BaseModel):
     #: companion's remarks speak about the notes; off, they say a plain line.
     personal_wording: bool | None = None
     link_offer_ignored: list[Annotated[str, Field(max_length=200)]] | None = Field(default=None, max_length=500)
+    #: L-documents-314: the word-suggestion ranker's own weights (documents-complete.js), one small
+    #: number per lowercase word, learned on this device from suggestions taken, skipped and undone.
+    word_tune: dict[Annotated[str, Field(max_length=40)], Annotated[float, Field(ge=-4, le=4)]] | None = Field(default=None, max_length=300)
     #: Autocorrect in the note boxes, the chat and Ask composers and the
     #: titles (Brief 94, autocorrect.js). On by default, unlike the line above:
     #: it changes only strings that are not words, says so, and puts each back
@@ -409,6 +439,8 @@ class PreferencesBody(BaseModel):
     custom_templates: list[TemplateItem] | None = Field(default=None, max_length=20)
     # Personas: custom system prompts + which one is active.
     personas: list[PersonaItem] | None = Field(default=None, max_length=20)
+    #: Writing guides, the person's own and edited built-ins (L-chat-842, `ai/writing_guides.py`).
+    writing_guides: list[GuideItem] | None = Field(default=None, max_length=MAX_GUIDES)
     active_persona: str | None = Field(default=None, max_length=40)
     # Independent override for just the dashboard greeting, empty clears it
     # back to "same as active_persona", the same clear-with-empty-string
@@ -432,11 +464,17 @@ class PreferencesBody(BaseModel):
     #: takes its position's default (the first is the accent, the rest plain),
     #: so `{}` is "never chosen". Cleaned by `_validated_quick_tints`.
     dashboard_quick_tints: dict[str, object] | None = None
+    #: The dashboard hero's clock and text look, choice name to value; only
+    #: what differs from the default is stored, so `{}` is the look it came
+    #: with. Cleaned by `_validated_hero_look`.
+    dashboard_hero: dict[str, object] | None = None
     # User-defined skills, and whether the chat AI may use tools.
     skills: list[SkillItem] | None = Field(default=None, max_length=30)
     tools_enabled: bool | None = None
     # The local-AI lock (§33). On by default; see core.config.
     local_only_ai: bool | None = None
+    # The master offline lock (core/egress.py): refuses every connection past this network.
+    offline_lock: bool | None = None
     # Which tools each turn is offered: "auto" reads the question and sends
     # what it plausibly needs (§11a: the schemas are most of the per-round
     # cost); "all" sends the whole registry, as it always did.
@@ -463,6 +501,18 @@ class PreferencesBody(BaseModel):
     # copy still says two.
     web_search_enabled: bool | None = None
     web_store_enabled: bool | None = None
+    web_browser_reads: bool | None = None
+    power_animations_battery: bool | None = None
+    quick_capture_hotkey: str | None = None
+    quick_capture_hotkey_on: bool | None = None
+    power_animations_mains: bool | None = None
+    power_art_battery: bool | None = None
+    power_art_mains: bool | None = None
+    power_jobs_battery: bool | None = None
+    power_jobs_mains: bool | None = None
+    power_warmup_battery: bool | None = None
+    power_warmup_mains: bool | None = None
+    web_search_expand: bool | None = None
     # Q22 (audit 1028 K13): whether an outside MCP client may change notes.
     mcp_writes_enabled: bool | None = None
     # The other opt-in network call (Settings -> About): see core.config.
@@ -476,6 +526,7 @@ class PreferencesBody(BaseModel):
     searxng_autostart: bool | None = None
     # Whether the app may install search by meaning itself: see core.config.
     semantic_auto_install: bool | None = None
+    search_rerank_enabled: bool | None = None
     #: Past a week the seven-day cap ends a session first (L-general-122: 100000000 was taken).
     session_idle_ttl_minutes: int | None = Field(default=None, ge=1, le=7 * 24 * 60)
     private_space_idle_minutes: int | None = Field(default=None, ge=1, le=240)
@@ -530,9 +581,9 @@ class PreferencesBody(BaseModel):
     #: undeclared setting is a control that looks saved and is not.
     model_context_windows: dict[str, int | None] | None = None
 
-    #: The currency table and the day it is from (CHAT_PLAN decision 43):
-    #: `{"date": "2026-10-01", "rates": {"EUR": 0.9}}`, units of each currency to
-    #: one US dollar, laid over the built-in table. Empty is the built-in table.
+    #: The person's own rates and the European Central Bank's, laid over the built-in table:
+    #: units of each currency to one US dollar (the shape is by `RATES_PREFERENCE`,
+    #: ai/currency_rates.py). Empty is the built-in table.
     currency_rates: dict | None = None
 
     # Optional self-hosted SearXNG instance; empty string = use DuckDuckGo.
@@ -565,7 +616,7 @@ class PreferencesBody(BaseModel):
     # autonomous pass could never actually pick up any candidates no matter
     # what the checkbox showed.
     auto_stale_review_enabled: bool | None = None
-    #: L584: the scheduled Check what it learned (Settings, What it learned).
+    #: L584: the scheduled Check what it learned (Settings, Learned from your notes).
     learned_audit_enabled: bool | None = None
     #: ANALYSIS.md §60 item 2. Declared here as well as in the response and
     #: `settings_apply._AUTONOMOUS_PREFS`: the comment above this block records what
@@ -585,16 +636,22 @@ class PreferencesBody(BaseModel):
     #: WORLD_CLASS 23, decision 6: health, money, relationships, the law and
     #: identity are suggested, not filed, unless this is on.
     auto_file_sensitive: bool | None = None
-    #: The owner, 2026-11-11: a filing under `lexical_filing.UNSURE_LINE` is
+    #: L-general-599: `{topic: category}`, the held topics the person lets file themselves.
+    sensitive_filing: dict[str, str] | None = Field(default=None, max_length=60)
+    #: The owner, 2026-11-11: a filing under `lexical_hold.UNSURE_LINE` is
     #: not applied; the capture offers the top choices instead. Off by default.
     ask_when_unsure: bool | None = None
     #: INBOX 1695 (Q30): a new note is sealed from its first write; off by default.
     new_notes_private: bool | None = None
     #: WORLD_CLASS_PLAN section 17 row 3 (`librarian.FILING_STYLES`).
     filing_style: Literal["topic", "project", "time"] | None = None
+    #: An icon for a category nobody gave one (`entry/category_icons.py`).
+    category_icons_auto: bool | None = None
     background_filing: bool | None = None
     auto_caption_images: bool | None = None
     auto_read_image_text: bool | None = None
+    #: L-documents-256: a pasted or dropped picture is filed in the Library (off: private to its document or chat).
+    file_pasted_pictures: bool | None = None
     #: INBOX 509: the search model loads at launch (the first note files at
     #: once) or on first use (a lighter start; the first note waits for it).
     warm_search_model_at_launch: bool | None = None
@@ -760,6 +817,8 @@ class DashboardLayout(BaseModel):
     # because an empty `wide` reads as "never chosen" and brings the default
     # wide widgets back: the heatmap's Narrow, the only default, undid itself.
     narrow: list[str] = Field(default_factory=list, max_length=DASHBOARD_LAYOUT_MAX)
+    # Widgets the person moved: use never reorders these (L-general-2323).
+    locked: list[str] = Field(default_factory=list, max_length=DASHBOARD_LAYOUT_MAX)
     # Older layouts stored the same thing as {"stats": "wide"}. Kept so a
     # layout saved before the switch still loads; the frontend folds it into
     # `wide` and writes the list form back on the next save.
@@ -792,12 +851,15 @@ def _prefs_notebook(config) -> dict:
         "recycle_bin_days": config.get_preference("recycle_bin_days", 30),
         "ai_first_filing": config.get_preference("ai_first_filing", True),
         "auto_file_sensitive": config.get_preference("auto_file_sensitive", False),
+        "sensitive_filing": config.get_preference("sensitive_filing", None) or {},
         "ask_when_unsure": config.get_preference("ask_when_unsure", False),
         "new_notes_private": config.get_preference("new_notes_private", False),
         "filing_style": config.get_preference("filing_style", "topic"),
         "background_filing": config.get_preference("background_filing", True),
+        "category_icons_auto": config.get_preference("category_icons_auto", True),
         "auto_caption_images": config.get_preference("auto_caption_images", True),
         "auto_read_image_text": config.get_preference("auto_read_image_text", True),
+        "file_pasted_pictures": config.get_preference("file_pasted_pictures", False),
         "filing_wait_seconds": config.get_preference("filing_wait_seconds", None),
         "warm_search_model_at_launch": config.get_preference("warm_search_model_at_launch", True),
         "conversation_retention_days": config.get_preference("conversation_retention_days", 0),
@@ -810,9 +872,14 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        "briefing_frequency": config.get_preference("briefing_frequency", "off"),
+        "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),
         "date_order": config.get_preference("date_order", "auto"),
         "time_format": config.get_preference("time_format", "auto"),
+        "reminder_time": config.get_preference("reminder_time", ""),
+        "snooze_minutes": config.get_preference("snooze_minutes", 10),
+        "quiet_hours": config.get_preference("quiet_hours", ""),
         "season_hemisphere": config.get_preference("season_hemisphere", "auto"),
         "birthday": config.get_preference("birthday", ""),
         "season_locale": config.get_preference("season_locale", ""),
@@ -829,6 +896,8 @@ def _prefs_notebook(config) -> dict:
         "personas_off": config.get_preference("personas_off", False),
         "personal_wording": config.get_preference("personal_wording", True),
         "link_offer_ignored": config.get_preference("link_offer_ignored", []),
+        #: null while Adapt to me is off: nothing ranks by it and nothing more is learned.
+        "word_tune": config.get_preference("word_tune", {}) if config.get_preference("adapt_to_me", True) else None,
         "autocorrect": config.get_preference("autocorrect", True),
         "display_name": config.get_preference("display_name", ""),
         #: Echoed so Settings can draw the boxes with what is in them rather
@@ -855,6 +924,7 @@ def _prefs_profile_and_ai(config) -> dict:
         "profile_enabled": config.get_preference("profile_enabled", False),
         "custom_templates": config.get_preference("custom_templates", []),
         "personas": config.get_preference("personas", []),
+        "writing_guides": config.get_preference("writing_guides", []),
         "custom_themes": config.get_preference("custom_themes", []),
         "active_persona": config.get_preference("active_persona", "Atlas"),
         "dashboard_persona": config.get_preference("dashboard_persona", ""),
@@ -863,9 +933,11 @@ def _prefs_profile_and_ai(config) -> dict:
         ),
         "dashboard_quick_access": config.get_preference("dashboard_quick_access", []),
         "dashboard_quick_tints": config.get_preference("dashboard_quick_tints", {}),
+        "dashboard_hero": config.get_preference("dashboard_hero", {}),
         "skills": config.get_preference("skills", []),
         "tools_enabled": config.get_preference("tools_enabled", True),
         "local_only_ai": config.get_preference("local_only_ai", True),
+        "offline_lock": config.get_preference("offline_lock", False),
         "tool_focus": config.get_preference("tool_focus", "auto"),
         "small_model_mode": config.get_preference("small_model_mode", "auto"),
         "run_budget_tokens": config.get_preference(
@@ -882,6 +954,18 @@ def _prefs_web_updates_voice(config) -> dict:
     return {
         "web_search_enabled": config.get_preference("web_search_enabled", False),
         "web_store_enabled": config.get_preference("web_store_enabled", True),
+        "web_browser_reads": config.get_preference("web_browser_reads", False),
+        "power_animations_battery": config.get_preference("power_animations_battery", True),
+        "quick_capture_hotkey": config.get_preference("quick_capture_hotkey", hotkey.DEFAULT),
+        "quick_capture_hotkey_on": config.get_preference("quick_capture_hotkey_on", True),
+        "power_animations_mains": config.get_preference("power_animations_mains", True),
+        "power_art_battery": config.get_preference("power_art_battery", True),
+        "power_art_mains": config.get_preference("power_art_mains", True),
+        "power_jobs_battery": config.get_preference("power_jobs_battery", True),
+        "power_jobs_mains": config.get_preference("power_jobs_mains", True),
+        "power_warmup_battery": config.get_preference("power_warmup_battery", True),
+        "power_warmup_mains": config.get_preference("power_warmup_mains", True),
+        "web_search_expand": config.get_preference("web_search_expand", False) is True,
         "update_check_enabled": config.get_preference("update_check_enabled", False),
         "auto_update_enabled": config.get_preference("auto_update_enabled", False),
         "show_update_bar": config.get_preference("show_update_bar", True),
@@ -891,6 +975,7 @@ def _prefs_web_updates_voice(config) -> dict:
         "searxng_url": config.get_preference("searxng_url", ""),
         "searxng_autostart": config.get_preference("searxng_autostart", False),
         "semantic_auto_install": config.get_preference("semantic_auto_install", False),
+        "search_rerank_enabled": config.get_preference("search_rerank_enabled", False) is True,
         "semantic_choice_made": config.get_preference("semantic_choice_made", False) is True,
         #: The old engine's copy of the model is here, the new one's is not:
         #: the welcome card's question says the engine moved (semantic-notice.js).
@@ -1018,6 +1103,7 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     "update_check_enabled": False,
     "web_search_enabled": False,
     "local_only_ai": True,
+    "offline_lock": True,
     "session_idle_ttl_minutes": "shorter",
     "private_space_idle_minutes": "shorter",
     #: Both act on this computer (backup_bundle.KEPT_ON_RESTORE keeps them
@@ -1025,17 +1111,38 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     #: off, never on (L-general-449).
     "autonomous_tasks_enabled": False,
     "tools_enabled": False,
+    #: An outside program changing notes, a browser-like fetch made from here,
+    #: a model downloaded here, this computer's own hotkey, and a tool switched
+    #: back on ("more": the switched-off list may only grow).
+    "mcp_writes_enabled": False,
+    "web_browser_reads": False,
+    "voice_model": None,
+    "quick_capture_hotkey": None,
+    "quick_capture_hotkey_on": None,
+    "disabled_tools": "more",
 }
 
 
 def _refused_elsewhere(request: Request | None, key: str, value: object, current: dict) -> bool:
     """Whether another device is asking to loosen a this-computer setting."""
-    if key not in _THIS_COMPUTER_PREFERENCES or request is None or not is_another_device(request):
+    if request is None or not is_another_device(request):
+        return False
+    return _loosens(key, value, current)
+
+
+def _loosens(key: str, value: object, current: dict) -> bool:
+    """Whether this change would loosen a this-computer setting (any of them, for another device)."""
+    if key not in _THIS_COMPUTER_PREFERENCES:
         return False
     before = current.get(key)
     if value == before:
         return False
     safe = _THIS_COMPUTER_PREFERENCES[key]
+    if safe == "more":
+        try:
+            return not set(before or []) <= set(value or [])  # type: ignore[arg-type, call-overload]
+        except TypeError:  # not a list of names, so nothing that keeps what is there
+            return True
     if safe == "shorter":
         try:
             return int(value) > int(before or 720)  # type: ignore[arg-type]
@@ -1048,14 +1155,21 @@ def checked_restored_preferences(incoming: dict) -> tuple[dict, list[str]]:
     """A restored zip's settings, each one through what `PUT /preferences` does.
 
     A value that fails is dropped and the rest kept; only the key names come
-    back, never the values (a skill's instructions are the owner's text).
+    back, never the values (a skill's instructions are the owner's text). So is
+    a key on no list, and one that loosens a privacy switch, as in a settings
+    file (`_import_skip_reason`).
     """
     kept: dict = {}
     dropped: list[str] = []
+    current = get_preferences()
     for key, value in incoming.items():
         try:
             if key in PreferencesBody.model_fields:
                 PreferencesBody.model_validate({key: value})
+                if _THIS_COMPUTER_PREFERENCES.get(key) is not None and _loosens(key, value, current):
+                    raise ValueError("loosens a privacy setting")
+            elif not backup_bundle.may_restore(key):
+                raise ValueError("on neither list")
             kept[key] = _validated_preference(key, value)
         except (ValueError, HTTPException):
             dropped.append(str(key))
@@ -1091,12 +1205,41 @@ def update_preferences(
     answered = values.pop("answered", None)
     if answered:
         config.set_preference(f"{answered}_choice_made", True)
-    for key, value in values.items():
+    for key, value in _heard(config, values).items():
         _apply_preference(config, session, key, value)
         changed_keys.add(key)
     session.commit()
     _wake_autonomous(config, changed_keys)
+    _apply_hotkey(config, changed_keys)
+    opening.remember(config.data_dir, config.get_preference("ui_state", {}))  # written only when it differs
     return get_preferences()
+
+
+def _apply_hotkey(config, changed_keys: set) -> None:  # noqa: ANN001
+    if changed_keys & {"quick_capture_hotkey", "quick_capture_hotkey_on"}:
+        hotkey.apply(
+            config.get_preference("quick_capture_hotkey", hotkey.DEFAULT),
+            bool(config.get_preference("quick_capture_hotkey_on", True)),
+        )
+
+
+@router.get("/hotkey/status")
+def hotkey_status() -> dict:
+    """Whether the global capture key is registered, and why not (core/hotkey.py)."""
+    return hotkey.status().as_dict()
+
+
+class PowerStateBody(BaseModel):
+    on_battery: bool
+
+
+@router.post("/power/state")
+def power_state(body: PowerStateBody) -> dict:
+    """The browser's battery reading (core/power.py): the server cannot read it itself."""
+    from tessellate.core import power
+
+    power.report(body.on_battery)
+    return {"on_battery": power.on_battery()}
 
 
 @router.get("/preferences/defaults")
@@ -1114,14 +1257,14 @@ SETTINGS_FILE_VERSION = 1
 #: not a choice a person would carry to another one: the detected time zone, a
 #: folder path on this disk, and the one-time "seen it" flags.
 _NOT_EXPORTED = frozenset(
-    {"timezone", "week_start_locale", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
+    {"timezone", "week_start_locale", "briefing_last_slot", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
 )
 
 
 #: Lists a settings file adds to rather than replaces (OPEN row 558): an
 #: item with the same name is the file's, every other one stays. Undo sends
 #: `replace_lists` so the list it puts back is the one that was there.
-_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20}
+_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
 
 
 def _merged_list(current: object, incoming: list, cap: int) -> list:
@@ -1173,6 +1316,10 @@ def _import_skip_reason(request: Request, key: str, value, current: dict, export
         return "only the computer Tessellate runs on can change this"
     if key in _NOT_EXPORTED:
         return "belongs to the computer it came from"
+    #: A file from anyone must not drop the Offline lock or open an outside connection (audit 2026-12-21, H3):
+    #: the switches whose safe value is not "any change is refused" are set by hand in Settings, never by a file.
+    if (key == "searxng_url" or _THIS_COMPUTER_PREFERENCES.get(key) is not None) and _loosens(key, value, current):
+        return "loosens a privacy setting; change it in Settings, Privacy on this computer"
     if key not in exportable:
         return "not a setting this version has"
     try:
@@ -1324,6 +1471,7 @@ def _validated_skills(raw: list[dict]) -> list[dict]:
 
 
 register_validator("skills", _validated_skills)
+register_validator("writing_guides", writing_guides.validated)
 
 
 def _small_class(config) -> bool:

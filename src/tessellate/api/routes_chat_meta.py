@@ -10,17 +10,19 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import consent_store, fence, followups, presets, tools
+from tessellate.ai import act_steps, consent_store, fence, followups, presets, tools
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
 from tessellate.api.chat_recent import (
     ASK_SURFACE,
+    EMPTY_STARTERS,
     STARTER_SUGGESTIONS,
     _about,
     _asked_key,
     _fill,
     _recent_questions,
+    own_subjects,
 )
 from tessellate.api.chat_request import (
     CompressBody,
@@ -38,6 +40,7 @@ from tessellate.entry import manager
 from tessellate.entry.manager import UNCATEGORISED
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -82,7 +85,11 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     asked = {_asked_key(question) for question in _recent_questions(session)}
 
     if not categories:
-        return _fill(STARTER_SUGGESTIONS, asked)
+        if not notes_repo.any_live(session):
+            return _fill(EMPTY_STARTERS, asked)
+        #: No category yet: the notebook's own tags, then the generic three (L-chat-773: 46 tagged notes got only those).
+        own = [f"What have I saved about {subject}?" for subject in own_subjects(session)]
+        return _fill([*own, *STARTER_SUGGESTIONS], asked)
 
     # The first four are what this endpoint has always offered, in the order it
     # offered them. The rest are reserves, reached only when one of the four is
@@ -99,6 +106,18 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     candidates += [f"Summarise my notes in {name}." for name in categories[1:3]]
     candidates.append("What are my most common topics?")
     return _fill(candidates, asked)
+
+
+@router.get("/welcome", response_model=dict)
+def chat_welcome(session: Session = Depends(get_session)) -> dict:
+    """The empty Chat's persona line and one notebook fact (`chat_welcome.welcome_card`, L-chat-773)."""
+    from tessellate.ai import greeting_voice, persona_scope
+    from tessellate.api import chat_welcome
+
+    config = deps.get_config()
+    name = str(config.get_preference("active_persona", "Atlas"))
+    names = tuple(greeting_voice.voice_of(*persona_scope.for_request(None, name, config)).names)
+    return chat_welcome.welcome_card(session, user_now(config).replace(tzinfo=None), names)
 
 
 @router.post("/followups", response_model=list[str])
@@ -128,6 +147,14 @@ def list_commands() -> dict:
     from tessellate.ai import slash
 
     return {"commands": slash.catalogue()}
+
+
+@router.get("/commands/args")
+def command_arguments(session: Session = Depends(get_session)) -> dict:
+    """What each command takes after its name, as chips (`ai/slash_args.py`)."""
+    from tessellate.ai import slash_args
+
+    return {"args": slash_args.arguments(session)}
 
 
 @router.get("/modes")
@@ -219,7 +246,7 @@ def execute_confirmed_tool(body: ToolExecuteBody, session: Session = Depends(get
     #: text written for the model, and CodeQL (#552, #553) follows any
     #: whole-result return to the exception text. The Confirm card reads
     #: `label`; `undo` lets a confirmed change be taken back.
-    undo = consent_store.signed(result.get("undo"))
+    undo = consent_store.signed(act_steps.lock_undo(session, body.name, arguments, result.get("undo")))
     return consent_store.remember(
-        body.consent_id, {"label": str(result.get("label") or ""), "undo": undo}
+        body.consent_id, {"label": str(result.get("label") or ""), "undo": undo, "redo_sig": consent_store.sign_call(body.name, arguments)}
     )

@@ -5,12 +5,12 @@
 // `openEntityPage(id)` from a graph's entity node and the inbox's Names rows,
 // `openEntitiesSheet()` from the command palette. The page is a sheet: where
 // the name is said (each note's sentence, the name marked), what it is named
-// with, the dates its notes resolve; its ⋯ holds Kind, Rename, Other names and
-// Merge into. Every change is the server's (`/entities`), never browser state.
+// with, the dates its notes resolve; Also called holds its other names
+// (other-names.js); its ⋯ holds Kind, Rename and Merge into. Every change is the server's (`/entities`), never browser state.
 
 (() => {
   const ENTITY_KIND_WORDS = { person: "Person", place: "Place", project: "Project", organisation: "Organisation", thing: "Thing" };
-  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: "ph-bell", revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
+  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: thingIcon.glyph("reminder"), revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
   const ENTITY_CHANGE_WORDS = { revised: "Changed", new: "Added", dropped: "Dropped" };
 
   function entityIcon(kind) {
@@ -75,11 +75,11 @@
       return null;
     });
     if (!page) return;
+    await ensureModule("things"); // `referencedBy.row`
     entityPageClose?.();
     const facts = [ENTITY_KIND_WORDS[page.kind] || "No kind yet", `named in ${nounCount(page.notes, "note")}`];
     const [first, last] = [entityWhen(page.first_seen), entityWhen(page.last_seen)];
     if (first) facts.push(first === last ? first : `${first} to ${last}`);
-    if (page.aliases.length) facts.push(`also ${page.aliases.join(", ")}`);
     if (page.found_by) facts.push(entityFoundBy(page.found_by.model, page.found_by.at));
     entityPageClose = openSheet({
       label: page.name,
@@ -96,10 +96,21 @@
         const menu = kebabMenu(entityMenuItems(page), `Actions for ${page.name}`);
         menu.querySelector("button")?.classList.add("dialog-head-btn");
         const closeButton = head.querySelector(".sheet-close");
+        //: L-general-747: a person kept as a contact opens it from their page, one press.
+        if (page.contact) {
+          const contact = smallButton("ph:address-book Contact", "Open their contact: details and the log of what happened", () => {
+            entityPageClose?.();
+            openContact(page.contact);
+          });
+          contact.classList.add("dialog-head-btn");
+          actions.append(contact);
+        }
         actions.append(menu, ...(closeButton ? [closeButton] : []));
         head.appendChild(actions);
         const body = document.createElement("div");
         body.className = "inbox-body";
+        //: Its other names, set here by hand (other-names.js).
+        body.append(entitySection("Also called", [alsoCalled(page, `/entities/${page.id}`)], ""));
         //: B4: what makes it a person's or a project's page: what is still
         //: open, when it came up, and the notes joined to its notes.
         const open = page.open_items || [];
@@ -109,7 +120,7 @@
         body.append(entitySection("Claims", (page.claims || []).map(entityClaimRow), "No sentence in its notes names it."));
         body.append(entitySection("What changed", (page.changes || []).map(entityChangeRow), "No edit has changed what its notes say about it."));
         body.append(entitySection("Timeline",(page.timeline || []).map(entityMonthRow), "Its notes have no dates."));
-        body.append(entitySection("Mentioned in", page.mentions.map(entityMentionRow), "No visible note names it."));
+        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => referencedBy.row(row, () => entityPageClose?.()))], "No visible note names it."));
         const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
         body.append(entitySection("Linked notes", linked, "No other note is linked to its notes."));
         const related = document.createElement("div");
@@ -159,17 +170,18 @@
     return row;
   }
 
-  function entityNoteButton(id, title, sub = "", passage = "") {
+  function entityNoteButton(id, title, sub = "", passage = "", reminder = null) {
     const row = document.createElement("div");
     row.className = "inbox-row";
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike inbox-row-title";
     open.textContent = noteNamePlain(title) || "Untitled note";
-    open.title = passage ? "Open its note at this sentence" : "Open this note";
+    open.title = reminder ? "Open this reminder" : passage ? "Open its note at this sentence" : "Open this note";
     open.addEventListener("click", () => {
       entityPageClose?.();
-      if (passage) openNoteAtPassage(id, passage);
+      if (reminder) flashReminder(reminder);
+      else if (passage) openNoteAtPassage(id, passage);
       else flashEntry(id);
     });
     row.append(open);
@@ -185,7 +197,7 @@
   //: An open task says its words and the note it is in; a reminder its day.
   function entityOpenRow(item) {
     const due = item.kind === "reminder" ? `Reminder, ${entityWhen(item.due_at)}` : `To do, in ${noteNamePlain(item.title) || "Untitled note"}`;
-    const row = entityNoteButton(item.entry_id, item.text, due);
+    const row = entityNoteButton(item.entry_id, item.text, due, "", item.kind === "reminder" ? item.id : null);
     row.querySelector("button").prepend(entityIcon(item.kind === "reminder" ? "reminder" : "task"));
     return row;
   }
@@ -250,17 +262,24 @@
 
   function entityMenuItems(page) {
     return [
+      //: L-general-747: the contact is this name's stored form; one is made from the page with its name.
+      page.contact
+        ? { label: "ph:address-book Open contact", title: "Their details and what happened", run: () => (entityPageClose?.(), openContact(page.contact)) }
+        : { label: "ph:address-book Make a contact", title: "Keep their details and a log", run: () => (entityPageClose?.(), openContactEditor({ name: page.name, entity_id: page.id })) },
+      ...(page.contact ? [] : [{ label: "ph:user-plus Add to a contact…", title: "Another name for somebody you have", run: () => ensureModule("contacts").then(() => (entityPageClose?.(), personMenu.add(page.name, "name"))) }]),
       {
         label: "ph:tag Kind",
         items: [...Object.entries(ENTITY_KIND_WORDS), ["", "No kind"]].map(([key, word]) => ({
-          label: `${page.kind === key || (!key && !page.kind) ? "ph:check" : "ph:circle"} ${word}`,
+          label: word,
+          radio: true,
+          current: page.kind === key || (!key && !page.kind),
           title: `Mark it as ${word.toLowerCase()}`,
           run: () => entitySave(page, { kind: key || null }, key ? `Marked as ${word.toLowerCase()}.` : "Kind cleared."),
         })),
       },
       {
         label: "ph:pencil-simple Rename",
-        title: "Change its name; the old one is kept as another name",
+        title: "Change its name", description: "Change its name; the old one is kept as another name",
         run: async () => {
           const name = await promptDialog("Rename", page.name, { confirmLabel: "Rename", required: true });
           if (!name || !name.trim() || name.trim() === page.name) return;
@@ -268,17 +287,8 @@
         },
       },
       {
-        label: "ph:list-plus Other names",
-        title: "Names it also goes by, separated by commas; extraction lands them here",
-        run: async () => {
-          const text = await promptDialog("Other names, separated by commas", page.aliases.join(", "));
-          if (text === null || text === undefined) return;
-          entitySave(page, { aliases: text.split(",").map((a) => a.trim()).filter(Boolean) }, "Other names saved.");
-        },
-      },
-      {
         label: "ph:arrows-merge Merge into…",
-        title: "Fold it into another name: every mention moves",
+        title: "Fold it into another name", description: "Fold it into another name: every mention moves",
         run: () => openEntitiesSheet({ mergeFrom: page }),
       },
     ];
@@ -297,9 +307,15 @@
         card.classList.add("inbox-card");
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "entity-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter names";
         filter.setAttribute("aria-label", "Filter names");
+        const filterWell = document.createElement("div");
+        filterWell.className = "search-field entity-filter";
+        const filterLens = document.createElement("i");
+        filterLens.className = "ph ph-magnifying-glass search-field-icon";
+        filterLens.setAttribute("aria-hidden", "true");
+        filterWell.append(filterLens, filter);
         const list = document.createElement("div");
         list.className = "sheet-list inbox-body";
         const draw = () => {
@@ -338,7 +354,7 @@
         };
         filter.addEventListener("input", draw);
         draw();
-        card.append(filter, list);
+        card.append(filterWell, list);
       },
     });
   }

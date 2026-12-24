@@ -25,6 +25,9 @@ _ONE_OF = re.compile(r"\b(?:one|a|an|any|some)\s+(?:of\s+)?(?:my\s+)?(?:\w+\s+)?
 #: "Why don't skeletons fight? They don't have the guts": a sentence ends inside the item.
 _SENTENCES_INSIDE = re.compile(r"[?.!] +[A-Z]")
 
+#: "What is the difference between a stock and a flow? ..." is a study note, not a joke, unless its tag says so (audit 1222).
+_STUDY = re.compile(r"\W*(?:what (?:is|are|was|were)|how (?:is|are|does)|which|when)\b", re.I)
+
 
 def wants_all(question: str) -> bool:
     """"What are my jokes" asks for all of them; "one of my jokes" is one."""
@@ -75,7 +78,7 @@ def context_facts(view: composer.NoteView) -> list[Fact]:
         return [Fact(view, s, "Joke", s.text.strip().rstrip("."), "") for s in view.sentences]
     whole = " ".join(s.text.strip() for s in view.sentences)
     head = _PREFIX.match(whole)
-    label = head.group(1).strip() if head else "Joke"
+    label = head.group(1).strip() if head else "" if _STUDY.match(whole) and not context_note(view) else "Joke"
     body = head.group(2) if head else whole
     return [Fact(view, view.sentences[0], label, body.strip().rstrip("."), "")] if view.sentences else []
 

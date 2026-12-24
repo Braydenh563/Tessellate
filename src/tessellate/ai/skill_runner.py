@@ -42,6 +42,7 @@ line which does not.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable, Iterator
 from itertools import chain
 from dataclasses import dataclass
@@ -51,7 +52,8 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import presets
+from tessellate.ai import presets, tool_says
+from tessellate.ai import agent_turn, consent_store
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
@@ -395,19 +397,14 @@ def _unmet_reason(spec: dict) -> str:
     Phase D asks for "why did this stall?" in one sentence; this is that
     sentence, and it is written now because the information only exists here.
     """
-    named = ", ".join(spec.get("tools") or [])
     if spec.get("expects") == "notes_changed":
-        return (
-            f"this step had to change something with {named} and nothing changed"
-            if named
-            else "this step had to change something and nothing changed"
-        )
+        return "this step had to change something and nothing changed"
     if spec.get("expects") == "answer_only":
         return "this step had to answer in words and nothing was said"
     return (
-        f"this step had to call {named} and it wasn't called"
-        if named
-        else "this step had to call a tool and none were called"
+        f"this step had to {' and '.join(tool_says.said(name) for name in spec['tools'])}, and the model did not"
+        if spec.get("tools")
+        else "this step had to use a tool, and the model used none"
     )
 
 
@@ -518,6 +515,11 @@ REPLAN_PROMPT = (
 )
 
 
+#: A reply about the job, not an instruction: "I could not find anything in your notes about that." became the step's
+#: own name on the plan card (blind test 1222).
+_NOT_A_STEP = re.compile(r"(?:i|i['’]\w+|we|you|your|there|sorry|unfortunately|no|none|nothing|as an|it|this|that)\b", re.I)
+
+
 def _fallback_replan(step_text: str, spec: dict) -> str:
     """The rewrite when the model cannot supply one.
 
@@ -530,6 +532,11 @@ def _fallback_replan(step_text: str, spec: dict) -> str:
     tool = next(iter(spec.get("tools") or []), None)
     call = f" Call {tool} exactly once." if tool else " Do one thing only."
     return f"{step_text.rstrip('.')}.{call}"[: skills.MAX_STEP]
+
+
+def _shown(step_text: str) -> str:
+    """The step as the person reads it: the tool `_fallback_replan` names for the model, said in words."""
+    return re.sub(r" Call (\w+) exactly once\.$", lambda call: f" Only {tool_says.said(call[1])}, once.", step_text)
 
 
 def _replan_step(
@@ -580,7 +587,7 @@ def _replan_step(
     # not given a step. One line, and shorter than the cap a step is allowed
     # to be: otherwise the "rewrite" is a fresh wall of prose, which is the
     # failure this whole file exists to stop.
-    if not text or len(text) > skills.MAX_STEP:
+    if not text or len(text) > skills.MAX_STEP or _NOT_A_STEP.match(text):
         return fallback
     return text
 
@@ -661,6 +668,7 @@ def run_skill(
     the same trade `core/events.acting_as` already makes.
     """
     spend = budget if budget is not None else run_budget.RunBudget()
+    _snapshot_before(skill)
     mark = _event_mark(session)
     with run_budget.spending(spend):
         inner = _run_skill(
@@ -677,6 +685,26 @@ def run_skill(
             # Stop closes this generator; the run's own must close with it,
             # now, as `yield from` did, not whenever it is collected.
             inner.close()
+
+
+def _can_write(skill: dict) -> bool:
+    """Whether the skill's tool allowlist (none: the whole registry) holds a writing tool."""
+    allowed = skill.get("tools")
+    return not allowed or bool(set(allowed) & set(tools.WRITE_TOOLS))
+
+
+def _snapshot_before(skill: dict) -> None:
+    """One silent snapshot before a run that can write (L-chat-832): Undo covers the run's
+    own writes; this covers what Undo cannot (a bad import into notes it then rewrote)."""
+    if not _can_write(skill):
+        return
+    try:
+        from tessellate.core import backup, deps
+
+        config = deps.get_config()
+        backup.skill_snapshot(config.db_path, config.data_dir, int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS)))
+    except Exception:  # noqa: BLE001
+        logger.info("skill snapshot skipped")
 
 
 def _event_mark(session: Session) -> int:
@@ -776,8 +804,13 @@ class _RunState:
     stopped_at: int | None = None
     paused: bool = False
     replans: int = 0
+    #: By step: how often it was tried over all its wordings, and the reply its last wording ended on.
+    tries: dict[int, int] = dc_field(default_factory=dict)
+    refused: dict[int, str] = dc_field(default_factory=dict)
     #: Did any step run out of pages before its read ran out of notes?
     truncated: bool = False
+    #: What its steps read from outside, shared with each step's turn.
+    seen: agent_turn.OutsideSeen = dc_field(default_factory=agent_turn.OutsideSeen)
     #: The sentence explaining the stop, set the first time a step hits the
     #: run's budget. Read after the loop, several steps later, which is why it
     #: is a run-level string rather than a per-step flag.
@@ -843,6 +876,8 @@ class _Seen:
     ran_any_tool: bool = False
     handed_over: bool = False
     went_offline: bool = False
+    #: The app's own check said the step claimed work no tool did (L-chat-876).
+    claimed: bool = False
 
 
 def _begin_step(setup: _RunSetup, index: int, step: str) -> _StepState:
@@ -879,7 +914,7 @@ def _halt(run: _RunState, st: _StepState, state: str, reason: str, fail_reason: 
     if fail_reason:
         st.fail_reason = fail_reason
     st.outcome = state
-    return {"type": "step", "index": st.index, "state": state, "text": st.step, "reason": reason}
+    return {"type": "step", "index": st.index, "state": state, "text": _shown(st.step), "reason": reason}
 
 
 def _open_turn(setup: _RunSetup, run: _RunState, st: _StepState):
@@ -918,7 +953,7 @@ def _open_turn(setup: _RunSetup, run: _RunState, st: _StepState):
         run.started = True
     if not st.announced:
         st.announced = True
-        yield {"type": "step", "index": st.index, "state": "running", "text": st.step}
+        yield {"type": "step", "index": st.index, "state": "running", "text": _shown(st.step)}
     return chain([first], events) if first else events
 
 
@@ -928,6 +963,7 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
         seen.said.append(event["delta"])
         if event.get("offline"):
             seen.went_offline = True
+        seen.claimed = seen.claimed or bool(event.get("unsupported"))
     elif kind == "tool":
         seen.ran_any_tool = True
         seen.tool_events.append(event)
@@ -948,7 +984,7 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
         #: rounds the run does not have on a call that would be refused.
         if event.get("reason") == "budget":
             run.out_of_budget = str(event.get("detail") or "the run's budget ran out")
-    elif kind in _HANDOVERS:
+    elif kind in _HANDOVERS or event.get("form"):
         # `ask_user` ends the turn by handing the question to the person. It
         # never reaches here as a tool event, so a contract check would see a
         # step that called nothing and re-prompt a model that is correctly
@@ -964,7 +1000,8 @@ def _observe_turn(run: _RunState, source) -> Iterator[dict]:  # noqa: ANN001
     return seen
 
 
-_OFFLINE_REASON = "Ollama isn't reachable: check Settings, Models and try again."
+_CLAIMED_REASON = "The model said it did this but ran no tool, so nothing changed."
+_OFFLINE_REASON = "The AI model (Ollama, or your model server) could not be reached: check Settings, Models and try again."
 _RAN_OUT_REASON = "ran out of rounds before finishing, Resume continues from here, or split this step into two smaller ones"
 #: **Say what to do about it, not only what happened.** Reported: *"skills are
 #: too hard for small ais and things go wrong often."* One empty turn from a
@@ -1010,6 +1047,9 @@ def _stop_reason(run: _RunState, seen: _Seen, answer: str):
     # A step that ran no tools and said nothing did not happen. Anything else is
     # reported as done: the model's own words are the record, and calling a step
     # failed because a tool errored mid-way would be wrong when it recovered.
+    #: Nothing was changed, so running it again cannot do anything twice.
+    if seen.claimed and len(run.changes) == seen.changes_before:
+        return "failed", _CLAIMED_REASON, "it said it was done but no tool ran", True
     if not answer and seen.failures:
         return "failed", seen.failures[-1], f"a tool failed: {seen.failures[-1]}", True
     # **The other half of the reported bug.** A turn can end with no answer, no
@@ -1032,7 +1072,7 @@ def _truncation_note(run: _RunState) -> str:
 def _done_event(st: _StepState, step_changes: list[dict], called: set[str]) -> dict:
     #: What the step wrote, each with its Undo, drawn under the step when it
     #: ticks (AGENT_SKILLS_REFORM "Deepened 2026-10-10" row 3).
-    done: dict = {"type": "step", "index": st.index, "state": "done", "text": st.step, "changes": step_changes}
+    done: dict = {"type": "step", "index": st.index, "state": "done", "text": _shown(st.step), "changes": step_changes}
     #: **A step that could have changed something and did not says so.** Nine
     #: shipped steps name a tool and declare `answer_only`, so a model that
     #: writes "I used unlink_notes..." without calling anything would tick the
@@ -1046,6 +1086,17 @@ def _done_event(st: _StepState, step_changes: list[dict], called: set[str]) -> d
         done["reason"] = st.truncated
         done["truncated"] = True
     return done
+
+
+def _stall(run: _RunState, st: _StepState, answer: str, replannable: bool = True) -> dict:
+    """The step is out of tries: stalled, never `done`, with how often it was tried in all."""
+    run.refused[st.index] = answer
+    tried = run.tries.get(st.index, 1)
+    reason = (
+        f"{_unmet_reason(st.spec)}. Tried {'once' if tried == 1 else f'{tried} times'}. Resume starts again from this "
+        "step; if there was nothing to do in it, resume from the next one."
+    )
+    return _halt(run, st, "stalled", reason, _unmet_reason(st.spec), replannable)
 
 
 def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
@@ -1075,7 +1126,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
             "type": "step",
             "index": st.index,
             "state": "paging",
-            "text": st.step,
+            "text": _shown(st.step),
             "page": st.pages,
             "of": MAX_PAGES_PER_STEP,
             "seen": len(run.known.get("seen_ids") or []),
@@ -1092,6 +1143,12 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
         return
+    run.tries[st.index] = run.tries.get(st.index, 0) + 1
+    if answer and answer == run.refused.get(st.index):
+        #: The rewritten step drew the words the last wording ended on: asking again is one more full generation for
+        #: the same reply (nine of them, audit 2026-12-22 a1 harness). The run stops here and says how often it tried.
+        yield _stall(run, st, answer, replannable=False)
+        return
     if st.attempt < st.attempts:
         # **Re-prompted, not skipped.** A small model that narrated the step
         # instead of doing it is told, literally, which call to make; the UI
@@ -1102,19 +1159,13 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
             "type": "step",
             "index": st.index,
             "state": "retrying",
-            "text": st.step,
+            "text": _shown(st.step),
             "attempt": st.attempt,
             "of": st.attempts,
             "reason": _unmet_reason(st.spec),
         }
         return
-    # Out of attempts. Stalled: never `done`, which is the whole point.
-    reason = (
-        f"{_unmet_reason(st.spec)} after {st.attempts} attempt(s). Resume "
-        "continues from here: or, if there was genuinely nothing "
-        "to do in this step, skip past it by resuming from the next."
-    )
-    yield _halt(run, st, "stalled", reason, _unmet_reason(st.spec))
+    yield _stall(run, st, answer)
 
 
 def _replan_or_stop(setup: _RunSetup, run: _RunState, st: _StepState) -> Iterator[dict]:
@@ -1132,7 +1183,7 @@ def _replan_or_stop(setup: _RunSetup, run: _RunState, st: _StepState) -> Iterato
         "type": "step",
         "index": st.index,
         "state": "replanned",
-        "text": revised,
+        "text": _shown(revised),
         "attempt": run.replans,
         "of": MAX_REPLANS,
         "reason": st.fail_reason,
@@ -1269,6 +1320,7 @@ def _run_skill(
     manual: bool = False,
     manual_note: str | None = None,
     small_model: bool | None = None,
+    clean_sig: str | None = None,
     budget: run_budget.RunBudget | None = None,
 ) -> Iterator[dict]:
     """Yields the agent's own event types, plus three of its own:
@@ -1346,9 +1398,11 @@ def _run_skill(
     # What the run knows so far, as ids rather than as prose, carried into
     # every later step's instruction and returned with the result.
     state: dict = {}
+    from_step = only_step if only_step is not None else start_at
+    seen = _seen_before(skill, from_step if steps and history else 0, clean_sig)
     turn = _turn_for(
         session, notes, model_manager, ollama, style, profile, persona_prompt, allowed, bool(steps),
-        bool(skill.get("origin")),
+        bool(skill.get("origin")), seen,
     )
 
     if not steps:
@@ -1381,6 +1435,7 @@ def _run_skill(
         step_history=list(history or []),
         changes=changes,
         known=state,
+        seen=seen,
     )
     yield from _walk_steps(setup, run)
     yield from _close_run(session, skill, run, plan, before_reading, budget)
@@ -1449,6 +1504,7 @@ def _plan_event(
         "steps": steps,
         "step_specs": specs,
         "tools": skill.get("tools") or [],
+        "tools_said": [tool_says.said(name) for name in skill.get("tools") or []],
         "small_model": bool(small_model),
         # Which shape of run this is, so the UI can title it. A saved skill and
         # a plan the model drew for one request (§35K) both run through here.
@@ -1464,6 +1520,18 @@ def _plan_event(
     }
 
 
+def _clean_tag(skill: dict, step: int) -> dict:
+    return {"name": "skill_run", "arguments": {"skill": skill["name"], "step": step}}
+
+
+def _seen_before(skill: dict, from_step: int, clean_sig: str | None) -> agent_turn.OutsideSeen:
+    """What this run's earlier steps read from outside. One picked up at a later step has their answers but
+    not what they read, so it counts as having read outside text unless the run that stopped there said it had
+    not (`result.clean_sig`, this server's own tag; a restart voids it, and the writes ask) (L-general-3839)."""
+    vouched = from_step <= 0 or consent_store.tag_matches(steps=None, sig=clean_sig, **_clean_tag(skill, from_step))
+    return agent_turn.OutsideSeen(outside=bool(skill.get("origin")) or not vouched)
+
+
 def _turn_for(
     session: Session,
     notes: list[dict],
@@ -1475,12 +1543,15 @@ def _turn_for(
     allowed: list[str] | None,
     has_steps: bool,
     outside: bool = False,
+    seen: agent_turn.OutsideSeen | None = None,
 ) -> Callable[..., Iterator[dict]]:
     """One agent turn, bound to this run's notes, style, persona and allowlist.
 
     `outside`: the skill was saved by a program outside the app (L-chat-510).
     Starting it is not the person approving its writes, so each one asks,
-    and the turn is tainted as a clipped page's would be."""
+    and the turn is tainted as a clipped page's would be. `seen` carries what
+    each step read on to the next."""
+    seen = seen or agent_turn.OutsideSeen(outside=outside)
 
     def turn(
         question: str,
@@ -1519,7 +1590,7 @@ def _turn_for(
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,
             approved=not outside,
-            outside=outside,
+            seen=seen,
             must_call=must_call,
         )
 
@@ -1615,11 +1686,11 @@ def _unchecked_reason(run: _RunState) -> str:
     if run.out_of_budget:
         return run.out_of_budget
     if run.paused:
-        return "the run is paused part-way through, so its postcondition was not checked"
+        return "the run is paused part-way through, so the result was not checked"
     if run.stopped_at is not None:
         return (
-            f"the run stopped at step {run.stopped_at + 1} of {len(run.steps)}, so its "
-            "postcondition was not checked"
+            f"the run stopped at step {run.stopped_at + 1} of {len(run.steps)}, so the "
+            "result was not checked"
         )
     return ""
 
@@ -1649,6 +1720,9 @@ def _close_run(
         "stopped_at": run.stopped_at,
         "steps": len(run.steps),
         "paused": run.paused,
+        "clean_sig": None
+        if run.stopped_at is None or run.seen.outside
+        else consent_store.sign_call(**_clean_tag(skill, run.stopped_at)),
         # A step somewhere in this run stopped paging with more to read, so
         # the run saw part of the notebook rather than all of it.
         "truncated": run.truncated,

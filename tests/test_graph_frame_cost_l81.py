@@ -26,7 +26,8 @@ def test_a_frame_on_a_hidden_canvas_seats_the_names_and_paints_nothing() -> None
     under = _function("gcDrawUnder")
     assert re.search(r"if \(f\.unseen\) \{[^}]*return;", under), "no lines are built or stroked"
     assert under.index("return;") < under.index("gcDrawEdges(f)")
-    assert re.search(r"if \(!unseen\) \{\s*(GC\.)?gcPaintNodes\(", draw), "no dots are painted"
+    # L-graph-131: the same guard now holds both painters (a Tessellation paints tiles, every other layout dots).
+    assert re.search(r"if \(!unseen\) \{\s*if \(tess\) [^;]*gcTess\.paint\([^;]*;\s*else (GC\.)?gcPaintNodes\(", draw), "no dots or tiles are painted"
     assert re.search(r"!unseen && (GC\.)?gcDrawLabels\(", draw), "no names are painted"
     # What the balance needs still runs: the notes are collected and the names seated.
     assert "gcCollectNodes(f)" in draw and "gcSeatLabels(f, labelled, drawn)" in draw

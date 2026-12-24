@@ -55,5 +55,6 @@ def test_the_client_switch_and_the_undo_path():
     render = LIB[LIB.index("function wbRenderNamedLayers(") :]
     assert 'name.setAttribute("aria-pressed", String(Boolean(layer.current)));' in render
     assert "JSON.stringify(wbKeepOwnLayer(entry.kind, entry.payload))" in WB
-    keep = LIB[LIB.index("function wbKeepOwnLayer(") :][:600]
+    state = frontend_text("whiteboard-library-state.js")
+    keep = state[state.index("function wbKeepOwnLayer(") :][:600]
     assert 'layer: ""' in keep

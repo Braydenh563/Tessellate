@@ -49,7 +49,7 @@
       //: Ctrl held means the topic travels alone, and is read here because
       //: that is the frame the decision is made in.
       d._dragAlone = Boolean(event.sourceEvent?.ctrlKey || event.sourceEvent?.metaKey);
-      d._bulkOrigin = wbDragIsBulkMove("object", d.id)
+      d._bulkOrigin = wbDragIsBulkMove.starts("object", d.id, event.sourceEvent)
         ? wbCaptureBulkMoveOrigin(wbMultiKey("object", d.id))
         : wbMapBranchDragOrigin(d, d._dragAlone) || wbFrameDragOrigin(d, d._dragAlone);
       if (d._bulkOrigin?.branchOf === d.id) wbMapDragLayer.open(d._bulkOrigin, d, this.closest(".wb-object"));
@@ -128,13 +128,21 @@
       wbMapShowSlotCue(d._siblingSlot);
     }
   }
+  //: Let go on the topic it already hangs from, nothing changes parent, so the branch goes back where it was picked
+  //: up: it was saved on top of its parent, with no undo step to bring it back.
+  function backFromOwnParent(d) {
+    const target = d._dropTarget;
+    if (!target || d._dragAlone || target.id !== d.parent_id || !d._gesture || d._gesture.cancelled) return;
+    d._gesture.cancelled = true;
+    d._gesture.restore?.();
+  }
   async function objDragEnd(event, d) {
     if (window.currentTool === "eraser" || window.currentTool === "delete" || window.currentTool === "bucket") return;
     if (window.currentTool?.startsWith("link-")) { const r = dragEndNode.call(this, event, d); d._linkKind = null; return r; }
     //: The branch's layer first: everything after this reads the topics' own elements.
     if (d._bulkOrigin?.layer) wbMapDragLayer.close(d._bulkOrigin);
-    //: Dropped on the delete target: put back, then deleted (INBOX 660).
-    wbTrashTake(d._gesture, "object", d);
+    wbTrashTake(d._gesture, "object", d); // on the delete target: put back, then deleted (INBOX 660)
+    backFromOwnParent(d);
     d._linkedSketches = null;
     // Dropped: the paths this drag held references to are about to be
     // replaced by the next render, and a stale element would be updated in

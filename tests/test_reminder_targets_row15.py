@@ -69,8 +69,11 @@ def test_the_menus_offer_the_rows():
     assert "remindAbout(" in note
     assert "linkNoteFromLibrary(" in note
     document = LIBRARY.split("if (libraryIsDoc(item.kind)) {", 1)[1].split('if (item.kind === "archived") {', 1)[0]
-    assert "remindAbout(" in document
+    #: A document's rows are the Documents tab's own, one list for both doors (documents-actions.js).
+    assert "...libraryNewDocument.actions(item, reload)," in document
+    rows = frontend_text("documents-actions.js").split("libraryNewDocument.actions = (doc, reload", 1)[1]
+    assert "remindAbout({ title: doc.title, documentId: doc.id })" in rows
     #: The note's door takes a document too (note-cards.js, `{ document: true }`).
-    assert "showNoteInGraph(item.id, { document: true })" in document
+    assert "showNoteInGraph(doc.id, { document: true })" in rows
     assert "remindAbout(" in BOARDS
     assert "function remindAbout(" in LIBRARY

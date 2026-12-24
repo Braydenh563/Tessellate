@@ -1,4 +1,6 @@
-"""Bookmarks says what it is once (INBOX 464 (19)).
+"""Source text: what the markup says and when a CSS rule hides a line; pytest has no layout engine.
+
+Bookmarks says what it is once (INBOX 464 (19)).
 
 The lede under the dock ("Save links to websites you visit often: a bookmark
 shelf that lives in the notebook instead of the browser") and the empty state
@@ -27,4 +29,6 @@ def test_the_empty_state_does_not_repeat_the_lede():
         "the empty state repeats the lede"
     )
     assert 'data-empty-action="add-link"' in block
-    assert "Save links to websites you visit often" in INDEX
+    # The line under the dock is gone (2026-12-22): the '?' says what the shelf is for, once.
+    assert "library-lede" not in INDEX
+    assert INDEX.count("Keep links to websites here instead of in your browser.") == 1

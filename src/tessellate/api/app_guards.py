@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 import uuid
+from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy.exc import StatementError
+from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from tessellate.ai import embeddings
 from tessellate.ai.provider import ProviderError
-from tessellate.api.this_computer import is_another_device
+from tessellate.api.this_computer import is_another_device, without_folders
 from tessellate.core import (
     concurrency,
     deps,
@@ -62,6 +66,19 @@ def _code_for_status(status_code: int) -> str:
     return _STATUS_CODES.get(status_code, f"http_{status_code}")
 
 
+async def storable_text(request: Request) -> None:
+    """Refuse a JSON body that holds half an emoji before any route keeps it (security review 2026-12-22): a store
+    that is a JSON file took it, and every later read of that file was a 500. The error is `_surrogate_handler`'s.
+    Only a body the route has read (`_body`), and only one with such an escape, is looked at again."""
+    raw = getattr(request, "_body", b"")
+    if b"\\ud" in raw or b"\\uD" in raw:
+        try:
+            said = json.dumps(json.loads(raw), ensure_ascii=False)
+        except (ValueError, RecursionError):  # not JSON: the route's to answer
+            return
+        said.encode("utf-8")
+
+
 def _register_client_error_handlers(app: FastAPI) -> None:
     """HTTP errors, requests that did not validate, and numbers too large for the store."""
     error_logger = logging.getLogger("tessellate.errors")
@@ -88,7 +105,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_handler(_request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation_handler(request, exc: RequestValidationError) -> JSONResponse:
         """**One error shape for a request that did not validate** (audit
         2026-10-05, ARCH-12). FastAPI's own answer was `{"detail": [{type,
         loc, msg, input}]}`: no `code`, a list where every other error has a
@@ -97,10 +114,34 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         Now the sentence the frontend already built from that list
         (`plainHttpError`), `code: "invalid"`, and the fields, never the input.
         """
-        detail, fields = validation_copy.describe(exc.errors())
+        detail, fields = validation_copy.describe(exc.errors(), request.url.path)
         return JSONResponse(
             status_code=422,
             content={"detail": detail, "code": "invalid", "hint": None, "fields": fields},
+        )
+
+    @app.exception_handler(UnicodeEncodeError)
+    @app.exception_handler(PydanticValidationError)
+    async def _surrogate_handler(_request, exc: Exception) -> JSONResponse:
+        """A lone surrogate (`\\ud800`) in a JSON string decodes but can not be written as UTF-8: a refused
+        request, not a server fault (audit 2026-12-21, B2). One handler for every route; a model a route builds from
+        the text (`EntryUpdate`) refuses it as a pydantic error of its own."""
+        error_logger.info("text with a character that can not be stored: %s", exc)
+        return JSONResponse(
+            status_code=422,
+            content={"detail": "That text has a character in it that can not be stored. Take it out and try again.",
+                     "code": "invalid", "hint": None, "fields": []},
+        )
+
+    @app.exception_handler(StaleDataError)
+    @app.exception_handler(ObjectDeletedError)
+    async def _gone_handler(_request, exc: Exception) -> JSONResponse:
+        """Two requests at once: the row went between this one's read and its write (another tab's delete). Nothing
+        was written, and the answer is the 404 the same request a moment later gets (security review 2026-12-22)."""
+        error_logger.info("the row went while it was being changed: %s", exc)
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "That was deleted a moment ago.", "code": "not_found", "hint": None},
         )
 
     @app.exception_handler(OverflowError)
@@ -175,20 +216,41 @@ def _register_server_error_handlers(app: FastAPI) -> None:
         text = str(exc).lower()
         return "database is locked" in text or "database is busy" in text
 
+    @app.exception_handler(StatementError)
+    async def _statement_error_handler(request, exc: StatementError) -> JSONResponse:  # noqa: ANN001
+        """L-whiteboard-164: a write to a private row (a board's settings, its objects)
+        with the vault locked is the same 423 `locked` a lock answers."""
+        if not _sealed_write_refused(exc):
+            return await _unhandled_exception_handler(request, exc)
+        return JSONResponse(
+            status_code=423,
+            content={"detail": "Unlock your private notes to change this.", "code": "locked", "hint": None},
+        )
+
     @app.exception_handler(OSError)
     async def _os_error_handler(request, exc: OSError) -> JSONResponse:  # noqa: ANN001
         if not _is_out_of_space(exc):
             return await _unhandled_exception_handler(request, exc)
-        return _out_of_space_response(exc)
+        return _out_of_space_response(request, exc)
 
-    def _out_of_space_response(exc: BaseException | None = None) -> JSONResponse:
+    def _out_of_space_response(request, exc: BaseException | None = None) -> JSONResponse:
         error_logger.error("out of disk space", exc_info=exc)
-        return JSONResponse(status_code=507, content=out_of_space_body())
+        return JSONResponse(status_code=507, content=without_folders(request, out_of_space_body()))
 
     @app.exception_handler(Exception)
     async def _unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:
         if _is_out_of_space(exc):
-            return _out_of_space_response(exc)
+            return _out_of_space_response(_request, exc)
+        if diskspace.cannot_write(exc):
+            error_logger.error("the notebook's folder takes no writes", exc_info=exc)
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "detail": "Tessellate could not write to its folder, so that was not saved.",
+                    "code": "cannot_write",
+                    "hint": "What was saved before is safe. Reconnect the drive, or make the folder writable, then try again.",
+                },
+            )
         if _is_locked(exc):
             # **A busy notebook is a wait, not a bug.** SQLite has one write
             # lock; a write that waited out the busy timeout behind another
@@ -233,6 +295,19 @@ def _register_server_error_handlers(app: FastAPI) -> None:
                 "ref": ref,
             },
         )
+
+
+def _sealed_write_refused(exc: BaseException) -> bool:
+    """The failure is (or was raised through SQLAlchemy by) a sealed write with the vault locked."""
+    from tessellate.core.database_base import SealedWriteRefused
+
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        if isinstance(exc, SealedWriteRefused):
+            return True
+        seen.add(id(exc))
+        exc = getattr(exc, "orig", None) or exc.__cause__ or exc.__context__  # type: ignore[assignment]
+    return False
 
 
 def _register_error_handlers(app: FastAPI) -> None:
@@ -352,7 +427,7 @@ class SpaceGuard:
                     config.data_dir,
                     diskspace.free_bytes(config.data_dir),
                 )
-                response = JSONResponse(status_code=507, content=out_of_space_body(wanted))
+                response = JSONResponse(status_code=507, content=without_folders(Request(scope), out_of_space_body(wanted)))
                 await response(scope, receive, send)
                 return
         await self.app(scope, receive, send)

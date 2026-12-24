@@ -6,10 +6,16 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. A layer belo
 from __future__ import annotations
 
 import re
-from sqlalchemy import update
-from sqlalchemy.orm import Session
-from tessellate.core.database import Entry, MediaUpload
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
+
+from tessellate.core import first_line
 from tessellate.core.lookahead import Ahead
+
+if TYPE_CHECKING:
+    # An annotation only: the composer reads a note's words through this file, and
+    # importing the models here cost its first answer 0.4 s of SQLAlchemy.
+    from tessellate.core.database import Entry
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which
 #: reads it from here): that module imports this one, and the old lazy import
@@ -42,6 +48,14 @@ def readable_content(entry: Entry) -> str:
         # Kept deliberately non-fatal. The stored bytes are still there, so a
         # key problem is recoverable; crashing the list is not.
         return "This private note couldn't be decrypted."
+
+
+def readable(content: str) -> str:
+    """Decrypt stored content for display, the same way a note itself is.
+
+    `readable_content` reads one attribute, so an event's stored
+    content can borrow it without a row to hang it on."""
+    return readable_content(SimpleNamespace(content=content or ""))
 
 
 def _heading_text(stripped: str) -> str | None:
@@ -101,6 +115,27 @@ def _md_links(text: str, image: bool) -> str:
     return "".join(out)
 
 
+UNTITLED = "Untitled note"
+#: A callout's own opening line, `> [!tip] Remember`: the tag is scaffolding, the words after it are the note's.
+_CALLOUT = re.compile(r"^\s{0,3}>\s*\[!\w+\]\s*")
+
+
+def display_title(content: str, limit: int = 60) -> str:
+    """What a note is called wherever it is listed, exported or drawn (L-general-1020): its own `# Heading`,
+    else its first line with words in it, as plain words, cut at `limit` with an ellipsis; "Untitled note"
+    when it has none. One rule, so a note with no heading reads the same in the list, the graph, a table
+    and the file an export names."""
+    from tessellate.entry.properties import strip as strip_properties
+
+    own = extract_title(content)
+    text = (own and plain_label(own, 10_000)) or next(
+        (words for line in strip_bidi(unpictured(strip_properties(content or ""))).splitlines() if (words := plain_label(_CALLOUT.sub("", line), 10_000))), ""
+    )
+    if not text:
+        return UNTITLED
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
 def plain_label(content: str, limit: int = 80) -> str:
     """A note's first line as a *person* would read it, for a chip or a card.
 
@@ -118,7 +153,7 @@ def plain_label(content: str, limit: int = 80) -> str:
     from tessellate.entry.properties import strip as strip_properties
 
     #: KG4: a note opening with properties is named by what follows them.
-    text = strip_properties(content or "").strip()
+    text = unpictured(strip_properties(content or "")).strip()
     if not text:
         return ""
     first = ""
@@ -129,7 +164,7 @@ def plain_label(content: str, limit: int = 80) -> str:
         first = stripped
         break
     first = re.sub(r"^#{1,6}\s*", "", first)          # heading markers
-    first = re.sub(r"^[-*+]\s+|^>\s*", "", first)     # list bullet / quote
+    first = re.sub(r"^[-*+]\s+(?:\[[ xX]\](?:\s+|$))?|^>\s*", "", first)  # list bullet (and its box) / quote
     first = _md_links(first, image=True)               # images, alt and all
     #: **Before the markdown link rule, because that one cannot see this.**
     #: `[text](url)` needs the `(url)` to match, so `[[a wiki link]]` fell
@@ -144,6 +179,25 @@ def plain_label(content: str, limit: int = 80) -> str:
     first = re.sub(r"[*_`~]{1,3}", "", first)          # emphasis, code, strike
     first = re.sub(r"\s+", " ", first).strip()
     return first[:limit]
+
+
+#: A picture or a file shown in place: `![[harbour.png|360|left]]`, `![Harbour|360](/media/x.png)`. A diagram's embed has no ending and is not one.
+PICTURE = re.compile(
+    r"!\[\[([^\]\n|#]{1,300}\.\w{2,5}(?:\|[^\]\n]{0,200})?)(?:#[^\]\n]{0,200})?\]\]|!\[([^\]\n]{0,200})\]\([^)\n]{1,500}\)"
+)
+FILE_SHOWN = re.compile(r"!\[\[([^\]\n|#]{1,300}\.\w{2,5}(?:\|[^\]\n]{0,200})?)(?:#[^\]\n]{0,200})?\]\]")
+
+
+def unpictured(text: str, pattern: re.Pattern[str] = FILE_SHOWN) -> str:
+    """`text` without the pictures written into it, for a name or a preview: a note titled
+    `![[harbour.png|360|left]] Harbour walk` is called "Harbour walk" in every list and notice.
+    Text that is only a picture is called what the picture is (its caption, else its file)."""
+    if "![" not in (text or ""):
+        return text
+    words = pattern.sub(" ", text)
+    if words.strip(" \t\n#>*-"):
+        return re.sub(r"(?<=\S)[ \t]{2,}", " ", words).lstrip(" \t")
+    return pattern.sub(lambda m: _picture_words(next((g for g in m.groups() if g), "")), text)
 
 
 def extract_title(content: str) -> str | None:
@@ -161,7 +215,7 @@ def extract_title(content: str) -> str | None:
         if not stripped:
             continue
         text = _heading_text(stripped)
-        return text.strip() if text else None
+        return unpictured(text, PICTURE).strip() or None if text else None
     return None
 
 
@@ -183,6 +237,11 @@ def _split_block(content: str) -> tuple[str, str]:
     return (content or "")[:end], (content or "")[end:]
 
 
+def named(content: str) -> str:
+    """What a card or a board calls some text: its own heading, else its first line; "" for none."""
+    return extract_title(content) or first_line.of(content)
+
+
 def apply_title(content: str, title: str) -> str:
     """Set (or replace) a note's title: its first line, as a heading.
     Prepends a new heading line if the note doesn't have one yet; replaces
@@ -193,7 +252,12 @@ def apply_title(content: str, title: str) -> str:
     lines = body.splitlines()
     i = _first_content_line(body)
     heading = f"# {title}"
-    if i is not None and _heading_text(lines[i].strip()) is not None:
+    if i is not None and (old := _heading_text(lines[i].strip())) is not None:
+        #: A title is read without its pictures, so a rename must not lose them: they stay on the side they were on.
+        kept = [] if "![" in title else [m.group(0) for m in PICTURE.finditer(old)]
+        if kept:
+            shown = " ".join(kept)
+            heading = f"# {shown} {title}" if old.startswith("![") else f"# {title} {shown}"
         lines[i] = heading
         return block + "\n".join(lines)
     return block + (heading if not body else f"{heading}\n{body}")
@@ -283,7 +347,7 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
 
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in
 #: pixels (or `300x200`) and left, centre or right. Not words.
-_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right", re.IGNORECASE)
+_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right|wrap", re.IGNORECASE)
 _IMAGE_ALT_GROUP = 7  # the `!\[(...)\]` group of _INLINE_MD
 
 
@@ -297,7 +361,7 @@ def _picture_words(alt: str) -> str:
 
 
 #: `![[Title]]`: a diagram written into a document (documents-mermaid.js). Not a block embed (`#^id`) and not a file (`.png`).
-_EMBED = re.compile(r"!\[\[[ \t]*([^\]\n|#]{1,300}?)[ \t]*\]\]")
+_EMBED = re.compile(r"!\[\[([^\]\n|#]{1,300})\]\]")
 
 
 def readable_embeds(text: str) -> str:
@@ -305,8 +369,8 @@ def readable_embeds(text: str) -> str:
     (dgbt-1109 12: the Library printed "!Diagram 2026-11-09 19:11"). An image embed is left alone."""
 
     def label(m: re.Match) -> str:
-        title = m.group(1)
-        if re.search(r"\.\w{2,5}$", title):
+        title = m.group(1).strip(" \t")
+        if not title or re.search(r"\.\w{2,5}$", title):
             return m.group(0)
         return title if title.lower().startswith("diagram") else f"Diagram: {title}"
 
@@ -349,16 +413,6 @@ def content_for_entry(entry: Entry, text: str) -> str | None:
     return crypto.encrypt(key, text) if entry.is_private else crypto.decrypt(key, text)
 
 
-def flag_private_media(session: Session, text: str) -> None:
-    """Mark the uploads a private note's readable text embeds (SEC-A2), so a
-    locked session can tell them from plain orphans (`MediaUpload.in_private_note`)."""
-    names = set(MEDIA_NAME_RE.findall(text or ""))
-    if names:
-        session.execute(
-            update(MediaUpload).where(MediaUpload.filename.in_(names)).values(in_private_note=True)
-        )
-
-
 WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")
 
 
@@ -392,7 +446,7 @@ def strip_bidi(text: str) -> str:
 def wiki_plain(text: str) -> str:
     """Some text with each `[[link]]` replaced by the words it draws, bidi
     controls dropped (it builds previews)."""
-    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), strip_bidi(text))
+    return WIKI_LINK.sub(lambda match: wiki_shown(match.group(1)), unpictured(strip_bidi(text)))
 
 
 def preview(text: str, length: int = 60) -> str:

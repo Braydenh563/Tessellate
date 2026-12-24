@@ -119,6 +119,7 @@
   /\]\([^)\n]*\)/g, // a markdown link's destination
   /^\[[^\]\n]+\]:\s*\S+/gm, // a reference link's definition
   /<\/?[A-Za-z][^>\n]*>/g, // an html tag
+  /^[ \t]*:::[^\n]*$/gm, // a column fence (`:::columns`, `:::column`, `:::`) is syntax: it showed 7 spelling marks while the caret was inside (L-documents-1354)
   /\[\[[^\]\n]{0,99}\]\]/g, // a note link, not prose
   //: A callout's own marker. `> [!note]` is syntax, and the space before its
   //: "!" was being reported as a space before punctuation on every callout in
@@ -647,6 +648,13 @@
     //: drawn; the start moves right of an insertion at it and the end stays left.
     remap(changes) {
       const was = docProseFound;
+      //: A list made for another text (the editor was emptied at a lock and given the document again, `setState`, which no transaction
+      //: maps) reaches past this edit's start: none of it is this text's, and `mapPos` throws on it (L-documents-266).
+      if (was.some((finding) => finding.end > changes.length)) {
+        docProseFound = [];
+        if (this.painted === was) this.painted = docProseFound;
+        return;
+      }
       docProseFound = was.map((finding) => ({
         ...finding,
         start: changes.mapPos(finding.start, 1),
@@ -773,13 +781,22 @@
     }
     if (docProse.hidden) docProseFound = [];
     chip.hidden = isCode;
-    count.textContent = docProse.hidden
+    const found = docProseFound.length;
+    const full = docProse.hidden
       ? "Suggestions hidden"
-      : docProseFound.length
-        ? `${docProseFound.length.toLocaleString("en")} ${docProseFound.length === 1 ? "suggestion" : "suggestions"}${win ? " in view" : ""}`
+      : found
+        ? `${found.toLocaleString("en")} ${found === 1 ? "suggestion" : "suggestions"}${win ? " in view" : ""}`
         : win
           ? "No suggestions in view"
           : "No suggestions";
+    //: A phone shows the short form (L-documents-1344).
+    const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
+    //: The same words again drew the whole bar again, two seconds after the document was up.
+    if (count.textContent !== full + brief) count.replaceChildren(
+      Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),
+      Object.assign(document.createElement("span"), { className: "doc-prose-short", textContent: brief }),
+    );
+    chip.setAttribute("aria-label", `Writing suggestions: ${full}`);
     chip.classList.toggle("has-findings", docProseFound.length > 0);
     docFocusSyncProse();
     //: A fresh set of findings means a fresh set of marks. The engine is told
@@ -1210,13 +1227,27 @@
     //: The piece may have been fetched meanwhile: a row closed or replaced by then is left alone.
     if (control.getAttribute("aria-expanded") !== "true") return;
     answers.replaceChildren(drawn);
+    const run = opts.run || [];
+    if (run.length > 1) {
+      const show = async (at) => {
+        docProseJump(run[at]);
+        const again = await docSuggestAnswers(run[at], { inline: true, close: () => docProseRowCollapse(row, control, answers), current: () => control.getAttribute("aria-expanded") === "true" });
+        if (control.getAttribute("aria-expanded") !== "true") return;
+        const step = docProseRunStep(run, at, show);
+        answers.replaceChildren(again, step);
+        step.focus({ preventScroll: true });
+      };
+      answers.append(docProseRunStep(run, 0, show));
+    }
     answers.classList.remove("hidden");
     //: Brought into view by the panel's own `scrollTop`, never `scrollIntoView`,
     //: which walks every scrolling ancestor including the page (DESIGN.md).
     const box = row.getBoundingClientRect();
-    const frame = panel.getBoundingClientRect();
-    if (box.bottom > frame.bottom) panel.scrollTop += box.bottom - frame.bottom + 8;
-    else if (box.top < frame.top) panel.scrollTop -= frame.top - box.top + 8;
+    //: Its head stays on the panel's top edge, so a row is in view only from the head down; a row taller than the rest
+    //: shows its own top (at 390 the pressed row and its Change slid under the head).
+    const top = panel.querySelector(".doc-prose-head").getBoundingClientRect().bottom;
+    const past = box.bottom - panel.getBoundingClientRect().bottom + 8;
+    if (past > 8 || box.top < top) panel.scrollTop += Math.min(Math.max(past, 0), box.top - top - 4);
     //: **Focus follows the keyboard into the answers, and only the keyboard.**
     //: Reported (OPEN.md, prose-intelligence.md): "Enter opens the row, focus
     //: stays on the control, the candidates are a Tab away with nothing saying
@@ -1230,11 +1261,11 @@
     if (first) first.focus();
   }
   //: What Ignore says: a link offer is put away by name everywhere, anything else
-  //: for this document until a restart.
+  //: for this document until the tab is closed.
   function docIgnoreLabel(finding) {
     return finding.rule === "link-offer" ? "Never offer a link to this name" : "Ignore in this document";
   }
-  //: Stop flagging this wording in this document (until a restart).
+  //: Stop flagging this wording in this document (until the tab is closed).
   function docProseIgnore(finding) {
     //: A link offer is put away by its name, for every document (the switch and
     //: the list of kept names are in Settings, Writing).
@@ -1252,6 +1283,14 @@
   let docProseFocusAt = -1;
   //: Up and Down walk the rows across the groups, Home and End the ends.
   function docProseRowKeys(event) {
+    //: Escape closes the panel and gives the focus to the control that opens it (an open row's answers take the first one).
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.preventDefault();
+      event.stopPropagation();
+      $("doc-prose").click();
+      $("doc-prose").focus();
+      return;
+    }
     const jump = event.target.closest?.(".doc-prose-jump");
     const moves = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity };
     if (!jump || !(event.key in moves)) return;
@@ -1260,10 +1299,28 @@
     const to = Math.max(0, Math.min(all.length - 1, all.indexOf(jump) + moves[event.key]));
     all[to]?.focus();
   }
+  //: **The same finding said once** (DOCUMENTS_PLAN 29): "very very" written 28 times was 28 rows, 28 presses, and the
+  //: other kinds pushed out of sight. One row for each rule, words and answer, in the order each is first met.
+  function docProseRuns(findings) {
+    const runs = new Map();
+    for (const finding of findings) {
+      const key = JSON.stringify([finding.rule, finding.text.toLowerCase(), finding.message, finding.replacement]);
+      if (!runs.has(key)) runs.set(key, []);
+      runs.get(key).push(finding);
+    }
+    return [...runs.values()];
+  }
+  //: Where a repeated finding's row is in its places: the next press shows the next one, and its answers are for that one.
+  function docProseRunStep(run, at, show) {
+    const next = smallButton(`ph:arrow-down Next (${at + 1} of ${run.length})`, "Show the next place in the document", () => show((at + 1) % run.length));
+    next.classList.add("ghost", "doc-prose-run-next");
+    return next;
+  }
   function docProseGroupList(findings) {
     const list = document.createElement("ul");
     list.className = "doc-prose-list";
-    for (const finding of findings.slice(0, DOC_PROSE_ROWS)) {
+    for (const run of docProseRuns(findings).slice(0, DOC_PROSE_ROWS)) {
+      const [finding] = run;
       const li = document.createElement("li");
       li.className = "doc-prose-row";
       const head = document.createElement("div");
@@ -1275,11 +1332,18 @@
       //: The words, then why: one drawing of a finding, shared with the menu's
       //: own head (`docFindingLine`).
       jump.appendChild(docFindingLine(finding, "row"));
-      jump.title = "Show me this in the document, and what can be done about it";
+      if (run.length > 1) {
+        const times = document.createElement("span");
+        times.className = "doc-prose-times";
+        times.textContent = `${run.length.toLocaleString("en")} times`;
+        jump.firstChild.append(times);
+      }
+      jump.title = "Show this in the document";
+      jump.setAttribute("aria-description", "Show me this in the document, and what can be done about it");
       //: `event.detail === 0` is a press that came from Enter or Space rather
       //: than from a pointer: see `docProseRowAnswers` for what hangs off it.
       jump.addEventListener("click", (event) =>
-        docProseRowAnswers(li, jump, finding, { keyboard: event.detail === 0 }));
+        docProseRowAnswers(li, jump, finding, { keyboard: event.detail === 0, run }));
       head.appendChild(jump);
       //: **One action cell per row** (INBOX 549): accept when there is one clear
       //: answer, then the way to put it away, last on every row: Ignore, or for
@@ -1304,7 +1368,9 @@
       //: Change too; Fix all still leaves them alone, since neither was sure.
       const one = finding.replacement ?? (finding.rule === "ai" ? null : (docProseOneAnswer(finding.alternatives) ?? (docSpellGuesses.hint(finding) || null)));
       if (one !== null) {
-        acts.appendChild(act("ph:check", `Change it to \u201c${one}\u201d`, () => docProseFix({ ...finding, replacement: one }), "doc-prose-fix"));
+        const label = `Change ${run.length > 1 ? `all ${run.length.toLocaleString("en")}` : "it"} to \u201c${one}\u201d`;
+        const fix = run.length > 1 ? () => docProseFixEach(run.map((f) => ({ ...f, replacement: one }))) : () => docProseFix({ ...finding, replacement: one });
+        acts.appendChild(act("ph:check", label, fix, "doc-prose-fix"));
       }
       acts.appendChild(finding.rule === "ai"
         ? act("ph:x", "Dismiss this finding", () => docAiDismiss(finding), "doc-prose-fix doc-prose-dismiss")
@@ -1357,6 +1423,8 @@
     if (docView === "rendered") setDocView(lastEditView);
     const box = docSurface();
     if (!box) return;
+    //: The panel's own mark, not a selection the writer made: the formatting bar stays away (selectionBarShow).
+    window.docShownRange = `${finding.start}:${finding.end}`;
     box.focus();
     box.setSelection(finding.start, finding.end);
     if (box.kind === "codemirror") {
@@ -1404,13 +1472,15 @@
     renderDocProse();
   }
   function docProseFixAll() {
+    docProseFixEach(docProseFound.filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule)));
+  }
+  //: Every one of these findings, as one step of the editor's history.
+  function docProseFixEach(findings) {
     const box = docSurface();
     if (!box) return;
     //: Back to front, so each replacement cannot move the offsets of the ones
     //: still to be applied.
-    const fixable = docProseFound
-      .filter((f) => f.replacement !== null && !DOC_FIX_ALL_NEVER.has(f.rule))
-      .sort((a, b) => b.start - a.start);
+    const fixable = [...findings].sort((a, b) => b.start - a.start);
     let text = box.value;
     let applied = 0;
     for (const finding of fixable) {
@@ -1429,8 +1499,55 @@
   function docAutocorrectEnabled() {
     //: Never in a code file: `teh` may be a variable, and an editor that rewrote
     //: an identifier as you typed it would be unusable.
-    return $("doc-autocorrect")?.checked === true && docFileType().previewable;
+    return $("doc-autocorrect")?.checked === true && $("doc-autocorrect-here")?.checked !== false && docFileType().previewable;
   }
+  //: **Per-language typo tables** (L-documents-301). A document whose front matter names another language
+  //: (`lang: fr`) is corrected from its own table only: the English one, its spelling variants and the English
+  //: dictionary would rewrite its words (German "wich" became "which"). Same bar as the English table: a key is
+  //: never a word in that language, and every key is plain letters, as the word match reads them.
+  const DOC_AUTOCORRECT_LANG = {
+    fr: { parceque: "parce que", quelquechose: "quelque chose", apparament: "apparemment", developpement: "développement", aujourdhui: "aujourd'hui", plusieures: "plusieurs", malgres: "malgré" },
+    de: { vieleicht: "vielleicht", wiederrum: "wiederum", standart: "Standard", seperat: "separat", addresse: "Adresse", agressiv: "aggressiv", rythmus: "Rhythmus", warscheinlich: "wahrscheinlich" },
+    es: { nesecito: "necesito", atravez: "a través", aveces: "a veces", enserio: "en serio", porfavor: "por favor", nadamas: "nada más", haci: "así", ahun: "aún", depronto: "de pronto" },
+  };
+  //: The language the front matter names, from the first lines only: this runs on every finished word.
+  function docAutocorrectLang(box) {
+    if (box.lineAt(0).text !== "---") return "en";
+    let head = "";
+    for (let at = 0, n = 0; n < 30; n += 1) {
+      const line = box.lineAt(at);
+      head += `${line.text}\n`;
+      if (n && line.text === "---") break;
+      at = line.to + 1;
+    }
+    return docProse.langOf(head);
+  }
+  //: L-documents-242: the document's own switch, kept as the list of documents it is off for (the global
+  //: one stays the default). It follows the open document.
+  const DOC_AUTOCORRECT_OFF = "doc-autocorrect-off";
+  function docAutocorrectOffList() {
+    try {
+      return JSON.parse(prefs.get(DOC_AUTOCORRECT_OFF, "[]") || "[]");
+    } catch {
+      return [];
+    }
+  }
+  function docAutocorrectHere() {
+    const box = $("doc-autocorrect-here");
+    if (!box) return;
+    box.checked = !(currentDoc && docAutocorrectOffList().includes(currentDoc.id));
+  }
+  $("doc-autocorrect-here")?.addEventListener("change", (event) => {
+    if (!currentDoc) return;
+    const off = docAutocorrectOffList().filter((id) => id !== currentDoc.id);
+    if (!event.currentTarget.checked) off.push(currentDoc.id);
+    try {
+      prefs.set(DOC_AUTOCORRECT_OFF, JSON.stringify(off.slice(-200)));
+    } catch {
+      /* private mode: it just won't be remembered */
+    }
+  });
+  document.addEventListener("doc-shown", docAutocorrectHere);
   //: Fires on the keystroke that *finishes* a word, a space, a newline or
   //: punctuation: which is the only moment a correction is unambiguous. Mid-word
   //: it would rewrite "teh" while you were on your way to typing "tehran".
@@ -1454,7 +1571,8 @@
     //: And a word put back from the underline's menu (autocorrect.js) is not
     //: rewritten again this session, the same promise the note boxes keep.
     if (typeof autocorrectRefused !== "undefined" && autocorrectRefused.has(lower)) return false;
-    let better = DOC_AUTOCORRECT[lower] || docVariantLookup().get(lower);
+    const lang = docAutocorrectLang(box);
+    let better = lang === "en" ? DOC_AUTOCORRECT[lower] || docVariantLookup().get(lower) : DOC_AUTOCORRECT_LANG[lang]?.[lower];
     //: **The dictionary's own unambiguous answers, on the same terms as the
     //: table's.** The table is 42 strings that are not words in any English
     //: text, which is the bar an automatic replacement has to clear because the
@@ -1465,7 +1583,7 @@
     //: dropped letter away, when no swap reaches one at all), and it is at
     //: least four letters long because almost every three-letter string is one
     //: edit from several real words. Anything with a choice in it stays a menu.
-    if (!better) {
+    if (!better && lang === "en") {
       //: The same refusals the check itself makes: an acronym, an identifier,
       //: a word touching a digit or a path is not prose and must never be
       //: rewritten. The line is the text these offsets are in.
@@ -1495,7 +1613,7 @@
     //: says nothing is the reason people turn autocorrect off, and this one
     //: names both words so a wrong correction is visible rather than found
     //: later.
-    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z undoes it.`);
+    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z or Backspace puts it back.`);
     //: **Highlighted, with a menu on hover or click** (INBOX 904 B04), the same
     //: underline the note boxes get. autocorrect.js is lazy: the first
     //: correction of a visit fetches it (cached, so a promise already settled).

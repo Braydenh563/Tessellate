@@ -2,51 +2,57 @@
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
 function skeletonRemember(container) {
-  const rows = [...container.children].filter((el) => !el.classList.contains("skeleton"));
+  //: Cards dealt into columns are remembered as cards: a whole column is no card's height.
+  const dealt = [...container.querySelectorAll(":scope > .library-col")];
   //: The mean, not the first row: a group's heading would make every one short.
-  //: Rows run down the page, so the walk stops at the first one below the
-  //: fold; measuring every row of a long list read the whole list's layout
-  //: (INBOX 1426 L6, the notes list's 255 to 372ms response frame).
+  //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
   const shown = [];
-  for (const el of rows) {
-    if (el.getBoundingClientRect().top >= innerHeight) break;
-    shown.push(el);
+  for (const run of dealt.length ? dealt : [container]) {
+    for (const el of run.children) {
+      if (el.matches(".skeleton, .empty-state")) continue;
+      if (el.getBoundingClientRect().top >= innerHeight) break;
+      shown.push(el);
+    }
   }
-  if (!shown.length) return;
+  const seen = prefs.json("skeleton-seen", {});
+  if (!shown.length) {
+    //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
+    if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
+    (seen[skeletonRemember.at(container)] ||= [])[3] = activeSpaceId();
+    return prefs.setJSON("skeleton-seen", seen);
+  }
   const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
   if (!height) return;
-  const seen = prefs.json("skeleton-seen", {});
   const n = Math.min(shown.length, 30);
-  const span = shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
-  seen[container.id] = [n, height, Math.round(span)];
+  const span = dealt.length ? 0 : shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
+  seen[skeletonRemember.at(container)] = [n, height, Math.round(span)];
   prefs.setJSON("skeleton-seen", seen);
 }
 
+//: A list drawn as cards one time and as rows the next has a shape for each, and one for each density.
+skeletonRemember.at = (container) =>
+  [container.id, ...["library-list", "library-docs-cards", "library-file-rows", "is-cards"].filter((look) => container.classList.contains(look)), prefs.get("density", "")].filter(Boolean).join(" ");
+
 function clearSkeletons(container) {
   if (!container) return;
+  const asked = container.ariaBusy;
   container.removeAttribute("aria-busy");
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
   //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
-  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources). The microtask this was read the
-  //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
-  if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
-  //: **What replaces them settles in** (the motion pass, 2026-10-05): the
-  //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
-  //: instead of popping in where the skeletons were. Only on this first
-  //: swap: the class is gone before any later redraw.
-  if (held.length) {
-    container.classList.add("ui-settle");
-    //: The stagger is an inline delay on the first rows, not `:nth-child` rules: those flagged the list positional
-    //: for good, and every later row fill restyled the rows below it (L-general-160). A microtask, because the
-    //: caller draws its rows right after this in the same task; a write, so no layout is read.
-    queueMicrotask(() => {
-      [...container.children].slice(0, 16).forEach((el, i) => el.style.setProperty("transition-delay", `calc(var(--ui-step) * ${Math.min(i, 7)})`));
-    });
-    setTimeout(() => {
-      container.classList.remove("ui-settle");
-      for (const el of [...container.children].slice(0, 16)) el.style.removeProperty("transition-delay");
-    }, 600);
+  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources), in an idle moment, not 80 ms on (L-general-652):
+  //: with Settings opening, the timer's reads forced 227 ms of layout at 4x; idle waits for the frame already coming.
+  if (asked && container.id) {
+    if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
+    else setTimeout(skeletonRemember, 80, container);
+  }
+  const arrival = pageArrives.over(container);
+  if (arrival) return void arrival.look(); //: still unseen: it comes with its page
+  //: **A late panel fades in alone, as one piece** (docs/DESIGN.md, "A page arrives as one piece"): no row after row.
+  //: Only on this first swap, played on the rows its caller has drawn by the next frame: a class on the panel restyled
+  //: every row in it when it came off (L-general-2783). A widget's refresh swaps in with no fade: its old picture was on screen.
+  if (held.length && !container.classList.contains("dash-body-next")) {
+    afterFrames(() => { for (const row of container.children) row.animate([{ opacity: 0 }, {}], uiTiming("base")); }, 1);
   }
 }
 
@@ -70,16 +76,17 @@ const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? 
 //: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
 const _noteFolds = new WeakMap();
 function noteFold(entry) {
-  const key = `${entry.is_private ? 1 : 0}\u0001${entry.content || ""}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
+  const key = `${entry.is_private ? 1 : 0}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
-  if (kept && kept.key === key) return kept;
-  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
-  const tags = (entry.tags || []).map((t) => t.toLowerCase());
-  const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
-  const fold = { key, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
+  if (kept && kept.of === entry.content && kept.key === key) return kept; // the text is compared, never joined: 2,000 notes a draw
+  const content = entry.is_private ? "" : foldText(entry.content || "");
+  const tags = (entry.tags || []).map(foldText);
+  const category = foldText([entry.category, ...(entry.also_in || [])].join("\n"));
+  const fold = { key, of: entry.content, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
   _noteFolds.set(entry, fold);
   return fold;
 }
+noteFold.links = (entry) => entry.links_total || entry.links?.length || 0; // a light row says how many, not which
 function warmNoteFilterIndex(rows) {
   for (const entry of rows || []) noteFold(entry);
 }
@@ -146,13 +153,29 @@ function scheduleEntriesProgress() {
   _entriesProgressTimer = setTimeout(paintEntriesProgress, gap, allEntries.length <= ENTRIES_PROGRESS_LIST_MAX ? true : "append");
 }
 
+//: **A big notebook lifts the opening curtain after its first page** (L-general-990, the owner's call on
+//: L-general-765): at 5,000 notes the splash used to wait for every page (five requests, about a second more);
+//: now it waits for the first and the dashboard is drawn again when the last lands. A notebook of up to
+//: 1,200 loads in two requests and keeps the one lift.
+const entriesEarly = { at: 1200, lifted: false, promise: Promise.resolve(), resolve() {} };
+//: What boot waits on: the whole load, or the first page of a big notebook, whichever settles first.
+function entriesFirstPage(whole) {
+  return Promise.race([whole, entriesEarly.promise]);
+}
+
 async function loadEntries() {
-  //: Wrapped, because every path below this either paints the notebook or
-  //: throws, and a throw used to leave the skeletons and then the empty state
-  //: on screen: "Your notebook is empty" is a claim about the person's own
-  //: notes that a failed GET is no basis for. See `surfaceFailed`.
+  entriesEarly.resolve();
+  entriesEarly.promise = new Promise((resolve) => { entriesEarly.resolve = resolve; });
+  const mine = { promise: entriesEarly.promise, resolve: entriesEarly.resolve };
+  //: Wrapped: a throw left the skeletons, then "Your notebook is empty", a claim a failed GET is no basis for
+  //: (`surfaceFailed`); kept for a Notes that is not built yet, which opened as an empty notebook.
   const held = heldNoteControl();
-  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries);
+  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
+  loadEntries.failed = result === null;
+  if (loadEntries.failed) {
+    SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries));
+    renderSidebar(); // its counts go: "All 0" said the notebook was empty
+  }
   restoreNoteControl(held);
   return result;
 }
@@ -192,6 +215,7 @@ async function _loadEntries() {
   //: offset: a note saved while page one is on screen would push a row of
   //: page one onto page two as well, and the list would show it twice.
   let cursor = "";
+  let light = "";
   while (offset < total) {
     const after = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
     //: **The rest in one request, not page by page** (perf audit 1108 P10: 500 notes were three `/entries` fetches
@@ -201,7 +225,8 @@ async function _loadEntries() {
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
     if (!first) await notesListIdle();
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
-    const response = await api(`/entries?limit=${want}${after}&preview=300`);
+    //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
+    const response = await api(`/entries?limit=${want}${after}&preview=300${light}`);
     const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
 
@@ -212,6 +237,10 @@ async function _loadEntries() {
     cursor = response.headers.get("X-Next-Cursor") || "";
     const reported = Number(response.headers.get("X-Total-Count"));
     total = !cursor ? offset : Number.isFinite(reported) ? reported : allEntries.length;
+    if (first && total > entriesEarly.at) {
+      entriesEarly.lifted = true;
+      entriesEarly.resolve();
+    }
 
     ensureMapChipsFor(page, generation);
     //: **Twenty-one pages used to mean twenty-one full re-renders.**
@@ -241,9 +270,15 @@ async function _loadEntries() {
       fillCategoryOptions(document.getElementById("entry-category"), null);
     }
     first = false;
+    light = "&light=1";
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, catches up with the whole.
+  if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
+    entriesEarly.lifted = false;
+    if (document.body.dataset.tab === "dashboard") renderDashboard.grown();
+  }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();
   nudgeReviewQueue();
@@ -274,7 +309,11 @@ function entryListOrder(a, b) {
   return b.id - a.id;
 }
 
-async function refreshEntries(ids) {
+function refreshEntries(ids) {
+  return (historyQueue.drawing = refreshEntriesNow(ids)); // Undo waits for it (status.js)
+}
+
+async function refreshEntriesNow(ids) {
   const wanted = [...new Set((ids || []).map(Number).filter((id) => Number.isInteger(id) && id > 0))];
   //: The sidebar's Most used follows a write at once (OPEN: "keeps a binned
   //: note for up to 30 s"): the write emptied the read cache, so this is one
@@ -287,16 +326,22 @@ async function refreshEntries(ids) {
   const generation = _entriesLoadGeneration;
   let rows;
   let total;
+  const touched = new Set(wanted);
+  //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
+  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : "&preview=300"}`);
   try {
-    //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
-    const response = await api(`/entries?ids=${wanted.join(",")}${wanted.includes(appState.get("note")) ? "" : "&preview=300"}`);
+    const response = await read(wanted);
     rows = await response.json();
     total = Number(response.headers.get("X-Total-Count"));
+    const also = linkNeighbours(wanted, rows).slice(0, REFRESH_ENTRIES_MAX);
+    if (also.length) {
+      rows.push(...(await (await read(also)).json()));
+      for (const id of also) touched.add(id);
+    }
   } catch {
     return loadEntries(); // which says what went wrong, where the list is
   }
   if (generation !== _entriesLoadGeneration || !entriesComplete) return; // a full read took over
-  const touched = new Set(wanted);
   const next = allEntries.filter((entry) => !touched.has(entry.id));
   next.push(...rows);
   next.sort(entryListOrder);
@@ -304,7 +349,7 @@ async function refreshEntries(ids) {
   allEntries = next;
   publishNotes(allEntries);
   noteEngine.body.q = noteEngine.body.pending = "";
-  for (const id of wanted) {
+  for (const id of touched) {
     referenceCountsCache.delete(id);
     reminderCountsCache.delete(id);
   }
@@ -381,15 +426,15 @@ function referenceCountChip(entry, options = {}) {
   if ((!options.actions && !options.facts) || entry.is_board || entry.is_draft) return null;
   const counts = referenceCountsCache.get(entry.id);
   if (!counts || !counts.total) return null;
-  const refChip = chip(`ph:graph ${referenceCountText(counts)}`, "refs", (event) => {
+  //: The link pills above the line already name every note that links here: said once, not counted again under them.
+  const named = entry.links.filter((link) => link.direction === "in").length;
+  const text = referenceCountText(counts.note > named ? counts : { ...counts, note: 0 });
+  if (!text) return null;
+  const refChip = chip(`ph:graph ${text}`, "refs", (event) => {
     event.stopPropagation();
-    ensureModule("connections").then(() => openConnections(
-      "entries",
-      entry.id,
-      entry.title || noteNamePlain(entry.content, 80)
-    ));
+    ensureModule("connections").then(() => openConnections("entries", entry.id, entry.title || noteNamePlain(entry.content, 80)));
   });
-  refChip.title = "Everything this note is joined to. Open Connections";
+  refChip.title = "Open Connections";
   return refChip;
 }
 
@@ -425,7 +470,7 @@ function reminderCountChip(entry, options = {}) {
     event.stopPropagation();
     toggleNoteReminders(entry);
   });
-  alarm.title = "What this note made you promise to do. Press to see them";
+  alarm.title = "What this note promised";
   return alarm;
 }
 
@@ -457,7 +502,8 @@ function noteTopicChip(entry) {
   //: Why it is there: the topic is the cluster of notes this one is linked into,
   //: named by the words most of them share (INBOX 1620).
   const why = (topic.terms || []).length ? ` Named from the words ${topic.terms.join(", ")}, shared by the notes linked to this one.` : "";
-  mark.title = `In the topic ${topic.name}, ${nounCount(topic.size, "note")}.${why} To rename it, use the graph. A topic follows note links: remove the links to take this note out`;
+  mark.title = `Topic ${topic.name}, ${nounCount(topic.size, "note")}`;
+  mark.setAttribute("aria-description", `${why.trim()} To rename it, use the graph. A topic follows note links: remove the links to take this note out.`.trim());
   return mark;
 }
 
@@ -560,7 +606,7 @@ function ensureOneCardCount(list, generation, source) {
         const entry = allEntries.find((e) => e.id === id);
         const built = entry && source.chip(entry);
         if (!built) continue;
-        meta.insertBefore(built, meta.querySelector(":scope > .entry-date, :scope > .entry-meta-end"));
+        meta.insertBefore(built, meta.querySelector(":scope > .tag-add, :scope > .entry-date, :scope > .entry-meta-end"));
         fitted.push(meta);
       }
       fitNoteMetas(fitted);
@@ -582,9 +628,7 @@ function ensureMapChipsFor(page, generation) {
   //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
   revealTab.onFirst("notes", () =>
     loadMapBoardIndex()
-      .then(() => {
-        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-      })
+      .then(() => ensureMapChipsFor.landed?.(generation))
       .catch(() => {}));
 }
 
@@ -664,18 +708,21 @@ function scheduleNotesRail(browse) {
     delete rail.dataset.section;
     rail.hidden = false;
   }
-  const handle = rail && window.notesRail?.handle;
+  const handle = rail && renderNotesRail.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
-  notesRailTimer = setTimeout(renderNotesRail, 120);
+  //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
+  //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
+  const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
+  if (still) queueMicrotask(renderNotesRail); //: this runs at the top of the render: once it has drawn, before the frame
+  else notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
 function notesRailWanted() {
   if (!notesRailWide.matches || notesRailHiddenByChoice()) return null;
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;
-  if ($("browse")?.classList.contains("hidden")) return null;
-  if (notesRailId == null) return null;
-  return allEntries.find((entry) => entry.id === notesRailId && !entry.is_draft) || null;
+  if ($("browse")?.classList.contains("hidden") || notesRailId == null) return null;
+  return noteEngine.shown?.find((entry) => entry.id === notesRailId && !entry.is_draft);
 }
 
 function syncNotesRailToggle() {
@@ -714,17 +761,27 @@ async function renderNotesRail() {
   //: Observing delivers the list's size at once (and again whenever the rail's width or a sidebar drag moves it).
   renderNotesRail.ro?.observe($("entry-list"));
   const subject = $("notes-rail-subject");
-  subject.textContent = entry.is_private ? "Private note" : entry.title || notePreviewText(entry.content);
+  subject.textContent = entry.is_private ? "Private note" : entry.title || noteNamePlain(entry.content);
   subject.title = subject.textContent;
   mark(entry);
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
   if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
+  if (body.dataset.asked === key && body.hasAttribute("aria-busy")) return renderNotesRail.asked; // the same draw is on its way
   body.setAttribute("aria-busy", "true");
+  body.dataset.asked = key;
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
-  await ensureModule("connections");
-  return drawNotesRail(entry, key);
+  return (renderNotesRail.asked = ensureModule("connections").then(() => drawNotesRail(entry, key)));
 }
+//: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
+//: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.
+renderNotesRail.arrive = () => {
+  if (notesRailId == null) notesRailId = noteEngine.shown?.find((entry) => !entry.is_draft)?.id ?? null;
+  clearTimeout(notesRailTimer);
+  return renderNotesRail();
+};
+//: Its code is in before the first visit (`curtainShell`).
+renderNotesRail.warm = () => notesRailWide.matches && !notesRailHiddenByChoice() && Promise.all([ensureModule("notesRail"), ensureModule("connections")]);
 
 //: Back to the note the column is about, in the list: where Escape and hiding
 //: the column put the keyboard, so focus is never left on something that has

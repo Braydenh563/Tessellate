@@ -8,10 +8,6 @@
 //: was invisible.
 let backgroundTasks = [];
 
-//: ⌘ on a Mac, Ctrl everywhere else. `userAgentData` where it exists because
-//: `navigator.platform` is deprecated and lies inside some embedded shells;
-//: the fallback is what the desktop window still answers.
-const STATUS_META_KEY = SHORTCUT_MAC ? "⌘K" : "Ctrl K";
 
 // One item: an icon, a number, and a word. The number is bold and tabular so
 // the row does not twitch sideways as counts change, a status bar that moves
@@ -98,13 +94,13 @@ function renderStatusBar() {
   // load it says nothing rather than "0 notes", which would be a lie for the
   // second it is up.
   paintStatusItem("status-notes", {
-    icon: "ph:note-pencil",
+    icon: "ph:note",
     //: Drafts left out, as the Notes list and its sidebar count leave them
     //: out: three places saying three numbers was the owner's "do I have
     //: 29, 30, or 31 notes?".
     value: entriesEverLoaded ? noteEngine.notebookTotal() : "–",
     label: noteEngine.notebookTotal() === 1 && entriesEverLoaded ? "note" : "notes",
-    title: "Your notebook: click to browse it",
+    title: "Your notebook, archived notes included",
   });
 
   // Due, or open. The same choice the dashboard's tile makes, and it has to
@@ -117,7 +113,7 @@ function renderStatusBar() {
     label: due ? "due" : "open",
     title: due
       ? `${nounCount(due, "reminder")} due now`
-      : `${open} open reminder${open === 1 ? "" : "s"}`,
+      : nounCount(open, "open reminder"),
     tone: due ? "due" : "",
   });
   //: None open and none due is not a state (L-ui-modernisation-295): the Reminders tab is the way in.
@@ -141,7 +137,7 @@ function renderStatusBar() {
       //: The first task's name is already the label, and the label is part
       //: of the accessible name, so the title carries only what it adds
       //: (HR10: "running: X: X"): its detail, then the ones behind it.
-      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity, where each run shows its lines and can stop."].filter(Boolean).join("\n\n"),
+      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity"].filter(Boolean).join("\n\n"),
     });
   }
 
@@ -149,83 +145,34 @@ function renderStatusBar() {
   // have was anywhere on screen saying so. A shortcut nobody can see is a
   // shortcut only the person who wrote it uses.
   const command = $("status-command");
-  command.replaceChildren();
   const key = document.createElement("span");
   key.className = "status-key";
-  key.textContent = shortcutHint("palette") || STATUS_META_KEY;
+  key.textContent = shortcutHint("palette");
+  key.hidden = !key.textContent;
   const word = document.createElement("span");
   word.textContent = "Commands";
-  command.append(key, word);
+  command.replaceChildren(key, word);
   command.title = shortcutTitle("Search everything and jump anywhere", "palette");
 
-  // Same reasoning one control along: the popup agent works from every tab
-  // and had nothing on screen saying it exists. Reported as exactly that, 
-  // it needed to be reachable from the tools popup, the palette, Settings
-  // "and maybe even the bottom status bar".
-  const agent = $("status-agent");
-  if (agent) {
-    agent.replaceChildren();
+  // The popup agent, Find and the Guide work from every tab and had nothing on
+  // screen saying so. Icon-only at every width (INBOX 618): the word is clipped
+  // by CSS, and names the button so a screen reader and voice control keep it.
+  // The word is the scope (UX-07: "Ask" is Notes' and Chat's); who answers is in
+  // the tooltip, because the Guide can be renamed in Settings.
+  const door = (button, icon, name, title) => {
     const glyph = document.createElement("i");
-    glyph.className = "ph ph-strategy";
+    glyph.className = `ph ${icon}`;
     glyph.setAttribute("aria-hidden", "true");
     const word = document.createElement("span");
-    //: UX-07: the name of the dialog it opens; "Ask" is Notes' and Chat's.
-    word.textContent = "Agent";
-    agent.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    agent.setAttribute("aria-label", "Agent");
-    //: The chord comes from the table (`shortcutTitle`), not from a modifier
-    //: guessed here: `STATUS_META_KEY` is the whole "Ctrl K"/"⌘K" hint, and
-    //: appending to it once produced "Ctrl K+Shift+A", no shortcut at all.
-    agent.title = shortcutTitle("Ask the agent anything, from any tab", "askAgent");
-  }
-
-  //: The Guide, built the same way one control along (INBOX 207): it left the
-  //: header cluster with the agent's button, and the pair belongs together, one does
-  //: things to your notes and the other explains the app. A compass rather
-  //: than the header's '?', because a '?' beside a labelled word reads as
-  //: help about the word.
-  //: Find anything, one along again. A magnifying glass rather than a word
-  //: alone, because the bar's other two are glyph-plus-word and a lone word
-  //: here would read as a label for the Guide beside it.
-  const find = $("status-find");
-  if (find) {
-    find.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-magnifying-glass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    word.textContent = "Find";
-    find.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    find.setAttribute("aria-label", "Find");
-    //: Built the same way the agent's hint two controls up is.
-    find.title = shortcutTitle("Search everything you keep, and the app itself", "findAnything");
-  }
-
-  const guide = $("status-guide");
-  if (guide) {
-    guide.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-compass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    //: **The dock says the scope, the tooltip says who answers.** This read
-    //: `GUIDE_NAME` ("Atlas") and sat next to "Ask", so the bar offered two
-    //: buttons that both mean "talk to the AI" and neither said which one
-    //: knows about your notes and which one knows about the app. A name is
-    //: also the one label here that a setting can invalidate: the persona is
-    //: renameable, so a button spelling it either goes stale or stops reading
-    //: as help. The word is the scope; the name is on hover, where the panel
-    //: it opens introduces Atlas anyway.
-    word.textContent = "Guide";
-    const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
-    guide.append(glyph, word);
-    guide.setAttribute("aria-label", "Guide");
-    guide.title = shortcutTitle(`Ask ${guideName} how this app works, from any tab`, "askAtlas");
-  }
+    word.textContent = name;
+    button.replaceChildren(glyph, word);
+    button.setAttribute("aria-label", name);
+    button.title = title;
+  };
+  door($("status-agent"), "ph-strategy", "Agent", shortcutTitle("Ask the agent anything, from any tab", "askAgent"));
+  door($("status-find"), "ph-magnifying-glass", "Find", shortcutTitle("Search your notes and the app", "findAnything"));
+  const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
+  door($("status-guide"), "ph-compass", "Guide", shortcutTitle(`Ask ${guideName} about this app`, "askAtlas"));
 }
 
 // Hover is handled in CSS. This is the click half, needed for touch, where
@@ -242,7 +189,6 @@ function toggleAiStatusPopup(force) {
   // the popup is shown; this only records that it has been pinned open.
   popup.classList.toggle("pinned", open);
 }
-
 
 // What to call the backend on screen. The whole UI was written when there was
 // only Ollama, and the word is in a dozen strings; this is the one place that
@@ -277,9 +223,9 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? `Agent mode needs a model, or the Needle extra, to call tools. ${AI_OFFLINE_HINT}.`
+      ? "Needs a model or the Needle extra"
       : engine
-        ? "Agent, app tools only. With no model, Agent answers with the app's own tools: the time, sums, counts, notes on a topic and acts. Needle picks a tool for the rest. A model does more."
+        ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
   }
   renderWebSearchToggle();
@@ -295,7 +241,7 @@ function renderChatModeSeg() {
   for (const button of document.querySelectorAll("#chat-mode-seg button")) {
     const active = button.dataset.chatMode === (agent ? "agent" : "chat");
     button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", active ? "true" : "false");
+    button.setAttribute("aria-pressed", active);
   }
   const seg = document.getElementById("chat-mode-seg");
   if (seg) seg.dataset.lineMode = agent ? (modelStatus?.model_ready === true ? "agent" : "appTools") : "chat";
@@ -321,6 +267,7 @@ async function setChatMode(mode) {
   // choice: the same preference the checkbox always wrote.
   await apiJson("/preferences", {
     method: "PUT",
+    noToast: true, // the pressed button shows it; the settings toast sat on it
     body: JSON.stringify({ tools_enabled: agent }),
   }).catch(() => {});
 }
@@ -376,6 +323,7 @@ async function refreshBackgroundTasks() {
   }
   const body = await apiJson("/tasks", { silent: true }).catch(() => null);
   backgroundTasks = body?.tasks || [];
+  document.dispatchEvent(new Event("mm-tasks")); // the media chips (MediaBusy, lightbox.js) repaint
   //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
   //: the status loop alone it waited behind `/models/status`, which a busy
   //: runner makes slow exactly while jobs run, and it said "running" for 12 s
@@ -405,8 +353,8 @@ async function refreshBackgroundTasks() {
 const QUIET_TASK_KINDS = new Set([
   "job-warm-filing", "job-file-entry", "filing-late",
   "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup",
+  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
+  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
 ]);
 
 // --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---
@@ -465,7 +413,7 @@ async function refreshModelStatus() {
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
     featureModelRows = modelStatus.feature_models;
-    featureModelNames = (modelStatus.installed_models || []).map((m) => m.name);
+    featureModelNames = answeringNames(modelStatus);
   }
   syncFeatureModelSelects();
   renderAiPill();
@@ -563,7 +511,7 @@ function aiIsOff(strict = false, status = modelStatus) {
 //: CHAT_PLAN gating pattern). One marked `data-model-offer` is not disabled
 //: with no model: it is `aria-disabled`, still a Tab stop, and a press opens a
 //: popover saying why, what still works here (the attribute's own line) and
-//: one way on, Set up a model. A disabled button explains nothing to someone
+//: one way on, Connect a model. A disabled button explains nothing to someone
 //: who presses it: the no-model sweep counted the documents' two as dead.
 function closeModelGate(control) {
   if (control.dataset.modelOffer !== undefined) {
@@ -652,7 +600,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: beside it) and says so, the popup agent cannot and says that.
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
-    "No model connected. Ask shows the matching records below.",
+    "No model needed: Ask answers from your notes. Connect one for AI answers.",
     { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
@@ -662,7 +610,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: what a model adds rather than that nothing runs.
   renderAiOfflineNotice(
     document.getElementById("command-palette-offline"),
-    "No model connected. The agent runs acts and reads your notes.",
+    "No model needed: the agent runs acts and reads your notes. Connect one to draft.",
     { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
   );
   //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
@@ -670,7 +618,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: line says what a model would add rather than that nothing answers.
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
-    "No model connected. Chat answers from your notes. Plan and Agent need a model.",
+    "No model needed: Chat answers from your notes. Connect one for Plan and Agent.",
     { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
@@ -678,7 +626,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: thing that said so was a title on a button that could not be pressed.
   renderAiOfflineNotice(
     document.getElementById("draft-offline"),
-    "No model connected. Carry on and Translate are off; the rest writes by rule."
+    "No model needed: the rest writes by rule. Connect one for Carry on and Translate."
   );
   //: UX-12: any other AI-only widget names its own line.
   for (const line of document.querySelectorAll("[data-offline-line]")) renderAiOfflineNotice(line, line.dataset.offlineLine);
@@ -713,7 +661,11 @@ function syncModelGatedControls(status = modelStatus) {
 //: cover, a question waiting for a dialog to close), each given the whole batch: one observer where three more each queued
 //: a record per mutation (L-general-523). `hook` and `records` still see node changes only.
 const bodyNodesAdded = { hook: null, records: [], watch: [] };
-new MutationObserver((records) => {
+//: A board's own layers never hold a dialog, an overlay, a select or a model-gated control, and an open adds every card
+//: there: the scans below were 94 ms of a 300-item board's open at 4x CPU (L-whiteboard-180).
+new MutationObserver((all) => {
+  const records = all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"));
+  if (!records.length) return;
   const nodes = records.every((r) => r.type === "childList") ? records : records.filter((r) => r.type === "childList");
   for (const each of bodyNodesAdded.watch) each(records);
   if (!nodes.length) return;
@@ -727,7 +679,7 @@ new MutationObserver((records) => {
 //: starters stay open and only say, on hover, what is answered how.
 function syncAgentPaletteAvailability() {
   const input = document.getElementById("command-palette-input");
-  if (input) input.title = aiIsOff() ? "No model: acts and readings from your notes" : "";
+  if (input) input.title = aiIsOff() ? "No model: acts and readings only" : "";
 }
 
 //: **How the last answer went, on the AI dot** (WORLD_CLASS_PLAN, Placed
@@ -754,3 +706,22 @@ let lastAnswerFacts = null;
 //: needs counts, and holding the reminders themselves here would be a second
 //: copy of state the Reminders tab already owns.
 let reminderCounts = { open: 0, due: 0 };
+
+//: L-ui-modernisation-640. The bar hides (`:root[data-status-hide]`, 10-responsive.css) on a short wide screen
+//: (under 650px tall from 600px wide) and, whatever the size, when Settings asks for it (`status-autohide`).
+const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 649.98px)");
+const statusHideWide = window.matchMedia("(min-width: 600px)");
+//: A phone on its side keeps the phone's shell (phone-side-lazy.css).
+const PHONE_SIDE = window.matchMedia("(min-width: 600px) and (max-height: 520px) and (pointer: coarse)");
+function syncStatusHide() {
+  const side = document.documentElement.toggleAttribute("data-phone-side", PHONE_SIDE.matches);
+  if (side) lazyScript("/css/phone-side-lazy.css");
+  const on = !side && (statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on"));
+  if (on) lazyScript("/css/status-hide.css");
+  document.documentElement.dataset.statusHide = on ? "on" : "off";
+  //: A tap on the sliver has to open the bar: a finger sets no hover, so the bar itself takes the focus.
+  if (on) $("status-bar").tabIndex = -1;
+  else $("status-bar")?.removeAttribute("tabindex");
+}
+for (const query of [statusHideShort, statusHideWide, PHONE_SIDE]) query.addEventListener("change", syncStatusHide);
+syncStatusHide();

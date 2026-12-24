@@ -9,6 +9,10 @@ open document Ctrl+Z walks whichever history holds the newer step
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
+
+import pytest
 
 from tests._app_js import JS_DIR, app_js_text, documents_text
 
@@ -70,7 +74,8 @@ def test_a_restore_is_one_step_not_a_confirm():
 
 
 def test_a_fix_is_its_own_step_in_the_editor():
-    for name in ("docProseFix", "docProseFixAll"):
+    #: Fix all and a repeated finding's Change all share one body, docProseFixEach (DOCUMENTS_PLAN 29).
+    for name in ("docProseFix", "docProseFixEach"):
         body = _body(name)
         assert body.index("docUndoBreak()") < body.index("box.value =")
 
@@ -119,3 +124,61 @@ def test_the_open_paints_the_text_before_the_panels():
     #: The findings are repainted once, by the prose check after first paint.
     assert "docResetDocument(doc.content, doc.id, { repaint: false });" in opener
     assert "syncDocFileType({ prose: false });" in opener
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_ctrl_z_in_the_editor_takes_the_newer_step():
+    """The history panel says "Ctrl+Z takes it back"; the editor's chord reached its own history only,
+    where a restore is not a step, and did nothing. It picks as the status bar's pair does."""
+    text = (JS_DIR / "documents-view.js").read_text(encoding="utf-8")
+    start = text.index("  const step = (dir) => {")
+    end = text.index("\n  };\n", start) + 5
+    step, chord = text[start:end], text[end:][:2000]
+    assert 'step("redo")' in chord and 'step(key === "z" ? "undo" : "redo")' in chord
+    assert "docUndo()" not in chord and "docRedo()" not in chord
+    script = f"""
+    let newer; const log = [];
+    const appStackIsNewer = (dir) => newer[dir];
+    const performUndo = () => log.push("app undo"), performRedo = () => log.push("app redo");
+    const docUndo = () => log.push("doc undo"), docRedo = () => log.push("doc redo");
+    {step}
+    newer = {{ undo: true, redo: false }}; step("undo"); step("redo");
+    newer = {{ undo: false, redo: true }}; step("undo"); step("redo");
+    console.log(log.join("|"));
+    """
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "app undo|doc redo|doc undo|app redo"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_history_panel_follows_the_document_on_screen():
+    """It stayed open over the next document, listing the first one's versions, and its Restore asked the
+    new document for them."""
+    text = (JS_DIR / "documents-history.js").read_text(encoding="utf-8")
+    start = text.index('  document.addEventListener("doc-shown"')
+    listener = text[start : text.index("\n  });\n", start) + 6]
+    script = f"""
+    const log = []; let hear;
+    const dialog = {{ open: true, dataset: {{ docId: "1" }}, close: () => log.push("close") }};
+    const $ = (id) => (id === "doc-history-dialog" ? dialog : null);
+    const openDocHistory = () => log.push("reload");
+    const document = {{ addEventListener: (_, fn) => (hear = fn) }};
+    {listener}
+    hear({{ detail: {{ id: 1 }} }}); hear({{ detail: {{ id: 2 }} }}); hear({{ detail: null }});
+    dialog.open = false; hear({{ detail: {{ id: 3 }} }});
+    console.log(log.join("|"));
+    """
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "reload|close"
+
+
+def test_a_restore_saves_the_words_on_screen_first():
+    body = _body("restoreDocVersionWithUndo")
+    assert body.index("await docFlushBeforeLeaving(docId)") < body.index("docText()")
+
+
+def test_a_restore_is_a_step_of_the_editors_history_too():
+    """L-documents-3253: written outside it, the typing before a restore could never be undone."""
+    assert "revisions/${entry.id}/restore`, { method: \"POST\" }), true)" in _body("restoreDocVersionWithUndo")
+    write = _body("docWriteOutsideHistory")
+    assert "CM.commands.redo, CM.commands.undo" in write and 'isolateHistory.of("full")' in write

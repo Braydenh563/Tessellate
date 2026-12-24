@@ -248,7 +248,7 @@ async function docRunCode(options = {}) {
   clearTimeout(docRun.timer);
   docRun.dom.classList.remove("is-page");
   if (!page) {
-    docRunRow("info", DOC_RUN_CANNOT[type.ext] || "This kind of file does not run here.", null);
+    docRunRow("info", "This kind of file does not run here.", null);
     docRunSetStatus("Not run.", false);
     return false;
   }
@@ -267,11 +267,10 @@ async function docRunCode(options = {}) {
   }
   const doc = docCmView.state.doc;
   const range = options.range || null;
-  //: A Python file that asks for input with the box closed: open it, so the
+  //: A file that asks for input (Python `input(`, JavaScript `prompt(`) with the box closed: open it, so the
   //: lines it reads have somewhere to be typed (the run still goes ahead).
-  if (page === "python" && docRun.stdinWrap.classList.contains("hidden") && /\binput\s*\(/.test(doc.toString())) {
+  if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "").replace("prompt", "(?:prompt|confirm)")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
-    docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
   let source = range ? doc.sliceString(range.from, range.to) : doc.toString();
   if (range && options.dedent) {
@@ -291,7 +290,7 @@ async function docRunCode(options = {}) {
     try {
       request.tables = await docSqlCsvTables(source);
       for (const t of request.tables) {
-        if (t.cut) docRunRow("info", `${t.name}: only the first ${DOC_SQL_CSV_ROWS.toLocaleString("en")} rows were loaded.`, null);
+        if (t.cut) docRunRow("info", `${t.name}: only the first ${t.rows.length.toLocaleString("en")} rows were loaded.`, null);
       }
     } catch {
       request.tables = [];
@@ -325,8 +324,7 @@ async function docRunCode(options = {}) {
     if (!prepared.debug) docRunShowTab("tests");
   }
   docRun.options = { mode: options.mode, range: options.range };
-  docRun.live.classList.toggle("hidden", !prepared.preview);
-  if (prepared.notice) docRunRow("info", prepared.notice, null);
+  docRunHeadSync();
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();
@@ -336,17 +334,20 @@ async function docRunCode(options = {}) {
       return false;
     }
   }
+  //: The runner's notice, then what was picked for this run (Run's Notebook data): read once nothing else can stop the run.
+  if ((await docDebugBreaks.before(prepared, type, id)) === false) return false;
   //: One frame, two pages: Python's for .py, the other for the rest. A
   //: switch reloads the frame, and the run waits for its `ready`.
   const runner = prepared.page === "python" ? DOC_RUN_SANDBOX_PY_URL : DOC_RUN_SANDBOX_URL;
   docRunSelectFrame(runner);
   docRunSetStatus(prepared.page === "python" ? "Starting Python" : prepared.debug ? "Debugging" : "Running", true);
   docRunSend({ ...prepared.message, ...(prepared.debug ? { breaks: docDebugBreaks(), watches: DOC_DEBUG.watches.slice() } : {}), type: "run", mmRun: id });
-  docRunJobArm(id);
+  docRunJobArm(id, prepared);
   if (prepared.page === "python") {
     docRun.timer = setTimeout(() => {
       if (docRun && docRun.id === id && docRun.running) {
-        docRunStop("Stopped: Python did not start within a minute.");
+        if (docRun.frame.mmReady) docRunStop("Stopped: Python did not start within a minute.");
+        else docRunSelectFrame.lost();
       }
     }, DOC_RUN_START_MS);
   } else {
@@ -355,15 +356,14 @@ async function docRunCode(options = {}) {
   return true;
 }
 
-//: Run the selected lines (D9), or the caret's line: whole lines, their
+//: Run the selected lines (D9; one that ends at the start of a line leaves that line out), or the caret's statement: whole lines, their
 //: shared indent taken off so a block's body runs on its own, its line
 //: numbers the document's (the protocol's `lineOffset`).
 function docRunSelection() {
   if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
   const { doc, selection } = docCmView.state;
-  const from = doc.lineAt(selection.main.from);
-  const to = doc.lineAt(selection.main.to);
-  return docRunCode({ range: { from: from.from, to: to.to }, dedent: true });
+  const { from, to } = selection.main.empty ? docWordAt.statement(docCmView.state) : selection.main;
+  return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(Math.max(from, to - 1)).to }, dedent: true });
 }
 
 //: The cell at the caret (D9): from the `# %%` (or `// %%`, `-- %%`) line
@@ -451,12 +451,12 @@ docRunCode.messages = {
     if (["css", "svg"].includes(docFileType().ext)) docRunSetStatus("Preview shown.", false);
     else if (docRun.dom.classList.contains("is-page")) docRunSetStatus("Page loaded.", true);
     else if (data.pending > 0) docRunSetStatus("Waiting on timers", true);
-    else docRunSetStatus("Finished.", false);
+    else docRunSetStatus(docRunSelectFrame.ended(), false);
   },
 
   idle() {
     clearTimeout(docRun.timer);
-    if (docRun.running) docRunSetStatus("Finished.", false);
+    if (docRun.running) docRunSetStatus(docRunSelectFrame.ended(), false);
   },
   test(data) {
     docRunTestRow(String(data.name || "test"), String(data.state || "fail"), Number(data.ms) || 0, String(data.text || ""), Number(data.line) || null);
@@ -466,19 +466,19 @@ docRunCode.messages = {
 
   table(data) {
     docRunTable(Array.isArray(data.columns) ? data.columns : [], Array.isArray(data.rows) ? data.rows : [], Number(data.more) || 0, Number(data.line) || null);
-    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+    docRunFloodCheck();
   },
 
+  skip(data) { window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS, Number(data.n) || 0); docRunFloodCheck(); },
   log(data) {
     docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null);
-    //: An uncaught error ends a script's top level as surely as its last line
-    //: does: the run is over, not still going for the timeout to find.
-    //: A still preview (a stylesheet, an SVG) that fails to read is over too.
+    //: An uncaught error ends a script's top level as surely as its last line does: the run is over, not still going for
+    //: the timeout to find. A still preview (a stylesheet, an SVG) that fails to read is over too.
     if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
       clearTimeout(docRun.timer);
       docRunSetStatus("Stopped by an error.", false);
-    }
-    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+    } else if (data.rejected) docRunSelectFrame.rejected();
+    docRunFloodCheck();
   },
 };
 
@@ -510,8 +510,8 @@ window.addEventListener("message", (event) => {
 });
 
 //: Go to a symbol, from the palette: the file's symbols in the menu at the
-//: caret, VS Code's Ctrl+Shift+O list. Not on that chord: this app's
-//: registry gives Ctrl+Shift+O to starting a new chat.
+//: caret, VS Code's Ctrl+Shift+O list, on Ctrl+Alt+O too. Outside the editor
+//: the registry gives Ctrl+Shift+O to starting a new chat.
 function docOpenSymbols() {
   const CM = window.CM6;
   const view = docCmView;
@@ -525,7 +525,7 @@ function docOpenSymbols() {
     }))
     : [{ label: "ph:info No symbols in this file", disabled: true, run: () => {} }];
   const at = view.coordsAtPos(view.state.selection.main.head) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom);
+  openMenuAtPoint(items, "Symbols in this file", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 
@@ -618,9 +618,12 @@ function docCodeProfile(ext) {
     case "cpp": return { ...cLike, preproc: true, rawCpp: true, digitSep: true };
     case "cs": return { ...cLike, quotes: [q('"""', '"""', true, false), dq, sq], verbatimCs: true };
     case "java": return { ...cLike, quotes: [q('"""', '"""', true), dq, sq] };
-    case "kt": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
+    case "kt":
+    case "scala": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
     case "go": return { ...cLike, quotes: [dq, sq, q("`", "`", true, false)], caseStyle: "flush" };
     case "rs": return { ...cLike, nest: true, quotes: [q('"', '"', true)], rustChars: true, rustRaw: true, caseStyle: null };
+    case "proto": return { ...cLike, caseStyle: null };
+    case "graphql": return { line: ["#"], block: null, quotes: [q('"""', '"""', true, false), dq] };
     case "swift": return { ...cLike, nest: true, quotes: [q('"""', '"""', true), dq], caseStyle: "flush" };
     case "php":
       return { ...cLike, line: ["//", "#"], quotes: [q('"', '"', true), q("'", "'", true)], phpTags: true,
@@ -632,14 +635,11 @@ function docCodeProfile(ext) {
     case "json": return { line: [], block: null, quotes: [dq] };
     case "r": return { line: ["#"], block: null, quotes: [q('"', '"', true), q("'", "'", true), q("`", "`", true)], stmt: true };
     case "sql":
-      return { line: ["--"], block: ["/*", "*/"],
-        quotes: [q("'", "'", true, false, true), q('"', '"', true, false, true), q("`", "`", true, false, true)] };
+      return { line: ["--"], block: ["/*", "*/"], quotes: [q("'", "'", true, false, true), q('"', '"', true, false, true), q("`", "`", true, false, true)] };
     case "bash":
-      return { line: ["#"], hashAtWord: true, block: null, heredoc: /^<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1/,
-        quotes: [q('"', '"', true), q("'", "'", true, false), q("`", "`", true)] };
+      return { line: ["#"], hashAtWord: true, block: null, heredoc: /^<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1/, quotes: [q('"', '"', true), q("'", "'", true, false), q("`", "`", true)] };
     case "toml":
-      return { line: ["#"], block: null,
-        quotes: [q('"""', '"""', true), q("'''", "'''", true, false), dq, q("'", "'", false, false)] };
+      return { line: ["#"], block: null, quotes: [q('"""', '"""', true), q("'''", "'''", true, false), dq, q("'", "'", false, false)] };
     case "ini": return { line: [";", "#"], block: null, quotes: [] };
     case "py":
       return { line: ["#"], block: null,
@@ -1310,7 +1310,7 @@ function docJsonFixes(text, found, unit) {
     return k;
   };
   if (found.message === "A comma with nothing after it") {
-    const comma = back(at) - 1;
+    const comma = at;
     if (text[comma] === ",") fixes.push({ name: "Remove the trailing comma", edits: [{ from: comma, to: comma + 1, insert: "" }] });
   } else if (/^Expected a comma/.test(found.message) && at < text.length && /["{[\-0-9tfn]/.test(text[at])) {
     const end = back(at);
@@ -1491,8 +1491,8 @@ function docCodeIndentAt(cx, pos) {
 function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
-    CM.language.indentUnit.of(type.indent || "  "),
-    CM.autocomplete.closeBrackets(),
+    CM.language.indentUnit.of(docIndent.show(docIndent.unit(type))),
+    ...(ext === "py" ? [docIndent.tripleQuoteStep(CM)] : []), CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
       //: VS Code's chord for Format Document, which formats the selection
@@ -1500,15 +1500,16 @@ function docCodeEditing(CM, type) {
       { key: "Shift-Alt-f", run: () => { docFormatCode("auto"); return true; } },
       //: VS Code's word-wrap toggle (INBOX 402); free in the registry.
       { key: "Alt-z", run: () => { docToggleCodeDraw("codeWrap"); return true; } },
-      //: Run (INBOX 404). Not F5, which reloads the page in a browser, and
-      //: not Ctrl+Alt+R, which the registry gives to a forced reload.
+      //: Run (INBOX 404): not F5 (reloads the page) nor Ctrl+Alt+R (forced reload).
       { key: "Mod-Shift-Enter", run: () => { if (!docRunnable(docFileType())) return false; docRunCode(); return true; } },
+      ...docRunKeys(),
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
-      { key: "F2", run: () => { docRenameSymbol(); return true; } },
+      { key: "F2", run: () => { docShowReferences.rename(); return true; } },
       //: Go to symbol (L-documents-168): VS Code's Ctrl+Shift+O is a new chat here, so Ctrl+Alt+O.
       { key: "Mod-Alt-o", run: () => docOpenSymbols() },
+      { key: "Mod-Shift-o", run: () => docOpenSymbols() }, //: VS Code's own chord; the app's new chat chord stands aside (L-documents-299)
       //: The quick fixes at the caret, on the prose menu's own chord, and the
       //: problems one at a time on the prose findings' own keys.
       { key: "Alt-Enter", run: () => docOpenCodeFixes() },
@@ -1693,7 +1694,7 @@ function docOpenCodeFixes() {
     });
   }
   const at = view.coordsAtPos(pos) || view.contentDOM.getBoundingClientRect();
-  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom);
+  openMenuAtPoint(items, "Quick fixes", at.left, at.bottom, docCmView.contentDOM);
   return true;
 }
 

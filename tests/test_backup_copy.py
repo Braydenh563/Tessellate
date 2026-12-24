@@ -7,9 +7,13 @@ the other folder, open it as a notebook, and restore from it."""
 
 from __future__ import annotations
 
+import os
+import shutil
 import sqlite3
 
-from tessellate.core import backup, deps
+import pytest
+
+from tessellate.core import backup, backup_records, deps
 
 CANARY = b"CANARY-PRIVATE-KEY-0xDEADBEEF"
 
@@ -47,7 +51,7 @@ def test_a_backup_is_copied_and_the_copy_opens_as_the_notebook(client, tmp_path)
     assert row["copied_to"] == str(folder) and row["copy_error"] == ""
     copy = folder / row["name"]
     assert copy.exists() and copy.stat().st_size == (backup.backups_dir(config.data_dir) / row["name"]).stat().st_size
-    with sqlite3.connect(copy) as db:  # the copy is a whole notebook
+    with backup.readable(copy) as plain, sqlite3.connect(plain) as db:  # the copy is a whole notebook
         assert db.execute("select count(*) from entries where content like ?", ("%dead disk%",)).fetchone()[0] == 1
     listed = client.get("/backups")
     assert listed.json()[0]["copied_to"] == str(folder)
@@ -62,8 +66,8 @@ def test_the_copy_folder_is_held_to_the_retention_number(client, tmp_path):
     config.db_path.touch()
     for _ in range(4):
         backup.backup_now(config.db_path, config.data_dir, keep=2, origin="manual")
-    kept = sorted(p.name for p in folder.glob("tessellate-*.db"))
-    assert len(kept) == 2 and kept == sorted(p.name for p in backup.backups_dir(config.data_dir).glob("tessellate-*.db"))
+    kept = sorted(p.name for p in folder.glob("tessellate-*.db.gz"))
+    assert len(kept) == 2 and kept == sorted(p.name for p in backup.backups_dir(config.data_dir).glob("tessellate-*.db.gz"))
     assert (folder / "photo.jpg").exists()
     assert not list(folder.glob("*.partial"))
 
@@ -93,8 +97,9 @@ def test_with_no_folder_set_nothing_is_copied(client, tmp_path):
 
 def test_the_copy_folder_gets_the_database_and_its_record_and_no_secret(client, tmp_path):
     """Backups and exports never carry secrets (reminder token key, LAN
-    certificates and keys, the API key): the second copy is the database file
-    and its record, nothing else, whatever else sits in the data folder."""
+    certificates and keys, the API key): the second copy is the database file,
+    its record, and the pictures and files it names with their list, nothing
+    else, whatever else sits in the data folder."""
     from tessellate.core import lancert
 
     folder = tmp_path / "drive"
@@ -109,8 +114,8 @@ def test_the_copy_folder_gets_the_database_and_its_record_and_no_secret(client, 
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
     backup.backup_now(config.db_path, config.data_dir, origin="manual")
     names = sorted(p.name for p in folder.iterdir())
-    assert names and all(n.endswith((".db", ".db.json")) for n in names), names
-    for p in folder.iterdir():
+    assert names and all(n.endswith((".db.gz", ".db.gz.json", ".db.gz.files.json")) or n == "backup-files" for n in names), names
+    for p in (path for path in folder.rglob("*") if path.is_file()):
         assert CANARY not in p.read_bytes(), p.name
 
 
@@ -119,7 +124,8 @@ def test_the_setting_travels_with_no_settings_file(client, tmp_path):
     folder = tmp_path / "drive"
     folder.mkdir()
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
-    assert "backup_copy_dir" not in client.get("/preferences/export").json()["preferences"]
+    exported = client.get("/preferences/export").json()["preferences"]
+    assert "backup_copy_dir" not in exported
 
 
 def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder(client, tmp_path):
@@ -134,8 +140,53 @@ def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder
     for where in (path.parent, folder):
         names = sorted(p.name for p in where.iterdir())
         assert not [n for n in names if n.endswith(("-wal", "-shm"))], names
-    with sqlite3.connect(path) as db:
+    with backup.readable(path) as plain, sqlite3.connect(plain) as db:
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     # Reading it back (what a restore does) still leaves nothing behind.
     backup.verify_copy(path)
     assert not [p for p in path.parent.iterdir() if p.name.endswith(("-wal", "-shm"))]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Unix file modes")
+def test_other_accounts_cannot_read_the_copies(client, tmp_path, monkeypatch):
+    """L-general-3828: 0600 from the first byte, and copies made before this are closed at the next backup."""
+    folder = tmp_path / "drive"
+    folder.mkdir()
+    folder.chmod(0o755)
+    config = deps.get_config()
+    config.db_path.touch()
+    client.put("/preferences", json={"backup_copy_dir": str(folder)})
+    old = folder / "tessellate-20200101-000000.db.gz"
+    old.write_bytes(b"an older copy")
+    beside = folder / "photo.jpg"
+    beside.write_bytes(b"not ours")
+    old.chmod(0o644)
+    beside.chmod(0o644)
+    during = []
+    real = shutil.copyfileobj
+
+    def watched(source, out, *rest):
+        during.extend(p.stat().st_mode & 0o777 for p in folder.glob("*.partial"))
+        return real(source, out, *rest)
+
+    monkeypatch.setattr(shutil, "copyfileobj", watched)
+    was = os.umask(0o022)
+    try:
+        made = backup.backup_now(config.db_path, config.data_dir, keep=5, origin="manual")
+    finally:
+        os.umask(was)
+    modes = {p.name: oct(p.stat().st_mode & 0o777) for p in folder.iterdir()}
+    ours = [made.name, f"{made.name}.json", f"{made.name}.files.json", old.name]
+    assert modes == {**dict.fromkeys(ours, "0o600"), "photo.jpg": "0o644"}
+    assert during == [0o600]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Unix file modes")
+def test_a_link_left_in_the_folder_is_not_written_through(tmp_path):
+    folder, elsewhere, source = tmp_path / "drive", tmp_path / "elsewhere", tmp_path / "source"
+    folder.mkdir()
+    elsewhere.write_bytes(b"untouched")
+    source.write_bytes(b"the backup")
+    (folder / "x.partial").symlink_to(elsewhere)
+    backup_records.private_copy(source, folder / "x.partial")
+    assert elsewhere.read_bytes() == b"untouched" and (folder / "x.partial").read_bytes() == b"the backup"

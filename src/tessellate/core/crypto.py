@@ -106,7 +106,6 @@ def unwrap_dek(wrapped: bytes, password: str, salt: bytes) -> bytes:
 #: by the same code path as the password and a stolen database gives an
 #: attacker the same per-guess cost whichever wrap they aim at.
 RECOVERY_KEY_BYTES = 20
-RECOVERY_KEY_CHARS = 32  # base32 of 20 bytes, no padding
 _RECOVERY_GROUP = 4
 _BASE32 = re.compile(r"[A-Z2-7]{32}")
 #: Characters base32 never uses that a person copying the key by hand may

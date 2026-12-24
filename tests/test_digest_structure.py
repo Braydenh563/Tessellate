@@ -88,7 +88,7 @@ def test_last_month_s_notes_are_not_counted(session):
     assert str(old.id) not in note
 
 
-def test_private_notes_are_not_counted(session):
+def test_private_notes_are_not_counted(session, unlocked_vault):
     """The digest is written by a model, and a private note is not available to
     one: counting it would put a number in the answer that the notes behind it
     cannot explain."""
@@ -128,7 +128,7 @@ def test_digest_uses_recent_notes(ai_client, fake_ollama):
     assert "scarecrow" in prompt  # the digest reads this week's notes
 
 
-def test_digest_never_sends_a_private_note_to_the_model(ai_client, fake_ollama):
+def test_digest_never_sends_a_private_note_to_the_model(ai_client, fake_ollama, unlocked_vault):
     """`digest_structure_note` already excludes private notes from its own
     sentence (see `test_private_notes_are_not_counted` above): but the notes
     handed to the model for the digest text itself came from a separate query

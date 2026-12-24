@@ -23,7 +23,7 @@ from collections.abc import Iterator
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import sampling
+from tessellate.ai import cloud_models, ollama_pull, sampling
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -342,7 +342,7 @@ class OllamaClient(Provider):
         self._shown: dict[str, dict] = {}
 
 
-    def _request_timeout(self, read: float | None = None) -> tuple[float, float]:
+    def _request_timeout(self, model: str, read: float | None = None) -> tuple[float, float]:
         """`(connect, read)` for a model request (audit 2026-10-05, ARCH-17).
 
         One float, as this was, is what `requests` applies to the connect as
@@ -353,11 +353,23 @@ class OllamaClient(Provider):
         """
         if _is_down(self.base_url):
             raise OllamaError(f"Ollama is not running at {self.base_url}")
+        cloud_models.refuse(self.base_url, model, self.show)  # every request with a prompt in it passes here
         return (CONNECT_TIMEOUT_SECONDS, self.timeout if read is None else read)
 
     def supports_pull(self) -> bool:
         """Ollama is the only backend that can fetch a model it doesn't have."""
         return True
+
+    def is_ollama(self) -> bool | None:
+        """Whether this address is an Ollama, by the version only it gives here; None while nothing answers."""
+        try:
+            said = requests.get(f"{self.base_url}/api/version", timeout=SHOW_READ_SECONDS, allow_redirects=False)
+            body = said.json() if said.ok else {}
+        except ValueError:  # answered, and not in JSON (requests' own decode error is one)
+            return False
+        except requests.RequestException:
+            return None
+        return isinstance(body, dict) and "version" in body
 
     def show(self, model: str) -> dict:
         """Everything `/api/show` says about a model, cached per process.
@@ -639,31 +651,16 @@ class OllamaClient(Provider):
         try:
             response = requests.get(f"{self.base_url}/api/tags", timeout=5)
             response.raise_for_status()
-            return response.json().get("models", [])
+            rows = response.json().get("models", [])
+            cloud_models.learn(self.base_url, rows)
+            return rows
         except (requests.RequestException, ValueError) as exc:
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:
-        """Download a model. Ollama streams JSON lines with 'status' and
-        'completed'/'total' bytes: yield each so a progress bar can be
-        driven from them (used by the Model Manager)."""
-        try:
-            with requests.post(
-                f"{self.base_url}/api/pull",
-                json={"name": name},
-                stream=True,
-                #: No total timeout (a multi-GB download takes what it takes),
-                #: but a connection silent for five minutes is dead: it froze
-                #: the progress bar for good (audit 1028 E39). Ollama's
-                #: slowest quiet step, the digest check, is well inside it.
-                timeout=(10, 300),
-            ) as response:
-                response.raise_for_status()
-                for line in response.iter_lines():
-                    if line:
-                        yield json.loads(line)
-        except (requests.RequestException, ValueError) as exc:
-            raise OllamaError(f"Downloading '{name}' failed: {exc}") from exc
+        """Download a model: Ollama's progress lines, plus `{"idle": seconds}`
+        beats while it is quiet (`ollama_pull`; L-chat-812, 813)."""
+        return ollama_pull.stream(self.base_url, name)
 
     def delete(self, name: str) -> None:
         """Uninstall a model from Ollama (frees the disk it used). Raises
@@ -720,7 +717,7 @@ class OllamaClient(Provider):
                         "options": self.runtime_options(model, mode=mode),
                         **self.request_extras(mode, model),
                     },
-                    timeout=self._request_timeout(),
+                    timeout=self._request_timeout(model),
                 )
                 response.raise_for_status()
                 message = response.json()["message"]
@@ -768,7 +765,7 @@ class OllamaClient(Provider):
                         **self.request_extras(mode, model),
                     },
                     stream=True,
-                    timeout=self._request_timeout(),
+                    timeout=self._request_timeout(model),
                 ) as response:
                     response.raise_for_status()
                     for line in activity.stop_aware(response, response.iter_lines()):
@@ -820,6 +817,8 @@ class OllamaClient(Provider):
             # guessed. The OpenAI path cannot always say the same, and the UI
             # marks an estimate as one.
             "usage_source": "real",
+            #: The reply stopped at `num_predict`, mid-sentence (L-chat-953).
+            **({"cut_at_cap": True} if payload.get("done_reason") == "length" else {}),
         }
 
     _offered_names = staticmethod(offered_tool_names)
@@ -863,7 +862,7 @@ class OllamaClient(Provider):
                         "num_predict": 1,
                     },
                 },
-                timeout=self._request_timeout(min(self.timeout, 60)),
+                timeout=self._request_timeout(model, min(self.timeout, 60)),
             )
             return bool(response.ok)
         except requests.RequestException as exc:
@@ -918,7 +917,7 @@ class OllamaClient(Provider):
             }
             if fmt is not None:
                 payload["format"] = fmt
-            response = requests.post(f"{self.base_url}/api/chat", json=payload, stream=stream, timeout=self._request_timeout())
+            response = requests.post(f"{self.base_url}/api/chat", json=payload, stream=stream, timeout=self._request_timeout(model))
             #: An Ollama too old for a schema `format`, or one whose grammar
             #: conversion refuses it, answers 4xx or 5xx: the round goes again
             #: unforced, as it was before, rather than failing the turn.
@@ -1151,7 +1150,7 @@ class OllamaClient(Provider):
             response = requests.post(
                 f"{self.base_url}/api/embed",
                 json={"model": model, "input": text},
-                timeout=self._request_timeout(),
+                timeout=self._request_timeout(model),
             )
             response.raise_for_status()
             return response.json()["embeddings"][0]
@@ -1202,3 +1201,6 @@ class OllamaClient(Provider):
         ) as exc:
             _note_failure(self.base_url, exc)
             raise _failed(self.base_url, f"Embedding with '{model}'", exc) from exc
+
+
+cloud_models.make_client = OllamaClient

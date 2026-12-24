@@ -285,12 +285,12 @@ def test_reshuffle_reseeds_the_unpinned_notes_animates_and_settles_clean():
     assert again["after"] == run["after"]
 
 
-def test_the_reshuffle_control_sits_beside_unpin_all_and_is_explained():
+def test_the_reshuffle_control_ends_physics_and_is_explained():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     physics = html[html.index('id="graph-physics"') :]
     physics = physics[: physics.index("</details>")]
     assert 'id="graph-reshuffle"' in physics
-    assert physics.index('id="graph-unpin-all"') < physics.index('id="graph-reshuffle"')
+    assert physics.index('id="graph-link-force"') < physics.index('id="graph-reshuffle"')
     wiring = with_pieces("graph.js")
     assert '$("graph-reshuffle")' in wiring
     canvas = canvas_text()
@@ -359,7 +359,7 @@ def test_link_styles_carry_meaning_on_three_channels_with_a_key():
     key = canvas[canvas.index("function gcLegendEdgeKey(") :]
     key = key[: key.index("\n}\n")]
     assert 'swatch("cross", "Between categories")' in key
-    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")  # beside `.legend-line`, the base they vary
     assert ".legend-line-cross {" in css
 
 
@@ -372,15 +372,15 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     start = graph.index("\nfunction setGraphPhysicsEnabled(")
     body = graph[start : graph.index("\n}\n", start)]
     assert "shape.disabled = !applies;" in body
-    assert "Shape applies to the Force layout only" in body
+    assert "Web layout only: pick Web first" in body
     assert '$("graph-shape-row")?.classList.toggle("is-disabled", !applies);' in body
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'class="graph-option-row graph-physics" id="graph-shape-row"' in html
     help_text = help_chat_text()
-    assert "the Force layout's own, dimmed under the others" in help_text
+    assert "Web only, dimmed elsewhere" in help_text
 
 
-# The graph names a fixed layout with a chip, and notes leaving the picture fade out.
+# The bar names the layout, and notes leaving the picture fade out.
 
 
 CANVAS = canvas_text()
@@ -388,19 +388,19 @@ HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
-def test_the_dock_chip_is_hidden_under_force_and_opens_the_layout_choice():
-    assert re.search(r'<button id="graph-layout-chip" class="[^"]*\bhidden\b[^"]*" type="button"', HTML)
-    body = CANVAS[CANVAS.index("function graphSyncLayoutChip(") :]
-    body = body[: body.index("\n}\n")]
-    assert 'layoutKind !== "force"' in body and 'classList.toggle("hidden", !named)' in body
-    assert "setGraphOptionsOpen(true)" in body and "openGraphControlsSheet(chip)" in body
-    assert 'focusSelect(document.getElementById("graph-layout"))' in body
-    # The stats line calls it, so it never leaves a stale chip.
-    assert "graphSyncLayoutChip(layoutKind);" in CANVAS
+def test_the_bar_itself_names_and_changes_the_layout():
+    """Moved 2026-12-22: a chip named a layout three presses deep; now the picker stands in the bar and is its own name."""
+    bar = HTML[HTML.index('data-dock-name="graph"') :]
+    bar = bar[: bar.index('id="graph-options"')]
+    assert re.search(r'<select id="graph-layout"[^>]*aria-label="Layout"', bar)
+    assert "graph-layout-chip" not in HTML + CSS + CANVAS
 
 
-def test_the_chip_survives_the_phone_dock_that_hides_every_other_chip():
-    assert re.search(r"\.dock-identity > #graph-layout-chip:not\(\.hidden\) \{\s*display: inline-flex;", CSS)
+def test_the_layout_stays_in_a_phones_one_row_bar():
+    fold = (ROOT / "frontend" / "js" / "phone-dock-folding.js").read_text(encoding="utf-8")
+    assert "fold && !dock.querySelector(\":scope > .dock-arrange[data-keep-narrow]\")" in fold
+    lazy = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r"> \.dock-arrange > \.select-shell \{\s*width: 6\.5rem;\s*min-width: 0;", lazy)
 
 
 def test_a_note_leaving_the_picture_fades_instead_of_vanishing():
@@ -433,7 +433,9 @@ def _const(name: str) -> str:
 
 ORDER_SCRIPT = "\n".join(
     [
-        f"const d3 = require({json.dumps(str(D3))});",
+        "globalThis.window = globalThis; window.gcLayouts = window.gcLayouts || {};",
+        f"globalThis.d3 = require({json.dumps(str(D3))});",
+        (ROOT / "frontend" / "js" / "graph-tree-wrap.js").read_text(encoding="utf-8"),
         *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
         _graph_function("graphGroupNode"),
         _graph_function("radialRings"),
@@ -540,6 +542,7 @@ FIT_SCRIPT = "\n".join(
         """
 let got = null;
 const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
+const graphZoomFloor = () => {};
 const gcStill = () => false;
 const d3 = { zoomIdentity: { translate(x, y) { return { scale(k) { return { x, y, k }; } }; } } };
 const svg = {};

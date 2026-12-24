@@ -16,8 +16,7 @@ window.onDomReady = (fn) => {
 
 //: A script or stylesheet on demand, as app.js's `lazyScript` does it (the
 //: rig and tail files Atlas loads when a figure mounts).
-const deskFileLoads = new Map();
-window.lazyScript = (file) => {
+window.lazyScript = ((deskFileLoads) => (file) => {
   if (!deskFileLoads.has(file)) {
     deskFileLoads.set(
       file,
@@ -34,17 +33,16 @@ window.lazyScript = (file) => {
     );
   }
   return deskFileLoads.get(file);
-};
+})(new Map());
 
 //: The lazy modules the drawing asks for by name. Atlas's blink rig and tail
 //: are loaded with the page (desktop-companion.html), so they answer true; the
 //: companion's menu and throws are the wandering companion's, which this
 //: window does not have. The capture card (Quick note) is the app's own, fetched
 //: on first use as the app fetches it (`LAZY_MODULES`, lazy-entries.js).
-const DESK_MODULES = ["atlasMotion", "atlasLife", "atlasFaces"];
 window.ensureModule = (name) => {
-  const files = { captureCard: ["/css/capture-card-lazy.css", "/js/att-chip.js", "/js/capture-card.js"] }[name];
-  return files ? Promise.all(files.map((file) => window.lazyScript(file))).then((done) => done.every(Boolean)) : Promise.resolve(DESK_MODULES.includes(name));
+  const files = { captureCard: ["/css/capture-card-lazy.css", "/js/att-chip.js", "/js/picture-name.js", "/js/capture-card.js"] }[name];
+  return files ? Promise.all(files.map((file) => window.lazyScript(file))).then((done) => done.every(Boolean)) : Promise.resolve(["atlasMotion", "atlasLife", "atlasFaces"].includes(name));
 };
 
 //: The card's second file (colours, the bell, Draw, tag suggestions) needs the app's
@@ -66,6 +64,17 @@ window.setLabel = (el, label) => {
 //: block a desk note never has).
 window.withTitle = (content, title) => ((title || "").trim() ? `# ${title.trim()}\n\n${content.replace(/^\n+/, "")}` : content);
 
+//: The note limit check the card runs before Save (`captureNeedsWords.overLimit`, capture-ask.js, which this page does
+//: not load; without it Save threw "captureNeedsWords is not defined" and no note was ever sent). Same limit as
+//: MAX_NOTE_CONTENT (api/schemas.py); the card passes its own `show`.
+window.captureNeedsWords = {
+  overLimit: (text, show) => {
+    const over = text.length - 500000;
+    if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+    return over > 0;
+  },
+};
+
 //: The Appearance choices the app's window saved in this browser's storage
 //: (the window shares it), read the way `appearancePref` reads them.
 window.appearancePref = (key, fallback) => prefs.get(key, null) ?? fallback;
@@ -73,3 +82,22 @@ window.appearancePref = (key, fallback) => prefs.get(key, null) ?? fallback;
 //: The notebook's own settings the faces read (`display_name`, `avatar_style`),
 //: filled in by desk-companion.js once the notebook is open.
 window.prefsCache = {};
+
+//: The open space and the spaces' list, as the card and its private drafts ask for them (kept-words.js). The app's window
+//: writes the space into the storage both share: another one there is another one here.
+window.spacesCache = [];
+window.activeSpaceId = () => prefs.get("spaceId", "") || "all";
+window.addEventListener("storage", ({ key, newValue: id, oldValue: from }) => {
+  if (key === "spaceId") document.dispatchEvent(new CustomEvent("spacechange", { detail: { id, from } }));
+});
+window.onSurface = () => {}; // no tab of the app's is on this page
+
+//: Whether the card's note will be a private one (settings-wiring.js has the app's, with the button this window lacks).
+//: Not known while the spaces are not: then its draft is sealed.
+window.noteBoxPrivate = Object.assign(
+  (_, kept) => {
+    if (!spacesCache.length || spacesCache.find((space) => space.id === activeSpaceId())?.is_private) return true;
+    return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache.new_notes_private);
+  },
+  { draft: [], keep() {} } // the app's Capture box, not on this page
+);

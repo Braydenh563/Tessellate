@@ -103,8 +103,11 @@ def test_the_card_grid_measures_before_it_empties():
 
 
 def test_every_kebab_carries_its_items_for_the_right_click():
-    body = _function_source(app_js_text(), "kebabMenu")
-    assert "wrap.rowMenu = { items, ariaLabel }" in body
+    # L-ui-modernisation-1367: the menu is built in `kebabMenu.fill` (a stub is filled in place), which `kebabMenu` calls.
+    text = app_js_text()
+    assert "kebabMenu.fill(wrap, items, ariaLabel, anchor)" in _function_source(text, "kebabMenu")
+    fill = text[text.index("kebabMenu.fill = ") :]
+    assert "wrap.rowMenu = { items, ariaLabel }" in fill[: fill.index("\n};")]
 
 
 def test_the_row_menu_has_a_long_press_twin():

@@ -41,5 +41,5 @@ def test_the_daily_row_still_titles_the_document_with_the_iso_day():
 
 
 def test_today_is_in_the_help_and_adds_no_global_name():
-    assert "Today, beside New document" in (JS.parent / "index.html").read_text(encoding="utf-8")
+    assert "<b>Today</b> Opens the document for today" in (JS.parent / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"^(?:async )?function \w*[Tt]oday\w*\(", LIB, re.M)

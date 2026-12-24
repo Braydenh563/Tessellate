@@ -20,6 +20,7 @@ import pytest
 from tests import _js_scope
 from tests._help_text import help_chat_text
 from tests._app_js import documents_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -90,8 +91,8 @@ def test_the_mode_names_are_written_in_caps_by_the_ide_file() -> None:
 
 
 def test_help_and_the_guide_name_the_setting() -> None:
-    dock_help = INDEX[INDEX.index('id="doc-dock-help"') : INDEX.index('id="doc-dock-help"') + 6000]
-    assert "Vim keys" in dock_help
+    menu = guide("documents-more-menu")
+    assert "Vim keys" in menu
     assert "Vim keys" in help_chat_text() and "vim-keys" in help_chat_text()
-    for text in (dock_help, help_chat_text()):
+    for text in (menu, help_chat_text()):
         assert "\u2014" not in text.split("Vim keys")[1][:400]

@@ -12,7 +12,7 @@
   const entryDownloads = (entry) => [
     {
       label: "ph:download-simple Download .md",
-      title: "Save a copy of this note as a markdown file",
+      title: "Save as a markdown file", description: "Save a copy of this note as a markdown file",
       run: () => downloadFromApi(`/entries/${entry.id}/export.md`, "note.md"),
     },
     {
@@ -20,7 +20,36 @@
       title: "Save a copy of this note as a Word file",
       run: () => ensureModule("skills").then(() => downloadBlob.asWord(entry.title || noteNamePlain(entry.content, 80), entry.content || "")),
     },
+    {
+      label: "ph:printer Print or save as PDF",
+      title: "Print this note, or save it as a PDF",
+      run: () => ensureModule("skills").then(() => downloadBlob.print([entry.id])),
+    },
   ];
+
+  //: **Edit, where the card's own Edit button is not drawn** (L-general-621): a phone's card keeps only ⋯, so editing
+  //: took opening the note first and nothing said so. It leads the menu: it is what a phone
+  //: opens it for most.
+  function cardlessEdit(menu, entry) {
+    const cardEdit = menu.closest("li")?.querySelector('.entry-actions > button[title="Edit this note"]');
+    if (cardEdit && !cardEdit.offsetParent) menu.prepend(buildMenuItemButton({ label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) }));
+  }
+
+  //: L-chat-2054: the note's question and answer cards join the review queue (`POST /review/notes`, due now); Undo drops them.
+  async function addToReview(entry) {
+    closeActionMenus();
+    const body = JSON.stringify({ note_ids: [entry.id] });
+    try {
+      const made = await apiJson("/review/notes", { method: "POST", body });
+      if (!made.added) return toast("Nothing new to add: this note has no questions and answers, or they are all in the queue.");
+      let ids = made.card_ids;
+      toast(`${nounCount(made.added, "card")} added to your review.`);
+      pushUndo("Add to review", async () => { await apiJson("/review/drop", { method: "POST", body: JSON.stringify({ card_ids: ids }) }); },
+        async () => { ids = (await apiJson("/review/notes", { method: "POST", body })).card_ids; });
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
 
   function fillEntryMenu(menu, entry) {
     // The note's own actions; the assembly at the end picks them into
@@ -31,7 +60,7 @@
       // `selectedIds`) and seeds it with this note already checked.
       {
         label: "ph:check-square Select",
-        title: "Start selecting multiple notes, beginning with this one",
+        title: "Select several notes from here", description: "Start selecting multiple notes, beginning with this one",
         run: () => {
           enterSelectMode();
           selectedIds.add(entry.id);
@@ -43,36 +72,10 @@
       //: the note is an action on it, found where the note's other actions are.
       {
         label: "ph:copy Duplicate",
-        title: "Make a copy of this note, opens ready to edit",
-        run: async () => {
+        title: "Copy this note and edit the copy", description: "Make a copy of this note, opens ready to edit",
+        run: () => {
           closeActionMenus();
-          try {
-            //: The whole note: a list row holds its first 300 characters (`fullEntry`, INBOX 1525).
-            const { content } = await fullEntry(entry.id);
-            const copy = await apiJson("/entries", {
-              method: "POST",
-              body: JSON.stringify({
-                //: The copy's title is its first "# " line: the API takes no
-                //: `title`, so the "(Copy)" this sent was dropped and the two
-                //: notes were indistinguishable (INBOX 432).
-                content: /^#\s+\S/.test(content || "")
-                  ? content.replace(/^#\s+[^\n]*/, (line) => `${line.trimEnd()} (copy)`)
-                  : content,
-                category: entry.category,
-                tags: entry.tags || [],
-              }),
-            });
-            await loadEntries();
-            pushEntryCreateUndo(copy, "Duplicated a note");
-            // Open the new note in edit mode straight away.
-            if (copy && copy.id) {
-              flashEntry(copy.id);
-              await openNoteEditor(copy.id);
-            }
-            toast(`Duplicated “${noteNamePlain(content, 40) || "a note"}”.`);
-          } catch (err) {
-            toast(err.message || voiceLine("failed", "duplicate note"), true);
-          }
+          return fillEntryMenu.duplicate(entry);
         },
       },
       //: The one correction a notebook that files for you is asked for most
@@ -81,6 +84,11 @@
         label: "ph:folder-open Move to category",
         title: `Now in ${entry.category || "Uncategorised"}; choose another`,
         run: () => chooseNoteCategory([entry.id], entry.category),
+      },
+      {
+        label: "ph:stack Move to space…",
+        title: "Move this note to another space",
+        run: () => moveNotesToSpace([entry.id]),
       },
       //: A note with three or more headings gets a way to jump to one (S74).
       ...(fillEntryMenu.headingCount(entry) >= 3
@@ -92,8 +100,8 @@
         : {
             label: entry.is_private ? "ph:lock-open Make readable" : "ph:lock Make private",
             title: entry.is_private
-              ? "Decrypt this note so search and Atlas can use it again"
-              : "Encrypt this note at rest, and keep it out of search and Atlas",
+              ? "Decrypt: search and Atlas can use it"
+              : "Encrypt, and keep out of search",
             run: () => toggleEntryPrivacy(entry),
           },
       {
@@ -102,7 +110,7 @@
         // read, and "what did it used to say?" only when something looks
         // wrong.
         label: "ph:graph Connections",
-        title: "Everything this note is joined to, links both ways, documents, boards and files",
+        title: "Everything this note is joined to", description: "Everything this note is joined to, links both ways, documents, boards and files",
         // The note's own title when it wrote one, and its first words
         // otherwise: `notePreviewText` alone hands back both lines of a
         // titled note ("Probe A\nrelates to sourdough"), which reads as
@@ -116,7 +124,7 @@
       },
       {
         label: "ph:clock-counter-clockwise History",
-        title: "See earlier versions of this note, and put one back",
+        title: "Earlier versions of this note", description: "See earlier versions of this note, and put one back",
         run: () => openEntryHistory(entry),
       },
       ...entryDownloads(entry),
@@ -136,12 +144,12 @@
         //: apply. "Re-evaluate" named the smallest part of that, and tags,
         //: the part it is actually reached for, were not in the name at all.
         label: off ? "ph:tag Tag and file" : "ph:sparkle Tag and file with Atlas",
-        title: "Atlas re-reads the note, suggests tags and links, and may refile it",
+        title: "Atlas re-reads and suggests", description: "Atlas re-reads the note, suggests tags and links, and may refile it",
         run: () => reevaluateEntry(entry),
       },
       {
         label: off ? "ph:text-aa Proofread" : "ph:sparkle Improve writing",
-        title: off ? "Spelling and capitals put right with no model; rewording needs one" : "Proofread or rewrite this note with AI",
+        title: off ? "Fix or shorten it, with no model" : "Proofread, shorten or rewrite this note",
         run: async () => {
           if (!(await openNoteEditor(entry.id))) return;
           // The edit textarea now exists, improve it in place.
@@ -156,14 +164,14 @@
         // is free; writing one costs a real model call, so it's this
         // separate, on-request action rather than something automatic.
         label: off ? "ph:text-h Title from its words" : entry.title ? "ph:sparkle Regenerate title" : "ph:sparkle Generate title",
-        title: off ? "A title taken from the note's first sentence, with no model" : "Write a short title for this note with AI",
+        title: off ? "Title from its first sentence, no model" : "Write a short title with AI",
         run: () => generateEntryTitle(entry),
       }]),
       ...(entry.title
         ? [
             {
               label: "ph:x Remove title",
-              title: "Take the title back out, the note's text is unchanged",
+              title: "Take the title back out", description: "Take the title back out, the note's text is unchanged",
               run: () => removeEntryTitle(entry),
             },
           ]
@@ -173,12 +181,12 @@
       //: N20): reading, mapping, asking and translating, with no model where
       //: the app does it itself.
       //: Section 17 row 6: the note read aloud, then what it links to and why.
-      { label: "ph:speaker-high Explain this note", title: "Read it aloud, then what it links to and why", run: () => explainNote(entry) },
+      { label: "ph:speaker-high Explain this note", title: "Read it aloud with its links", description: "Read it aloud, then what it links to and why", run: () => explainNote(entry) },
       //: OPEN row 566: the note's headings and lists as a mind map, the same
       //: build as the agent's `map_from_note`, so no model is needed.
       ...(entry.is_private ? [] : [{
         label: "ph:tree-structure Make a mind map",
-        title: "A mind map of this note: its title in the centre, its headings and lists as branches",
+        title: "A mind map of this note", description: "A mind map of this note: its title in the centre, its headings and lists as branches",
         run: async () => {
           try {
             const board = await apiJson(`/whiteboard/maps/from-note/${entry.id}`, { method: "POST" });
@@ -189,11 +197,19 @@
           }
         },
       }]),
-      {
+      //: **Kept in every chat** (L-chat-846): three notes at most ride each turn, a few hundred characters each, until unpinned.
+      ...(entry.is_private ? [] : [{
+        label: entry.pinned_context ? "ph:push-pin-slash Stop keeping in chat" : "ph:push-pin Keep in every chat",
+        title: entry.pinned_context
+          ? "Chat no longer carries this note"
+          : "Every chat carries its start",
+        run: () => toggleKeptInChat(entry),
+      }]),
+      ...forAtlas(entry, {
         label: "ph:chat-circle Ask Atlas about this note",
-        title: "Start a chat about this note and what it connects to",
+        title: "Chat about this note", description: "Start a chat about this note and what it connects to",
         run: () => askAtlasAboutNote(entry),
-      },
+      }),
       //: **One rule per group** (L763, the owner 2026-11-12): AI actions holds
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
@@ -215,7 +231,7 @@
       //: Left off with no model: translating needs one (INBOX 1488).
       ...(aiIsOff() ? [] : [{
         label: "ph:translate Translate",
-        title: "Open this note in the Writing room, set to translate",
+        title: "Translate in the Writing room", description: "Open this note in the Writing room, set to translate",
         run: () => translateNoteInDesk(entry),
       }]),
     ];
@@ -223,7 +239,7 @@
     const connectItems = [
       {
         label: "ph:file-text Add to a document",
-        title: "Attach this note to a document you have already started",
+        title: "Attach to a started document", description: "Attach this note to a document you have already started",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "document")
             ? null
@@ -236,7 +252,7 @@
         //: it is the same act on the other kind of surface, and the note
         //: stays exactly where it is either way.
         label: "ph:squares-four Add to a board or map",
-        title: "Put this note on a whiteboard or a mind map",
+        title: "Put on a whiteboard or mind map", description: "Put this note on a whiteboard or a mind map",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "board")
             ? null
@@ -246,7 +262,7 @@
       },
       {
         label: "ph:file-text Expand into a document",
-        title: "Start a document from this note, the note stays where it is",
+        title: "Start a document from this note", description: "Start a document from this note, the note stays where it is",
         run: () => expandNoteIntoDocument(entry),
       },
       { label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) },
@@ -255,21 +271,22 @@
       //: it, the title or the first words.
       {
         label: "ph:brackets-square Copy wiki link",
-        title: "Copy a [[wiki link]] to this note, to paste into another note or document",
+        title: "Copy a wiki link to this note", description: "Copy a [[wiki link]] to this note, to paste into another note or document",
         run: async () => {
           const name = noteNamePlain(entry.title || entry.content).slice(0, 80).trim();
           if (await copyToClipboard(`[[${name}]]`)) toast("Link copied. Paste it into any note.");
         },
       },
+      { label: "ph:columns Open beside", title: "Read it beside the page you are on", run: () => openBeside("note", entry.id) },
       appLinkMenuItem("note", entry.id),
       {
         label: "ph:arrow-u-up-left Referenced by",
-        title: "Documents, notes, boards and maps that point at this note",
+        title: "What points at this note", description: "Documents, notes, boards and maps that point at this note",
         run: () => toggleReferences(entry),
       },
       {
         label: "ph:hourglass-medium Forgotten notes like this",
-        title: "Notes you have not looked at in a long time that are close to this one",
+        title: "Close notes you have not seen lately", description: "Notes you have not looked at in a long time that are close to this one",
         run: () => toggleFaded(entry),
       },
       //: **The note's two other homes, one press away** (INBOX 393: "there
@@ -279,7 +296,7 @@
       //: answers about it.
       {
         label: "ph:graph Show in graph",
-        title: "Open the graph centred on this note, its links lit",
+        title: "Open the graph at this note", description: "Open the graph centred on this note, its links lit",
         run: () => showNoteInGraph(entry.id),
       },
     ];
@@ -290,29 +307,12 @@
       ...(noteIsMeeting(entry)
         ? [{ label: "ph:users-three Meeting", run: () => openMeetingSheet(entry.id) }]
         : []),
-      //: KG4: the note's properties and type, as a table.
-      {
-        label: "ph:list-bullets Properties",
-        title: "Fields at the top of this note (status, due, a type's fields), kept in its text",
-        run: () => openNotePropertiesSheet(entry),
-      },
       //: Section 17 row 1: settle a filing from the note itself.
       ...(entryNeedsReview(entry)
         ? [{
           label: "ph:check-circle Accept the filing",
           title: `Keep it in ${entry.category}; it leaves the review queue`,
-          run: async () => {
-            const accepted = await apiJson(`/review-queue/${entry.id}/accept`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (accepted !== undefined) {
-              const settle = (value) => async () => {
-                await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted: value }) });
-                await refreshEntries([entry.id]);
-              };
-              pushUndo(`Kept a note in ${entry.category}`, settle(false), settle(true));
-            }
-            await refreshEntries([entry.id]);
-            toast(voiceLine("done", `Kept in ${entry.category}`));
-          },
+          run: () => filingChoiceChips.keep(entry),
         }]
         : []),
       {
@@ -321,6 +321,11 @@
           inlineAction = inlineActionIs(entry.id, "remind") ? null : { id: entry.id, kind: "remind" };
           renderEntries();
         },
+      },
+      {
+        label: "ph:cards Add to review",
+        title: "Ask this note's questions again later", description: "Put this note's questions and answers in your review, asked again just before you would forget them",
+        run: () => addToReview(entry),
       },
       { label: "ph:paperclip Attach a file", run: () => attachFileTo(entry) },
       { label: "ph:images-square Attach from Library", run: () => attachFromLibrary(entry) },
@@ -404,10 +409,17 @@
     }
     //: A row found by its label may be missing (renamed, or not offered for this note): it is skipped
     //: rather than throwing, which left the whole menu empty (review 5907752577).
+    cardlessEdit(menu, entry);
     if (move) menu.appendChild(buildMenuItemButton(move));
     menu.appendChild(buildMenuGroupButton("ph:link Connect", [connections, headings, ...connect].filter(Boolean)));
     menu.appendChild(buildMenuGroupButton("ph:plus Add", addItems));
-    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [select, ...manage].filter(Boolean)));
+    //: KG4: the note's properties and type, as a table.
+    const properties = {
+      label: "ph:list-bullets Properties",
+      title: "Fields at the top of this note", description: "Fields at the top of this note (status, due, a type's fields), kept in its text",
+      run: () => openNotePropertiesSheet(entry),
+    };
+    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [select, properties, ...manage].filter(Boolean)));
     menu.appendChild(rule());
     menu.appendChild(buildMenuGroupButton("ph:export Share and export", [...share, ...shareLinks]));
     menu.appendChild(rule());
@@ -417,6 +429,58 @@
 
   //: **Headings (S74).** The card draws the text after its title line, so the title's own heading is not one to jump to.
   //: A clipped row carries the server's count of the whole text (`heading_count`); a whole row is counted here.
+  //: Flipped on the server first (it refuses a fourth pin), then undoable as every note edit is.
+  async function toggleKeptInChat(entry) {
+    const was = Boolean(entry.pinned_context);
+    closeActionMenus();
+    try {
+      await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ pinned_context: !was }) });
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "pin that note"), true);
+      return;
+    }
+    pushEntryPutUndo(entry.id, was ? "Stopped keeping a note in chat" : "Kept a note in every chat", { pinned_context: was }, { pinned_context: !was });
+    await refreshEntries([entry.id]);
+    toast(was ? "Chat no longer carries this note." : "Every chat will carry the start of this note.");
+  }
+
+  //: **Duplicate**, one path for every menu that offers it (the Notes card's and the
+  //: Library row's, L-general-1897): the whole note copied, " (copy)" on its "# "
+  //: title, its category and tags kept, then opened ready to edit; Undo bins the copy.
+  fillEntryMenu.duplicate = async function (entry) {
+    try {
+      //: The whole note: a list row holds its first 300 characters (`fullEntry`, INBOX 1525).
+      const full = await fullEntry(entry.id);
+      const content = full.content;
+      const copy = await apiJson("/entries", {
+        method: "POST",
+        body: JSON.stringify({
+          //: The copy's title is its first "# " line: the API takes no
+          //: `title`, so the "(Copy)" this sent was dropped and the two
+          //: notes were indistinguishable (INBOX 432).
+          content: /^#\s+\S/.test(content || "")
+            ? content.replace(/^#\s+[^\n]*/, (line) => `${line.trimEnd()} (copy)`)
+            : content,
+          from_note_id: entry.id, //: a private note's copy is private
+          category: entry.category ?? full.category,
+          tags: entry.tags || full.tags || [],
+        }),
+      });
+      await refreshEntries([copy.id]);
+      pushEntryCreateUndo(copy, "Duplicated a note");
+      // Open the new note in edit mode straight away.
+      if (copy && copy.id) {
+        flashEntry(copy.id);
+        await openNoteEditor(copy.id);
+      }
+      toast(`Duplicated “${noteNamePlain(content, 40) || "a note"}”.`);
+      return copy;
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "duplicate note"), true);
+      return null;
+    }
+  };
+
   fillEntryMenu.headingCount = function (entry) {
     const titled = entry.title ? 1 : 0;
     if (entry.content_truncated) return Math.max(0, (entry.heading_count ?? 0) - titled);
@@ -467,7 +531,7 @@
     const row = noteRowFor(id) || document.querySelector(`li[data-id="${id}"]`);
     const content = row?.querySelector(".entry-content");
     if (!content) return;
-    const more = row.querySelector(".entry-more");
+    const more = row.querySelector(".entry-more:not([hidden])");
     if (more && more.textContent === "Show more") more.click();
     await content.fillWhole?.();
     const spans = [...content.querySelectorAll(".note-heading")];
@@ -482,8 +546,10 @@
   //: whole note into the box. Here with its only caller, not boot (the boot gzip budget).
   function askAtlasAboutNote(entry) {
     const name = (entry.title || noteNamePlain(entry.content) || "this note").trim();
-    askAtlasAboutThing("note", name);
+    askAtlasAboutThing("note", name, entry.is_private);
   }
+
+  const forAtlas = (entry, row) => (atlasMayRead(entry) ? [row] : []);
 
   async function toggleEntryPrivacy(entry) {
     const makingPrivate = !entry.is_private;
@@ -512,6 +578,7 @@
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
       toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
       await refreshEntries([entry.id]);
+      if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {
       toast(error.message, true);
     }
@@ -585,8 +652,8 @@
     if (busy && !(await confirmDialog("Replace what is in the Writing room with this note?"))) return;
     switchTab("notes");
     showNotesSection("writing-room");
-    $("draft-thoughts").value = entry.content || "";
-    $("draft-text").value = "";
+    //: Saved from the desk, a private note's translation is private too (writing-desk.js).
+    setDesk({ thoughts: entry.content || "", fromNote: entry.is_private && entry.id });
     $("draft-kind").value = draftTranslateKind();
     $("draft-kind").dispatchEvent(new Event("change"));
     saveDraftLocally();

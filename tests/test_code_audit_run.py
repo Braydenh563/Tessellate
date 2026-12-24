@@ -29,10 +29,12 @@ def test_a_code_file_hides_the_edit_and_read_segment():
 
 
 def test_a_phone_has_rows_for_the_code_commands_that_only_had_keys():
-    """L-documents-211: Find, Go to line, Go to symbol, Debug and Tests are rows of the More menu; dead Edit as rows are not drawn."""
+    """L-documents-211: Go to line and Go to symbol are rows of the More menu, Debug and Run tests rows of Run's own; dead Edit as rows are not drawn.
+    Find is the menu's own "Find and replace" row (L-documents-1554: a second "Find in file" row beside it was a duplicate)."""
     kind = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-file-kind.js").read_text()
-    for label in ("Find in file", "Go to line", "Go to symbol", '"Debug"', '"Tests"'):
+    for label in ("Go to line", "Go to symbol", '"Debug"', '"Run tests"'):
         assert label in kind, label
+    assert "Find in file" not in kind
     assert "row.classList.toggle(\"hidden\", button.disabled)" in kind
 
 

@@ -5,18 +5,18 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
-    composer,
+    composer, composer_account,
     composer_aliases,
     composer_ask, composer_digest_cues,
-    composer_frame, composer_naming,
-    composer_overview, composer_quote,
+    composer_frame, composer_naming, composer_note_time,
+    composer_overview, composer_quote, composer_rank,
     composer_read, composer_stale,
     composer_story,
     composer_threads,
     realise,
     recognise_questions,
-    verdicts,
     when as when_words,
 )
 from tessellate.ai.composer_lists import clean
@@ -25,12 +25,14 @@ from tessellate.ai.composer_jokes import context_facts as _context_facts, contex
 from tessellate.ai.composer_digest_sentences import (
     _starts_a_title, asked_part,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
-    _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
+    _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
     _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _did, _fragment, _gap, _lead_day,
     _note_called, _pin, _second_person, _span, _spans, _title_only,
     _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_members import _subject
+from tessellate.ai.composer_digest_entries import _one_item
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
@@ -51,6 +53,7 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _CLAUSE_HEAD,
     _Split,
     _gists,
+    of_the_subject,
     _own_subject,
     _split_label,
 )
@@ -59,6 +62,7 @@ from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported:
     _named_category,
     _topic,
 )
+from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTH_ALT, WEEKDAYS, WEEKDAY_ANY
 __all__ = ["_count", "asks_for_a_topic", "_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
 _PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
@@ -69,8 +73,8 @@ _DID = lazy_compile(r"\b(lab|practical|session|workout|training|game|match|meeti
 _PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|system)\b", re.I)
 #: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
 #: task the person set: what to do, and to what.
-_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
-_DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
+_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(?!(?:about|for|up|out|on|to|with|at|in|of|over|through|into|down|off|from)\b)(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
+_DOING = lazy_compile(r"^(?:write|study|learn|read|ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 #: The note's own asides, dropped when its words are said back (the owner,
 #: 2026-10-11: "You just bought a new gaming mouse ... haha" is "you bought a
 #: gaming mouse"): laughter, emoji, and "just" or "literally" before a verb
@@ -192,7 +196,7 @@ def _said_piece(piece: str, cue: str, written: date | None, pinned, last: bool, 
     if cue == "What you want":
         said = re.sub(r"^you (?:want|need) (?:it|one|them) ", "", said)
     if said and pinned and last:
-        said = PHRASES["pinned"].format(said=said.rstrip("."), day=verdicts.day_words(pinned))
+        said = PHRASES["pinned"].format(said=said.rstrip("."), day=realise.day_and_month(pinned))
     return said
 
 
@@ -221,9 +225,9 @@ def _sentence_facts(view: composer.NoteView, s, split: _Split, note_label: str, 
     pieces = _pieces_of(body)
     out: list[Fact] = []
     for n, (piece, fixed) in enumerate(pieces):
-        if not split.own and len(piece.split()) <= 6 and _RELATIVE.search(piece):
-            #: "Uni starts back next week.": true on the day it was
-            #: written, and misleading said now with no day.
+        #: "Uni starts back next week." misleads said now with no day; "this week" is said as the week written (L-chat-752).
+        piece = composer_digest_cues.relative_said(piece, split.own, view.written)
+        if not piece:
             continue
         cue = _cue_for(piece, fixed, split.label, split.own, note_label, len(pieces) > 1 or len(view.sentences) > 1)
         asked = s.kind == "item" and str(s.text).rstrip().endswith("?")
@@ -240,19 +244,13 @@ def _picture_of(view: composer.NoteView) -> Fact | None:
     return _picture_fact(view, shown, read) if shown or read else None
 
 
-_DAY_HEADING = lazy_compile(
-    r"^(?:[A-Za-z]+:\s*)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:\d{1,2}\s+[A-Za-z]{3,9}|[A-Za-z]{3,9}\s+\d{1,2})(?:,?\s+\d{4})?\.?$",
-    re.I,
-)
-
-
 def _left_out(view: composer.NoteView, s, known) -> bool:  # noqa: ANN001
     """A picture's sentences are said as one fact; one the person marked wrong is not said."""
     if s.kind in ("picture", "picture_text") or bool(known and known.is_wrong(view.id, s.text)):
         return True
     #: "Diary: Saturday 24 October." is the note's day, not something it says
     #: (audit 1031 C13); a note that is only that line still says it.
-    return len(view.sentences) > 1 and bool(_DAY_HEADING.match(s.text.strip()))
+    return len(view.sentences) > 1 and composer_ask.is_day_heading(s.text.strip())
 
 
 _IT_IS = lazy_compile(r"^it(?:'s|’s| is)\s+", re.I)
@@ -330,9 +328,8 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         held = _facts(v, names, subject)
         about = v.title_words | v.filed_words | {composer._stem(str(t).lower()) for t in v.note.get("tags") or []}
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
-            said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
-            held = said or held
-        out += asked_part(held, about, subject, asked)
+            held = of_the_subject(held, subject)
+        out += asked_part(_one_item(held, about, subject, kind), about, subject, asked)
     return out
 
 
@@ -382,7 +379,7 @@ def _recent(written: date | None, today: date | None) -> str:
     if not written or not today or not _TIMED.get():
         return ""
     ago = (today - written).days
-    weekday = _DAY_NAMES[written.weekday()]
+    weekday = WEEKDAYS[written.weekday()]
     if ago < 0 or ago > 31:
         return ""
     if ago <= 1:
@@ -412,9 +409,9 @@ _WH_SUBJECT = lazy_compile(r"(?:what|how|why|which|who|where)\b", re.I)
 #: A date a sentence says itself ("ran 6 km on 25 October"): the day the note
 #: was written must not lead it.
 _OWN_DATE = lazy_compile(
-    rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?i:{'|'.join(composer_ask._MONTHS)})\b"  # noqa: SLF001
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)? (?i:{MONTH_ALT})\b"
     #: Month first needs the capital: "we may 5 of us go" is not a date.
-    rf"|\b(?:{'|'.join(m.capitalize() for m in composer_ask._MONTHS)}) \d{{1,2}}\b"  # noqa: SLF001
+    rf"|\b(?:{MONTH_ALT}) \d{{1,2}}\b"
 )
 
 
@@ -445,7 +442,7 @@ def _cleaned_body(line_body: str, label: str) -> str:
     return _HERE_ARE.sub(lambda m: "you saved " + (m.group(1) or ""), line_body, count=1)
 
 
-_SENTENCE_BREAK = lazy_compile(r"[.!?] [A-Z]")
+_SENTENCE_BREAK = lazy_compile(r"[.!?]" + NOT_ABBREVIATED + r" [A-Z]")
 #: A line with "my" or "I" in it is reported ("Sara is your sister"), so only the rest is quoted whole.
 _FIRST_PERSON = lazy_compile(r"\b(?:my|me|mine|your|yours|i|i'm|i've|we|our)\b", re.I)
 _LIST_HEADING = lazy_compile(r"your .+? note lists \w+ (?:items|questions to ask)\b", re.I)
@@ -505,7 +502,8 @@ def _said_body(f: Fact, label: str) -> str:
     """A fact's words as a line says them; a note that is only its title
     is named, never said as if spoken ("you noted atlas retro meeting", C2)."""
     if _title_only(f.view) and f.body.strip().rstrip(".") == f.view.title.strip():
-        return f"you started {_note_called(f.view.title)}"
+        #: "Water the ferns every three days" is a job in the note's words, no name to start a note under (audit 1222).
+        return f"you wrote “{f.view.title.strip()}”" if _verb_led(f.view.title) else f"you started {_note_called(f.view.title)}"
     #: Under that day's own label the day is said once, by the label; with
     #: no label said (a question not about time) the day stays (INBOX 1461:
     #: "had design class today" lost its day).
@@ -790,7 +788,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
+    if composer_naming.an_event(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")
@@ -869,17 +867,6 @@ def _section_line(label: str, view, bodies: list[str], today: date | None, same:
     return line[0].upper() + line[1:]
 
 
-def _opened(label: str, frame: str, opening: str, first: str) -> str:
-    """The line's start. A title-less note named by its first words does not say them twice
-    ("“harbor standup: Mia says…” says Mia says…"): the label and what follows are the note's own line."""
-    if frame == "noted" and opening.startswith("“") and first.startswith("says "):
-        return f"{label.strip()}: {first.removeprefix('says ')}"
-    if frame == "noted" and opening.startswith("“") and first.startswith("has "):
-        #: A clipped quote is never the subject (L-chat-481).
-        return composer_naming.noted(label, first) or f"{opening} {first}".lstrip()
-    return f"{opening} {first}".lstrip()
-
-
 def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None, same: bool = False) -> str:
     """A heading-labelled line said as a paragraph that understands its note
     (the owner, 2026-10-11): "In your first psych lecture you learned that
@@ -901,9 +888,7 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
         opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
         if written and not _TIMED.get():
             opening = ""
-    line = _opened(label, frame, opening, clauses[0])
-    for clause in clauses[1:]:
-        line += (", though " if clause.startswith("you were still") else ", and ") + clause
+    line = composer_naming.line_of(frame, opening, label, clauses, bodies, _your_note(held[0].view) if held[0].view.titled else "")
     return line[0].upper() + line[1:]
 
 
@@ -963,9 +948,8 @@ def _a_sentence(body: str) -> bool:
     return body.endswith("?") or bool(_SUBJECT_START.match(body) and (_FINITE.search(body) or re.match(r"\w+(?:'|’)\w+", body)))
 
 
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: Not "back in July", a month gone by (INBOX 1483).
-_FOR_MONTH = lazy_compile(r"\b(?<![Bb]ack )(?:for|in|by|until) (" + "|".join(m.capitalize() for m in _MONTHS) + r")\b")
+_FOR_MONTH = lazy_compile(r"\b(?<![Bb]ack )(?:for|in|by|until) (" + MONTH_ALT + r")\b")
 
 
 #: What a price is per: two prices on different periods ("$1,200 a month",
@@ -985,14 +969,14 @@ def _price_gap(body: str) -> str:
     """The gap between two prices of one thing, a budget and what it came to
     (INBOX 870); not between rent and groceries (audit 1030 Z6): the two
     share a period, and one is the plan and the other the outcome."""
-    prices = re.findall(r"\$\s?(\d+(?:\.\d+)?)", body)
+    prices = [p.replace(",", "") for p in re.findall(r"\$\s?(\d[\d,]*(?:\.\d+)?)", body)]
     if len(prices) != 2 or prices[0] == prices[1]:
         return ""
     periods = {m.group(1).lower() for m in _PER.finditer(body)}
     if len(periods) > 1 or (periods and len(_PER.findall(body)) == 1) or not ((_PLANNED_PRICE.search(body) and _ACTUAL_PRICE.search(body)) or _RIVAL_PRICES.search(body)):
         return ""
     gap = abs(float(prices[0]) - float(prices[1]))
-    return PHRASES["price_gap"].format(gap=("about " if "about $" in body else "") + f"${gap:g}")
+    return PHRASES["price_gap"].format(gap=("about " if "about $" in body else "") + f"${gap:,.10g}")
 
 
 def _relate(body: str, today: date | None) -> str:
@@ -1005,7 +989,7 @@ def _relate(body: str, today: date | None) -> str:
     #: in September", "Met at the conference in June") is behind, not ahead
     #: (audit 1030 Z5).
     if month and today and not _told_in_past(body):
-        ahead = (_MONTHS.index(month.group(1).lower()) + 1 - today.month) % 12
+        ahead = (MONTHS_LOWER.index(month.group(1).lower()) + 1 - today.month) % 12
         if ahead >= 2:
             return _vary("months_away").format(away=f"{realise.count_word(ahead)} months")
     return ""
@@ -1114,7 +1098,7 @@ def _when_now(when: str, written: date, today: date) -> tuple[str, bool]:
     if unit == "month":
         ahead = (start.year, start.month) >= (today.year, today.month)
         same = (start.year, start.month) == (today.year, today.month)
-        return ("this month" if same else f"in {composer_ask._MONTHS[start.month - 1]}"), ahead
+        return ("this month" if same else f"in {MONTHS[start.month - 1]}"), ahead
     weeks = (start - (today - timedelta(days=today.weekday()))).days // 7
     return ({0: "this week", 1: "next week"}.get(weeks) or f"the week of {_day(start, today)}"), weeks >= 0
 
@@ -1239,20 +1223,19 @@ def _event_lines(out: _Out, members) -> list[tuple[int, object]]:  # noqa: ANN00
     return events if separate and len(out.lines) == len(out.rows) + 1 else []
 
 
-_DAYS_RE = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _MONTHS_RE = r"(?:jan|febr)uary|march|april|may|june|july|august|(?:sept|nov|dec)ember|october"
 #: "On Friday 23 October, you went": the absolute date a weekday carries (1441: relative or none).
-_DATED_LEAD = lazy_compile(rf"^on {_DAYS_RE},? \d{{1,2}} (?:{_MONTHS_RE}),?\s+", re.I)
-_DATED_DAY = lazy_compile(rf"\b({_DAYS_RE}),? (\d{{1,2}}) ({_MONTHS_RE})(?: (\d{{4}}))?\b", re.I)
+_DATED_LEAD = lazy_compile(rf"^on {WEEKDAY_ANY},? \d{{1,2}} (?:{_MONTHS_RE}),?\s+", re.I)
+_DATED_DAY = lazy_compile(rf"\b({WEEKDAY_ANY}),? (\d{{1,2}}) ({_MONTHS_RE})(?: (\d{{4}}))?\b", re.I)
 
 
 def _undated_past(found: re.Match, today: date) -> str:
     """The weekday alone for a date gone by; a date still ahead ("Deadline:
     Monday 16 November 2026") is a fact and keeps its day, month and year
     (bt-compcomp-1109 item 4: it was cut to "Monday 2026")."""
-    month = [m for m in composer_ask._MONTHS if m.lower().startswith(found.group(3).lower()[:3])]
+    month = [m for m in MONTHS if m.lower().startswith(found.group(3).lower()[:3])]
     try:
-        day = date(int(found.group(4) or today.year), composer_ask._MONTHS.index(month[0]) + 1, int(found.group(2)))
+        day = date(int(found.group(4) or today.year), MONTHS.index(month[0]) + 1, int(found.group(2)))
     except (ValueError, IndexError):
         return found.group(1)
     return found.group(0) if day >= today else found.group(1)
@@ -1335,9 +1318,7 @@ def _overview_opening(out: _Out, question: str, members, facts, today: date, kin
 def _with_loose(opening: str, question: str, members, counted) -> str:  # noqa: ANN001
     """"You have three notes about bread, and one more only loosely related.": the notes the lead does not count but the
     answer tells under "The rest are only loosely related to" are counted beside it, so the lead and the list agree (L-chat-424).
-    A loose note that holds no word of the question is padding the answer leaves out (`_below_the_floor`), so it is not said.
-    Only a title or a tag counts: a word in the text alone can be another sense ("PaaS runs your code" is not a note
-    about running), so that note is told below but not counted as one about the subject."""
+    One with no word of the question is padding (`_below_the_floor`); a word in the text alone can be another sense."""
     stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
     kept = {v.id for v in counted or ()}
     loose = [v for v in members if counted and v.id not in kept and any(composer._holds(st, v.title_words | v.filed_words) for st in stems)]  # noqa: SLF001
@@ -1372,8 +1353,10 @@ def _framed(out: _Out, question: str, members, facts, today: date, groups: list)
     lead = composer_frame.lead_line(groups, notes, len(members))
     if lead and out.lines:
         out.lines[0] = f"{out.lines[0]} {lead}"
+    #: A note whose quoted name says "this week" or "tomorrow" is named by its day once that day has gone (L-general-744).
+    stale = composer_note_time.stale_ids(members, today)
     for n, group in enumerate(groups):
-        line = composer_frame.group_line(group, notes, topic, _heading_said, n)
+        line = composer_frame.group_line(group, notes, topic, _heading_said, n, stale)
         if _below_the_floor(group, by_id, question):
             continue
         shelf = out.lines if budget > 0 else out.more
@@ -1387,7 +1370,7 @@ def _framed(out: _Out, question: str, members, facts, today: date, groups: list)
         #: A quote the group's line made of a whole note is not said again.
         again = composer_frame.echoed(group, notes, " ".join(out.lines[from_lines:] + out.more[from_more:]))
         if again:
-            shelf[at] = composer_frame.group_line(group, notes, topic, _heading_said, n, again)
+            shelf[at] = composer_frame.group_line(group, notes, topic, _heading_said, n, again | stale)
 
 
 def _in_named_category(question: str, members) -> set[int]:  # noqa: ANN001
@@ -1405,12 +1388,12 @@ def _counted_groups(question: str, members, kind: str) -> tuple[list, list | Non
     """The frame's groups, and the members the count is of: notes the frame
     calls "more loosely related" are listed as that and not counted, so the
     count and the list share one set (audit 1030 Z9). A note the question's
-    own category holds is never loose: it is in the pool, so it is counted
-    and told like the rest (INBOX 1665 a: "seven notes" over eleven)."""
+    own category holds is never loose (INBOX 1665 a: "seven notes" over eleven), nor one that names the subject
+    itself ("The harbor wall walk ...", asked about harbor; L-general-3263)."""
+    names = composer_rank.named_for(clean(question), members)
     held = _in_named_category(question, members) | _not_notes(members)
     groups = composer_frame.groups([v.note for v in members], composer_frame.skip_words(clean(question), [v.note for v in members if v.id in held])) if kind == "overview" and not _GOING.search(question) else []
-    for g in groups:
-        g.in_topic = g.band == "loose" and set(g.ids) <= held
+    groups = composer_rank.split_loose(groups, held, names)
     loose = {i for g in groups if g.band == "loose" and not g.in_topic for i in g.ids}
     return groups, ([v for v in members if v.id not in loose] if loose else None)
 
@@ -1435,7 +1418,8 @@ def _overview_tail(out: _Out, kind: str, members, today: date, moved, shown: int
             out.rows.append({"sentence": name, "note_id": v.note.get("source_id", v.id), "source": name, "score": 1.0, "digest": True,
                              "kind": kind_of(v)})
     else:
-        out.lines.append(PHRASES["more_right"].format(count=count_of(hidden, len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
+        #: Behind Show more when there is one, so it ends the notes and never stands in the middle of them (audit b1).
+        (out.more or out.lines).append(PHRASES["more_right"].format(count=count_of(hidden, len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
 
 
 #: A name a summary line can carry: a title or a short noun phrase, never a
@@ -1492,7 +1476,7 @@ def _story_tellable(members, facts, today: date, lead):  # noqa: ANN001
     gisted = _gists(members, facts)
     units = [_story_unit(v, gisted, today) for v in dated]
     first = _story_unit(lead, gisted, today) if lead is not None and lead.written else None
-    if None in units or (lead is not None and first is None):
+    if None in units or (lead is not None and first is None) or composer_account.only_quotes([str(u) for u in units]):
         return None
     return dated, plan, units, first
 
@@ -1528,6 +1512,8 @@ def _defined(question: str, members) -> bool:  # noqa: ANN001
 
 def _definer_first(question: str, members, facts):  # noqa: ANN001
     """One ranking for the lines: the note titled for the subject first, the rest as they were (L-chat-318)."""
+    if _HISTORY_ASKED.search(question):  # "how has my sourdough gone": the course, oldest first (L-chat-993)
+        return sorted(members, key=lambda v: v.written or date.min), sorted(facts, key=lambda f: f.view.written or date.min)
     topic = _topic(question, members).lower()
     if not topic:
         return members, facts
@@ -1539,7 +1525,20 @@ def _definer_first(question: str, members, facts):  # noqa: ANN001
 _HISTORY_ASKED = lazy_compile(r"\bhistory of\b|\bhow (?:has|have|did) .+ (?:gone|changed|developed|progressed)\b|\bover time\b|\btimeline\b", re.I)
 
 
+def _as_an_account(out: _Out, kind: str, today: date, summary: str) -> None:
+    """The told lines as one list where they are mostly quotes, else as they were with the summary over them: the
+    names of two notes and a count say nothing the list under them does not."""
+    lines = out.lines[1:] + out.more
+    told = composer_account.told(lines, out.rows, lambda line: any(f.kind in ("date", "datetime") for f in _spans(line, today)))
+    out.lines[1:], out.more[:] = told, []
+    _fold_past_budget(out, kind)
+    if told == lines:
+        out.lines.insert(1, summary)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
+    if _HISTORY_ASKED.search(question):
+        members, facts = _filed_first(question, members, facts)
     if kind == "overview" and (_HISTORY_ASKED.search(question) or not _defined(question, members)) and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):
         return
     members, facts = _definer_first(question, members, facts)
@@ -1556,8 +1555,7 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
         summary = out.lines.pop() if summed else ""
         _told_lines(out, members, facts, today, kind, moved)
         if summed:
-            _fold_past_budget(out, kind)
-            out.lines.insert(1, summary)
+            _as_an_account(out, kind, today, summary)
     #: The pattern line counts the notes the opening counts (audit 1031 C6).
     _overview_tail(out, kind, counted or members, today, moved, len(shown_notes))
 
@@ -1565,16 +1563,6 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
 _CJK_ENDS = "。！？）」』】〕"
 _CJK_STOP = re.compile(r"([。！？）」』】〕\u3040-\u30ff\u4e00-\u9fff])\.(?!\.)")
 _GOING = lazy_compile(r"\bhow(?:'s| is| are) .+ going\b|\bprogress\b|\bhow am i (?:going|doing)\b", re.I)
-def _week_written(text: str, written: date | None, today: date) -> str:
-    """The week a note was written in, said as that week ("this week" in a
-    note of 2 September is "in the week of 2 September"): the recogniser
-    reads the span, and the one holding the day written is the note's own."""
-    if written is None:
-        return text
-    for found in reversed(_spans(text, written)):
-        if found.kind == "range" and found.value[2] == "week" and found.value[0] <= written <= found.value[1]:
-            text = f"{text[:found.start]}in the week of {_day(written, today)}{text[found.end:]}"
-    return text
 
 
 #: "What's the latest on uni", "the most recent thing about X", "when did I
@@ -1708,7 +1696,7 @@ def _titled_for_yes_no(f: Fact, stems: set[str], yes_no: bool) -> bool:
 
 
 #: Words a heading can carry beside its subject and still be the note that defines it: "Reading list", "Budget November".
-_HEADING_EXTRA = frozenset({"list", "checklist", "note", "notes", *(m for m in ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"))})
+_HEADING_EXTRA = frozenset({"list", "checklist", "note", "notes", *MONTHS_LOWER})
 
 
 def _title_is_subject(f: Fact, stems: set[str]) -> bool:
@@ -1716,6 +1704,12 @@ def _title_is_subject(f: Fact, stems: set[str]) -> bool:
     "Dentist bill" is a note about a bill, so a line on the dentist can beat it."""
     return bool(stems and f.view.titled and all(composer._holds(st, f.view.title_words) for st in stems)  # noqa: SLF001
                 and not {w for w in f.view.title_words if not composer._holds(w, stems)} - _HEADING_EXTRA)  # noqa: SLF001
+
+
+def _filed_first(question: str, members: list, facts: list) -> tuple[list, list]:
+    """A course is the notes filed under its subject when two or more are; a note that only uses the word is not in it (L-chat-993)."""
+    filed = composer_overview.filed_under(set(_subject(question)), members, composer._holds)  # noqa: SLF001
+    return (filed, [f for f in facts if f.view in filed]) if filed else (members, facts)
 
 
 def _chosen_members(question: str, members, kind: str):  # noqa: ANN001

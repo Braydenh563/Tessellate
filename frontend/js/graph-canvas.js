@@ -299,6 +299,7 @@
   //: filter, and so are drawn even where they overlap something already there.
   //: See the label pass in `gcDraw` for what happens past it.
   const GC_LABEL_FORCE_MAX = 12;
+  const GC_LABEL_ITEMS_MAX = 300; // names turned into items per frame; the rest of the ranked list cannot be seated
 
   //: **Landmarks** (`scratchpad/ui-sweeps/graphlabels.js`). Below the zoom gate
   //: on a map past GC_LABEL_ALL_MAX, the best-connected notes in view still get
@@ -348,7 +349,7 @@
       ok: get("--ok", "#2f9e6b"),
       warn: get("--warn", "#c98a17"),
       ink: get("--ink", "#1b1f2a"),
-      card: get("--card", "#ffffff"),
+      card: get("--card", "#ffffff"), skin: document.documentElement.dataset.graphSkin || "",
       font: get("--ui-font", "system-ui, sans-serif"),
       //: The hover's two durations are the stylesheet's motion tokens (Brief
       //: 100, DESIGN.md "Motion"), so the canvas eases with the rest of the
@@ -392,29 +393,36 @@
   }
 
   //: The edge recipes, transcribed from `.graph-edge*` in
-  //: css/02-chat-graph.css and `.graph-edge-filing` in
-  //: css/06-timeline-dialogs.css. Transcribed rather than read back out of the
+  //: css/02-chat-graph.css. **Filing is solid** (2026-12-22): a reply's line
+  //: is the dashed one, so an answer never reads as one more filed note. Transcribed rather than read back out of the
   //: cascade because a canvas has no elements to ask: there is no
   //: `.graph-edge-similar` in the DOM to run `getComputedStyle` against. The
   //: colours still come from tokens (above), so a theme change moves both.
+  //: A link is thinner than the names and the dots are strong (2026-12-22, "really busy again"); how strong its
+  //: colour is stays, held to 3:1 by `tests/test_graph_edge_contrast_38.py`. Link thickness still scales it.
   const GC_EDGE_STYLES = {
-    link: { width: 1.3, alpha: 1, dash: null, colour: "ink" },
+    link: { width: 1.1, alpha: 1, dash: null, colour: "ink" },
     thread: { width: 1.4, alpha: 1, dash: [7, 4], colour: "ink" },
     similar: { width: 1.2, alpha: 1, dash: [2, 5], colour: "accent" },
     map: { width: 1.3, alpha: 0.9, dash: [1, 4], colour: "accent" },
-    filing: { width: 1.6, alpha: 0.25, dash: [3, 3], colour: "ink" },
+    filing: { width: 1.3, alpha: 0.35, dash: null, colour: "ink" },
     entity: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
     //: KG5: two entities named together in two notes or more.
     comention: { width: 1.2, alpha: 0.9, dash: [1, 3], colour: "accent" },
     document: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
     tagged: { width: 1.1, alpha: 1, dash: [2, 3], colour: "ink" },
     attachment: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
+    //: A goal, a reminder, a bookmark or a recording to what it is joined to.
+    kept: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
+    //: Two people, one way they are linked (the contacts web).
+    contact: { width: 1.6, alpha: 0.95, dash: null, colour: "ink" },
     unresolved: { width: 1, alpha: 0.3, dash: [3, 4], colour: "ink" },
   };
 
   //: Nodes that are not notes (GRAPH_PLAN 514 adds tags, files and unwritten
   //: [[names]]): never opened in the popup, ringed in their own dash.
-  const GC_KIND_DASH = { entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], unresolved: [2, 2], private: [1, 2] };
+  //: The contacts web adds a person (no ring) and a trait many share.
+  const GC_KIND_DASH = { contact: [], trait: [4, 2], entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
 
   function gcIsNote(node) {
     return !node.isGroup && !GC_KIND_DASH[node.type];
@@ -428,9 +436,10 @@
   //: colour, so the stroke state is still set once per colour (five categories
   //: is five buckets, not five hundred strokes). The kinds that are not a
   //: relation between two notes of a colour (a similarity, a board's reference,
-  //: a filing line, a contradiction) keep their own recipe. The number is the
+  //: a contradiction) keep their own recipe. A filing line, a category to what is in it, wears it too since
+  //: 2026-12-24: the Arc and Tree layouts were a hundred grey lines between coloured dots. The number is the
   //: least opacity a tinted line of that kind is drawn at.
-  const GC_EDGE_TINTED = { link: 1, thread: 1, entity: 1, document: 1 };
+  const GC_EDGE_TINTED = { link: 1, thread: 1, entity: 1, document: 1, filing: 0.6 };
 
   //: A line between two category clusters, while grouped: this much of its
   //: kind's width and opacity (the line pass in `gcDraw`, INBOX 693).
@@ -542,67 +551,13 @@
   //: ones drawn whatever they cover); `discs` are the drawn notes. A label that
   //: covers another note's dot hides the dot, which is the one thing on the
   //: map that is clickable. Measured before: 13 of 18 placed labels sat on a
-  //: dot. The dots go into a grid so a big map costs a few cell reads per
-  //: label rather than a scan of every note. `blocked` are boxes no label may
+  //: dot. The dots go into a grid (`gcDotGrid`). `blocked` are boxes no label may
   //: take at all (the topic plates, KG6), forced ones included where they can.
   //: **In slices** (L-graph-67): with `slice` ({ pause }), the walk over `items` stops when `pause()`
   //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
   //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
-  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, far = null, slice = null) {
-    let cell = 0;
-    for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
-    cell = Math.max(cell * 4, 1);
-    const grid = new Map();
-    for (const disc of discs) {
-      const x0 = Math.floor((disc.x - disc.r) / cell);
-      const x1 = Math.floor((disc.x + disc.r) / cell);
-      const y0 = Math.floor((disc.y - disc.r) / cell);
-      const y1 = Math.floor((disc.y + disc.r) / cell);
-      for (let cx = x0; cx <= x1; cx++) {
-        for (let cy = y0; cy <= y1; cy++) {
-          const key = `${cx},${cy}`;
-          if (!grid.has(key)) grid.set(key, []);
-          grid.get(key).push(disc);
-        }
-      }
-    }
-    //: One walk over the grid cells a box (grown by `pad`, and `margin` cells more) touches; `hit` is asked of
-    //: each dot filed there and the first true ends it. The two questions below differ only in what they ask.
-    const scan = (box, pad, margin, hit) => {
-      const x0 = Math.floor((box.left - pad) / cell) - margin;
-      const x1 = Math.floor((box.right + pad) / cell) + margin;
-      const y0 = Math.floor((box.top - pad) / cell) - margin;
-      const y1 = Math.floor((box.bottom + pad) / cell) + margin;
-      for (let cx = x0; cx <= x1; cx++) {
-        for (let cy = y0; cy <= y1; cy++) {
-          for (const disc of grid.get(`${cx},${cy}`) || []) if (hit(disc)) return true;
-        }
-      }
-      return false;
-    };
-    const coversDisc = (box) =>
-      scan(box, 0, 0, (disc) => {
-        if (disc.id === box.id) return false;
-        const nx = Math.max(box.left, Math.min(disc.x, box.right));
-        const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
-        return (nx - disc.x) ** 2 + (ny - disc.y) ** 2 < disc.r * disc.r;
-      });
-    //: **A name is nearer its own dot than any other** (INBOX 1300 C41, the
-    //: owner: "labels overlap nodes"; measured at the fit on the 57-note seed,
-    //: 6 of 16 names stood nearer another note's dot, and so read as its
-    //: name). A place where some other dot is closer than its own is no place.
-    const own = new Map(discs.map((disc) => [disc.id, disc]));
-    const edgeGap = (box, disc) => {
-      const nx = Math.max(box.left, Math.min(disc.x, box.right));
-      const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
-      return Math.max(0, Math.hypot(nx - disc.x, ny - disc.y) - disc.r);
-    };
-    const nearerOther = (box) => {
-      const mine = own.get(box.id);
-      if (!mine) return false;
-      const reach = edgeGap(box, mine);
-      return scan(box, reach, 1, (disc) => disc.id !== box.id && edgeGap(box, disc) < reach);
-    };
+  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, slice = null) {
+    const { own, coversDisc, nearerOther } = GC.gcDotGrid(items, discs);
     //: A place past the edge of the canvas is no place (INBOX 693: names "cut
     //: by the viewport"); `bounds` is the canvas in world units.
     const outside = (box) =>
@@ -611,11 +566,12 @@
     const clashes = (box) => {
       if (outside(box)) return true;
       for (const list of [placed, blocked]) for (const other of list) {
+        const gap = list === placed ? (box.bottom - box.top) / 8 : 0; // two names 2px apart at 12px type, not 0.2 (L-ui-modernisation-1369)
         if (
-          box.left < other.right &&
-          box.right > other.left &&
-          box.top < other.bottom &&
-          box.bottom > other.top
+          box.left < other.right + gap &&
+          box.right + gap > other.left &&
+          box.top < other.bottom + gap &&
+          box.bottom + gap > other.top
         ) {
           return true;
         }
@@ -634,6 +590,11 @@
     //: is, and the plate it is drawn on (`gcDrawLabels`) hides any line left
     //: beneath it.
     let fewest = Infinity;
+    //: A plate that must stand on dots stands on as few as it can (L-graph-2752: four of a phone's five names hid one).
+    const fewestDots = (spots) => {
+      const hides = (spot) => discs.reduce((sum, d) => sum + (d.id !== spot.id && d.x + d.r > spot.left && d.x - d.r < spot.right && d.y + d.r > spot.top && d.y - d.r < spot.bottom ? 1 : 0), 0);
+      return spots.map((spot) => ({ spot, n: hides(spot) })).sort((a, b) => a.n - b.n)[0]?.spot || null;
+    };
     const best = (spots, ok) => {
       let pick = null;
       fewest = Infinity;
@@ -669,33 +630,61 @@
     //: 2 drawn). A hub in the dense middle has no free place; the overview
     //: queues more candidates than it wants and stops at `candCap` placed, so
     //: the best-connected notes that have room are named instead.
-    for (; at.i < items.length; at.i++) {
-      if (slice && slice.pause()) return null;
-      const box = items[at.i];
-      if (box.cand && !box.force && at.cand >= candCap) continue;
+    //: **A crowd still names its hubs**: at rest the walk is made a second time when fewer than half the names
+    //: asked for found a clean place (500 notes: 1 of 12), and there a hub takes the place crossing the fewest lines.
+    const rounds = Number.isFinite(candCap) ? 2 : 1;
+    const waits = (box, again) =>
+      again
+        ? !box.rest || at.cand + at.plated >= candCap / 2 || placed.some((spot) => spot.id === box.id)
+        : box.cand && !box.force && at.cand >= candCap;
+    const seat = (box, again) => {
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
       const clear = (spot) => !clashes(spot) && !coversDisc(spot) && !nearerOther(spot);
       if (box.force) {
         //: Asked for by name: drawn whatever it lands on, at the clearest
         //: place that covers no label and no dot if there is one.
-        placed.push(
-          best(spots, clear) ||
-            best(spots, (spot) => !clashes(spot) && !coversDisc(spot)) ||
-            gcClampBox(box, bounds)
-        );
-        continue;
+        return best(spots, clear) || best(spots, (spot) => !clashes(spot) && !coversDisc(spot)) || gcClampBox(box, bounds);
       }
-      //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
-      //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
-      //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
-      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
-      if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
-        placed.push(pick);
+      const pick = box.rest ? seatAtRest(box, spots.slice(0, GC_REST_SPOTS), clear, again) : seatZoomed(box, spots, clear);
+      if (pick) {
         if (box.cand) at.cand += 1;
-      } else if (box.plated && at.plated < GC_LABEL_LANDMARKS && (pick = best(spots, (spot) => !clashes(spot)))) placed.push(pick), (at.plated += 1);
+        return pick;
+      }
+      //: On a phone's overview, while still under half are named, a landmark with none stands on its plate over the
+      //: dots, clear of names (L-graph-68: 500 notes named none).
+      const over = again && box.plated && fewestDots(spots.filter((spot) => !clashes(spot)));
+      if (over) at.plated += 1;
+      return over ? { ...over, over: true } : null;
+    };
+    //: **At rest every name is clean or absent** (owner, 2026-12-22: names "over links and far from their dot", about
+    //: ten grey leaders that read as links): right beside its own dot (`GC_REST_SPOTS`), on no line, or left for the
+    //: zoom, the hover, the focus or the search; the next best connected with room is named instead. The leader a
+    //: name could be led out on (L-general-170) is gone: it was the largest part of what made the map look busy.
+    const seatAtRest = (box, spots, clear, again) => {
+      const pick = best(spots, clear);
+      return fewest === 0 || (again && (box.landmark || box.cand)) ? pick : null;
+    };
+    //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
+    //: clear place, else the ring (`gcLabelRing`); any other name only a line-free place.
+    //: A tree's name (set beside, `align` left) has the one place: led out, it piled names at the map's edges (L-graph-96).
+    const seatZoomed = (box, spots, clear) => {
+      const mark = box.landmark || box.cand;
+      const pick = best(spots, clear) || (mark && box.align !== "left" ? best(gcLabelRing(box, own.get(box.id)), clear) : null);
+      const crosses = () => box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE);
+      return mark || fewest === 0 || crosses() ? pick : null;
+    };
+    for (; at.i < items.length * rounds; at.i++) {
+      if (slice && slice.pause()) return null;
+      const box = items[at.i % items.length];
+      const again = at.i >= items.length;
+      if (waits(box, again)) continue;
+      const spot = seat(box, again);
+      if (spot) placed.push(spot);
     }
     return placed;
   }
+  //: The places touching the dot: under it, above, right, left and the four corners (`gcLabelAlts` begins with these).
+  const GC_REST_SPOTS = 8;
   const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
   //: Places for a hub's name further out round its own dot `mine`, nearest first (L-general-88).
   function gcLabelRing(box, mine) {
@@ -906,7 +895,9 @@
     return Math.max(GC_SIM_FLOOR, Math.min(0.95, value / 100));
   }
 
-  const GC_EDGE_REASONED = { width: 1.9, alpha: 0.62, dash: null, colour: "accent" };
+  //: **A reason is weight, not a hue** (L-graph-2751): in the accent it read as a line of a blue category (1.45:1 from
+  //: its dots). It wears what any link wears, its category's colour or the ink, at twice the width.
+  const GC_EDGE_REASONED = { width: 2, alpha: 1, dash: null, colour: "ink" };
 
   const GC_EDGE_CONTRADICTS = { width: 2.2, alpha: 0.85, dash: [6, 4], colour: "error" };
 
@@ -918,6 +909,8 @@
   //: and a notebook that never touched it is on.
   function gcCurvedLinks(s = gcTab) {
     const box = s.size === "full" ? GC.gcEl("graph-curved") : null;
+    //: Two people linked several ways are drawn as lines side by side, which takes curves.
+    if (s.size === "full" && window.graphPeople?.on) return true;
     return box ? box.checked : prefs.get("graph-curved", null) !== "0";
   }
 
@@ -927,10 +920,12 @@
   //: drawn twice (both directions) lands on itself. Shared by the paint and the
   //: pointer's hit test, which has to find the line where it is drawn.
   //: Label backgrounds (the owner: "can we make the dark background behind the
-  //: graph labels togglable??"): on by default, read like Curved links.
+  //: graph labels togglable??"): read like Arrows. **Off unless asked for** since 2026-12-22 (the owner, a second
+  //: time about them: "looks really busy again"): a name at rest stands on no line now, so a box behind it hides
+  //: nothing and is only one more shape. A choice already stored is kept.
   function gcLabelPlates(s = gcTab) {
     const box = s.size === "full" ? GC.gcEl("graph-label-plates") : null;
-    return box ? box.checked : prefs.get("graph-label-plates", null) !== "0";
+    return box ? box.checked : prefs.get("graph-label-plates", null) === "1";
   }
 
   //: Text fade (GRAPH_PLAN 514 (5)): the zoom past which a big map names every
@@ -963,7 +958,9 @@
   //: the edge keeps for its render. Every other caller gets a fresh point.
   function gcBowPoint(a, b, out = null, side = null) {
     const point = out || { x: 0, y: 0 };
-    if (a._straight || a._hub || b._hub || (a._cluster != null && a._cluster !== b._cluster)) {
+    //: `side` other than 1 or -1 is a lane: one of several lines between the same two, bowed whatever else holds.
+    const lane = Boolean(side) && Math.abs(side) !== 1;
+    if (!lane && (a._straight || a._hub || b._hub || (a._cluster != null && a._cluster !== b._cluster))) {
       point.x = (a.x + b.x) / 2;
       point.y = (a.y + b.y) / 2;
       return point;
@@ -988,16 +985,18 @@
   function gcEdgeLook(edge, a, b, simLo, simHi, epoch) {
     edge._styleEpoch = epoch;
     edge._keys = [];
-    edge._side = String(a.id) < String(b.id) ? 1 : -1;
+    edge._side = edge.lane || (String(a.id) < String(b.id) ? 1 : -1);
     const similar = edge.kind === "similar" && typeof edge.score === "number";
     edge._similar = similar;
     let style = similar ? GC_SIMILAR_BANDS[gcSimilarityBand(edge.score, simLo, simHi)] : gcEdgeStyle(edge);
     //: Same colour at both ends: the line wears it (see GC_EDGE_TINTED).
+    //: A contacts line wears its way's colour (`graphPeople.prepare`), matching the key.
     const tint =
-      !similar && edge.link_type !== "contradicts" && GC_EDGE_TINTED[edge.kind] && a.colour && a.colour === b.colour
+      edge.colour ||
+      (!similar && edge.link_type !== "contradicts" && GC_EDGE_TINTED[edge.kind] && a.colour && a.colour === b.colour
         ? a.colour
-        : null;
-    if (tint) style = { ...style, alpha: Math.max(style.alpha, GC_EDGE_TINTED[edge.kind]) };
+        : null);
+    if (tint) style = { ...style, alpha: Math.max(style.alpha, GC_EDGE_TINTED[edge.kind] || 0) };
     //: How sure, as thickness and strength (INBOX 693, the legend's second
     //: channel): a reason the app deduced (`reason_confidence`, 0 to 1)
     //: draws its link from 0.6x to 1.2x, so a guess reads lighter than a
@@ -1164,13 +1163,6 @@
   //: per frame would not be.
   const gcSpriteCache = new Map();
 
-  function gcHexToRgb(colour) {
-    const m = /^#([0-9a-f]{6})$/i.exec(String(colour || "").trim());
-    if (!m) return null;
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
   //: **The node itself** (Brief 100 (c), the owner: "improve the visual look
   //: of nodes (keep the glow the same). just change the nodes themnselves").
   //: Still flat in spirit (a gradient body read as "fake or too realistic", a
@@ -1190,12 +1182,12 @@
   //: the palest at 1.9. Half deeper puts the worst of the 22 at 3.8 (3.0 sampled off the painted sprite at 45%). A dark ground
   //: (or a card token this cannot read) keeps the quarter.
   function gcRimShare() {
-    const ground = gcHexToRgb(GC.s.gcTokens.card);
+    const ground = hexRgb(GC.s.gcTokens.card);
     return ground && ground[0] * 0.299 + ground[1] * 0.587 + ground[2] * 0.114 > 160 ? 0.5 : 0.25;
   }
 
   function gcPaintCore(c, half, r, colour) {
-    const rgb = gcHexToRgb(colour);
+    const rgb = hexRgb(colour);
     c.beginPath();
     c.arc(half, half, r, 0, Math.PI * 2);
     if (!rgb || r < 3) {
@@ -1218,7 +1210,7 @@
 
   function gcNodeSprite(colour, radiusPx, hub) {
     const r = Math.max(2, Math.round(radiusPx));
-    const key = `${colour}|${r}|${hub ? 1 : 0}|${GC.s.gcTokens.card}`;
+    const { skin, card } = GC.s.gcTokens, key = `${colour}|${r}|${hub ? 1 : 0}|${card}|${skin}`;
     let sprite = gcSpriteCache.get(key);
     if (sprite) return sprite;
     if (gcSpriteCache.size > 600) gcSpriteCache.clear();
@@ -1234,8 +1226,8 @@
     //: **Calmer** (INBOX 443 (1)): the bloom reached 1.2 radii past a hub at
     //: 24% and 0.7 past a leaf at 16%, so on 30 dots the glows overlapped into a
     //: haze. Now 0.8 and 0.45 radii at 15% and 9%; a hub is still told by the
-    //: wider, stronger one, and the hover lights the halo back up.
-    const glow = hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;
+    //: wider, stronger one, and the hover lights the halo back up. A star's (L-graph-117) is its light, wider and brighter.
+    const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;
     const ring = Math.max(1, Math.round(r * 0.18));
     const half = r + ring + glow + 1;
     const size = half * 2;
@@ -1243,10 +1235,10 @@
     canvas.width = size;
     canvas.height = size;
     const c = canvas.getContext("2d");
-    if (gcHexToRgb(colour)) {
+    if (hexRgb(colour)) {
       const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
-      const rgb = gcHexToRgb(colour).join(", ");
-      bloom.addColorStop(0, `rgba(${rgb}, ${hub ? 0.15 : 0.09})`);
+      const rgb = hexRgb(colour).join(", ");
+      bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
       bloom.addColorStop(1, `rgba(${rgb}, 0)`);
       c.fillStyle = bloom;
       c.beginPath();
@@ -1257,7 +1249,7 @@
     c.beginPath();
     c.arc(half, half, r + ring, 0, Math.PI * 2);
     c.fill();
-    gcPaintCore(c, half, r, colour);
+    gcPaintCore(c, half, r, GC.gcSkinColour(colour, skin));
     sprite = { canvas, half };
     gcSpriteCache.set(key, sprite);
     return sprite;
@@ -1306,8 +1298,8 @@
       let sprite = this.cache.get(key);
       if (sprite) return sprite;
       if (this.cache.size > 120) this.cache.clear();
-      const rgb = gcHexToRgb(colour);
-      const ink = gcHexToRgb(GC.s.gcTokens.ink);
+      const rgb = hexRgb(colour);
+      const ink = hexRgb(GC.s.gcTokens.ink);
       const half = r + Math.round(r * 0.55) + 8;
       const canvas = document.createElement("canvas");
       canvas.width = half * 2;
@@ -1352,6 +1344,6 @@
     },
   };
 
-  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHexToRgb, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
+  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_EDGE_TINTED, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
   Object.assign(window, { gcStill, gcTab, gcThemeChanged });
 })();

@@ -64,7 +64,7 @@ function dragEdgeTick() {
 //: The list a press at `target` would scroll, or null outside the zones.
 function dragEdgeZone(target) {
   let el = target?.closest?.("#entry-list, .library-view-section");
-  while (el && el !== document.documentElement && !(/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)) el = el.parentElement;
+  while (el && el !== document.documentElement && !(nearestScrollParent.scrolls(el) && el.scrollHeight > el.clientHeight)) el = el.parentElement;
   return el || null;
 }
 function initDragSelectEdgeScroll() {

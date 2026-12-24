@@ -67,8 +67,8 @@ def test_a_picker_row_is_named_as_a_phrase():
 
 def test_the_phone_note_page_drops_the_title_its_head_already_says():
     shell = frontend_text("phone-shell.js") + frontend_text("phone-gestures.js")
-    assert "function dropRepeatedTitle(" in shell
-    assert shell.count("dropRepeatedTitle(") >= 3  # the definition, the open and the refresh
+    assert "function dropRepeatedTitle(" in frontend_text("entry-card.js")
+    assert shell.count("entryItem.dropRepeatedTitle(") >= 2  # the open and the refresh
 
 
 def test_a_link_menu_is_never_nameless():
@@ -115,13 +115,17 @@ def test_a_held_edit_keeps_the_first_base_hash_and_the_newest_words():
             "const renderNoteOutbox = () => {}, renderPendingNoteRows = () => {}, scheduleNoteOutboxFlush = () => {};",
             "const NOTE_OUTBOX_KEY = 'noteOutbox';",
             "let n = 0; const newNoteClientKey = () => 'k' + ++n;",
+            "const outboxOpen = new Map(), activeSpaceId = () => 'default';",
+            "async " + _function("quick-note.js", "outboxRow"),
             _function("quick-note.js", "noteOutbox"),
             _function("quick-note.js", "writeNoteOutbox"),
-            _function("quick-note.js", "noteEditOutboxAdd"),
-            "noteEditOutboxAdd(7, { content: 'one', base_hash: 'AAA' });",
-            "noteEditOutboxAdd(7, { content: 'two', base_hash: 'BBB' });",
-            "noteEditOutboxAdd(8, { content: 'other', base_hash: 'CCC' });",
+            "async " + _function("quick-note.js", "noteEditOutboxAdd"),
+            "(async () => {",
+            "await noteEditOutboxAdd(7, { content: 'one', base_hash: 'AAA' });",
+            "await noteEditOutboxAdd(7, { content: 'two', base_hash: 'BBB' });",
+            "await noteEditOutboxAdd(8, { content: 'other', base_hash: 'CCC' });",
             "console.log(JSON.stringify(noteOutbox().map((i) => [i.edit_id, i.content, i.base_hash])));",
+            "})();",
         ]
     )
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=30)
@@ -157,7 +161,8 @@ def test_the_bin_has_an_address_and_the_palette_opens_the_bin_itself():
 def test_a_template_date_is_written_in_words():
     """N24: "Oct 31, 2026", not the numeric locale date, in a template and the "/" menu."""
     ask = with_pieces("capture-ask.js")
-    assert "stampDate(now)" in ask and 'month: "short", day: "numeric", year: "numeric"' in ask
+    #: `noteTemplateText` (the `stampDate(now)` call) moved from capture-ask-late.js into editor.js, so the pack the "/" menu lives in carries no -late file for it.
+    assert 'month: "short", day: "numeric", year: "numeric"' in ask
     assert "stampDate(now)" in frontend_text("editor.js")
     assert "now.toLocaleDateString()" not in ask
 

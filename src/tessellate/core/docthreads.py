@@ -13,7 +13,8 @@ words around a remark changes nothing. A resolved record has no remark in the
 file any more (resolving removes it, as it always did); `target`, `line` and
 `own` are what Reopen needs to put it back.
 
-This module only validates. The server never reads a thread for any decision,
+This module validates, and joins the lists of two copies when a sync finds
+both changed (`together`). Otherwise the server never reads a thread for any decision,
 so a hand-edited or hostile list can do no worse than be dropped to what fits
 the shape and the caps below.
 """
@@ -21,6 +22,7 @@ the shape and the caps below.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 MAX_THREADS = 500
@@ -98,3 +100,67 @@ def load(stored: str | None) -> list[dict]:
         return clean(json.loads(stored))
     except ValueError:
         return []
+
+
+# --- two copies of one document ------------------------------------------------------
+
+_HIGHLIGHTED = r"==([^=\n]+)==[ \t]?"
+_REMARK = re.compile(r"[ \t]?%%[^%\n]*%%")
+
+
+def together(kept: tuple[str, str], other: tuple[str, str]) -> tuple[str, str]:
+    """(text, threads) of the copy of a document that stands, with the comments only the `other` copy had.
+
+    Two computers changed one document and the later text wins (L-general-5501): the text it replaces is in History,
+    but a comment is in no version, so it is carried over, its remark put back where it was, and the answers to one both
+    have are joined. A comment removed on one computer comes back when the other changed the document too: nothing
+    tells the two apart, and one too many is not one lost."""
+    text, mine, theirs = kept[0], load(kept[1]), load(other[1])
+    by_id, by_text = {t["id"]: t for t in mine}, {t["text"]: t for t in mine}
+    for thread in theirs:
+        same = by_id.get(thread["id"]) or by_text.get(thread["text"])
+        if same is not None:
+            new = [r for r in thread["replies"] if r not in same["replies"]]
+            same["replies"] = sorted([*same["replies"], *new], key=lambda r: r["at"]) if new else same["replies"]
+            continue
+        mine.append(thread)
+        if not thread["resolved"] and f"%%{thread['text']}%%" not in text:
+            text = _put_back(text, other[0], f"%%{thread['text']}%%")
+    if len(mine) > MAX_THREADS or too_large(mine) or (text, mine) == (kept[0], load(kept[1])):
+        return kept
+    return text, dump(mine)
+
+
+def _bare(line: str) -> str:
+    """A line without its remarks and highlights, by which two copies of it are matched."""
+    return _REMARK.sub("", re.sub(_HIGHLIGHTED + r"(?=[ \t]?%%)", r"\1", line)).strip()
+
+
+def _line_saying(lines: list[str], bare: str) -> int | None:
+    return next((i for i, line in enumerate(lines) if bare and _bare(line) == bare), None)
+
+
+def _marked(line: str, was: str, remark: str) -> str:
+    """`line` with the remark after the words it was on in `was`, highlighted again; at its end when they are not in it."""
+    words = re.search(_HIGHLIGHTED + re.escape(remark), was)
+    if words and words[1] in line and "==" not in line:
+        return line.replace(words[1], f"=={words[1]}== {remark}", 1)
+    return f"{line} {remark}"
+
+
+def _put_back(text: str, source: str, remark: str) -> str:
+    """`remark` on the line of `text` it was on in `source`, by the words around it; at the end when that line is gone."""
+    was, lines = source.split("\n"), text.split("\n")
+    at = next((i for i, line in enumerate(was) if remark in line), None)
+    if at is None:
+        return text  # its remark was gone from there too
+    if _bare(was[at]):
+        found = _line_saying(lines, _bare(was[at]))
+        if found is not None:
+            lines[found] = _marked(lines[found], was[at], remark)
+            return "\n".join(lines)
+    else:
+        found = _line_saying(lines, next((_bare(line) for line in reversed(was[:at]) if _bare(line)), ""))
+        if found is not None:
+            return "\n".join([*lines[:found + 1], remark, *lines[found + 1:]])
+    return f"{text.rstrip()}\n\n{remark}\n" if text.strip() else remark

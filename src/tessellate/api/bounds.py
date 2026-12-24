@@ -10,7 +10,20 @@ import re
 from typing import Annotated
 
 from fastapi import HTTPException
-from pydantic import Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, field_validator
+from starlette.formparsers import MultiPartParser
+
+class NulFree(BaseModel):
+    """A body whose `title` and `content` hold no NUL: one stored there truncates exports and search at that
+    byte (audit 2026-12-21)."""
+
+    @field_validator("title", "content", check_fields=False)
+    @classmethod
+    def _no_nul(cls, value):
+        if isinstance(value, str) and "\x00" in value:
+            raise ValueError("a NUL character cannot be stored; remove it")
+        return value
+
 
 #: A stored display name (an attachment, a media upload): long enough for any
 #: real filename, short enough to be a readable row and an aria-label.
@@ -22,14 +35,17 @@ def name_of(max_length: int):
     `title: ""` on a recording. `min_length` alone passes "   ", so the strip comes first."""
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
 
+#: The words of a search box. More than this is a pasted passage: its start is what is looked for. Refused, the box
+#: said that nothing matches (the Library's cold try, 2026-12-23).
+SEARCH_WORDS_MAX = 200
+SearchWords = Annotated[str, BeforeValidator(lambda words: words[:SEARCH_WORDS_MAX] if isinstance(words, str) else words)]
+
 #: Prior chat turns a request may carry. The page sends at most five
 #: (`MAX_CLIENT_HISTORY`, capture-ask.js); the server clips again to fit the
 #: model, so this only stops a body that is a payload rather than a history.
 HISTORY_MAX_TURNS = 40
 #: One side of one turn. An answer can be long; 600 MB of them cannot be a chat.
 TURN_TEXT_MAX = 50_000
-#: A meeting transcript handed to the summariser: ten hours of speech.
-TRANSCRIPT_MAX = 600_000
 
 #: Steps in one batch undo (a change to several notes or board items).
 BATCH_STEPS_MAX = 200
@@ -38,6 +54,10 @@ BATCH_STEPS_MAX = 200
 FILE_TEXT_MAX = 50 * 1024 * 1024
 #: The same file as base64 (4 characters for every 3 bytes) for the save route.
 FILE_BASE64_MAX = FILE_TEXT_MAX * 4 // 3 + 4
+#: The form parser spills an upload over 1 MB to the system's temp folder, plain, before any route sees it: a
+#: private note's picture was on disk unsealed for the length of the request (L-general-3340). It stays in
+#: memory up to the upload cap; a larger one (a restored backup) still spills.
+MultiPartParser.spool_max_size = FILE_TEXT_MAX + 1
 #: A persona, response mode, tool or skill-input name or value.
 LABEL_MAX = 80
 
@@ -52,11 +72,24 @@ PinCoord = Annotated[float, Field(ge=-PIN_LIMIT, le=PIN_LIMIT, allow_inf_nan=Fal
 #: (or one line break when the run holds one) before any reader sees it.
 BLANK_RUN_MAX = 40
 _BLANK_RUN = re.compile(rf"\s{{{BLANK_RUN_MAX},}}")
+#: The same for marks, at a length no table rule or divider reaches: "so" and 19,000 commas held the chat route for 30 seconds (L-general-3834).
+MARK_RUN_MAX = 200
+_MARK_RUN = re.compile(rf"[\W_]{{{MARK_RUN_MAX},}}")
 
 
 def squeeze_blanks(text: str) -> str:
-    """`text` with every run of `BLANK_RUN_MAX` or more blanks made one."""
-    return _BLANK_RUN.sub(lambda run: "\n" if "\n" in run.group() else " ", text)
+    """`text` with every run of `BLANK_RUN_MAX` or more blanks made one, and every run of `MARK_RUN_MAX`
+    or more marks (blanks among them) cut to its first `MARK_RUN_MAX`."""
+    text = _BLANK_RUN.sub(lambda run: "\n" if "\n" in run.group() else " ", text)
+    return _MARK_RUN.sub(_cut, text)
+
+
+def _cut(run: re.Match[str]) -> str:
+    marks = run.group()
+    kept = marks[:MARK_RUN_MAX]
+    if any(m.isspace() for m in marks) and not kept[-1].isspace():
+        kept += "\n" if "\n" in marks else " "  # the words on each side stay apart
+    return kept
 
 
 def display_name(raw: str | None, fallback: str) -> str:
@@ -110,3 +143,9 @@ def check_image_upload(head: bytes, size: int, suffix: str = "") -> None:
     if head.lstrip()[:1] == b"<" or not _is_its_type(head, suffix):
         what = "a video" if suffix in (".mp4", ".webm") else "an image or PDF"
         raise HTTPException(status_code=415, detail=f"That file is not {what}.")
+
+
+def id_list(ids: str, cap: int) -> list[int]:
+    """The ids in "3, 4,x,5", in their order, once each, up to `cap`; an id past SQLite's range names nothing."""
+    parts = (part.strip() for part in ids.split(","))
+    return list(dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18))[:cap]

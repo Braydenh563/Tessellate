@@ -22,7 +22,7 @@
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
-  window.SettingsControlsKit = {};
+  window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
@@ -42,7 +42,7 @@
   wire("small-model-mode").addEventListener("change", async () => {
     const select = $("small-model-mode");
     const status = $("small-model-mode-status");
-    if (status) status.textContent = "Saving…";
+    if (status) setLabel(status, "ph:spin Saving…");
     try {
       prefsCache = await apiJson("/preferences", {
         method: "PUT",
@@ -153,6 +153,7 @@
     }
   });
 
+  wire("privacy-offline-lock").addEventListener("change", (e) => setPreference("offline_lock", e.target.checked));
   wire("privacy-refresh").addEventListener("click", () => renderPrivacyReceipt().catch(() => {}));
 
   wire("backup-retention").addEventListener("change", async (e) => {
@@ -164,7 +165,15 @@
         method: "PUT",
         body: JSON.stringify({ keep }),
       });
-      status.textContent = result.removed ? `Saved: removed ${nounCount(result.removed, "old backup")}.` : "Saved.";
+      let removed = result.removed;
+      if (result.would_remove) {
+        //: Deleting is its own yes (L-general-644); the number stays saved, and the next backup tidies the rest.
+        const ask = `Delete ${nounCount(result.would_remove, "older backup")} now?\n\nThey cannot be brought back.`;
+        if (await confirmDialog(ask, { confirmLabel: "Delete" })) {
+          removed = (await apiJson("/backups/retention", { method: "PUT", body: JSON.stringify({ keep, confirm: true }) })).removed;
+        }
+      }
+      status.textContent = removed ? `Saved: removed ${nounCount(removed, "old backup")}.` : result.would_remove ? `Saved. ${nounCount(result.would_remove, "older backup")} stay until the next backup.` : "Saved.";
       //: The number is a setting, so Ctrl+Z puts it back (L694); backups already removed stay removed.
       const was = Number(e.target.dataset.keep);
       e.target.dataset.keep = String(keep);
@@ -406,17 +415,25 @@
       ? "Other devices will need your password to get back in, and private notes will lock."
       : "You'll need your password to get back in.";
     if (!(await confirmDialog(`End every session, including this one? ${back}`))) return;
-    await apiJson("/auth/lock-all", { method: "POST" }).catch(() => {});
+    try {
+      await apiJson("/auth/lock-all", { method: "POST" });
+    } catch (error) {
+      //: Said, and the page stays: locking only this one looked like every session had ended.
+      return toast(error.message || voiceLine("failed", "end the other sessions"), true);
+    }
     prefs.remove("token");
     location.reload();
   });
 
   wire("local-only-ai").addEventListener("change", async (e) => {
     const on = e.target.checked;
-    await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ local_only_ai: on }),
-    }).catch((error) => toast(error.message, true));
+    try {
+      await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ local_only_ai: on }) });
+    } catch (error) {
+      //: Not saved, so the switch goes back and nothing claims the lock is on.
+      e.target.checked = !on;
+      return toast(error.message, true);
+    }
     // Say it plainly on the way out of the safe state. Turning the lock ON is
     // unremarkable; turning it OFF is the moment worth naming, because the app's
     // central promise stops being enforced at exactly that click.
@@ -445,6 +462,11 @@
   wire("pref-searxng").addEventListener("change", saveWebSearchSettings);
 
   wire("pref-web-store").addEventListener("change", (e) => setPreference("web_store_enabled", e.target.checked));
+  for (const [item, source] of Power.switches) {
+    wire(`pref-power-${item}-${source}`).addEventListener("change", (e) => setPreference(`power_${item}_${source}`, e.target.checked).then(() => Power.apply()));
+  }
+  wire("pref-web-browser-reads").addEventListener("change", (e) => setPreference("web_browser_reads", e.target.checked));
+  wire("pref-web-expand").addEventListener("change", (e) => setPreference("web_search_expand", e.target.checked));
   wire("web-store-clear").addEventListener("click", async () => {
     let done;
     try {
@@ -506,7 +528,7 @@
     const select = $("update-version-select");
     const installBtn = $("update-install-version");
     const status = $("update-version-status");
-    status.textContent = "Loading releases…";
+    setLabel(status, "ph:spin Loading releases…");
     const result = await apiJson("/update/releases", { silent: true }).catch(() => null);
     if (!result || !result.available) {
       select.classList.add("hidden");
@@ -638,12 +660,7 @@
   wire("exports-refresh").addEventListener("click", renderExportsList);
 
   wire("open-exports-folder").addEventListener("click", async () => {
-    try {
-      const result = await apiJson("/files/open-exports-folder", { method: "POST" });
-      toast(`Opened ${result.path}`);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "open the exports folder"), true);
-    }
+    if (await ensureModule("notifications")) openNotifications.exportsFolder();
   });
 
   wire("pref-export-dir").addEventListener("blur", saveExportSaveDir);
@@ -675,13 +692,31 @@
   wire("pref-semantic-auto-install").addEventListener("change", (e) => {
     setPreference("semantic_auto_install", e.target.checked).then(() => firstRunAnswered("semantic"));
   });
+  wire("pref-search-rerank").addEventListener("change", (e) => setPreference("search_rerank_enabled", e.target.checked));
   wire("pref-warm-search-model").addEventListener("change", (e) =>
     setPreference("warm_search_model_at_launch", e.target.checked)
   );
   wire("pref-writing-style").addEventListener("change", (e) => setPreference("writing_style", e.target.value));
   wire("pref-week-start").addEventListener("change", (e) => setPreference("week_start", e.target.value));
+  for (const [id, key] of [["pref-briefing-frequency", "briefing_frequency"], ["pref-briefing-time", "briefing_time"]]) wire(id).addEventListener("change", (e) => e.target.value && setPreference(key, e.target.value));
   wire("pref-date-order").addEventListener("change", (e) => setPreference("date_order", e.target.value));
-  wire("pref-time-format").addEventListener("change", (e) => setPreference("time_format", e.target.value));
+  //: The lists already on screen are drawn again in the new form (L-general-4738).
+  wire("pref-time-format").addEventListener("change", (e) =>
+    setPreference("time_format", e.target.value).then(() => {
+      loadReminders();
+      window.paintTimeline?.();
+    }));
+  //: When reminders ring (L-general-4740).
+  const keepRing = (key, value) => value !== prefsCache[key] && setPreference(key, value).then(renderPrefs.ringChanged);
+  //: 9:00 is the unset one, which follows the hour Adapt learned.
+  wire("pref-reminder-time").addEventListener("change", (e) => e.target.value && keepRing("reminder_time", e.target.value === "09:00" ? "" : e.target.value));
+  wire("pref-snooze-minutes").addEventListener("change", (e) => keepRing("snooze_minutes", Number(e.target.value)));
+  for (const id of ["pref-quiet-hours", "pref-quiet-from", "pref-quiet-until"]) wire(id).addEventListener("change", async () => {
+    const on = $("pref-quiet-hours").checked;
+    await keepRing("quiet_hours", on ? `${$("pref-quiet-from").value || "22:00"}-${$("pref-quiet-until").value || "07:00"}` : "");
+    //: Alarms set before they were marked as alarms are marked now, so they ring through it.
+    if (on && (await ensureModule("utilities"))) utilityOps.alarm.read().catch(() => {});
+  });
   wire("pref-before-includes-day").addEventListener("change", (e) => setPreference("before_includes_day", e.target.checked));
   wire("pref-birthday").addEventListener("change", (e) => setPreference("birthday", e.target.value));
   wire("pref-season-hemisphere").addEventListener("change", (e) => setPreference("season_hemisphere", e.target.value));
@@ -758,6 +793,7 @@
         refreshEntries(result.ids).catch(() => {});
       };
       if (result.ids?.length) offerUndo("Make all notes private", `${nounCount(result.sealed, "note")} made private.`, () => setAll(false), () => setAll(true));
+      if (result.ids?.length) offerFreshBackup();
     } catch (err) {
       status.classList.add("error");
       status.textContent = err.message || "Couldn't make the notes private.";
@@ -768,9 +804,10 @@
     setPreference("auto_caption_images", e.target.checked)
   );
 
-  wire("pref-auto-read-image-text").addEventListener("change", (e) =>
-    setPreference("auto_read_image_text", e.target.checked)
-  );
+  wire("pref-auto-read-image-text").addEventListener("change", (e) => setPreference("auto_read_image_text", e.target.checked));
+  wire("pref-file-pasted-pictures").addEventListener("change", (e) => setPreference("file_pasted_pictures", e.target.checked));
+
+  wire("pref-category-icons").addEventListener("change", (e) => setPreference("category_icons_auto", e.target.checked).then(loadCategories));
 
   wire("pref-auto-tag").addEventListener("change", (e) =>
     setPreference("auto_tag_enabled", e.target.checked)
@@ -919,18 +956,8 @@
 
   wire("dashboard-persona-select").addEventListener("change", async () => {
     const persona = $("dashboard-persona-select").value;
-    //: Set before the save, not after it: the mark and the dashboard's face
-    //: read it, and a second change while the first save was in flight was
-    //: drawn from the old value (the owner: "when I changed the persona
-    //: again, it didnt change again").
-    if (prefsCache) prefsCache.dashboard_persona = persona;
-    paintDashboardPersonaMark();
-    paintDashEmblem();
-    const saved = await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ dashboard_persona: persona }),
-    }).then(() => true, () => false);
-    if (!saved) return toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => $("dashboard-persona-select").dispatchEvent(new Event("change"))] });
+    await ensureModule("dashHero");
+    if (!(await refreshAiGreeting.setVoice(persona))) return;
     toast(persona ? `Dashboard greeting now speaks as ${persona}.` : "Dashboard greeting back to matching Chat.");
   });
 
@@ -948,12 +975,6 @@
     if (status) status.textContent = ok ? "New greeting set." : `Couldn't reach ${who}, kept the current one.`;
     setTimeout(() => { if (status) status.textContent = ""; }, 3000);
   });
-
-  wire("persona-add").addEventListener("click", addPersona);
-
-  wire("skill-cancel").addEventListener("click", () => skillEditor("stop"));
-
-  wire("skill-verify-expect").addEventListener("change", () => skillEditor("sync"));
 
   wire("settings-manage-categories").addEventListener("click", () => openManageCategories());
 
@@ -1211,7 +1232,7 @@
   wire("export-md").addEventListener("click", () => downloadExport("markdown"));
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
-  wire("export-folder").addEventListener("click", async () => saveFile("tessellate-notebook.zip", await (await api("/export/folder")).blob()));
+  wire("export-folder").addEventListener("click", () => downloadExport("folder"));
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,
@@ -1245,7 +1266,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });
@@ -1269,49 +1290,6 @@
       // Storage blocked: the switch holds for this session only.
     }
   });
-
-  // ---- from spaces-find.js ----
-
-  wire("template-add").addEventListener("click", addTemplate);
-
-  //: **Draft with Atlas** (INBOX 430): the body written from the name and the
-  //: line; pressed again it asks for a different take on what is in the box,
-  //: and the result is only ever put in the box, never saved, so Add is still
-  //: the person's decision.
-  wire("template-draft").addEventListener("click", async () => {
-    const name = $("template-name").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name) {
-      status.classList.add("error");
-      status.textContent = "Name it first, then Atlas can draft it.";
-      $("template-name").focus();
-      return;
-    }
-    const button = $("template-draft");
-    button.disabled = true;
-    status.textContent = "Drafting…";
-    try {
-      const result = await apiJson("/templates/draft", {
-        method: "POST",
-        body: JSON.stringify({ name, description: $("template-description").value.trim(), current: $("template-body").value }),
-      });
-      if (result.content) {
-        $("template-body").value = result.content;
-        status.textContent = "Drafted. Edit it, press again for another version, then save.";
-      } else {
-        status.classList.add("error");
-        status.textContent = result.reason || "The model wrote nothing.";
-      }
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  wire("template-cancel").addEventListener("click", stopEditingTemplate);
 
   // ---- from settings-wiring.js (search-boot-1005) ----
   //
@@ -1428,9 +1406,9 @@
       view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
       return view;
     }
-    view.backend = info.backend === "docker"
-      ? "Docker is installed, so it runs as a container."
-      : "Docker isn't installed, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.";
+    //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
+    const docker = "Docker is installed, so it runs as a container.";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);
@@ -1513,32 +1491,6 @@
     } catch (e) {
       toast(e.message || voiceLine("failed", "save that window"), true);
     }
-  }
-
-  // ---- from sheets-selects.js (search-boot-1005): addPersona ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addPersona() {
-    const name = $("persona-name").value.trim();
-    const promptText = $("persona-prompt").value.trim();
-    const status = $("persona-status");
-    if (!name || !promptText) {
-      status.textContent = "Both a name and a prompt are needed.";
-      return;
-    }
-    const custom = ((prefsCache && prefsCache.personas) || []).filter(
-      (p) => p.name !== name
-    );
-    custom.push({ name, prompt: promptText });
-    await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ personas: custom }),
-    });
-    $("persona-name").value = "";
-    $("persona-prompt").value = "";
-    status.textContent = `Added “${name}”.`;
-    await renderPersonas();
-    personaOptions();
   }
 
   // ---- from ai-tools.js (search-boot-1005): runEmbeddingFallback, resetAllFeatureModels, applyChatModel, applyOcrModel, applyUtilityModel, applyVisionModel ----
@@ -1675,44 +1627,6 @@
     await applyModelPick("vision", (name) => (name ? `Images now go to ${name}.` : "Images now use auto-detect.")).catch((error) => toast(error.message, true));
   }
 
-  // ---- from spaces-find.js (search-boot-1005): addTemplate ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addTemplate() {
-    const name = $("template-name").value.trim();
-    const body = $("template-body").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name || !body) {
-      status.classList.add("error");
-      status.textContent = "Both a name and a template body are needed.";
-      return;
-    }
-    // Only the entry being edited is dropped before the push, a genuine
-    // rename (or, for a built-in, the previous edit of it). A name that
-    // instead collides with a DIFFERENT saved template is left in place and
-    // the save is rejected server-side (§_validated_templates) rather than
-    // silently replacing someone else's saved text the way a same-named skill
-    // would. A new template given a built-in's name becomes that built-in's
-    // edit, which is what the name means now.
-    const custom = customTemplates().filter((t) => t.name !== editingTemplateName);
-    custom.push({
-      name,
-      description: $("template-description").value.trim(),
-      content: body,
-    });
-    const wasEditing = editingTemplateName;
-    try {
-      await saveTemplateList(custom);
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-      return;
-    }
-    stopEditingTemplate();
-    status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
-  }
-
   // ---- from skills.js (search-boot-1005): saveRunBudget ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
@@ -1729,7 +1643,7 @@
       run_budget_tokens: Math.max(0, Math.round(Number(tokens.value) || 0)),
       run_budget_seconds: Math.max(0, Math.round(Number(seconds.value) || 0)),
     };
-    if (status) status.textContent = "Saving…";
+    if (status) setLabel(status, "ph:spin Saving…");
     try {
       prefsCache = await apiJson("/preferences", {
         method: "PUT",

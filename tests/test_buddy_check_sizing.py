@@ -45,5 +45,5 @@ def test_the_beat_waits_for_the_size_grip_too() -> None:
     """The beat's own placement stepped the figure aside mid-pull (companionlife "size drag": contact 486 to 863, the
     saved size stayed 1.3); its busy list now holds `.nmb-sizing` as the check's gate does."""
     src = (JS / "avatars-place.js").read_text(encoding="utf-8")
-    beat = src[src.index("function nameMarkBuddyBeat() {") :][:900]
+    beat = src[src.index("function nameMarkBuddyBeat() {") :][:2200]
     assert '".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing"' in beat

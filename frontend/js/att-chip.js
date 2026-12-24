@@ -13,15 +13,14 @@
     mp3: "ph-file-audio", wav: "ph-file-audio", ogg: "ph-file-audio", m4a: "ph-file-audio", webm: "ph-file-audio",
     mp4: "ph-file-video", mov: "ph-file-video",
     txt: "ph-file-text", md: "ph-file-md", json: "ph-file-code",
-    png: "ph-file-image", jpg: "ph-file-image", jpeg: "ph-file-image",
-    gif: "ph-file-image", webp: "ph-file-image", heic: "ph-file-image", heif: "ph-file-image",
   };
 
   //: `name` matters for a `/files/{id}` url, which has no extension to read.
   function attachmentIconClass(url, name) {
     const source = name || (url.startsWith("/media/") ? url : "");
     if (!source) return null;
-    return ATTACHMENT_ICONS[attachmentExt(source)] || "ph-file";
+    const ext = attachmentExt(source);
+    return isPictureName(`.${ext}`) ? "ph-file-image" : ATTACHMENT_ICONS[ext] || "ph-file";
   }
 
   //: The kinds the file card names ("PDF", "Word") rather than "File".
@@ -70,6 +69,14 @@
     return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
   }
 
+  //: `say(name, by)`: what `pictureName` (picture-name.js) calls the row. Until that file is here the stored name is said, then the name.
+  function sayPictureName(row, say) {
+    const said = () => say(window.pictureName.of(row).name, window.pictureName.of(row).by);
+    if (window.pictureName) return said();
+    say(row.original_name || "", "own");
+    lazyScript("/js/picture-name.js").then((ok) => ok && said());
+  }
+
   //: **The one attachment chip** (DESIGN.md "An attachment chip"; Chat's images,
   //: documents and files and the popup agent's staged files all build it here).
   //: A tile (the picture, or the kind's glyph), the name with its extension kept
@@ -100,19 +107,23 @@
       tile.setAttribute("aria-hidden", "true");
     }
     tile.classList.add("att-chip-tile");
-    const ext = icon ? "" : attachmentExt(name);
     const stem = document.createElement("span");
     stem.className = "att-chip-stem";
-    stem.textContent = ext ? name.slice(0, -(ext.length + 1)) : name;
     const nameEl = document.createElement("span");
     nameEl.className = "att-chip-name";
     nameEl.append(stem);
-    if (ext) {
-      const extEl = document.createElement("span");
-      extEl.className = "att-chip-ext";
+    const extEl = document.createElement("span");
+    extEl.className = "att-chip-ext";
+    //: The words, and the ending kept after them: a picture named by a machine has a plain name and no ending.
+    const sayName = (called, by) => {
+      const ext = icon || (by !== "own" && isPictureName(name)) ? "" : attachmentExt(name);
+      stem.textContent = ext ? name.slice(0, -(ext.length + 1)) : called;
       extEl.textContent = `.${ext}`;
-      nameEl.append(extEl);
-    }
+      if (ext) nameEl.append(extEl);
+      else extEl.remove();
+    };
+    if (icon) sayName(name, "own");
+    else sayPictureName({ original_name: name }, sayName);
     const facts = document.createElement("span");
     facts.className = "att-chip-facts";
     const kind = fileKindLabel("", name);
@@ -158,12 +169,14 @@
     return chipEl;
   }
 
+  //: Every picture kind there is, by name: `PICTURES` in core/picture_kinds.py, kept equal by tests/test_one_source.py.
+  const isPictureName = (name) => /\.(png|jpe?g|jfif|gif|webp|avif|bmp|ico|svg|tiff?|hei[cf]|apng)$/i.test(name || "");
+
   //: A picture by the type the browser reports, else by its extension.
   function isImageFile(file) {
     // The type the browser reports, falling back to the extension, a file
     // dragged from some archives arrives with an empty `type`.
-    if ((file.type || "").startsWith("image/")) return true;
-    return /\.(png|jpe?g|gif|webp|bmp|avif|ico|tiff?|heic|heif|svg)$/i.test(file.name || "");
+    return (file.type || "").startsWith("image/") || isPictureName(file.name);
   }
 
   /** The one-line form of the attachment card, for a surface too small for a card. */
@@ -180,7 +193,11 @@
   //: blocked by the CSP (`img-src 'self'`), so it would draw a broken frame.
   const OWN_FILE_LINK = /(!?)\[([^\]\n]{0,200})\]\((\/(?:media|files)\/[^)\s]{1,500})\)/g;
   //: Matches as `[all, bang, alt, url]`.
-  const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)];
+  //: The alt carries the picture's layout (`Fern|360|left`, image-layout.js): the name is what is read, so a width,
+  //: `300x200` and left/center/right are dropped and a caption after them follows the name, as `imageOptions` reads it.
+  const plainImageAlt = (alt) => String(alt).split("|").map((part) => part.trim()).filter((part, i) => i === 0 || (part && !/^(?:\d{1,4}(?:x\d{1,4})?|left|centre|center|right)$/i.test(part))).join(" ");
+  const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)].map((m) => ((m[2] = plainImageAlt(m[2])), m));
 
-  Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, ownFileLinks });
+  fileChip.kindLabel = fileKindLabel;
+  Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, isPictureName, ownFileLinks, sayPictureName });
 })();

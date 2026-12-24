@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -145,10 +146,11 @@ def test_a_staged_picture_without_clipboard_support_does_not_copy_a_blob_link():
 
 
 @needs_node
-def test_right_click_on_a_picture_offers_copy_image_and_save_image():
+def test_right_click_on_a_picture_offers_its_text_copy_image_and_save_image():
+    """Its text came first with the OCR workspace's redesign (2026-12-22): a kept picture opens beside what it says."""
     got = _run("menu")
     menu = next(row for row in got["log"] if row[0] == "menu")
-    assert [label.split(" ", 1)[1] for label in menu[1]] == ["Copy image", "Save image"]
+    assert [label.split(" ", 1)[1] for label in menu[1]] == ["See text on the page", "Copy image", "Save image"]
     assert menu[2] == "Picture actions"
     assert ["prevented", True] in got["log"]
 
@@ -186,7 +188,7 @@ def test_every_surface_reaches_the_one_helper():
     assert "copyPictureNow();" in lightbox
     #: The viewer's Ctrl+C is the picture's only while nothing is selected or typed in.
     assert re.search(r'e\.key !== "c".*typing\(e\.target\).*getSelection', lightbox)
-    assert "Ctrl+C copies the picture" in lightbox
+    assert "Ctrl+C (copy the picture)" in guide("image-viewer")
 
 
 def test_the_helper_lives_in_the_lazy_file_and_boot_only_warms_it():
@@ -204,16 +206,15 @@ def test_the_guide_names_the_right_click_and_ctrl_c():
     assert "in a note" in body
 
 
-def test_the_viewers_foot_clears_the_status_bar_and_the_details_card():
+def test_the_viewers_foot_covers_neither_the_picture_nor_the_details():
     css = (CSS / "lightbox-lazy.css").read_text(encoding="utf-8")
-    foot = css[css.index(".lightbox-bottom {"):]
+    #: The viewer is a frame over the whole window, the status bar included, and its foot is a row of that frame: the
+    #: floating foot needed the bar's height and the card's in its sums, and one was always missing.
+    boot = (CSS / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert "inset: 0;" in boot[boot.index("\n.lightbox {"):][:80]
+    foot = css[css.index("\n.lightbox-bottom {"):]
     foot = foot[: foot.index("}")]
-    assert "bottom: calc(var(--space-4) + var(--status-bar-h))" in foot
-    #: The scroll area keeps room for the foot above the status bar, and the picture leaves room for the card.
-    for rule in (".lightbox.lightbox-framed {", ".lightbox.lightbox-framed.lightbox-has-film {"):
-        block = css[css.index(rule):]
-        assert "var(--status-bar-h)" in block[: block.index("}")]
-    assert "8.5rem" in css and "6.5rem" not in css[css.index(".lightbox.lightbox-framed .lightbox-stage > img"):][:600]
+    assert "grid-area: foot" in foot and "position" not in foot
 
 
 ROW_HARNESS = r"""
@@ -256,11 +257,11 @@ def test_a_picture_in_a_note_card_is_not_claimed_by_the_notes_row_menu():
     assert claimed == {"row": True, "row img": False, "row img att-card": True}
 
 
-def test_the_lightbox_picture_button_wears_the_copy_glyph_and_the_text_button_does_not_share_it():
-    #: The owner: the copy-image button showed a picture icon. It takes the app's copy glyph; the read-text button, which
-    #: sits beside it, takes the text glyph so the two are not the same drawing.
+def test_the_viewers_copy_image_and_copy_text_are_two_different_drawings():
+    #: The owner: the copy-image button showed a picture icon and no word. Both copies are named rows of the ⋯ now, on
+    #: the glyphs every other menu gives them, so neither has to be guessed and the two are not the same drawing.
     from tests._app_js import app_js_text
 
     lightbox = app_js_text()
-    assert 'actionBtn("ph:copy", "Copy image (Ctrl+C)"' in lightbox
-    assert 'actionBtn("ph:text-aa", "Copy the text read from this image"' in lightbox
+    assert 'label: "ph:image Copy image", title: "Copy this picture (Ctrl+C)"' in lightbox
+    assert 'label: "ph:text-aa Copy text"' in lightbox

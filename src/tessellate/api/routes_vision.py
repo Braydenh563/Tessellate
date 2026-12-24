@@ -29,7 +29,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
 from sqlalchemy import and_, or_
@@ -42,14 +42,9 @@ from tessellate.core.deps import get_session
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import vision as vision_repo
 from tessellate.entry import manager
-from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["vision"])
 
-#: Under this, a filing Atlas made is one to check (section 17 row 1).
-#: The card's chip and the dashboard's count use the same number
-#: (`manager.REVIEW_CONFIDENCE`, the plan's recorded decision).
-REVIEW_BELOW = manager.REVIEW_CONFIDENCE
 #: How long a category must have been empty to be offered for removal.
 EMPTY_DAYS = 30
 #: How alike two category names must read to be offered as one.
@@ -81,7 +76,7 @@ def review_filter():
         or_(
             Entry.category_id.is_(None),
             Category.name == manager.UNCATEGORISED,
-            and_(Entry.ai_confidence > 0, Entry.ai_confidence < REVIEW_BELOW),
+            manager.unsure_filing(),
         ),
     )
 
@@ -92,22 +87,7 @@ def review_queue(
 ) -> dict:
     """The notes to check, newest first, and how many there are."""
     total, ids = vision_repo.review_page(session, review_filter(), limit)
-    return {"count": int(total), "ids": ids, "below": REVIEW_BELOW}
-
-
-@router.post("/review-queue/{entry_id}/accept")
-def accept_filing(entry_id: int, session: Session = Depends(get_session)) -> dict:
-    """Keep the category it is in: the filing becomes the person's, so the
-    queue lets it go and a re-evaluation leaves it where it is."""
-    entry = notes_repo.find(session, entry_id)
-    if entry is None or entry.is_deleted:
-        raise HTTPException(status_code=404, detail="That note could not be found.")
-    entry.user_filed = True
-    manager.log_action(
-        session, "edited", "entry", entry.id, f"filing accepted: {manager.category_name_for(session, entry)}"
-    )
-    session.commit()
-    return {"id": entry.id, "category": manager.category_name_for(session, entry), "user_filed": True}
+    return {"count": int(total), "ids": ids, "below": manager.REVIEW_CONFIDENCE}
 
 
 # --- most opened this month -----------------------------------------------------------
@@ -152,6 +132,11 @@ def _renamed_by_person(session: Session) -> set[int]:
     return vision_repo.renamed_by_person(session)
 
 
+#: The last comparison, names to (engine, result): 250 ms a read at 1,200 notes, asked on every
+#: open of the panel, and only a change to a category's name changes it (L-general-2441).
+_ALIKE_MEMO: dict[tuple[str, ...], tuple[object, dict[tuple[int, int], float]]] = {}
+
+
 def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
     """Cosine of each pair of names, when the search engine can embed them."""
     if len(names) < 2 or len(names) > 300:
@@ -160,6 +145,9 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
         embeddings = deps.get_embeddings()
         if not embeddings.is_ready():
             return {}
+        kept = _ALIKE_MEMO.get(tuple(names))
+        if kept is not None and kept[0] is embeddings:
+            return kept[1]
         vectors = embeddings.embed_many(names)
     except Exception:  # noqa: BLE001 - names alone still propose
         logging.getLogger(__name__).debug("_meaning_alike: names alone still propose", exc_info=True)
@@ -177,6 +165,9 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
             na, nb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
             if na and nb:
                 out[(i, j)] = float(np.dot(a, b)) / (na * nb)
+    if all(v is not None for v in vectors):  # a half answer is asked again
+        _ALIKE_MEMO.clear()
+        _ALIKE_MEMO[tuple(names)] = (embeddings, out)
     return out
 
 

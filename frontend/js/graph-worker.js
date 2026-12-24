@@ -646,7 +646,7 @@ function tickOnce() {
     const cool = ramp.n ? 0 : smoothstep(1 - simulation.alpha() / DAMP_BAND);
     simulation.velocityDecay(VELOCITY_DECAY + (VELOCITY_DECAY_REST - VELOCITY_DECAY) * cool);
   }
-  simulation.tick();
+  frameTick(() => simulation.tick());
 }
 
 //: The alphaTarget a drag raises the simulation to, and the plan's number.
@@ -855,6 +855,10 @@ function dragHeat(x, y) {
 //: live layout's cooling starts to take several ticks a frame (`loop`).
 const WARM_MS = 1200;
 const WARM_ALPHA = 0.08;
+//: **A map with no untangling to come is shown once it stands, not once the budget is gone** (L-general-4808). At 2,203
+//: notes the budget bought 101 steps, and from the 60th (heat 0.06) the map is within 3% by 10% of the size it rests at, its
+//: median note 1% of the width from its place: the rest is the last drift, which the live loop shows moving.
+const WARM_SHOWN_ALPHA = 0.06;
 //: **The warm-up is then shown, not skipped** (INBOX 775, the owner: "I
 //: prefered the force and movement how the graph used to be, theres no
 //: movement to it now" and "when the graph readjusts it just appears
@@ -1184,6 +1188,7 @@ function pendingStep() {
   const done = settleUntangled(Date.now() + PENDING_SLICE_MS, deadline, cap);
   if (done === true) {
     pendingEnd();
+    frameStretch();
     if (pending.open) introInto(pending.sx, pending.sy, pending.record, pending.bloom);
     else settleGlideFrom(pending.sx, pending.sy);
     return;
@@ -1192,6 +1197,7 @@ function pendingStep() {
   const spent = Date.now() - pending.from;
   const whole = !untangle.run && !untangle.tidy;
   //: Cooled but not untangled by the budget; shown once the pass in hand is done (it ran whole before).
+  const stands = pending.open && !still && nodes.length > UNTANGLE_PASS_NOTES && simulation.alpha() < WARM_SHOWN_ALPHA;
   const late = pending.open && !still && (done === "late" || (spent > WARM_MS && untangle.passes > 0));
   if (late && whole) {
     // Cooled but not untangled by the budget (300 notes): shown as it
@@ -1204,7 +1210,7 @@ function pendingStep() {
     pending.alpha = simulation.alpha();
     pending.untangle = { done: untangle.done, passes: untangle.passes, cleaned: untangle.cleaned };
     post(false);
-  } else if (!late && pending.open && spent > (still ? PENDING_STILL_CUT_MS : WARM_MS)) {
+  } else if (!late && pending.open && (stands || spent > (still ? PENDING_STILL_CUT_MS : WARM_MS))) {
     // Too big to cool out of sight: shown as it is, the rest cooled live.
     pendingAbandon();
     pendingEnd();
@@ -1220,6 +1226,7 @@ function pendingStep() {
     untangle.cleaned = true;
     untangle.holding = false;
     landTargets();
+    frameStretch();
     settleGlideFrom(pending.sx, pending.sy);
   }
 }
@@ -1496,10 +1503,10 @@ self.onmessage = (event) => {
         node.fy = node.y;
         node.frozenByDrag = true;
       });
+      frameForget();
       indexById = new Map(nodes.map((n, i) => [n.id, i]));
       world = message.world || null;
-      orbit.reach = null;
-      orbit.items = [];
+      Object.assign(orbit, { reach: null, items: [] });
       COLLIDE_PAD = collidePadFor(nodes.length);
       const edges = (message.edges || [])
         .filter((e) => indexById.has(e.source) && indexById.has(e.target))
@@ -1668,9 +1675,9 @@ self.onmessage = (event) => {
       //: map opens settled). Alpha 0 with every note placed is a saved or held
       //: map that was untangled before it was kept: owing the passes again ran
       //: them and their relax over it, every note moved (500 notes: RMS 99 px).
-      //: Nothing is stepped (the collision ignores alpha); it is posted as it
-      //: came and is at rest. Any later message that heats it runs as before.
+      //: Nothing is stepped: it is posted as it came, at rest. A later message that heats it runs as before.
       if (message.alpha === 0 && nodes.every((n) => n.x !== undefined)) {
+        frameRecall();
         untangle.done = true;
         untangle.passes = UNTANGLE_PASSES;
         untangle.cleaned = true;

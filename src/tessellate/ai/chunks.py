@@ -11,6 +11,9 @@ citations still read one split.
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
+
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 #: A paragraph shorter than this joins the next one: a heading, a one-line
 #: list item or a sign-off is not a subject on its own, and a vector of three
@@ -25,10 +28,13 @@ CHUNK_MAX_WORDS = 160
 #: rest, which is what every note had before chunks existed.
 CHUNK_MAX_PER_NOTE = 32
 
+#: The most sections one document stores: about 60,000 words, past which the words still find it.
+SECTIONS_MAX_PER_DOCUMENT = 400
+
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n+")
 #: The stop is matched, not looked behind: CodeQL ignores a lookbehind and reads a bare `\s+` as polynomial;
 #: only `m.end()` is used, which is the same either way.
-_SENTENCE_END = re.compile(r"[.!?]\s+")
+_SENTENCE_END = re.compile(r"[.!?]" + NOT_ABBREVIATED + r"\s+")
 _CHUNK_WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 
@@ -107,3 +113,61 @@ def paragraph_chunks(text: str) -> list[tuple[int, int]]:
         else:
             spans.append(pending)
     return spans[:CHUNK_MAX_PER_NOTE]
+
+
+_HEADING = re.compile(r"[ ]{0,3}#{1,6}[ \t]+(\S.*)")
+_FENCE = re.compile(r"[ ]{0,3}(?:```|~~~)")
+
+
+def _heading_marks(text: str) -> list[tuple[int, str]]:
+    """`(offset, words)` of every Markdown heading, those inside a code fence left out."""
+    marks, position, fenced = [], 0, False
+    for line in text.splitlines(keepends=True):
+        if _FENCE.match(line):
+            fenced = not fenced
+        elif not fenced and (found := _HEADING.match(line)):
+            marks.append((position, found.group(1).strip().rstrip("#").strip()))
+        position += len(line)
+    return marks
+
+
+def section_chunks(text: str) -> list[tuple[int, int]]:
+    """A document's sections as `(start, end)` character spans, in order (L-chat-837).
+
+    The note's split, packed: a heading opens a section, the paragraphs under it share one up to
+    `CHUNK_MAX_WORDS`, and a longer paragraph is cut at sentence ends. A section under `CHUNK_MIN_WORDS`
+    joins the next, so a heading with only sub-headings under it is read with the first of them. Unlike a
+    note's, one section is stored too: a document has no vector of its own."""
+    text = text or ""
+    cuts = [at for at, _words in _heading_marks(text)]
+    opens = set(cuts)
+    spans: list[tuple[int, int]] = []
+    words = CHUNK_MAX_WORDS  # in the last span, the one being filled
+    for start, end in _pieces(text, cuts):
+        size = _word_count(text[start:end])
+        if not spans or (words >= CHUNK_MIN_WORDS and (start in opens or words + size > CHUNK_MAX_WORDS)):
+            spans.append((start, end))
+            words = size
+        else:
+            spans[-1] = (spans[-1][0], end)
+            words += size
+    if len(spans) > 1 and words < CHUNK_MIN_WORDS and spans[-1][0] not in opens:
+        spans[-2:] = [(spans[-2][0], spans[-1][1])]
+    return spans[:SECTIONS_MAX_PER_DOCUMENT]
+
+
+def _pieces(text: str, cuts: list[int]) -> list[tuple[int, int]]:
+    """The paragraphs, cut again where a heading starts inside one and where one is too long."""
+    out: list[tuple[int, int]] = []
+    for start, end in _blocks_with_offsets(text):
+        edges = [start, *cuts[bisect_right(cuts, start) : bisect_left(cuts, end)], end]
+        for left, right in zip(edges, edges[1:]):
+            right = left + len(text[left:right].rstrip())
+            out += _split_long(text, left, right) if _word_count(text[left:right]) > CHUNK_MAX_WORDS else [(left, right)]
+    return out
+
+
+def heading_over(text: str, marks: list[tuple[int, str]], start: int) -> str:
+    """The words of the heading a section starting at `start` sits under, "" when it opens with its own."""
+    above = [words for at, words in marks if at <= start]
+    return "" if not above or any(at == start for at, _words in marks) else above[-1]

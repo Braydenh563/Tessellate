@@ -9,11 +9,13 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import functools
 import re
 
 from tessellate import data
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -26,6 +28,7 @@ from tessellate.ai.composer_stem import (  # noqa: F401
     _unaccented,
 )
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 
 def user_now() -> datetime:
@@ -43,12 +46,21 @@ def user_today() -> date:
     return user_now().date()
 
 
-_MONTHS = "January February March April May June July August September October November December".split()
 
 
-def month_name(month: int) -> str:
-    """The month's name for its number, 1 to 12."""
-    return _MONTHS[month - 1]
+#: A real month, whole or cut short: any word there read "Gym 30" and "Phone 25" as date headings and dropped
+#: those lines from a list (L-chat-2420).
+_MONTH_WORD = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b"
+_DAY_HEADING = lazy_compile(
+    r"^(?:[A-Za-z]+:\s*)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?"
+    rf"(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_WORD}|{_MONTH_WORD}\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+\d{{4}})?\.?$",
+    re.I,
+)
+
+
+def is_day_heading(line: str) -> bool:
+    """A line that is only a date ("Monday 14 March"): a heading over what follows, not a thing to list."""
+    return bool(_DAY_HEADING.match(line))
 
 
 # --- the question -------------------------------------------------------------
@@ -135,7 +147,7 @@ _WRAPPERS = (
         r"ty|thanks|thank you|thx|yo|lol|haha|ok|okay|oh|ah|so)\b[,.!:]?\s+",
         re.I,
     ),
-    lazy_compile(r"^(?:any idea|no idea|not sure)\s+", re.I),
+    lazy_compile(r"^(?:(?:have|do) you (?:have )?)?(?:any idea|no idea|not sure|any chance you (?:know|remember))\s+", re.I),
     lazy_compile(
         r"^i(?:'m| am)? (?:forgot|forget|can't remember|cannot remember|don't remember|do not remember|wonder|was wondering|"
         r"need to know|want to know|'d like to know|would like to know|need|want|have to check|can't recall)\s+",
@@ -197,6 +209,16 @@ def _still_recent(question: str) -> bool:
     return not subject_terms(question) or is_recency_ask(question)
 
 
+def _newest_answers(question: str) -> bool:
+    """Whether the newest notes are an answer to `question` at all: a recency ask, a time with no subject,
+    or a who / where / how-much with none (said as a guess). "harder", "again", "what can't you do?"
+    ask for no notes by age: they are the unsure line's (L-chat-740, `composer.py` "newest notes")."""
+    from tessellate.ai.note_recency import is_recency_ask
+
+    flat = " ".join(question.lower().split())
+    return is_recency_ask(question) or rec.without_windows(question) != question or bool(_UNNAMED_ASK.match(flat)) or bool(subject_terms(question))
+
+
 _UNNAMED_ASK = lazy_compile(r"^(?:who|where|how (?:much|many)|what (?:should|do you think|would you))\b")
 
 
@@ -229,7 +251,7 @@ def what_is(text: str) -> str:
 _RECAP_PERIOD = lazy_compile(
     r"^(?:please\s+)?(?:sum up|summari[sz]e|recap|round up|give me a (?:summary|recap) of)\s+(?:my\s+)?(?:notes\s+(?:from|in|of)\s+)?(?:the\s+)?"
     #: Month names only: "summarise this week" is the week in review (`review_words`, audit 2 G4), as "summarise my week" is.
-    r"(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)\s*[?.!]*$",
+    r"(?P<m>" + MONTH_ALT_LOWER + r")\s*[?.!]*$",
     re.I,
 )
 
@@ -347,10 +369,37 @@ def _build_synonyms(key=None) -> dict[str, frozenset[str]]:  # noqa: ANN001
 ALIASES: contextvars.ContextVar[dict] = contextvars.ContextVar("composer_aliases", default={})
 
 
+#: "when did I buy my phone": a contact word after a determiner is the device or the message, not the act, so it
+#: does not meet a note that says "Called mum" (the question's own, set by `asked_nouns`).
+CONTACT_NOUN = re.compile(r"\b(?:my|your|the|a|an|his|her|their|our|new)\s+(" + "|".join(CONTACT_VERBS) + r")s?\b", re.I)
+NOUNS: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar("composer_contact_nouns", default=frozenset())
+
+
+def contact_nouns(question: str) -> frozenset[str]:
+    """The stems of the contact words `question` uses as things."""
+    return frozenset(_stem(m.group(1).lower()) for m in CONTACT_NOUN.finditer(question))
+
+
+@contextlib.contextmanager
+def asked_nouns(question: str):  # noqa: ANN201
+    """`NOUNS` for one question, reset after it is answered (`composer_digest.answer`)."""
+    token = NOUNS.set(contact_nouns(question))
+    try:
+        yield
+    finally:
+        NOUNS.reset(token)
+
+
+@functools.lru_cache(maxsize=1)
+def _contact_stems() -> frozenset[str]:
+    return frozenset(_stem(w) for w in CONTACT_VERBS)
+
+
 def _alternatives(stem: str) -> frozenset[str]:
     """The other stems that name what `stem` names."""
     own = ALIASES.get().get(stem)
-    return _keyed_synonyms().get(stem, frozenset()) | own if own else _keyed_synonyms().get(stem, frozenset())
+    found = _keyed_synonyms().get(stem, frozenset()) | own if own else _keyed_synonyms().get(stem, frozenset())
+    return found - _contact_stems() if stem in NOUNS.get() else found
 
 
 @functools.lru_cache(maxsize=1)
@@ -370,7 +419,7 @@ def _holds(stem: str, words: set[str]) -> bool:
 SYNONYM_WEIGHT = 0.7
 
 
-@functools.lru_cache(maxsize=1 << 14)
+@text_memo.lru(1 << 14)
 def _words_of(text: str) -> tuple[str, ...]:
     return tuple(_stem(w) for w in query_understanding.search_terms(text))
 

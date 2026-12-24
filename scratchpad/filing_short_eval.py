@@ -51,12 +51,16 @@ SETS = {
 
 
 def main() -> None:
-    from sentence_transformers import SentenceTransformer
-
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5", local_files_only=True)
+    #: The app's own engine (fastembed), not sentence-transformers, which the app no longer
+    #: ships and this script died importing (L-general-608).
+    try:
+        from fastembed import TextEmbedding
+    except ImportError:
+        raise SystemExit("This eval needs the app's embedding engine: pip install fastembed, then run it again.") from None
+    model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
     def enc(texts):
-        v = np.asarray(model.encode(list(texts), show_progress_bar=False), dtype="float32")
+        v = np.asarray(list(model.embed(list(texts))), dtype="float32")
         return v / np.linalg.norm(v, axis=1, keepdims=True)
 
     names, texts = [], []
@@ -120,12 +124,16 @@ if __name__ == "__main__":
 
 def signals() -> None:
     """The two numbers the filer thresholds on, for notes with and without a home."""
-    from sentence_transformers import SentenceTransformer
-
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5", local_files_only=True)
+    #: The app's own engine (fastembed), not sentence-transformers, which the app no longer
+    #: ships and this script died importing (L-general-608).
+    try:
+        from fastembed import TextEmbedding
+    except ImportError:
+        raise SystemExit("This eval needs the app's embedding engine: pip install fastembed, then run it again.") from None
+    model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
     def enc(texts):
-        v = np.asarray(model.encode(list(texts), show_progress_bar=False), dtype="float32")
+        v = np.asarray(list(model.embed(list(texts))), dtype="float32")
         return v / np.linalg.norm(v, axis=1, keepdims=True)
 
     names = [c for c, ns in NOTES.items() for _ in ns]
@@ -152,12 +160,16 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "signals":
 def floors() -> None:
     """The candidate fix: a note under four words files by meaning only when its
     nearest filed note is at least FLOOR close. Today's thresholds otherwise."""
-    from sentence_transformers import SentenceTransformer
-
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5", local_files_only=True)
+    #: The app's own engine (fastembed), not sentence-transformers, which the app no longer
+    #: ships and this script died importing (L-general-608).
+    try:
+        from fastembed import TextEmbedding
+    except ImportError:
+        raise SystemExit("This eval needs the app's embedding engine: pip install fastembed, then run it again.") from None
+    model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
     def enc(texts):
-        v = np.asarray(model.encode(list(texts), show_progress_bar=False), dtype="float32")
+        v = np.asarray(list(model.embed(list(texts))), dtype="float32")
         return v / np.linalg.norm(v, axis=1, keepdims=True)
 
     names = [c for c, ns in NOTES.items() for _ in ns]

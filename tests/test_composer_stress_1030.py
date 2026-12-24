@@ -207,7 +207,7 @@ def test_an_overview_landing_that_is_already_a_sentence_is_not_given_a_second_su
 
 
 @pytest.mark.parametrize(("question", "lead"), [
-    ("Did I finish my Q1 running goal?", "I found nothing in your notes that says so. The closest is your note of 2 January: Q1: run a 10k."),
+    ("Did I finish my Q1 running goal?", "No note of yours says so. The closest is your note of 2 January: Q1: run a 10k."),
     ("Have I photocopied my passport?", "Your Passport photocopies note has a title but nothing written under it, so it does not say."),
     ("did I learn the cello", "I found nothing in your notes about the cello."),
 ])
@@ -238,4 +238,4 @@ def test_how_did_i_meet_a_name_is_answered_by_who_they_are(question):
         _note(3, "# Mia food reminder\n\n#mia\n\nMia is a friend from the university ceramics club. She's vegetarian.", datetime(2026, 10, 3, 9)),
     ]
     said = composer_digest.answer(question, notes, today=datetime(2026, 10, 30).date())["text"]
-    assert "ceramics club" in said.split("\n\n", 2)[1] and "Thursdays" not in said, said
+    assert "ceramics club" in said.split("\n\n", 2)[0] and "Thursdays" not in said, said

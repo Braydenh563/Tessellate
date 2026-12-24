@@ -13,7 +13,8 @@ from pathlib import Path
 
 from tessellate.core import deps
 from tessellate.core.database import Recording
-from tessellate.search import index
+from tessellate.search import index, index_store
+from tests._things import table_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBM_HEAD = b"\x1a\x45\xdf\xa3" + b"\x00" * 60
@@ -93,10 +94,7 @@ def test_an_older_notebook_is_filled_once_by_the_late_source_pass(client):
     with deps.get_db().session() as session:
         connection = session.connection()
         source = index.source_for("recordings")
-        connection.exec_driver_sql(
-            "DELETE FROM search_index WHERE rowid >= ? AND rowid < ?",
-            (source.slot * index.SLOT_STRIDE, (source.slot + 1) * index.SLOT_STRIDE),
-        )
+        index_store.delete_range(connection, source.slot * index.SLOT_STRIDE, (source.slot + 1) * index.SLOT_STRIDE)
         session.commit()
     assert not [h for h in _hits(client, "pangolin") if h["kind"] == "recording"]
     with deps.get_db().session() as session:
@@ -107,9 +105,9 @@ def test_an_older_notebook_is_filled_once_by_the_late_source_pass(client):
 
 
 def test_the_finder_has_a_chip_and_opens_the_recordings_list():
-    source = (ROOT / "frontend/js/search.js").read_text(encoding="utf-8")
-    assert 'key: "recording"' in source
-    assert re.search(r"\brecording: \(hit\) => .*openRecordings\(hit\.id\)", source)
+    assert "recording" in table_kinds((ROOT / "frontend/js/search.js").read_text(encoding="utf-8"))
+    opens = (ROOT / "frontend/js/things-open.js").read_text(encoding="utf-8")
+    assert re.search(r"\brecording: \(id\) => .*openRecordings\(id\)", opens)
 
 
 def test_a_mark_comment_finds_the_recording(client):

@@ -61,18 +61,19 @@ def test_one_change_is_one_undo_step() -> None:
 
 
 def test_ctrl_shift_p_is_the_boards_on_a_board() -> None:
-    owns = BOARD[BOARD.index("function wbOwnsChord") :]
-    owns = owns[: owns.index("\n}\n")]
+    owns = BOARD[BOARD.index("function wbOwnsShifted") :]
+    owns = owns[: owns.index("\n  }\n")]
     assert '["g", "p"]' in owns
     assert 'wbRunCommand("format-panel")' in BOARD
     assert re.search(r'id: "format-panel"[^}]*keys: "Ctrl\+Shift\+P"', COMMANDS)
 
 
-def test_the_panel_opens_from_the_bar_and_the_view_menu() -> None:
+def test_the_panel_opens_from_the_bars() -> None:
     more = INDEX[INDEX.index('id="wb-context-menu"') :]
     assert 'data-wb-cmd="format-panel"' in more[: more.index("</div>")]
-    view = INDEX[INDEX.index('id="wb-view-menu"') :]
-    assert 'data-wb-cmd="format-panel"' in view[: 3000]
+    #: Out of the View menu (2026-12-22): the top bar has had its own Format button, with its state, beside it.
+    top = INDEX[INDEX.index('id="wb-format-btn"') :][:260]
+    assert 'aria-pressed="false"' in top and "Ctrl+Shift+P" in top
 
 
 def test_the_arrange_buttons_come_from_the_command_table() -> None:
@@ -129,7 +130,9 @@ def test_a_multi_selection_shows_what_it_shares_and_says_mixed() -> None:
     for part in ('"wb-mixed"', 'option.hidden = true', '"Mixed"', 'el.placeholder'):
         assert part in shown, part
     assert "indeterminate = mixed(" in sync
-    assert '"mixed"' in sync and '? "Mixed"' in sync
+    #: A slider's number says Mixed in the one function that shows a slider (2026-12-22), which the sync calls for each of them.
+    slider = FORMAT[FORMAT.index("function wbFmtShowSlider(") :]
+    assert '"Mixed"' in slider[: slider.index("\n  }\n")] and "wbFmtShowSlider(" in sync
     # Every edit still goes through the one-gesture writer. The window grew from 400 when INBOX 1685 put a
     # comment and the one-at-a-time wrapper ahead of it; the call is unchanged.
     assert "await wbRecordGesture(async () => {" in FORMAT[FORMAT.index("async function wbFmtApply(") :][:700]

@@ -10,7 +10,12 @@ shape the sweeps found working.
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
+
 from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,3 +104,83 @@ def test_the_lane_under_a_finger_outranks_the_theme_and_is_the_touch_floor():
     at = css.index("@media (pointer: coarse) {\n  .cm-editor .cm-gutters .cm-debug-gutter .cm-gutterElement")
     rule = css[at : css.index("}\n}", at)]
     assert "width: var(--target-min);" in rule
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_missing_python_ends_the_debug_session_and_says_so_where_it_shows():
+    """F5 with no Python package left the Debug tab at "Running to the next breakpoint" for good, and Run the
+    tests left an empty Tests tab: the reason was a line in Output, behind both."""
+    script = """
+    const log = [];
+    const DOC_DEBUG = { on: true, said: "" };
+    let docRun = { debug: true };
+    const docRunRow = (_, text) => log.push("row"), docRunSetStatus = (text, on) => log.push(`status ${on}`);
+    const docRunShowTab = (tab) => log.push(`tab ${tab}`), docRunOfferPython = () => {};
+    const docDebugEnded = () => { DOC_DEBUG.on = docRun.debug = false; log.push("ended"); };
+    %s
+    docRunPythonMissing();
+    log.push(DOC_DEBUG.said);
+    docRunPythonMissing();
+    console.log(log.join("|"));
+    """ % _function(CODE, "docRunPythonMissing")
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "row|status false|ended|Running Python files needs the Python runner.|row|status false|tab output"
+
+
+def test_the_debug_tab_is_drawn_whenever_it_is_shown():
+    """Built already on this tab (Ctrl+Shift+D, a document opened again after a session), the panel had all five
+    actions lit, no hint and empty lists: only a run or a toggled breakpoint drew it."""
+    show = _function(CODE, "docRunShowTab")
+    assert 'if (id === "debug") docDebugRender();' in show
+
+
+def test_a_document_opened_again_keeps_its_own_breakpoints():
+    """The field that holds them reads `docHistoryOwner` as the state is made; it still named the document just
+    left, so the breakpoints were gone from the gutter, and the next key saved the empty list."""
+    reset = DOCS[DOCS.index("function docResetDocument(") :]
+    reset = reset[: reset.index("function docHistoryRestore(")]
+    owner = reset.index("docHistoryOwner = id;")
+    assert reset.index("docHistories.set(docHistoryOwner") < owner < reset.index("EditorState.fromJSON(kept")
+    assert reset.count("docHistoryOwner = id;") == 1
+
+
+def test_the_run_panel_stays_under_the_apps_windows():
+    """CodeMirror's own z-index for a panel is 300, over every floating window, menu and dialog here."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index(".cm-panels.cm-panels-bottom {") :]
+    assert "z-index: var(--layer-raised);" in rule[: rule.index("}")]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_step_pressed_on_its_button_keeps_the_focus():
+    """Every step disables the step buttons until the next stop, so Step over pressed with Enter worked once
+    and left the focus on the page."""
+    focus = CODE[CODE.index("docDebugRender.hold = ") : CODE.index("function docDebugRender()")]
+    render = _function(CODE, "docDebugRender")
+    start = render.index("  const stop = DOC_DEBUG.stop;")
+    body = render[start : render.index("  const line = Number(stop?.line)")]
+    script = """
+    const body = {}, document = { activeElement: body, body };
+    const make = (cmd) => ({ dataset: { cmd }, disabled: false, setAttribute() {}, classList: { toggle() {} }, focus() { document.activeElement = this; } });
+    const setLabel = () => {}, buttons = ["continue", "over", "stop"].map(make), field = make("field");
+    const bar = { querySelectorAll: () => buttons, querySelector: () => buttons[0], contains: (b) => buttons.includes(b) };
+    const parts = { bar }, DOC_DEBUG = { stop: { line: 1 } }, docRun = { debug: true }, seen = [];
+    const paint = () => { %s; if (document.activeElement.disabled) document.activeElement = body; seen.push(document.activeElement.dataset?.cmd || "page"); };
+    buttons[1].focus(); paint();
+    DOC_DEBUG.stop = null; paint();
+    DOC_DEBUG.stop = { line: 2 }; paint();
+    DOC_DEBUG.stop = null; paint(); docRun.debug = false; paint();
+    docRun.debug = true; DOC_DEBUG.stop = { line: 1 }; buttons[1].focus(); DOC_DEBUG.stop = null; paint();
+    field.focus(); DOC_DEBUG.stop = { line: 3 }; paint();
+    console.log(seen.join("|"));
+    """ % body
+    script = "const docDebugRender = {};\n" + focus + script
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "over|page|over|page|continue|page|field"
+
+
+def test_stop_hands_the_focus_to_run():
+    """Stop is hidden once nothing runs, so the focus goes to the dock's Run ("Run again" was the same command twice)."""
+    status = _function(CODE, "docRunSetStatus")
+    assert status.index("document.activeElement === docRun.stopButton") < status.index("docRunHeadSync()")
+    assert '$("doc-code-run")' in status

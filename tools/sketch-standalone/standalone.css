@@ -12,6 +12,12 @@
   --accent-surface: var(--accent);
   --on-accent: #0d1017;
 }
+/* The app's own first rule, which sits in a later sheet: without it a padded box is wider than its width says. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 html,
 body {
   block-size: 100%;

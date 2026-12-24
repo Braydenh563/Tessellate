@@ -1,0 +1,132 @@
+// screensaver-wash.js: Watercolour (L-general-4650), a light scene. It is meant to feel like watching paint find its own
+// way: one wash after another laid on wet paper, each running out to its own edge and drying darker there, until there
+// is a picture nobody planned. It stays a while, then the sheet is changed. No two are the same.
+(() => {
+  const P = screensaverPaint;
+  const { clamp, ease } = P;
+  const MOST = 14;
+  const NAMES = Array.from({ length: MOST }, (_, i) => i);
+  //: x, y, wide, high; then colour, how strong, how wet. `ink` is what each lets through of white, as paint does.
+  const WASH_FS = `in vec2 at; out vec4 o; uniform sampler2D noise; uniform float fresh, wideness; uniform vec2 shift;
+${NAMES.map((i) => `uniform vec4 b${i}, c${i}; uniform vec2 w${i};`).join("\n")}
+vec2 warp; float grain;
+void lay(vec4 b, vec4 ink, vec2 wet, inout vec3 col){ if (ink.a < 0.004) return; vec2 d = (at + warp * (26.0 + 92.0 * wet.x) - b.xy) / b.zw; float r = length(d); if (r > 1.35) return;
+  float ragged = (texture(noise, at * 0.0052 + b.xy * 0.01).r - 0.5) * (0.24 + 0.5 * wet.x) + (texture(noise, at * 0.021 + b.yx * 0.01).g - 0.5) * 0.1; r += ragged;
+  float soft = mix(0.018, 0.34, wet.x); float body = 1.0 - smoothstep(1.0 - soft, 1.0, r); float rim = exp(-pow((r - 0.968) / 0.026, 2.0)) * (1.0 - wet.x) * wet.y;
+  float pool = 0.62 + 0.5 * texture(noise, at * 0.0019 + b.xy * 0.003).g; float back = smoothstep(0.55, 0.62, texture(noise, at * 0.0034 - b.xy * 0.002).r) * 0.18;
+  float dens = ink.a * (body * (pool - back) * (0.82 + grain * 0.42) + rim * 0.62); col *= pow(max(ink.rgb, vec3(0.02)), vec3(dens * 1.35)); }
+void main(){ warp = vec2(texture(noise, at * 0.0011 + shift).r, texture(noise, at * 0.0011 + shift + 0.37).g) - 0.5; float tooth = texture(noise, at * 0.017).b * 0.6 + texture(noise, at * 0.043).b * 0.4; grain = tooth - 0.5;
+  vec3 col = vec3(0.982, 0.968, 0.935);
+${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
+  col = mix(vec3(0.982, 0.968, 0.935), col, fresh); float slope = texture(noise, at * 0.017 + vec2(0.0045, 0.006)).b - texture(noise, at * 0.017).b; col *= 1.0 + slope * 0.13;
+  vec2 e = abs(at - vec2(wideness * 0.5, 500.0)) / vec2(wideness * 0.5, 500.0); col *= 1.0 - 0.05 * pow(max(e.x, e.y), 6.0); o = vec4(col, 1.0); }`;
+
+  //: Paints that lie well together, as light let through.
+  const BOXES = [
+    { sky: [0.52, 0.72, 0.84], far: [0.5, 0.6, 0.72], near: [0.36, 0.48, 0.44], warm: [0.95, 0.66, 0.4], deep: [0.2, 0.28, 0.4] },
+    { sky: [0.94, 0.72, 0.58], far: [0.66, 0.56, 0.68], near: [0.42, 0.36, 0.5], warm: [0.96, 0.52, 0.36], deep: [0.26, 0.2, 0.34] },
+    { sky: [0.68, 0.82, 0.76], far: [0.54, 0.7, 0.62], near: [0.34, 0.5, 0.36], warm: [0.96, 0.8, 0.42], deep: [0.2, 0.32, 0.26] },
+    { sky: [0.8, 0.8, 0.86], far: [0.6, 0.66, 0.74], near: [0.4, 0.46, 0.54], warm: [0.9, 0.42, 0.38], deep: [0.2, 0.22, 0.28] },
+  ];
+  //: One wash: where, how big, what colour, how strong, how wet (1 runs, 0 keeps its edge), how long it takes to get there.
+  const wash = (x, y, w, h, colour, strong, wet, secs = 26) => ({ x, y, w, h, colour, strong, wet, secs });
+  const PICTURES = {
+    hills(roll, box, w) {
+      const sun = w * roll.of(0.2, 0.62);
+      return [wash(w * roll.of(0.3, 0.7), 210, w * 0.72, 330, box.sky, 0.6, 1, 40), wash(sun, 300, 86, 86, box.warm, 0.95, 0.06, 14), wash(sun, 330, 330, 210, box.warm, 0.32, 1, 34),
+        ...[0, 1, 2].map((i) => wash(w * roll.of(0.05 + i * 0.3, 0.35 + i * 0.3), 620 + roll.near(30), w * roll.of(0.24, 0.36), roll.of(130, 210), box.far, 0.62, 0.05 + 0.1 * i, 30)),
+        wash(w * 0.3, 800, w * 0.5, 190, box.near, 0.72, 0.12, 34), wash(w * 0.86, 850, w * 0.44, 230, box.near, 0.86, 0.04, 34), wash(w * 0.5, 980, w * 0.7, 130, box.deep, 0.66, 0.4, 30),
+        ...[0, 1, 2, 3].map((i) => wash(w * (0.12 + 0.24 * i) + roll.near(60), 760 - roll.of(0, 60), roll.of(16, 26), roll.of(76, 150), box.deep, 0.8, 0.02, 12))];
+    },
+    poppies(roll, box, w) {
+      const heads = Array.from({ length: 5 }, (_, i) => [w * (0.14 + 0.18 * i) + roll.near(70), roll.of(240, 560), roll.of(80, 150)]);
+      return [wash(w * roll.of(0.3, 0.6), roll.of(320, 520), w * 0.55, 380, box.sky, 0.34, 1, 44), wash(w * 0.5, 960, w * 0.62, 170, box.near, 0.5, 0.8, 36),
+        ...heads.map(([x, y, r]) => wash(x, y, r, r * roll.of(0.72, 0.95), box.warm, roll.of(0.72, 1), roll.of(0.05, 0.3), 24)),
+        ...heads.slice(0, 4).map(([x, y, r]) => wash(x + roll.near(16), (y + r * 0.7 + 960) / 2, 7, (960 - y - r * 0.7) / 2, box.near, 0.9, 0.01, 16)), ...heads.slice(0, 3).map(([x, y, r]) => wash(x, y + r * 0.12, r * 0.26, r * 0.22, box.deep, 0.95, 0.25, 10))];
+    },
+    sea(roll, box, w) {
+      const at = w * roll.of(0.3, 0.7);
+      return [wash(w * 0.5, 200, w * 0.7, 330, box.sky, 0.5, 1, 40), wash(w * roll.of(0.1, 0.9), 250, 300, 120, box.far, 0.42, 1, 30), wash(w * 0.5, 560, w * 0.72, 54, box.far, 0.62, 0.05, 30), wash(w * 0.4, 680, w * 0.66, 90, box.near, 0.5, 0.14, 32), wash(w * 0.62, 830, w * 0.72, 130, box.near, 0.66, 0.3, 32), wash(w * 0.5, 980, w * 0.7, 90, box.deep, 0.6, 0.5, 30),
+        wash(at + 34, 440, 40, 118, box.warm, 0.9, 0.02, 14), wash(at - 30, 470, 24, 86, box.warm, 0.5, 0.02, 14), wash(at, 584, 92, 22, box.deep, 0.95, 0.02, 12), wash(at + 10, 690, 56, 90, box.warm, 0.34, 0.7, 24), wash(w * roll.of(0.75, 0.95), 520, 160, 60, box.far, 0.6, 0.04, 22)];
+    },
+    still(roll, box, w) {
+      const at = w * roll.of(0.36, 0.6);
+      return [wash(at, 560, w * 0.42, 420, box.sky, 0.36, 1, 44), wash(w * 0.5, 940, w * 0.66, 160, box.far, 0.5, 0.5, 36), wash(at, 660, 128, 170, box.near, 0.78, 0.05, 28), wash(at, 500, 62, 60, box.near, 0.8, 0.05, 20),
+        ...Array.from({ length: 4 }, (_, i) => wash(at + (i - 1.5) * 120 + roll.near(30), 260 + Math.abs(i - 1.5) * 60 + roll.near(30), roll.of(56, 92), roll.of(50, 84), i % 2 ? box.warm : box.far, 0.85, roll.of(0.05, 0.4), 22)),
+        wash(at + 300, 830, 84, 76, box.warm, 0.92, 0.04, 22), wash(at + 440, 850, 70, 64, box.warm, 0.7, 0.05, 22), wash(at + 340, 905, 230, 34, box.deep, 0.5, 0.6, 22), wash(at, 836, 180, 26, box.deep, 0.5, 0.5, 20)];
+    },
+  };
+
+  //: Without a graphics card's shader: each wash an edge of its own, soft where it ran, a darker rim where it dried.
+  function flat(ctx, k, values) {
+    ctx.fillStyle = "#faf7ee";
+    ctx.fillRect(0, 0, k.size[0], 1000);
+    ctx.globalCompositeOperation = "multiply";
+    for (const i of NAMES) {
+      const [[x, y, w, h], c, [wet, dry]] = [values[`b${i}`], values[`c${i}`], values[`w${i}`]];
+      const strong = clamp(c[3] * values.fresh);
+      if (strong < 0.01) continue;
+      const paint = (a) => P.css(c.slice(0, 3).map((v) => 255 * v), clamp(a));
+      const edge = (r) => {
+        ctx.beginPath();
+        for (let n = 0; n <= 72; n += 1) {
+          const a = (n / 72) * P.TAU;
+          const out = r * (1 + (0.03 + 0.07 * wet) * (Math.sin(a * 3 + x) + 0.6 * Math.sin(a * 7 + y) + 0.4 * Math.sin(a * 13 + x * 2)));
+          ctx.lineTo(Math.cos(a) * out, Math.sin(a) * out);
+        }
+      };
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(w, h);
+      const pool = ctx.createRadialGradient(-0.2, -0.15, 0, 0, 0, 1.15);
+      pool.addColorStop(0, paint(strong * 0.62));
+      pool.addColorStop(clamp(0.94 - wet * 0.7), paint(strong * 0.8));
+      pool.addColorStop(1, paint(strong * (wet > 0.5 ? 0 : 0.86 - wet)));
+      ctx.fillStyle = pool;
+      edge(1);
+      ctx.fill();
+      ctx.lineWidth = 5 / Math.max(w, h);
+      ctx.strokeStyle = paint(strong * 0.4 * dry * (1 - wet));
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  screensaverPlaces.wash = (kit) => {
+    const { roll } = kit;
+    const S = { last: "", all: [], at: -999, still: 0 };
+    function fresh(t) {
+      const kinds = Object.keys(PICTURES).filter((name) => name !== S.last);
+      S.last = roll.pick(kinds);
+      S.all = PICTURES[S.last](roll, roll.pick(BOXES), kit.size[0]).slice(0, MOST);
+      let due = 1.5;
+      S.all.forEach((one) => { one.secs *= 0.7; one.at = due; due += one.secs * roll.of(0.2, 0.36); });
+      //: The first sheet is one somebody has been at for a while: an empty one says nothing.
+      Object.assign(S, { at: S.at < 0 ? t - due * 0.55 : t, still: due + roll.of(60, 110), shift: [roll() * 9, roll() * 9] });
+    }
+    return {
+      world: false, line: 700, S, wide: 0, ink: "dark",
+      camera: () => {},
+      light: () => ({ amb: [1, 1, 1], key: [0, 0, 0], air: [1, 1, 1], rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] }),
+      paint: () => [],
+      frame(k, t) {
+        //: Paint is slow: twelve pictures a second are plenty, and the rest of the machine's time is left alone.
+        k.pace.gap = Math.max(k.pace.gap, 80);
+        if (k.run.quiet && !S.all.length) { fresh(t); S.at = t - S.still + 4; }
+        if (t - S.at > S.still + 14) fresh(t);
+        const age = t - S.at;
+        const values = { fresh: ease(S.still + 13, S.still, age), wideness: k.size[0], shift: S.shift };
+        for (const i of NAMES) {
+          const one = S.all[i];
+          const go = one ? clamp((age - one.at) / one.secs) : 0;
+          const big = 0.24 + 0.76 * (1 - (1 - go) ** 2.6);
+          values[`b${i}`] = one ? [one.x, one.y, Math.max(3, one.w * big), Math.max(3, one.h * big)] : [0, 0, 1, 1];
+          values[`c${i}`] = one ? [...one.colour, one.strong * ease(0, 0.12, go) * (1.24 - 0.24 * go)] : [1, 1, 1, 0];
+          values[`w${i}`] = one ? [one.wet, ease(0.3, 1, go)] : [0, 0];
+        }
+        k.back.draw("wash", WASH_FS, values, undefined, {}, (ctx) => flat(ctx, k, values));
+      },
+    };
+  };
+})();

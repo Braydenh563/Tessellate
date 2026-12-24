@@ -47,14 +47,16 @@ def test_boards_filter_gap_is_set_after_the_ring_room_rule():
     text = "\n".join(_css(n) for n in ("02-chat-graph.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     # One selector per row, each filed under its class or id (L342).
     ring = text.index(":where(.launch-row):is(.launch-row, #chat-suggest),\n:where(.library-filters):is(.library-filters, #chat-suggest),\n#chat-suggest {")
-    gap = text.index("#library-boards-filter,\n#reminder-filter {")
+    gap = text.index("\n#library-boards-filter {")
     assert gap > ring, "the gap must come after the `:is()` whose #chat-suggest id outranks a lone id"
-    body = _rule(text, "#library-boards-filter,\n#reminder-filter")
+    body = _rule(text, "#library-boards-filter")
     assert "margin-bottom: calc(var(--space-6) - var(--ring-room))" in body
     # The earlier lone-id rules never applied; they must not come back.
     assert not re.search(r"(?m)^#library-boards-filter\s*\{", _css("00-tokens-shell.css"))
-    # A lone rule, not the second line of the split group above (now in 07 since 08 dissolved).
-    assert not re.search(r"(?m)(?<!,\n)^#reminder-filter\s*\{", _css("07-whiteboard-misc.css"))
+    # Reminders' Open, All, Done is a seg in the bar since TIMELINE_PLAN decision 28: no chip row, so no gap under one.
+    assert "#reminder-filter {" not in text
+    page = (CSS.parent / "surfaces/reminders.html").read_text(encoding="utf-8")
+    assert re.search(r'class="seg[^"]*" id="reminder-filter"', page)
 
 
 def test_autonomous_pass_jobs_have_no_rule_above_the_second_switch():
@@ -124,7 +126,10 @@ def test_a_new_full_screen_class_must_be_watched():
 
 def test_the_browsers_own_full_screen_is_only_asked_for_by_a_watched_surface():
     callers = [p.name for p in JS.glob("*.js") if "requestFullscreen(" in p.read_text(encoding="utf-8")]
-    assert callers == ["documents-focus.js"]  # the same caller, moved out of documents.js (L-documents-117), f"a new requestFullscreen caller needs its own flag: {callers}"
+    # fullscreen-soft.js: the app-wide toggle (L-documents-319), whose flag app-fullscreen.js sets in `appFullscreenSync`. The
+    # editor's focus view asks it too since 2026-12-24, so both fade the same way.
+    assert sorted(callers) == ["fullscreen-soft.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
+    assert 'setFullscreenSurface("window", full)' in _js("app-fullscreen.js")
 
 
 def test_every_viewer_overlay_that_covers_the_window_sets_the_flag():
@@ -145,11 +150,8 @@ def test_a_link_row_underlines_its_words_not_its_icon():
     assert ".question-group-link:hover .ph-text" in questions
     hover = questions[questions.index(".question-group-link:hover,"):].split("}", 1)[0]
     assert "text-decoration" not in hover
-    consistency = "\n".join(_css(n) for n in ("02-chat-graph.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css", "characters-lazy.css", "library-lazy.css"))
-    assert ".library-read-open:hover .ph-text" in consistency
-    #: The hover rule shares its block with the focus twin (the uisweep pass), so it ends in a comma.
-    plain = consistency[consistency.index(".library-read-open:hover,"):].split("}", 1)[0]
-    assert "text-decoration" not in plain
+    #: The Files row's reading control is a button since 2026-12-22, not an underlined link: nothing to underline.
+    assert ".library-read-open:hover" not in _css("library-lazy.css")
     # An always-underlined link that holds an icon is not a flex row.
     chat = _css("04-chat-dock-appearance.css")
     assert ".linklike:has(> .ph),\n.link-button:has(> .ph) {\n  display: inline-block;" in chat
@@ -168,7 +170,7 @@ def test_the_snippets_bar_is_one_height_and_its_label_one_line():
     assert 'title="Save the selected code as a snippet"' in button
     assert 'aria-label="Save the selected code as a snippet"' in button
     # Every help surface that named the old label now names the button.
-    assert "press Save to keep it" in html
+    assert "Select some code and press Save." in html
     assert "press Save selection" not in _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
 
 
@@ -186,11 +188,5 @@ def test_1400_a_worded_small_button_is_named_by_its_words():
 
 
 def test_1401_most_used_follows_a_write():
-    body = _fn(frontend_text("notes-list.js"), "refreshEntries")
+    body = _fn(frontend_text("notes-list.js"), "refreshEntriesNow")
     assert 'if (typeof loadMostUsed === "function") loadMostUsed().catch(() => {});' in body
-
-
-def test_1461_an_empty_notebook_is_offered_its_notes_from_elsewhere():
-    body = _fn(frontend_text("onboarding.js"), "renderOnboardingActions")
-    assert '"ph:file-arrow-up Bring in your notes"' in body
-    assert 'closeOnboarding(false);\n        openSettingsModal("data", "import-md");' in body

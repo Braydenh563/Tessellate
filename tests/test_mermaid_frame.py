@@ -31,13 +31,13 @@ DRAW_JS = ROOT / "frontend" / "js" / "mermaid-draw.js"
 def test_the_library_is_vendored_with_its_licence_and_version_note() -> None:
     assert (VENDOR / "mermaid.min.js").stat().st_size > 1_000_000
     assert "MIT License" in (VENDOR / "LICENSE").read_text(encoding="utf-8")
-    assert "12.2.0" in (VENDOR / "VERSION.txt").read_text(encoding="utf-8")
+    assert "12.4.1" in (VENDOR / "VERSION.txt").read_text(encoding="utf-8")
     row = [
         line
         for line in (ROOT / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8").splitlines()
         if line.startswith("| Mermaid |")
     ]
-    assert row and "MIT" in row[0] and "12.2.0" in row[0]
+    assert row and "MIT" in row[0] and "12.4.1" in row[0]
 
 
 def test_nothing_that_loads_at_boot_names_mermaid() -> None:
@@ -212,3 +212,13 @@ def test_an_unknown_diagram_type_fails_before_the_layout() -> None:
     assert "mermaid.detectType(source)" in body
     assert body.index("mermaid.detectType(source)") < body.index("mermaid.render(")
     assert body.index("try {") < body.index("mermaid.detectType(source)"), "its throw is the reason line"
+
+
+def test_the_frame_strips_active_markup_from_the_drawn_svg() -> None:
+    """L-documents-2123: a label's `<img onerror>` must not reach the saved .svg or the export.
+    Measured in Chromium: img, script, on* attributes and javascript: hrefs gone, text kept."""
+    text = FRAME_JS.read_text(encoding="utf-8")
+    assert "mermaidFrameSized.clean(root);" in text
+    body = text.split("mermaidFrameSized.clean = (root) => {", 1)[1].split("\n  };", 1)[0]
+    for needle in ("script", "iframe", "img", 'startsWith("on")', "javascript"):
+        assert needle in body, needle

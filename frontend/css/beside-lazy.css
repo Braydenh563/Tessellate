@@ -1,0 +1,62 @@
+/* beside-lazy.css: a note or a document read beside the page (beside.js; DESIGN.md recipe index, "Something to read
+   beside the page"). The panel's place and width are panel-movable's; this is what is inside it, and where it stands
+   on a tablet, where panels are not dragged. */
+.sheet-card.beside-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+}
+
+.beside-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.beside-body:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+/* The panel is the note's surface: its card has no box of its own in here. */
+.beside-note > li {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* No box to bleed into in here: the facts' chips start at the words' edge. */
+.beside-note .entry-meta.note-meta {
+  margin-inline: 0;
+}
+
+.beside-note .entry-content {
+  max-height: none;
+}
+
+.beside-foot {
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  padding-top: var(--space-3);
+}
+
+@media (min-width: 600px) and (pointer: coarse) {
+  .sheet-modeless > .sheet-card.beside-card {
+    position: fixed;
+    inset-block: calc(var(--topbar-h) + var(--space-3)) calc(var(--status-bar-h) + var(--space-3));
+    inset-inline-end: var(--space-3);
+    width: min(26rem, 50vw);
+    height: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    max-width: none;
+    max-height: none;
+  }
+
+  /* The page steps aside from 1000px, where 600 is left for it; narrower, the panel lies over its side. */
+  .is-beside #app-main > [role="tabpanel"] {
+    margin-inline-end: clamp(0px, (100vw - 999px) * 999, 26rem + 2 * var(--space-3));
+  }
+}

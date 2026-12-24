@@ -14,7 +14,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-START = CSS.index("@media (min-width: 600px) and (min-height: 480px) {\n  #library-view-documents > .library-controls")
+START = CSS.rindex("@media (min-width: 600px) and (min-height: 480px) {", 0, CSS.index('  .library-view-section .dock[data-dock-name^="library"] {\n    position: sticky;'))
 BLOCK = CSS[START:]
 DOCKS = (
     "library", "library-docs", "library-skills", "library-boards", "library-media", "library-links",
@@ -32,16 +32,26 @@ def test_every_library_dock_is_in_the_sticky_selector_and_the_notes_window():
         assert re.search(rf'class="dock"[^>]*data-dock-name="{name}"|data-dock-name="{name}"', index), name
 
 
-def test_the_all_view_dock_is_a_child_of_the_scroller():
-    assert "#library-view-documents > .library-controls {\n    display: contents;" in BLOCK
+def test_the_stuck_dock_stands_off_the_top_so_its_own_edge_shows():
+    """The owner, 2026-12-22: "the top dock doesnt properly flaot off the top of the panel". Stuck flush, its top
+    border was cut by the scroller. Measured at 1280x752: 8px clear now, was 0."""
+    assert ".library-view-section {\n    --selectbar-top: var(--space-3);\n  }" in BLOCK
+
+
+def test_the_all_view_dock_sticks_inside_the_card_that_holds_its_list():
+    """Was "a child of the scroller" by `display: contents` on the card, when the list was the card's sibling. The
+    card holds the list now (L-ui-modernisation-543, tests/test_library_all_panel_543.py), so the dock's sticky
+    range is the list's, the shape the other docks stick in; the intent (the dock stays over its list) is the same."""
+    assert "display: contents" not in BLOCK.split("}\n}\n")[0]
 
 
 def test_the_stuck_dock_takes_the_opaque_ground_and_fades_its_edges():
     sel = '.library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]'
-    assert f"{sel} {{\n    background: var(--modal-bg-opaque);\n    box-shadow: inset 0 -1px 0 var(--border);" in BLOCK
+    stuck = BLOCK[BLOCK.index(f"{sel} {{") :].split("}")[0]
+    for line in ("border-color: var(--border);", "border-radius: var(--radius-lg);", "background: var(--modal-bg-opaque);", "box-shadow: var(--shadow-sm);"):
+        assert line in stuck, line
     assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in BLOCK
-    # The bands' geometry (above, below and the corners) is pinned in tests/test_dock_bleed_1214.py.
-    assert "bottom: calc(100% - var(--radius-lg) + 1px);" in BLOCK and "top: calc(100% - var(--radius-lg) + 1px);" in BLOCK
+    # The geometry is pinned in tests/test_dock_bleed_1214.py.
     assert "backdrop-filter" not in BLOCK
 
 

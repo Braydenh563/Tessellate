@@ -64,6 +64,7 @@ globalThis.window = {{ addEventListener() {{}}, localStorage: {{
   getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k),
 }} }};
 globalThis.localStorage = window.localStorage;
+globalThis.getComputedStyle = () => ({{ getPropertyValue: () => "" }});
 const fs = require("fs");
 eval(fs.readFileSync({str(JS / "prefs.js")!r}, "utf8") + "; globalThis.prefs = prefs;");
 const puts = [];
@@ -174,7 +175,8 @@ def test_the_size_controls_say_they_are_on_this_device(label):
 
 
 def test_the_scope_chip_says_the_same_wherever_it_is_made():
-    assert 'chip("On this device", "setting-scope")' in ROWS
+    #: A glyph since 2026-12-23, with the words for its tooltip and for a screen reader.
+    assert 'chip("", "setting-scope")' in ROWS and 'words.textContent = "On this device";' in ROWS
     assert "This browser" not in ROWS.replace("// ", "").replace("//:", "").split("function settingScopeChip")[1][:400]
 
 

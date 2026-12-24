@@ -14,15 +14,24 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai.grounding import split_sentences
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.ai.grounding import split_sentences
+from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A mark as the model writes it, with the one space before it. A 1.5B model
 #: also writes `(S1)`, taken only for an id the brief gave, and echoes the
 #: prompt's bare `[S]`, which is taken out and names nothing.
-_MARK = re.compile(r"[ \t]?(?:\[S(\d{0,3})\]|\(S(\d{1,3})\))")
+_MARK = lazy_compile(r"[ \t]?(?:\[S(\d{0,3})\]|\(S(\d{1,3})\))")
 #: What may still turn into a mark at the end of a delta.
-_PARTIAL = re.compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
+_PARTIAL = lazy_compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
+#: A mark the answer ended inside (a reply cut at its token limit, "Work [S"):
+#: it can never close, so the end of the stream takes it out.
+_UNCLOSED = lazy_compile(r"[ \t]?[\[(]S\d{0,3}")
+#: A model's own "[1]" or "[1, 2]" after a word: the app puts its own numbers in, and one it made up names
+#: nothing. Not a link's text, an index in code (`rows[1]`) or a line that is the list of sources itself.
+_NUMBERS = lazy_compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?:(?<=[,;])|" + SENTENCE_END + r")(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
+_CODE = lazy_compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)", re.S)
 #: The answer's words before a mark, kept to find its sentence afterwards.
 TAIL_CHARS = 48
 
@@ -63,8 +72,15 @@ class MarkScrubber:
 
     def flush(self) -> str:
         held, self._held = self._held, ""
+        if _UNCLOSED.fullmatch(held):
+            held = ""
         self.said += held
         return held
+
+
+def without_numbers(answer: str) -> str:
+    """The answer without the model's own bracket numbers, code left alone (audit 2026-12-22 b1 ai)."""
+    return "".join(part if i % 2 else _NUMBERS.sub("", part) for i, part in enumerate(_CODE.split(answer or "")))
 
 
 def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
@@ -77,7 +93,7 @@ def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
     for tail, mark in scrubber.cites:
         #: The words since the last sentence end, so a short cited sentence is
         #: not looked for with the end of the one before it.
-        key = re.split(r"(?<=[.!?])\s+", tail)[-1][-24:].strip()
+        key = re.split(SENTENCE_END + r"\s+", tail)[-1][-24:].strip()
         sentence = next((s for s in sentences if key and key in s), None)
         if sentence is None:
             continue

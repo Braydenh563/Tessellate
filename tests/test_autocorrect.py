@@ -22,6 +22,7 @@ import pytest
 
 from tests import _js_scope
 from tests._app_js import documents_text, index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -37,6 +38,8 @@ SERVED = {
     "entry-content", "entry-title", "quick-note-text", "chat-input", "question",
     "graph-new-content", "graph-new-note-title", "graph-popup-content",
     "draft-text", "draft-thoughts", "doc-title", "reminder-magic", "reminder-text",
+    #: A reminder's details are prose too (L-general-1565).
+    "reminder-description",
     #: The other single-line prose inputs (L-world-class-1): the capture card (its own body carries it),
     #: the help chat, the editor's ask and rewrite lines, the draft refine
     #: line, a bookmark's title and note, a memory and the skill and
@@ -197,8 +200,9 @@ def test_help_moves_with_it():
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "autocorrect")
     for words in ("Settings", "Backspace", "Ctrl+Z", "Undo", "never"):
         assert words in topic["body"], words
-    dictionary_help = INDEX[INDEX.index('id="doc-dictionary-help"') :][:2000]
-    assert "Settings, General" in dictionary_help
+    #: The dictionary dialog's '?' opens this topic, which says where the notes' own switch is.
+    assert 'data-guide="spelling-check#' in INDEX.split('id="doc-dictionary-help"', 1)[1][:200]
+    assert "autocorrect is one switch in Settings, General, Writing" in guide("spelling-check")
 
 
 def test_a_click_on_the_underline_opens_a_menu_and_does_not_revert():
@@ -251,3 +255,17 @@ def test_the_document_editor_shows_the_same_underline_and_menu():
     # A word put back in the menu is not corrected again in the document.
     assert "autocorrectRefused" in fn
     assert "autocorrectShow(box, start," in fn
+
+
+def test_a_document_correction_is_put_back_by_backspace_and_learnt_by_undo_l242():
+    """L-documents-242 (measured in the app: "I teh " corrected to "I the ", Backspace gives "I teh ", the word is
+    then left alone; Ctrl+Z also stops it for the session; a per-document switch keeps one document as typed)."""
+    from pathlib import Path
+
+    ac = Path("frontend/js/autocorrect.js").read_text(encoding="utf-8")
+    native = ac.split("if (entry.native) {", 1)[1].split("setTimeout(() => autocorrectMoved", 1)[0]
+    assert 'event.key === "Backspace"' in native and "autocorrectUndo(entry)" in native
+    assert "autocorrectRefused.add(entry.typed.toLowerCase())" in native
+    prose = Path("frontend/js/documents-prose-check.js").read_text(encoding="utf-8")
+    assert '$("doc-autocorrect-here")?.checked !== false' in prose
+    assert 'document.addEventListener("doc-shown", docAutocorrectHere)' in prose

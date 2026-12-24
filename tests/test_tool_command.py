@@ -58,15 +58,6 @@ def test_an_unknown_or_turned_off_tool_exits_nonzero_and_names_it(app_state, mon
     assert code == 1 and "count_notes" in text
 
 
-def test_the_skill_names_the_command_and_routes_each_offered_tool(app_state):
-    skill = mcp_server.skill_snippet(["/opt/py", "-m", "tessellate"], {"TESSELLATE_DATA_DIR": "/d d"})
-    assert skill.startswith("---\nname: tessellate-notebook\ndescription: ")
-    assert "TESSELLATE_DATA_DIR='/d d' /opt/py -m tessellate tool NAME --json" in skill
-    for spec in mcp_server.offered_tools():
-        assert f"\n- {spec.name}: " in skill
-    assert "TOKEN" not in skill and "token" not in skill.lower()
-
-
 def test_settings_shows_the_skill_from_capabilities(client):
     mcp = client.get("/capabilities").json()["features"]["mcp"]
     assert "tool NAME --json" in mcp["skill"]

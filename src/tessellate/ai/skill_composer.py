@@ -16,7 +16,9 @@ says so ("composed from your notes, no AI"):
   Undo, exactly as the typed acts;
 - **report**: the skill is a count or a list the notebook can read off
   itself (`Tidy suggestions`, `Notebook health check`, `Find notes worth
-  combining`), read-only like the skills they stand in for.
+  combining`), read-only like the skills they stand in for;
+- **act**: the skill changes things the notebook can pick by a plain rule
+  (`ai/skill_acts.py`): one card, a tick per change.
 
 Anything else writes in its own words, asks questions or edits with
 judgement, so it says that, and which skills do run, and where to connect a
@@ -45,6 +47,9 @@ RUNS: dict[str, tuple[str, str]] = {
     "Tidy suggestions": ("report", "tidy"),
     "Notebook health check": ("report", "health"),
     "Find notes worth combining": ("report", "combine"),
+    "Pin the chats I return to": ("act", "pin_chats"),
+    "Archive stale notes": ("act", "archive_stale"),
+    "Fix my links": ("act", "fix_links"),
 }
 
 #: How alike two unlinked notes must be to be worth reading side by side.
@@ -71,9 +76,9 @@ def plan(skill: dict, inputs: dict | None) -> tuple[str, str] | None:
 def needs_a_model(skill: dict) -> str:
     """The honest answer for a skill the composer does not run."""
     name = str(skill.get("name") or "This skill")
-    why = "writes in its own words" if skill.get("builtin") else "has steps for a model to carry out"
+    #: No "because": most of these are a query and a list of ticks, not writing (audit b1, 2026-12-22).
     return (
-        f"“{name}” {why}, so it needs a model, and none is running. Connect one in Settings, Models, and it will run. "
+        f"“{name}” needs a model, and none is running. Connect one in Settings, Models, and it will run. "
         f"These skills run without one: {', '.join(RUNS)}."
     )
 
@@ -164,13 +169,13 @@ def health(session: Session) -> str:
 
 
 def combine(session: Session) -> str:
-    from tessellate.ai import commands, starter_acts
+    from tessellate.ai import starter_acts
 
     entries = session.scalars(starter_acts._listed().order_by(starter_acts.Entry.id.desc()).limit(starter_acts.LINK_SCAN)).all()
     pairs = [p for p in starter_acts._best_pairs(entries, starter_acts._vectors(entries), starter_acts._linked(session)) if p[0] >= COMBINE_FLOOR]
     if not pairs:
         return "No two notes share enough words to be worth combining. I changed nothing."
-    lines = "\n".join(f"- {commands._item(a)} and {commands._item(b)}" for _, a, b in pairs)
+    lines = "\n".join(f"- {starter_acts.pair_line(*pair)}" for pair in pairs)
     return f"These pairs share the most words, so they may be one note:\n\n{lines}\n\nI combined nothing and deleted nothing."
 
 

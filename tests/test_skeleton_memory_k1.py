@@ -20,7 +20,7 @@ def _show() -> str:
 
 def test_the_last_render_sets_count_and_height():
     body = _show()
-    assert 'prefs.json("skeleton-seen", {})[container.id]' in body
+    assert 'prefs.json("skeleton-seen", {})[skeletonRemember.at(container)]' in body
     assert "seen?.[0] || count" in body and "el.style.height = `${seen[1]}px`" in body
 
 
@@ -41,5 +41,5 @@ def test_it_records_after_the_swap_without_a_new_wake_source():
 
 def test_skeletons_cover_the_span_the_rows_did():
     body = _show()
-    assert "seen?.[2]" in body and "seen[container.id] = [n, height, Math.round(span)]" in body
+    assert "seen?.[2]" in body and "seen[skeletonRemember.at(container)] = [n, height, Math.round(span)]" in body
     assert "if (drawn > 0)" in body

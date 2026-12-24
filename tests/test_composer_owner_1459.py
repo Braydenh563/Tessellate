@@ -100,7 +100,7 @@ def test_a_follow_on_never_names_a_turn_that_was_not_about_notes(before, now):
 
 
 def test_a_follow_on_still_names_a_subject_that_matched_notes():
-    said = composer_smalltalk.social("thanks", "smalltalk", previous="Ship it on 14 November.", last_question="when is the harbor launch", seed="x")
+    said = composer_smalltalk.social("ok", "smalltalk", previous="Ship it on 14 November.", last_question="when is the harbor launch", seed="x")
     assert "harbor launch" in said.lower()
 
 

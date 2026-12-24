@@ -82,12 +82,12 @@ def test_u5_two_days_are_one_question_two_questions_are_two():
 # --- U6: two notes that tie ask which one -------------------------------------------------------
 
 def test_u6_two_close_notes_on_different_topics_ask_which():
-    from tessellate.ai import composer
+    from tessellate.ai import composer, composer_fit
 
     notes = [_note(1, "# Boiler service\n\nThe boiler service is due in March.", 5), _note(2, "# Boiler pressure\n\nThe boiler pressure was low this morning.", 3)]
     text = composer.compose("What about the boiler?", notes, today=TODAY688)["text"].rstrip()
     assert text.endswith(("Did you mean **Boiler service** or **Boiler pressure**?", "Did you mean **Boiler pressure** or **Boiler service**?")), text
-    assert composer.CLARIFY_RATIO == 0.85  # the plan's 15 percent
+    assert composer_fit.CLARIFY_RATIO == 0.85  # the plan's 15 percent
 
 
 # --- U9: sixty phrasings of a time, read as the past ------------------------------------------------
@@ -276,10 +276,10 @@ def test_u8_then_is_the_day_the_answer_before_named():
 
 
 def test_u8_the_frame_of_an_answer_carries_its_place():
-    from tessellate.ai import composer_dialogue
+    from tessellate.ai import composer_turn_frame
 
     note = {"id": 1, "content": "# Holiday\n\nWe flew to Lisbon on 14 March.", "created_at": "2026-03-20"}
-    frame = composer_dialogue.turn_frame("where did I go on holiday", {"text": "We flew to Lisbon on 14 March.", "grounding": [{"note_id": 1}]}, [note], TODAY)
+    frame = composer_turn_frame.turn_frame("where did I go on holiday", {"text": "We flew to Lisbon on 14 March.", "grounding": [{"note_id": 1}]}, [note], TODAY)
     assert frame["place"] == "Lisbon", frame
 
 

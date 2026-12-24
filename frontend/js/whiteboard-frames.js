@@ -54,6 +54,27 @@
     return x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= fb;
   }
 
+  //: **Present starts where the selection is** (L-whiteboard-201, the owner: "if im selected on a frame ...
+  //: should there be the option to start on the first frame or start on the selected frame"). The slide-deck
+  //: pattern: Present is from the current frame, Present from the start is from the first. A selected item
+  //: inside a frame counts as that frame; nothing selected, or a map, starts at the first step.
+  function wbPresentStartIndex(steps) {
+    if (wbIsMap()) return 0;
+    const keys = wbSelectedKeys();
+    if (!keys.size) return 0;
+    const frames = wbFramesInOrder();
+    for (const key of keys) {
+      const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+      const at = kind === "object" ? frames.findIndex((f) => String(f.id) === id) : -1;
+      if (at >= 0) return Math.min(at, steps.length - 1);
+    }
+    for (const key of keys) {
+      const at = frames.findIndex((f) => wbFrameContents(f, { withLocked: true }).includes(key));
+      if (at >= 0) return Math.min(at, steps.length - 1);
+    }
+    return 0;
+  }
+
   function wbFrameContents(frame, { withLocked = false } = {}) {
     //: A folded frame holds what lay inside its full height (`data.collapsed`), so a drag of the bar still carries it.
     const fb = frame.y + ((frame.data?.collapsed && frame.data?.fold_h) || frame.height);
@@ -79,7 +100,7 @@
   //: of 32 board units (or the frame's own Padding). What a frame holds includes the links between two held
   //: items, by the curve they are drawn on rather than the straight line
   //: between their ends. A frame holding nothing stays where it is. One Undo
-  //: step, and the move eases over 150ms (not at all under reduced motion).
+  //: step, and the move eases over the fast motion token (not at all under reduced motion).
   const WB_FRAME_FIT_MARGIN = 32;
 
   async function wbFrameFit(frame, edges = "nesw") {
@@ -130,7 +151,9 @@
     const el = wbInstances.query(`.wb-object[data-id="${frame.id}"]`);
     const still = reducedMotionWanted();
     if (el && !still) {
-      el.style.transition = "transform 150ms ease-out, width 150ms ease-out, height 150ms ease-out";
+      //: A frame that fits its contents is a box changing size with a label in it: `scale` would squash the
+      //: label, so width and height run, on one absolutely placed box (no layout outside it), on the tokens.
+      el.style.transition = ["transform", "width", "height"].map((p) => `${p} var(--motion-fast) var(--ease-out)`).join(", ");
       el.style.transform = wbItemTransform(frame);
       el.style.width = `${frame.width}px`;
       el.style.height = `${frame.height}px`;
@@ -201,7 +224,7 @@
       const el = wbBulkMoveElement(entry, WB_SELECTOR_BY_KIND[entry.kind](entry.id));
       if (el) el.style.transform = wbItemTransform(entry.item);
     }
-    for (const entry of origin.values()) if (entry.kind !== "sketch") wbUpdateLinkedSketches(entry.id, entry.linked);
+    for (const entry of origin.values()) if (entry.linked?.length) wbUpdateLinkedSketches(entry.id, entry.linked);
   }
 
   function wbFrameTurnLive(d) {
@@ -359,6 +382,27 @@
   //: so a short drag grows the box away from the press, in the direction the
   //: drag went, rather than refusing it.
 
+  //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
+  //: card dropped inside sets that property on its note to the frame's title.
+  wbCreateFrame.bindRow = wbFrameBindRow;
+  function wbFrameBindRow(frame, item) {
+    item(frame.data?.binds ? `ph:tag Unbind from ${frame.data.binds.property}` : "ph:tag Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
+      const title = String(frame.data?.content || "").trim();
+      let binds = null;
+      if (!frame.data?.binds) {
+        if (!title) return toast("Name the frame first: its title is the value cards take.", "info");
+        const prop = (await promptDialog("Bind to which note property?", "status"))?.trim();
+        if (!prop) return;
+        if (prop.includes(":")) return toast("A property's name can't hold a colon.", "info");
+        binds = { property: prop, value: title };
+      }
+      wbPushUndo({ action: "move", kind: "object", id: frame.id, before: WB_KIND_INFO.object.payload(frame) });
+      frame.data = { ...frame.data, binds };
+      await wbSaveObject(frame);
+      toast(binds ? `Cards dropped here get ${binds.property}: ${binds.value}.` : "Unbound. Cards dropped here leave their notes alone.");
+    });
+  }
+
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
+  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbPresentStartIndex, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
 })();

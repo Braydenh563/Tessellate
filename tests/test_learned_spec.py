@@ -220,10 +220,14 @@ def test_each_switch_off_yields_no_rows_and_a_paused_reply(ai_client, fake_ollam
 
 
 def test_the_master_switch_pauses_every_runner(ai_client, fake_ollama):
+    from tessellate.ai import facts
+
     ai_client.put("/learned/switches", json={"paused": True})
     switches = ai_client.get("/learned/switches").json()
     assert switches["paused"] is True
-    assert all(v is False for k, v in switches.items() if k != "paused")
+    #: The model bench compares models and learns nothing about the person, so the pause leaves it (`NOT_LEARNING`).
+    assert facts.NOT_LEARNING == {"model_bench"}
+    assert all(v is False for k, v in switches.items() if k != "paused" and k not in facts.NOT_LEARNING)
 
 
 def test_forget_everything_leaves_notes_and_revisions_byte_identical(ai_client, fake_ollama, session):
@@ -243,7 +247,7 @@ def test_forget_everything_leaves_notes_and_revisions_byte_identical(ai_client, 
     assert (_table_hash(session, "entries"), _table_hash(session, "entry_revisions")) == before
 
 
-def test_a_private_notes_facts_are_never_listed(ai_client, fake_ollama, session, monkeypatch):
+def test_a_private_notes_facts_are_never_listed(ai_client, fake_ollama, session, monkeypatch, unlocked_vault):
     from tessellate.core.database import Entry
     from tessellate.entry import manager_private
 

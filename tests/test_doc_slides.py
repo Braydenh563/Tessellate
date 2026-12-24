@@ -88,13 +88,18 @@ def test_the_download_row_is_in_the_menu_the_palette_and_the_code_file_hide() ->
     markup = INDEX.read_text(encoding="utf-8")
     assert 'id="doc-export-slides"' in markup
     near = markup[markup.index('id="doc-export-slides"') - 1500 :][:3500]
-    assert 'id="doc-export-html"' in near
+    #: The HTML and Word rows only opened the print dialog, which offers both: one row now (audit c2).
+    assert 'id="doc-export-pdf"' in near and 'id="doc-export-html"' not in markup
     docs = documents_text()
-    assert re.search(r'"doc-export-html", "doc-export-slides", "doc-export-zip"', docs)
+    assert re.search(r'"doc-export-slides", "doc-export-zip", "doc-export-pdf"', docs)
     assert 'id: "export-slides"' in docs
     # a property of the HTML stand-in, not a new name in the shared scope (the ratchet)
-    assert '$("doc-export-slides").addEventListener("click", exportDocumentHtml.slides);' in docs
+    assert '$("doc-export-slides").addEventListener("click", exportDocumentSlides);' in docs
     assert "docExportHtmlRun(true)" in docs
     # a code file has no headings to cut into slides: the row hides with the prose-only ones
     sync = docs[docs.index("function syncDocFileType(") :].split("\n}\n")[0]
-    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile());' in sync
+    # its own function since 428bdb9973, called on every type sync; 9df28f9986 (L-documents-2128) hides it for plain
+    # text and CSV too, which have no headings either
+    assert "docSyncExportRows(type);" in sync
+    rows = docs[docs.index("function docSyncExportRows(") :].split("\n}\n")[0]
+    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));' in rows

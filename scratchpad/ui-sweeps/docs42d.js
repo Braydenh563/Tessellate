@@ -28,7 +28,7 @@ const MD = "# Plan\n\nSome **bold** and *slanted* words with [a link](https://ex
     const real = window.saveFile;
     window.saveFile = async (name, blob) => { saved = { name, blob }; };
     const t0 = performance.now();
-    await exportDocumentDocx();
+    await ensureModule("printer"); await lazyScript("/js/documents-word.js"); await docWordExport(printPages.read());
     const exportMs = Math.round(performance.now() - t0);
     window.saveFile = real;
     if (!saved) return { saved: false };
@@ -56,7 +56,7 @@ const MD = "# Plan\n\nSome **bold** and *slanted* words with [a link](https://ex
   await page.waitForTimeout(2000);
   const b2 = await page.evaluate(async () => {
     let saved = null; const real = window.saveFile; window.saveFile = async (n, b) => { saved = b; };
-    await exportDocumentDocx(); window.saveFile = real;
+    await ensureModule("printer"); await lazyScript("/js/documents-word.js"); await docWordExport(printPages.read()); window.saveFile = real;
     let bin = ""; for (const v of new Uint8Array(await saved.arrayBuffer())) bin += String.fromCharCode(v); return btoa(bin);
   });
   const tmp2 = require("os").tmpdir() + "/docs42d-structure.docx";

@@ -49,17 +49,24 @@ class Context:
     #: Every two words the notes write side by side ("oat", "dairy"): a slip next to a word it has
     #: stood beside in the notebook is read as that word (L222).
     pairs: frozenset[tuple[str, str]] = frozenset()
+    #: The line's words that are the notebook's own: no repair under this context changes one (L-chat-3247).
+    kept: frozenset[str] = frozenset()
 
 
 CTX: ContextVar[Context | None] = ContextVar("typo_context", default=None)
+#: The words of a line asked "As typed: ...": no reader takes one for another, in the question or in the search (L-chat-3247).
+GIVEN: ContextVar[frozenset[str]] = ContextVar("given_words", default=frozenset())
 
 
 def note_words(notes: Iterable[dict] | None) -> frozenset:
-    """The words of the notes the question is asked of, lower case."""
+    """The words of the notes the question is asked of, lower case. A two-letter one counts ("jr") unless it is a small
+    word struck backwards ("ot")."""
+    from tessellate.ai.spelling import KNOWN_SHORT
+
     found: set[str] = set()
     for note in notes or []:
-        found.update(re.findall(r"[^\W\d_]{3,}", f"{note.get('title') or ''} {note.get('content') or ''}".lower()))
-    return frozenset(found)
+        found.update(re.findall(r"[^\W\d_]{2,}", f"{note.get('title') or ''} {note.get('content') or ''}".lower()))
+    return frozenset(w for w in found if len(w) > 2 or w in KNOWN_SHORT or w[::-1] not in KNOWN_SHORT)
 
 
 def _grow(own: dict[str, float], words: Iterable[str], weight: float) -> None:
@@ -69,7 +76,7 @@ def _grow(own: dict[str, float], words: Iterable[str], weight: float) -> None:
 
 
 def of_notes(notes: Iterable[dict] | None, names: Iterable[str] = (), previous: str = "", lists: Iterable[str] = (), history: Iterable[dict] = ()) -> Context:
-    """The context of a question asked of `notes`: titles, tags, categories, people and list names are the
+    """The context of a question asked of `notes`, whose words no repair changes: titles, tags, categories, people and list names are the
     notebook's own words (strong), the rest of the text is its topic (weak)."""
     own: dict[str, float] = {}
     pairs: set[tuple[str, str]] = set()
@@ -85,7 +92,7 @@ def of_notes(notes: Iterable[dict] | None, names: Iterable[str] = (), previous: 
     #: The turn before: what it asked and what it answered.
     last = list(history)[-1:] or [{}]
     said = f"{previous} {last[0].get('question') or ''}"
-    return Context(own, frozenset(_WORD.findall(said.lower())), frozenset(pairs))
+    return Context(own, frozenset(_WORD.findall(said.lower())), frozenset(pairs), note_words(notes))
 
 
 class Cues(NamedTuple):
@@ -118,8 +125,8 @@ SENSES: dict[str, Cues] = {
         _c(f"{DATE} {NAME} _digit mum mom dad nan gran"), _c("since until till written wrote week month year ago monday tuesday wednesday thursday friday saturday sunday yesterday today tomorrow")),
     "form": Cues(
         _c("a the this that tax sign fill filled filling application contact new blank google booking feedback web paper "
-           "online order entry consent"),
-        _c("for about to is was has needs and"), _c("fill filled filling sign submit submitted tax application field fields")),
+           "online order entry consent submit send print post return complete upload scan in"),
+        _c("for about to is was has needs and _code"), _c("fill filled filling sign submit submitted tax application field fields")),
     "skill": Cues(
         _c("new your useful learn learned teach teaching life soft hard"),
         _c("for to and called named list set levels level"), _c("run use using skills learn learning improve practice train add make")),
@@ -196,6 +203,8 @@ def _hits(word: str, left: str, right: str, right_raw: str, words: Counter) -> s
         found.add(("right", DATE))
     elif "_digit" in cues.right and right[:1].isdigit():
         found.add(("right", "_digit"))
+    elif "_code" in cues.right and re.fullmatch(r"(?=.*\d)(?=.*[a-z])[a-z\d-]{2,6}", right):
+        found.add(("right", "_code"))  # "form B12", "form W-2": a form's own name
     elif NAME in cues.right and right_raw[:1].isupper():
         found.add(("right", NAME))
     found.update(("near", w) for w in cues.near if w != word and words.get(w, 0) > 0)
@@ -234,16 +243,23 @@ def lean(typed: str, readings: list[str], before: str, after_raw: str, sentence:
     ctx = CTX.get()
     words = sentence if isinstance(sentence, Counter) else seen(sentence)
     left, right, low = _plain(before), _plain(after_raw), typed.lower()
-    pool = [low, *[r for r in readings if r != low]] if real else list(readings)
-    lead = _COMMON_LEAD if low in _STAYS else _TYPED_LEAD
+    pool = list(dict.fromkeys([low, *readings])) if real else list(readings)
+    ahead = {low: _COMMON_LEAD if low in _STAYS else _TYPED_LEAD} if real else {}
     hits = {w: _hits(w, left, right, after_raw, words) for w in pool}
     scored = {
-        w: _score(hits[w].difference(*(hits[o] for o in pool if o != w)), w, ctx) + _pair_fit(w, left, right, ctx) + (lead if real and w == low else 0.0)
+        w: _score(hits[w].difference(*(hits[o] for o in pool if o != w)), w, ctx) + _pair_fit(w, left, right, ctx) + ahead.get(w, 0.0)
         for w in pool
     }
     ranked = sorted(pool, key=lambda w: (-scored[w], pool.index(w)))
-    best, other = ranked[0], (ranked[1] if len(ranked) > 1 else None)
+    best, other = [*ranked, None][:2]
+    if real and best != low and _stays(low, hits[best] or _pair_fit(best, left, right, ctx)):
+        return low, None
     return best, (other if _worth_offering(scored, best, other, low) else None)
+
+
+def _stays(low: str, cue) -> bool:  # noqa: ANN001
+    """"not what I meant" in a notebook with a title that says "notes": the notebook's use of a word is no cue here."""
+    return low in _STAYS and not cue
 
 
 def _worth_offering(scored: dict[str, float], best: str, other: str | None, low: str) -> bool:

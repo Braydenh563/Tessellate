@@ -15,13 +15,14 @@ a database that didn't ask for it by having a newer revision available.
 
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
+from sqlalchemy import create_engine
 from sqlalchemy import pool
 
 from alembic import context
 
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Base
+from tessellate.core.database_url import url as file_url
 
 config = context.config
 
@@ -46,10 +47,10 @@ target_metadata = Base.metadata
 _PLACEHOLDER_URL = "driver://user:pass@localhost/dbname"
 
 
-def _db_url() -> str:
+def _db_url():
     # A caller that already knows exactly which database it means —
     # `DatabaseManager`, from Python, one call per real db_path it was
-    # constructed with — sets `sqlalchemy.url` on the Config object before
+    # constructed with — sets `attributes["url"]` on the Config object before
     # invoking `command.stamp`/`command.upgrade`. Deferring to that value
     # when it's present, rather than always re-deriving one here, is what
     # keeps this safe for the test suite: dozens of tests construct
@@ -59,15 +60,16 @@ def _db_url() -> str:
     # app's data dir — instead of each test's own throwaway one.
     #
     # Only a human running `alembic` directly from a terminal (nothing sets
-    # `sqlalchemy.url` first) falls through to ConfigManager()'s own
+    # it, or `sqlalchemy.url`, first) falls through to ConfigManager()'s own
     # resolution — the same TESSELLATE_DATA_DIR / platform-default order the
     # app itself uses, so a manually-run migration still lands on the real
     # database.
+    if config.attributes.get("url") is not None:
+        return config.attributes["url"]
     explicit = config.get_main_option("sqlalchemy.url")
     if explicit and explicit != _PLACEHOLDER_URL:
         return explicit
-    db_path = ConfigManager().db_path
-    return f"sqlite:///{db_path}"
+    return file_url(ConfigManager().db_path)
 
 
 def run_migrations_offline() -> None:
@@ -82,13 +84,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = _db_url()
-    connectable = engine_from_config(
-        configuration,
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = create_engine(_db_url(), poolclass=pool.NullPool)
 
     with connectable.connect() as connection:
         # SQLite can't ALTER most column properties in place — every

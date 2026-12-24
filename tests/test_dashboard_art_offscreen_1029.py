@@ -15,7 +15,7 @@ from pathlib import Path
 
 # The constellation moved to the lazy dash-art.js (INBOX 1530 d), inside an IIFE.
 SOURCE = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8")
-SKETCH = SOURCE[SOURCE.index("const sketch = (p) =>") : SOURCE.index("artInstance = live ? new p5(sketch, holder)")]
+SKETCH = SOURCE[SOURCE.index("const sketch = (p) =>") : SOURCE.index("artInstance = artStill(sketch, holder)")]
 
 
 def test_the_sketch_watches_whether_its_card_is_in_view():
@@ -37,5 +37,5 @@ def test_coming_back_moves_the_clock_on_and_restarts_only_while_attended():
     own count of the time away, so the clock is not moved on twice."""
     sight = SKETCH[SKETCH.index("const sight = new IntersectionObserver(") :]
     sight = sight[: sight.index("sight.observe(holder)")]
-    assert "if (!p.rested) artClock.epoch += performance.now() - hiddenSince" in sight
+    assert "if (!p.rested) clock.skip(hiddenSince)" in sight
     assert "if (!p.rested) performance.now() > attendUntil ? rest() : p.loop();" in sight

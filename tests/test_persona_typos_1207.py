@@ -108,9 +108,9 @@ NEAR_REAL = ("couch", "private", "cheap", "batch", "wizened", "prate", "monkey",
 
 @pytest.mark.parametrize("word", NONSENSE + NEAR_REAL)
 def test_nonsense_and_real_words_near_a_cue_stay_neutral(word: str) -> None:
-    """No cue read: the neutral path, the stable voice hashed from the persona."""
+    """No cue read: plain Atlas voice, no role-play the person never asked for (L-chat-770)."""
     assert gv._cued(pw.read(f"You are {word}."), False) == (), word
-    assert gv.voice_of(f"You are {word}.", "").names == gv._unread("", f"You are {word}.")
+    assert gv.voice_of(f"You are {word}.", "").names == ("atlas",)
 
 
 def test_the_reading_is_stable_and_keeps_signs() -> None:

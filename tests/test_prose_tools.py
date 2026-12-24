@@ -259,7 +259,7 @@ def test_suggestion_mode_is_wired_and_reachable() -> None:
         assert f'id="{element}"' in html, element
         assert f'$("{element}")' in DOCUMENTS, element
     assert "docProseToolExtensions(CM)" in _body("docCmExtensions")
-    assert "docSuggestForRead(" in _body("renderDocPreview")
+    assert "docSuggestForRead" in _body("docPreviewFill")
 
 
 #: INBOX 689: a press on a suggested change whose text is also a spelling
@@ -555,6 +555,7 @@ def test_a_grammar_lint_on_a_wiki_link_is_dropped(tmp_path) -> None:
             ("const DOC_GRAMMAR_SENTENCE_KINDS", ";\n"),
             ("const DOC_GRAMMAR_ABBREVIATION", ";\n"),
             ("function docGrammarKeeps(", "\n}\n"),
+            ("function docGrammarSlips(", "\n}\n"),
             ("function docGrammarFindings(", "\n}\n"),
         )
     )

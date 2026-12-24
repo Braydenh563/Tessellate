@@ -24,6 +24,31 @@
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
+  //: The dots' own extent, in world units.
+  function gcDotsBox(dots) {
+    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    for (const { x, y, r = 6 } of dots) {
+      const reach = r || 6;
+      box.minX = Math.min(box.minX, x - reach);
+      box.maxX = Math.max(box.maxX, x + reach);
+      box.minY = Math.min(box.minY, y - reach);
+      box.maxY = Math.max(box.maxY, y + reach);
+    }
+    return box;
+  }
+
+  //: How far the names and plates reach past the dots, in screen pixels: constant under a zoom.
+  function gcOverhang(dots, names, k) {
+    const past = { left: 0, right: 0, top: 0, bottom: 0 };
+    for (const name of names) {
+      past.left = Math.max(past.left, (dots.minX - name.left) * k);
+      past.right = Math.max(past.right, (name.right - dots.maxX) * k);
+      past.top = Math.max(past.top, (dots.minY - name.top) * k);
+      past.bottom = Math.max(past.bottom, (name.bottom - dots.maxY) * k);
+    }
+    return past;
+  }
+
   //: **A fit is balanced on what was drawn** (the owner, 2026-10-10, two
   //: screenshots: "this is my graph's fitted view and it is a bit off",
   //: "thats more fitted"). `fitGraphToView` pads every dot by the same 34
@@ -46,37 +71,25 @@
     const t = s.transform;
     const W = s.dims.w;
     const H = s.dims.h;
-    let dMinX = Infinity, dMaxX = -Infinity, dMinY = Infinity, dMaxY = -Infinity;
-    for (const node of s.nodes) {
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
-      const r = node.r || 6;
-      dMinX = Math.min(dMinX, node.x - r);
-      dMaxX = Math.max(dMaxX, node.x + r);
-      dMinY = Math.min(dMinY, node.y - r);
-      dMaxY = Math.max(dMaxY, node.y + r);
-    }
-    if (!Number.isFinite(dMinX)) return;
-    let cMinX = dMinX, cMaxX = dMaxX, cMinY = dMinY, cMaxY = dMaxY;
-    for (const box of [...(placed || []), ...(s.topicPlates || [])]) {
-      cMinX = Math.min(cMinX, box.left);
-      cMaxX = Math.max(cMaxX, box.right);
-      cMinY = Math.min(cMinY, box.top);
-      cMaxY = Math.max(cMaxY, box.bottom);
-    }
-    //: Overhang past the dots, in screen pixels: constant under a zoom.
-    const over = {
-      left: (dMinX - cMinX) * t.k,
-      right: (cMaxX - dMaxX) * t.k,
-      top: (dMinY - cMinY) * t.k,
-      bottom: (cMaxY - dMaxY) * t.k,
-    };
-    const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
+    //: **A tree-kind layout's dots are where they are going** (`_toX`; L-graph-94): `x` is the old place until
+    //: the glide ends, so a fit run first measured the previous layout and zoomed the new one to 1.23.
+    const at = (node) => (s.tree && node._toX !== undefined ? { x: node._toX, y: node._toY, r: node.r } : node);
+    const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && Number.isFinite(at(n).y) && GC.gcVisibleAtTime(n, s)).map(at);
+    if (!shown.length) return;
+    const box = gcDotsBox(shown);
+    const over = gcOverhang(box, [...(placed || []), ...(s.topicPlates || [])], t.k);
+    if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
+    //: The next fit starts from these margins, not from a guess; and after one that did, a map a little small for its
+    //: frame stays there: a last nudge inwards read as the camera changing its mind.
+    const settled = s.fitOver?.used;
+    s.fitOver = { over, kind: s.layoutKind };
     const insets = gcFitInsets(s);
-    const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
-    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);
+    const floor = gcFitFloor(s);
+    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor);
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
+    if (settled && k >= t.k && k < t.k * 1.04) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
     //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
@@ -108,21 +121,20 @@
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
-    "#graph-options",
-    "#graph-help-panel",
     "#graph-selection-dock",
     "#graph-trace",
-    "#graph-trace-result",
     "#graph-topic",
     "#graph-minimap",
   ];
 
-  //: **A menu is not a panel** (the owner, 2026-10-11: "opening and closing
-  //: the graph settings button dropdown and the menu button move the graph a
-  //: bit"). The gear's options and the dock (whose ⋯ menu opens inside it)
-  //: still keep a Fit clear of themselves, but opening or closing one does not
-  //: refit the map: a menu over the map moves nothing on it (graphmenustill.js).
-  const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";
+  //: **A menu is not a panel** (the owner, 2026-10-11, and 2026-12-22: "idk if the layout should even
+  //: adjust based on if the options panel is open or not"). Options and Help float over the map: no fit
+  //: counts them (a layout picked from the open panel kept its 351 px inset after it closed), so every
+  //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
+  //: counted, but its menu opening inside it does not refit.
+  //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel", ".legend-open > .graph-legend-key"];
+  const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock"; // the selected notes' bar stands on the key's line
 
   const GC_FIT_GAP = 4;
 
@@ -134,25 +146,23 @@
   //: then mapped through this frame's transform.
   function gcOverlayBoxes(s, t) {
     if (s.size !== "full" || !s.canvas) return [];
-    const now = performance.now();
-    if (!s._overlayRects || now - s._overlayAt > 300) {
-      s._overlayAt = now;
-      const c = s.canvas.getBoundingClientRect();
-      s._overlayRects = [];
-      for (const selector of [...GC_FIT_OVERLAYS, "#graph-minimap", "#graph-zoom"]) {
-        const el = document.querySelector(selector);
-        if (!el || el.hidden || !el.getClientRects().length) continue;
-        const b = el.getBoundingClientRect();
-        if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
-        s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
-      }
-    }
-    return s._overlayRects.map((r) => ({
+    if (!s._overlayRects || performance.now() - s._overlayAt > 300) gcReadOverlays(s, s.canvas.getBoundingClientRect());
+    return s._overlayRects.filter((r) => !(r.floats && s.fitCheck > 0)).map((r) => ({
       left: (r.left - t.x) / t.k,
       right: (r.right - t.x) / t.k,
       top: (r.top - t.y) / t.k,
       bottom: (r.bottom - t.y) / t.k,
     }));
+  }
+
+  function gcReadOverlays(s, c) {
+    s._overlayAt = performance.now();
+    s._overlayRects = [];
+    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"]) {
+      const b = gcShownRect(selector);
+      if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top, floats: GC_FLOATING.includes(selector) });
+    }
   }
 
   //: **The minimap is a corner, not a column** (the owner, 2026-12-07: the fit sat right, 350 px
@@ -208,14 +218,8 @@
     const width = Math.round(r.width);
     const height = Math.round(r.height);
     const c = { left, top, width, height, right: left + width, bottom: top + height };
-    const boxes = GC_FIT_OVERLAYS.map(gcShownRect);
-    s._overlayAt = performance.now();
-    s._overlayRects = [];
-    for (const b of [...boxes, gcShownRect("#graph-zoom")]) {
-      if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
-      s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
-    }
-    return { c, boxes };
+    gcReadOverlays(s, c);
+    return { c, boxes: GC_FIT_OVERLAYS.map(gcShownRect) };
   }
 
   //: **A panel opening or closing refits a map that was fitted** (INBOX 792).
@@ -493,7 +497,9 @@
     const last = s.fadeLast || 0;
     s.fadeLast = now;
     const ms = GC.s.gcTokens.fadeMs ?? GC_FADE_MS;
-    if (still || !ms || s.fadeSnap) {
+    //: **A dear map lands on its first frame** (L-graph-2601): past 20 ms of script a full frame, plus its
+    //: raster, a 180 ms fade was two long tasks that showed one step between (2,000 notes, 4x CPU).
+    if (still || !ms || s.fadeSnap || (s.drawCost > 20 && s.nodes?.length >= 1000)) {
       s.fadeSnap = false;
       s.hoverEase = 1;
       return 1;
@@ -566,6 +572,12 @@
 
   const GC_COOL_MIN_MS = 16;
 
+  //: **A costly map is drawn four times a second while hot** (L-graph-110: 2,000 notes at 4x, 59 long tasks in
+  //: 30 s): above `GC_COOL_HOT_ALPHA`, a draw costing over `GC_COOL_HOT_COST_MS` waits `GC_COOL_HOT_MS`; a hand never.
+  const GC_COOL_HOT_ALPHA = 0.3;
+  const GC_COOL_HOT_MS = 250;
+  const GC_COOL_HOT_COST_MS = 8;
+
   //: Points every note at the tick's position and answers how far (document
   //: units) the one furthest from where it was last drawn now is.
   function gcAimNodes(s, positions, count) {
@@ -618,9 +630,10 @@
     //: **A frame is owed only to motion the eye can see** (INBOX 1519): a hot
     //: layout that has not moved a note half a pixel (a reheat of a placed map)
     //: is no more drawn than a cooling one. A note in the hand always is.
-    if (!gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
+    const hot = !s.dragNode && s.alpha > GC_COOL_HOT_ALPHA && (s.drawCost || 0) > GC_COOL_HOT_COST_MS;
+    if (!hot && !gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
     if (seen < GC_COOL_MOVE_PX || s.coolTimer) return;
-    const wait = (s.lastTickDraw || 0) + gcCoolGap(s, seen) - now;
+    const wait = (s.lastTickDraw || 0) + (hot ? GC_COOL_HOT_MS : gcCoolGap(s, seen)) - now;
     if (wait <= 0) return gcDrawTick(s, now);
     s.coolTimer = setTimeout(() => {
       s.coolTimer = 0;
@@ -639,20 +652,22 @@
   //: render replaced, carry no target and are left alone.
   function gcGlideStep(s) {
     if (!s.gliding) return false;
-    //: A change of layout is one long eased glide (`gcTweenFromPrior`); a
-    //: tick's is short and linear.
+    //: A layout change is one long eased glide (`gcTweenFromPrior`); a tick's is short and linear.
     const raw = Math.min(1, (performance.now() - s.glideFrom) / (s.glideMs || s.tickGap || GC_GLIDE_MIN_MS));
     const share = s.glideMs ? gcSmooth(raw) : raw;
-    // Linear, not eased: glides follow one another tick after tick, and an
-    // eased one would speed up and slow down inside every tick interval, which
-    // is a pulse of its own.
+    // Linear, not eased: glides follow one another tick after tick, and an eased
+    // one would speed up and slow down inside every interval, a pulse of its own.
     for (const node of s.nodes) {
       if (node._toX === undefined || node === s.dragNode) continue;
       node.x = node._fromX + (node._toX - node._fromX) * share;
       node.y = node._fromY + (node._toY - node._fromY) * share;
     }
     s.quadtreeDirty = true;
-    if (raw >= 1) gcGlideFinish(s);
+    if (raw >= 1) {
+      //: The corner map was painted before the notes set off (audit b3, c3).
+      if (s.glideMs && s.size === "full") graphMinimapQueuePaint();
+      gcGlideFinish(s);
+    }
     return raw < 1;
   }
 
@@ -779,6 +794,6 @@
     gcRequestDraw(s);
   }
 
-  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcFitRead, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcSizeChanged, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_GAP, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcFitRead, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcSizeChanged, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();

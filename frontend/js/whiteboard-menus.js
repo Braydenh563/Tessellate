@@ -66,9 +66,6 @@
     };
     const panelSwitches = [
       ["wb-panel-overview", "wb-navigator", () => wbToggleNavigator()],
-      ["wb-panel-library", "wb-sidebar-panel", () => document.getElementById("wb-add-note")?.click()],
-      //: The View menu's switch is the only control for Find now (the top bar's duplicate icon went, L265).
-      ["wb-panel-search", "wb-search-bar", () => (document.getElementById("wb-search-bar")?.classList.contains("hidden") ? wbOpenBoardSearch() : wbCloseBoardSearch())],
     ];
     function syncPanelSwitches() {
       for (const [switchId, panelId] of panelSwitches) {
@@ -76,6 +73,8 @@
         const panel = document.getElementById(panelId);
         if (sw && panel) sw.checked = !panel.classList.contains("hidden");
       }
+      const grid = document.getElementById("wb-view-grid");
+      if (grid) grid.checked = wbGridType() !== "none";
     }
     //: **A top-bar menu stays inside the window and scrolls when it is taller.**
     //:
@@ -112,7 +111,6 @@
         syncPanelSwitches();
         wbMapFoldToLevel.sync();
         wbSyncCommandRows(menu);
-        menu.classList.remove("wb-menu-one-col");
         escapeAndCapMenu(menu, toggle);
         //: **Hung from what opened it, every one of them** (INBOX 396). A
         //: top-bar menu escaped to <body> went through `placeEscapedMenu`'s
@@ -123,20 +121,8 @@
         //: context bar's menu already had the fix; the top bar's use it with
         //: their own toggle as the edge, so each opens under its button and
         //: scrolls inside the room there (`wbmenuroom.js`).
-        //: **Two columns only while they fit.** The View menu is a two-column
-        //: box, and a multi-column box under a height cap does not scroll its
-        //: overflow: it adds columns beside itself, out past the menu's edge.
-        //: Measured on a mind map's View: at 390 (the phone rule now drops the
-        //: columns) and at 1024x480, 1015px of columns in a 510px menu capped
-        //: to 280px. Overflow sideways is the sign; one scrolling column is
-        //: the answer, placed and capped again at its new size.
         const edge = menu.id === "wb-context-menu" ? document.getElementById("wb-context") : toggle;
         wbKeepMenuBesideBar(menu, edge);
-        if (menu.scrollWidth > menu.clientWidth + 1) {
-          menu.classList.add("wb-menu-one-col");
-          escapeAndCapMenu(menu, toggle);
-          wbKeepMenuBesideBar(menu, edge);
-        }
         if (menu.classList.contains("wb-map-strip-menu")) wbMapStripMenuOffTopic(menu, toggle);
       }
     }
@@ -207,7 +193,6 @@
       //: A row named after a command in `WB_COMMANDS` (whiteboard-commands.js).
       if (item.dataset.wbCmd) { wbRunCommand(item.dataset.wbCmd); return; }
       if (item.dataset.wbFn === "select-all") { wbSelectAllItems(); return; }
-      if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }
       if (item.dataset.wbClick) document.getElementById(item.dataset.wbClick)?.click();
     });
     //: **A board can change its mind.** Reported: "when I press the boards
@@ -256,18 +241,16 @@
       //: next, so a sticky note, text box or frame is placed where the view is
       //: centred (audit U3), not left as an armed tool on a dropped focus.
       const byKey = e.detail === 0 && { sticky: wbCreateSticky, text: wbCreateTextBox, frame: wbCreateFrame }[what];
-      if (byKey) byKey(...wbViewCentre());
+      if (byKey) byKey(...wbViewCentre(true));
       else if (what === "image") document.getElementById("wb-add-image")?.click();
       else if (what === "note") document.getElementById("wb-add-note")?.click();
       else document.querySelector(`#wb-tool-group [data-tool="${what}"]`)?.click();
     });
 
-    // **Panels, managed in one place.** Asked for: "there needs to be a window
-    // option to manage what windows are showing and not". Four switches in
-    // the Board menu: Context bar (a preference: off means the bar never
-    // opens, even with a selection; the class is read by CSS), and Overview,
-    // Library and Search, which are the same toggles the top bar carries,
-    // shown as on/off so their state can be read without hunting for them.
+    // **What is drawn round the canvas, on or off, in one place** (the View
+    // menu). Toolbar on the selection is a preference: off means the bar never
+    // opens, even with a selection; the class is read by CSS. The sidebar, the
+    // Format panel and Find have their own buttons, so they are not here too.
     const propsPref = document.getElementById("wb-panel-props");
     const viewHost = document.getElementById("library-view-whiteboard");
     //: The class and the switch now govern the context bar, which is what
@@ -283,6 +266,7 @@
       prefs.set("wb-panel-props", propsPref.checked ? "on" : "off");
       applyPropsPref(propsPref.checked);
     });
+    document.getElementById("wb-view-grid")?.addEventListener("change", (e) => wbFmtState.look.grid(e.target.checked));
     for (const [switchId, , toggle] of panelSwitches) {
       document.getElementById(switchId)?.addEventListener("change", () => {
         toggle();
@@ -302,15 +286,11 @@
         //: On the view too, so the board's sidebar can stand beside a side dock
         //: rather than over it (INBOX 596; 07-whiteboard-misc.css).
         viewHost?.setAttribute("data-wb-dock", dock);
-        //: A menu row, so its words are the action (INBOX 793).
-        const words = dock === "bottom" ? "Dock the tools at the side" : "Dock the tools at the bottom";
-        dockToggle.title = words;
-        dockToggle.setAttribute("aria-label", words);
-        setLabel(dockToggle, `ph:sidebar-simple ${words}`);
+        dockToggle.checked = dock === "side";
       };
       applyDock(prefs.get("wb-toolbar-dock", null) || "bottom");
-      dockToggle.addEventListener("click", () => {
-        const next = toolsPanel.dataset.dock === "bottom" ? "side" : "bottom";
+      dockToggle.addEventListener("change", () => {
+        const next = dockToggle.checked ? "side" : "bottom";
         prefs.set("wb-toolbar-dock", next);
         applyDock(next);
       });
@@ -485,13 +465,17 @@
     return {};
   }
 
+  //: The boards list shares the board's tab: with no canvas shown, no key is the board's (L-general-4751).
+  function wbBoardShown() {
+    return ["library-view-whiteboard", "wb-canvas-view"].every((id) => document.getElementById(id)?.classList.contains("hidden") === false);
+  }
+
   function wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld }) {
       if (typeof e.key !== "string") return null; // a keydown with no key (see the ring's handler above)
-      const view = document.getElementById("library-view-whiteboard");
       //: A key typed inside an embed is for that board (L-whiteboard-54), and only
       //: when it may be edited; any other is the page board's, while it shows.
       const embed = wbInstances.embedFor(e.target);
-      if (embed ? !embed.editable : (!view || view.classList.contains("hidden"))) return null;
+      if (embed ? !embed.editable : !wbBoardShown()) return null;
       wbInstances.activate(embed || wbInstances.page);
       //: **Escape takes back a gesture in flight** before it does anything
       //: else (see `wbCancelGesture`): with a drag, a resize, a turn or a line
@@ -635,6 +619,37 @@
       return { mapNode };
   }
 
+  //: Ctrl+Shift+arrows move the topic among its siblings (§12.0's keys; missing until INBOX 445). Up and Left are
+  //: earlier, Down and Right later, so the keys read the same in a tree laid out across. True when it took the key.
+  function wbMapSiblingKey(e, mapNode) {
+    if (
+      (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey
+      && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
+    ) {
+      e.preventDefault();
+      wbMapMoveAmongSiblings(mapNode.id, e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
+      return true;
+    }
+    return false;
+  }
+
+  //: **A printable key no map key claimed opens the topic with that key typed** (L-mindmap-2130: Enter, then "Child B"
+  //: on a selected topic fell through to the tool letters, set pan and lost the text). It goes through the typeahead a
+  //: new topic uses. The map's bare letters stay as documented: c folds, f focuses, m moves under; a capital (Shift+C
+  //: included) is text, and the cross-link is the tool bar's, the topic menu's or the palette's. True when it took the key.
+  function wbMapTypeKey(e, mapNode) {
+    if (
+      e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
+      && mapNode.kind === "topic" && (e.shiftKey || !["c", "f", "m"].includes(e.key))
+    ) {
+      e.preventDefault();
+      wbMapTypeahead = { text: e.key, at: performance.now() };
+      wbMapEditNode(mapNode.id);
+      return true;
+    }
+    return false;
+  }
+
   function wbMenusKeydownPart2({ e, mapNode, selectWbTool }) {
       if (mapNode) {
         //: Any real key (not a bare modifier) means the person is working in
@@ -667,22 +682,13 @@
           wbMapInsertParent(mapNode.id);
           return null;
         }
-        //: Ctrl+Shift+arrows move the topic among its siblings (§12.0's keys;
-        //: missing until INBOX 445). Up and Left are earlier, Down and Right
-        //: later, so the keys read the same in a tree laid out across.
-        if (
-          (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey
-          && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
-        ) {
-          e.preventDefault();
-          wbMapMoveAmongSiblings(mapNode.id, e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
-          return null;
-        }
+        if (wbMapSiblingKey(e, mapNode)) return null;
         if (e.key === "F2") {
           e.preventDefault();
           wbMapEditNode(mapNode.id);
           return null;
         }
+        if (wbMapTypeKey(e, mapNode)) return null;
         //: C folds and unfolds the selected branch, the canvas-focused half of
         //: the Space decision above. A letter rather than a modifier chord
         //: because it sits beside the map's other bare keys (Tab, Enter, F,
@@ -790,6 +796,21 @@
     const { WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, wbSetSpaceHeld } = wbInitMenusPart3({ dockToggle, toolsPanel, undoBtn, updateWbCursor, viewHost });
     wbInitMenusPart4({ wbSetSpaceHeld });
     wbInitMenusPart5({ WB_ACTION_KEYS, WB_TOOL_KEYS, WB_TOOL_SHIFT_KEYS, selectWbTool, wbSetSpaceHeld });
+  }
+
+  //: Up, Down, Home and End walk the rows (a flyout's own rows walk themselves, menus.js); Tab closes; nothing pressed
+  //: here reaches the board. Escape is the capture listener's, below.
+  wbInitMenus.keys = wbCtxMenuKeys;
+  function wbCtxMenuKeys(event) {
+    const rows = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
+    const at = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
+    if (event.key === "Tab") wbCloseContextMenu();
+    if (to !== undefined && at >= 0) {
+      event.preventDefault();
+      rows[to]?.focus();
+    }
+    if (event.key !== "Escape") event.stopPropagation();
   }
 
   //: The file's surface: what other files call (L634).

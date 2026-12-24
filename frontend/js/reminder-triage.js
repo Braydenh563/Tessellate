@@ -56,6 +56,15 @@
     return at.getTime() < now.getTime() + 60000 ? new Date(now.getTime() + 60 * 60 * 1000) : at;
   }
 
+  //: The day the rows move to: tomorrow until another is picked.
+  function triageDay() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const day = Object.assign(document.createElement("input"), { type: "date", id: "triage-day", value: dayValue(tomorrow), min: dayValue(new Date()) });
+    day.setAttribute("aria-label", "Day to move reminders to");
+    return day;
+  }
+
   //: A row's name and due time: no state of the sheet, so it lives outside `openReminderTriage`.
   function triageRowText(reminder) {
     const text = document.createElement("div");
@@ -83,13 +92,7 @@
     let list = null;
     let note = null;
     let dateInput = null;
-    let bulk = [];
-
-    const remaining = () => rows.filter((r) => !kept.has(r.id) && !r.gone);
-    const afterAct = () => {
-      loadReminders();
-      paint();
-    };
+    let [bulk, close] = [[], null];
 
     //: The toast's Undo and the stack's undo run the same `back`; either puts the sheet's rows back too.
     const toastUndo = (message, action, back) =>
@@ -98,6 +101,12 @@
         await back().catch((e) => toast(e.message, true));
         paint();
       });
+
+    const remaining = () => rows.filter((r) => !kept.has(r.id) && !r.gone);
+    const afterAct = () => {
+      loadReminders();
+      if (remaining().length) paint(); else close?.();
+    };
 
     //: One act on the reminders given, drop or move: one stack entry and one toast Undo, whether for a row or for all.
     async function act(todo, kind, value) {
@@ -149,7 +158,7 @@
       acts.className = "row triage-acts";
       const keep = smallButton("Still matters", "Keep this reminder as it is", () => {
         kept.add(reminder.id);
-        paint();
+        afterAct();
       });
       keep.dataset.triage = "keep";
       const drop = smallButton("Drop", "Move this reminder to the bin", () => act([reminder], "drop").catch((e) => toast(e.message, true)));
@@ -159,7 +168,8 @@
       );
       move.dataset.triage = "move";
       move.disabled = !dateInput.value;
-      acts.append(keep, drop, move);
+      for (const button of [move, keep, drop]) button.setAttribute("aria-label", `${button.textContent} “${reminder.text}”`);
+      acts.append(move, keep, drop);
       li.append(text, acts);
       return li;
     }
@@ -172,7 +182,7 @@
       const todo = remaining();
       list.replaceChildren(...todo.map(rowEl));
       note.textContent = todo.length
-        ? `${todo.length} overdue. Keep what still matters, drop the rest, or move it to a day.`
+        ? `${todo.length} overdue. Reschedule moves a reminder to the day below; Drop moves it to the bin.`
         : "Nothing left to triage.";
       for (const b of bulk) b.disabled = !todo.length;
       if (bulk[0]) bulk[0].disabled = !todo.length || !dateInput.value;
@@ -184,8 +194,9 @@
       }
     }
 
-    return openSheet({
-      label: "Triage overdue reminders",
+    //: `close`: the last one gone closes the sheet: it stood empty over the toast, whose Undo could not be pressed.
+    close = openSheet({
+      label: "Sort out overdue reminders",
       name: "reminder-triage",
       build: (card) => {
         note = document.createElement("p");
@@ -193,32 +204,31 @@
         note.setAttribute("role", "status");
         note.tabIndex = -1;
         const bar = document.createElement("div");
-        bar.className = "row";
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        dateInput = document.createElement("input");
-        dateInput.type = "date";
-        dateInput.id = "triage-day";
-        dateInput.value = dayValue(tomorrow);
-        dateInput.min = dayValue(new Date());
-        dateInput.setAttribute("aria-label", "Day to move reminders to");
+        bar.className = "row triage-bar";
+        const to = document.createElement("label");
+        to.className = "muted";
+        to.htmlFor = "triage-day";
+        to.textContent = "Move to";
+        dateInput = triageDay();
         dateInput.addEventListener("input", () => paint());
         const moveAll = smallButton("Reschedule all", "Move every reminder left here to the chosen day", () =>
           act(remaining(), "move", dateInput.value).catch((e) => toast(e.message, true))
         );
         moveAll.id = "triage-move-all";
+        moveAll.classList.replace("ghost", "accent");
         const dropAll = smallButton("Drop all", "Move every reminder left here to the bin", () =>
           act(remaining(), "drop").catch((e) => toast(e.message, true))
         );
         dropAll.id = "triage-drop-all";
         bulk = [moveAll, dropAll];
-        bar.append(dateInput, moveAll, dropAll);
+        bar.append(to, dateInput, moveAll, dropAll);
         list = document.createElement("ul");
         list.className = "entry-list triage-list";
         card.append(note, bar, list);
         paint();
       },
     });
+    return close;
   }
 
   //: Clear done (moved here from shell-reminders.js: only its button reaches it, so it need not load at boot).

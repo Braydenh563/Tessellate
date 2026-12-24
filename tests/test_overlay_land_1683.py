@@ -19,7 +19,6 @@ import pytest
 pytest.importorskip("PIL")
 
 from tests.overlay_tumble_1670 import AREA, _release, make  # noqa: E402
-from tessellate.core.overlay import landing as ld  # noqa: E402
 
 DEG = math.pi / 180.0
 #: (name, speed px/s, direction rad, middle of the figure when let go)
@@ -38,8 +37,7 @@ def wrapped(a: float) -> float:
 
 
 def fly(gait: str, kind: tuple, look: str = "masculine") -> dict:
-    """One seeded throw. `touch` is the first tick on the floor: a walker's `grounded`, a floater's arrival at its floor line (`Engine._floored`: it
-    hovers and never sets `grounded`). `pose_at` is when the outcome pose is reached (a lie is `lying`, the feet
+    """One seeded throw. `touch` is the first tick on the floor (`grounded`, both gaits). `pose_at` is when the outcome pose is reached (a lie is `lying`, the feet
     are upright and still); `up_at` when the flight ends in the stand or the land."""
     name, speed, direction, at = kind
     e, s = make(look, gait, 5)
@@ -54,8 +52,7 @@ def fly(gait: str, kind: tuple, look: str = "masculine") -> dict:
         if name == "upside_down" and not flipped and touch is None and e.y > e.ground_y() - 90:
             flipped, e.angle, e.omega = True, math.pi - 0.1, 0.8  # about to land on its head, still turning
         out = e.update(t)
-        floor = e.grounded or e._floored()
-        if touch is None and floor:
+        if touch is None and e.grounded:
             touch = t
         outcome = outcome or e.outcome
         if touch is not None and pose_at is None and (e.lying or (e.lie_goal is None and abs(wrapped(e.angle)) < 0.012 and abs(e.omega) < 0.15)):
@@ -89,10 +86,8 @@ def test_a_thrown_figure_reaches_its_outcome_and_the_stand_within_a_bounded_time
     assert r["touch"] is not None, "never reached the floor"
     lies = r["outcome"] in ("back", "belly")
     assert r["pose_at"] is not None, "never reached its outcome"
-    # Intent moved (E6, touches): a landing hard enough to roll (`landing.ROLL_SPEED`) takes its one forward turn
-    # (`landing.ROLL_FOR`, 1.05 s) before it is upright, so its bound is that turn plus a tick of margin, not FEET_BY.
-    rolled = r["e"].touched is not None and r["e"].touched[0] == "roll"
-    assert r["pose_at"] - r["touch"] <= (LIE_BY if lies else ld.ROLL_FOR + 0.1 if rolled else FEET_BY), (r["outcome"], r["pose_at"], r["touch"])
+    # The roll's own bound (E6) went with the roll (2026-12-22: a landing never turns the long way round)
+    assert r["pose_at"] - r["touch"] <= (LIE_BY if lies else FEET_BY), (r["outcome"], r["pose_at"], r["touch"])
     assert r["state"] == "stand" and r["stand_at"] - r["touch"] <= (STAND_BY_LIE if lies else STAND_BY_FEET), (r["stand_at"], r["touch"])
     # ends standing upright and still
     assert abs(wrapped(r["e"].angle)) < 0.7 * DEG and abs(r["e"].omega) < 0.15 and not r["e"].lying
@@ -130,9 +125,7 @@ def test_the_landing_turn_is_one_move_without_a_reversal_or_a_strobe(gait: str) 
     for kind in KINDS:
         r = fly(gait, kind)
         ang = [wrapped(row[4]) for row in r["rows"] if row[0] >= r["touch"]]
-        # Intent moved (E6, touches): a roll is the one deliberate full turn; it is still bounded by the strobe step below.
-        if not (r["e"].touched and r["e"].touched[0] == "roll"):
-            assert max(abs(a) for a in ang) <= math.pi + 0.5, kind
+        assert max(abs(a) for a in ang) <= math.pi + 0.5, kind
         assert max(abs(wrapped(b - a)) for a, b in zip(ang, ang[1:])) <= 10.0 * DEG * 1.7, kind  # ticks up to 28 ms in the log
 
 

@@ -43,7 +43,7 @@ def test_the_board_wires_replay_and_the_gif_format():
     commands = frontend_text("whiteboard-commands.js")
     assert 'id: "replay-ink"' in commands and "wbFmtState.inkReplay.start()" in commands
     entries = frontend_text("lazy-entries.js")
-    assert entries.index("/js/whiteboard-ink-replay.js") < entries.index("/js/whiteboard-gif.js")
+    assert "/js/whiteboard-ink-replay.js" in entries and "/js/whiteboard-gif.js" not in entries  # the writer is folded into the replay file
 
 
 def test_replay_honours_reduced_motion_and_always_puts_the_strokes_back():

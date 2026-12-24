@@ -15,6 +15,7 @@ from pathlib import Path
 
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tests._js_run import function, run
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
@@ -25,21 +26,25 @@ def _function(source: str, head: str) -> str:
 
 
 def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
-    # The hint is the server's (ai/voice.py): it names Settings, Packages.
-    body = _function((JS / "gesture-kit.js").read_text(encoding="utf-8"), "async function toggleDictation(")
-    branch = body[body.index("if (!voiceStatus.available) {") :]
-    branch = branch[: branch.index("return;")]
-    assert "toast(voiceStatus.hint || \"Voice capture isn't available.\");" in branch
+    """The hint is the server's (ai/voice.py): it names Settings, Packages. A toast with no error flag offers no report."""
+    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, toast = (...given) => said.push(given);
+      let hint = "Get it in Settings, Packages."; const apiJson = async () => ({ available: false, hint });"""
+    said = run(function("gesture-kit.js", "toggleDictation"), stands, """await toggleDictation({ id: "mic" }, {}); hint = "";
+      await toggleDictation({ id: "mic" }, {}); return said;""")
+    assert said[0] == ["Get it in Settings, Packages."], "asked again at the next press, as the package may be there by then"
+    assert len(said) == 2 and len(said[1]) == 1 and said[1][0]
 
 
 def test_nothing_to_compress_is_not_an_error():
     body = _function(with_pieces("chat.js"), "async function compressChatContext(")
-    assert 'toast("There isn\'t enough conversation to compress yet.")' in body
+    # The copy now counts the exchanges and shows while muted (L-chat-706); still not an error.
+    line = next(ln for ln in body.splitlines() if "Compress needs" in ln)
+    assert line.strip().startswith("toast(`") and ", false, { exempt: true }" in line
 
 
 def test_a_reminder_with_a_field_left_empty_is_not_an_error():
     # Found by the same crawl: Add on the empty Reminders form.
-    body = _function((JS / "shell-reminders.js").read_text(encoding="utf-8"), "async function addReminder(")
+    body = _function((JS / "shell-reminders-late.js").read_text(encoding="utf-8"), "async function addReminder(")
     assert '"A reminder needs text and a due time."' in body
     assert '"Write what to be reminded of."' in body and '"Pick a due time for this reminder."' in body
     assert "toast(!text && !dueValue" in body and ", true)" not in body.split("toast(!text")[1].split("\n")[0]

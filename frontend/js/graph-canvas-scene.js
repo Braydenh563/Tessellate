@@ -84,8 +84,7 @@
   //: Re-renders the map into an offscreen canvas at `scale` times the screen's
   //: pixel density by swapping the draw target for one frame (gcDraw reads
   //: gcCtx and gcDpr; gcDims, the CSS size, stays the same, so the transform
-  //: is identical and nothing moves), then paints the legend and a caption
-  //: over it. Upscaling the live bitmap would only blur it.
+  //: is identical and nothing moves). Upscaling the live bitmap would only blur it.
   function gcExportPng(scale = 2, s = gcTab) {
     if (!s.ctx || !s.canvas || !s.dims.w) return null;
     const out = document.createElement("canvas");
@@ -94,8 +93,6 @@
     const ctx = out.getContext("2d");
     const liveCtx = s.ctx;
     const liveDpr = s.dpr;
-    ctx.fillStyle = GC.s.gcTokens.page || (document.documentElement.dataset.mode === "dark" ? "#12141c" : "#eef1f5");
-    ctx.fillRect(0, 0, out.width, out.height);
     try {
       s.ctx = ctx;
       s.dpr = liveDpr * scale;
@@ -104,39 +101,22 @@
       s.ctx = liveCtx;
       s.dpr = liveDpr;
     }
-    ctx.setTransform(s.dpr * scale, 0, 0, s.dpr * scale, 0, 0);
-    const rows = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
-      .map((item) => ({ text: item.textContent.trim(), colour: item.querySelector(".legend-dot")?.style.background || GC.s.gcTokens.muted }))
-      .filter((row) => row.text)
-      .slice(0, 14);
+    //: The page colour goes in behind what was drawn: `gcDraw` clears the whole
+    //: canvas first, so a fill laid before it left a transparent file (audit b3).
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "destination-over";
+    const ground = { fill: GC.s.gcTokens.page || (resolvedTheme() === "dark" ? "#12141c" : "#eef1f5") };
+    ctx.fillStyle = ground.fill;
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.globalCompositeOperation = "source-over";
+    //: What goes round it (picture-frame.js): the key to the colours and what is counted, beside the map and never over its notes.
+    const legend = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
+      .map((item) => ({ text: item.textContent.trim(), colour: item.dataset.ink || GC.s.gcTokens.muted }))
+      .filter((row) => row.text);
     const noteCount = s.nodes.filter((n) => !n.isGroup).length;
-    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString()}`;
-    ctx.font = "12px system-ui, sans-serif";
-    const lineH = 18;
-    const pad = 10;
-    const width = Math.max(ctx.measureText(caption).width, ...rows.map((r) => ctx.measureText(r.text).width + 18)) + pad * 2;
-    const height = (rows.length + 1) * lineH + pad * 2;
-    const x = 12;
-    const y = s.dims.h - height - 12;
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = GC.s.gcTokens.card || "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 8);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = GC.s.gcTokens.ink || "#111";
-    ctx.textBaseline = "middle";
-    ctx.fillText(caption, x + pad, y + pad + lineH / 2);
-    rows.forEach((row, i) => {
-      const cy = y + pad + lineH * (i + 1) + lineH / 2;
-      ctx.fillStyle = row.colour;
-      ctx.beginPath();
-      ctx.arc(x + pad + 5, cy, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = GC.s.gcTokens.ink || "#111";
-      ctx.fillText(row.text, x + pad + 18, cy);
-    });
-    return out;
+    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+    const around = document.querySelector("#graph-focus-chip .graph-focus-name")?.textContent.trim();
+    return { canvas: out, scale: s.dpr * scale, frame: { title: around ? `Graph around ${around}` : "Graph", note: caption, legend, ground: ground.fill } };
   }
 
   // --- the composed frame ------------------------------------------------------------
@@ -201,12 +181,12 @@
     const t = s.transform || d3.zoomIdentity;
     let b = s.restBuild;
     if (!(b && b.scene === scene && b.t.k === t.k && b.t.x === t.x && b.t.y === t.y && b.w === s.dims.w && b.h === s.dims.h && b.dpr === s.dpr && b.tokens === GC.s.gcTokens)) {
-      b = s.restBuild = { scene, t, i: 0, canvas: s.restSpare || null, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, pad: null };
+      b = s.restBuild = { scene, t, i: 0, n: gcBands(s), canvas: s.restSpare || null, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, pad: null };
     }
     const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
     //: Edges on whole device pixels, or a dot over a seam is blended in twice.
     const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
-    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    const edge = (i) => Math.round((rows * i) / b.n) / s.dpr - pad.y;
     const layer = gcPaintLayer(s, "rest", b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
     b.canvas = layer.canvas;
     b.pad = layer.pad;
@@ -214,7 +194,7 @@
     gcFlushPixel ||= document.createElement("canvas").getContext("2d");
     gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
     //: Bands remain: the draw asks for its next frame while `s.restBuild` is set.
-    if (++b.i < GC_SLICE_BANDS) return scene;
+    if (++b.i < b.n) return scene;
     s.restBuild = null;
     s.restSpare = scene.rest.canvas;
     return (s.scene = { t, w: b.w, h: b.h, dpr: b.dpr, tokens: b.tokens, dim: null, spare: scene.dim || scene.spare, rest: { canvas: b.canvas, pad: b.pad } });
@@ -227,13 +207,22 @@
   function gcLayerBand(s, b, mode) {
     const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
     const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
-    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    b.n ||= gcBands(s);
+    const edge = (i) => Math.round((rows * i) / b.n) / s.dpr - pad.y;
     const layer = gcPaintLayer(s, mode, b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
     b.canvas = layer.canvas;
     b.pad = layer.pad;
     gcFlushPixel ||= document.createElement("canvas").getContext("2d");
     gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
-    return ++b.i >= GC_SLICE_BANDS;
+    return ++b.i >= b.n;
+  }
+
+  //: **A band is a fixed share of pixels, not of the window** (L-general-1778). Eight bands were sized for about
+  //: 1440x900 at 1x; at 2560x1504 and dpr 2 each was 12 times the pixels, and the warm's timer tasks ran 34 to
+  //: 300 ms at 4x CPU, holding the next tab switch's frame (Graph's second visit 872 ms to paint). A build keeps
+  //: its count (`b.n`), so its edges stay put while it runs.
+  function gcBands(s) {
+    return Math.max(GC_SLICE_BANDS, Math.ceil((GC_SLICE_BANDS * s.dims.w * s.dims.h * s.dpr * s.dpr) / (1440 * 900)));
   }
 
   function gcWarmCurrent(s, w) {
@@ -243,13 +232,27 @@
     return Boolean(w) && s.sceneWarm === w && same && !s.restBuild && !s.layoutRunning && !s.dragNode && !GC.gcTabHidden(s) && (w.scene ? s.scene === w.scene && !w.scene.dim : !s.scene);
   }
 
+  //: The screen already shows camera `t` with nothing dimmed, lit or searched.
+  function gcShownAsIs(s, t) {
+    const sh = s.shownCamera;
+    if (!sh || sh.k !== t.k || sh.x !== t.x || sh.y !== t.y) return false;
+    return s.hoveredId == null && !s.dimA && !s.overCentres.size && !s.warmDim && !gcSearchOver(s);
+  }
+
+  //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): finishing them all on the
+  //: first frame after a settle was a 146 ms task on 2,000 notes. Only while no hover, search or dimming asks.
+  function gcWarmLeftToBands(s) {
+    if (s.lasso || s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
+    return s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm);
+  }
+
   //: One band of the warm; true once both layers are whole and the scene is in place.
   function gcWarmStep(s, w) {
     if (!gcLayerBand(s, w.b, w.mode)) return false;
     if (w.mode === "rest") {
       w.rest = { canvas: w.b.canvas, pad: w.b.pad };
       w.mode = "dim";
-      w.b = { i: 0, canvas: null, pad: null };
+      w.b = { i: 0, n: w.b.n, canvas: null, pad: null };
       return false;
     }
     const dim = { canvas: w.b.canvas, pad: w.b.pad };
@@ -258,6 +261,15 @@
     else s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim, spare: null };
     return true;
   }
+
+  //: **A band that ran long is halved for the ones after it**: equal pixels are not equal work, and the middle of
+  //: 2,000 notes took 95 to 215 ms a band at 4x CPU, its edges 60. Doubling both keeps the edge already painted to.
+  function gcWarmFiner(s, b, ms) {
+    if (ms <= GC_WARM_LONG_MS || !b.n || b.n >= gcBands(s) * 4) return;
+    b.i *= 2;
+    b.n *= 2;
+  }
+  const GC_WARM_LONG_MS = 50;
 
   function gcSceneWarm(s) {
     if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
@@ -274,7 +286,10 @@
       mode: scene ? "dim" : "rest", b: { i: 0, canvas: scene && scene.spare ? scene.spare.canvas : null, pad: null },
     });
     const next = () => {
-      if (gcWarmCurrent(s, w) && !gcWarmStep(s, w)) setTimeout(next, 32);
+      const began = performance.now();
+      if (!gcWarmCurrent(s, w) || gcWarmStep(s, w)) return;
+      gcWarmFiner(s, w.b, performance.now() - began);
+      setTimeout(next, 32);
     };
     setTimeout(next, 200);
   }
@@ -525,8 +540,7 @@
         scene = gcRestBuild(s, scene);
         //: The screen already shows this camera and nothing is dimmed or lit: a
         //: band is all this frame owes, and composing again would cost a layer's `drawImage` a band.
-        const sh = s.shownCamera;
-        if (scene === building && sh && sh.k === t.k && sh.x === t.x && sh.y === t.y && s.hoveredId == null && !s.dimA && !s.overCentres.size && !s.warmDim && !gcSearchOver(s)) {
+        if (scene === building && gcShownAsIs(s, t)) {
           settle(0);
           return true;
         }
@@ -538,6 +552,7 @@
         settle(GC_SCENE_SETTLE_MS);
       }
     }
+    if (!scene && gcWarmLeftToBands(s)) return false;
     if (!scene && gcWarmFinish(s, "rest")) scene = s.scene;
     if (!scene) {
       const old = s.scene;
@@ -600,6 +615,7 @@
       [s.labelLit, s.labelGhosts] = labels;
       s.paintMode = null;
     }
+    GC.gcDrawLassoOver(s, t);
     s.composed = true;
     s.shownCamera = { k: t.k, x: t.x, y: t.y };
     //: A composed frame that is still moving asks for itself like any other:

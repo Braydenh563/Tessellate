@@ -1,0 +1,407 @@
+/* The Dashboard hero's own menu and the look of its clock and text
+   (js/dash-hero.js; loaded with it). Every look rule is keyed to a data
+   attribute on #dash-hero, so a hero nobody has dressed matches none. */
+
+/* The ⋯ follows the greeting's last word, on whichever line that is: the greeting runs inline and keeps the button's
+   room in its own padding, which the button's margin takes back, so it never wraps alone. */
+.dash-hero-text.with-menu,
+#tab-dashboard[data-density="focused"] .dash-hero-text.with-menu {
+  display: block;
+}
+.dash-hero-text.with-menu > .dash-greeting {
+  display: inline;
+  padding-inline-end: calc(var(--target-min) + var(--space-1));
+  overflow-wrap: anywhere;
+}
+/* One greeting line high, at its type size, so it is centred on the line whatever its own size (44px under touch) and
+   adds no height; the name offer after it the same. */
+.dash-hero-text.with-menu > .dash-hero-menu,
+.dash-hero-text.with-menu > .name-nudge {
+  display: inline-flex;
+  align-items: center;
+  height: 1lh;
+  font-size: var(--text-h1);
+  line-height: 1.3;
+  vertical-align: top;
+}
+.dash-hero-text.with-menu > .dash-hero-menu {
+  width: var(--target-min);
+  margin-inline-start: calc(-1 * var(--target-min));
+}
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > .dash-hero-menu,
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > .name-nudge {
+  font-size: var(--text-h2);
+}
+/* The pattern and its question (dash-day.js): two boxes in a row with a gap of their own, so neither ring nor hover
+   ground reaches the underlined words. The row starts one button padding early and the words take it back, so the
+   question lines up with them when it wraps under them (L-general-4814). The question is a button in the sentence's
+   style, not a second meatball in the banner (the owner, 2026-12-22). */
+#dash-submessage > .dash-sub-bit[data-bit="patterns"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+.dash-pattern-words {
+  min-width: 0;
+  padding-inline-start: var(--space-3);
+}
+/* What an answer said, on the same edge as the question it replaces. */
+.dash-pattern-said {
+  padding-inline-start: var(--space-3);
+  margin-inline-end: calc(-1 * var(--space-3));
+}
+/* Drawn at 28px in a 24px line at every width; a finger's 44px is the clear box over it. */
+#dash-submessage .dash-pattern-ask {
+  position: relative;
+  gap: var(--space-1);
+  height: var(--control-h-dense);
+  min-height: 0;
+  margin-block: calc((1lh - var(--control-h-dense)) / 2);
+  padding: 0 var(--space-3);
+  border-color: transparent;
+  font-size: inherit;
+  font-weight: 500;
+  color: inherit;
+}
+#dash-submessage .dash-pattern-ask::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--control-h-dense) - var(--target-min)) / 2)) 0;
+}
+button.dash-pattern-ask {
+  background: transparent;
+}
+#dash-submessage .dash-pattern-ask > .ph {
+  margin: 0;
+  color: inherit;
+}
+/* --- what is next today (dash-hero.js `paintNext`; Full only) ----------------
+   Between the words and the clock, which it is read against (L-general-4815). A tile in a card is a tone, as the
+   Focused glance's are; no column is held while there is nothing to say. */
+#tab-dashboard[data-density="full"] #dash-hero[data-ahead] {
+  grid-template:
+    "mark . . ." 1fr
+    "mark text next clock" auto
+    "mark . . ." 1fr / auto minmax(0, 1fr) auto auto;
+}
+.dash-next {
+  grid-area: next;
+  align-self: start;
+  width: clamp(14rem, 24vw, 28rem);
+  padding: var(--space-3) var(--space-4);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.dash-next:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.dash-next > .quick-link-icon {
+  color: var(--accent-text);
+}
+.dash-next .quick-link-hint {
+  -webkit-line-clamp: 1;
+}
+#tab-dashboard:not([data-density="full"]) .dash-next,
+/* Said by the tile, so not twice. */
+#tab-dashboard[data-density="full"] .dash-fact.is-next,
+#tab-dashboard[data-density="full"] #dash-hero[data-ahead-all] [data-bit="reminders"] {
+  display: none;
+}
+.dash-greeting[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* --- typeface: the greeting and the clock together -------------------------- */
+#dash-hero[data-face="atkinson"] .dash-greeting,
+#dash-hero[data-face="atkinson"] .dash-clock {
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#dash-hero[data-face="mono"] .dash-greeting,
+#dash-hero[data-face="mono"] .dash-clock {
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
+
+/* --- the clock: size, weight, colour. Two ids, so a choice outranks the
+   view's own size. The dial is drawn to the same steps. ---------------------- */
+#tab-dashboard #dash-hero[data-size="s"] .dash-clock-time {
+  font-size: var(--text-h3);
+}
+#tab-dashboard #dash-hero[data-size="m"] .dash-clock-time {
+  font-size: var(--text-h1);
+}
+#tab-dashboard #dash-hero[data-size="l"] .dash-clock-time {
+  font-size: var(--text-display);
+}
+#tab-dashboard #dash-hero[data-size="xl"] .dash-clock-time {
+  font-size: calc(var(--text-display) * 1.5);
+}
+#tab-dashboard #dash-hero[data-weight="regular"] .dash-clock-time {
+  font-weight: 400;
+}
+#tab-dashboard #dash-hero[data-colour="accent"] .dash-clock-time {
+  color: var(--accent-text);
+}
+#tab-dashboard #dash-hero[data-colour="muted"] .dash-clock-time {
+  color: var(--muted);
+}
+
+/* The date: a chosen form is shown in Compact too, which hides the usual one. */
+#tab-dashboard #dash-hero[data-date] .dash-clock-date {
+  display: block;
+}
+#tab-dashboard #dash-hero[data-date="none"] .dash-clock-date {
+  display: none;
+}
+
+/* --- tiles ------------------------------------------------------------------ */
+#dash-hero[data-style="tiles"] .dash-clock-time {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  line-height: 1.3;
+}
+.dash-clock-tile {
+  min-width: 2.2ch;
+  padding-inline: 0.2em;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  text-align: center;
+}
+.dash-clock-period {
+  margin-inline-start: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* --- the dial --------------------------------------------------------------- */
+.dash-dial {
+  display: block;
+  width: 4.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.dash-dial-rim {
+  stroke: var(--glass-border);
+  stroke-width: 2;
+  fill: var(--surface-2);
+}
+.dash-dial-mark {
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.dash-dial-hour {
+  stroke-width: 6;
+}
+.dash-dial-minute {
+  stroke-width: 4;
+}
+.dash-dial-second {
+  stroke: var(--accent-text);
+  stroke-width: 1.5;
+}
+.dash-dial-pin {
+  fill: currentColor;
+  stroke: none;
+}
+.dash-dial-still .dash-dial-second {
+  display: none;
+}
+#tab-dashboard[data-density="compact"] .dash-dial {
+  width: 3rem;
+}
+#tab-dashboard #dash-hero[data-size="s"] .dash-dial {
+  width: 3.25rem;
+}
+#tab-dashboard #dash-hero[data-size="m"] .dash-dial {
+  width: 4.5rem;
+}
+#tab-dashboard #dash-hero[data-size="l"] .dash-dial {
+  width: 6rem;
+}
+#tab-dashboard #dash-hero[data-size="xl"] .dash-dial {
+  width: 8rem;
+}
+
+/* A dial has no baseline: it stands at the middle of the words. */
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-style="dial"] .dash-clock {
+  align-self: center;
+}
+
+/* --- position (Full and Compact; Focused keeps its one line) ---------------- */
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="left"] {
+  grid-template:
+    "mark . ." 1fr
+    "mark clock text" auto
+    "mark . ." 1fr / auto auto minmax(0, 1fr);
+}
+#tab-dashboard[data-density="full"] #dash-hero[data-place="left"][data-ahead] {
+  grid-template:
+    "mark . . ." 1fr
+    "mark clock text next" auto
+    "mark . . ." 1fr / auto auto minmax(0, 1fr) auto;
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="left"] .dash-clock {
+  align-items: flex-start;
+  text-align: left;
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] {
+  grid-template:
+    "mark ." 1fr
+    "mark text" auto
+    "mark clock" auto
+    "mark ." 1fr / auto minmax(0, 1fr);
+}
+#tab-dashboard[data-density="full"] #dash-hero[data-place="below"][data-ahead] {
+  grid-template:
+    "mark . ." 1fr
+    "mark text next" auto
+    "mark clock next" auto
+    "mark . ." 1fr / auto minmax(0, 1fr) auto;
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-self: start;
+  column-gap: var(--space-4);
+  margin-top: var(--space-2);
+  text-align: left;
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"][data-style="dial"] .dash-clock {
+  align-items: center;
+}
+/* Focused keeps one small line, date then time: a chosen size stops short of
+   twice the date's, on a shared baseline. The dial stands on the middle at one
+   size its hands can be read at (28px read as one slash). */
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="s"] .dash-clock-time {
+  font-size: var(--text-sm);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="m"] .dash-clock-time {
+  font-size: var(--text-lg);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="l"] .dash-clock-time {
+  font-size: calc(var(--text-sm) * 1.5);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="xl"] .dash-clock-time {
+  font-size: calc(var(--text-sm) * 1.8);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-style="dial"] .dash-clock {
+  align-items: center;
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-style="dial"] .dash-dial {
+  width: 2.5rem;
+}
+
+/* --- the look panel: not modal, the hero behind it is the preview ----------- */
+.dash-look {
+  position: fixed;
+  z-index: var(--layer-sheet);
+  right: var(--space-6);
+  /* Clear of the status bar, whose controls stay in reach while it is open. */
+  bottom: calc(var(--status-bar-h) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(24rem, calc(100vw - 2 * var(--space-6)));
+  max-height: min(42rem, calc(100dvh - 14rem));
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--shadow-md);
+}
+.dash-look > .dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dash-look > .dialog-head h2 {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--text-h3);
+}
+.dash-look-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Room for a focus ring at the scroller's edges. */
+  padding: var(--space-1);
+}
+.dash-look-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-4);
+}
+.dash-look-row.hidden {
+  display: none;
+}
+.dash-look-row > :where(.select-shell):is(.select-shell, select),
+.dash-look-row > :where(select):is(.select-shell, select) {
+  width: 100%;
+  min-width: 0;
+}
+.dash-look-note {
+  grid-column: 2;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}
+.dash-look-body > .dash-look-note {
+  margin: 0;
+}
+.dash-look-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+@media (max-width: 599.98px) {
+  #tab-dashboard #dash-hero[data-place="below"] .dash-clock {
+    display: flex;
+  }
+  /* No mark on a phone, so no column or gap held for one. */
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="left"] {
+    grid-template: "text" auto / minmax(0, 1fr);
+  }
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] {
+    grid-template:
+      "text" auto
+      "clock" auto / minmax(0, 1fr);
+  }
+  /* The tile takes the row under the words, in place of the line it says. */
+  #tab-dashboard[data-density="full"] #dash-hero[data-ahead] {
+    grid-template:
+      "text" auto
+      "clock" auto
+      "next" auto / minmax(0, 1fr);
+  }
+  .dash-next {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+  .dash-look {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 56dvh;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+/* Under touch the 44px ⋯ hangs 4px past its line: the line below keeps clear of it, whichever is drawn. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .dash-hero-text.with-menu > .dash-fact:not([hidden]),
+  .dash-hero-text.with-menu > .dash-fact[hidden] + .dash-submessage,
+  #tab-dashboard[data-density="full"] .dash-hero-text.with-menu > .dash-fact.is-next + .dash-submessage,
+  #tab-dashboard[data-density="compact"] .dash-hero-text.with-menu > .dash-submessage {
+    margin-top: var(--space-3);
+  }
+}

@@ -19,7 +19,9 @@ from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem, _words, subject_terms, user_today
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_read import NoteView, read_note
+from tessellate.core import note_marks
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 # --- U16: a what-if has no fact to answer from ----------------------------------------
 
@@ -51,6 +53,8 @@ _COMMANDISH = lazy_compile(r"^(?:(?:that\s+)?(?:i|we)\s+)?(?:to\s+)?(?:translate
 
 NO_FACT = "Your notes do not say what would happen."
 MAX_QUOTES = 2
+#: A quoted line that names a result ("No caffeine after 2pm, it ruins your sleep") has said what happens (audit 1222).
+_RESULT = lazy_compile(r"\b(?:ruins?|causes?|caused|makes?|made (?:me|it|my)|leads? to|led to|means|gives? me|gave me|costs? me|breaks?|cracks?|spoils?|triggers?|upsets?|keeps? me|kept me|or (?:it|they|else|you)|otherwise)\b", re.I)
 
 
 def _subject_words(premise: str) -> list[str]:
@@ -65,10 +69,6 @@ def _views(notes: list[dict]) -> list[NoteView]:
 
 def _holding(view: NoteView, stems: set[str]) -> int:
     return sum(1 for st in stems if _holds(st, view.words))
-
-
-def _spoken(words: list[str]) -> str:
-    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
 
 def _quotes_for(view: NoteView, stems: set[str]) -> list:
@@ -96,21 +96,29 @@ def what_if(question: str, notes: list[dict], *, today: date | None = None) -> d
     if not held and _COMMANDISH.match(found.group("premise")):
         return None
     if not held:
-        subject = f"about {_spoken(words)}" if words else "on that"
+        subject = f"about {realise.listed(words)}" if words else "on that"
         out.parts.append(("template", f"Your notes hold nothing {subject}, and they do not say what would happen."))
         return _result(out.parts, "what")
     view = held[0]
     quotes = _quotes_for(view, stems)
     if not quotes:
         return None
-    out.parts.append(("template", f"Your notes say this about {_spoken(words)}: "))
+    _say_quotes(out, view, quotes, words)
+    return _result(out.parts, "what", out.rows)
+
+
+def _say_quotes(out: _Answer, view: NoteView, quotes: list, words: list[str]) -> None:
+    """The quoted lines, their note, and that no result is given when none of the lines names one."""
+    out.parts.append(("template", f"Your notes say this about {realise.listed(words)}: "))
     for i, sentence in enumerate(quotes):
         if i:
+            out._end_the_quote()  # noqa: SLF001
             out.parts.append(("template", " "))
         out.q(sentence, words)
     out.cite(view)
-    out.parts.append(("template", f" {NO_FACT}"))
-    return _result(out.parts, "what", out.rows)
+    if not any(_RESULT.search(s.text) for s in quotes):
+        out._end_the_quote()  # noqa: SLF001
+        out.parts.append(("template", f" {NO_FACT}"))
 
 
 # --- A22: where did I write X ---------------------------------------------------------
@@ -123,7 +131,7 @@ _WHERE = lazy_compile(
 _FILLER = lazy_compile(r"^(?:(?:about|on|that|the|my|it|of) )+", re.I)
 _HEADING = lazy_compile(r"^#{2,6}[ \t]+(.+?)[ \t#]*$", re.M)
 _EDITED = lazy_compile(r"edited\s+\w+\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})")
-_MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
+_MONTHS = {name: n for n, name in enumerate(MONTHS_LOWER, 1)}
 
 
 def _edited_day(note: dict) -> date | None:
@@ -427,25 +435,26 @@ def answer(question: str, notes: list[dict], *, today: date | None = None, salt:
 
 # --- "what is on my list" when one note is the only list ------------------------------
 
-_MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
-_LIST_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
+MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
+
+
+def list_title(note: dict) -> str:
+    """The name of a note that is a list: a title over at most two lines of
+    intro and then two or more items, nothing after them; "" for any other."""
+    from tessellate.ai import composer_frame
+
+    content = str(note.get("content") or "")
+    title = composer_frame.title_line(content)
+    kinds = [bool(note_marks.LIST_LINE.match(ln)) for ln in [ln.strip() for ln in content.splitlines() if ln.strip()][1:]]
+    first = kinds.index(True) if True in kinds else len(kinds)
+    return title if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]) else ""
 
 
 def only_list_question(question: str, notes: list[dict]) -> str:
     """"what is on my list" when exactly one note is a list (a title, up to two
     lines of intro, then two or more items) is asked of that note by name:
     "What is in Packing?" (L-chat-14). The question as typed otherwise."""
-    from tessellate.ai import composer_frame
-
-    if not _MY_LIST.match(" ".join((question or "").split()).strip(" ?.!")):
+    if not MY_LIST.match(" ".join((question or "").split()).strip(" ?.!")):
         return question
-    names = []
-    for note in notes:
-        content = str(note.get("content") or "")
-        lines = [ln.strip() for ln in content.splitlines() if ln.strip()][1:]
-        kinds = [bool(_LIST_LINE.match(ln)) for ln in lines]
-        first = kinds.index(True) if True in kinds else len(kinds)
-        title = composer_frame.title_line(content)
-        if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]):
-            names.append(title)
+    names = [n for n in (list_title(note) for note in notes) if n]
     return f"What is in {names[0]}?" if len(names) == 1 else question

@@ -26,6 +26,7 @@ from tessellate.api.routes_whiteboard import (
     PREVIEW_CACHE_STATS,
     _preview_fields,
 )
+from tessellate.api.wb_preview import PREVIEW_MIN_EXTENT
 
 
 def _map(client, name="Shape map"):
@@ -56,20 +57,20 @@ def _row(client, board_id):
 
 
 def test_a_wide_board_reports_a_wide_thumbnail(client):
-    """The number the client letterboxes with. Two nodes 400 apart across and
-    100 apart down is a board twice as wide as it is tall, and that is the
-    one fact normalising into 0..1 destroys."""
+    """The number the client letterboxes with: the board's own shape, each
+    topic's 200x56 included, which is the one fact normalising into 0..1
+    destroys."""
     board = _map(client)
     _node(client, board["id"], text="left", x=0, y=0)
-    _node(client, board["id"], text="right", x=400, y=200)
+    _node(client, board["id"], text="right", x=1000, y=544)
     assert _row(client, board["id"])["preview_aspect"] == 2.0
 
 
 def test_a_tall_board_reports_a_tall_thumbnail(client):
     board = _map(client)
     _node(client, board["id"], text="top", x=0, y=0)
-    _node(client, board["id"], text="bottom", x=100, y=150)
-    assert _row(client, board["id"])["preview_aspect"] == round(100 / 150, 3)
+    _node(client, board["id"], text="bottom", x=700, y=1144)
+    assert _row(client, board["id"])["preview_aspect"] == round(900 / 1200, 3)
 
 
 def test_an_extreme_board_is_clamped_rather_than_drawn_as_a_sliver(client):
@@ -82,12 +83,14 @@ def test_an_extreme_board_is_clamped_rather_than_drawn_as_a_sliver(client):
     assert _row(client, board["id"])["preview_aspect"] == PREVIEW_ASPECT_RANGE[1]
 
 
-def test_a_single_node_keeps_the_square(client):
-    """One node has no extent on either axis. The alternative to the square is
-    a divide by zero or a shape invented out of a rounding error."""
+def test_a_single_node_stands_on_a_boards_worth_of_paper(client):
+    """One node drawn edge to edge would be a rectangle filling the card, so
+    the frame has a least size and the node keeps its own in the middle."""
     board = _map(client)
     _node(client, board["id"], text="only", x=10, y=10)
-    assert _row(client, board["id"])["preview_aspect"] == 1.0
+    row = _row(client, board["id"])
+    assert row["preview_aspect"] == round(PREVIEW_MIN_EXTENT[0] / PREVIEW_MIN_EXTENT[1], 3)
+    assert row["preview_items"][0]["w"] == round(200 / PREVIEW_MIN_EXTENT[0], 4)
 
 
 # --- colour -----------------------------------------------------------------
@@ -340,3 +343,15 @@ def test_a_straight_link_previews_as_a_line_between_what_it_joins(client):
     # middle, so its box begins inside the left rectangle, not at the origin.
     left = min((item for item in items if item.get("shape") == "rect"), key=lambda i: i["x"])
     assert line["x"] > left["x"] and line["y"] < left["y"] + left["h"]
+
+
+def test_a_maps_siblings_do_not_lie_over_each_other(client):
+    """A topic nobody resized is stored at the schema's 120 and drawn at 56, so a column of branches 90 apart was
+    a stack of overlapping bars in the thumbnail."""
+    board = _map(client)
+    root = _node(client, board["id"], text="root", x=0, y=90)
+    for i in range(3):
+        _node(client, board["id"], parent_id=root["id"], text=f"b{i}", x=300, y=i * 90)
+    column = sorted((i for i in _row(client, board["id"])["preview_items"] if i["x"] > 0.4), key=lambda i: i["y"])
+    assert len(column) == 3
+    assert all(a["y"] + a["h"] <= b["y"] for a, b in zip(column, column[1:]))

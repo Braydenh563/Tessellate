@@ -1,0 +1,1301 @@
+    <div class="layout">
+      <!-- Category sidebar: built from the loaded entries, click to filter -->
+      <aside class="card sidebar-panel" id="sidebar">
+        <div class="row space-between sidebar-head">
+          <h2>Categories</h2>
+          <!-- INBOX 431 (e): the Manage categories panel (notes-list.js). -->
+          <button type="button" id="manage-categories-btn" class="ghost small icon-only" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
+        </div>
+        <!-- L592: Find anything from the sidebar. Enter opens the finder with these words (search.js
+  the notes-surface hook at the end of the file, lazy); the Notes filter in the dock is the one that narrows this list. -->
+        <div class="search-field sidebar-search">
+          <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+          <input id="sidebar-find" type="search" class="search-field-input" autocomplete="off"
+            placeholder="Search, then Enter" aria-label="Search everything you keep. Press Enter to open the results">
+        </div>
+        <ul id="category-list"></ul>
+        <!-- The same action as the head's sliders button, for a sidebar too
+  narrow to hold it beside "Categories" (the CSS shows one or the
+  other by the sidebar's own width, never both). -->
+        <button type="button" id="manage-categories-foot" class="ghost small sidebar-foot-action" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i>Manage</button>
+        <div id="most-used-box" class="hidden">
+          <h2>Most used</h2>
+          <ul id="most-used"></ul>
+        </div>
+        <!-- Saved searches (WORLD_CLASS_PLAN decision 46): each row opens the
+  search box with its query; drawn by search.js from preferences
+  (`saved_finds`), hidden until there is one. -->
+        <div id="saved-finds-box" class="hidden">
+          <h2>Saved searches</h2>
+          <ul id="saved-finds" aria-label="Saved searches"></ul>
+        </div>
+        <!-- GRAPH_PLAN.md Phase 4, the local map. The same canvas renderer as
+ the Graph tab at `size: "pane"`, drawn from `/graph/local` for
+ whatever note or document is open. One element, moved between this
+ sidebar and #doc-sidebar by `graphPaneFollow` in graph-canvas.js,
+ rather than one per host: two panes would be two surfaces with two
+ workers drawing the same neighbourhood. `hidden` until something is
+ open, which is also what keeps its canvas out of a 0x0 box. -->
+        <section class="graph-pane" id="graph-pane" data-collapsed="false" hidden>
+          <h3 class="panel-head graph-pane-head">
+            <!-- The fold caret leads, as Categories' and Most used's do (owner bug 7 on #257). -->
+            <button type="button" class="ghost small icon-only graph-pane-toggle" id="graph-pane-toggle"
+              aria-expanded="true" aria-controls="graph-pane-body"
+              aria-label="Hide the local map"
+              title="Hide the local map"><i class="ph ph-caret-down"
+                aria-hidden="true"></i></button>
+            <span class="graph-pane-title" title="Open note and its links" aria-description="The open note and the notes linked to it; Options sets how far and which way">Local map</span>
+            <span class="chip" id="graph-pane-count">No note open</span>
+            <span class="row graph-pane-actions">
+              <button type="button" class="ghost small icon-only" id="graph-pane-focus"
+                aria-label="Open this map in the Graph tab"
+                title="Show only these in Graph" aria-description="Show only these notes in the Graph tab (Show all there brings every note back)"><i class="ph ph-arrows-out"
+                  aria-hidden="true"></i></button>
+            </span>
+          </h3>
+          <div id="graph-pane-body" class="graph-pane-body">
+            <div id="graph-pane-box" class="graph-pane-box">
+              <canvas id="graph-pane-canvas" class="graph-canvas graph-pane-canvas"></canvas>
+            </div>
+            <p class="muted empty-line" id="graph-pane-empty" hidden>
+              This note is not linked to anything yet.
+            </p>
+            <details class="settings-fold graph-pane-fold" id="graph-pane-options">
+              <summary><span class="muted dock-menu-label">Options</span></summary>
+              <div class="graph-option-row">
+                <label for="graph-pane-depth">Depth</label>
+                <input id="graph-pane-depth" type="range" data-unit="" min="1" max="5" value="1"
+                  title="Link depth from the open note" aria-description="How many links away from the open note to draw (1 to 5)">
+              </div>
+              <div class="graph-toggle-grid">
+                <label class="graph-option-row tools-toggle" title="Follow links other notes make to it">
+                  <span>Incoming</span>
+                  <input type="checkbox" id="graph-pane-in" checked>
+                </label>
+                <label class="graph-option-row tools-toggle" title="Follow links it makes to other notes">
+                  <span>Outgoing</span>
+                  <input type="checkbox" id="graph-pane-out" checked>
+                </label>
+                <label class="graph-option-row tools-toggle" title="Same-depth links" aria-description="Draw the lines between notes the same number of links away">
+                  <span>Neighbour links</span>
+                  <input type="checkbox" id="graph-pane-neighbours" checked>
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+      </aside>
+
+      <div class="tab-main">
+        <!-- Sub-tabs. The Notes tab was four full-height cards stacked on one
+  page, so reaching your notes meant scrolling past three forms you
+  weren't using. One at a time, remembered. -->
+        <div class="notes-subtabs tabs-line edge-fade scroll-row" id="notes-subtabs" role="tablist"
+          aria-label="Notes sections">
+          <button role="tab" data-section="browse" aria-selected="true"
+            aria-controls="browse">Your notes</button>
+          <button role="tab" data-section="capture" aria-selected="false"
+            aria-controls="capture" tabindex="-1">Capture</button>
+          <button role="tab" data-section="writing-room" aria-selected="false"
+            aria-controls="writing-room" tabindex="-1">Writing room</button>
+          <button role="tab" data-section="ask" aria-selected="false"
+            aria-controls="ask" tabindex="-1">Ask</button>
+          <button role="tab" data-section="questions" aria-selected="false"
+            aria-controls="questions" tabindex="-1">Questions</button>
+          <button role="tab" data-section="goals" aria-selected="false"
+            aria-controls="goals" tabindex="-1">Goals and lists</button>
+          <button role="tab" data-section="tasks" aria-selected="false"
+            aria-controls="tasks" tabindex="-1">Tasks</button>
+          <button role="tab" data-section="promises" aria-selected="false"
+            aria-controls="promises" tabindex="-1">Promises</button>
+        </div>
+
+        <!-- Capture: the start of the core loop -->
+        <section class="card" id="capture">
+          <div class="row space-between">
+            <h2>Capture a thought</h2>
+            <span class="row align-center">
+              <!-- Asked for directly: a "? tooltip circle somewhere that
+ tells the user about [[]] note linking and / commands".
+ Same disclosure pattern as #search-help below (a `?`
+ button, `aria-expanded`, a `.search-help` panel it
+ controls) rather than a title= tooltip: this is four
+ lines of syntax with examples, which a native tooltip
+ truncates, cannot be read on a touch device, and
+ disappears the moment you move to type the thing it just
+ described. -->
+              <button id="capture-help" data-help-for="capture-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
+                aria-expanded="false" aria-controls="capture-help-hint"
+                title="What can I type in a note?" aria-label="What can I type in a note?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </span>
+          </div>
+          <!-- Syntax that exists is useless if nobody knows it does. Every
+  line below was checked against the code that implements it
+  before being written here, see the note on "/" in
+  particular, which is *not* a composer command and is
+  documented as what it actually is. -->
+          <div id="capture-help-hint" class="help-body hidden" role="dialog" aria-label="What can I type in a note?" data-guide="note-formatting#Links and tags">
+            <p>Write anything here, and the app files it for you.</p>
+            <ul>
+              <li><b>Label it</b> Type #word anywhere to tag the note.</li>
+              <li><b>Link it</b> Type [[ to pick another note, or @ for a person.</li>
+              <li><b>Lay it out</b> Type / for headings, lists, tables and more <kbd data-keys="editorMenu"></kbd></li>
+              <li><b>Keep it private</b> Press Private, beside Save, to lock this note with your password.</li>
+            </ul>
+          </div>
+          <!-- **One writing surface, not four stacked boxes.** The title
+  field, the formatting strip, the note box and its counter
+  were four separate controls in a column, each with its own
+  border, and the strip that formats the box sat outside the
+  box it formats. Same recipe as `.ask-composer` one panel
+  down (DESIGN.md, the recipe index): one bordered surface
+  carries the edge, the inset and the focus ring, and the
+  fields inside it give theirs up. -->
+          <!-- Notes saved while the server was not answering, held on this
+  device until it does (quick-note.js, INBOX 434). -->
+          <p id="note-outbox-notice" class="notice hidden" role="status">
+            <span class="note-outbox-text"></span>
+            <button type="button" class="ghost small" id="note-outbox-retry">Try again</button>
+          </p>
+          <div class="note-composer">
+            <!-- Optional: asked for directly. Not a second stored field: it
+  writes the same leading `# heading` line manager.extract_title
+  already reads on every note, so a title typed here and one
+  typed as the note's own first line ("# Recipe") work exactly
+  the same way. Starting a note with a single # already becomes
+  a title without touching this box at all. -->
+            <input id="entry-title" data-autocorrect type="text" maxlength="200"
+              placeholder="Optional title"
+              aria-label="Optional title: becomes the note's leading heading">
+            <textarea id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"
+              placeholder="Type anything: a joke, a shopping list, a race result…
+Link to another note with [[its first few words]], or name somebody with @."></textarea>
+            <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
+            <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
+            <!-- A toolbar for notes like the documents one (asked for directly): the same `.doc-toolbar` markup and `data-md` contract, wired to the same MD_ACTIONS table, so the two editors cannot drift.
+  Shorter on purpose: headings, tables and code blocks are left to the document editor. Under the text (UI_MODERNISATION 13.2), folded to its word until the box has the focus. -->
+            <div class="doc-toolbar note-toolbar is-collapsed" id="note-toolbar" role="toolbar"
+              aria-label="Formatting" data-md-target="entry-content">
+              <!-- Icons, not typed letters (INBOX 616: "one quiet icon-only
+  toolbar"): B, I, S and </> were glyphs in the page font
+  beside Phosphor icons, four weights in one strip. -->
+              <button type="button" class="icon-only" data-md="bold" title="Bold (Ctrl+B)" aria-label="Bold"><i class="ph ph-text-b" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i class="ph ph-text-italic" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="strike" title="Strikethrough" aria-label="Strikethrough"><i class="ph ph-text-strikethrough" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="code" title="Inline code" aria-label="Inline code"><i class="ph ph-code-simple" aria-hidden="true"></i></button>
+              <span class="doc-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="icon-only" data-md="highlight" title="Highlight (yellow)"
+                aria-label="Highlight"><i class="ph ph-highlighter" aria-hidden="true"></i></button>
+              <!-- The two colour pickers are an icon and a caret
+  (`data-select-icon`, enhanceSelect in app.js): their words
+  were 253px of a strip that wrapped "Preview" onto a row
+  of its own at the 1184px desktop window. The name is the
+  select's aria-label either way. -->
+              <select class="md-colour-select" data-md-colour="highlight" data-select-icon="ph-highlighter-circle"
+                aria-label="Highlight colour" title="Highlight in a colour">
+                <option value="">Highlight…</option>
+              </select>
+              <select class="md-colour-select" data-md-colour="ink" data-select-icon="ph-text-a-underline"
+                aria-label="Text colour" title="Text colour">
+                <option value="">Text colour…</option>
+              </select>
+              <button type="button" class="icon-only" data-md="clearformat" title="Remove highlight or colour"
+                aria-label="Remove highlight or colour"><i class="ph ph-eraser" aria-hidden="true"></i></button>
+              <span class="doc-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" data-md="ul" title="Bulleted list"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> <span class="toolbar-word">List</span></button>
+              <button type="button" class="icon-only" data-md="ol" title="Numbered list" aria-label="Numbered list"><i class="ph ph-list-numbers" aria-hidden="true"></i></button>
+              <button type="button" data-md="task" title="Task list"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Task</span></button>
+              <button type="button" class="icon-only" data-md="h2" title="Heading" aria-label="Heading"><i class="ph ph-text-h-two" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="quote" title="Quote" aria-label="Quote"><i class="ph ph-quotes" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="link" title="Link" aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="emoji" title="Emoji or icon" aria-label="Emoji or icon"><i class="ph ph-smiley" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="symbol" title="Symbol" aria-label="Symbol"><i class="ph ph-pi" aria-hidden="true"></i></button>
+              <button type="button" class="icon-only" data-md="equation" title="Equation (Alt+=)" aria-label="Equation"><i class="ph ph-function" aria-hidden="true"></i></button>
+              <!-- The two the selection bar carried and the strip did not (L-ui-modernisation-39):
+  Turn into (Heading and Quote are its rows) and Ask, after a rule, as on that bar. -->
+              <button type="button" class="icon-only" data-turn="1" title="Turn into a block" aria-description="Turn into a heading, list, quote or callout" aria-label="Turn into"><i class="ph ph-swap" aria-hidden="true"></i></button>
+              <span class="doc-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="icon-only" data-ask="1" title="Ask Atlas about this selection" aria-label="Ask Atlas about this selection"><i class="ph ph-chat-circle" aria-hidden="true"></i></button>
+              <span class="doc-toolbar-sep" aria-hidden="true"></span>
+              <!-- Live, Source or Read (INBOX 430, L-documents-53): Live renders as you type (the
+  default); Source shows the markdown as typed; Read shows the finished note, as a
+  card draws it, and is not remembered (wiring.js setNoteSource). The edit form
+  keeps only the Source button (note-edit-panels.js). -->
+              <div class="seg" id="entry-view-seg" role="group" aria-label="How this note shows">
+                <button type="button" data-note-view="live" aria-label="Live" aria-pressed="true"
+                  title="Live: rendered as you type"><i class="ph ph-article ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Live</span></button>
+                <button type="button" id="entry-preview-toggle" data-note-view="source" aria-label="Source" class="doc-toolbar-toggle"
+                  aria-pressed="false"
+                  title="Source: your markdown" aria-description="Source: the markdown as you typed it, without the live formatting">
+                  <i class="ph ph-code ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Source</span>
+                </button>
+                <button type="button" data-note-view="read" aria-label="Read" aria-pressed="false"
+                  title="Read: the finished note" aria-description="Read: the finished note, with headings, lists and links drawn"><i class="ph ph-book-open ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Read</span></button>
+              </div>
+            </div>
+            <!-- The box's own foot: the tools at the left, Clear all (field-clear.js, INBOX 466) and the count at the right; the title and the note have their own x (INBOX 1567). -->
+            <div class="note-composer-foot">
+              <!-- What can be put into this note, in the box it goes into (a composer's own foot, DESIGN.md): four adders,
+  a hairline, then Improve, which rewrites. The filing and the commit are the rows below the box. -->
+              <div class="capture-tools-row" role="group" aria-label="Add to this note">
+                <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
+                  title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
+                <button id="entry-attach-file" class="ghost" type="button"
+                  title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
+                <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
+                <!-- The other half of "attach": a picture already in the library, not a new upload. -->
+                <button id="entry-attach-existing" class="ghost" type="button"
+                  title="Attach an image already in your library" aria-label="From library: attach an image already in your library"><i class="ph ph-images-square ph-lead" aria-hidden="true"></i> From library</button>
+                <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-scribble-loop ph-lead" aria-hidden="true"></i> Sketch</button>
+                <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
+                <span class="capture-tools-sep" aria-hidden="true"></span>
+                <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this or make it concise; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
+              </div>
+              <button type="button" id="capture-clear" class="ghost icon-only small field-clear hidden" title="Clear all" aria-label="Clear all"><i class="ph ph-eraser" aria-hidden="true"></i></button>
+              <span class="capture-tab-hint muted">Esc, then Tab, moves on</span>
+              <div class="char-count muted" id="entry-count" aria-live="polite">0 words</div>
+            </div>
+          </div>
+          <!-- The files this note's text points at, one attachment card each
+  (INBOX 440 (2), `renderEntryAttachmentChips`): pictures, staged
+  pictures, other files and files waiting for Save, in one row. -->
+          <div id="entry-attachment-chips" class="att-cards hidden" role="group" aria-label="Files in this note"></div>
+          <div id="xn-voice"></div>
+          <!-- **Two fields side by side, each under its own label** (`.capture-fields`): the tags, and where the note goes.
+  A label column left the controls to wrap raggedly under it (owner, 2026-12-22); a card narrower than both stacks them. -->
+          <div class="capture-fields">
+            <div class="capture-field">
+              <label for="entry-tags" class="capture-field-label">Tags</label>
+              <div class="capture-field-row">
+                <input id="entry-tags" type="text" autocomplete="off"
+                  placeholder="Optional, e.g. joke, work">
+              </div>
+              <!-- A debounced read of the draft, before it is saved: press a chip to add its tag. Hidden until there is enough text to ask about. -->
+              <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
+            </div>
+            <!-- **Where this note goes**, both halves of it: a category and a document are the same question asked twice. The select holds a value and shows it; the adder holds a set and shows it as chips. -->
+            <div class="capture-field" role="group" aria-labelledby="capture-filing-label">
+              <span class="capture-field-label" id="capture-filing-label">Filing</span>
+              <div class="capture-field-row capture-filing-row">
+                <select id="entry-category" aria-label="File under a category"
+                  title="File under a category"></select>
+                <!-- **An adder, not a select** (INBOX 116): a note can go on several documents and each pick becomes a chip. A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
+                <span id="entry-document-adder"></span>
+                <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
+  an IIFE in capture-ask.js): ask when unsure, and the way to Settings. -->
+                <span id="capture-filing-options" class="capture-filing-options"></span>
+              </div>
+              <span id="entry-document-chips" class="entry-meta"></span>
+            </div>
+          </div>
+          <!-- Commit, and nothing else on the row. The space line is this row's own left-hand text, not a loose paragraph between control rows.
+  INBOX 1a/38: a capture made under "All spaces" carries the default workspace, which was invisible here. `updateCaptureSpaceLabel` (spaces-find.js) fills it from the same `spacesCache` the switcher reads, so it names the selected space. -->
+          <div class="row capture-field-row capture-commit-row">
+            <p class="muted text-sm capture-space-hint" id="capture-space-hint"></p>
+            <!-- Reported live: "no option to save a note as a draft in the
+  capture section", true before this. is_draft: true already
+  existed as a note field (the text-selection popup, the
+  Writing Room's "Save as note", and "save this answer as a
+  draft note" in chat all set it) but the primary capture box
+  had no path to it at all. Skips category resolution on
+  purpose: a draft is "save this fast, decide later", the same
+  reasoning the other three draft-creating paths already use, 
+  none of them file a category either. -->
+            <button type="button" id="entry-private" class="ghost lock-toggle" aria-pressed="false" title="Make this note private" aria-description="Press to make this one note private: sealed, and kept out of search and Atlas."><i class="ph ph-lock-open ph-lead" aria-hidden="true"></i> <span class="lock-toggle-label">Private</span></button>
+            <button id="save-draft-btn" class="ghost"
+              title="Save as draft" aria-description="Keep it as a draft: nothing is filed, and it waits under Drafts in the sidebar. Save files it by category and tags."
+              aria-label="Save as draft">Save as draft</button>
+            <button id="save-btn" data-shortcut="save" title="Save and file the note" aria-description="Save the note and file it by category and tags. Save as draft keeps it unfiled instead."><i class="ph ph-check ph-lead" aria-hidden="true"></i> Save</button>
+          </div>
+          <!-- L-general-2322: the category guessed from how you file, and tags on offer. Under Save, not over it: the chips arrive
+  while a press is under way, and a row landing above moved the button 32px, so the press was lost. -->
+          <div id="capture-defaults" class="recent" aria-live="polite"></div>
+          <p><span id="save-status" class="status" role="status"></span></p>
+        </section>
+
+        <!-- Writing room: loose thoughts in, a real note out, revised until
+  it's right. The draft lives in the browser until you save it. -->
+        <section class="card" id="writing-room">
+          <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274). Before: ten controls in three heights, no dock, two filled buttons on one card, no quick starts,
+  no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar; each pane ends in its own action, Draft under the thoughts and Save under the draft (owner, 2026-12-22). -->
+          <div class="dock" data-dock-name="writing-room" role="toolbar"
+            aria-label="Writing room controls">
+            <div class="dock-identity">
+              <h2 id="writing-room-heading">Writing room</h2>
+              <button type="button" id="draft-help" class="icon-only ghost small graph-help-toggle"
+                data-help-for="draft-help-body" aria-controls="draft-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-actions">
+              <!-- Which model writes it: the Writing room row of
+  Settings, Models, the same preference through the same
+  call (`syncFeatureModelSelects`), so the two agree. In the
+  dock rather than with the draft's own options: it is a
+  choice about the surface, not about this draft, and beside
+  them it pushed "Use notes" onto a second row at 1440. -->
+              <button id="draft-model-pill" class="chat-usage chat-model-button" data-feature-pill="writing" type="button" hidden
+                title="Writing room model" aria-description="The model the Writing room runs on, click to change it"></button>
+              <select id="draft-feature-model" class="small-select feature-model-select"
+                aria-label="Model for the Writing room"
+                title="Model that writes here" aria-description="The model that writes here, the same choice as the Writing room row in Settings, Models"><option value="">As in Settings</option></select>
+              <button id="draft-undo" class="ghost small" type="button" disabled
+                title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
+              <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
+                <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+                <div class="doc-dock-menu-list dock-menu-list">
+                  <!-- `POST /drafts/title` names a finished draft, which is
+  the one part of a long draft nobody writes. It was a
+  button on the old card; the desk keeps the capability
+  and moves it in here with the other things you do to a
+  draft once it exists. -->
+                  <button id="draft-title"
+                    class="doc-dock-menu-item" type="button"
+                    title="Name this draft" aria-description="Name this draft from its own words, or with Atlas when a model is connected, as its heading"><i class="ph ph-text-h ph-lead" aria-hidden="true"></i> Suggest a title</button>
+                  <button id="draft-extract"
+                    class="doc-dock-menu-item" type="button"
+                    title="Split into notes" aria-description="Split this into one or more notes by its headings, paragraphs and subjects, or with Atlas when a model is connected"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i> Split into notes</button>
+                  <!-- The one capability the desk could not reach: a note
+  that already exists, carried on. It comes in as the
+  draft, and what goes back out goes back to that note
+  rather than to a second copy of it. -->
+                  <button id="draft-continue-note" class="doc-dock-menu-item" type="button"
+                    title="Continue a note" aria-description="Bring a note you already have into the draft and carry on writing it"><i class="ph ph-pencil-line ph-lead" aria-hidden="true"></i> Carry on from a note</button>
+                  <!-- The desk's own model, changeable here rather than in
+  Settings (decision 4: "easily altered" means not walking
+  to Settings). The row opens the same sheet the Chat tab
+  and the documents assistant open, against the same list,
+  so the three surfaces cannot drift apart in wording. -->
+                  <button id="draft-model" class="doc-dock-menu-item" type="button"
+                    title="Pick the model this writing desk runs on"><i class="ph ph-cube ph-lead" aria-hidden="true"></i> Model for this feature</button>
+                  <button id="draft-discard" class="doc-dock-menu-item" type="button"
+                    title="Clear the desk" aria-description="Clear the desk: the thoughts, the draft and its earlier versions"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Discard this draft</button>
+                </div>
+              </details>
+            </div>
+          </div>
+          <div class="help-body hidden" id="draft-help-body" role="dialog" aria-label="What is this?" data-guide="write-with-atlas#Make a draft">
+            <p>Put down rough thoughts and get a proper draft back.</p>
+            <ul>
+              <li><b>Start</b> Type half sentences, then pick what to write and its voice.</li>
+              <li><b>Your words</b> They stay in the box. Drafts never overwrite them.</li>
+              <li><b>Go back</b> Every draft is kept under the box.</li>
+              <li><b>No model</b> Most kinds still work. Carry on and Translate need one.</li>
+            </ul>
+          </div>
+          <!-- Decision 11's link half, the shape Ask and the popup agent
+  already use: a sentence a reader can act on, with the one
+  button that fixes it, in the place they are looking. Before
+  this the only way out of "no model" on this tab was a title on
+  a button that could not be pressed. -->
+          <div id="draft-offline" class="ai-offline-note notice hidden"></div>
+          <!-- Quick starts, on the `.library-chip` recipe. A desk with nothing
+  on it is the hardest kind to start at, and the five asks below
+  are what the free-text instruction was being used for. Each sets
+  what to write and a first line of thoughts; nothing runs until
+  Draft is pressed. Built in app.js from one table so the chips and
+  what they do cannot drift apart. -->
+          <div class="draft-quickstarts edge-fade scroll-row" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
+          <!-- **Three rows across two columns** (`.draft-columns`, subgrid): the head, the box, the foot, so the two boxes and the two feet line up whatever each foot holds. -->
+          <div class="draft-columns">
+            <div class="draft-column">
+              <div class="row space-between draft-column-head">
+                <label for="draft-thoughts" class="muted">Your thoughts</label>
+                <!-- A word count per pane (CHAT_PLAN, INBOX 63), beside the
+  notes it is written from, as the draft's own is. -->
+                <span class="row draft-head-facts">
+                  <span id="draft-sources-count" class="muted"></span>
+                  <span id="draft-thoughts-count" class="muted"></span>
+                </span>
+              </div>
+              <div class="draft-body">
+                <textarea id="draft-thoughts" data-autocorrect rows="7"
+                  placeholder="Just get it down, order doesn't matter"></textarea>
+              </div>
+              <!-- **What to write, in what voice, at what length, from what.**
+  The same shapes the chat dock's own strip under its composer
+  uses, rather than controls invented here. Each of these used to be something you had to
+  type into a free-text instruction and hope for. -->
+              <div class="draft-foot">
+              <div class="row draft-controls draft-desk-controls">
+                <select id="draft-kind" class="small-select" aria-label="What to write"
+                  title="What Atlas does with what is in the box">
+                  <option value="note">Draft a note</option>
+                  <!-- `data-gate` (INBOX 1488, writing-desk.js `syncDraftGate`):
+  "model" is offered only with a model connected, "rule"
+  only without one, for what the composer does by plain
+  rule. The rule-only ones start `hidden` so a desk with a
+  model never shows them while the script loads. -->
+                  <option value="tidy" data-gate="rule" hidden>Tidy and spellcheck</option>
+                  <option value="continue" data-gate="model">Continue the draft</option>
+                  <option value="rewrite" data-gate="model">Rewrite the draft</option>
+                  <option value="plain" data-gate="rule" hidden>Say it plainly</option>
+                  <option value="formal" data-gate="rule" hidden>Make it formal</option>
+                  <option value="expand">Bullets to prose</option>
+                  <option value="bullets">Prose to bullets</option>
+                  <option value="diagram">Make a diagram</option>
+                  <!-- Translation through the same model (INBOX 405); the
+  codes are drafter.TRANSLATE_LANGUAGES', which drops any
+  other. -->
+                  <optgroup label="Translate into" data-gate="model">
+                    <option value="translate-en">English</option>
+                    <option value="translate-es">Spanish</option>
+                    <option value="translate-fr">French</option>
+                    <option value="translate-de">German</option>
+                    <option value="translate-it">Italian</option>
+                    <option value="translate-pt">Portuguese</option>
+                    <option value="translate-nl">Dutch</option>
+                    <option value="translate-pl">Polish</option>
+                    <option value="translate-sv">Swedish</option>
+                    <option value="translate-tr">Turkish</option>
+                    <option value="translate-ru">Russian</option>
+                    <option value="translate-uk">Ukrainian</option>
+                    <option value="translate-ar">Arabic</option>
+                    <option value="translate-hi">Hindi</option>
+                    <option value="translate-zh">Chinese (Simplified)</option>
+                    <option value="translate-ja">Japanese</option>
+                    <option value="translate-ko">Korean</option>
+                    <option value="translate-vi">Vietnamese</option>
+                    <option value="translate-id">Indonesian</option>
+                  </optgroup>
+                </select>
+                <select id="draft-tone" class="small-select" aria-label="Tone"
+                  title="The voice to write in">
+                  <option value="mine">My voice</option>
+                  <option value="plain">Plain</option>
+                  <option value="friendly" data-gate="model">Friendly</option>
+                  <option value="formal">Formal</option>
+                  <option value="punchy" data-gate="model">Punchy</option>
+                </select>
+                <select id="draft-length" class="small-select" aria-label="Length"
+                  title="How long the draft should be">
+                  <option value="short">Short</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="long" data-gate="model">Long</option>
+                </select>
+                <select id="draft-guide" class="small-select" aria-label="Writing guide"
+                  title="Writing guide for this draft"><option value="">No writing guide</option></select>
+              </div>
+              <!-- What it is written from: the adder, then one chip per note
+  handed over. A chip is a fact about this request, and its X is
+  how you take the fact back. -->
+              <div class="row draft-controls draft-from-row">
+                <button id="draft-add-source" class="ghost" type="button"
+                  title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
+                <div class="row draft-sources hidden" id="draft-sources"
+                  aria-label="Notes this draft is written from"></div>
+              </div>
+              <!-- What the last pass said, then Draft, the desk's primary, at the
+  end of the brief it runs. With no model and nothing said, the line is
+  what the writer does by rule (writing-desk.js `syncDraftGate`). -->
+              <div class="row draft-controls draft-run-row">
+                <p id="draft-status" class="status" role="status"></p>
+                <p id="draft-rule-line" class="muted draft-rule-line hidden">With no model the writer works by rule: tidy, bullets, prose, plain, formal, diagrams.</p>
+                <button id="draft-cancel" class="ghost hidden" type="button"
+                  title="Stop Atlas" aria-description="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+                <button id="draft-compose" type="button"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft</button>
+              </div>
+              </div>
+            </div>
+            <div class="draft-column">
+              <div class="row space-between draft-column-head">
+                <label for="draft-text" class="muted draft-head-label"><span class="msg-role msg-role-assistant"><span class="msg-avatar" data-assistant-head aria-hidden="true"></span><span>Atlas</span></span> The draft</label>
+                <span class="row draft-head-facts">
+                  <!-- The working state, on the side that is working (INBOX 904
+  B76: it sat under the user's thoughts, away from the
+  Thinking panel). Hidden unless a pass runs; in the head's
+  row, so showing it moves nothing. -->
+                  <span id="draft-working" class="draft-working muted hidden" role="status"></span>
+                  <!-- Which note this draft goes back to, when it came from
+  one. A fact about the draft, so a chip. -->
+                  <span id="draft-target" class="chip hidden"></span>
+                  <!-- With no model a pass is composed by rule (INBOX 1466), and
+  says so the way a composed answer does (`#answered-by`). -->
+                  <span id="draft-by" class="chip item-label answer-model hidden"
+                    title="Written by plain rule" aria-description="Written by plain rule with no model: your words tidied, regrouped or reshaped, every word yours or a joining word">From your words</span>
+                  <span id="draft-count" class="muted"></span>
+                </span>
+              </div>
+              <div class="draft-body">
+              <!-- Open while a pass runs and closed once it lands: the
+  thinking is worth watching and not worth keeping. -->
+              <div id="draft-thinking" class="hidden"></div>
+              <!-- `rows="7"`, the same as the thoughts box opposite, and
+  measured: at 390 the two boxes are stacked and their rows
+  attribute is what decides their height, so `rows="14"` drew
+  one box at 189.2px and the other at 330.3px on a phone. On
+  a desktop neither number is what decides, the flex stretch
+  inside a stretched column is. -->
+              <textarea id="draft-text" data-autocorrect rows="7"
+                placeholder="Your draft will appear here as Atlas writes it. You can edit it directly."></textarea>
+              <!-- Every draft this session produced, newest last, on the
+  `.library-chip` recipe. Undo steps back one pass; these are
+  the way back to any of them, which is what a desk full of
+  crossed-out pages gives you and a single undo does not. -->
+              <!-- A diagram pass is drawn here as a picture (`drawDraftDiagram`,
+  the vendored Mermaid like a document's); the box above keeps
+  the source, which is what a save keeps. -->
+              <div id="draft-diagram" class="draft-diagram hidden" role="img" aria-label="Diagram preview"></div>
+              </div>
+              <div class="draft-foot">
+              <div class="row draft-versions hidden" id="draft-versions"
+                aria-label="Earlier drafts"></div>
+              <!-- The refine field and the button that reads it are one
+  surface, the `.ask-composer` recipe: a field you type into
+  with its own action at the end, rather than a loose input
+  wedged between buttons that do not read it. -->
+              <div class="row draft-controls draft-refine-row ask-composer">
+                <input id="draft-instruction" data-autocorrect type="text" maxlength="300"
+                  placeholder="Refine: “make it shorter”, “add a summary”"
+                  data-offline-placeholder="Refine: “shorter”, “add a summary”, “as bullets”, “formal”, “tidy it up”"
+                  aria-label="An instruction for the next pass">
+                <button id="draft-refine" class="ghost" type="button"
+                  title="Run this instruction over the draft"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Refine</button>
+              </div>
+              <!-- The field Capture's Tags is (`.capture-field`): its label above it. -->
+              <div class="capture-field draft-tags-field">
+                <label for="draft-tags" class="capture-field-label">Tags</label>
+                <div class="capture-field-row">
+                  <input id="draft-tags" type="text" maxlength="200"
+                    placeholder="Optional, e.g. joke, work">
+                </div>
+              </div>
+              <!-- One row, one family: what to do with the finished draft.
+  Off until there is one (`updateDraftCount`), so an empty desk has one
+  filled button, Draft. -->
+              <div class="row draft-controls draft-actions-row">
+                <button id="draft-copy" class="ghost" type="button" disabled
+                  title="Copy the draft to the clipboard"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Copy</span></button>
+                <button id="draft-insert" class="ghost" type="button" disabled
+                  title="Add to the end of a note" aria-description="Add this draft to the end of a note you already have"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Insert into a note</span></button>
+                <!-- A split button (DESIGN.md): the press files a note; the caret
+  keeps it as a draft instead (owner, 2026-10-17: a note saved
+  here arrived as a draft). Hidden while carrying a note on. -->
+                <div id="draft-save-split" class="split-button draft-save-split">
+                  <button id="draft-save" class="split-button-main" type="button" disabled><i class="ph ph-floppy-disk ph-lead" aria-hidden="true"></i> Save as note</button>
+                  <span id="draft-save-menu-slot" class="split-button-slot"></span>
+                </div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ask: conversational answer and raw records side by side -->
+        <section class="card" id="ask">
+          <div class="row space-between">
+            <h2>Ask your notes</h2>
+            <span class="row ask-header-actions">
+              <!-- Who writes the answer (INBOX 688, 714): on, the model composes it; off, the app composes it from the notes' own sentences (`ai/composer.py`).
+  A pill-switch row (INBOX 714), this device's choice, kept in step by ask-compose.js (lazy). It sits in the ask input's control row (K34), neutral until the first model status lands. -->
+              <button type="button" class="icon-only ghost small graph-help-toggle"
+                data-help-for="ask-source-help" aria-controls="ask-source-help" aria-expanded="false"
+                title="About AI answers" aria-label="About AI answers">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+              <!-- The model this box answers on: the Ask tab row of Settings,
+  Models, read and written through the same call, so picking
+  here moves that row and the reverse. Filled by
+  `syncFeatureModelSelects` from the status poll. In the
+  header, not the query row: there it and the length select
+  left the question box 290px of an 810px row at the desktop
+  window, and it is a choice about the surface, not the
+  question (the same move Writing room made). -->
+              <select id="ask-feature-model" class="small-select feature-model-select"
+                aria-label="Model for the Ask tab"
+                title="Model that answers here" aria-description="The model that answers here, the same choice as the Ask tab row in Settings, Models"><option value="">As in Settings</option></select>
+              <button id="ask-history-toggle" class="ghost small" type="button"
+                aria-expanded="false" aria-controls="ask-history-panel"
+                title="Browse past questions" aria-description="Browse every question you've asked and its answer">
+                <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> History<span id="ask-history-badge" class="chip hidden"></span></button>
+              <button id="new-chat-btn" class="ghost small hidden"
+                title="Start fresh" aria-description="Clear this answer and its follow-ups and start fresh">Start over</button>
+            </span>
+          </div>
+          <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers" data-guide="ask-quoted#The switch">
+            <p>The switch called AI, beside the question box, picks who writes the answer.</p>
+            <ul>
+              <li><b>On</b> An AI model writes it from your notes and shows which ones.</li>
+              <li><b>Off</b> The app joins sentences you wrote. Every one is a quote.</li>
+              <li><b>Greyed out</b> No AI model is running. Settings, Models sets one up.</li>
+              <li><b>Ask more</b> Say "tell me more" to see the rest.</li>
+            </ul>
+          </div>
+          <!-- One surface, not five loose controls on a bare card. The
+  input, the answer-length picker, the tuning button and Ask all
+  live inside a single bordered composer that reads as one thing
+  you type into: the same shape the Chat dock and the note
+  composer already use, so the three places you can type at this
+  app finally look like each other. -->
+          <!-- The Ask scope (WORLD_CLASS_PLAN I3, row 7): set by the
+  Questions view's "Ask about these", cleared here. -->
+          <p class="muted ask-scope hidden" id="ask-scope" role="status">
+            <i class="ph ph-question ph-lead" aria-hidden="true"></i>
+            <span id="ask-scope-text">Answers come from the notes with open questions.</span>
+            <button type="button" id="ask-scope-clear" class="ghost small">Ask all notes</button>
+          </p>
+          <!-- Time travel (WORLD_CLASS_PLAN I5, row 23): the next answer reads
+  your notes as they stood at the end of the day picked here.
+  The Ask scope's own line, because it is the same kind of fact:
+  what the next answer is drawn from. Opened by the clock button
+  in the box; "Back to now" closes it. -->
+          <p class="muted ask-scope hidden" id="ask-as-of-row" role="status">
+            <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i>
+            <label for="ask-as-of">Answer from my notes as they were on</label>
+            <input type="date" id="ask-as-of" class="ask-as-of-date">
+            <input type="range" id="ask-as-of-slider" class="ask-as-of-slider" min="0" max="0" step="1" value="0" data-unit=" days back" aria-label="Days back from today" title="Slide left to go further back in time">
+            <button type="button" id="ask-as-of-clear" class="ghost small">Back to now</button>
+          </p>
+          <div class="row ask-query-row ask-composer">
+            <i class="ph ph-sparkle ask-composer-icon" aria-hidden="true"></i>
+            <!-- `data-no-selection-popup`: a question, not writing, so the
+  selection menu leaves it alone (`fieldSelection`, selection.js). -->
+            <input id="question" data-autocorrect data-mention type="text" data-no-selection-popup
+              placeholder="e.g. What jokes have I saved?"
+              aria-label="Ask your notes a question">
+            <button type="button" id="ask-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
+            <div class="ask-controls">
+            <!-- **Use AI** (K34): the pill-switch recipe on a checkbox
+  (06-timeline-dialogs.css), `ask-compose.js` draws it.
+  Neutral until the first status: unchecked, not disabled. -->
+            <label class="checkbox-label ask-ai-switch" for="ask-use-ai"
+              title="Checking whether a model answers">
+              <input type="checkbox" role="switch" id="ask-use-ai">
+              <span>AI</span>
+            </label>
+            <!-- The same three presets the Chat tab offers, and the same
+  stored preference behind them, not a second setting. This
+  box always honoured the saved mode; it just had no way to
+  change it, so "make this one quick" meant going to another
+  tab to do it. Picking here moves the Chat tab's picker too. -->
+            <select id="ask-mode-select" class="small-select"
+              aria-label="Answer length"
+              title="Effort spent on the answer" aria-description="How much effort to spend on the answer. Quick is short and literal; detailed is longer and slower."></select>
+            <!-- Tuning lives here, beside Ask, and not next to the results.
+  Asked for directly: "I want the tune semantic search to show
+  at all times and not just when I put in a query." It used to
+  sit in the "Matching records" heading: inside #chat-results,
+  which is `hidden` until an answer exists, so the control that
+  changes how a search behaves could only be reached *after*
+  running one. -->
+            <button type="button" id="ask-time-travel" class="ghost small icon-only"
+              title="Answer as of a past day" aria-description="Answer from your notes as they were on a day you pick"
+              aria-label="Answer as of a date" aria-pressed="false" data-glyph-off="ph-calendar-blank" data-glyph-on="ph-x-circle" aria-controls="ask-as-of-row"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
+            <button type="button" id="ask-search-tune" class="ghost small icon-only"
+              title="Tune search strictness" aria-description="Tune how strict semantic search is (Settings, Search and index)"
+              aria-label="Tune search sensitivity"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
+            <button id="ask-btn">Ask</button>
+            <button id="stop-btn" data-shortcut="stopAI" class="ghost danger hidden" title="Stop the answer"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+            </div>
+          </div>
+          <!-- What the Ask box does with no model connected (CHAT_PLAN.md
+  decision 11). Ask is deliberately not among the controls that
+  grey out: it still searches, and the matching records beside the
+  answer are the fallback. This row says that, and offers the one
+  click that fixes it, rather than leaving a reader to work out
+  why the answer column went quiet. Written by
+  `renderAiOfflineNotice` on every status tick. -->
+          <div id="ask-offline" class="ai-offline-note notice hidden"></div>
+          <div id="suggested-questions" class="recent hidden"></div>
+          <div id="recent-questions" class="recent hidden"></div>
+          <!-- Question history (personal-notes-browser feature): every
+  notes-only question the Ask box has answered, searchable and
+  browsable rather than kept only as five reask chips. Collapsed
+  by default so a fresh Ask tab looks exactly as it always has, 
+  this is opt-in screen space, not a permanent fixture above the
+  fold. -->
+          <div id="ask-history-panel" class="ask-history-panel hidden"
+            role="region" aria-label="Question history">
+            <div class="ask-history-toolbar row space-between">
+              <div class="search-field ask-history-search">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="ask-history-search" type="search" class="search-field-input"
+                  placeholder="Search your past questions and answers"
+                  aria-label="Search question history">
+              </div>
+              <label class="row align-center checkbox-label small" title="Only show pinned questions">
+                <input type="checkbox" id="ask-history-pinned-only"> Pinned only
+              </label>
+              <button id="ask-history-clear" class="ghost small" type="button"
+                title="Clear question history" aria-description="Delete your question history (pinned questions are kept)">
+                <i class="ph ph-trash ph-lead" aria-hidden="true"></i> Clear</button>
+              <!-- Asked for directly: closing this used to mean clicking the
+  History toggle above again - not obvious once this panel
+  is open and that button is out of the immediate view. -->
+              <button id="ask-history-close" class="ghost small icon-button" type="button"
+                title="Close question history" aria-label="Close question history">
+                <i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+            <ul id="ask-history-list" class="ask-history-list" role="group" aria-label="Earlier questions"></ul>
+            <p id="ask-history-empty" class="muted empty-line hidden">
+              Questions you ask will be saved here so you can browse back
+              through them later, the way you'd browse your notes.</p>
+            <button id="ask-history-more" class="ghost small hidden" type="button">Load more</button>
+          </div>
+          <p id="ask-status" class="status" role="status"></p>
+          <!-- Shown until the first answer arrives, hidden by `showAskIdle`
+  (app.js) from then on. A tab whose whole body is `hidden` until
+  you use it gives a first-time reader nothing to read, this
+  says what the box does and what it will search. -->
+          <div id="ask-idle" class="ask-idle">
+            <span class="empty-icon" aria-hidden="true"><i class="ph ph-sparkle ph-lead"></i></span>
+            <p class="empty-title">Ask your own notes a question</p>
+            <p class="muted">Answers cite the notes they came from, shown beside them to check.
+              With a model on this machine, nothing leaves it.</p>
+          </div>
+          <div id="chat-results" class="chat-grid hidden">
+            <div class="chat-half answer-half">
+              <h3 class="panel-head answer-head">
+                <!-- Three zones, and only the middle one may shrink (reported: the Ask head wrapped): identity, one fact, the
+  actions, on one row (DESIGN.md's dock grammar). The model badge is the one width not ours, so it alone
+  ellipsises, with the whole name in its tooltip; a long id stood the head 91.6px tall before. -->
+                <span class="answer-title msg-role msg-role-assistant">
+                  <span class="msg-avatar" data-assistant-head aria-hidden="true"></span>
+                  <span class="msg-role-name">Atlas</span>
+                </span>
+                <!-- Out of the title and into its own zone. `renderChatMeta`
+  writes the model id here and the phrase "answered by …"
+  into the tooltip: the words cost more width than the fact
+  they introduce, and a chip beside "AI answer" is already
+  read as what answered. -->
+                <span id="answered-by" class="chip item-label answer-model"></span>
+                <!-- **All icons, no words**, which is what makes one row fit a
+  356px column at 1024. DESIGN.md, from the HIG: a group is
+  all icons or all text and never mixed, and this group was
+  mixed (Retry and Copy carried labels, the speak button did
+  not). Every one of them carries its own `aria-label`, since
+  an icon with no accessible name is not a control. -->
+                <span class="answer-actions">
+                  <button id="retry-btn" class="ghost small icon-only hidden"
+                    title="Ask this question again" aria-label="Ask this question again"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
+                  <button id="copy-btn" class="ghost small icon-only hidden"
+                    title="Copy the answer" aria-label="Copy the answer"><i class="ph ph-copy" aria-hidden="true"></i></button>
+                  <button id="speak-btn" class="ghost small hidden icon-only"
+                    title="Read the answer aloud" aria-description="Read the answer aloud (uses your computer's voices)" aria-label="Read the answer aloud"><i class="ph ph-speaker-high" aria-hidden="true"></i></button>
+                  <span id="ask-answer-more" class="hidden"></span>
+                </span>
+              </h3>
+              <!-- The earlier questions a chain of next questions came from (INBOX 490,
+  `renderAskTrail`). -->
+              <div id="ask-trail" class="hidden"></div>
+              <!-- The app's one Thinking fold goes in here, built by
+  `thinkingFoldIn` (chat-agent.js; INBOX 457). -->
+              <div id="thinking-box" class="hidden"></div>
+              <!-- A chart for a counting or trend question (WORLD_CLASS_PLAN
+  section 17 row 4), drawn by ask-chart.js. -->
+              <div id="ask-chart" class="ask-chart hidden" role="group" aria-label="Chart from your notes"></div>
+              <div id="ask-pre"></div>
+              <div id="ai-answer" class="answer"></div>
+              <!-- ROADMAP.md item 36: which note backs which sentence of a
+  direct Q&A answer, one badge per grounded sentence, never
+  inside #ai-answer, which the final renderMarkdown() call
+  replaces wholesale after the stream ends. -->
+              <div id="ai-answer-grounding" class="answer-grounding hidden"></div>
+              <!-- K26: the composer's answer beside a model's, one press (ask-compose.js). -->
+              <div id="ask-notes"></div>
+              <!-- The answer object's foot (CHAT_PLAN.md Phase 3, decision 8:
+  "Ask = Chat in single-turn mode"). Three containers, one per
+  component, and the separation is the point: related items and
+  grounding chips used to share `#ai-answer-grounding`, whose
+  renderer opens with `replaceChildren()`, so the related row
+  was built and deleted again on every answer that had both.
+  The components themselves are the Chat tab's
+  (`renderRelatedElsewhere`, `chatSourcesPanel`, the next-question
+  strip), called with the same object. -->
+              <div id="ask-answer-foot" class="answer-foot hidden">
+                <div id="ask-answer-related" class="hidden"></div>
+                <div id="ask-answer-sources" class="hidden"></div>
+                <div id="ask-insights" class="hidden"></div>
+                <div id="ask-why" class="hidden"></div>
+                <div id="ask-followups" class="chat-followups ask-followups hidden"></div>
+              </div>
+            </div>
+            <div class="chat-half">
+              <!-- Under 600px the records are one closed row (INBOX 1843): the heading below
+  hides and this row, `askRecordsFold` (ask-compose.js), opens the list. -->
+              <button type="button" id="ask-records-fold" class="ghost disclosure-row ask-records-fold"
+                aria-expanded="false" aria-controls="raw-results">Matching records <span id="ask-records-count" class="chip item-label"></span></button>
+              <h3 class="panel-head">
+                <i class="ph ph-cards ph-lead" aria-hidden="true"></i>
+                Matching records <span id="search-mode" class="chip item-label"></span>
+                <span id="ask-records-shown" class="muted hidden"></span>
+              </h3>
+              <!-- The trail (L-chat-58): answer, thread, note; the breadcrumb recipe (`.doc-crumbs`), drawn by `ask-browser.js`. -->
+              <nav id="ask-browse-trail" class="doc-crumbs ask-browse-trail hidden" aria-label="Where you are in the records">
+                <button type="button" id="ask-browse-back" class="ghost small icon-button" aria-label="Back one step" title="Back one step"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
+                <ol class="doc-crumbs-list" data-holds-notebook></ol>
+              </nav>
+              <!-- Thread chips (L-chat-58): a woven overview's themes, each a filter on the column below; `ask-browser.js` draws them. -->
+              <div id="ask-threads" class="ask-threads hidden" role="group" aria-label="Threads in this answer"></div>
+              <ul id="raw-results" class="entry-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Open questions (WORLD_CLASS_PLAN I3, row 7): every question a
+  note asks in passing, found by the night pass, and whether a
+  later note answered it. `renderQuestions` in questions.js. -->
+<template data-surface="notesQuestions">
+        <section class="card hidden" id="questions" aria-labelledby="questions-heading">
+          <div class="dock" data-dock-name="questions" data-dock-more="questions-more-menu" role="toolbar" aria-label="Questions controls">
+            <div class="dock-identity">
+              <h2 id="questions-heading">Questions</h2>
+              <button type="button" id="questions-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="questions-help-body" aria-controls="questions-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <!-- **A list of values, not a pill well** (INBOX 665, the owner on
+  this control: "and this as well"). Which questions to show is
+  one value of three, each worded and counted: the dock's own
+  select (DESIGN.md "A dropdown of values"), its rows carrying
+  the counts `loadQuestions` writes, "Open (3)". -->
+              <select id="questions-state" aria-label="Which questions to show" title="Which questions to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="answered" data-label="Answered">Answered</option>
+                <option value="dropped" data-label="Dropped">Dropped</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="questions-ask" class="ghost small" type="button"
+                title="Ask about open questions" aria-description="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask about these</button>
+              <button id="questions-refresh" class="ghost small" type="button" data-fold-narrow
+                title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="questions-help-body" role="dialog" aria-label="What is this?" data-guide="open-questions">
+            <p>Questions you wrote in your notes and have not answered yet.</p>
+            <ul>
+              <li><b>Find them</b> Press Read notes now.</li>
+              <li><b>Answered</b> Moves here on its own when a later note answers one.</li>
+              <li><b>Answer it</b> Mark answered, then pick the note that answers it.</li>
+              <li><b>Not a question</b> Drop puts it aside. Reopen brings it back.</li>
+            </ul>
+          </div>
+          <p class="muted questions-lead" id="questions-lead"></p>
+          <ul class="dash-list questions-list" id="questions-list" aria-labelledby="questions-heading"></ul>
+          <button type="button" class="ghost small questions-more hidden" id="questions-more">Show more</button>
+        </section>
+</template>
+
+        <!-- Goals and lists (Brief 98): a card each, with its progress and
+  items; `initGoalsView` in goals-view.js, over `/goals`. -->
+<template data-surface="notesGoals">
+        <section class="card hidden" id="goals" aria-labelledby="goals-heading">
+          <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
+            <div class="dock-identity">
+              <h2 id="goals-heading">Goals</h2>
+              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="goals-help-body" aria-controls="goals-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <select id="goals-show" aria-label="Which goals to show" title="Which goals to show">
+                <option value="" data-label="All">All</option>
+                <option value="goal" data-label="Goals">Goals</option>
+                <option value="list" data-label="Lists">Lists</option>
+                <option value="done" data-label="Finished">Finished</option>
+              </select>
+              <select id="goals-term" aria-label="Which term to show" title="Which term to show">
+                <option value="">Any term</option>
+                <option value="short">Short term</option>
+                <option value="medium">Medium term</option>
+                <option value="long">Long term</option>
+                <option value="someday">Someday</option>
+                <option value="none">No term</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="goals-new-list" class="ghost small" type="button" data-fold-narrow
+                title="Add a list to cross things off"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> <span class="dock-word">New list</span></button>
+              <button id="goals-new-goal" class="small" type="button"
+                title="Add a goal with steps and a progress bar"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New goal</button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?" data-guide="goal-cards">
+            <p>Goals with steps to tick off, and lists for shopping or packing.</p>
+            <ul>
+              <li><b>Add to one</b> Press Add a step, or Add a line, on its card.</li>
+              <li><b>Set a day</b> Its menu holds the target day, and Repeat for lists.</li>
+              <li><b>Ask instead</b> Tell Chat "add milk to the shopping list".</li>
+            </ul>
+          </div>
+          <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
+        </section>
+</template>
+
+        <!-- Tasks (L-general-992): every checklist line of the notes as one
+  list, a card per project (the note that holds the boxes).
+  tasks-view.js draws it on `tasks:show`. -->
+<template data-surface="notesTasks">
+        <section class="card hidden" id="tasks" aria-labelledby="tasks-heading">
+          <div class="dock" data-dock-name="tasks" data-dock-more="tasks-more-menu" role="toolbar" aria-label="Tasks controls">
+            <div class="dock-identity">
+              <h2 id="tasks-heading">Tasks</h2>
+              <button type="button" id="tasks-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="tasks-help-body" aria-controls="tasks-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-group dock-find">
+              <div class="search-field dock-search">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="tasks-find" type="search" class="library-search search-field-input"
+                  placeholder="Search tasks" aria-label="Search tasks">
+              </div>
+            </div>
+            <div class="dock-group dock-arrange">
+              <select id="tasks-sort" aria-label="Sort tasks by" title="Sort by">
+                <option value="note">As written</option>
+                <option value="due">Due date</option>
+                <option value="priority">Priority</option>
+              </select>
+              <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="today" data-label="Due today">Due today</option>
+                <option value="week" data-label="Next 7 days">Next 7 days</option>
+                <option value="overdue" data-label="Overdue">Overdue</option>
+                <option value="someday" data-label="Someday">Someday</option>
+                <option value="done" data-label="Done">Done</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="tasks-new-project" class="ghost small" type="button" data-fold-narrow
+                title="A new note with its first task"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> <span class="dock-word">New project</span></button>
+              <details class="doc-dock-menu dock-menu dock-more" id="tasks-more-menu">
+                <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+                <div class="doc-dock-menu-list dock-menu-list">
+                  <button type="button" class="doc-dock-menu-item" id="tasks-print"
+                    title="Print these tasks" aria-description="Print the list on screen, or save it as a PDF. The pages show first">
+                    <i class="ph ph-printer ph-lead" aria-hidden="true"></i> Print</button>
+                  <button type="button" class="doc-dock-menu-item" id="tasks-import"
+                    title="Bring in a task list" aria-description="From Todoist, or a CSV with a name, a date and a project">
+                    <i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Bring in a list</button>
+                </div>
+              </details>
+              <button id="tasks-new-task" class="accent small" type="button"
+                title="Write a task in your Inbox (n)"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New task</button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?" data-guide="note-tasks">
+            <p>Every tick box in your notes, in one list.</p>
+            <ul>
+              <li><b>Add one</b> Type it under Inbox. "Fri 3pm" sets when it is due.</li>
+              <li><b>Tick it</b> The note it came from is changed too.</li>
+              <li><b>More</b> Press a task for its details and sub-tasks.</li>
+              <li><b>Not now</b> Its menu parks it for Someday.</li>
+            </ul>
+          </div>
+          <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
+        </section>
+</template>
+
+        <!-- Promises: what you owe people and what they owe you, read out of
+  the plain sentences of the notes. promises-view.js draws it on
+  `promises:show`, over `/promises`. -->
+<template data-surface="notesPromises">
+        <section class="card hidden" id="promises" aria-labelledby="promises-heading">
+          <div class="dock" data-dock-name="promises" data-dock-more="promises-more-menu" role="toolbar" aria-label="Promises controls">
+            <div class="dock-identity">
+              <h2 id="promises-heading">Promises</h2>
+              <button type="button" id="promises-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="promises-help-body" aria-controls="promises-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <select id="promises-state" aria-label="Which promises to show" title="Which promises to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="quiet" data-label="Gone quiet">Gone quiet</option>
+                <option value="settled" data-label="Settled">Settled</option>
+                <option value="dropped" data-label="Set aside">Set aside</option>
+              </select>
+              <select id="promises-person" aria-label="Whose promises to show" title="Whose promises to show">
+                <option value="">Everyone</option>
+              </select>
+            </div>
+          </div>
+          <div class="help-body hidden" id="promises-help-body" role="dialog" aria-label="What is this?" data-guide="promises">
+            <p>What you owe people and what they owe you, from your own notes.</p>
+            <ul>
+              <li><b>How it works</b> It finds lines like "I told Lena I'd send her two photos".</li>
+              <li><b>Done</b> Tick it. A later note that says so settles it too.</li>
+              <li><b>Not a promise</b> Its menu sets it aside.</li>
+              <li><b>One person</b> Press a name to see everything between you.</li>
+            </ul>
+          </div>
+          <div class="promises-sides" id="promises-sides"></div>
+        </section>
+</template>
+
+        <!-- Browse: everything you've saved -->
+        <section class="card" id="browse">
+          <!-- **One control row, not two.** The title and refresh used to have
+  their own `.library-head` row above the toolbar (asked for:
+  "put the refresh button in the top right corner of the notes
+  panel in the same row as the title", still true: the title
+  opens this row and the refresh closes it). Measured at 1440
+  before the merge: the first note sat at y=243 of 900, with
+  36px of head row plus 13px of gap between the sub-tab strip
+  and the toolbar (MODERNISATION_AUDIT.md Brief 2). One row is
+  what Notion, Linear and Things do above a list. -->
+          <!-- The Notes dock (UI_MODERNISATION_PLAN.md Phase 8, surface 3). Before: one `.library-toolbar` of fourteen controls plus a phone-only sheet that moved six of them.
+  Now the four zones every dock shares: identity (the heading, which carries the collapse chevron the list renderer writes), find (search, one Filter menu with Semantic and Save filter),
+  arrange (one sort select, the icon view segment), actions (Select, refresh, the search help, more: notes per page). The menus are the overflow at every width. Every id is unchanged. -->
+          <div class="dock" data-dock-name="notes" data-fold-actions-first role="toolbar" aria-label="Notes controls">
+            <div class="dock-identity">
+              <h2 id="entries-heading" class="entries-heading"><span id="entries-heading-label">All notes</span></h2>
+              <button id="search-help" data-help-for="search-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
+                aria-expanded="false" aria-controls="search-help-hint"
+                title="What can I type here?" aria-label="What can I type here?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-group dock-find">
+              <div class="search-field dock-search">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="note-search" data-search-scope="notes" class="library-search search-field-input" type="search"
+                  placeholder="Filter notes"
+                  aria-label="Filter notes. Supports tag: or #tag, cat:, title:, before:, after:, is:favourite, has:, space:, -exclude and quoted phrases"
+                  aria-describedby="search-help-hint">
+              </div>
+              <details class="doc-dock-menu dock-menu" id="notes-filter-menu">
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <div class="doc-dock-menu-list dock-menu-list">
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-category">Category</label>
+                    <select id="filter-category" aria-label="Filter by category">
+                      <option value="">Any category</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-tag">Tag</label>
+                    <select id="filter-tag" aria-label="Filter by tag">
+                      <option value="">Any tag</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-date">Made</label>
+                    <select id="filter-date" aria-label="Filter by made">
+                      <option value="">Any time</option>
+                      <option value="yesterday">Today</option>
+                      <option value="7d">Last 7 days</option>
+                      <option value="30d">Last 30 days</option>
+                      <option value="365d">Last year</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-kind">Kind</label>
+                    <select id="filter-kind" aria-label="Filter by kind">
+                      <option value="">Any kind</option>
+                      <option value="note">Note</option>
+                      <option value="board">Board</option>
+                      <option value="map">Mind map</option>
+                    </select>
+                  </div>
+                  <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-file"> <i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Has a file</label>
+                  <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-favourite"> <i class="ph ph-star ph-lead" aria-hidden="true"></i> Favourite</label>
+                  <label class="dock-menu-check semantic-toggle" title="Search by concept" aria-description="Search by concept instead of exact keywords">
+                    <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
+                  </label>
+                  <button id="save-search" class="doc-dock-menu-item hidden" type="button"
+                    title="Save this filter" aria-description="Save this filter so you can come back to it"><i class="ph ph-star ph-lead" aria-hidden="true"></i> Save this filter</button>
+                </div>
+              </details>
+            </div>
+            <div class="dock-group dock-arrange">
+              <select id="note-sort" aria-label="Sort notes" title="Sort notes">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="edited">Recently edited</option>
+                <option value="az">A → Z</option>
+                <option value="most-used">Most used</option>
+                <!-- The fading order (WORLD_CLASS_PLAN 15, I4): oldest, least
+  linked, least opened first. The server owns the score, so
+  this option asks for an order rather than computing one:
+  two places deciding what "forgotten" means is two answers
+  that drift. -->
+                <option value="forgotten">Forgotten first</option>
+                <option value="custom">Custom order</option>
+              </select>
+              <div class="seg notes-view-toggle" role="group" aria-label="How to show notes">
+                <button type="button" id="notes-view-rows" data-word="Rows" class="active icon-only"
+                  title="Compact rows: more notes on screen" aria-label="Show notes as compact rows"><i class="ph ph-rows" aria-hidden="true"></i></button>
+                <button type="button" id="notes-view-cards" data-word="Cards"
+                  title="Cards, a full preview of each note" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-cards" aria-hidden="true"></i></button>
+                <button type="button" id="notes-view-gallery" data-word="Gallery"
+                  title="Gallery view" aria-description="Gallery: whole notes in columns on a wide window" aria-label="Show notes as a gallery" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div class="dock-actions">
+              <button id="select-btn" class="ghost small" aria-pressed="false" data-fold-narrow title="Select several notes" aria-description="Select several notes to move, tag, or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="dock-word">Select</span></button>
+              <!-- Tidy (INBOX 691): rule-based reviews of links, tags, notes
+  and reminders, no AI needed (tidy.js, lazy). Worded like
+  Select beside it, and like it a glyph below 1400 (the
+  desktop window's 1200 had 32px to spare, measured). The
+  count sits after the word: news, not a fault. -->
+              <button id="notes-tidy" class="ghost small notes-tidy" type="button" data-fold-narrow
+                title="Tidy" aria-label="Tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Tidy</span><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
+              <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
+                <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+                <div class="doc-dock-menu-list dock-menu-list">
+                  <!-- **Out of the view segment** (tests/test_dock_grammar.py: it is a verb, not a view): a kebab item, shown by `updateExpandAllButton` in rows view only. -->
+                  <!-- Reload lives here rather than as a ninth control in the
+  row: at the desktop window's 1200px the row wrapped with it
+  in (owner, "all notes topbar wraps ... at 100% zoom"). -->
+                  <button type="button" id="notes-refresh" class="doc-dock-menu-item"
+                    title="Fetch the list again from the notebook"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload notes</button>
+                  <button type="button" id="notes-manage-tags" class="doc-dock-menu-item"
+                    title="Manage tags" aria-description="Rename, merge or remove tags across every note"><i class="ph ph-hash ph-lead" aria-hidden="true"></i> Manage tags…</button>
+                  <button type="button" id="notes-download-listed" class="doc-dock-menu-item"
+                    title="Download listed notes" aria-description="Markdown files of the notes in this list: one category, tag or search"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Download what is listed</button>
+                  <button type="button" id="notes-print-listed" class="doc-dock-menu-item"
+                    title="Print listed notes" aria-description="Print the notes in this list, or save them as a PDF"><i class="ph ph-printer ph-lead" aria-hidden="true"></i> Print what is listed</button>
+                  <button type="button" id="notes-open-archived" class="doc-dock-menu-item"
+                    title="Archived notes" aria-description="Notes you archived to get them out of the list"><i class="ph ph-archive ph-lead" aria-hidden="true"></i> Archived notes</button>
+                  <button type="button" id="notes-open-bin" class="doc-dock-menu-item"
+                    title="The bin" aria-description="Notes you deleted, kept until the bin is emptied"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Open the bin</button>
+                  <button type="button" id="notes-expand-all" class="doc-dock-menu-item hidden"
+                    title="Open every note in this list" aria-label="Open every note in this list"></button>
+                  <!-- The connections rail's way back once it has been hidden
+  (`renderNotesRail`, notes-list.js). Its label says what
+  pressing it will do, and it is hidden in a window too
+  narrow for the rail, where the note's own Connections
+  sheet is the way in instead. -->
+                  <button type="button" id="notes-rail-toggle" class="doc-dock-menu-item"
+                    title="Connections column" aria-description="Show or hide the column of connections for the note you are reading"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i> Connections beside the note you're reading</button>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="notes-page-size">Notes per page</label>
+                    <select id="notes-page-size" aria-label="Notes per page" title="Notes per page">
+                      <option value="all">All notes</option>
+                      <option value="25">25 per page</option>
+                      <option value="50">50 per page</option>
+                      <option value="100">100 per page</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+              <!-- The dock's one primary, which this dock never had: Capture is
+  a sub-tab, so "new note" was a tab press away and looked
+  like navigation rather than the thing the Notes tab is for.
+  Filled, and last: after the utilities (INBOX 621), the grammar's
+  own order; on a phone `FAB_IDS` floats it as the + above
+  the tab bar (UI Phase 11 item 2), where it opens Capture
+  with the box focused, and it hides while Capture is the
+  section showing. -->
+              <button id="notes-new-note" data-shortcut="newNote" class="small" type="button"
+                title="Start a new note (opens Capture)"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+            </div>
+          </div>
+          <!-- Batch actions bar: appears in select mode -->
+          <div id="batch-bar" class="row library-contextbar selectbar hidden">
+            <span id="batch-count" class="library-selected-count" role="status">0 selected</span>
+            <button id="batch-select-all" class="ghost small" type="button" title="Select all notes shown" aria-description="Tick every note this list shows, or untick them all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> Select all</button>
+            <!-- The move menu is built by fillBatchCategories(); its items are
+  the categories themselves, so picking one performs the move.
+  That replaced a <select> plus a separate "Move" button, which
+  was three clicks and had a failure state of its own. -->
+            <span class="library-contextbar-end">
+              <span id="batch-category-host"></span>
+              <button id="batch-tag" class="ghost small" title="Tag the selected notes" aria-description="Add tags to, or remove tags from, the selected notes"><i class="ph ph-tag ph-lead" aria-hidden="true"></i> Tags</button>
+              <button id="batch-delete" class="ghost small" title="Bin the selected notes" aria-description="Move the selected notes to the bin; Undo brings them back"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Move to bin</button>
+              <!-- Favourite, Publish drafts, Archive, Set a property (fillBatchMore). -->
+              <span id="batch-more-host"></span>
+              <button id="batch-cancel" class="ghost small">Done</button>
+            </span>
+          </div>
+          <!-- Filters you've named and kept. -->
+          <div id="saved-searches" class="saved-searches hidden"
+            role="group" aria-label="Saved filters"></div>
+          <!-- Search operators are useless if nobody knows they exist. -->
+          <div id="search-help-hint" class="help-body hidden" role="dialog" aria-label="What can I type here?" data-guide="notes-filter#Words">
+            <p>Search your notes, and only your notes, by any words in them.</p>
+            <ul>
+              <li><b>Exact words</b> Put them in quotes: "proving times".</li>
+              <li><b>By tag</b> Type #work, or status:reading for a property.</li>
+              <li><b>By date</b> Type after:2026-08 or before:2026-09-01, with no spaces.</li>
+              <li><b>Skip a word</b> Put a minus sign in front: -picnic.</li>
+            </ul>
+          </div>
+          <!-- **The capture bar** (INBOX 1479, the owner's reference Notes panel):
+  one line that opens in place into a card (title, body, Close and
+  Save). Only the line is here; the card is the lazy
+  capture-card.js, fetched on the first focus of the field below
+  (notes-list.js), so the boot scripts do not carry it. -->
+          <div id="capture-bar" class="capture-bar" role="group" aria-label="Add a note">
+            <div id="capture-bar-row" class="capture-bar-row">
+              <i class="ph ph-plus capture-bar-lead" aria-hidden="true"></i>
+              <input id="capture-bar-input" class="capture-bar-input" type="text" autocomplete="off"
+                placeholder="Add a note" aria-label="Add a note: opens the note card">
+              <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
+  To-do is an icon that opens the card in that mode. The card keeps the seg. -->
+              <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-list-checks" aria-hidden="true"></i></button>
+              <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Attach files" aria-label="Attach files to a new note"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <ul id="entry-list" class="entry-list"></ul>
+          <div id="notes-pagination" class="row notes-pagination hidden" role="navigation" aria-label="Notes pages">
+            <button id="notes-page-prev" class="ghost small" type="button" aria-label="Previous page"><i class="ph ph-caret-left ph-lead" aria-hidden="true"></i> Prev</button>
+            <span id="notes-page-status" class="muted text-sm" role="status">Page 1 of 1</span>
+            <button id="notes-page-next" class="ghost small" type="button" aria-label="Next page">Next <i class="ph ph-caret-right" aria-hidden="true"></i></button>
+          </div>
+          <div id="empty-message" class="empty-state hidden">
+            <span class="empty-icon" aria-hidden="true"><i class="ph ph-note" aria-hidden="true"></i></span>
+            <p class="empty-title">Your notebook is empty</p>
+            <p class="muted">Type a thought and Atlas files it for you.</p>
+            <button class="small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+          </div>
+          <div id="no-match-message" class="empty-state hidden">
+            <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
+            <p class="empty-title">No notes match your filter</p>
+            <p class="muted">Try a different word, or clear the search box.</p>
+            <button class="small hidden" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add a note</button>
+            <button class="ghost small" type="button" data-empty-action="clear-filter"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
+            <button class="ghost small" type="button" data-empty-action="search-everything"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Search everything</button>
+          </div>
+        </section>
+      </div><!-- .tab-main -->
+      <!-- The connections rail (WORLD_CLASS_PLAN D2): the open or selected
+  note's links, the notes that link to it, where else it is used,
+  and the forgotten notes close to it (`GET /resurface/near`). A third
+  column of this layout at 1280px and wider (`renderNotesRail`,
+  notes-list.js; placed on an implicit grid track, so the sidebar's
+  own inline `grid-template-columns` is left alone); below that the
+  card menu's Connections sheet is the way in. `hidden` until a note
+  is open: it arrives with the thing it is about. -->
+      <aside class="card notes-rail" id="notes-rail" aria-labelledby="notes-rail-title" hidden>
+        <h3 class="panel-head notes-rail-head">
+          <span class="notes-rail-title" id="notes-rail-title">Connections</span>
+          <span class="chip chip-quiet" id="notes-rail-count"></span>
+          <span class="row notes-rail-actions">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+              data-help-for="notes-rail-help" aria-controls="notes-rail-help"
+              aria-expanded="false" title="What this column shows"
+              aria-label="What this column shows"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <button type="button" class="ghost small icon-only" id="notes-rail-close"
+              aria-label="Hide the connections column" title="Hide the connections column"><i
+                class="ph ph-x" aria-hidden="true"></i></button>
+          </span>
+        </h3>
+        <div class="help-body hidden" id="notes-rail-help" role="dialog" aria-label="What this column shows" data-guide="connections-column#What it lists">
+          <p>Everything joined to the note you are reading.</p>
+          <ul>
+            <li><b>Links</b> Notes it links to, and notes that link back.</li>
+            <li><b>Used in</b> Documents, boards and maps that show it.</li>
+            <li><b>Hide it</b> Bring it back from the More menu above your notes.</li>
+          </ul>
+        </div>
+        <p class="notes-rail-subject" id="notes-rail-subject"></p>
+        <div class="notes-rail-body" id="notes-rail-body"></div>
+      </aside>
+    </div>
+  

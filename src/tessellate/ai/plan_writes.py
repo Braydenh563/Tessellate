@@ -4,7 +4,7 @@ and the writes each will make, approved once, then each step's diff after).
 
 A step the act registry reads (`acts.parse`) is previewed as its card says it,
 so the line is the exact change ("Tag 3 notes about the harbor with harbor").
-A step that names a write tool says which ("May change notes: tag_note"). A
+A step that names a write tool says which ("maybe tag a note"). A
 step that names neither says it reads; the model may still write in it, and
 every write it makes is listed under the step when it is done (`changes` on
 the step's `done` event) and goes on the undo bar.
@@ -20,8 +20,9 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, acts, commands
+from tessellate.ai import act_registry, acts, commands, tool_says
 from tessellate.ai.tools import WRITE_TOOLS
+from tessellate.core.database import UNCATEGORISED
 
 DIFF_LINES = 4
 _WORD = re.compile(r"[a-z_]+")
@@ -35,7 +36,7 @@ def step_writes(session: Session, step: str, now: datetime) -> list[str]:
         card = planned.get("card")
         return [card["label"] if card else planned["line"]]
     named = sorted(set(_WORD.findall(step.lower())) & WRITE_TOOLS)
-    return [f"May change your notebook: {', '.join(named)}"] if named else []
+    return [f"maybe {' or '.join(tool_says.said(name) for name in named)}"] if named else []
 
 
 #: What a step that is an act is offered besides its own tools: the reads
@@ -103,6 +104,8 @@ def change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
     if not isinstance(undo, dict) or undo.get("tool") != name:
         return None
     old, arguments = undo.get("arguments") or {}, arguments or {}
+    if name == "move_notes":
+        return _filing_diff(old.get("restore_categories"), str(arguments.get("category") or ""))
     if name == "rename_tag":
         before, after = f"#{old.get('new') or ''}", f"#{arguments.get('new') or ''}"
         return edit_diff(before, after) if before != after else None
@@ -110,3 +113,13 @@ def change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
     if field is None or field not in arguments or field not in old:
         return None
     return edit_diff(str(old.get(field) or ""), str(arguments[field]))
+
+
+def _filing_diff(rows: object, after: str) -> dict | None:
+    """Each moved note's category out and in (L-general-758): the librarian's filing moves
+    carried only a label, so the pass's review could not show where a note had been."""
+    if not isinstance(rows, list) or not after:
+        return None
+    named = [(str(r.get("title") or f"Note {r.get('id')}"), str(r.get("category") or UNCATEGORISED)) for r in rows if isinstance(r, dict)]
+    return {"removed": [f"{t}: {c}" for t, c in named[:DIFF_LINES]], "added": [f"{t}: {after}" for t, _ in named[:DIFF_LINES]],
+            "more": max(0, 2 * (len(named) - DIFF_LINES))} if named else None

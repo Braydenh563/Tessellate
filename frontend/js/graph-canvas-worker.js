@@ -50,6 +50,7 @@
 
   function gcShape(s = gcTab) {
     if (s.size !== "full") return "organic";
+    if (window.graphPeople?.on) return graphPeople.grouped ? "clusters" : "organic";
     const saved = prefs.get("graph-shape", null);
     return GC_SHAPES.includes(saved) ? saved : "organic";
   }
@@ -105,7 +106,8 @@
 
   const GC_ADD_MAX = 8;
 
-  const GC_ADD_MIN_NOTES = 200;
+  //: From a map big enough to have a shape (it was 200: at 60 notes one new note moved the rest a median 111 px, L-graph-101).
+  const GC_ADD_MIN_NOTES = 10;
 
   //: What the worker's forces depend on, apart from the notes themselves.
   function gcForcesKey(s) {
@@ -118,6 +120,30 @@
     const added = nodes.filter((n) => !prior.has(n.id) || !Number.isFinite(prior.get(n.id).x));
     if (!added.length || added.length > GC_ADD_MAX || added.length >= nodes.length) return null;
     return nodes.filter((n) => prior.has(n.id) && n.fx == null).map((n) => n.id);
+  }
+
+  //: **A Force map is returned to, not rebuilt from what replaced it** (audit
+  //: b3: Tree and back threw every note a median 423 units, and a note added
+  //: while Tree showed left the columns in Force, saved, for good). Its spots
+  //: are kept under the forces they were settled with while another layout or
+  //: shape is drawn. Returns null on an ordinary render, else `{at}`: where to
+  //: put the notes (null: lay out afresh, never from the other layout's spots).
+  function gcForceReturn(s, prior) {
+    const was = s.drawn;
+    if (was?.kind === "force" && prior.size) {
+      (s.kept ||= new Map()).set(s.lastForces, Object.fromEntries([...prior].filter(([, at]) => Number.isFinite(at.x) && Number.isFinite(at.y))));
+    }
+    if (s.layoutKind !== "force" || !was || (was.kind === "force" && was.shape === gcShape(s))) return null;
+    return { at: s.kept?.get(gcForcesKey(s)) || gcCachedPositions(s) };
+  }
+
+  //: A tick that only says what a layout's glide is already heading for must not cut it short.
+  function gcAtAim(s, positions, count) {
+    for (let i = 0; i < count; i++) {
+      const node = s.nodes[i];
+      if (Math.abs((node._toX ?? node.x) - positions[i * 2]) > 1 || Math.abs((node._toY ?? node.y) - positions[i * 2 + 1]) > 1) return false;
+    }
+    return true;
   }
 
   //: **The layout worker is asked for before the map's data** (GR1 1101). A
@@ -172,6 +198,9 @@
       };
       if (s.workerFailed) s.worker.onerror();
     }
+    //: **A map that was fitted is fitted again when a new layout of it rests**: the notes come to rest where
+    //: the forces put them, up to 360 px from where they were, and the camera stayed (1,101 px down on 801).
+    s.fitAgainAtEnd = s.size === "full" && gcAutoFitDone(s) && !s.userZoomed && graphAutoFitOn();
     s.fittedOnce = false;
     s.intro = false;
     s.ticksSeen = 0;
@@ -245,6 +274,10 @@
     s.layoutRunning = message.running !== false;
     const positions = message.positions;
     const count = Math.min(s.nodes.length, positions.length / 2);
+    if (s.gliding && s.glideMs && gcAtAim(s, positions, count)) {
+      s.worker.postMessage({ type: "recycle", buffer: positions.buffer }, [positions.buffer]);
+      return;
+    }
     //: **Drawn between ticks, not at them** (INBOX 586, "the graph is a
     //: little jittery when nodes move around or adjust position"). The
     //: worker steps on its own timer (16 ms, or as long as a tick took on
@@ -309,7 +342,7 @@
     //: The warm-up's playback (`frame`, below) is framed already: the
     //: fits wait for the live layout, which starts where it ends.
     if (!message.intro) s.intro = false;
-    if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {
+    if (!gcAutoFitDone(s) && s.nodes.length && !s.intro && !s.tree) {
       if (!s.fittedOnce) {
         s.fittedOnce = true;
         //: Instant (INBOX 738): a glide from the default camera is the
@@ -340,6 +373,7 @@
   //: then the balance's own move were two cameras, each a reseat, a fade and a full redraw of 320 to 420 ms
   //: at 4x CPU on 2,000 notes; `gcBalanceFit` frames the dots and their names in one move.
   function gcFitAtEnd(s) {
+    if (s.tree) return; // a tree-kind layout frames itself (`frameTree`); a force run that outlived the switch must not refit it (L-graph-94)
     if (s.size === "full" && GC.gcTickSnaps(s)) {
       s.fitCheck = 1;
       gcRequestDraw(s);
@@ -359,6 +393,7 @@
     //: Links drawn as hairlines while moving (`gcSetStroke`) are true at rest.
     if (s.hairDrawn) gcRequestDraw(s);
     if (s.size === "full") graphMinimapQueuePaint();
+    GC.gcZoomFloor(s);
     if (!gcAutoFitDone(s) && s.nodes.length) {
       gcSetAutoFitDone(s, true);
       //: Nothing moved since the first fit (the settled map as the one
@@ -530,7 +565,7 @@
   //: wide and short, so multiplying the frame gave a few hundred pixels of
   //: vertical room and the layout settled against the walls into a lattice,
   //: reported as "the graph nodes are like locked into a box".
-  function gcWorldFor(count, width, height) {
+  function gcWorldFor(count, width, height, chrome = 0) {
     const perNode = 2 * (GC_MAX_RADIUS + 28);
     // 1.25, not 1.6. The world is the wall a reheated layout cannot push past,
     // and it was sized for a simulation whose span grew like sqrt(count) with
@@ -561,9 +596,12 @@
       //: The map's shape, for the worker's centring pull (`tuning`): a portrait
       //: map gets a portrait layout (INBOX 430).
       aspect: width > 0 && height > 0 ? height / width : 1,
+      //: The shape the settled map is drawn out to (`frameStretch`): the canvas less the dock above and the key below.
+      //: A constant, not the boxes read: what is open must not change the layout or restart it.
+      frame: width > 0 && height > 0 ? Math.max(height * 0.6, height - chrome) / width : 0,
     };
   }
 
-  Object.assign(GC, { GC_ADD_ALPHA, gcAdditionHolds, gcCachedPositions, gcPost, gcReshuffle, gcShape, gcSpawnWorker, gcStartWorker, gcStop, gcWorkerParams, gcWorldFor });
+  Object.assign(GC, { GC_ADD_ALPHA, gcAdditionHolds, gcCachedPositions, gcForceReturn, gcPost, gcReshuffle, gcShape, gcSpawnWorker, gcStartWorker, gcStop, gcWorkerParams, gcWorldFor });
   Object.assign(window, { gcPost, gcReshuffle, gcStop, gcWorkerParams });
 })();

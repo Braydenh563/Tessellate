@@ -57,7 +57,10 @@
         if (!page) return;
         const part = document.createElement("div");
         more.before(part);
-        renderMarkdown(part, page.markdown);
+        //: The first part starts at the newest change: the file's own opening is about how it is kept, not what changed.
+        renderMarkdown(part, page.markdown.replace(/^# Changelog\n[^]*?\n(?=- |## )/, "").replace("## [Unreleased]", "## Newest changes"));
+        //: Revealed (after an update, Ctrl+K) while still empty, it had no height to scroll to the top with.
+        if (!next && fold.classList.contains("feature-reveal")) fold.scrollIntoView({ block: "start" });
         next = page.next;
         more.classList.toggle("hidden", next == null);
       });
@@ -185,6 +188,13 @@
     if (added) filterSettings(query);
   });
 
+  //: The list's one Tab stop stays on a button that shows: the open page, or the first match when it is filtered out.
+  function oneTabStop(buttons) {
+    const shown = buttons.filter((b) => !b.classList.contains("hidden"));
+    const stop = shown.find((b) => b.classList.contains("active")) || shown[0];
+    for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
+  }
+
   function filterSettings(term) {
     const query = term.trim().toLowerCase();
     const count = $("settings-search-count");
@@ -195,6 +205,7 @@
       for (const label of document.querySelectorAll("#settings-nav .nav-group-label")) {
         label.classList.remove("hidden");
       }
+      oneTabStop(buttons);
       count.classList.add("hidden");
       if (typeof renderSettingResults === "function") renderSettingResults("");
       return;
@@ -235,15 +246,16 @@
         group && [...group.querySelectorAll("button[data-section]")].some((b) => !b.classList.contains("hidden"));
       label.classList.toggle("hidden", !anyVisible);
     }
+    oneTabStop(buttons);
 
     count.classList.remove("hidden");
     //: The settings themselves, under the field (settings-find.js).
     const settingsFound = typeof renderSettingResults === "function" ? renderSettingResults(query) : 0;
     count.textContent = settingsFound
-      ? `${nounCount(settingsFound, "setting")} in ${nounCount(new Set(renderSettingResults.found.map((row) => row.section)).size, "section")}`
+      ? renderSettingResults.words(settingsFound)
       : matches
         ? nounCount(matches, "section")
-        : "Nothing matches that";
+        : `Nothing matches "${term.trim()}". Try another word.`;
     // The first match is shown rather than leaving the pane on what it was
     // (dog2 item 18: "phone" listed results over the Models pane).
     const first = settingsFound ? renderSettingResults.found[0]?.section : buttons.find((b) => !b.classList.contains("hidden"))?.dataset.section;
@@ -333,6 +345,25 @@
   const SETTINGS_HINT_INLINE_CHARS = 90;
   //: Ids for switches that had none, so their label can name them (below).
   let settingSwitchSeq = 0;
+
+  //: A long list shows its first rows; the rest wait behind one press, as an answer's sources do (palette.js).
+  function keepRowsShort(list, keep) {
+    const rest = [...list.children].slice(keep);
+    if (rest.length < 2) return;
+    for (const row of rest) row.hidden = true;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small";
+    more.textContent = `Show ${rest.length} more`;
+    const last = document.createElement("li");
+    more.addEventListener("click", () => {
+      for (const row of rest) row.hidden = false;
+      last.remove();
+      rest[0].querySelector("button")?.focus();
+    });
+    last.append(more);
+    list.append(last);
+  }
 
   function collapseLongSettingHints(root) {
     const scope = root || document.getElementById("settings-modal");
@@ -445,5 +476,69 @@
     return fold;
   }
 
-  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
+  //: **The Hugging Face token** (L-general-735): one saved secret, two fields (Models and Search and index). The
+  //: server keeps it in the keyring or an owner-only file and never sends it back, so a field only knows "set".
+  const hfTokenPaint = (isSet) => {
+    for (const where of ["models", "search"]) {
+      const clear = $(`hf-token-clear-${where}`);
+      if (clear) clear.classList.toggle("hidden", !isSet);
+      const input = $(`hf-token-${where}`);
+      if (input) input.placeholder = isSet ? "A token is saved" : "hf_... (optional)";
+    }
+  };
+  //: The token never comes back to the page, so Undo and Redo are one server swap of the saved and the previous token.
+  const hfTokenSwap = async () => hfTokenPaint((await apiJson("/models/hf-token/swap", { method: "POST" })).set);
+  const hfTokenSend = async (where, token) => {
+    const note = $(`hf-token-note-${where}`);
+    try {
+      const reply = await apiJson("/models/hf-token", { method: "PUT", body: JSON.stringify({ token }) });
+      $(`hf-token-${where}`).value = "";
+      hfTokenPaint(reply.set);
+      note.textContent = reply.set ? "Saved. Downloads from Hugging Face now send it." : "Removed.";
+      offerUndo("Hugging Face token", reply.set ? "Token saved." : "Token removed.", hfTokenSwap, hfTokenSwap);
+    } catch (e) {
+      note.textContent = e.message || "Couldn't save the token.";
+    }
+  };
+  for (const where of ["models", "search"]) {
+    SURFACES.wire(`hf-token-save-${where}`, "click", () => hfTokenSend(where, $(`hf-token-${where}`).value));
+    SURFACES.wire(`hf-token-clear-${where}`, "click", () => hfTokenSend(where, ""));
+    SURFACES.wire(`hf-token-${where}`, "keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        hfTokenSend(where, event.target.value);
+      }
+    });
+  }
+  apiJson("/models/hf-token", { silent: true }).then((r) => hfTokenPaint(!!r?.set)).catch(() => {});
+
+  //: **One line that scrolls, always in reach** (the owner, 2026-12-22: "some settings pages quick nav sections are quite tall
+  //: and also they arent all sticky", then "scrolls to keep the current section in the middle ... while sticky at the top and it
+  //: has arrows on wither side to scroll it or scroll on hover sideways or two finger trackpad scroll ot touch drag"). Fourteen
+  //: tabs wrapped to four lines, too tall to stick, so the longest pages had no row at all once scrolled. It is the scroll row
+  //: recipe (the fades and `scrollRowArrows`) in a box of its own: the box is what sticks, so the arrows stay with the row.
+  //: Returns `centre(tab)`, which brings a tab to the middle.
+  function paneTabsStrip(nav) {
+    const bar = document.createElement("div");
+    bar.className = "pane-tabs-bar scroll-row-host";
+    nav.before(bar);
+    bar.append(nav);
+    nav.classList.add("edge-fade", "scroll-row");
+    edgeFadeWire(nav);
+    //: A wheel over the row moves the row, and the page again once the row is at its end.
+    nav.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const room = nav.scrollWidth - nav.clientWidth;
+      if (event.deltaY < 0 ? nav.scrollLeft <= 1 : nav.scrollLeft >= room - 1) return;
+      event.preventDefault();
+      nav.scrollBy({ left: event.deltaY * (event.deltaMode ? 16 : 1) });
+    }, { passive: false });
+    return (tab) => {
+      if (!tab || nav.scrollWidth <= nav.clientWidth + 1) return;
+      const left = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+      nav.scrollTo({ left, behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    };
+  }
+
+  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, keepRowsShort, loadChangelog, loadSamplingSettings, paintIntegrity, paneTabsStrip, settingsSectionText });
 })();

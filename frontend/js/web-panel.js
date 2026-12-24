@@ -70,9 +70,13 @@ function closeWebReader() {
 function toggleWebPanel(force) {
   const panel = $("web-panel");
   const show = force ?? panel.classList.contains("hidden");
+  const held = !show && panel.contains(document.activeElement);
   panel.classList.toggle("hidden", !show);
   //: A class the narrow layout's CSS reads, not a `:has()` on the column (AI9).
   panel.closest(".tab-main")?.classList.toggle("web-open", show);
+  ensureModule.chatAside?.sync(); // one side panel at a time
+  //: Escape and the X hand the focus back to Web, or on a phone (Web is in the shut sheet) to the gear that holds it.
+  if (held) [$("web-search-toggle"), $("chat-dock-more-btn")].find((el) => el.checkVisibility())?.focus();
   if (show) {
     // Say up front when searching cannot work, rather than after a search has
     // failed. Web access is off by default, this is a local-first app and
@@ -174,7 +178,8 @@ function renderWebPanelMenu(engine) {
     if (engine.state === "installing") {
       items.push({
         label: "ph:hourglass Installing SearXNG",
-        title: "SearXNG is installing; Settings, Web search shows its progress",
+        title: "SearXNG is installing",
+        description: "SearXNG is installing; Settings, Web search shows its progress",
         disabled: true,
         run: () => openSettingsModal("websearch"),
       });
@@ -189,7 +194,7 @@ function renderWebPanelMenu(engine) {
         label: engine.state === "absent" ? "ph:download-simple Install SearXNG" : "ph:play Start SearXNG",
         title:
           engine.state === "absent"
-            ? "Install SearXNG locally and start it, searches then never leave this machine"
+            ? "Install and start SearXNG locally"
             : "Start the local SearXNG instance",
         run: () => ensureModule("webClip").then(() => setWebSearxngRunning(true)),
       });
@@ -197,18 +202,21 @@ function renderWebPanelMenu(engine) {
   }
   items.push({
     label: "ph:gear-six Web search settings",
-    title: "Choose the engine and manage SearXNG in Settings",
+    title: "Choose the engine, manage SearXNG",
+    description: "Choose the engine and manage SearXNG in Settings",
     run: () => openSettingsModal("websearch"),
   });
   items.push({
     label: "ph:bookmark-simple Clip a page from your browser",
-    title: "Keep a page you are reading elsewhere as a note: Settings, Import & export, Web clipper",
+    title: "Keep a page from your browser as a note",
+    description: "Keep a page you are reading elsewhere as a note: Settings, Import & export, Web clipper",
     run: () => openSettingsModal("data", "web-clip-box"),
   });
   if (hasHistory) {
     items.push({
       label: "ph:clock-counter-clockwise Clear recent searches",
-      title: "Forget the searches listed under the field",
+      title: "Forget the recent searches",
+      description: "Forget the searches listed under the field",
       run: clearWebSearchHistory,
     });
   }
@@ -330,7 +338,7 @@ async function askAboutPage(url, title) {
   toggleWebPanel(false);
   input.focus();
   //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
-  if (!agentModeAvailable()) return toast("Agent mode needs a model, so the question stays in the box.", "info");
+  if (!agentModeAvailable()) return toast("Agent mode needs a model, or the Needle extra, so the question stays in the box.", "info");
   if (!$("tools-toggle").checked) setChatMode("agent");
   // Sent with tools forced on, whatever the toggle says: the request is
   // meaningless without the one tool that can fetch the page.

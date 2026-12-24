@@ -44,7 +44,18 @@ ALL_INTERFACES = "0.0.0.0"  # noqa: S104  # LAN mode's whole point, behind a pas
 ALL_INTERFACES_V6 = "::"
 LAN_PREF = "allow_lan"
 
-_LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+#: The private IPv4 ranges (RFC 1918), then every range a device beside this
+#: computer can have: carrier-grade shared space (a phone hotspot, some mesh
+#: VPNs), link-local, IPv6 unique-local, and this computer itself. Listed
+#: rather than `is_private`, whose meaning has moved between Python versions.
+RFC1918 = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+NEARBY = (*RFC1918, *(ipaddress.ip_network(n) for n in ("100.64.0.0/10", "169.254.0.0/16", "127.0.0.0/8", "fc00::/7", "fe80::/10", "::1/128")))
+#: Headers a proxy or tunnel adds. On a loopback connection they mean the
+#: person asking is somewhere else, whatever address they claim. They are only
+#: ever *looked for*, never believed.
+FORWARDED_FOR = "x-forwarded-for"
+FORWARDING_HEADERS = ("forwarded", FORWARDED_FOR, "x-forwarded-host", "x-forwarded-proto", "x-real-ip")
 
 _current: str | None = None
 _current_lan_port: int | None = None
@@ -243,8 +254,21 @@ def current() -> str:
     return _current or LOOPBACK
 
 
+def is_loopback(host: str) -> bool:
+    """Is this address, or the name "localhost", this computer's own? On a
+    dual-stack socket an IPv4 client arrives as `::ffff:127.0.0.1`, which
+    Python does not call loopback: the IPv4 address inside it is read."""
+    if host == "localhost":
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return (getattr(address, "ipv4_mapped", None) or address).is_loopback
+
+
 def is_loopback_bind(host: str | None = None) -> bool:
-    return (host or current()) in _LOOPBACK_NAMES
+    return (host or current()) in LOOPBACK_NAMES
 
 
 def arrived_on_loopback(server) -> bool:  # noqa: ANN001  # an ASGI scope's `server`, or None
@@ -261,13 +285,10 @@ def arrived_on_loopback(server) -> bool:  # noqa: ANN001  # an ASGI scope's `ser
         return True
     text = server[0].strip().strip("[]").split("%", 1)[0]
     try:
-        address = ipaddress.ip_address(text)
+        ipaddress.ip_address(text)
     except ValueError:
         return True
-    #: On the dual-stack socket an IPv4 client arrives as `::ffff:127.0.0.1`,
-    #: which Python does not call loopback: read the IPv4 address inside it.
-    mapped = getattr(address, "ipv4_mapped", None)
-    return (mapped or address).is_loopback
+    return is_loopback(text)
 
 
 def arrived_on_socket(server) -> bool:  # noqa: ANN001  # an ASGI scope's `server`, or None
@@ -304,6 +325,11 @@ LOCAL_NAME_ENV = "TESSELLATE_LOCAL_NAME"
 
 LOCAL_NAME_PREF = "local_name"
 
+#: The name the app opens at when nobody chose one (the owner, 2026-12-20, L-general-996):
+#: `tessellate.localhost`, which browsers resolve to this computer themselves. The launcher
+#: checks it answers and uses 127.0.0.1 for that launch where it does not (`__main__.window_host`).
+DEFAULT_LOCAL_LABEL = "tessellate"
+
 
 def clean_label(text) -> str:
     """A one-label name (`tessellate`) or "" when it is not one."""
@@ -316,11 +342,16 @@ def env_local_label() -> str:
     return clean_label(os.environ.get(LOCAL_NAME_ENV, ""))
 
 
-def local_name() -> str:
-    """`<name>.localhost` for the configured name (the environment's, else
-    Settings'), or "" when none is set."""
+def configured_local_name() -> str:
+    """`<name>.localhost` for a name somebody chose (the environment's, else
+    Settings'), or "" when none was."""
     name = env_local_label() or _pref_local
     return f"{name}.localhost" if name else ""
+
+
+def local_name() -> str:
+    """The chosen `<name>.localhost`, else the default `tessellate.localhost`."""
+    return configured_local_name() or f"{DEFAULT_LOCAL_LABEL}.localhost"
 
 
 def apply_address_prefs(config: ConfigManager) -> None:
@@ -368,7 +399,7 @@ def host_allowed(host_header: str | None, *, on_loopback: bool = False) -> bool:
         host = text[1:].split("]", 1)[0]
     else:
         host = text.rsplit(":", 1)[0] if text.count(":") == 1 else text
-    if host in _LOOPBACK_NAMES:
+    if host in LOOPBACK_NAMES:
         return True
     if host.endswith(".localhost"):
         return on_loopback and host == local_name()
@@ -587,3 +618,19 @@ def _any_address() -> bool:
 
 lantrust.online_probe = _any_address
 lantrust.addresses_probe = lambda: lan_addresses(include_v6=True)
+
+
+def loopback_opener():  # noqa: ANN201  (urllib's OpenerDirector, imported only when something is asked)
+    """Opens an address on this computer: `http` alone, with no proxy (a system proxy must never be asked about
+    loopback, nor see the text). Made of its parts because `build_opener` always adds an https handler, which reads every
+    certificate the system trusts for a request that uses none, and on a thread that crashed the process when another
+    thread set an environment variable at the same moment (a test run, 2026-12-22)."""
+    import urllib.request
+
+    from tessellate.core import egress
+
+    opener = urllib.request.OpenerDirector()
+    for name in ("HTTPHandler", "HTTPDefaultErrorHandler", "HTTPErrorProcessor", "UnknownHandler"):
+        opener.add_handler(getattr(urllib.request, name)())
+    opener.open = egress.labelled("Asking a program on this computer")(opener.open)
+    return opener
