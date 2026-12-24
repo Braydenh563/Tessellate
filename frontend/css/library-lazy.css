@@ -6917,10 +6917,9 @@ input.doc-title-input::placeholder {
    an indent that says what belongs to it (Notion's toggle, spelled as a
    callout so it stays a quote anywhere else). */
 .callout-toggle {
-  --callout-tint: transparent;
-  --callout-edge: transparent;
   padding: var(--space-1) 0;
-  border-left-color: transparent;
+  border-color: transparent;
+  background: none;
 }
 .callout-toggle > .callout-head::after {
   margin-left: 0;

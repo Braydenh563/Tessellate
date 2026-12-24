@@ -119,6 +119,14 @@
   function nameMarkBuddyRemarks() {
     return Math.random() < 0.05 && !["calm", "off"].includes(nameMarkBuddyActions()) && !nameMarkBuddyActOff("remark") && nameMarkBuddyReact("remark");
   }
+  //: True when it has set off for a ledge instead; else it drifts off over seconds, not snapping shut.
+  function nameMarkBuddyDropOff(buddy) {
+    if (buddy.classList.contains("nmb-sleep")) return false;
+    if (nameMarkBuddyToBed(buddy)) return true;
+    K.nameMarkBuddyEase(buddy, 3200);
+    return false;
+  }
+
   function nameMarkBuddyTick(clean = false) {
     nmb.timer = 0;
     //: **On a page a frame has drawn** (INBOX 1667: `avatars.js TimerHandler:setTimeout 336ms (forced
@@ -173,12 +181,10 @@
       //: large view: a wave played on under the Zs, a pose stuck half way).
       if (nmb.act && !NMB_RESTING_ACTS.has(nmb.act)) nameMarkBuddyAct("");
       //: Not in mid-air: to a ledge first, asleep on a later tick.
-      if (!buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) {
+      if (nameMarkBuddyDropOff(buddy)) {
         nameMarkBuddySchedule();
         return;
       }
-      //: Drifting off over seconds, not snapping shut.
-      if (!buddy.classList.contains("nmb-sleep")) K.nameMarkBuddyEase(buddy, 3200);
       buddy.classList.remove("nmb-drowsy");
       if (!buddy.classList.contains("nmb-sleep") && nmb.act !== "lie" && !nameMarkBuddyActOff("lie") && nameMarkBuddyLieRoom()) nameMarkBuddyAct("lie", 20 * 60 * 1000);
       buddy.classList.add("nmb-sleep");

@@ -449,6 +449,14 @@
   //: the same edge. Nothing else moves it from here: a panel that moved is
   //: followed (`nameMarkBuddyFollow`), and a new tab is looked at on its own
   //: next beat (`nameMarkBuddyQueuePlace`).
+  //: Carried to another page asleep, or its perch gone as it slept: down to the floor.
+  //: Held at the edge of the band, or floating with its panel gone, where it is is not a place yet: its next beat
+  //: (panel gone) or its own mind (held, after a few minutes) chooses one.
+  function nameMarkBuddyUnplaced(buddy) {
+    if (buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) return true;
+    return Boolean(nmb.glue && (nmb.glue.held || nmb.glue.lost));
+  }
+
   function nameMarkBuddyCheck() {
     const buddy = document.getElementById("nm-buddy");
     //: Not under a board pan or zoom (`nameMarkBuddyCanvasZoom`): the sweep reads a box per control, a 500-topic map's
@@ -487,12 +495,7 @@
     const tab = nameMarkBuddyTab();
     //: Another page than its room's: it is hidden with that page and moves nothing (INBOX 1673).
     if (tab !== nmb.tab) return;
-    //: Carried to another page asleep, or its perch gone as it slept: down to the floor.
-    if (buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) return;
-    //: Held at the edge of the band, or floating with its panel gone, where
-    //: it is is not a place yet: its next beat (panel gone) or its own mind
-    //: (held, after a few minutes) chooses one.
-    if (nmb.glue && (nmb.glue.held || nmb.glue.lost)) return;
+    if (nameMarkBuddyUnplaced(buddy)) return;
     //: Not while the page is moving under it: once it has been still a
     //: moment, looked at again. Whatever it is on: this was the glued case
     //: only, and hanging from the top bar every `scrollend` (one per wheel

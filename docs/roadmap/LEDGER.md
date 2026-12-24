@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 10 | 20 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 56 | 1 | 5 | 17 | 57 |
-| all | 0 | 151 | 4 | 8 | 66 | 155 |
+| general | 0 | 62 | 1 | 5 | 17 | 63 |
+| all | 0 | 157 | 4 | 8 | 66 | 161 |
 
 ## Dispatch
 
@@ -126,6 +126,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
 - [ ] **L-general-6355** `general` open, S: Reset with sections to untick, as Appearance has it, on any other settings page that gains a whole-page reset (today only Appearance has one). From owner, 2026-12-24.
+- [ ] **L-general-6361** `general` open, M: Lag: drawing the Logs rows lays the page out inside its own tasks (settings-log.js:181/302 57 ms, widen step :314 95 ms, logShows 23 ms at 4x). From owner lag log, 2026-12-24.
 
 ## Owner calls
 
@@ -432,3 +433,8 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 - [ ] **L-general-3740** `general` open, M: A composer test run may write the repo's data/tessellate.db. From L-general-2902. Evidence: a data/tessellate.db appeared at 03:40Z during a 613-file composer run; llama_server's exit hook was the uploads writer, the db writer is not identified
+- [ ] **L-general-6356** `general` open, M: Lag: opening Settings, not reproduced. From owner lag log, 2026-12-24. Evidence: settings open read 18ms forced here against 293ms click, 272 forced, in the owner's log; not reproduced on the sweep notebook at 4x
+- [ ] **L-general-6357** `general` open, M: Lag: tab presses still lay out in their timers. From owner lag log, 2026-12-24. Evidence: 4x: Chat 64ms (navigation-tabs.js:254 composer), Notes 120ms (row-window.js:102/350), Reminders notes-rail-spy.js:49 notesSpyPick 364ms once; owner: 65 to 168ms
+- [ ] **L-general-6358** `general` open, M: Lag: nameMarkBuddyLook long tasks. From owner lag log, 2026-12-24. Evidence: avatars-state.js:214 wrapper 77 to 393ms tasks after minimise and tab presses, forced 0 to 70ms; owner 120ms; avatar files were another agent's
+- [ ] **L-general-6359** `general` open, M: Lag: graph redraws while idle, not reproduced. From owner lag log, 2026-12-24. Evidence: 10s idle on Graph, gcRequestDraw called 0 times; owner 28 to 42/s; selfFrames resets on any outside request (graph-canvas-motion.js:727)
+- [ ] **L-general-6360** `general` open, M: Lag: Atlas rest reads animations on a page still to be restyled. From owner lag log, 2026-12-24. Evidence: atlas-morph.js:307 step to atlas-life.js:808 rest.sync getAnimations 112 to 315ms when a restore or cover change left style dirty; atlas-flat.js:259 6 to 25ms

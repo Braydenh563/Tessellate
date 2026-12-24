@@ -1285,14 +1285,12 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
      it, so fourteen kinds are fourteen one-line rules and every one of them
      has a light and a dark value because its ink does (INBOX 421 b). */
   --callout-accent: var(--accent);
-  --callout-tint: color-mix(in srgb, var(--callout-accent) 8%, transparent);
-  --callout-edge: color-mix(in srgb, var(--callout-accent) 26%, transparent);
   margin: var(--space-4) 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--callout-edge);
+  border: 1px solid color-mix(in srgb, var(--callout-accent) 26%, transparent);
   border-left: 3px solid var(--callout-accent);
   border-radius: var(--radius-md);
-  background: var(--callout-tint);
+  background: color-mix(in srgb, var(--callout-accent) 8%, transparent);
 }
 /* The Live view's callout lines and label chips, and the block toolbar's kind
    swatches, start from the same default ink as the rendered box. */

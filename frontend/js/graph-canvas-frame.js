@@ -357,6 +357,18 @@
     }
   }
 
+  // Both ends off-screen on the same side: nothing of the line can be in
+  // frame. A cheap, conservative test, an edge crossing the viewport with
+  // both ends outside still gets drawn.
+  function gcLineOutside(a, b, view) {
+    return (
+      (a.x < view.left && b.x < view.left) ||
+      (a.x > view.right && b.x > view.right) ||
+      (a.y < view.top && b.y < view.top) ||
+      (a.y > view.bottom && b.y > view.bottom)
+    );
+  }
+
   function gcDrawEdges(f) {
     const { s, ctx, k, over, layer, hl, view, fadeStep, curvedLinks, scoreFor } = f;
     // --- edges -------------------------------------------------------------
@@ -393,17 +405,7 @@
       if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) continue;
       //: The still layer holds the lines that stay; a drag frame strokes the ones that move.
       if (f.moving && (f.moving.has(a.id) || f.moving.has(b.id)) !== Boolean(f.drag)) continue;
-      // Both ends off-screen on the same side: nothing of the line can be in
-      // frame. A cheap, conservative test, an edge crossing the viewport with
-      // both ends outside still gets drawn.
-      if (
-        (a.x < view.left && b.x < view.left) ||
-        (a.x > view.right && b.x > view.right) ||
-        (a.y < view.top && b.y < view.top) ||
-        (a.y > view.bottom && b.y > view.bottom)
-      ) {
-        continue;
-      }
+      if (gcLineOutside(a, b, view)) continue;
       //: The hover draws only the lines of the notes it lights, at how lit each is.
       const centre = over ? (s.searchOver ? 1 : Math.max(s.overCentres.get(a.id) || 0, s.overCentres.get(b.id) || 0)) : 1;
       if (!centre) continue;

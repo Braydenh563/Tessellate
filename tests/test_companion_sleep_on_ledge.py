@@ -57,5 +57,7 @@ def test_a_lost_perch_goes_and_a_good_one_or_your_pin_stays():
 def test_both_ways_into_sleep_ask():
     """Source text: the tick asks before the sleep class goes on, and the look after a move asks of a sleeper."""
     tick = _fn("nameMarkBuddyTick")
-    assert tick.index("nameMarkBuddyToBed(buddy)") < tick.index('buddy.classList.add("nmb-sleep")')
-    assert 'contains("nmb-sleep") && nameMarkBuddyToBed(buddy)' in _fn("nameMarkBuddyCheck")
+    assert "if (nameMarkBuddyToBed(buddy)) return true;" in _fn("nameMarkBuddyDropOff")
+    assert tick.index("nameMarkBuddyDropOff(buddy)") < tick.index('buddy.classList.add("nmb-sleep")')
+    assert 'contains("nmb-sleep") && nameMarkBuddyToBed(buddy)' in _fn("nameMarkBuddyUnplaced")
+    assert "if (nameMarkBuddyUnplaced(buddy)) return;" in _fn("nameMarkBuddyCheck")
