@@ -152,12 +152,16 @@ def _members(question: str, views: list[composer.NoteView], *, either: bool = Fa
 def _not_in_passing(members: list, stems: list[str]) -> list:
     """Beside a note on the subject, a document that only mentions it is not one of the things about it: a long
     checklist that says "mouse" once was counted with the note about the mouse (2026-12-24). A document stays
-    when its title or filing holds the subject, or a tenth of its sentences do; alone, it is still read."""
+    when its title, filing, a heading or a table's column holds the subject, or a tenth of its sentences do; alone,
+    it is still read."""
     if not any(kind_of(v) == "note" for v in members):
         return members
 
     def about(v) -> bool:  # noqa: ANN001
         if kind_of(v) == "note" or any(composer._holds(st, v.title_words | v.filed_words) for st in stems):  # noqa: SLF001
+            return True
+        heads = re.findall(r"(?m)^\s{0,3}#{1,6}[ \t]+(\S.*)$", str(v.note.get("content") or ""))
+        if any(composer._holds(st, set(composer._words(" ".join([*heads, *v.table_head])))) for st in stems):  # noqa: SLF001
             return True
         said = sum(any(composer._holds(st, set(s.words)) for st in stems) for s in v.sentences)  # noqa: SLF001
         return said * 10 >= len(v.sentences)
