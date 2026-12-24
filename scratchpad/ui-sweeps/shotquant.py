@@ -12,7 +12,10 @@ CAP = 400 * 1024
 
 
 def save(im: Image.Image, colours: int) -> bytes:
-    q = im.convert("RGB").quantize(colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    # Median cut spends its colours on the large dark ground, and a small accent
+    # (a button, a line) came out another hue: the k-means passes pull each
+    # colour back to the pixels it stands for.
+    q = im.convert("RGB").quantize(colours, method=Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE)
     buf = io.BytesIO()
     q.save(buf, "PNG", optimize=True)
     return buf.getvalue()

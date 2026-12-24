@@ -351,6 +351,7 @@ async function stage(page, shot) {
       //: say what they are (Harbor, Portugal, sourdough) at a glance.
       await page.evaluate(() => {
         //: The Web layout, whatever this notebook was last left on (the choice is kept with the notebook).
+        apiJson('/graph/unpin-all', { method: 'POST' }); // an earlier run's pins stretch the map
         const layout = document.getElementById('graph-layout');
         if (layout.value !== 'force') { layout.value = 'force'; layout.dispatchEvent(new Event('change', { bubbles: true })); }
         const box = document.getElementById('graph-labels');
