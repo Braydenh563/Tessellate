@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The companion no longer stays hidden for minutes when you change tab just after signing in.
 - Graph: the gold ring round a favourite is gone. A note you hold in place has a pinhole, and documents, boards and other kinds
   are open rings.
 - Mind map: a topic with a date keeps its name whole. The date took the room and the name broke at every letter.

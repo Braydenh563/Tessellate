@@ -280,7 +280,9 @@
     }
     const tab = nameMarkBuddyTab();
     nameMarkBuddySettle(tab, (spot) => {
-      if (!buddy.isConnected || !nmb.away || nameMarkBuddyTab() !== tab) return;
+      if (!buddy.isConnected || !nmb.away) return;
+      //: The page changed while it settled (a tab pressed just after sign-in): it chooses there, or it stayed hidden for minutes.
+      if (nameMarkBuddyTab() !== tab) return nameMarkBuddyAppear(buddy, walk);
       nmb.tab = tab;
       nameMarkBuddyMoveTo(buddy, spot, true);
       nmb.away = false;
@@ -404,7 +406,7 @@
   //: and only when it has not moved for `NMB_SETTLE_QUIET_MS` is `then` given
   //: the perch, chosen again if anything moved. One rect a frame, for at most
   //: `NMB_SETTLE_MAX_MS`; nothing runs once it has come in. A second call
-  //: (another tab) replaces the first.
+  //: (another tab) replaces the first. The page changed under it: `then` is asked with no perch.
   const NMB_SETTLE_QUIET_MS = 300;
   const NMB_SETTLE_MAX_MS = 2500;
   function nameMarkBuddySettle(tab, then) {
@@ -427,7 +429,7 @@
     };
     const look = (now) => {
       nmb.settleFrame = 0;
-      if (nameMarkBuddyTab() !== tab) return;
+      if (nameMarkBuddyTab() !== tab) return then(null);
       const again = read(spot);
       if (again !== sig) {
         sig = again;
@@ -439,7 +441,7 @@
         //: while the app was still booting ran through 56ms frames and
         //: stuttered (measured, a walk-in covering 32px in one sampled frame).
         const go = () => {
-          if (nameMarkBuddyTab() !== tab) return;
+          if (nameMarkBuddyTab() !== tab) return then(null);
           if (moved) choose();
           then(spot);
         };
@@ -450,7 +452,7 @@
       nmb.settleFrame = requestAnimationFrame(look);
     };
     const begin = () => {
-      if (nameMarkBuddyTab() !== tab) return;
+      if (nameMarkBuddyTab() !== tab) return then(null);
       choose();
       quiet = performance.now();
       nmb.settleFrame = requestAnimationFrame(look);

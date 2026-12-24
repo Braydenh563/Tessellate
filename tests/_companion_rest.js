@@ -1,5 +1,5 @@
 // What a resting companion reads of an untouched page (L-general-3388), on the page's own clock run by hand.
-// Prints one JSON object: for each behaviour, the reads and the looks (the reads of two seconds) in
+// Prints one JSON object: for each behaviour, the reads and the looks (the reads of twelve seconds) in
 // MINUTES. Env: BASE, SWEEPS (scratchpad/ui-sweeps), MINUTES.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 const MINUTES = Number(process.env.MINUTES);
@@ -26,9 +26,10 @@ async function rest(browserOpts, behaviour) {
   //: A look waits for a real frame's layout and a real task, which a busy machine did not reach between two steps (0 looks, 2026-12-23).
   for (let i = 0; i < MINUTES * 6; i++) { await page.clock.runFor(10000); await new Promise((r) => setTimeout(r, 60)); }
   const reads = await page.evaluate(() => window.__reads);
-  //: A look is two seconds from its first read, so reads that never pause count as many.
+  //: A look is twelve seconds from its first read: its frame can come a ten second step after it was asked for (112 s and
+  //: 122 s, one look, 2026-12-24). Reads that never pause still count as fifteen.
   let looks = 0; let from = -Infinity; const first = [];
-  for (const [t, at] of reads) { if (t - from > 2000) { looks++; from = t; first.push(`${Math.round(t / 1000)}s ${at}`); } }
+  for (const [t, at] of reads) { if (t - from > 12000) { looks++; from = t; first.push(`${Math.round(t / 1000)}s ${at}`); } }
   const shown = await page.evaluate(() => Boolean(document.querySelector('#nm-buddy .nm-buddy-face')));
   await browser.close();
   return { reads: reads.length, looks, shown, first: first.slice(0, 40) };
