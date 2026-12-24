@@ -19,7 +19,10 @@
   const ROW_MAX = 30;
   const MANY = 300;
   const AXIS_ROOM = 24; // px under the date line, for its words
-  const SIDE = 16; // px at each end
+  const AIR = 1.15; // laid out this much larger than the room at least, so dots and arcs stand back from their names
+  //: px at each end: a phone keeps its width, a wide screen stands the first and last notes off the edge (the owner,
+  //: 2026-12-23: "a little too close").
+  const sideOf = (width) => Math.max(16, Math.min(56, width * 0.045));
   const SKY = 0.38; // the share of the height the arcs keep at least
   const NAME_MAX = 210; // px of name a note is given room for
   const NAME_MIN = 84;
@@ -112,9 +115,9 @@
     const row = count > MANY ? ROW_TIGHT : ROW_MIN;
     const most = Math.max(2, Math.min(LANES, Math.floor(tall / row)));
     const dots = count * (DOT_GAP + 4);
-    const free = Math.max(room.width - 2 * SIDE, 80) * most * 0.72;
+    const free = Math.max(room.width - 2 * sideOf(room.width), 80) * most * 0.72;
     const named = Math.min(count, 12) * NAME_MIN;
-    return { most, tall, row, over: Math.max(1, dots / Math.max(free - named, free / 3)) };
+    return { most, tall, row, over: Math.max(AIR, dots / Math.max(free - named, free / 3)) };
   }
 
   //: Which notes are given room for a name: all of them while they fit, else the best connected, then the newest.
@@ -195,6 +198,7 @@
   function fillRoom(tree, book, room) {
     const { order, dated, lo, hi, share, info } = book;
     const { most, tall, row, over: first } = shape(order.length, room);
+    const side = sideOf(room.width);
     const linkedIds = new Set((tree.links || []).flatMap((l) => [l.source.id ?? l.source, l.target.id ?? l.target]));
     const linked = (n) => linkedIds.has(n.id) || Boolean(info && info.degree && info.degree.get(n.id));
     let at = null;
@@ -206,9 +210,9 @@
       if (at && at.pushed <= DOT_GAP * 2) return at;
       const [w, h] = [room.width * over, room.height * over];
       const single = hi === lo;
-      const xOf = (t) => (single ? w * 0.3 : SIDE * over + share(t) * (w - 2 * SIDE * over));
+      const xOf = (t) => (single ? w * 0.3 : side * over + share(t) * (w - 2 * side * over));
       const lanesFor = (lanes) => {
-        const spare = (w - 2 * SIDE * over) * lanes * 0.8 - order.length * (DOT_GAP + 4);
+        const spare = (w - 2 * side * over) * lanes * 0.8 - order.length * (DOT_GAP + 4);
         const named = namedNotes(order, info, spare / over);
         const wants = new Map([...named].map(([n, px]) => [n, px * over]));
         const step = Math.max(row, Math.min(ROW_MAX, tall / lanes)) * over;
@@ -240,21 +244,21 @@
         n.fy = y;
         n.depth = 1;
       }
-      const right = Math.max(w - SIDE * over, order.length ? order[order.length - 1].x : 0);
+      const right = Math.max(w - side * over, order.length ? order[order.length - 1].x : 0);
       const axisY = h - AXIS_ROOM * over;
       const { unit, ticks } = axisTicks(lo, hi, xOf);
       const spanOf = (l) => Math.abs((l.source.fx ?? l.source.x) - (l.target.fx ?? l.target.x));
       const longest = (tree.links || []).reduce((a, l) => Math.max(a, spanOf(l) || 0), 0) || w;
       const sky = Math.max(top - 14 * over, 20 * over);
       tree.timeline = {
-        lo, hi, span: Math.max(hi - lo, DAY), left: SIDE * over, width: right, lanes, axisY, unit, ticks, over, xOf,
-        breaks: quietBreaks(dated, lo, hi, xOf, w - 2 * SIDE * over),
+        lo, hi, span: Math.max(hi - lo, DAY), left: side * over, width: right, lanes, axisY, unit, ticks, over, xOf,
+        breaks: quietBreaks(dated, lo, hi, xOf, w - 2 * side * over),
         //: The arcs are scaled alike, so the longest reaches the top of the room.
         rise: Math.min(1.3, sky / (0.75 * Math.max(longest * 0.5, 40))),
       };
       for (const l of tree.links || []) l.riseBy = tree.timeline.rise; // the kept path of an arc is keyed by it (`gcTreePath`)
       tree.nameFloor = axisY - 2 * over; // no name under the date line, where its words stand
-      tree.frame = [{ x: 0, y: 0, corner: true }, { x: Math.max(w, right + SIDE * over), y: h, corner: true }];
+      tree.frame = [{ x: 0, y: 0, corner: true }, { x: Math.max(w, right + side * over), y: h, corner: true }];
       return tree.frame;
     }
   }

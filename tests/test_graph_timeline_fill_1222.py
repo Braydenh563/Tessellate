@@ -56,9 +56,12 @@ console.log(JSON.stringify({{ left: Math.min(...xs), right: Math.max(...xs), low
 """
     )
     k = 1 / got["over"]
-    assert k == 1, "42 notes are laid out at the size of the screen"
+    #: The owner, 2026-12-23, of the drawing at the screen's own size: "a little too close". A little smaller than
+    #: the screen now, and the end notes stand off its edges; the figures below are what is seen.
+    assert 0.8 <= k <= 0.9, "42 notes are laid out a little larger than the screen"
+    got = {name: value * k for name, value in got.items()}
     assert got["w"] <= width + 1 and got["h"] <= height + 1
-    assert got["left"] <= 20 and got["right"] >= width - 60
+    assert min(40, width * 0.04) <= got["left"] <= 60 and width - 64 <= got["right"] <= width - 16
     assert height - 34 <= got["axis"] <= height - 14
     assert got["low"] < got["axis"] - 6
     assert 0 <= got["apex"] <= 0.36 * height, "the longest arc reaches up into the free height"
@@ -92,7 +95,7 @@ def test_the_minimap_costs_only_the_corner_it_covers():
 const free = lay({ width: 1422, height: 689, corner: null });
 const under = lay({ width: 1422, height: 689, corner: { right: 194, bottom: 560 } });
 const hit = under.nodes.filter((n) => n.x - n.r < 194 && n.y - n.r < 560).length;
-console.log(JSON.stringify({ hit, first: Math.min(...under.nodes.map((n) => n.x)), left: under.timeline.left, freeLeft: free.timeline.left }));
+console.log(JSON.stringify({ hit, first: Math.min(...under.nodes.map((n) => n.x)) / under.timeline.over, left: under.timeline.left, freeLeft: free.timeline.left }));
 """
     )
     assert got["hit"] == 0
@@ -142,7 +145,7 @@ tree.home = { x: 0, y: 52, k: 1 };
 console.log(JSON.stringify([foot({ x: 0, y: 52, k: 1 }) - 52 - y, foot({ x: -900, y: -600, k: 4 }) - 52 - y, foot({ x: 0, y: -60, k: 1 }) + 60 - y]));
 """
     )
-    assert got == [0, 0, 0], "at home, pinned to the same place under a zoom, and carried up with the map"
+    assert got == pytest.approx([0, 0, 0], abs=1e-9), "at home, pinned to the same place under a zoom, and carried up with the map"
     code = script_file_text("graph-canvas-frame.js")
     assert code.index("GC.gcDrawRefMarks(f, drawn)") < code.index("gcDrawFront(f);"), "over the dots, not under them"
 
