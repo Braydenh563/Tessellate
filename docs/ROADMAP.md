@@ -220,7 +220,7 @@ LEDGER or BACKLOG; open work is read there, never here (L-general-30).
 
 ## The plan documents, in one list (read this before opening any of them)
 
-Eleven plans and a handful of reference files live under `docs/roadmap/`.
+Eight plans, three queue files and the reference files live under `docs/roadmap/`.
 Work from the plans, in this order; look things up in the rest. What is open
 is in [roadmap/LEDGER.md](roadmap/LEDGER.md), one row each, and what is in
 flight is HANDOVER's "Now" line; this table says only what each file is for.
@@ -246,11 +246,11 @@ flight is HANDOVER's "Now" line; this table says only what each file is for.
 
 ## How to work on this repo
 
-- `pytest tests/`: 29,000+ tests, fully offline, no Ollama needed
-  (`pytest.ini` sets `pythonpath = src`); ten to fifteen minutes, so the
+- `pytest tests/`: about 82,000 tests, fully offline, no Ollama needed
+  (`pytest.ini` sets `pythonpath = src`); about 80 minutes on CI in two legs, so the
   routine local gate is `bash scripts/gate.sh --changed` and CI runs the rest.
 - `ruff check .`: matches CI.
-- `node --check frontend/js/<file>.js`: the frontend is plain JS with no bundler (61 files in `frontend/js/`), so run it on each file you touch.
+- `node --check frontend/js/<file>.js`: the frontend is plain JS with no bundler (807 files in `frontend/js/`), so run it on each file you touch.
 - **Install non-ML deps by hand** (see root `CLAUDE.md`); do not install
   `torch` or `sentence-transformers`, since both have failed to install cleanly in
   past sessions and the suite passes without them (semantic search falls
