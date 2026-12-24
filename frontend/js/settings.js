@@ -128,9 +128,25 @@ onSurface("notes", () => {
   $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
 
+//: The list's rows for the pane shown, written first, on the page the press left clean: moving the Tab stop off the
+//: focused button asks whether it can still take focus, which lays the page out (57 to 157ms in the click at 4x when
+//: it came after the pane's writes).
+showSettingsSection.markNav = function markSettingsNav(name) {
+  for (const button of document.querySelectorAll("#settings-nav button")) {
+    button.classList.toggle("active", button.dataset.section === name);
+    //: One Tab stop for the list, on the open page; the arrows walk the rest (L-ui-modernisation-3122).
+    button.tabIndex = button.dataset.section === name ? 0 : -1;
+    if (button.dataset.section) {
+      if (button.dataset.section === name) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+  }
+};
+
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
+  showSettingsSection.markNav(name);
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
   //: The pane's controls leave the form state the browser saves into each history entry: `pushState` (the
@@ -175,15 +191,6 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
-  for (const button of document.querySelectorAll("#settings-nav button")) {
-    button.classList.toggle("active", button.dataset.section === name);
-    //: One Tab stop for the list, on the open page; the arrows walk the rest (L-ui-modernisation-3122).
-    button.tabIndex = button.dataset.section === name ? 0 : -1;
-    if (button.dataset.section) {
-      if (button.dataset.section === name) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
-  }
   //: Loaded on the first open of Settings (settings-find.js).
   if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).

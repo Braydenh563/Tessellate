@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Pressing a Settings section no longer lays the window out twice in the click (forced layout at 4x: 264 to 78 ms
+  Appearance, 268 to 81 Import and export, 106 to 20 General).
 - With the companion live, a blink no longer asks every animation unless the face is moving, and a glance reads the field box only
   when it looks there (forced layout 128 to 8 ms over 42 s at 4x).
 - Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
