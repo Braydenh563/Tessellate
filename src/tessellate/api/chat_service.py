@@ -97,7 +97,7 @@ def _prepare(
     notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
-    if not (attached or attached_docs or attached_files or attached_boards or skip_search) and found.stats is None and as_of is None and intent.needs_retrieval(detected):  # a hello reads nothing: "heyy" listed a bookmark and a chat (owner, 2026-12-24)
+    if not (attached or attached_docs or attached_files or attached_boards or skip_search) and found.stats is None and as_of is None:
         notes = _with_sources(session, question, notes, found) + _window_documents(session, found)
     config = deps.get_config()
 

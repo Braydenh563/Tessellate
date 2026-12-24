@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from sqlalchemy.orm import Session
 
-from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
@@ -785,6 +785,9 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     whose words hold it. Where the note search found nothing by its words, a
     source that holds them leads; where it did, the notes lead and it follows.
     The other stored items that hold it follow them, and are listed on `found.items`."""
+    #: A hello reads nothing: "heyy" listed a bookmark and a chat (owner, 2026-12-24).
+    if not intent.needs_retrieval(found.detected):
+        return notes
     terms = question_terms(question)
 
     def own(rows: list[dict]) -> list[dict]:

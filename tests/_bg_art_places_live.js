@@ -112,11 +112,12 @@ async function choices(page) {
   out.mix = await page.evaluate(() => [document.querySelectorAll('#bg-mix input').length, document.querySelectorAll('#bg-mix input:checked').length, BG_ART_STYLES.length]);
   await page.evaluate(() => { for (const tick of document.querySelectorAll('#bg-mix input')) if (tick.checked && !['moon', 'year'].includes(tick.value)) tick.click(); });
   await wait(300); out.two = [await pref('bg-mix'), await page.evaluate(() => startBgArt.style)];
+  //: On to the other of the two ticked.
+  const next = () => page.evaluate(() => [document.getElementById('bg-another').textContent, startBgArt.style]);
+  const [said, before] = await next(); await press('bg-another'); await wait(400); out.next = [said, before !== (await next())[1]];
   await page.evaluate(() => { for (const tick of document.querySelectorAll('#bg-mix input:checked')) tick.click(); });
   out.kept = await page.evaluate(() => document.querySelectorAll('#bg-mix input:checked').length);
   out.marked = await page.evaluate(() => [...document.querySelectorAll('.bg-style-card.active')].map((one) => one.dataset.bgStyle === startBgArt.style));
-  const next = () => page.evaluate(() => [document.getElementById('bg-another').textContent, startBgArt.style]);
-  const [said, before] = await next(); await press('bg-another'); await wait(400); out.next = [said, before !== (await next())[1]];
   await page.evaluate(() => { prefs.remove('bg-turn'); prefs.set('bgArt', 'off'); applyAppearance(); });
   out.shuffle = [];
   for (let i = 0; i < 2; i += 1) { await page.evaluate(() => shuffleBackground()); await wait(300); out.shuffle.push([await pref('bg-turn'), await page.evaluate(() => bgArtOn())]); }
