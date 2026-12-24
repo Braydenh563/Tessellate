@@ -9,6 +9,7 @@ import pytest
 from tessellate.ai import adapt_answers_use, adapt_capture, adapt_store
 from tessellate.core import deps, events
 from tessellate.entry import tidy
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
 SOON = "2027-01-04T09:00:00+00:00"
@@ -84,6 +85,7 @@ def test_a_private_space_is_offered_no_guess(client, unlocked_vault, monkeypatch
 @pytest.mark.parametrize("path", ["complete", "put"])
 def test_a_private_notes_reminder_teaches_no_hour(client, unlocked_vault, monkeypatch, path):
     monkeypatch.setattr(adapt_answers_use, "_now", lambda tz=0: NOW)
+    pin_clock(monkeypatch, NOW)  # `SOON` is ahead of it whatever day this runs
     secret, plain = _save(client, "secret pills", private=True)["id"], _save(client, "open pills")["id"]
 
     def tick(entry_id):
@@ -175,7 +177,8 @@ def full_disk(client, monkeypatch):
     monkeypatch.setattr(adapt_store, "write", boom)
 
 
-def test_a_store_that_cannot_be_written_costs_no_action(client, full_disk):
+def test_a_store_that_cannot_be_written_costs_no_action(client, full_disk, monkeypatch):
+    pin_clock(monkeypatch, NOW)
     made = [client.post("/reminders", json={"text": "pill", "due_at": SOON}).json()["id"] for _ in range(2)]
     answer = client.put(f"/reminders/{made[0]}", json={"done": True})
     assert answer.status_code == 200

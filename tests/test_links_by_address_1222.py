@@ -12,6 +12,12 @@ from tests._clock import pin_clock
 NOW = datetime(2026, 12, 22, 9)
 
 
+@pytest.fixture(autouse=True)
+def _at_now(monkeypatch):
+    """The dates below are read from `NOW` in every test: a reminder due 24 December was refused as past from that day."""
+    pin_clock(monkeypatch, NOW)
+
+
 def _ok(response) -> dict:
     assert response.status_code in (200, 201), response.text
     return response.json()
@@ -67,8 +73,7 @@ def _pointing(client, kind: str, row: int) -> list[tuple[str, int]]:
 
 
 @pytest.mark.parametrize("kind", sorted(KINDS))
-def test_everything_that_holds_its_address_points_at_it(client, kind, monkeypatch):
-    pin_clock(monkeypatch, NOW)
+def test_everything_that_holds_its_address_points_at_it(client, kind):
     make, address = KINDS[kind][:2]
     row = make(client)
     here = address.format(row)

@@ -87,7 +87,7 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     retry = _corrected_query(session, q) if q.strip() else ""
     #: The whole line's reading first, the composer's own (L-chat-3247): it splits "carservice" and reads "ykoto", which
     #: no one word near it does. Only for words that found nothing as typed, so a real word or half of one stands.
-    read = _near_name(session, q) if retry and (not hits or retry.lower() != q.lower()) else ""
+    read = _near_name(session, q, retry) if retry and (not hits or retry.lower() != q.lower()) else ""
     again = partial(engine.search, session, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
     if read and read.lower() != retry.lower() and (found := again(read)):
         return found, read
@@ -295,13 +295,16 @@ def _as_notes_say(session: Session, typed: list[str], near: list[str], read: lis
     return " ".join(n if w.lower() in apart and held.get(w.lower()) != w.lower() else w for w, n in zip(read, near, strict=True))
 
 
-def _near_name(session: Session, q: str) -> str:
+def _near_name(session: Session, q: str, corrected: str = "") -> str:
     """`q`, a name typed at an "@", a "[[" or a note picker, with its slips put right, or "" when it stands: the
-    reading the composer and the search box have (`typed_line`), so no menu keeps a speller of its own."""
+    reading the composer and the search box have (`typed_line`), so no menu keeps a speller of its own.
+    `corrected` is `_corrected_query` of `q` where the caller has it: a mistyped search read the same word again twice."""
     if not all(map(_PLAIN_WORD.fullmatch, q.split())):
         return ""
-    read = _corrected_query(session, typed_line.read(q, session).line)
-    read = _as_notes_say(session, q.split(), _corrected_query(session, q).split(), read.split())
+    corrected = corrected or _corrected_query(session, q)
+    line = typed_line.read(q, session).line
+    read = corrected if line == q else _corrected_query(session, line)
+    read = _as_notes_say(session, q.split(), corrected.split(), read.split())
     return "" if read.lower() == q.lower() else read
 
 
