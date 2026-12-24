@@ -65,7 +65,8 @@
     li.dataset.id = entry.id;
     li.dataset.kind = entry.kind;
     const title = Object.assign(document.createElement("div"), { className: "entry-title", dir: "auto", textContent: entry.title || entry.category });
-    const text = String(entry.content || "").replace(/\s+/g, " ").trim();
+    //: Plain words: a document's or chat's text showed its `#`, `**` and `[..](..)` (2026-12-24).
+    const text = plainText(entry.content || "");
     const body = Object.assign(document.createElement("div"), { className: "entry-content", dir: "auto", textContent: text });
     const meta = document.createElement("div");
     meta.className = "entry-meta";
