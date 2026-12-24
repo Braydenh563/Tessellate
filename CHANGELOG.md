@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Contacts: press a name in Promises, or mark a name, email or number anywhere and choose Contact, to make a contact or add it
+  to one you have. A contact's page says who shares its company, address or work email. The @ list holds many more names and scrolls.
+- The Dashboard stays the first tab, since the app opens there; the other tabs still move.
 - **View background** (Alt+Shift+W, Find anything, or Settings > Appearance): everything but the status bar steps aside so you can
   look at your background; Esc or the button brings it back.
 - Picking a background or a kind of glass, resetting Appearance and opening Settings no longer hold the window: the page is
@@ -27,7 +30,11 @@ below). Versioning is `0.x` while the app stabilises.
 - The Ask answer has no border round its working line while it is being written.
 - The OCR workspace: a page in the text starts with its number and a line across, a page number can be typed or picked over the
   text as well as over the picture, and a selection can run over several lines and pages. Its window no longer slides its own head away.
-- The graph's Timeline stands back from the edges of the map.
+- The graph's Timeline stands back from the edges of the map, and a notebook written in one day spreads across it.
+- The graph's Tree fits a dozen categories on the screen with every name shown, and its Subway sits in the middle.
+- Present mode: a map's fold arrows are small dots until you point at one.
+- The strip beside the Timeline is one smooth shape, with a thumb where you are.
+- Screensaver settings are in Settings, Appearance, beside Animated background.
 - On a phone, "Reset 2 changes" in Settings no longer covers the section's first tabs.
 - The companion no longer steps aside from a card's title that is not under it, so it stays put and moves when a control really is.
 - Screensaver: the plain battery savers are finished pictures: the clock in the light of its hour with the day's arc under

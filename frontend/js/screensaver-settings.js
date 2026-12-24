@@ -1,4 +1,4 @@
-// screensaver-settings.js: Settings, Account, Screensaver (L-general-3386, L-general-4650). Every control is named after
+// screensaver-settings.js: Settings, Appearance, Screensaver (L-general-3386, L-general-4650). Every control is named after
 // its key in the record (`#screensaver-wait` is `wait`) and goes through `screensaverDo`, as every other way in does; a
 // change made elsewhere (Chat, the palette) comes back here by `screensaver-changed`. The scenes are the one list
 // (screensaver-list.js): a grid of pictures, each drawn once and small, under a preview that is the scene itself. The

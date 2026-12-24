@@ -146,6 +146,26 @@
     );
   }
 
+  //: **One soft shape down the right edge** (the owner, 2026-12-24: the strip was "looking worse"): a bar per slot was
+  //: a ladder of hard blocks with gaps, an outlined step chart before it a broken line. Each slot leans on its
+  //: neighbours (the highest of them, faded by distance, so a busy day keeps its full reach) and the edge is a curve
+  //: through the slots over a thin rail. `shares` are square roots, so one busy day does not flatten the rest.
+  const LEAN = [1, 0.72, 0.3, 0.08];
+  function timelineStripShape(shares, step) {
+    const x = shares.map((_, at) => {
+      let reach = 0;
+      for (let by = 1 - LEAN.length; by < LEAN.length; by += 1) reach = Math.max(reach, (shares[at + by] || 0) * LEAN[Math.abs(by)]);
+      return 39 - reach * 35;
+    });
+    const mid = (at) => (at + 0.5) * step;
+    let d = `M 40 0 H ${x[0].toFixed(1)}`;
+    //: Each slot is the curve's handle and the points between slots are on it, so a slope is a slope, not a stair.
+    for (let at = 0; at < x.length - 1; at += 1) {
+      d += ` Q ${x[at].toFixed(1)} ${mid(at).toFixed(1)} ${((x[at] + x[at + 1]) / 2).toFixed(1)} ${((at + 1) * step).toFixed(1)}`;
+    }
+    return `${d} V ${(x.length * step).toFixed(1)} H 40 Z`;
+  }
+
   //: The density strip (`drawTimelineScrubber`, timeline.js, asks for this
   //: file and then this): moved from the boot with its labels, for the boot
   //: JS cap (INBOX 1316).
@@ -177,16 +197,7 @@
     strip.classList.toggle("hidden", !show);
     if (!show) return;
     const step = TIMELINE_SCRUBBER_HEIGHT / TIMELINE_SCRUBBER_SLOTS;
-    // A bar per slot from the strip's right edge, a fifth of a slot between
-    // two, filled: an outlined step chart read as a broken line down the edge.
-    // By square root, so one busy day does not flatten every other to a pixel.
-    const parts = [];
-    slots.forEach((count, index) => {
-      if (!count) return;
-      const x = (40 - Math.sqrt(count / peak) * 36).toFixed(1);
-      parts.push(`M 40 ${(index * step).toFixed(1)} H ${x} v ${(step * 0.8).toFixed(1)} H 40 Z`);
-    });
-    $("timeline-density-path").setAttribute("d", parts.join(" "));
+    $("timeline-density-path").setAttribute("d", timelineStripShape(slots.map((count) => Math.sqrt(count / peak)), step));
     timelineTicks();
     drawTimelineWindow();
   }

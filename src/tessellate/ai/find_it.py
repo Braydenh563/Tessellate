@@ -177,7 +177,7 @@ _PLACE_OF_PREFIX = (
     ("set-import-md", "Settings, Import & export"),
     ("set-backups", "Settings, Import & export"),
     ("set-updates", "Settings, About"),
-    ("set-screensaver", "Settings, Account & security"),
+    ("set-screensaver", "Settings, Appearance"),
 )
 
 _TAB_NAMES = {"notes": "Notes", "library": "Library", "graph": "Graph", "timeline": "Timeline", "reminders": "Reminders",

@@ -658,7 +658,7 @@ GAPS_TOPICS.append(
             "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
             "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
             "## Choose the scene\n"
-            "- Settings, Account & security, Screensaver has a card for each scene, with a live preview.\n"
+            "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
             "- The companion you chose lives in the full scenes and has a day of its own there.\n"
             "- The full scenes go on: a wood, a road or a sea floor is another each time it starts, and goes back the way it came.\n"
@@ -671,14 +671,14 @@ GAPS_TOPICS.append(
             "- In the open app it never starts by itself over words you have not saved, a recording or sound, a running timer, a presentation or an open dialog.\n"
             "- It shows no note, name or reminder."
         ),
-        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+        "badge": {"label": "Screensaver", "section": "appearance", "target": "screensaver-preview"},
     }
 )
 GAPS_META["screensaver"] = {
     "title": "The screensaver",
-    "path": "Settings, Account & security, Screensaver",
+    "path": "Settings, Appearance, Screensaver",
     "steps": (
-        "Open Settings, Account & security, Screensaver.",
+        "Open Settings, Appearance, Screensaver.",
         "Press a scene's card; the preview shows it. Then choose how long it waits.",
         "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
     ),
@@ -690,7 +690,7 @@ GAPS_TOPICS.append(
         "keywords": ("battery saver screensaver", "low power screensaver", "light screensaver", "cheap screensaver", "black screensaver", "moon phase", "clock screensaver", "word clock"),
         "body": (
             "The battery savers are mostly black and draw once a second or less, many only once a minute.\n"
-            "- Settings, Account & security, Screensaver has them under Battery savers; press a card to see it.\n"
+            "- Settings, Appearance, Screensaver has them under Battery savers; press a card to see it.\n"
             f"{_scenes_said(saver='Battery savers')}"
             "- In Chat, say start the real moon screensaver, or set the screensaver to clock faces.\n"
             "## What they show\n"
@@ -701,10 +701,10 @@ GAPS_TOPICS.append(
             "## On battery\n"
             "- One of them is used in place of your scene unless you turn that off, where the browser says it is on battery."
         ),
-        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+        "badge": {"label": "Screensaver", "section": "appearance", "target": "screensaver-preview"},
     }
 )
-GAPS_META["screensaver-savers"] = {"title": "Battery saver screensavers", "path": "Settings, Account & security, Screensaver"}
+GAPS_META["screensaver-savers"] = {"title": "Battery saver screensavers", "path": "Settings, Appearance, Screensaver"}
 
 #: L-documents-3256: what a person can do in Read without editing the words.
 GAPS_TOPICS.append(

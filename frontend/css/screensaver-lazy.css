@@ -265,7 +265,7 @@ div.screensaver-fades { position: absolute; inset: 0; }
 /* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
 .screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: auto; aspect-ratio: 16 / 9; }
 
-/* Settings, Account, Screensaver: the scene chosen, running, over the grid of them all. */
+/* Settings, Appearance, Screensaver: the scene chosen, running, over the grid of them all. */
 .screensaver-room {
   container-type: inline-size;
   margin-block: var(--space-3);

@@ -490,7 +490,6 @@
   flex: 0 0 auto;
   width: 2.5rem;
   align-self: stretch;
-  border-inline-end: 1px solid var(--divider);
   cursor: pointer;
   /* A drag down the strip is a jump through the range, not a text selection or
      a page scroll on a touch screen. */
@@ -513,8 +512,10 @@
   position: absolute;
   inset: 0 0 auto;
   height: 100%;
-  background: var(--accent);
-  opacity: 0.18;
+  /* A thumb on the rail and a wash across the shape: a square block at one strength sat on it like a patch. The
+     layer is stretched by scaleY, so nothing here has a corner or a line across it for that to bend. */
+  border-inline-end: 3px solid var(--accent);
+  background: linear-gradient(to left, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
   pointer-events: none;
   transform: scaleY(0);
   transform-origin: top;

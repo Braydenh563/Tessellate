@@ -778,8 +778,8 @@
     });
   });
 
-  //: Settings, Account, Screensaver: its own file, once the pane is built.
-  onSurface("settings-account", () => ensureModule("screensaverSettings"));
+  //: Settings, Appearance, Screensaver: its own file, once the pane is built.
+  onSurface("settings-appearance", () => ensureModule("screensaverSettings"));
 
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {

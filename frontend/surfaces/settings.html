@@ -1866,6 +1866,7 @@
               <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects &amp; accessibility</button>
               <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Atlas and faces</button>
               <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Animated background</button>
+              <button type="button" data-target='[data-fold-key="appearance-screensaver"]'><i class="ph ph-moon-stars pop-tab-glyph ph-lead" aria-hidden="true"></i>Screensaver</button>
               <button type="button" data-target='[data-fold-key="appearance-statusbar"]'><i class="ph ph-rows pop-tab-glyph ph-lead" aria-hidden="true"></i>Status bar</button>
               <button type="button" data-target='[data-fold-key="appearance-advanced"]'><i class="ph ph-gear-six pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
             </nav>
@@ -2893,6 +2894,241 @@
               <p class="muted">Auto holds it still when Motion is off, or when it follows a system that prefers reduced motion.</p>
             </details>
 
+            <!-- L-general-3386: one record on this device (`screensaver`), wired in screensaver-settings.js. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="screensaver-help" aria-controls="screensaver-help" aria-expanded="false"
+                  title="About the screensaver" aria-label="About the screensaver">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" data-fold-key="appearance-screensaver" id="screensaver-group"
+              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Screensaver</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <div class="help-body hidden" id="screensaver-help" role="dialog" aria-label="About the screensaver" data-guide="screensaver#Choose the scene">
+                <p>A quiet moving picture that covers the app while you are away.</p>
+                <ul>
+                  <li><b>Start it</b> It starts by itself after a wait, or now with <kbd data-keys="screensaver"></kbd></li>
+                  <li><b>End it</b> Press any key. You are back where you were.</li>
+                  <li><b>Private</b> It shows no notes, names or reminders.</li>
+                  <li><b>It waits</b> Never while you type, record, present or play sound.</li>
+                </ul>
+              </div>
+              <div class="screensaver-room"><div class="screensaver-choose">
+                <div class="screensaver-stand">
+                  <div id="screensaver-preview" class="screensaver-preview" role="img" aria-label="Preview"></div>
+                  <div class="screensaver-words" aria-live="polite">
+                    <h4 class="flush" id="screensaver-name"></h4>
+                    <p class="muted" id="screensaver-says"></p>
+                  </div>
+                  <div class="row">
+                    <button type="button" id="screensaver-start" class="ghost" data-shortcut="screensaver" title="Start the screensaver">Start now</button>
+                    <button type="button" id="screensaver-behind" class="ghost hidden">Use as background</button>
+                    <button type="button" id="screensaver-reset" class="ghost">Reset to default</button>
+                  </div>
+                </div>
+                <!-- Filled from screensaver-list.js, the one list of scenes. -->
+                <div class="screensaver-kinds" id="screensaver-scene" role="radiogroup" aria-label="Scene"></div>
+              </div></div>
+              <h4 class="setting-subhead">This scene</h4>
+              <div class="setting-row" data-own="hour">
+                <div class="setting-label">
+                  <span><label for="screensaver-hour">Time of day</label></span>
+                </div>
+                <select id="screensaver-hour" class="small-select setting-control">
+                  <option value="auto">As it is now</option>
+                  <option value="passing">A whole day every half hour</option>
+                  <option value="dawn">Dawn</option>
+                  <option value="day">Day</option>
+                  <option value="dusk">Dusk</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="sky">
+                <div class="setting-label">
+                  <span><label for="screensaver-sky">Weather</label></span>
+                </div>
+                <select id="screensaver-sky" class="small-select setting-control">
+                  <option value="any">As it comes</option>
+                  <option value="clear">Clear</option>
+                  <option value="grey">Cloudy</option>
+                  <option value="wet">Rain, or snow in winter</option>
+                  <option value="mist">Mist</option>
+                  <option value="windy">Windy</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="year">
+                <div class="setting-label">
+                  <span><label for="screensaver-year">Season</label></span>
+                </div>
+                <select id="screensaver-year" class="small-select setting-control">
+                  <option value="now">As it is now, and on through the year</option>
+                  <option value="spring">Spring</option>
+                  <option value="summer">Summer</option>
+                  <option value="autumn">Autumn</option>
+                  <option value="winter">Winter</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="face">
+                <div class="setting-label">
+                  <span><label for="screensaver-face">Clock face</label></span>
+                </div>
+                <select id="screensaver-face" class="small-select setting-control">
+                  <option value="any">Another every ten minutes</option>
+                  <option value="hands">Hands</option>
+                  <option value="dots">Dots</option>
+                  <option value="words">Words</option>
+                  <option value="leaves">Flip clock</option>
+                  <option value="day">The whole day</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="who">
+                <div class="setting-label">
+                  <span><label for="screensaver-who">Companion</label></span>
+                </div>
+                <select id="screensaver-who" class="small-select setting-control">
+                  <option value="current">The one you use</option>
+                  <option value="atlas">Atlas</option>
+                  <option value="me">You</option>
+                  <option value="none">Nobody</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="moves">
+                <div class="setting-label">
+                  <span><label for="screensaver-moves">Movement</label></span>
+                  <small class="muted">Calm uses the least power. With reduced motion on, every scene is still.</small>
+                </div>
+                <select id="screensaver-moves" class="small-select setting-control">
+                  <option value="calm">Calm</option>
+                  <option value="usual">Usual</option>
+                  <option value="lively">Lively</option>
+                </select>
+              </div>
+              <div class="setting-row" data-own="colours">
+                <div class="setting-label">
+                  <span><label for="screensaver-colours">Colours</label></span>
+                </div>
+                <select id="screensaver-colours" class="small-select setting-control">
+                  <option value="look">The scene's own</option>
+                  <option value="theme">From your accent colour</option>
+                  <option value="night">Always night</option>
+                </select>
+              </div>
+              <label class="setting-check" id="screensaver-time-row">
+                <input type="checkbox" id="screensaver-time" checked>
+                <span>Show the time and date</span>
+              </label>
+              <div class="setting-row" id="screensaver-size-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-size">Size of the time</label></span>
+                </div>
+                <select id="screensaver-size" class="small-select setting-control">
+                  <option value="small">Small</option>
+                  <option value="usual">Usual</option>
+                  <option value="large">Large</option>
+                </select>
+              </div>
+              <label class="setting-check" id="screensaver-logo-row">
+                <input type="checkbox" id="screensaver-logo" checked>
+                <span>Show the Tessellate logo</span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="screensaver-shuffle">
+                <span>
+                  Shuffle
+                  <small class="muted">A different scene each time, from the ones ticked.</small>
+                </span>
+              </label>
+              <div class="setting-row hidden" id="screensaver-each-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-each">Change scene</label></span>
+                  <small class="muted" id="screensaver-each-says">While it runs, until it dims.</small>
+                </div>
+                <select id="screensaver-each" class="small-select setting-control" aria-describedby="screensaver-each-says">
+                  <option value="0">Only at each start</option>
+                  <option value="1">Every minute</option>
+                  <option value="2">Every 2 minutes</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="10">Every 10 minutes</option>
+                  <option value="20">Every 20 minutes</option>
+                  <option value="30">Every 30 minutes</option>
+                  <option value="60">Every hour</option>
+                  <option value="120">Every 2 hours</option>
+                </select>
+              </div>
+              <fieldset class="screensaver-mix hidden" id="screensaver-mix">
+                <legend class="sr-only">Scenes in the shuffle</legend>
+              </fieldset>
+              <h4 class="setting-subhead">When it starts</h4>
+              <div class="setting-row">
+                <div class="setting-label"><span class="setting-hint-row"><span>Shortcut</span><button type="button" class="ghost edged setting-keys" data-keys="screensaver" aria-label="Shortcut, change it"></button></span></div>
+              </div>
+              <label class="setting-check">
+                <input type="checkbox" id="screensaver-on" checked>
+                <span>
+                  Start by itself
+                  <small class="muted">Off, it still starts when you ask for it.</small>
+                </span>
+              </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-wait">Wait</label></span>
+                  <small class="muted" id="screensaver-wait-says">From 1 to 60 minutes without a key or a press.</small>
+                </div>
+                <div class="row setting-control">
+                  <input type="number" id="screensaver-wait" class="account-idle-ttl-select" min="1" max="60" step="1" inputmode="numeric" aria-describedby="screensaver-wait-unit screensaver-wait-says">
+                  <span class="muted" id="screensaver-wait-unit">idle minutes</span>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-where">Where it starts</label></span>
+                  <small class="muted">In the open app it never covers work in progress.</small>
+                </div>
+                <select id="screensaver-where" class="small-select setting-control">
+                  <option value="lock">On the lock screen</option>
+                  <option value="open">Lock screen and open app</option>
+                </select>
+              </div>
+              <label class="setting-check" id="screensaver-lock-row">
+                <input type="checkbox" id="screensaver-lock">
+                <span>
+                  Lock the app when it starts
+                  <small class="muted">You come back to the lock screen.</small>
+                </span>
+              </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-dim">Dim after</label></span>
+                  <small class="muted">Dark and still, to spare the screen and the battery.</small>
+                </div>
+                <select id="screensaver-dim" class="small-select setting-control">
+                  <option value="1">1 minute</option>
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="0">Never</option>
+                </select>
+              </div>
+              <label class="setting-check" id="screensaver-saver-row">
+                <input type="checkbox" id="screensaver-saver" checked aria-describedby="screensaver-saver-says">
+                <span>
+                  On battery, use a battery saver
+                  <small class="muted" id="screensaver-saver-says">Mostly black, drawn once a second or less.</small>
+                </span>
+              </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-saverScene">Battery saver to use</label></span>
+                </div>
+                <select id="screensaver-saverScene" class="small-select setting-control"></select>
+              </div>
+            </details>
+            </div>
+
             <!-- ---------- Status bar ---------- -->
             <!-- Asked for: "allow more stuff to be added and removed to the
                  bottom status bar?? maybe??" The bar is a permanent strip
@@ -3667,7 +3903,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Tab order</span>
-                  <small class="muted">Drag a tab, or right-click or hold one to move it.</small>
+                  <small class="muted">Drag a tab, or right-click or hold one to move it. Dashboard stays first.</small>
                 </div>
                 <button type="button" id="tab-order-reset" class="ghost small setting-control">Reset the tab order</button>
               </div>
@@ -5090,7 +5326,6 @@
             <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
               <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>This notebook</button>
               <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in and locking</button>
-              <button type="button" data-target='[data-fold-key="account-screensaver"]'><i class="ph ph-moon-stars pop-tab-glyph ph-lead" aria-hidden="true"></i>Screensaver</button>
               <button type="button" data-target='[data-fold-key="account-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Password and recovery</button>
               <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN for this computer</button>
               <button type="button" data-target='[data-fold-key="account-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Private notes</button>
@@ -5168,241 +5403,6 @@
                   <small class="muted">Timers and the next reminders by title and time, on this device: never the text of a note, or a private note's reminder.</small>
                 </span>
               </label>
-            </details>
-            </div>
-
-            <!-- L-general-3386: one record on this device (`screensaver`), wired in screensaver-settings.js. -->
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="screensaver-help" aria-controls="screensaver-help" aria-expanded="false"
-                  title="About the screensaver" aria-label="About the screensaver">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" data-fold-key="account-screensaver" id="screensaver-group"
-              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Screensaver</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <div class="help-body hidden" id="screensaver-help" role="dialog" aria-label="About the screensaver" data-guide="screensaver#Choose the scene">
-                <p>A quiet moving picture that covers the app while you are away.</p>
-                <ul>
-                  <li><b>Start it</b> It starts by itself after a wait, or now with <kbd data-keys="screensaver"></kbd></li>
-                  <li><b>End it</b> Press any key. You are back where you were.</li>
-                  <li><b>Private</b> It shows no notes, names or reminders.</li>
-                  <li><b>It waits</b> Never while you type, record, present or play sound.</li>
-                </ul>
-              </div>
-              <div class="screensaver-room"><div class="screensaver-choose">
-                <div class="screensaver-stand">
-                  <div id="screensaver-preview" class="screensaver-preview" role="img" aria-label="Preview"></div>
-                  <div class="screensaver-words" aria-live="polite">
-                    <h4 class="flush" id="screensaver-name"></h4>
-                    <p class="muted" id="screensaver-says"></p>
-                  </div>
-                  <div class="row">
-                    <button type="button" id="screensaver-start" class="ghost" data-shortcut="screensaver" title="Start the screensaver">Start now</button>
-                    <button type="button" id="screensaver-behind" class="ghost hidden">Use as background</button>
-                    <button type="button" id="screensaver-reset" class="ghost">Reset to default</button>
-                  </div>
-                </div>
-                <!-- Filled from screensaver-list.js, the one list of scenes. -->
-                <div class="screensaver-kinds" id="screensaver-scene" role="radiogroup" aria-label="Scene"></div>
-              </div></div>
-              <h4 class="setting-subhead">This scene</h4>
-              <div class="setting-row" data-own="hour">
-                <div class="setting-label">
-                  <span><label for="screensaver-hour">Time of day</label></span>
-                </div>
-                <select id="screensaver-hour" class="small-select setting-control">
-                  <option value="auto">As it is now</option>
-                  <option value="passing">A whole day every half hour</option>
-                  <option value="dawn">Dawn</option>
-                  <option value="day">Day</option>
-                  <option value="dusk">Dusk</option>
-                  <option value="night">Night</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="sky">
-                <div class="setting-label">
-                  <span><label for="screensaver-sky">Weather</label></span>
-                </div>
-                <select id="screensaver-sky" class="small-select setting-control">
-                  <option value="any">As it comes</option>
-                  <option value="clear">Clear</option>
-                  <option value="grey">Cloudy</option>
-                  <option value="wet">Rain, or snow in winter</option>
-                  <option value="mist">Mist</option>
-                  <option value="windy">Windy</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="year">
-                <div class="setting-label">
-                  <span><label for="screensaver-year">Season</label></span>
-                </div>
-                <select id="screensaver-year" class="small-select setting-control">
-                  <option value="now">As it is now, and on through the year</option>
-                  <option value="spring">Spring</option>
-                  <option value="summer">Summer</option>
-                  <option value="autumn">Autumn</option>
-                  <option value="winter">Winter</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="face">
-                <div class="setting-label">
-                  <span><label for="screensaver-face">Clock face</label></span>
-                </div>
-                <select id="screensaver-face" class="small-select setting-control">
-                  <option value="any">Another every ten minutes</option>
-                  <option value="hands">Hands</option>
-                  <option value="dots">Dots</option>
-                  <option value="words">Words</option>
-                  <option value="leaves">Flip clock</option>
-                  <option value="day">The whole day</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="who">
-                <div class="setting-label">
-                  <span><label for="screensaver-who">Companion</label></span>
-                </div>
-                <select id="screensaver-who" class="small-select setting-control">
-                  <option value="current">The one you use</option>
-                  <option value="atlas">Atlas</option>
-                  <option value="me">You</option>
-                  <option value="none">Nobody</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="moves">
-                <div class="setting-label">
-                  <span><label for="screensaver-moves">Movement</label></span>
-                  <small class="muted">Calm uses the least power. With reduced motion on, every scene is still.</small>
-                </div>
-                <select id="screensaver-moves" class="small-select setting-control">
-                  <option value="calm">Calm</option>
-                  <option value="usual">Usual</option>
-                  <option value="lively">Lively</option>
-                </select>
-              </div>
-              <div class="setting-row" data-own="colours">
-                <div class="setting-label">
-                  <span><label for="screensaver-colours">Colours</label></span>
-                </div>
-                <select id="screensaver-colours" class="small-select setting-control">
-                  <option value="look">The scene's own</option>
-                  <option value="theme">From your accent colour</option>
-                  <option value="night">Always night</option>
-                </select>
-              </div>
-              <label class="setting-check" id="screensaver-time-row">
-                <input type="checkbox" id="screensaver-time" checked>
-                <span>Show the time and date</span>
-              </label>
-              <div class="setting-row" id="screensaver-size-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-size">Size of the time</label></span>
-                </div>
-                <select id="screensaver-size" class="small-select setting-control">
-                  <option value="small">Small</option>
-                  <option value="usual">Usual</option>
-                  <option value="large">Large</option>
-                </select>
-              </div>
-              <label class="setting-check" id="screensaver-logo-row">
-                <input type="checkbox" id="screensaver-logo" checked>
-                <span>Show the Tessellate logo</span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="screensaver-shuffle">
-                <span>
-                  Shuffle
-                  <small class="muted">A different scene each time, from the ones ticked.</small>
-                </span>
-              </label>
-              <div class="setting-row hidden" id="screensaver-each-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-each">Change scene</label></span>
-                  <small class="muted" id="screensaver-each-says">While it runs, until it dims.</small>
-                </div>
-                <select id="screensaver-each" class="small-select setting-control" aria-describedby="screensaver-each-says">
-                  <option value="0">Only at each start</option>
-                  <option value="1">Every minute</option>
-                  <option value="2">Every 2 minutes</option>
-                  <option value="5">Every 5 minutes</option>
-                  <option value="10">Every 10 minutes</option>
-                  <option value="20">Every 20 minutes</option>
-                  <option value="30">Every 30 minutes</option>
-                  <option value="60">Every hour</option>
-                  <option value="120">Every 2 hours</option>
-                </select>
-              </div>
-              <fieldset class="screensaver-mix hidden" id="screensaver-mix">
-                <legend class="sr-only">Scenes in the shuffle</legend>
-              </fieldset>
-              <h4 class="setting-subhead">When it starts</h4>
-              <div class="setting-row">
-                <div class="setting-label"><span class="setting-hint-row"><span>Shortcut</span><button type="button" class="ghost edged setting-keys" data-keys="screensaver" aria-label="Shortcut, change it"></button></span></div>
-              </div>
-              <label class="setting-check">
-                <input type="checkbox" id="screensaver-on" checked>
-                <span>
-                  Start by itself
-                  <small class="muted">Off, it still starts when you ask for it.</small>
-                </span>
-              </label>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-wait">Wait</label></span>
-                  <small class="muted" id="screensaver-wait-says">From 1 to 60 minutes without a key or a press.</small>
-                </div>
-                <div class="row setting-control">
-                  <input type="number" id="screensaver-wait" class="account-idle-ttl-select" min="1" max="60" step="1" inputmode="numeric" aria-describedby="screensaver-wait-unit screensaver-wait-says">
-                  <span class="muted" id="screensaver-wait-unit">idle minutes</span>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-where">Where it starts</label></span>
-                  <small class="muted">In the open app it never covers work in progress.</small>
-                </div>
-                <select id="screensaver-where" class="small-select setting-control">
-                  <option value="lock">On the lock screen</option>
-                  <option value="open">Lock screen and open app</option>
-                </select>
-              </div>
-              <label class="setting-check" id="screensaver-lock-row">
-                <input type="checkbox" id="screensaver-lock">
-                <span>
-                  Lock the app when it starts
-                  <small class="muted">You come back to the lock screen.</small>
-                </span>
-              </label>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-dim">Dim after</label></span>
-                  <small class="muted">Dark and still, to spare the screen and the battery.</small>
-                </div>
-                <select id="screensaver-dim" class="small-select setting-control">
-                  <option value="1">1 minute</option>
-                  <option value="5">5 minutes</option>
-                  <option value="10">10 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="0">Never</option>
-                </select>
-              </div>
-              <label class="setting-check" id="screensaver-saver-row">
-                <input type="checkbox" id="screensaver-saver" checked aria-describedby="screensaver-saver-says">
-                <span>
-                  On battery, use a battery saver
-                  <small class="muted" id="screensaver-saver-says">Mostly black, drawn once a second or less.</small>
-                </span>
-              </label>
-              <div class="setting-row">
-                <div class="setting-label">
-                  <span><label for="screensaver-saverScene">Battery saver to use</label></span>
-                </div>
-                <select id="screensaver-saverScene" class="small-select setting-control"></select>
-              </div>
             </details>
             </div>
 

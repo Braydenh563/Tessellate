@@ -173,7 +173,7 @@ def read(text: str) -> dict | None:
     if (patch := _patch(said)) is not None:
         return {"intent": "set_setting", "setting": "screensaver", "value": patch}
     if _OPENS.match(said):
-        return {"intent": "navigate", "surface": "reveal:set-screensaver", "line": "Opening the screensaver in Settings, Account & security."}
+        return {"intent": "navigate", "surface": "reveal:set-screensaver", "line": "Opening the screensaver in Settings, Appearance."}
     return None
 
 

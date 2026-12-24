@@ -119,7 +119,7 @@ FRONT_TOPICS: list[dict] = [
             "- To stop it, turn off Say something from your notes under What it does on its own.\n"
             "- That is in Settings, Appearance, Atlas and faces, Corner companion.\n"
             "## Lock screen\n- While the app is locked, the companion at home is the screensaver.\n"
-            "- Settings, Account & security, Screensaver changes it."
+            "- Settings, Appearance, Screensaver changes it."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },

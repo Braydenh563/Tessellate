@@ -569,7 +569,7 @@
     "set-radius": { settings: "appearance", el: "radius-slider" },
     "set-background": { settings: "appearance", el: "bg-art-toggle" },
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
-    "set-screensaver": { open: () => openSettingsModal("account", "screensaver-group"), el: "screensaver-preview" },
+    "set-screensaver": { open: () => openSettingsModal("appearance", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
