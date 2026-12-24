@@ -11,7 +11,7 @@
   //: The SVG is built synchronously, before any await, because the click that
   //: leaves the board hides it and the export reads live sizes.
   const WB_THUMB = Object.freeze({ width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 });
-  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
+  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null, held: false };
 
   //: The default board has no note and no id; the server keeps its thumbnail
   //: under 0 (the owner, 2026-10-26: "the default board doesnt get a thumbnail":
@@ -77,6 +77,10 @@
         state = await asked();
         if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
         await wbExportPaint.warm(container);
+        //: **Never under a gesture**: a drag begun while the styles were read had the drawing land in it
+        //: (852 ms of a branch drag at 4x, 500 topics, 2026-12-24). A change marks its own next flush.
+        if (wbThumbState.held && wbThumbState.pending === null) wbThumbMark();
+        if (wbThumbState.pending !== null) return;
         if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id) || wbThumbLook() !== look) return;
       }
       built = wbBuildExportSvg("board");
@@ -106,10 +110,12 @@
     document.addEventListener(
       "pointerdown",
       (event) => {
-        if (wbThumbState.pending !== null && !container.contains(event.target)) wbThumbFlush();
+        wbThumbState.held = container.contains(event.target);
+        if (wbThumbState.pending !== null && !wbThumbState.held) wbThumbFlush();
       },
       true
     );
+    for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => (wbThumbState.held = false), true);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && wbThumbState.pending !== null) wbThumbFlush();
     });

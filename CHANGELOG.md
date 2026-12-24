@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards and maps: dragging on a large map no longer freezes for a moment while its thumbnail is redrawn; the redraw waits for the
+  drag to end.
 - The companion no longer stays hidden for minutes when you change tab just after signing in.
 - Graph: the gold ring round a favourite is gone. A note you hold in place has a pinhole, and documents, boards and other kinds
   are open rings.
