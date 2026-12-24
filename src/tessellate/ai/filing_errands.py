@@ -1,6 +1,6 @@
 """Gifts and shopping: what a note is for, read before the vote (owner, 2026-12-22).
 
-"I still need to buy Gene and Jayden a christmas present" shares no word with most notebooks, and the
+"I still need to buy Gene and Rowan a christmas present" shares no word with most notebooks, and the
 topic list read "christmas" and proposed "Festivals Holidays & Celebrations". A present to get, or a
 thing to buy, is filed in the category the notebook keeps for it; where it keeps none, "Gifts" or
 "Shopping" is proposed, never made (`lexical_filing.decide`).

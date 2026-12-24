@@ -196,6 +196,7 @@ MID_LATE_TOPICS.extend(
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu.\n"
+                "- Mark a name, email or phone number anywhere and choose Contact, or press a name in Promises: make a contact, or add it to one you have.\n"
                 "- A contact has a name, About line, Birthday, Contact details and Fields you name, like a company.\n"
                 "- Add a phone or email and Add a field are on the contact's sheet, with Undo.\n"
                 "- A name that is here already is said as you type it: Open shows that contact, Keep both keeps two.\n"
@@ -206,7 +207,7 @@ MID_LATE_TOPICS.extend(
                 "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "- Events, Promises and Named in list what names them, by @ or by full name. In common lists contacts with the same company, address or work email.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "- Contact on a person's page opens it, and Open their page goes back.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
                 "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"

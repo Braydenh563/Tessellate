@@ -145,14 +145,17 @@
     return meta;
   }
 
-  //: The person's name shows everything between you and them; pressed again, everyone's.
+  //: The person's name is a menu: everything between you and them (or everyone's again), and their contact, or making one.
   function who(person) {
     const only = view.person === person.key;
     const button = part("button", "promise-who", person.name);
     button.type = "button";
-    button.title = only ? "Show everyone" : `Everything between you and ${person.name}`;
-    button.setAttribute("aria-pressed", String(only));
-    button.addEventListener("click", () => showPerson(only ? "" : person.key));
+    button.title = `${person.name}: what is between you, and their contact`;
+    button.setAttribute("aria-haspopup", "menu");
+    const shown = only
+      ? { label: "ph:users Show everyone", title: "Every promise again", run: () => showPerson("") }
+      : { label: `ph:funnel-simple Only ${person.name}`, title: `Everything between you and ${person.name}`, run: () => showPerson(person.key) };
+    button.addEventListener("click", () => personMenu(person.name, button, { first: [shown] }));
     return button;
   }
 
@@ -165,7 +168,7 @@
       : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
     const body = part("div", "promise-body");
     const head = part("p", "promise-head");
-    //: Each person has a press of their own: "Gene and Jayden" shows either one's side.
+    //: Each person has a press of their own: "Gene and Rowan" shows either one's side.
     item.people.forEach((person, i) => {
       if (i) head.append(part("span", "muted", i === item.people.length - 1 ? " and " : ", "));
       head.append(who(person));

@@ -591,6 +591,9 @@ renderMarkdown.paragraph = function (box, para) {
 //: pure:start
 //: Moves the bar's buttons into `order`. A tab the saved order has never seen (a new version's) travels behind its
 //: present neighbour; a name this version lacks does nothing.
+//: The first tab is where every load opens, so it stays first whatever was saved (the owner, 2026-12-24); the rest move.
+const pinnedTabOrder = (home, order) => [home[0], ...order.filter((name) => name !== home[0])];
+
 function drawTabOrder(bar, order) {
   for (const name of order) {
     let button = bar.querySelector(`[data-tab="${name}"]`);
@@ -607,7 +610,7 @@ const tabBarOrder = (() => {
   const bar = $("tab-bar");
   const names = () => Array.from(bar.children, (b) => b.dataset.tab);
   const home = names();
-  const apply = (order = (prefs.get("tabOrder") || `${home}`).split(",")) => drawTabOrder(bar, order);
+  const apply = (order = (prefs.get("tabOrder") || `${home}`).split(",")) => drawTabOrder(bar, pinnedTabOrder(home, order));
   apply();
   //: Fetched ahead of any press: a drag cannot wait for its own file.
   whenScriptsLoaded().then(() => setTimeout(() => lazyScript("/js/tab-order.js"), 3000));

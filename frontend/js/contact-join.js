@@ -63,11 +63,13 @@
     return { icon: "ph:user", label: c.name, about: facts.filter(Boolean).slice(0, 2).join(" · "), value: c };
   }
 
-  function pickContactToJoin(page) {
+  /** One of your contacts, from a list with a search box (arrows move, Enter takes), or null. `like` puts the
+      contacts that go by that name first; `but` is left out; `none` is said when there are none to pick. */
+  function pickContact({ title, about, like = "", but = null, none }) {
     return new Promise((resolve) => {
       const shell = pickerDialog({
-        title: "Join with another contact",
-        about: `Its details and log come to “${page.name}”, and its name becomes an other name.`,
+        title,
+        about,
         placeholder: "Search your contacts…",
         searchLabel: "Search your contacts",
       });
@@ -77,14 +79,14 @@
         const term = shell.search.value.trim();
         const mine = (turn += 1);
         const [same, body] = await Promise.all([
-          term ? null : namedLike(page.name, page.id),
+          term || !like ? null : namedLike(like, but),
           apiJson(`/contacts?limit=40${term ? `&q=${encodeURIComponent(term)}` : ""}`, { silent: true }).catch(() => null),
         ]);
         if (mine !== turn) return;
         const first = same?.contacts || [];
-        const held = new Set([page.id, ...first.map((c) => c.id)]);
+        const held = new Set([but, ...first.map((c) => c.id)]);
         const rows = [...first, ...(body?.contacts || []).filter((c) => !held.has(c.id))].filter((c) => !c.is_private);
-        box.fill(rows.map(joinRow), term, pickerEmpty("other contacts", term, "ph:address-book", "A second contact shows up here. A private one can’t be joined."));
+        box.fill(rows.map(joinRow), term, pickerEmpty(but ? "other contacts" : "contacts", term, "ph:address-book", none));
       };
       shell.search.addEventListener("input", paint);
       box.loading("Loading your contacts…");
@@ -94,7 +96,13 @@
   }
 
   async function joinContact(page) {
-    const other = await pickContactToJoin(page);
+    const other = await pickContact({
+      title: "Join with another contact",
+      about: `Its details and log come to “${page.name}”, and its name becomes an other name.`,
+      like: page.name,
+      but: page.id,
+      none: "A second contact shows up here. A private one can’t be joined.",
+    });
     if (!other) return;
     let joined = null;
     const say = () => {
@@ -123,5 +131,7 @@
   }
 
   joinContact.sameName = contactSameName;
+  joinContact.pick = pickContact;
+  joinContact.namedLike = namedLike;
   Object.assign(window, { joinContact });
 })();

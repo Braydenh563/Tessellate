@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 0 | 0 | 10 | 19 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 52 | 1 | 5 | 17 | 53 |
-| all | 0 | 145 | 4 | 8 | 66 | 149 |
+| general | 0 | 54 | 1 | 5 | 17 | 55 |
+| all | 0 | 147 | 4 | 8 | 66 | 151 |
 
 ## Dispatch
 
@@ -120,6 +120,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5705** `general` open, M: Idle work: the main thread spends 386 to 402 ms a second with no input on Library and Dashboard, the only animation named being #ai-mark's two (owner's PC, glass and companion on). From owner-log-2026-12-23.
 - [ ] **L-general-5706** `general` open, M: First load on the owner's PC: an 1,837 ms frame, /most-opened 3,003 ms and /statistics 3,682 ms while the warm-ups and housekeeping run. From owner-log-2026-12-23.
 - [ ] **L-general-6351** `general` open, M: A repeat with days left out ("except bank holidays", "not in august", "last working day") or a vague end ("until march") is still asked, not kept. Evidence: recognise_repeats.py end_said returns None for them; the stored rule has no EXDATE or nth-working-day. From w-smallrows-1223.
+- [ ] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24.
+- [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 
 ## Owner calls
 

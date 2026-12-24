@@ -43,12 +43,12 @@ _ROLES = (
     "housemate|roommate|cousin|aunt|uncle|gran|nan|grandma|grandad|parents|kids|children|twins|in-laws|family|tenants?|"
     "students|class|committee|office|hairdresser|optician|pharmacy|library|hospital|clinic|printers|mum|mom|dad|coach|vendor|supplier|courier"
 )
-#: Capitalised words that are never somebody's second name: "buy Jayden Christmas crackers".
+#: Capitalised words that are never somebody's second name: "buy Rowan Christmas crackers".
 #: The weekdays are the one list (`core/calendar_words.py`).
 _DAYS = "|".join(WEEKDAYS_LOWER)
 _NOT_SECOND = f"I|Christmas|Xmas|Easter|Halloween|New|{_DAYS}"
 _NAME = rf"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!(?:{_NOT_SECOND})\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
-#: Somebody who is somebody else's: "Jayden's teacher". Only people, so "Jayden's school bag" stays a thing.
+#: Somebody who is somebody else's: "Rowan's teacher". Only people, so "Rowan's school bag" stays a thing.
 _KIN = (
     "teacher|tutor|coach|boss|doctor|nurse|mum|mom|dad|gran|nan|grandma|grandad|parents|partner|girlfriend|boyfriend|"
     "wife|husband|sister|brother|son|daughter|flatmate|housemate|neighbour|neighbor|carer|childminder"
@@ -56,7 +56,7 @@ _KIN = (
 #: "Mom" is read as family or as a name, never both: with two ways to read each, thirty in a row were a billion (L-general-3834).
 _PLAIN = r"(?!(?:Mum|Mom|Dad)\b(?![-'’ ][A-Z]))"
 _ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_PLAIN}{_NAME})"
-#: One person, or several said together: "Gene, Jayden and Sam", "mum & dad". `names_in` takes them apart.
+#: One person, or several said together: "Gene, Rowan and Sam", "mum & dad". `names_in` takes them apart.
 _WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE}){{0,30}}"
 _BETWEEN = re.compile(r",\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+")
 _PRONOUN = r"(?:he|she|they|He|She|They)"
@@ -330,7 +330,7 @@ def _stem(word: str) -> str:
 
 
 def names_in(who: str) -> list[str]:
-    """The people said together in `who`: "Gene, Jayden and Sam"."""
+    """The people said together in `who`: "Gene, Rowan and Sam"."""
     return [one for one in _BETWEEN.split(who) if one]
 
 
@@ -477,7 +477,7 @@ class _Reader:
         who = self._whom(sentence, m, how, verb, rest)
         if who is None or _YOU.match(rest):
             return None
-        #: The commas of "Gene, Jayden and Sam" are no end of a clause: the list is said with "and" from here.
+        #: The commas of "Gene, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
         if "," in who:
             said, who = who, " and ".join(names_in(who))
             rest = rest.replace(said, who)

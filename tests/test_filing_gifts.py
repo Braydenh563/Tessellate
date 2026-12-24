@@ -1,4 +1,4 @@
-"""The owner, 2026-12-22: "I still need to buy Gene and Jayden a christmas present" waited as "Needs a
+"""The owner, 2026-12-22: "I still need to buy Gene and Rowan a christmas present" waited as "Needs a
 category" with nothing to press. A sure match files; else the card offers one or two guesses, and a new
 category ("Gifts", "Shopping") where nothing fits, never made by itself."""
 
@@ -9,7 +9,7 @@ from tessellate.entry import manager
 from tessellate.repo.content import NOTES
 from tests._filing_gifts_table import NOTEBOOKS, TABLE, outcome, seed
 
-OWNER = "I still need to buy Gene and Jayden a christmas present."
+OWNER = "I still need to buy Gene and Rowan a christmas present."
 
 
 def _counts(session) -> dict:
@@ -27,7 +27,7 @@ def _proposed(session, text: str) -> str | None:
 
 def test_an_empty_notebook_offers_gifts_and_shopping(session):
     """The first note of a notebook has something to press."""
-    for text in (OWNER, "Get a birthday present for Jayden", "Gene wants a telescope for her birthday", "Buy stocking fillers"):
+    for text in (OWNER, "Get a birthday present for Rowan", "Gene wants a telescope for her birthday", "Buy stocking fillers"):
         assert _proposed(session, text) == "Gifts", text
     for text in ("Pick up milk and bananas", "Buy a new kettle", "Need new batteries and light bulbs"):
         assert _proposed(session, text) == "Shopping", text

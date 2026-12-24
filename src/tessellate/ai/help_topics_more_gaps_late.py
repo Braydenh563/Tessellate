@@ -138,7 +138,7 @@ GAPS_LATE_TOPICS.append(
             "move left", "move right", "reset the tab order",
         ),
         "body": (
-            "The main tabs can be put in your own order.\n"
+            "The main tabs can be put in your own order. Dashboard stays first, because the app opens there.\n"
             "## Moving a tab\n- Drag it. On a touch screen, hold it first, then drag.\n"
             "- Or right-click or hold it and choose Move left or Move right. Ctrl+Shift+Left or Right moves the focused tab.\n"
             "## Where it shows\n- The phone's bar holds the first four and More the rest.\n"

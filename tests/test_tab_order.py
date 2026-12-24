@@ -84,6 +84,15 @@ def test_a_saved_order_keeps_a_new_tab_beside_its_present_neighbour():
     assert _run(f'drawn({home}, [""])') == DEFAULT
 
 
+def test_the_dashboard_stays_first_whatever_was_saved():
+    """The owner, 2026-12-24: "should the dashboard be kept permanently in the first position". It is where a load opens."""
+    home = json.dumps(DEFAULT)
+    assert _run(f'pinnedTabOrder({home}, ["chat", "notes", "dashboard"])') == ["dashboard", "chat", "notes"]
+    assert _run(f'pinnedTabOrder({home}, [""])')[0] == "dashboard"
+    text = _read("js/tab-order.js")
+    assert "[name, other].includes(home[0])" in text and "tab.dataset.tab === home[0]" in text
+
+
 def test_a_plain_press_never_drags():
     assert _run('tabDragStarts("mouse", 0, 900)') is False
     assert _run('tabDragStarts("mouse", 5, 20)') is False

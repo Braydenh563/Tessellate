@@ -96,6 +96,9 @@ function selectionMenuItems() {
         renderEntries();
       });
     }),
+    makeMenuItem("ph:address-book Contact…", "Open, make or add to a contact with these words", () =>
+      personMenu(text, document.querySelector(".selection-popup")?.getBoundingClientRect() || { left: 80, bottom: 80 })
+    ),
     makeMenuItem("ph:alarm Set a reminder", "Read a reminder out of the selection, linked to this note", () =>
       remindFromSelection(text, noteId)
     )

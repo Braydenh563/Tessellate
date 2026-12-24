@@ -252,6 +252,11 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
     return {contact_id: (count, last) for contact_id, count, last in rows}
 
 
+def kept_lists(contact: Contact) -> tuple[list[dict], list[dict]]:
+    """A contact's details and fields, for reading many at once without a page of each."""
+    return _json_list(contact.details), _json_list(contact.fields)
+
+
 def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     """Every contact in the space with the entity it records (the one it was merged into)."""
     contacts = list(session.scalars(select(Contact)))

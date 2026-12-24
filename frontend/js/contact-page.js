@@ -240,6 +240,29 @@
     return row;
   }
 
+  //: "Company Harbour Ltd: Ada, Sam": the contacts who share a detail with this one, each a press away.
+  function contactInCommonRow(shared) {
+    const row = document.createElement("div");
+    row.className = "inbox-row";
+    const what = document.createElement("span");
+    what.className = "muted entity-row-sub";
+    what.textContent = `${shared.label} ${shared.value}`;
+    const people = document.createElement("span");
+    people.className = "inbox-row-title contact-shared";
+    shared.contacts.forEach((other, i) => {
+      const name = document.createElement("button");
+      name.type = "button";
+      name.className = "linklike";
+      name.textContent = other.name;
+      name.title = `Open ${other.name}`;
+      name.addEventListener("click", () => openContact(other.id));
+      people.append(i ? ", " : "", name);
+    });
+    if (shared.total > shared.contacts.length) people.append(` and ${shared.total - shared.contacts.length} more`);
+    row.append(people, what);
+    return row;
+  }
+
   /** Write to them (their email, else their phone) and Add a note about them; `null` for a locked one. */
   function contactPageActs(page) {
     if (page.locked) return null;
@@ -331,6 +354,7 @@
         known("Events", events),
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
         known("Named with", page.named_with.map(contactNamedWithRow)),
+        known("In common", page.in_common.map(contactInCommonRow)),
         //: Last: the one that can run to a hundred rows.
         contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note."),
       ),

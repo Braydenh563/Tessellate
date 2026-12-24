@@ -96,8 +96,9 @@
   // MENTION-READER-END
 
   // MENTION-MENU-BEGIN
-  const CONTACT_ROWS = 8;
-  const PEOPLE_ROWS = 6;
+  //: As many as a person would scroll through: the list scrolls, and what is typed after the "@" is its search.
+  const CONTACT_ROWS = 60;
+  const PEOPLE_ROWS = 40;
   const PARTICLES = "al|bin|da|de|del|den|der|di|du|el|la|le|ten|ter|van|von|y";
   const bare = (name) => fold(name).normalize("NFD").replace(/\p{M}/gu, "");
   const capitalised = (name) => new RegExp(`^(?!\\p{Ll})\\S+(?: (?:(?!\\p{Ll})\\S+|${PARTICLES}))*$`, "u").test(name);

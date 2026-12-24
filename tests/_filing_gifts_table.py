@@ -11,12 +11,12 @@ from tessellate.entry import manager
 _FEW = {
     "Home": ("Fix the leaking tap in the bathroom", "Water the plants on the balcony", "Bins go out on Tuesday night", "Boiler service booked for the flat"),
     "Work": ("Sprint planning moved to Thursday", "Send the quarterly report to the client", "Standup notes: the API review is blocked", "Book a meeting room for the workshop"),
-    "Family": ("Mum's birthday lunch at the pub", "Jayden has swimming on Saturdays", "Call grandma about the weekend visit", "Gene's school play is on Wednesday"),
+    "Family": ("Mum's birthday lunch at the pub", "Rowan has swimming on Saturdays", "Call grandma about the weekend visit", "Gene's school play is on Wednesday"),
     "Shopping": ("Buy oat milk, eggs and bread", "Order printer ink online", "New trainers are in the sale, size ten", "Shopping list: bin bags, washing powder"),
     "Ideas": ("App idea: a habit tracker with streaks", "Podcast idea about old maps", "Story concept: a lighthouse keeper", "Newsletter idea: one experiment a month"),
 }
 #: The same, with Christmas and the children already written about under Family.
-_FESTIVE = {**_FEW, "Family": (*_FEW["Family"], "Christmas dinner at ours this year, Gene and Jayden are coming", "Jayden wants a lego set, Gene wants art things for christmas")}
+_FESTIVE = {**_FEW, "Family": (*_FEW["Family"], "Christmas dinner at ours this year, Gene and Rowan are coming", "Rowan wants a lego set, Gene wants art things for christmas")}
 
 NOTEBOOKS = {"empty": {}, "few": _FEW, "festive": _FESTIVE}
 
@@ -24,8 +24,8 @@ _GIFT = ("Shopping", "Family", "Gifts")
 _SHOP = ("Shopping", "Home")
 
 TABLE = (
-    ("I still need to buy Gene and Jayden a christmas present.", _GIFT),
-    ("Get a birthday present for Jayden", _GIFT),
+    ("I still need to buy Gene and Rowan a christmas present.", _GIFT),
+    ("Get a birthday present for Rowan", _GIFT),
     ("Wrapping paper and cards for christmas", _GIFT),
     ("Gene wants a telescope for her birthday", _GIFT),
     ("Buy stocking fillers", _GIFT),
@@ -52,7 +52,7 @@ TABLE = (
     ("Ask Sam to review the pull request", ("Work",)),
     ("Annual leave request for August", ("Work",)),
     ("Ring Mum on Sunday", ("Family", "People")),
-    ("Jayden's parents evening is at six", ("Family", "School")),
+    ("Rowan's parents evening is at six", ("Family", "School")),
     ("Gene lost her first tooth today", ("Family",)),
     ("Take the kids to the zoo at half term", ("Family",)),
     ("Lunch with Priya next week", ("Family", "People", "Work")),

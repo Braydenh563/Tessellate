@@ -75,7 +75,7 @@ class Promise:
     dropped: bool = False
     mark: str | None = None
     n: int = 0  # its place in the order they were made
-    others: list[str] = field(default_factory=list)  # who else it is with: "Gene and Jayden"
+    others: list[str] = field(default_factory=list)  # who else it is with: "Gene and Rowan"
     part_done: dict[str, Said] = field(default_factory=dict)  # whose part a note says is done
 
     @property
@@ -396,7 +396,7 @@ class Ledger:
             state, at = self._marked(promise)
             if state == "open" and at is not None and at >= one.at:
                 continue  # it was said not to be: only a newer note settles it
-            #: What I owe two people is a thing each: "bought Gene's present" leaves Jayden's to buy. What two
+            #: What I owe two people is a thing each: "bought Gene's present" leaves Rowan's to buy. What two
             #: people owe me is one thing, and either of them can bring it.
             if promise.side == MINE and persons and set(promise.owing) - set(persons):
                 for person in set(persons) & set(promise.owing):
@@ -457,7 +457,7 @@ class Ledger:
         return note_title(self._notes[entry_id].content, size=60)
 
     def names(self, keys: list[str]) -> str:
-        """"Gene", "Gene and Jayden", "Gene, Jayden and Sam"."""
+        """"Gene", "Gene and Rowan", "Gene, Rowan and Sam"."""
         said = [self.name(key) for key in keys]
         return listed(said)
 

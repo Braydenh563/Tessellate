@@ -12,6 +12,7 @@ function tabDragStarts(type, travel, held) {
 
 (() => {
   const bar = $("tab-bar");
+  //: `home[0]` (the Dashboard) stays first: it has no moves, and no tab goes before it.
   const { home, names, apply } = tabBarOrder;
   const all = () => [...bar.querySelectorAll("button[data-tab]")];
   //: Simple mode (usage-ledger.js) takes the `data-extra` tabs away.
@@ -35,7 +36,7 @@ function tabDragStarts(type, travel, held) {
   tabBarOrder.move = (name, step) => {
     const visible = shown();
     const other = visible[visible.indexOf(name) + step];
-    if (!other) return;
+    if (!other || [name, other].includes(home[0])) return;
     const order = names().filter((n) => n !== name);
     order.splice(order.indexOf(other) + (step > 0 ? 1 : 0), 0, name);
     save(order);
@@ -53,8 +54,8 @@ function tabDragStarts(type, travel, held) {
     const keyed = !x && !y && box; //: The Menu key and Shift+F10 carry no point: the menu opens under the tab.
     openMenuAtPoint(
       [
-        at > 0 && { label: "ph:arrow-left Move left", run: () => tabBarOrder.move(name, -1) },
-        at < visible.length - 1 && { label: "ph:arrow-right Move right", run: () => tabBarOrder.move(name, 1) },
+        at > 1 && { label: "ph:arrow-left Move left", run: () => tabBarOrder.move(name, -1) },
+        at > 0 && at < visible.length - 1 && { label: "ph:arrow-right Move right", run: () => tabBarOrder.move(name, 1) },
         { label: "ph:arrow-counter-clockwise Reset the tab order", run: tabBarOrder.reset },
       ].filter(Boolean),
       `${bar.querySelector(`[data-tab="${name}"] .tab-label`).textContent.trim()} tab`,
@@ -98,7 +99,7 @@ function tabDragStarts(type, travel, held) {
     const visible = all().filter((b) => b.offsetWidth);
     const at = visible.indexOf(drag.tab);
     const middle = (b) => b.getBoundingClientRect().left + b.offsetWidth / 2;
-    const to = visible.filter((b) => b !== drag.tab && middle(b) < x).length;
+    const to = Math.max(1, visible.filter((b) => b !== drag.tab && middle(b) < x).length);
     if (to > at) for (const b of visible.slice(at + 1, to + 1)) bar.insertBefore(b, drag.tab);
     if (to < at) for (const b of visible.slice(to, at).reverse()) drag.tab.after(b);
   };
@@ -142,7 +143,7 @@ function tabDragStarts(type, travel, held) {
   }
   bar.addEventListener("pointerdown", (event) => {
     const tab = tabOf(event);
-    if (!tab || event.button !== 0 || drag) return;
+    if (!tab || tab.dataset.tab === home[0] || event.button !== 0 || drag) return;
     drag = { tab, id: event.pointerId, type: event.pointerType, x: event.clientX, y: event.clientY, at: performance.now(), live: false };
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", up);

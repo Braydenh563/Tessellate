@@ -266,6 +266,7 @@
       page.contact
         ? { label: "ph:address-book Open contact", title: "Their details and what happened", run: () => (entityPageClose?.(), openContact(page.contact)) }
         : { label: "ph:address-book Make a contact", title: "Keep their details and a log", run: () => (entityPageClose?.(), openContactEditor({ name: page.name, entity_id: page.id })) },
+      ...(page.contact ? [] : [{ label: "ph:user-plus Add to a contact…", title: "Another name for somebody you have", run: () => ensureModule("contacts").then(() => (entityPageClose?.(), personMenu.add(page.name, "name"))) }]),
       {
         label: "ph:tag Kind",
         items: [...Object.entries(ENTITY_KIND_WORDS), ["", "No kind"]].map(([key, word]) => ({
