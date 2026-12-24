@@ -3,9 +3,10 @@
 // to it.
 //
 // A colour of your own used to be a bigger circle afloat between the palette's rows, beside a dropper and a bare plus that
-// both looked like the way to add one. Now it is the palette's twin: the same size, in its own named group of eight
-// places, newest first. A place is a place: taking a colour off leaves its ring empty, so nothing beside it moves under
-// the pointer. There is one way to add: Add opens the picker, and the dropper is a button inside it.
+// both looked like the way to add one. Now it is the palette's twin: the same size, after it, newest first, eight kept.
+// Only the colours there are get drawn (the empty rings ran under the palette on a narrower bar); the list keeps the empty
+// place, so Undo puts a removed colour back where it was. There is one way to add: the round + opens the picker, and the
+// dropper is a button inside it. On the strip the palette and yours are one row that scrolls sideways when it is short.
 //
 // `SketchParts.colour(P)` is called by sketch-pad.js as it builds; `SketchParts.tint` is the arithmetic, and node runs it
 // (tests/test_sketch_redesign_1222.py).
@@ -139,13 +140,27 @@
   }
 
   function buildPalette() {
-    return [
+    const row = h("div", { class: "sp-colour-row edge-fade scroll-row", "data-sp": "colour-row" },
       h("div", { class: "sp-group sp-palette", role: "group", "aria-label": "Palette", "data-sp": "palette", "data-rove": "" }, PALETTE.map(([colour, name]) => swatch(colour, name))),
       h("div", { class: "sp-group sp-yours", role: "group", "aria-labelledby": "sp-yours-name", "data-rove": "" },
         h("span", { class: "sp-group-name", id: "sp-yours-name" }, "Yours"),
-        h("span", { class: "sp-places", "data-sp": "places", onkeydown: placeKey, oncontextmenu: placeMenu }),
-        h("button", { type: "button", class: "ghost sp-word-btn sp-add", "data-sp": "add", title: "Add a colour of your own", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => P.pop.toggle(S.el.add, part.panel, part.area) }, icon("plus"), "Add")),
-    ];
+        h("span", { class: "sp-places", "data-sp": "places", onkeydown: placeKey, oncontextmenu: placeMenu })));
+    return h("div", { class: "sp-colours", "data-sp": "colours" }, row,
+      h("button", { type: "button", class: "ghost sp-add", "data-sp": "add", title: "Add a colour of your own", "aria-label": "Add a colour of your own", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => P.pop.toggle(S.el.add, part.panel, part.area) },
+        h("span", { class: "sp-dot", "aria-hidden": "true" }, icon("plus"))));
+  }
+
+  //: The colour that is on is never left scrolled out of the row (the palette's last ones, on a narrow bar).
+  function reveal() {
+    const row = S.el.colourRow;
+    if (!row || row.scrollWidth <= row.clientWidth) return;
+    const on = row.querySelector(".sp-swatch.active");
+    if (!on) return;
+    const [r, o] = [row.getBoundingClientRect(), on.getBoundingClientRect()];
+    //: Clear of the arrow and the fade at whichever end has more behind it; the browser holds the ends themselves.
+    const room = o.width * 1.5;
+    if (o.left - room < r.left) row.scrollLeft -= r.left - o.left + room;
+    else if (o.right + room > r.right) row.scrollLeft += o.right + room - r.right;
   }
 
   // The size and the style
@@ -167,11 +182,10 @@
   }
 
   function paintYours() {
-    S.el.places.replaceChildren(...S.yours.map((colour) => (colour
-      ? h("span", { class: "sp-place" }, swatch(colour, colour, `${colour}, one of yours (Delete removes it)`),
+    S.el.places.replaceChildren(...S.yours.filter(Boolean).map((colour) =>
+      h("span", { class: "sp-place" }, swatch(colour, colour, `${colour}, one of yours (Delete removes it)`),
         //: Out of the arrows' way: Delete on the colour and its menu are the keys to the same thing.
-        h("button", { type: "button", class: "sp-unpick", tabindex: "-1", title: "Remove", "aria-label": `Remove ${colour}`, onclick: () => forget(colour) }, icon("x")))
-      : h("span", { class: "sp-place sp-place-empty", "aria-hidden": "true" }))));
+        h("button", { type: "button", class: "sp-unpick", tabindex: "-1", title: "Remove", "aria-label": `Remove ${colour}`, onclick: () => forget(colour) }, icon("x")))));
     paint();
     P.rove();
   }
@@ -193,6 +207,7 @@
     }
     S.host.prefs.set("colours", { ink: S.ink, fill: S.fill });
     paintAdd();
+    reveal();
   }
 
   function keep(places) {
@@ -208,7 +223,7 @@
     return P.say(`Added ${colour} to yours.`);
   }
 
-  //: Its place stays empty, so nothing moves, and Undo puts it back there. The place is taken by then only when a
+  //: Its place stays empty in the list, and Undo puts it back there. The place is taken by then only when a
   //: colour was added in between, and then it goes first, as a new one does.
   function forget(colour) {
     const at = S.yours.indexOf(colour);
@@ -229,11 +244,10 @@
     if (!colour || (e.key !== "Delete" && e.key !== "Backspace")) return;
     e.preventDefault();
     e.stopPropagation();
-    const at = S.yours.indexOf(colour);
+    const at = S.yours.slice(0, S.yours.indexOf(colour)).filter(Boolean).length;
     forget(colour);
-    const places = [...S.el.places.children];
-    const next = [...places.slice(at), ...places.slice(0, at).reverse()].map((p) => p.querySelector(".sp-swatch")).find(Boolean);
-    (next || S.el.add).focus();
+    const left = S.el.places.querySelectorAll(".sp-swatch");
+    (left[at] || left[at - 1] || S.el.add).focus();
   }
 
   function placeMenu(e) {
@@ -381,6 +395,6 @@
   parts.colour = function sketchColour(pad) {
     P = pad;
     ({ S, h, icon, iconButton } = pad);
-    return { buildWells, buildPalette, buildStroke, buildPicker, paintYours, paint, set, setWell, swap, picked, sync };
+    return { buildWells, buildPalette, buildStroke, buildPicker, paintYours, paint, reveal, set, setWell, swap, picked, sync };
   };
 })();

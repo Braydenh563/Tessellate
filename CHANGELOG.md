@@ -19,6 +19,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts web: the Graph can map people, a line for each way two are connected (company, email domain, tag, detail, note,
   event, promise), with a key that switches kinds off, grouping and a why on each line. See the web opens it from Contacts or a
   contact. Contacts also groups, filters and sorts by most connected or last mentioned.
+- Quick sketch's top bar stays on one line without overlaps: your own colours follow the palette, Add is a round +, and the
+  colours scroll when room is short. The tools take two columns when one does not fit, or as chosen in the ⋯ menu.
 - Contacts: press a name in Promises, or mark a name, email or number anywhere and choose Contact, to make a contact or add it
   to one you have. A contact's page says who shares its company, address or work email. The @ list holds many more names and scrolls.
 - The Dashboard stays the first tab, since the app opens there; the other tabs still move.

@@ -48,7 +48,7 @@ def test_there_is_one_way_to_add_a_colour_and_it_says_so() -> None:
     """The dropper in a dashed box and a bare plus stood side by side, and
     nothing said which of them added a colour."""
     build = COLOUR[COLOUR.index("function buildPalette()") : COLOUR.index("function paintYours()")]
-    assert build.count('icon("plus")') == 1 and '"data-sp": "add"' in build and '"Add")' in build
+    assert build.count('icon("plus")') == 1 and '"data-sp": "add"' in build and '"aria-label": "Add a colour of your own"' in build and 'title: "Add a colour of your own"' in build
     assert "eyedropper" not in build, "the dropper is inside the picker"
     picker = _fn("buildPicker")
     assert 'icon("eyedropper")' in picker and "Pick from the page" in picker and "sp-hex" in picker
