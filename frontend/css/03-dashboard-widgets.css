@@ -4142,22 +4142,11 @@ button.answer-figure-open {
    does. A moving accent bar on the bubble's own edge: visible from across
    the room, costs no layout, and does not fight the per-step placeholders
    that come and go inside the bubble. */
-/* **In the transcript, the rail is the whole signal.** The generating ring
-   (`.is-generating`, 01-forms-settings.css) is the app-wide "this is working"
-   mark and it stays that everywhere else, the palette's single bubble, a
-   widget, a card. Here it is one signal too many: a thread is a column of
-   messages, and a ring breathing around the one at the bottom while a rail
-   travels down its edge and a caret blinks in its text is three things saying
-   the same sentence at a reader trying to read the fourth.
-
-   Reported twice, and the second time as the rule to design to: "make the
-   animation in the chat more intentional and less in your face", then "they
-   are an indicator not a lightshow". One mark, at the edge, away from the
-   words. */
+/* **The rail is the whole signal.** A ring round whatever was being written came first; it was too much in a thread
+   ("they are an indicator not a lightshow"), and round the Ask answer, inside its own card, it read as a stray border
+   (2026-12-23). One mark, at the edge, away from the words; the Ask card has its dots and its spinner. */
 .msg.is-generating {
   position: relative;
-  animation: none;
-  box-shadow: none;
 }
 
 .msg.is-generating::before {

@@ -5068,64 +5068,6 @@ html.modal-open body {
    being squeezed by it, measured at 105px wide with its two-word label
    wrapped onto three lines before this, which is exactly the kind of
    out-of-proportion control this app has been told to stop shipping. */
-/* --- the one generating animation ------------------------------------------
-   Asked for directly: "the subtle glow pulse that happens around the popup
-   agent chat bubble, make that a generating animation and universal across
-   the application and make it more noticeable."
-   Before this the app said "I am working" three different ways depending on
-   where you were standing, bouncing dots in one place, a blinking caret in
-   another, a status sentence in a third, and none of them read at a glance
-   from across the room. `.is-generating` is the single answer, and it goes on
-   whichever element is actually producing the output, so what is pulsing is
-   the thing you are waiting for rather than a spinner parked somewhere else.
-   Drawn as a ring rather than a fill: the bubble underneath is usually
-   filling with text at the same time, and animating its background would
-   fight the words appearing on it. `box-shadow` spreads outside the border
-   box, so it costs no layout and never nudges the text, which also means the
-   animation runs on the compositor and does not stutter behind a busy main
-   thread, the failure already recorded for the typing dots above.
-   "More noticeable" is a real requirement and it is met by the ring's size
-   and the sweep of its opacity, not by making it fast: a hard, quick flash on
-   a surface someone is reading is the kind of motion that has to be turned
-   off. 1.8s is about the pace of a slow breath.
-   **Toned down, on a later report:** *"make the animation in the chat more
-   intentional and less in your face than the big pulse generating
-   animation."* The first version was written to answer "make it more
-   noticeable" and overshot: a 36px halo breathing around every message in a
-   thread is a lot of movement for a surface you are trying to read, and once
-   the app had a step group and a working progress line beside it, the halo
-   was the third thing saying the same sentence. The ring is now a hairline
-   that brightens rather than a glow that spreads: the same signal, at the
-   weight of a focus ring instead of a spotlight.
-   **Turned down again**, on: "maybe make the animations a little less heavy,
-   they are an indicator not a lightshow." The travel is 18% to 42% of the
-   accent now: enough to read as breathing at the edge of vision, not enough
-   to pull the eye off the sentence being written. The rule of thumb worth
-   keeping: an indicator is judged by whether you notice it when you look for
-   it, not by whether you notice it when you are not. */
-@keyframes generating-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-}
-.is-generating {
-  border-radius: var(--radius-md);
-  animation: generating-glow 2.4s ease-in-out infinite;
-  will-change: box-shadow;
-}
-/* Reduced motion does not mean no signal, it means no *movement*. The ring
-   stays, at the animation's bright end, so the surface still says which one
-   is working; only the pulsing stops. Getting this wrong is what left the
-   desktop shell with no generating indicator at all once, since it inherits
-   the OS setting. */
-:where(:root[data-motion="reduced"]) .is-generating {
-  animation: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
-}
 /* --- one size for every dropdown -------------------------------------------
    Reported: "A LOT of the dropdown menus are all different styles and ui and
    its annoying me across the whole application. I like the look of the ones in

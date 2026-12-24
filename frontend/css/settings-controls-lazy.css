@@ -216,9 +216,10 @@
 }
 
 /* A phone keeps no row for Expand all alone (L-ui-modernisation-3120): 52px above the section tabs for one button.
-   It sits at the end of that row, as its arrows; the words stay its name. */
+   It sits at the end of that row, as its arrows; the words stay its name. While "Reset 2 changes" shows there are
+   two, so the row is kept: with no height it lay over the first section tabs (2026-12-23). */
 @media (max-width: 599.98px) {
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
+  #settings-modal .settings-section > .dock:not(:has(> .settings-reset-section:not([hidden]))):has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
     height: 0;
     & > .dock-actions {
       position: absolute;
