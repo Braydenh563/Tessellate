@@ -73,3 +73,36 @@ def test_no_setting_row_sibling_rule_ends_in_a_bare_tag():
 def test_no_new_sibling_rule_with_a_universal_subject():
     found = offenders()
     assert len(found) <= CEILING, "\n".join(found)
+
+
+def _compounds(selector: str) -> list[str]:
+    selector = re.sub(r"\s*([>+~])\s*", r"\1", " ".join(selector.split()))
+    depth, last, out = 0, 0, []
+    for i, ch in enumerate(selector):
+        depth += ch in "(["
+        depth -= ch in ")]"
+        if depth == 0 and ch in " >~+":
+            out.append(selector[last:i])
+            last = i + 1
+    return [*out, selector[last:]]
+
+
+def test_no_positional_ancestor_without_a_name_reaches_a_map_icon():
+    # `span:first-child > .ph` names nothing Chrome can key on, so an element
+    # that stopped being a first child had every `.ph` under it restyled: the
+    # map's `+` layer, 499 icons at a branch-drag pick-up (1,001 elements).
+    positional = re.compile(r":(?:first|last|only|nth)[a-z-]*")
+    found = []
+    for path in CSS:
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for prelude in re.findall(r"(?:(?<=[{};])|\A)([^{};]+)\{", text):
+            if prelude.strip().startswith("@"):
+                continue
+            for selector in _split_top(prelude, ","):
+                *above, subject = _compounds(selector)
+                if not re.match(r"(?:i|button)\b|\.ph(?![\w-])|i?\.ph-plus", subject):
+                    continue
+                for one in above:
+                    if positional.search(_outside_parens(one)) and not re.search(r"[.#\[]", _outside_parens(one)):
+                        found.append(f"{path.name}: {' '.join(selector.split())}")
+    assert found == [], "\n".join(found)
