@@ -423,8 +423,8 @@ def _checks_grounding(prepared: dict, agentic: bool, composing: bool, conversati
     """Whether the grounding check reads this answer: a model's prose, not a
     plan, a composed line or small talk. A counted answer (`notebook_stats`,
     a worked utility) is the engine's own sentence, streamed as written: its
-    numbers are counts of rows, in no note, and "Heads up: I could not find
-    96 in your notes" under "You have 96 notes" was the check misreading it
+    numbers are counts of rows, in no note, and a heads-up that 96 was
+    not in the notes read, under "You have 96 notes" was the check misreading it
     (Brief 89)."""
     return not agentic and not composing and not conversational and prepared["stats"] is None and not prepared.get("tool_read") and not prepared.get("app_first")
 

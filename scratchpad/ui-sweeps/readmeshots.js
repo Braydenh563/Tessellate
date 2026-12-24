@@ -285,6 +285,7 @@ async function context(browser, opts = {}) {
       localStorage.setItem('graph-spread', graph.spread);
       localStorage.setItem('graph-gravity', graph.gravity);
       localStorage.setItem('graph-group', graph.group);
+      localStorage.setItem('graph-layout', 'force');
     } catch (e) {}
   }, { spread: process.env.GRAPH_SPREAD || '50', gravity: process.env.GRAPH_GRAVITY || '50', group: process.env.GRAPH_GROUP || '0' });
   return ctx;

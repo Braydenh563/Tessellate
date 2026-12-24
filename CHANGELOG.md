@@ -7,6 +7,23 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: the gold ring round a favourite is gone. A favourite has a star cut out of its dot, a note you hold in place has a
+  pinhole, and documents, boards and other kinds are open rings.
+- Graph: a line between two categories runs from one's colour to the other's, the lines of Arc, Tree and Radial wear their
+  category's colour, and each cluster glows round its own linked notes, which now shows on glass.
+- Graph: Tessellation and Treemap fill the map's width, their group names are no longer cut, and the Size setting now changes
+  every layout. The Timeline layout sits a little smaller, with room at both sides, and its arcs show in the light theme.
+- Glass: the bars that stick as you scroll, the note and document toolbars, the graph's dock and panels, and a folded sidebar
+  opened by pointing are glass too. The Notes sidebar's heading no longer sits on a black slab.
+- Going in and out of full screen fades instead of jumping, for the app, the graph and boards.
+- Resetting Appearance asks which sections to put back, so the screensaver, companion or status bar can keep theirs.
+- "Lock when it starts" shows the screensaver over the lock when you start it yourself. It locked and showed nothing.
+- The X on the graph's hover card stays in its corner however long the title is, and the Skill logs button sits where the
+  pin does.
+- A heads-up under an answer no longer says something is not in your notes when only some were read.
+- Settings, Privacy lists link previews and outside programs among what can go online.
+- README, guides and every screenshot brought up to date, with new pictures of Statistics, the contacts web, the code editor
+  and the screensaver.
 - Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
   panels that fill the page, and lines and bars are thicker. Its ask box is tidier and switches between Composer and AI; the AI
   words your counts and never shows a number that is not in them.

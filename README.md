@@ -19,7 +19,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-green)](LICENSE)
 
-<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, showing what it links to and which old notes are close to forgotten" width="850">
+<img src="docs/screenshots/notes.png" alt="The Notes list with the Connections panel open beside a note, listing the notes it links to" width="850">
 
 </div>
 
@@ -63,7 +63,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories, linked by coloured lines" width="850">
+  <img src="docs/screenshots/graph.png" alt="The knowledge graph with labelled clusters for Work, Travel, Cooking and other categories: each cluster glows in its own colour, favourites carry a star, and a line between two categories runs from one colour to the other" width="850">
   <br><sub><b>Graph</b>: your notes as a map, coloured by category</sub>
 </p>
 
@@ -187,7 +187,7 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a dark celestial figure with orbiting rings and a long tail on a pale background" width="260">
+  <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a pale blue figure asleep with a smile, rings in orbit round its head, a violet ribbon and a long starry tail, on a dark blue square" width="260">
   <br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
 </p>
 
