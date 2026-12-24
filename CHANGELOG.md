@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The companion no longer sleeps in mid-air: hanging, floating or with its perch gone, it goes down to the bottom bar first.
+
 - Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
   panels that fill the page, and lines and bars are thicker. Its ask box is tidier and switches between Composer and AI; the AI
   words your counts and never shows a number that is not in them.
