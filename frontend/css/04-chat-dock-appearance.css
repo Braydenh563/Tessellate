@@ -6211,7 +6211,7 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 :is(.action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .wb-board-menu)
   :is(.menu-item, .doc-dock-menu-item, .nav-history-item, .wb-menu-item) > .ph:first-child,
 :is(.action-menu, .doc-dock-menu-list, .wb-board-menu)
-  .menu-item > span:first-child > .ph:first-child,
+  .menu-item > .menu-item-words > .ph:first-child,
 :is(.action-menu, .doc-dock-menu-list) .dock-menu-check > .ph-lead {
   /* A switch row's icon follows its input in the markup (drawn at the end),
      so it is not a first child: at its own 15.6px its words began 3.9px left

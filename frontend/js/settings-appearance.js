@@ -384,27 +384,6 @@
     return el;
   }
 
-  async function resetAppearance() {
-    const sections = await askResetSections();
-    if (!sections) return;
-    const keys = sections.filter((section) => section !== "screensaver").flatMap((section) => RESET_KEYS[section]());
-    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
-    for (const [key] of was) prefs.remove(key);
-    const bar = sections.includes("statusbar") && barChanged() ? [prefsCache.status_bar_hidden || [], Boolean(prefsCache.status_bar_clock)] : null;
-    if (bar) resetAppearance.bar([], false);
-    paintLook(sections.includes("background"));
-    //: The rows read the colours the page now has. In the press that was a restyle of the whole page, and what they write
-    //: a second (400ms at 4x): they follow the frame that shows the reset.
-    afterFrames(resetAppearance.after);
-    const saver = sections.includes("screensaver") ? await screensaverDo("reset") : null;
-    resetAppearance.undo = () => {
-      for (const [key, value] of was) prefs.set(key, value);
-      if (bar) resetAppearance.bar(...bar);
-      if (saver) screensaverDo("set", saver);
-      paintLook(sections.includes("background"));
-      afterFrames(renderAppearance);
-    };
-  }
   //: The page drawn again from what is stored now.
   function paintLook(background) {
     const root = document.documentElement;
@@ -417,6 +396,32 @@
     syncStatusHide();
     renderBrandLogo();
   }
+  async function resetAppearance() {
+    const sections = await askResetSections();
+    if (!sections) return;
+    const keys = sections.filter((section) => section !== "screensaver").flatMap((section) => RESET_KEYS[section]());
+    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+    for (const [key] of was) prefs.remove(key);
+    resetAppearance.quiet();
+    const bar = sections.includes("statusbar") && barChanged() ? [prefsCache.status_bar_hidden || [], Boolean(prefsCache.status_bar_clock)] : null;
+    if (bar) resetAppearance.bar([], false);
+    paintLook(sections.includes("background"));
+    //: The rows read the colours the page now has. In the press that was a restyle of the whole page, and what they write
+    //: a second (400ms at 4x): they follow the frame that shows the reset.
+    afterFrames(resetAppearance.after);
+    const saver = sections.includes("screensaver") ? await screensaverDo("reset") : null;
+    resetAppearance.undo = () => {
+      resetAppearance.quiet();
+      for (const [key, value] of was) prefs.set(key, value);
+      if (bar) resetAppearance.bar(...bar);
+      if (saver) screensaverDo("set", saver);
+      paintLook(sections.includes("background"));
+      afterFrames(renderAppearance);
+    };
+  }
+  //: The notebook's copy of each of these raises its own "changed" notice with an Undo of its own, which lay over the
+  //: reset's: pressing it put nothing back.
+  resetAppearance.quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Reset appearance" });
   resetAppearance.bar = (hidden, clock) => {
     Object.assign(prefsCache, { status_bar_hidden: hidden, status_bar_clock: clock });
     applyStatusBarSlots();
@@ -430,6 +435,7 @@
     //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
     //: seeds the old theme back from it (L-documents-267).
     clearTimeout(uiStateSaveTimer);
+    resetAppearance.quiet();
     flushUiState();
     //: Here, not in the press: the toast places itself with a rect read (L-general-564).
     toast("Appearance reset to defaults.", false, { action: ["Undo", () => resetAppearance.undo?.()] });
