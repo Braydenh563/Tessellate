@@ -231,6 +231,7 @@ function closeGraphLinkPeek() {
 }
 
 function graphLinkKind(edge) {
+  if (edge.kind === "contact") return edge.why;
   if (edge.kind === "similar") return `Similar in meaning${typeof edge.score === "number" ? `, ${Math.round(edge.score * 100)}%` : ""}`;
   if (edge.kind === "thread") return "Thread: one note continues the other";
   if (edge.kind === "map") return "Joined on a mind map";
@@ -258,7 +259,8 @@ function openGraphLinkPeek(edge, event, nodes) {
   kind.textContent = graphLinkKind(edge);
   const reason = document.createElement("p");
   reason.className = "graph-link-peek-reason";
-  reason.textContent = edge.reason ? edge.reason : edge.kind === "link" ? "No reason given yet." : "";
+  const also = edge.also?.length ? `Also: ${edge.also.join(". ")}` : "";
+  reason.textContent = edge.reason ? edge.reason : edge.kind === "link" ? "No reason given yet." : also;
   reason.classList.toggle("muted", !edge.reason);
   const facts = document.createElement("p");
   facts.className = "library-file-meta graph-link-peek-meta";
@@ -268,6 +270,17 @@ function openGraphLinkPeek(edge, event, nodes) {
   const notes = document.createElement("div");
   notes.className = "graph-link-peek-notes";
   for (const node of ends) {
+    //: A shared trait's hub opens nothing: its people are round it.
+    if (node.type === "trait") continue;
+    if (node.type === "contact") {
+      const person = smallButton(`ph:user ${node.preview}`, "Open this person's page", () => {
+        closeGraphLinkPeek();
+        openContact(node.contact_id);
+      });
+      person.classList.add("ghost");
+      notes.appendChild(person);
+      continue;
+    }
     const open = smallButton(`ph:note ${graphNodeLabel(node, node.id)}`, "Open this note", (click) => {
       closeGraphLinkPeek();
       openGraphPopup(click, node);

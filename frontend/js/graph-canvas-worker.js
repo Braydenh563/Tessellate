@@ -50,6 +50,7 @@
 
   function gcShape(s = gcTab) {
     if (s.size !== "full") return "organic";
+    if (window.graphPeople?.on) return graphPeople.grouped ? "clusters" : "organic";
     const saved = prefs.get("graph-shape", null);
     return GC_SHAPES.includes(saved) ? saved : "organic";
   }

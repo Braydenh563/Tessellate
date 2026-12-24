@@ -42,9 +42,11 @@
     empty.style.display = show ? "grid" : "none";
     empty.classList.toggle("hidden", !show);
     const isFiltered = Boolean(show && filtered);
+    const people = Boolean(window.graphPeople?.on);
     //: Nothing to map means nothing to key or zoom (graph-lazy.css, `.graph-bare`); a map the filters emptied keeps both, they are how it comes back.
     document.getElementById("tab-graph")?.classList.toggle("graph-bare", Boolean(show && !filtered));
-    document.getElementById("graph-empty-fresh")?.classList.toggle("hidden", isFiltered);
+    document.getElementById("graph-empty-fresh")?.classList.toggle("hidden", isFiltered || people);
+    document.getElementById("graph-empty-people")?.classList.toggle("hidden", isFiltered || !people);
     document.getElementById("graph-empty-filtered")?.classList.toggle("hidden", !isFiltered);
     //: This page's markup comes after the boot's drawing of the app's mark: its slot stayed an empty box.
     const mark = document.getElementById("graph-empty-emblem");
@@ -57,7 +59,10 @@
     if (s.hiddenIds.size) reasons.push(`${s.hiddenIds.size} ${s.hiddenIds.size === 1 ? "note" : "notes"} you hid from the node menu`);
     if (document.getElementById("graph-hide-orphans")?.checked) reasons.push("Hide unlinked");
     const count = data.nodes.filter((n) => !n.isGroup).length;
-    const what = count === 1 ? "Your one note is" : `All ${count} notes are`;
+    const [one, many] = people ? ["person", "people"] : ["note", "notes"];
+    const what = count === 1 ? `Your one ${one} is` : `All ${count} ${many} are`;
+    const title = document.querySelector("#graph-empty-filtered .empty-title");
+    if (title) title.textContent = `Every ${one} is hidden`;
     const why = document.getElementById("graph-empty-filtered-why");
     if (why) {
       why.textContent = reasons.length
@@ -340,6 +345,7 @@ function gcKeepStraight(s, nodes) {
 
     const colour = categoryDotColour;
     const clusterColour = d3.scaleOrdinal(graphCalmScheme(12, 5));
+    window.graphPeople?.prepare(data);
     graphColourMode.first(data.nodes);
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
@@ -356,6 +362,8 @@ function gcKeepStraight(s, nodes) {
       if (node.type === "unresolved" || node.type === "private") return GC.s.gcTokens.muted;
       const groupIndex = graphGroupOf.get(node.id);
       if (groupIndex !== undefined && !node.isGroup) return graphGroupColour(groupIndex);
+      const own = window.graphPeople?.nodeColour(node);
+      if (own) return own;
       if (node.isGroup) return colour(node.category);
       if (colourMode === "category") return colour(node.category);
       if (colourMode === "cluster" || colourMode === "topic") {
@@ -393,7 +401,8 @@ function gcKeepStraight(s, nodes) {
       { threshold: gcSimilarityCutoff() }
     );
     s.simRange = gcSimRange(visibleEdges);
-    visibleNodes = gcHideOrphans(visibleNodes, visibleEdges);
+    //: Someone nobody is linked to is still someone you know: Hide unlinked is the notes' own.
+    visibleNodes = window.graphPeople?.on ? graphPeople.arrange(visibleNodes, visibleEdges) : gcHideOrphans(visibleNodes, visibleEdges);
     if (!visibleNodes.length) {
       //: Filtered only when the data had notes: an empty notebook reaches this
       //: branch too, and said "All 0 notes are filtered out" (INBOX 472).

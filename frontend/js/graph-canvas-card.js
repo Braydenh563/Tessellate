@@ -37,6 +37,7 @@
       board: "A whiteboard, joined to the notes on it",
       whiteboard: "A whiteboard, joined to the notes on it",
     };
+    if (node.type === "contact" || node.type === "trait") return graphPeople.card(node, card);
     if (kinds[node.type]) {
       card.note = kinds[node.type];
       return card;
@@ -515,7 +516,8 @@
   //: start of the drag (`_dragAlt`): a plain drag places the note, so a drop
   //: that was only a move never opens the link dialog.
   function gcDropTargetFor(s, node, point) {
-    if (s.size !== "full" || s.dragGroup.length || s.dragTopic || !node._dragAlt) return null;
+    //: Alt-drag makes a link between notes; a person is not one.
+    if (s.size !== "full" || s.dragGroup.length || s.dragTopic || !node._dragAlt || !gcIsNote(node)) return null;
     return graphNodeUnder(node, point);
   }
 
@@ -543,6 +545,10 @@
     }
     if (node.type === "unresolved") {
       gcWriteUnresolved(node);
+      return;
+    }
+    if (node.type === "contact" || node.type === "trait") {
+      graphPeople.open(node, s);
       return;
     }
     //: While Trace is on, a document or entity is a stop like a note

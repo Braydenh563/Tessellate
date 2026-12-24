@@ -90,6 +90,8 @@ function graphNodeRadius(node) {
 }
 
 function graphLayout() {
+  //: The contacts web is a web: the other shapes read notes' own filing and dates.
+  if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
   return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway"].includes(saved) ? saved : "force";
 }

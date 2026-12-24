@@ -18763,3 +18763,10 @@ button.library-image-text:is(:hover, :focus-visible) {
     opacity: 1;
   }
 }
+
+/* A heading over each group of contacts (by company, tag or first letter). */
+.contacts-list > .contacts-group > h3 {
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

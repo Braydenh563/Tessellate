@@ -60,6 +60,17 @@
           <!-- What the map is, one press from the map at every width (GRAPH_PLAN, 2026-12-22): it was three presses
  deep in Options, with a chip here that only named it. It keeps its place on a phone (`data-keep-narrow`). -->
           <div class="dock-group dock-arrange" data-keep-narrow>
+            <select id="graph-of" class="ghost small" aria-label="What is mapped" title="Map notes or people">
+              <option value="notes">Notes</option>
+              <option value="contacts">Contacts</option>
+            </select>
+            <select id="graph-people-group" class="ghost small" aria-label="Group people by" title="Colour and gather people">
+              <option value="">No groups</option>
+              <option value="company">By company</option>
+              <option value="tag">By tag</option>
+              <option value="email">By email domain</option>
+              <option value="initial">By first letter</option>
+            </select>
             <select id="graph-layout" class="ghost small" aria-label="Layout"
               title="How the map is laid out">
               <option value="force">Web</option>
@@ -808,6 +819,13 @@
             <div class="row empty-actions">
               <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
               <button class="ghost small" type="button" data-empty-action="samples" title="Adds linked examples; Undo removes them"><i class="ph ph-books ph-lead" aria-hidden="true"></i> Try a sample notebook</button>
+            </div>
+          </div>
+          <div id="graph-empty-people" class="graph-empty-variant hidden">
+            <p class="empty-title">No one to map yet</p>
+            <p class="muted">Add the people you know and they show here, joined by what they share. Private contacts are never drawn.</p>
+            <div class="row empty-actions">
+              <button id="graph-empty-contact" class="ghost small" type="button"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
             </div>
           </div>
           <div id="graph-empty-filtered" class="graph-empty-variant hidden">

@@ -414,12 +414,17 @@
     attachment: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
     //: A goal, a reminder, a bookmark or a recording to what it is joined to.
     kept: { width: 1.2, alpha: 0.9, dash: null, colour: "ink" },
+    //: Two people, one way they are linked (the contacts web).
+    contact: { width: 1.6, alpha: 0.95, dash: null, colour: "ink" },
     unresolved: { width: 1, alpha: 0.3, dash: [3, 4], colour: "ink" },
   };
 
   //: Nodes that are not notes (GRAPH_PLAN 514 adds tags, files and unwritten
   //: [[names]]): never opened in the popup, ringed in their own dash.
-  const GC_KIND_DASH = { entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
+  const GC_KIND_DASH = {
+    //: The contacts web: a person, and a trait many share.
+    contact: [],
+    trait: [4, 2], entity: [3, 2], document: [1, 3], tag: [4, 2], attachment: [1, 3], goal: [5, 2], reminder: [5, 2], bookmark: [1, 3], recording: [1, 3], unresolved: [2, 2], private: [1, 2] };
 
   function gcIsNote(node) {
     return !node.isGroup && !GC_KIND_DASH[node.type];
@@ -905,6 +910,8 @@
   //: and a notebook that never touched it is on.
   function gcCurvedLinks(s = gcTab) {
     const box = s.size === "full" ? GC.gcEl("graph-curved") : null;
+    //: Two people linked several ways are drawn as lines side by side, which takes curves.
+    if (s.size === "full" && window.graphPeople?.on) return true;
     return box ? box.checked : prefs.get("graph-curved", null) !== "0";
   }
 
@@ -952,7 +959,9 @@
   //: the edge keeps for its render. Every other caller gets a fresh point.
   function gcBowPoint(a, b, out = null, side = null) {
     const point = out || { x: 0, y: 0 };
-    if (a._straight || a._hub || b._hub || (a._cluster != null && a._cluster !== b._cluster)) {
+    //: `side` other than 1 or -1 is a lane: one of several lines between the same two, bowed whatever else holds.
+    const lane = Boolean(side) && Math.abs(side) !== 1;
+    if (!lane && (a._straight || a._hub || b._hub || (a._cluster != null && a._cluster !== b._cluster))) {
       point.x = (a.x + b.x) / 2;
       point.y = (a.y + b.y) / 2;
       return point;
@@ -977,16 +986,18 @@
   function gcEdgeLook(edge, a, b, simLo, simHi, epoch) {
     edge._styleEpoch = epoch;
     edge._keys = [];
-    edge._side = String(a.id) < String(b.id) ? 1 : -1;
+    edge._side = edge.lane || (String(a.id) < String(b.id) ? 1 : -1);
     const similar = edge.kind === "similar" && typeof edge.score === "number";
     edge._similar = similar;
     let style = similar ? GC_SIMILAR_BANDS[gcSimilarityBand(edge.score, simLo, simHi)] : gcEdgeStyle(edge);
     //: Same colour at both ends: the line wears it (see GC_EDGE_TINTED).
+    //: A contacts line wears its way's colour (`graphPeople.prepare`), matching the key.
     const tint =
-      !similar && edge.link_type !== "contradicts" && GC_EDGE_TINTED[edge.kind] && a.colour && a.colour === b.colour
+      edge.colour ||
+      (!similar && edge.link_type !== "contradicts" && GC_EDGE_TINTED[edge.kind] && a.colour && a.colour === b.colour
         ? a.colour
-        : null;
-    if (tint) style = { ...style, alpha: Math.max(style.alpha, GC_EDGE_TINTED[edge.kind]) };
+        : null);
+    if (tint) style = { ...style, alpha: Math.max(style.alpha, GC_EDGE_TINTED[edge.kind] || 0) };
     //: How sure, as thickness and strength (INBOX 693, the legend's second
     //: channel): a reason the app deduced (`reason_confidence`, 0 to 1)
     //: draws its link from 0.6x to 1.2x, so a guess reads lighter than a

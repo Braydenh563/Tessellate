@@ -284,7 +284,8 @@ def _ways(groups: list[_Group], named: Counter) -> list[dict]:
         who.setdefault(group.way, set()).update(group.members)
     for pair in named:
         who.setdefault("note", set()).update(pair)
-    return [{"way": way, "label": label, "people": len(who[way])} for way, label in WAYS.items() if way in who]
+    #: `slot` is the way's place in the list, so a way keeps its colour whichever others are there.
+    return [{"way": way, "label": label, "people": len(who[way]), "slot": slot} for slot, (way, label) in enumerate(WAYS.items()) if way in who]
 
 
 def _category(person: _Person, group: str, shown: dict[str, str]) -> str:

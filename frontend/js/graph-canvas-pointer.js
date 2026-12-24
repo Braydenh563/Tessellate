@@ -69,7 +69,7 @@
   //: Linear over the edges: about 10,000 distance checks a pointer move on
   //: 1,100 lines, and an index kept in step with a moving layout would cost
   //: more. 8px either side of the line on screen at any zoom.
-  const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map"]);
+  const GC_PEEK_KINDS = new Set(["link", "thread", "similar", "map", "contact"]);
 
   //: **Lines are found by a grid, not a walk of every line** (L-graph-49: 210 ms of
   //: the 2,000-note hover profile). Each peekable line is filed in the 128-unit
@@ -87,7 +87,7 @@
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
+      const c = curved ? gcBowPoint(a, b, gcBowScratch, edge.lane) : a;
       //: A layout that draws its own shape (`tree.box`) says where it reaches: the matrix's squares, a timeline's arcs.
       const own = s.tree && s.tree.box ? s.tree.box(edge) : null;
       const x0 = Math.floor((own ? own[0] : Math.min(a.x, b.x, c.x)) / GC_EDGE_CELL);
@@ -144,7 +144,7 @@
     if (s.tree && s.tree.dist) return gcVisibleAtTime(a, s) && gcVisibleAtTime(b, s) ? s.tree.dist(edge, x, y) : Infinity;
     //: A line whose box (its ends, and the bow a curve stays inside) is out of
     //: reach is passed over before any distance is measured.
-    const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
+    const c = curved ? gcBowPoint(a, b, gcBowScratch, edge.lane) : a;
     if (
       x < Math.min(a.x, b.x, c.x) - tolerance ||
       x > Math.max(a.x, b.x, c.x) + tolerance ||
@@ -650,7 +650,7 @@
       // applies.
       //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
       //: so the native tooltip is only the pane's.
-      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? edge.why || (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       gcRequestDraw(s, true);
     }
   }
@@ -728,7 +728,7 @@
         // Grow the map: double-click empty space to add a note right there.
         //: The tab only, same reason as the click above: the form is placed
         //: against the tab's own box.
-        if (s.size === "full") openGraphNewNote(event);
+        if (s.size === "full" && !window.graphPeople?.on) openGraphNewNote(event);
         return;
       }
       //: A double click in a computed layout used to clear that one node's

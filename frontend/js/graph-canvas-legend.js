@@ -21,7 +21,7 @@
   let gcPropLit = "";
 
   function gcLinkKindHidden(edge) {
-    return edge.kind === "link" && graphHiddenLinkKinds.has(edge.link_type || "untyped");
+    return window.graphPeople?.hidden(edge) || (edge.kind === "link" && graphHiddenLinkKinds.has(edge.link_type || "untyped"));
   }
 
   //: A counted filter is a chip, not a button (INBOX 803: "No kind 31" drawn
@@ -284,6 +284,8 @@
     if (legend.contains(document.activeElement)) legend.dataset.held = gcLegendWord(document.activeElement) || "";
     legend.replaceChildren();
     gcLegendLead(legend, groups, s);
+    const people = Boolean(window.graphPeople?.on);
+    if (people && graphPeople.legend(legend, gcLegendFill)) return;
     const counts = gcLegendCounts(data, colourMode);
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
       gcLegendRule(legend, data, colourMode, ruleColour, counts);
@@ -376,7 +378,7 @@
         off,
         counts.get(category) || 0,
         false,
-        categoryMark(category)
+        people ? null : categoryMark(category)
       );
     }
     //: **The one kind of node the legend never named.** INBOX 183, the owner:
@@ -415,6 +417,10 @@
     s.statsShown = shown;
     s.statsColour = colourMode;
     s.statsLayout = layoutKind;
+    if (window.graphPeople?.on) {
+      line.textContent = graphPeople.stats(shown);
+      return;
+    }
     //: The notebook's own notes and lines as the filters leave them. A computed
     //: layout draws its own filing lines, which are not links (L-graph-41),
     //: and a tag or entity dot is not a note.

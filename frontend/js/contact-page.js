@@ -287,6 +287,13 @@
         box.focus();
       }, 60);
     }));
+    //: A private contact is never drawn on the map.
+    if (!page.is_private) {
+      acts.append(smallButton("ph:graph See the web", "How they are linked to others", () => {
+        on.leave();
+        ensureModule("graph").then(() => graphPeople.show(page.id));
+      }, false));
+    }
     return acts;
   }
 

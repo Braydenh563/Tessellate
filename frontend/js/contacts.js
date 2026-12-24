@@ -52,6 +52,96 @@
     return nounCount.noMatch(li, `No contacts match “${q}”`, "contacts-search");
   }
 
+  // ---- grouping and filtering (the list's own; the sort is the server's) -----------------------------------
+
+  let contactsFilter = ""; // "company:harbour" or "tag:chess", for this visit
+
+  const CONTACT_GROUPS = {
+    company: (c) => c.company || "No company",
+    tag: (c) => c.tags?.[0] || "No tag",
+    initial: (c) => (/^\p{L}/u.test(c.name.trim()) ? c.name.trim()[0].toUpperCase() : "#"),
+  };
+
+  //: What a contact can be filtered by, as `[key, kind, words]`.
+  const contactTraits = (c) =>
+    [...(c.company ? [["company", c.company]] : []), ...(c.tags || []).map((tag) => ["tag", tag])].map(([kind, words]) => [`${kind}:${words.toLowerCase()}`, kind, words]);
+
+  function contactFilterChip(key, words, count, icon) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "library-chip";
+    chip.classList.toggle("active", contactsFilter === key);
+    chip.setAttribute("aria-pressed", String(contactsFilter === key));
+    chip.dataset.chip = key || "all";
+    const label = document.createElement("span");
+    label.append(...(icon ? [contactIcon(icon), " "] : []), words);
+    const badge = document.createElement("span");
+    badge.className = "library-chip-count";
+    badge.textContent = String(count);
+    chip.append(label, badge);
+    chip.addEventListener("click", () => {
+      contactsFilter = contactsFilter === key ? "" : key;
+      renderContacts();
+    });
+    return chip;
+  }
+
+  //: A chip for each company and tag the list holds, the fullest first; none, and there is no row.
+  function contactFilters(rows) {
+    const box = $("contacts-filters");
+    if (!box) return rows;
+    const found = new Map();
+    for (const c of rows) {
+      for (const [key, kind, words] of contactTraits(c)) {
+        const row = found.get(key) || { kind, words, n: 0 };
+        row.n += 1;
+        found.set(key, row);
+      }
+    }
+    if (!found.has(contactsFilter)) contactsFilter = "";
+    const refocus = nounCount.keepChip(box);
+    box.classList.toggle("hidden", !found.size);
+    const byCount = [...found].sort((a, b) => b[1].n - a[1].n || a[1].words.localeCompare(b[1].words));
+    box.replaceChildren(
+      contactFilterChip("", "Everyone", rows.length),
+      ...byCount.map(([key, row]) => contactFilterChip(key, row.words, row.n, row.kind === "tag" ? "ph-tag" : "ph-buildings")),
+    );
+    refocus?.();
+    return contactsFilter ? rows.filter((c) => contactTraits(c).some(([key]) => key === contactsFilter)) : rows;
+  }
+
+  //: The rows under their headings, "No company" and its like last; `order` is the people as they are drawn.
+  function contactItems(rows) {
+    const groupOf = CONTACT_GROUPS[prefs.get("contacts-group", "")];
+    if (!groupOf) return { nodes: rows.map(contactListRow), order: rows };
+    const groups = new Map();
+    for (const c of rows) {
+      const words = groupOf(c);
+      const key = words.toLowerCase();
+      if (!groups.has(key)) groups.set(key, { words, rows: [] });
+      groups.get(key).rows.push(c);
+    }
+    const last = (words) => words.startsWith("No ") || words === "#";
+    const sorted = [...groups.values()].sort((a, b) => last(a.words) - last(b.words) || a.words.localeCompare(b.words));
+    const nodes = sorted.flatMap((group) => {
+      const head = document.createElement("li");
+      head.className = "contacts-group";
+      const title = document.createElement("h3");
+      title.textContent = `${group.words} (${group.rows.length})`;
+      head.appendChild(title);
+      return [head, ...group.rows.map(contactListRow)];
+    });
+    return { nodes, order: sorted.flatMap((group) => group.rows) };
+  }
+
+  //: What the chosen order is by, said on the row, so the order can be read.
+  function contactSortSays(c) {
+    const sort = prefs.get("contacts-sort", "az");
+    if (sort === "connected") return c.connections ? nounCount(c.connections, "connection") : "No connections";
+    if (sort === "mentioned") return c.mentioned_at ? `Last named ${contactWhen(c.mentioned_at)}` : "Not named yet";
+    return "";
+  }
+
   function contactListRow(c) {
     const li = document.createElement("li");
     li.className = "contacts-row";
@@ -73,7 +163,7 @@
     const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
     const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     //: Every row is a name over one line, in the order it is missed: when you last spoke, who they are, how to reach them.
-    const says = [c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", about, c.first_detail?.value].filter(Boolean).join(" · ");
+    const says = [contactSortSays(c), c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", c.company, about, c.first_detail?.value].filter(Boolean).join(" · ");
     if (says) who.append(cell("muted contacts-row-sub", says));
     if (says) open.title += `, ${says}`; // the line cuts a long one
     open.append(mark, who);
@@ -99,10 +189,13 @@
   }
 
   async function renderContacts() {
+    //: A contact saved, joined or removed is a different web, if that is what the map is showing.
+    if (window.graphPeople?.on && !$("tab-graph")?.classList.contains("hidden")) renderGraph();
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
     if ($("contacts-sort")) $("contacts-sort").value = prefs.get("contacts-sort", "az");
+    if ($("contacts-group")) $("contacts-group").value = prefs.get("contacts-group", "");
     const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
     //: A slower answer to an earlier search never replaces the later one's.
@@ -113,12 +206,14 @@
       list.replaceChildren(failed);
       return surfaceFailed(failed, "your contacts", renderContacts);
     }
-    const rows = body.contacts || [];
-    nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || rows.length);
+    const all = body.contacts || [];
+    const rows = contactFilters(all);
+    nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || all.length);
     //: With none, the empty state's New contact is the one button (as on Documents and Images).
-    if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
-    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
-    renderContacts.drawn?.(rows, body.total || rows.length, q);
+    if (!q) for (const id of ["contacts-new", "contacts-web"]) $(id)?.classList.toggle("hidden", !(body.total || all.length));
+    const { nodes, order } = contactItems(rows);
+    list.replaceChildren(...(rows.length ? nodes : [q && body.total ? contactsNoMatch(q) : contactsEmpty()]));
+    renderContacts.drawn?.(order, body.total || all.length, q);
   }
 
   // ---- a contact's acts ---------------------------------------------------------------------------------
@@ -676,6 +771,12 @@
     prefs.set("contacts-sort", event.target.value);
     renderContacts();
   });
+
+  SURFACES.wire("contacts-group", "change", (event) => {
+    prefs.set("contacts-group", event.target.value);
+    renderContacts();
+  });
+  SURFACES.wire("contacts-web", "click", () => ensureModule("graph").then(() => graphPeople.show()));
 
   const moreRow = (id, run) =>
     SURFACES.wire(id, "click", () => {

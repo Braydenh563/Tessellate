@@ -197,6 +197,7 @@
   //: note's neighbourhood instead.
   function graphEndpoint() {
     const on = (id) => Boolean(document.getElementById(id)?.checked);
+    if (window.graphPeople?.on) return graphPeople.endpoint();
     if (graphFocusModeId) {
       return `/graph/local/${graphFocusModeId}?${graphLocalQuery("focus", 2)}&similarity=${on("graph-similarity")}`;
     }
