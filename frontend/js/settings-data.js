@@ -1083,7 +1083,8 @@
   function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
-    if (change.kind === "look" && settingsLook.quiet > change.at) {
+    const look = change.kind === "look" || change.changes.every((c) => c.key.startsWith("status_bar_"));
+    if (look && settingsLook.quiet > change.at) {
       quiet = true;
       change.words = settingsLook.quietWords || change.words;
     }
