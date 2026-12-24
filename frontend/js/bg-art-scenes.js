@@ -165,9 +165,9 @@
     return () => window.removeEventListener("background-watched", heard);
   };
 
-  //: Which style is up: the one chosen, or another each hour, each day or each time the app opens, from the ones ticked.
+  //: Which style is up: the one chosen, or another each quarter hour, hour, day or time the app opens, from the ones ticked.
   //: Counted from the clock, so it is the same one after a reload, and each comes once before any comes again.
-  const EVERY = { hour: 3600000, day: 86400000 };
+  const EVERY = { quarter: 900000, hour: 3600000, day: 86400000 };
   const opened = Math.floor(Math.random() * 1e6);
   function countNow(turn, now = new Date()) {
     return turn === "open" ? opened : Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / EVERY[turn]);
@@ -203,7 +203,8 @@
       const now = new Date();
       nextTurn = setTimeout(again, EVERY[how] - ((now.getTime() - now.getTimezoneOffset() * 60000) % EVERY[how]) + 500);
     }
-    return turned(countNow(how), ticked(all));
+    //: "Next background" moves the count on by one, and it stays moved.
+    return turned(countNow(how) + (Number(prefs.get("bg-skip", "0")) || 0), ticked(all));
   }
 
   function mount(id, layer, ctx, quiet) {

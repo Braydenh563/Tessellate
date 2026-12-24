@@ -2066,7 +2066,7 @@
               <summary><h3 class="inline-h3">Text &amp; layout</h3></summary>
 
               <div class="setting-row">
-                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="ph-text">On this device</span></span></span></div>
+                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span></div>
                 <div class="seg" id="fontsize-seg" role="group" aria-label="Text size">
                   <button data-fontsize="small">Small</button>
                   <button data-fontsize="normal">Normal</button>
@@ -2134,7 +2134,7 @@
 
               <div class="setting-row">
                 <div class="setting-label">
-                  <span>Density <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="ph-text">On this device</span></span></span>
+                  <span>Density <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span>
                   <small class="muted">How much breathing room between elements.</small>
                 </div>
                 <select id="density-seg" class="small-select setting-control" aria-label="Density">
@@ -2191,7 +2191,7 @@
                    approach works for this codebase. -->
               <div class="setting-row">
                 <div class="setting-label">
-                  <span>Zoom <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="ph-text">On this device</span></span></span>
+                  <span>Zoom <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span>
                   <small class="muted">Scales the whole interface, like a browser zoom that stays set. Combines with Text size above.</small>
                 </div>
                 <div class="row setting-control">
@@ -2539,7 +2539,7 @@
                    the size its corner handle gave it (`nameMarkBuddySizeSelect`). -->
               <div class="setting-row" id="avatar-buddy-size-row">
                 <div class="setting-label">
-                  <span>Companion size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="ph-text">On this device</span></span></span>
+                  <span>Companion size <span class="chip setting-scope" title="On this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><i class="ph ph-monitor" aria-hidden="true"></i><span class="visually-hidden">On this device</span></span></span>
                   <small class="muted">Or drag the handle at its corner; double-click it for Medium again.</small>
                 </div>
                 <select id="avatar-buddy-size" class="small-select setting-control" aria-label="Companion size">
@@ -2774,22 +2774,23 @@
                 <button type="button" class="ghost" id="bg-view" data-shortcut="viewBackground" title="See it without the app over it">View background</button>
                 <button type="button" class="ghost" id="bg-another">Draw another</button>
                 <button type="button" class="ghost hidden" id="bg-as-screensaver">Use as screensaver</button>
-                <button type="button" class="ghost" id="bg-reset">Reset to default</button>
+                <button type="button" class="ghost icon-only" id="bg-reset" title="Reset to default" aria-label="Reset the background to its default"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
               </div>
-              <div class="setting-row" id="bg-turn-row">
+              <div class="setting-row" id="bg-turn-row" data-synonyms="shuffle backgrounds rotate slideshow cycle random change wallpaper timer">
                 <div class="setting-label">
-                  <span><label for="bg-turn">Change it</label></span>
-                  <small class="muted">From the ones ticked. Picking a style above stops it.</small>
+                  <span><label for="bg-turn">Shuffle backgrounds</label></span>
+                  <small class="muted">Moves between the ones ticked. Picking a style above turns it off.</small>
                 </div>
                 <select id="bg-turn" class="small-select setting-control">
-                  <option value="never">Never</option>
+                  <option value="never">Off</option>
                   <option value="open">Each time the app opens</option>
+                  <option value="quarter">Every 15 minutes</option>
                   <option value="hour">Every hour</option>
                   <option value="day">Every day</option>
                 </select>
               </div>
               <fieldset class="bg-mix hidden" id="bg-mix">
-                <legend class="sr-only">Backgrounds to change between</legend>
+                <legend class="visually-hidden">Backgrounds to change between</legend>
               </fieldset>
               <div class="setting-row" data-own="hour">
                 <div class="setting-label">
@@ -2926,7 +2927,7 @@
                   <div class="row">
                     <button type="button" id="screensaver-start" class="ghost" data-shortcut="screensaver" title="Start the screensaver">Start now</button>
                     <button type="button" id="screensaver-behind" class="ghost hidden">Use as background</button>
-                    <button type="button" id="screensaver-reset" class="ghost">Reset to default</button>
+                    <button type="button" id="screensaver-reset" class="ghost icon-only" title="Reset to default" aria-label="Reset the screensaver to its default"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
                   </div>
                 </div>
                 <!-- Filled from screensaver-list.js, the one list of scenes. -->
@@ -3059,7 +3060,7 @@
                 </select>
               </div>
               <fieldset class="screensaver-mix hidden" id="screensaver-mix">
-                <legend class="sr-only">Scenes in the shuffle</legend>
+                <legend class="visually-hidden">Scenes in the shuffle</legend>
               </fieldset>
               <h4 class="setting-subhead">When it starts</h4>
               <div class="setting-row">

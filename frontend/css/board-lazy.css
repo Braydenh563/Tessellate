@@ -1396,6 +1396,9 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .wb-sidebar-title {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin: 0;
 }
 .wb-lib-keys,

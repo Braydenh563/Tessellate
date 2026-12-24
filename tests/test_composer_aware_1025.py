@@ -26,6 +26,19 @@ def test_a_label_that_names_something_or_is_long_is_dropped(label):
     assert aware.clean_actions([label]) == ()
 
 
+@pytest.mark.parametrize(
+    ("label", "said"),
+    [
+        ("Status bar clock: off to on", "Turned on Status bar clock"),
+        ("Density: cozy to compact", "Changed Density from cozy to compact"),
+        ("Describe a region", ""),
+    ],
+)
+def test_an_action_is_said_as_something_done(label, said):
+    """"I can see you status bar clock: off to on a moment ago." (owner, 2026-12-24)."""
+    assert aware.clean_actions([label]) == ((said,) if said else ())
+
+
 def test_unknown_tab_is_not_named():
     assert aware.tab_name("../etc") == "" and aware.tab_name("graph") == "the Graph"
 

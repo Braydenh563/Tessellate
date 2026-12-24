@@ -115,6 +115,12 @@ async function choices(page) {
   await page.evaluate(() => { for (const tick of document.querySelectorAll('#bg-mix input:checked')) tick.click(); });
   out.kept = await page.evaluate(() => document.querySelectorAll('#bg-mix input:checked').length);
   out.marked = await page.evaluate(() => [...document.querySelectorAll('.bg-style-card.active')].map((one) => one.dataset.bgStyle === startBgArt.style));
+  const next = () => page.evaluate(() => [document.getElementById('bg-another').textContent, startBgArt.style]);
+  const [said, before] = await next(); await press('bg-another'); await wait(400); out.next = [said, before !== (await next())[1]];
+  await page.evaluate(() => { prefs.remove('bg-turn'); prefs.set('bgArt', 'off'); applyAppearance(); });
+  out.shuffle = [];
+  for (let i = 0; i < 2; i += 1) { await page.evaluate(() => shuffleBackground()); await wait(300); out.shuffle.push([await pref('bg-turn'), await page.evaluate(() => bgArtOn())]); }
+  await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);
   await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200);

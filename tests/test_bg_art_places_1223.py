@@ -138,6 +138,9 @@ def test_the_choices_reach_the_picture(live: dict) -> None:
     seen = live["choices"]
     assert seen["another"] and seen["face"] == ["leaves", True]
     assert seen["mix"][0] == seen["mix"][1] == seen["mix"][2]
+    #: The shuffle: on to the next now, and on and off from Find anything (owner, 2026-12-24).
+    assert seen["next"] == ["Next background", True]
+    assert seen["shuffle"] == [["hour", True], ["never", False]] and seen["quarter"] == "quarter"
     assert set(seen["two"][0].split()) == {"moon", "year"} and seen["two"][1] in ("moon", "year")
     assert seen["kept"] == 1 and seen["marked"] == [True]
     assert seen["picked"] == [None, "moon"]  # a style picked by hand stays
@@ -148,3 +151,13 @@ def test_reset_and_undo_and_the_way_to_the_screensaver_and_back(live: dict) -> N
     assert seen["reset"] == [] and seen["off"]
     assert seen["undone"] == ["moon", "dots"]
     assert seen["saver"] == "moon" and seen["behind"] == ["windows", "windows"]
+
+
+def test_the_koi_use_the_whole_pond() -> None:
+    """Two thirds of them stayed in the middle sixth of it (owner, 2026-12-24): an even share there is 17 in a hundred."""
+    script = [shutil.which("node"), str(ROOT / "tests" / "_koi_spread.js"), str(ROOT / "frontend" / "js" / "screensaver-pond.js")]
+    for pond in json.loads(subprocess.run(script, capture_output=True, text=True, check=True, timeout=120).stdout):
+        columns = [sum(pond["grid"][i::6]) for i in range(6)]
+        assert pond["middle"] < 0.36 and min(columns[0], columns[5]) > 4, pond
+        #: Still at home, still slow to turn, and the time's corner still all but clear.
+        assert pond["away"] < 0.03 and pond["jerk"] < 4 and pond["corner"] < 0.05, pond

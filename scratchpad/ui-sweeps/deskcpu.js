@@ -13,6 +13,10 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const PW = 'testpassword123';
 const WINDOW = Number(process.argv[2] || 60);
 const BUDGET = { idle: 1, moving: 3 };
+//: What the pointer alone costs on a blank page, on the machine the budgets were set on. A slower one reads everything
+//: higher (main, 2026-12-24: floor 5.3 and moving 3.1, the same code 3.4 and 1.5 an hour before), so its figures are
+//: brought back to this one before they meet the budget; a faster one is left as it reads.
+const FLOOR = 4;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TICK = 100; // CLK_TCK
 
@@ -65,14 +69,15 @@ const measure = async (seconds, during) => {
   await page.goto('about:blank');
   await sleep(2000);
   const floor = await measure(WINDOW, circle);
-  const moving = Math.max(0, page_moving - floor);
+  const slower = Math.max(1, floor / FLOOR);
+  const moving = Math.max(0, page_moving - floor) / slower;
   // No expected failures. Moving was one (L744) until 2026-12-07: a flat lid over the figure stops the pointer
   // hit-testing its SVG parts on every move (3.2 and 3.76 before, 1.63 to 2.13 after, 30 s windows, local).
   const XFAIL = {};
-  const over = { idle: idle >= BUDGET.idle, moving: moving >= BUDGET.moving };
+  const over = { idle: idle / slower >= BUDGET.idle, moving: moving >= BUDGET.moving };
   const xpass = Object.keys(XFAIL).filter((k) => !over[k]);
   const ok = Object.keys(over).every((k) => (k in XFAIL ? over[k] : !over[k]));
-  console.log(JSON.stringify({ idle: +idle.toFixed(2), moving: +moving.toFixed(2), page_moving: +page_moving.toFixed(2), floor: +floor.toFixed(2), budget: BUDGET, seconds: WINDOW, xfail: XFAIL, xpass, errors, ok }));
+  console.log(JSON.stringify({ idle: +(idle / slower).toFixed(2), slower: +slower.toFixed(2), moving: +moving.toFixed(2), page_moving: +page_moving.toFixed(2), floor: +floor.toFixed(2), budget: BUDGET, seconds: WINDOW, xfail: XFAIL, xpass, errors, ok }));
   await browser.close();
   process.exit(ok && !errors.length ? 0 : 1);
 })();

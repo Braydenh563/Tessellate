@@ -17,6 +17,9 @@ SLIPS = (
     (lazy_compile(r"\buntaged\b"), "untagged"),
     (lazy_compile(r"\boverdew\b"), "overdue"),
 )
+#: What a note can go without, and the ways to say that it does.
+_BARE = r"(?:tags?|links?|categor(?:y|ies)|folders?)"
+_LACKS = r"(?:(?:that |which )?(?:(?:are|is) )?(?:lack(?:s|ing)?|missing|(?:in )?need(?:s|ing)?(?: of)?)|(?:that |which )?(?:have|has|with) no|without)(?: (?:a|any|some|their))?"
 #: Said short, read in full, so each phrase below has one form.
 LONG = (
     (lazy_compile(r"[\u2018\u2019]"), "'"),
@@ -28,6 +31,12 @@ LONG = (
     (lazy_compile(r"\bi'm\b|\bim\b"), "i am"),
     (lazy_compile(r"\b(have|do|did|is|are|has|does)n'?t\b"), r"\1 not"),
     (lazy_compile(r"^about how (many|much)\b"), r"how \1"),
+    #: "Any lacking tags?" is of the notes without one, whichever word says so and with the notes left unsaid.
+    (lazy_compile(r"\b(?:needs?|needing|to be) (?:tagging|tagged)(?=[?.!]*$)"), "with no tags"),
+    (lazy_compile(rf"\b(any|which|how many|do i have) missing ({_BARE})(?=[?.!]*$)"), r"\1 notes with no \2"),
+    (lazy_compile(rf"\bnotes? {_LACKS} ({_BARE})\b"), r"notes with no \1"),
+    (lazy_compile(rf"^((?:(?:do i have|have i got|are there|is there|show me|list) )?)(any|anything|which|what|how many)(?: ones?| things?| of them)? {_LACKS} ({_BARE})\b"), r"\1\2 notes with no \3"),
+    (lazy_compile(r"\bnotes with no (?:categories|folders?)\b"), "notes with no category"),
     (lazy_compile(r"%"), " percent "),
     (lazy_compile(r"\bwhat did i (write|make|add|edit|change|draw) (?:last|most recently)\b(?! \w)"), r"when did i last \1"),
     #: "How many reminders do I have this week" is of the days they fall on.

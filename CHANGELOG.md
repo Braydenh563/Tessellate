@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a hello or a "yeah" lists no sources and no evidence, and "what can you show me?" gets the tour instead of a stray note.
+- Chat: a setting you just changed is said in a sentence ("you turned on Status bar clock"), and a question's own word is never offered as a person.
+- Boards: the sidebar's title keeps to one line at every font, so its buttons stay level.
+- Koi pond: the fish use the whole pond; two thirds of them used to stay in the middle.
+- Settings: "On this device" is the small screen beside a setting's name again, its words in the tooltip.
+- Backgrounds: "Change it" is now Shuffle backgrounds, with every 15 minutes, a Next background button, and a switch in Find anything.
+- Screensaver and background: Reset to default is one icon at the end of the buttons, no longer on a line of its own.
+- Chat: "which notes have no tags" leaves out drafts and blank notes, so it says the number Statistics says.
+- Statistics: the ask box reads "any lacking tags?", "missing a category", "what needs tagging?" and the like as notes without one.
 - Search: a mistyped word in a large notebook is answered about a quarter sooner.
 - A very long pasted question is answered about three times sooner: the reader no longer looks for a mistyped command all the way
   through the paste.

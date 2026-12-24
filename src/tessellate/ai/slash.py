@@ -80,8 +80,11 @@ def _count(session: Session, arg: str, now: datetime) -> str:
 
 
 def _untagged(session: Session, arg: str, now: datetime) -> str:
+    from tessellate.entry import manager
+
     entry, visible = _notes()
-    rows = [e for e in session.scalars(select(entry).where(*visible).order_by(entry.created_at.desc())) if not _tags_of(e.tags)]
+    #: Drafts and blank notes are no notes (`note_filter`): this said nine where Statistics counts seven.
+    rows = [e for e in session.scalars(manager.note_filter(select(entry).where(*visible)).order_by(entry.created_at.desc())) if not _tags_of(e.tags)]
     if not rows:
         return "Every note has at least one tag."
     lead = "One note has no tags:" if len(rows) == 1 else f"{realise.count_noun(len(rows), 'note').capitalize()} have no tags:"
@@ -175,7 +178,7 @@ _VAGUE_PICK = re.compile(
     re.I,
 )
 _INFERRED = (
-    ("untagged", re.compile(_ASKING + r".*\b(?:untagged|no tags?|without (?:any )?tags?|not tagged|haven'?t tagged)\b", re.I)),
+    ("untagged", re.compile(_ASKING + r".*\b(?:untagged|no tags?|without (?:any )?tags?|(?:lack(?:s|ing)?|missing|need(?:s|ing)?) (?:an? |any |some )?(?:tags?|tagging)|not tagged|haven'?t tagged)\b", re.I)),
     ("pinned", re.compile(_ASKING + r".*\bpinn?ed\b.*\bnotes?\b|" + _ASKING + r".*\bnotes?\b.*\bpinn?ed\b", re.I)),
     #: A note's "favourite" is the pin: the one place the notebook keeps them (W10 B31). "My bookmarks"
     #: alone is the Library's saved links (`composer_kind_asks`, L-chat-2880); "bookmarked notes" is still the pin.

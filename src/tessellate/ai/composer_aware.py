@@ -72,6 +72,21 @@ class Awareness:
         return bool(self.tab or self.open_title or self.actions or self.topic)
 
 
+#: An undo label is said after "I can see you ...", so it has to be something the person did: "Renamed a speaker".
+_DID = re.compile(r"^(?:\w{2,}ed|made|set|put|sent|took|wrote|kept|hid|brought|split|undid|cut|drew|ran|read|left|gave|chose|started)\b", re.I)
+_CHANGED = re.compile(r"^(?P<name>[^:]+): (?P<was>.+) to (?P<now>.+)$")
+
+
+def _said(label: str) -> str:
+    """The label as something done, or "": a setting's "Status bar clock: off to on" was read out as it stands (owner, 2026-12-24)."""
+    if change := _CHANGED.match(label):
+        name, now = change["name"], change["now"]
+        if now.lower() in ("on", "off"):
+            return f"Turned {now.lower()} {name}"
+        return f"Changed {name} from {change['was']} to {now}"
+    return label if _DID.match(label) else ""
+
+
 def clean_actions(labels: object) -> tuple[str, ...]:
     """The last three action labels, newest first. A label that carries a quote
     (it would be naming something) or is long is dropped, never trimmed."""
@@ -81,6 +96,8 @@ def clean_actions(labels: object) -> tuple[str, ...]:
     for label in reversed(labels):
         text = " ".join(str(label or "").split())
         if not text or len(text) > MAX_LABEL or _QUOTES.search(text):
+            continue
+        if not (text := _said(text)):
             continue
         out.append(text)
         if len(out) == MAX_ACTIONS:

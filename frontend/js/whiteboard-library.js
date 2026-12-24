@@ -68,7 +68,7 @@
     }
     for (const only of panel.querySelectorAll("[data-side-only]")) only.hidden = only.dataset.sideOnly !== want;
     const title = document.getElementById("wb-sidebar-title");
-    if (title) title.textContent = { library: "Shapes and templates", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
+    if (title) title.textContent = { library: "Shapes", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
     wbCloseSidebar.button(true);
     wbSaveSideState({ open: true, tab: want });
     //: Focused once painted (in the press it laid the board out, 55 to 85ms at 4x), unless shut or left in between.

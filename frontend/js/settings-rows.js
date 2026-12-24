@@ -400,7 +400,7 @@
     screen.className = "ph ph-monitor";
     screen.setAttribute("aria-hidden", "true");
     const words = document.createElement("span");
-    words.className = "sr-only";
+    words.className = "visually-hidden";
     words.textContent = "On this device";
     scope.replaceChildren(screen, words);
     scope.title = "On this device only";

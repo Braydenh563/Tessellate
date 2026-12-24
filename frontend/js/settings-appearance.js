@@ -638,7 +638,7 @@
 
   // --- the rest of the fold --------------------------------------------------------
   const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
-  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", ...Object.keys(BG_OWN)];
+  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", "bg-skip", ...Object.keys(BG_OWN)];
   //: **The press marks the card, and the rest waits for that to be painted** (L-general-5608; the owner's log, 2026-12-23:
   //: 150 to 330 ms a press, nearly all of it the page's layout, settled for the swap inside it). Pressed twice, the last counts.
   let choosing = 0;
@@ -665,17 +665,23 @@
       $(id).closest(".setting-row").classList.toggle("hidden", !on || !live.includes(own));
     }
     $("bg-turn").value = appearancePref("bg-turn");
-    $("bg-turn-row").classList.toggle("hidden", !on);
     $("bg-mix").classList.toggle("hidden", !on || !turns);
     for (const tick of $("bg-mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
     //: The two grown from the display name are the same each time, by design.
-    $("bg-another").classList.toggle("hidden", !on || ["microbes", "mycelium"].includes(style));
+    $("bg-another").textContent = turns ? "Next background" : "Draw another";
+    $("bg-another").classList.toggle("hidden", !on || (!turns && ["microbes", "mycelium"].includes(style)));
     $("bg-as-screensaver").classList.toggle("hidden", !on || !placeOf(style));
     $("bg-reset").disabled = !BG_KEYS.some((key) => prefs.has(key));
   }
   const restartBackground = () => { if (bgArtOn()) startBgArt(); renderAppearance(); };
   onSurface("settings-appearance", () => {
-    for (const id of ["bg-turn", ...Object.keys(BG_OWN)]) $(id).addEventListener("change", (e) => { prefs.set(id, e.target.value); restartBackground(); });
+    //: As with a style: choosing how often turns the background on.
+    $("bg-turn").addEventListener("change", (e) => {
+      prefs.set("bg-turn", e.target.value);
+      if (e.target.value !== "never" && !bgArtOn()) toggleBgArt(true);
+      restartBackground();
+    });
+    for (const id of Object.keys(BG_OWN)) $(id).addEventListener("change", (e) => { prefs.set(id, e.target.value); restartBackground(); });
     //: At least one stays ticked: none would be a change to nothing.
     $("bg-mix").addEventListener("change", (e) => {
       const on = [...$("bg-mix").querySelectorAll("input:checked")].map((one) => one.value);
@@ -686,6 +692,7 @@
     });
     $("bg-view").addEventListener("click", () => screensaverDo("view"));
     $("bg-another").addEventListener("click", () => {
+      if (appearancePref("bg-turn") !== "never") prefs.set("bg-skip", String((Number(prefs.get("bg-skip", "0")) || 0) + 1));
       window.BgArtKit.another();
       startBgArt.drawn = null;
       startBgArt();

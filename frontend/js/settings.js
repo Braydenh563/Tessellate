@@ -1592,6 +1592,22 @@ function bgArtOn() {
   return prefs.get("bgArt", null) === "on";
 }
 
+//: The shuffle on or off from Find anything and Tools and features; on, it turns the background on with it.
+function shuffleBackground() {
+  const [was, art] = [appearancePref("bg-turn"), prefs.get("bgArt", null)];
+  const set = (turn, shown) => {
+    prefs.set("bg-turn", turn);
+    if (shown) prefs.set("bgArt", shown);
+    else prefs.remove("bgArt");
+    applyAppearance();
+    if (bgArtOn()) startBgArt();
+    else stopBgArt();
+  };
+  const on = was === "never" || !bgArtOn();
+  set(on ? (was === "never" ? "hour" : was) : "never", on ? "on" : art);
+  toast(on ? "Backgrounds shuffle now." : "The background stays as it is now.", false, { action: ["Undo", () => set(was, art)] });
+}
+
 function stopBgArt() {
   //: Nothing to halt until bg-art.js has been fetched.
   if (typeof bgArtHalt === "function") bgArtHalt();

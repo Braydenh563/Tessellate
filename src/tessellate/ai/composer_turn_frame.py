@@ -24,6 +24,11 @@ FRAME_ITEMS = 12
 FRAME_TEXT = 80
 _NAME = lazy_compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{1,20}\b", re.M)
 _CALENDAR_NAMES = frozenset([*MONTHS, *WEEKDAYS])
+#: A question's own words are nobody's name: a heading's "What ..." made "What does What like?" (owner, 2026-12-24).
+_ASKING_WORDS = frozenset(
+    "What Who When Where Which Why How Can Could Do Does Did Is Are Was Were Will Would Should Has Have Had The This That These Those It You Your "
+    "My Me We Us They She He Her His And But Or If Show Tell Give Find List Open Any All Some More About For With From Not Please".split()
+)
 _THIRD_PERSON = lazy_compile(r"\b(?:she|he|her|his|him)\b", re.I)
 _LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
 _MARKS = lazy_compile(r"\[([^\]]*)\]\([^)]*\)|[*_`]|\[\s*[xX ]?\s*\]")
@@ -54,7 +59,7 @@ def _person(asked: str, lead: dict) -> str:
     #: A word the note also writes in lower case is a title's capital, not a name ("Social", 2026-12-07).
     names = {n for n in names if not re.search(rf"\b{n.lower()}\b", body)}
     #: "28 November" names a day, not a person.
-    said = sorted((found.start(), n) for n in names if n not in _CALENDAR_NAMES and (found := re.search(rf"\b{n}\b", asked, re.I)))
+    said = sorted((found.start(), n) for n in names if n not in _CALENDAR_NAMES | _ASKING_WORDS and (found := re.search(rf"\b{n}\b", asked, re.I)))
     #: "who is Sam Lee" is about Sam Lee, not the first of the two names by the alphabet.
     whole = " ".join(n for _at, n in said[:2])
     return whole if len(said) > 1 and re.search(rf"\b{whole}\b", asked, re.I) else said[0][1] if said else ""

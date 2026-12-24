@@ -176,6 +176,8 @@ def test_the_size_controls_say_they_are_on_this_device(label):
 
 def test_the_scope_chip_says_the_same_wherever_it_is_made():
     #: A glyph since 2026-12-23, with the words for its tooltip and for a screen reader.
+    #: Hidden by a class the stylesheet has: "sr-only" was in none, so the words stood on every row (owner, 2026-12-24).
+    assert "sr-only" not in ROWS and "sr-only" not in INDEX and INDEX.count('<span class="visually-hidden">On this device</span>') >= 4
     assert 'chip("", "setting-scope")' in ROWS and 'words.textContent = "On this device";' in ROWS
     assert "This browser" not in ROWS.replace("// ", "").replace("//:", "").split("function settingScopeChip")[1][:400]
 

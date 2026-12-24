@@ -72,7 +72,7 @@ _SMALLTALK_PATTERNS = (
 
 # "What can you do?", questions about the assistant rather than the notebook.
 _ABOUT_APP_PATTERNS = (
-    r"what can (?:you|this|the app|tessellate|memorymap) do",
+    r"what (?:else )?can (?:you|this|the app|tessellate|memorymap) (?:do|(?:show|tell|give|offer)(?: me)?)",
     r"what (?:are|do) (?:you|your) (?:capable of|abilities|features|tools|powers|limits|limitations)",
     r"what (?:tools|features|skills|commands|actions) (?:do|can) you (?:have|use|offer|run|execute)",
     r"what are you able to do|how can you help(?: me)?",

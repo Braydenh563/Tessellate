@@ -1609,7 +1609,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--space-2) var(--space-3);
-  margin: 0 0 var(--space-3);
+  margin: var(--space-3) 0;
   padding: 0;
   border: 0;
 }

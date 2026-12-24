@@ -98,13 +98,29 @@
     //: Where a leaf is now: it rocks on the water, and in some minutes it has gone a little way.
     const lies = (one, t) => [(one.x + 0.045 * Math.sin(t * 0.0093 + one.p * 3)) * wide() + Math.sin(t * 0.11 + one.p) * 5, (one.y + 0.05 * Math.sin(t * 0.0071 + one.p * 5)) * 1000 + Math.cos(t * 0.09 + one.p) * 5];
     const turned = (one, t) => one.turn + Math.sin(t * 0.05 + one.p) * 0.08 + Math.sin(t * 0.0057 + one.p) * 0.6;
+    const inCorner = (x, y, w) => x > w - 560 && y < 300; // the corner is the time's
+    //: Where a fish is off to: of a dozen places, one clear of the others and of where they are going, and not far off, as
+    //: every long way across goes through the middle. A pull to the middle, as it was, kept two thirds of them in the
+    //: middle sixth of the pond (owner, 2026-12-24).
+    function bound(one, w) {
+      const taken = fish.filter((other) => other !== one).flatMap((other) => [[other.x * 1000, other.y * 1000], ...(other.to ? [other.to] : [])]);
+      let best = -Infinity;
+      for (let i = 0; i < 12; i += 1) {
+        const at = [roll.of(70, w - 70), roll.of(70, 930)];
+        const clear = Math.min(...taken.map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) - Math.hypot(one.x * 1000 - at[0], one.y * 1000 - at[1]) * 0.3 - (inCorner(...at, w) ? 9000 : 0);
+        if (clear > best) [best, one.to] = [clear, at];
+      }
+      one.stay = roll.of(20, 50);
+    }
     function swim(one, t, dt) {
       const [w, x, y] = [wide(), one.x * 1000, one.y * 1000];
       const fed = t - S.crumbs.at < 24;
       if ((one.wait -= dt) < 0) Object.assign(one, { wait: roll.of(1.5, 6), want: roll.near(0.5) });
-      let goal = one.want + Math.sin(Math.atan2(500 - y, w * 0.5 - x) - one.a) * 0.22;
-      const to = fed ? [S.crumbs.x * w, S.crumbs.y * 1000] : x < 60 || x > w - 60 || y < 60 || y > 940 || (x > w - 560 && y < 300) ? [w * 0.42, 560] : null; // the corner is the time's
-      if (to) goal = Math.sin(Math.atan2(to[1] - y, to[0] - x) - one.a) * 1.3;
+      if (!one.to || one.to[0] > w || (one.stay -= dt) < 0 || Math.hypot(one.to[0] - x, one.to[1] - y) < 90) bound(one, w);
+      const towards = ([gx, gy]) => Math.sin(Math.atan2(gy - y, gx - x) - one.a);
+      let goal = one.want + towards(one.to) * 0.45;
+      if (fed) goal = towards([S.crumbs.x * w, S.crumbs.y * 1000]) * 1.3;
+      else if (x < 60 || x > w - 60 || y < 60 || y > 940 || inCorner(x, y, w)) goal = towards(one.to) * 1.3;
       //: They keep off one another, and never turn in a jerk.
       for (const other of fish) if (other !== one && Math.hypot(other.x - one.x, other.y - one.y) < 0.09) goal += Math.sin(one.a - Math.atan2(other.y - one.y, other.x - one.x)) * 0.8;
       one.turn += (goal - one.turn) * Math.min(1, dt * 1.6);
@@ -147,7 +163,7 @@
         for (const one of fish) stage.sprite(school, cell(one), one.x * 1000 + 26 + (1 - one.high) * 6, one.y * 1000 + 40, 132 * one.s, 66 * one.s, one.a, [0.05, 0.14, 0.14], 0.17);
         for (const one of pads) { const [x, y] = lies(one, t); stage.sprite(green, pad(one.n), x + 26, y + 40, one.r, one.r, turned(one, t), [0.02, 0.1, 0.1], 0.3); }
         for (const one of [...fish].sort((a, b) => a.high - b.high)) stage.sprite(school, cell(one), one.x * 1000, one.y * 1000, 128 * one.s, 64 * one.s, one.a, P.mix([0.74, 0.9, 0.88], [1, 1, 1], one.high), 0.78 + 0.22 * one.high);
-        if (t > S.crumbs.next) Object.assign(S.crumbs, { next: t + roll.of(80, 220), at: t, x: roll.of(0.36, 0.62), y: roll.of(0.3, 0.7) });
+        if (t > S.crumbs.next) Object.assign(S.crumbs, { next: t + roll.of(80, 220), at: t, x: roll.of(0.1, 0.9), y: roll.of(0.36, 0.9) });
         water.step(dt);
         water.draw(stage, undefined, { tone: [1, 1, 1, 0.5] });
         const since = t - S.crumbs.at;
