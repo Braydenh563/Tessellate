@@ -2,16 +2,25 @@
 
 - [The app will not start](#the-app-will-not-start)
 - [The port is already in use](#the-port-is-already-in-use)
-- [A phone or another computer cannot open it, or warns about the certificate](#a-phone-or-another-computer-cannot-open-it-or-warns-about-the-certificate)
-- [The first launch is slow or downloads something](#the-first-launch-is-slow-or-downloads-something)
-- [Upgraded from a version with PyTorch: the old files](#upgraded-from-a-version-with-pytorch-the-old-files)
+- [A phone or another computer cannot open it, or warns about the
+  certificate](#a-phone-or-another-computer-cannot-open-it-or-warns-about-the-certificate)
+- [The first launch is slow or downloads
+  something](#the-first-launch-is-slow-or-downloads-something)
+- [Upgraded from a version with PyTorch: the old
+  files](#upgraded-from-a-version-with-pytorch-the-old-files)
 - [Linux: the packaged app has no window](#linux-the-packaged-app-has-no-window)
 - [The AI status says the AI is off](#the-ai-status-says-the-ai-is-off)
-- [Web search returns nothing, or says DuckDuckGo is rate-limiting](#web-search-returns-nothing-or-says-duckduckgo-is-rate-limiting)
-- [SearXNG will not start, or starts and never answers](#searxng-will-not-start-or-starts-and-never-answers)
-- [Live captions or the second grammar checker do not start](#live-captions-or-the-second-grammar-checker-do-not-start)
+- [Web search returns nothing, or says DuckDuckGo is
+  rate-limiting](#web-search-returns-nothing-or-says-duckduckgo-is-rate-limiting)
+- [SearXNG will not start, or starts and never
+  answers](#searxng-will-not-start-or-starts-and-never-answers)
+- [Live captions or the second grammar checker do not
+  start](#live-captions-or-the-second-grammar-checker-do-not-start)
 - [I forgot my password](#i-forgot-my-password)
-- [Something looks wrong and I want to see what happened](#something-looks-wrong-and-i-want-to-see-what-happened)
+- [Windows: the window will not snap to half the
+  screen](#windows-the-window-will-not-snap-to-half-the-screen)
+- [Something looks wrong and I want to see what
+  happened](#something-looks-wrong-and-i-want-to-see-what-happened)
 
 ## The app will not start
 
@@ -100,7 +109,7 @@ lists the old model folders with their sizes, and Remove deletes one; in the
 packaged app it also removes PyTorch and sentence-transformers from the
 extras folder. From a source install, remove the packages by hand:
 
-```
+```bash
 pip uninstall -y sentence-transformers torch
 ```
 
@@ -113,7 +122,7 @@ about 130 MB) is what Remove deletes; the new one is
 
 The window needs GTK and WebKit as system packages. On Debian and Ubuntu:
 
-```
+```bash
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 ```
 
@@ -185,7 +194,9 @@ program on this computer that the app starts on first use, never at launch.
 Press **Forgot your password?** on the lock screen, on the computer the notebook
 lives on. With your recovery key (shown when you set up, or made in Settings,
 Account & security) you choose a new password and keep your private notes.
-Without it, "I don't have it" asks for a six-digit code that Tessellate prints in the terminal it runs in (ten minutes, one use), then resets the password, as
+Without it, "I don't have it" asks for a six-digit code (ten minutes, one use)
+that Tessellate prints in the terminal it runs in, or saves to `reset-code.txt`
+in your data folder when there is none. It then resets the password, as
 `python -m tessellate --reset-password` does in a terminal: ordinary notes,
 documents, boards and settings are kept; **private notes stay sealed**, because
 only the password or the recovery key opens them. The reset also turns off
@@ -227,5 +238,5 @@ appears as `str, 31 chars`), a user name and password typed into the model serve
 address are left out, and no note, document, chat or reminder content is
 included. A README inside the zip says exactly what it holds.
 
-**Odd behaviour after an update?** Settings, Import & export, App cache, Clear app
-cache reloads the app with fresh files. Nothing in your notebook is touched.
+**Odd behaviour after an update?** Settings, Import & export, Clear and forget, Clear
+app cache reloads the app with fresh files. Nothing in your notebook is touched.
