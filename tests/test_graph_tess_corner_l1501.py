@@ -1,4 +1,4 @@
-"""Source text: the camera and drawn names need a canvas, the pure maths runs under node, the numbers are in the CHANGELOG. Tessellation's cells are sized to the width the minimap's corner leaves, so the box needs no shift (L-graph-1501)."""
+"""Source text: the camera and drawn names need a canvas, the pure maths runs under node, the numbers are in the CHANGELOG. Tessellation's cells fill the free width, so the box needs no shift (L-graph-1501, and the owner's look request of 2026-12-24)."""
 
 from __future__ import annotations
 
@@ -23,28 +23,27 @@ def _width(width: int, height: int, ins: dict) -> float:
     return json.loads(out.stdout)
 
 
-def test_no_corner_keeps_the_width():
-    assert _width(1262, 701, ZERO) == 1262
+def _fits(got: float, width: int, height: int, ins: dict) -> bool:
+    k = (height - ins["top"] - ins["bottom"] - 20) / height  # the scale the fit draws the box at
+    return got * k == pytest.approx(width - ins["left"] - ins["right"] - 20)
 
 
-def test_a_corner_reaching_into_the_box_height_cuts_the_width_to_clear_it_on_both_sides():
+def test_the_box_fills_the_free_width_at_the_scale_its_height_sets():
+    for ins in (ZERO, {**ZERO, "top": 58, "bottom": 89}, {**ZERO, "top": 58, "right": 300}):
+        assert _fits(_width(1262, 701, ins), 1262, 701, ins)
+
+
+def test_the_minimap_corner_takes_no_part():
+    """Changed 2026-12-24 (was: cut on both sides for the corner): a box fitted whole hides the minimap."""
     ins = {**ZERO, "top": 58, "bottom": 89, "corner": {"left": 4, "right": 190, "top": 58, "bottom": 194}}
-    k = (701 - 58 - 89 - 20) / 701
-    got = _width(1262, 701, ins)
-    assert got * k == pytest.approx(1262 - 2 * 190)  # the box, centred, starts at the corner's far edge
+    assert _fits(_width(1262, 701, ins), 1262, 701, ins)
 
 
-def test_a_corner_below_the_box_leaves_the_width():
-    ins = {**ZERO, "top": 0, "corner": {"left": 4, "right": 190, "top": 900, "bottom": 1000}}
-    assert _width(1262, 701, ins) == 1262
+def test_no_room_to_measure_keeps_the_width():
+    assert _width(1262, 100, {**ZERO, "top": 90}) == 1262
 
 
-def test_a_cut_past_half_is_not_made():
-    ins = {**ZERO, "corner": {"left": 0, "right": 500, "top": 0, "bottom": 300}}
-    assert _width(1262, 701, ins) == 1262
-
-
-def test_the_layout_gets_the_cut_width_and_the_frame_the_full_one():
+def test_the_layout_gets_that_width_and_the_frame_the_full_one():
     text = (JS / "graph-canvas-render.js").read_text(encoding="utf-8")
     assert "GC.gcTreemapWidth(width, height" in text
     assert "s.layoutKind, ...room, gcTess" in text  # the tree gets its fit's own room the same way (2026-12-22)

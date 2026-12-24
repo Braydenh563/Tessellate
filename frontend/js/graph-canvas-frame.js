@@ -656,42 +656,14 @@
     return edge._path2d;
   }
 
-  //: **A treemap's cells are centred on the canvas, not on what the minimap band leaves** (L-graph-130:
-  //: 259 px left against 69 right at 1280x800, the cells' height setting the scale with the width to
-  //: spare). The cells sit in the middle of the width the other overlays leave; only a box that meets the
-  //: minimap's corner moves right, as far as the corner's edge. Returns the x shift from where the band's
-  //: own centring put them, 0 when the corner does not take part or the shift would run off the right.
-  function gcWholeShift(active, box, ins, fullW) {
-    if (!active || !ins) return 0;
-    const free = gcFitInsets(gcTab, false);
-    const w = box.right - box.left;
-    let target = (free.left || 0) + (fullW - (free.left || 0) - (free.right || 0) - w) / 2;
-    const c = free.corner;
-    if (c && box.top < c.bottom && box.bottom > c.top) target = Math.max(target, c.right);
-    if (target + w > fullW - (free.right || 0) + 0.5) return 0;
-    return target - box.left;
-  }
-
-  //: **The cells are sized to the width the minimap's corner leaves** (L-graph-1501: Tessellation sat 2.2 to
-  //: 2.7% right of centre where its box met the corner, `gcWholeShift`). The box fills the height of the free
-  //: map; when the corner reaches into that height, the layout's width is cut so the centred box clears the
-  //: corner's far edge on both sides, and nothing has to move off centre. Clear of the corner it takes the whole
-  //: free width (it kept the canvas's shape, and a wide map stood a third empty). Returns the layout's width (the
-  //: given one when the cut would leave under half of it).
+  //: **The cells take the whole free width** (the owner, 2026-12-24, of the graph's look; a wide map stood a third empty
+  //: round them). The box fills the height the overlays leave, so its width is laid out in that scale. The minimap's
+  //: corner takes no part: a box fitted whole hides it (graph-minimap.js), and L-graph-1501 cut the width for it on both
+  //: sides. Returns the layout's width (the given one with no room to measure).
   function gcTreemapWidth(width, height, ins) {
-    if (!ins) return width;
-    const c = ins.corner;
-    const [l, r, t, b] = [ins.left || 0, ins.right || 0, ins.top || 0, ins.bottom || 0];
-    const fw = width - l - r, fh = height - t - b;
-    const k = (fh - 20) / height;
-    if (!(k > 0)) return width;
-    const whole = Math.max(width, (fw - 20) / k);
-    if (!c) return whole;
-    const [top, bottom] = [t + (fh - height * k) / 2, t + (fh + height * k) / 2];
-    if (c.top >= bottom || c.bottom <= top) return whole;
-    const reach = c.left - l < width - r - c.right ? c.right - l : width - r - c.left;
-    const room = fw - 2 * Math.max(0, reach);
-    return room / k >= width * 0.5 ? Math.min(whole, room / k) : width;
+    const { left = 0, right = 0, top = 0, bottom = 0 } = ins || {};
+    const k = (height - top - bottom - 20) / height;
+    return k > 0 ? Math.max(width * 0.5, (width - left - right - 20) / k) : width;
   }
 
   //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
@@ -740,5 +712,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
 })();

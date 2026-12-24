@@ -436,9 +436,10 @@
   //: colour, so the stroke state is still set once per colour (five categories
   //: is five buckets, not five hundred strokes). The kinds that are not a
   //: relation between two notes of a colour (a similarity, a board's reference,
-  //: a filing line, a contradiction) keep their own recipe. The number is the
+  //: a contradiction) keep their own recipe. A filing line, a category to what is in it, wears it too since
+  //: 2026-12-24: the Arc and Tree layouts were a hundred grey lines between coloured dots. The number is the
   //: least opacity a tinted line of that kind is drawn at.
-  const GC_EDGE_TINTED = { link: 1, thread: 1, entity: 1, document: 1 };
+  const GC_EDGE_TINTED = { link: 1, thread: 1, entity: 1, document: 1, filing: 0.6 };
 
   //: A line between two category clusters, while grouped: this much of its
   //: kind's width and opacity (the line pass in `gcDraw`, INBOX 693).

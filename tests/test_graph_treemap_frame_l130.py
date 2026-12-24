@@ -17,10 +17,8 @@ def test_a_force_fit_does_not_balance_a_layout_it_did_not_fit():
     assert "gcTab.layoutKind === kindAtFit" in body
 
 
-def test_the_treemap_frame_centres_on_the_canvas_and_moves_only_for_the_corner():
+def test_the_treemap_frame_is_centred_in_the_free_map_and_leaves_no_corner():
+    """Changed 2026-12-24: the box fills the width, and framed whole it hides the minimap, so no corner is kept."""
     layout = _text("graph-layout.js")
-    frame = _text("graph-canvas-frame.js")
-    assert "function gcWholeShift(" in frame
-    body = frame.split("function gcWholeShift(", 1)[1].split("\n  }\n", 1)[0]
-    assert "gcFitInsets(gcTab, false)" in body and "c.right" in body
-    assert "GraphCanvasKit.gcWholeShift(whole && own" in layout
+    assert "whole ? gcFitInsets(gcTab, false)" in layout
+    assert "gcWholeShift" not in layout + _text("graph-canvas-frame.js")

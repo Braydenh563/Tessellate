@@ -593,12 +593,13 @@ function arcFrame(nodes, links, width, height, vertical) {
 // complete one you can't read.
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792, `gcFitInsets`), as the force fit is.
-  const fullW = width;
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
   if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
   if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
-  const ins = own ? gcFitInsets(gcTab, true) : { left: 0, top: 0, right: 0, bottom: 0 };
+  //: A treemap's boxes, framed whole, hide the minimap (`graph-minimap-redundant`): its corner is theirs to use.
+  const whole = nodes.length > 0 && nodes.every((n) => n.corner);
+  const ins = !own ? { left: 0, top: 0, right: 0, bottom: 0 } : whole ? gcFitInsets(gcTab, false) : gcFitInsets(gcTab, true);
   const { left: offX, top: offY } = ins;
   width = Math.max(1, width - offX - ins.right);
   height = Math.max(1, height - offY - ins.bottom);
@@ -607,7 +608,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: Labels stick out past their node (right in a tree, every side on a radial; no element to measure on a canvas).
   //: **A tree's names are measured, not padded** (L-graph-1800: a fixed 200 px put the column 10.7% right of
   //: centre at 1280x800): `over` is the widest drawn name in screen px, which keeps its size under any zoom.
-  const over = !radial && own && !nodes.every((n) => n.corner) ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
+  const over = !radial && own && !whole ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
   let box = {
     x: Math.min(...xs) - (over ? 8 : 40),
     y: Math.min(...ys) - 30,
@@ -629,8 +630,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   }
   //: **A treemap is framed by its rectangles** (the caller passes their
   //: corners, `corner: true`): the headers sit above and beside the dots, so
-  //: the dots' own box would crop them and let the minimap sit on a name.
-  const whole = nodes.length > 0 && nodes.every((n) => n.corner);
+  //: the dots' own box would crop them.
   if (whole) {
     box = {
       x: Math.min(...xs),
@@ -680,8 +680,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
         : 10 - scale * minY;
   //: Same rule as `fitGraphToView`: see the note beside its own check.
   if (!graphMinimapFinite(tx, ty, scale)) return;
-  const shift = GraphCanvasKit.gcWholeShift(whole && own && spanX * scale <= width - 20, { left: scale * minX + tx + offX, right: scale * maxX + tx + offX, top: scale * minY + ty + offY, bottom: scale * maxY + ty + offY }, ins, fullW);
-  const framed = d3.zoomIdentity.translate(tx + offX + shift, ty + offY).scale(scale);
+  const framed = d3.zoomIdentity.translate(tx + offX, ty + offY).scale(scale);
   //: Instant is applied now, not as a zero-length transition: d3 runs that
   //: on its next timer frame, and the canvas paints one frame before it.
   //: As long as the notes' own glide (`GC_LAYOUT_MS`), so frame and notes
