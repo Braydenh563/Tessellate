@@ -1231,7 +1231,9 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     assert 'buddy.classList.remove("nmb-sleep", "nmb-drowsy");\n    const face' not in cue
     wake = _fn("nameMarkBuddyWake")
     assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
-    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyTick")
+    #: In a step of its own since it goes to a ledge first (2026-12-24).
+    assert "nameMarkBuddyDropOff(buddy)" in _fn("nameMarkBuddyTick")
+    assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyDropOff")
     css = CSS08
     assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) .atl-eye-open," in css
     assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
