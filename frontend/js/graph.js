@@ -923,7 +923,7 @@ function toggleGraphFullscreen() {
   }
 }
 
-$("graph-fullscreen")?.addEventListener("click", toggleGraphFullscreen);
+$("graph-fullscreen")?.addEventListener("click", () => appFullscreen.morph(toggleGraphFullscreen));
 
 //: L-general-718: which links the Force map draws at rest (`gcMainLines`).
 (() => {

@@ -25,5 +25,5 @@ def test_reset_appearance_does_not_redraw_the_dashboard_mark_or_read_layout_in_t
     #: The rows' redraw and the toast both follow the frame that shows the reset.
     assert "afterFrames(resetAppearance.after);" in reset
     press, after = reset.split("resetAppearance.after = () => {")
-    for later in ("renderAppearance();", 'toast("Appearance reset to defaults.");'):
+    for later in ("renderAppearance();", 'toast("Appearance reset to defaults.",'):
         assert later in after and later not in press

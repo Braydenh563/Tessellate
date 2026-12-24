@@ -1,0 +1,118 @@
+/* The bars and side panels that floated as solid slabs on a glass app (the owner, 2026-12-24: "loses glass on scroll",
+   "the formatting toolbar doesn't get any glass look either"). Loaded with glass on (settings.js); with it off, or in
+   high contrast, each keeps the opaque ground its own sheet gives it.
+   One ground and one blur for all of them. The ground follows the Opacity dial, never under 45%, and the blur never
+   under 10px: page words pass right behind these words, so they have to stay a smear (`tests/test_glass_bars.py`). */
+:root:not([data-glass="off"]):not([data-contrast="on"]) {
+  --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.45) * 100%), transparent);
+  --bar-blur: blur(max(var(--glass-blur), 10px)) saturate(140%);
+
+  /* The last is a folded sidebar opened by hover or focus: it floats over the page, so it is a pane too. */
+  #tab-notes .notes-subtabs[data-scrolled="1"],
+  #tab-library .library-subtabs[data-scrolled="1"],
+  .note-composer > .note-toolbar,
+  #tab-documents #doc-toolbar,
+  .graph-overlay .dock[data-dock-name="graph"],
+  .graph-legend-row,
+  .graph-overlay .graph-options,
+  .graph-overlay .graph-trace,
+  .graph-overlay .graph-topic,
+  .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:hover,
+  .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
+    background: var(--bar-ground);
+    backdrop-filter: var(--bar-blur);
+  }
+
+  /* The card holding a bar that sticks: its glass is a layer behind its content, not its own. A blur inside a blurred
+     box cannot smear what scrolls between the two, so the words lay sharp behind the bar (settings-controls-lazy.css
+     does the same for its window). */
+  :where(#tab-notes #browse, #tab-library .library-view-section > .card, #tab-timeline > .card) {
+    position: relative;
+  }
+  #tab-notes #browse,
+  #tab-library .library-view-section > .card,
+  #tab-library .library-controls,
+  #tab-timeline > .card {
+    isolation: isolate;
+    background: transparent;
+    backdrop-filter: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--card);
+      backdrop-filter: var(--glass-filter);
+      pointer-events: none;
+    }
+  }
+
+  /* A dock stuck under its tab strip: one pane from the strip down to the dock's foot, on the layer that filled the gap
+     between the two, so rows blur in the gap as well. The dock itself has no blur: that would make it the backdrop its
+     own layer sees, which is nothing. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"],
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"] {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before,
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
+    inset-block: calc(-1 * (var(--space-4) + 1px)) -1px;
+    z-index: -1;
+    height: auto;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--bar-ground);
+    box-shadow: var(--scroll-edge);
+    backdrop-filter: var(--bar-blur);
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after,
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
+    content: none;
+  }
+}
+
+/* A heading that sticks as its list goes by (07-whiteboard-misc.css gives the layer and says when). */
+@supports (container-type: scroll-state) {
+  @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) {
+      .timeline-bucket-head::before,
+      .contents-heading::before,
+      .dash-editbar::before,
+      .note-edit-foot::before,
+      .timeline-table thead th::before {
+        background-color: var(--bar-ground);
+        backdrop-filter: var(--bar-blur);
+      }
+    }
+  }
+}
+
+/* The Notes sidebar scrolls its own card, so nothing behind the list can smear it. Its rows fade as they pass under the
+   heading instead, and the heading needs no ground at all: it was a black slab across the pane (the owner, 2026-12-24).
+   The inset is the heading's height. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 820px) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) #sidebar {
+      & > .sidebar-search,
+      & > ul > li,
+      & > div > h2,
+      & > div > ul > li {
+        animation: sidebar-row-under linear both;
+        animation-timeline: view(block calc(var(--card-pad-y) + var(--sidebar-toggle-size) + var(--space-3)) 0px);
+        animation-range: exit 0% exit 70%;
+      }
+      & > .sidebar-head::before {
+        content: none;
+      }
+    }
+  }
+}
+@keyframes sidebar-row-under {
+  to {
+    opacity: 0;
+  }
+}

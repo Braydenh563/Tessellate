@@ -982,7 +982,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (!document.getElementById("graph-card")?.classList.contains("graph-fullscreen")) return;
   if (activeOverlay() || event.helpPopoverSpent || event.overlaySpent) return;
-  toggleGraphFullscreen();
+  appFullscreen.morph(toggleGraphFullscreen);
 });
 
 // Wave M: batch operations + skill/persona sharing.

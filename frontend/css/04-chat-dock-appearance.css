@@ -1854,7 +1854,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   /* The control is named by class, never `*`: a sibling rule whose last part
      matches anything made Chrome restyle every later sibling on any insert,
      494 off-screen map topics at each branch-drag pick-up (62ms against 31ms
-     at 500 topics with 300 links; tests/test_sibling_invalidation.py). */
+     at 500 topics with 300 links; tests/test_sibling_invalidation.py). A bare
+     tag is the same trap (every topic has two buttons: 73ms on CI), so a
+     button, input or select is a plain child, with no sibling before it. */
   .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(.setting-control),
 .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(.seg),
 .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(.accent-swatches),
@@ -1863,9 +1865,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(.theme-grid),
 .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(#accent-tabs),
 .setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(.select-shell),
-.setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(button),
-.setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(input),
-.setting-row:not(.setting-row-stack) > .setting-label:first-child + :where(select) {
+.setting-row:not(.setting-row-stack) > :where(button:not(#voice-model-remove, #sync-unpair)),
+.setting-row:not(.setting-row-stack) > :where(input),
+.setting-row:not(.setting-row-stack) > :where(select) {
     grid-area: 1 / 2;
     margin-block: 0;
   }
@@ -1879,8 +1881,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   }
   .setting-row > .setting-label:first-child ~ :where(.setting-control):nth-child(n + 3),
 .setting-row > .setting-label:first-child ~ :where(.muted):nth-child(n + 3),
-.setting-row > .setting-label:first-child ~ :where(.select-shell):nth-child(n + 3),
-.setting-row > .setting-label:first-child ~ :where(button):nth-child(n + 3) {
+.setting-row > .setting-label:first-child ~ :where(.select-shell):nth-child(n + 3) {
     grid-column: 1 / -1;
   }
 }

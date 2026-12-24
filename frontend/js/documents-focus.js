@@ -646,13 +646,8 @@
       return;
     }
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-        docFocusOwnsFullscreen = false;
-      } else {
-        await document.documentElement.requestFullscreen();
-        docFocusOwnsFullscreen = true;
-      }
+      await appFullscreen.browserFull();
+      docFocusOwnsFullscreen = Boolean(document.fullscreenElement);
     } catch {
       toast("Full screen is not available in this window.", "info");
     }

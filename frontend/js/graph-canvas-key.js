@@ -165,21 +165,27 @@
     //: of both never leaves one weight unexplained.
     const links = edges.filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
+    const inks = [...legend.querySelectorAll(".legend-toggle[data-ink]")].map((row) => row.dataset.ink).filter(Boolean);
     if (reasoned < links.length || !links.length) {
-      //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
-      //: own: a grey one read as the line between categories, which is the grey one on the map.
-      const inks = [...legend.querySelectorAll(".legend-toggle[data-ink]")].slice(0, 3).map((row) => row.dataset.ink).filter(Boolean);
+      //: A link inside a category wears its colour (`edge._tint`), so the key's line is one of the map's own; the line
+      //: between two (below) runs from one to the next.
       const line = swatch("link", "Link");
-      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
+      if (inks.length) line.style.borderTopColor = inks[0];
     }
-    if (reasoned) swatch("reasoned", "Link with a reason");
+    if (reasoned) {
+      const line = swatch("reasoned", "Link with a reason");
+      if (inks.length) line.style.borderTopColor = inks[0];
+    }
     if (similar) swatch("similar", "Similar");
     for (const [edge, word] of broken) {
       const { dash, colour } = GC.gcEdgeStyle(edge);
       const ink = `var(--${{ accent: "accent", error: "error" }[colour] || "muted"})`;
       swatch("broken", word).style.borderImage = `repeating-linear-gradient(90deg, ${ink} 0 ${dash[0]}px, transparent ${dash[0]}px ${dash[0] + dash[1]}px) 1`;
     }
-    if (cross) swatch("cross", "Between categories");
+    if (cross) {
+      const line = swatch("cross", "Between categories");
+      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks[0]}, ${inks[inks.length >> 1]}) 1`;
+    }
   }
 
   //: **What a dot's size means, said on the map** (INBOX 1300 C37, the owner:
@@ -195,13 +201,15 @@
 
   function gcLegendSizeKey() {
     const legend = document.getElementById("graph-legend");
-    //: In the Tessellation view the cell is the note (L-graph-131): its area (Cells) and its depth of colour follow links, whatever Size says.
+    //: In the Tessellation view the cell is the note (L-graph-131): its area (Cells) and its depth of colour follow Size.
     //: Asked of the picker, not the laid-out tree: the legend is built before the layout runs.
     const tess = graphLayout() === "tessellation";
-    const words = tess ? (prefs.get("graph-tess-look", null) === "hexes" ? "Deeper cell, more links" : "Bigger, deeper cell, more links") : GC_SIZE_KEY[graphSizeMode()];
+    const dot = GC_SIZE_KEY[graphSizeMode()];
+    const words = tess ? dot?.replace("Bigger dot", prefs.get("graph-tess-look", null) === "hexes" ? "Deeper cell" : "Bigger, deeper cell") : dot;
     if (!legend || !words) return;
     const key = gcKeyFact(" legend-size-key");
-    if (!tess) { key.title = "Change what size means"; key.setAttribute("aria-description", "Change what size means under Size, in the graph's options"); }
+    key.title = "Change what size means";
+    key.setAttribute("aria-description", "Change what size means under Size, in the graph's options");
     //: Styled here, not in boot CSS (at its byte cap): the muted ink, the
     //: first dot at six tenths of the second.
     for (const scale of [0.6, 1]) {
@@ -216,17 +224,14 @@
     key.append(document.createTextNode(words));
   }
 
-  //: The ring a favourite wears (`gcDrawRings`, --warn), keyed while the map has one: it was a colour the legend never named.
+  //: The star a favourite wears (`gcDrawInsets`), keyed while the map has one.
   function gcLegendRingKey(data) {
     const legend = document.getElementById("graph-legend");
     if (!legend || !data?.nodes?.some((n) => n.pinned && !n.isGroup)) return;
     const key = gcKeyFact();
-    const ring = document.createElement("span");
-    ring.className = "legend-dot";
-    ring.style.background = "none";
-    ring.style.boxShadow = `inset 0 0 0 2px ${GC.s.gcTokens.warn}`;
-    ring.setAttribute("aria-hidden", "true");
-    key.append(ring, document.createTextNode("Favourite"));
+    const star = Object.assign(document.createElement("i"), { className: "ph ph-star" });
+    star.setAttribute("aria-hidden", "true");
+    key.append(star, document.createTextNode("Favourite"));
   }
 
   Object.assign(GC, { gcKeyRest, gcLegendEdgeKey, gcLegendFoldWire, gcLegendRingKey, gcLegendSizeKey });

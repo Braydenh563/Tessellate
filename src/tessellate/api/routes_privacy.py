@@ -44,6 +44,8 @@ _ON_REQUEST = (
     ("Check for updates or Install now (the buttons)", "GitHub's releases page."),
     ("Check for a newer version (Settings, Packages)", "This project's list of bundled models on GitHub, then the model's own pinned address if you take it."),
     ("Update rates (Settings, Search and index, or asked in Chat)", "ecb.europa.eu, the European Central Bank's daily list of rates, with nothing about your notebook."),
+    ("Get preview (on a link card)", "The page the link names, for its title and picture."),
+    ("Use an outside program's tools (Settings, Tools it can use)", "Wherever that program goes: it is not part of this app, so its connections are not in this receipt."),
     ("Pair another computer", "The address you typed, on your own network."),
     ("Pull a model", "Your model server, which may fetch it from the internet."),
 )

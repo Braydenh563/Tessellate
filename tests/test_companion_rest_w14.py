@@ -194,7 +194,7 @@ def test_the_setting_is_wired_and_reset_clears_it() -> None:
     assert re.search(r'<select id="avatar-buddy-rest"[^>]*>\s*<option value="still">', html)
     assert 'prefs.get("avatar-buddy-rest", null) || "still"' in settings
     assert 'prefs.set("avatar-buddy-rest", e.target.value)' in controls
-    reset = settings[settings.index("function resetAppearance()") : settings.index("Object.assign(window")]
+    reset = settings[settings.index("const RESET_KEYS = {") : settings.index("Object.assign(window")]
     for key in ("avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances"):
         assert f'"{key}"' in reset, f"Reset appearance clears {key} (B60)"
 

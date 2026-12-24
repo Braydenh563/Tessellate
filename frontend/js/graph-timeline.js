@@ -19,10 +19,10 @@
   const ROW_MAX = 30;
   const MANY = 300;
   const AXIS_ROOM = 24; // px under the date line, for its words
-  const AIR = 1.15; // laid out this much larger than the room at least, so dots and arcs stand back from their names
+  const AIR = 1.4; // laid out this much larger than the room at least, so dots and arcs stand back from their names
   //: px at each end: a phone keeps its width, a wide screen stands the first and last notes off the edge (the owner,
-  //: 2026-12-23: "a little too close").
-  const sideOf = (width) => Math.max(16, Math.min(56, width * 0.045));
+  //: 2026-12-23: "a little too close"; 2026-12-24: "still a little large").
+  const sideOf = (width) => Math.max(16, Math.min(96, width * 0.07));
   const SKY = 0.38; // the share of the height the arcs keep at least
   const NAME_MAX = 210; // px of name a note is given room for
   const NAME_MIN = 84;

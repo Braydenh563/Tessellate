@@ -694,6 +694,14 @@ function graphSizeMode() {
   return GRAPH_SIZE_RULES.includes(value) ? value : "connections";
 }
 
+//: A tile's share of the same rule (0 to 1 a note), so Size says one thing in the two tiled layouts as well; null for
+//: Connections, which a tile counts itself, and elsewhere. None is one size: every share 0. A property (the scope ratchet).
+graphSizeMode.share = (layout) => {
+  const mode = graphSizeMode();
+  if (mode === "connections" || !["tessellation", "treemap"].includes(layout)) return null;
+  return (node) => (mode === "none" ? 0 : graphSizeRadius(node, 0, 0, 1));
+};
+
 function graphSizeRadius(node, degree, low = 4, high = 18, maxDegree = 0) {
   const mode = graphSizeMode();
   if (mode === "none") return 7;

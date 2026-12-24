@@ -77,7 +77,9 @@ const wbMapDragLayer = {
     //: the still layer goes first at rank 0, under every member.
     el.style.zIndex = stay ? "0" : String(Math.max(0, ...all.map((child) => Number(child.style.zIndex) || 0)) + 1);
     for (const member of carried) el.appendChild(member);
-    html.insertBefore(el, stay ? html.firstChild : null);
+    //: After the `+` layer, which is first: ahead of it, its `:first-child` ended and 499 icons were restyled.
+    const lead = html.firstElementChild?.classList.contains("wb-map-plus-layer") ? html.firstElementChild.nextSibling : html.firstChild;
+    html.insertBefore(el, stay ? lead : null);
     //: Each line and link once, however many members listed it.
     const innerEdges = new Map();
     const innerLinks = new Map();

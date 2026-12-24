@@ -155,9 +155,14 @@
   let opening = false;
   const refusal = () => (recording() ? "Not while something is being recorded." : presenting() ? "Not while you are presenting." : "");
   //: Locks first, when that is chosen: the lock starts the page afresh, and the lock screen then starts the scene at once.
+  //: Nothing starts between the two: the lock screen asks at once, and the scene it got went with the page a moment later,
+  //: its mark used up (the owner, 2026-12-24: "it just skips the screensaver"). Still here in 3 s: no reload is coming.
+  let locking = false;
   async function lockFirst(scene) {
+    locking = true;
     sessionStorage.setItem(NOW, scene || "1");
     await lockNow();
+    setTimeout(() => { locking = false; screensaverDo("arm", 0); }, 3000);
     return true;
   }
   //: `scene`: a start that names one shows that one, and changes no choice.
@@ -502,6 +507,7 @@
     },
     //: `since`: how long the lock screen has already stood. A start that locked first left its mark.
     arm: (since) => {
+      if (locking) return false;
       const now = locked() && sessionStorage.getItem(NOW);
       if (now) sessionStorage.removeItem(NOW);
       return now ? start(true, now) : arm(since);

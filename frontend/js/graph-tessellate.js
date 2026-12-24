@@ -21,6 +21,7 @@
   //: cells keep 5px clear of the rectangle, so two regions are 4px of frame
   //: apart and each holds its cells 3px off its own frame.
   const TESS_PAD = 5;
+  const TESS_WEIGHT = 12; // links past this weigh no more, and the whole of any other Size rule's scale
   //: Half the space between two cells, and the radius their corners are softened to.
   const TESS_HALF_GAP = 1.5;
   const TESS_RADIUS = 3;
@@ -59,7 +60,8 @@
     return out.length >= 3 ? out : [];
   }
 
-  function gcTessInfo(edges) {
+  //: `shareOf` is what View > Size asks for (0 to 1 a note), null for Connections: then a note's weight is its links.
+  function gcTessInfo(edges, nodes = [], shareOf = null) {
     const degree = new Map();
     const near = new Map();
     const touch = (a, b) => {
@@ -74,6 +76,7 @@
       touch(a, b);
       touch(b, a);
     }
+    if (shareOf) for (const node of nodes) degree.set(node.id, TESS_WEIGHT * shareOf(node));
     return { degree, near };
   }
 
@@ -110,8 +113,9 @@
     //: Hexes are one size everywhere, so a category's area follows its note
     //: count (a hex blob cannot fill an area set by links); Cells follow links.
     const hexes = look === "hexes";
+    const weight = (info && info.degree) || new Map();
     const done = layoutTreemap(nodes, width, height, hexes ? null : info);
-    done.tess = { look: hexes ? "hexes" : "cells", cells: [], near: (info && info.near) || null };
+    done.tess = { look: hexes ? "hexes" : "cells", cells: [], near: (info && info.near) || null, weight };
     if (!nodes.length) return done;
     const members = new Map();
     for (const node of done.nodes) {
@@ -171,7 +175,7 @@
       //: bigger tile and wins a bigger Voronoi cell.
       const leaves = d3
         .hierarchy({ children: box.notes.map((note) => ({ note })) })
-        .sum((d) => (d.note ? 1 + Math.min((info && info.degree && info.degree.get(d.note.id)) || 0, 12) : 0));
+        .sum((d) => (d.note ? 1 + Math.min(weight.get(d.note.id) || 0, TESS_WEIGHT) : 0));
       d3.treemap().size([bw, bh]).tile(d3.treemapSquarify).paddingInner(0)(leaves);
       const seeds = leaves.children.map((leaf) => [box.x0 + (leaf.x0 + leaf.x1) / 2, box.y0 + (leaf.y0 + leaf.y1) / 2]);
       const voronoi = d3.Delaunay.from(seeds).voronoi([box.x0, box.y0, box.x1, box.y1]);
@@ -565,8 +569,8 @@
         node._tessTitled = false;
         if (!cell) continue;
         const path = tessCellPath(cell);
-        const links = (tess.near && tess.near.get(node.id) ? tess.near.get(node.id).size : 0) || 0;
-        const key = `${halo.colour}|${Math.min(links, 8)}`;
+        const links = Math.min(Math.round((tess.weight && tess.weight.get(node.id)) || 0), 8);
+        const key = `${halo.colour}|${links}`;
         let shade = tess.shades.get(key);
         if (!shade) tess.shades.set(key, (shade = tessShade(halo.colour, ground, gcTokens.ink, links)));
         const at = arriving && arriving.get(cell.id);

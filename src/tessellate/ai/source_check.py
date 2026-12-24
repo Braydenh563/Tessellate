@@ -235,9 +235,10 @@ def _without_computed(found: list[str], sources: Sources) -> list[str]:
 
 
 def heads_up(claims: list[str]) -> str:
-    """The line appended under an answer, in the voice of the act heads-up."""
+    """The line appended under an answer, in the voice of the act heads-up. It says only what was checked: this
+    turn's sources, not the whole notebook, which may well hold the name (a README picture, 2026-12-24)."""
     named = ", ".join(claims[:4]) + (" and more" if len(claims) > 4 else "")
     return (
-        f"\n\nHeads up: I could not find {named} in your notes or in anything I "
-        "read this turn, so check that before relying on it."
+        f"\n\nHeads up: I did not see {named} in what I read for this answer, "
+        "so check that before relying on it."
     )

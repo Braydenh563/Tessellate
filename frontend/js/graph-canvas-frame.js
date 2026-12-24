@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, GC_EDGE_TINTED, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -325,6 +325,38 @@
     return { dash: null, cover: dash[0] / (dash[0] + dash[1]) };
   }
 
+  //: **A line between two categories runs from one's colour to the other's** (the owner, 2026-12-24: "do your magic
+  //: on the graph visually"): grey said only that it was a bridge, and on a glass map it read as a scratch. It
+  //: keeps its quiet weight, and each end keeps its 3:1 floor (`gcLineInk`). A gradient belongs to one line, so
+  //: these are stroked one by one, and past `GC_BLEND_MAX` in view the rest stay in the grey bucket.
+  const GC_BLEND_MAX = 240;
+  function gcBlends(edge, a, b, tree) {
+    return (edge._cross || tree) && !edge._tint && !edge._similar && GC_EDGE_TINTED[edge.kind] && a.colour !== b.colour && hexRgb(a.colour) && hexRgb(b.colour);
+  }
+
+  function gcStrokeBlends(f, blends, widthScale) {
+    const { s, ctx, k, over, curvedLinks } = f;
+    ctx.setLineDash([]);
+    for (const { edge, a, b, style, level } of blends) {
+      const [from, to] = [gcLineInk(s, a.colour), gcLineInk(s, b.colour)];
+      const ink = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      //: Each end holds its colour for a quarter of the way, so a short line still shows both.
+      ink.addColorStop(0.25, from.colour);
+      ink.addColorStop(0.75, to.colour);
+      ctx.strokeStyle = ink;
+      const dim = over ? 0 : 0.06;
+      const alpha = Math.max(dim + (style.alpha - dim) * (level / 10), Math.max(from.floor, to.floor) * (level / 10));
+      gcSetStroke(ctx, s, style.width * widthScale, k, alpha, false);
+      if (s.tree) {
+        ctx.stroke(gcTreePath(s, edge));
+        continue;
+      }
+      ctx.beginPath();
+      gcEdgePath(ctx, a, b, curvedLinks, edge._side, null, gcBowScratch);
+      ctx.stroke();
+    }
+  }
+
   function gcDrawEdges(f) {
     const { s, ctx, k, over, layer, hl, view, fadeStep, curvedLinks, scoreFor } = f;
     // --- edges -------------------------------------------------------------
@@ -336,6 +368,7 @@
     //: beneath every link (INBOX 412: the server appends them after the links,
     //: so bucket order alone painted them on top).
     const simBuckets = new Map();
+    const blends = [];
     s.simScoreLabels = [];
     const arrows = !s.tree && gcArrows(s);
     //: A spark drifts along the pointed-at note's arrowed links, unless motion
@@ -393,6 +426,10 @@
       //: of its ends; a contradiction keeps its warning.
       const quiet = edge._cross && !(hl.hovering && byHover);
       const style = quiet ? edge._quietStyle : edge._style;
+      if (!arrows && !s.tree?.map && blends.length < GC_BLEND_MAX && gcBlends(edge, a, b, s.tree)) {
+        blends.push({ edge, a, b, style, level });
+        continue;
+      }
       const slot = level * 2 + (quiet ? 1 : 0);
       const key = edge._keys[slot] || (edge._keys[slot] = `${edge.kind}|${edge._tint || style.colour}|${style.width}|${style.alpha}|${style.dash}|${level}`);
       const into = similar ? simBuckets : buckets;
@@ -448,6 +485,7 @@
       }
     };
     for (const bucket of simBuckets.values()) strokeBucket(bucket);
+    gcStrokeBlends(f, blends, widthScale);
     for (const bucket of buckets.values()) strokeBucket(bucket);
     ctx.setLineDash([]);
     if (!over && !f.drag) gcDrawLeavingLines(ctx, s, performance.now());
@@ -637,19 +675,23 @@
   //: **The cells are sized to the width the minimap's corner leaves** (L-graph-1501: Tessellation sat 2.2 to
   //: 2.7% right of centre where its box met the corner, `gcWholeShift`). The box fills the height of the free
   //: map; when the corner reaches into that height, the layout's width is cut so the centred box clears the
-  //: corner's far edge on both sides, and nothing has to move off centre. Returns the layout's width (the
-  //: given one when the corner is clear or the cut would leave under half of it).
+  //: corner's far edge on both sides, and nothing has to move off centre. Clear of the corner it takes the whole
+  //: free width (it kept the canvas's shape, and a wide map stood a third empty). Returns the layout's width (the
+  //: given one when the cut would leave under half of it).
   function gcTreemapWidth(width, height, ins) {
-    const c = ins && ins.corner;
-    if (!c) return width;
+    if (!ins) return width;
+    const c = ins.corner;
     const [l, r, t, b] = [ins.left || 0, ins.right || 0, ins.top || 0, ins.bottom || 0];
     const fw = width - l - r, fh = height - t - b;
     const k = (fh - 20) / height;
+    if (!(k > 0)) return width;
+    const whole = Math.max(width, (fw - 20) / k);
+    if (!c) return whole;
     const [top, bottom] = [t + (fh - height * k) / 2, t + (fh + height * k) / 2];
-    if (!(k > 0) || c.top >= bottom || c.bottom <= top) return width;
+    if (c.top >= bottom || c.bottom <= top) return whole;
     const reach = c.left - l < width - r - c.right ? c.right - l : width - r - c.left;
     const room = fw - 2 * Math.max(0, reach);
-    return room / k >= width * 0.5 ? Math.min(width, room / k) : width;
+    return room / k >= width * 0.5 ? Math.min(whole, room / k) : width;
   }
 
   //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,

@@ -159,12 +159,44 @@
     }
   }
 
+  //: **What a note is, told inside its dot** (the owner, 2026-12-24, of the gold ring round each favourite: "what's
+  //: with those yellow circles?? i dont like it"). A favourite carries a star cut out of its dot, in the map's own
+  //: ground; a thing that is not a note is an open ring of its colour; a note held in place has a pinhole. All were
+  //: strokes round the dot, gold and white dashes that at 6px read as grit, and read as a selection. Held is said in
+  //: the force layout only: every other one holds each node by `fx` (2026-09-09: "they all have the dotted border").
+  function gcDrawInsets(f, ringed) {
+    const { s, ctx, k, litAlpha } = f;
+    ctx.fillStyle = GC.s.gcTokens.card;
+    for (const item of ringed) {
+      const node = item.node;
+      const star = node.pinned && !node.isGroup;
+      const held = node.fx != null && s.layoutKind === "force";
+      if ((!star && !held && !GC_KIND_DASH[node.type]) || node.type === "contact" || gcTess.outline(s, node)) continue;
+      ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
+      const r = gcDotR(node, s);
+      ctx.beginPath();
+      if (star) gcStarPath(ctx, node.x, node.y, Math.max(r * 0.62, 3.5 / k));
+      else ctx.arc(node.x, node.y, r * (GC_KIND_DASH[node.type] ? 0.52 : 0.3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function gcStarPath(ctx, x, y, r) {
+    for (let i = 0; i < 10; i++) {
+      const reach = i % 2 ? r * 0.46 : r;
+      const turn = (i * Math.PI) / 5 - Math.PI / 2;
+      ctx[i ? "lineTo" : "moveTo"](x + Math.cos(turn) * reach, y + Math.sin(turn) * reach);
+    }
+    ctx.closePath();
+  }
+
   function gcDrawRings(f, ringed) {
     const { s, ctx, k, over, litAlpha } = f;
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     if (!s.paintMode) GC.gcDrawLasso(ctx, k, s);
+    gcDrawInsets(f, ringed);
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -187,30 +219,14 @@
       } else if (item.matched) {
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = 3 / k;
-      } else if (node.fx != null && s.layoutKind === "force") {
-        // Held in place by a drag or a double-click: the same dashed ink ring
-        // `.graph-held` draws, so a held note looks held on both renderers.
-        //
-        //: Force layout only. Tree, radial and arc hold every node by setting
-        //: `fx`/`fy` from the computed hierarchy, so this test was true for all
-        //: of them at once and the whole board wore the ring that means "you
-        //: pinned this". Reported on 2026-09-09: "on the other graph view
-        //: types, they all have the dotted border as they are static but that
-        //: shouldnt be the case".
+      } else if (node.type === "contact" || (tile && (node.pinned || GC_KIND_DASH[node.type]))) {
+        //: A tile has no dot to cut a mark out of, so its edge says it.
         ctx.strokeStyle = GC.s.gcTokens.ink;
-        ctx.lineWidth = 2 / k;
-        ctx.setLineDash([3 / k, 2 / k]);
-      } else if (node.pinned) {
-        //: Clear of the dot by a px of ground: on the dot's own edge it was 1.7:1 against green and read as dirt.
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, gcDotR(node, s) + 2 / k, 0, Math.PI * 2);
-        ctx.strokeStyle = GC.s.gcTokens.warn;
-        ctx.lineWidth = 2 / k;
-      } else if (GC_KIND_DASH[node.type]) {
-        ctx.strokeStyle = GC.s.gcTokens.ink;
-        ctx.lineWidth = 2 / k;
-        if (node.type === "unresolved") ctx.globalAlpha *= 0.5;
-        ctx.setLineDash(GC_KIND_DASH[node.type].map((v) => v / k));
+        ctx.lineWidth = (tile ? 1.25 : 2) / k;
+        if (tile) ctx.globalAlpha *= 0.6;
+        ctx.setLineDash((GC_KIND_DASH[node.type] || []).map((v) => v / k));
+      } else if (node.pinned || node.fx != null || GC_KIND_DASH[node.type]) {
+        continue; //: told inside the dot (`gcDrawInsets`)
       } else {
         // Unreachable while `ringed` only takes the nodes the branches above
         // name; kept so a future ring condition added to that test cannot draw

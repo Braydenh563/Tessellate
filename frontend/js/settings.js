@@ -1320,6 +1320,7 @@ function applyAppearance() {
   root.dataset.glassSheen = appearancePref("glass-sheen");
   root.dataset.glassControls = appearancePref("glass-controls");
   if (appearancePref("glass-controls") === "on") ensureModule("glassControls");
+  if (root.dataset.glass === "on") ensureModule("glassBars");
   root.dataset.pageWash = appearancePref("page-wash");
   root.style.setProperty("--glass-sheen-strength", Number(appearancePref("glass-sheen-strength")) / 100);
   root.dataset.themePreset = activeThemePreset(), document.dispatchEvent(new Event("appearance-changed"));

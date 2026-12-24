@@ -7,6 +7,50 @@
   const GC = window.GraphCanvasKit;
   const { gcTab } = GC;
 
+  //: **Which glow a note belongs to: the notes of its colour it is linked to**, not every note of that colour. One wash
+  //: per colour sat at the middle of all its notes, so a category in two places lit the empty map between them. A
+  //: colour with no three notes linked keeps one wash for all of it, at half strength: it names no group. Worked out once per render (`s.epoch`).
+  function gcClumps(s) {
+    if (s.clumps?.epoch === s.epoch && s.clumps.edges === s.edges) return s.clumps.of;
+    const up = new Map(s.nodes.map((node) => [node, node]));
+    const root = (node) => {
+      while (up.get(node) !== node) node = up.set(node, up.get(up.get(node))).get(node);
+      return node;
+    };
+    for (const { source, target } of s.edges) {
+      if (source?.colour === target?.colour && up.has(source) && up.has(target)) up.set(root(source), root(target));
+    }
+    const size = new Map();
+    for (const node of s.nodes) size.set(root(node), (size.get(root(node)) || 0) + 1);
+    const linked = new Set(s.nodes.filter((node) => size.get(root(node)) > 2).map((node) => node.colour));
+    const of = new Map();
+    for (const node of s.nodes) of.set(node.id, linked.has(node.colour) ? size.get(root(node)) > 2 && root(node) : node.colour);
+    s.clumps = { epoch: s.epoch, edges: s.edges, of };
+    return of;
+  }
+
+  //: One clump's glow: an ellipse along the way its notes lie (their spread's two axes), bright through its middle and
+  //: gone by its edge, with no line where it ends.
+  function gcDrawGlow(ctx, g, rgba, strength, inView) {
+    const [cx, cy] = [g.x / g.n, g.y / g.n];
+    const [xx, yy, xy] = [g.xx / g.n - cx * cx, g.yy / g.n - cy * cy, g.xy / g.n - cx * cy];
+    const [mid, off] = [(xx + yy) / 2, Math.hypot((xx - yy) / 2, xy)];
+    const reach = (spread) => Math.sqrt(Math.max(0, spread)) * 2 + 60;
+    const [long, short] = [reach(mid + off), reach(mid - off)];
+    if (!inView({ x: cx, y: cy, r: long })) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.atan2(2 * xy, xx - yy) / 2);
+    ctx.scale(1, short / long);
+    const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, long);
+    for (const [at, share] of [[0, 1], [0.35, 0.72], [0.65, 0.28], [0.85, 0.07], [1, 0]]) wash.addColorStop(at, `${rgba}${(strength * share).toFixed(3)})`);
+    ctx.fillStyle = wash;
+    ctx.beginPath();
+    ctx.arc(0, 0, long, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   //: **A nebula behind each cluster.** The one thing a map of a notebook can
   //: show that a list cannot is where the mass is, and seven clusters of
   //: same-coloured dots say it only once the eye has done the grouping. A wide,
@@ -22,15 +66,23 @@
     //: the attribute called a dark OS light and the wash blended wrongly.
     const ground = hexRgb(GC.s.gcTokens.card);
     const dark = ground ? ground[0] + ground[1] + ground[2] < 384 : document.documentElement.getAttribute("data-theme") === "dark";
+    //: Through glass over a background the ground is busy and never flat, so the glow is told twice as strongly there
+    //: (the owner, 2026-12-24: "cluster glow is hard to see on glass").
+    const { glass, bgArt } = document.documentElement.dataset;
+    const strength = (dark ? 0.2 : 0.13) * (glass !== "off" && bgArt === "on" ? 1.6 : 1);
+    const clumpOf = gcClumps(s);
     const groups = new Map();
     for (const node of s.nodes) {
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
-      let g = groups.get(node.colour);
-      if (!g) groups.set(node.colour, (g = { colour: node.colour, n: 0, x: 0, y: 0, sq: 0 }));
+      const key = clumpOf.get(node.id);
+      if (!key || !Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = { colour: node.colour, share: key === node.colour ? 0.5 : 1, n: 0, x: 0, y: 0, xx: 0, yy: 0, xy: 0 }));
       g.n += 1;
       g.x += node.x;
       g.y += node.y;
-      g.sq += node.x ** 2 + node.y ** 2;
+      g.xx += node.x ** 2;
+      g.yy += node.y ** 2;
+      g.xy += node.x * node.y;
     }
     //: Additive in dark mode, so two washes that overlap brighten where the
     //: clusters meet instead of muddying to brown; on a light ground the plain
@@ -38,19 +90,8 @@
     const previous = ctx.globalCompositeOperation;
     if (dark) ctx.globalCompositeOperation = "lighter";
     for (const g of groups.values()) {
-      if (g.n < 3) continue;
-      const rgb = hexRgb(g.colour);
-      if (!rgb) continue;
-      const [cx, cy] = [g.x / g.n, g.y / g.n];
-      const radius = Math.sqrt(Math.max(0, g.sq / g.n - cx * cx - cy * cy)) * 1.6 + 40;
-      if (!inView({ x: cx, y: cy, r: radius })) continue;
-      const wash = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      wash.addColorStop(0, `rgba(${rgb.join(", ")}, ${dark ? 0.09 : 0.06})`);
-      wash.addColorStop(1, `rgba(${rgb.join(", ")}, 0)`);
-      ctx.fillStyle = wash;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
+      const rgb = g.n < 3 ? null : hexRgb(g.colour);
+      if (rgb) gcDrawGlow(ctx, g, `rgba(${rgb.join(", ")}, `, strength * g.share, inView);
     }
     ctx.globalCompositeOperation = previous;
   }
@@ -154,8 +195,10 @@
       if (!fit) continue;
       ctx.globalAlpha = 1;
       ctx.fillStyle = GC.s.gcTokens.ink;
-      ctx.font = `600 ${fit.size / k}px ${GC.s.gcTokens.font}`;
-      fit.lines.forEach((line, i) => ctx.fillText(line, start, y + ((i + 0.5) * (fit.size + 3) + 2) / k));
+      //: The header shrinks with the map and its words did not: on a map fitted at 0.75 the cells cut the names' feet.
+      const share = Math.max(0.7, Math.min(1, (head * k - 1) / (fit.lines.length * (fit.size + 3) + 1)));
+      ctx.font = `600 ${(fit.size * share) / k}px ${GC.s.gcTokens.font}`;
+      fit.lines.forEach((line, i) => ctx.fillText(line, start, y + (((i + 0.5) * (fit.size + 3) + (share < 1 ? 0 : 2)) * share) / k));
     }
     ctx.restore();
   }

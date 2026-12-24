@@ -315,28 +315,116 @@
     }
   }
 
-  function resetAppearance() {
-    for (const key of [
-      "fontsize", "font", "density", "glass", "perf", "motion", "ui-motion", "reply-motion", "progress-motion", "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances", "bg-intensity", "accent",
-      "contrast", "bgArt", "theme", "radius", "glass-blur", "glass-opacity",
-      "glass-sheen", "glass-sheen-strength", "glass-controls", "page-wash", "bg-style", "bg-motion", "palette", "themePreset",
-      "accent-custom", "accent-tabs", "page-bg", "custom-css", "zoom",
-    ]) {
-      prefs.remove(key);
-    }
-    delete document.documentElement.dataset.accent;
-    delete document.documentElement.dataset.contrast;
-    delete document.documentElement.dataset.theme;
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyCustomCss("");
-    stopBgArt();
-    applyAppearance();
-    renderBrandLogo();
+  //: What each section of the page owns, by its fold's key (the page's own nav names them), so Reset can leave the ones
+  //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
+  const RESET_KEYS = {
+    themes: () => ["themePreset"],
+    colour: () => ["palette", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
+    type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
+    glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
+    effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],
+    faces: () => [
+      "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style",
+      "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances",
+    ],
+    background: () => ["bgArt", ...BG_KEYS],
+    screensaver: () => ["screensaver"],
+    statusbar: () => ["status-autohide"],
+    advanced: () => ["custom-css"],
+  };
+  const barChanged = () => Boolean(prefsCache?.status_bar_clock || prefsCache?.status_bar_hidden?.length);
+
+  //: **Which sections go back** (the owner, 2026-12-24: "untick sections I dont want to reset"). Every changed one is
+  //: ticked; one still at its defaults says so. Answers the ticked keys, or null.
+  function askResetSections() {
+    return new Promise((resolve) => {
+      const overlay = make("div", "modal-overlay confirm-overlay");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "reset-sections-name");
+      const title = make("h3", "confirm-title", "Reset appearance");
+      title.id = "reset-sections-name";
+      const list = make("div", "reset-sections");
+      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
+      const boxes = [];
+      const ticked = () => boxes.filter((box) => box.checked).map((box) => box.value);
+      for (const tab of document.querySelectorAll("#appearance-tabs [data-target]")) {
+        const key = tab.dataset.target.match(/appearance-([a-z]+)/)?.[1];
+        if (!RESET_KEYS[key]) continue;
+        const label = make("label", "checkbox-label");
+        const box = make("input");
+        box.type = "checkbox";
+        box.value = key;
+        box.checked = RESET_KEYS[key]().some((name) => prefs.has(name)) || (key === "statusbar" && barChanged());
+        box.disabled = !box.checked;
+        label.append(box, make("span", "", tab.textContent.trim()));
+        if (box.disabled) label.append(make("small", "muted", "Already the default"));
+        list.append(label);
+        boxes.push(box);
+      }
+      const go = smallButton("Reset", "Reset the ticked sections", () => close(ticked()), false);
+      go.classList.add("danger");
+      const ready = () => { go.disabled = !ticked().length; };
+      list.addEventListener("change", ready);
+      ready();
+      const cancel = smallButton("Cancel", "Cancel", () => close(null));
+      const row = make("div", "row confirm-actions");
+      row.append(cancel, go);
+      const card = make("div", "card modal-card confirm-card");
+      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, row);
+      overlay.append(card);
+      open(confirmDialog.host());
+      (boxes.find((box) => !box.disabled) || cancel).focus();
+    });
+  }
+  function make(tag, className = "", text = "") {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  async function resetAppearance() {
+    const sections = await askResetSections();
+    if (!sections) return;
+    const keys = sections.filter((section) => section !== "screensaver").flatMap((section) => RESET_KEYS[section]());
+    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+    for (const [key] of was) prefs.remove(key);
+    const bar = sections.includes("statusbar") && barChanged() ? [prefsCache.status_bar_hidden || [], Boolean(prefsCache.status_bar_clock)] : null;
+    if (bar) resetAppearance.bar([], false);
+    paintLook(sections.includes("background"));
     //: The rows read the colours the page now has. In the press that was a restyle of the whole page, and what they write
     //: a second (400ms at 4x): they follow the frame that shows the reset.
     afterFrames(resetAppearance.after);
+    const saver = sections.includes("screensaver") ? await screensaverDo("reset") : null;
+    resetAppearance.undo = () => {
+      for (const [key, value] of was) prefs.set(key, value);
+      if (bar) resetAppearance.bar(...bar);
+      if (saver) screensaverDo("set", saver);
+      paintLook(sections.includes("background"));
+      afterFrames(renderAppearance);
+    };
   }
+  //: The page drawn again from what is stored now.
+  function paintLook(background) {
+    const root = document.documentElement;
+    for (const key of ["accent", "contrast", "theme"]) delete root.dataset[key];
+    applyCustomAccent(prefs.get("accent-custom", null));
+    applyPageBackground(prefs.get("page-bg", null));
+    applyCustomCss(prefs.get("custom-css", ""));
+    if (background) stopBgArt();
+    applyAppearance();
+    syncStatusHide();
+    renderBrandLogo();
+  }
+  resetAppearance.bar = (hidden, clock) => {
+    Object.assign(prefsCache, { status_bar_hidden: hidden, status_bar_clock: clock });
+    applyStatusBarSlots();
+    applyStatusClock();
+    setPreference("status_bar_hidden", hidden);
+    setPreference("status_bar_clock", clock);
+    renderStatusBarSettings();
+  };
   resetAppearance.after = () => {
     renderAppearance();
     //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
@@ -344,7 +432,7 @@
     clearTimeout(uiStateSaveTimer);
     flushUiState();
     //: Here, not in the press: the toast places itself with a rect read (L-general-564).
-    toast("Appearance reset to defaults.");
+    toast("Appearance reset to defaults.", false, { action: ["Undo", () => resetAppearance.undo?.()] });
   };
 
 

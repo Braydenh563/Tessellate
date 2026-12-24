@@ -136,7 +136,7 @@
     // truthy, so `force === undefined` was never true and the toggle could
     // only ever turn full screen *on*. Reported as "I cant exit full screen
     // mode in the whiteboard".
-    document.getElementById("wb-fullscreen")?.addEventListener("click", () => toggleWhiteboardFullscreen());
+    document.getElementById("wb-fullscreen")?.addEventListener("click", () => appFullscreen.morph(() => toggleWhiteboardFullscreen()));
 
     // --- Navigator ----------------------------------------------------------
     document.getElementById("wb-navigator-close")?.addEventListener("click", () => wbToggleNavigator(false));

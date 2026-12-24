@@ -1674,7 +1674,7 @@ document.addEventListener("keydown", (event) => {
   if (!host || !host.classList.contains("wb-fullscreen")) return;
   //: A document's board panel is the board's own window, so its overlay is not a dialog over the board.
   if (document.querySelector(".modal-overlay:not(.hidden):not(.doc-board-overlay), .lightbox")) return;
-  toggleWhiteboardFullscreen(false);
+  appFullscreen.morph(() => toggleWhiteboardFullscreen(false));
 });
 
 // whiteboard-present.js: whiteboard-present.js: presenting a board's frames: the slide walk, the laser po (moved out, L286).

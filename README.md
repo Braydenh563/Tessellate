@@ -41,8 +41,8 @@ sentence.
   richer filing and answers. With no model, Atlas still answers from your notes
   (dates, tasks, reminders, how-to questions) with citations, and every other
   feature keeps working.
-- **More than notes.** Documents, whiteboards, mind maps, a knowledge graph, a
-  timeline, reminders and goals, in one app.
+- **More than notes.** Documents, code files that run, whiteboards, mind maps, a
+  knowledge graph, contacts, a timeline, reminders and goals, in one app.
 
 > [!NOTE]
 > Tessellate is in beta (`0.x`). It is tested and in daily use, but keep your
@@ -92,8 +92,13 @@ sentence.
   <br><sub><b>Library</b>: everything you have made, in one grid</sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/statistics.png" alt="The Statistics page: this month's notes, words, days and links against last month, a box to ask about them, a year of days as a heatmap and a ring of categories" width="850">
+  <br><sub><b>Statistics</b>: your notebook counted, with a box to ask it</sub>
+</p>
+
 <details>
-<summary><b>Sixteen more</b>: no-model chat, light and dark, timeline, reminders, focus mode, page reader, OCR, activity, palette, tools, settings, your look, popup agent, companion, Atlas and phone</summary>
+<summary><b>Nineteen more</b>: no-model chat, light and dark, timeline, reminders, code, contacts, focus mode, page reader, OCR, activity, palette, tools, settings, your look, popup agent, companion, screensaver, Atlas and phone</summary>
 <br>
 
 <p align="center">
@@ -114,6 +119,16 @@ sentence.
 <p align="center">
   <img src="docs/screenshots/reminders.png" alt="Reminders with a quick-add box, a reminder time picker and the open reminders grouped by day" width="850">
   <br><sub><b>Reminders</b>: plain-language dates, priorities and repeats</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/code.png" alt="A JavaScript file open in the code editor, with the lines it printed in the Output panel under it" width="850">
+  <br><sub><b>Code</b>: a file run, tested and debugged in a sandbox</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/contacts-web.png" alt="Seven contacts drawn as dots on the Graph, joined by coloured lines for a shared company, tag or email domain" width="850">
+  <br><sub><b>Contacts</b>: how the people you know are connected</sub>
 </p>
 
 <p align="center">
@@ -167,6 +182,11 @@ sentence.
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/screensaver.png" alt="The Companion home screensaver: a living room with a lit fire, a grandfather clock and Atlas on the window seat, with the time over it" width="850">
+  <br><sub><b>Screensaver</b>: a scene for a locked notebook, or battery savers</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/atlas.png" alt="Atlas, the app's assistant, drawn as a dark celestial figure with orbiting rings and a long tail on a pale background" width="260">
   <br><sub><b>Atlas</b>: the assistant who keeps your notebook</sub>
 </p>
@@ -214,13 +234,14 @@ the renamed installer does not replace the old one in place.
 
 | Area | Highlights |
 | --- | --- |
-| **Capture** | Type, paste, draw, dictate or record meetings (transcribed locally with Whisper). `Alt`+`N` opens a quick note anywhere. Import Markdown folders, PDF, Word, slide decks, Notion, Obsidian, Evernote and Apple Notes; re-importing adds only what is new. Images are read with local OCR. |
-| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. Promises lists what you owe people and what they owe you, read from your own sentences and settled by later ones. An optional background librarian links and flags duplicates, and never deletes. |
-| **Ask and chat** | Answers with a citation per sentence, drawn from every kind of item: notes, documents, boards, diagrams, recordings, files, images, bookmarks, reminders and goals. One sentence can pin, tag, remind, set a goal or draw on a board, with Undo. Answers can be a table, a timeline or a chart, and Chat runs a quiz or flashcards from your notes. Saved and resumable chats, skills, optional web search, and Agent mode with tools that act on your notebook, asking before anything destructive. A popup agent (`Ctrl`+`Shift`+`A`) works from any tab. |
-| **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. |
-| **Visualise** | A graph of your notes with the reason for each link, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
-| **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, and reminders in plain language ("call Sam tomorrow evening"). |
-| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, and an optional companion that can live on your desktop (Windows and Linux X11). |
+| **Capture** | Type, paste, draw, dictate or record meetings (transcribed locally with Whisper). `Alt`+`N` opens a quick note on any tab, and a small capture window opens over any other app from the tray or a key you choose. Import Markdown folders, PDF, Word, slide decks, Notion, Obsidian, Evernote and Apple Notes; re-importing adds only what is new. Images are read with local OCR. |
+| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. Promises lists what you owe people and what they owe you, read from your own sentences and settled by later ones. Contacts keep nicknames, birthdays and details, and link to every place a person is named. An optional background librarian links and flags duplicates, and never deletes. |
+| **Ask and chat** | Answers with a citation per sentence, drawn from every kind of item: notes, documents, boards, diagrams, recordings, files, images, bookmarks, reminders and goals. One sentence can pin, tag, remind, set a goal, draw on a board or make a table or a form, with Undo. Answers can be a table, a timeline or a chart, and Chat runs a quiz or flashcards from your notes. Saved and resumable chats, skills, optional web search, and Agent mode with tools that act on your notebook, asking before anything destructive. A popup agent (`Ctrl`+`Shift`+`A`) works from any tab. |
+| **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. Print shows the real pages beside its options. |
+| **Code** | A document can be code: completions, snippets, problems underlined, and run, tests and a debugger in a sandbox with no network. JavaScript, TypeScript and SQL run at once, Python after one download. |
+| **Visualise** | A graph of your notes with the reason for each link, a web of how your contacts are connected, a Statistics page you can ask, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
+| **Navigate** | A command palette (`Ctrl`+`K`) for every command and place, Find anything (`Ctrl`+`P`) across notes and documents, by word or by meaning, tabs in the order you like, a note or document open beside the page, and reminders in plain language ("call Sam tomorrow evening"). |
+| **Personalise** | Fifteen themes in light and dark, your own accent, type, density and corners, drawn faces for people and personas, animated backgrounds and screensavers with battery savers among them, and an optional companion that can live on your desktop (Windows and Linux X11). |
 | **Accessibility** | Named controls, 4.5:1 contrast, a layout that holds at 400% zoom, reduced motion, and a switch for single-key shortcuts. |
 
 The [CHANGELOG](CHANGELOG.md) lists what is new in each release.
@@ -248,12 +269,12 @@ Every way in is tested against a fake transport; a real model runs only when
 
 | Server | Dialect | Tool calling | Streaming | Fake transport last run | Real model last run |
 | --- | --- | --- | --- | --- | --- |
-| Ollama | native | probed per model | yes | 2026-11-14 | the author's own setup |
-| Ollama, OpenAI-compatible | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| LM Studio | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| llama.cpp `llama-server` | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| Any other OpenAI-compatible server | `/v1` | probed per model | yes | 2026-11-14 | not run |
-| No model | none | not needed | not needed | 2026-11-14 | not needed |
+| Ollama | native | probed per model | yes | 2026-12-24 | the author's own setup |
+| Ollama, OpenAI-compatible | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| LM Studio | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| llama.cpp `llama-server` | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| Any other OpenAI-compatible server | `/v1` | probed per model | yes | 2026-12-24 | not run |
+| No model | none | not needed | not needed | 2026-12-24 | not needed |
 
 A model that cannot call tools is detected once and then used in plain
 question-and-answer form.
@@ -359,7 +380,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 37,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 37,500+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

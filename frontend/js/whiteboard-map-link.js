@@ -617,7 +617,10 @@ function wbRenderMapEdgePluses(edges, layout, only = null) {
   if (!layer) {
     layer = document.createElement("div");
     layer.className = "wb-map-plus-layer";
-    host.appendChild(layer);
+    //: First, never last: raising a topic to drag it past a last layer ended that
+    //: layer's `:last-child`, which restyled every button in it (998 at 500
+    //: topics, 22ms or 72ms of the pick-up by luck). Under the topics either way.
+    host.prepend(layer);
   }
   //: **Kept, keyed by their two ends, and moved rather than rebuilt**
   //: (FEAT-02's 100ms gate). Every render threw away a button per line and

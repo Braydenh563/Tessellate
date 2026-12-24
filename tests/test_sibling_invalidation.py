@@ -62,6 +62,14 @@ def test_the_setting_rows_name_their_control():
     assert ".setting-label:first-child" not in joined, joined
 
 
+def test_no_setting_row_sibling_rule_ends_in_a_bare_tag():
+    # Every map topic holds two buttons, so `+ :where(button)` restyled 998 of
+    # them at a branch-drag pick-up: 23ms became 73ms on CI, in about half the runs.
+    bare = re.compile(r"\.setting-label[^,{]*[+~]\s*(?::where\()?(?:button|input|select|span|i)\)?(?::[\w-]+(?:\([^)]*\))?)*\s*[,{]")
+    found = [m.group(0) for path in CSS for m in bare.finditer(re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S))]
+    assert found == []
+
+
 def test_no_new_sibling_rule_with_a_universal_subject():
     found = offenders()
     assert len(found) <= CEILING, "\n".join(found)

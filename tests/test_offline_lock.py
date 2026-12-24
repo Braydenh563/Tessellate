@@ -61,6 +61,9 @@ def test_the_preference_turns_the_lock_on_and_back_off(client):
 def test_the_receipt_lists_what_runs_only_on_a_press(client):
     rows = client.get("/privacy/receipt").json()["on_request"]
     assert len(rows) >= 4 and all(r["label"] and r["reaches"] for r in rows)
+    #: docs/PRIVACY.md names these two; the receipt left them out (2026-12-24).
+    said = " ".join(r["label"] for r in rows)
+    assert "Get preview" in said and "outside program" in said
 
 
 def test_a_locked_web_search_says_so_instead_of_a_500(client):
