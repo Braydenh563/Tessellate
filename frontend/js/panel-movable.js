@@ -970,15 +970,18 @@
     const modal = host.tagName === "DIALOG" && host.matches(":modal");
     const chip = panelChip(panel);
     PANEL_MIN.set(host, { panel, chip, modal });
-    host.setAttribute("data-panel-min", "");
-    host.inert = true;
-    if (host.tagName === "DIALOG" && host.open) panelReopen(host, false);
+    //: The pill's tray first, on the page the press left clean: shown after the window closed, `showPopover` and
+    //: the tray's placing laid that change out inside the press (142ms at 4x).
     const tray = panelMinTray();
     tray.appendChild(chip);
     if (!tray.matches(":popover-open")) tray.showPopover();
     panelMinPlace();
+    host.setAttribute("data-panel-min", "");
+    host.inert = true;
+    if (host.tagName === "DIALOG" && host.open) panelReopen(host, false);
     panelPushSync();
-    chip.querySelector(".minimised-pill-open").focus({ preventScroll: true });
+    //: Focus after a frame has drawn the close: in the press it laid the page out again (30 to 283ms at 4x).
+    afterFrames(() => setTimeout(() => PANEL_MIN.has(host) && chip.querySelector(".minimised-pill-open").focus({ preventScroll: true })), 1);
   }
   //: **A close from the pill never shows the window** (CHAT_PLAN B8, the owner:
   //: "sometimes when I close a minimised tab for a window, the window flashes
@@ -1018,7 +1021,8 @@
     if (gone()) return;
     panelPushSync();
     const btn = panelSt(m.panel).min;
-    if (btn) btn.focus({ preventScroll: true });
+    //: As above: the window just shown is laid out once, by the frame, not again inside the press (49 to 140ms).
+    if (btn) afterFrames(() => setTimeout(() => !PANEL_MIN.has(host) && btn.focus({ preventScroll: true })), 1);
   }
   //: **The pill is never an outside press** (INBOX 1543, the owner: "I minimised
   //: it and tried to reopen it from the minimised pill but it didnt reopen"). A
