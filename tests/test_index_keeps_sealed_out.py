@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import select, text
 
 from tessellate.core import deps, vault
-from tessellate.core.database import Attachment, Document, Entry, MediaUpload, Recording, Reminder
+from tessellate.core.database import AskTurn, Attachment, Bookmark, Conversation, Document, Entry, MediaUpload, Recording, Reminder
 
 
 @pytest.fixture(autouse=True)
@@ -88,6 +88,35 @@ def test_the_things_on_a_sealed_note_stay_out(client, make, change, seal):
         for name, value in change.items():
             setattr(thing, name, value)
         assert owner.is_private is False, "the test needs the older copy"
+        early.commit()
+    assert _rows() == []
+
+
+@pytest.mark.parametrize(
+    ("thing", "change"),
+    [
+        (Conversation(title="Quillwort", messages="[]"), {"title": "Quillwort two"}),
+        (AskTurn(question="Quillwort?", answer="Yes"), {"answer": "Quillwort, yes"}),
+        (Bookmark(url="https://example.com/a", title="Quillwort"), {"title": "Quillwort two"}),
+        (Reminder(text="Quillwort", due_at=datetime(2026, 12, 23, 9)), {"text": "Quillwort two"}),
+        (Recording(title="Quillwort", state="saved", filename="a.webm"), {"title": "Quillwort two"}),
+    ],
+    ids=["chat", "ask", "bookmark", "reminder", "recording"],
+)
+def test_a_thing_moved_into_a_private_space_since_it_was_read_stays_out(client, thing, change):
+    space = client.post("/spaces", json={"name": "Vault"}).json()["id"]
+    with deps.get_db().session() as early:
+        early.expire_on_commit = False
+        early.add(thing)
+        early.commit()
+        assert any("uillwort" in title for _source, title in _rows())
+        with deps.get_db().session() as other:
+            other.connection().execute(text("UPDATE spaces SET is_private = 1 WHERE id = :id"), {"id": space})
+            other.commit()
+        _seal(f"UPDATE {thing.__tablename__} SET workspace_id = :space", space=space)  # noqa: S608  # the app's own names
+        for name, value in change.items():
+            setattr(thing, name, value)
+        assert thing.workspace_id != space, "the test needs the older copy"
         early.commit()
     assert _rows() == []
 
