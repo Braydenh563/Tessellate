@@ -22,7 +22,7 @@ below). Versioning is `0.x` while the app stabilises.
   pin does.
 - A heads-up under an answer no longer says something is not in your notes when only some were read.
 - Settings, Privacy lists link previews and outside programs among what can go online.
-- README, guides and every screenshot brought up to date, with new pictures of Statistics, the contacts web, the code editor
+- README, guides and screenshots brought up to date, with new pictures of Statistics, the contacts web, the code editor
   and the screensaver.
 - Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
   panels that fill the page, and lines and bars are thicker. Its ask box is tidier and switches between Composer and AI; the AI

@@ -313,8 +313,10 @@ async function openBoard(page, name) {
 }
 
 async function setBuddy(page, value) {
+  await page.evaluate(() => openSettingsModal('appearance'));
+  //: The panel's parts load when it opens, and a change before then is heard by nobody.
+  await page.waitForTimeout(3000);
   await page.evaluate((v) => {
-    openSettingsModal('appearance');
     const select = $('avatar-buddy');
     select.value = v;
     select.dispatchEvent(new Event('change', { bubbles: true }));

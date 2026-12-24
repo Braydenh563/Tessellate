@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 0 | 0 | 10 | 19 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 55 | 1 | 5 | 17 | 56 |
-| all | 0 | 148 | 4 | 8 | 66 | 152 |
+| general | 0 | 56 | 1 | 5 | 17 | 57 |
+| all | 0 | 149 | 4 | 8 | 66 | 153 |
 
 ## Dispatch
 
@@ -123,6 +123,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24.
 - [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
+- [ ] **L-general-6355** `general` open, S: Reset with sections to untick, as Appearance has it, on any other settings page that gains a whole-page reset (today only Appearance has one). From owner, 2026-12-24.
 
 ## Owner calls
 
