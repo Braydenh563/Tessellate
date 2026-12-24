@@ -82,11 +82,23 @@ def _leading_name(selector: str) -> str:
     return token or selector
 
 
+def _without_glass_only_blocks(css: str) -> str:
+    """The sheet less each nested block written only for glass on: with glass off there is no blur in it to take away."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    while found := re.search(r""":root:not\(\[data-glass="off"\]\)[^{};,]*\{(?=[^{}]*[;{])""", css):
+        depth, at = 1, found.end()
+        while depth:
+            depth += {"{": 1, "}": -1}.get(css[at], 0)
+            at += 1
+        css = css[: found.start()] + css[at:]
+    return css
+
+
 def test_every_blurred_surface_is_on_the_glass_off_list_or_in_a_named_family() -> None:
     allowed = _glass_off_names() | GLASS_FAMILIES | KNOWN_GLASS_DRIFT
     offenders = []
     for path in CSS:
-        for selector, body in _rules(path.read_text(encoding="utf-8")):
+        for selector, body in _rules(_without_glass_only_blocks(path.read_text(encoding="utf-8"))):
             if "backdrop-filter:" not in body or "backdrop-filter: none" in body:
                 continue
             for part in selector.split(","):
@@ -4857,7 +4869,9 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # existed when the ratchet was written, with their counts; the counts may only
 # shrink, and a value not in this table fails.
 # ---------------------------------------------------------------------------
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "none", "none !important"}
+#: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
+#: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
     "blur(var(--glass-blur)) saturate(160%) brightness(1.04)": 21,
     "blur(4px)": 5,  # modal scrims, not panels
@@ -6807,6 +6821,7 @@ PANEL_FIXED_HTML = {
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
+    "settings-appearance.js": "which sections to reset: small, centred, answered at once",
     "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",

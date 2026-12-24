@@ -285,7 +285,6 @@ async function context(browser, opts = {}) {
       localStorage.setItem('graph-spread', graph.spread);
       localStorage.setItem('graph-gravity', graph.gravity);
       localStorage.setItem('graph-group', graph.group);
-      localStorage.setItem('graph-layout', 'force');
     } catch (e) {}
   }, { spread: process.env.GRAPH_SPREAD || '50', gravity: process.env.GRAPH_GRAVITY || '50', group: process.env.GRAPH_GROUP || '0' });
   return ctx;
@@ -351,6 +350,9 @@ async function stage(page, shot) {
       //: Labels on, the graph's own View setting: with them the clusters
       //: say what they are (Harbor, Portugal, sourdough) at a glance.
       await page.evaluate(() => {
+        //: The Web layout, whatever this notebook was last left on (the choice is kept with the notebook).
+        const layout = document.getElementById('graph-layout');
+        if (layout.value !== 'force') { layout.value = 'force'; layout.dispatchEvent(new Event('change', { bubbles: true })); }
         const box = document.getElementById('graph-labels');
         if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
       });

@@ -48,5 +48,11 @@ def test_a_stuck_dock_blurs_from_its_layer_not_itself():
     assert "backdrop-filter: none" in dock and "background: transparent" in dock
 
 
+def test_no_other_sheet_uses_the_bars_blur():
+    from pathlib import Path
+
+    assert [p.name for p in Path("frontend/css").glob("*.css") if "--bar-blur" in p.read_text(encoding="utf-8")] == ["glass-bars-lazy.css"]
+
+
 def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")

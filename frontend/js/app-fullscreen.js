@@ -33,10 +33,9 @@
   //: Done when the window has kept one size for 120 ms, or 0.6 s after it was asked.
   const sizeSettled = () =>
     new Promise((done) => {
-      const end = () => (window.removeEventListener("resize", again), done());
+      const end = () => (unhear(), done());
       let timer = setTimeout(end, 600);
-      const again = () => (clearTimeout(timer), (timer = setTimeout(end, 120)));
-      window.addEventListener("resize", again);
+      const unhear = onViewportResize({ read: () => (clearTimeout(timer), (timer = setTimeout(end, 120))) });
     });
 
   //: **The page fades out, the window changes size, the page fades in at its new one** (the owner, 2026-12-24: "very
