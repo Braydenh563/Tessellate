@@ -984,6 +984,10 @@
 #tab-graph.graph-people :is(#graph-shape-row, #graph-lines-row, #graph-toggle-group, #graph-filter-section, #graph-groups-section, #graph-trace-toggle, #link-suggest-btn) {
   display: none;
 }
+/* The layout select's place is free here, so the grouping keeps its words: two halves of a phone's row cut it. */
+#tab-graph.graph-people .select-shell:has(> #graph-people-group) {
+  min-width: 17ch;
+}
 .graph-empty-variant > .empty-actions {
   justify-content: center;
 }

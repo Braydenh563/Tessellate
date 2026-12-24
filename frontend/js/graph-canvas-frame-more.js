@@ -400,7 +400,8 @@
       items.push({
         id: node.id,
         rank,
-        force: rank === 0 || (rank === 1 && forceHits),
+        //: A shared trait's hub is named whatever crosses it: unnamed, its spokes say nothing.
+        force: rank === 0 || node.type === "trait" || (rank === 1 && forceHits),
         left,
         right: left + width + padX * 2,
         top: y - size / 2 - padY,

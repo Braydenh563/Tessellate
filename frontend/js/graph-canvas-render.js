@@ -375,8 +375,8 @@ function gcKeepStraight(s, nodes) {
     };
     graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour, groups, s);
     graphLegendWire(document.getElementById("graph-legend"));
-    gcLegendEdgeKey(data); GC.gcLegendRingKey(data);
-    gcLegendSizeKey();
+    //: The notes' line, ring and size keys say nothing about people: the ways are the key there.
+    if (!window.graphPeople?.on) { gcLegendEdgeKey(data); GC.gcLegendRingKey(data); gcLegendSizeKey(); }
     gcSelectionChanged(s);
     await gcYield();
     if (sequence !== s.renderSeq) return;
