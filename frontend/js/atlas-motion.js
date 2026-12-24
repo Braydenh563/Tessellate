@@ -35,6 +35,8 @@
     if (!eye || !lids || typeof CSSTransition !== "function") return 0;
     //: A resting companion's face is held, so nothing is asked (L-general-3388); this file loads without the companion too.
     if (typeof nmb !== "undefined" && nmb.parked?.() && box.closest("#nm-buddy")) return 0;
+    //: Nothing over the eyes is in transition: nothing to ask (`getAnimations` settles the page's style, 36 to 53ms at 4x).
+    if (atlasBlink.still?.(box, eye, lids)) return 0;
     let left = 0;
     for (const a of box.getAnimations({ subtree: true })) {
       const t = a.effect?.target;
@@ -43,6 +45,26 @@
       left = Math.max(left, c.endTime - c.localTime);
     }
     return left > 0 ? Math.ceil(left) + 16 : 0;
+  };
+
+  //: Whether no transition that moves the eyes and not the lids is running, from the box's own transition events: the
+  //: first look at a box only starts listening, and answers no (ask the animations themselves).
+  atlasBlink.still = (box, eye, lids) => {
+    if (box.atlasTurns) return box.atlasTurns.size === 0;
+    if (!box.addEventListener) return false;
+    const turns = (box.atlasTurns = new Map());
+    box.addEventListener("transitionrun", (e) => {
+      if (!e.target.contains(eye) || e.target.contains(lids)) return;
+      turns.set(e.target, (turns.get(e.target) || new Set()).add(e.propertyName));
+    });
+    const done = (e) => {
+      const props = turns.get(e.target);
+      props?.delete(e.propertyName);
+      if (props && !props.size) turns.delete(e.target);
+    };
+    box.addEventListener("transitionend", done);
+    box.addEventListener("transitioncancel", done);
+    return false;
   };
 
   //: **When the figures blink.** One clock for every layered figure on the
