@@ -110,11 +110,12 @@
   //: followed; L-ui-modernisation-98, a glance took it 40% of the time and every look back).
   atlasMicroDo.pointer = () => (document.documentElement.dataset.avatarFollow === "off" ? null : nmb.pointer);
   atlasMicroDo.glance = function (box) {
-    const field = document.activeElement;
-    const fr = field && field !== document.body ? field.getBoundingClientRect?.() : null;
     const r = Math.random();
+    //: The field's box only when the look would take it (reading it lays the page out: 43ms at 4x).
+    const field = r < 0.4 ? document.activeElement : null;
+    const fr = field && field !== document.body ? field.getBoundingClientRect?.() : null;
     let point;
-    if (fr && fr.width && r < 0.4) point = [fr.left + fr.width / 2, fr.top + Math.min(fr.height / 2, 80)];
+    if (fr && fr.width) point = [fr.left + fr.width / 2, fr.top + Math.min(fr.height / 2, 80)];
     else if (atlasMicroDo.pointer() && r < 0.8) point = atlasMicroDo.pointer();
     else point = [Math.random() * innerWidth, Math.random() * innerHeight];
     nameMarkBuddyAim(point);
