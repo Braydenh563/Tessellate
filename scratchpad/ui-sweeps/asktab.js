@@ -363,10 +363,13 @@ function waitForFake() {
         t: Math.round(performance.now()),
         streaming,
         generating: !!answer && answer.classList.contains('is-generating'),
-        // The ring is a CSS animation on the answer box itself, so it has no
-        // element to find: the computed animation name is the only honest
-        // way to say whether it is actually running.
-        ring: !!answer && /generating-glow/.test(getComputedStyle(answer).animationName || ''),
+        // What keeps moving in the card itself: the blinking caret after the last word (a pseudo-element, so
+        // there is no element to find) and the progress line under the answer. Asked of the running animations,
+        // endless ones only: a fade that ends says nothing about work going on.
+        moving: [answer, document.querySelector('#chat-results .ask-progress')].filter(Boolean)
+          .flatMap((el) => el.getAnimations({ subtree: true }))
+          .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity)
+          .map((a) => a.animationName),
         dots: vis(dots),
         spinner: vis(spinner),
         busyChip: vis(busyChip),
@@ -422,13 +425,13 @@ function waitForFake() {
   numbers.statusBoxTallest = statusH;
   numbers.progressLineWidest = lineW;
   console.log(`298 ask status box, tallest during the turn: ${statusH}px; progress line widest: ${lineW}px`);
-  const ringFrames = streamFrames.filter((b) => b.ring).length;
-  numbers.streamFramesWithRing = ringFrames;
-  console.log(`298 streaming frames with the generating ring running: ${ringFrames}`);
+  const movingFrames = streamFrames.filter((b) => b.moving.length).length;
+  numbers.streamFramesMoving = movingFrames;
+  console.log(`298 streaming frames with something moving in the card: ${movingFrames} `
+    + `(${[...new Set(streamFrames.flatMap((b) => b.moving))].join(', ')})`);
   console.log(`298 last status line: ${JSON.stringify(busy.length ? busy[busy.length - 1].status : '')}`);
-  // The generating ring on the answer box is the affordance once text streams.
-  if (frames && withSomething === 0 && ringFrames === 0) findings.push('298: nothing on screen moves while the answer is being produced');
-  else if (streamFrames.length && streamWith === 0 && ringFrames < streamFrames.length) {
+  if (frames && withSomething === 0 && movingFrames === 0) findings.push('298: nothing on screen moves while the answer is being produced');
+  else if (streamFrames.length && streamWith === 0 && movingFrames < streamFrames.length) {
     findings.push(`298: the affordance stops at the first token (${streamFrames.length} streaming frames with none)`);
   }
   if (!frames) findings.push('298: the ask never reached a busy state, so nothing could be measured');

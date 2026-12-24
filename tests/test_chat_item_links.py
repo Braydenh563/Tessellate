@@ -134,7 +134,8 @@ def test_a_reminders_source_card_in_chat_is_asks_record_card():
     body = kit[start : kit.index("\n  }\n", start) + 4]
     script = (
         "const Kit = { citeKey: (k, i) => `${k}:${i}`, isItemRow: (e) => !!e.kind, openRecordItem() {} };\n"
-        "const TOUCHED_KINDS = {}; const chatToolSources = () => {}; const sourcesByFirstMention = (s) => s;\n"
+        "const TOUCHED_KINDS = {}; const chatToolSources = () => {}; const sourcesByFirstMention = (s) => s;"
+        " const plainText = String;\n"
         + body
         + "\nconst rows = [{kind: 'reminder', id: 2, title: 'Ring the plumber', content: '', state: 'open', category: 'Reminder'},"
         " {kind: 'goal', id: 1, title: 'Finish the report', content: '', category: 'Goal'}];\n"

@@ -1073,11 +1073,8 @@
     thinkingHost.classList.add("hidden");
     thinkingBox.open = false;
 
-    //: **On before the request, off in the `finally`.** The ring marks the
-    //: thing producing the output for as long as it is being produced: added on
-    //: the first token instead, it says nothing during the wait that is the
-    //: part actually worth marking, which is the Chat tab's own recorded bug
-    //: one surface over.
+    //: **On before the request, off in the `finally`.** It marks the turn from the
+    //: wait to the last word; what moves meanwhile is the progress line, then the caret.
     answerBox.classList.add("is-generating");
     let answerRaw = "";
     let stopped = false;
