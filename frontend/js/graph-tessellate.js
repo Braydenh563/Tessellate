@@ -111,7 +111,7 @@
 
   function layoutTessellation(nodes, width, height, info, look) {
     //: Hexes are one size everywhere, so a category's area follows its note
-    //: count (a hex blob cannot fill an area set by links); Cells follow links.
+    //: count (a hex blob cannot fill an area set by links); Cells follow the Size setting.
     const hexes = look === "hexes";
     const weight = (info && info.degree) || new Map();
     const done = layoutTreemap(nodes, width, height, hexes ? null : info);

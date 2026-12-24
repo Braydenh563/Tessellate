@@ -151,7 +151,7 @@
     key.title = "What the lines mean";
     key.setAttribute("aria-description",
       "Solid lines are links, heavier with a reason, and heavier still where the app is surer of one it found. Dashed accent lines join each note to its closest matches in meaning: darker is closer. " +
-      "Faint lines run between two categories. Point at a note to see the scores.");
+      "A line between two categories runs from one's colour to the other's. Point at a note to see the scores.");
     const swatch = (kind, word) => {
       const line = document.createElement("span");
       line.className = `legend-line legend-line-${kind}`;

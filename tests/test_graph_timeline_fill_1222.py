@@ -58,10 +58,11 @@ console.log(JSON.stringify({{ left: Math.min(...xs), right: Math.max(...xs), low
     k = 1 / got["over"]
     #: The owner, 2026-12-23, of the drawing at the screen's own size: "a little too close". A little smaller than
     #: the screen now, and the end notes stand off its edges; the figures below are what is seen.
-    assert 0.8 <= k <= 0.9, "42 notes are laid out a little larger than the screen"
+    #: Smaller again on 2026-12-24 (the owner: "the timeline graph fit is still a little large"): 1.4 screens, wider sides.
+    assert 0.65 <= k <= 0.75, "42 notes are laid out larger than the screen"
     got = {name: value * k for name, value in got.items()}
     assert got["w"] <= width + 1 and got["h"] <= height + 1
-    assert min(40, width * 0.04) <= got["left"] <= 60 and width - 64 <= got["right"] <= width - 16
+    assert min(40, width * 0.04) <= got["left"] <= 100 and width - 100 <= got["right"] <= width - 16
     assert height - 34 <= got["axis"] <= height - 14
     assert got["low"] < got["axis"] - 6
     assert 0 <= got["apex"] <= 0.36 * height, "the longest arc reaches up into the free height"
@@ -99,7 +100,7 @@ console.log(JSON.stringify({ hit, first: Math.min(...under.nodes.map((n) => n.x)
 """
     )
     assert got["hit"] == 0
-    assert got["first"] < 60, "the first dates run on under the minimap"
+    assert got["first"] <= 100, "the first dates run on under the minimap"
     assert got["left"] == got["freeLeft"]
 
 

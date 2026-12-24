@@ -224,6 +224,9 @@ An offset is `calc(var(--layer-*) + 1)` or `+ 2`, never a bare number above 2.
 
 **Glass** belongs to the Classic looks and is off by default. Where it is on, only what floats over moving content
 blurs, always through `--glass-filter`, never a page card. A surface has to read the same with glass off.
+A bar that sticks over a list, a toolbar and an unfolded sidebar use `--bar-ground` and `--bar-blur`
+(`glass-bars-lazy.css`): the same dials with a floor, because words pass right behind their words. The card that holds
+such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing.
 
 ## Focus and hover
 

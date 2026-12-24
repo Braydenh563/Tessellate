@@ -87,6 +87,7 @@ def test_the_waking_key_is_not_typed_into_the_password(live):
     assert live["presses"]["lockInert"] is True
     assert live["presses"]["lock"] == [False, "", "lock-password", False]
     assert live["presses"]["lockNext"] == "a"
+    assert live["presses"]["lockFirst"] == [True, True], "locked, with the scene playing over the lock"
 
 
 def test_it_lies_over_an_open_dialog_and_leaves_it_open(live):

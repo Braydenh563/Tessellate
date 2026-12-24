@@ -59,6 +59,13 @@ async function presses(out) {
   out.lock = await page.evaluate(() => [Boolean(document.querySelector('.screensaver')), document.getElementById('lock-password').value, document.activeElement.id, document.getElementById('lock-overlay').inert]);
   await page.keyboard.press('a');
   out.lockNext = await page.inputValue('#lock-password');
+  // "Lock when it starts" and the shortcut: the notebook locks, and the scene plays over the lock (the owner,
+  // 2026-12-24: "it just skips the screensaver and locks the notebook"). The lock reloads the page.
+  await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); await wait(page, 3500);
+  await page.evaluate(() => { screensaverDo('set', { lock: true, scene: 'clock' }); });
+  await page.keyboard.press('Alt+Shift+S');
+  await wait(page, 6000);
+  out.lockFirst = await page.evaluate(() => [Boolean(document.querySelector('.screensaver')), !document.getElementById('lock-overlay').classList.contains('hidden')]);
   await browser.close();
 }
 
