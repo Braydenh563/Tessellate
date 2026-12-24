@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 0 | 0 | 10 | 19 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 55 | 1 | 5 | 17 | 56 |
-| all | 0 | 148 | 4 | 8 | 66 | 152 |
+| general | 0 | 63 | 1 | 5 | 17 | 64 |
+| all | 0 | 156 | 4 | 8 | 66 | 160 |
 
 ## Dispatch
 
@@ -123,6 +123,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24.
 - [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
+- [ ] **L-general-6355** `general` open, M: Lag: drawing the Logs rows lays the page out inside its own tasks. From owner lag log, 2026-12-24. Evidence: 4x trace: rows write at settings-log.js:181/302 (57ms) and widen step :314,:319 (95ms), logShows checkVisibility 23ms
+- [ ] **L-general-6356** `general` open, M: Lag: opening Settings, not reproduced. From owner lag log, 2026-12-24. Evidence: settings open read 18ms forced here against 293ms click, 272 forced, in the owner's log; not reproduced on the sweep notebook at 4x
+- [ ] **L-general-6357** `general` open, M: Lag: tab presses still lay out in their timers. From owner lag log, 2026-12-24. Evidence: 4x: Chat 64ms (navigation-tabs.js:254 composer), Notes 120ms (row-window.js:102/350), Reminders notes-rail-spy.js:49 notesSpyPick 364ms once; owner: 65 to 168ms
+- [ ] **L-general-6358** `general` open, M: Lag: nameMarkBuddyLook long tasks. From owner lag log, 2026-12-24. Evidence: avatars-state.js:214 wrapper 77 to 393ms tasks after minimise and tab presses, forced 0 to 70ms; owner 120ms; avatar files were another agent's
+- [ ] **L-general-6359** `general` open, M: Lag: graph redraws while idle, not reproduced. From owner lag log, 2026-12-24. Evidence: 10s idle on Graph, gcRequestDraw called 0 times; owner 28 to 42/s; selfFrames resets on any outside request (graph-canvas-motion.js:727)
+- [ ] **L-general-6360** `general` open, M: Lag: Atlas rest reads animations on a page still to be restyled. From owner lag log, 2026-12-24. Evidence: atlas-morph.js:307 step to atlas-life.js:808 rest.sync getAnimations 112 to 315ms when a restore or cover change left style dirty; atlas-flat.js:259 6 to 25ms
+- [ ] **L-general-6361** `general` open, M: Red test: reset appearance forced-layout check. From owner lag log, 2026-12-24. Evidence: settings-appearance.js:428 resetAppearance.after sits outside the function tests/test_perf_settings_forced_layout.py:27 splits; red at 06822ae0b0
+- [ ] **L-general-6362** `general` open, M: Red tests at the branch base. From owner lag log, 2026-12-24. Evidence: red at 06822ae0b0 with and without this branch: test_resize_phase_396, test_style_scale token count, 4 in test_ui_recipes (glass list, glass literals, panel opt-in, resize phase)
 
 ## Owner calls
 
