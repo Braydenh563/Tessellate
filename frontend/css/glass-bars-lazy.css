@@ -26,7 +26,9 @@
   /* The card holding a bar that sticks: its glass is a layer behind its content, not its own. A blur inside a blurred
      box cannot smear what scrolls between the two, so the words lay sharp behind the bar (settings-controls-lazy.css
      does the same for its window). */
-  :where(#tab-notes #browse, #tab-library .library-view-section > .card, #tab-timeline > .card) {
+  :where(#tab-notes #browse),
+  :where(#tab-library .library-view-section > .card),
+  :where(#tab-timeline > .card) {
     position: relative;
   }
   #tab-notes #browse,
@@ -36,17 +38,19 @@
     isolation: isolate;
     background: transparent;
     backdrop-filter: none;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      background: var(--card);
-      backdrop-filter: var(--glass-filter);
-      pointer-events: none;
-    }
+  }
+  #tab-notes #browse::before,
+  #tab-library .library-view-section > .card::before,
+  #tab-library .library-controls::before,
+  #tab-timeline > .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--card);
+    backdrop-filter: var(--glass-filter);
+    pointer-events: none;
   }
 
   /* A dock stuck under its tab strip: one pane from the strip down to the dock's foot, on the layer that filled the gap

@@ -38,7 +38,8 @@ def test_a_switch_row_in_a_dock_menu_is_a_menu_row() -> None:
 
 def test_a_board_submenu_row_has_the_command_rows_icon_box() -> None:
     css = css08_text()
-    assert ":is(.action-menu, .doc-dock-menu-list, .wb-board-menu)\n  .menu-item > span:first-child > .ph:first-child" in css
+    #: Its words box by class: by place (`span:first-child`) the rule restyled every map topic's plus (2026-12-24).
+    assert ":is(.action-menu, .doc-dock-menu-list, .wb-board-menu)\n  .menu-item > .menu-item-words > .ph:first-child" in css
 
 
 def test_escape_leaves_a_selects_open_list_to_close_first() -> None:

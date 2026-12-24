@@ -41,7 +41,8 @@ def test_the_peeked_toggle_stays_where_the_rail_had_it():
 def test_skill_logs_rail_is_on_the_right_and_keeps_its_toggle_there():
     css = _css("07-whiteboard-misc.css")
     toggle = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-collapse-toggle")
-    assert "right: 1rem" in toggle and "left: auto" in toggle
+    #: Where the open sidebar's own pin button is, so the two line up (the owner, 2026-12-24).
+    assert "right: var(--space-2)" in toggle and "left: auto" in toggle
     head = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-head")
     assert "padding-inline: 0 var(--sidebar-toggle-lane)" in head
 
