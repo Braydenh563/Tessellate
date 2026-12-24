@@ -181,6 +181,14 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   padding-bottom: var(--scroll-top-clearance);
 }
 
+/* Ask's words run to the pane's right edge, where the arrow stands: a gutter its own width keeps it off them
+   (2026-12-24). Always there, so the answer does not rewrap as the arrow comes. */
+@media (min-width: 600px) {
+  #tab-notes #ask {
+    padding-inline-end: calc(var(--scroll-top-clearance) + var(--space-3));
+  }
+}
+
 /* --- the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) ----------
    The Notes layout's third column. **An implicit track, not a third entry in
    the template**: a resizable sidebar writes the layout's

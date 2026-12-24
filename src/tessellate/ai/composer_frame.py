@@ -38,7 +38,7 @@ CLOSEST_MARGIN = 0.1
 FRAME_MIN = 4
 _STOP = frozenset(
     "what whats have has had i i've ive me my mine saved save about the a an any anything do does did "
-    "is are was were tell show list give all of on in for to with from notes note written wrote you your "
+    "is are was were tell show list give all of on in for to with from notes note write written wrote you your "
     "know there so far else say said more other another also can could would should please how what's "
     "which who when where why find get we our us it its that this these those if or and but not no yes "
     "much many some really just still ever already yet".split()
@@ -348,11 +348,14 @@ def title_line(content: str) -> str:
     return _title_of(content) or own_title(content)
 
 
-def _titled(title: str) -> str:
+_NOUNS = {"document": "document", "diagram": "diagram", "code": "code file"}
+
+
+def _titled(title: str, kind: str = "note") -> str:
     """A note's own name as it is: "Cloud computing", never "the Cloud
     computing" (composer-1031); "The Complete Social Skills Guide" keeps its
     own article; a lower-case one is "your trains note"."""
-    return title if _ARTICLE.match(title) or title[:1].isupper() or title[:1].isdigit() else f"your {title} note"
+    return title if _ARTICLE.match(title) or title[:1].isupper() or title[:1].isdigit() else f"your {title} {_NOUNS.get(kind, 'note')}"
 #: How many words of a title-less note's first clause name it (C8, R3-15).
 _CLIP_WORDS = 6
 
@@ -447,7 +450,7 @@ def name_of(note: dict) -> str:
     content = str(note.get("content") or "").strip()
     title = _title_of(content)
     if title:
-        return _titled(title)
+        return _titled(title, str(note.get("kind") or "note"))
     #: A one-line note that is only a name: as written when it starts with a capital, else quoted like any
     #: title-less note ("milk", not "your milk note"; owner 2026-11-10).
     own = own_title(content)

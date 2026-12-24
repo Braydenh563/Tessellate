@@ -983,7 +983,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: One line of the note itself, so a card says what it *is* rather than
     //: only what it is called. Asked for: "dropdown previews".
     const preview = (text) => {
-      const flat = String(text || "").replace(/\s+/g, " ").trim();
+      const flat = plainText(text);
       return flat.length > 180 ? `${flat.slice(0, 180)}…` : flat;
     };
     const linked = new Set(meta?.connected_ids || []);

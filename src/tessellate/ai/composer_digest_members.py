@@ -145,7 +145,24 @@ def _members(question: str, views: list[composer.NoteView], *, either: bool = Fa
         return []
     best = max(h for h, _ in scored)
     need = 1 if either and joined(question, stems) else best if best >= 2 else 1
-    return _acting(_typed_first([v for h, v in scored if h >= need], question), question)
+    held = _not_in_passing([v for h, v in scored if h >= need], stems)
+    return _acting(_typed_first(held, question), question)
+
+
+def _not_in_passing(members: list, stems: list[str]) -> list:
+    """Beside a note on the subject, a document that only mentions it is not one of the things about it: a long
+    checklist that says "mouse" once was counted with the note about the mouse (2026-12-24). A document stays
+    when its title or filing holds the subject, or a tenth of its sentences do; alone, it is still read."""
+    if not any(kind_of(v) == "note" for v in members):
+        return members
+
+    def about(v) -> bool:  # noqa: ANN001
+        if kind_of(v) == "note" or any(composer._holds(st, v.title_words | v.filed_words) for st in stems):  # noqa: SLF001
+            return True
+        said = sum(any(composer._holds(st, set(s.words)) for st in stems) for s in v.sentences)  # noqa: SLF001
+        return said * 10 >= len(v.sentences)
+
+    return [v for v in members if about(v)]
 
 
 @functools.lru_cache(maxsize=1)
@@ -517,7 +534,9 @@ def with_antecedent(said: str, view, above: list[str], heading_said) -> str:  # 
     if not _IT_HAS.match(said):
         return said
     name = composer_frame.short_name(view.note, heading_said)
-    return said if any(name in line for line in above) else linked(view, name) + said[2:]
+    if any(name.lower() in line.lower() for line in above):
+        return said
+    return linked(view, name[:1].upper() + name[1:]) + said[2:]
 
 
 #: "when did I buy that gaming mouse": one thing that happened, asked for
