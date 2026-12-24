@@ -72,5 +72,5 @@ def test_the_empty_map_draws_its_own_mark() -> None:
     """Every other page's empty state has its picture; the map's slot arrives after the boot has drawn the rest."""
     js = script_file_text("graph-canvas-render.js")
     shown = js[js.index("function gcShowEmpty(") :]
-    shown = shown[: shown.index("if (!isFiltered) return;")]
+    shown = shown[: shown.index("if (isFiltered) gcWhyEmpty")]
     assert "renderEmblemWhenShown(mark, 52, true)" in shown
