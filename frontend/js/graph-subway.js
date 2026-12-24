@@ -94,7 +94,9 @@
         x += cols + GAP;
       }
       const [across, down] = [Math.floor((right - reach) / 2), Math.min(3, Math.floor((h - y - tall) / rows))];
-      for (const at of spots) [at.x, at.y] = [at.x + across, at.y + (at.y / tall) * down];
+      //: What is left over goes above and below alike (the owner, 2026-12-23: the map hung from the top bar).
+      const above = Math.floor((h - y - tall - (rows - 1) * down) / 2);
+      for (const at of spots) [at.x, at.y] = [at.x + across, at.y + (at.y / tall) * down + above];
       return { spots, step, under };
     };
     //: Two cells at the left leave the links a way down there; a full map goes without.

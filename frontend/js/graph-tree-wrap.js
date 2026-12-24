@@ -17,11 +17,13 @@ window.gcLayouts.treeWrap = (() => {
   const CURL = 36; // and from where a reply's line leaves its note's row to the reply
   const WHOLE = 0.4; // `frameTree` shows a tree whole down to this zoom,
   const READ = 0.5; // and past it pans at this one, where a row (34) is as tall as a name
+  const GAPS = [1, 0.75, 0.5, 0.3]; // rows left empty between two categories, the most that lets every name in
+  const NAMED = 16; // screen px a row needs for its name to be drawn (`gcPlaceLabels`)
   const rowsOf = (n, most) => (n ? Math.ceil(n / Math.ceil(n / most)) : 0);
 
   //: The zoom a tree of `most` notes a column would be framed at, `frameTree`'s margins counted.
-  function plan(blocks, most, { width, height, row, col, name }) {
-    let rows = blocks.length - 1;
+  function plan(blocks, most, { width, height, row, col, name, gap }) {
+    let rows = (blocks.length - 1) * gap;
     let across = 1;
     for (const { flat, used } of blocks) {
       rows += rowsOf(flat.length, most) + used;
@@ -50,6 +52,8 @@ window.gcLayouts.treeWrap = (() => {
     for (let i = rows; i < flat.length; i += 1) if (i % rows) flat[i].route.near = flat[i - 1];
   }
 
+  const nameWidth = (node) => window.GraphCanvasKit?.gcLabelWidth?.(String(node?.preview || ""), 12) ?? 0;
+
   function layout(laid, width, height, row, col) {
     row = Math.max(24, row);
     const name = width < 600 ? NARROW : PITCH;
@@ -61,41 +65,58 @@ window.gcLayouts.treeWrap = (() => {
     const widest = Math.max(1, ...blocks.map((b) => b.flat.length));
     const reach = Math.max(1, ...blocks.flatMap((b) => b.deep.map((k) => k.height + 1)));
     const room = { width, height, row, col, name };
-    let best = plan(blocks, widest, room);
-    for (let n = widest - 1; n >= 2; n -= 1) {
-      const next = plan(blocks, n, room);
-      if (next.k > best.k + 0.01) best = next;
-    }
+    const planned = (gap) => {
+      let best = plan(blocks, widest, { ...room, gap });
+      for (let n = widest - 1; n >= 2; n -= 1) {
+        const next = plan(blocks, n, { ...room, gap });
+        if (next.k > best.k + 0.01) best = next;
+      }
+      return { ...best, gap };
+    };
+    //: **A dozen small categories fit whole** (the owner, 2026-12-23: the Tree is "a little too close", its first and
+    //: last categories off the map): the empty rows between them were a third of its height, so they give way first.
+    const plans = GAPS.map(planned);
+    const best = plans.find((p) => p.k * row >= NAMED) || plans.find((p) => p.k >= WHOLE) || plans[0];
     let { k, most } = best;
+    const { gap } = best;
     if (k < WHOLE) {
       //: Too tall to show whole: the columns the width holds at the zoom it is read at.
       k = READ;
       col = Math.max(130, Math.min(col, (width - LAST - name) / (2 * k)));
       most = Math.max(2, Math.ceil(widest / Math.max(1, Math.floor((width - LAST - 2 * col * k) / name))));
     }
+    //: **A category's name has its room**: it stands between its dot and its notes' trunk, and "Courses & Study" was
+    //: wider than that, so it was not drawn at all. The notes move out by what the width has to spare, and a name
+    //: still too long is cut (`gcTreeCut`, from `nameRoom`).
+    const across = Math.max(1, ...blocks.map((b) => Math.ceil(b.flat.length / Math.max(1, rowsOf(b.flat.length, most)))));
+    const longest = Math.max(0, ...blocks.map((b) => nameWidth(b.cat.data)));
+    const wants = (longest + 30) / k + STUB - col;
+    const spare = (width - LAST - across * name) / k - 2 * col;
+    const at = 2 * col + Math.max(0, Math.min(wants, spare));
     const pitch = (name / k) * Math.max(1, col / 235);
     //: A reply chain too long for the width closes up to stay in it.
-    const step = Math.max(72, Math.min(pitch, ((width - LAST - name) / k - 2 * col) / Math.max(1, reach - 1)));
+    const step = Math.max(72, Math.min(pitch, ((width - LAST - name) / k - at) / Math.max(1, reach - 1)));
     let top = 0;
     for (const { cat, flat, deep } of blocks) {
       const rows = rowsOf(flat.length, most);
       flat.forEach((note, i) => {
-        const at = i % rows;
+        const seatRow = i % rows;
         const column = Math.floor(i / rows);
-        note.x = top + (at + 0.5) * row;
-        note.y = 2 * col + column * pitch;
-        note.route = { stub: STUB, up: column ? (at + 0.5) * row : 0, first: col - STUB };
+        note.x = top + (seatRow + 0.5) * row;
+        note.y = at + column * pitch;
+        note.route = { stub: STUB, up: column ? (seatRow + 0.5) * row : 0, first: at - col - STUB };
       });
       let used = rows;
       for (const note of deep) {
         note.route = { stub: STUB, up: 0 };
-        used += seat(note, 2 * col, top + used * row, row, step);
+        used += seat(note, at, top + used * row, row, step);
       }
       cat.x = top + (Math.max(1, used) * row) / 2;
       along(flat, deep, rows, cat.x);
       cat.y = col;
+      cat.data.nameRoom = at - col - STUB;
       cat.route = { stub: STUB, up: 0 };
-      top += (Math.max(1, used) + 1) * row;
+      top += (Math.max(1, used) + gap) * row;
     }
     laid.x = blocks.length ? (blocks[0].cat.x + blocks.at(-1).cat.x) / 2 : 0;
     laid.y = 0;

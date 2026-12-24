@@ -535,6 +535,13 @@
   //: A tree's names: shorter on a phone, and for a note with replies, so the line to them shows past it.
   function gcTreeCut(node, s) {
     if (s.layoutKind === "tree" && s.dims?.w < GC_LABEL_NARROW_W) return GC_LABEL_NARROW_CUT;
+    //: A category's stands before its notes' trunk (`treeWrap.layout`): cut to that room, never left out.
+    if (s.layoutKind === "tree" && node.isGroup && node.nameRoom && node.depth === 1) {
+      const text = String(node.preview || "");
+      const room = node.nameRoom * s.transform.k - 24;
+      const width = gcLabelWidth(text, 12);
+      return width <= room ? Math.max(30, text.length) : Math.max(6, Math.floor((text.length * room) / width) - 1);
+    }
     return s.layoutKind === "tree" && node.isLeaf === false && !node.isGroup ? 20 : 30;
   }
 

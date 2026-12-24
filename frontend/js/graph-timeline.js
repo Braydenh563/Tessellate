@@ -183,11 +183,16 @@
     const tree = { nodes: [], links: [], useLinks: true, timelineLayout: true };
     const dated = nodes.map((n) => stamp(n)).filter((t) => t !== null).sort((a, b) => a - b);
     const lo = dated.length ? dated[0] : Date.now();
-    const hi = dated.length ? dated[dated.length - 1] : lo;
-    const share = dateScale(dated, lo, hi);
+    let hi = dated.length ? dated[dated.length - 1] : lo;
+    //: **A notebook of one day** (a first day, an import) has no dates to stand by: its notes stand in the order they
+    //: were written, evenly, where one moment for all of them was one crushed column at the left edge.
+    const oneDay = nodes.length > LANES && hi - lo < DAY; // fewer stand one over another, and read
+    if (oneDay) hi = lo + DAY;
+    const share = oneDay ? (t) => (t - lo) / DAY : dateScale(dated, lo, hi);
     const order = nodes
       .map((n) => ({ n, t: stamp(n) === null ? hi : stamp(n), lane: 0, x: 0 }))
       .sort((a, b) => a.t - b.t || (String(a.n.id) < String(b.n.id) ? -1 : 1));
+    if (oneDay) order.forEach((item, i) => { item.t = lo + (i / (order.length - 1)) * DAY; });
     tree.nodes = order.map((item) => item.n);
     //: `room` is the free part of the map in screen px, `corner` a box at its top that no note may stand under.
     tree.fill = (room) => fillRoom(tree, { order, dated, lo, hi, share, info }, room);
