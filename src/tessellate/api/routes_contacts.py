@@ -96,16 +96,17 @@ class InteractionUpdate(BaseModel):
 def list_contacts(
     response: Response,
     q: bounds.SearchWords = Query(default=""),
-    sort: Literal["az", "za", "recent"] = "az",
+    sort: Literal["az", "za", "recent", "connected", "mentioned"] = "az",
     limit: int = Query(default=CONTACTS_PAGE_SIZE, ge=1, le=CONTACTS_PAGE_SIZE),
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
     session: Session = Depends(get_session),
 ) -> dict:
     """`{contacts, total}`: the contacts in the space by name (or `sort`), one page of them; `q` keeps those whose words hold it.
+    Each row has its `company`, `tags` and `mentioned_at` (and `connections` when sorted by them).
     `X-Total-Count` is how many match, so a caller that wants all of them pages until it has them."""
     offset = paging.start(cursor, offset)
-    rows = contacts.listing(session, q, sort)
+    rows = contact_between.listed(session, contacts.listing(session, q, "az" if sort in ("connected", "mentioned") else sort), sort)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
     return {"contacts": rows[offset : offset + limit], "total": contacts.count(session)}

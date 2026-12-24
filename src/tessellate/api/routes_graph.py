@@ -15,7 +15,7 @@ import html
 import json
 import re
 import threading
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -23,7 +23,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import bounds
+from tessellate.api import bounds, contact_between
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
@@ -769,6 +769,13 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
         # a placeholder otherwise; a new key reads differently again.
         hashlib.blake2b(vault_key, digest_size=8).hexdigest() if vault_key else None,
     )
+
+
+@router.get("/graph/contacts")
+def graph_contacts(group: Literal["", "company", "tag", "email", "initial"] = "", session: Session = Depends(get_session)) -> dict:
+    """The contacts web in this graph's own shape (`contact_between.web`): people, and a line for each way two
+    are linked. Built each time: it reads names, so it is never kept."""
+    return contact_between.web(session, group)
 
 
 @router.get("/graph")
