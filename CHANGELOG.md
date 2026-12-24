@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Minimising and restoring a window no longer lays the page out inside the press (at 4x: minimise 74 to 506 ms of forced
+  layout down to 23 to 56, restore 240 to 383 down to 37 to 57).
 - Pressing a Settings section no longer lays the window out twice in the click (forced layout at 4x: 264 to 78 ms
   Appearance, 268 to 81 Import and export, 106 to 20 General).
 - With the companion live, a blink no longer asks every animation unless the face is moving, and a glance reads the field box only
