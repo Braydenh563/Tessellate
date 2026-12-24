@@ -49,3 +49,6 @@ def test_on_a_phone_a_shown_reset_keeps_the_heads_row():
     with "Reset 2 changes" beside it the button lay 40px deep over the first section tabs (2026-12-23)."""
     collapsed = [line for line in SHEET.splitlines() if ".settings-fold-all:only-child" in line and line.rstrip().endswith("{")]
     assert collapsed and all(":not(:has(> .settings-reset-section:not([hidden])))" in line for line in collapsed)
+    #: And with glass on: a blurred head is a layer of its own, and the button lay under the tabs (2026-12-24).
+    rule = SHEET[SHEET.index(collapsed[0]) :]
+    assert "backdrop-filter: none;" in rule[: rule.index("position: absolute;")]

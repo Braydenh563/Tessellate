@@ -221,6 +221,8 @@
 @media (max-width: 599.98px) {
   #settings-modal .settings-section > .dock:not(:has(> .settings-reset-section:not([hidden]))):has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions > .settings-fold-all:only-child):has(+ .pane-tabs-bar) {
     height: 0;
+    /* Its glass made it a layer of its own, and the button lay under the tabs' row with glass on. */
+    backdrop-filter: none;
     & > .dock-actions {
       position: absolute;
       padding-block: 0;
