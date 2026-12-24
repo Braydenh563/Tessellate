@@ -590,7 +590,6 @@ test_inbox_435.py
 test_inbox_436_dashboard.py
 test_inbox_675_hero.py
 test_inbox_677_quick_access.py
-test_inbox_732_733.py
 test_injection_guard.py
 test_inline_citations.py
 test_inline_math.py
@@ -643,7 +642,6 @@ test_library.py
 test_library_activity_rows.py
 test_library_board_card.py
 test_library_board_counts.py
-test_library_boards_ticks.py
 test_library_docs_import.py
 test_library_image_origin.py
 test_library_images_poll.py

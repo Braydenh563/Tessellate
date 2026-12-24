@@ -1549,6 +1549,7 @@ MORE_TOPICS.append({
         "- More actions in the viewer has it too. Any other picture goes under the ink.\n"
         "- Save to the note puts the new one in its place, and Undo brings the old one back.\n"
         "- The marks travel inside the saved picture, without anything you covered up.\n"
+        "## Take it elsewhere\n"
         "- Copy as a picture gives the picture alone. Download writes its caption above it.\n"
         "- More, Open on a board makes a board where each mark is an item."
     ),
