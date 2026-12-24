@@ -492,7 +492,7 @@ MORE_TOPICS: list[dict] = [
             "this week", "weekly review", "week in review", "growth per month", "usage statistics",
         ),
         "body": (
-            "Statistics counts your notebook. No model is needed.\n"
+            "Statistics counts your notebook, and no model is needed.\n"
             "## Open it\n- Press the Statistics button under the Dashboard's Activity heatmap, or click the heatmap.\n"
             "- The This week card's All statistics, the Dashboard's menu, a phone's More and the command palette ({keys:palette}) open it too.\n"
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"

@@ -23,7 +23,8 @@ def _rule(selector: str) -> str:
 
 
 def test_the_groups_under_the_contents_box_are_named_not_reached_by_the_bar() -> None:
-    assert re.search(r"(?m)^\.sp-root:not\(\.sp-fold\) \.sp-style > :is\(\.sp-group, \.sp-size\) \{\s*flex: none;", CSS)
+    for group in ("group", "size"):
+        assert re.search(rf"(?m)^\.sp-root:not\(\.sp-fold\) \.sp-style > \.sp-{group}(?:,[^{{}}]*)? \{{\s*flex: none;", CSS), group
 
 
 def test_only_the_colours_give_way_and_they_scroll() -> None:
