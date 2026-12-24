@@ -1128,7 +1128,8 @@
     //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.
     settingFresh.last.timer = setTimeout(() => {
       for (const note of toastHost().querySelectorAll(".toast:not(.error)")) {
-        if (note.about !== "setting" && Date.now() - (note.toastAt || 0) < 700) note.remove();
+        //: One with a button of its own offers something else ("The animated background is off. Turn it on") and stays.
+        if (note.about !== "setting" && !note.toastAct && Date.now() - (note.toastAt || 0) < 700) note.remove();
       }
       toastAction(change.label, "Undo", () => settingsHistoryUndo(change), { ms: 10000, record: false, about: "setting" });
     }, 600);

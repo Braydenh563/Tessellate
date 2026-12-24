@@ -43,6 +43,8 @@ body > .screensaver {
 }
 
 body > .screensaver:not([data-ready], [data-turned]) { background: color-mix(in srgb, black 72%, transparent); }
+/* Not modal is the background looked at alone, on the screen already: no dark before it (it took a second and a half). */
+body > .screensaver[aria-modal="false"]:not([data-ready], [data-turned]) { background: transparent; }
 
 body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slow) * 7); }
 
