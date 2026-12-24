@@ -138,7 +138,11 @@ def _chart(sheet: Sheet, key: str, by: str, title: str, narrow: Narrow = Narrow(
         return None
     thing = THINGS[key]
     kind = "line" if by in stats_group.TIMES and len(bars) > 31 else "bar"
-    return {"key": f"{key}-{by}", "title": title, "kind": kind, "by": by, "unit": [thing.one, thing.many], "rows": rows(key, bars, by)}
+    chart = {"key": f"{key}-{by}", "title": title, "kind": kind, "by": by, "unit": [thing.one, thing.many], "rows": rows(key, bars, by)}
+    if by == "day":
+        #: A bar's name is its day, so the chart says once what a bar opens (`opens`) and not its date three times over.
+        chart |= {"opens": opens(key, None, narrow), "rows": [{"label": row["label"], "value": row["value"]} for row in chart["rows"]]}
+    return chart
 
 
 def _over_time(sheet: Sheet, key: str, noun: str) -> dict | None:

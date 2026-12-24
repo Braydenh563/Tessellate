@@ -236,7 +236,9 @@
       return block;
     }
     const host = el("div", "ask-chart stats-chart");
-    drawAskChart(host, { ...chart, plain: true, columns: ["When", chart.unit[1][0].toUpperCase() + chart.unit[1].slice(1)], onPick: (row) => open(row.opens) });
+    //: A day's bar says no address of its own: it is the chart's, on the day the bar is named for.
+    const picked = (row) => open(row.opens || { ...chart.opens, from: row.label, to: row.label });
+    drawAskChart(host, { ...chart, plain: true, columns: ["When", chart.unit[1][0].toUpperCase() + chart.unit[1].slice(1)], onPick: picked });
     return host;
   }
 

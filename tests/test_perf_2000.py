@@ -42,7 +42,7 @@ BUDGET = {
     "/insights/stats": (8, 2.0, 1_000),  # 5, 13 ms
     "/statistics": (22, 3.0, 2_000),  # the headline alone, what the dashboard's card asks for
     #: The whole page, new on 2026-12-22: every chart's bars and lists, each with the question that opens its things.
-    "/statistics?sections=true": (22, 3.0, 13_000),
+    "/statistics?sections=true": (22, 3.0, 12_000),
     "/categories": (5, 1.5, 1_000),  # 3, 10 ms
     "/tags": (5, 1.5, 1_000),  # 3, 8 ms
     "/export/json": (11, 5.0, 1_000_000),  # 8, 64 ms, 811 KB

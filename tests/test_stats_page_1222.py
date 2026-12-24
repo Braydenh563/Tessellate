@@ -35,6 +35,8 @@ def _addresses(node, out):  # noqa: ANN001, ANN202
     if isinstance(node, dict):
         if "opens" in node and "value" in node:
             out.append((node["value"], node["opens"], node.get("title") or node.get("label")))
+        if node.get("by") == "day":  # a day's bar is its chart's address on the day it is named for (statistics.js)
+            out += [(row["value"], {**node["opens"], "from": row["label"], "to": row["label"]}, row["label"]) for row in node["rows"]]
         for one in node.values():
             _addresses(one, out)
     elif isinstance(node, list):

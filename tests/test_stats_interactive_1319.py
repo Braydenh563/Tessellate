@@ -93,7 +93,8 @@ def test_the_chart_marks_are_focusable_and_act_on_click():
 
 def test_the_statistics_page_opts_in_and_styles_the_tooltip():
     """`drawAskChart` makes every chart answer the pointer; the page's own say what a press opens."""
-    assert "onPick: (row) => open(row.opens)" in _fn(STATS, "statsChart")
+    chart = _fn(STATS, "statsChart")
+    assert "onPick: picked" in chart and "const picked = (row) => open(row.opens || { ...chart.opens, from: row.label, to: row.label });" in chart
     assert ".stats-chart" in CSS
     # The marks' and tooltip's rules serve every chart, so they are in the boot sheet.
     boot = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
