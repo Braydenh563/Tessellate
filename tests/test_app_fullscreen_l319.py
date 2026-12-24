@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIRING = (ROOT / "frontend/js/app-fullscreen.js").read_text(encoding="utf-8")
+#: What a press runs, fetched at the first one (2026-12-24, the start-up scripts' size).
+PRESS = (ROOT / "frontend/js/fullscreen-soft.js").read_text(encoding="utf-8")
 FOCUS = (ROOT / "frontend/js/documents-focus.js").read_text(encoding="utf-8")
 FEATURES = (ROOT / "frontend/js/app-features.js").read_text(encoding="utf-8")
 HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
@@ -18,19 +20,20 @@ def test_one_state_serves_the_bar_and_the_editor_button() -> None:
 
 def test_f11_is_the_editors_while_a_document_is_on_screen() -> None:
     keys = WIRING[WIRING.index('event.key !== "F11"'):]
-    keys = keys[: keys.index("appToggleFullscreen();")]
+    keys = keys[: keys.index("toggle();")]
     assert '$("tab-documents")?.classList.contains("hidden")' in keys, "outside the Documents tab only"
     assert "event.defaultPrevented" in keys
 
 
 def test_the_bar_button_and_the_palette_row_call_the_one_toggle() -> None:
     assert 'id="fullscreen-btn"' in HTML and 'aria-pressed="false"' in HTML
-    assert '$("fullscreen-btn")?.addEventListener("click", appToggleFullscreen)' in WIRING
+    assert '$("fullscreen-btn")?.addEventListener("click", () => toggle())' in WIRING
+    assert "toggle: appToggleFullscreen" in PRESS
     assert "act: () => appFullscreen.toggle()" in FEATURES
 
 
 def test_the_editors_focus_view_gives_back_only_what_it_took() -> None:
-    toggle = WIRING[WIRING.index("async function appToggleFullscreen()"):]
+    toggle = PRESS[PRESS.index("async function appToggleFullscreen()"):]
     assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n  }\n")], "a full screen taken from the bar is not the editor's to release"
 
 
@@ -38,7 +41,7 @@ def test_the_bar_icon_follows_the_editors_full_screen_in_the_desktop_window() ->
     """Owner 2026-12-20: bar full screen, the editor's focus view, its own leave-full-screen button, then Exit left the
     bar showing "leave full screen". The editor asks the desktop window through `appDesktopFsToggle`, which updated the
     shared state but never redrew the bar; every answer now redraws it, and the boot answer goes through `appFsSet`."""
-    toggle = WIRING[WIRING.index("async function appDesktopFsToggle()"):]
+    toggle = PRESS[PRESS.index("async function appDesktopFsToggle()"):]
     toggle = toggle[: toggle.index("catch")]
-    assert toggle.index("Object.assign(appFsState()") < toggle.index("appFullscreenSync();")
+    assert toggle.index("Object.assign(appFullscreen.state()") < toggle.index("appFullscreen.sync();")
     assert "docDesktopFs().full =" not in FOCUS, "a state written past appFsSet leaves the bar's icon stale"

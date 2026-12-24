@@ -92,6 +92,7 @@ def test_the_legend_keys_every_line_and_ring_the_map_draws():
     """The variants sat in a sheet loaded before `.legend-line`, so a reasoned link's key drew grey like a plain one's."""
     assert GRAPH_CSS.index("\n.legend-line {") < GRAPH_CSS.index("\n.legend-line-reasoned {")
     legend = _js("graph-canvas-key.js")
-    assert 'if (reasoned) swatch("reasoned", "Link with a reason");' in legend
+    #: In a block of its own since the key's line wears a category's colour (2026-12-24).
+    assert legend.index("if (reasoned) {") < legend.index('swatch("reasoned", "Link with a reason");')
     #: A favourite has no mark on the map (the owner, 2026-12-24), so the key says nothing of one.
     assert "Favourite" not in legend

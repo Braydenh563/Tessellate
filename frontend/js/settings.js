@@ -131,15 +131,13 @@ onSurface("notes", () => {
 //: The list's rows for the pane shown, written first, on the page the press left clean: moving the Tab stop off the
 //: focused button asks whether it can still take focus, which lays the page out (57 to 157ms in the click at 4x when
 //: it came after the pane's writes).
-showSettingsSection.markNav = function markSettingsNav(name) {
+showSettingsSection.markNav = (name) => {
   for (const button of document.querySelectorAll("#settings-nav button")) {
-    button.classList.toggle("active", button.dataset.section === name);
+    const on = button.dataset.section === name;
+    button.classList.toggle("active", on);
     //: One Tab stop for the list, on the open page; the arrows walk the rest (L-ui-modernisation-3122).
-    button.tabIndex = button.dataset.section === name ? 0 : -1;
-    if (button.dataset.section) {
-      if (button.dataset.section === name) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
+    button.tabIndex = on ? 0 : -1;
+    button.ariaCurrent = on ? "page" : null;
   }
 };
 

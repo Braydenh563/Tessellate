@@ -126,9 +126,9 @@ def test_a_new_full_screen_class_must_be_watched():
 
 def test_the_browsers_own_full_screen_is_only_asked_for_by_a_watched_surface():
     callers = [p.name for p in JS.glob("*.js") if "requestFullscreen(" in p.read_text(encoding="utf-8")]
-    # app-fullscreen.js: the app-wide toggle (L-documents-319), which sets the flag itself in `appFullscreenSync`. The
+    # fullscreen-soft.js: the app-wide toggle (L-documents-319), whose flag app-fullscreen.js sets in `appFullscreenSync`. The
     # editor's focus view asks it too since 2026-12-24, so both fade the same way.
-    assert sorted(callers) == ["app-fullscreen.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
+    assert sorted(callers) == ["fullscreen-soft.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
     assert 'setFullscreenSurface("window", full)' in _js("app-fullscreen.js")
 
 

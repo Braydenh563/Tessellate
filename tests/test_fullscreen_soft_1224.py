@@ -16,7 +16,7 @@ const sizeSettled = () => (said.push("listen"), Promise.resolve().then(() => sai
 
 
 def _said(body: str) -> list:
-    return run(function("app-fullscreen.js", "softly"), STANDS, body + " return said;")
+    return run(function("fullscreen-soft.js", "softly"), STANDS, body + " return said;")
 
 
 def test_the_page_is_away_while_the_window_changes_size():
