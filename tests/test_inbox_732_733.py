@@ -134,7 +134,7 @@ def test_the_library_menu_names_its_kind_and_does_not_show_the_canvas_itself():
         line = WB[start : WB.index("\n", start)]
         assert call in line, line
         assert "wbShowCanvasView" not in line, line
-    gallery = (ROOT / "frontend" / "js" / "boards-gallery.js").read_text(encoding="utf-8")
+    gallery = frontend_text("boards-gallery.js")
     mount = gallery[gallery.index("function wbNewMenuMount(") :]
     mount = mount[: mount.index("\n}\n")]
     # The rows wait for the board code (the arrow is up with the cards), then act.

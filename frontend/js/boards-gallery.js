@@ -527,5 +527,5 @@
     libraryBoardsLast = null;
     libraryBoardsLastText = "";
   };
-  Object.assign(window, { renderLibraryBoardsGallery, drawLibraryBoardsGallery, redrawLibraryBoardsGallery, wbNewMenuMount });
+  Object.assign(window, { renderLibraryBoardsGallery, drawLibraryBoardsGallery, redrawLibraryBoardsGallery });
 })();

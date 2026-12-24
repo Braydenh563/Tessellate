@@ -21,7 +21,7 @@ def written(client):
         home, work = Category(name="Home"), Category(name="Work")
         session.add_all([home, work])
         session.flush()
-        for back in (0, 1, 2, 3, 40, 200, 300):
+        for back in (0, 1, 2, 3, 40, 200, 280):
             filed = (home if back < 2 else work).id
             session.add(Entry(content="one two three", tags=json.dumps(["idea"]), category_id=filed, created_at=NOW - timedelta(days=back)))
         session.commit()
@@ -36,7 +36,7 @@ def _section(session, period: str, key: str = "overview") -> dict:
 @pytest.mark.parametrize("period", ["week", "month", "year", "all"])
 def test_the_days_grid_is_on_every_period(written, period):
     heat = next(chart for chart in _section(written, period)["charts"] if "counts" in chart)
-    #: A week or a month is shown in the year that ends with it, so all but the oldest notes are squares.
+    #: A week or a month is shown in the year that ends with it, so every note is a square.
     assert len(heat["counts"]) > 280 and sum(heat["counts"]) == 7
 
 

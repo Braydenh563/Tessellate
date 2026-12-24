@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 HTML = INDEX.read_text(encoding="utf-8")
 
@@ -68,7 +70,7 @@ def test_the_new_caret_lists_both_kinds_and_the_templates_with_a_hint_each():
     the ids the old rows had, so the Library's and the Dashboard's New board and
     New mind map reach them as before. Each row's hint is its title: a kebab
     row has one line, and the word says what it makes."""
-    wb = (INDEX.parent / "js" / "boards-gallery.js").read_text(encoding="utf-8")
+    wb = frontend_text("boards-gallery.js")
     start = wb.index("function wbNewMenuMount(")
     body = wb[start : wb.index("\n}\n", start)]
     for text in ("Whiteboard", "Mind map", "From a template"):
@@ -93,7 +95,9 @@ def test_graph_view_menu_is_folded_into_the_gears_panel():
     dock = HTML[dock_start : HTML.index('id="graph-help-panel"', dock_start)]
     # Intent moved 2026-12-22: Layout is a main job, so it alone stands in the bar's arrange zone, at every width.
     zone = dock[dock.index("dock-arrange") : dock.index("dock-actions")]
-    assert "data-keep-narrow" in zone and re.findall(r'<select id="([^"]+)"', zone) == ["graph-layout"]
+    # 2026-12-24: beside it, what is mapped (notes or people), and how people are grouped, shown only for people.
+    assert "data-keep-narrow" in zone
+    assert re.findall(r'<select id="([^"]+)"', zone) == ["graph-of", "graph-people-group", "graph-layout"]
     panel = HTML[HTML.index('id="graph-options"') : HTML.index('id="graph-trace"')]
     section = panel.index('id="graph-view-section"')
     # The view section is the panel's first, ahead of physics.

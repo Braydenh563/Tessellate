@@ -8,12 +8,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 
 
 def test_the_boards_gallery_clears_placeholders_before_it_can_return_early():
-    body = (JS / "boards-gallery.js").read_text(encoding="utf-8").split("async function renderLibraryBoardsGallery() {", 1)[1].split("\n}\n", 1)[0]
+    body = frontend_text("boards-gallery.js").split("async function renderLibraryBoardsGallery() {", 1)[1].split("\n}\n", 1)[0]
     cleared = re.search(r"^  clearSkeletons\(grid\);$", body, re.M)
     assert cleared, "cleared on a condition: the sub-tab's own placeholders stay for good when nothing changed"
     assert cleared.start() < body.index("text === libraryBoardsLastText) return;")
