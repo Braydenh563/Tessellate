@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyToBed, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
   //: A nap's weight: wanted after 90s of quiet; at night after a quiet half minute, and none just after it was woken (it nodded off again at once).
   function nameMarkBuddyNapWeight(idle, night, now) {
     if (idle > 90 * 1000) return 3;
@@ -172,6 +172,11 @@
       //: An act under way ends as it drops off (the owner, 2026-10-11, the
       //: large view: a wave played on under the Zs, a pose stuck half way).
       if (nmb.act && !NMB_RESTING_ACTS.has(nmb.act)) nameMarkBuddyAct("");
+      //: Not in mid-air: to a ledge first, asleep on a later tick.
+      if (!buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) {
+        nameMarkBuddySchedule();
+        return;
+      }
       //: Drifting off over seconds, not snapping shut.
       if (!buddy.classList.contains("nmb-sleep")) K.nameMarkBuddyEase(buddy, 3200);
       buddy.classList.remove("nmb-drowsy");

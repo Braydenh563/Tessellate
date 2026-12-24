@@ -31,6 +31,8 @@ below). Versioning is `0.x` while the app stabilises.
   Appearance, 268 to 81 Import and export, 106 to 20 General).
 - With the companion live, a blink no longer asks every animation unless the face is moving, and a glance reads the field box only
   when it looks there (forced layout 128 to 8 ms over 42 s at 4x).
+- The companion no longer sleeps in mid-air: hanging, floating or with its perch gone, it goes down to the bottom bar first.
+
 - Statistics has a new look: every day of the year as squares and the categories as a ring are always there, the parts are
   panels that fill the page, and lines and bars are thicker. Its ask box is tidier and switches between Composer and AI; the AI
   words your counts and never shows a number that is not in them.

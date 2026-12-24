@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyLedges, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
   //: Chooses where it belongs on this tab now and goes there: your spot on
   //: this tab while its panel is there, the place you pinned it on every
   //: page, else the tab's best perch (the nearest good one, with `near`).
@@ -487,6 +487,8 @@
     const tab = nameMarkBuddyTab();
     //: Another page than its room's: it is hidden with that page and moves nothing (INBOX 1673).
     if (tab !== nmb.tab) return;
+    //: Carried to another page asleep, or its perch gone as it slept: down to the floor.
+    if (buddy.classList.contains("nmb-sleep") && nameMarkBuddyToBed(buddy)) return;
     //: Held at the edge of the band, or floating with its panel gone, where
     //: it is is not a place yet: its next beat (panel gone) or its own mind
     //: (held, after a few minutes) chooses one.
@@ -597,6 +599,21 @@
       clearTimeout(nmb.placeTimer);
       nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 250);
     }
+  }
+
+  //: **It sleeps lying on something** (the owner: "the companion is sleeping while floating?"): hanging by one hand,
+  //: in open air, leaning on a side or with its perch gone, it goes down to the bottom bar first and sleeps there on a
+  //: later tick. A spot you pinned is yours, and so is its large view. Once a minute at most. True when it has set off.
+  function nameMarkBuddyToBed(buddy) {
+    if (nmb.pinned || nmb.visit || !Number.isFinite(nmb.x)) return false;
+    if (["sit", "stand"].includes(nmb.pose) && nameMarkBuddySupported()) return false;
+    if (Date.now() - (nmb.bedAt || 0) < 60000) return false;
+    const bar = nameMarkBuddyLedges().bottom;
+    const spot = nameMarkBuddyDrop(nmb.x, bar ? bar.top - NMB_FEET + 1 : innerHeight - NMB_H + 8, 320);
+    if (!spot || !["sit", "stand"].includes(spot.pose)) return false;
+    nmb.bedAt = Date.now();
+    nameMarkBuddyMoveTo(buddy, { ...spot, kind: "bar" });
+    return true;
   }
 
   //: **Its perch went while you are looking** (INBOX 582, never left on the
@@ -749,6 +766,6 @@
       }
     });
   }
-  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
+  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyToBed, placeNameMarkBuddy, queueNameMarkBuddyCheck });
   Object.assign(window, { nameMarkBuddyBehindCover, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nmbTickArm, placeNameMarkBuddy, queueNameMarkBuddyCheck });
 })();
