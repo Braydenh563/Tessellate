@@ -155,4 +155,8 @@ const box = { querySelectorAll: () => els };
     assert json.loads(done.stdout) == {"slices": 3, "read": 50}
     flush = frontend_text("whiteboard-thumbs.js")
     flush = flush[flush.index("async function wbThumbFlush(") :]
-    assert flush.index("await wbExportPaint.warm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = wbBuildExportSvg("board");')
+    assert flush.index("await wbThumbStillDue(container, id, look)") < flush.index('built = wbBuildExportSvg("board");')
+    # The styles, then "is it still this board on screen?", in one step of its own since 2026-12-24.
+    due = frontend_text("whiteboard-thumbs.js")
+    due = due[due.index("async function wbThumbStillDue(") : due.index("async function wbThumbFlush(")]
+    assert due.index("await wbExportPaint.warm(container);") < due.index("container.offsetParent === null") < due.index("String(wbThumbBoardId()) === String(id)")

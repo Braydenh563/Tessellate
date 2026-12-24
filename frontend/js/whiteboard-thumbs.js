@@ -52,6 +52,16 @@
     return null;
   }
 
+  //: Reads the items' styles, then says whether this board, in this look, is still the one to draw.
+  //: **Never under a gesture**: a drag begun while the styles were read had the drawing land in it
+  //: (852 ms of a branch drag at 4x, 500 topics, 2026-12-24). A change marks its own next flush.
+  async function wbThumbStillDue(container, id, look) {
+    await wbExportPaint.warm(container);
+    if (wbThumbState.held && wbThumbState.pending === null) wbThumbMark();
+    if (wbThumbState.pending !== null || container.offsetParent === null) return false;
+    return String(wbThumbBoardId()) === String(id) && wbThumbLook() === look;
+  }
+
   async function wbThumbFlush(settled = false) {
     clearTimeout(wbThumbState.timer);
     const id = wbThumbState.pending;
@@ -76,12 +86,7 @@
       if (settled) {
         state = await asked();
         if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
-        await wbExportPaint.warm(container);
-        //: **Never under a gesture**: a drag begun while the styles were read had the drawing land in it
-        //: (852 ms of a branch drag at 4x, 500 topics, 2026-12-24). A change marks its own next flush.
-        if (wbThumbState.held && wbThumbState.pending === null) wbThumbMark();
-        if (wbThumbState.pending !== null) return;
-        if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id) || wbThumbLook() !== look) return;
+        if (!(await wbThumbStillDue(container, id, look))) return;
       }
       built = wbBuildExportSvg("board");
       state ||= await asked();
