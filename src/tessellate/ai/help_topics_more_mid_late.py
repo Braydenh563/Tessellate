@@ -207,14 +207,32 @@ MID_LATE_TOPICS.extend(
                 "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Events, Promises and Named in list what names them, by @ or by full name. In common lists contacts with the same company, tag, address or work email.\n- See the web draws who is linked to whom, and how, on the Graph.\n- Under a short list are people your notes name often, with Add and Not now.\n"
-                "- Contact on a person's page opens it, and Open their page goes back.\n"
+                "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
                 "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"
-                "- Sort by name, last contact, last mention or most connected; group by company, tag or first letter; a chip filters.\n"
                 "- Delete removes the contact and its log (with Undo); the notes stay.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
                 "- The card waits for Confirm, with or without a model, and Undo takes it back. Private contacts are left alone."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "contacts-web",
+            "keywords": (
+                "contacts web", "how people are connected", "how contacts are connected", "people in common", "in common",
+                "link contacts", "group contacts", "sort contacts", "filter contacts", "who knows who", "most connected",
+            ),
+            "body": (
+                "See how the people you keep are connected, as a list or as a map.\n"
+                "## The web\n- See the web, in Contacts or on a contact, draws people as dots on the Graph. So does Contacts beside Options there.\n"
+                "- There is a line for each way two people are connected, coloured by kind. The key switches each kind off and on.\n"
+                "- Hover or click a line for why; click a person to open them.\n"
+                "- A trait many share is one hub dot, not a line per pair. Group people by company, tag, email domain or first letter.\n"
+                "- Private contacts are never drawn.\n"
+                "## On a contact\n- In common lists contacts with the same company, tag, address or work email.\n"
+                "- Contact on a person's page opens it, and Open their page goes back.\n"
+                "## In the list\n- Sort by name, last contact, last mention or most connected.\n"
+                "- Group by company, tag or first letter; a chip filters."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

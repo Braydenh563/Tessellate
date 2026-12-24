@@ -1200,7 +1200,8 @@ TOPIC_META: dict[str, dict] = {
     "notes-list": {"title": "Sorting and browsing notes", "path": "Notes tab, Your notes"},
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
-    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
+    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
+    "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
         "Open Ask on the Notes tab.", "Turn the AI switch off beside the answer length.", "Ask: the answer is quoted from your notes, with no AI.")},
@@ -1231,7 +1232,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "what-is-note", "command-palette", "find-anything", "find-a-place", "search", "addresses", "settings-overview", "settings-reset", "install-app", "running-copies", "name",
     )),
     ("Writing notes", (
-        "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "notes-controls",
+        "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "quick-sketch-saving", "notes-controls",
         "notes-list", "card-content", "note-history", "links", "favourites", "templates",
         "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "record-thought", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
@@ -1251,7 +1252,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
-        "library", "library-controls", "bookmarks", "contacts", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
+        "library", "library-controls", "bookmarks", "contacts", "contacts-web", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
@@ -1507,9 +1508,9 @@ MORE_TOPICS.append({
     "id": "quick-sketch",
     "keywords": (
         "quick sketch", "sketch pad", "draw a picture", "paint", "drawing tools", "remove a custom colour", "delete a custom colour", "add a colour",
-        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket", "edit a sketch", "sketch page size", "sketch on a board",
+        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket", "sketch page size",
         "eyedropper", "colour picker", "draw a rectangle", "draw a circle",
-        "polygon", "annotate a picture", "draw on a picture", "download png",
+        "polygon",
     ),
     "body": (
         "Quick sketch (q, {keys:quickSketch}, or Sketch on the dashboard) is a paint pad.\n"
@@ -1528,7 +1529,19 @@ MORE_TOPICS.append({
         "- On a short row the colours scroll sideways; the one in use stays in view.\n"
         "- The button at the foot named for the page sets its size, pattern and paper, see-through included.\n"
         "- It also puts a picture under the ink. On a narrow window colours, size and style are under one button.\n"
-        "- Ctrl and the wheel, or two fingers, zoom. 0 fits the page.\n"
+        "- Ctrl and the wheel, or two fingers, zoom. 0 fits the page."
+    ),
+    "badge": {"label": "Notes", "tab": "notes"},
+})
+TOPIC_META["quick-sketch"] = {"title": "Quick sketch", "path": "Notes, the sketch button; q or {keys:quickSketch} anywhere"}
+MORE_TOPICS.append({
+    "id": "quick-sketch-saving",
+    "keywords": (
+        "save a sketch", "keep a sketch", "edit a sketch", "carry on a sketch", "sketch on a board", "draw on a picture",
+        "annotate a picture", "download png", "copy a sketch", "sketch caption", "write under a sketch",
+    ),
+    "body": (
+        "A quick sketch can be kept in a note, put back in its place after a change, or taken out as a picture.\n"
         "## Save and carry on\n"
         "- Save as note keeps the sketch in a new note, with what you write in the box beside it. The box grows as you write.\n"
         "- In a note or document, / then Sketch draws one into the text.\n"
@@ -1541,7 +1554,7 @@ MORE_TOPICS.append({
     ),
     "badge": {"label": "Notes", "tab": "notes"},
 })
-TOPIC_META["quick-sketch"] = {"title": "Quick sketch", "path": "Notes, the sketch button; q or {keys:quickSketch} anywhere"}
+TOPIC_META["quick-sketch-saving"] = {"title": "Keeping a sketch", "path": "Quick sketch, Save as note and the ⋯ menu"}
 
 
 #: DOCUMENTS_PLAN item 11 (OPEN F1, s9-1110): equation numbers and references.

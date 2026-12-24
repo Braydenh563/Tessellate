@@ -9,6 +9,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
 
+#: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
+COMENTION_NOTE_CAP = 12
+
 
 def visible_note_ids(session: Session) -> set[int]:
     return set(session.scalars(select(Entry.id).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False))))

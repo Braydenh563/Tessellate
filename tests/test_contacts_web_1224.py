@@ -186,11 +186,13 @@ def test_a_private_space_stays_shut(client):
     client.headers.update({"X-Auth-Token": token})
     try:
         space = client.post("/spaces", json={"name": "Vault", "is_private": True}).json()["id"]
-        assert client.post("/private-spaces/unlock", json={"secret": "first-pass"}).status_code == 200
+        opened = client.post("/private-spaces/unlock", json={"secret": "first-pass"})
+        assert opened.status_code == 200
         _make(client, "Morgan Vale", company="Harbour", headers={"X-Workspace-ID": space})
         _make(client, "Tilda Moss", company="Harbour")
         assert [n["preview"] for n in _web(client, headers={"X-Workspace-ID": "default"})["nodes"]] == ["Tilda Moss"]
-        assert client.post("/private-spaces/lock", json={}).status_code == 200
+        shut = client.post("/private-spaces/lock", json={})
+        assert shut.status_code == 200
         for where in ("default", "all", space):
             got = client.get("/graph/contacts", headers={"X-Workspace-ID": where})
             assert "Morgan" not in got.text, where

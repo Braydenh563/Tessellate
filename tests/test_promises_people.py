@@ -176,4 +176,5 @@ def test_a_tick_made_before_names_were_read_as_both_stays(client, session, write
     rows.mark(session, note, promises.key_of(GIFT), "done", clock.utc())
     session.commit()
     assert _open(client) == []
-    assert [p["person"]["name"] for p in client.get("/promises?state=settled").json()["mine"]] == ["Gene and Rowan"]
+    settled = client.get("/promises?state=settled").json()
+    assert [p["person"]["name"] for p in settled["mine"]] == ["Gene and Rowan"]

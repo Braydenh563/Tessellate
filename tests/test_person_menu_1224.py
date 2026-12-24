@@ -1,4 +1,6 @@
-"""The owner, 2026-12-24: "I want to be able to select [two names] and make contacts for them", "highlight a word and
+"""Source text: which words open the menu is browser wiring; what the server says about shared traits is asked of it.
+
+The owner, 2026-12-24: "I want to be able to select [two names] and make contacts for them", "highlight a word and
 set it as a new contact or add to an existing contact", and contacts "linked together by all their traits".
 
 A name on Promises and the words marked anywhere open one menu (person-menu.js), and a contact's page says who shares
@@ -42,15 +44,17 @@ def test_a_contact_page_says_who_shares_its_company_address_or_workplace(client)
         ("Company", "Harbour Ltd", [sam["id"]]),
         ("Email at", "harbour.example", [zed["id"]]),
     ]
-    assert client.get(f"/contacts/{zed['id']}").json()["in_common"][0]["contacts"][0]["name"] == "Ada Pike"
+    page = client.get(f"/contacts/{zed['id']}").json()
+    assert page["in_common"][0]["contacts"][0]["name"] == "Ada Pike"
 
 
 def test_a_private_contact_is_in_nobodys_list(client, unlocked_vault):
     ada = _contact(client, "Ada Pike", fields=[_field("Company", "Harbour")])
     hidden = _contact(client, "Hal Quill", fields=[_field("Company", "Harbour")], is_private=True)
     assert hidden["is_private"]
-    assert client.get(f"/contacts/{ada['id']}").json()["in_common"] == []
-    assert client.get(f"/contacts/{hidden['id']}").json()["in_common"] == []
+    for row in (ada, hidden):
+        page = client.get(f"/contacts/{row['id']}").json()
+        assert page["in_common"] == []
 
 
 @pytest.mark.parametrize(

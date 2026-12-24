@@ -604,6 +604,8 @@
     });
   }
 
+  const gcEdgeTitle = (edge, s) => edge.why || (s.tree?.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection");
+
   //: The pointer's last move this frame: what is under it is hovered, titled and ringed. A move that
   //: keeps the same note, line, plate and band under it changes nothing and draws nothing.
   function gcPointerHover(s) {
@@ -650,7 +652,7 @@
       // applies.
       //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
       //: so the native tooltip is only the pane's.
-      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? edge.why || (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? gcEdgeTitle(edge, s) : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       gcRequestDraw(s, true);
     }
   }

@@ -188,14 +188,17 @@
     return { contacts: rows, total: body ? body.total : 0 };
   }
 
-  async function renderContacts() {
-    //: A contact saved, joined or removed is a different web, if that is what the map is showing.
+  //: A contact saved, joined or removed is a different web, if that is what the map is showing.
+  function contactsWebStale() {
     if (window.graphPeople?.on && !$("tab-graph")?.classList.contains("hidden")) renderGraph();
+  }
+
+  async function renderContacts() {
+    contactsWebStale();
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
-    if ($("contacts-sort")) $("contacts-sort").value = prefs.get("contacts-sort", "az");
-    if ($("contacts-group")) $("contacts-group").value = prefs.get("contacts-group", "");
+    for (const [id, usual] of [["contacts-sort", "az"], ["contacts-group", ""]]) if ($(id)) $(id).value = prefs.get(id, usual);
     const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
     //: A slower answer to an earlier search never replaces the later one's.

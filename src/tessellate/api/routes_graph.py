@@ -40,6 +40,7 @@ from tessellate.entry.manager import PRIVATE_LABEL
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import graph_kept, graph_layers
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import entities as entities_repo
 from tessellate.repo import relation_types
 from tessellate.repo import relations as relations_repo
 from tessellate.entry import topics as topic_finder
@@ -430,10 +431,9 @@ def graph_match(q: bounds.SearchWords = Query(default=""), session: Session = De
     hits = search_manager.keyword_search(session, words, limit=5000)
     return {"ids": [entry.id for entry in hits]}
 
-#: Co-mention edges between entities (KG5): named together this often, in
-#: notes naming no more than the cap.
+#: Co-mention edges between entities (KG5): named together this often, in notes naming no more than
+#: `entities_repo.COMENTION_NOTE_CAP`.
 COMENTION_MIN = 2
-COMENTION_NOTE_CAP = 12
 
 
 def _add_entity_nodes(
@@ -481,7 +481,7 @@ def _add_entity_nodes(
         together: dict[tuple[int, int], int] = {}
         for named in by_note.values():
             named = sorted(set(named))
-            if len(named) > COMENTION_NOTE_CAP:
+            if len(named) > entities_repo.COMENTION_NOTE_CAP:
                 continue
             for i, a in enumerate(named):
                 for b in named[i + 1:]:

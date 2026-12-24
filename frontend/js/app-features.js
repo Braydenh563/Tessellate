@@ -166,8 +166,7 @@ function featureCatalog() {
     ]},
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
-      { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" },
-      { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
+      { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
       { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline or Subway, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
@@ -525,8 +524,7 @@ function paletteCommands() {
     { label: "ph:folders Browse boards and maps", reveal: "library-boards", keywords: "boards whiteboards maps mind maps library gallery", about: "Every board and mind map, in the Library." },
     { label: "ph:microphone Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
     { label: "ph:address-book Browse contacts", reveal: "library-contacts", keywords: "contacts people address book phone email library", about: "The people you keep records of, in the Library." },
-    { label: "ph:graph See the contacts web", reveal: "contacts-web", keywords: "contacts people connections web graph links who knows network", about: "The map of how the people you keep are linked." },
-    { label: "ph:address-book New contact", reveal: "contact-new", keywords: "contact person add address book", about: "Keep a person's details and a log of what happened." },
+    { label: "ph:graph See the contacts web", reveal: "contacts-web", keywords: "contacts people connections web graph links who knows network", about: "The map of how the people you keep are linked." }, { label: "ph:address-book New contact", reveal: "contact-new", keywords: "contact person add address book", about: "Keep a person's details and a log of what happened." },
     { label: "ph:lightning Browse skills", reveal: "library-skills", keywords: "skills library run", about: "The skills you can run, in the Library." },
     { label: "ph:list-bullets Library contents", reveal: "library-contents", keywords: "contents table category tag library", about: "A table of contents for the whole notebook." },
     {

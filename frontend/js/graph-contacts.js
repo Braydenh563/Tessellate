@@ -82,6 +82,7 @@
   //: The key's own entries: one for each way, its line's colour and how many people it joins. True when that is
   //: the whole key (with no grouping there is no category entry to add).
   function legend(into, fill) {
+    if (!on) return false;
     const off = offWays();
     for (const { way, label, people } of ways) {
       const item = document.createElement("button");

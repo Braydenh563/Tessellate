@@ -278,14 +278,16 @@
     });
   }
 
+  //: A company or tag the people are grouped by has no category's mark.
+  const gcCategoryMark = (category) => (window.graphPeople?.on ? null : categoryMark(category));
+
   function graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour = null, groups = [], s = gcTab) {
     const legend = document.getElementById("graph-legend");
     if (!legend) return;
     if (legend.contains(document.activeElement)) legend.dataset.held = gcLegendWord(document.activeElement) || "";
     legend.replaceChildren();
     gcLegendLead(legend, groups, s);
-    const people = Boolean(window.graphPeople?.on);
-    if (people && graphPeople.legend(legend, gcLegendFill)) return;
+    if (window.graphPeople?.legend(legend, gcLegendFill)) return;
     const counts = gcLegendCounts(data, colourMode);
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
       gcLegendRule(legend, data, colourMode, ruleColour, counts);
@@ -378,7 +380,7 @@
         off,
         counts.get(category) || 0,
         false,
-        people ? null : categoryMark(category)
+        gcCategoryMark(category)
       );
     }
     //: **The one kind of node the legend never named.** INBOX 183, the owner:
@@ -438,14 +440,8 @@
     if (counts.map) parts.push(`${counts.map} on a mind map`);
     const shape =
       colourMode === "cluster" && graphStructure
-        ? `${graphStructure.clusters.length} cluster${
-            graphStructure.clusters.length === 1 ? "" : "s"
-          }` +
-          (graphStructure.small_clusters
-            ? ` + ${graphStructure.small_clusters} pair${
-                graphStructure.small_clusters === 1 ? "" : "s"
-              }`
-            : "") +
+        ? nounCount(graphStructure.clusters.length, "cluster") +
+          (graphStructure.small_clusters ? ` + ${nounCount(graphStructure.small_clusters, "pair")}` : "") +
           `, ${graphStructure.orphan_count} connected to nothing.`
         : layoutKind === "tree"
           ? "filed left to right on solid lines; a dashed line runs to a reply."

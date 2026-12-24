@@ -51,8 +51,11 @@
     //: This page's markup comes after the boot's drawing of the app's mark: its slot stayed an empty box.
     const mark = document.getElementById("graph-empty-emblem");
     if (show && mark && !mark.querySelector(".emblem-art")) renderEmblemWhenShown(mark, 52, true);
-    if (!isFiltered) return;
-    const { data, s, groups } = filtered;
+    if (isFiltered) gcWhyEmpty(filtered, people);
+  }
+
+  //: What hid them all, and of what.
+  function gcWhyEmpty({ data, s, groups }, people) {
     const reasons = [];
     if (graphHiddenCategories.size || graphHiddenKeys.size) reasons.push("the legend");
     if ((groups || []).some((g) => g && g.hiddenOnMap)) reasons.push("a group");
@@ -71,9 +74,24 @@
     }
   }
 
+  function gcColourStart(data) {
+    window.graphPeople?.prepare(data);
+    graphColourMode.first(data.nodes);
+  }
+
+  //: The notes' line, ring and size keys say nothing about people: the ways are the key there.
+  function gcLegendKeys(data) {
+    if (window.graphPeople?.on) return;
+    gcLegendEdgeKey(data);
+    GC.gcLegendRingKey(data);
+    gcLegendSizeKey();
+  }
+
   //: The notes Hide unlinked takes off, and the switch says how many (1031 GR8: 141 of 506 went with
   //: nothing on the control to say so). Lifted out of `renderGraphCanvas` for the size cap.
   function gcHideOrphans(visibleNodes, visibleEdges) {
+    //: Someone nobody is linked to is still someone you know: Hide unlinked is the notes' own.
+    if (window.graphPeople?.on) return graphPeople.arrange(visibleNodes, visibleEdges);
     const hideOrphans = document.getElementById("graph-hide-orphans");
     const connected = new Set();
     for (const edge of visibleEdges) {
@@ -345,8 +363,7 @@ function gcKeepStraight(s, nodes) {
 
     const colour = categoryDotColour;
     const clusterColour = d3.scaleOrdinal(graphCalmScheme(12, 5));
-    window.graphPeople?.prepare(data);
-    graphColourMode.first(data.nodes);
+    gcColourStart(data);
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
       ? await apiJson(`/graph/structure${colourMode === "topic" ? "?topics=1" : ""}`).catch(() => null)
@@ -375,8 +392,7 @@ function gcKeepStraight(s, nodes) {
     };
     graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour, groups, s);
     graphLegendWire(document.getElementById("graph-legend"));
-    //: The notes' line, ring and size keys say nothing about people: the ways are the key there.
-    if (!window.graphPeople?.on) { gcLegendEdgeKey(data); GC.gcLegendRingKey(data); gcLegendSizeKey(); }
+    gcLegendKeys(data);
     gcSelectionChanged(s);
     await gcYield();
     if (sequence !== s.renderSeq) return;
@@ -401,8 +417,7 @@ function gcKeepStraight(s, nodes) {
       { threshold: gcSimilarityCutoff() }
     );
     s.simRange = gcSimRange(visibleEdges);
-    //: Someone nobody is linked to is still someone you know: Hide unlinked is the notes' own.
-    visibleNodes = window.graphPeople?.on ? graphPeople.arrange(visibleNodes, visibleEdges) : gcHideOrphans(visibleNodes, visibleEdges);
+    visibleNodes = gcHideOrphans(visibleNodes, visibleEdges);
     if (!visibleNodes.length) {
       //: Filtered only when the data had notes: an empty notebook reaches this
       //: branch too, and said "All 0 notes are filtered out" (INBOX 472).

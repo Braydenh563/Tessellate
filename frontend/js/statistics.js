@@ -206,7 +206,7 @@
       const slice = askChartSvgEl("circle", { cx: 50, cy: 50, r: 41, pathLength: 100, "stroke-dasharray": `${drawn} ${100 - drawn}`, "stroke-dashoffset": 25 - from, class: "stats-slice", "data-i": i });
       if (!row.other) slice.style.stroke = categoryDotColour(row.label);
       const tip = askChartSvgEl("title");
-      tip.textContent = `${row.label}: ${statsCount(row.value, chart.unit)}, ${Math.round(share)}%`;
+      tip.textContent = `${row.label}: ${statsCount(row.value, chart.unit)} (${Math.round(share)}%)`;
       slice.appendChild(tip);
       ring.appendChild(slice);
       from += share;

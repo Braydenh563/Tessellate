@@ -1,7 +1,7 @@
-"""The small pictures on the scene cards are files, there for every place (the owner, 2026-12-24: "use cheaper thumbnails
-or static images"), and what is slow to come says that it is loading.
+"""Source text: the cards, the rings and the held write are browser wiring; the pictures themselves are read from disk.
 
-Source text: the cards, the rings and the held write are browser wiring; the pictures themselves are read from disk."""
+The small pictures on the scene cards are files, there for every place (the owner, 2026-12-24: "use cheaper thumbnails
+or static images"), and what is slow to come says that it is loading."""
 
 from __future__ import annotations
 

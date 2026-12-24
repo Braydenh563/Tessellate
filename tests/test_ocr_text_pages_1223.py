@@ -1,4 +1,6 @@
-"""The reading's pages and its selection (the owner, 2026-12-23: "hard or impossible to highlight multiple
+"""Source text: the selection's order and the page box are browser wiring; the page list is run in node.
+
+The reading's pages and its selection (the owner, 2026-12-23: "hard or impossible to highlight multiple
 lines", "select from a dropdown or type a number to jump to that page"). Dragging, copying and the page
 box were driven in a browser with a three-page file; the page list is run here in node.
 """

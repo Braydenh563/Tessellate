@@ -227,7 +227,7 @@
 .stats-ring {
   flex: none;
   width: 9rem;
-  height: 9rem;
+  aspect-ratio: 1;
   margin-inline: auto;
 }
 
@@ -235,7 +235,7 @@
   fill: none;
   stroke: var(--muted);
   stroke-width: 15;
-  transition: opacity var(--motion-fast) var(--ease-out);
+  transition: opacity var(--ui-fast) var(--ease-out);
 }
 
 .stats-ring.is-lifted > .stats-slice:not(.is-on) {
@@ -246,7 +246,7 @@
 .stats-ring-unit {
   fill: var(--text);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-anchor: middle;
 }
@@ -294,7 +294,7 @@
 }
 
 .stats-bar > .cat-track {
-  height: 0.75rem;
+  height: var(--space-3);
 }
 
 /* A shape across a page: three units, or it is a hair on a wide screen (owner, 2026-12-24). */

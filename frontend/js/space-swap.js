@@ -141,7 +141,8 @@
       libraryBoardsSelection.clear();
       libraryLinksSelection.clear();
       window.wbBoardsAll = [];
-      if (typeof libraryBoardsLast !== "undefined") [libraryBoardsLast, libraryBoardsLastText] = [null, ""];
+      //: `libraryBoardsLast` and `libraryBoardsLastText`, the gallery's own, emptied by its one door.
+      window.renderLibraryBoardsGallery?.forget?.();
       window.wbLastCreatedBoard = null;
     },
     documents() {

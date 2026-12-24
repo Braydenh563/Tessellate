@@ -286,6 +286,9 @@
     return rooms;
   }
 
+  //: The selected and pointed-at names, a few hits, and a shared trait's hub, whose spokes say nothing without its name.
+  const gcNamedAnyway = (node, rank, forceHits) => rank === 0 || node.type === "trait" || (rank === 1 && forceHits);
+
   function gcLabelItems(f, labelled, drawn, book, size, beside) {
     const { s, k, hl } = f;
     // **Labels do not stack.** Reported with a screenshot: with the Labels
@@ -400,8 +403,7 @@
       items.push({
         id: node.id,
         rank,
-        //: A shared trait's hub is named whatever crosses it: unnamed, its spokes say nothing.
-        force: rank === 0 || node.type === "trait" || (rank === 1 && forceHits),
+        force: gcNamedAnyway(node, rank, forceHits),
         left,
         right: left + width + padX * 2,
         top: y - size / 2 - padY,

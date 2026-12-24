@@ -1,4 +1,6 @@
-"""Seven faults of the Ask tab seen on 2026-12-24: raw markdown in item previews, a UTC day in the record block,
+"""Source text: the previews, the record block and the arrow are drawn by the page, which has no DOM here; the rest runs.
+
+Seven faults of the Ask tab seen on 2026-12-24: raw markdown in item previews, a UTC day in the record block,
 a right-aligned word count, a lower-case opening that called a document a note, weak documents counted as being
 about a subject, "write" read as a topic, a grey strip beside a sketch and the back-to-top arrow over an answer."""
 

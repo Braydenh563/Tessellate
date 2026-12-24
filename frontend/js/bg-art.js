@@ -1241,6 +1241,9 @@
   }
 
   const bgArtContext = (o) => ({ dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, start: bgArtStart, still: !!o.still, requested: !!o.requested, how: o.how || {} });
+  //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
+  const bgArtLoading = (style, entry) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: entry?.dom ? style : "" }));
+
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1250,9 +1253,7 @@
     bgArtRestart = o.restart || null;
     const entry = BG_ART_BUILDERS[o.style] || BG_ART_BUILDERS.aurora;
     const ctx = bgArtContext(o);
-    //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
-    const loading = (style) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: style }));
-    loading(entry.dom ? o.style : "");
+    bgArtLoading(o.style, entry);
 
     if (entry.dom) {
       const layer = document.createElement("div");
@@ -1265,9 +1266,9 @@
       bgArtLayer = layer;
       const mounted = (bgArtMounted = entry.mount(layer, ctx, o.still));
       mounted.ready.catch((err) => console.warn("Background failed:", err)).then(() => {
-        if (gen !== bgArtGeneration && bgArtMounted) return;
         if (gen === bgArtGeneration) retire();
-        loading("");
+        else if (bgArtMounted) return;
+        bgArtLoading("");
       });
       if (!o.still) bgArtWatch();
       return;

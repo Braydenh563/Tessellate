@@ -98,7 +98,7 @@ def say(session: Session, ask: Ask, zone=None, linked: bool = True) -> tuple[str
     """(the sentence, the note's id or None). `linked` writes the title as the
     app's note link; the Statistics box shows plain words."""
     from tessellate.ai import tool_say
-    from tessellate.ai.composer_frame import note_title
+    from tessellate.ai.study import note_title
 
     total = count(session)
     if total == 0:

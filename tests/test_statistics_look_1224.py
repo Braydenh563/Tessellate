@@ -10,7 +10,7 @@ import pytest
 
 from tessellate.ai import stats_ask, stats_model, stats_page, stats_period
 from tessellate.core import deps
-from tessellate.core.database import Entry
+from tessellate.core.database import Category, Entry
 
 NOW = datetime(2026, 10, 14, 15, 0, tzinfo=timezone.utc)
 
@@ -18,8 +18,12 @@ NOW = datetime(2026, 10, 14, 15, 0, tzinfo=timezone.utc)
 @pytest.fixture
 def written(client):
     with deps.get_db().session() as session:
+        home, work = Category(name="Home"), Category(name="Work")
+        session.add_all([home, work])
+        session.flush()
         for back in (0, 1, 2, 3, 40, 200, 300):
-            session.add(Entry(content="one two three", tags=json.dumps(["idea"]), category="Home" if back < 2 else "Work", created_at=NOW - timedelta(days=back)))
+            filed = (home if back < 2 else work).id
+            session.add(Entry(content="one two three", tags=json.dumps(["idea"]), category_id=filed, created_at=NOW - timedelta(days=back)))
         session.commit()
         yield session
 

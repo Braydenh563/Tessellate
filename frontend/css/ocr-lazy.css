@@ -1018,7 +1018,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ocr-page-break > .ocr-page-break-name:hover {
+.ocr-page-break > .ocr-page-break-name:is(:hover, :focus-visible) {
   color: var(--ink);
   text-decoration: underline;
 }

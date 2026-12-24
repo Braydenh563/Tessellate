@@ -228,15 +228,13 @@ def _groups(session: Session, people: list[_Person]) -> list[_Group]:
 def _named_pairs(session: Session, people: list[_Person]) -> Counter:
     """`{(contact id, contact id): notes naming both}`, by the graph's own rule: a note naming a crowd says nothing
     about any one pair."""
-    from tessellate.api.routes_graph import COMENTION_NOTE_CAP
-
     by_note: dict[int, list[int]] = {}
     for cid, notes in contacts.mentions(session, [(p.contact, p.entity) for p in people]).items():
         for note in notes:
             by_note.setdefault(note, []).append(cid)
     together: Counter = Counter()
     for named in by_note.values():
-        if 1 < len(named) <= COMENTION_NOTE_CAP:
+        if 1 < len(named) <= entities_repo.COMENTION_NOTE_CAP:
             named = sorted(named)
             together.update((a, b) for i, a in enumerate(named) for b in named[i + 1 :])
     return together
