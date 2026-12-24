@@ -150,6 +150,8 @@ HELP_TOPICS: list[dict] = [
             "note panel",
             "node panel",
             "hub",
+            "contacts web",
+            "how people are connected",
         ),
         "body": (
             "The Graph tab shows your notes as a map, with links and threads drawn between them. Optional AI similarity lines can be added.\n"
@@ -165,6 +167,10 @@ HELP_TOPICS: list[dict] = [
             "- The focused dot keeps a ring and its name, and the chip by the count says which note.\n"
             "- Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter.\n"
             "- The panel follows its note as you pan and zoom. Drag its title and it stays there until you close it.\n"
+            "## Contacts web\n- Choose Contacts beside Options to map people: a line for each way two are connected, coloured by kind.\n"
+            "- The key switches each kind off and on. Group people by company, tag, email domain or first letter.\n"
+            "- Hover or click a line for why; click a person to open them. A trait many share is one hub dot, not a line per pair.\n"
+            "- See the web, in Contacts or on a contact, opens it. Private contacts are never drawn.\n"
             "## Mind maps and topics\n- Mind maps (drawn by you, not the automatic graph) are made and managed from the Library.\n"
             "- A mind map's topics are notes, kept out of Notes and Recently added; a search finds them.\n"
             "- After Enter names a topic, typing renames it.\n"
