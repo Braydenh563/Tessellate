@@ -94,3 +94,18 @@ def test_write_is_not_a_topic(said):
 
 def test_writing_is_still_a_topic():
     assert composer_frame.topic_words("what did I write about my writing course") == "writing course"
+
+
+def test_a_cards_picture_box_is_the_pictures_own_shape():
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/reply-kit-lazy.css").read_text(encoding="utf-8")
+    rule = css.split("li.record-card > .entry-row-thumb {")[1].split("}")[0]
+    assert "inline-size: auto" in rule and "max-block-size" in rule and "background" not in rule
+
+
+def test_ask_keeps_a_gutter_for_the_back_to_top_arrow():
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    assert "padding-inline-end: calc(var(--scroll-top-clearance)" in css.split("#tab-notes #ask {")[1].split("}")[0]
