@@ -145,7 +145,7 @@ def test_eight_sharing_are_lines_and_nine_are_a_hub(client):
     assert len(web["edges"]) == 9 and {e["target"] for e in web["edges"]} == {hub["id"]}
     assert {e["source"] for e in web["edges"]} == {_nid(c) for c in [*eight, ninth]}
     assert web["edges"][0]["why"] == "Works at Harbour, with 8 others"
-    assert web["ways"] == [{"way": "company", "label": "Same company", "people": 9}]
+    assert web["ways"] == [{"way": "company", "label": "Same company", "people": 9, "slot": 0}]
 
 
 def test_three_hundred_sharing_a_tag_are_one_hub_not_a_hairball(client, session):
