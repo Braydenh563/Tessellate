@@ -63,10 +63,9 @@ test("a link to an older document opens that document, not the newest", async ({
 
 test("a document downloads as Markdown with its text", async ({ page }) => {
   await openApp(page);
-  // The newest document with a line worth checking (an empty one left by an
-  // earlier test has none).
-  const docs = await documentList(page);
-  const doc = docs.find((d) => (d.content || "").split("\n").some((l) => l.trim().length > 20)) || docs[0];
+  // Its own document: the newest one can be another spec's, whose first long line is a remark, which a download writes differently.
+  const content = "A line of its own to look for in the file.\n\nAnd a second one.";
+  const doc = await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: "Download me", content }) });
   await openApp(page, `/#/docs/${doc.id}`);
   await expect(page.locator("#doc-title")).toHaveValue(doc.title);
   await page.click("#doc-dock-menu > summary");
@@ -78,8 +77,7 @@ test("a document downloads as Markdown with its text", async ({ page }) => {
   ]);
   const path = await download.path();
   const text = require("fs").readFileSync(path, "utf8");
-  const full = await api(page, `/documents/${doc.id}`);
-  expect(text).toContain(full.content.split("\n").find((l) => l.trim().length > 20).trim());
+  expect(text).toContain(content);
 });
 
 test("a Markdown file imported from the Library becomes a document", async ({ page }) => {

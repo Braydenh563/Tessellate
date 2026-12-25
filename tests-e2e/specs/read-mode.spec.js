@@ -103,7 +103,12 @@ test("Read: a page scrolled before its acts file has loaded keeps its place too"
   const held = new Promise((done) => (release = done));
   await page.route("**/js/read-acts.js*", async (route) => { await held; await route.continue(); });
   const id = await openRead(page, TEXT);
-  await page.evaluate(() => renderDocCrumbs.read.go(docSurface().text.split("\n").indexOf("## Part 6")));
+  // The pane is visible before its text is drawn in it: asked again until the page has moved.
+  await expect.poll(() => page.evaluate(() => {
+    const preview = document.getElementById("doc-preview");
+    if (preview.scrollTop <= preview.clientHeight) renderDocCrumbs.read.go(docSurface().text.split("\n").indexOf("## Part 6"));
+    return preview.scrollTop > preview.clientHeight;
+  })).toBe(true);
   await page.waitForTimeout(700); // the scroll event is over before the file arrives
   release();
   await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem("doc-positions") || "{}")[key]?.read || 0, id)).toBeGreaterThan(20);

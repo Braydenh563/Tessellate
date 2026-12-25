@@ -105,11 +105,7 @@ async function captureNote(page, text, { title, tags, category } = {}) {
   // Clicked and typed, not filled: a click upgrades the textarea to the live
   // editor (CodeMirror) the way it does for a person, and the save must read
   // what was typed there.
-  const live = page.locator('.cm-content[aria-label="New note"]');
-  // Re-decided on every attempt: the editor can mount between the check and the click, and the textarea it replaces stays in the page, so a click on it is intercepted by the editor until the attempt is re-aimed at the editor.
-  await expect(async () => {
-    await ((await live.count()) ? live : box).click({ timeout: 2000 });
-  }).toPass({ timeout: 15000 });
+  await clickNoteBox(page);
   await page.keyboard.insertText(text);
   await expect(box).toHaveValue(text);
   const status = page.locator("#save-status");
@@ -208,6 +204,29 @@ function makeZip(files) {
   return Buffer.concat([...locals, dir, end]);
 }
 
+// A click in Capture's note box. Re-decided on every attempt: the live editor
+// can mount between the check and the click, and the textarea it replaces stays
+// in the page, so a click on it is intercepted by the editor until the attempt
+// is re-aimed at the editor.
+async function clickNoteBox(page) {
+  const live = page.locator('.cm-content[aria-label="New note"]');
+  await expect(async () => {
+    await ((await live.count()) ? live : page.locator("#entry-content")).click({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
+}
+
+// An item pressed once the menu has stopped moving, as a person does. Pressed
+// during its opening, Playwright retries, and its fourth try scrolls the list
+// behind the menu to bring the item to the top, under the dock.
+async function clickSettled(item, options) {
+  await item.waitFor(options);
+  await item.evaluate((el) => {
+    const menu = el.closest(".action-menu, details, [role=menu]") || el;
+    return Promise.all(menu.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+  });
+  await item.click(options);
+}
+
 // A note's row in Notes, Your notes; one of its ⋯ menu's items; and the
 // confirm card's filled button, whatever verb it reads (`confirmVerb`).
 async function noteRow(page, id) {
@@ -227,8 +246,8 @@ async function menuItem(page, row, label, group) {
     try {
       // A row inside one of the note menu's groups (decision 64, "Share and
       // export") sits in a flyout that opens from its group's row.
-      if (group) await page.locator(".action-menu:not(.hidden) .has-submenu").getByText(group, { exact: true }).click({ timeout: 5000 });
-      await page.locator(".action-menu:not(.hidden)").getByText(label, { exact: true }).locator("visible=true").click({ timeout: 5000 });
+      if (group) await clickSettled(page.locator(".action-menu:not(.hidden) .has-submenu").getByText(group, { exact: true }), { timeout: 5000 });
+      await clickSettled(page.locator(".action-menu:not(.hidden)").getByText(label, { exact: true }).locator("visible=true"), { timeout: 5000 });
       return;
     } catch (err) {
       if (attempt === 2) throw err;
@@ -250,4 +269,4 @@ async function openFoldOf(page, selector) {
   if (await head.count()) await head.first().click();
 }
 
-module.exports = { openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
+module.exports = { clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };

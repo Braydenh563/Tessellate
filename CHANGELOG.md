@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask: pressing Ask in the first second after opening the app waits for the rest of its code instead of staying on Stop with no answer. The same holds for every feature loaded on first use.
+- Library: the Boards & maps tab holds still on its first load: the filter chips, New's arrow and the count no longer push things about, and cards appear at their full height.
+- Notes: an open Filter menu is placed again when Connections opens beside it, so its switches are no longer cut off.
 - Capture: a note that could not be filed always offers Choose category (it was missing when the filing answered before the list), and the caret stays in the title or the tags if you are already typing there.
 - Companions: leaving a peek from behind the bottom bar, the figure rises eased instead of jumping 38px in one frame.
 - Documents: a long document opens faster and the Library list no longer counts every unchanged document again.

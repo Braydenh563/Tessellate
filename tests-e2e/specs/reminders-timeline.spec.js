@@ -2,7 +2,7 @@
 // and brought back; and the Timeline, which puts notes and reminders on one
 // axis. No model: the plain-words reader is the app's own (no AI needed).
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
+const { watchErrors, openApp, openTab, api, reloadApp, clickSettled } = require("../helpers");
 
 function reminderRow(page, text) {
   return page.locator("#tab-reminders li", { hasText: text });
@@ -52,7 +52,7 @@ test("a reminder moved to the bin comes back with Undo", async ({ page }) => {
   // The row's actions lie over its time until the pointer is on the row.
   await row.hover();
   await row.locator('button[aria-label^="Actions for"]').click();
-  await page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Move to bin" }).click();
+  await clickSettled(page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Move to bin" }));
   const yes = page.locator(".confirm-overlay button:not(:has-text('Cancel'))").last();
   if (await yes.isVisible().catch(() => false)) await yes.click();
   await expect(row).toHaveCount(0);

@@ -3,7 +3,7 @@
 // reload. (Private notes and the lock are in first-run.spec.js.) Each test
 // writes its own note through the real composer.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, api, captureNote, noteExists, noteRow, menuItem, reloadApp } = require("../helpers");
+const { watchErrors, openApp, api, captureNote, noteExists, noteRow, menuItem, reloadApp, clickSettled } = require("../helpers");
 
 test("the edit form saves a new title, body and tag, and they survive a reload", async ({ page }) => {
   const errors = watchErrors(page);
@@ -51,7 +51,7 @@ test("Move to bin, then Restore from the Library's bin, brings the note back", a
   const binned = page.locator("#library-grid .library-card", { hasText: text });
   await expect(binned).toBeVisible();
   await binned.locator("button[aria-label^=\"Actions for\"]").click();
-  await page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Restore" }).click();
+  await clickSettled(page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Restore" }));
   await expect.poll(() => noteExists(page, id)).toBe(true);
 
   await reloadApp(page);

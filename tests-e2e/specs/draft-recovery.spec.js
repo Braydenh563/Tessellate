@@ -14,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 const config = require("../playwright.config.js");
 const { signIn } = require("../global-setup.js");
-const { openApp, reloadApp, api, noteRow } = require("../helpers");
+const { openApp, reloadApp, api, noteRow, clickNoteBox } = require("../helpers");
 
 const PORT = config.PORT + 7;
 const URL = `http://127.0.0.1:${PORT}`;
@@ -95,8 +95,7 @@ test("typed drafts in Capture, Quick note and the edit form survive a killed ser
     await page.evaluate(() => switchTab("notes"));
     await page.click('#notes-subtabs [data-section="capture"]');
     await page.fill("#entry-title", words.title);
-    const live = page.locator('.cm-content[aria-label="New note"]');
-    await ((await live.count()) ? live : page.locator("#entry-content")).click();
+    await clickNoteBox(page);
     await page.keyboard.insertText(words.capture);
     await expect(page.locator("#entry-content")).toHaveValue(words.capture);
 

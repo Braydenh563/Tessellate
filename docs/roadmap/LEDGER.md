@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 10 | 20 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 62 | 1 | 5 | 17 | 63 |
-| all | 0 | 157 | 4 | 8 | 66 | 161 |
+| general | 0 | 63 | 1 | 5 | 17 | 64 |
+| all | 0 | 158 | 4 | 8 | 66 | 162 |
 
 ## Dispatch
 
@@ -127,6 +127,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
 - [ ] **L-general-6355** `general` open, S: Reset with sections to untick, as Appearance has it, on any other settings page that gains a whole-page reset (today only Appearance has one). From owner, 2026-12-24.
 - [ ] **L-general-6361** `general` open, M: Lag: drawing the Logs rows lays the page out inside its own tasks (settings-log.js:181/302 57 ms, widen step :314 95 ms, logShows 23 ms at 4x). From owner lag log, 2026-12-24.
+- [ ] **L-general-6362** `general` open, S: A note card's checkbox now and then does not take a press just after Undo. From E2E runs, 2026-12-25. Evidence: tests-e2e/specs/read-mode.spec.js:155 'a card drawn whole ticks its own line' failed 2 of about 50 runs beside other specs (once the press after Undo wrote nothing, once the box stayed disabled 10s); 12 of 12 pass alone at 6x CPU; suspect the card drawn again between the wait and the press, or drawn clamped again
 
 ## Owner calls
 

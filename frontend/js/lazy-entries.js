@@ -709,6 +709,30 @@ const screensaverArm = () => {
   setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
 };
 
+//: **A door stays a stand-in until its whole bundle is in.** The files run one by one, so a press in the gap reached the
+//: real function before its neighbours: an Ask in the app's first second stopped at `digestMore is not defined`, its Stop
+//: button up for good (CI, 2026-12-25). Called as each script lands and once the bundle is whole; a call made by a file
+//: as it loads (`currentScript`) goes straight through.
+ensureModule.hold = (() => {
+  const doors = new Map(); // name: { door, real }
+  const enter = (module, real) => (_, self, args) => (document.currentScript || ensureModule.ready.has(module) ? real.apply(self, args) : ensureModule(module).then(() => real.apply(self, args)));
+  return () => {
+    for (const [name, [module, standIn]] of installStandIns.doors) {
+      if (!lazyModuleLoads.has(module)) continue;
+      const real = window[name];
+      const held = doors.get(name);
+      if (ensureModule.ready.has(module)) {
+        if (held?.door === real) window[name] = held.real;
+        installStandIns.doors.delete(name);
+      } else if (real !== standIn && held?.door !== real) {
+        const door = new Proxy(real, { apply: enter(module, real) });
+        doors.set(name, { door, real });
+        window[name] = door;
+      }
+    }
+  };
+})();
+
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
 //: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.

@@ -15,7 +15,7 @@ def test_the_preview_goes_through_the_note_renderer_not_text_content() -> None:
 
 
 def test_every_built_in_has_a_glyph_and_a_description() -> None:
-    caps = (ROOT / "frontend" / "js" / "capture-ask.js").read_text(encoding="utf-8")
+    caps = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
     names = [line.split('"')[1] for line in caps.split("const BUILTIN_TEMPLATES = [", 1)[1].split("\n];", 1)[0].splitlines() if 'name: "' in line]
     assert len(names) == 12
     for name in names:

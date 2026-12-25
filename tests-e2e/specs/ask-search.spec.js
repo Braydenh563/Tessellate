@@ -35,6 +35,54 @@ test("meaning search answers a question that shares few words with the note", as
   await expect(page.locator("#entry-list")).toContainText("Sourdough log");
 });
 
+test("the Filter menu stays whole when Connections opens beside it", async ({ page }) => {
+  await openApp(page);
+  await browse(page);
+  // As it is at first, before the column's first note arrives: folded, and opened by the note.
+  await page.evaluate(() => document.getElementById("notes-rail").toggleAttribute("hidden", true));
+  await page.click("#notes-filter-menu > summary");
+  const toggle = page.locator("#semantic-search-toggle");
+  await expect(toggle).toBeVisible();
+  await page.evaluate(() => document.getElementById("notes-rail").toggleAttribute("hidden", false));
+  // The column narrows under the open menu; its switches must still be on top.
+  await expect(async () => {
+    expect(await toggle.evaluate((el) => {
+      const row = el.closest("label") || el;
+      const r = row.getBoundingClientRect();
+      return [r.left + 4, r.right - 4].every((x) => row.contains(document.elementFromPoint(x, r.top + r.height / 2)));
+    })).toBe(true);
+  }).toPass({ timeout: 5000 });
+});
+
+test.describe("with no service worker", () => {
+  // A worker's own fetches pass the route below by.
+  test.use({ serviceWorkers: "block" });
+
+  test("Ask pressed while its code is still arriving asks once it is in", async ({ page }) => {
+    const errors = watchErrors(page);
+    // The bundle's later files, held back: the button used to work before they were there, and stay on Stop.
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    let asked = 0;
+    await page.route(/ask-(digest|browser)\.js/, async (route) => {
+      asked += 1;
+      await held;
+      await route.continue();
+    });
+    await openApp(page);
+    await openTab(page, "notes");
+    await page.click('#notes-subtabs [data-section="ask"]');
+    await page.fill("#question", "How long is the train from Lisbon to Porto?");
+    await expect.poll(() => asked).toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    await page.click("#ask-btn");
+    await page.waitForTimeout(300);
+    release();
+    await expect(page.locator("#ai-answer")).toContainText("2h50", { timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+});
+
 test("Ask with no model answers from the notes, with numbered citations that open them", async ({ page }) => {
   const errors = watchErrors(page);
   await openApp(page);

@@ -1171,7 +1171,7 @@ function lazyScript(file, bare) {
         if (css) el.rel = "stylesheet";
         el.async = false; // document order, not network order (a link ignores it)
         el[css ? "href" : "src"] = file + (bare ? "" : lazyAssetStamp(file));
-        el.onload = () => resolve(true);
+        el.onload = () => (ensureModule.hold?.(), resolve(true));
         //: A failed load is forgotten (audit 1031 N41), so the next try refetches.
         el.onerror = () => (lazyFileLoads.delete(file), el.remove(), resolve(false));
         //: A sheet goes after the shell's, which end the body (L-general-60).
@@ -1195,7 +1195,7 @@ function ensureModule(name) {
     const file = "/js/graph-worker.js";
     if (name === "graph") ensureModule.graphWorker ||= Object.assign(new Worker(file + lazyAssetStamp(file)), { onerror() { this.failed = true; } });
     //: `files` again: each script's load, true when it ran (the shorter served text keeps app.js under its ratchet).
-    lazyModuleLoads.set(name, Promise.all(lazyFiles(files)).then((files) => (files.every(Boolean) ? (ensureModule.ready.add(name), ensureModule.waits?.[name]?.forEach((done) => done(true)), true) : !lazyModuleLoads.delete(name))));
+    lazyModuleLoads.set(name, Promise.all(lazyFiles(files)).then((files) => (files.every(Boolean) ? (ensureModule.ready.add(name), ensureModule.hold?.(), ensureModule.waits?.[name]?.forEach((done) => done(true)), true) : !lazyModuleLoads.delete(name))));
   }
   return lazyModuleLoads.get(name);
 }
@@ -1363,6 +1363,7 @@ function installStandIns(table) {
           //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
           return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
+      (installStandIns.doors ||= new Map()).set(name, [module, standIn]); // `ensureModule.hold` (lazy-entries.js)
       window[name] = standIn;
     }
   }

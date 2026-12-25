@@ -99,6 +99,7 @@
  "navigation-tabs.js::raf": 1,
  "navigation.js::mutation-observer": 1,
  "navigation.js::raf": 3,
+ "navigation.js::resize-observer": 1,
  "note-cards-late.js::resize-observer": 1,
  "note-cards.js::resize-observer": 1,
  "note-edit-panels.js::raf": 4,

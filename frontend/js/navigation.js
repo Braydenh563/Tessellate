@@ -1492,20 +1492,28 @@ function placeDockMenuInWindow(details, list) {
 //: its rows is shown or hidden (the suggestion and read-aloud rows appear as
 //: the menu opens, after the first measurement), so the last row is never
 //: left past the window's edge by a number that was true a moment ago.
-function watchDockMenuPlacement(menu, list) {
+//:
+//: `place` (a dock's own menu) is placed again when its dock changes width instead: Connections opening beside the notes
+//: narrowed the column under the open Filter menu, whose switches were cut off behind the panel (CI, 2026-12-25).
+function watchDockMenuPlacement(menu, list, place) {
   menu._placementWatch?.disconnect();
   let frame = 0;
+  const put = () => menu.open && (place || placeDockMenuInWindow)(menu, list);
   const again = () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (menu.open) placeDockMenuInWindow(menu, list);
+      put();
     });
   };
-  const observer = new MutationObserver(again);
-  observer.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
+  const dock = menu.closest(".dock") || menu.parentElement;
+  let width = dock.clientWidth;
+  const observer = place
+    ? new ResizeObserver(() => width !== dock.clientWidth && ((width = dock.clientWidth), again()))
+    : new MutationObserver(again);
+  observer.observe(place ? dock : list, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
   //: The one resize phase (prefs.js): placed in the frame after the resize, with the other jobs.
-  const stopResize = onViewportResize({ write: () => menu.open && placeDockMenuInWindow(menu, list) });
+  const stopResize = onViewportResize({ write: put });
   menu._placementWatch = {
     disconnect() {
       observer.disconnect();
@@ -1564,9 +1572,15 @@ document.addEventListener(
       watchDockMenuPlacement(menu, list);
       return;
     }
-    menu.classList.remove("dock-menu-flip");
-    if (list.getBoundingClientRect().right > window.innerWidth - 8) menu.classList.add("dock-menu-flip");
-    escapeAndCapMenu(list, menu.querySelector("summary") || menu);
+    const place = () => {
+      const opener = menu.querySelector("summary") || menu;
+      if (list._escapedHome) return placeEscapedMenu(list, opener);
+      menu.classList.remove("dock-menu-flip");
+      if (list.getBoundingClientRect().right > window.innerWidth - 8) menu.classList.add("dock-menu-flip");
+      escapeAndCapMenu(list, opener);
+    };
+    place();
+    watchDockMenuPlacement(menu, list, place);
   },
   true
 );

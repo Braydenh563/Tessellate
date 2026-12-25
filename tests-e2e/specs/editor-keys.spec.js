@@ -4,7 +4,7 @@
 // does and reads the text back, because the faults lived between the keymap
 // and the surface adapter, where a unit test cannot see them.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api } = require("../helpers");
+const { watchErrors, openApp, openTab, api, clickNoteBox } = require("../helpers");
 
 async function openNewDoc(page, content = "Start.") {
   await openApp(page);
@@ -65,9 +65,8 @@ async function openCaptureBox(page) {
   await openTab(page, "notes");
   await page.click('#notes-subtabs [data-section="capture"]');
   const live = page.locator('.cm-content[aria-label="New note"]');
-  // A click upgrades the textarea to the live editor, as it does for a person; focus may have upgraded it already, and
-  // the textarea is then the hidden mirror under it.
-  await page.locator('#entry-content:not(.note-surface-mirror), .cm-content[aria-label="New note"]').filter({ visible: true }).first().click();
+  // A click upgrades the textarea to the live editor, as it does for a person; focus may have upgraded it already.
+  await clickNoteBox(page);
   await expect(live).toBeVisible();
   await live.click();
   return page.locator("#entry-content");
