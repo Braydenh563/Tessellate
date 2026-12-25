@@ -14,12 +14,29 @@ from tests import _js_scope
 from tests._app_js import frontend_text, MOVED_OUT
 
 import re
+import time
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from tessellate.api import run_sandbox
+from tessellate.core import activity as activity_core
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
+
+
+@pytest.fixture(autouse=True)
+def _held_lease_clock(monkeypatch):
+    """The lease of a run's Activity row (6 s) runs on a clock held still.
+
+    On a loaded runner the request after the start took longer than the lease, so the row was gone
+    before the test read it (PR 398, Tests leg 1). A lease running out is `test_run_jobs_are_bounded_and_leased`'s,
+    which moves the job's own beat back.
+    """
+    now = time.monotonic()
+    monkeypatch.setattr(activity_core, "time", SimpleNamespace(time=time.time, monotonic=lambda: now))
 
 
 def _js(name: str) -> str:
