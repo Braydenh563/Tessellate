@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from tessellate.ai import librarian
-from tessellate.core import deps
+from tessellate.core import deps, read_counts
 from tests.fakes import FakeOllama
 
 
@@ -35,6 +35,7 @@ def test_access_counts_and_most_accessed(ai_client):
     # Matching a question and opening the entry both count as "used". A plain
     # read does not (audit 1031 N22): the app opens a note with `?open=1`.
     _ask(ai_client, "any funny jokes?")
+    read_counts.settle()  # a question's reads are written off the request
     ai_client.get(f"/entries/{joke['id']}")
     assert ai_client.get("/entries/most-accessed").json()[0]["access_count"] == 1
     ai_client.get(f"/entries/{joke['id']}?open=1")
