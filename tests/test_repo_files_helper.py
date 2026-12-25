@@ -33,7 +33,7 @@ def test_a_name_pattern_matches_a_fresh_rglob():
 
 
 def test_the_whole_repo_matches_a_fresh_walk_less_the_pruned_directories():
-    pruned = {".git", ".venv", "node_modules", "__pycache__", ".gate"}
+    pruned = {".git", ".venv", "node_modules", "__pycache__", ".gate", ".hypothesis", ".pytest_cache", ".ruff_cache"}
     expected = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         here = Path(dirpath)
