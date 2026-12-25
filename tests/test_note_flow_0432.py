@@ -23,6 +23,7 @@ from tests._app_js import documents_text, with_pieces
 from tests import _js_scope
 from tests._app_js import frontend_text
 from tests._css_paths import sheets
+from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -43,8 +44,8 @@ def _function(source: str, name: str) -> str:
 
 
 def _wait_settled(client, entry_id, timeout=10.0):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         status = client.get(f"/entries/{entry_id}/filing").json()
         if status["filing_state"] != "pending":
             return status

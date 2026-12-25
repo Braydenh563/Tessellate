@@ -5,6 +5,7 @@ right), NWSE hanging (bottom right), back to the arrow off it. Fake `win32`, fix
 from __future__ import annotations
 
 import pytest
+from tests._wait import Patience
 
 pytest.importorskip("PIL")
 
@@ -27,9 +28,9 @@ def _loaded_soon(fake, idc: int, within: float = 2.0, until=None) -> list[int]:
     the real clock, which paces only this wait; the engine's clock stays the fixed one."""
     import time
 
-    end = time.monotonic() + within
+    patience = Patience(within)
     ready = until or (lambda: idc in _loaded(fake))
-    while not ready() and time.monotonic() < end:
+    while not ready() and patience.left():
         time.sleep(0.01)
     return _loaded(fake)
 

@@ -13,6 +13,7 @@ import time
 from tessellate.ai import captioning, vision_ocr
 from tessellate.core import deps, jobs
 from tessellate.core.database import MediaUpload
+from tests._wait import Patience
 
 
 def _upload(filename="a.png") -> int:
@@ -24,8 +25,8 @@ def _upload(filename="a.png") -> int:
 
 
 def _idle(pool: jobs.Pool, seconds: float = 5.0) -> None:
-    ends = time.monotonic() + seconds
-    while time.monotonic() < ends and (pool.running_count() or pool.queued_count()):
+    patience = Patience(seconds)
+    while patience.left() and (pool.running_count() or pool.queued_count()):
         time.sleep(0.02)
     assert not pool.running_count() and not pool.queued_count()
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from tessellate.core import deps, extras
+from tests._wait import Patience
 
 
 def test_reset_failure_state_clears_cached_error(app_state):
@@ -132,8 +133,8 @@ def test_auto_install_retries_the_load_once_the_background_install_finishes(
     fake_state.running = False
     fake_state.outcome = "completed"
 
-    deadline = time.time() + 3
-    while service._load_failed_at is not None and time.time() < deadline:
+    patience = Patience(3)
+    while service._load_failed_at is not None and patience.left():
         time.sleep(0.05)
 
     assert service._load_failed_at is None, "the watcher never cleared the retry cooldown"

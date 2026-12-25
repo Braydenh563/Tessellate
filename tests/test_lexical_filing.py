@@ -13,6 +13,7 @@ import time
 from tessellate.ai import lexical_filing
 from tessellate.ai.lexical_filing import tokens
 from tests._clock import cpu_time
+from tests._wait import Patience
 
 
 def _wait_settled(client, entry_id, timeout=240.0):
@@ -23,9 +24,9 @@ def _wait_settled(client, entry_id, timeout=240.0):
     machine may take to schedule the filing thread before the test gives up.
     At 10 s it failed whenever four cores were shared with a dozen busy
     processes, and the assertion that followed blamed the filing logic."""
-    deadline = time.time() + timeout
+    patience = Patience(timeout)
     status = {}
-    while time.time() < deadline:
+    while patience.left():
         status = client.get(f"/entries/{entry_id}/filing").json()
         if status["filing_state"] != "pending":
             return status

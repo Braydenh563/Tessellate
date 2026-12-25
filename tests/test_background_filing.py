@@ -17,11 +17,12 @@ from tessellate.core.database import Category
 from tessellate.entry import filing_background
 from tessellate.core import jobs
 from tessellate.core.database import Entry
+from tests._wait import Patience
 
 
 def _wait_settled(client, entry_id, timeout=10.0):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         state = client.get(f"/entries/{entry_id}/filing").json()["filing_state"]
         if state != "pending":
             return state

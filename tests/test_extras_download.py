@@ -28,6 +28,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import egress, extra_downloads, extras, extras_model, ocr_packs, ocr_rapid
+from tests._wait import Patience
 from tests.native_binaries import elf64
 
 
@@ -138,8 +139,8 @@ def _point_at(monkeypatch, extra_id: str, server: _Server, payloads: dict[str, b
 
 
 def _wait():
-    deadline = time.time() + 20
-    while extras.current().running and time.time() < deadline:
+    patience = Patience(20)
+    while extras.current().running and patience.left():
         time.sleep(0.02)
     assert not extras.current().running, "the install never finished"
 
@@ -358,9 +359,9 @@ def test_the_install_reaches_the_task_history(client, monkeypatch, server):
     # statements later (`_run_download_install`'s finally block), so `_wait()`
     # returning does not mean the row exists yet: on a loaded machine the test
     # thread wins that gap. Poll for the row, with a ceiling far above the gap.
-    deadline = time.time() + 30
+    patience = Patience(30)
     rows = taskhistory.recent()
-    while not any("Python" in str(row) for row in rows) and time.time() < deadline:
+    while not any("Python" in str(row) for row in rows) and patience.left():
         time.sleep(0.02)
         rows = taskhistory.recent()
     assert any("Python" in str(row) for row in rows), rows

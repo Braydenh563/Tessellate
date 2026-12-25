@@ -16,6 +16,7 @@ import time
 import pytest
 
 from tessellate.core import jobs, passes
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -26,8 +27,8 @@ def _clean():
 
 
 def _wait(check, seconds=10):
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
+    patience = Patience(seconds)
+    while patience.left():
         if check():
             return
         time.sleep(0.02)

@@ -24,6 +24,7 @@ from tests._app_js import frontend_text
 from tests._pool_wait import pool_idle
 from tests._repo_files import repo_files
 from tests._clock import SUITE_NOW, pin_clock
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -199,8 +200,8 @@ def test_the_reindex_endpoint_records_a_run(ai_client):
     assert ai_client.post("/models/reindex").status_code in (200, 202)
     import time
 
-    deadline = time.time() + 5
-    while time.time() < deadline and _runs(ai_client)["reindex"]["status"] != "ok":
+    patience = Patience(5)
+    while patience.left() and _runs(ai_client)["reindex"]["status"] != "ok":
         time.sleep(0.05)
     assert _runs(ai_client)["reindex"]["status"] == "ok"
 
@@ -510,9 +511,9 @@ def test_a_pass_run_through_the_pool_is_one_row_not_two(client, monkeypatch):
     try:
         started = client.post("/jobs/passes/resurface/run").json()["started"]
         assert started is True
-        deadline = time.monotonic() + 10
+        patience = Patience(10)
         rows = []
-        while time.monotonic() < deadline:
+        while patience.left():
             rows = [r for r in _task_rows(client) if r["label"] == "Resurfacing"]
             if rows and rows[0]["progress"] is not None:
                 break

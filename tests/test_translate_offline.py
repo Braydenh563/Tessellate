@@ -19,6 +19,7 @@ import pytest
 from tessellate.ai import translate
 from tessellate.core import extra_downloads, extras
 from tessellate.core.security import build_csp
+from tests._wait import Patience
 from tests.test_extras_download import _point_at, _Server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,8 +78,8 @@ def _install(client, monkeypatch, server) -> Path:
     _point_at(monkeypatch, "translate", server, PAYLOADS)
     started = client.post("/extras/translate/install").json()
     assert started["started"] is True
-    deadline = time.time() + 20
-    while extras.current().running and time.time() < deadline:
+    patience = Patience(20)
+    while extras.current().running and patience.left():
         time.sleep(0.02)
     assert extras.current().outcome == "completed", extras.current().step
     return extra_downloads.folder(extras.EXTRAS_BY_ID["translate"])
@@ -153,8 +154,8 @@ def test_a_bad_gzip_is_refused_and_nothing_is_kept(client, monkeypatch, server):
     bad = dict(PAYLOADS, **{"model.gz": b"not gzip at all"})
     _point_at(monkeypatch, "translate", server, bad)
     client.post("/extras/translate/install")
-    deadline = time.time() + 20
-    while extras.current().running and time.time() < deadline:
+    patience = Patience(20)
+    while extras.current().running and patience.left():
         time.sleep(0.02)
     assert extras.current().outcome == "failed"
     assert not extra_downloads.is_installed(extras.EXTRAS_BY_ID["translate"])

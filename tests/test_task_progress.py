@@ -18,6 +18,7 @@ import pytest
 from tessellate.ai import model_manager
 from tessellate.core import extras
 from tessellate.core import jobs as bgpool
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -107,9 +108,9 @@ def test_a_running_pool_job_reports_when_it_started_not_when_it_queued() -> None
     try:
         pool.enqueue("caption", release.wait, 5, name="cat.png")
         pool.enqueue("caption", lambda: None, name="dog.png")
-        deadline = time.monotonic() + 5
+        patience = Patience(5)
         rows: list[dict] = []
-        while time.monotonic() < deadline:
+        while patience.left():
             rows = pool.pending()
             if len(rows) == 2 and not rows[0]["queued"]:
                 break

@@ -142,6 +142,7 @@ def test_a_menu_trip_arriving_counts_as_a_new_place_and_a_stroll_does_not() -> N
 from types import SimpleNamespace  # noqa: E402
 
 from tessellate.core import desk_companion as dc  # noqa: E402
+from tests._wait import Patience  # noqa: E402
 from tests.test_desk_companion import prefs  # noqa: E402,F401
 from tests.test_desk_overlay_wiring import FakeRunner, _says, over  # noqa: E402,F401
 
@@ -207,8 +208,8 @@ def test_the_runner_takes_up_a_carried_trip_and_reports_its_arrival() -> None:
         # loaded CI runner can miss (the arrival was then never pumped to: `[]`). Keep pumping the same fake budget
         # until the arrival or a generous wall deadline, then wait for the hand-off instead of sleeping on it.
         used = 0.0
-        deadline = time.monotonic() + 30.0
-        while not places and used < 40.0 and time.monotonic() < deadline:
+        patience = Patience(30.0)
+        while not places and used < 40.0 and patience.left():
             used += _pump(r, fake, clock, 40.0 - used, until=lambda: bool(places))
         assert wait_for(lambda: bool(places), 5.0), places
         time.sleep(0.05)  # a second arrival, if there were one, would land by now

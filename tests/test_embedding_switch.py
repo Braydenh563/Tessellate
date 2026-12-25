@@ -18,6 +18,7 @@ from sqlalchemy import select
 
 from tessellate.core import deps, embedmodels, embedmodels_table, embedswitch, jobstore
 from tessellate.core.database import EmbeddingRecord, StagedEmbedding
+from tests._wait import Patience
 from tests.fakes import FakeEmbeddingService
 
 
@@ -45,8 +46,8 @@ class _Target(FakeEmbeddingService):
 
 
 def _wait(check, seconds=10):
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
+    patience = Patience(seconds)
+    while patience.left():
         if check():
             return
         time.sleep(0.02)

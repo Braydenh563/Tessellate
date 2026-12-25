@@ -20,11 +20,12 @@ import time
 
 from tessellate.core import jobs
 from tests._clock import cpu_time
+from tests._wait import Patience
 
 
 def _wait_for(predicate, timeout: float = 5.0) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         if predicate():
             return
         time.sleep(0.01)

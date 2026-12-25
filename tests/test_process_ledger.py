@@ -18,6 +18,7 @@ import pytest
 from tests._clock import pin_clock
 from tessellate.core import activity, jobruns, taskhistory
 from tessellate.core import jobs as pool
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -199,8 +200,8 @@ class _Model(Provider):
 def _wait_for(predicate, seconds: float = 5.0) -> None:
     import time
 
-    end = time.monotonic() + seconds
-    while time.monotonic() < end and not predicate():
+    patience = Patience(seconds)
+    while patience.left() and not predicate():
         time.sleep(0.01)
 
 

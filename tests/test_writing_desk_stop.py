@@ -18,6 +18,7 @@ import pytest
 from tessellate.ai import drafter
 from tessellate.ai.openai_client import OpenAICompatClient
 from tessellate.core import activity
+from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,8 +68,8 @@ def test_a_stopped_pass_ends_with_the_stopped_line_and_stops_reading(server):
     assert sum(e["type"] == "delta" for e in seen) == 1
     assert all("draft" not in e for e in seen)  # no finished draft was ever sent, so none can be kept
     # The model request was closed: the server's next writes find nobody there, and it stops short of all eight.
-    deadline = time.monotonic() + 3
-    while not module.STREAM_LOG["gone"] and time.monotonic() < deadline:
+    patience = Patience(3)
+    while not module.STREAM_LOG["gone"] and patience.left():
         time.sleep(0.05)
     assert module.STREAM_LOG["gone"] is True
     assert module.STREAM_LOG["pieces"] < 8

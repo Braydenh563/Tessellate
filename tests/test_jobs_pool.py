@@ -18,6 +18,7 @@ import time
 import pytest
 
 from tessellate.core import jobs
+from tests._wait import Patience
 
 
 @pytest.fixture()
@@ -158,9 +159,9 @@ def test_pending_rows_are_shaped_like_tasks_rows() -> None:
     try:
         pool.enqueue("caption", release.wait, 5, name="cat.png")
         pool.enqueue("caption", lambda: None, name="dog.png")
-        deadline = time.monotonic() + 5
+        patience = Patience(5)
         rows: list[dict] = []
-        while time.monotonic() < deadline:
+        while patience.left():
             rows = pool.pending()
             if len(rows) == 2:
                 break
@@ -241,8 +242,8 @@ def test_a_dedupe_key_keeps_one_job_per_thing_in_flight() -> None:
     assert second == first
     assert other != first
     gate.set()
-    deadline = time.monotonic() + 3
-    while len(ran) < 2 and time.monotonic() < deadline:
+    patience = Patience(3)
+    while len(ran) < 2 and patience.left():
         time.sleep(0.01)
     time.sleep(0.05)
     assert sorted(ran) == ["a", "c"]
@@ -276,8 +277,8 @@ def test_a_hold_waits_for_the_running_job_and_starts_no_other() -> None:
 
     try:
         pool.enqueue("tidy", first)
-        deadline = time.monotonic() + 5
-        while pool.running_count() == 0 and time.monotonic() < deadline:
+        patience = Patience(5)
+        while pool.running_count() == 0 and patience.left():
             time.sleep(0.01)
         with pool.held(deadline=0.2) as idle:
             assert idle is False, "the job is still running: the hold says so"
@@ -288,8 +289,8 @@ def test_a_hold_waits_for_the_running_job_and_starts_no_other() -> None:
             time.sleep(0.3)
             assert started == ["first"], "nothing starts while held"
             assert pool.queued_count() == 1
-        deadline = time.monotonic() + 5
-        while len(started) < 2 and time.monotonic() < deadline:
+        patience = Patience(5)
+        while len(started) < 2 and patience.left():
             time.sleep(0.01)
         assert started == ["first", "second"]
     finally:

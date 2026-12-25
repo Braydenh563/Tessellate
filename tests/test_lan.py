@@ -33,6 +33,7 @@ from tessellate.core import egress, lancert, lanlive, lanserve, lantrust, netbin
 from tessellate.core import lantrust_names
 from tests._app_js import app_js_text, frontend_text
 from tests._clock import SUITE_NOW, pin_clock
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -490,8 +491,8 @@ def network_address():
 
 
 def _wait_listening(address: str, port: int, cafile, *, up: bool, seconds: float = 10.0) -> bool:
-    deadline = time.time() + seconds
-    while time.time() < deadline:
+    patience = Patience(seconds)
+    while patience.left():
         try:
             _Http(address, port, cafile=cafile).call("GET", "/health")
             if up:
@@ -997,8 +998,8 @@ def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Pa
         stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL,
     )
-    deadline = time.time() + 90
-    while time.time() < deadline:
+    patience = Patience(90)
+    while patience.left():
         if proc.poll() is not None:
             raise AssertionError(f"the server exited: {log.read_text()[-2000:]}")
         try:
@@ -1095,8 +1096,8 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         assert here.call("POST", "/auth/lan-networks/allow", {"current_password": "a guess"}, owner)[0] == 401
         status, state, _ = here.call("POST", "/auth/lan-networks/allow", {"current_password": PASSWORD}, owner)
         assert status == 200 and state["held"] is None and len(state["networks"]) == 1
-        deadline = time.time() + 10
-        while time.time() < deadline:
+        patience = Patience(10)
+        while patience.left():
             try:
                 _Http(network_address, _lan_port(port)).call("GET", "/health")
                 break
@@ -1144,8 +1145,8 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         )
         asking.start()
         status, watch, _ = here.call("GET", "/auth/lan-watch?since=-1", headers=owner)
-        deadline = time.time() + 10
-        while not watch["pending"] and time.time() < deadline:
+        patience = Patience(10)
+        while not watch["pending"] and patience.left():
             status, watch, _ = here.call("GET", f"/auth/lan-watch?since={watch['version']}", headers=owner)
         assert watch["pending"] and watch["pending"][0]["address"] == network_address
         assert lan.call("GET", "/auth/lan-watch", headers={"X-Auth-Token": owner["X-Auth-Token"]})[0] == 403
@@ -1239,8 +1240,8 @@ def test_lan_mode_answers_on_ipv6_and_ipv4_from_one_server(tmp_path):
     (tmp_path / "data" / lantrust.FILE_NAME).write_text(json.dumps({"any_network": True, "ask_new_devices": False}))
     proc, port, log = _start(tmp_path, {netbind.LAN_PREF: True})
     try:
-        deadline = time.time() + 20
-        while time.time() < deadline:
+        patience = Patience(20)
+        while patience.left():
             try:
                 socket.create_connection(("::1", _lan_port(port)), timeout=0.5).close()
                 break
@@ -1545,8 +1546,8 @@ def lan(tmp_path):
     port = sock.getsockname()[1]
     thread = threading.Thread(target=lambda: asyncio.run(lanserve.serve(server, sock)), daemon=True)
     thread.start()
-    deadline = time.monotonic() + 10
-    while not server.started and time.monotonic() < deadline:
+    patience = Patience(10)
+    while not server.started and patience.left():
         time.sleep(0.02)
     yield port, tmp_path
     server.should_exit = True
@@ -1718,8 +1719,8 @@ def test_the_gate_closes_and_reopens_the_port(tmp_path):
             return False
 
     def settles(want: bool) -> bool:
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
+        patience = Patience(5)
+        while patience.left():
             if answers() == want:
                 return True
             time.sleep(0.1)
@@ -2271,8 +2272,8 @@ def test_a_new_device_waits_and_this_computer_allows_it(trust_lan_app, monkeypat
     )
     monkeypatch.setattr(routes_auth, "DEVICE_WAIT_SECONDS", 5.0)  # restored after, unlike a bare assignment
     asking.start()
-    deadline = __import__("time").monotonic() + 3
-    while not lantrust.pending() and __import__("time").monotonic() < deadline:
+    patience = Patience(3)
+    while not lantrust.pending() and patience.left():
         __import__("time").sleep(0.05)
     assert here.post(f"/auth/lan-devices/{waiting[0]['id']}/allow").status_code == 200
     asking.join(10)

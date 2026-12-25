@@ -19,6 +19,7 @@ import pytest
 from tessellate.core import reminder_notifier as rn
 from tests._clock import SUITE_NOW, pin_clock
 from tests._frozen_clock import FIXED_NOW, freeze_reminder_clock
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -165,8 +166,8 @@ def test_a_reminder_fires_once_with_no_window_and_done_from_it_marks_it_done(cli
         time.sleep(0.3)
         assert _shown(log) == [] and not client.get("/reminders").json()[0]["done"], "fired before it was due"
         clock_now[0] = due
-        deadline = time.monotonic() + 15
-        while time.monotonic() < deadline and not client.get("/reminders").json()[0]["done"]:
+        patience = Patience(15)
+        while patience.left() and not client.get("/reminders").json()[0]["done"]:
             time.sleep(0.1)
         time.sleep(1.5)
     finally:

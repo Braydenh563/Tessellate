@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives import serialization
 
 from tessellate.api import routes_update
 from tessellate.core import update_verify
+from tests._wait import Patience
 
 BYTES = b"MZ-the-real-installer"
 DIGEST = "sha256:" + hashlib.sha256(BYTES).hexdigest()
@@ -141,10 +142,10 @@ def _apply(client, app_state, monkeypatch, tmp_path, *, digest, served=BYTES, si
     monkeypatch.setattr(routes_update.os, "_exit", lambda code: exits.append(code))
     started = client.post("/update/apply")
     assert started.status_code == 200
-    deadline = time.time() + 5
-    while routes_update.current()["running"] and time.time() < deadline:
+    patience = Patience(5)
+    while routes_update.current()["running"] and patience.left():
         time.sleep(0.02)
-    while routes_update.current()["outcome"] == "launched" and not exits and time.time() < deadline:
+    while routes_update.current()["outcome"] == "launched" and not exits and patience.left():
         time.sleep(0.02)
     return launched, routes_update.current()
 

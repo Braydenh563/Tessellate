@@ -7,6 +7,7 @@ import time
 import pytest
 
 from tessellate.api import routes_insights
+from tests._wait import Patience
 
 
 def test_a_hung_model_never_holds_the_greeting(ai_client, fake_ollama, monkeypatch):
@@ -16,8 +17,8 @@ def test_a_hung_model_never_holds_the_greeting(ai_client, fake_ollama, monkeypat
     release = []
 
     def hung(*args, **kwargs):  # noqa: ANN002, ANN003
-        give_up = time.monotonic() + 30
-        while not release and time.monotonic() < give_up:
+        patience = Patience(30)
+        while not release and patience.left():
             time.sleep(0.02)
         return {"content": "Rise and shine"}
 
@@ -32,8 +33,8 @@ def test_a_hung_model_never_holds_the_greeting(ai_client, fake_ollama, monkeypat
     again = ai_client.get("/insights/greeting?block=morning").json()
     assert not routes_insights._GREETING_FLIGHT["morning"].done() and again["source"] in ("composed", "fallback")
     release.append(1)
-    deadline = time.monotonic() + 3
-    while time.monotonic() < deadline and not routes_insights._GREETING_FLIGHT["morning"].done():
+    patience = Patience(3)
+    while patience.left() and not routes_insights._GREETING_FLIGHT["morning"].done():
         time.sleep(0.02)
     #: The late greeting is served by the next request, once.
     late = ai_client.get("/insights/greeting?block=morning").json()

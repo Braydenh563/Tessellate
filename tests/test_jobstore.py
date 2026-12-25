@@ -29,6 +29,7 @@ from tessellate.core import deps, jobs, jobstore
 from tessellate.core.database import DurableJob
 from tessellate.core.database_manager import DatabaseManager
 from tests._clock import SUITE_NOW, pin_clock
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -70,8 +71,8 @@ def _rows(db):
 
 
 def _wait(predicate, seconds=5.0):
-    ends = time.monotonic() + seconds
-    while time.monotonic() < ends:
+    patience = Patience(seconds)
+    while patience.left():
         if predicate():
             return True
         time.sleep(0.02)
@@ -398,8 +399,9 @@ _CHILD = textwrap.dedent(
         time.sleep(120)
     else:
         print(json.dumps(jobs.resume(db=db)), flush=True)
-        ends = time.monotonic() + 20
-        while time.monotonic() < ends and not (marks / "done").exists():
+        looks = 0  # counted, not timed: a pause of the machine must not spend them (tests/_wait.py)
+        while looks < 400 and not (marks / "done").exists():
+            looks += 1
             time.sleep(0.05)
         time.sleep(0.3)  # let the worker write the ending
         jobs.shutdown(deadline=2)

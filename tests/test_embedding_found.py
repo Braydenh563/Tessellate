@@ -18,6 +18,7 @@ import time
 import pytest
 
 from tessellate.core import deps, embedfind, embedmodels_table, embedswitch
+from tests._wait import Patience
 from tests.fakes import FakeEmbeddingService
 
 
@@ -149,8 +150,8 @@ def test_use_on_a_found_model_switches_to_it(ai_client, fake_embeddings, disk, m
     assert any(row["id"] == "found:thenlper/gte-small" for row in body["found"])
     started = ai_client.post("/embedding-models/use", json={"id": "found:thenlper/gte-small"}).json()
     assert started["started"] is True, started
-    deadline = time.monotonic() + 10
-    while embedswitch.status()["running"] and time.monotonic() < deadline:
+    patience = Patience(10)
+    while embedswitch.status()["running"] and patience.left():
         time.sleep(0.02)
     assert deps.get_model_manager().embedding_st_model() == "thenlper/gte-small"
 

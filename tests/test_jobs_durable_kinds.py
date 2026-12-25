@@ -16,6 +16,7 @@ import pytest
 
 from tessellate.ai import autonomous, model_manager
 from tessellate.core import deps, jobs, jobstore, passes
+from tests._wait import Patience
 
 
 def _spy(monkeypatch):
@@ -175,8 +176,8 @@ def test_the_scheduler_runs_its_pass_on_the_pool(app_state, monkeypatch):
         assert ran.wait(timeout=10)
     finally:
         autonomous.stop()
-        deadline = time.monotonic() + 5
-        while autonomous._working.is_set() and time.monotonic() < deadline:
+        patience = Patience(5)
+        while autonomous._working.is_set() and patience.left():
             time.sleep(0.02)
         jobs.shutdown(deadline=2.0)
     assert where and where[0] != "autonomous-agent"

@@ -15,6 +15,7 @@ import pytest
 from tessellate.ai import model_cards
 from tessellate.ai.model_manager import SUGGESTED_MODELS
 from tessellate.core import hardware
+from tests._wait import Patience
 
 
 # --- the numbers ------------------------------------------------------------------
@@ -289,8 +290,8 @@ def test_an_installed_model_is_offered_only_the_uses_its_kind_has(entry, uses):
 def _wait_for_pull(client, name: str, timeout: float = 5.0) -> dict:
     import time
 
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         body = client.get("/models/status").json()
         if body["pulls"].get(name, {}).get("status") == "success":
             return body

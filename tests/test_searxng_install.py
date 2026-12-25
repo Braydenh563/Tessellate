@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.search import searxng_install, searxng_manager
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -92,8 +93,8 @@ def _archive(tmp_path: Path, names: list[str]) -> Path:
 
 def _install_and_wait(data_dir: Path, timeout: float = 5.0) -> None:
     searxng_manager.install_source(data_dir)
-    deadline = time.time() + timeout
-    while searxng_manager._install_state["running"] and time.time() < deadline:
+    patience = Patience(timeout)
+    while searxng_manager._install_state["running"] and patience.left():
         time.sleep(0.01)
     assert not searxng_manager._install_state["running"], "install thread never finished"
 

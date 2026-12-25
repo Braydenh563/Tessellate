@@ -8,6 +8,7 @@ from __future__ import annotations
 import time
 
 from tessellate.ai import tagging
+from tests._wait import Patience
 
 
 def _settled(client, entry_id, timeout=10.0):
@@ -15,8 +16,8 @@ def _settled(client, entry_id, timeout=10.0):
     test tears down under a running job."""
     from tessellate.core import jobs
 
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         state = client.get(f"/entries/{entry_id}/filing").json()["filing_state"]
         if state != "pending" and not jobs.in_flight(("file-entry", entry_id)):
             return
@@ -80,9 +81,9 @@ def test_the_suggestions_are_on_the_note_when_its_state_settles(client, monkeypa
     note_id = client.post(
         "/entries", json={"content": "Front squats today, legs wrecked", "defer_filing": True}
     ).json()["id"]
-    deadline = time.monotonic() + 10
+    patience = Patience(10)
     while client.get(f"/entries/{note_id}/filing").json()["filing_state"] == "pending":
-        assert time.monotonic() < deadline, "filing never settled"
+        assert patience.left(), "filing never settled"
         time.sleep(0.05)
     assert "gym" in client.get(f"/entries/{note_id}").json()["suggested_tags"]
     _settled(client, note_id)

@@ -23,13 +23,14 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import egress
+from tests._wait import Patience
 
 SRC = str(Path(__file__).resolve().parents[1] / "src")
 
 
 def _wait_for(path: Path, predicate, seconds: float = 8.0):
-    deadline = time.time() + seconds
-    while time.time() < deadline:
+    patience = Patience(seconds)
+    while patience.left():
         try:
             data = json.loads(path.read_text())
         except (OSError, ValueError):
@@ -104,8 +105,8 @@ def test_the_flush_is_not_a_row_in_the_activity_panel(writer):
 
     sys.audit("socket.connect", None, ("93.184.216.34", 443))
     seen = []
-    deadline = time.time() + 2
-    while time.time() < deadline and not writer.exists():
+    patience = Patience(2)
+    while patience.left() and not writer.exists():
         seen += [row["kind"] for row in jobs.pending()]
         time.sleep(0.005)
     assert "job-ledger" not in seen

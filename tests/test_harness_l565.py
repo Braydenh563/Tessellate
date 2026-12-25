@@ -18,6 +18,7 @@ import pytest
 
 from tessellate.ai import tools
 from tessellate.core import deps
+from tests._wait import Patience
 
 
 def _events(client, question, **body):
@@ -142,8 +143,8 @@ def test_an_embedding_switch_re_embeds_every_note(ai_client):
         _note(ai_client, words)
     started = ai_client.post("/models/embedding-backend", json={"backend": "ollama", "model": "nomic-embed-text"})
     assert started.status_code == 200 and started.json()["reindex_started"] is True
-    deadline = time.monotonic() + 10
-    while embedswitch.status()["running"] and time.monotonic() < deadline:
+    patience = Patience(10)
+    while embedswitch.status()["running"] and patience.left():
         time.sleep(0.05)
     assert embedswitch.status()["outcome"] == "completed", embedswitch.status()
     with deps.get_db().session() as session:

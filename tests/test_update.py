@@ -15,6 +15,7 @@ import time
 import pytest
 
 from tessellate.api import routes_update
+from tests._wait import Patience
 
 
 @pytest.fixture(autouse=True)
@@ -92,8 +93,8 @@ def _listed(content: bytes, release: dict | None = None) -> dict:
 
 
 def _wait_until_idle(timeout=5.0):
-    deadline = time.time() + timeout
-    while routes_update.current()["running"] and time.time() < deadline:
+    patience = Patience(timeout)
+    while routes_update.current()["running"] and patience.left():
         time.sleep(0.02)
     assert not routes_update.current()["running"], "apply thread never finished"
 
@@ -109,8 +110,8 @@ def _wait_until_exit_called(exit_calls, timeout=3.0):
     running `pytest tests/test_update.py` alone: a truncated run, no
     failure reported, no traceback, exactly what an unmocked `os._exit(0)`
     looks like from the outside."""
-    deadline = time.time() + timeout
-    while not exit_calls and time.time() < deadline:
+    patience = Patience(timeout)
+    while not exit_calls and patience.left():
         time.sleep(0.02)
     assert exit_calls, "the exit-watcher thread never called the (mocked) os._exit"
 

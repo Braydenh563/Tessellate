@@ -24,6 +24,7 @@ import uvicorn
 
 from tessellate.core import lancert, lanserve
 from tests._app_js import app_js_text
+from tests._wait import Patience
 
 
 async def _app(scope, receive, send):  # noqa: ANN001
@@ -54,8 +55,8 @@ def listener(tmp_path):
         port = sock.getsockname()[1]
         thread = threading.Thread(target=lambda: asyncio.run(lanserve.serve(server, sock, **kwargs)), daemon=True)
         thread.start()
-        deadline = time.monotonic() + 10
-        while not server.started and time.monotonic() < deadline:
+        patience = Patience(10)
+        while not server.started and patience.left():
             time.sleep(0.02)
         state.update(server=server, thread=thread)
         return port
@@ -126,8 +127,8 @@ def test_a_handshake_a_client_refuses_is_counted(listener):
     with pytest.raises(ssl.SSLError):
         conn = http.client.HTTPSConnection("127.0.0.1", port, context=ssl.create_default_context(), timeout=5)
         conn.request("GET", "/")
-    deadline = time.monotonic() + 5
-    while lanserve.handshake_failures() == before and time.monotonic() < deadline:
+    patience = Patience(5)
+    while lanserve.handshake_failures() == before and patience.left():
         time.sleep(0.05)
     assert lanserve.handshake_failures() == before + 1
 

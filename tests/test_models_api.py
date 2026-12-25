@@ -12,14 +12,15 @@ from sqlalchemy import select
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
+from tests._wait import Patience
 from tests.fakes import FakeOllama
 from tests._app_js import frontend_text
 
 
 def _wait_for(client, check, timeout: float = 5.0) -> dict:
     """Poll /models/status until `check(status)` is true (background jobs)."""
-    deadline = time.time() + timeout
-    while time.time() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         body = client.get("/models/status").json()
         if check(body):
             return body
@@ -138,8 +139,8 @@ def test_switch_embedding_backend_reindexes_everything(ai_client, fake_embedding
     # new set is staged beside the old and swapped in, then the setting saved.
     from tessellate.core import embedswitch
 
-    deadline = time.monotonic() + 10
-    while embedswitch.status()["running"] and time.monotonic() < deadline:
+    patience = Patience(10)
+    while embedswitch.status()["running"] and patience.left():
         time.sleep(0.05)
     assert embedswitch.status()["outcome"] == "completed", embedswitch.status()
 
@@ -466,8 +467,8 @@ def test_status_never_waits_on_a_capability_probe(client, monkeypatch):
     assert body["vision_model_resolved"] is None  # unknown yet, not waited for
     assert asked.wait(5)
     release.set()
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline and len(ollama._shown) < 4:
+    patience = Patience(10)
+    while patience.left() and len(ollama._shown) < 4:
         time.sleep(0.05)
     assert client.get("/models/status").json()["vision_model_resolved"] == "model-2"
 
@@ -578,8 +579,8 @@ def test_status_serves_the_last_answer_while_the_runner_is_slow(client, monkeypa
     client.get("/models/status")
     assert len(calls) == 2
     release.set()
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline:
+    patience = Patience(10)
+    while patience.left():
         body = client.get("/models/status").json()
         if [m["name"] for m in body["installed_models"]] == ["model-b"]:
             break
@@ -715,8 +716,8 @@ def test_the_launch_warm_up_fills_the_list_the_first_poll_reads(client, monkeypa
     key = routes_models._flight_key(ollama)
     routes_models._installed_known.pop(key, None)
     routes_models.prewarm_installed()
-    deadline = time.monotonic() + 5
-    while key not in routes_models._installed_known and time.monotonic() < deadline:
+    patience = Patience(5)
+    while key not in routes_models._installed_known and patience.left():
         time.sleep(0.01)
     assert routes_models._installed_known[key][0]["name"] == "model-a"
     # the status poll's capability wrapper shares that flight and its answer
@@ -788,8 +789,8 @@ def test_the_first_poll_against_a_busy_runner_says_checking_instead_of_waiting(c
     assert sum(route_waits[before:]) < 3 and not release.is_set()
     assert first["ollama_checking"] is True and first["ollama_running"] is False
     release.set()
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline:
+    patience = Patience(10)
+    while patience.left():
         body = client.get("/models/status").json()
         if body["ollama_running"]:
             break

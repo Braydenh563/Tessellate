@@ -23,6 +23,7 @@ import pytest
 from tessellate.core import desk_companion as dc
 from tessellate.core import desk_companion_screen
 from tests._js_scope import unwrapped
+from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = "\n".join((ROOT / "src" / "tessellate" / n).read_text(encoding="utf-8") for n in ("__main__.py", "launcher_relaunch.py"))
@@ -341,8 +342,8 @@ def test_open_tessellate_brings_the_window_forward_and_runs_the_checked_script(m
 
 
 def _wait(cond, timeout=2.0):
-    end = time.monotonic() + timeout
-    while time.monotonic() < end and not cond():
+    patience = Patience(timeout)
+    while patience.left() and not cond():
         time.sleep(0.005)
 
 

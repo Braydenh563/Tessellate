@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from tessellate.core import deps, jobs
 from tessellate.core.database import EmbeddingRecord
+from tests._wait import Patience
 from tests.fakes import FakeEmbeddingService, FakeOllama
 
 
@@ -81,8 +82,8 @@ def _vector_count(entry_id: int) -> int:
 
 
 def _wait(predicate, timeout: float = 60.0) -> bool:  # noqa: ANN001
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    patience = Patience(timeout)
+    while patience.left():
         if predicate():
             return True
         time.sleep(0.02)

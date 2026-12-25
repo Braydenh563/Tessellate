@@ -14,6 +14,7 @@ import socket
 import pytest
 
 from tessellate.search import searxng_manager
+from tests._wait import Patience
 
 
 # --- the port question, answered --------------------------------------------
@@ -72,9 +73,9 @@ def test_the_status_endpoint_carries_the_port_answer(client, monkeypatch):
 
     monkeypatch.setattr(routes_websearch, "_status_latest", {})
     monkeypatch.setattr(searxng_manager, "docker_available", lambda: False)
-    deadline = time.monotonic() + 10
+    patience = Patience(10)
     got = client.get("/websearch/searxng/status")
-    while got.status_code == 503 and time.monotonic() < deadline:
+    while got.status_code == 503 and patience.left():
         time.sleep(0.05)
         got = client.get("/websearch/searxng/status")
     assert got.status_code == 200, got.text

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from tessellate.ai import model_manager
 from tessellate.core import deps, jobs
+from tests._wait import Patience
 
 
 def test_the_reindex_runs_on_the_batch_lane_and_finishes(app_state, monkeypatch):
@@ -29,8 +30,8 @@ def test_the_reindex_runs_on_the_batch_lane_and_finishes(app_state, monkeypatch)
     assert jobs.pool().lane_for("reindex") == "batch" != jobs.pool().lane_for("caption")
     import time
 
-    deadline = time.monotonic() + 20
-    while time.monotonic() < deadline and model_manager.reindex_status()["status"] == "running":
+    patience = Patience(20)
+    while patience.left() and model_manager.reindex_status()["status"] == "running":
         time.sleep(0.05)
     assert model_manager.reindex_status()["status"] == "success"
     jobs.shutdown(deadline=2.0)

@@ -27,6 +27,7 @@ from fastapi.testclient import TestClient
 from tessellate.api import routes_auth
 from tessellate.core import deps, lancert, lantrust, sync_state
 from tessellate.entry import sync_link, sync_pull, sync_segments
+from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parent.parent
 PASSWORDS = {"a": "the first computer's password", "b": "the second computer's password"}
@@ -65,8 +66,8 @@ class Server:
         )
 
     def wait(self) -> None:
-        deadline = time.time() + 90
-        while time.time() < deadline:
+        patience = Patience(90)
+        while patience.left():
             if self.proc.poll() is not None:
                 raise AssertionError(f"{self.name} exited: {self.log.read_text()[-2000:]}")
             try:

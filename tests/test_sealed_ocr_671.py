@@ -18,6 +18,7 @@ from sqlalchemy import text
 
 from tessellate.ai import captioning, vision_ocr
 from tessellate.core import deps, jobs, ocr, ocr_private, sealed_files, spacelock
+from tests._wait import Patience
 
 PASSWORD = "first-pass"
 SECRET = "locker code 4715 behind the boathouse"
@@ -66,8 +67,8 @@ def _raw_ocr(uid):
 
 
 def _wait(uid, want_text=True, seconds=5.0):
-    end = time.time() + seconds
-    while time.time() < end:
+    patience = Patience(seconds)
+    while patience.left():
         jobs.join_threads(0.2)
         if bool(_raw_ocr(uid)) == want_text:
             return True
@@ -76,8 +77,8 @@ def _wait(uid, want_text=True, seconds=5.0):
 
 def _settled(seconds=5.0):
     """Wait for the job to end (its plain copy gone), then say what is left."""
-    end = time.time() + seconds
-    while time.time() < end and _left_in_tmp():
+    patience = Patience(seconds)
+    while patience.left() and _left_in_tmp():
         jobs.join_threads(0.2)
         time.sleep(0.05)
     return _left_in_tmp()

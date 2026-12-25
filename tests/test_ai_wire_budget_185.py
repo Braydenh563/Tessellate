@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from tests._clock import pin_clock
+from tests._wait import Patience
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,8 +70,8 @@ def wire(ai_client):
 
 def _settled(seen: list, before: int, wait: float = 3.0) -> list[dict]:
     """The requests since `before`, once filing (which runs after the save answers) has sent its own."""
-    deadline = time.monotonic() + wait
-    while len(seen) == before and time.monotonic() < deadline:
+    patience = Patience(wait)
+    while len(seen) == before and patience.left():
         time.sleep(0.05)
     time.sleep(0.3)
     return seen[before:]
