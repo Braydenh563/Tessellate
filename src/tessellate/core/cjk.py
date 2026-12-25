@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 #: Han, kana, and the scripts that put no space between words (Thai, Lao,
@@ -63,11 +64,20 @@ _PROSE_STEPS = tuple(
 )
 _WORD_PUNCTUATION = lazy_compile(r"[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]")
 
+#: Counts by the text's length and hash, never the text: the Library list and every open counted each document again.
+_COUNTS = text_memo.Rows(4096)
+
 
 def prose_word_count(text: str | None) -> int:
     """A document's words as the editor's dock counts them (L-chat-672): the prose only, then `word_count`'s rule.
     One count for the list, the card and the statistics; `word_count` stays for a note, which has no markup to leave out."""
     plain = str(text or "")
+    key = (len(plain), hash(plain))
+    held = _COUNTS.get(key)
+    return _COUNTS.put(key, _count_prose(plain)) if held is None else held
+
+
+def _count_prose(plain: str) -> int:
     for pattern, sub, needs in _PROSE_STEPS:
         if any(need in plain for need in needs):
             plain = pattern.sub(sub, plain)
