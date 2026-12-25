@@ -225,3 +225,27 @@ test.describe("other ways in", () => {
     expect(saved.content).toBe(pasted);
   });
 });
+
+// Capture opens with the caret in the note, a frame after the press: a field already pressed by then keeps it, or
+// its words land in the note (main, 2026-12-25: the tags did, on a loaded runner).
+test("opening Capture puts the caret in the note, unless you are already in another field", async ({ page }) => {
+  await openApp(page);
+  await openTab(page, "notes");
+  for (const field of ["entry-tags", null]) {
+    await page.click('#notes-subtabs [data-section="browse"]');
+    await page.evaluate((id) => {
+      document.querySelector('#notes-subtabs [data-section="capture"]').click();
+      if (id) document.getElementById(id).focus();
+    }, field);
+    await page.waitForTimeout(500);
+    if (field) {
+      expect(await page.evaluate(() => document.activeElement.id)).toBe(field);
+      continue;
+    }
+    // Typed, not asked of the focus: the box is a textarea or the editor over it, and the words are what matter.
+    await page.keyboard.type("caret check");
+    await expect(page.locator("#entry-content")).toHaveValue("caret check");
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Delete");
+  }
+});

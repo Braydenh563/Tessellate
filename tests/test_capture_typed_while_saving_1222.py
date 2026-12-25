@@ -46,7 +46,8 @@ let captureStagedFiles = [], captureStagedImages = [], revoked = [];
 const URL = { revokeObjectURL: (u) => revoked.push(u) }, STAGED_URL_PREFIX = "staged:";
 const apiJson = (path, options) => { posted = JSON.parse(options.body).content; return new Promise((ok, no) => { answer = ok; fail = no; }); };
 const api = async () => {}, filedByText = () => "Saved.", pushUndo = noop, pushEntryCreateUndo = noop, watchFiling = noop, nameMarkBuddyFiled = noop;
-const uploadStagedFiles = noop, toast = noop, focusCaptureBox = noop, refreshEntries = async () => {}, loadSuggestions = noop, offerJumpToNewNote = noop;
+const uploadStagedFiles = noop, toast = noop, loadSuggestions = noop;
+let focusCaptureBox = noop, refreshEntries = async () => {}, offerJumpToNewNote = noop;
 const renderEntryAttachmentChips = noop, autoGrow = noop, renderCaptureDocuments = noop, clearCaptureTagSuggestions = noop, renderCaptureFiles = noop;
 const noteOutboxAdd = async () => true;
 const commitCaptureImages = async () => Object.fromEntries(captureStagedImages.map((i) => [i.key, "/media/" + i.key]));
@@ -113,3 +114,51 @@ def test_a_picture_added_while_saving_stays_staged():
 })();
 """
     assert _node(script) == ["![a](/media/a)", "![b](staged:b)", ["b"], ["blob:a"]]
+
+
+def test_the_saved_line_offers_its_buttons_before_the_list_is_read_again():
+    # The filing's answer turns "Go to it" into "Choose category" (`settleCaptureStatus`): offered after a slow
+    # list, the button came too late and the choice was never there (main, 2026-12-25, first-run.spec.js).
+    script = """
+(async () => {
+  let listed = false, offered = null;
+  refreshEntries = () => new Promise(() => { listed = true; });
+  offerJumpToNewNote = (saved) => { offered = saved.id; };
+  $("entry-content").value = "First thought";
+  saveEntry(); await settle();
+  answer({ id: 7 }); await settle();
+  console.log(JSON.stringify([listed, offered]));
+})();
+"""
+    assert _node(script) == [True, 7]
+
+
+@pytest.mark.parametrize("save", ["saveEntry", "saveEntryAsDraft"])
+@pytest.mark.parametrize(("begun", "focused"), [("", 1), ("entry-title", 0), ("entry-tags", 0)])
+def test_a_next_note_begun_in_the_title_or_the_tags_keeps_the_caret(save, begun, focused):
+    script = f"""
+(async () => {{
+  let focused = 0; focusCaptureBox = () => {{ focused += 1; }};
+  $("entry-content").value = "First thought"; $("entry-title").value = ""; $("entry-tags").value = "";
+  const saving = {save}(); await settle();
+  if ({json.dumps(begun)}) $({json.dumps(begun)}).value = "Next";
+  answer({{ id: 1 }}); await saving;
+  console.log(JSON.stringify(focused));
+}})();
+"""
+    assert _node(script) == focused
+
+
+@pytest.mark.parametrize(("unless", "inside", "expected"), [(True, True, 0), (True, False, 1), (False, True, 1)])
+def test_the_opening_tab_leaves_a_field_you_are_in(unless, inside, expected):
+    source = _function(_read("capture-ask-more.js"), "function focusCaptureBox(")
+    out = subprocess.run(["node", "-e", f"""
+let focused = 0;
+const $ = () => ({{ focus() {{ focused += 1; }} }}), noteSurfaceIfAny = () => null;
+const document = {{ activeElement: {{ closest: () => {json.dumps(inside)} }} }};
+{source}
+focusCaptureBox({{ unlessTyping: {json.dumps(unless)} }});
+console.log(focused);
+"""], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) == expected

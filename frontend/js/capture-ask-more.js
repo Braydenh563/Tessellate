@@ -150,7 +150,10 @@ function openDocumentFromNote(documentId) {
 //: button took the focus and kept it, so the next thought typed after a save
 //: went nowhere: measured, the box stayed empty and its placeholder showed.
 //: The editor view when one is mounted, the textarea otherwise.
-function focusCaptureBox() {
+//: `unlessTyping`, for a caret nobody asked for (the tab opening, frames after the press): a field of the form you
+//: are already in keeps it, or the tags you type land in the note.
+function focusCaptureBox({ unlessTyping = false } = {}) {
+  if (unlessTyping && document.activeElement?.closest?.("#capture :is(input, select, textarea, [contenteditable])")) return;
   const box = $("entry-content");
   const surface = noteSurfaceIfAny(box);
   if (surface) surface.focus();

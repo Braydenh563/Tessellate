@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Capture: a note that could not be filed always offers Choose category (it was missing when the filing answered before the list), and the caret stays in the title or the tags if you are already typing there.
 - Companions: leaving a peek from behind the bottom bar, the figure rises eased instead of jumping 38px in one frame.
 - Documents: a long document opens faster and the Library list no longer counts every unchanged document again.
 - Icons: every emoji in the picker is accepted whichever Python runs the app (on 3.11 "shaking face" was refused).

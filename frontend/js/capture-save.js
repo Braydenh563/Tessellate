@@ -16,7 +16,9 @@ function clearStagedImages(left = "") {
 // Human explanations of how a note was filed ("visuals of what happened").
 // A "go to it" link beside the save confirmation. Replaced each save, and
 // cleared as soon as you start typing the next note.
-function offerJumpToNewNote(saved, status) {
+//: Offered as the note is saved, before the list is read again (`listed`): a filing that settled while the list was
+//: being read found no "Go to it" to turn into "Choose category" (`settleCaptureStatus`), and the line ended with none.
+function offerJumpToNewNote(saved, status, listed) {
   if (!saved || !saved.id) return;
   const jump = document.createElement("button");
   jump.type = "button";
@@ -30,7 +32,11 @@ function offerJumpToNewNote(saved, status) {
   //: (blind test 2026-10-31, item 9). The same small button as "Go to it".
   status.append(" ", smallButton("ph:pencil-simple Write another", "Back to the box for the next note", focusCaptureBox));
   //: A notebook's first note: the first steps' third, asking, offered here (25c).
-  if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notes; the answer comes from your notes", openAskFromDashboard));
+  const ask = () => {
+    if (allEntries.length !== 1 || !status.querySelector(".jump-to-note")) return;
+    status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notes; the answer comes from your notes", openAskFromDashboard));
+  };
+  listed.then(ask, () => {}); // the save's own await reports a list that would not load
 }
 
 // A note's put-off filing runs after its POST returns, so the composer has
@@ -304,12 +310,9 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
     status.classList.add("error");
     return true;
   }
-  const left = heldOffline.left(sent);
-  clearStagedImages(left.content);
-  resetCaptureForm(contentBox, titleBox, left);
+  nextCapture(sent, contentBox, titleBox);
   captureStagedFiles = [];
   renderCaptureFiles();
-  focusCaptureBox();
   //: Said once, by the notice above the box, which has the way to try again (L-general-4800).
   status.textContent = "";
   return true;
@@ -326,6 +329,15 @@ heldOffline.left = (sent) => {
   if (left.content.startsWith(sent.content)) left.content = left.content.slice(sent.content.length).trimStart();
   return left;
 };
+
+//: The form made ready for the next note, whichever way this one went: kept, a draft or held. The caret goes back to
+//: the box unless the next note is already begun in the title or the tags, where it stays.
+function nextCapture(sent, contentBox, titleBox) {
+  const left = heldOffline.left(sent);
+  clearStagedImages(left.content);
+  resetCaptureForm(contentBox, titleBox, left);
+  if (!left.title && !left.tags) focusCaptureBox();
+}
 
 async function saveEntry() {
   const contentBox = $("entry-content");
@@ -433,18 +445,16 @@ async function saveEntry() {
           `to an existing note, “${saved.similar.preview}”`
       );
     }
-    const left = heldOffline.left(sent);
-    clearStagedImages(left.content);
-    resetCaptureForm(contentBox, titleBox, left);
-    focusCaptureBox();
-    await refreshEntries([saved.id]);
-    loadSuggestions(); // new categories → fresher recommended questions
+    nextCapture(sent, contentBox, titleBox);
+    const listed = refreshEntries([saved.id]);
     // Saving from Capture leaves you on Capture, with the note you just wrote
     // now somewhere in a list on another sub-tab. Offer to go to it rather
     // than making you switch tabs and hunt (user request). An offer, not a
     // jump: capturing several thoughts in a row is the common case, and
     // teleporting away after each one would fight that.
-    offerJumpToNewNote(saved, status);
+    offerJumpToNewNote(saved, status, listed);
+    await listed;
+    loadSuggestions(); // new categories → fresher recommended questions
   } catch (error) {
     if (await heldOffline(error, payload, contentBox, titleBox, sent)) return;
     status.textContent = error.message;
@@ -497,10 +507,7 @@ async function saveEntryAsDraft() {
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";
-    const left = heldOffline.left(sent);
-    clearStagedImages(left.content);
-    resetCaptureForm(contentBox, titleBox, left);
-    focusCaptureBox();
+    nextCapture(sent, contentBox, titleBox);
     // A draft is still a note with an id, so staged files attach to it the
     // same way. Doing this here rather than in `resetCaptureForm` is what
     // keeps that function from having to know which of its two callers has

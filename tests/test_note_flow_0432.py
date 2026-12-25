@@ -90,10 +90,12 @@ def test_ctrl_enter_reaches_the_box_under_the_editor():
 
 def test_saving_puts_the_caret_back_in_the_box():
     capture = _read("capture-save.js")
-    for name in ("saveEntry", "saveEntryAsDraft"):
-        body = _function(capture, name)
-        reset = body.index("resetCaptureForm(")
-        assert "focusCaptureBox()" in body[reset:], name
+    #: Every way a note leaves the box goes through the one step (what it does is run in
+    #: test_capture_typed_while_saving_1222.py), which empties the form, then focuses it.
+    for name in ("saveEntry", "saveEntryAsDraft", "heldOffline"):
+        assert "nextCapture(sent, " in _function(capture, name), name
+    step = _function(capture, "nextCapture")
+    assert step.index("resetCaptureForm(") < step.index("focusCaptureBox()")
 
 
 def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
