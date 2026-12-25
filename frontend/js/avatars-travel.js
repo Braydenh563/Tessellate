@@ -267,6 +267,13 @@
     if (x !== nmb.x || y !== nmb.y) buddy.removeAttribute("data-crowded");
   }
 
+  //: Whether a move starts from where it is drawn: one is under way, or it is sunk behind the bar. The hop out of a
+  //: peek moves the same `translate` as the sink, so the sink's own way back never ran and it came up 38px in one
+  //: frame on every leave (companionentry).
+  function nameMarkBuddyOffRest(buddy, underway) {
+    return underway || (buddy.dataset.legs === "peek" && !nameMarkBuddyNoTravel());
+  }
+
   function nameMarkBuddyLegsNow(spot, travels) {
     const legs = spot?.legs || "";
     return travels && legs === "peek" ? "" : legs;
@@ -291,7 +298,7 @@
     const underway = (nmb.anim && nmb.anim.playState === "running") || (nmb.glideAnim && nmb.glideAnim.playState === "running");
     const char = buddy.querySelector(".nm-buddy-char");
     let lift = 0;
-    if (underway) {
+    if (nameMarkBuddyOffRest(buddy, underway)) {
       const box = buddy.getBoundingClientRect();
       was = { x: box.left, y: box.top };
       lift = Number.parseFloat(String(char ? getComputedStyle(char).translate : "").split(" ")[1]) || 0;

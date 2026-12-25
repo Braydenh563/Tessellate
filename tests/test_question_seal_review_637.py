@@ -17,7 +17,7 @@ import logging
 import pytest
 from sqlalchemy import text
 
-from tessellate.core import crypto, deps, events, question_seal, vault
+from tessellate.core import crypto, deps, events, question_seal, read_counts, vault
 from tessellate.core.database import AskTurn
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
@@ -156,6 +156,7 @@ def test_a_lock_mid_turn_does_not_fail_the_turn(ai_client, fake_ollama, session,
     monkeypatch.setattr(manager, "log_action", log_then_lock)
     fake_ollama.librarian_reply = "Dr Hollowell said it is fine."
     _stream(ai_client, "what did Dr Hollowell say about ZEBRAQUARTZ3")
+    read_counts.settle()  # a question's reads are written off the request
 
     assert _raw(session, "SELECT detail FROM audit_log WHERE action = 'queried'") == [HIDDEN]
     assert session.execute(text("SELECT access_count FROM entries WHERE id = :i"), {"i": note.id}).scalar() >= 1

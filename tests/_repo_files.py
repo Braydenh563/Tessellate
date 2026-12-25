@@ -14,8 +14,8 @@ vendored code, `.claude/` or docs are in or out. A scanner names its own
 `vendor` and `test_flaw_class_lints` does not, exactly as before.
 
 Only directories no scanner has ever wanted are pruned from the walk itself:
-`.git`, `.venv`, `node_modules`, `__pycache__`, `.gate` and `.claude/worktrees`
-(another branch's checkout per running agent).
+`.git`, `.venv`, `node_modules`, `__pycache__`, `.gate`, the tools' caches and
+`.claude/worktrees` (another branch's checkout per running agent).
 
 `exclude_dirs` and `exclude_names` are matched against the path relative to the
 repo root. The scanners they replace tested `path.parts`, which also holds the
@@ -40,7 +40,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 #: Never walked into, at any depth (a file of one of these names is left out too:
 #: a linked worktree's `.git` is a file).
-_PRUNE_DIRS = frozenset({".git", ".venv", "node_modules", "__pycache__", ".gate"})
+#: The last three are tools' caches: Hypothesis writes its own while the suite runs, so a cached walk and a fresh
+#: one disagreed about it (the nightly run of 2026-12-24).
+_PRUNE_DIRS = frozenset({".git", ".venv", "node_modules", "__pycache__", ".gate", ".hypothesis", ".pytest_cache", ".ruff_cache"})
 #: Never walked into: directories by path relative to the root.
 _PRUNE_PATHS = frozenset({(".claude", "worktrees")})
 
