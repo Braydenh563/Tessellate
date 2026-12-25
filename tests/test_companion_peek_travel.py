@@ -88,3 +88,13 @@ def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
         ["peek", []],
         "",
     ]
+
+
+def test_the_way_out_of_a_peek_starts_from_where_it_was_sunk():
+    # companionentry on CI: 829 to 791 in one frame. The hop out animates the same `translate` as the tuck, so the
+    # tuck's transition back never ran. The sunk offset is read before the legs change and eased off with the lift.
+    body = _fn("nameMarkBuddyMoveTo")
+    read = body.index('if (underway || (buddy.dataset.legs === "peek" && !nameMarkBuddyNoTravel())) {')
+    assert read < body.index("lift = Number.parseFloat") < body.index("buddy.dataset.legs = nameMarkBuddyLegsNow(")
+    sweep = (ROOT / "scratchpad/ui-sweeps/companionentry.js").read_text(encoding="utf-8")
+    assert "for (const legs of ['peek', ''])" in sweep

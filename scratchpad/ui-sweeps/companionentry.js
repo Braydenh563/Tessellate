@@ -34,6 +34,7 @@ const REDUCED = !!process.env.REDUCED;
     const log = [];
     window.__nmbLog = log;
     const t0 = performance.now();
+    window.__nmbT0 = t0;
     window.__nmbPuts = [];
     let hooked = false;
     const tick = () => {
@@ -80,15 +81,34 @@ const REDUCED = !!process.env.REDUCED;
   await page.waitForTimeout(9000);
   const marks = [{ what: 'boot', at: 0 }];
   for (const tab of TABS) {
-    const at = await page.evaluate(() => Math.round(performance.now()));
+    const at = await page.evaluate(() => Math.round(performance.now() - window.__nmbT0));
     marks.push({ what: tab, at });
     await page.evaluate((n) => revealTab(n), tab);
     await page.waitForTimeout(6000);
+  }
+  // Up from behind the bottom bar: which perch a tab gives is a draw, so the peek is asked for here (its way out
+  // was a 38px jump on every leave, seen only in the runs that drew it).
+  for (const legs of ['peek', '']) {
+    marks.push({ what: legs || 'unpeek', at: await page.evaluate(() => Math.round(performance.now() - window.__nmbT0)) });
+    await page.evaluate((to) => {
+      const bar = document.getElementById('status-bar');
+      const { top } = bar.getBoundingClientRect();
+      const x = Math.round(innerWidth / 2) + (to ? 0 : 60);
+      window.AvatarKit.nameMarkBuddyMoveTo(document.getElementById('nm-buddy'), { kind: 'bar', pose: 'sit', legs: to, x, y: top - NMB_SEAT, edge: { el: bar, type: 'top', kind: 'bar', y: top } });
+    }, legs);
+    await page.waitForTimeout(3500);
   }
   const log = await page.evaluate(() => window.__nmbLog);
   const flash = [];
   const snaps = [];
   const pops = [];
+  // The way up out of the peek is a hop of a few px a frame (4 to 8 measured): 20px up or down in one is the jump,
+  // at any frame length under 40ms (the general rule below looks only at frames under 20ms, and it fell at 19 to 21).
+  const up = marks[marks.length - 1].at;
+  for (let i = 1; i < log.length; i += 1) {
+    const [p, f] = [log[i - 1], log[i]];
+    if (f.t >= up && p.op > 0.05 && f.op > 0.05 && f.t - p.t < 40 && Math.abs(f.y - p.y) > 20) snaps.push({ t: f.t, d: Math.round(f.y - p.y), from: [p.x, p.y], to: [f.x, f.y], op: f.op, unpeek: true });
+  }
   for (let i = 0; i < log.length; i += 1) {
     const f = log[i];
     if (f.op > 0.05 && (!f.placed || (f.x < 4 && f.y < 4))) flash.push(f);

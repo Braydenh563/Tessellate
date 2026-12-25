@@ -291,7 +291,9 @@
     const underway = (nmb.anim && nmb.anim.playState === "running") || (nmb.glideAnim && nmb.glideAnim.playState === "running");
     const char = buddy.querySelector(".nm-buddy-char");
     let lift = 0;
-    if (underway) {
+    //: Up from behind the bar too: the hop out moves the same `translate`, so the tuck's own way back never ran and it
+    //: came up 38px in one frame on every leave (companionentry; tests/test_companion_peek_travel.py).
+    if (underway || (buddy.dataset.legs === "peek" && !nameMarkBuddyNoTravel())) {
       const box = buddy.getBoundingClientRect();
       was = { x: box.left, y: box.top };
       lift = Number.parseFloat(String(char ? getComputedStyle(char).translate : "").split(" ")[1]) || 0;
