@@ -89,6 +89,8 @@ onDomReady(() => onSurface("library", () => {
             //: every time, not behind a probe for the bundle: the gallery
             //: replaces them with its own on its first paint either way.
             //: Not over the empty state: a space known to have no boards has nothing on its way.
+            //: In the view the boards will be drawn in, so rows wait as rows.
+            $("library-boards-grid")?.classList.toggle("library-list", libraryView() === "list");
             if ($("library-boards-empty")?.classList.contains("hidden") !== false) showSkeletons($("library-boards-grid"), 4);
             //: The list and the miniature drawer are asked for now, beside the
             //: bundle, not after it: the gallery's own fetch used to leave only

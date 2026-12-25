@@ -2,7 +2,7 @@
 // gallery, edited the way a person edits them (paste onto a board; Tab for a
 // branch on a map), and still there, drawn, after a reload.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api } = require("../helpers");
+const { watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
 
 async function createFromLibrary(page, row) {
   const known = new Set((await api(page, "/whiteboard/boards")).map((b) => b.id));
@@ -76,4 +76,44 @@ test("New mind map: Tab adds a branch, typed and kept across a reload", async ({
 
   await openApp(page, `/#/library/board/${map.id}`);
   await expect(page.locator("#wb-canvas-view")).toContainText("First branch");
+});
+
+// The owner, 2026-12-25: "the first load of the boards library tab is a bit funky". The chips, New's arrow and the
+// count in the title each arrived with the answer and moved what was there, and every card drew one frame at the
+// wrong height. The answer is held here, so what stands before it and after it can be compared.
+test.describe("with no service worker", () => {
+  test.use({ serviceWorkers: "block" });
+  test("the Boards tab holds still while its first answer comes", async ({ page }) => {
+    await openApp(page);
+    await api(page, "/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: "Held still" }) });
+    await reloadApp(page);
+    let release;
+    const held = new Promise((done) => (release = done));
+    await page.route(/\/whiteboard\/boards(\?|$)/, async (route) => (await held, route.continue()));
+    await openTab(page, "library");
+    await page.click("#library-subtab-boards");
+    await page.waitForSelector("#library-boards-grid > .skeleton");
+    await page.waitForSelector("#wb-boards-new-slot > *");
+    const places = () => page.evaluate(() => Object.fromEntries(
+      ["#library-boards-search", "#library-boards-sort", "#wb-boards-new", "#library-boards-grid"].map((id) => {
+        const box = document.querySelector(id).getBoundingClientRect();
+        return [id, [Math.round(box.x), Math.round(box.y)]];
+      })));
+    const before = await places();
+    // Every height the first card is painted at, from the frame it appears in.
+    await page.evaluate(() => {
+      window.cardHeights = [];
+      const look = () => {
+        const card = document.querySelector("#library-boards-grid > .library-card");
+        if (card) window.cardHeights.push(Math.round(card.getBoundingClientRect().height));
+        if (window.cardHeights.length < 30) requestAnimationFrame(look);
+      };
+      look();
+    });
+    release();
+    await page.waitForFunction(() => window.cardHeights.length >= 30);
+    expect(await places()).toEqual(before);
+    const heights = await page.evaluate(() => window.cardHeights);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+  });
 });

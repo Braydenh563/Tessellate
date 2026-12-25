@@ -875,6 +875,31 @@ body.scroll-top-visible #library-view-skills {
   margin-bottom: 0;
 }
 
+/* **The first load holds still** (the owner, 2026-12-25: "the first load of the boards library tab is a bit funky"): what
+   comes with the answer has its room before it. The chips' row pushed the cards 32px down, New's arrow moved the sort and
+   view 28px, the count in the title moved the search 32px, and a card drew one frame at the skipped-card guess (the
+   Library card's 8.25rem) before its own height, so every card grew by 120px. The cards on the first screen are never
+   skipped, and a placeholder is a card's height: its picture, its title and its foot, at a four-column width. */
+#library-boards-grid > .library-card:nth-child(-n + 16) {
+  content-visibility: visible;
+}
+#library-boards-grid:not(.library-list) > .skeleton {
+  height: 17.9rem;
+  margin-bottom: 0;
+}
+#library-boards-filter:empty {
+  min-height: calc(var(--control-h) + 2 * var(--ring-room));
+}
+#wb-boards-new-slot:empty {
+  display: inline-flex;
+  width: max(calc(var(--control-h) - 4px), var(--target-min));
+}
+@media (min-width: 1100px) {
+  .dock[data-dock-name="library-boards"] .dock-identity > h2 {
+    min-width: 9.25rem;
+  }
+}
+
 /* 5a. **The Documents list as cards** (the owner, 2026-12-13): the same grid track as the boards gallery above, so a
       card is the same width in both; the rows are the same elements stood on end, one class on the list. */
 #library-docs-list.library-docs-cards {
