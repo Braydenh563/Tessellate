@@ -90,11 +90,13 @@ def test_a_tuck_under_a_moving_figure_adds_its_own_eased_sink():
     ]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_the_way_out_of_a_peek_starts_from_where_it_was_sunk():
-    # companionentry on CI: 829 to 791 in one frame. The hop out animates the same `translate` as the tuck, so the
-    # tuck's transition back never ran. The sunk offset is read before the legs change and eased off with the lift.
-    body = _fn("nameMarkBuddyMoveTo")
-    read = body.index('if (underway || (buddy.dataset.legs === "peek" && !nameMarkBuddyNoTravel())) {')
-    assert read < body.index("lift = Number.parseFloat") < body.index("buddy.dataset.legs = nameMarkBuddyLegsNow(")
-    sweep = (ROOT / "scratchpad/ui-sweeps/companionentry.js").read_text(encoding="utf-8")
-    assert "for (const legs of ['peek', ''])" in sweep
+    # companionentry on CI: 829 to 791 in one frame. The sweep now leaves a peek on every run.
+    js = "let still = false; const nameMarkBuddyNoTravel = () => still;\n" + _fn("nameMarkBuddyOffRest") + (
+        "const off = (legs, underway) => nameMarkBuddyOffRest({ dataset: { legs } }, underway);"
+        "const out = [off('peek', false), off('', false), off('', true)]; still = true;"
+        "console.log(JSON.stringify([...out, off('peek', false)]));"
+    )
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, False, True, False]

@@ -87,14 +87,15 @@ const REDUCED = !!process.env.REDUCED;
     await page.waitForTimeout(6000);
   }
   // Up from behind the bottom bar: which perch a tab gives is a draw, so the peek is asked for here (its way out
-  // was a 38px jump on every leave, seen only in the runs that drew it).
+  // was a 38px jump on every leave, seen only in the runs that drew it). It is put there at once, a set-up that is
+  // not judged; the way out is.
   for (const legs of ['peek', '']) {
     marks.push({ what: legs || 'unpeek', at: await page.evaluate(() => Math.round(performance.now() - window.__nmbT0)) });
     await page.evaluate((to) => {
       const bar = document.getElementById('status-bar');
       const { top } = bar.getBoundingClientRect();
       const x = Math.round(innerWidth / 2) + (to ? 0 : 60);
-      window.AvatarKit.nameMarkBuddyMoveTo(document.getElementById('nm-buddy'), { kind: 'bar', pose: 'sit', legs: to, x, y: top - NMB_SEAT, edge: { el: bar, type: 'top', kind: 'bar', y: top } });
+      window.AvatarKit.nameMarkBuddyMoveTo(document.getElementById('nm-buddy'), { kind: 'bar', pose: 'sit', legs: to, x, y: top - NMB_SEAT, edge: { el: bar, type: 'top', kind: 'bar', y: top } }, !!to);
     }, legs);
     await page.waitForTimeout(3500);
   }
@@ -104,7 +105,7 @@ const REDUCED = !!process.env.REDUCED;
   const pops = [];
   // The way up out of the peek is a hop of a few px a frame (4 to 8 measured): 20px up or down in one is the jump,
   // at any frame length under 40ms (the general rule below looks only at frames under 20ms, and it fell at 19 to 21).
-  const up = marks[marks.length - 1].at;
+  const [put, up] = marks.slice(-2).map((m) => m.at);
   for (let i = 1; i < log.length; i += 1) {
     const [p, f] = [log[i - 1], log[i]];
     if (f.t >= up && p.op > 0.05 && f.op > 0.05 && f.t - p.t < 40 && Math.abs(f.y - p.y) > 20) snaps.push({ t: f.t, d: Math.round(f.y - p.y), from: [p.x, p.y], to: [f.x, f.y], op: f.op, unpeek: true });
@@ -113,7 +114,7 @@ const REDUCED = !!process.env.REDUCED;
     const f = log[i];
     if (f.op > 0.05 && (!f.placed || (f.x < 4 && f.y < 4))) flash.push(f);
     const p = log[i - 1];
-    if (!p) continue;
+    if (!p || (f.t >= put && f.t < up)) continue;
     const d = Math.hypot(f.x - p.x, f.y - p.y);
     // Seen in both frames, and on screen (a walk-in starts past the edge).
     const on = (q) => q.op > 0.05 && q.x < VW && q.x + q.w > 0;
