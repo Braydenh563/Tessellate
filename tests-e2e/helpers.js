@@ -87,6 +87,19 @@ async function openTab(page, tab) {
   await expect(page.locator(`#tab-${tab}`)).toBeVisible();
 }
 
+// From the next load on, the notes' first page answers `ms` late: a slow start, where the app is up before its first
+// tab's data is. In the page, not by `page.route`: the service worker answers this fetch, out of a route's reach.
+async function holdFirstNotes(page, ms) {
+  await page.addInitScript((late) => {
+    const real = window.fetch;
+    window.fetch = async (...args) => {
+      const answer = await real(...args);
+      if (/\/entries\?limit=50/.test(String(args[0]?.url || args[0]))) await new Promise((done) => setTimeout(done, late));
+      return answer;
+    };
+  }, ms);
+}
+
 // The app's own authenticated fetch, from inside the page.
 function api(page, route, options) {
   return page.evaluate(([r, o]) => apiJson(r, o), [route, options || {}]);
@@ -269,4 +282,4 @@ async function openFoldOf(page, selector) {
   if (await head.count()) await head.first().click();
 }
 
-module.exports = { clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
+module.exports = { holdFirstNotes, clickNoteBox, clickSettled, openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };

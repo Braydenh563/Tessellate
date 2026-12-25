@@ -40,7 +40,8 @@ const settingsModalOpen = () => modalOpen;
 const closeSettingsModal = () => {{ modalOpen = false; calls.push("close"); }};
 const openSettingsModal = async () => calls.push("openSettings");
 const paintTabHistory = () => {{}};
-const switchTab = async (name) => calls.push("switchTab:" + name);
+const document = {{ body: {{ dataset: {{}} }} }};
+const switchTab = async (name) => {{ document.body.dataset.tab = name; calls.push("switchTab:" + name); }};
 {fn.group(0)}
 // what the entry names inside the tab is these two's (navigation.js); this asks about the walk to the tab
 openHistoryEntry.unseen = () => {{}};

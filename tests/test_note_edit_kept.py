@@ -136,12 +136,15 @@ def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     assert "Discard them" in form
 
 
-def _send(kept: dict, answer: str = "", on_screen: int | None = None, undo: bool = False) -> dict:
+def _send(kept: dict, answer: str = "", on_screen: int | None = None, undo: bool = False, opening: int | None = None) -> dict:
     source = frontend_text("note-edit-panels.js")
     parts = [_function(source, head) for head in ("async function sendKeptDocuments() {", "async function sendKeptDocument(kept) {")]
     script = (
         f"const store = {json.dumps({str(one['id']): one for one in [kept]})}, ANSWER = {json.dumps(answer)}, UNDO = {json.dumps(undo)};\n"
-        f"const currentDoc = {json.dumps({'id': on_screen} if on_screen else None)}, SPACE_ALL = 'all', said = [], sent = [];\n"
+        f"let currentDoc = {json.dumps({'id': on_screen} if on_screen else None)};\n"
+        f"const OPENING = {json.dumps({'id': opening} if opening else None)};\n"
+        "if (OPENING) globalThis.routerRestore = { done: new Promise((r) => setTimeout(() => { currentDoc = OPENING; r(); }, 20)) };\n"
+        f"const SPACE_ALL = 'all', said = [], sent = [];\n"
         """
 const prefs = { json: () => store, setJSON: () => {}, remove: () => {} };
 const toast = (text) => said.push(text), toastAction = (text, label) => said.push(text + " " + label), clipText = (t) => t;
@@ -193,3 +196,11 @@ def test_a_documents_kept_words_stay_when_they_cannot_go_in(answer, said):
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_document_on_screen_saves_itself():
     assert _send(KEPT, on_screen=7)["sent"] == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_document_the_page_was_opened_on_puts_its_own_back():
+    # CI, 2026-12-25: on a slow start the words were sent under the document while it opened, which then had none to
+    # put back and no Undo to offer.
+    assert _send(KEPT, opening=7)["sent"] == []
+    assert len(_send(KEPT, opening=8)["sent"]) == 1

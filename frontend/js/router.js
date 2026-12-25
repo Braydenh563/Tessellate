@@ -222,7 +222,9 @@
       //: One item (an image, a file, a recording, a reminder, a goal, a link, a contact) opens at its own card, by the peek's door.
       const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\d+)$/.exec(entry.section || "");
       if (item) {
+        const at = document.body.dataset.tab;
         await ensureModule("replyKit");
+        if (boot && document.body.dataset.tab !== at) return true; // a tab pressed meanwhile stays
         if (boot) await openCitationPeek.restore(item[1], item[2]);
         else await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
         return true;
@@ -254,20 +256,31 @@
   //: it opened one, so the boot does not also reload the Dashboard over it.
   //: An unlock runs the same boot: from the second call on it is the address
   //: held while locked (the opening one would be a page left long ago).
-  let routerRestored = false;
+  let routerRestored = false, routerSettled;
   async function routerRestore() {
-    const entry = routeEntry(routerRestored ? location.hash : routerBootHash);
-    routerRestored = true;
-    if (!entry || (entry.tab === "dashboard" && !entry.section)) return false;
-    //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
-    //: (L-general-663, the owner's call: Settings does not persist across a reload).
-    if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
-    //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
-    if (entry.tab === "Manual" || entry.tab === "Statistics") {
-      ensureModule("quickNote").then(() => openHistoryEntry(entry));
-      return false;
+    try {
+      const entry = routeEntry(routerRestored ? location.hash : routerBootHash);
+      //: **A tab pressed first wins.** The page answers before its notes are in, and this waits for them: on a slow start
+      //: the reload's own view opened a second later, over the tab just pressed (CI, 2026-12-25: Notes pressed, the
+      //: Library back).
+      const pressed = !routerRestored && document.body.dataset.tab !== "dashboard";
+      routerRestored = true;
+      if (pressed || !entry || (entry.tab === "dashboard" && !entry.section)) return false;
+      //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
+      //: (L-general-663, the owner's call: Settings does not persist across a reload).
+      if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
+      //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
+      if (entry.tab === "Manual" || entry.tab === "Statistics") {
+        ensureModule("quickNote").then(() => openHistoryEntry(entry));
+        return false;
+      }
+      return await routerOpen(entry, true);
+    } finally {
+      routerSettled();
     }
-    return routerOpen(entry, true);
   }
+  //: Settled once the view the page was opened on is up: words kept for a document wait for it (note-edit-kept.js), so the
+  //: document on its way puts its own back and says so, and they are not sent under it at the same time.
+  routerRestore.done = new Promise((done) => (routerSettled = done));
   Object.assign(window, { appAddressHash, appAddressLabel, appLinkMenuItem, copyObjectAddress, routeEntry, routeHash, routeHashFor, routerGo, routerOnVisit, routerPaintTitle, routerRestore });
 })();

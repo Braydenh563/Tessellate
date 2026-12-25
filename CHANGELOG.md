@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A tab pressed while the app is still starting stays: on a slow start, the page a reload was on no longer opens over it a second later.
+- Words typed into a document just before a reload come back into it with their Undo, also on a slow start.
 - Ask: pressing Ask in the first second after opening the app waits for the rest of its code instead of staying on Stop with no answer. The same holds for every feature loaded on first use.
 - Library: the Boards & maps tab holds still on its first load: the filter chips, New's arrow and the count no longer push things about, and cards appear at their full height.
 - Notes: an open Filter menu is placed again when Connections opens beside it, so its switches are no longer cut off.

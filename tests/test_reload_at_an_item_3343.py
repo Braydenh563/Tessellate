@@ -17,9 +17,10 @@ PEEK = script_file_text("citation-peek.js")
 RESTORE = PEEK[PEEK.index("  const linkPeekRestore = ") : PEEK.index("  //: On the peek's own name")]
 
 
-def _restore(kind: str, item: dict | None, opened: str = "undefined") -> list:
+def _restore(kind: str, item: dict | None, opened: str = "undefined", pressed: str = "dashboard") -> list:
     script = f"""const log = [], history = {{ state: {{ navId: 4 }}, replaceState: (state, _title, url) => log.push(["address", url, state.navId]) }};
-const kindLibraryItem = async () => ({json.dumps(item)});
+const document = {{ body: {{ dataset: {{ tab: "dashboard" }} }} }};
+const kindLibraryItem = async () => {{ document.body.dataset.tab = {json.dumps(pressed)}; return {json.dumps(item)}; }};
 const routeEntry = (hash) => hash, openHistoryEntry = async (hash) => log.push(["list", hash]);
 const linkPeekOpen = async (address) => {{ log.push(["open", address]); return {opened}; }};
 {RESTORE}
@@ -45,6 +46,11 @@ def test_the_list_that_holds_the_item_is_under_it_and_the_address_stays_its_own(
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_item_that_is_gone_leaves_the_lists_address():
     assert _restore("image", None, "false") == [["list", "#/library/images"], ["open", "#/library/image/7"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_tab_pressed_while_the_item_is_looked_up_stays():
+    assert _restore("image", {"kind": "image"}, pressed="notes") == []
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

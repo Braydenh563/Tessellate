@@ -439,7 +439,9 @@
   const linkPeekRestore = async (kind, id) => {
     const address = `#/library/${kind}/${id}`;
     if (!["image", "file", "recording"].includes(kind)) return linkPeekOpen(address);
+    const at = document.body.dataset.tab;
     const item = await kindLibraryItem(kind, Number(id), "");
+    if (document.body.dataset.tab !== at) return; // a tab pressed meanwhile stays
     const list = kind === "recording" ? "recordings" : (item?.kind || kind) === "image" ? "images" : "files";
     await openHistoryEntry(routeEntry(`#/library/${list}`));
     if ((await linkPeekOpen(address)) !== false) history.replaceState(history.state, "", address);

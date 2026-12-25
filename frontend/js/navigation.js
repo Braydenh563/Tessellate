@@ -1234,6 +1234,8 @@ async function openHistoryEntry(entry, { from = null } = {}) {
   openHistoryEntry.unseen(entry.section);
   await switchTab(entry.tab);
   if (tabSwitchDeclined) return;
+  //: Another tab pressed while this one's code came: its section is not opened under that one.
+  if (document.body.dataset.tab !== entry.tab) return;
   //: What the entry names inside the tab: a page still on its way comes with it, not before it.
   const section = openHistoryEntry.section(entry);
   pageArrives.over($(`tab-${entry.tab}`))?.wait(section);

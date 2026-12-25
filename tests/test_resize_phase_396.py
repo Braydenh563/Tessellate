@@ -319,7 +319,7 @@ def test_the_listeners_moved_in_401_are_jobs_in_the_phase() -> None:
         ("documents-prose.js", "chip.stopResize = onViewportResize({ write: chip.onScroll })", "chip.stopResize();"),
         ("search-suggest.js", "const stopResize = onViewportResize({ write: onWindow })", "stopResize();"),
         ("tag-suggest.js", "const stopResize = onViewportResize({ write: onWindow })", "stopResize();"),
-        ("navigation.js", "const stopResize = onViewportResize({ write: () => menu.open && placeDockMenuInWindow(menu, list) })", "stopResize();"),
+        ("navigation.js", "const stopResize = onViewportResize({ write: put });", "stopResize();"),
         ("diagram-split.js", "const stop = onViewportResize({", "stop()"),
         ("timeline-calendar.js", "const stop = onViewportResize({ read: () => (pane.isConnected ? more() : stop())", "stop()"),
     ):

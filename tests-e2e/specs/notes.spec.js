@@ -3,7 +3,7 @@
 // reload. (Private notes and the lock are in first-run.spec.js.) Each test
 // writes its own note through the real composer.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, api, captureNote, noteExists, noteRow, menuItem, reloadApp, clickSettled } = require("../helpers");
+const { holdFirstNotes, watchErrors, openApp, openTab, api, captureNote, noteExists, noteRow, menuItem, reloadApp, clickSettled } = require("../helpers");
 
 test("the edit form saves a new title, body and tag, and they survive a reload", async ({ page }) => {
   const errors = watchErrors(page);
@@ -56,6 +56,21 @@ test("Move to bin, then Restore from the Library's bin, brings the note back", a
 
   await reloadApp(page);
   await expect(await noteRow(page, id)).toContainText("renew the passport");
+});
+
+// The page answers before its notes are in; the view the reload was on waited for them, then opened over the tab
+// pressed meanwhile (CI, 2026-12-25: Notes pressed, the Library back a second later).
+test("a tab pressed while the app is still starting stays", async ({ page }) => {
+  await openApp(page, "/#/library/bin");
+  await expect(page.locator("#tab-library")).toBeVisible();
+  await holdFirstNotes(page, 6000);
+  await reloadApp(page);
+  await openTab(page, "notes");
+  await page.evaluate(() => window.routerRestore.done);
+  await page.waitForTimeout(500);
+  await expect(page.locator("#tab-notes")).toBeVisible();
+  await expect(page.locator("#tab-library")).toBeHidden();
+  expect(await page.evaluate(() => location.hash)).toContain("#/notes");
 });
 
 test("an edit left unsaved in the form survives a reload and can be reopened", async ({ page }) => {

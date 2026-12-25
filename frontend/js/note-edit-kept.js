@@ -114,6 +114,7 @@
     if (sendKeptDocuments.busy) return;
     sendKeptDocuments.busy = true;
     try {
+      await globalThis.routerRestore?.done; // the document the page was opened on puts its own back (router.js)
       for (const kept of Object.values(prefs.json("doc-edit-drafts", {}) || {})) {
         if (!Number.isInteger(kept?.id) || kept.sealed || kept.private || !kept.base) continue;
         if (typeof currentDoc !== "undefined" && currentDoc?.id === kept.id) continue; // on screen: its own autosave has it

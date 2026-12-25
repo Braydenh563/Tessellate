@@ -26,7 +26,9 @@ global.history = { state: null, replaceState() {}, pushState() {} };
 global.tabHistory = { stack: [], index: -1 };
 global.openHistoryEntry = async (entry) => opened.push(entry);
 global.ensureModule = async () => {};
+global.document = { body: { dataset: { tab: "dashboard" } } };
 require(ROUTER);
+if (PRESSED) document.body.dataset.tab = PRESSED;
 (async () => {
   await window.routerRestore();          // the boot
   location.hash = NOW;                   // moved about, then locked and unlocked
@@ -36,8 +38,8 @@ require(ROUTER);
 """
 
 
-def _opened(boot: str, now: str) -> list:
-    script = f"const BOOT={json.dumps(boot)}, NOW={json.dumps(now)}, ROUTER={json.dumps(str(ROUTER))};" + HARNESS
+def _opened(boot: str, now: str, pressed: str = "") -> list:
+    script = f"const BOOT={json.dumps(boot)}, PRESSED={json.dumps(pressed)}, NOW={json.dumps(now)}, ROUTER={json.dumps(str(ROUTER))};" + HARNESS
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -53,6 +55,13 @@ def test_an_unlock_does_not_jump_back_to_the_opening_address():
         {"tab": "reminders", "section": None},
         {"tab": "notes", "section": "tasks"},
     ]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_tab_pressed_before_the_boot_is_done_is_not_covered_by_the_opening_address():
+    # CI, 2026-12-25: reloaded in the Library on a slow start, Notes pressed, and the Library opened over it. A later
+    # unlock still opens the address held then.
+    assert _opened("#/library/bin", "#/notes/tasks", pressed="notes") == [{"tab": "notes", "section": "tasks"}]
 
 
 RESET = """

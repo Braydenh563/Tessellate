@@ -89,7 +89,17 @@ test.describe("with no service worker", () => {
     await reloadApp(page);
     let release;
     const held = new Promise((done) => (release = done));
-    await page.route(/\/whiteboard\/boards(\?|$)/, async (route) => (await held, route.continue()));
+    // A shelf of a hundred and more: the count in the title is as long as it usually gets.
+    await page.route(/\/whiteboard\/boards(\?|$)/, async (route) => {
+      await held;
+      const answer = await route.fetch();
+      const body = await answer.json();
+      const rows = Array.isArray(body) ? body : body.boards || body.items;
+      const first = rows[0];
+      while (rows.length < 120) rows.push({ ...first, id: 900000 + rows.length });
+      if (typeof body.total === "number") body.total = rows.length;
+      await route.fulfill({ response: answer, json: body });
+    });
     await openTab(page, "library");
     await page.click("#library-subtab-boards");
     await page.waitForSelector("#library-boards-grid > .skeleton");

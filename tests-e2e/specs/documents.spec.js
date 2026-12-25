@@ -2,7 +2,7 @@
 // whole after a reload with the seeded documents untouched; download it as
 // Markdown; bring a Markdown file in as a document.
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
+const { holdFirstNotes, watchErrors, openApp, openTab, api, reloadApp } = require("../helpers");
 
 async function documentList(page) {
   const body = await api(page, "/documents?limit=100");
@@ -110,7 +110,9 @@ test("a Markdown file imported from the Library becomes a document", async ({ pa
 // typing stops, and the browser asks before a reload while a save is due;
 // a Leave inside that pause (or a desktop window closed, which asks nothing)
 // lost the last words for good. They are kept on this device and offered back.
-test("words typed just before a reload are kept and put back", async ({ page }) => {
+// `late`: the notes' first page is slow, so the document opens after the rest of the app is up. The words kept for it
+// were then sent by themselves under it while it opened (CI, 2026-12-25).
+for (const late of [false, true]) test(`words typed just before a reload are kept and put back${late ? ", on a slow start" : ""}`, async ({ page }) => {
   await openApp(page);
   const made = await api(page, "/documents", {
     method: "POST",
@@ -131,6 +133,7 @@ test("words typed just before a reload are kept and put back", async ({ page }) 
   await expect(page.locator("#doc-saved")).toContainText("Unsaved");
 
   page.once("dialog", (dialog) => dialog.accept());
+  if (late) await holdFirstNotes(page, 6000);
   await reloadApp(page);
   await page.unroute(saveUrl);
   for (const route of held) await route.abort().catch(() => {});

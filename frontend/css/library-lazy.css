@@ -894,9 +894,15 @@ body.scroll-top-visible #library-view-skills {
   display: inline-flex;
   width: max(calc(var(--control-h) - 4px), var(--target-min));
 }
+/* The title's room is its longest usual words, set unseen in its own font (`data-room`): a width in rem was right for one
+   digit in one font and 23px short with a hundred boards. */
 @media (min-width: 1100px) {
-  .dock[data-dock-name="library-boards"] .dock-identity > h2 {
-    min-width: 9.25rem;
+  .dock .dock-identity > h2[data-room]::after {
+    content: attr(data-room) / "";
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 }
 
