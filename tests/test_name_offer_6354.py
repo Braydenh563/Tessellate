@@ -142,7 +142,7 @@ def test_a_board_keeps_its_box_open_while_the_offer_has_the_keyboard():
 def test_one_list_of_the_boxes_that_draw_links():
     """Source text: which field is offered a link is markup and one set, pressed in the app (CLAUDE.md 5)."""
     js = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend/js").glob("*.js"))
-    assert js.count('["note", "document", "board", "topic", "comment"]') == 1
+    assert js.count("note|document|board|topic|comment") == 1
     assert 'input.dataset.mention = "links"' in (ROOT / "frontend/js/documents-comments.js").read_text(encoding="utf-8")
 
 

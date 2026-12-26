@@ -62,7 +62,8 @@ def open_pairs(session: Session, ids: set[int]) -> list[tuple[int, int, str]]:
     return [(r.contact_id, r.other_id, KINDS[r.kind][2]) for r in rows if r.contact_id in ids and r.other_id in ids]
 
 
-def _between(session: Session, one: int, other: int) -> ContactRelation | None:
+def between(session: Session, one: int, other: int) -> ContactRelation | None:
+    """The link these two have, whichever way round it is kept."""
     forward = (ContactRelation.contact_id == one) & (ContactRelation.other_id == other)
     back = (ContactRelation.contact_id == other) & (ContactRelation.other_id == one)
     pair = or_(forward, back)
@@ -74,7 +75,7 @@ def link(session: Session, contact: Contact, other: Contact, kind: str) -> Conta
         raise Invalid("That is not a kind of link between two contacts.")
     if contact.id == other.id:
         raise Invalid("A contact can't be linked to itself.")
-    if _between(session, contact.id, other.id) is not None:
+    if between(session, contact.id, other.id) is not None:
         raise Conflict("These two are already linked. Take that link off first.")
     row = ContactRelation(contact_id=contact.id, other_id=other.id, kind=kind)
     session.add(row)
@@ -99,7 +100,7 @@ def move(session: Session, old: int, new: int) -> list[list]:
     for row in of(session, old):
         was.append([row.id, row.contact_id, row.other_id, row.kind])
         other = read_from(row, old)[0]
-        if other == new or _between(session, new, other) is not None:
+        if other == new or between(session, new, other) is not None:
             session.delete(row)
         elif row.contact_id == old:
             row.contact_id = new
@@ -117,7 +118,7 @@ def put_back(session: Session, was: list[list], old: int, new: int) -> None:
             continue
         row = session.get(ContactRelation, relation_id)
         if row is None:
-            if _between(session, contact_id, other_id) is None:
+            if between(session, contact_id, other_id) is None:
                 session.add(ContactRelation(id=relation_id, contact_id=contact_id, other_id=other_id, kind=kind))
         elif (row.contact_id, row.other_id, row.kind) == (new if contact_id == old else contact_id, new if other_id == old else other_id, kind):
             row.contact_id, row.other_id = contact_id, other_id

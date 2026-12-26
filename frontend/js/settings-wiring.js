@@ -605,11 +605,10 @@ document.addEventListener("keydown", (e) => {
       runShortcut("redo");
       return;
     }
-    for (const [id, def] of Object.entries(shortcuts)) {
+    //: An offer answers its own key (name-offer.js, `takeOffer`); with none up, it belongs to whoever else reads it.
+    for (const [id, def] of Object.entries(shortcuts).filter(([name]) => name !== "takeOffer")) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
       if (typingBurst.skips(id, e)) continue;
-      //: An offer answers its own key (name-offer.js); with none up, the key belongs to whoever else reads it.
-      if (id === "takeOffer") continue;
       if (matchesShortcut(e, def.keys)) {
         if ((id === "undo" || id === "redo") && behindModal()) continue;
         e.preventDefault();

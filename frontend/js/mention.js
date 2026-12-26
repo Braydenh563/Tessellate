@@ -106,8 +106,6 @@
     + "rich ride river rob robin rock rod rose royal ruby rush rusty sage sandy say see she sky skip small smart so sonny star sterling stone storm sue summer "
     + "sun sunny swift tanner teddy that the they this to trip trinity true trust two up us van violet wade walker ward we well west white will win winter wolf "
     + "wood worth wren yes young you").split(" "));
-  const MONTHS = new Set("april may june august march".split(" "));
-
   /** Whether one word, written after `before`, can be taken for a person: never one letter, and an everyday word
       only capitalised, inside a sentence, and not where it reads as the word ("the Will", "in May", "3 May"). */
   function meantAsName(word, before) {
@@ -118,10 +116,9 @@
     if (!/^\p{Lu}/u.test(word) || /(?:^|[.!?…|:])["'”’“‘(*_\s]*$/u.test(line)) return false;
     const last = (/([\p{L}\p{N}]+)[\s"'“‘(*_]*$/u.exec(line)?.[1] || "").toLowerCase();
     if (/^(?:a|an|the|this|that|every|each|no)$/.test(last)) return false;
-    return !MONTHS.has(low) || !/^(?:in|by|on|of|since|until|till|from|during|early|late|mid|next|last|\d+(?:st|nd|rd|th)?)$/.test(last);
+    if (!/^(?:april|may|june|august|march)$/.test(low)) return true;
+    return !/^(?:in|by|on|of|since|until|till|from|during|early|late|mid|next|last|\d+(?:st|nd|rd|th)?)$/.test(last);
   }
-
-  const CODE_SPAN = /(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g;
 
   /** Whether the end of `text` is code or markup, not words: front matter, a fence, an indented block, a comment,
       a code span, a bracket, a link's address or a tag left open. */
@@ -157,7 +154,7 @@
       blank = false;
     }
     if (fence || indented) return true;
-    const words = prose.join("\n").replace(CODE_SPAN, " ");
+    const words = prose.join("\n").replace(/(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g, " ");
     if (words.lastIndexOf("<!--") > words.lastIndexOf("-->")) return true;
     if (words.slice(words.lastIndexOf("\n\n") + 1).includes("`")) return true;
     const end = words.slice(words.lastIndexOf("\n") + 1);
@@ -281,7 +278,7 @@
   function personText(surface, person) {
     const written = book.dir.written(person);
     const plain = `@${mentionKey(person.name)}`;
-    if (editorDrawsLinks(surface)) return written;
+    if (editorSurfaceKind.drawsLinks(surface)) return written;
     const [hit] = book.dir.spans(plain);
     return hit?.person === person && hit.end === plain.length ? plain : written;
   }
@@ -325,7 +322,7 @@
   /** Make the contact while the person goes on writing: the mention is there at once, the name goes to the book,
       and the toast has the rest (details, or taking it all back). */
   async function makeMentioned(surface, { name, joins }) {
-    const text = editorDrawsLinks(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
+    const text = editorSurfaceKind.drawsLinks(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
     const at = putMention(surface, text);
     const post = () => apiJson("/contacts", { method: "POST", body: JSON.stringify({ name, ...(joins ? { entity_id: joins.entity } : {}) }) });
     let made;

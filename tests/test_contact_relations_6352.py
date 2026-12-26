@@ -121,7 +121,8 @@ def test_undoing_a_join_never_takes_a_link_made_since(client):
     cy, di = _contact(client, "Cy"), _contact(client, "Di")
     since = _link(client, cy, di, "friend").json()["relation_id"]
     assert since != dropped
-    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
+    parted = client.post(f"/contacts/{ada['id']}/part", json=joined)
+    assert parted.status_code == 200
     assert _relations(client, cy) == [("Di", "Friend")] and _relations(client, ada) == [("Ada", "Sibling")]
 
 
@@ -133,7 +134,8 @@ def test_put_back_leaves_a_row_it_did_not_remove(client):
     cy, di = _contact(client, "Cy"), _contact(client, "Di")
     since = _link(client, cy, di, "friend").json()["relation_id"]
     joined["relations"][0][0] = since
-    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
+    parted = client.post(f"/contacts/{ada['id']}/part", json=joined)
+    assert parted.status_code == 200
     assert _relations(client, cy) == [("Di", "Friend")]
 
 
