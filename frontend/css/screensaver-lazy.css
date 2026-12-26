@@ -131,8 +131,8 @@ body > .screensaver > .screensaver-view { transition-duration: calc(var(--ui-slo
   opacity: 0;
 }
 
-/* It is read again as the ground goes by; from one shade to the next it goes slowly. */
-.screensaver-shade { transition: opacity calc(var(--ui-slow) * 5) linear; }
+/* It is read again as the ground goes by; from one shade to the next it fades. */
+.screensaver-shade { transition: opacity var(--ui-slow) var(--ease-out); }
 
 /* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
 .screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
