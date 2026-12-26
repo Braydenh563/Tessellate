@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes: the page under the tab "Goals and lists" is called that too (it said "Goals"), and answers in Chat that send you there use the same words. On a phone the "?" stands closer to a bar's title.
 - Buttons look like buttons: in a card, on a page and in Settings a button's words are plain ink on a soft grey ground that is there before you point at it, in every look; blue words are left for links and for what is chosen.
 - A thing is said once on a page: an empty Library tab's title is its plain name, a blank Goals, Tasks or Questions page no longer repeats the buttons in its head, and the Writing room says once that no model is connected.
 - One part is drawn one way: every row's menu is ⋯, the name of a thing has one size in every list, a menu of choices in a bar is grey wherever it stands, and the no-model line looks the same in Chat, Ask and the Writing room.

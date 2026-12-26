@@ -11962,6 +11962,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A finger's "?" is 44px round a 16px glyph, so it brings its own air: half the gap keeps it with its title, and
+     "Goals and lists" keeps New goal on its row at 390 (62px of bar, not 114). */
+  .dock .dock-identity > :is(h2, h3) + [data-help-for] {
+    margin-inline-start: calc(var(--space-1) - var(--dock-gap));
+  }
   /* The count gives way before the name does ("17 notes · by date"
      beside "Timeline" ran 68px into the Options menu at 390). */
   .dock .dock-identity > .dock-chip {
