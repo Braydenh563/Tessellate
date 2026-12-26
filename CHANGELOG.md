@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **New: while you write a note, up to three earlier notes like it show under Save** ("Earlier notes like this one"), each with its day and the sentence the two share. Press one to read it without leaving the note; Link writes its name at the end. It goes by the words, so it needs no model, and nothing you press or type in moves.
+- **New: a note's Connections lists "Similar, not linked"**, with what the two notes share and a Link beside each, where a note nobody had linked said only "Nothing is joined to this note yet". Similar notes in a note's menu now works with no search model too, and a reason shows words as you wrote them ("Atlas", not "atla").
+- Filing no longer offers Martial Arts for a Boxing Day walk, Music for a tempo run or Literature for a shelf bracket.
+- Capture a thought: the note box has the whole width again on a wide window (1,052 px at 1366, where it had 574 and shared its row with the formatting buttons).
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
 - Notes: saved filters are there again after a reload (they came back only when one more was saved).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).

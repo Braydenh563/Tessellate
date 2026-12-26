@@ -22,13 +22,13 @@ from tessellate.entry.schemas import (
     EntryOut,
 )
 from tessellate.core import deps, jobruns
-from tessellate.core.deps import get_session
 from tessellate.core.database import Entry
+from tessellate.core.deps import get_session
 from tessellate.core.jsontext import json_list
 from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, manager_wiki
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import entities as entities_repo
@@ -695,8 +695,17 @@ class WritingBody(BaseModel):
 @router.post("/close")
 def close_to_writing(body: WritingBody, session: Session = Depends(get_session)) -> list[dict]:
     """The saved notes that say the same things as words still being written. Nothing is kept."""
-    kin = kindred.close_to(session, body.content, note_id=body.note_id)
-    return [{"id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "snippet": kindred.passage(k)} for k in kin]
+    linked = (manager_wiki.find_by_wiki_name(session, name) for name in manager_wiki.wiki_link_targets(body.content))
+    #: The words of a [[link]] name what is linked already: they would pull the list toward it.
+    words = manager_text.WIKI_LINK.sub(" ", body.content)
+    kin = kindred.close_to(session, words, note_id=body.note_id, besides={e.id for e in linked if e is not None})
+    return [
+        {
+            "id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "words": k.words,
+            "snippet": kindred.passage(k), "link": manager_wiki.link_name(session, k.id, k.content),
+        }
+        for k in kin
+    ]
 
 
 def _with_reasons(session: Session, entry_id: int, rows: list[EntryOut]) -> list[EntryOut]:

@@ -141,3 +141,24 @@ button.connection-row:is(:hover, :focus-visible) {
   color: var(--muted);
 }
 
+
+/* Earlier notes like the one being written, under Save on the New note form (capture-close.js): the row and its Link
+   on one line, below everything that is typed in or pressed there. */
+.capture-close {
+  margin-top: var(--space-4);
+}
+
+.capture-close-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.capture-close-row > .connection-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.capture-close-row > .small {
+  flex: none;
+}

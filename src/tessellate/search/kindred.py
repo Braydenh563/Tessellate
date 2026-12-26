@@ -29,7 +29,7 @@ from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry import link_wording
 from tessellate.entry.manager_text import display_title
 from tessellate.repo import visible_notes
-from tessellate.search import long_question
+from tessellate.search import engine, long_question
 
 logger = logging.getLogger(__name__)
 
@@ -126,13 +126,15 @@ def _asked(session: Session, content: str, mine: int) -> list[tuple[str, int, fl
 
 
 def _holding(session: Session, word: str, drafts: bool) -> list[int]:
+    params = {"word": f'"{word}"', "drafts": int(drafts)}
+    #: The space as every other search reads it: one, or all of them but the hidden and the locked.
+    space = " ".join(engine._space_clause(engine._session_space(session), params))  # noqa: SLF001
     rows = session.execute(
         text(
-            "SELECT d.ref_id FROM search_index i JOIN search_docs d ON d.rowid = i.rowid "
-            "WHERE i.search_index MATCH :word AND d.kind = 'note' AND (:space IS NULL OR d.space = :space) "
-            "AND (d.flags LIKE '%draft%') = :drafts"
+            "SELECT ref_id FROM search_index i JOIN search_docs d ON d.rowid = i.rowid "
+            f"WHERE i.search_index MATCH :word AND d.kind = 'note' AND (d.flags LIKE '%draft%') = :drafts {space}"
         ),
-        {"word": f'"{word}"', "space": session.info.get("workspace_id"), "drafts": int(drafts)},
+        params,
     )
     return [int(r[0]) for r in rows]
 

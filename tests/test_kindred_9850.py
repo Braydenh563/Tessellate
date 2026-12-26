@@ -89,3 +89,43 @@ def test_a_word_is_shown_as_it_was_written():
     assert link_wording.as_written("atla", "The Atlas plan") == "Atlas"
     assert link_wording.as_written("quote", "Two Quotes, then quotes") == "quotes"
     assert link_wording.as_written("replay", "It was replayed") == "replay"
+
+
+def test_the_space_is_the_one_every_search_reads(client):
+    """All spaces is not a space called "all": the page sends it, and nothing was offered (seen in the app, 2026-12-26)."""
+    work = client.post("/spaces", json={"name": "Allotment"}).json()["id"]
+    there = {"X-Workspace-Id": work}
+    mine = client.post("/entries", json={"content": NOTES["ferry"]}, headers=there).json()["id"]
+    ask = {"content": "Ferryman: the daughter pays"}
+
+    def close(space):
+        return [r["id"] for r in client.post("/entries/close", json=ask, headers={"X-Workspace-Id": space}).json()]
+
+    assert close(work) == [mine]
+    assert close("all") == [mine]
+    assert close("default") == []
+    assert client.put(f"/spaces/{work}", json={"hidden_from_all": True}).status_code == 200
+    assert close("all") == []
+
+
+def test_a_note_already_linked_in_the_writing_is_not_offered(client, book):
+    ask = "Ferryman: the daughter pays"
+    first = client.post("/entries/close", json={"content": ask}).json()[0]
+    assert first["id"] == book["ferry"]
+    assert first["link"] == "Short story, the ferryman"
+    again = client.post("/entries/close", json={"content": f"{ask} [[{first['link']}]]"}).json()
+    assert book["ferry"] not in [r["id"] for r in again]
+
+
+def test_the_link_names_only_the_note_it_is_for(client, session):
+    from tessellate.entry import manager_wiki
+
+    long = "Ferryman: the daughter should recognise him and it is worse if she does and says nothing at all"
+    note = client.post("/entries", json={"content": long}).json()["id"]
+    name = manager_wiki.link_name(session, note, long)
+    assert name and len(name) <= manager_wiki.LINK_NAME_CHARS and long.startswith(name)
+    assert manager_wiki.find_by_wiki_name(session, name).id == note
+    twin = client.post("/entries", json={"content": long}).json()["id"]
+    session.expire_all()
+    assert [manager_wiki.link_name(session, i, long) is None for i in (note, twin)].count(True) == 1
+    assert manager_wiki.link_name(session, note, "A [draft] of it") is None

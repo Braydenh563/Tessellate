@@ -453,7 +453,7 @@ MID_TOPICS.extend(
                 "- The foot has Attach a link (a saved bookmark), the word count, Cancel and Save.\n"
                 "- In the text, {keys:find} finds and Ctrl+H replaces.\n"
                 "## Connections column\n- In windows 1280 wide or more, the note you are reading has a Connections column beside the list.\n"
-                "- Link there turns those words into a [[link]].\n"
+                "- Link there turns those words into a [[link]]. Similar, not linked holds notes about the same things, with what the two share and a Link each.\n"
                 "- Referenced by, in the menu of a note, goal, reminder or recording, lists what points at it. A link to its address counts.\n"
                 "- Drag its left edge to change its width, or use arrow keys on it. Home puts it back; this device keeps the width."
             ),

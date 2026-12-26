@@ -18,6 +18,10 @@ from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
 
 
+#: A link names a long opening line by its first words.
+LINK_NAME_CHARS = 60
+
+
 def wiki_link_targets(content: str) -> list[str]:
     """The [[names]] mentioned in some text, de-duplicated, in order.
 
@@ -159,6 +163,18 @@ def opening_name(content: str | None) -> str:
 
     first = first_line.of(strip_properties(content or ""))
     return HEADING_MARK.sub("", first).strip()
+
+
+def link_name(session: Session, entry_id: int, content: str) -> str | None:
+    """What to write between `[[` and `]]` to link this note: its opening words, or None when they name another note or cannot be
+    written there."""
+    name = opening_name(content)
+    if len(name) > LINK_NAME_CHARS:
+        name = name[:LINK_NAME_CHARS].rsplit(" ", 1)[0]
+    if not name or any(mark in name for mark in "[]|#"):
+        return None
+    found = find_by_wiki_name(session, name)
+    return name if found is not None and found.id == entry_id else None
 
 
 def resolve_links_to(session: Session, entry: Entry) -> int:
