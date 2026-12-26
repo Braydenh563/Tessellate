@@ -655,12 +655,6 @@
       setLabel(row, "ph:file-svg Download as .svg");
       add($("doc-export-picture"), "before", row);
     }
-    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
-    if (!$("doc-export-txt")) {
-      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
-      setLabel(row, "ph:text-t Download as .txt");
-      add($("doc-export-md"), "after", row);
-    }
   })();
 
   //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a

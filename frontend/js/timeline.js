@@ -596,15 +596,17 @@ function timelineBodyEmpty(on) {
 //: The table's and the calendar's own wait: neither is drawn before the answer, and placeholders cannot stand in a
 //: table's `<tr>`s or a grid's cells, so a block stands above where they come (the feed's five cards were drawn for no
 //: view but the feed).
-function timelineViewWaiting() {
+function timelineViewWaiting(load) {
   const table = $("timeline-table");
   const mode = timelineViewMode();
   const drawn = mode === "table" ? $("timeline-table-body") : $("timeline-calendar");
-  if (mode === "feed" || table.closest(".tab-page.hidden") || drawn.firstChild) return null;
-  const holder = Object.assign(document.createElement("div"), { id: `timeline-${mode}-loading` });
+  if (mode === "feed" || table.closest(".tab-page.hidden") || drawn.firstChild || $("timeline-empty")?.matches(":not(.hidden)")) return; //: under a failed load's words nothing is drawn over them
+  const id = `timeline-${mode}-loading`;
+  $(id)?.remove(); //: a newer load's, in place of the one it overtook
+  const holder = Object.assign(document.createElement("div"), { id });
   table.before(holder);
-  showSkeletons(holder, 8);
-  return holder;
+  showSkeletons(holder, 8, "div", load);
+  load.finally(() => holder.remove());
 }
 
 async function renderTimeline() {
@@ -614,12 +616,12 @@ async function renderTimeline() {
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
   if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
-  const waiting = !quiet && timelineViewWaiting();
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
   //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
-  const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
-  if (waiting) waiting.remove();
+  const load = Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
+  if (!quiet) timelineViewWaiting(load);
+  const [body] = await load.catch(() => []); //: a load that fell over reads as one that failed
   //: A newer render started while this one waited (a range chosen after the tab's own, L483): its answer is painted, not this one.
   if (render !== timelineRenders.n) return;
   clearSkeletons(feed);

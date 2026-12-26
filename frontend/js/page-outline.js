@@ -130,7 +130,8 @@
     const width = Math.round((wide - 2 * x - gap * (across - 1)) / across);
     const tall = shape.h || Math.max(innerHeight / 3, Math.round(innerHeight - list.getBoundingClientRect().top - 16));
     const boxes = head ? [[x, 0, wide - 2 * x, head]] : [];
-    for (let i = 0; i < Math.max(count, n); i++) boxes.push([x + (i % across) * (width + gap), y + Math.floor(i / across) * (tall + row), width, tall]);
+    const many = shape.h ? Math.max(count, n) : n; //: one to the window's foot has no more under it (the calendar drew eight, 6,184px)
+    for (let i = 0; i < many; i++) boxes.push([x + (i % across) * (width + gap), y + Math.floor(i / across) * (tall + row), width, tall]);
     return boxes;
   };
 

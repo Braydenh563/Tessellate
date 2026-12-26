@@ -13922,7 +13922,10 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-2);
 }
 
-:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search :is(input, button, textarea, label) {
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search input,
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button,
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search textarea,
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label {
   margin: 0;
 }
 
