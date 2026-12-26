@@ -12,9 +12,10 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time
+from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
+from tessellate.api.this_computer import this_computer_only
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
@@ -23,7 +24,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
+from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
@@ -34,6 +35,7 @@ from tessellate.entry.manager_text import extract_title, plain_label, readable_c
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import spaces as spaces_repo
 from tessellate.repo.reminders import PRIVATE_REMINDER
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
@@ -258,6 +260,78 @@ def export_ics(include_done: bool = False, session: Session = Depends(get_sessio
     return ics_response(session, rows, "tessellate-reminders.ics")
 
 
+def _feed_space(session: Session) -> str:
+    """The one space a calendar link is for: never "all", never a private one."""
+    space = session.info.get("workspace_id") or "default"
+    if space == "all":
+        raise HTTPException(status_code=422, detail="Pick one space to make its calendar link.")
+    if _space_is_private(session, space):
+        raise HTTPException(status_code=422, detail="A private space has no calendar link.")
+    return space
+
+
+def _space_is_private(session: Session, space: str) -> bool:
+    row = spaces_repo.find(session, space)
+    return bool(row is not None and row.is_private)
+
+
+def _feed_state(session: Session) -> dict:
+    config = deps.get_config()
+    space = session.info.get("workspace_id") or "default"
+    token = "" if space == "all" else reminder_feed.token_for(config, space)
+    path = f"/reminders/feed/{token}.ics" if token else ""
+    return {"on": bool(token), "path": path, "network": netbind.lan_enabled(config)}
+
+
+@router.get("/feed", dependencies=[Depends(this_computer_only)])
+def feed_link(session: Session = Depends(get_session)) -> dict:
+    """This space's calendar link, if it has one (Settings, Other devices)."""
+    return _feed_state(session)
+
+
+@router.post("/feed", dependencies=[Depends(this_computer_only)])
+def make_feed_link(session: Session = Depends(get_session)) -> dict:
+    """A new calendar link for this space; the one before stops."""
+    reminder_feed.renew(deps.get_config(), _feed_space(session))
+    return _feed_state(session)
+
+
+@router.delete("/feed")
+def end_feed_link(session: Session = Depends(get_session)) -> dict:
+    reminder_feed.revoke(deps.get_config(), session.info.get("workspace_id") or "default")
+    return _feed_state(session)
+
+
+def _keeps_to_itself(session: Session, reminder) -> bool:  # noqa: ANN001
+    """A reminder about a private or binned note or document stays out of a followed link whole: its own words are about it."""
+    if reminder.document_id is not None:
+        document = documents_repo.find(session, reminder.document_id)
+        if document is None or document.is_private or document.deleted_at is not None:
+            return True
+    if reminder.entry_id is None:
+        return False
+    entry = reminder_repo.its_note(session, reminder)
+    return entry is None or entry.is_deleted or entry.is_private
+
+
+@open_router.get("/feed/{token}.ics")
+def followed_calendar(token: str, session: Session = Depends(deps.get_plain_session)) -> Response:
+    """What a calendar app follows: the space's open reminders, without a session.
+
+    Outside the unlock gate because a calendar app cannot sign in: the address
+    is the permission (`core/reminder_feed.py`). One 404 for every refusal, so
+    it says nothing about which links or spaces exist. No note's words."""
+    config = deps.get_config()
+    space = reminder_feed.space_of(config, token) if netbind.lan_enabled(config) else ""
+    if not space or (space != "default" and spaces_repo.find(session, space) is None) or _space_is_private(session, space):
+        raise HTTPException(status_code=404, detail="No calendar here.")
+    session.info["workspace_id"] = space
+    rows = [r for r in reminder_repo.every(session) if not _keeps_to_itself(session, r)]
+    response = ics_response(session, rows, "tessellate-reminders.ics", notes=False)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @router.get("/{reminder_id}")
 def one_reminder(reminder_id: int, session: Session = Depends(get_session)) -> dict:
     """One reminder or event whole: the calendar's card reads the one that was pressed, done ones included."""
@@ -286,11 +360,13 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    rule = ICS_RRULE.get(reminder.recurring)
-    if rule:
-        google["recur"] = f"RRULE:FREQ={rule}"
-    elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
+    zone = repeat_zone()
+    #: A link's times are moments unless the person's zone is named, and then its rule's last day is one too.
+    if rule := repeat_rule(reminder, zone or timezone.utc):
+        google["recur"] = f"RRULE:{rule}"
+        if zone and zone is not timezone.utc:  # the person's clock and its zone, so the rule's days are theirs
+            first, last = (clock.aware_utc(at).astimezone(zone) for at in (reminder.due_at, end))
+            google |= {"dates": f"{first:%Y%m%dT%H%M%S}/{last:%Y%m%dT%H%M%S}", "ctz": zone.key}
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",
@@ -324,6 +400,19 @@ def _past_and_open(event: ics_import.IcsReminder) -> bool:
     return not event.done and event.recurring == "none" and (event.event_end or event.due_at).replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
 
 
+def _bring_in(session: Session, event: ics_import.IcsReminder, held: dict, zone) -> tuple[str, object] | tuple[None, str]:  # noqa: ANN001
+    """One event of the file as a reminder: ("added" or "updated", it), or (None, why it was left out)."""
+    if _past_and_open(event):
+        return None, "already past, and its repeat cannot be kept" if event.once else "already past"
+    same = reminder_repo.already_here(held, event, zone)
+    if same is not None:
+        newer = reminder_repo.take_skips(session, same, event, zone)
+        return ("updated", newer) if newer else (None, "already here")
+    verb, reminder = reminder_repo.import_event(session, event)
+    reminder_repo.hold(held, reminder.text, event.due_at, reminder.recurring, reminder.repeat_day, reminder, zone)
+    return verb, reminder
+
+
 #: A plain `def`, run in the threadpool: the parse and one row per event ran
 #: on the event loop and froze every request and stream for the length of a
 #: big calendar (audit 1028 K17).
@@ -340,25 +429,31 @@ def import_ics(
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
-    reading = ics_import.read(text, tz_offset_minutes)
-    added: list[int] = []
-    updated: list[int] = []
+    zone = reminder_repo.their_zone(tz_offset_minutes)
+    reading = ics_import.read(text, tz_offset_minutes, zone, utcnow().replace(tzinfo=None))
+    added: list = []
+    updated: list = []
     skipped = list(reading.skipped)
     with activity.track("import", "Importing a calendar", stoppable=False):
+        held = reminder_repo.held_by_words(session, zone)
         for event in reading.events:
-            if _past_and_open(event):
-                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
-                continue
-            if reminder_repo.already_here(session, event):
-                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already here"})
-                continue
-            verb, reminder = reminder_repo.import_event(session, event)
-            (added if verb == "added" else updated).append(reminder.id)
+            verb, got = _bring_in(session, event, held, zone)
+            if verb:
+                (added if verb == "added" else updated).append(got)
+            else:
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: {got}"})
+        session.flush()
+        added_ids, updated_ids = [r.id for r in added], [r.id for r in updated]
+        left_out = {row["line"] for row in skipped}
+        once = [
+            {"line": e.line, "text": e.text, "reason": f"\"{e.text[:60]}\" comes in once, its repeat cannot be kept"}
+            for e in reading.events if e.once and e.line not in left_out
+        ]
         if added or updated:
-            log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
+            log_action(session, "created", "reminder", (added_ids or updated_ids)[0], f"imported {len(added_ids)}, updated {len(updated_ids)}")
         #: Saved before the run is: its record is written by its own connection, which would wait out this one's lock.
         session.commit()
-    return {"added": added, "updated": updated, "skipped": sorted(skipped, key=lambda row: row["line"])}
+    return {"added": added_ids, "updated": updated_ids, "skipped": sorted(skipped, key=lambda row: row["line"]), "once": once}
 
 
 @router.get("")
@@ -626,11 +721,7 @@ def complete_reminder(
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    complete_or_refuse(session, reminder, tz_offset_minutes)
-    session.commit()
-    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
-    if reminder.done:
-        reminders.tick_its_task(session, reminder)
+    reminders.complete(session, reminder, tz_offset_minutes)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 
@@ -667,13 +758,11 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = reminders.writable(session, reminder_id)
     if body.action == "done":
-        complete_or_refuse(session, reminder, body.tz_offset_minutes)
+        reminders.complete(session, reminder, body.tz_offset_minutes)  # as Done in the app does
     else:
         reminder_repo.snooze(session, reminder, ring_times.snooze())
-    session.commit()
-    adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
-    if reminder.done:
-        reminders.tick_its_task(session, reminder)  # as Done in the app does
+        session.commit()
+        adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     #: The note's id and none of its words: an open page draws that card again.
     return {"ok": True, "action": body.action, **({"entry_id": reminder.entry_id} if reminder.entry_id else {})}
 

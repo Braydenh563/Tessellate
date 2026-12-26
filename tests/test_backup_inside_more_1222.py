@@ -232,3 +232,31 @@ def test_a_goals_undo_is_the_whole_goal_sent_back(client):
     _ok(client.post("/goals", json=done["was"]))
     [goal] = client.get("/goals").json()["goals"]
     assert (goal["id"], goal["title"], [i["text"] for i in goal["items"]]) == (shop["id"], "Food", ["milk"])
+
+
+def _links_of(client, contact_id: int) -> list[tuple[str, str]]:
+    return [(r["name"], r["label"]) for r in _ok(client.get(f"/contacts/{contact_id}"))["relations"]]
+
+
+def test_a_contacts_links_come_back_with_it_and_undo_takes_them_off(client):
+    ada, ben, cy = (_ok(client.post("/contacts", json={"name": name})) for name in ("Ada Low", "Ben Ode", "Cy Rees"))
+    at, friend = ada["id"], ben["id"]
+    _ok(client.post(f"/contacts/{at}/relations", json={"other_id": friend, "kind": "manager"}))
+    _ok(client.post(f"/contacts/{at}/relations", json={"other_id": cy["id"], "kind": "friend"}))
+    name = _back_up(client)
+    link = next(r["relation_id"] for r in _ok(client.get(f"/contacts/{at}"))["relations"] if r["name"] == "Cy Rees")
+    _ok(client.delete(f"/contacts/{at}/relations/{link}"))
+    _gone(client, "contacts", friend)
+    gone, changed = _row(client, name, "Ben Ode"), _row(client, name, "Ada Low")
+    assert (gone["why"], changed["why"]) == ("gone", "changed") and "Manager: Ben Ode" in changed["words"]
+
+    done = {one["why"]: one for one in _bring(client, name, gone, changed)["items"]}
+    assert _links_of(client, at) == [("Ben Ode", "Manager"), ("Cy Rees", "Friend")]
+    assert _kinds(client, name) == []
+    made = done["changed"]["relations"] + done["gone"]["relations"]
+    assert len(made) == 2
+    for relation in done["changed"]["relations"]:
+        _ok(client.delete(f"/contacts/{at}/relations/{relation}"))
+    for relation in done["gone"]["relations"]:
+        _ok(client.delete(f"/contacts/{at}/relations/{relation}"))
+    assert _links_of(client, at) == []

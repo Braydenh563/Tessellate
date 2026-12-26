@@ -12,6 +12,7 @@ import re
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import line_kind
 from tessellate.core.database import Document, Entry
 
@@ -38,7 +39,7 @@ def appended(content: str, text: str) -> str:
 def already_open(content: str, text: str) -> bool:
     """Whether `text` is already an unticked checklist line of `content` (R9-12: "oat milk" on the list)."""
     want = _ITEM_LEAD.sub("", text.strip(), count=1).strip().lower().rstrip(".")
-    return bool(want) and any(m.group(1).strip().lower().rstrip(".") == want for m in re.finditer(r"^\s*[-*+]\s+\[ \]\s+(.+)$", content or "", re.M))
+    return bool(want) and any(m.group(2).lower().rstrip(".") == want for m in re.finditer(task_line.named(task_line.OPEN), content or "", re.M))
 
 
 def daily_note(session: Session, heading: str) -> Entry | None:

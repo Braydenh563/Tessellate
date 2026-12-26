@@ -6,7 +6,7 @@ import re
 
 from tests._app_js import JS_DIR
 
-TABLE = (JS_DIR / "documents-commands.js").read_text(encoding="utf-8").split("const DOC_COMMANDS = [")[1]
+TABLE = (JS_DIR / "documents-commands.js").read_text(encoding="utf-8").split("const DOC_COMMANDS = appName.live([")[1]
 
 
 def _row(command: str) -> str:

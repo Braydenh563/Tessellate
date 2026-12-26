@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
+from tessellate.core import task_line
 from tessellate.entry import task_lines
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
 from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
@@ -35,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
 _SENTENCE = lazy_compile(SENTENCE_END + r"\s+(?=[A-Z0-9*\"“(\[])")
-_DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")
+_DONE = lazy_compile(task_line.head(task_line.DONE))
 #: Only these verbs of a sentence make it a thing to do or attend; "Went to
 #: Lisbon on 3 June" in an old note never lands in a future window anyway.
 MAX_ITEMS = 14
@@ -874,7 +875,7 @@ def _not_done_later(ctx: Ctx, tasks: list[tuple[str, dict]]) -> list[tuple[str, 
     done: set[tuple[object, str]] = set()
     for nid in {note.get("id") for _, note in tasks}:
         if view := by_id.get(nid):
-            done |= {(nid, study.clean(re.sub(r"^\s*[-*]?\s*\[[ xX]\]\s*", "", s.text))) for s in view.sentences if composer_done.recorded_later(views, view, s)}
+            done |= {(nid, study.clean(task_line.LEAD.sub("", s.text))) for s in view.sentences if composer_done.recorded_later(views, view, s)}
     return [(task, note) for task, note in tasks if (note.get("id"), task) not in done]
 
 
