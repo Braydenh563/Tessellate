@@ -101,3 +101,24 @@ def test_a_private_meeting_is_never_said(client, session):
     session.get(Entry, 3).is_private = True
     session.commit()
     assert "Harbour sync](#/notes/3)" not in (meetings_ask.answer(session, "when is my next meeting with Priya") or "")
+
+
+def _two_priyas(client):
+    client.post("/contacts", json={"name": "Priya Patel"})
+    client.post("/meetings", json={"title": "Stock take", "when": "2026-12-03 10:00", "attendees": ["Priya Patel"]})
+
+
+def test_a_first_name_two_people_have_answers_for_each_when_last_met(client, session):
+    _two_priyas(client)
+    said = parity_reads.answer(session, "when did I last meet Priya")
+    assert "- Priya Patel: [Stock take](#/notes/5), Thursday 3 December at 10:00." in said
+    assert "- Priya Shah: [Budget](#/notes/2), Thursday 17 December at 09:00." in said
+    #: A note that writes only "Priya" says neither.
+    assert "- Priya, surname not written: [Harbour sync](#/notes/1), Thursday 10 December at 14:00." in said
+
+
+def test_a_first_name_two_people_have_answers_for_each_when_next_to_meet(client, session):
+    _two_priyas(client)
+    said = parity_reads.answer(session, "when am I next meeting Priya")
+    assert "- Priya Shah: [Harbour sync](#/notes/3), Monday 28 December at 14:00." in said
+    assert "- Priya Patel: no meeting note is still to come. The last was [Stock take](#/notes/5), Thursday 3 December at 10:00." in said

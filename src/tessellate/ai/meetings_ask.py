@@ -104,6 +104,71 @@ def _of(directory: people.Directory, asked: str, meetings: list[Meeting]) -> tup
     return max(called, key=lambda c: (len(c), c), default=asked) if person is None else person.name, mine
 
 
+def _first(name: str) -> str:
+    return name.strip().casefold().split(" ")[0]
+
+
+def _several(directory: people.Directory, asked: str, meetings: list[Meeting]) -> tuple[list[tuple[str, list[Meeting]]], list[Meeting]]:
+    """Each person a bare first name could be, with their meetings, and the meetings that write only that name.
+    Nothing when one person can be meant."""
+    first = asked.strip().casefold()
+    if not first or " " in first or directory.named(asked) is not None:
+        return [], []
+    found: dict = {person: (person.name, []) for person in directory.all_named(asked)}
+    bare: list[Meeting] = []
+    for meeting in meetings:
+        for attendee in meeting.attendees:
+            person, written = directory.named(attendee), attendee.strip()
+            if person is not None and (person in found or _first(written) == first):
+                key, called = person, person.name
+            elif person is None and " " in written and _first(written) == first:
+                key, called = written.casefold(), written
+            else:
+                if written.casefold() == first and person is None:
+                    bare.append(meeting)
+                continue
+            mine = found.setdefault(key, (called, []))[1]
+            if meeting not in mine:
+                mine.append(meeting)
+    return (sorted(found.values(), key=lambda row: row[0].casefold()), bare) if len(found) > 1 else ([], [])
+
+
+def _could_be(asked: str, rows: list, lines: list[str]) -> str:
+    names = [called for called, _ in rows]
+    return f"“{asked}” could be {', '.join(names[:-1])} or {names[-1]}.\n\n" + "\n".join(lines)
+
+
+def _next_of(rows: list[Meeting], now: datetime) -> Meeting | None:
+    return min((m for m in rows if m.ends >= now), key=lambda m: m.starts, default=None)
+
+
+def _last_of(rows: list[Meeting], now: datetime) -> Meeting | None:
+    return max((m for m in rows if m.ends < now), key=lambda m: m.starts, default=None)
+
+
+def _next_each(session: Session, directory: people.Directory, asked: str, rows: list, bare: list[Meeting]) -> str:
+    now, lines, coming = meeting_people.now(), [], []
+    for called, met in rows:
+        ahead, last = _next_of(met, now), _last_of(met, now)
+        if ahead:
+            coming.append(ahead.starts)
+            lines.append(f"- {called}: {_meeting(ahead)}.")
+        else:
+            lines.append(f"- {called}: no meeting note is still to come.{f' The last was {_meeting(last)}.' if last else ''}")
+    if ahead := _next_of(bare, now):
+        coming.append(ahead.starts)
+        lines.append(f"- {asked}, surname not written: {_meeting(ahead)}.")
+    return _reminded(session, directory, asked, min(coming, default=None)) + _could_be(asked, rows, lines)
+
+
+def _last_each(asked: str, rows: list, bare: list[Meeting]) -> str:
+    now = meeting_people.now()
+    lines = [f"- {called}: {_meeting(last) + '.' if (last := _last_of(met, now)) else 'no meeting note yet.'}" for called, met in rows]
+    if last := _last_of(bare, now):
+        lines.append(f"- {asked}, surname not written: {_meeting(last)}.")
+    return _could_be(asked, rows, lines)
+
+
 def _reminded(session: Session, directory: people.Directory, asked: str, until: datetime | None) -> str:
     """An open reminder to meet them before `until`: a meeting with no note of its own."""
     zone = config.user_now(deps.get_config()).tzinfo
@@ -148,12 +213,17 @@ def ahead(session: Session, *, title: str = "", who: str = "") -> Meeting | None
         return next(iter(titled(session, title)[0]), None)
     meetings, now = meeting_people.every(session), meeting_people.now()
     if who:
-        meetings = _of(people.known(session), who, meetings)[1]
-    return min((m for m in meetings if m.ends >= now), key=lambda m: m.starts, default=None)
+        directory = people.known(session)
+        rows, bare = _several(directory, who, meetings)
+        meetings = [m for _, met in rows for m in met] + bare if rows else _of(directory, who, meetings)[1]
+    return _next_of(meetings, now)
 
 
 def _next(session: Session, asked: str) -> str | None:
     directory, now = people.known(session), meeting_people.now()
+    rows, bare = _several(directory, asked, meeting_people.every(session))
+    if rows:
+        return _next_each(session, directory, asked, rows, bare)
     called, meetings = _of(directory, asked, meeting_people.every(session)) if asked else ("", meeting_people.every(session))
     if not meetings:
         return None
@@ -176,6 +246,9 @@ def _last_held(session: Session, asked: str) -> tuple[str, Meeting | None]:
 
 
 def _last(session: Session, asked: str) -> str | None:
+    rows, bare = _several(people.known(session), asked, meeting_people.every(session))
+    if rows:
+        return _last_each(asked, rows, bare)
     called, last = _last_held(session, asked)
     return last and f"Your last meeting{' with ' + called if called else ''} was {_meeting(last)}.{_left(last)}"
 
@@ -199,16 +272,29 @@ def _who_was(session: Session, title: str, coming: bool) -> str | None:
     return f"{realise.join_items(list(one.attendees))} {verb} {_meeting(one)}."
 
 
+def about_a_meeting(sentence: str) -> bool:
+    return bool(_MEET.search(sentence))
+
+
+def _said_of(meeting: Meeting, lines, none: str) -> str:  # noqa: ANN001
+    rows = lines(meeting)
+    return f"In {_meeting(meeting)}:\n\n" + "\n".join(rows) if rows else f"{none} in {_meeting(meeting)}."
+
+
 def _of_one(session: Session, match: re.Match, lines, none: str) -> str | None:  # noqa: ANN001
     """What one meeting decided or left open, whole; `none` when it says nothing of it."""
     if title := match.group("title"):
         meeting = next(iter(titled(session, title)[1]), None)
     else:
-        meeting = _last_held(session, match.group("who") or "")[1]
-    if meeting is None:
-        return None
-    rows = lines(meeting)
-    return f"In {_meeting(meeting)}:\n\n" + "\n".join(rows) if rows else f"{none} in {_meeting(meeting)}."
+        who = match.group("who") or ""
+        rows, _ = _several(people.known(session), who, meeting_people.every(session))
+        if rows:
+            now = meeting_people.now()
+            held = [(called, _last_of(met, now)) for called, met in rows]
+            said = [f"**{called}**\n\n{_said_of(m, lines, none)}" for called, m in held if m]
+            return "\n\n".join(said) or None
+        meeting = _last_held(session, who)[1]
+    return None if meeting is None else _said_of(meeting, lines, none)
 
 
 def answer(session: Session, question: str) -> str | None:

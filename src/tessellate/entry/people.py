@@ -120,6 +120,10 @@ class Directory:
         called, _ = self._called(words.lstrip("@"))
         return called[0] if len(called) == 1 else None
 
+    def all_named(self, name: str) -> list[Person]:
+        """Everyone a name written on its own could mean: two for a first name two contacts share."""
+        return list(self._called(name.strip().lstrip("@"))[0])
+
     def written(self, person: Person) -> str:
         """The link that means exactly this person."""
         name = mention_key(person.name)
