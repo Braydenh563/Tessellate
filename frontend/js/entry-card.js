@@ -260,9 +260,16 @@
   //: corner, and the days its words point at are one labelled item here.
   function entryMentionedDatesChip(entry) {
     const mentioned = [];
-    for (const when of entry.dates || []) {
+    const dates = entry.dates || [];
+    //: A month or a year a finer date in it already says ("in six months", "9 June") is that date said twice.
+    const width = { month: 7, year: 4 };
+    const said = (when) => width[when.precision] && dates.some((other) => !width[other.precision] && other.at.startsWith(when.at.slice(0, width[when.precision])));
+    for (const when of dates) {
+      if (said(when)) continue;
       const day = new Date(`${when.at}T00:00:00`);
-      const dayLabel = clockOptions.day(day, { day: "numeric", month: "short" });
+      //: Another year's date says which: "Jun" for one eighteen months off read as this June.
+      const year = day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+      const dayLabel = clockOptions.day(day, { day: "numeric", month: "short", ...year });
       //: UX-02: a clock said with the day, shown as written.
       const clock = when.precision === "minute" && /^\d{2}:\d{2}$/.test(when.time || "")
         ? new Date(`${when.at}T${when.time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })
@@ -272,7 +279,7 @@
       const label = clock
         ? `${dayLabel}, ${clock}`
         : when.precision === "month"
-          ? day.toLocaleDateString(undefined, { month: "short" })
+          ? clockOptions.day(day, { month: "short", ...year })
           : when.precision === "year"
             ? String(day.getFullYear())
             : when.precision === "week"
@@ -282,6 +289,7 @@
       //: "Tonight → 21 Sept on Friday → 25 Sept" in one meta line: "clean up
       //: the notes metadata and badges a bit more"). What a reader scans for is
       //: the day; the words the note used for it are the explanation.
+      if (mentioned.some((m) => m.label === label)) continue;
       mentioned.push({
         label,
         title: `“${when.phrase}” meant ${day.toLocaleDateString(undefined, {
