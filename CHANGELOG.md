@@ -9,7 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
 - Live captions: a few words said and stopped before the model had loaded are kept; they used to come back empty. When the words could not be read, Stop says why instead of "Nothing was said".
-- **Fixed on a Mac: the first live captions came back empty.** The speech engine built its graphics library first, for longer than the app waits; it runs on the processor now, which is fast enough for these models.
+- **Fixed on a Mac: the first live captions came back empty.** The speech engine built its graphics library as it loaded, for nearly all the time the app allows; it runs on the processor now, and a slow first start is waited for longer.
 - **Fixed: on most Windows PCs the built-in model never started.** The version it came from was compiled for a processor feature few computers have; it uses one that runs on all of them now. When it, or the captions helper, does not start, Logs say why.
 - Settings: a button pressed in the first moment of the window (Export settings, Sync now, Pair) is kept and carried out; it used to do nothing. The new-password box says its shortest length again.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.

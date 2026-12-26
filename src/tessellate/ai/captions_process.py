@@ -43,7 +43,7 @@ from tessellate.core.subproc import NO_WINDOW, last_words
 logger = logging.getLogger("tessellate.captions")
 
 #: Seconds, all of them. `clock` is replaced in the tests.
-START_TIMEOUT = 15.0
+START_TIMEOUT = 60.0  # as the built-in model's: a slow first start is waited for, a helper that ends is seen at once
 POLL_SECONDS = 0.1
 IDLE_STOP_SECONDS = 300.0
 RESTART_WINDOW = 600.0

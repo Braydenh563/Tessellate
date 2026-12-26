@@ -138,10 +138,12 @@ def make_server(transcribe: Transcribe, port: int = 0) -> ThreadingHTTPServer:
 
 def engine_transcriber(model_path: str, threads: int) -> Transcribe:
     """The real transcriber (imports the engine, so only the process does)."""
+    # On the processor, and told so before the engine loads: a Mac's engine builds its graphics library as it loads,
+    # whatever the model is told, and that took 13 of the seconds a first start has.
+    os.environ["GGML_METAL_DEVICES"] = "0"
     import numpy as np
     from pywhispercpp.model import Model
 
-    # On the processor: a Mac's first start built a graphics library for longer than the app waits.
     model = Model(model_path, n_threads=threads, print_realtime=False, print_progress=False, context_params={"use_gpu": False})
 
     def run(pcm: bytes, audio_ctx: int, options: dict) -> str:

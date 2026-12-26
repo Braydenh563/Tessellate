@@ -199,7 +199,9 @@ def test_the_built_in_skills_finish_with_no_invalid_call(real_model):
     from tessellate.ai import skills
 
     wanted = {s.strip() for s in os.environ.get("TESSELLATE_EVALS_SKILLS", "").split(",") if s.strip()}
-    chosen = [s["name"] for s in skills.BUILTIN_SKILLS if not wanted or s["name"] in wanted]
+    # The ones this notebook offers: a web skill is refused (409) while web search is off, as it is here.
+    offered = [s["name"] for s in skills.BUILTIN_SKILLS if not skills.web_refusal(s, web_on=False)]
+    chosen = [name for name in offered if not wanted or name in wanted]
     client, _ids = _client([n for n in FIXTURE["notes"]][:20])
     from tests import _skill_fixtures as fx
 
