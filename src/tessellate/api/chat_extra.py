@@ -450,10 +450,10 @@ def topic_events(session: Session, question: str) -> list[dict] | None:
     if not composer_extra.composer_topics.asks(said):
         return None
     try:
-        from tessellate.api import routes_graph
+        from tessellate.entry import graph_topics
         from tessellate.entry.manager_text import plain_label
 
-        topics = routes_graph.topics_now(session)
+        topics = graph_topics.topics_now(session)
         ids = {int(i) for t in topics for i in t.get("ids", [])}
         rows = notes_repo.by_ids(session, ids) if ids else []
         titles = {e.id: plain_label(e.content, 80) for e in rows if not e.is_private and not e.is_deleted}

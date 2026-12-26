@@ -368,6 +368,18 @@ function wbReadableInk(ink, bg, min = 4.5) {
   return ratio >= min ? ink : (wbCoreInkFor(bg) || ink);
 }
 
+//: **Where a topic sits, in words** (decision 49): its size and place say it to the eye alone. After the name, in the
+//: topic's `aria-label` and as the arrows walk (`wbMapNavigate`).
+wbMapLevelOf.words = (d, index) => {
+  const level = wbMapLevelOf(d);
+  const kids = (index?.childrenOf.get(d.id) || []).length;
+  const parent = level === 2 ? index?.byId.get(d.parent_id) : null;
+  const words = [level === 0 ? "the centre" : level === 1 ? "main branch" : parent ? `under ${noteNamePlain(wbMapLabel(parent), 40)}` : ""];
+  //: Folded, the number is the one its count shows: everything inside, not the first row of it.
+  if (kids) words.push(d.data?.collapsed ? `folded, ${wbMapSubtree(index, d.id).length - 1} inside` : `${kids} under it`);
+  return words.filter(Boolean).map((word) => `, ${word}`).join("");
+};
+
 //: The half that changes: label, branch colour, chevron, badge. Runs for
 //: every visible map node on every render, so it does no work that the enter
 //: selection could have done once.
@@ -409,6 +421,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     chevron.hidden = children.length === 0;
     chevron.title = collapsed ? "Expand this branch (C)" : "Collapse this branch (C)";
     chevron.setAttribute("aria-label", chevron.title);
+    chevron.ariaLabel += `: ${wbMapLabel(d)}`;
     chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
     const icon = chevron.querySelector("i");
     if (icon) icon.className = collapsed ? "ph ph-caret-right" : "ph ph-caret-down";
@@ -421,9 +434,10 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   if (badge) {
     badge.hidden = buried <= 0;
     badge.textContent = String(buried);
-    const label = `Open the ${nounCount(buried, "topic")} folded in here`;
-    badge.title = label;
+    badge.title = `Open the ${nounCount(buried, "topic")} folded in here (C)`;
+    const label = `Open the ${nounCount(buried, "topic")} folded in ${wbMapLabel(d)}`;
     badge.setAttribute("aria-label", label);
+    badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);
   el.classed("wb-map-pinned", Boolean(d.data?.pinned));

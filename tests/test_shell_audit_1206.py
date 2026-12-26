@@ -109,6 +109,27 @@ def test_focus_is_kept_by_row_key_after_a_reminder_redraw_and_edit_layout():
     assert '$("dash-edit")?.focus({ preventScroll: true });' in focus
 
 
+def test_focus_never_lands_on_a_reminder_that_is_leaving_the_list():
+    # A deleted row stays 200ms as a fading copy; focus restored to it fell to <body> when it went.
+    text = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    start = text.index("function reminderFocusHeld")
+    end = text.index("\n}\n", text.index("function reminderFocusBack")) + 3
+    script = (
+        "const mk=(id,gone)=>{const r={dataset:{id},gone,focused:false};r.focus=()=>{r.focused=true;};"
+        "r.querySelector=()=>r;r.closest=(s)=>s==='.row-leave'?(r.gone?r:null):r;r.matches=()=>false;r.isConnected=true;return r;};"
+        "const rows=[mk('1'),mk('2')];let all=rows;"
+        "const box={contains:(n)=>all.includes(n),querySelectorAll:(s)=>all.filter(r=>!(s.includes('row-leave')&&r.gone))};"
+        "const add={focused:false,focus(){add.focused=true;}};const $=()=>add;"
+        "const document={body:{},activeElement:rows[1]};"
+        + text[start:end]
+        + "const held=reminderFocusHeld(box);rows[1].gone=true;document.activeElement=document.body;"
+        "reminderFocusBack(box,held);console.log(rows[0].focused,rows[1].focused);"
+        "rows[0].focused=false;rows[0].gone=true;reminderFocusBack(box,held);console.log(add.focused,rows[0].focused);"
+    )
+    assert _node(script) == "true false\ntrue false"
+    assert "e.node.inert = true;" in (JS / "row-window.js").read_text(encoding="utf-8")
+
+
 def test_backup_retention_out_of_range_is_said_and_never_sent():
     text = (JS / "settings-controls.js").read_text(encoding="utf-8")
     start = text.index('wire("backup-retention")')

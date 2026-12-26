@@ -1,5 +1,6 @@
-"""The Statistics page (owner, 2026-12-22): `GET /statistics` for one stretch of days, `GET /statistics/items` for the
-things any figure on it counts, `POST /statistics/ask` for a question over the same counts.
+"""The Statistics page (owner, 2026-12-22): `GET /statistics` for one stretch of days, `GET /statistics/widgets` for the
+figures the dashboard shows, `GET /statistics/items` for the things any figure on it counts, `POST /statistics/ask` for a
+question over the same counts.
 
 All of it is counted from rows with no model (`ai/stats_page.py`, `ai/stats_ask.py`). The days are the person's own
 (`user_now`), and a week starts on their day. The use of the app is a ledger with no days in it (`core/usage.py`), so it
@@ -15,7 +16,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_ask, stats_book, stats_model, stats_page, stats_period
+from tessellate.ai import stats_ask, stats_book, stats_model, stats_page, stats_period, stats_widgets
 from tessellate.api import paging
 from tessellate.core import deps, usage
 from tessellate.core.config import user_now, week_first_day
@@ -26,6 +27,11 @@ router = APIRouter(tags=["statistics"])
 PERIODS = f"^({'|'.join(stats_period.KEYS)})$"
 #: The ledger's rows a page is sent: more features than the app has.
 USAGE_ROWS = 200
+
+
+def _sent(marks: list[dict]) -> list[dict]:
+    """A figure without its sentence: that is for the model (`stats_model`), and the page never drew it."""
+    return [{key: held for key, held in mark.items() if key != "said"} for mark in marks]
 
 
 @router.get("/statistics")
@@ -42,11 +48,23 @@ def statistics(
     days = stats_period.named(period, now.date(), first_day, first, last)
     used = usage.summary(config.data_dir, [])
     features = used["features"][:USAGE_ROWS]
+    page = stats_page.page(session, now, days, first_day, sections)
     return {
         "as_of": now.isoformat(),
-        **stats_page.page(session, now, days, first_day, sections),
+        **page,
+        "headline": _sent(page["headline"]),
+        "sections": [{**part, "figures": _sent(part["figures"])} for part in page["sections"]],
         "usage": {"features": features, "uses": sum(f["count"] for f in features), "since": used["since"], "unused_days": used["unused_days"]},
     }
+
+
+@router.get("/statistics/widgets")
+def statistics_widgets(session: Session = Depends(get_session)) -> dict:
+    """The dashboard's figures, by the page's own functions (`ai/stats_widgets.py`), in one read for all of them."""
+    config = deps.get_config()
+    now = user_now(config)
+    found = stats_widgets.widgets(session, now, week_first_day(config))
+    return {"as_of": now.isoformat(), **{span: dict(zip(marks, _sent(list(marks.values())), strict=True)) for span, marks in found.items()}}
 
 
 def _numbers(said: str, below: int) -> tuple[int, ...]:

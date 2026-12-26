@@ -263,7 +263,10 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     """"I can still select agent when the ai isnt running, is that
     intentional??" (INBOX 840). It is (CHAT_PLAN 22a), so the fix is
     learnability: the segment's title opens "Agent, app tools only", and the
-    first choice of Agent with no model shows one line under the composer."""
+    first choice of Agent with no model shows one line under the composer.
+
+    Source text: the hint shows once, in a browser with no model; this keeps its words and the Guide's the same.
+    """
     
     js = frontend_text("status.js")
     assert '"Agent: the app\'s own tools only"' in js
@@ -274,7 +277,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     assert "Librarian mode" not in panel
     #: Said in the Guide since the cards went short (2026-12-22), and on the greyed button itself.
     guide = (INDEX.parents[1] / "src" / "tessellate" / "ai" / "help_topics_more_mid.py").read_text(encoding="utf-8")
-    assert "Agent mode is greyed then unless the Needle extra can run it" in guide
+    assert "Agent mode is then greyed without the Needle package" in guide
     assert 'data-needs-model="Agent mode needs a model, or the Needle extra' in INDEX.read_text(encoding="utf-8")
     html = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
     assert 'id="chat-agent-hint"' in html and 'role="status"' in html

@@ -8,7 +8,6 @@ boundary; the last two ask through the chat route."""
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import date, datetime
 
@@ -17,6 +16,7 @@ import pytest
 from tessellate.ai import composer_digest, realise
 from tessellate.entry import manager, manager_links
 from tests._clock import pin_clock
+from tests.test_composer_social_1420 import _ask
 
 TODAY = date(2026, 12, 12)
 GUIDE = ("# The Complete Social Skills Guide\n\nThis guide covers the full spectrum of initiating and sustaining genuine "
@@ -119,19 +119,6 @@ def notebook(session, monkeypatch):
     manager_links.create_link(session, made[0], made[2], reason="Both offer conversation starters")
     session.commit()
     return made
-
-
-def _ask(client, question: str) -> dict:
-    events: dict[str, list] = {}
-    body = {"question": question, "answer_from": "notes", "notes_only": True, "use_tools": False}
-    with client.stream("POST", "/chat/stream", json=body) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                events.setdefault(event["type"], []).append(event)
-    events["text"] = "".join(e["delta"] for e in events.get("answer", []))
-    return events
 
 
 def _chips(events: dict) -> list[str]:

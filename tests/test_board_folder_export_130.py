@@ -161,7 +161,8 @@ def test_the_linked_notes_are_written_into_the_spool_not_a_zip_in_memory(session
     import os
     import tracemalloc
 
-    from tessellate.api.routes_settings_transfer import _stream_and_close, build_board_folder, write_markdown_notes
+    from tessellate.api.routes_settings_transfer import _stream_and_close, build_board_folder
+    from tessellate.entry.markdown_export import write_markdown_notes
     from tessellate.entry import manager
 
     ids = []

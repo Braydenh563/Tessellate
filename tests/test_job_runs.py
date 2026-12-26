@@ -184,7 +184,7 @@ def test_a_failed_reindex_shows_its_reason(client):
     )
     row = _runs(client)["reindex"]
     assert row["status"] == "failed"
-    assert row["error"] == "The re-index stopped before it finished. The log has the reason."
+    assert row["error"] == "Getting your notes ready for search stopped before it finished. Settings, Logs has the reason."
 
 
 def test_a_stopped_reindex_is_cancelled(client):
@@ -366,7 +366,7 @@ def test_the_embeddings_backfill_records_what_it_filled(client, session, fake_em
     session.commit()
     assert embeddings_module.backfill_missing(fake_embeddings, lambda: session) == 1
     row = _runs(client)["embeddings-backfill"]
-    assert row["status"] == "ok" and row["result"] == "embedded 1 note that had no vector"
+    assert row["status"] == "ok" and row["result"] == "prepared 1 note for search by meaning"
 
 
 def test_the_embeddings_backfill_is_not_a_run_while_the_model_is_not_ready(client, session):
@@ -457,14 +457,14 @@ def test_a_running_job_run_is_listed_with_progress_and_log(client):
     with jobruns.job_run("embeddings-backfill") as run:
         run.step(3, 12, "Embedding notes")
         run.say("Embedded 3 of 12 notes.")
-        rows = [r for r in _task_rows(client) if r["label"] == "Embeddings backfill"]
+        rows = [r for r in _task_rows(client) if r["label"] == "Search by meaning catch-up"]
         assert len(rows) == 1
         row = rows[0]
         assert row["progress"] == pytest.approx(0.25)
         assert row["detail"] == "Embedding notes: 3 of 12"
         assert row["log"] == ["Embedded 3 of 12 notes."]
         assert row["started"] > 0
-    assert not [r for r in _task_rows(client) if r["label"] == "Embeddings backfill"]
+    assert not [r for r in _task_rows(client) if r["label"] == "Search by meaning catch-up"]
 
 
 def test_a_failed_run_leaves_the_live_list(client):

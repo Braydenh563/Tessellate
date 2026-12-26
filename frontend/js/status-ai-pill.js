@@ -102,7 +102,7 @@ function aiStatusState() {
       title: "Word search on · AI search warming",
       detail:
         "Searching by word works now; searching by meaning becomes available " +
-        "once the embedding model has loaded.",
+        "once the search model has loaded.",
     };
   }
   return {

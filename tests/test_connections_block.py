@@ -27,7 +27,6 @@ import io
 
 import pytest
 
-from tessellate.core import vault
 
 
 def test_direction_is_not_merged(client):
@@ -129,19 +128,6 @@ def test_a_document_lists_its_notes_bookmarks_and_files(client):
     assert [b["title"] for b in out["bookmarks"]] == ["Ref"]
     assert [f["name"] for f in out["files"]] == [stored]
     assert out["total"] == 3
-
-
-@pytest.fixture
-def open_vault(session):
-    """A note can only be made private once a vault exists, `POST
-    /entries/{id}/privacy` answers 409 otherwise. Opened by hand because
-    these tests do not go through setup/unlock, and closed again so the
-    state cannot leak into the next test."""
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_a_private_note_is_a_connection_without_its_words(ai_client, open_vault):

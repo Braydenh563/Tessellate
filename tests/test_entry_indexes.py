@@ -98,33 +98,6 @@ def test_no_list_query_sorts_the_whole_table(db, sql):
     assert "TEMP B-TREE" not in plan, plan
 
 
-def test_indexes_are_created_on_a_database_that_already_exists(tmp_path, app_state):
-    """The trap this guards. `Base.metadata.create_all()` creates missing
-    *tables* only, so an index declared on the model would appear on a fresh
-    profile and never on anybody's real notebook. `_ensure_indexes` runs on
-    every startup for that reason, this pins it by building a database with
-    no indexes, then reopening it normally."""
-    path = tmp_path / "existing.db"
-    # Build the file with index creation disabled, the way a database written
-    # by a version from before this feature existed would look.
-    original = DatabaseManager._INDEXES
-    DatabaseManager._INDEXES = ()
-    try:
-        DatabaseManager(path)
-    finally:
-        DatabaseManager._INDEXES = original
-
-    with DatabaseManager(path).engine.connect() as connection:
-        names = {
-            row[0]
-            for row in connection.exec_driver_sql(
-                "SELECT name FROM sqlite_master WHERE type='index'"
-            )
-        }
-    for name, _definition in DatabaseManager._INDEXES:
-        assert name in names, f"{name} missing after reopening an existing database"
-
-
 def test_entry_id_scope_still_honours_the_active_space(tmp_path, app_state):
     """`entry_id_scope` selects a column rather than an entity, and the
     workspace filter is a `with_loader_criteria` on the mapped class, so

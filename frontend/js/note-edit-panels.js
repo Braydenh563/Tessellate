@@ -3,7 +3,7 @@
 // a saved link. Moved out of notes-list.js on 2026-10-05 (the boot-script gzip
 // budget, ratchet in tests/test_static_compression.py): they draw only after a
 // person presses Edit. Loaded on first use, in the same bundle as
-// note-panels.js (`LAZY_MODULES.notePanels`, app.js; `similarNoteRow` is
+// note-panels.js (`LAZY_MODULES.notePanels`, lazy-entries.js; `similarNoteRow` is
 // there), whose stand-ins for `renderRelatedWhileEditing` and
 // `renderNoteBookmarksWhileEditing` fetch this file and then call the real
 // one. `renderEditForm` calls both and reads neither's result (they are
@@ -239,7 +239,7 @@
     titleInput.className = "note-edit-title";
     titleInput.dataset.autocorrect = ""; // autocorrect.js serves it
     titleInput.placeholder = "Title";
-    titleInput.setAttribute("aria-label", "Title: becomes the note's leading heading");
+    titleInput.setAttribute("aria-label", "Title: becomes the note's first heading");
     titleInput.value = draft ? draft.title : parts.title;
     titleInput.addEventListener("input", () => { noteFormDirty = true; });
     //: A private note's text sits in these two while the form is open: the lock empties them
@@ -431,6 +431,7 @@
         false
       )
     );
+    saveButton.dataset.keepClear = ""; // the tag list stays off it (tag-suggest.js)
     //: Ctrl+Enter saves, as in the capture box (INBOX 432). The editor view forwards the chord here.
     textarea.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -569,10 +570,13 @@ ${textarea.value}`));
       busy = true;
       let known;
       renderEditForm.saving = new Promise((done) => (known = done));
-      await Promise.resolve(run(known)).finally(() => {
-        busy = false;
-        known();
-      });
+      //: A save the server refuses (the note binned meanwhile, too long, a 500) says why; the form stays as typed.
+      await Promise.resolve(run(known))
+        .catch((error) => toast(error.message || voiceLine("failed", "save that note"), true))
+        .finally(() => {
+          busy = false;
+          known();
+        });
     };
   };
   //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
@@ -642,7 +646,7 @@ ${textarea.value}`));
   async function holdNoteEdit(id, body, shut) {
     await ensureModule("quickNote");
     if (!(await noteEditOutboxAdd(id, body, shut))) return false;
-    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
+    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the app answers"));
     await closeNoteForm();
     focusNoteRow(id);
     return true;

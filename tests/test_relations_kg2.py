@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timedelta
 
 from tessellate.ai.relations import MIN_CONFIDENCE, NoteFacts, recognise
+from tests.test_path_explain_kg8 import _mention
 
 
 def _notes(n, facts=None):
@@ -143,17 +144,6 @@ def _note(client, content):
     response = client.post("/entries", json={"content": content})
     assert response.status_code in (200, 201), response.text
     return response.json()
-
-
-def _mention(session, name, *entry_ids):
-    from tessellate.core.database import Entity, EntityMention
-
-    entity = Entity(name=name)
-    session.add(entity)
-    session.flush()
-    for entry_id in entry_ids:
-        session.add(EntityMention(entity_id=entity.id, entry_id=entry_id))
-    session.commit()
 
 
 def test_the_route_suggests_structure_with_embeddings_off(client, session):

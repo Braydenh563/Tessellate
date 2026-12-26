@@ -22,7 +22,7 @@ from tessellate.entry import manager_text
 from tessellate.entry.import_folders import folders_of, kept_folder
 
 INSTALL_HINT = (
-    "Importing documents needs an add-on that isn't installed yet. Install "
+    "Importing documents needs a package that isn't installed yet. Install "
     "“Import documents” in Settings, Packages, then restart the app."
 )
 
@@ -97,7 +97,7 @@ def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN
     text = textdecode.decode(raw)[0]
     if "\x00" in text:
         return name, "", "not a text file"
-    from tessellate.api.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module
+    from tessellate.entry.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module
 
     # A note over the cap could be made here but never saved again (422 on every edit; deep audit N-2).
     if len(text) > MAX_NOTE_CONTENT:

@@ -233,13 +233,9 @@ def begin(request: Request, config: ConfigManager = Depends(get_config)) -> dict
         "ticket": ticket,
         "rp_id": made["rp"],
         "challenge": webauthn.b64url(challenge),
-        "credential_id": webauthn.b64url(_b64std(made["cred"])),
-        "prf_salt": webauthn.b64url(_b64std(made["salt"])),
+        "credential_id": webauthn.b64url(base64.b64decode(made["cred"])),
+        "prf_salt": webauthn.b64url(base64.b64decode(made["salt"])),
     }
-
-
-def _b64std(text: str) -> bytes:
-    return base64.b64decode(text)
 
 
 def dek_from_assertion(request: Request, session: Session, user: User, body: AssertionIn, config: ConfigManager) -> bytes:
@@ -261,14 +257,14 @@ def dek_from_assertion(request: Request, session: Session, user: User, body: Ass
         rp_id = _rp_id(request)
         if made.get("rp") != rp_id:
             raise webauthn.WebAuthnError("record is for another host name")
-        if not secrets.compare_digest(_decode(body.credential_id), _b64std(made["cred"])):
+        if not secrets.compare_digest(_decode(body.credential_id), base64.b64decode(made["cred"])):
             raise webauthn.WebAuthnError("another credential")
         count = webauthn.verify_assertion(
             client_data_json=_decode(body.client_data_json),
             authenticator_data=_decode(body.authenticator_data),
             signature=_decode(body.signature),
             challenge=taken[0], origin=_origin(request), rp_id=rp_id,
-            alg=int(made["alg"]), spki=_b64std(made["spki"]), sign_count=int(made.get("count", 0)),
+            alg=int(made["alg"]), spki=base64.b64decode(made["spki"]), sign_count=int(made.get("count", 0)),
         )
         dek = hellostore.unwrap(config.data_dir, made, _decode(body.prf), bound)
         if dek is None:

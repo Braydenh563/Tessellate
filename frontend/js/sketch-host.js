@@ -64,7 +64,7 @@
 
   //: The sketch as a file: under its caption's first line when it has one, on its own paper; the picture alone when not.
   async function downloadSketch(blob, caption) {
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => downloadSketch(blob, caption)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => downloadSketch(blob, caption)] });
     const title = noteNamePlain(caption || "", 100) || "";
     const { name, canvasPng } = saveFile.picture;
     return saveFile(name(title, "png", "Sketch"), title ? await canvasPng(await canvasOf(blob), { title }, 2) : blob);

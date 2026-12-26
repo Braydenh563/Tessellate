@@ -68,6 +68,7 @@ def _read(base_url: str, name: str, lines: queue.Queue, stop: threading.Event, o
                 if line:
                     lines.put(("line", json.loads(line)))
         lines.put(("end", None))
-    except (requests.RequestException, ValueError, OSError) as exc:
+    #: AttributeError: closing the response under a read leaves urllib3 reading None, which is what Stop does.
+    except (requests.RequestException, ValueError, OSError, AttributeError) as exc:
         if not stop.is_set():
             lines.put(("error", exc))

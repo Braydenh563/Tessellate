@@ -1,6 +1,6 @@
 """Whether a sentence asks for a change to the notes, not a figure about them.
 
-Moved out of `chat_turn.py` for its size cap; `chat_turn._asks_change` re-exports it.
+`chat_turn._asks_change` re-exports it.
 """
 
 from __future__ import annotations

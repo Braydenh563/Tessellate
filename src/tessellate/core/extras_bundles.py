@@ -60,8 +60,14 @@ BUNDLES: tuple[Bundle, ...] = (
     Bundle(
         id="ai",
         label="AI",
-        about="Search by meaning, and tool calling and models without a separate runner.",
+        about="Search by meaning, plus tools and models that run without a model server.",
         extras=("semantic", "needle", "localllm"),
+    ),
+    Bundle(
+        id="builtinmodel",
+        label="Built-in model",
+        about="A small chat model the app runs itself, for computers without Ollama.",
+        extras=("localllm", "localmodel"),
     ),
     Bundle(
         id="voice",

@@ -98,6 +98,7 @@ def test_the_pass_lowers_es2015_and_keeps_every_line():
 
 
 def test_what_the_pass_cannot_lower_is_named_with_its_line():
+    """Source text: the file is read only to run it in Node; what is checked is the pass's own answer."""
     out = _node({
         "getter": ["lower", "var a = 1;\nvar o = {\n  get x() { return 1; }\n};\n"],
         "private": ["lower", "class A {\n  #x = 1;\n  has(o) { return #x in o; }\n}"],
@@ -123,7 +124,7 @@ def test_what_the_pass_cannot_lower_is_named_with_its_line():
     assert "optional chaining" in out["optional"]["error"]
     assert "yield outside a generator" in out["yieldin"]["error"]
     assert "default parameter values other than a plain value" in out["arrowpattern"]["error"]
-    assert "parser could not read" in out["broken"]["error"]
+    assert "code the editor could not read" in out["broken"]["error"]
 
 
 _MODERN = (

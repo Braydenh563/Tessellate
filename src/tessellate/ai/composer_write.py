@@ -691,10 +691,6 @@ def _user_today() -> date:
     return composer.user_today()
 
 
-def _unchanged(a: str, b: str) -> bool:
-    return composer_tidy.same(a, b)
-
-
 #: The kinds that are one pass over the text with nothing else to read.
 _ONE_PASS = ("plain", "formal", "tidy")
 
@@ -720,7 +716,7 @@ def _by_mode(kind: str, thoughts: str, draft: str, tone: str, length: str, sourc
 def _write_up_pass(thoughts: str, draft: str, tone: str, length: str, sources, today: date) -> Pass:  # noqa: ANN001
     """Write up my notes: after the draft, never an echo of the thoughts."""
     written = write_up(thoughts, sources, today)
-    if written.strip() and not sources and _unchanged(written, thoughts):
+    if written.strip() and not sources and composer_tidy.same(written, thoughts):
         return Pass("", NOTHING_TO_DO["note"])
     if (draft or "").strip() and written:
         written = f"{draft.rstrip()}\n\n{written}"

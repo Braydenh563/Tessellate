@@ -1,6 +1,5 @@
 // chat-agent.js: following a stream, the agent's run timeline, the writing
-// room. Moved out of app.js on 2026-09-26 as one contiguous range (INBOX 426
-// cc, docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// room. A classic script sharing
 // app.js's globals, loaded in app.js's old order; nothing in an earlier file
 // calls into it while the page loads (scratchpad/appjs-map.js --check).
 
@@ -619,13 +618,13 @@ function renderDraftTarget() {
   const save = $("draft-save");
   chip.classList.toggle("hidden", draftNoteId === null);
   chip.textContent = draftNoteId === null ? "" : `Carrying on: ${draftNoteLabel}`;
-  chip.title = draftNoteId === null ? "" : `Saving writes back to "${draftNoteLabel}"`;
+  chip.title = draftNoteId === null ? "" : `Saving writes back to “${draftNoteLabel}”`;
   setLabel(save, draftNoteId === null ? "ph:floppy-disk Save as note" : "ph:floppy-disk Save to note");
   $("draft-save-menu-slot")?.classList.toggle("hidden", draftNoteId !== null);
   save.title = draftNoteId === null
     ? ""
     : "Write back to the open note";
-  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
+  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to “${draftNoteLabel}” rather than filing a second copy`);
 }
 
 //: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words

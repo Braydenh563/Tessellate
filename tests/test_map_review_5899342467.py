@@ -7,7 +7,6 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 MAP = with_pieces("whiteboard-map.js")
 MORE = (JS / "whiteboard-map-more.js").read_text(encoding="utf-8")
 WB = (JS / "whiteboard.js").read_text(encoding="utf-8")
-#: The text editor moved here, inside the file's wrapper, in the L286 split.
 TEXTEDIT = (JS / "whiteboard-textedit.js").read_text(encoding="utf-8")
 
 

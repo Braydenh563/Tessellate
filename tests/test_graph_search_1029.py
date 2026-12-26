@@ -12,15 +12,12 @@ matches are drawn over it.
 G11 (the match count, Enter and Esc) is in test_graph_search_keys_1029.py.
 """
 
-import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
 from tests._js_scope import gc_frame, canvas_text
 from tests._app_js import index_html_text, with_pieces
+from tests.test_graph_compose_1400 import _run
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = with_pieces("graph.js")
@@ -36,15 +33,6 @@ def _function(text: str, name: str) -> str:
 
 def _const(text: str, name: str) -> str:
     return re.search(rf"^const {name} = .*?;$", text, re.M).group(0) + "\n"
-
-
-def _run(script: str):
-    node = shutil.which("node")
-    if not node:
-        pytest.skip("node is not installed")
-    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    return json.loads(run.stdout)
 
 
 def _matching() -> str:

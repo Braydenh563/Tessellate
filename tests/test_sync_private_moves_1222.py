@@ -19,7 +19,8 @@ from tessellate.core import crypto, vault
 from tessellate.core.database import Document, DocumentRevision, Entry, EntryRevision, Space
 from tessellate.entry import manager, manager_private, moving, moving_things, private_space, service
 
-SECRET = "the locker code is 4417"
+#: Letters no hex digest holds: a bare "4417" turned up by chance inside a card's digest (CI, 2026-12-26).
+SECRET = "the locker code is 4417km"
 
 
 def lay(book: Notebook) -> str:
@@ -68,7 +69,7 @@ def test_what_moves_into_a_private_space_leaves_the_other_computer(shared):
     shut_away(a, *rows)
     done = sync(b)
     assert done["error"] == "" and done["waiting"] == 0
-    assert "4417" not in lay(b) and "Vault" not in lay(b)
+    assert "4417km" not in lay(b) and "Vault" not in lay(b)
     assert b.notes() == [] and b.session.query(Document).count() == 0
     assert sync(b)["applied"] == 0
 
@@ -85,7 +86,7 @@ def test_a_copy_changed_there_is_sealed_there_not_left_readable(shared):
     keys.at(a)
     shut_away(a, *rows)
     sync(b)
-    assert "4417" not in lay(b) and len(b.notes()) == 2
+    assert "4417km" not in lay(b) and len(b.notes()) == 2
     assert all(e.is_private for e in b.notes())
     b.session.expire_all()
     [doc] = b.session.query(Document)
@@ -105,7 +106,7 @@ def test_a_locked_notebook_takes_it_when_it_is_opened(shared):
     assert done["waiting"] == 2
     keys.own[b.dir] = held
     assert sync(b)["waiting"] == 0
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
 
 
 def test_one_of_the_other_computers_own_is_sealed_where_it_was_written(keyed):  # noqa: F811
@@ -117,11 +118,11 @@ def test_one_of_the_other_computers_own_is_sealed_where_it_was_written(keyed):  
     keys.at(a)
     shut_away(a, *a.notes(), *a.session.query(Document))
     sync(b)
-    assert "4417" not in lay(b) and len(b.notes()) == 2
+    assert "4417km" not in lay(b) and len(b.notes()) == 2
     for _ in range(2):
         sync(a)
         sync(b)
-    assert "4417" not in lay(a) + lay(b)
+    assert "4417km" not in lay(a) + lay(b)
     keys.at(b)
     assert {manager.readable_content(e) for e in b.notes()} == {SECRET}
     b.session.expire_all()
@@ -162,7 +163,7 @@ def test_what_is_in_a_private_space_here_is_never_opened_by_a_switch_there(share
         manager.update_entry(b.session, entry, content=f"{SECRET} again")
         b.stamp(entry, 50)
     sync(a)
-    assert "4417" not in lay(a)
+    assert "4417km" not in lay(a)
 
 
 def test_moved_out_again_it_is_readable_on_both(shared):
@@ -222,7 +223,7 @@ def test_through_a_folder_the_copy_goes_too(two):  # noqa: F811
     shut_away(a, *rows)
     vault.close()
     settle(a, b, folder)
-    assert "4417" not in lay(b)
+    assert "4417km" not in lay(b)
     files = b"".join(p.read_bytes() for p in folder.rglob("*") if p.is_file())
     assert b"Vault" not in files
 
@@ -242,8 +243,8 @@ def test_an_edit_elsewhere_never_opens_a_private_document_or_board(shared, later
     b.session.commit()
     keys.at(a)
     minute = 50 if later == "there" else 0
-    doc.content = "A's later words, 4417"
-    drawn.content = "A's later board, 4417"
+    doc.content = "A's later words, 4417km"
+    drawn.content = "A's later board, 4417km"
     a.session.commit()
     a.stamp(drawn, minute)
     doc.updated_at = _at(minute)
@@ -254,10 +255,10 @@ def test_an_edit_elsewhere_never_opens_a_private_document_or_board(shared, later
     assert mine.is_private and mine_board.is_private
     keys.at(b)
     words = [mine.content] + [r.content for r in b.session.query(DocumentRevision)]
-    assert "A's later words, 4417" in words and "words" in words
+    assert "A's later words, 4417km" in words and "words" in words
     sync(a)
     assert "A's later" not in lay(a), "made private later than it was readable: sealed on both"
-    assert b.session.query(EntryRevision).filter(EntryRevision.content.contains("4417")).count() == 0
+    assert b.session.query(EntryRevision).filter(EntryRevision.content.contains("4417km")).count() == 0
 
 
 def test_what_was_private_already_tells_nothing_more_once_in_a_private_space(keyed):  # noqa: F811

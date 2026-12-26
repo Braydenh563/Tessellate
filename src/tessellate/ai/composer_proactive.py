@@ -37,7 +37,7 @@ ONCE_TTL_DAYS = 3650
 PHRASES: dict[str, str] = {
     "p_drift": "Still unticked since ",
     "p_drift_in": " in ",
-    "p_tension": "Two of your notes pull apart. First ",
+    "p_tension": "Two of your notes disagree. First ",
     "p_tension_then": ", then in ",
     "p_no_reminder": " No reminder is set.",
     "p_answered": "You asked ",

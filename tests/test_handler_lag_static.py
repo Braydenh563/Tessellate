@@ -261,3 +261,30 @@ def test_the_open_subject_never_builds_a_surface_to_ask_if_it_shows():
     src = read("palette-boot.js")
     body = src[src.index("function agentOpenSubject("):src.index("const cmdPaletteOverlay")]
     assert not re.search(r"(?<![\w.])\$\(", body), "agentOpenSubject asks $() and builds an unbuilt surface"
+
+
+def test_the_cards_of_appearance_are_built_once():
+    """Source text: how long a press holds the page is timing, so the shape is pinned.
+
+    L-general-6454: every press rebuilt the 13 themes, 23 swatches and 13 palettes (11.4 ms at 1x, 1.7 after), and the
+    card that was pressed lost the focus with it.
+    """
+    src = read("settings-appearance.js")
+    for draw, once in (
+        ("renderThemePresets()", "of holder.childElementCount ? [] : Object.entries(THEME_PRESETS)) {"),
+        ("renderPaletteGrid()", ".childElementCount) buildPaletteGrid(grid);"),
+    ):
+        body = src.split(f"function {draw} {{", 1)[1].split("\n  }\n", 1)[0]
+        assert "replaceChildren" not in body and once in body, draw
+    swatches = src.split("function renderAppearance() {", 1)[1].split("renderCustomThemes();", 1)[0]
+    assert "replaceChildren" not in swatches and "if (!holder.childElementCount) {" in swatches
+    #: A card is a switch, so what it does is asked when it is pressed, not when it was built.
+    assert 'applyThemePreset(name === activeThemePreset() ? "" : name, true)' in src
+
+
+def test_the_timeline_s_day_goes_to_its_top_only_after_a_scroll():
+    """Source text: a forced layout is only seen in a trace. L-general-6451: `scrollTop = 0` right after the feed was drawn
+    laid the whole page out in the handler, 74 + 31 ms at 4x, for a panel that was at its top already."""
+    text = read("timeline-aside.js")
+    assert text.count("aside.el.scrollTop = 0") == 1 and "if (state.moved) aside.el.scrollTop = 0;" in text
+    assert 'aside.el.addEventListener("scroll", () => (state.moved = aside.el.scrollTop > 0), { passive: true });' in text

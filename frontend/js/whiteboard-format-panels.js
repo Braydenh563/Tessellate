@@ -205,7 +205,7 @@
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { error: "The style is an object in braces, like {\"color\": \"#ff0000\"}." };
       const bad = Object.entries(parsed).find(([, v]) => !valid(v));
-      if (bad) return { error: `"${bad[0]}" has to be a word, a number, a switch or one small group of those.` };
+      if (bad) return { error: `“${bad[0]}” has to be a word, a number, a switch or one small group of those.` };
       const patch = {};
       for (const key of Object.keys(data || {})) if (allowed(kind, key)) patch[key] = null;
       for (const [key, value] of Object.entries(parsed)) if (allowed(kind, key)) patch[key] = value;

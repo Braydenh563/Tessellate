@@ -185,7 +185,7 @@
           t.draft?.remove(); // the model's first words replace the composed draft (L-chat-59)
           t.draft = null;
           timeline.answer(delta);
-          statusTo("The model is writing…");
+          if (!t.meta?.composed) statusTo("The model is writing…"); // composed: no model (L-chat-885)
           chatScrollToEnd();
         },
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
@@ -317,6 +317,7 @@
         onOffer: (event) => { t.chatOffer = event.offer || null; },
         onFrame: (frame) => { t.turnFrame = frame || null; },
         onHeld: (held) => { t.held = Array.isArray(held) ? held : null; },
+        onSource: (source) => { t.source = source; },
         onTip: (event) => { t.chatTip = event.text || ""; },
         onWhy: (event) => { t.whyLines = event.lines; },
         onWaiting: (event) => { if (!t.heard && viewing()) status.textContent = `Still waiting for the model, ${event.seconds} s. Stop, or ask again.`; },

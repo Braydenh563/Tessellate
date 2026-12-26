@@ -89,7 +89,7 @@ def _did_i(session: Session, topic: str) -> list[dict] | None:
 def _private(session: Session, topic: str) -> list[dict]:
     title = _titled(session, _name(topic), False)
     note = f"“{title}”" if title else "the note"
-    return _events(f"I cannot make a note private from chat. Open {note}, then its … menu, and press Make private. It is sealed with your vault password, and Make readable undoes it.")
+    return _events(f"I cannot make a note private from chat. Open {note}, then its … menu, and press Make private. It is sealed with your password, and Make readable undoes it.")
 
 
 def to_do(question: str, now, chip: bool) -> list[dict] | None:  # noqa: ANN001

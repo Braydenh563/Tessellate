@@ -15,4 +15,4 @@ def test_percent_held_while_streaming_and_revealed_at_the_end():
 
 def test_the_number_stays_in_the_hover_text():
     kit = frontend_text("answer-kit.js")
-    assert "% cosine similarity to your question" in kit
+    assert "% similar to your question" in kit

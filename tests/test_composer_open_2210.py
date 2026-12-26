@@ -12,6 +12,7 @@ from datetime import date
 
 import pytest
 
+from tests.test_ask_open_differs_l228 import _ask
 from tessellate.ai import composer, composer_open
 
 TODAY = date(2026, 10, 25)
@@ -120,21 +121,8 @@ def test_no_em_dash_or_exclamation():
 
 # --- through /chat/stream ----------------------------------------------------------
 
-import json  # noqa: E402
 
 from tessellate.entry import manager  # noqa: E402
-
-
-def _ask(client, question: str, **body) -> str:
-    text = []
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                if event["type"] == "answer":
-                    text.append(event["delta"])
-    return "".join(text)
 
 
 def _two_notes(session):

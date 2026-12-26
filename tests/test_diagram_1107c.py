@@ -54,7 +54,7 @@ def test_a_look_joins_a_config_written_on_one_line_and_leaves_one_it_cannot_edit
     assert _look(f"---\nconfig: {{a: 1, look: handDrawn, b: 2}}\n---\n{body}", False) == f"---\nconfig: {{a: 1, b: 2}}\n---\n{body}"
     # A value the menu cannot read is not touched: null, and the caller says so.
     assert _look(f"---\nconfig: ~\n---\n{body}", True) is None
-    assert 'if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info")' in EMBED
+    assert 'if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info")' in EMBED
 
 
 @needs_node

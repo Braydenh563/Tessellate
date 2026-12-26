@@ -30,6 +30,7 @@ TARGETS: dict[str, str] = {
     "graph-display": "graph-options-toggle",
     "graph-options-help": "graph-options-toggle",
     "graph-row-layouts": "graph-options-toggle",
+    "graph-3d-views": "graph-layout",
     "quick-add": "reminder-magic",
 }
 

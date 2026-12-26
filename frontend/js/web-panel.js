@@ -138,8 +138,8 @@ function toggleWebPanel(force) {
 function webEngineWords(state, provider) {
   const words = {
     off: "Web access is off",
-    remote: "Searching with DuckDuckGo: your queries leave this machine",
-    running: "SearXNG is running: your searches stay on this machine",
+    remote: "Searching with DuckDuckGo: your searches leave this computer",
+    running: "SearXNG is running: it asks the search engines for you",
     starting: "SearXNG is starting",
     installing: "SearXNG is installing",
     stopped:
@@ -186,7 +186,7 @@ function renderWebPanelMenu(engine) {
     } else if (engine.running) {
       items.push({
         label: "ph:stop-circle Stop SearXNG",
-        title: "Stop the local SearXNG instance",
+        title: "Stop SearXNG on this computer",
         run: () => ensureModule("webClip").then(() => setWebSearxngRunning(false)),
       });
     } else {
@@ -195,7 +195,7 @@ function renderWebPanelMenu(engine) {
         title:
           engine.state === "absent"
             ? "Install and start SearXNG locally"
-            : "Start the local SearXNG instance",
+            : "Start SearXNG on this computer",
         run: () => ensureModule("webClip").then(() => setWebSearxngRunning(true)),
       });
     }
@@ -252,7 +252,7 @@ async function refreshWebSearxngStrip() {
     setLabel(words, `ph:${state === "starting" ? "hourglass" : "power"} ${provider === "searxng" && state === "stopped" ? "Web search is off: SearXNG is stopped" : webEngineWords(state, provider)}`);
     const parts = [words];
     if (state === "stopped") {
-      const start = smallButton("ph:play Start", "Start the local SearXNG instance", () => {
+      const start = smallButton("ph:play Start", "Start SearXNG on this computer", () => {
         start.disabled = true;
         ensureModule("webClip").then(() => setWebSearxngRunning(true));
       });
@@ -338,7 +338,7 @@ async function askAboutPage(url, title) {
   toggleWebPanel(false);
   input.focus();
   //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
-  if (!agentModeAvailable()) return toast("Agent mode needs a model, or the Needle extra, so the question stays in the box.", "info");
+  if (!agentModeAvailable()) return toast("Agent mode needs a model, or the Needle package, so the question stays in the box.", "info");
   if (!$("tools-toggle").checked) setChatMode("agent");
   // Sent with tools forced on, whatever the toggle says: the request is
   // meaningless without the one tool that can fetch the page.

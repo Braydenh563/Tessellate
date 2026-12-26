@@ -13,22 +13,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
 
 from tessellate.api.routes_documents import PREVIEW_CHARS, _preview
 from tessellate.api.routes_whiteboard import PREVIEW_POINTS, _preview_items
-from tessellate.core import vault
-
-
-@pytest.fixture
-def open_vault(session):
-    """Privacy needs a vault: without one `POST /entries/{id}/privacy`
-    answers 409, not 200."""
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_preview_strips_markdown_structure():

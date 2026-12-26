@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_tools_reads_the_mcp_writes_preference_when_it_opens() -> None:
     js = frontend_text("settings-controls.js")
-    start = js.index("async function renderToolSettings()")
-    block = js[start : start + 1200]
+    #: The fill is its own function, run from what is held and again from the answer.
+    start = js.index("function renderToolChoices(prefs)")
+    block = js[start : start + 1900]
+    assert block.count("renderToolChoices(prefs") == 3
     assert 'apiJson("/preferences")' in block
     assert '$("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled)' in block
 

@@ -869,7 +869,7 @@
    alone did not say which control the press would land on. */
 .dgm-card > button.dgm-connect:hover,
 .dgm-card > button.dgm-connect:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 /* The words show on every row of a list wide enough for them; a tight list (diagram-split.js, under 19rem) and a
@@ -2328,7 +2328,7 @@
 
 .dgm-gap-plus:hover,
 .dgm-gap-plus:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .dgm-gap-plus.hidden {

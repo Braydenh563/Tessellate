@@ -422,7 +422,7 @@
     const setReplyTo = (comment) => {
       replyTo = comment ? comment.id : null;
       replying.hidden = !comment;
-      replyingText.textContent = comment ? `Replying to "${clipText(String(comment.text).replace(/\s+/g, " "), 48)}"` : "";
+      replyingText.textContent = comment ? `Replying to “${clipText(String(comment.text).replace(/\s+/g, " "), 48)}”` : "";
       box.setAttribute("aria-label", comment ? "Reply" : "New comment");
     };
     //: **Attach** (the owner, 2026-10-10: "attach bookmarks, web links and

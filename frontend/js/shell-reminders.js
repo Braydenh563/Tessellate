@@ -1090,20 +1090,22 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
 
 //: Which row holds focus, by id, its place in the list and whether it is the tick box.
 function reminderFocusHeld(box) {
-  const rows = [...box.querySelectorAll("li[data-id]")];
-  const row = document.activeElement?.closest?.("li[data-id]");
+  const rows = [...box.querySelectorAll("li[data-id], li[data-conv-id]")];
+  const row = document.activeElement?.closest?.("li[data-id], li[data-conv-id]");
   if (!row || !box.contains(row)) return null;
-  return { el: document.activeElement, id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
+  return { el: document.activeElement, id: row.dataset.id ?? row.dataset.convId, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
 }
 
-//: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
-function reminderFocusBack(box, held) {
+//: Puts focus back on the same row's control, or the row now in its place when that one has left the list
+//: (never its fading copy, `.row-leave`), or `add` when the list has none. The chat list uses both too.
+function reminderFocusBack(box, held, add = "reminder-magic") {
+  const gone = (el) => el.closest?.(".row-leave");
   const now = document.activeElement;
-  if (!held || (now && now !== document.body && box.contains(now))) return;
-  if (held.el.isConnected) return held.el.focus({ preventScroll: true });
-  const rows = [...box.querySelectorAll("li[data-id]")];
-  const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
-  (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
+  if (!held || (now && now !== document.body && box.contains(now) && !gone(now))) return;
+  if (held.el.isConnected && !gone(held.el)) return held.el.focus({ preventScroll: true });
+  const rows = [...box.querySelectorAll("li:is([data-id], [data-conv-id]):not(.row-leave)")];
+  const row = rows.find((li) => (li.dataset.id ?? li.dataset.convId) === held.id) || rows[Math.min(held.index, rows.length - 1)];
+  ((row?.querySelector(held.tick ? 'input[type="checkbox"]' : 'button, input, select, [tabindex="0"]') || row) ?? $(add))?.focus({ preventScroll: true });
 }
 
 //: The same words as the server's `matches`: every word somewhere in the reminder.
@@ -1211,6 +1213,7 @@ function reminderItem(reminder, label) {
   const quick = (label, title, run) => {
     const button = smallButton(label, title, run);
     button.tabIndex = -1;
+    button.classList.add("row-quick");
     button.setAttribute("aria-label", `${button.textContent.trim()} “${reminder.text}”`);
     actions.append(button);
   };
@@ -1267,7 +1270,7 @@ function reminderItem(reminder, label) {
     },
     { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
   );
-  actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`, { vertical: true }));
+  actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`));
   row.appendChild(actions);
   li.appendChild(row);
   return li;
@@ -1530,20 +1533,6 @@ function refreshReminderDefaults() {
     syncPartsFromDue();
     updateDueReadout();
   }
-}
-
-//: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
-//: and edit join delete, snooze and clear on the app's one stack. A PUT's
-//: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after, message = "") {
-  const put = (body) => async () => {
-    await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
-    await loadReminders();
-  };
-  await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
-  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
-  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the

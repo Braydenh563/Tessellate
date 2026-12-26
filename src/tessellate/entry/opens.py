@@ -12,12 +12,14 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import EntryOpen, utcnow
+from tessellate.core.config import loaded_user_now
+from tessellate.core.database import EntryOpen
 
 
 def record_open(session: Session, entry_id: int) -> None:
-    """Count one open of a note today, in the caller's transaction."""
-    today = utcnow().date().isoformat()
+    """Count one open of a note today, in the caller's transaction. Today is the person's own (`loaded_user_now`), as
+    every day the dashboard and the Statistics page count by; a row from before 2026-12-26 is of the UTC day."""
+    today = loaded_user_now().date().isoformat()
     row = session.scalar(select(EntryOpen).where(EntryOpen.entry_id == entry_id, EntryOpen.day == today))
     if row is None:
         session.add(EntryOpen(entry_id=entry_id, day=today, count=1))

@@ -497,7 +497,8 @@ def test_the_head_dot_is_drawn_between_shown_chips_only():
     # selectors compact, and the rule is the same either way.
     css = re.sub(r"\s*([>~+])\s*", r"\1", Path("frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8"))
     # The window's popover lies in the row too and takes no dot.
-    assert '.chat-subline>:not([hidden],[role="dialog"])~:not([hidden],[role="dialog"])::before' in css.replace(", [", ",[")
+    # From the second shown chip on: `A ~ A` as a count (tests/test_sibling_rules.py says why).
+    assert '.chat-subline>:nth-child(n + 2 of :not([hidden],[role="dialog"]))::before' in re.sub(r"n>?\s*\+\s*2", "n + 2", css.replace(", [", ",["))
     assert ".chat-subline>*+*::before" not in css
 
 

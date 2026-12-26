@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api import routes_files, wb_convert, wb_model
+from tessellate.api import routes_files, wb_convert
+from tessellate.core import board_model as wb_model
 from tessellate.core import deps, security, webclip, webimage
 from tests.test_webclip import FakeResponse, FakeSession
 

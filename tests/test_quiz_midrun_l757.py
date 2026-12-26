@@ -10,6 +10,7 @@ from tessellate.ai import study
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
+from tests.test_decks_on_request_l758 import _run
 
 DB = ("# Database design\n\n**Normalisation** is the process of organising tables: First, second and third normal form. "
       "A table is in 3NF when every column depends only on the key.\n\nA **primary key** is a column that uniquely identifies each row.\n\n"
@@ -22,16 +23,6 @@ def _seed(session, monkeypatch) -> None:
     manager.create_entry(session, DB, "Uni")
     manager.create_entry(session, DIARY, "Health")
     session.commit()
-
-
-def _run(client, *turns: str) -> list[str]:
-    history: list[dict] = []
-    said = []
-    for question in turns:
-        text = _chat(client, question, history)["text"]
-        history.append({"question": question, "answer": text})
-        said.append(text)
-    return said
 
 
 def test_a_gap_is_a_date_number_or_name_never_a_last_word():

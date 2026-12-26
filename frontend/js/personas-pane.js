@@ -32,12 +32,12 @@
       return `${nounCount(words.length, "word")}: use 8 to 40, or leave it empty for the default list.`;
     }
     const tooLong = words.find((w) => w.length > 40);
-    if (tooLong) return `"${tooLong}" is longer than 40 characters.`;
+    if (tooLong) return `“${tooLong}” is longer than 40 characters.`;
     //: Built from its code point, not typed literally: this file is
     //: itself swept for the character by `tests/test_no_em_dashes.py`.
     const emDash = String.fromCharCode(8212);
     const badWord = words.find((w) => w.includes("!") || w.includes(emDash));
-    return badWord ? `"${badWord}": no exclamation marks or em dashes.` : "";
+    return badWord ? `“${badWord}”: no exclamation marks or em dashes.` : "";
   }
 
   //: "Suggest with Atlas" under the thinking words: about sixteen, put in the box to be edited, never saved.

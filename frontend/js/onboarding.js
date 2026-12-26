@@ -6,7 +6,7 @@
   // Moved out of settings-wiring.js on 2026-10-05 (the boot-script gzip budget, ratchet in
   // tests/test_static_compression.py): the card opens once per notebook, or when someone presses "Replay the
   // welcome", so nothing here is needed to draw the first screen. Loaded on first use by
-  // `LAZY_MODULES.onboarding` (app.js), whose stand-in for `openOnboarding` fetches this file and then calls the
+  // `LAZY_MODULES.onboarding` (lazy-entries.js), whose stand-in for `openOnboarding` fetches this file and then calls the
   // real one. `maybeShowOnboarding` stays in onboarding-gate.js, because it decides whether to open the card.
 
   //: **True with no model** (L-general-71 measured the old once-a-model-is-on filing claim false): notes are
@@ -18,7 +18,7 @@
     //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
     text: "Write notes and ask about them. After a few, it files them by their words.",
-    kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
+    kept: "Your notes stay on this computer. It goes online only when you ask: downloads, web search, update checks. Web search and the update check stay off until you turn them on.",
   };
   const onboardingRun = { name: null, keyless: false };
 
@@ -335,7 +335,7 @@
   $("onboarding-next").addEventListener("click", onboardingNext);
   $("onboarding-skip").addEventListener("click", () => closeOnboarding());
 
-  // Moved from app.js (its gzip cap); `startApp` loads this bundle for it
+  // `startApp` loads this bundle for it
   // only while the question is unanswered.
   // First-run "Dev view or User view?" prompt for the desktop app, gated on its
   // own preference (console_view_intro_seen). Two fixed bugs: it fired on a

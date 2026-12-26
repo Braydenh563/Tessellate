@@ -125,7 +125,7 @@ libraryDocsScroll.item = function (doc) {
           }], 0);
         }),
         ...libraryNewDocument.actions(doc, () => { libraryDocsSelection.delete(doc.id); return renderLibraryDocuments(); }),
-    ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
+    ], "document", doc.title, doc.id), `Actions for “${doc.title || "Untitled"}”`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
     // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.
@@ -251,6 +251,7 @@ async function renderLibraryDocuments() {
     document.getElementById("library-docs-page-next").disabled = libraryDocsCurrentPage >= totalPages;
   }
 
+  rowActions.sameOnEvery(list, docs.map((doc) => relativeTime(doc.updated_at))); // `.doc-list-when`
   for (const doc of docs) list.appendChild(libraryDocsScroll.item(doc));
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
@@ -525,6 +526,8 @@ const LIBRARY_MEDIA_COPY = {
 
 function setLibraryMediaKind(kind) {
   libraryMediaKind = kind === "files" ? "files" : "images";
+  //: Placeholders still up are the other kind's shape: the render draws its own.
+  clearSkeletons($("library-images-grid"));
   //: The view toggle only means something on Files, so it appears and
   //: disappears with the sub-tab, see `applyLibraryMediaView`.
   applyLibraryMediaView();

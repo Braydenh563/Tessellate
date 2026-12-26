@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import json
 from datetime import datetime
 
 import pytest
@@ -14,6 +13,7 @@ from tessellate.core import clock
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests._meaning_fake import MeaningEmbeddings
+from tests.test_meaning_first_719 import _ask
 
 NOW = datetime(2026, 12, 6, 10, 0)
 
@@ -55,16 +55,6 @@ def meaning(app_state, notebook, session):
         fake.store_for_entry(session, entry)
     session.commit()
     return fake
-
-
-def _ask(client, question):
-    events = {}
-    with client.stream("POST", "/chat/stream", json={"question": question, "use_tools": False, "history": []}) as r:
-        for line in r.iter_lines():
-            if line.strip():
-                e = json.loads(line)
-                events.setdefault(e["type"], []).append(e)
-    return events
 
 
 def _records(events) -> set[int]:

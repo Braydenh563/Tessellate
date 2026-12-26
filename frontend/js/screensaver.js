@@ -124,9 +124,8 @@
   //: glass, took the time the scrolling needed (the owner, 2026-12-23).
   const HOLD_MS = 160;
   let heldTill = 0;
-  document.addEventListener("scroll", ({ target }) => {
-    if (target.closest?.("#settings-modal, #appearance-panel")) heldTill = performance.now() + HOLD_MS;
-  }, { capture: true, passive: true });
+  //: Heard in screensaver-control.js, and told to a scene in a thread of its own as well.
+  window.screensaverHeld?.add(() => { heldTill = performance.now() + HOLD_MS; });
 
   //: `behind`: a background, whose own Movement setting has said whether it moves.
   function running({ preview = false, small = false, quiet = false, behind = false, asked = false } = {}) {
@@ -160,9 +159,7 @@
   }
 
   //: What a place is given to work with. `view` is measured in units of a thousandth of its height.
-  function kitFor(layer, view, rec, run) {
-    const canvases = ["back", "front"].map((name) => piece("canvas", name));
-    view.append(...canvases);
+  function kitFor(layer, view, rec, run, canvases) {
     const flat = Boolean(screensaverScene.flat);
     const seed = screensaverScene.seed || Math.floor(Math.random() * 1e9);
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
@@ -380,9 +377,11 @@
     const run = running(how);
     layer.dataset.kind = rec.scene;
     if (rec.size) layer.dataset.size = rec.size;
-    const view = piece("div", "view");
-    view.setAttribute("aria-hidden", "true");
-    layer.prepend(view);
+    const view = how.view || piece("div", "view");
+    if (!how.view) {
+      view.setAttribute("aria-hidden", "true");
+      layer.prepend(view);
+    }
     //: A battery saver has no canvas behind and before, no frames and no world: only what it puts there itself.
     const saver = screensaverPaint.savers?.[rec.scene];
     if (saver) {
@@ -391,10 +390,12 @@
       const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
       return handle(kit, begun, () => kit.gone?.());
     }
-    const kit = kitFor(layer, view, rec, run);
+    const canvases = how.canvases || ["back", "front"].map((name) => piece("canvas", name));
+    if (!how.canvases) view.append(...canvases);
+    const kit = kitFor(layer, view, rec, run, canvases);
     kit.kind = rec.scene;
     const was = screensaverScene.now;
-    const sized = new ResizeObserver(() => {
+    const resized = () => {
       const before = String(kit.size);
       kit.measure();
       //: Its first call only says the size it was made at: a still place would be drawn again for nothing.
@@ -402,16 +403,57 @@
       if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
       if (run.quiet) kit.once?.();
       kit.read = kit.readClock;
-    });
+    };
+    //: A thread of its own has nothing to watch: the page says when its size is another (`resized`).
+    const sized = how.view ? null : new ResizeObserver(resized);
     screensaverScene.now = run.behind ? was : kit;
     const begun = begin(kit);
-    sized.observe(view);
-    return handle(kit, begun, () => {
-      sized.disconnect();
+    sized?.observe(view);
+    const made = handle(kit, begun, () => {
+      sized?.disconnect();
       kit.back.stop();
       kit.front.stop();
     });
+    return Object.assign(made, { resized });
   }
+
+  //: **A place behind the page**, drawn there (bg-art-scenes.js) or in a thread of its own (screensaver-worker.js). `seen`
+  //: is given the picture, small, as bytes, and says the curve it is shown through; `flat` is told the curve where the
+  //: stage has none. Asked again now and then: the hour turns, and the page's own colours can change under it. It is ready
+  //: when it has been drawn with the first. `alone`: nothing is over it, and it is shown as it is painted.
+  const [LOOK_MS, PROBE] = [300000, [96, 54]];
+  screensaverScene.behind = (layer, rec, how, { seen, flat }) => {
+    const scene = screensaverScene(layer, rec, { ...how, behind: true });
+    const { kit } = scene;
+    const { run } = kit;
+    let [curve, alone] = [null, Boolean(how.alone)];
+    const tone = (to) => {
+      if (kit.back.toned) [kit.back, kit.front].forEach((stage) => stage.toned(to && new Float32Array(to)));
+      else flat(to);
+    };
+    const look = () => new Promise((done) => {
+      kit.read = async () => {
+        const data = await kit.back.glimpse(...PROBE);
+        const found = run.on && data && (await seen(data));
+        if (!run.on || !found) return void done();
+        curve = found;
+        if (!alone) tone(curve);
+        //: The first time the card has the curve to make: the scene is shown when it has been drawn with it.
+        Promise.resolve(kit.back.caughtUp?.(() => kit.once())).then(done);
+      };
+      if (run.quiet || !curve) kit.once();
+      run.later("strength", LOOK_MS, look);
+    });
+    return Object.assign(scene, {
+      ready: scene.ready.then(() => (run.on ? look() : undefined)),
+      alone(on) {
+        alone = on;
+        if (!curve) return;
+        tone(on ? null : curve);
+        if (run.quiet) kit.once();
+      },
+    });
+  };
   //: One picture of a place onto `canvas`, for a grid of them: drawn small, out of sight, nobody in it, and let go.
   screensaverScene.picture = async (canvas, scene, { hour = "auto", sky = "fair" } = {}) => {
     const layer = Object.assign(document.createElement("div"), { className: "screensaver screensaver-aside" });

@@ -120,6 +120,6 @@ def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     linked = _left_linked(session, moved_ids, space_id)
     _move_entries(session, entries, space_id)
     _move_dependents(session, moved_ids, space_id)
-    log_placed(session, f"{len(entries)} note(s) to the space {space_id}", entry=moved_ids)
+    log_placed(session, f"{len(entries)} note{'' if len(entries) == 1 else 's'} to the space {space_id}", entry=moved_ids)
     session.commit()
     return {"moved": len(entries), "from": before, "linked": linked}

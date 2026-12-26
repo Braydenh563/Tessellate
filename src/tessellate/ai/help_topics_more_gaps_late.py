@@ -63,7 +63,7 @@ GAPS_LATE_TOPICS.append(
         ),
         "body": (
             "The calendar, your tasks and your reminders print from their own menus, with the pages shown first.\n"
-            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen.\n"
+            "## Print one\n- Calendar: on the Timeline's Calendar, choose Options, Print. It prints the month, week or day on screen; a year prints as a list of the days that hold something.\n"
             "- Tasks: in Notes, Tasks, open the ⋯ menu and choose Print. Open, Someday or Done, as the list shows.\n"
             "- Reminders: open the ⋯ menu on the Reminders tab and choose Print.\n"
             "- Or press {keys:palette} and type Print.\n"
@@ -91,7 +91,7 @@ GAPS_LATE_TOPICS.append(
             "## Bring it in\n- Settings, Import & export, Import notes: press From a task list and choose the CSV or the backup zip.\n"
             "- Or open the ⋯ menu in Notes, Tasks and choose Bring in a list.\n"
             "- A preview lists each project with a tick. Closing it imports nothing.\n"
-            "- Undo on the toast takes the notes and their reminders out again.\n"
+            "- Undo takes the notes and their reminders out again.\n"
             "## What you get\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n"
             "- Descriptions and comments become the task's notes, and labels become tags.\n"
             "- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n"

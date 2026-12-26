@@ -11,8 +11,13 @@ const KINDS = {
   document: { tab: "switchTab('library')", sel: '.library-card.library-document' },
   board: { tab: "switchTab('library')", sel: '.library-card.library-board' },
 };
+//: The tray is in the bar while a card is carried (behind the ⋯ at rest), so its place is read as it is then.
 const rect = (page, sel, i = 0) => page.evaluate(([sel, i]) => {
+  const root = document.documentElement;
+  const carried = root.classList.contains('obj-dragging');
+  root.classList.add('obj-dragging');
   const r = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length)[i]?.getBoundingClientRect();
+  root.classList.toggle('obj-dragging', carried);
   return r && { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
 }, [sel, i]);
 const held = (page) => page.evaluate(() => OBJ_RENDERERS.tray.sweep.held);

@@ -44,8 +44,7 @@ def _require_web_search() -> str:
     if not config.get_preference("web_search_enabled", False):
         raise HTTPException(
             status_code=403,
-            detail="Web search is turned off. Enable it in Settings, Web search "
-            "(one of the two features that can go online, with the update check).",
+            detail="Web search is turned off. Turn it on in Settings, Web search.",
         )
     return str(config.get_preference("searxng_url", "") or "")
 
@@ -134,7 +133,7 @@ def detect_searxng(url: str = "", session: Session = Depends(get_session)) -> di
     if not found:
         return {
             "found": False,
-            "detail": "No SearXNG found. Start one (see the setup note) and try again.",
+            "detail": "No SearXNG found. Start one, or install it in Settings, Web search, then try again.",
         }
     config.set_preference("searxng_url", found)
     websearch.clear_cache()  # results from the old provider are stale now

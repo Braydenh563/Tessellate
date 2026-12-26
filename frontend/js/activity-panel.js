@@ -178,7 +178,6 @@
     if (error) toast(error.message, true);
     renderActivity();
   }
-  window.stopAllActivity = stopAllActivity;
 
   // --- The panel's tabs and its ⋯, wired once when this file loads ----------
 

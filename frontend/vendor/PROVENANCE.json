@@ -760,6 +760,56 @@
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
+  "path": "frontend/vendor/noble-ciphers/LICENSE",
+  "sha256": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d",
+  "size": 1161,
+  "library": "noble-ciphers",
+  "version": "2.5.0 (noble-gcm.min.js, its AES-GCM alone, bundled by build.sh from package.json)",
+  "upstream": "https://github.com/paulmillr/noble-ciphers",
+  "licence": "MIT",
+  "notice": "frontend/vendor/noble-ciphers/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/noble-ciphers/build.sh",
+  "sha256": "8f868e465f320c3e6d774a21e152384a72fd9433987841dffe13a5f026db3559",
+  "size": 908,
+  "library": "noble-ciphers",
+  "version": "2.5.0 (noble-gcm.min.js, its AES-GCM alone, bundled by build.sh from package.json)",
+  "upstream": "https://github.com/paulmillr/noble-ciphers",
+  "licence": "MIT",
+  "notice": "frontend/vendor/noble-ciphers/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/noble-ciphers/entry.js",
+  "sha256": "c253513e8d8c2615954775dea7acb3a1aafb9a93df467819d48285778051461e",
+  "size": 298,
+  "library": "noble-ciphers",
+  "version": "2.5.0 (noble-gcm.min.js, its AES-GCM alone, bundled by build.sh from package.json)",
+  "upstream": "https://github.com/paulmillr/noble-ciphers",
+  "licence": "MIT",
+  "notice": "frontend/vendor/noble-ciphers/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/noble-ciphers/noble-gcm.min.js",
+  "sha256": "1025b60b80c85e65bedb16659f3dadc35360a3ed4e9248b83ca061b78c66bf01",
+  "size": 15854,
+  "library": "noble-ciphers",
+  "version": "2.5.0 (noble-gcm.min.js, its AES-GCM alone, bundled by build.sh from package.json)",
+  "upstream": "https://github.com/paulmillr/noble-ciphers",
+  "licence": "MIT",
+  "notice": "frontend/vendor/noble-ciphers/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/noble-ciphers/package.json",
+  "sha256": "6bab47c7c36c45feb90353c9cc969665dc38b81d9d96cc2cd5a1b84fe9e55d7c",
+  "size": 256,
+  "library": "noble-ciphers",
+  "version": "2.5.0 (noble-gcm.min.js, its AES-GCM alone, bundled by build.sh from package.json)",
+  "upstream": "https://github.com/paulmillr/noble-ciphers",
+  "licence": "MIT",
+  "notice": "frontend/vendor/noble-ciphers/LICENSE"
+ },
+ {
   "path": "frontend/vendor/opendyslexic/LICENSE",
   "sha256": "797cb441b593b3326a69fcf83d84264301d89e8871a75b38bae1d101e922e10c",
   "size": 4452,
@@ -808,6 +858,36 @@
   "upstream": "https://p5js.org",
   "licence": "LGPL-2.1",
   "notice": "frontend/vendor/p5.LICENSE.txt"
+ },
+ {
+  "path": "frontend/vendor/patrickhand/LICENSE",
+  "sha256": "377f4f9c19e935228552478eb68cc2ed82910988a60ba60e2ac73b09f32d02d1",
+  "size": 4376,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/patrickhand/patrick-hand-latin-400-normal.woff2",
+  "sha256": "865d24b095739364368d7c49c3385954747410f488ffc107ee5090d27613f507",
+  "size": 24080,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/patrickhand/patrick-hand-latin-ext-400-normal.woff2",
+  "sha256": "85e2da3ec1b16c90d10efb642ec1c22528f17e184c56e909807eebf539d1ef2b",
+  "size": 19284,
+  "library": "Patrick Hand",
+  "version": "400, latin and latin-ext (woff2, unchanged from @fontsource/patrick-hand 6.0.0)",
+  "upstream": "https://fonts.google.com/specimen/Patrick+Hand",
+  "licence": "SIL OFL 1.1",
+  "notice": "frontend/vendor/patrickhand/LICENSE"
  },
  {
   "path": "frontend/vendor/perfect-freehand/LICENSE",

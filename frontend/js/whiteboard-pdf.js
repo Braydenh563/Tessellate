@@ -126,7 +126,7 @@
   function opener() {
     const { kind, id } = wbSelectedItem || {};
     if (!kind || wbMultiSelection.size > 1) return null;
-    if (kind === "node") return { label: "Open the note", about: "Opens it in Notes; the toast brings you back", run: () => wbMapOpenReference.card(id) };
+    if (kind === "node") return { label: "Open the note", about: "Opens it in Notes; the message that appears brings you back", run: () => wbMapOpenReference.card(id) };
     const item = wbFindItem(kind, id);
     if (WB_MAP_REFERENCE_KINDS.has(item?.kind)) {
       const word = item.kind === "link" ? "bookmark" : item.kind;

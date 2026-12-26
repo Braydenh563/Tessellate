@@ -51,11 +51,12 @@
 }
 
 .stats-body {
+  /* The page is one column that knows its own width: the card is resized by hand, so no media query sees it. */
+  container-type: inline-size;
   display: grid;
-  /* Two small sections to a row where both have room; the rest take the row. */
-  grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-4);
+  gap: var(--space-5);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -82,34 +83,85 @@
   display: none;
 }
 
-.stats-body > :not(.stats-section),
-.stats-section.is-wide {
-  grid-column: 1 / -1;
+/* The page's parts, one under the other with a rule between: no panes in the card (owner, 2026-12-26: "designed as
+   one page"). What a part says and its counts are on the left, what they are drawn from on the right. */
+.stats-top {
+  display: grid;
+  gap: var(--space-5) var(--space-9);
 }
 
-/* A section is a panel, so the page reads as parts and not one long column of small text (owner, 2026-12-24). */
-.stats-section,
-.stats-ask {
+.stats-top > *,
+.stats-section > * {
   min-width: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
 }
 
-.stats-section,
+.stats-section {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5) var(--space-9);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--divider);
+}
+
+.stats-side,
 .stats-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.stats-section > h3,
+@container (min-width: 820px) {
+  .stats-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .stats-top > .stats-lead {
+    grid-column: 1 / -1;
+  }
+
+  /* A change stays near what changed. */
+  .stats-top > .stats-figures {
+    max-width: 28rem;
+  }
+
+  .stats-section {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+}
+
+/* The answer first, in words, at a length a line is read at. */
+.stats-lead {
+  margin: 0;
+  max-width: 48rem;
+  font-size: var(--text-h3);
+  line-height: 1.5;
+}
+
+.stats-says {
+  margin: 0;
+  max-width: 40rem;
+  line-height: 1.5;
+}
+
+/* A counted word: the line's own ink, its underline what says it opens. */
+.stats-lead > .link-button,
+.stats-says > .link-button {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.stats-side > h3,
 .stats-block > h4 {
   margin: 0;
 }
 
-.stats-section > h3 {
-  font-size: var(--text-lg);
+.stats-side > h3 {
+  font-size: var(--text-body);
 }
 
 .stats-block > h4,
@@ -118,80 +170,69 @@
   font-weight: 600;
 }
 
-/* A figure: the number, what it is of, the change, read across in one glance.
-   It opens what it counted, so it is a button with no edge of its own. */
-.stats-headline,
+/* Counts, a row each: the number, what it is of, the change, in columns the whole list shares. A row opens what it
+   counted. */
 .stats-figures {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: var(--space-2);
-}
-
-.stats-headline {
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 .stats-figure {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 0;
-  min-width: 0;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  align-content: center;
+  min-height: var(--target-min);
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 0;
-  border-radius: var(--radius-md);
-  /* A tone, as every count in a card has (DESIGN.md, "A card inside a card is a tone"). */
-  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  background: none;
   box-shadow: none;
   color: var(--text);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 400;
   text-align: start;
 }
 
 .stats-figure > strong {
-  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
-}
-
-.stats-headline .stats-figure {
-  padding: var(--space-3) var(--space-4);
-}
-
-.stats-headline .stats-figure > strong {
-  font-size: var(--text-h2);
+  text-align: end;
 }
 
 .stats-change {
-  margin-top: auto;
-  padding-top: var(--space-1);
+  font-size: var(--text-sm);
+  text-align: end;
 }
 
-.stats-figure:hover,
-.stats-figure:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-3);
+/* Counts alone, two to a row where there is room. */
+@container (min-width: 820px) {
+  .has-counts-only > .stats-figures {
+    grid-template-columns: repeat(2, auto minmax(0, 1fr) auto);
+  }
+
+  .has-counts-only .stats-figure {
+    grid-column: span 3;
+  }
 }
 
+button.stats-figure:hover,
+button.stats-figure:is(:focus-visible, :has(:focus-visible)),
 .stats-row:hover,
 .stats-row:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);
 }
 
-/* A last row of one or two shares the width: a column of nothing beside it was a third of the page. */
+/* Two to a row, all of one width: a lone list across the page puts its number a hand's breadth from its name. */
 .stats-blocks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-5) var(--space-6);
-}
-
-.stats-blocks > .stats-block,
-.stats-blocks > .stats-chart {
-  flex: 1 1 22rem;
-  min-width: min(22rem, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-6) var(--space-7);
 }
 
 .stats-block {
@@ -206,10 +247,9 @@
   width: 100%;
 }
 
-/* The year's days beside the categories, or alone on the row. */
+/* The year's days take the row. */
 .stats-blocks > .stats-block.is-wide {
-  flex: 3 1 36rem;
-  min-width: min(36rem, 100%);
+  grid-column: 1 / -1;
 }
 
 /* A ring of shares, and the bars that are its key. */

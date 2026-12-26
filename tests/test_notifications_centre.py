@@ -99,4 +99,4 @@ def test_the_panel_does_not_inherit_nowrap_from_the_header():
 
 def test_it_does_not_promise_what_a_local_first_app_cannot_do():
     """§36C's honest note, on screen rather than only in the roadmap."""
-    assert "Nothing fires while Tessellate is closed" in INDEX
+    assert "Nothing rings while Tessellate is closed" in INDEX

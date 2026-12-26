@@ -49,7 +49,8 @@
   const LAG_RAF_SECONDS = 3;
   const LAG_RECENT_MS = 5 * 60 * 1000;
   //: A frame callback this slow is kept (owner, start, ms) so a long-frame row can name it (`LAG_RAF.at`).
-  const LAG_RAF = { on: true, slowMs: 4, slow: [], fns: new WeakMap(), src: new Map(), srcN: 0, bucket: new Map(), hot: new Map(), owners: new Map(), second: 0 };
+  const LAG_RAF = { on: true, slowMs: 4, slow: [], fns: new WeakMap(), src: new Map(), srcN: 0,
+    bucket: new Map(), hot: new Map(), owners: new Map(), asked: new Map(), second: 0 };
   //: The reporter's floors are the lag budget's (scratchpad/ui-sweeps/lagbudget.js: a press answers in
   //: 100 ms, no frame blocks over 50 ms), so a budget miss is a log row, not silence (L-general-517;
   //: they were 300 and a 200 ms frame, `tests/test_lag_thresholds_517.py` pins the pair).
@@ -371,13 +372,35 @@
     else {
       const limit = Error.stackTraceLimit;
       Error.stackTraceLimit = 5;
-      owner = lagStackOwner(new Error().stack);
+      const { stack } = new Error();
+      owner = lagStackOwner(stack);
+      lagAsked(owner, stack);
       Error.stackTraceLimit = limit;
       if (kept === undefined && LAG_RAF.src.size < 500) LAG_RAF.src.set(src, owner);
       else if (kept && kept !== owner) LAG_RAF.src.set(src, "");
     }
     if (fn instanceof Function) LAG_RAF.fns.set(fn, owner);
     return owner;
+  }
+
+  //: **Who asked the loop's owner for its frame** (L-general-6359): "gcRequestDraw 42 calls/s" is one door for sixty
+  //: callers. The next function up the stack is counted wherever a stack is taken anyway (one call in 32).
+  function lagAsked(owner, stack) {
+    const names = String(stack).split("\n").map((line) => line.match(/at (?:\S+\.)?([\w$]+) \(/)?.[1]);
+    const by = names[names.indexOf(owner.split(" ")[1]) + 1];
+    if (!by || !owner.includes(" ")) return;
+    if (!LAG_RAF.asked.has(owner)) LAG_RAF.asked.set(owner, new Map());
+    const callers = LAG_RAF.asked.get(owner);
+    callers.set(by, (callers.get(by) || 0) + 1);
+  }
+
+  //: The end of a frame loop's row: who asked most since the last row, and whether anyone was using the page. The row
+  //: is written for a pan as for a page left alone, and only the second is a loop to stop.
+  function lagRafWhy(owner) {
+    const by = [...(LAG_RAF.asked.get(owner) || [])].sort((a, b) => b[1] - a[1])[0];
+    LAG_RAF.asked.delete(owner);
+    const quiet = Math.floor((Date.now() - LAG_IDLE.inputAt) / 1000);
+    return `${by ? `, asked by ${by[0]}` : ""}, ${quiet >= LAG_RAF_SECONDS ? `no input for ${quiet} s` : "in use"}`;
   }
 
   //: Keeps the last few slow callbacks; the ring is bounded, so a busy loop costs no memory.
@@ -411,7 +434,7 @@
       LAG_RAF.hot.set(owner, seconds);
       if (seconds >= LAG_RAF_SECONDS) {
         LAG_RAF.hot.delete(owner);
-        lagNote("raf", s.ms, `${owner} ${s.n} calls/s, ${(s.ms / s.n).toFixed(1)}ms each (${Math.round(s.ms)}ms of every second)${lagBuddy()}`);
+        lagNote("raf", s.ms, `${owner} ${s.n} calls/s, ${(s.ms / s.n).toFixed(1)}ms each (${Math.round(s.ms)}ms of every second)${lagRafWhy(owner)}${lagBuddy()}`);
       }
     }
     LAG_RAF.bucket.clear();

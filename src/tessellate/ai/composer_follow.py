@@ -70,7 +70,7 @@ PHRASES = {
         "Because it is one of your own reminders.",
     ),
     "gone": (
-        "That note is no longer there, so I can not read more of it.",
+        "That note is no longer there, so I cannot read more of it.",
         "The note behind that line has changed or gone since.",
     ),
 }

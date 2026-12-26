@@ -105,8 +105,8 @@ def task_row() -> dict | None:
     detail = {
         "prepare": "Getting the model ready. The first time it is downloaded.",
         "stage": f"{_state.done:,} of {_state.total:,} notes. Search uses the old model until this finishes.",
-        "swap": "Swapping the new vectors in.",
-        "paragraphs": f"Paragraph vectors for long notes: {_state.done:,} of {_state.total:,}.",
+        "swap": "Switching to the new model.",
+        "paragraphs": f"Preparing paragraphs of long notes: {_state.done:,} of {_state.total:,}.",
     }.get(_state.phase, "Starting…")
     fraction = None
     if _state.phase in ("stage", "paragraphs", "prepare") and _state.total:
@@ -207,7 +207,7 @@ def run(backend: str, model: str) -> None:
     except Exception as exc:  # noqa: BLE001  # a failed switch reports; the old model stays
         logger.warning("embedding model switch failed", exc_info=True)
         _drop_staged(db)
-        _end("failed", "Couldn't switch: the model didn't load. Search stayed on the model it was using. The log has the details.")
+        _end("failed", "Couldn't switch: the model didn't load. Search stayed on the model it was using. Settings, Logs has the details.")
         taskhistory.record("embed-switch", title, "failed", type(exc).__name__,
                            duration_ms=(time.monotonic() - started) * 1000)
         return
@@ -279,7 +279,7 @@ def _stage(db, target, target_id: str) -> None:  # noqa: ANN001
             vectors = target.embed_many([embedding_text(session, entry) for entry in entries])
             for entry, vector in zip(entries, vectors):
                 if vector is None:
-                    raise RuntimeError(target.last_error or "the new model could not embed a note")
+                    raise RuntimeError(target.last_error or "the new model could not read a note")
                 session.add(
                     StagedEmbedding(
                         entry_id=entry.id,

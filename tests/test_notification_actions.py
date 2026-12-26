@@ -132,7 +132,6 @@ OPENERS = {
     "chat-turn.js": ['go: { open: "conversation", id: fork.id }'],
     #: Save an answer (ask-compose.js) or a chat (quick-note.js, e4b220e) as a document.
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
-    #: L-chat-1654 moved the fork toast from wiring.js into chat-forks.js; the opener is unchanged.
     "chat-forks.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
     "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
@@ -140,7 +139,6 @@ OPENERS = {
     "lightbox-read.js": ['go: { tab: "library" }'],
     "attach-to.js": ['go: { open: "board", id }', 'go: { open: "doc", id: Number(id) }'],
     "capture-save.js": ['go: { open: "entry", id: entry.id }', 'go: { open: "entry", id: status.similar.id }'],
-    #: With the reminder from a chat answer, moved here from chat.js (boot budget).
     "quick-note.js": ['go: { open: "entry", id: saved.id }', 'go: { open: "entry", id: note.id }', 'go: { open: "capture" }'],
     "chat-keep.js": ['go: { open: "reminder", id: reminder.id }', 'go: { open: "doc", id: doc.id }'],
     #: Moved to the lazy selection-popup.js (boot bytes, 21977ca8); intent unchanged.

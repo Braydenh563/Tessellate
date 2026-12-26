@@ -139,8 +139,11 @@ further out. The same hairline `kebabMenu` draws. -->
             <input id="reminder-search" class="search-field-input" type="search" placeholder="Search reminders"
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
           </div>
+        </div>
+        <div class="dock-arrange">
           <!-- One of three lists, so a seg beside the search (TIMELINE_PLAN decision 28), not a chip row of its own under
-  the bar. In this zone, not the arrange one: a tight bar folds that away into the ⋯. -->
+  the bar. The arrange zone, as on every other page: a phone's bar folds it into the ⋯ (DESIGN.md, "Page
+  anatomy"; it was a third row there). -->
           <div class="seg seg-compact" id="reminder-filter" role="group" aria-label="Which reminders to show">
             <button type="button" class="active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>
             <button type="button" aria-pressed="false" data-filter="all"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> All</button>
@@ -209,7 +212,7 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
         <button type="button" id="notif-x" class="ghost small icon-only" data-dismiss="notice" title="Hide this line on this device" aria-label="Hide this line on this device"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="reminders#Notifications">
-        <p>Your browser is blocking notices from this app.</p>
+        <p>Your browser is blocking notifications from this app.</p>
         <ul>
           <li><b>Still works</b> Reminders ring and show here.</li>
           <li><b>Fix it</b> Follow the steps below for your browser.</li>
@@ -220,7 +223,7 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
       <div id="reminders-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-alarm ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No reminders yet</p>
-        <p class="muted"><span class="reminder-form-word">Write the first one in the box beside this</span><span class="reminders-new-word">Add one with New reminder</span>, or hit Remind on any note.</p>
+        <p class="muted"><span class="reminder-form-word">Write the first one in the box beside this</span><span class="reminders-new-word">Add one with New reminder</span>, or press Remind on any note.</p>
       </div>
     </section>
   

@@ -17,6 +17,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "graph-display": ("more graph controls",),
     "graph-options-help": ("what the options sections do",),
     "graph-row-layouts": ("timeline, arc and subway layouts",),
+    "graph-3d-views": ("galaxy and brain, the graph in 3d",),
     "chat-context": ("when a chat outgrows the window",),
     "notes-controls": ("notes keys, filters and selection",),
     "graph-categories": ("categories on the graph",),

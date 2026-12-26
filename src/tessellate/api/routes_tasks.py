@@ -58,7 +58,7 @@ def _reindex_rows() -> list[dict]:
         {
             "kind": "reindex",
             "name": "",
-            "label": "Re-indexing your notes",
+            "label": "Getting your notes ready for search",
             "detail": f"{reindex['done']} of {reindex['total']}",
             "progress": _percent(reindex["done"], reindex["total"]),
             "log": [],
@@ -95,9 +95,9 @@ def _warmup_rows() -> list[dict]:
         {
             "kind": "embeddings",
             "name": deps.get_model_manager().embedding_model(),
-            "label": "Loading the embedding model",
-            "detail": "The first run downloads it (~90 MB). Search falls "
-            "back to keywords until it's ready. Stop ends the "
+            "label": "Loading the search model",
+            "detail": "The first run downloads it (~90 MB). Search matches "
+            "words only until it's ready. Stop ends the "
             "download after its file and skips what follows the load; the "
             "load itself can't be stopped part-way.",
             "progress": None,
@@ -194,7 +194,7 @@ def _autonomous_rows() -> list[dict]:
         {
             "kind": "autonomous",
             "name": "",
-            "label": "Autonomous optimization",
+            "label": "Autonomous optimisation",
             "detail": "Analysing your notes in the background. Quitting "
             "stops it at the next safe point and keeps it from starting "
             "again for a while.",
@@ -246,7 +246,7 @@ def _searxng_start_rows() -> list[dict]:
             "detail": (
                 f"Waiting for it to answer ({waited}s of "
                 f"{searxng_manager.START_TIMEOUT}s): "
-                f"{starting.get('backend') or 'source'} backend."
+                f"Using {starting.get('backend') or 'source'}."
             ),
             "progress": min(waited / max(searxng_manager.START_TIMEOUT, 1), 1.0),
             "log": [],
@@ -272,9 +272,9 @@ def _embed_download_rows() -> list[dict]:
         {
             "kind": "embedding-model",
             "name": embed_download.model_id,
-            "label": embedmodels.repair_title(model.label if model else embed_download.label or "the embedding model")
+            "label": embedmodels.repair_title(model.label if model else embed_download.label or "the search model")
             if embed_download.repair
-            else f"Downloading {model.label if model else embed_download.label or 'an embedding model'}",
+            else f"Downloading {model.label if model else embed_download.label or 'a search model'}",
             "detail": embed_download.step or "starting…",
             # No fraction reported for the same reason pip's isn't below:
             # snapshot_download doesn't hand back one worth trusting.
@@ -588,7 +588,7 @@ def _stop_filing() -> tuple[bool, str]:
     count = stop_all_filing("fallback")
     if not count:
         return False, "Nothing is filing."
-    return True, f"Stopped filing {count} note(s): filed by meaning where one matched."
+    return True, f"Stopped filing {count} note{'' if count == 1 else 's'}: filed by meaning where one matched."
 
 
 
@@ -798,7 +798,7 @@ def cancel_task(body: CancelTaskBody) -> dict:
             stopped, detail = _stop_filing()
         except Exception:  # noqa: BLE001 - a failed stop is a message, not a 500
             logging.getLogger(__name__).warning("couldn't stop filing", exc_info=True)
-            stopped, detail = False, "Couldn't stop filing, see Settings, Logs."
+            stopped, detail = False, "Couldn't stop filing. See Settings, Logs."
         return {"status": "ok", "stopped": stopped, "detail": detail}
     stopped, detail = bgpool.cancel_kind(body.kind.strip(), body.name.strip())
     return {"status": "ok", "stopped": stopped, "detail": detail}
@@ -830,7 +830,7 @@ def trigger_autonomous() -> dict:
         return {
             "status": "ok",
             "started": False,
-            "detail": "Autonomous background workers are switched off in Settings.",
+            "detail": "Autonomous background AI is switched off. Turn it on in Settings, Background tasks.",
         }
 
     started = autonomous.trigger_now()

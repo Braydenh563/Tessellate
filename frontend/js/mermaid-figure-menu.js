@@ -6,7 +6,7 @@
   const ROWS = [["ph:image Copy as picture", "picture"], ["ph:file-png Download as .png", "png"], ["ph:file-svg Download as .svg", "svg"], ["ph:copy Copy as Mermaid", "mermaid"]];
   //: Under a reply's or a note's heading, the diagram is that heading's; its kind only names the file (L-general-5521).
   const run = (how, source, name, menu) => async () => {
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", run(how, source, name, menu)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", run(how, source, name, menu)] });
     const title = name || saveFile.picture.headingOver(menu().closest(".md-mermaid-actions")?.previousElementSibling);
     return (await ensureModule("library")) && (await ensureModule("diagramEmbed")) && diagramModel.embed.out(how, source, title, mermaidAltFor(source).replace(/:.*/, ""));
   };

@@ -40,9 +40,9 @@ _QUESTION_LEAD = lazy_compile(r"^(?:is|are|do|does|did|am|was|were|will|what|whe
 _EVERYTHING = lazy_compile(r"^(?:everything|all|all of it|all of them|it all|the (?:whole|entire) (?:thing|list))$", re.IGNORECASE)
 
 CLEAR_LINE = (
-    "I do not clear a whole calendar or list in one go. Each item is a reminder: to drop one, say "
-    "\"cancel the reminder about\" and what it is; for several, say which, like \"cancel my reminders for this week\" "
-    "or \"cancel all reminders about the boiler\"; to see what is there, say \"show my reminders\"."
+    "I do not clear a whole calendar or list in one go. Each item is a reminder. To drop one, say "
+    "\"cancel the reminder about\" and what it is. For several, say which, like \"cancel my reminders for this week\" "
+    "or \"cancel all reminders about the boiler\". To see what is there, say \"show my reminders\"."
 )
 #: "delete all my reminders", "clear my reminders": the whole list by its own name.
 _EVERY_ONE = lazy_compile(

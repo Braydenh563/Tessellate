@@ -7,13 +7,13 @@ model only (decision 75: the model answers its own way); `ai/slash_chain.py`, wi
 
 from __future__ import annotations
 
-import json
 from datetime import datetime
 
 import pytest
 
 from tessellate.ai import slash, slash_chain
 from tessellate.entry import manager
+from tests.test_slash_bare_857 import _events
 
 NOW = datetime(2026, 10, 17, 12, 0)
 
@@ -73,19 +73,6 @@ def test_a_phrase_with_two_readings_says_the_one_picked_and_offers_the_other(not
 def test_a_phrase_with_one_reading_is_answered_as_before(notebook, said):
     assert slash_chain.answer(notebook, said, NOW) is None
     assert slash.answer(notebook, said, NOW) == slash.answer(notebook, f"/{slash.infer(said)[0]}", NOW)
-
-
-def _events(client, question: str) -> tuple[str, list[str]]:
-    text, asks = [], []
-    with client.stream("POST", "/chat/stream", json={"question": question, "use_tools": True}) as response:
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                if event.get("type") == "answer":
-                    text.append(event["delta"])
-                if event.get("type") == "offer" and event["offer"].get("kind") == "ask":
-                    asks += event["offer"]["asks"]
-    return "".join(text), asks
 
 
 def test_the_chat_turn_carries_the_chain_and_the_offer(client, notebook):

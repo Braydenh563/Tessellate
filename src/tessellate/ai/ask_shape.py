@@ -142,7 +142,7 @@ def _budget_left(notes: list[Row], thing: str, words: ask_claim.Words) -> Said |
             continue
         sentence, (sign, left) = (named or spent)[0]
         verdict = f"{sign}{abs(left):,.10g} {'left' if left >= 0 else 'over'}"
-        return f"{verdict}: {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, thing  # noqa: SLF001
+        return f"{verdict}: {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, thing  # noqa: SLF001
     return None
 
 
@@ -168,7 +168,7 @@ def _warned(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
     for note_id, content in _holding(notes, stems, words):
         for sentence in ask_focus._sentences(content):  # noqa: SLF001
             if any(_WARNS.search(c) and all(ask_claim.same(w, set(words(c))) for w in stems) for c in _CLAUSE.split(sentence)):
-                return f"No. {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
+                return f"No. {ask_focus.quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
     return None
 
 
@@ -184,7 +184,7 @@ def _why(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
             if held & _CHOICE and set(rest) <= set(words(study.note_title(content, size=60))) and (shown := _decision(content, words)):
                 return f"{shown}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
         elif guess := _guess(content, rest, words):
-            return f"{ask_compare._quoted(guess)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
+            return f"{ask_focus.quoted(guess)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
     return None
 
 
@@ -192,7 +192,7 @@ def _decision(content: str, words: ask_claim.Words) -> str:
     """What a decision's note says besides that it was decided and when."""
     title = set(words(study.note_title(content, size=60)))
     own = [s for s in ask_focus._sentences(content) if not set(words(s)) & _CHOICE and set(words(s)) - title and not _TASK.match(s)]  # noqa: SLF001
-    return ask_compare._quoted(" ".join(own[:2])) if own else ""  # noqa: SLF001
+    return ask_focus.quoted(" ".join(own[:2])) if own else ""  # noqa: SLF001
 
 
 def _guess(content: str, stems: list[str], words: ask_claim.Words) -> str:

@@ -6,6 +6,10 @@ possible); the original filename is kept only for downloads.
 
 from __future__ import annotations
 
+from tessellate.core.exports_folder import export_filename
+
+from tessellate.core.contained_file import _within
+
 import logging
 import mimetypes
 import os
@@ -25,10 +29,12 @@ from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.core.content_hash import content_hash
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
-from tessellate.api.schemas import EntryOut
+from tessellate.entry.schemas import EntryOut
 from tessellate.core import (
     deps,
     diskspace,
@@ -38,7 +44,6 @@ from tessellate.core import (
     media_gc,
     media_process,
     ocr,
-    paths,
     pdfpages,
     reading_bin,
     sealed_files,
@@ -63,32 +68,6 @@ router = APIRouter(tags=["files"])
 # override, so the header-only gate on `router` can't be loosened per-route).
 media_router = APIRouter(tags=["files"])
 
-
-def safe_filename(name: str) -> str:
-    """A filename that cannot escape the exports folder.
-
-    Not a sanitiser that tries to be clever, a whitelist. The name arrives
-    from the browser, and the browser is not the trust boundary here even
-    though the app is single-user: the AI writes some of these names.
-    """
-    cleaned = os.path.basename(str(name))  # drops any directory part, "..", drive letters
-    cleaned = re.sub(r"[^A-Za-z0-9._ -]", "_", cleaned).strip(". ")
-    if not cleaned:
-        raise HTTPException(status_code=422, detail="That filename can't be used.")
-    return cleaned[:120]
-
-
-def _within(base_dir: Path, name: str, *, typed: bool = False) -> Path:
-    """`base_dir / name` through `paths.contained`, a 422 when it reaches
-    outside. The one containment check for exports, uploads and media; the
-    CodeQL history of its shape is in `core/paths.py`. `typed`: the name is
-    one the person wrote (an export), so the sentence says filename."""
-    try:
-        return paths.contained(base_dir, name)
-    except paths.OutsideFolder:
-        if typed:
-            raise HTTPException(status_code=422, detail="That filename can't be used.") from None
-        raise HTTPException(status_code=422, detail="That file can't be used.") from None
 
 MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
 
@@ -166,9 +145,9 @@ def upload_file(
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
         raise HTTPException(415, (
-            f"'{suffix or 'that file type'}' can't be attached. "
-            "Images, PDFs, office documents, text and code files are supported, "
-            "video and audio attachments aren't yet."
+            f"“{suffix or 'that file type'}” can't be attached. "
+            "Images, PDFs, office documents, text and code files can be. "
+            "Video and audio can't be attached yet."
         ))
     uploads_dir: Path = deps.get_config().uploads_dir
     # The folder is created at startup, but it only has to go missing once (a
@@ -745,7 +724,7 @@ class AttachedFileTextOut(BaseModel):
     #: disabled Edit button: §R7.1 item 2 asks for the honest reason in the UI
     #: rather than a control that does nothing.
     edit_message: str = ""
-    #: The hash of `text` (`edit_conflicts.content_hash`): a save sends it back
+    #: The hash of `text` (`core.content_hash`): a save sends it back
     #: as `base_hash` so a file changed meanwhile is not overwritten unseen.
     content_hash: str = ""
 
@@ -882,7 +861,7 @@ class PdfUnlockIn(BaseModel):
     password: str = Field(min_length=1, max_length=1024)
 
 
-NEEDS_RASTERISER = "Viewing PDF pages needs a small rasteriser: install “Read scanned PDFs” in Settings, Packages."
+NEEDS_RASTERISER = "Viewing PDF pages needs one more package. Install “Read scanned PDFs” in Settings, Packages."
 PDF_UNREADABLE = "This PDF couldn't be opened. It may be corrupted, or saved in a way this app's reader doesn't support."
 PDF_LOCKED = "This PDF has a password. Enter it to see the pages."
 
@@ -1858,7 +1837,7 @@ def get_media(
     directory, or a future writer could put something here, and this is the
     endpoint that decides what the browser executes.
     """
-    name = safe_filename(filename)
+    name = export_filename(filename)
     #: Any other ending is a file the Library keeps (L-general-4610): listed, and served only as a download.
     plain = Path(name).suffix.lower() not in MEDIA_SUFFIXES
     if plain and not uploads_repo.is_listed(session, name):

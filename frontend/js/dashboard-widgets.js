@@ -658,27 +658,6 @@ document.addEventListener("categorycolours", () => {
 });
 
 
-// Capture streak (Wave K): consecutive days up to today with at least
-// one note, read from the same per-day series the stats strip uses.
-//: **One streak rule for the whole dashboard, and it is the journal's.**
-//: `daily_journal` (api/routes_entries.py) counts back from today and allows
-//: today to be empty: nine days running and nothing yet this morning is a
-//: streak of nine, not zero, or the number drops at every midnight and
-//: comes back when you write, a counter that punishes the morning. The
-//: greeting, the figures strip and the Streak widget each counted their own
-//: and stopped at an empty today: measured at one in the morning after an
-//: evening of 22 notes, "0 day streak" and "No streak yet" beside a journal
-//: that said 1 (tests/test_dashboard_streak.py). `perDay` runs oldest to
-//: newest, the last entry being today.
-function dashStreak(perDay) {
-  const days = perDay || [];
-  let i = days.length - 1;
-  if (i >= 0 && !(days[i] > 0)) i -= 1;
-  let streak = 0;
-  for (; i >= 0 && days[i] > 0; i -= 1) streak += 1;
-  return streak;
-}
-
 //: Brief 89, and INBOX 1318 for Stats and Streak (the owner: "view the
 //: status popup from the stats widget and other related widgets as well like
 //: the streak"): each counting widget opens the Statistics page.
@@ -688,35 +667,26 @@ function dashStatsButton(id) {
   return button;
 }
 
+//: One streak rule for the whole app, and it is the journal's: counted back from today, and today may still be empty,
+//: or the number would drop at every midnight. The greeting's line reads the same figure.
 async function renderStreakWidget(body) {
-  const stats = await fetchDashStats();
-  const perDay = stats.per_day || []; // oldest → newest, last = today
-
-  const current = dashStreak(perDay);
-  let longest = 0;
-  let run = 0;
-  for (const count of perDay) {
-    run = count > 0 ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
+  const { as_of: now, all } = await dashFigures();
+  const current = all.run_now?.value || 0;
+  const longest = all.run?.value || 0;
 
   const big = document.createElement("p");
   big.className = "dash-big";
-  setLabel(big, current > 0 ? `ph:flame ${current}-day streak` : "No streak yet");
+  big.textContent = current ? `${current}-day streak` : "No streak yet";
   body.appendChild(big);
 
   const sub = document.createElement("p");
   sub.className = "muted";
-  if (current > 0) {
-    //: A streak kept alive by yesterday says what keeps it going.
-    const today = perDay.length ? perDay[perDay.length - 1] : 0;
-    sub.textContent =
-      `You've captured ${nounCount(current, "day")} running` +
-      (today ? "" : ". Save a note today to keep it") +
-      (longest > current ? ` · best in the last fortnight: ${longest}` : "");
-  } else {
-    sub.textContent = "Save a note today to start one.";
-  }
+  //: A streak kept alive by yesterday says what keeps it going.
+  const today = all.run_now?.opens.to === now.slice(0, 10);
+  sub.textContent = current
+    ? `You've written ${nounCount(current, "day")} running${today ? "" : ". Save a note today to keep it"}`
+    : "Save a note today to start one";
+  sub.textContent += longest > current ? `. Your longest is ${nounCount(longest, "day")}.` : ".";
   body.append(sub, dashStatsButton("streak-statistics"));
 }
 

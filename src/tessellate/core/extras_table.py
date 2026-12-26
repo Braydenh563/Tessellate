@@ -1,6 +1,6 @@
 """The optional installs (Settings, Extras): every `Extra` the app can install, one table.
 
-Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
+`extras` imports the names back, so `extras.EXTRAS` and the rest read as before. Data only: the install machinery stays in `extras.py`.
 """
 
 from __future__ import annotations
@@ -11,6 +11,10 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     CAPTIONS_MODEL_FILE,
     CAPTIONS_MODEL_VERSION,
     Extra,
+    LLAMA_WHEEL_HASHES,
+    LLAMA_WHEEL_INDEX,
+    LOCAL_MODEL_FILE,
+    LOCAL_MODEL_VERSION,
     NATURAL_VOICE_VERSION,
     VAD_MODEL_OLDER,
     VAD_MODEL_VERSION,
@@ -40,7 +44,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="pdfpages",
         label="Read scanned PDFs (pypdfium2)",
         enables="Turns the pages of a scanned PDF into images so your vision "
-        "model can read them. Without it a PDF with no text layer can only be "
+        "model can read them. Without it a PDF with no selectable text can only be "
         "reported as a scan, not opened.",
         packages=("pypdfium2", "Pillow"),
         module="pypdfium2",
@@ -63,7 +67,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="voice",
         label="Voice notes (faster-whisper)",
         enables="The dictation buttons: speak a note or a question and have it typed "
-        "out, transcribed on this machine. Recordings are kept without it, "
+        "out, transcribed on this computer. Recordings are kept without it, "
         "and it transcribes them too.",
         packages=("faster-whisper",),
         module="faster_whisper",
@@ -91,7 +95,7 @@ EXTRAS: tuple[Extra, ...] = (
         id="semantic",
         label="Search by meaning (fastembed)",
         enables="Searching for what you meant rather than the words you used. "
-        "Without it, search falls back to keywords and everything else works.",
+        "Without it, search matches words only and everything else works.",
         packages=("fastembed",),
         module="fastembed",
         #: Measured 2026-10-27: fastembed 0.9.1 and its wheels are 57 MB on
@@ -147,9 +151,9 @@ EXTRAS: tuple[Extra, ...] = (
         module="pytesseract",
         size="~10 MB",
         caveat="Also needs the separate 'tesseract' program on this computer, "
-        "pip can't install that part, since it isn't a Python package. This "
-        "button tries to install it automatically too (winget/brew/apt/dnf/"
-        "pacman, whichever this system has); if that doesn't work, install it "
+        "which isn't part of this package. This "
+        "button tries to install that too. "
+        "If that doesn't work, install it "
         "by hand (see INSTALL.md).",
     ),
     *_reading_language_extras(),
@@ -437,24 +441,55 @@ EXTRAS: tuple[Extra, ...] = (
         ),
     ),
     *_translate_language_extras(),
+    #: **Built-in model runner (L-chat-873).** Two rows, the captions shape:
+    #: the engine (`llama-cpp-python`, llama.cpp compiled in, MIT) and the
+    #: pinned GGUF below. The app never imports the engine: `ai/llama_helper.py`
+    #: does, as a child process (`ai/llama_process.py`), and "Built-in" in
+    #: Settings, Models talks to it over loopback (`ai/llama_client.py`).
+    #: llama-server and LM Studio still work as an OpenAI-compatible backend.
     Extra(
         id="localllm",
         label="Built-in model runner (llama-cpp-python)",
-        enables="Runs a GGUF model in this process, for machines where "
-        "installing Ollama is not an option.",
-        packages=("llama-cpp-python",),
+        short_label="Built-in model runner",
+        enables="Runs a GGUF chat model on this computer, for computers where "
+        "Ollama cannot be installed. Needs the built-in model below "
+        "as well; the Built-in model bundle installs both.",
+        packages=("llama-cpp-python==0.3.38",),
         module="llama_cpp",
-        size="~30 MB, and it compiles on some platforms",
-        # Was "Not wired into the chat backend yet", false, and misleading
-        # in the specific way that costs the most: it reads as "llama.cpp
-        # is unsupported," when the supported route (`llama-server`, which
-        # speaks the same API `ai/openai_client.py` already does) needs no
-        # extra here at all. What actually isn't built is *this* extra
-        # specifically: running a GGUF in-process, inside this app, rather
-        # than as a separate server you point the app at. See the Models
-        # screen's provider picker for the llama-server recipe.
-        unavailable="Not built yet. llama-server already works: add it in "
-        "Settings, Models as an OpenAI-compatible backend.",
+        size="~30 MB download",
+        caveat="On a computer with no ready-made build (an Intel Mac, say) it is built from source, which needs a C++ compiler.",
+        licence="MIT",
+        pip_args=("--extra-index-url", LLAMA_WHEEL_INDEX, "--prefer-binary"),
+        wheel_hashes=LLAMA_WHEEL_HASHES,
+    ),
+    #: **To bump the model:** a Hugging Face `resolve/<commit>/` URL (a commit,
+    #: never `main`), `sha256sum` and the byte size, written here; the marker
+    #: records the version. Read 2026-12-21: Apache-2.0 (the model card).
+    Extra(
+        id="localmodel",
+        label="Built-in model (Qwen2.5 0.5B Instruct)",
+        short_label="Built-in model",
+        enables="The small chat model the built-in runner reads. It is read "
+        "from this computer's data folder; nothing is sent anywhere after "
+        "the download.",
+        packages=("Qwen2.5 0.5B Instruct Q4_K_M",),
+        module="",
+        size="~470 MB download",
+        caveat="Small and quick rather than clever: for short answers and "
+        "filing, not long reasoning. A bigger model in Ollama answers better.",
+        kind="download",
+        version=LOCAL_MODEL_VERSION,
+        licence="Apache-2.0",
+        downloads=(
+            Download(
+                url="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/"
+                "9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+                sha256="74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+                size=491400032,
+                unpack="file",
+                members=(("", LOCAL_MODEL_FILE),),
+            ),
+        ),
     ),
     #: **Speaker labels by voice (BACKLOG 102 item 8, gap 12; the owner,
     #: 2026-11-11).** Two entries, one bundle: the engine (sherpa-onnx, which

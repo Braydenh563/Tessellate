@@ -21,15 +21,21 @@ _FILLER = frozenset({
     "jotted", "noted", "took", "taken", "put", "me", "my", "the", "a", "an", "all", "of", "that", "which", "any", "to",
     "show", "what", "is", "was", "were", "are", "did", "do", "does", "please", "can", "you", "tell", "give", "list", "most",
 })
-_COUNTS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "few": 3,
-}
+#: Every number said in words before a kind of record, here once: `composer_records` reads the same table (L-general-720:
+#: this reader stopped at ten, so "the last twelve notes" was five).
+NUMBER_WORDS = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+_COUNTS = {**{w: n for w, n in NUMBER_WORDS.items() if n}, "few": 3, "dozen": 12}
 #: "last week", "last night": a time window, not an order.
 _TIME_AFTER = frozenset({
     "week", "weeks", "month", "months", "year", "years", "night", "nights", "weekend", "day", "days", "time", "times",
     *WEEKDAYS_LOWER, "summer", "winter", "spring", "autumn",
 })
 _DEFAULT_MANY = 5
+#: "the dozen notes I wrote most recently": the order said last, which read as the window "recently" (L-general-720).
+_ORDER_LAST = lazy_compile(
+    r"\b(?P<n>\d{1,3}|" + "|".join(sorted(_COUNTS, key=len, reverse=True)) + r")\s+(?P<kind>[a-z]+)\s+"
+    r"(?P<did>i(?:'ve| have)?\s+[a-z]+)\s+(?:most recently|last)(?=$|[,.?!]|\s+(?:about|on|as|and|with)\b)", re.IGNORECASE)
 _WORD = lazy_compile(r"[a-z0-9']+")
 #: "i've", "you're", "don't": the person speaking, not a word of the subject
 #: (INBOX 1590: "recent notes I've made" searched for "i've"). A possessive
@@ -42,6 +48,11 @@ def _tokens(text: str, limit: int = 60) -> list[str]:
     read as a straight one and each contraction dropped."""
     words = _WORD.findall((text or "").lower()[:300].replace("\u2019", "'"))
     return [w.split("'")[0] if "'" in w and not _CONTRACTED.match(w) else w for w in words if not _CONTRACTED.match(w)][:limit]
+
+
+def order_first(text: str) -> str:
+    """The request with an order said last moved before its noun: "the dozen most recent notes I wrote"."""
+    return _ORDER_LAST.sub(r"\g<n> most recent \g<kind> \g<did>", text or "")
 
 
 class Recent:
@@ -98,7 +109,7 @@ def recency(text: str, *, bare: bool = False) -> Recent | None:
     no subject and no count, which the newest-notes reader already answers.
     `bare` reads the topic of a find ("latest", "last three"), whose noun the
     command parser already dropped."""
-    words = _tokens(text)
+    words = _tokens(order_first(text))
     found = _after_newest(words)
     if found is None:
         return None
@@ -111,6 +122,12 @@ def recency(text: str, *, bare: bool = False) -> Recent | None:
     if not subject and not count and not bare:
         return None
     return Recent(count or (_DEFAULT_MANY if noun in _PLURAL else 1), subject, bool(count), words[at] in _OLDEST or words[at] == "first")
+
+
+def counted_listing(text: str) -> bool:
+    """"My last 12 notes", "the dozen notes I wrote most recently": rows to list, never one thing's name to open."""
+    recent = recency(text)
+    return recent is not None and recent.said_count and recent.count > 1
 
 
 #: "What's the latest on uni", "the newest about my flat", "most recent update

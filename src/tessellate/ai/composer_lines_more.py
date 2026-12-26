@@ -14,8 +14,8 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("Good {tod}. Take your time settling in.", "w", "S"), ("Good {tod}. Let us make this easy.", "w", "SU"),
     ),
     "welcome_new": (
-        ("Welcome. This notebook is new, and what you write stays on this machine.", "w", ""), ("Welcome. Nothing here yet, so add a note and ask me about it later.", "w", ""),
-        ("Welcome. No notes yet, so start anywhere, a line is enough.", "w", ""), ("This notebook is new, so there is plenty of room.", "w", ""),
+        ("Welcome. This notebook is new, and what you write stays on this computer.", "w", ""), ("Welcome. Nothing here yet, so add a note and ask me about it later.", "w", ""),
+        ("Welcome. No notes yet, so start anywhere. A line is enough.", "w", ""), ("This notebook is new, so there is plenty of room.", "w", ""),
         ("Empty. Add a note.", "t", ""), ("Nothing yet. Write one line.", "t", ""),
         ("No notes. Start now.", "t", ""),
         ("Welcome. The notebook holds no entries; the first will begin its record.", "f", ""), ("Welcome. Please add a first note whenever you are ready.", "f", ""),
@@ -35,10 +35,10 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("The newest page in the notebook is {last}.", "p", ""), ("Fresh ink: {last}.", "p", ""),
     ),
     "w_streak": (
-        ("Your writing streak is at {streak} running.", "w", ""), ("Notes on {streak} running now.", "w", ""), ("Notes on {streak} running, keep it up.", "w", ""), ("{streak} running so far.", "w", ""),
+        ("Your writing streak is at {streak} running.", "w", ""), ("Notes on {streak} running now.", "w", ""), ("Notes on {streak} running. Keep it up.", "w", ""), ("{streak} running so far.", "w", ""),
         ("Run: {streak}.", "t", ""), ("{streak} and counting.", "t", ""), ("Written {streak} running.", "t", ""),
         ("You have written notes on {streak} in succession.", "f", ""), ("Your streak currently stands at {streak}.", "f", ""), ("A streak of {streak} is on record.", "f", ""),
-        ("{streak} without a gap, the notebook is impressed.", "p", ""), ("The pen has not rested for {streak}.", "p", ""),
+        ("{streak} without a gap. The notebook is impressed.", "p", ""), ("The pen has not rested for {streak}.", "p", ""),
     ),
     "w_quiet": (
         ("Nothing is due today.", "t", ""), ("No reminders are set for today.", "w", ""), ("There is nothing due today, which is a good sign.", "w", ""), ("No reminders fall today.", "w", ""),
@@ -142,7 +142,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("I could not make a date of “{said}”. Try “Friday at 3pm”.", "w", ""), ("“{said}” is not a date I can read. A day and a time will do.", "w", ""),
         ("I did not catch a date in “{said}”. Try “tomorrow at 9”.", "w", ""), ("Could you give me a day and a time instead of “{said}”?", "w", ""),
         ("Not a date: “{said}”. Try “Friday 3pm”.", "t", ""), ("No date in “{said}”.", "t", ""), ("“{said}”: no date read.", "t", ""),
-        ("I could not interpret “{said}” as a date. Please give a day and a time.", "f", ""), ("“{said}” is not a date I can read; for example, “Friday at 3pm” is.", "f", ""),
+        ("I could not interpret “{said}” as a date. Please give a day and a time.", "f", ""), ("“{said}” is not a date I can read. “Friday at 3pm” is.", "f", ""),
         ("“{said}” sounds lovely but is not a date. Try “Friday at 3pm”.", "p", ""), ("No calendar knows “{said}”. Try a day and a time.", "p", ""), ("I cannot pin a date on “{said}”. Give me a day and a time.", "p", ""),
     ),
     "act_none": (

@@ -1,6 +1,6 @@
 """The readers for reminders, tags and moves: "remind me to call Sam on Friday", "tag the boiler note urgent", "put the budget note in Money".
 
-Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` imports these names.
+`commands` imports these names.
 """
 
 from __future__ import annotations

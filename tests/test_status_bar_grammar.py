@@ -4,7 +4,7 @@ The owner: "I feel like the navigation and undo/redo buttons keep getting
 pushed further and further to the left on the bottom bar, is there a better way
 to restructure the right side of the bottom bar??"
 
-It was drift rather than a placement mistake. The run after `.status-spacer`
+It was drift rather than a placement mistake. The run at the right end
 was one flat list, so every control the bar gained was appended at its right
 end and moved the pair before it along. Measured at 1440 before the fix, right
 to left in the order they were added: Find (2026-09-20), Guide, Ask the agent,
@@ -165,18 +165,17 @@ def test_the_tools_zone_is_where_the_doorways_are():
     )
 
 
-def test_every_child_of_the_bar_is_a_zone_the_spacer_or_the_clock_popover():
+def test_every_child_of_the_bar_is_a_zone_or_the_clock_popover():
     bar = _parsed()
     stray = [
         (tag, ident)
         for tag, ident, zone in bar.children
         if zone is None and ident not in NOT_IN_THE_RUN
     ]
-    # The spacer is the one class-only child; it carries no id and no zone.
-    stray = [(tag, ident) for tag, ident in stray if ident or tag != "span"]
+    # The spacer is gone (L-ui-modernisation-6975): the state zone takes the free room.
     assert not stray, (
-        f"these are direct children of #status-bar and are neither a zone nor the "
-        f"spacer nor the clock's popover: {stray}"
+        f"these are direct children of #status-bar and are neither a zone nor "
+        f"the clock's popover: {stray}"
     )
 
 
@@ -184,13 +183,13 @@ def test_the_state_zone_has_three_states():
     """UI_MODERNISATION 13.2 Shell (L-ui-modernisation-295): rest (the counts),
     busy (what runs) and attention (what needs you), never all at once; a
     reminders count of none is not drawn. Measured at 1440: the state zone 3
-    items in each state (rest was 4 with "0 open", busy 5), the bar 13 to 12."""
+    items in each state (rest was 4 with "0 open", busy 5), the bar 13 to 12.
+    The notebook's count left the bar since (L-ui-modernisation-6975, a row of its ⋯), so only the open count gives way."""
     css = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
     rule = css[css.index("#status-bar:has(#status-task:not(.hidden)") :]
     rule = rule[: rule.index("}")]
     for when in ("#status-timer:not(.hidden)", "#status-reminders.status-due", "#offline-indicator:not(.hidden)", "#power-saver-indicator:not(.hidden)"):
         assert when in rule, when
-    #: Each count by its own id, not in an `:is()` (test_has_invalidation: a `:has()` restyles only what it names).
-    assert ") #status-notes," in rule and ") #status-reminders:not(.status-due) {" in rule and "display: none;" in rule
+    assert ") #status-reminders:not(.status-due) {" in rule and "display: none;" in rule
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
     assert '$("status-reminders").classList.toggle("hidden", !due && !open);' in js

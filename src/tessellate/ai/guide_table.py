@@ -38,6 +38,7 @@ ROWS: tuple[Row, ...] = (
          "privacy", "Settings, Privacy, Offline lock"),
     _row(r"\b(?:can|could|will)\b.{0,12}\b(?:other people|others|anyone|someone|somebody|my (?:boss|family|partner))\b"
          r".{0,20}\b(?:see|read|access|open)\b.{0,15}\bnotes?\b", "privacy", "Nobody else"),
+    _row(r"^\W*(?:what|does anything|do my notes)\b.{0,15}\bleaves?\b.{0,8}\b(?:computer|machine|laptop|device)\b", "privacy", "The app sends no usage data", "That means web"),
     _row(r"\bweb search\b.{0,30}\b(?:send|share|upload|leak)\w*\b|\b(?:send|share)\w*\b.{0,30}\bnotes?\b.{0,30}\bweb search\b",
          "websearch", "Only your search words", first="No."),
     _row(r"^(?!.*\bpassword\b).*\block\b.{0,8}\b(?:a|one|this|single) note\b|\b(?:make|keep)\b.{0,12}\bnotes? private\b",
@@ -66,7 +67,7 @@ ROWS: tuple[Row, ...] = (
     _row(r"\b(?:delete|remove)\b.{0,12}\b(?:chat|conversation)s?\b(?! history)", "chat-list", "Each chat's menu"),
     _row(r"\b(?:old|older|earlier|previous) versions?\b.{0,15}\bnote\b|\bnote history\b", "note-history", "A note's History", "Put back any earlier version"),
     _row(r"\b(?:cancel|stop|abort)\b.{0,15}\bdownload(?:ing|s)?\b", "model-downloads", "To cancel a model download"),
-    _row(r"\bneedle\b", "needle", "Needle is the extra", "It runs tools"),
+    _row(r"\bneedle\b", "needle", "Needle is the package", "It runs tools"),
     _row(r"\bplan mode\b|^\W*what(?:'s| is) (?:the )?plan(?: button)?\W*$", "plan-mode", "Plan mode is", "It needs a model"),
     _row(r"\bselect\b.{0,15}\b(?:many|multiple|several|more than one|all)\b.{0,8}\bnotes\b", "notes-controls", "Select ticks"),
     _row(r"^\W*how (?:do|can) i (?:draw|sketch)(?: something| a picture)?\W*$", "quick-sketch", "Quick sketch"),

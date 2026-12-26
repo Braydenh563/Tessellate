@@ -20,18 +20,7 @@ import subprocess
 import pytest
 
 from tests._app_js import JS_DIR
-
-
-def _fn(text: str, name: str) -> str:
-    match = re.search(rf"^ *function\s+{name}\s*\(", text, re.M)
-    assert match, f"{name} is missing"
-    #: The body's brace: the one after the parameter list's `) {` (a parameter can destructure).
-    depth, i = 0, text.index(") {", match.end()) + 2
-    for j in range(i, len(text)):
-        depth += {"{": 1, "}": -1}.get(text[j], 0)
-        if depth == 0:
-            return text[match.start(): j + 1]
-    raise AssertionError(name)
+from tests.test_doc_line_endings import _fn
 
 
 def _source() -> str:

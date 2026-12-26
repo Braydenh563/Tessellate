@@ -86,7 +86,7 @@ function drawSidebar() {
     if (meta && category !== "Uncategorised") {
       const actions = document.createElement("span");
       actions.className = "category-actions";
-      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true });
+      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`);
       menu.addEventListener("click", (event) => event.stopPropagation());
       actions.appendChild(menu);
       li.appendChild(actions);
@@ -109,7 +109,7 @@ function drawSidebar() {
     "ph:star Favourites",
     allEntries.filter((e) => e.pinned && noteListed(e)).length,
     favouritesOnly,
-    "Notes you have starred, they also float to the top of every list",
+    "Your favourites, which also sit at the top of every list",
     toggleFilter(false)
   );
 

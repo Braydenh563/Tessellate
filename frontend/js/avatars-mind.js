@@ -338,11 +338,12 @@
   function nameMarkBuddyPrewarm(seed) {
     if (!seed || isAtlasSeed(seed) || characterRendererFor(seed)) return;
     const near = NMB_EXPR_NEAR[nameMood(seed).mood || ""] || NMB_EXPR_NEAR[""];
-    const queue = [...new Set([...NMB_EXPR_EVENTS, ...near])];
+    //: A face is two short tasks, drawn and then cut up (L-general-6460): as one, eleven in a row blocked 130 ms each at 4x CPU.
+    const queue = [...new Set([...NMB_EXPR_EVENTS, ...near])].flatMap((expr) => [[expr, "draw"], [expr, "cut"]]);
     const idle = typeof requestIdleCallback === "function" ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 200);
     const next = () => {
       if (!queue.length || document.getElementById("nm-buddy")?.dataset.seed !== seed) return;
-      nameCharacterFigure(seed, queue.shift());
+      nameCharacterFigure(seed, ...queue.shift());
       idle(next);
     };
     idle(next);

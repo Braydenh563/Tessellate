@@ -83,7 +83,7 @@ def _too_big(total: int, source: str) -> None:
     """200 MB for an export read whole. A Tessellate folder or a vault holds every picture, and only its
     words are held in memory (`app_import.expand`, which caps those), so the disk is its limit (`app_guards`)."""
     if source not in app_import.WAIT_ON_DISK and total > app_import.MAX_ARCHIVE_BYTES:
-        raise HTTPException(status_code=413, detail="That export is larger than 200 MB.")
+        raise HTTPException(status_code=413, detail=f"That export is larger than {app_import.MAX_ARCHIVE_BYTES // (1024 * 1024)} MB.")
 
 
 def _received(files: list[UploadFile], source: str = "") -> list[tuple[str, BinaryIO]]:
@@ -181,7 +181,7 @@ def _excluded(text: str) -> set[str]:
     try:
         return importer.unticked(text)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail="The list of notes to leave out did not read.") from exc
+        raise HTTPException(status_code=422, detail="The list of notes to leave out could not be read.") from exc
 
 
 @router.post("/import/markdown/preview")

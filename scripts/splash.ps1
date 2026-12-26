@@ -390,7 +390,7 @@ public static extern int DwmSetWindowAttribute(System.IntPtr window, int attribu
   $barTrack.Controls.Add($barFill)
 
   $tips = @(
-    "Your notes never leave this machine.",
+    "Your notes never leave this computer.",
     "The command palette runs any command by name.",
     "The capture box files a thought for you, in the right place.",
     "The first run installs about 300 MB once. Later starts take seconds."

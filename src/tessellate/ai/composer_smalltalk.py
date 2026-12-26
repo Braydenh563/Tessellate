@@ -96,7 +96,7 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "I answer from your notes: ask when something is, who said what, what the latest is on a project, or what you know about a subject. Connecting a model adds writing, summaries in its own words and tools.",
         "Ask me about anything you wrote down: a date, a decision, a list, how a project is going. Two questions in one message work too. Connecting a model adds writing and tools.",
         "I'm built to read your notes and report back exactly what you recorded. Try asking about a specific event or task.",
-        "I help you comb through your notes without needing to summarize them. Ask me when something happened or who said what.",
+        "I help you comb through your notes without needing to summarise them. Ask me when something happened or who said what.",
     ),
     "joke": (
         "I have no jokes of my own: I only say what is in your notes. If you saved one, ask me for it.",
@@ -117,7 +117,7 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "My apologies. I will try to get it right next time.",
         "I am sorry if I let you down. How can I improve this search?",
         "Sorry about that. Could you try asking in a different way?",
-        "My bad. I'm limited to exact matches in your notes, so try a different wording.",
+        "My bad. I didn't find it that way, so try a different wording.",
         "Apologies for the frustration. What should we look for instead?",
     ),
     "emotion": (
@@ -177,8 +177,8 @@ SOCIAL_PROFESSIONAL["unsure"] = (
 SOCIAL["about_app"] = (
     "I'm Atlas, and I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
-    "This is Atlas: ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
-    "last week. Say \"remind me to...\" and I set it. Connecting a model adds writing and tools.",
+    "This is Atlas. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
+    "last week. Say “remind me to…” and I set it. Connecting a model adds writing and tools.",
     "I'm Atlas, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
 )
 

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.core import runtable
 from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,9 +76,14 @@ def test_what_a_program_said_is_shown_as_text():
 
 
 def test_debug_says_why_in_one_line_where_it_cannot_run():
-    assert "const DOC_DEBUG_CANNOT = {" in CODE
+    #: The other-kind line moved to core/runtable.py (`no_debug`, L-general-4516); the window's own stays in the page.
+    assert 'const DOC_DEBUG_ISOLATION = "Debug does not work in this window. Run still works.";' in CODE
     run = _function(CODE, "docRunCode")
-    assert "!self.crossOriginIsolated ? DOC_DEBUG_CANNOT.isolation" in run
+    assert 'way.no_debug || (page === "python" && !self.crossOriginIsolated ? DOC_DEBUG_ISOLATION : "")' in run
+    assert 'docRunRow("info", cannot, null);' in run
+    for ext, way in runtable.TABLE.items():
+        said = runtable.row(ext)["no_debug"]
+        assert bool(said) != bool(way.debug) and "\n" not in said, ext
     #: A stop holds the run's ten seconds; a step starts them again.
     assert "docRunArmTimeout(docRun.id);" in _function(CODE, "docDebugAct")
 

@@ -507,6 +507,20 @@ def check_at_boot(db_path: Path) -> dict:
         return dict(answer)
 
 
+#: What a start says once it has put the search index right, in one line.
+INDEX_MENDED = "The search index was damaged, so Tessellate made it again from your notes. Nothing was lost."
+
+
+def mend_at_boot(db_path: Path) -> bool:
+    """The search index put right when the start's check named it, and the answer kept for the page. True when it was."""
+    if check_at_boot(db_path)["index_ok"] or not filecheck.mend_file(db_path):
+        return False
+    logger.warning("%s", INDEX_MENDED)
+    with _boot_check_lock:
+        _boot_checks[str(Path(db_path).resolve())].update(index_ok=True, index_mended=INDEX_MENDED)
+    return True
+
+
 class DamagedNotebookError(RuntimeError):
     """The notebook file failed its check and the app could not open it."""
 

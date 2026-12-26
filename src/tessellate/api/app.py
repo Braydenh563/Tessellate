@@ -43,7 +43,6 @@ from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
     afterunlock,
-    backup,
     clock_sight,
     concurrency,
     daily_backup,
@@ -52,7 +51,6 @@ from tessellate.core import (
     diagring,
     egress,
     events,
-    filecheck,
     jobruns,
     jobs,
     logbuffer,
@@ -723,7 +721,7 @@ def _startup_maintenance() -> None:
                 getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
-                run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
+                run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
 
@@ -795,9 +793,7 @@ def _check_notebook_file() -> None:
     (WORLD_CLASS 25e). The page shows the notice from `/backups/integrity`;
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
-    db_path = Path(deps.get_config().db_path)
-    if not backup.check_at_boot(db_path)["index_ok"]:
-        filecheck.mend_file(db_path)
+    deps.check_notebook_file()
 
 
 def _sweep_sealed_leftovers() -> None:
@@ -1034,6 +1030,7 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+        _warm_reads_again()
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
@@ -1074,6 +1071,18 @@ def _warm_tidy_at_launch() -> None:
         from tessellate.api import routes_tidy
 
         routes_tidy.warm_summary()
+
+
+def _warm_reads_again() -> None:
+    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
+    first one did (L-general-8551)."""
+    from tessellate.ai import warm_reads
+    from tessellate.core import power
+
+    afterunlock.again(
+        "reads-again", lambda: warm_reads.emptied() and power.allowed("warmup"),
+        lambda: warm_reads.warm_in_background(deps.get_db().session),
+    )
 
 
 def _warm_search_at_launch() -> None:

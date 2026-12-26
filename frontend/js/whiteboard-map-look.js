@@ -171,7 +171,7 @@
   //: What a node's colour means. Branch is Coggle's rule and the default: the
   //: other three answer a question about the notebook instead.
   const WB_MAP_PERSPECTIVES = [
-    { key: "branch", label: "Branch", hint: "Coggle's own rule: one colour per first-level branch" },
+    { key: "branch", label: "Branch", hint: "One colour for each main branch" },
     { key: "category", label: "Category", hint: "The category each note behind a topic is filed under" },
     { key: "age", label: "Age", hint: "When the note behind each topic was last edited" },
     { key: "notes", label: "Behind a note", hint: "Which topics stand for a real note" },

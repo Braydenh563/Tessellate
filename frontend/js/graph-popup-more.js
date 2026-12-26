@@ -397,7 +397,7 @@ async function graphSuggestLinks(entry) {
   const linked = graphAdjacency?.get(entry.id);
   const fresh = related.filter((other) => !linked?.has(other.id));
   if (!fresh.length) {
-    toast(related.length ? "Every similar note is already linked." : meaningEngineMissing() ? "No suggestions: the meaning engine is not ready. Set it up in Settings, Models." : "No similar notes to suggest.");
+    toast(related.length ? "Every similar note is already linked." : meaningEngineMissing() ? "No suggestions: search by meaning is not ready. Set it up in Settings, Search and index." : "No similar notes to suggest.");
     return;
   }
   await ensureModule("notePanels");
@@ -543,7 +543,7 @@ function graphPopupActionList(entry) {
       run: async () => {
         if (!(await closeGraphPopup())) return;
         await switchTab("reminders"); revealReminderMore();
-        $("reminder-text").value = `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
+        $("reminder-text").value = noteNamePlain.followUp(entry);
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
       },

@@ -286,7 +286,7 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
 //: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
-  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
+  if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.is_private || entry.archived_at || entry.filing_state === "pending") return false;
   return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 
@@ -312,7 +312,7 @@ function meaningEngineMissing() {
   return Boolean(modelStatus) && modelStatus.embedding_ready === false && !modelStatus.embedding_warming;
 }
 
-const MEANING_ENGINE_WORDS = "The meaning engine is not ready, so only the words are compared. Set it up in Settings, Models.";
+const MEANING_ENGINE_WORDS = "Search by meaning is not ready, so only the words are compared. Set it up in Settings, Models.";
 
 //: The `is:` words the filter knows (`matchesSearch` below). Any other is a typo or a
 //: filter that does not exist, and an empty list says so (audit 1031 N18).
@@ -1584,13 +1584,16 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = box.checked ? "Done" : "Not done";
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
       element.append(box);
     }
     cursor = match.index + match[0].length;
   }
   element.append(text.slice(cursor));
 }
+
+//: A task box is named by its task, so two in one note are told apart (L-world-class-963).
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(/\n|\[[ xX]\]/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {

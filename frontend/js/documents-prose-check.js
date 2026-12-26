@@ -1461,7 +1461,7 @@
     //: which is the one failure a writing aid must never have.
     if (box.value.slice(finding.start, finding.end) !== finding.text) {
       renderDocProse();
-      return toast("That text has changed, the list is refreshed.", "info");
+      return toast("That text has changed, so the list was refreshed.", "info");
     }
     //: Its own step in the editor's history (Ctrl+Z, rule 1.8), never folded
     //: into the typing before it.
@@ -1494,7 +1494,7 @@
     markDocDirty();
     box.dispatchEvent(new Event("input", { bubbles: true }));
     renderDocProse();
-    toast(voiceLine("done", `Fixed ${applied}. Ctrl+Z undoes it`));
+    toast(voiceLine("done", `Fixed ${applied}. ${chordLabel("Ctrl+Z")} undoes it`));
   }
   function docAutocorrectEnabled() {
     //: Never in a code file: `teh` may be a variable, and an editor that rewrote
@@ -1613,7 +1613,7 @@
     //: says nothing is the reason people turn autocorrect off, and this one
     //: names both words so a wrong correction is visible rather than found
     //: later.
-    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z or Backspace puts it back.`);
+    toast(`“${match[1]}” → “${replacement}”. ${chordLabel("Ctrl+Z")} or Backspace puts it back.`);
     //: **Highlighted, with a menu on hover or click** (INBOX 904 B04), the same
     //: underline the note boxes get. autocorrect.js is lazy: the first
     //: correction of a visit fetches it (cached, so a promise already settled).

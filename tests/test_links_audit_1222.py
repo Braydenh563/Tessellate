@@ -11,20 +11,13 @@ import pytest
 
 from tessellate.core import vault
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend/js"
 
 
 def _js(name):
     return (FRONTEND / name).read_text(encoding="utf-8")
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, content):

@@ -154,7 +154,7 @@
       ...streamChatEvents.heldBody(sentBoards),
       followup_of: followupOf,
       //: Who wrote it and why, so a reload draws the badge, note card and Why trail (INBOX 1693).
-      by: t.meta && { composed: t.meta.composed, model },
+      by: t.meta && { composed: t.meta.composed, model, source: t.source },
       why: t.whyLines,
       //: The thumbnails' words, so a reopened chat keeps them (INBOX 502).
       picture_alts: t.meta?.picture_alts && Object.keys(t.meta.picture_alts).length ? t.meta.picture_alts : null,
@@ -945,7 +945,7 @@
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
           badge.title = "Text found in this picture";
-          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
+          badge.setAttribute("aria-description", "Text was found in this picture. Press it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.

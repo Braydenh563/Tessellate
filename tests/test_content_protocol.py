@@ -300,7 +300,7 @@ def test_the_exports_read_the_walker():
     walk `repo/content.walk` rather than each selecting its own rows."""
     import inspect
 
-    from tessellate.api import export_rows
+    from tessellate.entry import export_rows
     from tessellate.entry import export_folder
 
     for fn in (export_folder.snapshot, export_folder.export, export_folder._write_documents, export_rows.export_rows):

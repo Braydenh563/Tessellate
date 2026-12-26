@@ -239,7 +239,7 @@ def test_agent_destructive_call_waits_for_confirmation(ai_client, fake_ollama):
     confirms = [e for e in events if e["type"] == "confirm"]
     assert len(confirms) == 1
     assert confirms[0]["name"] == "delete_note"
-    assert confirms[0]["label"] == "Move “delete me please” to the recycle bin"  # the note by title (audit 1029 C47)
+    assert confirms[0]["label"] == "Move “delete me please” to the bin"  # the note by title (audit 1029 C47)
     # Nothing was deleted: the tool never ran.
     assert not [e for e in events if e["type"] == "tool"]
     entries = ai_client.get("/entries").json()
@@ -254,7 +254,7 @@ def test_confirmed_tool_executes_via_endpoint(ai_client):
         json=call("delete_note", {"note_id": saved["id"]}),
     )
     assert response.status_code == 200
-    assert "recycle bin" in response.json()["label"]
+    assert "to the bin" in response.json()["label"]
 
     # Soft-deleted: gone from the list, present in the bin.
     assert all(e["id"] != saved["id"] for e in ai_client.get("/entries").json())

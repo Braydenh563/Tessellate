@@ -67,7 +67,7 @@ def _refuse_stale(entry, args: dict, noun: str = "note") -> None:  # noqa: ANN00
     would overwrite that change, so it is refused, not merged."""
     base = args.get("base_hash")
     if base:
-        from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+        from tessellate.core.content_hash import content_hash
 
         if content_hash(entry.content) != str(base):
             raise ToolError(f"That {noun} changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
@@ -384,7 +384,7 @@ def _delete_note(session: Session, args: dict) -> dict:
         "deleted": entry.id,
         "recoverable": True,
         "undo": {"tool": "restore_note", "arguments": {"note_id": entry.id}},
-        "label": f"ph:trash Moved {_named(entry)} to the recycle bin",
+        "label": f"ph:trash Moved {_named(entry)} to the bin",
     }
 
 
@@ -407,7 +407,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     if entry.is_deleted:
         manager.restore_entry(session, entry)
     result = _note_summary(session, entry)
-    result["label"] = f"ph:recycle Restored {_named(entry)} from the recycle bin"
+    result["label"] = f"ph:recycle Restored {_named(entry)} from the bin"
     result["undo"] = {"tool": "delete_note", "arguments": {"note_id": entry.id}}
     return result
 
@@ -554,7 +554,7 @@ def _complete_reminder(session: Session, args: dict) -> dict:
             session, "edited", "reminder", reminder.id, "done" if done else "reopened"
         )
         session.commit()
-        from tessellate.api.routes_note_tasks import task_of_reminder
+        from tessellate.entry.task_ticks import task_of_reminder
         task_of_reminder(session, reminder)  # the task on its note follows, as in the app
     return {
         "id": reminder.id,

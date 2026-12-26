@@ -11,8 +11,9 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, lazy_modules_source
 from tests._app_js import with_pieces
+from tests.test_device_sizes import _node
 
 #: search-suggest.js is one closure now (ranked row 37a); these tests slice or eval its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
 SOURCE = _js_scope.unwrapped((JS_DIR / "search-suggest.js").read_text(encoding="utf-8"))
@@ -55,14 +56,6 @@ SUGGEST = JS / "search-suggest.js"
 SUGGEST_TEXT = _js_scope.unwrapped(SUGGEST.read_text(encoding="utf-8"))
 DATA = _js_scope.unwrapped_copy(JS / "settings-data.js")
 INDEX = ROOT / "frontend" / "index.html"
-
-
-def _node(script: str) -> str:
-    if shutil.which("node") is None:
-        pytest.skip("node is not installed")
-    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, result.stderr
-    return result.stdout.strip()
 
 
 HARNESS = f"""
@@ -194,9 +187,8 @@ def test_every_search_box_names_its_scope_and_the_web_panel_shares_the_store() -
 
 
 def test_the_suggestions_are_a_lazy_bundle_called_from_a_boot_listener() -> None:
-    app = (JS / "app.js").read_text(encoding="utf-8")
     # meaning.js joined the bundle for suggestions by meaning (L199).
-    assert 'searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"]' in app
+    assert 'searchSuggest: ["/js/picture-name.js", "/js/meaning.js", "/js/search-suggest.js"]' in lazy_modules_source()
     capture = with_pieces("capture-ask.js")
     assert "input[data-search-scope]" in capture
     assert 'ensureModule("searchSuggest").then(() => openSearchSuggest(box))' in capture

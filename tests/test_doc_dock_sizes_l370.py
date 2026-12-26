@@ -26,7 +26,6 @@ def _rule(text: str, selector: str) -> str:
 
 def test_view_seg_buttons_are_a_finger_wide_and_tall_on_a_phone_370():
     """Edit and Read measured 37.1x36 in a 44px seg beside 44x44 neighbours."""
-    # The phone document rules moved from 10-responsive.css to 07 on the other branch (merge of PR 227).
     css = _css("07-whiteboard-misc.css")
     # The wide-touch rule (L-ui-modernisation-1364) comes after this one, so the phone rule is the last one under max-width.
     start = css.rindex("  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {", 0, css.index("@media (pointer: coarse) and (min-width: 820px)"))

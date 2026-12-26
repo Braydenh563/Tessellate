@@ -19,15 +19,18 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFi
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
-from tessellate.api import document_files, paging
+from tessellate.api import document_bundle, document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.downloads import attachment_headers, safe_filename
-from pydantic import BaseModel, Field, field_validator
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.edit_conflicts import refuse_if_stale
+from tessellate.core.save_lock import one_save_at_a_time
+from tessellate.core.content_hash import content_hash
 from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
+from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, runtable, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
     utcnow,
@@ -112,7 +115,7 @@ class DocumentPatch(bounds.NulFree):
     #: "ai" (an accepted suggestion), "restore" (rolling back). The frontend
     #: says so because only it knows, by the time a PATCH arrives the text
     #: looks the same whoever wrote it.
-    revision_source: Literal["edit", "ai", "restore"] = "edit"
+    revision_source: Literal["edit", "ai", "restore", "conflict"] = "edit"
     #: The `content_hash` of the text this edit started from: a save over
     #: text another window has since changed is refused with 409 rather than
     #: silently overwriting it (api/edit_conflicts.py). None is unchecked.
@@ -396,7 +399,7 @@ def list_file_types() -> dict:
     parameter typed `int`, registered the other way round this would 422 on
     every call instead of answering.
     """
-    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts()}
+    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary()}
 
 
 class SyntaxCheckBody(BaseModel):
@@ -586,7 +589,7 @@ def create_document(
 #: Kept as its own name rather than imported, because these two limits answer
 #: different questions: how big a picture may be, and how big a document may
 #: be: and a future change to one should not silently move the other.
-MAX_IMPORT_BYTES = 50 * 1024 * 1024
+MAX_IMPORT_BYTES = bounds.FILE_TEXT_MAX
 
 
 class ContentItem(BaseModel):
@@ -677,8 +680,30 @@ def _refuse_unwritable(items: list[ContentItem], documents: dict[int, Document])
     if stale:
         raise HTTPException(
             status_code=409,
-            detail=f"{len(stale)} of these documents changed since; nothing was written.",
+            detail=f"{len(stale)} of these documents changed since, so nothing was written.",
         )
+
+
+def _check_saveable(title: str, content: str) -> None:
+    """The limits saving a document holds: its length, and no NUL (`DocumentBody`)."""
+    _within_limit("md", content)
+    try:
+        DocumentBody(title=title, content=content)
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors(include_url=False, include_input=False, include_context=False)) from exc
+
+
+def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
+    """The document's own zip with its pictures, back as a document (`document_bundle`)."""
+    data = file.file.read(MAX_IMPORT_BYTES + 1)
+    if len(data) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
+    with document_bundle.opened(data, name, session, MAX_IMPORT_BYTES, _check_saveable) as (title, content):
+        document = document_repo.create(session, title=title, content=content, file_type="md")
+        log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
+        session.commit()
+    _process_committed_media(session, document.content)
+    return {**_full(document, session), "truncated": False, "encoding_note": "", "kept_chars": len(content)}
 
 
 @router.post("/import", status_code=201)
@@ -704,6 +729,8 @@ def import_document(
     """
     name = (file.filename or "file").strip() or "file"
     suffix = docview.effective_suffix(name)
+    if suffix == ".zip":
+        return _import_bundle(session, file, name)
     stage_as = document_files.import_suffix(file, suffix)
 
     # Written to a scratch file rather than held in memory: docview reads a
@@ -717,7 +744,7 @@ def import_document(
                 size += len(chunk)
                 if size > MAX_IMPORT_BYTES:
                     raise HTTPException(
-                        status_code=413, detail="That file is larger than 50 MB."
+                        status_code=413, detail=f"That file is larger than {MAX_IMPORT_BYTES // (1024 * 1024)} MB."
                     )
                 out.write(chunk)
         # The scanned-PDF fallback, same as the file viewer's. Importing a
@@ -1133,6 +1160,7 @@ def export_bundle(
     media_dir = deps.get_config().data_dir / "media"
     names = referenced_names(document.content or "")
     data, carried = docexport.bundle(document.title, document.content or "", media_dir, names)
+    said = document_bundle.too_big_to_import(data, MAX_IMPORT_BYTES)
     return Response(
         content=data,
         media_type="application/zip",
@@ -1141,6 +1169,7 @@ def export_bundle(
             #: What travelled, for the frontend's own message and for a test
             #: that wants the answer without opening the archive.
             "X-Assets": str(len(carried)),
+            **({"X-Reimport": said} if said else {}),
         },
     )
 

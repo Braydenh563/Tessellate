@@ -129,6 +129,15 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: The fit, then the reveal once it is settled and every name is seated; a seating still under way asks for a frame of its own.
+  function gcFitThenReveal(s, placedLabels) {
+    gcFitWhenSeated(s, placedLabels);
+    if (s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
+      s.revealAfterFit = false;
+      GC.gcReveal(s);
+    }
+  }
+
   //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
   //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
   function gcFrameKeepable(s) {
@@ -136,10 +145,33 @@
       && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
   }
 
-  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+  //: Nothing here for the flat map's painter: no canvas, or a view that draws itself.
+  const gcNotFlat = (s) => !s.ctx || !s.canvas || gcSolid(s);
+
+  //: **The Galaxy and the Brain draw their own frame** (graph-3d.js); what they held is let go at the first frame that is not theirs.
+  function gcSolid(s) {
+    if (gcTabHidden(s)) return false;
+    const solid = s.nodes.length ? s.tree?.solid : null;
+    //: The page left stays up until the next one is drawn (`page-staying`): its last picture stands.
+    if (solid && document.body.dataset.tab === "graph") solid.draw();
+    else if (!solid) s.solid?.leave();
+    return Boolean(solid);
+  }
+
+  //: A fit of one of them, on `some` of its notes or all: true when it was.
+  function gcFitSolid(s, instant, some) {
+    const solid = s?.tree?.solid;
+    solid?.frame(instant, some);
+    return Boolean(solid);
+  }
+
+  const GC_LAYER_MODES = new Set(["rest", "dim", "still"]);
+
+  //: Nothing this frame paints would be seen: a map not revealed yet, or one still behind its plain picture (`gcLightHold`).
+  const gcUnseen = (s) => Boolean(s.seatOnly) || (!s.paintMode && s.canvas.style.opacity === "0" && !gcStill());
 
   function gcDraw(s = gcTab) {
-    if (gcNoCanvas(s)) return;
+    if (gcNotFlat(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
@@ -148,6 +180,7 @@
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
     if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
+    if (GC.gcLightHold(s)) return;
     if (!s.paintMode && GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
     if (!s.paintMode && gcDrawComposed(s)) return;
     if (!s.paintMode) GC.gcHoverLayerHide(s);
@@ -155,13 +188,13 @@
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    const layer = GC_LAYER_MODES.has(s.paintMode);
     //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
     const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
     //: balances on the names it seats, then the camera moves and the reveal draws again. Its edges, sprites
     //: and raster were 200 to 240 ms at 4x CPU on 2,000 notes. Not under reduced motion, which cuts it in.
-    const unseen = !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
+    const unseen = gcUnseen(s);
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -190,7 +223,7 @@
       ctx.clip();
     }
     if (drag) GC.gcDragBlit(s, drag);
-    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    else if (!over && !s.seatOnly) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -234,6 +267,7 @@
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
+      quiet: layer || Boolean(s.seatOnly),
       drag, unseen, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
     gcDrawUnder(f);
@@ -266,11 +300,7 @@
     const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over) gcFitWhenSeated(s, placedLabels);
-    if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
-      s.revealAfterFit = false;
-      GC.gcReveal(s);
-    }
+    if (!over) gcFitThenReveal(s, placedLabels);
 
     f.othersFading = othersFading;
     f.labelBase = labelBase;
@@ -369,12 +399,11 @@
     );
   }
 
-  //: **A small diamond on a line says it has a reason** (the owner, 2026-12-25: "because of the colour on links in the
-  //: graph now, I cant tell if links do or dont have a reason"). Weight alone said it (`GC_EDGE_REASONED`), and a line
-  //: between two categories is thinned and one the app is unsure of thinner still, so a reasoned bridge drew finer
-  //: than a plain link. The mark is the ink on every line, whatever its colour or weight, and dots are round, so it
-  //: is not a note. A line too short on screen to carry it goes without.
-  const GC_REASON_PX = 4.5;
+  //: **A dot on a line says it has a reason, on the links of the note pointed at** (the owner, 2026-12-25: "I cant tell
+  //: if links do or dont have a reason"; then 2026-12-26, of a diamond on every such line: "they look wierd and out of
+  //: place"). Most links have one, so a mark on each covered the map; at rest the heavier line says it. A line too
+  //: short on screen to carry the dot goes without.
+  const GC_REASON_PX = 3;
   const GC_REASON_LINE_PX = 34;
 
   //: The middle of the line as it is drawn: the bow's own middle, or a computed layout's path measured once.
@@ -395,22 +424,21 @@
   }
 
   function gcMarkReasons(f, lines) {
-    const { s, ctx, k, curvedLinks } = f;
+    const { s, ctx, k, curvedLinks, over, hl } = f;
+    if (over ? s.searchOver : !hl.hovering) return; // nothing is pointed at
     if (s.tree?.box) return; // drawn as squares or stacked arcs, not lines with a middle to read
     const levels = new Map();
     for (let i = 0; i < lines.length; i += 2) {
       const edge = lines[i], level = lines[i + 1];
       const { source: a, target: b } = edge;
+      if (!over && a.id !== s.hoveredId && b.id !== s.hoveredId) continue;
       if (!edge._reasoned || !level || Math.hypot(a.x - b.x, a.y - b.y) * k < GC_REASON_LINE_PX) continue;
       if (!levels.has(level)) levels.set(level, new Path2D());
       const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
       const r = GC_REASON_PX / k;
       const path = levels.get(level);
-      path.moveTo(x, y - r);
-      path.lineTo(x + r, y);
-      path.lineTo(x, y + r);
-      path.lineTo(x - r, y);
-      path.closePath();
+      path.moveTo(x + r, y);
+      path.arc(x, y, r, 0, 2 * Math.PI);
     }
     ctx.setLineDash([]);
     ctx.lineWidth = 2 / k;
@@ -771,5 +799,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcFitSolid, gcLodInk, gcTreePath });
 })();

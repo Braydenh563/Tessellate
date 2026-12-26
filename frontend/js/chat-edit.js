@@ -89,7 +89,7 @@ function editAndResend(bubble, text) {
     //: A message sent while this was open is being answered: the cut would take it out from under its own save.
     if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
     //: Over the limit is refused before the cut (W1 A4).
-    if (edited.length > 2e4) return chatTooLong(edited, false);
+    if (edited.length > chatTooLong.most) return chatTooLong(edited, false);
 
     const bubbles = [...$("chat-messages").querySelectorAll(".msg")];
     //: The turn rides on the bubble (addBubble), not on its place in the DOM: an offer
@@ -165,7 +165,7 @@ function showCopyFallback(text) {
   const note = document.createElement("p");
   note.className = "muted";
   note.textContent =
-    "This browser wouldn't let the app write to the clipboard, it's already " +
+    "This browser wouldn't let the app write to the clipboard. The text is already " +
     "selected below, so press Ctrl+C (⌘C on a Mac).";
 
   const box = document.createElement("textarea");
@@ -256,7 +256,7 @@ async function confirmRerun(answerBubble) {
 function chatTooLong(text, fromBox) {
   const box = $("chat-input");
   toastAction(
-    `That message is ${text.length.toLocaleString()} characters and the limit is 20,000.`,
+    `That message is ${text.length.toLocaleString()} characters and the limit is ${chatTooLong.most.toLocaleString()}.`,
     "Save as a note and ask about it",
     async () => {
       try {
@@ -272,6 +272,7 @@ function chatTooLong(text, fromBox) {
     },
   );
 }
+chatTooLong.most = 2e4;
 
 // Try again on the last answer: lazy, reached only from its button. `from` is the bubble the button is in.
 async function regenerateLast(from = null) {

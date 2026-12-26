@@ -47,7 +47,7 @@ def place_in(session, row, record: dict, made: dict, said: list[str]) -> bool:  
     if where is not None:
         row.workspace_id = where
     elif private:
-        said.append("a chat, reminder, file or link from a private space: unlock the vault and import again")
+        said.append("a chat, reminder, file or link from a private space: unlock your private spaces and import again")
     return where is not None or not private
 
 

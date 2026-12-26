@@ -128,9 +128,9 @@ def _board(a: dict) -> str:
 
 #: Each confirm tool's sentence from (arguments, the note's title or None).
 _LABELS = {
-    "delete_note": lambda a, n: f"Move {_notes(a, n)} to the recycle bin",
+    "delete_note": lambda a, n: f"Move {_notes(a, n)} to the bin",
     "edit_note": lambda a, n: f"Change {_notes(a, n)}",
-    "restore_note": lambda a, n: f"Bring back {_notes(a, n)} from the recycle bin",
+    "restore_note": lambda a, n: f"Bring back {_notes(a, n)} from the bin",
     "archive_note": lambda a, n: f"{'Bring back' if a.get('archived') is False else 'Archive'} {_notes(a, n)}",
     "pin_note": lambda a, n: f"{'Unpin' if a.get('pinned') is False else 'Pin'} {'the chat #' + str(a['chat_id']) if a.get('chat_id') is not None and a.get('note_id') is None else _notes(a, n)}",
     "export_note": lambda a, n: f"Export {_notes(a, n) if a.get('note_id') is not None else _q(a.get('title'))}",
@@ -170,7 +170,7 @@ _LABELS = {
     "add_board_shape": lambda a, n: f"Add a {_q(a.get('shape'))} shape{' saying ' + _q(a['text']) if a.get('text') else ''} to {_board(a)}",
     "add_map_node": _add_map_node,
     "add_whiteboard_link": lambda a, n: f"Link card #{a.get('from_card_id', _NONE)} to card #{a.get('to_card_id', _NONE)} on the whiteboard",
-    "link_map_nodes": lambda a, n: f"Link node #{a.get('from_id', _NONE)} to node #{a.get('to_id', _NONE)} on {_board(a)}",
+    "link_map_nodes": lambda a, n: f"Link topic #{a.get('from_id', _NONE)} to topic #{a.get('to_id', _NONE)} on {_board(a)}",
     "create_mindmap": lambda a, n: f"Make the map {_q(a.get('title'))}",
     "generate_diagram": lambda a, n: f"Draw a diagram of {len(a.get('nodes') or [])} boxes on {_board(a)}",
     "duplicate_board": lambda a, n: f"Copy the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', _NONE))}",

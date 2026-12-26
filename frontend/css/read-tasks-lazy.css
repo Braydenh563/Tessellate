@@ -113,7 +113,7 @@
 
 .cm-md-task-hit > .cm-md-task:hover,
 .cm-md-task-hit > .cm-md-task:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 .cm-md-task-hit > .cm-md-task:checked {
@@ -211,7 +211,7 @@
 }
 
 #doc-preview .read-date:is(:hover, :focus-visible) {
-  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 /* With Run in it a phone's code bar has no room for the language's name as well: the words stay, their icons go. */

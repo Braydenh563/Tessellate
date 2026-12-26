@@ -29,6 +29,7 @@ from tessellate.ai.facts import entry_tags
 from tessellate.ai.learned_audit import RETIRE, FactView, Finding, NoteView, check
 from tessellate.core import clock
 from tessellate.core.database import DerivedFact, Entry, utcnow
+from tessellate.core.jsontext import json_dict
 
 #: Most lines a run says about what it retired, so a thousand rows do not
 #: push everything else out of the ledger's fifty.
@@ -36,11 +37,7 @@ LINES_SAID = 12
 
 
 def _payload(row: DerivedFact) -> dict:
-    try:
-        data = json.loads(row.payload or "{}")
-    except ValueError:
-        return {}
-    return data if isinstance(data, dict) else {}
+    return json_dict(row.payload)
 
 
 def _mark(row: DerivedFact) -> dict:

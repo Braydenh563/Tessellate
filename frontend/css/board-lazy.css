@@ -850,7 +850,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 }
 .wb-context input[type="color"].wb-color-picker:hover,
 .wb-context input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .wb-context input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -991,7 +991,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 }
 .wb-map-strip input[type="color"].wb-color-picker:hover,
 .wb-map-strip input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .wb-map-strip input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -1145,7 +1145,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 }
 #wb-rail-ink:hover,
 #wb-rail-ink:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #wb-rail-ink::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -1358,6 +1358,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   font-size: var(--text-md);
   user-select: none;
 }
+/* A map link with both ends inside one fold has no line, so its words go too. */
+.sketch-path[d=""] ~ .wb-link-label {
+  display: none;
+}
 
 .wb-topbar select,
 .wb-topbar input,
@@ -1466,4 +1470,14 @@ body.wb-canvas-open #toast-box {
    branch, so it has no branch bar down its edge and no branch tint round it. The kind is said by its icon. */
 .wb-map-node.wb-ref-card:not([data-shape="none"]) {
   border: 1px solid var(--border);
+}
+
+/* **An open board's sheet stands in from both edges alike.** The section runs to the window's right edge to give the
+   gallery's scrollbar the gutter; an open board has no scrollbar, so its sheet touched the right edge with its corners
+   cut off while the left stood 9px in on a phone (9 to 390 of 390) and 4px on a desktop. */
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen):has(> #wb-canvas-view:not(.hidden)) {
+  width: calc(100% + 2 * var(--ring-room));
+  max-width: calc(var(--content-max) + 2 * var(--ring-room));
+  margin-right: calc(-1 * var(--ring-room));
+  padding-right: var(--ring-room);
 }

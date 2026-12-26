@@ -291,7 +291,7 @@ function chatEmptySettle(empty) {
 const CHAT_MODE_LINES = {
   chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything; the answers come from your saved notes."],
   agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
-  appTools: ["Agent, app tools only, until a model is connected.", "Agent, app tools only, until a model is connected."],
+  appTools: ["Agent only has the app’s own tools until a model is connected.", "Agent only has the app’s own tools until a model is connected."],
 };
 
 //: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
@@ -363,7 +363,9 @@ function renderChatEmptyState() {
     if (!said.fact) return;
     if (!said.opens) return fact.append(" ", said.fact);
     const { kind, id } = said.opens;
-    fact.append(smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id)));
+    const open = smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id));
+    open.classList.add("place-link");
+    fact.append(open);
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
@@ -371,6 +373,8 @@ function renderChatEmptyState() {
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
   const offer = empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
+  //: A text link here, not a chip: under four cards a fifth, smaller one read as a card left over (L-chat-3664).
+  offer.firstChild.className = "linklike";
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the
@@ -542,10 +546,6 @@ function chatTranscriptText() {
 // Nothing is deleted. The transcript on screen and the saved conversation keep
 // every turn: `chatSummary` only changes what `chatHistoryToSend` hands the
 // model, so Undo is one assignment.
-
-function compressSizeText(n) {
-  return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
-}
 
 function applyCompression() {
   const text = $("chat-compress-text").value.trim();

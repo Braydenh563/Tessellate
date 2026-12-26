@@ -147,7 +147,7 @@ def _embed_and_tidy(session, entry, entry_id: int, filed_by, run) -> None:
         entry.filing_similar_id = found[0].id
     session.commit()
     if run is not None:
-        run.say("Saved its search vector and checked for a near duplicate.")
+        run.say("Got it ready for search and checked for a near duplicate.")
     # Tidy's reviews a person switched on (INBOX 691, off by
     # default): after filing, as `system:tidy`, each run undoable
     # from Tidy's history. Never raises.

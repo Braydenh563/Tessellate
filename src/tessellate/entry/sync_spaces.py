@@ -169,7 +169,7 @@ def _move(session: Session, item: dict, at: str | None, ids: dict[str, list[int]
                 row.workspace_id = space
                 _hold_time(session, row, time)
             # Said for one already there too: the move's time is what the next comparison goes by.
-            moving.log_placed(session, f"{len(rows)} item(s) to the space {space}, from the other computer", at,
+            moving.log_placed(session, f"{len(rows)} item{'' if len(rows) == 1 else 's'} to the space {space}, from the other computer", at,
                               **{kind: [row.id for row in rows]})
             moved += len(away)
             session.commit()

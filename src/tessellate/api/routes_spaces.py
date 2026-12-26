@@ -3,7 +3,7 @@ import re
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
+from tessellate.entry.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
 from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
@@ -170,7 +170,7 @@ def _log_moved(session: Session, moved: dict[str, list[int]], target: str) -> No
 
     entries, documents = moved.get("entries") or [], moved.get("documents") or []
     count = len(entries) + len(documents)
-    moving.log_placed(session, f"{count} item(s) to the space {target}", entry=entries, document=documents)
+    moving.log_placed(session, f"{count} item{'' if count == 1 else 's'} to the space {target}", entry=entries, document=documents)
 
 
 class SpaceRestore(BaseModel):

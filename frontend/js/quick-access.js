@@ -1,6 +1,6 @@
 // quick-access.js: arranging the dashboard's Quick access row (INBOX 461).
 //
-// Lazy (app.js, `LAZY_MODULES.quickAccess`): the row itself, the stored list
+// Lazy (lazy-entries.js, `LAZY_MODULES.quickAccess`): the row itself, the stored list
 // are dashboard.js and its menu app-features.js; this is the editing view
 // and the picker, which only a person who customises ever needs. Entered
 // through `quickAccessEdit`, a `LAZY_ENTRY_POINTS` stand-in, from

@@ -182,7 +182,7 @@
       }
       const local = src.startsWith(`${location.origin}/media/`) ? src.slice(location.origin.length) : src;
       if (local.startsWith("/media/")) return wbPlaceImageUrl(local, x, y);
-      toast("This notebook works offline, so a picture from the web is not fetched. Save the picture, then paste or drop the file.");
+      toast("A picture dragged or pasted from a web page is not downloaded. Save it first, then paste or drop the file.");
     }
 
     wbInstances.on("dragover", (e) => {

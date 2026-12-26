@@ -13,20 +13,10 @@ from pathlib import Path
 import pytest
 
 from tests.test_lag_attribution_1031 import _node as _lag_node
+from tests.test_atlas_cover_1587 import _fn
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-
-
-def _fn(source: str, name: str) -> str:
-    start = source.index(f"function {name}(")
-    depth = 0
-    for i in range(source.index(") {", start) + 2, len(source)):
-        depth += source[i] == "{"
-        depth -= source[i] == "}"
-        if depth == 0:
-            return source[start : i + 1]
-    raise AssertionError(name)
 
 
 def test_a_notes_subtab_switch_styles_the_arriving_panel_once() -> None:

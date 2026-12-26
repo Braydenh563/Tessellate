@@ -874,7 +874,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
 _LOCKED_REASON = (
     "“{host}” is not on this computer or your own network, and Tessellate is "
     "set to keep the AI local, so your notes are never sent anywhere. To use "
-    "an online AI service anyway, turn off “Keep the AI on this machine” in "
+    "an online AI service anyway, turn off “Keep Atlas on this machine” in "
     "Settings, Models first."
 )
 

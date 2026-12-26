@@ -21,7 +21,7 @@ def _body(js: str, head: str) -> str:
 
 def test_the_stats_widget_category_counts_open_their_notes():
     stats = _body(DASH, "async function renderStatsWidget(body) {")
-    assert "chip(`${category.name} · ${category.count}`, \"\", () => showCategoryNotes(category.name))" in stats
+    assert "() => showCategoryNotes(label)" in stats and "all.categories" in stats
 
 
 def test_the_categories_widget_uses_the_same_door():

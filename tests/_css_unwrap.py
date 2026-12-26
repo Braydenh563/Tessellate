@@ -10,23 +10,22 @@ Not named `test_*.py` on purpose: pytest would otherwise try to collect it.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 KEY = ":where(:not("
 
 
+@lru_cache(maxsize=None)  # a few sheets, unwrapped again by each file that reads them
 def unwrap_all(css: str) -> str:
     """Text with every `:where(:not(...))` group removed (balanced parentheses)."""
     out, i = [], 0
-    while i < len(css):
-        if css.startswith(KEY, i):
-            depth, j = 2, i + len(KEY)
-            while j < len(css) and depth:
-                depth += (css[j] == "(") - (css[j] == ")")
-                j += 1
-            i = j
-            continue
-        out.append(css[i])
-        i += 1
+    while (at := css.find(KEY, i)) >= 0:
+        out.append(css[i:at])
+        depth, i = 2, at + len(KEY)
+        while i < len(css) and depth:
+            depth += (css[i] == "(") - (css[i] == ")")
+            i += 1
+    out.append(css[i:])
     return "".join(out)
 
 

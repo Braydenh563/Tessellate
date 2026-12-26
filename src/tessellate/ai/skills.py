@@ -1407,7 +1407,7 @@ BUILTIN_SKILLS: list[dict] = [
         ],
         "inputs": [
             {"name": "goal", "label": "What are you working towards?"},
-            {"name": "deadline", "label": "By when? (e.g. 3 weeks, 12 May)"},
+            {"name": "deadline", "label": "By when? (such as 3 weeks, 12 May)"},
         ],
         "tools": ["search_notes", "get_note", "get_current_time", "set_reminder"],
     },
@@ -1425,7 +1425,7 @@ BUILTIN_SKILLS: list[dict] = [
     # event at all. A contract naming it could not be met by anything.
     {
         "name": "Interview me about an idea",
-        "description": "Asks you questions to draw out your own thinking, then saves it as a note, not the AI's take on the topic, yours.",
+        "description": "Asks you questions to draw out your own thinking, then saves it as a note. The note holds your take, not the AI's.",
         "when_to_use": "when an idea is still half-formed and you want to think it through out loud, not be handed a generic explanation",
         "prompt": "Interview me about {{topic}}: ask me questions rather than explaining it back to me.",
         "steps": [
@@ -1552,7 +1552,7 @@ BUILTIN_SKILLS: list[dict] = [
             ),
             _step("Say how many you archived, and that Undo in Chat brings them back.", "answer_only"),
         ],
-        "inputs": [{"name": "span", "label": "Untouched for how long? (e.g. 3 months, 90 days)", "required": True}],
+        "inputs": [{"name": "span", "label": "Untouched for how long? (such as 3 months, 90 days)", "required": True}],
         "tools": ["find_stale_notes", "get_note", "archive_note"],
     },
     {
@@ -1586,7 +1586,7 @@ BUILTIN_SKILLS: list[dict] = [
     # aimed at *building* a skill instead of *thinking through* an idea.
     {
         "name": "Build a skill",
-        "description": "Interviews you about a job you do often, then saves it as a real skill with steps and a tool allowlist.",
+        "description": "Interviews you about a job you do often, then saves it as a real skill with steps and the tools it may use.",
         "when_to_use": "when something you keep asking the AI to do by hand should become a one-click skill instead",
         "prompt": "Help me turn {{task}} into a saved skill.",
         "steps": [

@@ -691,7 +691,7 @@ renderBookmarks.file = {
   async save() {
     try {
       const response = await api("/bookmarks/export");
-      if (!response.ok) throw new Error(`The server answered ${response.status}`);
+      if (!response.ok) throw new Error(`Tessellate answered with error ${response.status}`);
       await saveFile("tessellate-bookmarks.html", await response.blob());
     } catch (e) {
       toast(voiceLine("failed", "export your bookmarks", e.message), true, { action: ["Try again", () => renderBookmarks.file.save()] });

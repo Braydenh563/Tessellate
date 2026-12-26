@@ -13,18 +13,11 @@ from tessellate.core import deps, vault
 from tessellate.entry import manager_wiki, private_tags
 from tessellate.core.database import Entry
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 WORDS = "zanzibar"
 NAME = f"5-{WORDS}-is-where.md"
 FILE = f"---\nprivate: true\ncreated: 2020-01-01T00:00:00\n---\n\n{WORDS} is where the money is\n"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _upload(client, name=f"5-{WORDS}-is-where.md", text=FILE):

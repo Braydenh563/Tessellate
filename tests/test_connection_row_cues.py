@@ -25,7 +25,6 @@ import subprocess
 import pytest
 from tests._app_js import app_js_text
 
-from tessellate.core import vault
 
 
 def test_a_note_row_carries_its_category_and_its_date(client):
@@ -35,17 +34,6 @@ def test_a_note_row_carries_its_category_and_its_date(client):
     row = client.get(f"/entries/{a['id']}/connections").json()["outgoing"][0]
     assert row["category"] == "Travel"
     assert row["created_at"]
-
-
-@pytest.fixture
-def open_vault(session):
-    """As in test_connections_block.py: a note can be made private only once
-    a vault exists, opened by hand and closed again after."""
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_a_private_note_row_keeps_its_category_back(ai_client, open_vault):

@@ -67,6 +67,84 @@ with its owner named in the entry.
     number, before and after, not only the screens that were reported.)
     **The owner, ~10:48Z:** "also make sure that each sub session fo the hubs knows if it has a question it should ask its hub"
     (a rule in `agent_common.md`; both hubs tell their running workers now and name themselves in every brief).
+    **The owner, ~11:20Z** (asked whether to drop L-general-3210): "do whatever you think is best. Ill leave it to your
+    judgement, just make sure nothing is missing, it is all refined, it is all done, and it is the best possible app to use. do
+    research to help make your decision if necessary" (3210 closed, not built; the rows that waited for them decided or given to a
+    hub, only L-chat-920 still needs their own typing; design and scope calls are decided by the hubs with research, recorded, and
+    told, not asked; the decisions they have made already stand).
+    **The owner, ~11:30Z:** "what's the progress to finishing everything?", "I mean all the open items", "then we'll focus on all
+    the other stuff" (open rows first, by every session; no new free roam or audit until they are closed).
+    **The owner, ~11:35Z and 11:40Z:** "I thought there were 187 open items?? whatg added to it?" (answered: 121 added, one
+    closed; duplicates are joined, a new row needs its hub's yes), then "focus on finishing the things with the smallest counts to
+    get them out of the way and push harder to finish the rest of the open items" (documents, timeline, whiteboard, graph, mindmap
+    emptied first).
+    **The owner, ~11:45Z:** "after everything is closed you know the drill, more audits, more free roam agents, more optimisation, design improvement, redesign, removing slop code and slop design, improving ux, optimising, refining, polishing until there is nothing left to polish or wrong. keep testing in windows as well."
+    (the rounds of HANDOVER's "After the last open row", repeated until one finds nothing; every round also runs on Windows).
+    **The owner, ~11:50Z:** "also do the sub session workers use agents themselves to work on more things or nah?" (only for
+    look-ups until now; from now a cloud worker with several rows runs up to two of its own, `agent_common.md`).
+    **The owner, ~11:55Z:** "make sure everything is done to be the most token efficient and most productive, I dont want any usage
+    wasted" (the rule "No usage wasted" in `agent_common.md`).
+    **The owner, ~12:00Z:** "and rememeber to archive sessions that are no longer needed and are finished to free up space" (a
+    worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
+    **The owner, ~12:02Z:** "I see a free roam sonnet agent running but not an opus one?" (Opus finished its first leg, contacts in
+    notes, now in review; both roam again once the open rows are closed).
+    **The owner, ~12:05Z:** "also ensure nothing is left half finished or not done. everything needs to be done properly to ensure
+    there arent more bugs that cost usage later" (the rule "Nothing half finished" in `agent_common.md`; every worker branch is
+    checked as landed or dropped with a reason before PR 399 merges).
+    **The owner, ~11:47Z:** "oh yeah I give you permission to delete all old branches too" (373 of 437 are fully landed by GitHub's
+    own comparison; the session's git access refuses the delete, so the owner has a script; 29 older ones hold commits that are not
+    here and are read first).
+    **The owner, ~11:55Z:** "also keep removing slop code and optimising" (beside the open rows, not after them: hub B keeps a
+    worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
+    **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
+    row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
+    **The owner, ~12:15Z:** "also the point of the free roam agent is that it can do whatever it wants to improve the app and there
+    are no instructions, i mean i guess you cna point them towards certain areas" (a free roam brief is an area at most, no list of
+    things to try; told to the running one and both hubs; L-general-6367).
+    **The owner, ~12:13Z:** "keep progressing and dont get stuck" (both hubs told what stood still: 400 with a conflict and four
+    reds since 10:42Z, one session that never started; smaller landings, more often).
+    **The owner, ~12:57Z:** "Also opus, I want to see what improvements you can make to the generated companions and avatars. Can
+    you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars?? Can you make any
+    optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours?? Do more
+    pls." (three Opus workers, now: L-general-8500, L-ui-modernisation-8500, L-ui-modernisation-8501.)
+    **The owner, ~13:03Z:** "Also I'm curious, if left to their own devices, what design changes overall and globally and for each
+    feature and screen would sonnet and opus make?? Like for full redesigns, smaller redesigns, changes in UX, accessibility, style etc.
+    should we see what they each come up with and decide what to implement?" (yes: L-ui-modernisation-8502, from the head that holds 400.)
+    **The owner, ~13:04Z:** "Should we draft up some designs?" (yes, L-ui-modernisation-8502.) "Mane for the name change make it like
+    a toggle to use simple names or not or maybe use simple names but put it in the tool tips or smth? Or vice versa?" (decided: plain
+    names shown, the technical name in the tooltip, one switch in Settings to swap them; L-general-8600, hub B.) "Keep going I'm still
+    at gym so impress me"
+   14:30Z: "Just got back from gym! What's the update?" (answered) and "have you been running free roam agents?? do you wanna run some sessions yourself?" (yes: the central hub runs its own free roam cloud sessions too, Sonnet and Opus in turn, beside the two hubs' ones; the next freed slots after the two design sessions are theirs).
+   14:40Z: "opus free roam as well??" (yes: one ran already, a second one of the central hub's own started, w-roam-opus2).
+   14:53Z (screenshot of the lock screen, "Waiting for the computer to allow this device"): "the app took liek 40 seconds to update at the start but that worked. I was when I tried to login and it didnt accept my pin and now it is stuck not signing in", then "I had already closed the app but nothing seems to be running on localhost 8000" (the sign-in came from a network address: this computer by its own address no longer waits for itself, the answer says where the PIN works, the waiting line says to sign in on the computer first; the 40 s start after an update is L-general-8502).
+   14:58Z (screenshot of "Forgot your password?" on another address: one boxed line, an empty foot, layout and minimise buttons): "also the forgot password screen needs a bit of design improvement" (the central hub does it, next commit).
+   14:55Z (screenshot: `localhost:8000`, "Enter your password", no PIN offered): "the apps running again and local host 8000 has it but it still wont let me in. you must ahve changed smth", then "nah the pin isnt accepted at all and the password just forever loads" (both reproduced with an `X-Forwarded-For` header, which a VPN, web shield or extension adds; not yet confirmed on the owner's computer. A mark naming only this computer is now this computer; any other mark is said in words).
+   15:15Z: "oh I started up adguard earlier??", with its log (confirmed: every request from the app's own window carried a made-up public address in `X-Forwarded-For` and `X-Real-IP`; the lock screen now names the cause instead of waiting, and the lasting answer is L-general-8503).
+   15:30Z: "see if opus can do any more design concepts as well to get a variety" (a third design session, Opus, started: whole-app directions unlike each other and unlike the first 59; L-ui-modernisation-8502).
+   15:25Z: "impress me. do things I never expected. optimise, refine, polish, expand, fix, improve"; "some sessions keep stopping asking me questions, you must answer or help them. you are the huband orchestrator. do your magic with the whole app, finish everything then refine, fix, improve, polish, OPTIMISE and more"; "impress me greatly"; "in all areas" (passed to both hubs: a worker asks its hub, never the owner; the hub answers within the turn).
+   15:27Z: "kerep progressing, how much is left open now?" (answered: about 265 here, about 220 once finished work lands, 88 need a device). 15:32Z: "push harder to finish it all. then you know the drill" (the drill: L-general-6365 to 6367, 6550 to 6552, rounds until one finds nothing).
+   15:32Z, a picture of the Dashboard's Digest card (dark): "this looks messy" (the week said twice over, one note named three times, a doubled word, "This week" as heading and as first words, links on numbers, loose spacing; L-ui-modernisation-8503, hub 15 does it).
+   15:50Z, a picture of the Notebook constellation: "notebook constellation previews cant show quick sketches, as well as other objects. the notebook constellation is also a little awkward to use and interact uith ux wise" (L-ui-modernisation-8504 and 8505, hub A).
+   15:58Z, the graph's link popup: "those two buttons on the graph popups look wierd" (Edit reason and Two-way touched; hub 15 fixes it).
+   16:05Z, the graph dock's Show fold, hovered: "no gap or margin around text and shevron on graph dropdown menus and potentially elsewhere" (hub 15: every fold whose hover fill meets its words).
+   16:12Z, a picture of the graph with a diamond on nearly every line: "why are there random diamonds on links now? they look wierd and out of place" (hub 15: gone at rest; a small dot on the links of the note pointed at).
+   16:20Z: "the galaxy and brain views are really cool but can they be improved more and maybe separated from the rest of the other views?? can ther ebe more like them??" (L-graph-8500, hub A).
+   16:30Z, a picture of a Python document with Find open: "find and replace forces a new line ont he documents, also how do I toggle line numbers??" (L-documents-8500, hub 15).
+   16:40Z, a picture of the board's Shapes panel with its menu open: "clicking this meatball button again doesnt close the menu" (hub 15: fixed in `openMenuAtPoint` for every button that opens a menu that way).
+   16:50Z, a picture of the Digest saying "you still need to buy Gene and Jayden a christmas present": "I already ticked buying gene and jayden a present" (hub 15, L-ui-modernisation-8503).
+   15:55Z, a picture of the Guide with "Tray cleared" over its Send button: "the guide avatar picture looks wierd or not properly designed, also I cant click the x on that notification" (hub 15: the message; the picture to the companions worker, L-general-8500).
+   16:08Z, on the design page: "I have mixed feelings with the designs, some Im a hesitant yes, some Im a maybe and yes, some a no and others Im not sure. I do quite like the opus designs but idk if the full redesign is going too far of if itll be a good change or what. I think a lot of ideas could be meshed and integrated together. but idk. I do think the designs are great though and the app desperately needs them to fix ai slop." (hub 15's decision: no whole-app jump and no pile of separate tweaks; one blended design drawn on the app's real screens by an Opus designer, shown to the owner page by page before anything lands, L-ui-modernisation-8502.)
+   16:09Z: "can you see what ive picked in the tessellate design choises document?" (hub 15: no, the marks stay in their browser; they were asked to press Copy my choices and paste them; the picks go to the blend's designer word for word.)
+   16:12Z, their marks on the design page. Yes: shell, keys, today, C06-whisper, C05-room, P03-find, ask, loops, P17-code, P20-map, contact, P22-meeting, C14-brief. Maybe: new-lines, new-letter, small-selected, small-bar, P04-notify, P29-type, small-notes, small-chat, week, small-phone. No: P28-region-keys, small-dash, P27-row-keys. (Hub 15: the yeses are ledger rows; the maybes are drawn inside the blend and judged there; the noes are not built, and not brought in under another name.)
+   16:14Z: "I still think th ecurrent design of tessellate and some aspects have their charm so I dont want to completely discount all of th edesigna nd features gone into it though. so see if there are blends and designs we can use from what we currently have" (hub 15: today's design is the base of the blend; "What stays" is the first section of its rules; every feature and theme is kept.)
+   16:15Z: "but I do like the new designs though Im just uncertain when it comes to really large changes thats all ahha" (hub 15: the blend goes in as small steps, each shown first and able to be turned back alone.)
+   16:16Z: "thats to say I dont mind big changes" (hub 15: large changes stay in the blend, seen before they land.)
+   16:18Z: "just make sure its done right, the opus designs were quite impressive and they has a lot of the good modern design the app currently struggles with" (hub 15: sets A and C are the bar for finish; a fresh reviewer compares every screen before the owner sees it.)
+   16:18Z: "just do your best. impress me. give me something golden. properly designed and not ai slop, a I did say yes and maybe to a lot of them but just dont discount some deisgns or decisions from tessellate either if there are any notable ones." (hub 15: passed to the blend's designer; golden is excellent, not the colour; today's notable designs weigh as much as a yes.)
+   16:20Z: "also Im not a professionsal and I dont always know what I want, the designs I was shown were very good and maybe it is good to cut some of the crap from tessellate and birth it a new. I trust you to impress me and go deep and thorough and do it properly and be critical." (hub 15: the designer leads: a critique of every screen first, clutter cut freely, a whole feature only proposed in a list the owner decides on.)
+   16:21Z: "like the absolute best there can be and no lower" (hub 15: passed to the designer.)
+   16:22Z: "keep pushing to finish everything else and improve and fix and optimise and expand and redesign and more. Ima go to sleep. impress me. fix any issues along the way. once everything open is finished, you know the drill" (hub 15: passed to both hubs; the order of the drill is in 1998 and the first lines of 1999.)
+   16:26Z: two pictures of Chat with no words (what they hold is private and stays out of the repo). Seen in them by hub 15: a yes to "Save it as a note?" saved nothing; a fact that changes an older note was not matched to it; sources under a reply that says it searched nothing; a next question that fits nothing; an answer that reads as a list of sentences and names a one-word note; the companion over the message and its picture. L-chat-8501 to 8503, L-general-8510.
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
@@ -79,7 +157,7 @@ with its owner named in the entry.
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
-    L-ui-modernisation-3262. N4 is fixed. N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
+    L-ui-modernisation-3262. N4 is fixed. N3 L-general-6450 to 6461, N5 L-ui-modernisation-6600, N6 L-mindmap-6600, N11 L-ui-modernisation-6601. N7 is L-ui-modernisation-3262 (w-designlook-1226 writes its small faults as rows). N8, N10 and S wait for hub 13's last two agents: check each has a row or a fix before this item closes. The slop hunt is L-general-6364 (hub B lists; hub A deletes in its own files once the owner has seen the list). N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
     N1 "cant change between models and composer now" (the sheet is empty with no server; no lasting "Composer, no model").
     N2 "these look selected?" (the Model select draws "Model: off" and "Connect a model" both as chosen).
     N3 "there is still a lot of lag" (tab switches 190 to 450 ms, an Appearance press 984 ms, the backdrop switch 678 ms,

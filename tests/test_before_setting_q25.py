@@ -43,7 +43,7 @@ def test_the_preference_is_wired_through_settings_and_start():
 
     root = Path(__file__).resolve().parents[1]
     routes = (root / "src/tessellate/api/routes_settings.py").read_text(encoding="utf-8")
-    apply = (root / "src/tessellate/api/settings_apply.py").read_text(encoding="utf-8")  # the write path moved there (import cycle)
+    apply = (root / "src/tessellate/entry/settings_apply.py").read_text(encoding="utf-8")  # the write path moved there (import cycle)
     app = (root / "src/tessellate/api/app.py").read_text(encoding="utf-8")
     assert "before_includes_day: bool | None = None" in routes
     assert '"before_includes_day": config.get_preference("before_includes_day", False)' in routes

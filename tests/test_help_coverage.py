@@ -37,7 +37,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("web-clip", ("bare link", "web clipper"), "save a web page as a note"),
     ("ctrl-enter", ("Ctrl+Enter",), "how do I save a note from the keyboard"),
     ("clear-box", ("Clear", "eraser", "Undo"), "clear what I typed in a box"),
-    ("unsaved-guard", ("two windows", "keep your version"), "I edited a note in two windows"),
+    ("unsaved-guard", ("two windows", "Keep mine"), "I edited a note in two windows"),
     ("note-history", ("You and Atlas",), "who changed my note"),
     ("draft-template", ("Draft with Atlas", "template"), "make a template with ai"),
     ("note-sorts", ("Recently edited", "Copy wiki link"), "sort notes by recently edited"),
@@ -103,7 +103,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("reminders-ics", ("Add to calendar",), "add reminders to my calendar"),
     ("dashboard-menu", ("Continue", "Tools & features"), "what is in the dashboard menu"),
     # Accessibility
-    ("toasts", ("toast", "focused"), "a message is covering the button"),
+    ("toasts", ("message", "field in use"), "a message is covering the button"),
     ("zoom", ("400%",), "zoom the app"),
     ("single-keys", ("Single-key shortcuts",), "turn off single key shortcuts"),
     ("screen-reader", ("screen reader",), "does it work with a screen reader"),

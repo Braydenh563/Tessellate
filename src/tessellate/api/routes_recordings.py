@@ -214,7 +214,7 @@ def append_chunk(
             return {"id": row.id, "size_bytes": row.size_bytes, "duration_ms": row.duration_ms}
         raise HTTPException(status_code=409, detail="That slice is out of step with the saved recording.")
     if len(data) > room:
-        raise HTTPException(status_code=413, detail="That recording is larger than 300 MB.")
+        raise HTTPException(status_code=413, detail=f"That recording is larger than {recordings.MAX_RECORDING_BYTES // (1024 * 1024)} MB.")
     if not row.size_bytes and data and not recordings.matches(row.mime, data[:16]):
         raise HTTPException(status_code=415, detail="That audio isn't the type it says it is.")
     if data:

@@ -155,6 +155,10 @@
    container, and `text-align: right` sat here doing nothing while the label
    rendered on the left. Kept as a pointer rather than deleted silently: the
    wrong property looks so obviously correct that it is worth naming once. */
+/* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
+textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body :is(p, li, h1, h2, h3, h4, blockquote, td, th),
+.conv-name, .chat-title, .said, .notes-rail-subject { unicode-bidi: plaintext; }
+
 .msg-body {
   white-space: pre-wrap;
 }
@@ -303,7 +307,7 @@
    the row sat *on* an accent-filled bubble; below it, both rows sit on the
    page and a white-on-page button is invisible in a light theme. */
 .msg-action:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
   color: var(--ink);
 }
 /* Touch and pen can't hover first (a tap on the hidden row hit the head under
@@ -449,6 +453,12 @@
   border-top: 0;
 }
 
+/* The Chat welcome's offer is words under the starter cards; its press is still a target's height (L-chat-3664). */
+.chat-empty > .help-atlas > .linklike {
+  min-height: var(--target-min);
+  margin-block: 0;
+}
+
 /* The welcome on a short pane (`fitChatEmpty`, app.js): a smaller emblem,
    tighter rhythm, the questions closer to the line above them. Only when the
    pane is shorter than the welcome's own height, so a tall window keeps the
@@ -507,8 +517,8 @@
 }
 .entry-list li.clickable-result:hover,
 .entry-list li.clickable-result:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 /* The match-reason badge (matchReasonBadge()) is appended as the *last
    child of the whole `<li>`* here, not into a wrapper `<div>` the way the
@@ -552,7 +562,7 @@
 }
 .reevaluate-link:hover,
 .reevaluate-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .reevaluate-link span {
   overflow: hidden;
@@ -657,7 +667,7 @@ details.tool-chip > summary {
 /* Its own affordance, since the native marker is removed above, without one
    there is nothing to say the chip can be opened at all. */
 details.tool-chip > summary::after {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -723,7 +733,7 @@ details.tool-chip[open] > .tool-chip-body {
 .tool-confirm > p:first-child {
   font-weight: 600;
 }
-.tool-confirm > p:first-child > .ph-lead {
+.tool-confirm > p:nth-child(1) > .ph-lead {
   color: var(--warn);
 }
 .tool-confirm p {
@@ -732,18 +742,18 @@ details.tool-chip[open] > .tool-chip-body {
 }
 
 /* The decline beside a confirmation's filled button (Cancel, No thanks, Not now)
-   is the quiet text action, not a second bordered box (L527; DESIGN.md, the
-   button with no face and no edge): accent words, the veil on hover. */
+   is the quiet action, not a second bordered box (L527; DESIGN.md, the
+   button in a card): ink words on the soft fill, a step darker on hover. */
 .tool-confirm .row > button.ghost {
   border: 0;
-  background: transparent;
+  background: var(--btn-fill);
   box-shadow: none;
-  color: var(--accent-text);
+  color: var(--ink);
   font-weight: 500;
 }
 
 .tool-confirm .row > button.ghost:is(:hover, :focus-visible):not(:disabled) {
-  background: var(--hover-veil);
+  background: var(--ghost-btn-bg);
 }
 /* --- the agent's run, as a timeline -------------------------------------------
    A turn used to render into three fixed slots, all the thinking, then all the
@@ -899,7 +909,7 @@ details.tool-chip[open] > .tool-chip-body {
   content: " …";
 }
 .plan-step-done::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -911,7 +921,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--error);
 }
 .plan-step-failed::after {
-  content: "\e4f6"; /* ph-x */
+  content: "\e4f6"; content: "\e4f6" / ""; /* ph-x */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -925,7 +935,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--warn);
 }
 .plan-step-stalled::after {
-  content: "\e39e"; /* ph-pause */
+  content: "\e39e"; content: "\e39e" / ""; /* ph-pause */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -938,7 +948,7 @@ details.tool-chip[open] > .tool-chip-body {
   opacity: 0.65;
 }
 .plan-step-earlier::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -1278,7 +1288,7 @@ body.graph-fullscreen-on .sidebar-panel {
 @media (hover: hover) {
   .graph-trace-route-chip:hover,
   .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
     color: var(--ink);
   }
 }
@@ -1754,7 +1764,7 @@ button.ghost.setting-keys {
   }
 }
 button.ghost.setting-keys:is(:hover, :focus-visible) {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
   color: var(--ink);
 }
 .shortcut-list {
@@ -2454,7 +2464,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .nav-history-item:hover,
 .nav-history-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 /* Where you are right now, not clickable-to-nowhere, just marked so the
    list reads as a map with a "you are here" pin rather than a plain stack. */
@@ -2580,7 +2590,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .menu-item.menu-danger {
   color: var(--error);
@@ -2757,7 +2767,7 @@ html {
 }
 .legend-toggle:is(:hover, :focus-visible),
 .legend-toggle:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .legend-toggle.legend-off {
   opacity: 0.4;
@@ -3291,10 +3301,8 @@ html {
 }
 .answer-citation-link:hover,
 .answer-citation-link:focus-visible {
-  background: var(--accent);
-  color: var(--on-accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
 }
 /* **A finger's worth of mark** (the chat pass, 2026-09-26). On a phone the
    mark is the only way to a source now that it opens the peek, and it
@@ -3833,7 +3841,7 @@ details[open] > .fold-summary {
 .task-log > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources > .chat-sources-summary::before,
 .fold-summary::after {
-  content: "\e136"; /* ph-caret-down, as `.contents-caret` */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.contents-caret` */
   display: inline-block;
   flex: none;
   width: auto;
@@ -3986,8 +3994,8 @@ details[open] > .fold-summary::after {
 }
 .link-card:hover,
 .link-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 .link-card-title {
   font-weight: 600;
@@ -4188,7 +4196,7 @@ details[open] > .fold-summary::after {
    same and moves nothing. `line-height: 1` because the glyph's own line box
    is what pushed it off centre. */
 .chat-title::after {
-  content: "\e3b4"; /* ph-pencil-simple */
+  content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;

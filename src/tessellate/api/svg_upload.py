@@ -25,7 +25,7 @@ def prepare(file: UploadFile, suffix: str, board_only: bool, trust: bool) -> lis
         raise HTTPException(status_code=415, detail="An SVG can only be placed on a board. Save it as a PNG first.")
     raw = file.file.read(MAX_SVG_BYTES + 1)
     if len(raw) > MAX_SVG_BYTES:
-        raise HTTPException(status_code=413, detail="That SVG is larger than 5 MB.")
+        raise HTTPException(status_code=413, detail=f"That SVG is larger than {MAX_SVG_BYTES // 1_000_000} MB.")
     try:
         kept, removed = svg_clean.clean_svg(raw)
     except svg_clean.SvgRefused as exc:

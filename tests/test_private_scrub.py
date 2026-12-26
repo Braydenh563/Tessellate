@@ -21,21 +21,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from tessellate.core import backup as backup_module, backup_tidy
-from tessellate.core import deps, jobs, vault
+from tessellate.core import deps, jobs
 from tessellate.entry import manager_private, private_files
 from tessellate.search import index_store
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "# Zebrasecret plan\n\nMy bank PIN is 4417, the spare key is at Quokkatown station."
 TOKENS = (b"quokkatown", b"zebrasecret")
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _leaks(raw: bytes) -> list[bytes]:

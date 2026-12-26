@@ -249,5 +249,11 @@
     });
     await ensureModule("statusPanels");
     objTrayPaint();
+    //: Pressed in the ⋯ before this script arrived: the press brought the button out (status-bar.js) and is answered now,
+    //: unless the person has gone on to something else meanwhile.
+    if (button.classList.contains("status-reveal") && button.getAttribute("aria-expanded") === "false") {
+      if (document.activeElement.matches("body, #status-bar *")) button.click();
+      else button.classList.remove("status-reveal");
+    }
   })();
 })();

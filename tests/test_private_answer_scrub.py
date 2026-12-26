@@ -13,21 +13,14 @@ import json
 
 import pytest
 
-from tessellate.core import deps, vault
+from tessellate.core import deps
 from tessellate.core.database import AskTurn, Conversation
 from tessellate.entry import manager_private
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "# Zebrasecret plan\n\nMy bank PIN is 4417, the spare key is at Quokkatown station."
 QUOTE = "the spare key is at Quokkatown station"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _seed(client):

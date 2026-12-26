@@ -439,7 +439,7 @@ function docSuggestExtensions(CM) {
     for (const mark of none ? [] : docSuggestParse(docStr(view.state.doc))) {
       const cls = mark.kind === "ins" ? "cm-suggest-ins" : "cm-suggest-del";
       const by = docSuggestParse.whoText(mark);
-      const title = `Suggested ${mark.kind === "ins" ? "insertion" : "deletion"}${by ? ` by ${by}` : ""}: click to accept or reject`;
+      const title = `Suggested ${mark.kind === "ins" ? "insertion" : "deletion"}${by ? ` by ${by}` : ""}. Press to accept or reject`;
       const edges = [[mark.start, mark.bodyStart], [mark.bodyEnd, mark.end]];
       for (const [from, to] of edges) {
         hidden.push(Decoration.replace({}).range(from, to));
@@ -542,7 +542,7 @@ function docSuggestAll(accept) {
   docSuggestApply(
     view,
     { from: 0, to: before.length, insert: docSuggestResolveAll(before, accept) },
-    `${accept ? "Accepted" : "Rejected"} ${nounCount(count, "change")}. Ctrl+Z undoes it.`
+    `${accept ? "Accepted" : "Rejected"} ${nounCount(count, "change")}. ${chordLabel("Ctrl+Z")} undoes it.`
   );
 }
 

@@ -97,7 +97,7 @@ function renderImageAttachments() {
           // dropping the array entry alone leaks the bytes while the tab is open.
           if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
           renderImageAttachments();
-          announce(`Removed image. ${attachedImages.length} image(s) attached.`);
+          announce(`Removed image. ${nounCount(attachedImages.length, "image")} attached.`);
           // A staged image was never uploaded (see `attachImageFiles`), so
           // there is nothing to tell the server. One already on the server (a
           // regenerate re-using an earlier message) is left alone: the sent
@@ -113,9 +113,9 @@ async function attachImageFiles(files) {
   // selected shouldn't abort the whole batch because one was too big or the
   // wrong type: the same "drop what's wrong, keep what's fine" the note
   // picker already does with unresolved wiki-links.
-  const room = 4 - attachedImages.length;
+  const room = attachImageFiles.most - attachedImages.length;
   const over = Array.from(files).slice(Math.max(0, room)).map((file) => `“${file.name}”`);
-  if (over.length) toast(`One message takes 4 pictures. Left out: ${over.join(", ")}.`, "info");
+  if (over.length) toast(`One message takes ${attachImageFiles.most} pictures. Left out: ${over.join(", ")}.`, "info");
   for (const file of Array.from(files).slice(0, Math.max(0, room))) {
     // **Staged, not uploaded.** REDESIGN.md R7.2, asked for directly: "files
     // should only be staged and not permanently saved while uploaded to a
@@ -142,6 +142,8 @@ async function attachImageFiles(files) {
   }
   renderImageAttachments();
 }
+//: `ChatRequest.image_ids` takes the same number.
+attachImageFiles.most = 4;
 
 // --- one attach button, two destinations ---------------------------------------
 //
@@ -208,7 +210,7 @@ function attachLibraryFile(id, name) {
   if (attachedFiles.length >= MAX_CHAT_FILES) return false;
   attachedFiles.push({ id, name: name || "File" });
   renderFileAttachments();
-  announce(`Attached “${name || "file"}”. ${attachedFiles.length} file(s) attached.`);
+  announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
   return true;
 }
 
@@ -225,7 +227,7 @@ function renderFileAttachments() {
         onRemove: () => {
           attachedFiles = attachedFiles.filter((f) => f.id !== file.id);
           renderFileAttachments();
-          announce(`Removed attachment. ${attachedFiles.length} file(s) attached.`);
+          announce(`Removed attachment. ${nounCount(attachedFiles.length, "file")} attached.`);
         },
       }),
     );
@@ -303,7 +305,7 @@ function attachDocumentToChat(id, name, kind) {
   if (attachedDocuments.length >= MAX_CHAT_DOCUMENTS) return false;
   attachedDocuments.push({ id, name: name || "Document", kind });
   renderDocumentAttachments();
-  announce(`Attached “${name || "document"}”. ${attachedDocuments.length} document(s) attached.`);
+  announce(`Attached “${name || "document"}”. ${nounCount(attachedDocuments.length, "document")} attached.`);
   return true;
 }
 
@@ -320,7 +322,7 @@ function renderDocumentAttachments() {
         //: A staged file was never sent to the server (`importChatDocuments`), so dropping it here leaves nothing behind.
         attachedDocuments = attachedDocuments.filter((d) => d !== document_);
         renderDocumentAttachments();
-        announce(`Removed attachment. ${attachedDocuments.length} document(s) attached.`);
+        announce(`Removed attachment. ${nounCount(attachedDocuments.length, "document")} attached.`);
       },
     };
     box.appendChild(
@@ -453,6 +455,14 @@ function noteNamePlain(content, limit = 0) {
   return limit ? clipText(name, limit) : name;
 }
 
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};
+
 function renderAttachments() {
   const box = $("chat-attachments");
   box.replaceChildren();
@@ -466,7 +476,7 @@ function renderAttachments() {
           attachedNoteIds = attachedNoteIds.filter((id) => id !== entry.id);
           renderAttachments();
           renderNotePickerList();
-          announce(`Removed attachment. ${attachedNoteIds.length} note(s) attached.`);
+          announce(`Removed attachment. ${nounCount(attachedNoteIds.length, "note")} attached.`);
         },
       }),
     );
@@ -491,25 +501,6 @@ function notePickerUsedIn(row) {
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
-}
-
-//: The empty state recipe (`.empty-state`): one sentence and, where there is
-//: one, the one thing to do about it.
-function notePickerEmpty(list, text, action) {
-  const li = document.createElement("li");
-  li.className = "empty-state note-picker-empty";
-  const line = document.createElement("p");
-  line.textContent = text;
-  li.appendChild(line);
-  if (action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small";
-    setLabel(button, action.label);
-    button.addEventListener("click", action.run);
-    li.appendChild(button);
-  }
-  list.appendChild(li);
 }
 
 //: The phone sheet's own close while the panel is in one (`openNotePicker`, chat-picker.js), else null.

@@ -76,6 +76,8 @@ toggleLibrarySelection.keep = () => false;
 function libraryDockCount() {}
 function ensureLibraryGridStop() {}
 function libraryCard(item) { return item.id; }
+libraryCard.age = () => "";
+const rowActions = { sameOnEvery() {} };
 function renderIncrementally(grid, items, make) { drawn.push(items.map(make)); }
 """
         + declarations

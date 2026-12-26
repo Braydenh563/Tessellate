@@ -333,7 +333,7 @@
     if (colourMode === "cluster" && graphStructure) {
       graphStructure.clusters.forEach((cluster, position) => {
         entry(
-          `${nounCount(cluster.size, "note")} linked or sharing a tag, around "${cluster.core.preview}"` +
+          `${nounCount(cluster.size, "note")} linked or sharing a tag, around “${cluster.core.preview}”` +
             (cluster.categories.length ? ` · ${cluster.categories.join(", ")}` : ""),
           clusterColour(String(position)),
           `${cluster.core.preview} (${cluster.size})`,
@@ -528,7 +528,7 @@
   //: map and said nothing, which reads as a broken switch. Only a person's own
   //: click is judged; a saved view restoring the switches is not.
   const GRAPH_SHOW_NONE = {
-    "graph-similarity": "No similarity lines yet: they need the meaning index.",
+    "graph-similarity": "No similarity lines yet: they need search by meaning.",
     "graph-entities": "No people or things found in your notes yet.",
     "graph-documents": "No documents are linked to a note yet.",
     "graph-maps": "No boards are linked to a note yet.",

@@ -25,6 +25,7 @@ import ipaddress
 import json
 import logging
 import os
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
@@ -33,7 +34,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import deps, mcp_clients, netbind
+from tessellate.core import deps, mcp_clients, netbind, netid
 from tessellate.core.deps import get_session
 
 logger = logging.getLogger("tessellate.mcp")
@@ -47,7 +48,7 @@ PARSE_ERROR = -32700
 #: that needs more sends more requests, each counted on its token.
 BATCH_LIMIT = 20
 TOO_MANY = f"A batch holds at most {BATCH_LIMIT} messages; send the rest in another request."
-NOT_HERE = "The tool server answers only on this computer. Turn on LAN mode in Settings to use it from another device."
+NOT_HERE = "The tool server answers only on this computer. To use it from another device, turn on Other devices in Settings, Account & security."
 NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent as Authorization: Bearer, or an OAuth sign-in approved there."
 
 
@@ -77,6 +78,26 @@ def _from_this_computer(request: Request) -> bool:
     if _through_the_published_port(scope.get("client")):
         return True
     return netbind.arrived_on_loopback(scope.get("server")) and netbind.arrived_on_loopback(scope.get("client"))
+
+
+def _docker_hosts_browser(request: Request) -> bool:
+    """The Docker host's own browser, through the port published on its loopback: it comes from the container's
+    gateway and asks for this computer by a loopback name. A device on the network keeps its own private address, or
+    asks for the host's, also where somebody republished the port to the network and left `PUBLISHED_ENV` on."""
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False
+    client = request.scope.get("client")
+    try:
+        name = urlsplit(f"//{request.headers.get('host', '')}").hostname or ""
+    except ValueError:
+        return False
+    return netbind.is_loopback(name) and _through_the_published_port(client) and client[0] == netid.gateway()
+
+
+def _this_computer_or_docker_host(request: Request) -> None:
+    """`this_computer_only`, and the Docker host's own browser may make and restore a link (L-general-7805)."""
+    if not _docker_hosts_browser(request):
+        this_computer_only(request)
 
 
 def _bearer(request: Request) -> str:
@@ -171,7 +192,7 @@ def list_clients(response: Response, limit: int = Query(default=mcp_clients.MAX_
     return {"clients": rows[:limit]}
 
 
-@router.post("/mcp-clients", dependencies=[Depends(this_computer_only)])
+@router.post("/mcp-clients", dependencies=[Depends(_this_computer_or_docker_host)])
 def make_client(body: NewClient, request: Request, session: Session = Depends(get_session)) -> dict:
     name = mcp_clients.clean_name(body.name)
     if not name:
@@ -194,7 +215,7 @@ def revoke_client(client_id: str) -> dict:
     return {"revoked": client_id}
 
 
-@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(this_computer_only)])
+@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(_this_computer_or_docker_host)])
 def restore_client(client_id: str) -> dict:
     """The Undo of Revoke (and the Redo of an undone Make a link), within the hour."""
     if not mcp_clients.restore(client_id):

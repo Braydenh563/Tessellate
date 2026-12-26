@@ -15,13 +15,13 @@ Fixed clock: Friday 30 October 2026 (weeks start on Monday).
 
 from __future__ import annotations
 
-import contextvars
 import re
 from datetime import date
 
 import pytest
 
-from tessellate.ai import composer_day_said, composer_digest_sentences
+from tessellate.ai import composer_day_said
+from tests.test_composer_dates_1483 import _said
 
 TODAY = date(2026, 10, 30)
 
@@ -29,17 +29,6 @@ TODAY = date(2026, 10, 30)
 @pytest.fixture(autouse=True)
 def _monday_first(monkeypatch):
     monkeypatch.setattr(composer_day_said, "_week_first", lambda: 0)
-
-
-def _said(question: str, text: str, written: date) -> str:
-    #: In a copy of the context: the timing set here never reaches the
-    #: next test in this worker (`test_gold_answers` pins against its own day).
-    def run() -> str:
-        composer_digest_sentences._TODAY.set(TODAY)
-        composer_digest_sentences._set_timing(question)
-        return composer_digest_sentences._pin(text, written)
-
-    return contextvars.copy_context().run(run)
 
 
 EVERY = ["tell me about the bus", "yooo what's up with the bus", "when did I miss the bus",

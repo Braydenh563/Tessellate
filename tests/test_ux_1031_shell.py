@@ -29,7 +29,7 @@ def test_a_past_reminder_is_refused_before_the_request():
     assert check < body.index('apiJson("/reminders"')
     assert "throw new Error(" in body[check:]
     # The server's sentence, so the field's line reads the same either way.
-    server = (ROOT / "src" / "tessellate" / "api" / "routes_reminders.py").read_text(encoding="utf-8")
+    server = (ROOT / "src" / "tessellate" / "entry" / "reminders.py").read_text(encoding="utf-8")
     sentence = "That reminder's due time is in the past. Pick a time that hasn't happened yet."
     assert sentence in body and sentence in server
 

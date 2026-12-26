@@ -11,6 +11,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tessellate.core import runtable
+
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 
@@ -63,7 +65,10 @@ def test_js_prompt_reads_the_input_box_and_answers_null_when_it_is_empty():
     core = (ROOT / "frontend" / "js" / "run-core.js").read_text(encoding="utf-8")
     assert 'stdin: String(request.stdin || "")' in core[core.index("async function runJsRequest") :][:800]
     debug = (ROOT / "frontend" / "js" / "documents-code-debug.js").read_text(encoding="utf-8")
-    assert 'js: "prompt()"' in debug
+    #: Which call reads the box moved to core/runtable.py (L-general-4516); the panel reads the served row.
+    assert runtable.row("js")["reads"] == runtable.row("ts")["reads"] == "prompt()"
+    assert runtable.row("py")["reads"] == "input()"
+    assert 'return docRunWay(docFileType().ext).reads || "";' in debug
     #: The box opens from Run's own menu now (w-dsgn-code-1222), only for a file that reads.
     kind = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
     assert "docRunReads() && input" in kind

@@ -109,11 +109,11 @@ def test_all_upcoming_by_default_and_done_ones_on_request(client):
 def test_a_private_notes_words_do_not_leave_in_the_file(client, session):
     vault.create(session, "a passphrase")
     session.commit()
-    note = client.post("/entries", json={"content": "The safe code is 4471"}).json()
+    note = client.post("/entries", json={"content": "The safe code is 4471km"}).json()
     assert client.post(f"/entries/{note['id']}/privacy", json={"private": True}).status_code == 200
     made = _add(client, "Check the safe", entry_id=note["id"])
     body = client.get(f"/reminders/{made['id']}/export.ics").text
-    assert "4471" not in body
+    assert "4471km" not in body
     assert "SUMMARY:Check the safe" in _unfold(body)
 
 

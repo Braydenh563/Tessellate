@@ -208,7 +208,7 @@ def stop_activity(job_id: str) -> dict:
         if not state["model"]:
             return {"status": "ok", "stopped": False, "detail": "No chat model is set, so there is nothing to stop."}
         unload = getattr(deps.get_ollama(), "unload", None)
-        acted, detail = unload(state["model"]) if callable(unload) else (False, "This backend cannot unload its model.")
+        acted, detail = unload(state["model"]) if callable(unload) else (False, "This model server cannot unload its model.")
         return {"status": "ok", "stopped": acted or bool(stopped), "detail": detail}
     if job_id.startswith("task:"):
         _, kind, name = (job_id.split(":", 2) + ["", ""])[:3]

@@ -20,7 +20,7 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
 | A group inside a card | `--surface-2`, no border |
 | A main action | `button`, filled, one per view, last in the dock |
 | Any other action | `button.ghost`; an icon alone takes `icon-only`, a `title` and an `aria-label` |
-| Row actions | on hover and focus, the rest behind the row's `⋯` |
+| Row actions | on hover and focus, the rest behind the row's `⋯` (never `⋮`); see "At rest" |
 | Two or three exclusive choices | `.seg`; four or more, a `<select>` |
 | A second level of tabs | `.tabs-line` |
 | A menu | `kebabMenu` and `makeMenuItem` |
@@ -35,22 +35,48 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
 
 1. **The window** draws the gutter (`--page-gutter`, 8px on every side). A page never adds its own.
 2. **The tabs of a page**, when it has them, are one `.tabs-line` strip above the card.
-3. **One card** holds the page. No card inside a card: a group inside is a tone (`--surface-2`).
+3. **One card** holds the page. No card inside a card: a group inside is a tone (`--surface-2`). Its four edges are the
+   same on every page and sub-tab, whatever is in it: a short or empty page still reaches the foot of the window. What
+   scrolls (the page, or its part under the tabs) keeps its bar's room always, and the bar stands in the right gutter:
+   one rule, "One frame" in `00-tokens-shell.css`.
 4. **The dock is the card's head**: the full width of the card, one hairline under it, no box of its own
-   (`.card > .dock:first-child`). Its title sits on the same left edge as the content below. A card changes its
-   padding through `--card-pad-y` and `--card-pad-x`, never `padding`, or the head misses the card's edge.
-5. **The title names the page** in ink, `h2` at `--text-body` and 600, a count quiet beside it. Where the tab above
-   already names it, the title is how much is there ("145 items"), in the same type; never a third way.
+   (`.card > .dock:first-child`). Every page has one, a form (Capture, Ask) too. Its title sits on the same left edge as
+   the content below, and the `?` follows the title at `--space-3`, never at the far end. A card changes its padding
+   through `--card-pad-y` and `--card-pad-x`, never `padding`, or the head misses the card's edge.
+5. **The title names the page** in ink, `h2` at `--text-h3` and 600, a count quiet beside it. Where the tab above
+   already names it, the title is how much is there ("145 items"), in the same type; never a third way. With nothing
+   there it is the plain name ("Bookmarks"): the empty state says the rest.
 6. **The dock sticks and floats**. Stuck, it stands clear of what is above it, opaque, its whole border showing and
    `--shadow-sm` under it. The rows fade out below over `--space-6`; nothing shows above or beside it. Never blur.
-7. **The body** starts `--space-4` under the head. Side panels are the same card, their title level with the page's (`--sidebar-toggle-top`).
+7. **The body** starts `--space-4` under the head. Side panels are the same card, their title level with the page's
+   (`--sidebar-toggle-top`) and a step under it: `--text-lg`, 600.
+8. **The frame is quieter than the page.** The bars, tabs, side panels and status bar are `--muted` at 400 or 500; the
+   chosen one takes the soft ground and no edge. Nothing in the frame is larger or bolder than the page's title.
+9. **The status bar speaks when something changed.** At rest it is one ink, one height, one icon size, no grounds, in
+   three groups `--space-6` apart: state, find, history. What only opens something is a row of its one `⋯` and comes
+   out beside it while it has news (the agent working or asking, cards held, a device connected, an error).
 
-A phone keeps this order. The dock's search takes its own row, and the filled action becomes the floating button.
+A phone keeps this order in two rows at most: the title with its `?` and `⋯`, then the search. All else in the dock goes
+behind the `⋯` (a worded action through `data-fold-narrow`, a filter or sort by standing in `.dock-arrange`), the filled
+action becomes the floating button (the card ends clear of it, inside its own edge), and the content starts in the top
+third of the screen.
 
 A phone on its side is a phone (`PHONE_SIDE`: 600px and wider, 520px and shorter, a finger). Its rules go in
 `phone-side-lazy.css`, each under `:root[data-phone-side]`: one 48px bar, no status bar at rest, `--page-gutter` clear
 of the notch, and sheets that take the whole height. A dock at the foot clears the keyboard with `--dock-bottom-inset` (never a strip that stands over the text);
 a dialog does it by itself. A popover becomes a sheet when `PHONE_STATUS` matches (`tests/test_phone_side_1222.py`).
+
+## At rest
+
+A page nobody is touching shows its content and little else.
+
+- **A row or a card is a name and one line of facts.** Its tick and its `⋯` are all there is to press; the rest comes
+  on hover and focus, over the row's end, and moves nothing. Under a finger it is in the `⋯`.
+- **A fact that is the same on every row is not drawn** (a "Built-in" on each of 28 skills). Say it once above the list,
+  or draw only the rows that differ.
+- **A thing is said once on a screen.** A fold never repeats the tab or page it opens on, a heading the navigation item
+  beside it, an empty state's button the dock's. That no model is connected is one `.notice` on a page, and only where
+  something on it needs one.
 
 ## One main action per view
 
@@ -64,7 +90,7 @@ a dialog does it by itself. A popover becomes a sheet when `PHONE_STATUS` matche
 | --- | --- | --- |
 | Filled | `button` | the one main action |
 | Ghost, on its own | `button.ghost`: `--btn-quiet-bg`, a `--ghost-btn-border` edge | an action standing alone on a page or in a dialog |
-| Ghost, framed | the same class inside a card or a dock: no edge until hover | everything else |
+| Ghost, framed | the same class inside a card or a dock, no edge: ink words, a `--muted` icon, on `--btn-fill` in the body and on nothing in a dock | everything else |
 | Plain | `.linklike`, tabs, `.status-item` | an action inside a line of text |
 
 No shadow on a ghost button. Hover and keyboard focus take the same fill (`--ghost-btn-bg`). Pressed is `scale: 0.97`.
@@ -82,12 +108,17 @@ No shadow on a ghost button. Hover and keyboard focus take the same fill (`--gho
 | `--card`, `--surface-2`, `--surface-3` | the pane, a group in it, a row or field in that | a fourth step |
 | `--divider`, `--border` | the line between rows, the edge of a pane | a line where a gap will do |
 | `--control-edge` | the edge of something you aim at (3:1) | panes |
+| `--row-hover-bg`, `--edge-hover` | the ground, and a card's edge, under the pointer | what is chosen |
+| `--btn-fill` | a worded button in a card or a page's body, at rest; 1.15 to 1.24:1 on its ground in every look | a card, a chip |
 | `--field-inset`, `--chip-bg` | the ground of a field, of a `.seg` track | |
 | `--modal-bg` | anything floating over content | `--card` |
 
-- **The accent means "this one"**: the main action, the chosen item, a link, focus. Nothing else.
+- **The accent means "this one"**: the main action, the chosen item, a link to another place, focus. Nothing else. A
+  button that does something is ink, however small, and so is its icon (`--muted`).
 - **Chosen looks one way**: `--accent-soft` ground and `--accent-text` words; a control adds `--pick-ring`. Never a
-  stripe down one side, never a glow, never bold alone.
+  stripe down one side, never a glow, never bold alone. A second row of tabs is the one exception: a 2px line under.
+- **Under the pointer is grey**: a tone, and on a card its own edge one step darker. Never the accent, so nothing that
+  is only pointed at looks chosen.
 - **A line on the outside only.** A pane has an edge; inside it, tone and space do the grouping.
 - **No side stripes, gradients, glows or tinted boxes** to say that something matters. A notice is a quiet grey line
   whose icon carries the tone. A quotation is the one thing with a bar, and it is grey: `--quote-bar`.
@@ -110,11 +141,12 @@ person's own text.
 | `--text-sm` | 12px | facts, counts, badges, group labels, hints under a control |
 | `--text-base` | 12.8px | secondary words in dense rows |
 | `--text-md` | 13.6px | controls, chips, menu items |
-| `--text-lg` | 14.7px | the interface's own size: rows, settings, previews, form labels |
-| `--text-body` | 16px | documents and answers, card titles, the main tabs |
-| `--text-h3`, `--text-h2`, `--text-h1` | 18, 21, 24px | headings inside a document; a whole panel's title |
+| `--text-lg` | 14.7px | the interface's own size: rows, settings, previews, form labels; at 600 a card's or side panel's title |
+| `--text-body` | 16px | documents and answers, the main tabs, a dialog's title |
+| `--text-h3`, `--text-h2`, `--text-h1` | 18, 21, 24px | a page's title (`--text-h3`); headings inside a document |
 | `--text-display` | 35px | one number or word that is the page |
 
+- **The name of a thing is one size in every list**: `--text-lg` at 500, a note, a reminder, a file or a chat alike.
 - Neighbours differ by at least two steps, or by weight or colour instead. 13.6 beside 14.7 reads as a mistake.
 - Line height: 1 for one line in a control, 1.3 for titles, 1.4 for rows, 1.5 for reading. Reading is 45 to 75
   characters wide.
@@ -160,6 +192,11 @@ A density rule never names a component. A size (a control's height, a target) is
 | `--control-h-touch` | 40px | the drawn height under a finger |
 | `--target-min` | 28px, 44px under a finger | the least any target may be |
 | `--row-h` | 42px | a list row |
+
+**A field and a select are one drawing, and the place decides which.** In a bar, a page's head or a side panel:
+`--field-inset`, no edge, `--control-h-dense`. In a form or a Settings row: `--input-bg`, a `--control-edge`,
+`--control-h-lg`. Never both in one row. In a form row that already has a height (Capture, a draft's row) a select
+takes the row's.
 
 A strip sets `--control-h` once and everything in it follows: one bar, one height. Words never decide a control's
 height. A small drawing (a switch, a chip) reaches `--target-min` with a clear `::before` or `::after`, not by growing.
@@ -234,7 +271,8 @@ Graph as in the Library.
 
 - Hover and focus are one state, written in one rule: `.row:hover, .row:is(:focus-visible, :has(:focus-visible))`.
 - The ring is 2px of `--accent`, always visible, never cut off or behind a bar.
-- Hover changes colour only: never a `filter`, a lift or a size. Nothing exists on hover alone; focus and touch reach it.
+- Hover changes colour only, to a grey (the filled button alone darkens): never the accent, a `filter`, a lift or a
+  size. Nothing exists on hover alone; focus and touch reach it.
 - Tab follows reading order. Escape closes the top thing and focus goes back to what opened it. A dialog keeps focus.
 - WCAG 2.2 AA is the floor: `axe.js`, `contrast.js`, `contrastui.js`, `zoom.js`, `touch.js` in `scratchpad/ui-sweeps/`.
 
@@ -354,7 +392,8 @@ What six kinds of product already taught the people who use this one, and the nu
 1. Both modes, at 1440, 1024 and 390. Then high contrast, compact, large text and glass on.
 2. Keyboard only, then a finger.
 3. Empty, loading, failed, one item, a thousand items, a very long title.
-4. Count the left edges of the page: two to four. Count the filled buttons: one.
+4. Count the left edges of the page: two to four. Count the filled buttons: one. Count what is in the accent: that
+   button, what is chosen, links. Read the page aloud: nothing is said twice.
 5. `pytest tests/test_style_scale.py tests/test_ui_recipes.py tests/test_dock_grammar.py`, and the sweeps the recipe
    names.
 6. A new recipe is one row in DESIGN_RECIPES.md and one test, in the same commit. A value off the scale goes in the

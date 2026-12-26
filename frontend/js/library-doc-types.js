@@ -1,88 +1,16 @@
 // library-doc-types.js: the document type table, its filter menu and size text, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
-// library.js: the Library tab, split out of app.js and whiteboard.js
-// (§88.3 of the app.js split plan; documents.js was the first file, this
-// is the second).
-//
-// Loaded after app.js and after whiteboard.js, see index.html's <script>
-// ordering comment for why the whiteboard-relative order is load-bearing
-// here in a way documents.js's own split never had to care about: this
-// file's own bottom section (the sub-tab switcher) calls
-// wbShowBoardsLanding() when the Whiteboard sub-tab is chosen, and
-// whiteboard.js's own boards-gallery code (openWhiteboardBoard) clicks the
-// Library's #library-subtabs whiteboard button to jump back, both calls
-// are made from inside event-listener closures, never at parse time, so
-// neither direction is actually load-bearing; loading after whiteboard.js
-// simply keeps this file, like documents.js before it, as one of the later,
-// smaller scripts rather than forcing whiteboard.js to move.
-//
-// Every Library call site sits inside a function or listener body, so this split left no bare top-level call behind (the documents.js hazard).
-//
-// What moved, and from where:
-//
-//  - app.js:19272-20114: the Library's core module (§4, §36F): the item
-//    list, filters, sort, selection, cards, bulk actions' helpers, and
-//    "reading a binned note in full" (§36G, openBinnedNote/closeBinnedReader
-//    and the #binned-overlay reader). The binned-note reader is included
-//    deliberately, settling a question this split raised: it is called
-//    from nowhere but this file's own openLibraryItem(), and its overlay
-//    exists only to serve the Library's Bin filter chip, it is Library's
-//    own code that happened to get its own §-number and its own "---"
-//    comment banner, not a separate feature.
-//  - app.js:4866-4904: flashLibraryItem(), the "View in bin" deep link a
-//    skill's undo-row uses (BACKLOG §22). It lived far from the rest of the
-//    Library's code (next to changeRow(), an agent-result renderer) because
-//    its *caller* is a Notes/agent feature, but its *body* is nothing but
-//    Library internals (libraryKind, renderLibraryFilters, renderLibrary,
-//    #library-grid), the same shape documents.js's own split judged by:
-//    what a function's body touches, not where its caller happens to sit.
-//  - app.js:24022-24031 and 24391-24533: the Library's own wiring: the
-//    "+ New Skill" button on the AI Skills sub-tab, and the main view's
-//    search/sort/view-toggle/bulk-action/bin-empty/refresh controls.
-//  - app.js:26717-26899: the AI Skills sub-tab's dashboard
-//    (renderSkillsDashboard, renderSkillLogs) and the `switchTab` override
-//    that calls them whenever the Library tab is opened. That override is
-//    moved **verbatim, not folded into switchTab's own `if (name ===
-//    "library")` branch** in app.js (which already exists, and already
-//    calls loadLibrary()), merging the two would be a real behaviour
-//    change (one code path instead of two) riding along with a split, which
-//    the split's own rules forbid. The wrapper has since been removed: the
-//    AI Skills page renders from its own sub-tab handler (`librarySubtabs`).
-//  - whiteboard.js:82-91: two `Set()`s (the image gallery's expanded-caption
-//    set, since folded into `openRowReadings`, and libraryDocsSelection) that
-//    whiteboard.js declared alongside its own
-//    per-card state purely because nothing else existed yet; both are read
-//    and written only inside code that moved here too.
-//  - whiteboard.js:5515-5706: the Library's Documents sub-tab
-//    (renderLibraryDocuments, its selection bar, its bulk-delete).
-//  - whiteboard.js:5874-6191: the Library's Image Gallery sub-tab
-//    (renderLibraryImagesGallery, filterLibraryImagesGallery).
-//  - whiteboard.js:5710-5813 (of the original file), **the fix ROADMAP.md
-//    §88.3 called "an accident worth fixing while splitting"**: the
-//    `#library-subtabs` button switcher (deciding which library-view-*
-//    section is visible) and the library-docs-*/library-images-* refresh,
-//    search and upload listeners. These were never whiteboard's own code: 
-//    they switch between the Library's Documents/Skills/Whiteboard/Media
-//    sub-tabs and wire the Documents/Media sub-tabs' own controls: they
-//    just landed in whiteboard.js's DOMContentLoaded listener because the
-//    Whiteboard sub-tab's own two listeners (wb-boards-new,
-//    wb-back-to-boards) were written in the same block right after them.
-//    Those two *are* whiteboard's own code and stayed in whiteboard.js, in
-//    a DOMContentLoaded listener of their own, see that file's comment.
-//    This file's own copy of the switcher still calls wbShowBoardsLanding()
-//    (whiteboard.js) and renderLibraryImagesGallery()/renderLibraryDocuments()
-//    (this file) exactly as before; only the listener's *location* changed.
-
 //: A dock's title says what the tab above it cannot: how many (unslop 1103, 15).
 //: The sub-tab already names the thing, so "Documents" under "Documents" was an echo.
 //: A property of nounCount, not a global of its own (tests/test_global_scope_ratchet.py),
 //: and here, not in prefs.js: only the Library's docks call it (the boot scripts' gzip total).
-//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents".
+//: `of` is the whole when a search or a filter has narrowed it: "3 of 20 documents". With none it is the plain name:
+//: the empty state under it says there are none (DESIGN.md, Page anatomy 5).
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
   if (!title) return;
-  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : `No ${many}`;
+  title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
   if (n < of) announce(title.textContent, { settle: 600, once: true });
 };
 
@@ -495,7 +423,7 @@ async function loadLibrary() {
   //: (qa-1005: past 6s on a loaded machine; dockgrammar621.js read it as a
   //: second segment style).
   renderLibraryView();
-  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * libraryColumnCount(grid));
+  showSkeletons(grid, libraryView() === "list" ? 8 : 3 * (prefs.has("libraryColumns") ? libraryColumnCount(grid) : 1)); //: never measured for: nobody sees a first page wait
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
   //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
   //: change from another window or device does too (notes-sync.js).
@@ -773,7 +701,20 @@ async function refreshLibrarySemantic() {
 // and below 600, where the phone band has always drawn a single column.
 let libraryColumnsShown = 1, libraryColumnsObserver = null;
 
-function libraryColumnCount(grid) {
+//: How many columns at least `min` px wide a grid holds: the count last measured at this window's width, kept, as the grid's own width,
+//: read while the page is drawn, laid the arriving page out (30 to 69ms at 4x CPU). A grid's observer passes the width it
+//: has and re-deals where the count kept is out of date (a sidebar folded meanwhile).
+libraryColumnCount.kept = (name, grid, width, min, space) => {
+  const at = `${window.innerWidth}|${prefs.rootPx()}`, [was, kept] = prefs.json(name, null) || [];
+  if (!width && was === at) return kept;
+  if (!(width ||= grid.clientWidth)) return 1;
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || space;
+  const count = Math.max(1, Math.floor((width + gap) / (min + gap)));
+  if (was !== at || kept !== count) prefs.setJSON(name, [at, count]);
+  return count;
+};
+
+function libraryColumnCount(grid, width = 0) {
   if (libraryView() === "list" || window.innerWidth < 600) return 1;
   //: **A log is one column** (INBOX 426 z, image 89). An activity row is
   //: laid out as a line (when, what, the detail), and the masonry dealt
@@ -782,11 +723,8 @@ function libraryColumnCount(grid) {
   //: `grid-column: 1 / -1` was the old answer and means nothing to columns
   //: dealt by script, so the Activity chip deals one.
   if (libraryKind === "activity") return 1;
-  const width = grid.clientWidth;
-  if (!width) return 1;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const gap = parseFloat(getComputedStyle(grid).columnGap) || rem * 1.5;
-  return Math.max(1, Math.floor((width + gap) / (CARD_MIN_REM * rem + gap)));
+  const rem = prefs.rootPx();
+  return libraryColumnCount.kept("libraryColumns", grid, width, CARD_MIN_REM * rem, 1.5 * rem);
 }
 
 // Re-deals the cards when the width changes the column count (a resize, the
@@ -799,7 +737,7 @@ function watchLibraryColumns(grid) {
   // completed with undelivered notifications".
   // The count is read here, where the page is laid out: read in the frame, it
   // laid out the arriving page on every visit, to find the same count.
-  const moved = () => grid.clientWidth && libraryColumnCount(grid) !== libraryColumnsShown;
+  const moved = () => grid.clientWidth && libraryColumnCount(grid, grid.clientWidth) !== libraryColumnsShown;
   libraryColumnsObserver = new ResizeObserver(() => {
     if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
   });

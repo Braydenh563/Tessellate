@@ -193,7 +193,7 @@
 
   async function moveToFolder(bookmark) {
     const was = bookmark.group_name || "";
-    const value = await promptDialog("Folder (e.g. Work/Reading: blank takes it out of its folder)", was, { leave: was });
+    const value = await promptDialog("Folder, for example Work/Reading (empty takes it out of its folder)", was, { leave: was });
     //: An emptied field is a real answer ("out of its folder"), so Cancel answers the folder it has, not "".
     if (value === was) return;
     await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ group_name: value }) });

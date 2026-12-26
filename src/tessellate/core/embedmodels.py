@@ -30,7 +30,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import importlib.util
-import json
 import logging
 import os
 import re
@@ -52,6 +51,7 @@ from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: cal
     EmbedModel,
     OnnxBuild,
 )
+from tessellate.core.jsontext import json_file_dict
 
 logger = logging.getLogger("tessellate.embedmodels")
 
@@ -512,11 +512,7 @@ def snapshot_path(repo: str) -> Path | None:
 
 
 def _read_json(path: Path) -> dict:
-    try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return json_file_dict(path)
 
 
 def pooling_of(snapshot: Path) -> str:
@@ -716,7 +712,7 @@ def cancel(_name: str = "") -> tuple[bool, str]:
         return False, "Nothing is downloading."
     _state.cancel_requested = True
     _state.step = "Stopping after the current file…"
-    return True, "It will stop after the file it is on, what's downloaded is kept."
+    return True, "It will stop after the file it is on. What's downloaded is kept."
 
 
 def _log(line: str) -> None:
@@ -805,7 +801,7 @@ def _run_download(model: EmbedModel) -> None:
                     return
                 _state.outcome = "completed"
                 _state.step = (
-                    f"{model.label} is on this machine. Pick it under Embedding "
+                    f"{model.label} is on this computer. Pick it under Embedding "
                     "models in Settings, Search and index to search with it."
                 )
                 return
@@ -943,9 +939,9 @@ def repair(repo: str) -> tuple[bool, str]:
     It may clear the model search uses, which `remove` refuses: that model
     cannot be used while its files are short, so there is nothing to protect."""
     if cache_health(repo)["state"] != "incomplete":
-        return False, "Its files are not incomplete."
+        return False, "Its files are complete."
     if not can_download():
-        return False, "Repairing needs the huggingface_hub library, which arrives with Search by meaning in Settings, Packages."
+        return False, "Repairing needs the huggingface_hub library, which arrives with “Search by meaning” in Settings, Packages."
     model = EMBED_MODELS_BY_REPO.get(repo) or EmbedModel(id="typed", repo=repo, label=repo, about="", size="")
     if _state.running:
         return False, "Another model is already downloading."
@@ -1115,7 +1111,7 @@ def remove(model_id: str) -> tuple[bool, str]:
         return False, message
     if shipped:
         return True, f"Your copy of {model.label} is removed. The one that came with the app takes over."
-    return True, f"{model.label} removed. Downloading it again is one click."
+    return True, f"{model.label} removed. You can download it again at any time."
 
 
 def _clear_directory(model: EmbedModel) -> tuple[bool, str]:
@@ -1136,7 +1132,7 @@ def _clear_directory(model: EmbedModel) -> tuple[bool, str]:
         logger.warning("couldn't resolve the cache path for %s", model.id, exc_info=True)
         return False, "Couldn't check where that model is stored."
     if not path.is_dir():
-        return False, f"{model.label} isn't on this machine."
+        return False, f"{model.label} isn't on this computer."
     try:
         shutil.rmtree(path)
     except OSError:

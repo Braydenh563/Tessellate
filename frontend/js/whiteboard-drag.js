@@ -23,7 +23,8 @@
     //: No x or y: a position is applied as a transform without a repaint (the
     //: update pass above). The one paint that reads a topic's own x is the
     //: both-sides spine, added below with its parent's.
-    const base = `${d.kind}|${d.z}|${d.width}|${d.rotation ?? ""}|${JSON.stringify(d.data ?? null)}`;
+    //: Nor the width of a topic as wide as its words: that is measured, like a height.
+    const base = `${d.kind}|${d.z}|${wbMapNodeSize.hugs(d) ? "" : d.width}|${d.rotation ?? ""}|${JSON.stringify(d.data ?? null)}`;
     //: The board's sticky-fold default is read by the paint (`wbStickyFolds`).
     if (!WB_MAP_KINDS.has(d.kind)) return `${base}|${d.height}|${ctx.fold}`;
     const index = ctx.index;

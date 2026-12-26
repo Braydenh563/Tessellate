@@ -9,6 +9,8 @@ reads each note's answer once.
 
 from __future__ import annotations
 
+import pytest
+
 from tessellate.entry import tag_reasons
 
 LONG = "# Plan\n\n" + " ".join(f"word{i}" for i in range(400))
@@ -31,6 +33,22 @@ def test_preview_cuts_at_a_word_and_says_so(client):
     assert not row["content"].endswith("wor")  # a word, not half of one
     assert row["title"] == "Plan"
     assert row["content_hash"] == made["content_hash"]  # the whole text's
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See https://example.org/" + "a/" * 400,  # one long link after one word
+        "- [ ] one\n\n```\n" + "z" * 600 + "\n```",  # a long line in a fence
+    ],
+)
+def test_a_long_unbroken_run_is_cut_inside_it_not_dropped_whole(client, text):
+    """The cut backs up to a space only to save a half word: backing up over a long link or line left a card
+    holding "See", or an empty code block, with Show more under it."""
+    made = client.post("/entries", json={"content": text, "defer_filing": True}).json()
+    row = next(r for r in client.get("/entries?preview=300").json() if r["id"] == made["id"])
+    assert row["content_truncated"] is True
+    assert 200 < len(row["content"]) <= 300
 
 
 def test_a_short_note_is_not_marked_truncated(client):

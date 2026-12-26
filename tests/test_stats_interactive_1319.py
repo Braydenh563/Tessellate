@@ -114,7 +114,7 @@ def test_every_count_is_a_button_that_asks_for_what_it_counted():
     counts themselves are held against their lists in test_stats_page_1222.py."""
     tile = _fn(STATS, "statsTile")
     assert '"button"' in tile and "statsGo(go)" in tile
-    assert 'el("button", "stats-figure")' in _fn(STATS, "statsFigure") and "open(figure.opens)" in _fn(STATS, "statsFigure")
+    assert 'el("button", "stats-figure")' in _fn(STATS, "statsFigure") and "open(opens)" in _fn(STATS, "statsFigure")
     assert "open(row.opens)" in _fn(STATS, "statsBars")
     assert "/statistics/items?" in _fn(STATS, "statsShowList")
     assert 'select.id = "stats-period"' in _fn(STATS, "statsPeriodBar")

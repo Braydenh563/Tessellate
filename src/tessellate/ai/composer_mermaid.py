@@ -409,7 +409,7 @@ def source_of(reply: str) -> tuple[str, str]:
     if fenced_body is not None:
         body = fenced_body.strip("\n")
     elif "```" in text:
-        return "", "The model's diagram was cut off before the fence closed. Try again, or describe fewer steps."
+        return "", "The model's diagram was cut off before it finished. Try again, or describe fewer steps."
     else:
         body = text
     first = next((line.strip() for line in body.splitlines() if line.strip() and not line.strip().startswith("%%")), "")
@@ -581,7 +581,7 @@ def _given_text(question: str, previous: str, opened: str) -> str:
 
 def _subject(question: str) -> tuple[str, list[str]]:
     """(the subject as said, its words) of "a diagram of my notes on X"."""
-    bare = re.sub(r"[?.!]+$", "", question.strip())
+    bare = question.strip().rstrip("?.!")
     found = _SUBJECT_AFTER.search(bare)
     said = found.group(1).strip() if found else ""
     words = [w for w in re.findall(r"[a-z0-9']+", (said or bare).lower()) if w not in _NOT_SUBJECT and len(w) > 2]

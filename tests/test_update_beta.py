@@ -12,6 +12,7 @@ import pytest
 
 from tessellate import __version__
 from tessellate.api import routes_update
+from tessellate.core import update_verify
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +36,7 @@ class _Reply:
 
 
 def test_a_final_release_outranks_its_own_pre_releases():
-    key = routes_update._release_key
+    key = update_verify.release_key
     assert key("0.5.0") > key("0.5.0-rc.1") > key("0.5.0-beta.2") > key("0.5.0-beta.1") > key("0.5.0-alpha")
     assert key("0.5.1-beta.1") > key("0.5.0")
     assert key("v0.10.0") > key("0.9.9")
@@ -65,6 +66,7 @@ def test_off_by_default_and_never_offered_a_pre_release(client, app_state, monke
     body, asked = _ask(client, app_state, monkeypatch, False, [], latest=_tag("v99.0.0"))
     assert asked[0].endswith("/releases/latest")
     assert body["update_available"] is True and body["prerelease"] is False
+    assert body["apply_tag"] is None
 
 
 def test_on_takes_the_highest_version_including_pre_releases(client, app_state, monkeypatch):
@@ -77,6 +79,8 @@ def test_on_takes_the_highest_version_including_pre_releases(client, app_state, 
     assert asked[0].endswith("/releases")
     assert body["latest"] == "98.0.0-beta.1"  # the draft is skipped
     assert body["update_available"] is True and body["prerelease"] is True
+    #: What the Update button asks for: "the latest release" is never a beta (L-general-7050).
+    assert body["apply_tag"] == "v98.0.0-beta.1"
 
 
 def test_a_beta_older_than_the_running_version_is_not_an_update(client, app_state, monkeypatch):
