@@ -36,6 +36,8 @@ _CHECK_OFF = lazy_compile(rf"{_LEAD}(?:check|tick|cross)\s+(?P<what>.+?)\s+off(?
 _BARE = lazy_compile(r"^(?:(?:i'd like|i want|i need|i would like)\s+)?(?:to\s+)?(?:have\s+)?a reminder (?:made|set|created|added)$", re.IGNORECASE)
 #: The app's alarm is an ordinary reminder (the Clock's "Set alarm" makes one), so setting one is the reminder act.
 _SET_ALARM = lazy_compile(r"\b(?:set|add|put in|make|create|need|want)\b[^?]*?\b(?:an|another|a new|the|my) alarm\b", re.IGNORECASE)
+#: An alarm "for 6:30" wakes: a morning hour with no half of the day said is the morning's, unless the day's end is named.
+_MORNING = lazy_compile(r"\b(?:for|at) (?:0?[4-9]|1[01])(?:[:.][0-5]\d)?\b(?![:.\d]|\s*(?:[ap]\.?m\b|minutes?|mins?|hours?|days?|o'?clock (?:tonight|in the))|.*\b(?:tonight|evening|afternoon|night)\b)", re.IGNORECASE)
 _QUESTION_LEAD = lazy_compile(r"^(?:is|are|do|does|did|am|was|were|will|what|when|where|who|how|why|can|could|should|i |we )", re.IGNORECASE)
 _EVERYTHING = lazy_compile(r"^(?:everything|all|all of it|all of them|it all|the (?:whole|entire) (?:thing|list))$", re.IGNORECASE)
 
@@ -76,6 +78,7 @@ def restate(text: str) -> str:
     if _BARE.match(said):
         return "set a reminder"
     if _SET_ALARM.search(said):
+        said = _MORNING.sub(r"\g<0> am", said)
         return re.sub(r"\b(?:an|another|a new) alarm\b", "a reminder", said, count=1, flags=re.IGNORECASE)
     added = _ADD.match(said)
     if added:

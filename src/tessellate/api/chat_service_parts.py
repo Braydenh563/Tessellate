@@ -29,7 +29,7 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from types import SimpleNamespace
 
-from tessellate.ai import acts, chat_directives, composer_dialogue
+from tessellate.ai import acts, chat_directives, composer_dialogue, composer_general
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
 from tessellate.api import bounds, chat_items, onebox
 from tessellate.api.chat_request import ChatTurn, _in_full
@@ -72,7 +72,8 @@ def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     read = [acts.parse(part, now, req.history) for part in found]
     if any(_changes(act) for act in read):
         return []
-    return [(part, _SHOW.sub("list ", part, count=1) if act else part) for part, act in zip(found, read)]
+    asked = [found[0], *(composer_general.with_its_place(part, before) for before, part in zip(found, found[1:]))]
+    return [(part, _SHOW.sub("list ", said, count=1) if act else said) for part, said, act in zip(found, asked, read)]
 
 
 def _changes(act: dict | None) -> bool:

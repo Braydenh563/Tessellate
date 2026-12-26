@@ -10,7 +10,7 @@ import datetime
 import math
 import re
 
-from tessellate.ai import composer_figures_kitchen as kitchen, composer_figures_when as when, utilities
+from tessellate.ai import composer_figures_kitchen as kitchen, composer_figures_when as when, composer_maths_figures, utilities
 from tessellate.ai.composer_figures_words import MONEY, N, duration, figures, lasting, money, only, plural, said, say
 from tessellate.ai.composer_request import Request
 
@@ -50,6 +50,8 @@ def _between_two(low: str) -> str | None:
         return None
     a, b = float(old[1]), float(new[1])
     by = abs(b - a) / a * 100
+    if re.search(r"\bchange\b|\b(?:in|de)crease", low):
+        return f"**{'A decrease' if b < a else 'An increase'} of {say(by)}%**. The change is {say(abs(b - a))}, and {say(abs(b - a))} ÷ {say(a)} = {say(by)}%."
     way = "off" if b < a and re.search(r"\boff\b|discount", low) else "less" if b < a else "more"
     return f"**{say(by)}% {way}**. The change is {say(abs(b - a))}, and {say(abs(b - a))} ÷ {say(a)} = {say(by)}%."
 
@@ -255,15 +257,20 @@ def _per_what(packs: list) -> tuple[float, str]:
 
 # --- averages, speeds ------------------------------------------------------------------
 
-_LISTING = re.compile(r"\b(?:what(?:'s| is| are)?|whats|the|average|mean|of|and|is|my|our|scores?|marks?|grades?|numbers?|were|was|are|these|this|work out|calculate|find|give me|can you)\b|[,:;&]")
+_LISTING = re.compile(r"\b(?:what(?:'s| is| are)?|whats|the|average|mean|of|and|is|my|our|scores?|marks?|grades?|numbers?|were|was|are|these|this|work out|calculate|find|give me|can you)\b|[,:;&?!]|\.(?= |$)")
+
+
+#: "i scored 72, 85 and 91 on my tests. what's my average": who got the figures and what for, round the list itself.
+_SCORED = re.compile(r"^(?:i|he|she|they|we|my \w+) (?:scored|got|ran|had|made|earned|spent|walked|slept|paid|have|has) (?=[$£€]?\d)|(?<=\d) (?:hours |km |miles |minutes |points )?(?:on|in|for|over|at|this|last) (?:(?:my|the|this|last|three|four|five|our|his|her|\w+) ){0,2}[a-z]+(?=[.,;?!]| what)")
 
 
 def _average(low: str) -> str | None:
     """A list of figures and nothing else but the asking."""
     if not re.search(r"\b(?:average|mean)\b", low):
         return None
-    values = figures(low)
-    if len(values) < 2 or _LISTING.sub(" ", re.sub(r"\d+(?:\.\d+)?", " ", low)).strip():
+    told = _SCORED.sub("", low)
+    values = figures(told)
+    if len(values) < 2 or _LISTING.sub(" ", re.sub(r"\d+(?:\.\d+)?", " ", told)).strip():
         return None
     total = sum(values)
     return f"**{say(total / len(values))}**. {' + '.join(map(say, values))} = {say(total)}, divided by {len(values)}."
@@ -482,8 +489,13 @@ def _at_rate(low: str) -> str | None:
     return f"**{long}**. {say(float(job[1]))} ÷ {say(float(rate[1]))} {thing}s a{'n' if per == 'hour' else ''} {per}."
 
 
+def _interest(low: str) -> str | None:
+    """"how much interest do i pay on 6000 at 4% for 2 years": the amount, the rate and the time are all there, whoever pays it."""
+    return composer_maths_figures.interest(low) if len(figures(low)) == 3 else None
+
+
 _READERS = (kitchen.answer, when.answer)
-_SUMS = (_twice_off, _tip_split, _with_vat, _changed, _between_two, _fuel, _better_deal, _unit_price, _pay, _average, _both_ways, _pace, _moving,
+_SUMS = (_interest, _twice_off, _tip_split, _with_vat, _changed, _between_two, _fuel, _better_deal, _unit_price, _pay, _average, _both_ways, _pace, _moving,
          _two_numbers, _triangle, _run_of_numbers, _chain, _at_rate)
 #: Asks that are a thing to do in the app, or words to be written, whatever figures they hold.
 _NOT_A_SUM = re.compile(r"\b(?:remind\w*|notes?|notebook|shopping list|to[- ]do|calendar)\b|^(?:please |can you )*(?:turn|rewrite|reword|write|summari[sz]e|proofread|translate|tidy|draft|format|make (?:this|these|a))\b")

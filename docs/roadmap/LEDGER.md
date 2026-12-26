@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 0 | 0 | 7 | 5 |
-| chat | 0 | 46 | 7 | 1 | 15 | 53 |
+| chat | 0 | 45 | 7 | 1 | 15 | 52 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
 | general | 0 | 95 | 5 | 2 | 21 | 100 |
-| all | 0 | 243 | 32 | 3 | 92 | 275 |
+| all | 0 | 242 | 32 | 3 | 92 | 274 |
 
 ## Dispatch
 
@@ -91,7 +91,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.
-- [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-8500** `chat` open, L: Ask: an answer that can be checked, with its sources beside it. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A ask
 - [ ] **L-chat-8501** `chat` open, M: A yes in any words (yeah sure, ok, go on) to something Atlas offered does it, here Save it as a note, and says what was done with Undo. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture, Agent mode, no model
 - [ ] **L-chat-8502** `chat` open, M: Told a fact that changes an older note, Chat names that note and offers to update it or save a new one linked to it; two facts are offered as two notes. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture

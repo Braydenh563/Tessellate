@@ -238,6 +238,7 @@ likeness.WARMED.append(_askings)
 #: One asking said another way round, whatever it is about.
 _TURNS = (
     (re.compile(r"^(?:what|which) year did (?:the )?(.+?) come out\b", re.I), r"when was the \1 released"),
+    (re.compile(r"^i (?:really |just |honestly )*(?:don'?t|do not) know (what|how|where|which|who|when) to\b", re.I), r"\1 should i"),
     (re.compile(r"^(?:is it|would it be) better to\b|^am i better off\b", re.I), "should i"),
     (re.compile(r"^(?:help )?there(?:'?s| is| are) (?:an? |some )?(\w+)\b.*\bhelp$", re.I), r"how to get rid of \1"),
 )
@@ -283,10 +284,24 @@ def _ranked(question: str) -> list[tuple[likeness.Fit, dict]]:
 _A_PAIR = re.compile(r"\b(?:difference|vs|versus|or|compare|than)\b", re.I)
 
 
+#: "is everything packed" is not "how to fit everything in one bag": a question of a word or two is a card's only when it says most of the asking.
+_MOSTLY = 0.6
+
+
+def _only_touches(question: str, fit: likeness.Fit) -> bool:
+    """Whether a question of a word or two leaves out most of what the asking says, or the word it turns on ("get rid of the old stuff", an old computer)."""
+    told = [w for w in likeness.split(question) if not likeness.is_small(w)]
+    if len(told) > 2:
+        return False
+    askings = _askings()[1]
+    asking = [w for w in askings.words[fit.at] if not likeness.is_small(w)]
+    return fit.held < _MOSTLY or bool(asking) and not askings.says(told, max(asking, key=askings.weight))
+
+
 def _the_same(question: str, fit: likeness.Fit, card: dict) -> bool:
     """Whether a card's asking is this question in other words. A figure it does not have is a sum to work out, and a word that
     says much and is nowhere in the card is a different subject."""
-    if fit.score < _THE_SAME:
+    if fit.score < _THE_SAME or _only_touches(question, fit):
         return False
     left = _left_over(fit, card)
     if any(likeness.is_fixed(w) for w in left) or left and _A_PAIR.search(question):

@@ -46,13 +46,15 @@ class General:
 
 #: Things the notebook holds: a request naming one is the notebook's, whatever its shape.
 _HELD = re.compile(
-    r"\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
+    r"^(?:undo|redo)\W*$|^how much (?:was|were) (?:the|that|those)\b|^new (?:goal|habit|task|reminder)\b|(?:\bthe|^(?:status|state|rest) of) (?:to[ -]?do|shopping|packing) list\b|^(?:(?:add|create|make|start|set)(?: up)? )?(?:an? |another )?(?:new )?(?:goal|habit|event|board|folder|category|space)\W*$|\bshortcuts? (?:for|to) (?!.*\b(?:copy|paste|cut|screenshots?|windows|mac|word|excel|chrome|browser|vs ?code|vim)\b)|\bdo (?:i|we) still (?:need|have)\b|\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
     r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
     r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
 #: "what's outstanding", "how many days until new year": the lists and the calendar the app keeps.
 _STANDING = re.compile(
-    r"^what(?:'?s| is| are) (?:still )?(?:outstanding|related|linked|connected|due|overdue|next|pending|new|left(?: over| to do)?|unfinished|open|planned|coming up)\W*$"
+    r"^what(?:'?s| is| are) (?:still )?(?:outstanding|related|linked|connected|due|overdue|next|pending|new|left(?: over| to do)?|unfinished|open|planned|coming up)(?: (?:today|lately|recently|this \w+))?\W*$"
+    r"|^(?:what|anything|something)(?:'s| is| has| have)? (?:changed|new)(?: (?:today|lately|recently|this \w+|since \w+))?\W*$"
+    r"|^(?:how many|(?:the )?number of|count (?:of )?(?:the |my )?)\s*(?:checklists?|lists?|files?|photos?|pictures?|boards?|documents?)\b"
     r"|^how (?:many|long)\b.*\b(?:until|till|since)\b", re.I)
 #: The person's own record, asked for as a fact.
 _RECORD = re.compile(
@@ -165,7 +167,7 @@ _ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|py
 _PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give) (?:my |our )?(?P<who>[\w' ]{2,30}?) for \w+", re.I)
 
 
-_IN_CODE = re.compile(r" (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex)$")
+_IN_CODE = re.compile(r" (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex|git)$")
 _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|message) ", re.I)
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
@@ -296,13 +298,19 @@ _A_DISTANCE = re.compile(r"\b\d[\d.,]* ?(?:km|kilomet(?:re|er)s?|miles?)\b", re.
 _THEY_DO = re.compile(r"\b(do|does|did) they\b", re.I)
 
 
+def with_its_place(part: str, before: str) -> str:
+    """"the capital of Peru and what currency do they use": "they" is the place the part before named."""
+    place = re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", before.strip(" ?.!"), re.I)
+    return _THEY_DO.sub(rf"\1 {place[1]}", part) if place else part
+
+
 def _with_its_subject(part: str, before: str) -> str:
     """`part` with what the part before it was on in place of "it", "they" or "one"."""
     if (much := _A_DISTANCE.search(before)) and _IT_TAKES.search(part):
         return _IT_TAKES.sub(f"how long does it take to run {much[0]}", part)
+    if (placed := with_its_place(part, before)) != part:
+        return placed
     subject = read(before).object
-    if (place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", subject, re.I)) and _THEY_DO.search(part):  # "the capital of Peru and what currency do they use"
-        return _THEY_DO.sub(rf"\1 {place[1]}", part)
     if subject and re.search(r"\bhave one$", part) and (thing := re.search(r"\b(an? [a-z]+(?: [a-z]+)?|[a-z]+ years?)$", before, re.I)):
         return re.sub(r"\bone$", re.sub(r"^(?!an? )(.+?)s$", r"a \1", thing[1]), part)
     if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before)):
@@ -554,7 +562,12 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(question)
-    return _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
+    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
+    return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
+
+
+#: "turn it on", "make it louder": what "it" is stands in the talk before, and no card can know.
+_DO_IT = re.compile(r"^(?:(?:please|can you|could you|just|now|ok|then) )*\w+ (?:it|them|that|this|those|these)(?: \w+)?(?: (?:please|again|now|then))*\W*$", re.I)
 
 
 def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
@@ -686,6 +699,16 @@ def _last_of(request: Request, today: datetime.date) -> General | None:
 _NEAREST = "The closest I have is on this:"
 
 
+def in_code(question: str) -> bool:
+    """"make a new branch in git": the tool it is done with is named, and it is not the app."""
+    return bool(_IN_CODE.search(question.lower()))
+
+
+def a_guess(general: General) -> bool:
+    """Whether the answer owns up to being a card near the words, not one on them."""
+    return general.text.startswith(_NEAREST)
+
+
 _HOW_TO_TALK = re.compile(r"^(?:please |can you |could you )*(?:talk|speak|write|reply|answer|act|respond)(?: to me)? (?:like|as if|as though|in) ", re.I)  # held for the chat, not a question
 _THEIR_NUMBER = re.compile(r"^what(?:'?s| is| was) the [a-z]+ (?:number|no|code|password|pin|address)\b", re.I)
 
@@ -735,6 +758,10 @@ def asked(question: str) -> bool:
 _THE_ONE = re.compile(r"^(?:what|when|where|which|who)\b.* (?:does|did|do|is|was|will) the (?!difference|best|easiest|quickest|right|correct|proper|meaning|point|most|first|fastest|cheapest|main|biggest|smallest|largest|average|capital|command|shortcut|formula|word|rule|law|chance|odds|purpose|cause)\w+", re.I)
 
 
+#: "how do I contact Sarah": the person's own number, never a subject to look up.
+_TO_REACH = re.compile(r"^how (?:do|can|could|should) (?:i|we) (?:contact|reach|call|ring|phone|email|get (?:hold of|in touch with)) \w+(?: \w+)?\W*$", re.I)
+
+
 def looked_for(question: str) -> list[str]:
     """The words a note must hold to be about a general question, or none when the question is not one. "how long do i roast a
     chicken" is not answered by a note that says "chicken"."""
@@ -742,6 +769,8 @@ def looked_for(question: str) -> list[str]:
     if not asked(question) or request.given or request.act == "solve" or re.search(r"\b(?:the|this|that|these|those|my|our|they|them|it|he|she)\b", request.object, re.I) or re.search(r"\d{4}|(?<!^)(?<![.!?] )\b[A-Z][a-z]", request.text) or _summed(request.text):
         return []
     if _THE_ONE.search(request.low):
+        return []
+    if _TO_REACH.match(question):  # a number or an address: the person's note, and the way to put it is said by the notebook
         return []
     return [w for w in note_words(request.object or request.low) if w not in composer_known.ASKING and w not in ("everything", "everyone", "anything", "something")]
 
@@ -758,7 +787,9 @@ NEAREST_BELOW = " Close to it, I can answer these."
 
 
 def one_of_theirs(question: str) -> bool:
-    return bool(_THE_ONE.search(read(question).low))
+    """A fact only they can know: "what day does the bin lorry come", "where is my umbrella"."""
+    low = read(question).low
+    return bool(_THE_ONE.search(low) or re.match(r"(?:where|when|who|which|what)\b(?!.*\b(?:should|can|could|do) (?:i|we)\b).*\b(?:my|our) ", low))
 
 
 def unknown(question: str, seed: str = "") -> str:
@@ -794,13 +825,14 @@ def about_the_app(question: str) -> tuple[dict, str] | None:
 
 
 #: "should i bake banana bread", "the gist of the launch": the words round the subject, which no note holds.
-_ROUND_A_SUBJECT = re.compile(r"^(?:(?:should|do|can|could|must) (?:i|we|you) (?:need to |have to )?|(?:the )?(?:gist|upshot|short version|key points?|main points?) (?:of|from|in) )")
+_ROUND_A_SUBJECT = re.compile(r"^(?:(?:should|do|can|could|must) (?:i|we|you) (?:need to |have to )?|(?:(?:an?|the) )?(?:(?:short|quick|brief) )?(?:gist|upshot|short version|summary|overview|rundown|recap|key points?|main points?) (?:of|from|in) )")
 
 
 def subject_words(general: General) -> list[list[str]]:
     """The words a note about it would hold: one list for each side of a comparison."""
     said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made|formula)$", "", general.subject.lower()).strip(" ?.!")
     said = _ROUND_A_SUBJECT.sub("", said)
+    said = re.sub(r"^(?:(?:do|does|will) )?(?:(?:i|we) )?(?:(?:still |really )?need |(.+?) needs?$)", r"\1", said) or said
     if general.kind == "advice":  # their own "Banana bread" note is how they make banana bread
         said = re.sub(r"^(?:make|cook|bake|prepare|brew) (?=\w)", "", said)
     weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"

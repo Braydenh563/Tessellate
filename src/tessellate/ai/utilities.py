@@ -169,7 +169,7 @@ _METRIC_ML = {"cups": 250, "tablespoons": 15, "teaspoons": 5}
 
 
 def _also(value: float, a: tuple, b: tuple) -> tuple[str, str]:
-    """(more of the answer, more on how it was read): stones with their pounds, the other cup, the other gigabyte."""
+    """(more of the answer, a line on which size is meant): stones with their pounds, the other cup, the other gigabyte."""
     if b[2] == "stone" and a[2] not in ("stone", "pounds"):
         stones, pounds = divmod(round(value * a[1] / UNITS["lb"][1], 1), 14)
         return f", or {_said(stones)} st {_said(round(pounds, 1))} lb", ""
@@ -203,8 +203,8 @@ def _convert(text: str) -> list[tuple] | None:
         result = _temperature(value, a[2], b[2]) if a[0] == "temperature" else value * a[1] / b[1]
         also, note = _also(value, a, b)
         return [
-            ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}{also}."),
-            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}{note}"),
+            ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}{also}.{note}"),
+            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}"),
         ]
     if halves := _pair_of(text, _patterns("convert")):
         said = [(_convert(half) or [("computed", "")])[0][1] for half in halves]
@@ -629,7 +629,7 @@ def _other_kind(text: str) -> str | None:
         return "generate"
     if _web_capability(text):
         return "web"
-    if _WEATHER.search(text) and not re.search(r"\b(?:my|notes?|wrote)\b", text, re.I):
+    if _WEATHER.search(text) and not re.search(r"\b(?:my|notes?|wrote|mean(?:s|ing)?|difference|differ|explain)\b", text, re.I):
         return "weather"
     return None
 

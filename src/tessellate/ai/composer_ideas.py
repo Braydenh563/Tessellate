@@ -102,6 +102,16 @@ def pirate(low: str, said: str, seed: str) -> str | None:
                  f"Ahoy there, shipmate. The captain's orders be simple: {message}. Arr, 'tis for yer own good."), seed, low)
 
 
+def told(low: str, said: str, seed: str) -> str | None:
+    """"tell me to drink more water": said to them, as asked."""
+    found = re.match(r"(?:please |can you |could you |just )*tell me to (?!do lists?\b)(\w+ .+?)[.!?]*$", low)
+    if not found:
+        return None
+    message = re.sub(r"\bmy\b", "your", found[1].strip())
+    return pick((f"{message[:1].upper()}{message[1:]}. You asked me to say it, so here I am saying it.",
+                 f"{message[:1].upper()}{message[1:]}. There, said. One small step today counts."), seed, low)
+
+
 # -- flashcards and a quiz question ----------------------------------------------
 
 
@@ -173,6 +183,7 @@ _MAKERS = (
     (r"\bteam[- ](?:building|bonding)\b.*\b(?:ideas?|activit\w+|afternoon|day)\b|\b(?:ideas?|activit\w+)\b.*\bteam\b|\bteam\b.*\b(?:ideas?|activit\w+)\b", team),
     (r"\b(?:make up|invent|coin|create)\b.*\bword\b(?!.*\b(?:search|document|puzzle)\b)", coined),
     (r"\bpirate\b", pirate),
+    (r"\btell me to \w+ \w", told),
 )
 
 

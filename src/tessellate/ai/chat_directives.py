@@ -568,6 +568,7 @@ def _without(text: str) -> str:
     for pattern in (*_TARGET_RE.values(), _ANYWHERE, _ALWAYS):
         out = re.sub(pattern.pattern, " ", out, flags=re.I)
     out = re.sub(r"(?i)\b(?:in|using|with|on|and)\s*(?:the\s*)?([.?!]?)\s*$", r"\1", " ".join(out.split()))
+    out = re.sub(r"(?i)^\W*(?:(?:please|can you|could you) )*(?:talk|speak|answer|reply|write)\s*(?:,|and|then)\s+(?=\w)", "", out)  # "talk like a pirate and tell me ..."
     return out.strip(" ,;") or text
 
 

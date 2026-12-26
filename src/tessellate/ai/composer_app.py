@@ -14,12 +14,12 @@ _FORMS = tuple(re.compile(p, re.I) for p in (
     r"^what(?:'?s| is| are) (?:the |a |an )?(?P<x>[\w &-]+?) (?:for|used for|good for)$",
     r"^what (?:does|do|can) (?:the |a |an )?(?P<x>[\w &-]+?) (?:do|for me)$",
     r"^(?:can|could) (?:i|we) (?P<x>.+)$",
-    r"^(?:can|could|do) (?:you|u) (?P<x>(?:back ?up|read (?!my (?:mind|thoughts|palm|lips))|open|export|import|sync|store|keep|print|translate|record|transcribe|encrypt|scan|recogni[sz]e) .+)$",
+    r"^(?:can|could|do) (?:you|u) (?P<x>(?:back ?up|read(?! my (?:mind|thoughts|palm|lips))|open|export|import|sync|store|keep|print|translate|record|transcribe|encrypt|scan|recogni[sz]e) .+)$",
     r"^(?:does|do|will|is|are) (?P<x>(?:this|it|the app|tessellate|my (?:data|notes|stuff))\b.*)$",
 ))
 #: Words that say how it is asked, not what about.
 _SMALL = frozenset(
-    "a an the my your this it its that these some any all of to in on for with from at by as is are be do does get make made set up out off back into onto new use using turn change switch put see find show "
+    "a an the my your have got this it its that these some any all of to in on for with from at by as is are be do does get make made set up out off back into onto new use using turn change switch put see find show "
     "things stuff something anything app tessellate here i me you we one two up about and or if when please again work works want need go few every each another week day month bigger smaller larger size who anyone else types".split())
 #: "search for a job", "record a song": the verb is the app's, the thing is not.
 _ELSEWHERE = re.compile(r"\b(?:a job|jobs|a flat|a house|a song|a car|a doctor|a partner|a hotel|a flight)\b", re.I)

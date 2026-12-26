@@ -343,9 +343,16 @@ def too_thin(ctx: Ctx, where: str, notes: list[dict], what: str, verb: str) -> R
 _FOR_EXAM = re.compile(r"^for (?:my |an? |the |our )?(?P<on>.+?) (?:exam|test|final|finals|midterm|quiz)s?\b.*$", re.I)
 
 
+#: "quiz me on the capitals of Europe? One question at a time": how to ask, not what about.
+_ONE_BY_ONE = re.compile(r"[\s,.?!]*\b(?:just |only |with )?(?:ask (?:me )?)?one (?:question )?(?:at a time|by one)\b[\s.?!]*(?:please)?", re.I)
+
+
 def _nothing_named(ctx: Ctx, topic: str, verb: str) -> Reply:
     near = _newest_with_cards(ctx)
     names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)]
+    if _ONE_BY_ONE.search(ctx.question) and (one := composer_maths.practice(topic, 1, ctx.seed)) is not None:
+        question, answer = one.split("\n\n", 1)
+        return Reply(f"{question.removeprefix('1. ')}\n\nHave a guess before you look.\n\n{answer.replace('**Answers, for when you have tried:**', '**Answer:**').replace('1. ', '')}", asks=[f"Quiz me on {topic}, one at a time"])
     exam = _FOR_EXAM.match(topic.strip(" .?"))
     text = compose.frame("study_nothing_named", ctx.mood, topic=exam["on"] if exam else topic.strip(" .?"))
     if (asked := composer_maths.practice(_split_n(topic)[0], _split_n(topic)[1] or 0, ctx.seed)) is not None:
@@ -392,7 +399,7 @@ def _match(question: str) -> tuple[str, str, int | None] | None:
             found = pattern.match(text)
             if found:
                 topic = (found.groupdict().get("t") or "").strip()
-                topic, n = _split_n(topic)
+                topic, n = _split_n(_ONE_BY_ONE.sub("", topic))
                 count = n or (int(found.group("n")) if "n" in found.groupdict() and found.group("n") else None)
                 return kind, topic, count
     found = _SUMMARY.match(text)

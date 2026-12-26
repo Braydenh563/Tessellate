@@ -88,10 +88,19 @@ def bare(shapes: frozenset[str]) -> str:
     return "count" if COUNT in shapes else "line" if LINE in shapes else "plain" if SHORT in shapes else ""
 
 
+#: A letter is written short, never cut to its subject line.
+_A_LETTER = re.compile(r"(?:\*\*Subject:\*\*|(?:Dear|Hi|Hello)\b[^.!?]{0,40}$)")
+
+
+def _whole(paragraphs: list[str], shapes: frozenset[str]) -> bool:
+    """Whether there is nothing to cut, or a letter that would lose its point."""
+    return not paragraphs or not shapes or COUNT not in shapes and bool(_A_LETTER.match(paragraphs[0]))
+
+
 def shape_text(text: str, shapes: frozenset[str]) -> str:
     """The answer cut to the shape asked: a count's sentence, one line, or the lead alone."""
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
-    if not paragraphs or not shapes:
+    if _whole(paragraphs, shapes):
         return text
     if COUNT in shapes:
         sentences = [s for p in paragraphs[:2] for s in _SENTENCE.split(p.replace("\n", " "))]

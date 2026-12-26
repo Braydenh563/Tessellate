@@ -462,12 +462,17 @@ def _the_other_side(before: list[str]) -> bool:
     return before[-2:] == ["compared", "to"] or before[-1:] in (["vs"], ["versus"])
 
 
+def _left_alone(plain: list[str], book: _Notebook, slang) -> list[bool]:
+    """The words the caller spells out itself, and the "the" of "the to do list", which is never "them to do"."""
+    return [w in slang and not book.holds(w) or plain[i : i + 3] == ["the", "to", "do"] for i, w in enumerate(plain)]
+
+
 def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[list[tuple[tuple[str, ...], float]]]:
     """For each token, its readings: one only for what must stand."""
     plain = [_plain(c) for c in cores]
-    said = [w in slang and not book.holds(w) for w in plain]
+    said = _left_alone(plain, book, slang)
     #: A word the caller spells out itself ("pls", "wehn") is left to it, and read here as what it stands for.
-    plain = [slang[w] if s and " " not in slang[w] else w for w, s in zip(plain, said, strict=True)]
+    plain = [slang[w] if s and " " not in slang.get(w, " ") else w for w, s in zip(plain, said, strict=True)]
     out = []
     for i, (core, beside) in enumerate(zip(cores, _beside(tokens, cores, plain), strict=True)):
         found = [((plain[i],), 0.0)]

@@ -57,7 +57,13 @@ def _converted(value: float, a: tuple, b: tuple) -> float:
     return utilities._temperature(value, a[2], b[2]) if a[0] == "temperature" else value * a[1] / b[1]
 
 
+#: "my waist is 27 inches, what is that in cm": the figure first, then what it is wanted in.
+_THAT_IN = re.compile(rf"\b{N} ?({_NAMES})\b[^0-9]*?[,.;?!]? (?:so |and )?(?:what(?:'s| is|s)|how (?:much|long|tall|heavy|far|big|hot) is) (?:that|it|this) (?:in|to|into) (?:a |an )?(.+)$")
+
+
 def _units(low: str) -> str | None:
+    if (found := _THAT_IN.search(low)) and only(low, float(found[1])):
+        return _one_way(float(found[1]), found[2], found[3])
     asked = re.sub(r"\b(?:degrees? )(?=[cf]\b)|°(?=[cf]\b)", "", _FILLER.sub("", low)).replace(" deg ", " ")
     asked = re.sub(r"^(\d+(?:\.\d+)?) ?(?:foot|ft|feet|') ?(\d+(?:\.\d+)?) ?(?:inches|inch|in\b|\")?(?= (?:to|into|in|as) )", r"\1 ft \2 in", asked)
     if found := _HOW_MANY.match(asked):
@@ -117,7 +123,7 @@ _AMOUNT = r"(?:(\d+) )?(\d+)/(\d+)|(\d+(?:\.\d+)?)"
 _KITCHEN_UNITS = r"cups?|tbsp|tsp|tablespoons?|teaspoons?|g|grams?|kg|ml|l|litres?|oz|ounces?|lbs?|pounds?|cloves?|tins?|cans?|packs?|pinch(?:es)?|slices?|sticks?"
 _ITEM = re.compile(rf"^(?:(?:and|of|plus|with) )*(?:{_AMOUNT}) ?(?P<unit>(?:{_KITCHEN_UNITS})\b)?(?: of)?(?P<name>(?: (?!a\b|an\b|for\b|to\b|in\b|how\b|what\b)[a-z-]+){{0,3}})$")
 _BY_WORD = {"halve": Fraction(1, 2), "half": Fraction(1, 2), "halving": Fraction(1, 2), "double": Fraction(2), "doubling": Fraction(2), "triple": Fraction(3), "treble": Fraction(3)}
-_TIMES_SAID = re.compile(r"^(?:(?:how do i|can you|i want to|i need to|if i|what is|whats) )?(halve|half|halving|double|doubling|triple|treble)(?: (?:a|the|this|my))?(?: recipe(?: (?:with|that has|of|for))?)?:? (.+)$")
+_TIMES_SAID = re.compile(r"^(?:(?:how do i|can you|i want to|i need to|if i|what is|whats) )?(halve|half|halving|double|doubling|triple|treble)(?: (?:a|the|this|my))?(?: recipe(?: (?:with|of|for|(?:that |which )?(?:has|uses|needs|takes|calls for)))?)?:? (.+?)(?:[?.,;]? (?:what|how much|how many)\b[^0-9]*)?$")
 _SERVES = (
     re.compile(r"\b(?:for|serves|feeds|makes) (?P<new>\d+)(?: people)? (?:instead of|rather than|not) (?P<old>\d+)(?: people)?\b:?"),
     re.compile(r"\b(?:recipe )?(?:for|serves|feeds) (?P<old>\d+)(?: people)? (?:needs?|uses?|has|takes?|calls? for) (?P<items>.+?),? (?:how much (?:is that |do i need |would i need )?|what about |i need it |scale (?:it )?)?(?:for|to (?:serve|feed)) (?P<new>\d+)(?: people)?$"),

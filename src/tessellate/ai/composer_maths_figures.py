@@ -413,6 +413,10 @@ _MONEY = re.compile(r"[$£€]")
 
 
 def _interest(_r: Request, low: str) -> str | None:
+    return interest(low)
+
+
+def interest(low: str) -> str | None:
     if "interest" not in low or not (given := _loan(low)):
         return None
     p, r, t, span = given

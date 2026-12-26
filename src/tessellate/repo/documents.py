@@ -356,6 +356,13 @@ def titled(session: Session, name: str, *, deleted: bool = False) -> list[Docume
     return [row for row in rows if (row.title or "").strip().lower() == name]
 
 
+def titles_holding(session: Session, word: str) -> list[str]:
+    """The names of the documents, neither binned nor private, that say a word."""
+    return list(session.scalars(
+        select(Document.title).where(Document.deleted_at.is_(None), Document.is_private.is_(False), Document.title.ilike(f"%{like_part(word)}%", escape=LIKE_ESCAPE)).limit(30)
+    ))
+
+
 def writing(session: Session, like: str) -> list[Document]:
     """Every document that is neither binned nor private (shelved ones too) whose text matches."""
     return list(session.scalars(

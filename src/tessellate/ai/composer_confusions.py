@@ -8,14 +8,15 @@ _ADJ = r"(?:late|early|far|much|many|big|small|hot|cold|long|short|hard|easy|exp
 _MORE = r"(?:more|less|better|worse|bigger|smaller|faster|slower|older|younger|higher|lower|longer|shorter|easier|harder|cheaper|taller|rather|other)"
 _GOING = r"(?:going|coming|doing|being|getting|making|taking|leaving|trying|looking|welcome|not|so|very|the best|right|wrong|gonna)"
 _BASE = r"(?:go|be|see|get|do|make|take|come|have|say|know|find|give|buy|use|leave|try|help|ask|tell|keep|meet|eat|play|read|write)"
-_THINGS = r"(?:keys?|phone|bag|car|house|money|bill|meal|wallet|coat|shoes|work|own|mind|job|seat|ticket|turn|food|room|dog|cat|kids|name|email|order|way|time|friends?|family|flat|team)"
+_THINGS = r"(?:keys?|phone|bag|car|house|money|bill|meal|wallet|coat|shoes|work|own|mind|job|seat|ticket|turn|food|room|dog|cat|kids|name|email|order|way|time|friends?|family|flat|team|deposit|homes?|jobs|parents|children|names|keys)"
 
 #: (pattern, the word to put): the group "w" is the word that is wrong.
 _RULES: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), right) for p, right in (
     (rf"\b(?P<w>your)\b(?= {_GOING}\b(?! \w+ (?:is|was|are)\b))", "you're"),
     (rf"\b(?:loose|lose|lost|leave|bring|take|need|forget|find|have|get|for|with|of|in|on) (?P<w>you)\b(?= {_THINGS}\b)", "your"),
-    (r"\b(?:to|will|would|could|might|may|can|don't|didn't|never|you'll|i'll|going to|gonna) (?P<w>loose)\b(?= (?:your|you|my|the|his|her|our|their|it|them|weight|interest|track|a|any|sight|touch|out)\b)", "lose"),
+    (r"\b(?:to|will|would|could|might|may|can|don't|didn't|never|you'll|i'll|going to|gonna) (?P<w>loose)\b(?= (?:your|you|my|the|his|her|our|their|there|it|them|weight|interest|track|a|any|sight|touch|out)\b)", "lose"),
     (r"\b(?:over|right|out|up|down|in|go|went|goes|been|stay|sit|stand|put it|leave (?:it|them)|leave (?:it|them) over) (?P<w>their|they're)\b(?! (?:own|house|car|heads?)\b)", "there"),
+    (rf"\b(?:lose|loose|lost|leave|left|bring|brought|take|took|need|forget|forgot|find|found|have|had|get|got|with|of|and|pay|paid|love|see) (?P<w>there|they're)\b(?= {_THINGS}\b)", "their"),
     (r"\b(?P<w>their|they're) (?=(?:is|are|was|were|will be)\b)", "there"),
     (rf"\b(?P<w>to)\b(?= {_ADJ}\b(?! (?:the|a|an|my|your|our|their|his|her)\b))", "too"),
     (rf"\b(?:want|wants|going|need|needs|have|has|like|love|try|able|used) (?P<w>too)\b(?= {_BASE}\b)", "to"),

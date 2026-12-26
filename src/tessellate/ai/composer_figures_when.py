@@ -170,10 +170,32 @@ def _swapped(read: tuple, here: str, there: str, today: datetime.date) -> str | 
     return f"**{shown}**{day} in {names[0]}. It is {gap} {names[1]}{summer}."
 
 
+#: "a train leaves at 14:47 and arrives at 18:12": when it starts, then when it ends.
+_FROM_TO = re.compile(
+    rf"\b(?:leav\w*|depart\w*|sets? off|start\w*|begin\w*|began|opens?|went to (?:bed|sleep)|(?:fell|go|going) (?:to sleep|to bed|asleep)|clock(?:ed)? in|from)\b[a-z ]{{0,24}}? {_TIME}\b(?P<mid>[^0-9]*?)"
+    rf"\b(?:arriv\w*|gets? (?:in|there|home)|got (?:up|in|there|home)|ends?|ended|finish\w*|clos\w*|w[oa]ke(?: up)?|wak\w*(?: up)?|clock(?:ed)? out|until|till?|to)\b[a-z ]{{0,24}}? {_TIME}(?!\w)")
+_HOW_LONG = re.compile(r"\bhow (?:long|many hours|much (?:time|sleep))\b|\bhours (?:is|was) (?:that|it)\b")
+
+
+def _from_to(low: str, _today: datetime.date) -> str | None:
+    """How long from one clock time to the next, over midnight when the second is earlier."""
+    found = _FROM_TO.search(low) if _HOW_LONG.search(low) else None
+    if not found:
+        return None
+    start, end = _minutes(found.groups()[:4]), _minutes(found.groups()[5:9])
+    if not start or not end or len(figures(re.sub(r"[:.](?=\d{2})", " ", low))) != len(figures(re.sub(r"[:.](?=\d{2})", " ", found[0]))):
+        return None
+    if bool(start[1] == "12") != bool(end[1] == "12") and "24" not in (start[1], end[1]):
+        return None  # "from 9 to 5pm": which nine is a guess
+    over = end[0] <= start[0]
+    long = (end[0] - start[0]) % 1440 or 1440
+    return f"**{lasting(long)}**, from {_clock_said(*start)} to {_clock_said(*end)}{' the next day' if over else ''}."
+
+
 def answer(low: str, today: datetime.date) -> str | None:
     if not re.search(r"\d|\b(?:noon|midday|midnight)\b", low):
         return None
-    for reader in (_zone, _shifted, _ages):
+    for reader in (_zone, _shifted, _from_to, _ages):
         if made := reader(low, today):
             return made
     return None
