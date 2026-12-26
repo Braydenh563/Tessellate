@@ -971,11 +971,6 @@ async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
   //: not be read" are different facts and only one of them is about the
   //: person. See `surfaceFailed`.
-  //: Placeholders on the first load only (INBOX 454: flicking Open, All and
-  //: Done flashed them in and out, because a filter with nothing in it is an
-  //: empty list and every reload drew them into it). A reload keeps what is
-  //: on screen until the answer replaces it.
-  if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   //: Open whole always (badge, status bar and timer read it, and it is
   //: small); done one page (the last few under the Open filter, whose total
   //: keeps "Clear completed" and the empty state honest).
@@ -989,6 +984,11 @@ async function loadReminders() {
   const q = await loadReminders.spelled(typed, open);
   if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
+  //: Placeholders on the first load only (INBOX 454: flicking Open, All and
+  //: Done flashed them in and out, because a filter with nothing in it is an
+  //: empty list and every reload drew them into it). A reload keeps what is
+  //: on screen until the answer replaces it.
+  if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   const [openRows, donePage, briefs] = await Promise.all([
     open.then((rows) => rows.filter((r) => loadReminders.matches(r, q))).catch(() => null), // "" matches all
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
