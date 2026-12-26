@@ -34,6 +34,7 @@ class Sheet:
     #: Marks with something in them, or names, before a chart has a shape to see: a widget draws even one.
     few: int = 2
     _whole: Period = field(init=False)
+    _bars: dict[tuple, list[stats_group.Bar]] = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
         self._whole = stats_period.named(ALL, self.desk.today)
@@ -66,7 +67,10 @@ class Sheet:
         return {**figure(self.desk, key, label, self.desk.count(key, whole), whole, Narrow(), None), "key": name or key, "standing": True}
 
     def bars(self, key: str, by: str, narrow: Narrow = Narrow(), period: Period | None = None) -> list[stats_group.Bar]:
-        return stats_group.grouped(self.desk.book, self.desk.session, key, period or self.period, narrow, by, self.desk.first_day)
+        asked = (key, by, narrow, period or self.period)
+        if asked not in self._bars:  # a part's words and its chart are of the same bars
+            self._bars[asked] = stats_group.grouped(self.desk.book, self.desk.session, key, period or self.period, narrow, by, self.desk.first_day)
+        return self._bars[asked]
 
 
 def began(desk: Desk) -> date | None:

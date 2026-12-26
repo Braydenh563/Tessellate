@@ -125,7 +125,8 @@ def connected(sheet: Sheet) -> list[Part]:
     notes, linked, loose = (sheet.n(key, period=whole) for key in ("notes", "linked", "loose"))
     if not notes:
         return []
-    out: list[Part] = [_n(sheet, "linked", whole, "notes"), f", {share(linked, notes)}% of them all, {'has a link' if linked == 1 else 'have a link'} to another." if linked else " have a link to another yet."]
+    said: list[Part] = [_n(sheet, "linked", whole, "notes"), f", {share(linked, notes)}% of them all, {'has a link' if linked == 1 else 'have a link'} to another."]
+    out: list[Part] = said if linked else ["No note has a link to another yet."]
     if loose:
         out += [" ", _n(sheet, "loose", whole, "notes"), f" {'has' if loose == 1 else 'have'} no link and no tag."]
     return out

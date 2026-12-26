@@ -267,8 +267,8 @@ def _space(sheet: Sheet) -> Built:
 
 #: Key, title, the things it is about (none of them in the notebook: no part), and what builds it.
 _SECTIONS = (
-    ("overview", "When you write", ("notes",), _when),
     ("writing", "How much you write", ("notes",), _writing),
+    ("overview", "When you write", ("notes",), _when),
     ("subjects", "What you write about", ("notes",), _subjects),
     ("growing", "Growing and left alone", ("notes",), _growing),
     ("links", "How it is connected", ("notes",), _joined),

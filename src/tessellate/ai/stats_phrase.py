@@ -4,7 +4,7 @@ question said in full so it reads back as itself."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
@@ -27,13 +27,19 @@ class Desk:
     session: Session
     now: datetime
     first_day: int
+    #: The page asks for the same notes in the same days dozens of times over, for one count or another.
+    _held: dict[tuple, list[Item]] = field(default_factory=dict, repr=False)
 
     @property
     def today(self) -> date:
         return self.now.date()
 
     def items(self, key: str, period: Period | None, narrow: Narrow = Narrow()) -> list[Item]:
-        return stats_book.items(self.book, self.session, key, period, narrow)
+        """The items of one count. The list is shared by all who ask: read it, never change it."""
+        asked = (key, period, narrow)
+        if asked not in self._held:
+            self._held[asked] = stats_book.items(self.book, self.session, key, period, narrow)
+        return self._held[asked]
 
     def count(self, key: str, period: Period | None, narrow: Narrow = Narrow()) -> int:
         return stats_book.value(THINGS[key], self.items(key, period, narrow))
