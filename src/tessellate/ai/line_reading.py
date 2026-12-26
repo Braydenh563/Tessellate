@@ -395,7 +395,16 @@ def _fits(word: str, stands: float, book: _Notebook, before: str, after: str, fe
     """Whether a word that is one is left alone: "cor" for "ocr", a short form no sentence has, is the speller's to read."""
     if stands and any(cost == _SWAP and made in spelling.KNOWN_SHORT for made, cost in _one_slip(word)):
         return True
+    if word in _HAND_VERBS and before in _DOERS and after in _DONE_TO:
+        return True
     return (few and not stands) or (_likely_beside(before, word, book) and _likely_beside(word, after, book))
+
+
+#: Things done with the hands that are written far less than the word one key away ("sew" was read as "see", "wax a
+#: car" as "was"): left alone where a doer comes before and a thing after, which is where only a verb goes.
+_HAND_VERBS = frozenset(("sew", "sow", "wax", "darn", "bud"))
+_DOERS = frozenset(("to", "i", "you", "me", "we"))
+_DONE_TO = frozenset(("a", "an", "the", "my", "some", "up", "on"))
 
 
 def _real_slips(word: str, stands: float, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:

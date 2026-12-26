@@ -628,7 +628,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
-    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
+    made = _hurt(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
@@ -636,6 +636,22 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
 
 #: "turn it on", "make it louder": what "it" is stands in the talk before, and no card can know.
 _DO_IT = re.compile(r"^(?:(?:please|can you|could you|just|now|ok|then) )*\w+ (?:it|them|that|this|those|these)(?: \w+)?(?: (?:please|again|now|then))*\W*$", re.I)
+
+
+#: A part of the person that is hurt, with the card for each way of hurting it. The words round it ("on a pan") are
+#: what did it, not what to look after.
+_HURT = re.compile(r"\b(?:(?P<burn>burn(?:t|ed)?|scalded)|(?P<cut>cut|sliced|gashed)|(?P<sprain>sprained|twisted|rolled|went over on)) "
+                   r"(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)", re.I)
+_FIRST_AID = {"burn": "how to treat a small burn", "cut": "how to treat a cut", "sprain": "how to treat a sprain"}
+
+
+def _hurt(question: str, seed: str) -> General | None:
+    """The first aid card for a hurt, before anything a likeness of words would find ("burnt" a pan, "cut" a hole)."""
+    request = read(question, seed)
+    if not (hurt := _HURT.search(request.low)) or request.given or urgent(question) or _A_STORY.search(request.low) or composer_known.names_in(request.low):
+        return None
+    card = composer_known.written("advice", _FIRST_AID[hurt.lastgroup])
+    return _as_card(card, request) if card else None
 
 
 def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
