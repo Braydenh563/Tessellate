@@ -176,12 +176,24 @@ _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|mess
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
 
+#: The general plan's own title: what is planned, when no plan of the kind is known.
+_A_FRAME = re.compile(r"## Plan: (.+)")
+
+
+def _steps_for(goal: str) -> dict | None:
+    """The card on what is planned: the plan's steps are that card's, not an empty frame."""
+    found = composer_known.clearly(goal) or composer_known.nearest(f"how to {goal}")
+    return found[0] if found else composer_known.kept_by_keys(goal)
+
+
 def _drafted(request: Request, today: datetime.date) -> General | None:
     if not request.act and not _ASKS_A_DRAFT.search(request.low):
         return None
     if request.act == "advise" and not _WORDS_WANTED.search(request.low) and not _IN_CODE.search(request.low):  # "how do i read my email" wants no email written
         return None
     made = composer_draft.draft(request, today)
+    if made and (goal := _A_FRAME.match(made)) and (known := _steps_for(goal[1])):
+        return General(_credited(f"{goal[0]}\n\n{known['answer']}\n\n*Tell me the day it is for and I'll set reminders for the steps.*"), "advice", goal[1], loose=True)
     if made and _TO_SEND.match(request.raw.strip()):
         made += "\n\nI can't send it from here, so copy it into your own mail or messages."
     if made and (theirs := _PRESENT.match(request.low)):

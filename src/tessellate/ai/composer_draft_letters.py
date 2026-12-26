@@ -41,7 +41,7 @@ def proper(text: str) -> str:
     out = _PROPER.sub(lambda m: m[0].capitalize(), text)
     out = re.sub(r"\bi(?=\b|')", "I", out)
     out = re.sub(r"(\d{1,2}(?:st|nd|rd|th)? (?:of )?)(march|may)\b", lambda m: m[1] + m[2].capitalize(), out, flags=re.I)
-    out = re.sub(r"\b(with|to|from|and|for|called|named) ([a-z]{3,12})(?= |$|[,.?])", lambda m: m[0] if _is_word(m[2]) else f"{m[1]} {m[2].capitalize()}", out)
+    out = re.sub(r"\b(with|to|from|and|for|called|named) (?!our\b)([a-z]{3,12})(?= |$|[,.?])", lambda m: m[0] if _is_word(m[2]) else f"{m[1]} {m[2].capitalize()}", out)
     return re.sub(
         r"\b(im|ive|cant|wont|dont|isnt|doesnt|didnt)\b",
         lambda m: {
