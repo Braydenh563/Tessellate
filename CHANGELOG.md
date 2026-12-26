@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- **Chat with no model running answers far more.** Everyday sums told as a story, parts of a measure ("3/4 cup in ml"), code asks, where a word comes from, city days and flashcards from what is built in; a figure worked out from your notes; gift ideas that start from what your note says they like; a plan filled with the steps for that thing; a letter or a listing that uses what you said. A question told at length finds its answer, "it" in a second question is what the first was on, and your notes still come first.
+- **Chat with no model running answers far more.** Everyday sums told as a story, parts of a measure ("3/4 cup in ml"), code asks, where a word comes from, city days and flashcards from what is built in; a figure worked out from your notes; gift ideas that start from what your note says they like; a plan filled with the steps for that thing; a letter or a listing that uses what you said. A question told at length finds its answer, "it" in a second question is what the first was on, and your notes still come first. A long paste no longer holds the answer up, an everyday word ("what is a ford") is no longer a famous surname, and a question about the law or a dose is no longer guessed at.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
