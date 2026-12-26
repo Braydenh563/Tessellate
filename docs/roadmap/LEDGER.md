@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
-| general | 0 | 66 | 3 | 0 | 21 | 69 |
-| all | 0 | 162 | 10 | 1 | 106 | 172 |
+| general | 0 | 67 | 3 | 0 | 21 | 70 |
+| all | 0 | 163 | 10 | 1 | 106 | 173 |
 
 ## Dispatch
 
@@ -223,6 +223,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9200** `general` open, S: Tasks and meeting wrap: an Undo pressed after the note was edited again writes over that edit. From w-roam-opus3-1226, 2026-12-26. Evidence: POST /note-tasks/{id}/tick answers before_hash and content_hash; meetings-before.js put sends them as base_hash and is refused (409) after a later edit; tasks-view.js send and addLines, row-select.js actTasks, quickadd-lines.js keepUndated and meetings-wrap.js turn PUT the whole text with none
 - [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
 - [ ] **L-general-8403** `general` open, M: One tick counts everywhere. From owner by way of hub 15, 2026-12-26. Evidence: The owner, of the Digest: "I already ticked buying nell and rowan a present". The Digest reads kept promises (hub 15: review_digest.py _promises_kept, composer_happened.py _finished). Left: an insight plan's Done (insights.done, learning kind dismiss_insight, reason done, rule drift) does not mark the promise itself, so Chat, Insights, the Dashboard and the Digest can disagree about one job. One tick anywhere (promise list, insight, the reminder made from it) marks the job done once; every answer, with and without a model, then says it is done and never that it is still to do; undo unticks everywhere. Tests first.
+- [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
 
 ## Owner calls
 
