@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import meaning_map, routes_graph
 from tessellate.core import deps
 from tessellate.core.deps import get_session
+from tessellate.entry import graph_cache
 
 if TYPE_CHECKING:
     import numpy as np
@@ -115,4 +116,4 @@ def graph_projection(
 ) -> dict:
     backend = deps.get_embeddings().backend_id()
     fingerprint = (*routes_graph._vector_fingerprint(session, backend), limit)
-    return routes_graph._cached("projection", fingerprint, lambda: build(session, backend, limit))
+    return graph_cache.cached("projection", fingerprint, lambda: build(session, backend, limit))

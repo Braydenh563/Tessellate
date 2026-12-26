@@ -127,16 +127,14 @@ def _document_rows(session: Session) -> list[dict]:
 
 def _board_rows(session: Session) -> list[dict]:
     """Boards and mind maps, with private and binned ones left out."""
-    from fastapi import Response
-
-    from tessellate.api import wb_boards
-    from tessellate.core.database import Entry
+    from tessellate.entry import boards
+    from tessellate.entry.manager_text import extract_title
 
     rows: list[dict] = []
-    for board in wb_boards.list_boards(Response(), type=None, limit=wb_boards.BOARDS_PAGE_SIZE, offset=0, cursor=None, db=session):
-        entry = session.get(Entry, board.id) if board.id is not None else None
-        if entry is not None and not entry.is_private and not entry.is_deleted:
-            rows.append({"kind": "map" if board.type == "map" else "board", "id": board.id, "title": board.title or "Untitled"})
+    for entry, board_type in boards.listed(session):
+        if not entry.is_private and not entry.is_deleted:
+            title = extract_title(entry.content) or entry.content.strip()[:40] or f"Note {entry.id}"
+            rows.append({"kind": "map" if board_type == "map" else "board", "id": entry.id, "title": title})
     return rows
 
 

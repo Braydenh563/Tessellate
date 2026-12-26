@@ -139,7 +139,7 @@ def _box(kind: str, row) -> tuple[float, float]:
 
 def _move_board_item(session: Session, args: dict) -> dict:
     """Move one item so its top-left corner is at (x, y)."""
-    from tessellate.api.routes_board_library import transform_path
+    from tessellate.entry.board_place import transform_path
 
     kind = str(args.get("kind") or "")
     row = _load(session, kind, args.get("item_id"))
@@ -354,7 +354,7 @@ def _add_board_shape(session: Session, args: dict) -> dict:
 def _list_library(session: Session, args: dict) -> dict:
     """The object library: built-in shapes, flowchart symbols, arrows, frames
     and icons, and the person's own saved items, found by a word."""
-    from tessellate.api.routes_board_library import _builtin_index
+    from tessellate.entry.board_builtins import _builtin_index
     from tessellate.core.database import BoardLibraryItem
 
     term = str(args.get("query") or "").strip().lower()
@@ -398,13 +398,13 @@ def _placed_undo_steps(made: dict) -> list[dict]:
 
 def _place_library_item(session: Session, args: dict) -> dict:
     """Place a library item (from list_library) on a board, centred at x, y."""
-    from tessellate.api.routes_board_library import PlaceBody, place_library_item
+    from tessellate.entry.board_place import PlaceBody, place
 
     body = _library_body(args)
     raw = args.get("board_id")
     board_id = int(raw) if raw not in (None, "") else 0
     try:
-        made = place_library_item(board_id, PlaceBody(**body), session)
+        made = place(session, board_id, PlaceBody(**body))
     except HTTPException as err:
         raise ToolError(str(err.detail)) from err
     steps = _placed_undo_steps(made)

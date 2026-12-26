@@ -115,7 +115,7 @@ class DocumentPatch(bounds.NulFree):
     #: "ai" (an accepted suggestion), "restore" (rolling back). The frontend
     #: says so because only it knows, by the time a PATCH arrives the text
     #: looks the same whoever wrote it.
-    revision_source: Literal["edit", "ai", "restore"] = "edit"
+    revision_source: Literal["edit", "ai", "restore", "conflict"] = "edit"
     #: The `content_hash` of the text this edit started from: a save over
     #: text another window has since changed is refused with 409 rather than
     #: silently overwriting it (api/edit_conflicts.py). None is unchecked.
