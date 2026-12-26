@@ -5782,31 +5782,38 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   }
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"],
+.wb-map-boundary[data-fill="red"] {
   --wb-tint: #da5252;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="amber"],
+.wb-map-boundary[data-fill="amber"] {
   --wb-tint: #c99a1c;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="green"],
+.wb-map-boundary[data-fill="green"] {
   --wb-tint: #15952b;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="teal"],
+.wb-map-boundary[data-fill="teal"] {
   --wb-tint: #159172;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="blue"],
+.wb-map-boundary[data-fill="blue"] {
   --wb-tint: #387fe3;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="violet"],
+.wb-map-boundary[data-fill="violet"] {
   --wb-tint: #9b63e9;
 }
 
-:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"] {
+:is(.wb-object-frame, .wb-thumb-frame)[data-tint="pink"],
+.wb-map-boundary[data-fill="pink"] {
   --wb-tint: #ce5591;
 }
 
@@ -5918,14 +5925,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   }
 }
 
-/* L-mindmap-46: the named fills of a map boundary, the frame palette's own colours. */
-.wb-map-boundary[data-fill="red"] { --wb-boundary: #da5252; }
-.wb-map-boundary[data-fill="amber"] { --wb-boundary: #c99a1c; }
-.wb-map-boundary[data-fill="green"] { --wb-boundary: #15952b; }
-.wb-map-boundary[data-fill="teal"] { --wb-boundary: #159172; }
-.wb-map-boundary[data-fill="blue"] { --wb-boundary: #387fe3; }
-.wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
-.wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
 .wb-map-sticky-text { fill: #2b2a1f; }
 
 /* Graph skins (L-graph-117, 118; GRAPH_PLAN decision 4.5): the canvas reads its tokens off the box, the same in

@@ -105,18 +105,18 @@
 
   //: A topic's stamps (Miro; MINDMAP_PLAN 14.4), one row in Add that opens them: each a toggle for you
   //: (INBOX 1493), the chip's own menu takes a count down.
-  function wbStampPickTopic(node) {
+  function wbStampPickTopic(mapNode) {
     const rows = WB_MAP_STAMPS.map(([name, , said]) => {
-      const count = node.data?.stamps?.[name] || 0;
-      const yours = Array.isArray(node.data?.stamped) && node.data.stamped.includes(name);
+      const count = mapNode.data?.stamps?.[name] || 0;
+      const yours = Array.isArray(mapNode.data?.stamped) && mapNode.data.stamped.includes(name);
       return makeMenuItem(count ? `${said} (${count}${yours ? ", yours" : ""})` : said,
-        yours ? "Takes yours back; or press it on the topic" : "Adds yours; or press it on the topic", () => wbMapStampSet(node, name, "toggle"));
+        yours ? "Takes yours back; or press it on the topic" : "Adds yours; or press it on the topic", () => wbMapStampSet(mapNode, name, "toggle"));
     });
-    if (Object.keys(node.data?.stamps || {}).length) {
+    if (Object.keys(mapNode.data?.stamps || {}).length) {
       rows.push(makeMenuItem("Clear the stamps", `Every count on this topic; ${keysOr("undo", "Undo")} brings them back`,
-        () => wbMapSetExtra(node, { stamps: null, stamped: null }, "Stamps cleared.")));
+        () => wbMapSetExtra(mapNode, { stamps: null, stamped: null }, "Stamps cleared.")));
     }
-    const box = wbMapNodeScreenBox(node) || { left: window.innerWidth / 2, bottom: window.innerHeight / 2 };
+    const box = wbMapNodeScreenBox(mapNode) || { left: window.innerWidth / 2, bottom: window.innerHeight / 2 };
     openMenuAtPoint(rows, "Stamps", box.left, box.bottom, wbInstances.container());
   }
 
@@ -171,6 +171,7 @@
     //: short already and keeps its hairline groups.
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
+      Look: "ph:paint-brush Look",
       Content: "ph:note On this topic",
       Topics: "ph:tree-structure Topics",
       Lines: "ph:path Line",
@@ -319,6 +320,44 @@
             );
           }
         }
+      });
+
+      //: **Its look as a thing to move about** (MINDMAP_PLAN.md decisions 41
+      //: and 42): Miro's and Photoshop's copy and paste style, and
+      //: Illustrator's Redefine, which hands this topic's look to its level.
+      subItem("Look", sub => {
+        //: **A words door to the colour well** (coordinator: the owner asked
+        //: for a customisable node fill colour without knowing
+        //: `#wb-map-strip-color` already exists, because nothing that opens by
+        //: right-click ever named it: the ring's six slots and this menu's
+        //: other rows are all verbs, and "carries every action on a topic"
+        //: (§12.5, above) had quietly stopped being true the moment the strip
+        //: grew a colour well of its own with no row here to match it).
+        //: Opens the exact same picker the strip's swatch does
+        //: (`showPicker()`, the `.click()` fallback documents-code.js's own
+        //: colour swatch already uses for a browser that lacks it), never a
+        //: second colour control: the strip is already showing (this menu only
+        //: exists for the node that is selected, which is the strip's own
+        //: condition), so there is always a live well to open.
+        sub(rooted ? "Topic colour…" : "Branch colour…",
+          rooted ? "Colours this topic's own card" : "Carries down to everything under this topic",
+          () => {
+            const well = document.getElementById("wb-map-strip-color");
+            well?.click();
+          });
+        sub("Copy this topic's style", "Ctrl+Alt+C", () => wbCopySelectedStyle());
+        if (wbCopiedStyle?.kind === "topic") sub("Paste style onto this topic", "Ctrl+Alt+V", () => wbPasteCopiedStyle());
+        sub("Copy this topic's shape", "Its look and branch layout, to paste onto another", () => wbMapLazy.copyShape(mapNode));
+        sub("Paste the copied shape here", "One Undo step", () => wbMapLazy.pasteShape(mapNode));
+        const level = wbMapLevelOf(mapNode);
+        if (level !== undefined) {
+          sub(`Use this look for ${WB_MAP_LEVEL_NAMES[level]}`,
+            "Every topic at this level that was never given its own look follows", () => wbMapUseLookForLevel(mapNode.id));
+        }
+        sub("Reset branch styling", "Drop this topic's own colour, size, weight, alignment, shape, icon, link and line", () =>
+          wbMapResetToBranch(mapNode.id)
+        );
+        sub("How this map looks…", "The hierarchy and each level's look", () => wbMapThemeDialog());
       });
 
       subItem("Lines", sub => {

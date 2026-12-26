@@ -43,6 +43,8 @@ def test_the_rows_need_a_map_on_screen():
 
 
 def test_order_is_not_offered_on_a_laid_out_map():
-    start = WB_JS.index('subItem("Order"')
-    guard = WB_JS[start - 400:start]
-    assert 'wbMapLayout() === "free"' in guard
+    #: The guard is a helper now (the menu's complexity cap): the row asks it,
+    #: and it offers Order on a map only in the free layout.
+    assert 'if (wbCtxOrderStands(mapNodeForMenu)) subItem("Order", wbCtxOrderRows);' in WB_JS
+    start = WB_JS.index("function wbCtxOrderStands(")
+    assert 'wbMapLayout() === "free"' in WB_JS[start : start + 300]

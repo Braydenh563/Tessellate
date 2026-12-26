@@ -8554,6 +8554,7 @@ Every other embed in this editor draws an *object* through the renderer
 
 /* L-mindmap-46: a named fill (the frame palette) tints the boundary at 0.18; its label sits on a chip; a topic's sticky is paper. */
 .wb-map-boundary[data-fill] {
+  --wb-boundary: var(--wb-tint); /* L-mindmap-46: a named fill shares the frame tint of that name */
   fill-opacity: 0.18;
 }
 

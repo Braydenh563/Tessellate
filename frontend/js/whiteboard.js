@@ -1649,14 +1649,8 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: hidden under its opening line until it was back.
   if (drawn) {
     await listed.wait;
-    //: **A board is a place, so opening one is a navigation.** Asked as part of
-    //: "is everythign wired to the nav history and universal undo/redo": it was
-    //: not. `switchTab("library")` above records "library", and then opening
-    //: board after board recorded nothing at all, so Back from the fourth board
-    //: you looked at left the Library entirely rather than returning to the
-    //: third. Documents, graph focus and chat conversations all already record
-    //: their own identity this way (`doc:{id}`, `focus:{id}`, `conv:{id}`); this
-    //: is the same key for the same reason.
+    //: **A board is a place, so opening one is a navigation**: without this, Back from the fourth board left the
+    //: Library instead of returning to the third (the same key documents, graph focus and chats record).
     if (typeof recordTabVisit === "function" && !opts?.stay) {
       //: `mapBoardById` (note-cards.js) is the one board index every surface shares.
       const boardTitle = boardId ? mapBoardById(boardId)?.title : "";

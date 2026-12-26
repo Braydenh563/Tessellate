@@ -41,9 +41,10 @@ def test_the_icon_row_is_one_stop_down_the_menu_and_left_and_right_walk_it():
     assert _press("delete", "ArrowDown") == "cut"
 
 
-def test_the_topic_menu_has_no_look_or_stamps_group_and_each_look_row_is_in_find_anything():
+def test_the_topic_menu_has_one_look_row_no_stamps_group_and_each_look_row_is_in_find_anything():
     menu = frontend_text("whiteboard-ctxmenu.js")
-    assert 'subItem("Look"' not in menu and 'subItem("Stamps"' not in menu
+    #: Look is one row, so no door left the menu; stamps are one row under Add.
+    assert menu.count('subItem("Look"') == 1 and 'subItem("Stamps"' not in menu
     assert "wbCtxIconRow(menu, item" in menu and 'sub("A stamp' in menu
     palette = frontend_text("whiteboard-map-edit.js")
     palette = palette[palette.index("function mapPaletteCommands(") :]

@@ -4501,11 +4501,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 }
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
-  padding: var(--space-3) var(--space-4);
-  /* **The map's dock is the head of the map's card**, as every page's is (DESIGN.md, Page anatomy 4): edge to edge,
-     one hairline under it, no box of its own, its title on the same left edge as other pages'. */
+  padding: var(--space-3) var(--card-pad-x);
+  /* The map's dock is the head of its card (DESIGN.md, Page anatomy 4). */
   margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
-  padding-inline: var(--card-pad-x);
   border-color: transparent transparent var(--border);
   border-radius: 0;
   background: var(--card);

@@ -108,7 +108,8 @@ def test_four_labelled_rows_and_the_keys_say_so() -> None:
         assert words in arrange, words
     assert "Ctrl+]" in arrange and "Ctrl+[" in arrange
     #: The right-click menu takes its rows from the same table.
-    menu = SOURCE[SOURCE.index("function wbBuildContextMenu(") :]
+    assert 'subItem("Order", wbCtxOrderRows)' in SOURCE
+    menu = SOURCE[SOURCE.index("function wbCtxOrderRows(") :]
     menu = menu[: menu.index("\n}\n")]
     for command in ("order-forward", "order-backward", "order-front", "order-back"):
         assert f'"{command}"' in menu, command
