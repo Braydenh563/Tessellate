@@ -1124,7 +1124,6 @@
     });
     //: Edit image: a quarter turn, two flips, greyscale and two sliders, all kept as the picture's style
     //: (the file is untouched), each one Undo step; Reset clears them together.
-    const PIX_KEYS = ["turn", "flip_x", "flip_y", "grey", "bright", "contrast"];
     on("wb-fmt-turn", "click", () => wbFmtApply("pixels", (entry) => ({ turn: ((Number(wbFmtValue(entry, "turn")) + 90) % 360) || undefined }), "Picture turned a quarter."));
     on("wb-fmt-flipx", "click", () => wbFmtApply("pixels", (entry) => ({ flip_x: wbFmtValue(entry, "flipx") ? undefined : true }), "Picture flipped left to right."));
     on("wb-fmt-flipy", "click", () => wbFmtApply("pixels", (entry) => ({ flip_y: wbFmtValue(entry, "flipy") ? undefined : true }), "Picture flipped top to bottom."));
@@ -1135,7 +1134,17 @@
         wbFmtApply("pixels", () => ({ [key]: pct === undefined || pct === 100 ? undefined : pct }), pct === undefined ? `${word} as shot.` : `${word} ${pct}.`);
       });
     }
-    on("wb-fmt-pixreset", "click", () => wbFmtApply("pixels", () => Object.fromEntries(PIX_KEYS.map((k) => [k, undefined])), "Picture edits cleared."));
+    const PIX_GROUPS = [["Turn", ["turn"]], ["Flips", ["flip_x", "flip_y"]], ["Greyscale, brightness and contrast", ["grey", "bright", "contrast"]]];
+    async function resetPictureEdits() {
+      const open = wbFmtEntries().filter((e) => e.kind === "object" && !wbIsLocked(e.kind, e.item));
+      const has = (keys) => open.some((e) => keys.some((key) => e.item.data?.[key] !== undefined));
+      const items = PIX_GROUPS.filter(([, keys]) => has(keys)).map(([label]) => ({ key: label, label }));
+      const picked = await askReset("Clear picture edits", items, { go: "Clear", same: "This picture has no turn, flip or filter to clear." });
+      if (!picked) return;
+      const keys = PIX_GROUPS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own);
+      wbFmtApply("pixels", () => Object.fromEntries(keys.map((key) => [key, undefined])), "Picture edits cleared.");
+    }
+    on("wb-fmt-pixreset", "click", resetPictureEdits);
     //: **Crop on the picture**: a box with eight handles over the picture, in the picture's own (turned)
     //: frame; dragging a handle moves that edge and writes the same `trim` the four numbers write, so
     //: the numbers stay as the exact path. The box keeps its place: only the edges you drag move.

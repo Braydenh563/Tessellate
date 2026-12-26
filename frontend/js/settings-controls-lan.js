@@ -471,12 +471,17 @@
   wire("account-names-save").addEventListener("click", saveAddressNames);
 
   //: No names of your own: the app is back at tessellate.localhost, and no domain is accepted. Undo puts
-  //: both fields back and saves them, asking for the password where a domain needs it.
-  wire("account-names-reset").addEventListener("click", async () => {
+  //: the fields back and saves them, asking for the password where a domain needs it.
+  async function resetAddressNames() {
     const [label, domains] = [$("account-local-name"), $("account-domains")];
+    const items = [];
+    if (!label.disabled && label.value.trim()) items.push({ key: "name", label: "Short name on this computer", detail: label.value.trim() });
+    if (domains.value.trim()) items.push({ key: "domains", label: "Domain names for a reverse proxy", detail: domains.value.trim() });
+    const picked = await askReset("Reset the address names", items, { same: "There are no names of your own." });
+    if (!picked) return;
     const was = [label.value, domains.value];
-    if (!label.disabled) label.value = "";
-    domains.value = "";
+    if (picked.includes("name")) label.value = "";
+    if (picked.includes("domains")) domains.value = "";
     if (!(await saveAddressNames())) return;
     $("account-names-status").textContent = "";
     const undo = () => {
@@ -485,7 +490,8 @@
       saveAddressNames();
     };
     toast("Address names are back to the default.", false, { action: ["Undo", undo] });
-  });
+  }
+  wire("account-names-reset").addEventListener("click", resetAddressNames);
 
   async function renderLanAccess() {
     if (!$("account-allow-lan")) return;

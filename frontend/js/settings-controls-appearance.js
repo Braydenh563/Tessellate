@@ -639,20 +639,34 @@
     $("log-terminal-hint").classList.toggle("hidden", logView !== "terminal");
   });
 
-  wire("sampling-reset").addEventListener("click", async () => {
-    const was = { ...(samplingState?.overrides || {}) };
+  async function resetSampling() {
+    const was = { ...samplingState?.overrides };
+    const items = (samplingState?.knobs || [])
+      .filter((knob) => knob.name in was)
+      .map((knob) => ({ key: knob.name, label: knob.label, detail: `You set ${was[knob.name]}` }));
+    const picked = await askReset("Reset the sampling settings", items, { same: "These are already what each model recommends." });
+    if (!picked) return;
+    const next = Object.fromEntries(Object.entries(was).filter(([name]) => !picked.includes(name)));
     try {
-      await apiJson("/models/sampling", {
-        method: "PUT",
-        body: JSON.stringify({ overrides: {} }),
-      });
-      if (Object.keys(was).length) pushRequestUndo("Reset the sampling settings", "/models/sampling", "PUT", { overrides: was }, { overrides: {} }, loadSamplingSettings);
-      toast("Back to what each model recommends.");
+      await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+      offerUndo(
+        "Reset the sampling settings",
+        "Back to what each model recommends.",
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: was }) });
+          await loadSamplingSettings();
+        },
+        async () => {
+          await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides: next }) });
+          await loadSamplingSettings();
+        },
+      );
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
     }
     await loadSamplingSettings();
-  });
+  }
+  wire("sampling-reset").addEventListener("click", resetSampling);
 
   //: The persona hint's "(Atlas)" follows the name too.
   onSurface("settings-personas", () => {
@@ -706,13 +720,32 @@
 
   // Drop the manual layer, keeping the chosen theme, the counterpart to
   // "reset the theme" below.
-  function clearManualOverrides() {
-    for (const key of manualOverrides()) prefs.remove(key);
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyThemePreset(activeThemePreset());
-    renderAppearance();
-    toast("Your manual changes are cleared, the theme is showing on its own.");
+  //: By section, as Reset appearance asks: only the changes of the reader's that sit on top of the theme.
+  async function clearManualOverrides() {
+    const mine = manualOverrides();
+    const own = (section) => resetAppearance.keys(section).filter((key) => mine.includes(key));
+    const sections = await askReset("Clear my changes", resetAppearance.items((section) => own(section).length), {
+      go: "Clear",
+      same: "There are no changes of yours on top of the theme.",
+    });
+    if (!sections) return;
+    const was = sections.flatMap(own).map((key) => [key, prefs.get(key, "")]);
+    const repaint = () => {
+      applyCustomAccent(prefs.get("accent-custom", null));
+      applyPageBackground(prefs.get("page-bg", null));
+      applyThemePreset(activeThemePreset());
+      renderAppearance();
+    };
+    const quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Clear my changes" });
+    quiet();
+    for (const [key] of was) prefs.remove(key);
+    repaint();
+    const undo = () => {
+      quiet();
+      for (const [key, value] of was) prefs.set(key, value);
+      repaint();
+    };
+    toast("Cleared. The theme shows through there now.", false, { action: ["Undo", undo] });
   }
 
   function applyContrast(on) {
@@ -725,10 +758,13 @@
   // default because I want my own colours instead" does exactly that, rather
   // than wiping the colours too (user request).
   function resetThemeOnly() {
-    prefs.remove("themePreset");
-    applyThemePreset("");
-    renderAppearance();
-    toast("Theme reset to the app default. Your own changes are still applied.");
+    const was = activeThemePreset();
+    const put = (name) => {
+      applyThemePreset(name);
+      renderAppearance();
+    };
+    put("");
+    toast("Theme reset to the app default. Your own changes are still applied.", false, { action: ["Undo", () => put(was)] });
   }
 
   function nearLogBottom() {

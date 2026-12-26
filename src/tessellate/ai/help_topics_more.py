@@ -129,7 +129,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Reset changed settings, and move your settings between computers.\n"
             "## Reset\n- A changed setting shows a bar at its left edge and a reset button that puts back that one.\n"
-            "- Reset N changes, in the section's title bar, puts back every changed setting in that section.\n"
+            "- Reset N changes, in the section's title bar, lists every changed setting in that section.\n"
+            "- A reset that changes more than one thing, here or anywhere, lists them first: untick what you want to keep.\n"
             "- Performance mode, Text size, Density, Zoom and the companion's size stay on each device: a small screen (On this device) marks them.\n"
             "- A phone and a computer each have their own zoom. Colours, fonts and the rest follow you to every browser.\n"
             "## Move your settings\n- They are in Settings, Import & export, Export your data.\n"

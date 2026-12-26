@@ -540,8 +540,21 @@
 
   const gcTopicPost = (route, ids) => () => apiJson(route, { method: "POST", body: JSON.stringify({ ids }) });
 
-  function gcResetTopicEdits() {
-    return gcTopicEditUndo("Reset the topic edits", () => apiJson("/graph/topics/edits", { method: "PUT", body: JSON.stringify({ merges: [], excluded: [] }) }));
+  //: The merges and the removals are kept apart: either can stay. The route answers what was there before.
+  async function gcResetTopicEdits() {
+    const made = graphStructure?.topic_edits || { merges: 0, removed: 0 };
+    const items = [];
+    if (made.merges) items.push({ key: "merges", label: `Merged topics (${made.merges})`, detail: "They are found apart again" });
+    if (made.removed) items.push({ key: "excluded", label: `Notes taken out of topics (${made.removed})`, detail: "They are grouped again" });
+    const picked = await askReset("Reset topic edits", items, { same: "There are no topic edits to reset." });
+    if (!picked) return;
+    const put = (edits) => apiJson("/graph/topics/edits", { method: "PUT", body: JSON.stringify(edits) });
+    return gcTopicEditUndo("Reset the topic edits", async () => {
+      const row = await put({ merges: [], excluded: [] });
+      if (picked.length === items.length) return row;
+      const kept = await put({ merges: picked.includes("merges") ? [] : row.was.merges, excluded: picked.includes("excluded") ? [] : row.was.excluded });
+      return { edits: kept.edits, was: row.was };
+    });
   }
 
   //: The topic card's ⋯ (`kebabMenu`): merge into another topic (a submenu of

@@ -167,8 +167,7 @@ const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards", "
   }
 }
 
-function dashLayout() {
-  const saved = (prefsCache && prefsCache.dashboard_layout) || {};
+function dashLayout(saved = prefsCache?.dashboard_layout || {}) {
   //: Empty lists count as never arranged: the preference's own default is
   //: `{order: [], hidden: []}`, and Reset writes the same, so Reset returns to
   //: this set too.

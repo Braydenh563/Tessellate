@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - A screensaver no longer keeps its figure in memory after you press a key to end it (about 960 page elements a start, until the next press), and one whose graphics were reset draws again without an error.
 - For contributors: browser tests take turns at the machine's cores and each browser module runs once under `-n`, and CI's screen checks run two at a time, about a third sooner.
+- A reset asks what to keep: Settings, Appearance, the background, the map, the dashboard, Quick access, the clock's look, print options, shortcuts, feature models, sampling, search, address names, currency rates, memory figures, learned things, your own face, the screensaver, board styles and picture edits, topic edits, the companion's call back and edited personas, templates and guides list what they would change; any of it can be unticked, and nothing to change shows no dialog. Putting the tabs back in order offers Undo.
 - From the next release on, going back to it after a later one keeps working: a search index in a form it does not know is made again from your notes. Releases already out (0.8.0 and before) are still refused.
 - Chat: "give me an overview of my finances" is read as a question about finances; it was offered a nickname.
 - Help: "does chat work without a model?" is answered yes; it opened with No.

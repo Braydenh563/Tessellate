@@ -185,7 +185,9 @@ def test_reset_style_takes_the_look_off_and_keeps_what_it_says():
     assert out["topic"] is None and out["marker"] is None
     assert out["link"] == {"type": "link-straight", "sourceId": 1, "targetId": 2, "endCap": "arrow", "route": "elbow"}
     fn = _fn("wbResetSelectedStyle")
-    assert "wbRecordGesture" in fn and "WB_MAP_STYLE_KEYS" in fn and "wbIsLocked" in fn
+    #: What a reset would change moved to its own function, so the question can list it first (L-ui-modernisation-6553).
+    assert "wbRecordGesture" in fn and "wbIsLocked" in fn and "wbStyleResetChanges" in fn
+    assert "WB_MAP_STYLE_KEYS" in _fn("wbStyleResetChanges")
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-wb-cmd="reset-style"' in index and 'id="wb-reset-style"' in index
     commands = frontend_text("whiteboard-commands.js")

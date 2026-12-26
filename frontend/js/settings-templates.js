@@ -76,7 +76,7 @@
     actions.appendChild(rowEdit.button(template.name, () => editTemplate(template, others)));
     const drop = () => saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
     if (template.builtin && template.overridden) {
-      actions.appendChild(smallButton("Reset", "Restore the original template", drop));
+      actions.appendChild(smallButton("Reset", "Restore the original template", () => resetTemplate(template, drop)));
     }
     if (!template.builtin) {
       actions.appendChild(
@@ -87,6 +87,13 @@
     }
     li.append(row, actions);
     return li;
+  }
+
+  //: A built-in template back to what it came as; the person's own words go, so it is asked first.
+  async function resetTemplate(template, drop) {
+    const items = [{ key: "edit", label: `Your changes to ${template.name}`, detail: (template.description || template.content).slice(0, 90) }];
+    const picked = await askReset("Reset template", items, { note: "Untick to keep your version." });
+    if (picked) await drop();
   }
 
   async function templatesNow() {

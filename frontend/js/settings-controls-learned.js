@@ -247,8 +247,15 @@
   }
 
   async function learnedBulk(action) {
-    const ids = [...learnedSelected.keys()];
+    let ids = [...learnedSelected.keys()];
     if (!ids.length) return;
+    if (action === "reset") {
+      //: Only an edited one has anything to lose; each can be kept.
+      const items = [...learnedSelected].filter(([, fact]) => fact.edited_by_user).map(([id, fact]) => ({ key: String(id), label: fact.text.slice(0, 90) }));
+      const keep = await askReset("Reset your edits", items, { note: "Untick any edit you want to keep.", same: "None of these were edited." });
+      if (!keep) return;
+      ids = ids.filter((id) => keep.includes(String(id)));
+    }
     if (action === "delete") {
       const ok = await confirmDialog(
         `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched.`,
@@ -257,7 +264,7 @@
       if (!ok) return;
     }
     try {
-      const picked = [...learnedSelected.values()];
+      const picked = ids.map((id) => learnedSelected.get(id));
       const reply = await apiJson("/learned/bulk", {
         method: "POST",
         body: JSON.stringify({ ids, action }),

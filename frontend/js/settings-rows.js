@@ -499,7 +499,8 @@
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
     button.title = "Put changed settings back to default";
-    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-description", "Lists the changed settings in this section, so you can keep any of them.");
   }
 
   // --- resetting ------------------------------------------------------------------
@@ -547,8 +548,16 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  function resetSettingSection(pane) {
-    const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+  //: The header's button: every changed setting of the section is listed, and any of them can be kept.
+  async function resetSettingSection(pane) {
+    const changed = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+    const items = changed.map((row) => {
+      const words = settingDefaultWords(row);
+      return { key: row.id, label: settingRowName(row, settingRowEl(row)), detail: words ? `Back to ${words}` : "" };
+    });
+    const picked = await askReset("Reset changed settings", items, { same: "Every setting here is already on its default." });
+    if (!picked) return;
+    const rows = changed.filter((row) => picked.includes(row.id));
     if (rows.length === 1) return resetSettingRow(rows[0]);
     resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }

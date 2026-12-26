@@ -145,13 +145,30 @@ function runShortcut(id, keys) {
   actions[id]?.();
 }
 
-function resetShortcuts() {
-  prefs.remove(SHORTCUT_STORE);
-  shortcuts = loadShortcuts();
-  restampShortcutHints();
-  //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
-  renderShortcutList();
-  toast("Shortcuts reset to their defaults.");
+//: Lists the shortcuts whose keys were changed; any of them can be kept.
+async function resetShortcuts() {
+  const put = (map) => {
+    if (Object.keys(map).length) prefs.setJSON(SHORTCUT_STORE, map);
+    else prefs.remove(SHORTCUT_STORE);
+    shortcuts = loadShortcuts();
+    restampShortcutHints();
+    //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
+    renderShortcutList();
+  };
+  const changed = Object.entries(DEFAULT_SHORTCUTS).filter(([id, def]) => shortcuts[id].keys !== def.keys);
+  const items = changed.map(([id, def]) => ({
+    key: id,
+    label: def.label,
+    detail: `${chordLabel(shortcuts[id].keys) || "No key"}, back to ${chordLabel(def.keys) || "no key"}`,
+  }));
+  const picked = await askReset("Reset shortcuts", items, { same: "Every shortcut is already on its usual keys." });
+  if (!picked) return;
+  const was = prefs.json(SHORTCUT_STORE, {});
+  put(Object.fromEntries(Object.entries(was).filter(([id]) => !picked.includes(id))));
+  //: A kept change may sit on the keys a reset one went back to; it is said, not guessed at.
+  const clash = picked.flatMap((id) => Object.values(shortcuts).filter((other) => other !== shortcuts[id] && other.keys && other.keys === shortcuts[id].keys));
+  const note = clash.length ? ` ${clash[0].label} now shares ${chordLabel(clash[0].keys)} with another: change one of the two.` : "";
+  toast(`Shortcuts reset.${note}`, false, { action: ["Undo", () => put(was)] });
 }
 
 const SHORTCUT_STATUS_IDS = ["shortcut-status", "shortcut-status-settings"];

@@ -608,9 +608,10 @@ async function wbMapLabelEdge(id) {
 async function wbMapResetToBranch(id) {
   const node = (wbState.objects || []).find((o) => o.id === id);
   if (!node) return;
-  const patch = {};
-  for (const key of WB_MAP_STYLE_KEYS) patch[key] = null;
-  await wbMapSetNodeStyle(node, patch);
+  const own = WB_MAP_STYLE_KEYS.filter((key) => node.data?.[key] != null);
+  const may = await wbResetSelectedStyle.ask(own);
+  if (!may) return;
+  await wbMapSetNodeStyle(node, Object.fromEntries(own.filter(may).map((key) => [key, null])));
   renderWhiteboardNow();
   //: What it goes back to depends on whether the map says anything (§13e):
   //: on a themed map a reset topic follows the map, and a toast that said

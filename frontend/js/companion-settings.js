@@ -156,14 +156,28 @@
         repaintOwnFace();
         markPrefsDirty();
       });
-      document.getElementById("profile-look-reset")?.addEventListener("click", () => {
-        setOwnNameMarkStyle({});
-        syncProfileLook();
-        repaintOwnFace();
-        markPrefsDirty();
-      });
+      document.getElementById("profile-look-reset")?.addEventListener("click", resetProfileLook);
     }
     syncProfileLook();
+  }
+
+  //: "Back to my name's own": each part that was picked can be kept.
+  async function resetProfileLook() {
+    const was = ownNameMarkStyle();
+    const items = PROFILE_LOOK_PARTS.filter(([key]) => was[key]).map(([key, label]) => ({
+      key, label, detail: document.getElementById(`profile-look-${key}`)?.selectedOptions[0]?.textContent || "",
+    }));
+    if (was.variant) items.push({ key: "variant", label: "Shuffled face", detail: "The face your name gives comes back" });
+    const picked = await askReset("Back to my name's own", items, { same: "This is already your name's own face." });
+    if (!picked) return;
+    const put = (style) => {
+      setOwnNameMarkStyle(style);
+      syncProfileLook();
+      repaintOwnFace();
+      markPrefsDirty();
+    };
+    put(Object.fromEntries(Object.entries(was).filter(([key]) => !picked.includes(key))));
+    toast("Your face is reset.", false, { action: ["Undo", () => put(was)] });
   }
 
   function syncProfileLook() {
@@ -278,14 +292,20 @@
   //: forgotten and it comes to the tab's best perch, walking there when it
   //: can be seen, arriving there when it could not. With no companion on, it
   //: opens the setting that turns one on.
-  function nameMarkBuddyCallBack() {
-    nmb.home = null;
+  async function nameMarkBuddyCallBack() {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) {
       if (typeof revealFeature === "function") revealFeature("set-companion");
       return;
     }
-    nameMarkBuddyKeepSpots({});
+    //: Each page it was put on can keep its place; with none, there is nothing to ask.
+    const spots = nameMarkBuddySpots();
+    const page = (key) => (key === "*" ? "Every page" : document.getElementById(`tab-btn-${key}`)?.textContent.trim() || key);
+    const items = Object.keys(spots).map((key) => ({ key, label: page(key), detail: "Its place here is forgotten" }));
+    const picked = await askReset("Call the companion back", items, { go: "Call back", allowNone: true, note: "Untick a page to keep its place there." });
+    if (!picked) return;
+    nameMarkBuddyKeepSpots(Object.fromEntries(Object.entries(spots).filter(([key]) => !picked.includes(key))));
+    nmb.home = null;
     nmb.pinned = false;
     //: Hidden with its page, out for a while or on its way in: it is here now, whatever its mind had in hand (the asked-for button must always bring it).
     const wasAway = nmb.away || nmb.absent || !!nmb.afield;

@@ -42,8 +42,10 @@ function tabDragStarts(type, travel, held) {
     save(order);
   };
   tabBarOrder.reset = () => {
+    const was = names();
+    if (was.join() === home.join()) return toast("The tabs are already in their first order.");
     save([...home]);
-    toast("The tabs are back in their first order.");
+    toast("The tabs are back in their first order.", false, { action: ["Undo", () => save(was)] });
   };
 
   tabBarOrder.menu = (name, x, y, returnFocus = null) => {
