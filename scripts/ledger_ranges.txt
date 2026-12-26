@@ -17,3 +17,4 @@ claude/w-onebox-1226 7910
 claude/w-layers-1226 7875
 claude/hub-1219-ledger 8500
 claude/w-ci-1226 7500
+claude/w-layers-1226 7860

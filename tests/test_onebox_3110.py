@@ -101,6 +101,16 @@ def test_what_chats_own_readers_count_stays_theirs_and_the_guides_stays_the_apps
         assert used == [chat, guide], question
 
 
+def test_the_price_line_of_the_help_leaves_a_price_in_a_note_to_the_note(client, session):
+    """The help's one line on what the app costs reads "cost", "price" and "done?": plain words, which the notes held."""
+    manager.create_entry(session, "Subscriptions: Netflix 10.99, Spotify 11.99 a month")
+    manager.create_entry(session, "Pricing page: done, one free tier and one paid")
+    for question in ("which subscription costs most?", "is the pricing page done?"):
+        assert question_source.choose(session, question).used == "notes", question
+    for question in ("does it cost anything", "can I use this on my phone?", "where is the setting for text size?"):
+        assert question_source.choose(session, question).used == "app", question
+
+
 def test_a_pasted_list_keeps_its_lines(client, session):
     """The choice reads the words on one line; the turn reads them as typed."""
     said = box.chat(client, "make this a flowchart:\n1. Unplug the router\n2. Wait thirty seconds\n3. Plug it in")["text"]
