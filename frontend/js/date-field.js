@@ -165,7 +165,9 @@
     //: day's times. A day sets the date and keeps the time; a time sets the time and closes. Value stays `YYYY-MM-DDTHH:MM`.
     const both = input.type === "datetime-local";
     const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const stamp = (day, time) => `${day || dateFieldKey(new Date())}T${time || input.value.slice(11, 16) || hhmm(new Date())}`;
+    //: A day picked before any time: the hour to come today, nine o'clock on another day, never this minute of the clock.
+    const ownTime = (day) => (day && day !== dateFieldKey(new Date()) ? "09:00" : hhmm(new Date(Math.min(Date.now() + 3600000, new Date().setHours(23, 0)))).replace(/..$/, "00"));
+    const stamp = (day, time) => `${day || dateFieldKey(new Date())}T${time || input.value.slice(11, 16) || ownTime(day)}`;
     const commit = (value) => {
       input.value = value;
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -178,6 +180,14 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
       render(`${key.slice(0, 7)}-01`, key);
+      showTimes(true);
+    };
+    //: The times stand at the chosen one, and once a day is picked in sight: the time is what is asked next.
+    const showTimes = (inSight = false) => {
+      const times = panel.querySelector(".dt-times");
+      const chosen = times?.querySelector('[tabindex="0"]');
+      if (chosen) times.scrollTop = chosen.offsetTop - times.firstElementChild.offsetTop;
+      if (inSight) times?.scrollIntoView({ block: "nearest" });
     };
     //: A field that ends today or before is of days gone by: "1 june" is the last one, and no day in it looks over and done.
     const gone = () => input.type === "date" && Boolean(input.max) && input.max <= dateFieldKey(new Date());
@@ -196,7 +206,7 @@
         onMonth: (first) => render(first, null),
         mark: (day, key) => day.classList.toggle("is-past", !gone() && key < dateFieldKey(new Date())),
       });
-      panel.replaceChildren(typedRow(), dateFieldPresets(input, (key) => commit(both ? stamp(key) : key)), ...parts, ...(both ? [timeGrid()] : []), foot());
+      panel.replaceChildren(typedRow(), dateFieldPresets(input, both ? pickDay : commit), ...parts, ...(both ? [timeGrid()] : []), foot());
       if (focusKey) panel.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
     };
     const timeGrid = () => {
@@ -235,9 +245,7 @@
     panel._beforeOpen = () => {
       if (isTime) renderTimes();
       else render(`${(input.value || dateFieldKey(new Date())).slice(0, 7)}-01`, null);
-      const times = panel.querySelector(".dt-times");
-      const chosen = times?.querySelector('[tabindex="0"]');
-      if (chosen) times.scrollTop = chosen.offsetTop - times.firstElementChild.offsetTop;
+      showTimes();
       setTimeout(() => {
         const at = panel.querySelector('.timeline-monthday[tabindex="0"], .timeline-monthday[aria-pressed="true"]');
         if (at) { at.focus({ preventScroll: true }); at.scrollIntoView?.({ block: "nearest" }); }

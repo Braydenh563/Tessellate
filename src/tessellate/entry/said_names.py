@@ -15,7 +15,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entity, Entry, like_escape
-from tessellate.entry import people_names
+from tessellate.entry import people_names, properties
 from tessellate.entry.contact_people import open_notes
 
 #: Short forms that do not open as the name does.
@@ -64,7 +64,7 @@ def _beside(line: str, own: str) -> Iterable[tuple[str, int, bool]]:
 def _sentence(line: str, at: int) -> str:
     start = max((m.end() for m in re.finditer(r"[.!?]\s+", line[:at])), default=0)
     end = re.search(r"[.!?](?:\s|$)", line[at:])
-    return line[start: at + end.start() if end else len(line)].strip(" #>*-+\t")[:200]
+    return line[start: at + end.start() if end else len(line)].strip(" #>*-+\t").removeprefix("[ ]").removeprefix("[x]").strip()[:200]
 
 
 def read(text: str | None, names: list[str], others: Iterable[str] = ()) -> list[Said]:
@@ -127,7 +127,8 @@ def offered(session: Session, entity: Entity | None, known: Iterable[str], taken
         .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
     have, out = {people_names.folded(n) for n in (*names, *known)}, []
-    for note_id, content in rows:
+    for note_id, written in rows:
+        content = properties.strip(written)  # who came to a meeting is a list, not something said
         for hit in [*read(content, names, others), *_by_first_name(content or "", first)] if len(out) < OFFERS else ():
             key = people_names.folded(hit.name)
             if key not in have and not taken(hit.name):

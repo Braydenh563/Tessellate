@@ -674,6 +674,11 @@
             fields: fields.read().filter((f) => f.label || f.value),
             birthday: born.read(),
           };
+          if (payload.birthday === null) {
+            toast(birthdays.UNREAD, "info");
+            born.row.querySelector("input").focus();
+            return;
+          }
           if (!payload.name) {
             toast("A contact needs a name.", "info");
             name.setAttribute("aria-invalid", "true");
@@ -699,7 +704,7 @@
           nameRow,
           same.line,
           descRow,
-          ...born.rows,
+          born.row,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,

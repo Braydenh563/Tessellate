@@ -7,7 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Meetings are one page: a timed agenda, notes for each point, decisions and who does what, with Start and Finish, saving as you type.
+- Meetings are one page: a timed agenda, notes for each point, decisions and who does what, with Start and Finish, saving as you type. One set for a later day is planned, not started, and a finished one says when and can carry on.
+- A birthday is typed as you say it: "4 March 1990", or "4 March" when you do not know the year.
+- Date and time fields: Today, Tomorrow and Next week keep the panel open on its times, and no longer set this very minute.
 - **A contact is a page about a person now, not a form.** It opens with a sentence of what matters (when you meet next, the last time), then what is open between you, then one story, newest first, of what you logged and what your notes say. Press any line to change it; Add a detail holds every kind; write what happened and press Enter.
 - **Before you meet**: one page on a person with what you owe them, what they owe you, the last time and what is worth raising. Tick the points and Start meeting makes them its agenda, or print it. It opens from a contact, from an event on the Timeline and from a reminder that names them.
 - A note saved again while it was still being filed could be refused with an error, and search could keep its old words; both are fixed.

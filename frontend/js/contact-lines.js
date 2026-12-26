@@ -45,7 +45,7 @@
 
   /** The fields that stand in for a line. `inputs` are `[{ value, label, hint, type, rows }]`; `save(values)` answers
       true once kept, `cancel` puts the line back, `remove` is what the cross does, where there is something to take away. */
-  function form({ inputs, save, cancel, remove = null, extra = null }) {
+  function form({ inputs, save, cancel, remove = null }) {
     const box = el("form", "contact-line-form");
     const fields = inputs.map(({ value = "", label, hint = "", type = "text", rows = 0 }) => {
       const input = el(rows ? "textarea" : "input", "prop-value");
@@ -65,7 +65,7 @@
     };
     const put = async () => {
       if (over) return;
-      if (!extra && JSON.stringify(values()) === was) return leave(), cancel();
+      if (JSON.stringify(values()) === was) return leave(), cancel();
       over = true;
       box.classList.add("is-keeping");
       const kept = await save(values());
@@ -97,7 +97,7 @@
       //: A look at another window is not leaving the field.
       setTimeout(() => document.hasFocus() && box.isConnected && !box.contains(document.activeElement) && put(), 0);
     });
-    box.append(...fields, ...(extra ? [extra] : []), ok);
+    box.append(...fields, ok);
     if (remove) {
       const x = smallButton("ph:trash", "Remove", () => (leave(), box.classList.add("is-keeping"), remove()));
       x.type = "button";
@@ -166,24 +166,16 @@
     save: ([description]) => keep(page, { description }, "Saved.", "about"),
   });
 
-  /** The day, and whether its year is known (`birthdays.field` owns the two and reads them). */
-  function born(page) {
-    const held = birthdays.field(page.birthday);
-    const day = held.rows[0].querySelector("input");
-    const extra = held.rows[1];
-    day.classList.add("hidden");
-    const options = {
-      inputs: [{ value: day.value, label: "Birthday", type: "date" }],
-      extra,
-      save: ([value]) => {
-        day.value = value;
-        const birthday = held.read();
-        return birthday === page.birthday ? (on.redraw(page.id), true) : keep(page, { birthday }, birthday ? "Birthday saved." : "Birthday removed.", "birthday");
-      },
-      remove: page.birthday ? () => keep(page, { birthday: "" }, "Birthday removed.") : null,
-    };
-    return options;
-  }
+  /** A birthday, typed as it is said (`birthdays.read`). */
+  const born = (page) => ({
+    inputs: [{ value: page.birthday ? birthdays.words(page.birthday) : "", label: "Birthday", hint: birthdays.HINT }],
+    save([typed]) {
+      const birthday = birthdays.read(typed);
+      if (birthday === null) return toast(birthdays.UNREAD, "info"), false;
+      return birthday === page.birthday ? (on.redraw(page.id), true) : keep(page, { birthday }, birthday ? "Birthday saved." : "Birthday removed.", "birthday");
+    },
+    remove: page.birthday ? () => keep(page, { birthday: "" }, "Birthday removed.") : null,
+  });
 
   window.ContactPage = { lines: { on, el, line, form, keep, editing, adding, about, born } };
 })();

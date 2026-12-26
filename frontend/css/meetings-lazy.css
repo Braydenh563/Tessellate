@@ -1008,4 +1008,9 @@ button.captions-off {
   .meeting-page button.mp-minutes {
     min-width: var(--target-min);
   }
+
+  /* Each name is a finger tall here, so three rows are three of those: at three lines the second row was cut in half. */
+  .meeting-page .mp-sub {
+    max-height: calc(3 * var(--target-min));
+  }
 }

@@ -216,7 +216,7 @@ MID_LATE_TOPICS.extend(
                 "- Press a line to change it: Enter keeps it, Escape leaves it, and the bin removes it, with Undo.\n"
                 "- A name already here is flagged as you type: Open shows that contact, Keep both keeps two.\n"
                 "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
-                "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
+                "## Birthdays\n- Type a birthday as you say it: 4 March 1990, or 4 March if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
                 "- An import adds what is missing, links too, and has Undo. Export saves all but private ones.\n"

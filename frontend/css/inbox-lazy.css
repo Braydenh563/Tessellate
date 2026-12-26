@@ -813,6 +813,9 @@
     min-width: 0;
     font-size: var(--text-lg);
   }
+  & > .prop-value:first-child {
+    flex: 2 1 11rem;
+  }
   & > textarea {
     flex-basis: 100%;
   }

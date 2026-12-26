@@ -320,3 +320,9 @@ def test_a_person_named_with_an_at_is_owed_the_same_l8508(said, what, due):
     [line] = promises_read.read_note(said, datetime(2026, 12, 26, 20, 0), frozenset({"ines varga"}))
     assert (line.side, line.who, line.what, str(line.due)) == ("mine", "Ines Varga", what, due)
     assert "@Ines Varga" in line.quote, "it is quoted as it was written"
+
+
+def test_a_notes_properties_are_not_read_as_what_somebody_said_l8509():
+    block = "---\ntype: meeting\ndate: 2026-12-29 10:00\nattendees: [Ines Varga]\ntodo: I'll send Ines the ribbon list\n---\n"
+    [line] = promises_read.read_note(f"{block}# Paper\n- [ ] I'll send Ines the envelope order\n", WRITTEN)
+    assert (line.what, line.at) == ("Send the envelope order", 7), "and its line is still counted from the note's top"

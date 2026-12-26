@@ -29,6 +29,7 @@ from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.entry import properties
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -840,4 +841,6 @@ def read_note(
     said before each edit, for the sentences added since; `guesses` are the keys of those the person marked as guesses."""
     if not content or not (guesses or _WORTH.search(content) or promises_guess.worth(content)):
         return []
+    if end := properties.block_end(content):  # its properties are facts, not sentences; the lines keep their numbers
+        content = "\n" * content.count("\n", 0, end) + content[end:]
     return _Reader(content, written, known, versions, guesses).read()
