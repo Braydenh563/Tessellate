@@ -1248,6 +1248,7 @@
     //: A name and a role for the accessibility tree (L-whiteboard-92): the same words the announcer speaks for it.
     this.setAttribute("role", "group");
     this.setAttribute("aria-label", wbItemSpokenName("object", d));
+    if (mapIndex && WB_MAP_KINDS.has(d.kind)) this.ariaLabel += wbMapLevelOf.words(d, mapIndex);
     this._wbPaintKey = key;
     //: Drawn live for this pass, so the measure below reads what the new
     //: content really needs rather than the size it was culled at. The next
@@ -1256,7 +1257,7 @@
     if (this.classList.contains("wb-culled")) this.classList.remove("wb-culled");
     const el = d3.select(this);
     this.style.transform = wbItemTransform(d);
-    this.style.width = `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`;
+    this.style.width = wbMapNodeSize.css(d);
     this.style.height = wbObjectHeight(d);
     if (!WB_MAP_KINDS.has(d.kind)) {
       this.style.opacity = d.data?.alpha != null && d.data.alpha < 1 ? String(d.data.alpha) : "";
@@ -1370,6 +1371,8 @@
         //: at 390: the "94px" row, 2 x 47). An element measured once keeps its
         //: own number; one never measured and not culled is read now below.
         const known = this._wbMeasuredH;
+        //: And the width of a topic as wide as its words, for the same reason.
+        if (known && this._wbMeasuredW && wbMapNodeSize.hugs(d)) d.width = this._wbMeasuredW;
         if (d.width && (known || (d.height && this.classList.contains("wb-culled")))) {
           wbMapNodeSizeCache.set(d.id, { w: d.width, h: known || d.height });
           if (known) d.height = known;
@@ -1379,9 +1382,12 @@
       }
       const h = this.offsetHeight;
       if (!h) return;
-      wbMapNodeSizeCache.set(d.id, { w: this.offsetWidth, h });
+      const w = this.offsetWidth;
+      wbMapNodeSizeCache.set(d.id, { w, h });
       this._wbMeasuredH = h;
       d.height = h;
+      this._wbMeasuredW = w;
+      if (wbMapNodeSize.hugs(d)) d.width = w;
     });
   }
 
@@ -1420,7 +1426,7 @@
       .attr("class", (d) => `wb-object wb-object-${d.kind}${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
       .attr("data-id", (d) => d.id)
       .style("transform", wbItemTransform)
-      .style("width", (d) => `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`)
+      .style("width", (d) => wbMapNodeSize.css(d))
       .style("height", wbObjectHeight)
       .style("z-index", (d) => stackRank.get(`object:${d.id}`))
       .call(objDrag)

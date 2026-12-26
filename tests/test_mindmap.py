@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.routes_whiteboard import MAP_BRANCH_PALETTE
+from tessellate.api.routes_whiteboard import MAP_BRANCH_PALETTES
 from tessellate.core.database import Entry, WhiteboardObject
 
 
@@ -410,7 +410,7 @@ def test_a_maps_thumbnail_carries_its_edges(client):
     assert all(0.0 <= edge[axis] <= 1.0 for axis in ("x1", "y1", "x2", "y2"))
     # The edge carries the branch it belongs to, so the thumbnail is the same
     # picture as the canvas rather than a grey diagram of one.
-    assert edge["color"] in MAP_BRANCH_PALETTE
+    assert edge["color"] in MAP_BRANCH_PALETTES["calm"]
 
 
 def test_an_ordinary_board_has_no_edges_to_draw(client):
