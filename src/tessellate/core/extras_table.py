@@ -42,7 +42,7 @@ _PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1
 EXTRAS: tuple[Extra, ...] = (
     Extra(
         id="pdfpages",
-        label="Read scanned PDFs (pypdfium2)",
+        label="{name:pkgPdf}",
         enables="Turns the pages of a scanned PDF into images so your vision "
         "model can read them. Without it a PDF with no selectable text can only be "
         "reported as a scan, not opened.",
@@ -65,7 +65,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="voice",
-        label="Voice notes (faster-whisper)",
+        label="{name:pkgVoice}",
         enables="The dictation buttons: speak a note or a question and have it typed "
         "out, transcribed on this computer. Recordings are kept without it, "
         "and it transcribes them too.",
@@ -75,7 +75,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="desktop",
-        label="Desktop window (pywebview)",
+        label="{name:pkgWindow}",
         # Copy a reader of Settings sees: no command line (a stray ", `python
         # -m tessellate --desktop`" printed its backticks raw on the card).
         enables="Runs Tessellate in its own app window instead of a browser tab. "
@@ -93,7 +93,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="semantic",
-        label="Search by meaning (fastembed)",
+        label="{name:pkgMeaning}",
         enables="Searching for what you meant rather than the words you used. "
         "Without it, search matches words only and everything else works.",
         packages=("fastembed",),
@@ -105,7 +105,7 @@ EXTRAS: tuple[Extra, ...] = (
     ),
     Extra(
         id="documents",
-        label="Import documents (markitdown)",
+        label="{name:pkgImport}",
         enables="Turns PDFs, Word files and slides into notes: the "
         "Import a document button in Settings, Import & export.",
         # The three converter groups, not bare markitdown: since 0.1 a plain
@@ -308,7 +308,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: `lfs.oid`, which is its sha256.
     Extra(
         id="needle",
-        label="Tool calling without Ollama (needle)",
+        label="{name:pkgTools}",
         short_label="needle",
         enables="A small built-in model the assistant uses to pick and fill "
         "tools (make a note, set a reminder, search) when no Ollama or other "
@@ -449,7 +449,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: llama-server and LM Studio still work as an OpenAI-compatible backend.
     Extra(
         id="localllm",
-        label="Built-in model runner (llama-cpp-python)",
+        label="{name:pkgRunner}",
         short_label="Built-in model runner",
         enables="Runs a GGUF chat model on this computer, for computers where "
         "Ollama cannot be installed. Needs the built-in model below "
@@ -503,10 +503,10 @@ EXTRAS: tuple[Extra, ...] = (
     #: wheel is 4.3 MB with its core library; the models are 7.0 MB and 26.5 MB.
     Extra(
         id="speakers",
-        label="Speaker labels, engine (sherpa-onnx)",
+        label="{name:pkgSpeakers}",
         enables="Tells voices apart in a recording, on this computer, so a "
         "transcript reads Speaker 1, Speaker 2 and so on. Needs the speaker "
-        "models below as well; the Speakers bundle installs both.",
+        "models below as well; the {name:speakersPackage|low} installs both.",
         packages=("sherpa-onnx",),
         module="sherpa_onnx",
         size="~5 MB: ONNX Runtime, no PyTorch",
@@ -662,7 +662,7 @@ EXTRAS: tuple[Extra, ...] = (
     #: this row fetches the same file for a source install.
     Extra(
         id="vad",
-        label="Speech detection, engine (onnxruntime)",
+        label="{name:pkgSpeech}",
         short_label="Speech detection engine",
         enables="Finds where speech is in a recording, on this computer. Needs the model below as "
         "well; the Speech detection bundle installs both.",

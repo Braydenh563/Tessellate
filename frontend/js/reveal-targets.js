@@ -572,6 +572,7 @@
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
     "set-screensaver": { open: () => openSettingsModal("appearance", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
+    "set-names": { settings: "appearance", el: "technical-names-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
     "set-export": { settings: "data", el: "export-json" },

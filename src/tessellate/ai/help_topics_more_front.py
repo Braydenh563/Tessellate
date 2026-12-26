@@ -323,7 +323,7 @@ FRONT_TOPICS: list[dict] = [
             "window too small", "bigger window", "tokens window", "n ctx",
         ),
         "body": (
-            "Settings, Models, Context window is how much the model can hold at once.\n"
+            "Settings, Models, {name:readsAtOnce} is how much the model can hold at once.\n"
             "## Auto or a number\n- Empty means auto: the model's own window, held back only by free memory.\n"
             "- The line under the box says the number in use and why.\n"
             "- A number you type for a model always wins.\n"
@@ -506,7 +506,7 @@ FRONT_TOPICS: list[dict] = [
             "- Settings, Packages keeps a manual Install.\n"
             "- Changing the engine re-reads every note in the background, with Stop in Background tasks.\n"
             "- Search uses the current model until then.\n"
-            "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
+            "## {name:searchModels}\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
             "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n- Your search model says In use once its files are here, and Chosen until then.\n"
             "- Use switches in one press. Other terms (EmbeddingGemma) mean a link instead.\n"
             "- Each row's ⋯ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
@@ -727,7 +727,7 @@ FRONT_TOPICS: list[dict] = [
             "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
             "- A bundle's Install fetches what is missing; its ⋯ reinstalls or removes them all.\n"
             "- The Built-in model bundle runs a small model inside the app, with no model server to set up.\n"
-            "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
+            "- Dictation, {name:searchModels|low} and LanguageTool are under Models in Packages.\n"
             "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
             "- Known sizes show a bar with a percentage; others show a moving bar.\n"
             "- Install pressed while another is running waits its turn and says Waiting.\n"

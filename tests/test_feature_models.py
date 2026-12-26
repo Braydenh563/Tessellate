@@ -586,5 +586,5 @@ def test_the_chat_sheet_leaves_out_same_as_chat_model():
     body = text[start : start + 4000]
     guard = body.index('if (key !== "chat")')
     chat_row = body.index('"Same as chat model",')
-    utility_row = body.index('"Same as utility model",')
+    utility_row = body.index('"Same as {name:backgroundModel|low}",')
     assert guard < chat_row < utility_row

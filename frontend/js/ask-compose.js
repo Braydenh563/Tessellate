@@ -496,7 +496,7 @@
     button.type = "button";
     button.className = "linklike digest-offer";
     button.dataset.surface = offer.surface || "";
-    button.textContent = offer.label;
+    appName.put(button, offer.label);
     if (offer.state && offer.state !== "pending") {
       line.textContent = offer.notice || offer.summary || "Done.";
       return void line.classList.add("muted");

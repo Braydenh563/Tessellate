@@ -11,7 +11,7 @@ from tessellate.core.extras_translate_data import (
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import bundled, extra_downloads, ocr_packs
+from tessellate.core import bundled, extra_downloads, names, ocr_packs
 from tessellate.core.extra_downloads import Download
 
 
@@ -58,9 +58,9 @@ class Extra:
 
     #: Stable id used by the API. Never a package name from the client.
     id: str
-    label: str
+    label: str = names.Named()  # type: ignore[assignment]
     #: What turns on when it is installed, in the user's terms.
-    enables: str
+    enables: str = names.Named()  # type: ignore[assignment]
     #: Exactly what goes to pip. A tuple because some extras are several
     #: packages that are useless apart.
     packages: tuple[str, ...]

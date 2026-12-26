@@ -25,7 +25,7 @@ from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
 from tessellate.ai.help_topics_pages import PAGE_TOPICS
 from tessellate.ai.help_topics_pages_meta import PAGE_AFTER, PAGE_META
-from tessellate.core import hotkey
+from tessellate.core import hotkey, names
 from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META, MCP_OUTSIDE, MCP_OUTSIDE_META, REVIEW_QUEUE, REVIEW_QUEUE_META, MODEL_BLIND, MODEL_BLIND_META, LLAMA_ENGINE, LLAMA_ENGINE_META
 
 MORE_TOPICS: list[dict] = [
@@ -42,7 +42,7 @@ MORE_TOPICS: list[dict] = [
             "- Choosing it asks first, nothing downloads until then, and Remove this size frees the disk.\n"
             "- Skip silence before transcribing (on) stops Whisper writing words into the quiet.\n"
             "- Dictation language skips the guess; Words to expect lists names and terms to spell your way.\n"
-            "## Other models\n- Embedding models lists the built-in models: one comes with the app, the rest are downloaded once and kept; which one search uses is chosen in Settings, Search and index.\n"
+            "## Other models\n- {name:searchModels} lists the built-in models: one comes with the app, the rest are downloaded once and kept; which one search uses is chosen in Settings, Search and index.\n"
             "- LanguageTool, a second grammar checker (252 MB), needs Java already installed and runs only while you write."
         ),
         "badge": {"label": "Packages", "section": "extras"},
@@ -115,7 +115,7 @@ MORE_TOPICS: list[dict] = [
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"
             "- A notice says when the daily one keeps failing and the last good one is over three days old.\n"
             "- Each backup row says when, marks the newest Latest and says what made it, its size, how many files it holds and whether it was checked.\n"
-            "- Clear app cache, under Clear and forget, reloads the app with fresh files and never touches your notes."
+            "- {name:refreshFiles}, under Clear and forget, reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },
@@ -231,7 +231,7 @@ MORE_TOPICS: list[dict] = [
             "- Find a note lights the stars with that name, and Enter reads the next one.\n"
             "- The slider shows any past day, and Watch it grow fills the sky from its first star.\n"
             "- The most linked and the newest notes are named, and more as you look closer. Escape leaves a category.\n"
-            "- The menu beside its title and the card's have Regenerate and Save PNG.\n"
+            "- The menu beside its title and the card's have {name:rearrange} and Save PNG.\n"
             "- Arrows walk the stars, Enter opens (here, reads), Space looks closer and Escape goes back a step."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -375,14 +375,14 @@ MORE_TOPICS: list[dict] = [
             "best model for my notes", "benchmark", "try my models", "model chosen at start",
         ),
         "body": (
-            "Settings, Models, Test my models runs your installed models on your own notes and recommends one.\n"
+            "Settings, Models, {name:testModels} runs your installed models on your own notes and recommends one.\n"
             "## Run it\n- Tick the models to compare and press Run the test.\n"
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Untick Allow the test, at the top of Test my models, to turn testing off.\n"
+            "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
             "- It also shows how long an answer took and how many tokens (pieces of words) it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"
@@ -392,7 +392,7 @@ MORE_TOPICS: list[dict] = [
             "- If the stored chat model is not installed, first launch picks the largest one that is.\n"
             "- It says once which chat, background and picture models it chose, with Change to open Settings, Models."
         ),
-        "badge": {"label": "Test my models", "section": "models", "target": "bench-box"},
+        "badge": {"label": "{name:testModels}", "section": "models", "target": "bench-box"},
     },
     {
         "id": "margin-reader",
@@ -447,7 +447,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the whole folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
             "- From a task list brings tasks in: see Bring in a task list.\n"
@@ -526,7 +526,7 @@ MORE_TOPICS: list[dict] = [
             "- Arrow keys move along a chart.\n"
             "- The ⋯ menu has Choose sections (show, hide, move), Save as CSV and Save as a picture.\n"
             "## Ask about them\n- The Ask about your statistics box answers from the same counts.\n"
-            "- Composer answers with no model. AI has your model word the counts, and a number that is not in them is never shown.\n"
+            "- Composer answers without a model. AI has your model word the counts, and a number that is not in them is never shown.\n"
             "- Ask how many, the most, the average, a share, a streak or when you last did something, in any period.\n"
             "- Go on with \"and in June?\". Up arrow brings back the last question, and Clear empties the box.\n"
             "- Continue in Chat asks it there."
@@ -821,7 +821,7 @@ MORE_TOPICS: list[dict] = [
             "- Changed on both, the later wins. The other words stay in History, or as a copy: a board, contact, goal, chat or note.\n"
             "- Bin moves and file removals carry over.\n"
             "## Problems and pairing\n- A file that cannot be opened (a different passphrase) is counted and left alone.\n"
-            "- A copied notebook folder shares the sync id and is refused. Press Make a new sync id, then sync again.\n"
+            "- A copied notebook folder shares the sync ID and is refused. Press Make a new sync ID, then sync again.\n"
             "- Computers paired with it then pair again.\n"
             "- A password change, Re-encrypt, Lock everywhere now or a restored backup elsewhere ends pairing.\n"
             "- The first Pair names the other computer's certificate, the second sends the password, which is not kept.\n"
@@ -1018,7 +1018,7 @@ TOPIC_META: dict[str, dict] = {
     "statusbar": {"title": "The status bar", "path": "Settings, Appearance, Status bar"},
     "shortcuts": {"title": "Keyboard shortcuts", "path": "Settings, Keyboard shortcuts"},
     "models": {"title": "Models", "path": "Settings, Models"},
-    "model-bench": {"title": "Test my models", "path": "Settings, Models, Test my models", "target": "bench-box"},
+    "model-bench": {"title": "{name:testModels}", "path": "Settings, Models, {name:testModels}", "target": "bench-box"},
     "margin-reader": {"title": "The margin reader", "path": "A document's menu, While you write, Margin reader"},
     "web-clipper-bookmark": {"title": "Clip a page from your browser", "path": "Settings, Import & export, Web clipper", "target": "web-clip-box"},
     "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import from another app", "target": "import-app-box"},
@@ -1052,7 +1052,7 @@ TOPIC_META: dict[str, dict] = {
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
-        "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
+        "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press {name:refreshFiles}.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
         "Open Settings, Help, or press {keys:palette} and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},
@@ -1163,7 +1163,7 @@ TOPIC_META: dict[str, dict] = {
     "board-files": {"title": "Files on boards and maps", "path": "A board or map, a note card's file or an item's right-click menu, Open"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
     "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
-    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Lay out; Insert, Diagram"},
+    "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the {name:boardSettings|low}", "path": "A board, Arrange, Lay out; Insert, Diagram"},
     "board-draw-io-keys": {"title": "Board keys from draw.io: edit data, select none, turn, resize, copy size and data", "path": "A board, Help, Keyboard shortcuts"},
     "board-workshop": {"title": "Voting dots and a workshop timer", "path": "A board, Board menu, Workshop"},
     "board-diagram-tools": {"title": "Diagram tools: zoom to the selection, Home, tidy as a tree, change a shape, link a shape, shrink text to fit, clear labels", "path": "A board, Arrange, View, or a selection's More"},
@@ -1301,7 +1301,8 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
+        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "movable-panels",
+        "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
     ("Models and the AI", (
@@ -1900,3 +1901,45 @@ TOPIC_META["board-format-options"] = {"title": "Board format options", "path": "
 TOPIC_META["code-lint"] = {"title": "Lint warnings in a code file", "path": "A .js, .ts or .py file in the Library; Settings, Packages for Ruff"}
 TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, class and ER diagrams", "path": "A diagram document, Blocks"}
 TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}
+
+#: L-general-8600: every thing with two names, read from the one table (core/names.py), so a new pair is listed by itself.
+def _names_from(first: str, until: str | None = None) -> str:
+    """The pairs from one key up to another, a line each."""
+    keys = list(names.table())
+    return "".join("- {}: {}.\n".format(*names.table()[key]) for key in keys[keys.index(first) : keys.index(until) if until else None])
+
+
+MORE_TOPICS.append({
+    "id": "technical-names",
+    "keywords": (
+        "technical names", "technical name", "plain names", "plain name", "simple names", "simple name",
+        "jargon", "other name", "renamed", "used to be called", "compression", "quantisation", "quantization",
+    ),
+    "body": (
+        "The app says things in plain words. Turn on Technical names in Settings, Appearance to read the technical ones instead.\n"
+        "## The other name\n- Whichever shows, the other is in the thing's tooltip and in its '?' card.\n"
+        "- Search, the palette and this Guide find a thing by either name.\n"
+        "- The switch works at once, and is kept in this browser and in a settings file you export.\n"
+        "## Models\n" + _names_from("keepAtlas", "withoutModel")
+        + "## Search\n" + _names_from("withoutModel", "tidyAuto")
+        + "## Tidying and speed\n" + _names_from("tidyAuto", "otherSearch")
+        + "## Web search, storage and import\n" + _names_from("otherSearch", "copyNoteLink").rstrip()
+    ),
+    "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+MORE_TOPICS.append({
+    "id": "technical-names-more",
+    "keywords": ("names of packages", "names on a board", "technical names of packages"),
+    "body": (
+        "The rest of the things with two names; Plain and technical names has the switch and the names in Settings.\n"
+        "## Notes, reminders and the dashboard\n" + _names_from("copyNoteLink", "putBackChange")
+        + "## Documents and boards\n" + _names_from("putBackChange", "pkgPdf")
+        + "## Packages\n" + _names_from("pkgPdf", "pkgRunner")
+        + "## Engines\n" + _names_from("pkgRunner").rstrip()
+    ),
+    "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+TOPIC_META["technical-names"] = {"title": "Plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle"}
+TOPIC_META["technical-names-more"] = {
+    "title": "More plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle",
+}

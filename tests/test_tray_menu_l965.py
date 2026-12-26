@@ -47,7 +47,7 @@ def test_the_menu_lists_the_features_then_hide_then_restart_and_quit():
         "New note", "Ask a question", "Search everything", "Record a meeting",
         "Reminders", "Whiteboard", "Background tasks", "Settings",
     ]  # fmt: skip
-    assert labels.index("View Logs") == 9 and labels[10] == "-"
+    assert labels.index("View logs") == 9 and labels[10] == "-"
     assert labels[11] == "Hide to tray"
     assert labels[-2:] == ["Restart", "Quit"]
     assert "Hide console window" not in labels

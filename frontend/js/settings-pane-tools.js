@@ -164,7 +164,7 @@
     if (!section) return "";
     const cached = settingsTextCache.get(section);
     if (cached !== undefined) return cached;
-    const text = (section.textContent || "").toLowerCase();
+    const text = `${section.textContent || ""} ${appName.bothIn(section)}`.toLowerCase();
     settingsTextCache.set(section, text);
     return text;
   }
