@@ -53,6 +53,11 @@ with its owner named in the entry.
     "should it be centred?": decided, it stays on the right, where browsers and editors have it and it covers the least text.
     **The owner, ~10:32Z:** "what was that second video I sent?? can you retireve it for me?" (L-general-6505): asked of hub 13,
     whose session holds the link; the link itself is given in chat only, not in this public repository.
+    **The owner, ~10:35Z:** "are you doing the graph major improvement as well?" (yes: hub A, asked for the state of each graph row);
+    "is everything merging into pr399 once finished?" (yes, and 399 alone into `main`); "that's the one Im testing in" (they run
+    `claude/hub-1219-ledger`: it must stay runnable, and they are told when a hub's work has landed there).
+    **Decided by hub 15 (L-general-3500):** "Always alive" keeps its full motion while you use the app; after 30 seconds without a
+    press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
