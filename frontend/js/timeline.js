@@ -614,7 +614,7 @@ async function renderTimeline() {
   timelineRows.sort((a, b) => b.when - a.when);
   timelineById = new Map(timelineRows.map((row) => [row.key, row]));
   timelineOpenKey = null;
-  if (timelineFilter && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter))) {
+  if (timelineFilter && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter)) && !timelineFilterOnCalendar()) {
     // A filter naming a category that is not in the new range would hide
     // everything with no way to tell why.
     timelineFilter = null;
@@ -817,6 +817,12 @@ timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .
   $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
+  //: Only a page of the range is in: a phone's bar has room for the range's own count and cut this to "299 of ...", so
+  //: how far it has read is its own piece, left off there (06-timeline-dialogs.css). A filter's "12 of 299" stays whole.
+  const strong = $("timeline-count").firstChild;
+  const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
+  const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
+  if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 
@@ -952,9 +958,23 @@ function fillTimelineBandOptions() {
     option.textContent = `${name} (${count})`;
     select.appendChild(option);
   }
-  if (timelineFilter && !counts.has(timelineFilter)) timelineFilter = null;
+  if (timelineFilter && !counts.has(timelineFilter)) {
+    if (timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));
+    else timelineFilter = null;
+  }
   select.value = timelineFilter || "";
   syncTimelineFilterChip();
+}
+
+//: The calendar reads its own days, so a year's key can name a category the feed's range does not hold: that filter is
+//: kept while the calendar shows it.
+const timelineFilterOnCalendar = () => timelineViewMode() === "calendar" && window.timelineCal?.rows.some((row) => timelineRowGroups(row).includes(timelineFilter));
+
+//: The one way the filter is set: the Options menu, the chip that clears it and the year's key (timeline-cal-year.js).
+function timelineShowOnly(name) {
+  timelineFilter = name || null;
+  fillTimelineBandOptions();
+  paintTimeline();
 }
 
 // The filter, said out loud in the dock's find zone rather than only inside a
@@ -973,11 +993,11 @@ function syncTimelineFilterChip() {
 // rather than dim: a dimmed row still takes its space, still answers Ctrl+F
 // and still has to be read past, which is why the old view's search was
 // reported as doing nothing useful.
-function timelineVisibleRows(from = timelineRows) {
+function timelineVisibleRows(from = timelineRows, only = timelineFilter) {
   const query = ($("timeline-search").value || "").trim().toLowerCase();
   let rows = from;
-  if (timelineFilter) {
-    rows = rows.filter((row) => timelineRowGroups(row).includes(timelineFilter));
+  if (only) {
+    rows = rows.filter((row) => timelineRowGroups(row).includes(only));
   }
   if (query) {
     rows = rows.filter((row) =>

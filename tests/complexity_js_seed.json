@@ -210,7 +210,7 @@
  "settings-packages.js::renderExtras#0": 31,
  "settings-pane-tools.js::filterSettings#0": 26,
  "settings-sections.js::fillSettingsSection#0": 29,
- "settings-wiring.js::<arrow>#63": 108,
+ "settings-wiring.js::<arrow>#63": 107,
  "status-bar.js::refreshModelStatus#0": 26,
  "status-settings.js::renderSettings#0": 27,
  "status-tasks.js::noticeTaskTransitions#0": 33,
