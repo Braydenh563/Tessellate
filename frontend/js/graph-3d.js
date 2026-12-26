@@ -876,7 +876,7 @@
   };
   function spiralSaid(solid) {
     if (solid?.stair === "order") return "each step is a note, in the order you wrote them, the oldest at the foot.";
-return `time climbs the stair, one turn a ${solid?.stair || "year"}, the oldest at the foot. A wide step is a busy time.`;
+    return `time climbs the stair, one turn a ${solid?.stair || "year"}, the oldest at the foot. A wide step is a busy time.`;
   }
   for (const [kind, line] of Object.entries(SAID)) window.gcLayouts[kind] = { layout: layout(kind), line };
   S.Solid = Solid;
@@ -887,7 +887,7 @@ return `time climbs the stair, one turn a ${solid?.stair || "year"}, the oldest 
   let small = null;
   S.picture = (kind, w, h) => {
     if (!s.nodes?.length || !LOOK[kind] || !GC.s.gcTokens) return null;
-    const held = { nodes: s.nodes, edges: s.edges, dims: s.dims, solid: s.solid, paint };
+    const held = { nodes: s.nodes, edges: s.edges, dims: s.dims, solid: s.solid, dotScale: s.dotScale, paint };
     const base = held.solid?.base;
     const fine = held.nodes.length > 200 ? 0.5 : 0.75; // a picture this small has less room for a dot
     const copies = new Map(held.nodes.map((n, i) => [n.id, { ...n, r: (base?.[i] ?? n.r ?? 5) * fine }]));
@@ -914,7 +914,7 @@ return `time climbs the stair, one turn a ${solid?.stair || "year"}, the oldest 
       return canvas;
     } finally {
       paint = held.paint;
-      Object.assign(s, { nodes: held.nodes, edges: held.edges, dims: held.dims });
+      Object.assign(s, { nodes: held.nodes, edges: held.edges, dims: held.dims, dotScale: held.dotScale });
     }
   };
   S.pictureDone = () => { small?.free(); small = null; };

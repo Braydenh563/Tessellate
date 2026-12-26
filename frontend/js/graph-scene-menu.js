@@ -15,7 +15,7 @@
   function current() {
     const kit = window.GraphCanvasKit;
     const map = kit?.gcTab;
-    const now = [document.documentElement.dataset.theme, map?.epoch, map?.nodes?.length || 0].join("|");
+    const now = [document.documentElement.dataset.theme, map?.epoch, map?.timeCutoff, map?.nodes?.length || 0].join("|");
     if (now !== stamp || kit?.s.gcTokens !== paint) cache.clear();
     stamp = now;
     paint = kit?.s.gcTokens;
@@ -26,14 +26,24 @@
     frame.replaceChildren(canvas);
   }
 
+  //: One that cannot be drawn leaves its name to press, and the rest still come.
+  function picture(kind, frame) {
+    try {
+      return window.Graph3d?.picture?.(kind, frame.clientWidth, frame.clientHeight);
+    } catch (error) {
+      console.warn(error);
+      return null;
+    }
+  }
+
   //: One picture per idle moment, only while the menu is open: the menu is on the screen before the first is asked for.
-  function draw(waiting, menu, select, kinds) {
+  function draw(waiting, menu) {
     const mine = ++run;
     let made = false;
     const open = () => mine === run && !menu.classList.contains("hidden") && !locked();
-    //: The 3D files hold graphics memory while they paint; a layout that is not one of these gives it back.
+    //: The pictures' own painter holds graphics memory; a scene on the map behind has another, and keeps it.
     const free = () => {
-      if (made && !kinds.includes(select.value)) window.Graph3d?.pictureDone?.();
+      if (made) window.Graph3d?.pictureDone?.();
     };
     const next = () => {
       if (!open()) return free();
@@ -42,7 +52,7 @@
       ensureModule("graph3d").then(() => {
         if (!open()) return free();
         current();
-        const canvas = cache.get(kind) || window.Graph3d?.picture?.(kind, frame.clientWidth, frame.clientHeight);
+        const canvas = cache.get(kind) || picture(kind, frame);
         if (canvas) {
           made = true;
           cache.set(kind, canvas);
@@ -75,10 +85,12 @@
   const picker = document.getElementById("graph-layout");
   const flat = () => (GRAPH_SCENES.includes(picker.value) ? null : picker.value);
   let before = flat() || "force";
-  picker.addEventListener("change", () => { before = flat() || before; });
+  const seen = () => (before = flat() || before);
+  picker.addEventListener("change", seen);
 
   //: Handed the group's label once its rows stand after it: they move into a box of their own that the label names.
   (enhanceSelect.groups ||= {}).scenes = (label, select, menu) => {
+    seen(); // a layout set without a `change`, as a saved view does
     const box = document.createElement("div");
     box.className = "select-group scene-grid";
     box.setAttribute("role", "group");
@@ -91,10 +103,8 @@
     box.addEventListener("keydown", (event) => keys(event, box, menu));
     current();
     const waiting = [];
-    const kinds = [];
     for (const row of box.querySelectorAll("[role='option']")) {
       const kind = row.dataset.value;
-      kinds.push(kind);
       const name = document.createElement("span");
       name.className = "scene-name";
       name.textContent = row.textContent;
@@ -111,7 +121,7 @@
       else waiting.push([kind, frame]);
     }
     //: After the caller has opened the menu, which is what "open" below reads.
-    queueMicrotask(() => waiting.length && draw(waiting, menu, select, kinds));
+    queueMicrotask(() => waiting.length && draw(waiting, menu));
   };
 
   //: The pictures are the notebook's: the lock drops them and shuts the menu that shows them.
@@ -122,5 +132,5 @@
     for (const frame of document.querySelectorAll(".scene-picture")) frame.replaceChildren();
     if (document.querySelector(".scene-grid")?.closest(".select-menu:not(.hidden)")) closeActionMenus();
   });
-  enhanceSelect.groups.scenes.before = () => before;
+  enhanceSelect.groups.scenes.before = seen;
 })();

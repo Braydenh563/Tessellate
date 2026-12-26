@@ -374,6 +374,7 @@
   //: A closed note gives the arrow keys its place on the map (`graphKeyboardId`); its card is for a hand on the keys, so a
   //: press hides it until a key goes down. On a phone it lay over the next note, and every third tap hit it instead.
   let pressed = false;
+  const byKeys = (id) => (pressed ? null : id);
   for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, () => { pressed = kind === "pointerdown"; }, true);
 
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
@@ -382,7 +383,7 @@
   //: is open, and on a pane (which keeps the native tooltip).
   function gcHoverCardFrame(s) {
     if (s.size !== "full") return;
-    const keyed = pressed ? null : gcKeyboardId(s);
+    const keyed = byKeys(gcKeyboardId(s));
     let id = s.hoveredId != null ? s.hoveredId : keyed;
     const shown = s._hoverCard && !s._hoverCard.hidden && s._hoverCard._for != null ? s._hoverCard : null;
     //: Off its note, the shown card stays while `gcCardHold` says so, and over

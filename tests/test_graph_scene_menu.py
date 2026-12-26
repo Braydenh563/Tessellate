@@ -102,13 +102,14 @@ def test_the_menu_opens_first_and_a_picture_comes_each_idle_moment_then_the_memo
     assert out["stale"] == [0] * 6, "a changed map is drawn afresh"
 
 
-def test_a_scene_in_use_keeps_the_memory_and_a_closed_menu_draws_no_more() -> None:
+def test_the_pictures_memory_goes_with_a_scene_in_use_too_and_a_closed_menu_draws_no_more() -> None:
+    """The pictures have a painter of their own: kept because a scene was up behind the menu, nothing ever freed it."""
     out = _run("""
       open("galaxy"); await drain(); out.inUse = freed;
       window.GraphCanvasKit.gcTab.epoch = 2; made.length = 0; open(); await tick(); await moment();
       menu.className = "hidden"; await drain(); out.made = made.length; out.freed = freed;
     """)
-    assert out == {"inUse": 0, "made": 1, "freed": 1}
+    assert out == {"inUse": 1, "made": 1, "freed": 2}
 
 
 def test_the_lock_drops_the_pictures_and_shuts_the_menu() -> None:
@@ -152,3 +153,32 @@ const pick = (value) => { picker.value = value; picker.listeners.change(); retur
 out.back = [enhanceSelect.groups.scenes.before(), pick("ocean"), pick("tree"), pick("city"), pick("brain")];
 """)
     assert out["back"] == ["force", "force", "tree", "tree", "tree"]
+
+
+def test_a_layout_set_without_a_change_is_the_way_back_too() -> None:
+    """The tab puts the saved layout in the picker in silence: a scene opened next said Back to Web to someone on Tree."""
+    out = _run("""
+      picker.value = "tree"; open(); picker.value = "galaxy"; picker.listeners.change(); out.menu = enhanceSelect.groups.scenes.before();
+      picker.value = "arc"; enhanceSelect.groups.scenes.before(); picker.value = "city"; out.tab = enhanceSelect.groups.scenes.before();
+    """)
+    assert out == {"menu": "tree", "tab": "arc"}
+    graph = (JS_DIR / "graph.js").read_text(encoding="utf-8")
+    assert "layoutSelect.value = layout;\n  enhanceSelect.groups?.scenes?.before();" in graph
+
+
+def test_another_moment_of_the_time_slider_is_another_set_of_pictures() -> None:
+    out = _run("""
+      open(); await drain(); made.length = 0; open(); await drain(); out.same = made.filter((kind) => kind !== "city").length;
+      window.GraphCanvasKit.gcTab.timeCutoff = 5; made.length = 0; open(); await drain(); out.moved = made.length;
+    """)
+    assert out == {"same": 0, "moved": 6}
+
+
+def test_a_picture_that_fails_leaves_its_name_and_the_rest_still_come() -> None:
+    out = _run("""
+      const draws = window.Graph3d.picture;
+      console.warn = () => {};
+      window.Graph3d.picture = (kind) => { if (kind === "brain") throw new Error("no"); return draws(kind); };
+      const { frames, rows } = open(); await drain(); out.frames = frames(); out.name = rows[1].children[1].textContent; out.freed = freed;
+    """)
+    assert out == {"frames": [1, 0, 1, 0, 1, 1], "name": "brain", "freed": 1}

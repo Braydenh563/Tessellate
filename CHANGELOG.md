@@ -11,7 +11,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph scenes: a card in the corner says what the scene shows, finds one thing in your own notes (the tallest building, the best linked, those left alone), starts the tour and takes you back to the layout you came from. It folds to its name.
 - Graph: the Scenes come first after the usual layouts in the Layout list, so all six are in sight on a phone without scrolling.
 - Spiral: notes that share one date each have a step of their own, from the first to the latest, where they stood in one row on an empty arc. A few hours of notes take an hour to each turn.
-- City and Islands have shaded walls and light from one side, so buildings stand apart from each other, and without WebGL they turn in half the time.
+- City and Islands have shaded walls and light from one side, so buildings stand apart from each other, and without WebGL they turn in half the time and the sea no longer covers part of an island.
+- The Layout list's small pictures follow the time slider, give their graphics memory back while a scene is up too, and one that cannot be drawn no longer stops the rest.
 - The Galaxy and brain screensaver no longer burns out to a white patch with a few hundred notes or on a phone.
 - Graph: in the Layout list the Scenes stand apart as a grid, each a small picture of your own notes drawn in that scene, with its name under it.
 - Four more 3D views of your notes stand with Galaxy and Brain in a group of their own, Scenes, in the graph's Layout: Islands (the better linked a note, the higher it stands), City (each note a building as tall as it is long, its windows lit when it was changed lately), Spiral (time as a stair) and Ocean (notes left alone sink).

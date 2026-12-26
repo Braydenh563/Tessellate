@@ -226,6 +226,27 @@ console.log(JSON.stringify([own.length, draw(false), draw(true)]));""")
     assert out == [10, 5, 3], "five sides of a building, of which two walls and the roof face the eye"
 
 
+@needs_node
+def test_the_plain_painter_lays_the_sea_first_and_draws_lines_of_one_colour_at_once():
+    """By its middle alone a wedge of sea was painted over half an island; and 3,000 pieces of link were 3,000 strokes."""
+    paint = (JS / "graph-3d-paint.js").read_text(encoding="utf-8")
+    out = _run(paint + """
+const inks = []; let strokes = 0;
+const ctx = new Proxy({}, {
+  get: (_, k) => (k === "stroke" ? () => { strokes += 1; } : () => {}),
+  set: (_, k, v) => { if (k === "fillStyle") inks.push(v); return true; },
+});
+globalThis.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1 }) };
+const painter = S.painter({ plain: true, deep: true });
+const eye = S.lens({ yaw: 0, pitch: 0.8, dist: 3, x: 0, y: 0, z: 0 }, { w: 800, h: 600, cx: 400, cy: 300 });
+const land = [-0.2, 0.05, -0.2, -0.2, 0.05, 0.2, 0.2, 0.05, 0.2], sea = [-0.1, -0.01, 0.4, 0, -0.01, 1.2, 0.1, -0.01, 0.4];
+const lines = Array.from({ length: 300 }, (_, i) => ({ from: [i / 900, 0, 0], to: [0, 0.2, 0], inks: [[1, 0, 0, 0.5]] }));
+painter.load({ points: [], lines, faces: { pos: Float32Array.from([...land, ...sea]), rgb: Float32Array.from([...Array(9).fill(1), ...Array(9).fill(0)]) } });
+painter.draw(eye, { dpr: 1, dim: 1, far: 0, fog: [0, 0, 0], wide: 1, notes: new Float32Array(0) });
+console.log(JSON.stringify([inks, strokes]));""")
+    assert out == [["rgb(0 0 0)", "rgb(255 255 255)"], 1]
+
+
 KEY_PAGE = """
 globalThis.window = globalThis;
 class El {
@@ -319,3 +340,32 @@ console.log(JSON.stringify([under, wide]));""")
         [False, True, False],  # folded by hand, it stays folded
         [True, True, False],
     ]
+
+
+@needs_node
+def test_the_screensavers_galaxy_does_not_burn_out_with_many_notes_or_on_a_phone():
+    """Every note glowed as large with 420 of them on a phone as with 40 on a desk: they added up to one white patch."""
+    saver = (JS / "screensaver-galaxy.js").read_text(encoding="utf-8")
+    out = _run("""
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+globalThis.screensaverPaint = {
+  css: String, clamp, ease: (a, b, v) => a + (b - a) * v, mix: (a, b, t) => a.map((n, i) => n + (b[i] - n) * t),
+  life: { list: (n, f) => Array.from({ length: n }, (_, i) => f(i)), stars: () => () => {}, meteors: () => () => {} },
+};
+globalThis.screensaverPlaces = {};
+const kept = {};
+globalThis.prefs = { json: () => kept };
+""" + saver + """
+function light(many, w) {
+  Object.assign(kept, { hues: [20, 200], stars: Array.from({ length: many }, (_, i) => [i % 2, 100, i ? [Math.floor(i / 3)] : []]) });
+  const roll = Object.assign(S.dice(4), { pick: (list) => list[0] });
+  const place = screensaverPlaces.galaxy({ roll, run: { quiet: true } });
+  let sum = 0;
+  const sprite = (sheet, cell, x, y, wide, high, turn, ink, lit) => { if (cell === "glow" && wide < 200) sum += wide * high * lit; };
+  place.frame({ pace: { gap: 0 }, back: { low() {}, sprite }, sheet: 0, cells: { glow: "glow", disc: "disc" }, size: [w] }, 0);
+  return sum / Math.min(w, 1000) ** 2;
+}
+console.log(JSON.stringify([light(40, 1600), light(420, 1600), light(420, 460)]));""")
+    few, many, phone = out
+    assert few > 0.01
+    assert many < few * 4 and phone < few * 6, out

@@ -180,6 +180,8 @@ varying vec4 ink; varying float edge; void main() {
 
   //: The plain one. Fewer of the dust and brain points (every `skip`th), since each is a rectangle of its own here.
   const PLAIN_POINTS = 2600;
+  const FLOOR = 1; // painted before the rest
+  const SHADES = 40; // how many strengths a plain line has
   function flatPainter(canvas) {
     const ctx = canvas.getContext("2d");
     let scene = { points: [], lines: [] };
@@ -198,19 +200,26 @@ varying vec4 ink; varying float edge; void main() {
         ctx.fillRect(out[0] - s / 2, out[1] - s / 2, s, s);
       }
     }
-    //: The solid parts as whole pieces, once a scene: two triangles that share a side and a colour are one square of paint,
-    //: in the middle of its corners' colours.
+    //: The solid parts as whole pieces, once a scene: two triangles that share a side and are near enough one colour are one
+    //: piece of paint, in the middle of its corners' colours. Half as many to fill, and no eye can tell.
     function pieces(faces) {
       if (!faces) return [];
       const { pos, rgb } = faces;
-      const same = (i, j) => [0, 1, 2].every((k) => pos[i + k] === pos[j + k] && rgb[i + k] === rgb[j + k]);
+      const same = (i, j) => pos[i] === pos[j] && pos[i + 1] === pos[j + 1] && pos[i + 2] === pos[j + 2];
+      const near = (i, j) => [0, 1, 2].every((k) => Math.abs(rgb[i + k] - rgb[j + k]) < 0.06);
+      const lone = (i, j) => [0, 3, 6].filter((k) => ![0, 3, 6].some((m) => same(i + k, j + m)));
       const out = [];
       for (let i = 0; i < pos.length; i += 9) {
-        const square = i + 9 < pos.length && same(i, i + 9) && same(i + 6, i + 12);
-        const corners = square ? [i, i + 3, i + 6, i + 15] : [i, i + 3, i + 6];
+        let corners = [i, i + 3, i + 6];
+        const [mine, its] = i + 9 < pos.length ? [lone(i, i + 9), lone(i + 9, i)] : [[], []];
+        if (mine.length === 1 && its.length === 1 && near(i + ((mine[0] + 3) % 9), i + 9 + its[0])) {
+          corners = [i + mine[0], i + ((mine[0] + 3) % 9), i + 9 + its[0], i + ((mine[0] + 6) % 9)];
+        }
         const ink = [0, 1, 2].map((k) => corners.reduce((sum, c) => sum + rgb[c + k], 0) / corners.length);
-        out.push({ at: corners.map((c) => pos.subarray(c, c + 3)), ink });
-        if (square) i += 9;
+        //: The sea and the floor lie under all the rest: by its middle alone a wedge of sea went over half an island.
+        const under = pos[i + 1] < 0 && corners.every((c) => pos[c + 1] === pos[i + 1]) ? FLOOR : 0;
+        out.push({ at: corners.map((c) => pos.subarray(c, c + 3)), ink, under });
+        if (corners.length > 3) i += 9;
       }
       return out;
     }
@@ -230,33 +239,46 @@ varying vec4 ink; varying float edge; void main() {
         const n = piece.at.length;
         if (run.length < n * 2) continue;
         if (closed && (run[2] - run[0]) * (run[5] - run[1]) - (run[3] - run[1]) * (run[4] - run[0]) >= 0) continue;
-        seen.push({ deep: deep / n, run, ink: piece.ink });
+        seen.push({ deep: deep / n, under: piece.under, run, ink: piece.ink });
       }
-      seen.sort((a, b) => b.deep - a.deep);
+      seen.sort((a, b) => b.under - a.under || b.deep - a.deep);
       ctx.globalAlpha = 1;
-      ctx.lineWidth = 0.7;
       const { fog } = frame;
       for (const { deep, run, ink } of seen) {
         const t = behind(deep, eye.cam.dist, frame.far);
-        ctx.strokeStyle = ctx.fillStyle = css(fog[0] + (ink[0] - fog[0]) * t, fog[1] + (ink[1] - fog[1]) * t, fog[2] + (ink[2] - fog[2]) * t);
+        ctx.fillStyle = css(fog[0] + (ink[0] - fog[0]) * t, fog[1] + (ink[1] - fog[1]) * t, fog[2] + (ink[2] - fog[2]) * t);
+        //: Each a hair larger than it is, which closes the line of ground between two; a stroke round it cost as much again.
+        const [mx, my] = [(run[0] + run[4]) / 2, (run[1] + run[5]) / 2];
         ctx.beginPath();
-        ctx.moveTo(run[0], run[1]);
-        for (let k = 2; k < run.length; k += 2) ctx.lineTo(run[k], run[k + 1]);
-        ctx.closePath();
+        for (let k = 0; k < run.length; k += 2) {
+          ctx.lineTo(run[k] + Math.sign(run[k] - mx) * 0.45, run[k + 1] + Math.sign(run[k + 1] - my) * 0.45);
+        }
         ctx.fill();
-        ctx.stroke(); // closes the hair of ground between two pieces
       }
     }
+    //: Lines of one colour and about one strength are one stroke: 3,000 pieces of link were 3,000 of them.
     function strokes(eye, frame, lines, wide, dim) {
       const [a, b] = [[0, 0, 0], [0, 0, 0]];
-      ctx.lineWidth = wide;
+      const runs = new Map();
       for (const { from, to, inks } of lines) {
         if (!eye.see(...from, a) || !eye.see(...to, b)) continue;
-        ctx.globalAlpha = inks[0][3] * dim * behind((a[2] + b[2]) / 2, eye.cam.dist, frame.far);
-        ctx.strokeStyle = css(...inks[0]);
+        const alpha = Math.round(inks[0][3] * dim * behind((a[2] + b[2]) / 2, eye.cam.dist, frame.far) * SHADES);
+        if (alpha <= 0) continue;
+        const key = `${alpha} ${css(...inks[0])}`;
+        let path = runs.get(key);
+        if (!path) runs.set(key, (path = []));
+        path.push(a[0], a[1], b[0], b[1]);
+      }
+      ctx.lineWidth = wide;
+      for (const [key, path] of runs) {
+        const cut = key.indexOf(" ");
+        ctx.globalAlpha = Math.min(1, key.slice(0, cut) / SHADES);
+        ctx.strokeStyle = key.slice(cut + 1);
         ctx.beginPath();
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
+        for (let k = 0; k < path.length; k += 4) {
+          ctx.moveTo(path[k], path[k + 1]);
+          ctx.lineTo(path[k + 2], path[k + 3]);
+        }
         ctx.stroke();
       }
     }

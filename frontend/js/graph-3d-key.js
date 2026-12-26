@@ -36,14 +36,18 @@
 
   //: One thing each scene shows of these notes: `[what it is, which, the notes]`, or nothing where there is nothing to say.
   const FOUND = {
-    galaxy: (list, told) => (solid.by === "age" ? one("Newest", most(list, (i) => told[i].at)) : one("Best linked", most(list, (i) => told[i].links), (i) => told[i].links && nounCount(told[i].links, "link"))),
+    galaxy: (list, told) => (solid.by === "age"
+      ? one("Newest", most(list, (i) => told[i].at))
+      : one("Best linked", most(list, (i) => told[i].links), (i) => told[i].links && nounCount(told[i].links, "link"))),
     brain(list, told) {
       const [name, own] = biggest(grouped(list, (i) => told[i].category));
       return ["Biggest part", `${name || "Unfiled"}, ${nounCount(own.length, "note")}`, own];
     },
     islands(list, told) {
       const adrift = list.filter((i) => !told[i].links);
-      return adrift.length ? ["On the water", `${nounCount(adrift.length, "note")} with no links`, adrift] : one("Highest", most(list, (i) => told[i].links), (i) => nounCount(told[i].links, "link"));
+      return adrift.length
+        ? ["On the water", `${nounCount(adrift.length, "note")} with no links`, adrift]
+        : one("Highest", most(list, (i) => told[i].links), (i) => nounCount(told[i].links, "link"));
     },
     city: (list, told) => one("Tallest", most(list, (i) => told[i].words), (i) => told[i].words && nounCount(told[i].words, "word")),
     spiral(list, told) {

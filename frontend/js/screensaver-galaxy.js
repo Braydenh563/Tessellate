@@ -135,7 +135,8 @@ void main(){ vec2 q = vec2(uv.x * 1.5 + drift, uv.y); vec2 bend = vec2(texture(n
           if (from[2] < 0 || to[2] < 0) return;
           const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
           const lit = Math.max(0, Math.sin(t * 0.21 + i * 2.4)) ** 14;
-          stage.sprite(sheet, cells.disc, from[0] + dx / 2, from[1] + dy / 2, Math.hypot(dx, dy), 2.4, Math.atan2(dy, dx), S.inks[a], (0.07 + 0.4 * lit) * (0.4 + 0.6 * room), 1);
+          const strong = (0.07 + 0.4 * lit) * (0.4 + 0.6 * room);
+          stage.sprite(sheet, cells.disc, from[0] + dx / 2, from[1] + dy / 2, Math.hypot(dx, dy), 2.4, Math.atan2(dy, dx), S.inks[a], strong, 1);
         });
         notes.seen.forEach(([x, y, off], i) => {
           if (off < 0) return;
