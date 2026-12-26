@@ -82,3 +82,12 @@ def test_what_only_a_person_can_settle_stays_a_conflict(merge, ours, theirs):
     code, text = merge(_text({1: "one"}), _text(ours), _text(theirs))
     assert code == 1
     assert "<<<<<<< " in text and ">>>>>>> " in text
+
+
+def test_a_row_whose_neighbour_is_closed_here_goes_under_its_heading(merge):
+    """Theirs moved 5 to stand after 4, which ours had closed: the merge fell back to conflict markers over the whole file."""
+    base = _text({1: "one", 4: "four", 5: "five"})
+    code, text = merge(base, _text({1: "one", 5: "five"}), _text({1: "one", 4: "four", 5: "five, reworded"}))
+    assert code == 0
+    assert re.findall(r"L-general-(\d+)", text.split("## general")[1]) == ["5", "1"]
+    assert "five, reworded" in text

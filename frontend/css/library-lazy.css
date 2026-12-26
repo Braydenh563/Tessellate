@@ -363,7 +363,7 @@
    chat's `.agent-step` and `details.tool-chip` both draw theirs before the
    text) and therefore what DESIGN.md's <details> recipe means. */
 .library-image-reading > summary::before {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -6667,7 +6667,7 @@ textarea.has-gutter {
 }
 
 .note-picker-thumb.is-missing::after {
-  content: "\f27f"; /* ph-image-broken, the Phosphor glyph the app ships */
+  content: "\f27f"; content: "\f27f" / ""; /* ph-image-broken, the Phosphor glyph the app ships */
   font-family: Phosphor, sans-serif;
   color: var(--muted);
   font-size: var(--text-h2);

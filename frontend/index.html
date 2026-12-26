@@ -388,7 +388,7 @@
          /auth/reset`, core/password_reset.py). Both answer only this
          computer; another device is told so before anything is typed
          (`reset_here` from /auth/status). Wired in account-recovery.js. -->
-    <div id="lock-forgot-card" class="card lock-forgot-card hidden" role="dialog" aria-modal="true" aria-labelledby="lock-forgot-title">
+    <div id="lock-forgot-card" class="card lock-forgot-card hidden" data-panel-fixed role="dialog" aria-modal="true" aria-labelledby="lock-forgot-title">
       <!-- Built when the card first opens (`surfaceBuild("lockForgot")` in openForgotPassword, account-recovery.js). -->
       <script type="text/x-surface" data-surface="lockForgot">
       <div class="dialog-head">

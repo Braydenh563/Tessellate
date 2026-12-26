@@ -4166,7 +4166,7 @@ html.modal-open body {
   translate: 0 calc(var(--ph-cap-dy) * 1em / 1.15 - var(--ph-ink-dy));
 }
 
-.dash-hint-drag::before { content: "\eae2"; }
+.dash-hint-drag::before { content: "\eae2"; content: "\eae2" / ""; }
 
 /* A finger holds a widget for its menu; it has nothing to drag with. */
 @media (hover: none) {

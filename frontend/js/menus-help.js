@@ -324,6 +324,8 @@
       if (!panel._helpStop) {
         panel._helpStop = true;
         panel.addEventListener("click", (event) => event.stopPropagation());
+        panel.addEventListener("keydown", (event) => wireHelpPopover.tab?.(event, entry));
+        lazyScript("/js/help-tab.js"); //: Tab leaving the card closes it
       }
       placeHelpPopover(panel, trigger);
       //: After it is placed: a panel that fills or focuses into itself once open (lan-watch.js, obj-tray.js).
