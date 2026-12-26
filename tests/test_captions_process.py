@@ -114,10 +114,11 @@ def test_status_says_starting_while_a_start_is_in_progress(installed, child, clo
         captions_process.starting = False
 
 
-def test_the_stopped_message_names_the_step_that_works_first():
-    """A restart clears the crash count (seen with the real helper, L-world-class-7843); reinstall is for when it stops again."""
-    hint = captions_process.STOPPED_HINT
+@pytest.mark.parametrize("hint", [captions_process.STOPPED_HINT, captions_process.NOT_STARTED_HINT])
+def test_a_helper_message_names_the_step_that_works_first(hint):
+    """A restart clears the crash count (seen with the real helper, L-world-class-7843); reinstall is for when that does not help."""
     assert hint.index("Restart Tessellate") < hint.index("reinstall Live captions")
+    assert hint.endswith(captions_process.RECOVERY_HINT)
 
 
 def test_a_dead_child_is_restarted_on_the_next_use(installed, child, clock):
