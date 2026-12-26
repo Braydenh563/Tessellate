@@ -106,6 +106,25 @@ async function finderSearch(append = false) {
     if (!line) return;
     line.classList.add("hidden");
     line.replaceChildren();
+    //: A sum, a share, a unit or a date question is worked out, as Ctrl+K does; words with no number never reach the server.
+    if (/\d|\b(?:christmas|noon|midnight|days? until|days? till|time is it)\b|[√]/i.test(query) && query.length <= 120) {
+      const worked = await apiJson(`/utilities/work?q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
+      if (run !== finderState.run) return;
+      if (worked?.answer) {
+        const said = document.createElement("span");
+        said.textContent = worked.answer;
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "ghost small finder-answer-open";
+        copy.textContent = "Copy";
+        copy.addEventListener("click", () => {
+          copyToClipboard(worked.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
+        });
+        line.append(said, copy);
+        line.classList.remove("hidden");
+        return;
+      }
+    }
     if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
     const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
     if (run !== finderState.run || !got || !got.answer) return;

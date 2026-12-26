@@ -18,3 +18,9 @@ def test_the_answer_has_the_list_inset():
     css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
     rule = css.split(".finder-answer {", 1)[1].split("}", 1)[0]
     assert "var(--card-pad-x)" in rule
+
+
+def test_a_sum_is_worked_out_with_the_calculator_route():
+    js = app_js_text()
+    body = js.split("async function finderAnswerLine", 1)[1].split("const run = ++finderState.run", 1)[0]
+    assert "/utilities/work?q=" in body and "copyToClipboard" in body
