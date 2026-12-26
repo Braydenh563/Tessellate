@@ -103,6 +103,26 @@ def _busy() -> int:
     return deps.requests_in_flight()
 
 
+class Turns:
+    """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
+    every few milliseconds of work, which lets a request in, and then until the ones being answered are done. One
+    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
+
+    WORK, REST, LONGEST = 0.005, 0.002, 1.0
+
+    def __init__(self) -> None:
+        self._since = time.monotonic()
+
+    def rest(self) -> None:
+        now = time.monotonic()
+        if now - self._since < self.WORK:
+            return
+        time.sleep(self.REST)
+        while _busy() and time.monotonic() - now < self.LONGEST:
+            time.sleep(self.REST)
+        self._since = time.monotonic()
+
+
 def _wait_for_quiet() -> None:
     start = time.monotonic()
     quiet_since = start

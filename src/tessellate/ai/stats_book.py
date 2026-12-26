@@ -24,7 +24,7 @@ from tessellate.ai import composer_frame, notebook_tasks
 from tessellate.ai.stat_answer import _tags_of
 from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
-from tessellate.core import filetypes
+from tessellate.core import filetypes, text_memo
 from tessellate.core.database import (
     Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryOpen, EntryRevision, Goal, GoalItem,
     Reminder, UNCATEGORISED, writes,
@@ -564,8 +564,8 @@ _READ = (
     Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem,
     Document, Attachment, MediaUpload, Recording, Conversation, EntryOpen, ReviewCard,
 )
-_BOOKS: dict[tuple, tuple[tuple, Book]] = {}
-_BOOKS_MAX = 4
+#: A title or a promise is the note's own words, so a sealed note's go with every other memory of them.
+_BOOKS = text_memo.Rows(4)
 
 
 def book(session: Session, now: datetime) -> Book:
@@ -576,12 +576,7 @@ def book(session: Session, now: datetime) -> Book:
     held = _BOOKS.get(where)
     if held and held[0] == seen and not _due_since(held[1], now):
         return held[1]
-    made = Book(session, now)
-    _BOOKS.pop(where, None)
-    while len(_BOOKS) >= _BOOKS_MAX:
-        _BOOKS.pop(next(iter(_BOOKS)))
-    _BOOKS[where] = (seen, made)
-    return made
+    return _BOOKS.put(where, (seen, Book(session, now)))[1]
 
 
 def _due_since(held: Book, now: datetime) -> bool:

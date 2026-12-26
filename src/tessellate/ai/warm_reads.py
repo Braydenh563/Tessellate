@@ -2,8 +2,8 @@
 
 At 200 notes `/insights/patterns`, `/insights/day` and `/read` answer in 10 to
 40 ms warm, but the first call of each took 0.8 s, 1.6 s and 0.1 to 1.5 s
-(L-general-169): `inflect` builds its engine on first use (about 1.5 s of
-import), and the recogniser compiles its date and window patterns on first
+(L-general-169): `inflect` built its engine on first use (1.1 s of
+import until `realise._unchecked`), and the recogniser compiles its date and window patterns on first
 use. Neither is per note, so the fix is to spend them on the job pool right
 after the unlock (`api/app.py` `_warm_search_at_launch`), once per process,
 and to fill the existing fact cache; nothing new is cached per notebook.
@@ -43,15 +43,18 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
         insights.notebook(_NOTES, date(2026, 2, 20))
         reading.read("in 5 minutes", now=datetime(2026, 2, 20, 9, 0))
         if session_factory is not None:
-            from tessellate.ai import factgraph, kept_numbers_store
-            from tessellate.core import read_scope
+            from tessellate.ai import factgraph, kept_numbers_store, promises
+            from tessellate.core import afterunlock, read_scope
 
+            turns = afterunlock.Turns()
             with session_factory() as session:
                 for note in insights.recent_notes(session):
                     factgraph.facts(note)
+                    turns.rest()
                 #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
                 read_scope.rescope(session, read_scope.every_open_space(session))
-                kept_numbers_store.everything(session)
+                kept_numbers_store.read_ahead(session, turns)
+                promises.read_ahead(session, turns)
     except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
         logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 

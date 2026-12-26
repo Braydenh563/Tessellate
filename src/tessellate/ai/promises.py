@@ -12,17 +12,19 @@ follows each promise through them:
 
 **Nothing is stored but the marks.** The ledger is worked out from the notes each time, so an edited note, a binned
 one or one turned private changes it at once, and no copy of a private sentence is left behind. Reading a note costs
-about a tenth of a millisecond and is remembered by its text (`_READ`), so only a changed note is read twice.
+up to a millisecond and is remembered by its text and the known names it could hold (`_READ`), so only a changed note,
+or one that names somebody new, is read twice. The first reading after a start is `ai/warm_reads.py`'s.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
-from collections import Counter, OrderedDict
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
@@ -30,9 +32,12 @@ from tessellate.ai import promises_deeds
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
 from tessellate.ai.study import note_title
-from tessellate.core import clock, config
+from tessellate.core import clock, config, text_memo
 from tessellate.core.listing import listed
 from tessellate.repo import promises as rows
+
+if TYPE_CHECKING:
+    from tessellate.core.afterunlock import Turns
 
 STATES = ("open", "quiet", "settled", "dropped")
 #: A promise nobody has mentioned for this long, with no day still ahead of it, has gone quiet.
@@ -41,14 +46,17 @@ QUIET_DAYS = 60
 SOON_DAYS = 7
 #: Notes whose reading is remembered: past it the oldest is read again when it is wanted.
 _REMEMBER = 20_000
-_READ: OrderedDict[tuple, list[Line]] = OrderedDict()
+_READ = text_memo.Rows(_REMEMBER)
 #: The last few ledgers, by everything they were worked out from (`rows.seen`): a space each, and a reminder's.
 _KEEP = 4
-_LEDGERS: OrderedDict[tuple, Ledger] = OrderedDict()
+_LEDGERS = text_memo.Rows(_KEEP)
 
 #: What somebody does to get their own thing back: "Dan picked up the drill" settles "Give back the drill".
 _TOOK = frozenset({"collected", "picked up"})
 _SPACES = re.compile(r"\s+")
+#: The marks `promises_read` takes out of a line before it looks for names, and a word as a name begins with one.
+_MARKS = re.compile(r"[*_`\[\]]")
+_WORD = re.compile(r"[^\W_]+")
 
 
 @dataclass(frozen=True)
@@ -189,6 +197,41 @@ class _People:
         return [self.name(key), *(other for other, own in self.same.items() if own == key)]
 
 
+# -- what is remembered of a note ----------------------------------------------
+
+
+@text_memo.lru(8)
+def _by_first_word(known: frozenset[str]) -> tuple[frozenset[str], dict[str, list[str]]]:
+    """The known names by the word each begins with, and the set itself: the same object for every equal set, so
+    a thousand notes are held against it without comparing it name by name."""
+    found: dict[str, list[str]] = {}
+    for name in known:
+        if first := _WORD.search(name):
+            found.setdefault(first.group(0), []).append(name)
+    return known, found
+
+
+def _named_here(content: str, by_first_word: dict[str, list[str]]) -> frozenset[str]:
+    """The known names a note could hold. Nothing else in `known` can change how it reads, so somebody new to the
+    notebook has only the notes that could name them read again, not every one."""
+    words = _WORD.findall(_MARKS.sub("", content).casefold().replace("mom", "mum"))
+    return frozenset(name for first in by_first_word.keys() & set(words) for name in by_first_word[first])
+
+
+def _lines(content: str, written: datetime, known: frozenset[str], by_first_word: dict[str, list[str]]) -> list[Line]:
+    """What one note says, from memory while its words, its day and the known names in it are the same."""
+    key = (hashlib.sha1(content.encode(), usedforsecurity=False).digest(), written.date())
+    asked, readings = _READ.get(key) or (None, {})
+    if asked is known:
+        return readings[None]
+    here = _named_here(content, by_first_word)
+    lines = readings.get(here)
+    if lines is None:
+        lines = read.read_note(content, written, known)
+    _READ.put(key, (known, {**readings, here: lines, None: lines}))
+    return lines
+
+
 # -- the replay ----------------------------------------------------------------
 
 
@@ -326,24 +369,18 @@ class Ledger:
             self._mark(promise, None)
 
     def _read(self, notes: list) -> list[tuple[Said, bool]]:
-        known = frozenset(self.people.known)
+        known, by_first_word = _by_first_word(frozenset(self.people.known))
         said = []
         for note in notes:
             if not note.content:
                 continue
             written = note.created_at.astimezone(self._zone)
-            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), known)
-            lines = _READ.pop(key, None)
-            if lines is None:
-                lines = read.read_note(note.content, written, known)
-            _READ[key] = lines
+            lines = _lines(note.content, written, known, by_first_word)
             if lines:
                 self._notes[note.id] = note
             for line in lines:
                 self.people.meet(line)
                 said.append((Said(note.id, written, line), note.archived_at is not None))
-        while len(_READ) > _REMEMBER:
-            _READ.popitem(last=False)
         return said
 
     def _replay(self, said: list[tuple[Said, bool]]) -> None:
@@ -512,11 +549,18 @@ def ledger(session: Session, space: str | None = None) -> Ledger:
         return Ledger(session, space)
     now = config.loaded_user_now()
     key = (*seen, now.date(), str(now.tzinfo))
-    found = _LEDGERS.pop(key, None) or Ledger(session, space)
-    _LEDGERS[key] = found
-    while len(_LEDGERS) > _KEEP:
-        _LEDGERS.popitem(last=False)
-    return found
+    return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session, space))
+
+
+def read_ahead(session: Session, turns: Turns) -> None:
+    """Read every note's promises before anybody asks (`ai/warm_reads.py`): about a second at 2,000 notes, which was
+    the first Statistics page's wait after a start (L-general-6751). It fills `_READ`; the ledger itself is quick."""
+    zone = config.loaded_user_now().tzinfo
+    known, by_first_word = _by_first_word(frozenset(_People(rows.people(session), rows.same_people(session)).known))
+    for note in rows.notes(session):
+        if note.content:
+            _lines(note.content, note.created_at.astimezone(zone), known, by_first_word)
+        turns.rest()
 
 
 def listing(session: Session, state: str = "open", person: str = "", *, limit: int = 50, offset: int = 0) -> dict:

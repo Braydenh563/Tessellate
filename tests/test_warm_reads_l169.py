@@ -7,7 +7,11 @@ fills those caches, so the pinned facts are what it leaves behind."""
 
 from __future__ import annotations
 
-from tessellate.ai import factgraph, insights, realise, warm_reads
+import os
+import subprocess
+import sys
+
+from tessellate.ai import factgraph, insights, promises, realise, warm_reads
 from tessellate.core import deps
 
 
@@ -48,3 +52,34 @@ def test_warm_builds_the_plural_engine_once(client):
     ran = warm_reads._DONE["ran"]
     warm_reads.warm()
     assert ran and len(realise._INFLECT) == 1
+
+
+def test_the_first_look_at_the_promises_reads_no_note_after_the_warm_up(client, monkeypatch):
+    """L-general-6751: Statistics' first read after a start read every note's promises, 933 ms at 2,000 notes."""
+    _seed(client, 5)
+    made = client.post("/entries", json={"content": "I told Lena I'd send her the scope.", "category": "Work"})
+    assert made.status_code == 201
+    promises._READ.clear()
+    promises._LEDGERS.clear()
+    warm_reads._DONE["ran"] = False
+    warm_reads.warm(deps.get_db().session)
+    read: list[str] = []
+    real = promises.read.read_note
+    monkeypatch.setattr(promises.read, "read_note", lambda content, *rest: read.append(content) or real(content, *rest))
+    figures, owed = client.get("/statistics?sections=true"), client.get("/promises")
+    assert figures.status_code == 200
+    assert owed.json()["counts"]["open"] == 1
+    assert read == []
+
+
+def test_the_plural_engine_is_not_made_to_check_types_as_it_loads():
+    """`typeguard` rewriting `inflect`'s methods held every page for 1.1 s, about four seconds after each unlock. A
+    fresh process, so the import is the one the app makes."""
+    said = subprocess.run([sys.executable, "-c", (
+        "import typeguard, typeguard._decorators as d\n"
+        "whole = typeguard.typechecked\n"
+        "d.instrument = lambda target: (_ for _ in ()).throw(AssertionError(f'{target} is rewritten'))\n"
+        "from tessellate.ai import realise\n"
+        "print(realise.plural_of('box'), realise.with_article('hour'), realise.count_noun(2, 'category'), typeguard.typechecked is whole)"
+    )], capture_output=True, text=True, check=False, env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})
+    assert said.stdout.split("\n")[0] == "boxes an hour two categories True", said.stderr[-800:]

@@ -118,3 +118,30 @@ def test_the_pause_between_the_boots_two_waves_is_not_the_end_of_it(monkeypatch)
     monkeypatch.setattr(afterunlock, "_busy", lambda: int(2.6 <= clock[0] <= 2.75 or 3.5 <= clock[0] <= 3.65))
     afterunlock._wait_for_quiet()
     assert 3.65 < clock[0] < 1.5 + afterunlock.QUIET_CAP_SECONDS
+
+
+def test_launch_work_in_small_pieces_waits_while_a_page_is_answered(monkeypatch):
+    """L-general-6751: a warm-up's Python work turned a 16 ms read into a second and more for as long as it ran."""
+    answering = [2, 1, 0]
+    slept = []
+    monkeypatch.setattr(afterunlock, "_busy", lambda: answering.pop(0))
+    monkeypatch.setattr(afterunlock.time, "sleep", slept.append)
+    clock = [0.0]
+    monkeypatch.setattr(afterunlock.time, "monotonic", lambda: clock[0])
+    turns = afterunlock.Turns()
+    turns.rest()
+    assert slept == [], "a piece shorter than its turn goes straight on"
+    clock[0] = turns.WORK
+    turns.rest()
+    assert slept == [turns.REST] * 3 and answering == []
+
+
+def test_a_page_that_never_ends_does_not_stop_the_launch_work(monkeypatch):
+    monkeypatch.setattr(afterunlock, "_busy", lambda: 1)
+    clock = [0.0]
+    monkeypatch.setattr(afterunlock.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(afterunlock.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    turns = afterunlock.Turns()
+    clock[0] = 1.0
+    turns.rest()
+    assert clock[0] == pytest.approx(1.0 + turns.LONGEST, abs=0.01)
