@@ -293,9 +293,11 @@ def test_a_line_builds_its_grips_only_when_they_can_show() -> None:
     #: in whiteboard-map.js reaches the same builder through the shared `wbRenderMapEdges.grips` (no new global).
     assert "wbRenderMapEdges.grips = wbMapEdgeElement.grips;" in WB
     assert "wbRenderMapEdges.grips(held.wrap)" in _code("wbSyncMapEdgeHandles")
-    # Hover and focus, delegated once on the group rather than per line.
+    # Hover, delegated once on the group rather than per line. No focus listener (L-mindmap-8502): the browser
+    # makes a group that has one a Tab stop, and its focus ring was a box drawn across the outer topics. The
+    # keyboard reaches a line's grips by selecting its topic, as above.
     render = _code("wbRenderMapEdges")
-    assert '"pointerover"' in render and '"focusin"' in render
+    assert '"pointerover"' in render and '"focusin"' not in render
     # Not mid-pan or mid-drag, where a sweep over the lines built dozens.
     assert "if (event.buttons) return;" in render and '"pointermove"' in render
     # A grip built under the pointer still fades in, as one that was there did.

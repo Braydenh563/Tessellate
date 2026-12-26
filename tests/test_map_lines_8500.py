@@ -187,8 +187,10 @@ def test_thin_and_thick_reach_every_style(style):
 
 
 def test_an_exported_line_keeps_its_dots_and_its_arrowhead():
-    body = frontend_text("js/whiteboard-export.js").split("mapEdges() {")[1].split("return out;")[0]
-    assert '"linecap", "linejoin"' in body and "markerEnd" in body and "getPointAtLength" in body
+    source = frontend_text("js/whiteboard-export.js")
+    assert "wbExportLine(edge, clone, look)" in source.split("mapEdges() {")[1].split("return out;")[0]
+    body = source.split("function wbExportLine(")[1].split("\n  }\n")[0]
+    assert '"linecap", "linejoin"' in body and "look.markerEnd" in body and "getPointAtLength" in body
 
 
 def test_a_toolbar_button_reached_by_keyboard_keeps_enter():

@@ -892,6 +892,12 @@
     return origin;
   }
 
+  //: What a copy takes from a topic's data, or null when it has only its words.
+  function wbMapCopiedLook(data) {
+    const keys = [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS].filter((key) => data?.[key] != null);
+    return keys.length ? Object.fromEntries(keys.map((key) => [key, data[key]])) : null;
+  }
+
   //: Copy a branch: this topic and everything under it, as a sibling of itself.
   //:
   //: Built from the node endpoint rather than from the board's copy/paste,
@@ -926,7 +932,11 @@
       if (!created) break;
       // The copy looks like the original: the styling lives in `data` and the
       // create endpoint only takes a label, so it is written straight after.
-      await wbMapCopyLook(created, node.data);
+      const look = wbMapCopiedLook(node.data);
+      if (look) {
+        created.data = { ...created.data, ...look };
+        await wbSaveObject(created);
+      }
       mapped.set(node.id, created.id);
     }
     await wbMapTidy({ quiet: true });
@@ -936,28 +946,23 @@
     toast(`Copied ${nounCount(mapped.size, "topic")}.`);
   });
 
-  async function wbMapCopyLook(created, data) {
-    const keys = [...WB_MAP_STYLE_KEYS, ...WB_MAP_CONTENT_KEYS].filter((key) => data?.[key] != null);
-    if (!keys.length) return;
-    created.data = { ...created.data, ...Object.fromEntries(keys.map((key) => [key, data[key]])) };
-    await wbSaveObject(created);
-  }
-
   //: Copied topics pasted with a topic selected go under it, each with its own look and its branch's line. They
   //: landed loose on top of the map, beside a second topic made of their words. One Undo step.
-  wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics", async function wbMapPasteTopics(items, parentId) {
-    let last = null;
+  wbMapCopyBranch.paste = wbRecorded("wbMapPasteTopics",
+  async function wbMapPasteTopics(items, parentId) {
+    const made = [];
     for (const { payload } of items) {
       const created = await wbMapCreateNode({
         parentId, kind: payload.kind, text: wbMapLabel(payload), refId: payload.data?.ref_id ?? null,
       });
       if (!created) break;
-      await wbMapCopyLook(created, payload.data);
-      last = created;
+      created.data = { ...created.data, ...wbMapCopiedLook(payload.data) };
+      made.push(created);
     }
+    await wbSaveMany(made.map((item) => ({ kind: "object", item })));
     await wbMapTidy({ quiet: true });
     renderWhiteboardNow();
-    if (last) selectWbItem("object", last.id);
+    if (made.length) selectWbItem("object", made.at(-1).id);
   });
 
   //: A branch big enough that copying it is a mistake rather than an intention.

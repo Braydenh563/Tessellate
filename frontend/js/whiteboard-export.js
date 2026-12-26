@@ -318,6 +318,17 @@
       });
   }
 
+  //: A map line as markup. A dot is a round cap on a dash of no length, so without its cap it is nothing; an
+  //: arrowhead is a marker, which a standalone picture has no copy of: drawn at the size the marker has.
+  function wbExportLine(line, clone, look) {
+    for (const cap of ["linecap", "linejoin"]) clone.setAttribute(`stroke-${cap}`, look.getPropertyValue(`stroke-${cap}`));
+    if (!look.markerEnd || look.markerEnd === "none") return clone.outerHTML;
+    const length = line.getTotalLength();
+    const [tip, back] = [line.getPointAtLength(length), line.getPointAtLength(Math.max(0, length - 3))];
+    const turn = (Math.atan2(tip.y - back.y, tip.x - back.x) * 180) / Math.PI;
+    return `${clone.outerHTML}<path d="M-13.7 -5.5 L0 0 L-13.7 5.5 Z" fill="${clone.getAttribute("stroke")}" transform="translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${turn.toFixed(1)})"/>`;
+  }
+
   //: **The export's one reader of the live page** (LEDGER L272). The picture used
   //: to be built with `getComputedStyle`, `querySelector` and `getBoundingClientRect`
   //: calls scattered through `wbBuildExportSvg`, so what the builder knew about a
@@ -417,18 +428,9 @@
           clone.setAttribute("fill", paint(look.fill) || "none");
           clone.setAttribute("stroke", paint(look.stroke) || "none");
           clone.setAttribute("stroke-width", look.strokeWidth || "2");
-          //: A dot is a round cap on a dash of no length: without its cap it is nothing.
-          for (const cap of ["linecap", "linejoin"]) clone.setAttribute(`stroke-${cap}`, look.getPropertyValue(`stroke-${cap}`));
           if (look.opacity && look.opacity !== "1") clone.setAttribute("opacity", look.opacity);
           if (look.strokeDasharray && look.strokeDasharray !== "none") clone.setAttribute("stroke-dasharray", look.strokeDasharray);
-          out.push(clone.outerHTML);
-          //: The arrowhead is a marker, which a standalone picture has no copy of: drawn here at the size it has there.
-          if (look.markerEnd && look.markerEnd !== "none") {
-            const length = edge.getTotalLength();
-            const [tip, back] = [edge.getPointAtLength(length), edge.getPointAtLength(Math.max(0, length - 3))];
-            const turn = (Math.atan2(tip.y - back.y, tip.x - back.x) * 180) / Math.PI;
-            out.push(`<path d="M-13.7 -5.5 L0 0 L-13.7 5.5 Z" fill="${clone.getAttribute("stroke")}" transform="translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${turn.toFixed(1)})"/>`);
-          }
+          out.push(wbExportLine(edge, clone, look));
         }
         return out;
       },
