@@ -516,7 +516,7 @@ MORE_TOPICS: list[dict] = [
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
             "- Open Statistics is in their head. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- The period at the top is for the whole page: this week, month or year, all time or your own dates.\n"
-            "- It says how much you wrote in a sentence first. Press an underlined count to see what is behind it.\n"
+            "- It says how much you wrote in a sentence first. An underlined count opens what is behind it.\n"
             "- Each number says what it was over the same days before.\n"
             "- Then: how much you write, when, what about, what is growing or left alone, how it is connected and what you finished.\n"
             "- Your files, storage and use of the app come last.\n"

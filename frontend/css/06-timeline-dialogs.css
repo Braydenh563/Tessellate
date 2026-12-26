@@ -3619,7 +3619,9 @@ aside[data-resizable="1"] {
    calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
    alone, and Today. */
 @media (max-width: 599.98px) {
-  .dock[data-dock-name="timeline"] :is(.dock-find, .dock-arrange, .dock-actions) {
+  .dock[data-dock-name="timeline"] .dock-find,
+  .dock[data-dock-name="timeline"] .dock-arrange,
+  .dock[data-dock-name="timeline"] .dock-actions {
     display: contents;
   }
   .dock[data-dock-name="timeline"] #timeline-count > span {
