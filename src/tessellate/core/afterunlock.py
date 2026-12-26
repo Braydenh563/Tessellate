@@ -20,7 +20,8 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 from tessellate.core import jobs
 
@@ -40,6 +41,17 @@ SETTLE_SECONDS = 1.5
 QUIET_SECONDS = 2.5
 QUIET_CAP_SECONDS = 12.0
 QUIET_POLL_SECONDS = 0.1
+
+#: **A request never waits behind a warm-up** (L-general-5706: the owner's `/most-opened` 3,003 ms and
+#: `/statistics` 3,682 ms while the start-up work ran). Each piece of that work takes `turn()`, so one runs at a
+#: time, and none begins while a request is being answered or arrived within `CALM_SECONDS`. `LONGEST_HOLD`
+#: keeps a page that polls from holding a piece off for ever.
+CALM_SECONDS = 1.0
+LONGEST_HOLD = 12.0
+#: When the last request arrived (`time.monotonic`; 0 before any). `ai.embeddings.note_request` writes it.
+pulse = {"at": 0.0}
+#: One start-up job at a time. **No route may take this**: it is held for as long as a job's piece runs.
+_turn = threading.RLock()
 
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
@@ -115,9 +127,32 @@ def _busy() -> int:
     return deps.requests_in_flight()
 
 
+def stirring() -> bool:
+    """A request is being answered, or one arrived within the last `CALM_SECONDS`."""
+    if _busy():
+        return True
+    return pulse["at"] > 0 and 0 <= time.monotonic() - pulse["at"] < CALM_SECONDS
+
+
+def hold_for_calm(longest: float | None = None) -> None:
+    """Wait while `stirring()`, at most `longest` seconds (`LONGEST_HOLD`)."""
+    start = time.monotonic()
+    longest = LONGEST_HOLD if longest is None else longest
+    while stirring() and time.monotonic() - start < longest:
+        time.sleep(QUIET_POLL_SECONDS)
+
+
+@contextmanager
+def turn() -> Iterator[None]:
+    """One piece of start-up work: alone among them, begun in a calm moment."""
+    with _turn:
+        hold_for_calm()
+        yield
+
+
 class Turns:
     """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
-    every few milliseconds of work, which lets a request in, and then until the ones being answered are done. One
+    every few milliseconds of work, which lets a request in, and then while the app is `stirring`. One
     thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
 
     WORK, REST, LONGEST = 0.005, 0.002, 1.0
@@ -130,7 +165,7 @@ class Turns:
         if now - self._since < self.WORK:
             return
         time.sleep(self.REST)
-        while _busy() and time.monotonic() - now < self.LONGEST:
+        while stirring() and time.monotonic() - now < self.LONGEST:
             time.sleep(self.REST)
         self._since = time.monotonic()
 
