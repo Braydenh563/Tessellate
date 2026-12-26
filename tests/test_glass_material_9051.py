@@ -143,3 +143,12 @@ def test_a_paler_frosted_pane_keeps_its_grain():
     start = bars.index('&[data-mode="dark"][data-glass-frost="on"] #tab-notes #browse::before')
     rule = bars[start : bars.index("}", start)]
     assert rule.index("background:") < rule.index("background-image: var(--glass-face)")
+
+
+def test_the_dashboards_greeting_and_tiles_wear_the_kind():
+    """Source text: they painted one edge of their own in every kind, so the first page showed a fifth glass."""
+    css = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
+    for pane in (".dash-head", ".quick-link"):
+        rule = css[css.index(f"{pane} {{") :]
+        rule = rule[: rule.index("}")]
+        assert "var(--glass-face)" in rule and "var(--glass-rim)" in rule, pane

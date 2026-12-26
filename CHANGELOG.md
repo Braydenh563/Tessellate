@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
 - Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
+- Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
 - Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
 - Glass: the side columns are blurred like the list between them, in every kind that blurs.
 - Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.

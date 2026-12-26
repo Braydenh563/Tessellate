@@ -44,21 +44,13 @@
 /* Some scenes are washes so smooth (`BG_ART_SOFT`, settings.js) that a blur changes nothing you can see (a mean of 1
    level of 255 and 20 at the most, light and dark; Tiles and Home change 47), so the page's panes save it: half of
    every frame on Notes. Light glass is told by the richer colour behind it (8 levels), so it keeps that step. */
-:root[data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"])
+:root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"])
   :is(#sidebar, #notes-rail, #chat-sidebar) {
   backdrop-filter: none;
 }
-:root[data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
+:root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
   backdrop-filter: none;
 }
-:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
-  :is(#sidebar, #notes-rail, #chat-sidebar) {
-  backdrop-filter: saturate(190%);
-}
-:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
-  backdrop-filter: saturate(190%);
-}
-
 /* ---- One material, four kinds -------------------------------------------------------------------------------------
    Every pane reads the same tokens (`--card`, `--glass-border`, `--glass-rim`, `--glass-filter`), so a kind is a set
    of values for them and nothing else. `data-glass-kind` is the kind the person's dials are nearest to
@@ -140,6 +132,10 @@
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
+:root[data-glass-kind="light"][data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --glass-filter: saturate(190%);
+}
+
 /* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a
    thin plate and the halo the clear dial already gives them (`data-glass-clear`, 00-tokens-shell.css). */
 :root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"]),
@@ -179,6 +175,17 @@
   box-shadow: var(--glass-rim);
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) #status-bar {
+  box-shadow: var(--glass-rim);
+}
+
+/* The dashboard's greeting and its tiles are panes too: they kept one painted edge of their own in every kind, so the page
+   opened on a card that was none of the four. The greeting keeps its corner glow; a tile has the edge and no shadow. */
+:root:not([data-flat]):not([data-glass="off"]):not([data-contrast="on"]) .dash-head {
+  background-image: var(--glass-face), radial-gradient(120% 160% at 0% 0%, var(--accent-soft) 0%, transparent 60%);
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+}
+:root:not([data-flat]):not([data-glass="off"]):not([data-contrast="on"]) .quick-link {
+  background-image: var(--glass-face);
   box-shadow: var(--glass-rim);
 }
 
