@@ -212,11 +212,12 @@
   }
 
   async function docWordBlob(D, title, text, setup = null) {
-    const marked = docWordMarkSuggestions(text);
+    const marked = docWordMarkSuggestions(CiteEngine.written(text));
     const holder = document.createElement("div");
     //: A table's bar is added when table-block.js is in; waited for here so the strip below takes it out.
     await ensureModule("tableBlock");
     renderMarkdown(holder, marked);
+    docCite.fullAddresses(holder); // on paper an address is all there is of a link
     //: A `[[link]]` is its name, as on the page, and a table of notes' row its title: the words stay, the button goes.
     wikiLinkLabel.layer(holder);
     for (const link of holder.querySelectorAll("button.wiki-link, button.db-open")) link.replaceWith(link.textContent);

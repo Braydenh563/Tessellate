@@ -343,7 +343,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Tidy is the broom in the Notes dock, beside the search help. Its number is how many things reviews found.\n"
-                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Empty ones come last.\n"
+                "## Run a review\n- The overview lists all eleven reviews, each a rule with no AI, with a count. Clear ones fold into one line that opens them.\n"
                 "- Press a row to open one, and back to return.\n"
                 "- Tick rows (each says why and what the button does), then press it. One Undo puts the batch back.\n"
                 "- A notice, {keys:undo} or Recent runs undo it.\n"
@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- With one open in two windows, a save over newer text is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History."
+                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History.\n- Undo after Keep mine puts theirs back in a note or file."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -610,7 +610,7 @@ MID_TOPICS.extend(
                 "## Model or no model\n- On, your model writes the answer, marked Atlas and the model's name.\n"
                 "- Off, it is marked Composer, from your notes, with no AI.\n"
                 "- With no model running, the Chat tab answers the same way and its box stays open.\n"
-                "- Agent mode is then greyed without the Needle package (the app's own tools go first).\n"
+                "- Agent mode is then greyed without “{name:pkgTools}” (the app's own tools go first).\n"
                 "## What the answer says\n- It opens with the answer. A topic opens with how many notes and which months.\n"
                 "- For example: You have eleven notes about uni, from one semester, July to early November.\n"
                 "- Three or more dated notes read as a few short paragraphs, related notes in one sentence.\n"
@@ -692,8 +692,8 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
-                "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
-                "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
+                "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
+                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"
@@ -721,7 +721,7 @@ MID_TOPICS.extend(
                 "is this line right", "confirm a line",
             ),
             "body": (
-                "Press a numbered mark in an answer, or open Show the evidence.\n"
+                "Press a numbered mark in an answer, or a sentence to light its source.\n"
                 "- Under the note's words, Is this line right? has Confirm and Not right.\n"
                 "## What each does\n- Not right leaves those sentences out of every later answer and out of what filing reads.\n"
                 "- No pattern that quotes them is offered.\n"
@@ -768,7 +768,7 @@ MID_TOPICS.extend(
                 "Library, Skills lists every skill.\n"
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
-                "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
+                "- A card says if it Changes notes and how its last run went; press it for its steps and tools.\n"
                 "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
                 "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"
@@ -1096,6 +1096,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "- A document whose text is Python, or named .py, offers Treat as Python once, in the bar at its foot. The x keeps it as it is.\n"
                 "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
@@ -1181,7 +1182,7 @@ MID_TOPICS.extend(
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
                 "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the cursor and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
-                "- Any other goes to the Needle package if installed; otherwise a Needs a model line links to Settings.\n"
+                "- Any other goes to “{name:pkgTools}” if installed; otherwise a Needs a model line links to Settings.\n"
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
                 "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the cursor, or drag it into the text.\n"
                 "- Tab walks a built-in row's stops.\n"

@@ -680,7 +680,7 @@ PAGE_TOPICS: list[dict] = [
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note its own tile.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
+            "- Subway draws each category as a line and each note as a station. The Scenes are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -714,7 +714,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "reminder-after",
-        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "expires", "no reminder yet"),
+        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "no reminder yet"),
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"
@@ -725,6 +725,7 @@ PAGE_TOPICS: list[dict] = [
             "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
+            "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
             "- Repeats keep their skipped and moved days. One that came in only once is named."
         ),

@@ -799,12 +799,13 @@ def _without_introducers(terms: list[str], plain: str) -> list[str]:
     return [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at and terms[at - 1] not in _KEEPS_UP)]
 
 
-def search_terms(text: str, *, numbers: bool = False) -> list[str]:
+def search_terms(text: str, *, numbers: bool = False, prose: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
     Single characters and stopwords are dropped, and an empty list is never a
     match against everything. `numbers` keeps the digit of "week 2": only the
-    search asks, since the composer scores and picks sentences by these words.
+    search asks, since the composer scores and picks sentences by these words. `prose` is an answer or a note read
+    against another, not a question: "the trip up Snowdon" keeps its "up".
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -823,4 +824,4 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
         if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
-    return _without_introducers(terms, plain) or terms
+    return terms if prose else _without_introducers(terms, plain) or terms

@@ -359,6 +359,7 @@ class DatabaseManager(IndexesMixin):
         self._session_factory = sessionmaker(
             bind=self.engine, expire_on_commit=False
         )
+        self._crashed = crashed
         self._ensure_search_index()
         self._ensure_default_spaces()
         if crashed:
@@ -404,6 +405,9 @@ class DatabaseManager(IndexesMixin):
             #: Every start: a notebook from before has it off.
             for table in ("search_index", "entries_fts"):
                 importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
+            #: The repairs for older rows run once per release, and again after a crash (`index.reconciled`).
+            if search_index.reconciled(connection) and not (created or self._crashed):
+                return
         if not created:
             #: One catch-up read holds the start: a private note's file must not be findable even for a moment.
             #: The rest wait for `catch_up_search_index` (L-general-7503).
@@ -417,6 +421,7 @@ class DatabaseManager(IndexesMixin):
         # this is a migration, not a recurring cost.
         with self.session() as session:
             search_index.rebuild(session)
+            search_index.stamp_reconciled(session)
             session.commit()
 
     def catch_up_search_index(self) -> None:
@@ -426,18 +431,14 @@ class DatabaseManager(IndexesMixin):
         if not self.search_behind:
             return
         search_index = importlib.import_module("tessellate.search.index")
-        split_kinds = importlib.import_module("tessellate.search.index_kinds").reconcile_split_kinds
-        for reconcile in (
-            search_index.reconcile_boards,
-            split_kinds,  # before the sources: it empties the slots they fill
-            search_index.reconcile_sources,
-            search_index.reconcile_note_files,
-            search_index.reconcile_filed,
-        ):
+        for repair in search_index.late_repairs():
             #: A session each, so a writer never waits behind all of them.
             with self.session() as session:
-                if reconcile(session):
+                if repair(session):
                     session.commit()
+        with self.session() as session:
+            search_index.stamp_reconciled(session)
+            session.commit()
         self.search_behind = False
 
     def _ensure_default_spaces(self) -> None:

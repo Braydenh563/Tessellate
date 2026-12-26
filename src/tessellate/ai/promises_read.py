@@ -29,6 +29,7 @@ from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.entry import task_lines
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -421,7 +422,9 @@ class _Reader:
                 continue
             mark = _MARK.match(raw)
             box = None if not mark or mark.group("box") is None else mark.group("box") != " "
-            body = _EMPHASIS.sub("", raw[mark.end():] if mark else raw).strip()
+            said = raw[mark.end():] if mark else raw
+            #: Parking a task writes a mark on its line; the promise it is keeps its words, so what was said of it holds.
+            body = _EMPHASIS.sub("", said if box is None else task_lines.without_someday(said)).strip()
             for sentence in _SPLIT.split(body):
                 sentence = sentence[:_MAX_SENTENCE].strip()
                 if sentence:
@@ -540,7 +543,8 @@ class _Reader:
         if not what:
             return None
         #: "Chase up the invoice from the plumber, he has not sent it": what "it" is was said before.
-        told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
+        #: "I said I would water them" has nobody named before the thing, so what stands before the promise is read.
+        told = sentence[: m.start("who" if groups.get("who") else 0)] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
         first, *others = names_in(who)
         words = words_of(_WHERE.sub("", told) if how == "give back" else told, besides=_said_names(who))
         return Line("makes", side, first, what, sentence, words, due, box, at, tuple(self.people), deed=_deed(how, verb), others=tuple(others), guess=guess)

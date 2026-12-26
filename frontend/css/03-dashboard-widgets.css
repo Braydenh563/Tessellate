@@ -42,13 +42,6 @@
   }
 }
 
-/* Settings' Peek (unslop 1103, 9): after the title, taking the free space
-   after it so the utilities stay at the head's right edge whether or not the
-   section shows it. */
-.dialog-head > #settings-peek {
-  margin-inline-end: auto;
-}
-
 .inbox-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -2220,11 +2213,6 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
-/* The evidence button on its own line under the sources, at the left. */
-.ev-foot {
-  flex-basis: 100%;
-}
-
 /* A grounding chip is a control: the band's floor, not the chip's 21px. The
    history rows share it (audit 1031 AI15). */
 .answer-grounding .result-reason-chip,
@@ -2248,19 +2236,6 @@ header#top-bar select,
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-4);
-}
-
-/* The Next chips are the answer foot's dense height on a desktop (24px beside
-   28px foot chips before, chatpass 1440). */
-.chat-followups .chip-interactive {
-  min-height: var(--control-h-dense);
-}
-/* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
-   24px tall at 390 before, the touch floor now (L-chat-306). */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .chat-followups .chip-interactive {
-    min-height: var(--target-min);
-  }
 }
 
 /* **Where a follow-on question came from** (INBOX 490, `followupTrail`): one muted
@@ -2304,7 +2279,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li:nth-child(n + 2)::before {
+.chat-trail-list > li:not(:first-child)::before {
   content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
@@ -2587,29 +2562,6 @@ button.chat-trail-link {
 
 .answer-grounding-label {
   font-size: var(--text-sm);
-}
-
-.answer-grounding-chip {
-  cursor: pointer;
-  border: none;
-}
-
-/* **A cited note's pictures beside its citation** (INBOX 502,
-   `groundingThumbs`): the chip that opens the note, then up to three 32px
-   squares that open the picture, one unit that wraps as one. */
-.answer-grounding-item {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* The chip gives way first; on a phone the pictures wrap under it. */
-.answer-grounding-item > .answer-grounding-chip {
-  flex: 0 1 auto;
-  min-width: 0;
 }
 
 /* A picture the answer placed (INBOX 526): inside the bubble, never wider than
@@ -3723,8 +3675,8 @@ button.answer-figure-open {
    (`.segmented-control`), and the flat looks' raised-neutral selection above
    named only the button form, so this one alone kept a solid accent block
    in a dark well. One selected state for both forms, as DESIGN.md says. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control label:has(input[type="radio"]:checked),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control input[type="radio"]:checked + span {
+:root[data-flat] .segmented-control label:has(input[type="radio"]:checked),
+:root[data-flat] .segmented-control input[type="radio"]:checked + span {
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: var(--pick-ring);

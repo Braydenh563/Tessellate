@@ -110,7 +110,8 @@ def test_pinned_on_every_page_means_it_never_moves_on_its_own() -> None:
 
 def test_it_can_always_be_called_back() -> None:
     callback = _fn("nameMarkBuddyCallBack")
-    assert "nameMarkBuddyKeepSpots({})" in callback and 'revealFeature("set-companion")' in callback
+    #: It forgets the places ticked in the question every reset asks (L-ui-modernisation-6553), all of them unless unticked.
+    assert "nameMarkBuddyKeepSpots(" in callback and 'revealFeature("set-companion")' in callback
     assert "run: nameMarkBuddyCallBack" in _fn("nameMarkBuddyMenu")
     assert "act: () => nameMarkBuddyCallBack()" in APP
     assert 'id="avatar-buddy-recall"' in HTML
@@ -829,7 +830,7 @@ def test_emotes_night_cap_and_faces_that_crossfade_and_come_down_gradually() -> 
     # coming down through a smile.
     build = _fn("nameMarkBuddyBuild") + _fn("nameMarkBuddyEmoteBox")  # the emote box moved out of the build (the size cap)
     assert 'emote.className = "nmb-emote";' in build and "for (let i = 0; i < 3; i += 1) {" in build
-    assert ".nm-buddy-z i:nth-child(3) { animation-delay: 1.73s; }" in CSS08
+    assert ".nm-buddy-z i:last-child { animation-delay: 1.73s; }" in CSS08
     # Only lying or curled (sitting), never upright.
     assert '#nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nmp-nightcap { opacity: 1; }' in CSS08
     express = _fn("nameMarkBuddyExpress")
@@ -1411,11 +1412,11 @@ def test_the_chat_tab_is_a_perch_that_keeps_its_controls_clear() -> None:
     shape = _fn("nameMarkBuddyShapeAt1")
     assert 'legs !== "tuck" && document.querySelector("#nm-buddy .atl-figure-box")' not in shape
     assert 'document.querySelector("#nm-buddy .atl-figure-box")) shape.push(' in shape
-    # The latest message is never covered, and the chat's dock is its first
+    # No message is ever covered (L-general-8510), and the chat's dock is its first
     # perch: as a card it was past the dozen card edges looked at (the
     # sidebar's saved chats came first) and was never considered.
     obstacles = _fn("nameMarkBuddyObstacles")
-    assert '#chat-messages .msg' in obstacles
+    assert "nameMarkBuddyMessages()" in obstacles and '#chat-messages .msg' in _fn("nameMarkBuddyMessages")
     surfaces = AV[AV.index("const NAME_MARK_BUDDY_SURFACES = [") : AV.index("].join", AV.index("const NAME_MARK_BUDDY_SURFACES = ["))]
     assert '".chat-dock"' in surfaces
     assert '.dash-toolbar, .chat-dock, .wb-topbar") ? "dock" : "card"' in AV

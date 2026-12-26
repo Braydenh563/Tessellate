@@ -51,14 +51,16 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-offers",
         "keywords": (
             "offer", "offers", "remind you to", "save it as a checklist", "gather them",
-            "track in a table", "typing yes", "no thanks", "story over many notes", "counting chart",
+            "track in a table", "typing yes", "no thanks", "tell chat", "update an older note", "something changed", "story over many notes", "counting chart",
         ),
         "body": (
             "An answer from your notes can end with one offer as a link.\n"
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
+            "- In Chat, a yes in any words does the same (yeah sure, go on); no thanks drops it.\n"
+            "- Change it as you say yes: \"yes but call it Pottery\", or name the choice: \"the second one\".\n"
+            "- Tell Chat something new and it names the note it changes: update that one, or save a new one linked to it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"
@@ -130,7 +132,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Reset changed settings, and move your settings between computers.\n"
             "## Reset\n- A changed setting shows a bar at its left edge and a reset button that puts back that one.\n"
-            "- Reset N changes, in the section's title bar, puts back every changed setting in that section.\n"
+            "- Reset N changes, in the section's title bar, lists every changed setting in that section.\n"
+            "- A reset that changes more than one thing, here or anywhere, lists them first: untick what you want to keep.\n"
             "- Performance mode, Text size, Density, Zoom and the companion's size stay on each device: a small screen (On this device) marks them.\n"
             "- A phone and a computer each have their own zoom. Colours, fonts and the rest follow you to every browser.\n"
             "## Move your settings\n- They are in Settings, Import & export, Export your data.\n"
@@ -251,10 +254,10 @@ MORE_TOPICS: list[dict] = [
             "## Themes\n- Settings, Appearance.\n"
             "- Each theme tile shows four dots. Press the eye in its corner to try it, then Apply or Cancel.\n"
             "- Leaving Appearance or Settings cancels a preview.\n"
-            "- Press Random theme for a whole theme at random, or save and switch your own.\n"
+            "- Random theme picks one for you, or save and switch your own. Show new looks lists twelve more, still being tried.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
             "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
-            "- It also has Page background and Build a scheme from one colour.\n"
+            "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
@@ -335,8 +338,9 @@ MORE_TOPICS: list[dict] = [
             "- A card names the setting, and Undo puts it back.\n"
             "## Moving around\n- On a phone the list is one picker beside the search box.\n"
             "- A heading folds a section with three or more groups. Press it, or its ? at the right end, to open it.\n"
-            "- Those sections have a row of jump buttons under the title that stays in view (icons on a phone, hold one for its name).\n"
-            "- Expand all sits at the top (Collapse all once every group is open)."
+            "- Those sections have a row of jump buttons at the top that stays in view (icons on a phone, hold one for its name).\n"
+            "- Expand all sits at its end (Collapse all once every group is open), with Peek and Pop out on Appearance.\n"
+            "- A first group that is the only one open has no heading: its jump button names it.\n- On Appearance, Peek, Pop out and Expand all are icons (hover for the name)."
         ),
         "badge": {"label": "General", "section": "general"},
     },
@@ -383,7 +387,8 @@ MORE_TOPICS: list[dict] = [
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
-            "- Forty notes over two models takes a few minutes to half an hour.\n"
+            "- Forty notes over two models takes from a few minutes up to its half-hour limit.\n"
+            "- At the time limit it compares the models on the notes all of them finished.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
             "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
@@ -401,18 +406,22 @@ MORE_TOPICS: list[dict] = [
         "id": "margin-reader",
         "keywords": (
             "margin reader", "margin", "notes beside my writing", "related notes while writing",
-            "did I write this before", "contradiction while writing", "second reader",
+            "did I write this before", "contradiction while writing", "second reader", "earlier notes while I write",
         ),
         "body": (
-            "The margin reader reads with you while you write a document.\n"
-            "## Turn it on\n- Turn it on from the document's menu, While you write, Margin reader.\n"
-            "- It is off until you turn it on, remembered on this device, and can be switched off everywhere in Settings, What it knows about you, Stop learning, Margin reader.\n"
-            "- In a note's edit form, the margin button beside the word count is the same switch, with cards under the text.\n"
-            "## The cards\n- A column to the right shows up to three cards about the paragraph the cursor is in, after you stop typing.\n"
-            "- Repeats means you wrote it in another note. Differs means the same thing with a different number or a not.\n"
-            "- Differs also covers what the model judges a disagreement. Answers means it answers an open question from your notes.\n"
-            "- Date is a time in the paragraph, with Make a reminder. Related is the other kind.\n"
-            "- Each card has Open and Not this; nothing is ever written into your text."
+            "The margin reader shows earlier notes that bear on what you are writing, quietly beside it, in documents and in a note's edit form.\n"
+            "## What you see\n- With room beside the text, up to three notes stand level with the paragraph the cursor is in, after you stop typing.\n"
+            "- With no room, as on a phone, the best one is one line at the foot.\n"
+            "- The text and the cursor never move. With nothing to say, nothing is there.\n"
+            "- Press a note to read it beside the page. Cite it here puts a link to it at the cursor.\n"
+            "- Not this hides it for good beside that document or note, with Undo.\n"
+            "- Alt+M goes to it from the text, and Escape goes back.\n"
+            "## What the labels mean\n"
+            "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"
+            "- Repeats means you wrote it already. Answers means it answers an open question.\n"
+            "- A date in a document's paragraph offers a reminder. Private notes are never shown.\n"
+            "## Turn it off\n- It is on until you turn it off with the eye over the notes, and Undo brings it back.\n- Or: a document's menu, While you write, Margin reader, or the margin button in a note's foot. Remembered on this device.\n"
+            "- Settings, What it knows about you, Stop learning switches it off everywhere, by its Margin reader row."
         ),
         "badge": {"label": "Stop learning", "section": "memory", "target": "learned-switches-group"},
     },
@@ -1023,6 +1032,7 @@ TOPIC_META: dict[str, dict] = {
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals and lists"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
     "promises": {"title": "Promises", "path": "Notes tab, Promises"},
+    "still-open": {"title": "Still open", "path": "Reminders tab, Still open"},
     "guesses": {"title": "Guesses", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
@@ -1228,7 +1238,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
-    "graph-3d-views": {"title": "Galaxy and Brain, the graph in 3D", "path": "Graph tab, Layout"},
+    "graph-3d-views": {"title": "Scenes, the graph in 3D", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
@@ -1307,7 +1317,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "study-review", "studyhelp",
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
@@ -1323,14 +1333,14 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "plan-day", "calendar-events", "reminders", "still-open",
         "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
+        "appearance", "appearance-panel", "themes", "colour-picker", "simple-mode", "accessibility", "technical-names", "technical-names-more", "technical-names-packages", "movable-panels",
         "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
@@ -1437,6 +1447,22 @@ MORE_TOPICS.append({
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
+MORE_TOPICS.append({
+    "id": "plan-day",
+    "title": "Plan a day",
+    "keywords": ("plan today", "plan my day", "plan the day", "to fit in", "time for a task", "free time", "late reminders", "overdue tasks"),
+    "badge": {"label": "Timeline", "tab": "timeline"},
+    "body": (
+        "The Timeline's Day view has the hours, and To fit in beside them: late reminders and open tasks from your notes.\n"
+        "## Open it\n- Press Plan the day under the month in Reminders, or run Plan today from the command list.\n"
+        "- On a phone, To fit in is a fold under the month.\n"
+        "## Give things a time\n- Press + to put one at the next free half hour, or drag it onto an hour.\n"
+        "- A task gets a reminder at that time; a late reminder moves there. Both have Undo.\n"
+        "- Tick one to finish it, or press its words to open its note.\n"
+        "- Someday tasks, repeating reminders and tasks due after that day are left out."
+    ),
+})
+TOPIC_META["plan-day"] = {"title": "Plan a day", "path": "Timeline tab"}
 MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
@@ -1551,7 +1577,7 @@ MORE_TOPICS.append({
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
         "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
-        "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
+        "- A plan still open also has Done: its promise, box and reminder are done too, and Undo opens them all.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"
         "- Edit sets your own words or what it is about, and its tag still reaches it.\n"
@@ -1573,6 +1599,27 @@ TOPIC_META["slash-commands-make"] = {"title": "Commands that make things", "path
 TOPIC_META["patterns"] = {"title": "Patterns", "path": "The dashboard's line under the greeting, and Notes, Tidy"}
 
 
+#: L-ui-modernisation-8501: the one colour picker (colour-picker.js). Its own topic: Appearance's is at its length.
+MORE_TOPICS.append({
+    "id": "colour-picker",
+    "keywords": (
+        "choose a colour", "pick a colour", "custom colour", "any colour", "hex code", "rgb", "recent colours", "eyedropper", "from screen",
+        "hard to read", "contrast", "more colours", "colour picker",
+    ),
+    "body": (
+        "Every colour field opens one picker.\n"
+        "## In the picker\n"
+        "- Colours are the app's own swatches and Recent your last eight. Custom takes any colour by eye, hex or RGB.\n"
+        "- From screen takes a colour you can see, where the browser has a screen dropper.\n"
+        "- It says when words or a mark would be hard to read, and offers the nearest shade that reads.\n"
+        "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
+        "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
+        "## In lists of swatches\n"
+        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+    ),
+    "badge": {"label": "Appearance", "section": "appearance"},
+})
+TOPIC_META["colour-picker"] = {"title": "Choosing a colour", "path": "Any colour field, or More colours in a row of swatches"}
 #: INBOX 1352: the quick sketch pad rebuilt as a paint pad (sketch-pad.js).
 MORE_TOPICS.append({
     "id": "quick-sketch",

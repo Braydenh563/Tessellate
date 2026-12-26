@@ -98,7 +98,7 @@ _DONE = frozenset("done finished finish complete completed ready shipped live".s
 def _said_by_note(session: Session, words: ask_claim.Words, only: list[int] | None = None) -> dict[int, set[str]]:
     from tessellate.repo import visible_notes
 
-    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.all_rows(session, boards=False)
+    return {row.id: set(words(row.content or "")) | set(words(row.tags or "")) for row in visible_notes.texts(session)
             if only is None or row.id in only}
 
 
@@ -201,7 +201,7 @@ def sibling(session: Session, thing: str, words: Callable) -> tuple[str, list[di
         return None
     #: The word before may be any but the thing's own article or a word that names nothing ("the paint", "of paint").
     line_of = re.compile(rf"(?<![\w'’-])(?!(?:the|a|an|my|our|your|this|that|of|some|any|no|and|or|to|in|on|for|with)\s)[a-z][\w'’-]{{1,30}}\s+{re.escape(head)}(?=\s+(?:is|was|are|were|in|code|from)\b|\s*[:=,.]|\s*$)", re.I | re.M)
-    for row in sorted(visible_notes.all_rows(session, boards=False), key=lambda r: -r.id):
+    for row in sorted(visible_notes.texts(session), key=lambda r: -r.id):
         content = row.content or ""
         held = [s for block in _blocks(content) if not _is_code(block) for s in ask_focus._sentences(block) if line_of.search(s)]  # noqa: SLF001
         if held:
@@ -245,7 +245,7 @@ def _rows(session: Session, question: str, words: ask_claim.Words, everything: b
     #: A word it has to say, whatever else it says.
     owed = [*words(within), *words(must)]
     found = []
-    for row in visible_notes.all_rows(session, boards=False):
+    for row in visible_notes.texts(session):
         content = row.content or ""
         said = set(words(content)) | set(words(row.tags or ""))
         held = sum(ask_claim.same(t, said) for t in terms)

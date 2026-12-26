@@ -28,7 +28,7 @@ const LAZY_MODULES = { hero: ["/js/hero.js"] }; const lazyModuleLoads = new Map(
 const ensureModule = (name) => { loaded.push(name); lazyModuleLoads.set(name, 1); LAZY_MODULES[name].forEach((f) => lazyFileLoads.set(f, 1)); };
 const lazyScript = (file) => { loaded.push(file); lazyFileLoads.set(file, 1); };
 const lazyAssetStamp = () => ""; const fetched = [];
-const document = { createElement: () => ({}), head: { append: (el) => { loaded.push(el.href); fetched.push([el.rel, el.as, lazyFileLoads.has(el.href)]); } } };
+const document = { addEventListener() {}, createElement: () => ({}), head: { append: (el) => { loaded.push(el.href); fetched.push([el.rel, el.as, lazyFileLoads.has(el.href)]); } } };
 const whenScriptsLoaded = () => Promise.resolve();
 const pageArrives = { after: (run) => whole.push(run) };
 const open = async (page) => { sent.length = loaded.length = 0; lazyModuleLoads.clear(); lazyFileLoads.clear(); pageAhead("dashboard"); await 0; await 0;

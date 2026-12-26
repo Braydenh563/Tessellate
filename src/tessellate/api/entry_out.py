@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import task_line
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
+from tessellate.api import moved_out
 from tessellate.core import cjk
 from tessellate.core.content_hash import content_hash
 from tessellate.entry.schemas import (
@@ -26,8 +27,9 @@ from tessellate.entry.schemas import (
 )
 from tessellate.entry import filing_offer, manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
 from tessellate.entry import properties as note_properties
+from tessellate.entry.holds import holds
 from tessellate.entry import service as entry_service
-from tessellate.repo import memberships, relation_types
+from tessellate.repo import memberships, relation_types, uploads as uploads_repo
 
 
 def _paced_tags(offered: list[str]) -> list[str]:
@@ -49,6 +51,8 @@ def to_out(
     transcribed: bool | None = None,
     member: tuple[list[str], list[str]] | None = None,
     live_offers: set[int] | None = None,
+    sketches: set[str] | None = None,
+    moved: list[dict] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -131,10 +135,12 @@ def to_out(
         ],
         links=made_links,
         attachments=attachment_outs(resolved_attachments),
+        holds=_held(session, entry, content, resolved_attachments, sketches),
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
         filing_offer=_offer(session, entry, made_links, live_offers),
+        moved=moved_out.of_note(session, entry.id, moved),
     )
 
 
@@ -181,6 +187,13 @@ def link_outs(session: Session, entry, links: list) -> list[LinkOut]:  # noqa: A
     ]
 
 
+def _held(session: Session, entry, content: str, attachments: list, sketches: set[str] | None) -> str:  # noqa: ANN001
+    """What the note holds besides words. Never a private note's: it is read from its text."""
+    if getattr(entry, "is_private", False):
+        return ""
+    return holds(content, attachments, uploads_repo.sketches_shown(session, [content]) if sketches is None else sketches)
+
+
 def attachment_outs(attachments: list) -> list[AttachmentOut]:
     return [
         AttachmentOut(
@@ -208,6 +221,9 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
     heard = provenance.transcribed_ids(session, ids)
     also_in, in_groups = memberships.bulk(session, entries)
     live_offers = set() if light else filing_offer.live_ids(session, entries)
+    #: A private note's text is ciphertext here, so it names no picture.
+    sketches = uploads_repo.sketches_shown(session, (e.content for e in entries))
+    moved = moved_out.for_notes(session, ids)
     rows = [
         to_out(
             session,
@@ -220,6 +236,8 @@ def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[En
             transcribed=e.id in heard,
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
             live_offers=live_offers,
+            sketches=sketches,
+            moved=moved.get(e.id, []),
         )
         for e in entries
     ]
@@ -282,12 +300,14 @@ def _cut_at_a_word(cut: str) -> str:
     return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
 
 
-def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
+def previewed(rows: list[EntryOut], preview: int, whole_upto: int = 0) -> list[EntryOut]:
     """`rows` with each note's text cut to `preview` characters (0 keeps it
     whole), at the last space before the cut when that drops only a half word, and
     `content_truncated` set so a caller knows it holds a part. `content_hash`
     stays the whole text's, so a save is still checked against the note as it
-    is. A list that draws a row's first lines never needs the rest (BK10)."""
+    is. A list that draws a row's first lines never needs the rest (BK10). A
+    note of at most `whole_upto` characters is not cut: a card with room for it
+    would read it at once and change height under the pointer (L-general-6362)."""
     if not preview:
         return rows
     for row in rows:
@@ -303,7 +323,7 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
         whole = row.is_private or "meeting" in {v.lower() for v in row.properties.get("type", [])}
-        if len(row.content) > preview and not whole:
+        if len(row.content) > max(preview, whole_upto) and not whole:
             row.content = _cut_at_a_word(row.content[:preview])
             row.content_truncated = True
     return rows

@@ -164,7 +164,7 @@ const taskActs = {
         { label: "ph:copy Copy as a list", group: "note", run: () => copyToClipboard([project.title, ...asList(project.tasks)].join("\n")) },
         { label: "ph:printer Print", group: "note", run: () => printList("tasks", project.title, [{ title: project.title, tasks: paperTasks(project, project.tasks) }]) },
         { label: "ph:note Open the note", group: "note", run: () => flashEntry(project.entry_id) },
-        { label: "ph:trash Delete", title: "The note goes to the bin", danger: true, group: "note", run: () => deleteProject(project) },
+        { label: "ph:trash Move to bin", title: "The note goes to the bin", danger: true, group: "note", run: () => deleteProject(project) },
       ], `Menu for ${project.title}`);
     }
 

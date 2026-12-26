@@ -12,6 +12,7 @@ links, its files, its reminders, its promises.
 from __future__ import annotations
 
 import re
+import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
@@ -276,7 +277,7 @@ def _goals(book: Book, session: Session) -> None:
 
 
 def _documents(book: Book, session: Session) -> None:
-    sets = {d.id for d in study_repo.marked_rows(session, live_only=False) if study_repo._is_set(d.properties)}
+    sets = {d.id for d in study_repo.marked_rows(session, live_only=False) if study_repo.record_of(d.properties)}
     documents, code = [], []
     rows = session.execute(
         select(Document.id, Document.title, Document.file_type, Document.created_at, func.length(Document.content)).where(
@@ -568,6 +569,9 @@ _READ = (
 )
 #: A title or a promise is the note's own words, so a sealed note's go with every other memory of them.
 _BOOKS = text_memo.Rows(4)
+#: One book is built at a time: the dashboard asks for the widgets and the week together, and each built the whole
+#: book, side by side, on the one interpreter (L-general-5706). Only statistics reads wait on it, never a warm-up.
+_BUILDING = threading.Lock()
 
 
 def book(session: Session, now: datetime) -> Book:
@@ -575,10 +579,11 @@ def book(session: Session, now: datetime) -> Book:
     turns overdue on the minute, so the open ones are read again when the next is due, and a review card with them."""
     where = (scope(session), str(now.tzinfo))
     seen = (tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one(), now.date())
-    held = _BOOKS.get(where)
-    if held and held[0] == seen and not _due_since(held[1], now):
-        return held[1]
-    return _BOOKS.put(where, (seen, Book(session, now)))[1]
+    with _BUILDING:
+        held = _BOOKS.get(where)
+        if held and held[0] == seen and not _due_since(held[1], now):
+            return held[1]
+        return _BOOKS.put(where, (seen, Book(session, now)))[1]
 
 
 def _due_since(held: Book, now: datetime) -> bool:

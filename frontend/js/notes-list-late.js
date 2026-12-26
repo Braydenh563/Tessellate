@@ -257,7 +257,11 @@ function noteRowGlance(content, li, entry) {
   if (li) {
     //: A note that can be changed from its card (one with a Bin swipe) and is drawn whole ticks where it stands.
     if (li.dataset.swipeLeft && !selectMode && content.querySelector("input[type=checkbox]")) {
-      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.card(content, entry));
+      //: In this turn once the ticks are loaded: a redraw gives the keyboard back as soon as the rows are built,
+      //: and a box still unwired then is disabled and unnamed, so the press after it did nothing (L-general-6362).
+      const tick = () => renderMarkdown.tasks.card(content, entry);
+      if (ensureModule.ready.has("readTasks")) tick();
+      else ensureModule("readTasks").then((ok) => ok && tick());
     }
     li.querySelector(".entry-row-thumb")?.remove();
     const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
@@ -521,4 +525,12 @@ function rewriteStagedUrls(content, urlByKey) {
     out = out.split(stagedImageUrl(key)).join(url);
   }
   return out;
+}
+
+//: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
+//: its name, so the screen never says whether a private note has it (audit 1222 b1).
+function appendMissingLinkChip(element, name) {
+  if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
+  const locked = offerToCreateWikiTarget.unread();
+  element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
 }

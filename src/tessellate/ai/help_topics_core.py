@@ -256,7 +256,8 @@ HELP_TOPICS: list[dict] = [
             "- Other sub-tabs are Documents, Boards & maps (whiteboards and mind maps), Images and Files.\n"
             "- Documents show as rows or cards, by the Rows and Cards buttons beside Sort, with first lines or picture.\n"
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
-            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
+            "## Chips and search\n- Cards are one height a row; a run of the same time is said once, and hovering shows it; a picture's date and note are in its ⋯.\n- An empty page keeps its create button at the top; search, sort and filter wake once there is something.\n"
+            "- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
             "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
@@ -375,6 +376,7 @@ HELP_TOPICS: list[dict] = [
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
             "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
+            "- A plain note has no icon; every other kind, and a note placed by a date it names or a meeting, does.\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
@@ -533,7 +535,7 @@ HELP_TOPICS: list[dict] = [
             "## AI\n- {keys:askAgent} popup agent ({keys:editorMenu} away from writing adds the command list; its menu has Open in chat).\n"
             "- {keys:askAtlas} Ask Atlas, {keys:newChat} new chat, {keys:agentMode} Agent mode.\n"
             "- {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next question.\n"
-            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text.\n"
+            "- {keys:inlineAi} write at the cursor, {keys:selectionActions} act on selected text, {keys:marginNote} the earlier note beside your writing.\n"
             "## Fixed keys\n- Escape and the other keys every app shares cannot be rebound, so you can always close the dialog you rebind in."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
@@ -640,7 +642,8 @@ HELP_TOPICS: list[dict] = [
             "## Quizzes\n- Quizzes run in Chat, model or none (Ask points there).\n"
             "- \"quiz me on lecture 5\" asks from definitions, bold terms and lists; \"quiz me\" offers notes.\n"
             "- \"yes\" quizzes a mix.\n"
-            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\", \"multiple choice\" and \"stop\" work.\n"
+            "- Answer in your own words; \"hint\", \"skip\", \"how did I do\" and \"stop\" work.\n"
+            "- Ask for a \"multiple choice\" or \"true or false\" quiz, or say it mid-quiz; \"no multiple choice\" goes back.\n"
             "- After a score \"yes\" retries the misses.\n"
             "- \"Save this quiz\" keeps it in the Library (Quizzes); \"save them\" keeps flashcards (Flashcards).\n"
             "- Both open in Chat again.\n"
@@ -1115,6 +1118,7 @@ HELP_TOPICS: list[dict] = [
             "- Counts are exact with no AI; a model says the counted answer in its own words, adding no figure.\n"
             "- Private and binned notes are never counted.\n"
             "## Summaries and opening\n- Abbreviations are learned from notes: with Cloud Computing beside CC, \"what does CC stand for?\" works.\n"
+            "- A subject finds its unit code: \"when is my accounting exam\" reads notes that only say ACC2100.\n"
             "- \"Summarise this\" sums up what you have open, or the category the sidebar is filtered to.\n"
             "- \"summarise Travel\" reads every note in that category.\n"
             "- With a note open, \"what's left to do?\", \"when is the deadline?\" or \"who is involved?\" reads it alone.\n"
@@ -1138,9 +1142,15 @@ HELP_TOPICS: list[dict] = [
             "inconsistent",
             "changed my mind",
             "out of date",
+            "since then",
+            "not the same thing",
         ),
         "body": (
             "Tessellate can find two of your notes that disagree and show them side by side with dates.\n"
+            "## A later note that changes an earlier one\n- A day, a price or a choice you changed (\"launch has to be 23 February now\") is quoted under the earlier note as Since then. No model is needed.\n"
+            "- A reminder still set for the old day moves with one press, or goes to the bin when the thing is off.\n"
+            "- Not the same thing, on its ⋯ menu, stops it for those two notes.\n"
+            "- Ask Chat when it is, how much it is, what you chose, or \"what's the latest on the fence\": it answers with the newer note and quotes the earlier one.\n"
             "## Run a review\n- Open Suggestions (the Tensions widget's Review disagreements, or the command palette).\n"
             "- Choose Tensions and press Start the review.\n"
             "- It runs when you ask, since it reads the whole notebook with the local model.\n"

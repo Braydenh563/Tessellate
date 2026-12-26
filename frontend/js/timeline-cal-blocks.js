@@ -99,6 +99,7 @@
       }
       box.append(block(one, stop));
     }
+    if (key === timelineBucketKey(new Date(), "day")) box.prepend(nowLine(key)); // under the blocks: across one it read as struck out
     for (const rest of hidden.values()) {
       const more = timelineCal.parts.more(key, rest.length, stop);
       more.classList.add("timeline-cal-block", "is-short");
@@ -106,6 +107,36 @@
       box.append(more);
     }
     return box;
+  }
+
+  // --- Now ---------------------------------------------------------------------
+
+  //: Where the day has got to: a line over today's hours, moved on at each minute while it is on the page. For the eye
+  //: only; the clock is in the bar and today's heading is marked.
+  function nowLine(key) {
+    const line = document.createElement("div");
+    line.className = "timeline-cal-now";
+    line.setAttribute("aria-hidden", "true");
+    const move = () => line.style.setProperty("--at", (minutesOf(new Date()) / 60).toFixed(3));
+    const next = () => setTimeout(() => {
+      if (!line.isConnected) return;
+      if (timelineBucketKey(new Date(), "day") !== key) return line.remove(); // past midnight it is another day's
+      move();
+      next();
+    }, MINUTE - (Date.now() % MINUTE) + 50);
+    move();
+    next();
+    return line;
+  }
+
+  //: Hours open where the day is: on the working day's first hour or an earlier thing in it, and down to now, half way up the
+  //: pane, once that is past. They opened at eight all day long, so an evening's two reminders stood under the fold.
+  function openAt(pane, first) {
+    const blocks = [...pane.querySelectorAll(".timeline-cal-block")].map((el) => Number(el.style.getPropertyValue("--at")));
+    const row = pane.querySelector('[data-cal-hour="1"]').offsetTop - pane.querySelector('[data-cal-hour="0"]').offsetTop;
+    const now = pane.querySelector(".timeline-cal-now");
+    const start = Math.floor(Math.min(first, ...blocks)) * row;
+    pane.scrollTop = Math.max(start, now ? Number(now.style.getPropertyValue("--at")) * row - pane.clientHeight / 2 : 0);
   }
 
   // --- The hours, and the phone's list ------------------------------------------
@@ -144,7 +175,9 @@
       for (const key of keys) hours.appendChild(timelineCal.parts.cell(key, days.get(key), key === focus, hour));
     }
     keys.forEach((key, i) => hours.appendChild(layer(key, days.get(key), key === focus, span, i + 2)));
-    wrap.append(top, hours);
+    const fit = span === "day" ? window.timelineFit?.column(first) : null;
+    wrap.classList.toggle("has-fit", Boolean(fit));
+    wrap.append(top, hours, ...[fit].filter(Boolean));
     return wrap;
   }
 
@@ -172,7 +205,7 @@
     const rows = [...all, ...later].sort((a, b) => a.when - b.when);
     const counts = new Map();
     for (const row of rows) counts.set(on(row), (counts.get(on(row)) || 0) + 1);
-    box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked)].filter(Boolean));
+    box.append(phoneMonth(picked, counts), ...[window.timelineHolidays?.list(picked), window.timelineFit?.fold(picked)].filter(Boolean));
     paintTimelineFeed(rows.filter((row) => on(row) >= picked), picked);
     const pane = $("timeline-scroll");
     if (timelineCal.keep !== undefined) pane.scrollTop = timelineCal.keep;
@@ -392,5 +425,5 @@
     if (timelineViewMode() === "calendar" && $("timeline-calendar").offsetParent) paintTimelineCalendar();
   });
 
-  Object.assign(window, { timelineBlocks: { lay, weekGrid, agenda, card, keyLength, refresh, reveal, shown, jump } });
+  Object.assign(window, { timelineBlocks: { lay, openAt, weekGrid, agenda, card, keyLength, refresh, reveal, shown, jump } });
 })();

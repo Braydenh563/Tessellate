@@ -51,6 +51,23 @@ const { boot } = require('./lib.js');
     return `id ${found.id}, category ${found.category || found.category_name || '?'}`;
   });
 
+  // Each shortcut's bundle loads on first use, so it is pressed on a fresh load, before anything else fetched it.
+  await step('shortcuts on a fresh load: no script errors', async () => {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await wait(2000);
+    if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); await wait(2000); }
+    const before = errors.length;
+    for (const key of ['Control+k', 'Control+p', 'Control+,']) {
+      await page.keyboard.press(key);
+      await wait(900);
+      await page.keyboard.type('note');
+      await wait(600);
+      await page.keyboard.press('Escape');
+      await wait(300);
+    }
+    if (errors.length > before) throw new Error(errors.slice(before, before + 3).join(' | '));
+  });
+
   await step('capture: box is empty and ready again', async () => {
     const text = await js(() => (document.querySelector('#capture .cm-content') || document.querySelector('#entry-content'))?.textContent || document.querySelector('#entry-content')?.value || '');
     if (text.includes(stamp)) throw new Error('capture box still holds the saved note');
@@ -88,8 +105,8 @@ const { boot } = require('./lib.js');
   await step('reminders: add one in plain words', async () => {
     await js(() => switchTab('reminders'));
     await wait(800);
-    await page.fill('#reminder-text', `Call the dentist ${stamp}`);
-    await page.click('#reminder-add');
+    await page.fill('#reminder-magic', `Call the dentist ${stamp} tomorrow at 9am`);
+    await page.click('#reminder-magic-add');
     await wait(1500);
     const all = await js(() => apiJson('/reminders'));
     const list = Array.isArray(all) ? all : all.reminders || [];

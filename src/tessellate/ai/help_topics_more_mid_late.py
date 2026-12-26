@@ -124,7 +124,9 @@ MID_LATE_TOPICS.extend(
                 "## How a row moves\n- A later note saying it happened (Sent Priya the scope) moves it to Settled, with that sentence.\n"
                 "- One raised in more than one note is marked Came up again, and one with a day shows when it is due.\n"
                 "- One unmentioned for two months moves to Gone quiet.\n"
-                "## Rows and questions\n- Tick one when it is done; a tick box in its note is ticked too.\n- Press a name for everything between you and that person.\n"
+                "- Tick it here, its box in a note or its reminder: one tick does all three, and answers say it is done.\n"
+                "- Undo opens it again in every one. A repeating reminder rolls on and settles nothing.\n"
+                "## Rows and questions\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"
                 "- The row's menu has Remind me, and Set aside for a row that is not a promise.\n"
                 "- Every change has Undo.\n"
@@ -133,6 +135,32 @@ MID_LATE_TOPICS.extend(
                 "- A reminder that names a person brings what is open between you in its Brief."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
+        },
+        #: api/routes_still_open.py, still-open.js.
+        {
+            "id": "still-open",
+            "keywords": (
+                "still open", "loose ends", "open loops", "unfinished", "everything i have to do", "outstanding",
+                "what have i not finished", "put off", "put it off", "snooze a task", "late reminders",
+            ),
+            "body": (
+                "Reminders, Still open is everything your notes leave open, in one list. You add nothing to it: it reads your notes.\n"
+                "## What is in it\n- Yours to do: unticked tasks, promises you made and reminders whose time has gone.\n"
+                "- Waiting on somebody: what other people said they would do.\n"
+                "- Not answered yet: questions your notes ask.\n"
+                "- What is late stands first. Archived and private notes stay out.\n"
+                "## Finish a row\n- Tick it. The note, Tasks, Promises, Questions and Reminders all say so, and its toast has Undo.\n"
+                "- Ticking a question marks it answered. Its menu can also name the note that answers it.\n"
+                "- On a phone, swipe a row to the right.\n"
+                "## Not now, or never\n- The arrow on a row puts it off to tomorrow. Its menu has the weekend, next week and any day.\n"
+                "- It waits under Later as a reminder and comes back on its day. Bring back now takes the reminder away.\n"
+                "- To let a row go: a task moves to Someday, a promise is set aside, a question is dropped, a reminder goes to the bin.\n"
+                "## Look round\n- Press a row's words to open its note at that line. The menu in the bar shows one kind.\n"
+                "- Look for answers in my notes checks your open questions against what you have written since.\n"
+                "- Add something to do writes a task into your Inbox note.\n"
+                "- The Still open widget puts the first eight on the Dashboard: add it from Customise, Widgets."
+            ),
+            "badge": {"label": "Reminders", "tab": "reminders"},
         },
         {
             "id": "guesses",

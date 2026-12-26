@@ -141,6 +141,9 @@ previous release (`git worktree add <folder> v0.8.0`, then its server with
 `TESSELLATE_DATA_DIR` on the copy), add a note and a reminder, and edit a note. If it
 does not start or a save fails, set `LAST_THAT_CANNOT_OPEN` in
 `core/update_verify.py` to that release.
+From the release after 0.8.0, a search index in a later form is made again at
+start, and a new column is nullable or has a `server_default`
+(`tests/test_newer_notebook_l7051.py`); keep both, so going back keeps working.
 
 It then checks both the way the app does (`--check`), before the upload. Up to
 `OLD_FORM_ENDS` in `core/update_verify.py` the app still takes a release with only

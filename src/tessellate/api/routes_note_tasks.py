@@ -7,8 +7,7 @@ a tick from here leaves a revision, re-indexes the note and can be undone
 like any edit. The text logic is `entry/task_lines.py`.
 
 A reminder on the note whose words are a task's is that task's due time:
-ticking the task completes it here, and `task_of_reminder` ticks the task
-when the reminder is completed.
+one tick on either marks both (`ai/one_tick.py`).
 """
 
 from __future__ import annotations
@@ -19,14 +18,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises_read
+from tessellate.ai import one_tick, promises_read
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.entry.schemas import EntryUpdate
 from tessellate.core import clock, config, deps
 from tessellate.core.content_hash import content_hash
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
-from tessellate.entry import editing, manager, manager_text, private_space, task_follow, task_lines
+from tessellate.entry import editing, manager, manager_text, private_space, task_lines
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo.content import NOTES
@@ -185,16 +184,18 @@ def _change(reminder, before: dict, after: dict) -> dict:  # noqa: ANN001
     return {"id": reminder.id, "before": before, "after": after}
 
 
-def _tick_reminders(session: Session, entry_id: int, words: str, tz: int) -> list:
-    """The reminders a ticked task takes with it: a one-off is done, a repeating one rolls to its next time."""
+def _take_along(session: Session, entry_id: int, words: str, done: bool, tz: int) -> list:
+    """What a task ticked or unticked takes with it: its promise and its reminder (`ai/one_tick.py`), answered as the two
+    bodies of an Undo. A repeating reminder rolls to its next time instead, and ends nothing."""
+    rolling = [r for r in _named(session, entry_id, words) if r.recurring not in (None, "", "none")]
+    if not rolling:
+        return [{"id": i, "before": {"done": not done}, "after": {"done": done}} for i in one_tick.mark(session, entry_id, words, done)["reminders"]]
     moved = []
-    for reminder in _named(session, entry_id, words):
+    for reminder in rolling if done else []:
         was = clock.aware_utc(reminder.due_at).isoformat()
         reminder_repo.complete(session, reminder, tz)
-        if reminder.done:
-            moved.append(_change(reminder, {"done": False}, {"done": True}))
-        else:
-            moved.append(_change(reminder, {"due_at": was}, {"due_at": clock.aware_utc(reminder.due_at).isoformat()}))
+        after = {"done": True} if reminder.done else {"due_at": clock.aware_utc(reminder.due_at).isoformat()}
+        moved.append(_change(reminder, {"done": False} if reminder.done else {"due_at": was}, after))
     return moved
 
 
@@ -218,13 +219,8 @@ def tick(
         return text if rolls else ticked
 
     entry, texts = _rewrite(session, entry_id, change)
-    moved = []
-    if body.done:
-        moved = _tick_reminders(session, entry.id, body.text, tz_offset_minutes)
-        session.commit()
-    elif back := task_follow.reopened(reminder_repo.on_note(session, entry.id), body.text):
-        moved = [_change(back, {"done": True}, {"done": False})]
-        session.commit()
+    moved = _take_along(session, entry.id, body.text, body.done, tz_offset_minutes)
+    session.commit()
     out = {**_one(session, entry), **texts, "reminders": moved}
     if rolls:
         out["next_due"] = next(m["after"]["due_at"] for m in moved if "due_at" in m["after"])
@@ -250,7 +246,7 @@ def all_done(
         return text
 
     entry, texts = _rewrite(session, entry_id, change)
-    moved = [m for text in dict.fromkeys(words) for m in _tick_reminders(session, entry.id, text, tz_offset_minutes)]
+    moved = [m for text in dict.fromkeys(words) for m in _take_along(session, entry.id, text, True, tz_offset_minutes)]
     session.commit()
     return {**_one(session, entry), **texts, "reminders": moved}
 

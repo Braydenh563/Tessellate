@@ -75,7 +75,7 @@
   function relatedOf(from, items) {
     if (items || !from) return Promise.resolve(items || []);
     if (!state.related.has(from)) {
-      const ids = [...from.querySelectorAll(".chat-source-card[data-note-id]")].map((card) => `ids=${card.dataset.noteId}`);
+      const ids = [...from.querySelectorAll(".chat-source-card[data-note-id], .answer-source[data-note-id]")].map((card) => `ids=${card.dataset.noteId}`);
       state.related.set(from, ids.length ? apiJson(`/chat/related?${ids.slice(0, 20).join("&")}`, { silent: true }).then((got) => got.items, () => []) : Promise.resolve([]));
     }
     return state.related.get(from);

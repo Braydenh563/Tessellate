@@ -20,7 +20,8 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 from tessellate.core import jobs
 
@@ -41,11 +42,22 @@ QUIET_SECONDS = 2.5
 QUIET_CAP_SECONDS = 12.0
 QUIET_POLL_SECONDS = 0.1
 
+#: **A request never waits behind a warm-up** (L-general-5706: the owner's `/most-opened` 3,003 ms and
+#: `/statistics` 3,682 ms while the start-up work ran). Each piece of that work takes `turn()`, so one runs at a
+#: time, and none begins while a request is being answered or arrived within `CALM_SECONDS`. `LONGEST_HOLD`
+#: keeps a page that polls from holding a piece off for ever.
+CALM_SECONDS = 1.0
+LONGEST_HOLD = 12.0
+#: When the last request arrived (`time.monotonic`; 0 before any). `ai.embeddings.note_request` writes it.
+pulse = {"at": 0.0}
+#: One start-up job at a time. **No route may take this**: it is held for as long as a job's piece runs.
+_turn = threading.RLock()
+
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
-_pending: list[tuple[str, Callable[[], None]]] = []
+_pending: list[tuple[str, Callable[[], None], bool]] = []
 #: What any later unlock may have to do again: a name, whether it is due now, and the work.
-_again: list[tuple[str, Callable[[], bool], Callable[[], None]]] = []
+_again: list[tuple[str, Callable[[], bool], Callable[[], None], bool]] = []
 
 
 def arm(held: bool = True) -> None:
@@ -76,21 +88,22 @@ def armed() -> bool:
         return _state["armed"] and not _state["fired"]
 
 
-def defer(name: str, run: Callable[[], None]) -> None:
-    """Run `run` after the first unlock; at once when nothing is held."""
+def defer(name: str, run: Callable[[], None], *, gentle: bool = False) -> None:
+    """Run `run` after the first unlock; at once when nothing is held. `gentle` work rests between its pieces (`Turns`),
+    so it starts with the unlock and has no quiet to wait for: a question asked in the first seconds needs it."""
     with _lock:
         held = _state["armed"] and not _state["fired"]
         if held:
-            _pending.append((name, run))
+            _pending.append((name, run, gentle))
     if not held:
         run()
 
 
-def again(name: str, due: Callable[[], bool], run: Callable[[], None]) -> None:
+def again(name: str, due: Callable[[], bool], run: Callable[[], None], *, gentle: bool = False) -> None:
     """Run `run` after each unlock past the first for which `due()` is true: a lock empties what the launch's own
     work had filled (`core/text_memo.py`), and a second device's unlock empties nothing."""
     with _lock:
-        _again.append((name, due, run))
+        _again.append((name, due, run, gentle))
 
 
 def fire() -> None:
@@ -102,7 +115,7 @@ def fire() -> None:
         work = list(_pending)
         _pending.clear()
         if not first:
-            work = [(name, run) for name, due, run in _again if due()]
+            work = [(name, run, gentle) for name, due, run, gentle in _again if due()]
     if work:
         jobs.thread("after-unlock", lambda: _run_all(work))
 
@@ -115,9 +128,32 @@ def _busy() -> int:
     return deps.requests_in_flight()
 
 
+def stirring() -> bool:
+    """A request is being answered, or one arrived within the last `CALM_SECONDS`."""
+    if _busy():
+        return True
+    return pulse["at"] > 0 and 0 <= time.monotonic() - pulse["at"] < CALM_SECONDS
+
+
+def hold_for_calm(longest: float | None = None) -> None:
+    """Wait while `stirring()`, at most `longest` seconds (`LONGEST_HOLD`)."""
+    start = time.monotonic()
+    longest = LONGEST_HOLD if longest is None else longest
+    while stirring() and time.monotonic() - start < longest:
+        time.sleep(QUIET_POLL_SECONDS)
+
+
+@contextmanager
+def turn() -> Iterator[None]:
+    """One piece of start-up work: alone among them, begun in a calm moment."""
+    with _turn:
+        hold_for_calm()
+        yield
+
+
 class Turns:
     """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
-    every few milliseconds of work, which lets a request in, and then until the ones being answered are done. One
+    every few milliseconds of work, which lets a request in, and then while the app is `stirring`. One
     thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
 
     WORK, REST, LONGEST = 0.005, 0.002, 1.0
@@ -130,7 +166,7 @@ class Turns:
         if now - self._since < self.WORK:
             return
         time.sleep(self.REST)
-        while _busy() and time.monotonic() - now < self.LONGEST:
+        while stirring() and time.monotonic() - now < self.LONGEST:
             time.sleep(self.REST)
         self._since = time.monotonic()
 
@@ -152,9 +188,15 @@ def _wait_for_quiet() -> None:
         time.sleep(QUIET_POLL_SECONDS)
 
 
-def _run_all(work: list[tuple[str, Callable[[], None]]]) -> None:
-    time.sleep(SETTLE_SECONDS)
-    _wait_for_quiet()
+def _run_all(work: list[tuple[str, Callable[[], None], bool]]) -> None:
+    _run([(name, run) for name, run, gentle in work if gentle])
+    if rest := [(name, run) for name, run, gentle in work if not gentle]:
+        time.sleep(SETTLE_SECONDS)
+        _wait_for_quiet()
+        _run(rest)
+
+
+def _run(work: list[tuple[str, Callable[[], None]]]) -> None:
     for name, run in work:
         try:
             run()

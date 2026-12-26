@@ -46,6 +46,9 @@ EXPECTED = {
     'attachment-actions.js': [
         '`Describing a file needs the local AI. ${AI_OFFLINE_HINT}.`',
     ],
+    'capture-ask-late.js': [
+        '"Reading is paused in Settings, What it knows about you."',
+    ],
     'capture-ask-more.js': [
         'voiceLine("failed", "read the clipboard") + " That part of the template is empty."',
     ],
@@ -157,9 +160,6 @@ EXPECTED = {
     'pick-row.js': [
         'shape.full || "That\'s as many as one message can carry."',
     ],
-    'questions-view.js': [
-        '"Reading is paused in Settings, What it knows about you."',
-    ],
     'settings-controls.js': [
         '"No skills found in that file."',
         '"No personas found in that file."',
@@ -262,8 +262,14 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'theme-boot.js': {
+        '"That palette could not load."': 'the palettes file failed to load: missing from the install or a broken fetch',
+    },
     'timeline-detail.js': {
         'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
+    },
+    "captions.js": {
+        "message": "the captions helper never started or stopped, so words that were heard could not be read",
     },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
@@ -333,6 +339,7 @@ FAULTS = {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'app.js': {
+        '"Part of the app did not load."': 'a file of the app threw while loading, so its control is dead',
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
@@ -398,6 +405,9 @@ FAULTS = {
     'documents-links-panels.js': {
         '"The links panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
+    'documents-cite.js': {
+        '"The form could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'documents-block-ids.js': {
         '"The block references could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
@@ -454,6 +464,7 @@ FAULTS = {
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",
     },
     'settings-controls-appearance.js': {
+        '"Your own palette could not load."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "reset those settings")': 'resetting settings failed',
     },
     'settings-health.js': {
