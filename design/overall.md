@@ -13,3 +13,5 @@
 **Order.** Small first (P04, P12, P14, P20, P28, P29), then Find and capture (P02, P03), then the frame (P01, P07), then Notes (P08, P09).
 
 **Limits.** Pictures are mocks except P28 and P29 (restyled live app). No real model was connected. Not driven: screen reader, Writing room, Questions, Goals, Tasks, Promises, Images, Files, Recordings, Skills, Bookmarks, Contents, present mode.
+
+**Concepts (C01 to C13), further out.** I would prototype C06 margin whisper (cheapest, most distinctive), C05 rooms and C01 one page a day. C11 and C02 are optional modes at most.
