@@ -1,18 +1,22 @@
 # Device checks: what only a real Windows or macOS machine can show, run on
 # GitHub's hosted runners (packaging/device_check.py holds the assertions).
 # Runs on a push to main or the ledger branch that touches the app, its launchers
-# or its packaging, and by hand from the Actions tab. Every push has its own run
-# to the end: no concurrency group, so a later push cancels nothing. Never on a
-# pull request, never required, and it publishes nothing.
+# or its packaging, and by hand from the Actions tab, on any branch, whole or only
+# the checks named. Every push has its own run to the end: no concurrency group,
+# so a later push cancels nothing. Never on a pull request, never required, and
+# it publishes nothing.
 name: Device checks
 
 on:
   workflow_dispatch:
+    inputs:
+      windows:
+        description: "Only these checks, on one Windows machine from source (names from packaging/device_check.py); empty runs everything"
+        default: ""
   push:
     branches:
       - main
       - "claude/hub-1219-ledger"
-      - "claude/w-winrunner3-1226"  # this branch's own runs; goes before the merge
     paths:
       - ".github/workflows/device-checks.yml"
       - "*.bat"
@@ -36,11 +40,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - part: screen
-            checks: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang fullscreen bat-marks scale-150 splash fullscreen scale-175 splash fullscreen
-          - part: start
-            checks: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways companion-card
+        part: ${{ fromJSON(inputs.windows && '["picked"]' || '["screen", "start"]') }}
+    env:
+      SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang fullscreen bat-marks scale-150 splash fullscreen scale-175 splash fullscreen
+      START: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways companion-card
+      PICKED: ${{ inputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +63,7 @@ jobs:
           pip install -e . --no-deps
       - name: Checks
         shell: bash
-        run: python packaging/device_check.py --out out ${{ matrix.checks }}
+        run: python packaging/device_check.py --out out ${PICKED:-$${{ matrix.part == 'screen' && 'SCREEN' || 'START' }}}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -67,6 +71,7 @@ jobs:
           path: out
 
   windows-packaged:
+    if: ${{ !inputs.windows }}
     name: Windows, packaged app
     runs-on: windows-latest
     timeout-minutes: 60
@@ -152,6 +157,7 @@ jobs:
           path: out
 
   macos:
+    if: ${{ !inputs.windows }}
     name: macOS, launchers
     runs-on: macos-latest
     timeout-minutes: 20
@@ -177,6 +183,7 @@ jobs:
           path: out
 
   linux-extras:
+    if: ${{ !inputs.windows }}
     name: Linux, the web search installer
     runs-on: ubuntu-latest
     timeout-minutes: 25

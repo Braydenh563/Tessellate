@@ -42,6 +42,21 @@ def test_a_hidden_restart_has_no_console_window(monkeypatch):
     assert calls[0][1]["creationflags"] == 0x08000000
 
 
+def test_a_restart_is_a_new_launch_and_the_hidden_hand_off_is_not(monkeypatch):
+    """MM_CHILD, left by a launch that updated, made start.bat skip the update and the start-up window at every Restart."""
+    calls = _win_source(monkeypatch)
+    for name in ("MM_CHILD", "MM_UPDATED_FROM", "MM_SPLASH_FILE", "TESSELLATE_PORT"):
+        monkeypatch.setenv(name, "1")
+    entry._spawn_desktop(False, restart_after=77)
+    launcher_relaunch._spawn_detached(["app"])
+    for _argv, kwargs in calls:
+        assert [k for k in kwargs["env"] if k.startswith("MM_")] == [] and kwargs["env"]["TESSELLATE_PORT"] == "1"
+    calls.clear()
+    monkeypatch.setattr(launcher_relaunch, "_pythonw_path", lambda: "pythonw.exe")
+    entry._spawn_desktop(True)
+    assert calls[0][1]["env"] is None  # inherits, so the open start-up window closes with this launch
+
+
 def test_the_relaunch_argv_goes_through_start_bat_and_drops_unknown_flags(monkeypatch):
     _win_source(monkeypatch)
     monkeypatch.setattr(sys, "argv", ["x", "--desktop", "--hidden-relaunch", "--reinstall", "--odd"])

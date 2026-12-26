@@ -59,8 +59,16 @@ def user32():
     return u
 
 
-def windows_of(pid: int | None = None, title: str | None = None) -> list[tuple[int, int, str, tuple[int, int, int, int]]]:
-    """Visible top-level windows as (hwnd, pid, title, rect), topmost first."""
+def class_of(hwnd: int) -> str:
+    import ctypes
+
+    name = ctypes.create_unicode_buffer(64)
+    user32().GetClassNameW(hwnd, name, 64)
+    return name.value
+
+
+def windows_of(pid: int | None = None, title: str | None = None, hidden: bool = False) -> list[tuple[int, int, str, tuple[int, int, int, int]]]:
+    """Visible (or, with `hidden`, all) top-level windows as (hwnd, pid, title, rect), topmost first."""
     import ctypes
     from ctypes import wintypes
 
@@ -69,7 +77,7 @@ def windows_of(pid: int | None = None, title: str | None = None) -> list[tuple[i
     proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     def each(hwnd, _):  # noqa: ANN001
-        if not u.IsWindowVisible(hwnd):
+        if not hidden and not u.IsWindowVisible(hwnd):
             return True
         owner = wintypes.DWORD()
         u.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
@@ -414,16 +422,19 @@ def check_desktop_restart() -> str:
 
 def consoles() -> set[int]:
     """Visible console windows, the classic one and Windows Terminal."""
-    import ctypes
+    return {w[0] for w in windows_of() if class_of(w[0]) in ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS")}
 
+
+def console_state() -> str:
+    """Every console window, hidden ones too, and every console host with its parent: why one is or is not on screen."""
     u = user32()
-    found = set()
-    for hwnd, *_ in windows_of():
-        name = ctypes.create_unicode_buffer(64)
-        u.GetClassNameW(hwnd, name, 64)
-        if name.value in ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS"):
-            found.add(hwnd)
-    return found
+    kinds = ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS", "PseudoConsoleWindow")
+    seen = [f"{class_of(w[0])} pid {w[1]} {w[2]!r} {w[3]} visible {bool(u.IsWindowVisible(w[0]))}" for w in windows_of(hidden=True)
+            if class_of(w[0]) in kinds]
+    hosts = powershell(
+        "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(conhost|openconsole|windowsterminal|cmd|python)' } | "
+        "ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }")
+    return "\n".join([*seen, hosts])
 
 
 def check_desktop_console() -> str:
@@ -443,6 +454,7 @@ def check_desktop_console() -> str:
             wait_for(lambda: main_window(not_pid=old), 90, "the window coming back")
             time.sleep(8)
             got[shown] = len(consoles() - before)
+            say(f"console {'shown' if shown else 'hidden'}:\n{console_state()}")
             shot(f"console-{int(shown)}")
         finally:
             (OUT / f"console-{int(shown)}-app.log").write_text(logs_of(data), encoding="utf-8")
@@ -586,7 +598,8 @@ def press(hwnd: int, name: str) -> None:
     def each(child, _):  # noqa: ANN001
         text = ctypes.create_unicode_buffer(64)
         u.GetWindowTextW(child, text, 64)
-        if text.value == name and u.IsWindowVisible(child):
+        # A failed row's mark is a label with the Close button's own sign.
+        if text.value == name and "BUTTON" in class_of(child).upper() and u.IsWindowVisible(child):
             held.append(child)
         return True
 
@@ -1116,8 +1129,8 @@ def check_companion_card() -> str:
         spots = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)]
         solid = [p for p in spots if max(abs(a - b) for a, b in zip(up.getpixel(p), bare.getpixel(p), strict=True)) > 12]
         need(not solid, f"the card is not see-through at {solid} of {w}x{h}: {[up.getpixel(p) for p in solid]}")
-        said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", logs_of(data))
-        need(said, "the log does not say why the card is used")
+        said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", json.dumps(signed_in(port)("/logs?limit=1000")))
+        need(said, "the Logs screen does not say why the card is used")
     end_app(port)
     return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; the log says {said[1]!r}"
 

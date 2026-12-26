@@ -49,6 +49,17 @@ def _launcher_argv(bat: Path, args: list[str], restart_after: int | None) -> lis
     return ["cmd", "/c", str(bat), *keep, *after]
 
 
+def _restart_env() -> dict[str, str]:
+    """This process's environment without what its launcher left there (`MM_*`).
+
+    A restart is a new launch. Carried over, `MM_CHILD` made every Restart of a
+    checkout that updates itself skip the update and the start-up window,
+    `MM_UPDATED_FROM` told of the last update again, and the packaged app's
+    `MM_SPLASH_FILE` kept its start-up window from opening.
+    """
+    return {k: v for k, v in os.environ.items() if not k.startswith("MM_")}
+
+
 def _spawn_desktop(hidden: bool, restart_after: int | None = None):
     """Start a fresh `memorymap --desktop` process in the given console
     mode, independent of whatever process/window is calling this, the one
@@ -64,6 +75,7 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
     if sys.platform != "win32":
         return None
     after = ["--restart-after", str(restart_after)] if restart_after else []
+    env = _restart_env() if restart_after else None  # the hidden hand-off is the same launch, its start-up window with it
     try:
         import subprocess
 
@@ -79,6 +91,7 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
                 creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
                 close_fds=True,
                 cwd=os.getcwd(),
+                env=env,
             )
         # Only a restart goes round start.bat. The start-up hand-off to a hidden
         # copy is already past it, and through it the copy loses
@@ -94,6 +107,7 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
                 creationflags=CREATE_NO_WINDOW if hidden else CREATE_NEW_CONSOLE,
                 close_fds=True,
                 cwd=str(bat.parent),
+                env=env,
             )
         if hidden:
             pythonw = _pythonw_path()
@@ -118,6 +132,7 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
                 creationflags=CREATE_NO_WINDOW | DETACHED_PROCESS,
                 close_fds=True,
                 cwd=os.getcwd(),
+                env=env,
             )
         # Going visible: a plain python.exe (console-subsystem) child with
         # CREATE_NEW_CONSOLE explicitly gets a fresh console from Windows
@@ -130,6 +145,7 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
             creationflags=CREATE_NEW_CONSOLE,
             close_fds=True,
             cwd=os.getcwd(),
+            env=env,
         )
     except Exception as exc:
         logger.warning("couldn't relaunch in %s console mode: %s", "hidden" if hidden else "visible", exc, exc_info=True)
@@ -198,7 +214,7 @@ def _spawn_detached(argv: list[str]):  # noqa: ANN202  # a Popen, or None
                 flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
             else:
                 flags = 0x00000010  # CREATE_NEW_CONSOLE
-            return subprocess.Popen(argv, creationflags=flags, close_fds=True, cwd=os.getcwd())  # noqa: S603
+            return subprocess.Popen(argv, creationflags=flags, close_fds=True, cwd=os.getcwd(), env=_restart_env())  # noqa: S603
         from tessellate.core.config import resolved_data_dir
         from tessellate.core.subproc import NO_WINDOW
 
@@ -207,6 +223,7 @@ def _spawn_detached(argv: list[str]):  # noqa: ANN202  # a Popen, or None
             return subprocess.Popen(  # noqa: S603
                 argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                 start_new_session=True, close_fds=True, cwd=os.getcwd(), creationflags=NO_WINDOW,
+                env=_restart_env(),
             )
     except OSError as exc:
         logger.warning("couldn't start a new copy to restart into: %s", exc)

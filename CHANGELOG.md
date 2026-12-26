@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Windows and source launches: Restart from the app shows the start-up window and checks for updates again; after any launch that had updated itself it skipped both, and told of the old update twice.
 - Windows, from source: with "Show the console" on, the console stays on the screen; the start-up splash used to hide or minimise it.
 - Windows: opening the app a second time while its page was still loading could open a second window; it brings the first one forward.
 - Windows: the companion's fallback card had a solid grey box behind the figure; the desktop shows through it.
