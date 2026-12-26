@@ -10,3 +10,5 @@ claude/w-deslop-1226 8450
 claude/w-words-1226 8100
 claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
+claude/w-sealed-1226 7650
+claude/w-linuxdesk-1226 7805
