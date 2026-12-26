@@ -17,6 +17,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
+- The Library page reads its counts of notes, documents and study sets in one go, so it opens with one read less; the Guide names "The day beside the feed" as Options does.
+- Settings, General, Calendar and dates: the default of first day, date order, clock and seasons now says what it comes to ("Automatic: Monday", "Automatic: day first"), where it said "From my language and region".
+- Library on a phone: a row no longer ends in a lone "·" when every item has the same age and the age is hidden.
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.

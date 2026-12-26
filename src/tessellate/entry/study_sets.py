@@ -115,13 +115,6 @@ def questions(content: str) -> str:
     return "\n".join(line[6:].strip() for line in (content or "").splitlines() if line.startswith("**Q:**"))
 
 
-def count(session: Session) -> int:
-    """How many documents are quizzes or decks, counted apart from documents
-    as `routes_library._totals` counts its documents."""
-    rows = repo.marked_rows(session, live_only=False)
-    return sum(1 for d in rows if marked(d))
-
-
 def detail(record: dict) -> str:
     """The Library card's line: a quiz's last score, else how many cards; then when it is next due for review."""
     if record.get("answered"):

@@ -14,13 +14,17 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Document, Entry
 
 
+#: What a study set is marked as; `entry.study_sets.KINDS` names them for people.
+SET_KINDS = ("quiz", "deck")
+
+
 def record_of(properties: str | None) -> dict | None:
     """The study record a document's properties carry, or None for a plain document."""
     try:
         found = json.loads(properties or "{}").get("study")
     except (ValueError, TypeError, AttributeError):
         return None
-    return found if isinstance(found, dict) and found.get("kind") in ("quiz", "deck") else None
+    return found if isinstance(found, dict) and found.get("kind") in SET_KINDS else None
 
 
 def marked_rows(session: Session, *, live_only: bool = True):

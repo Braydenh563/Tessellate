@@ -66,5 +66,9 @@ def test_the_library_totals_leave_out_what_the_lists_leave_out(session) -> None:
     session.add_all([Entry(content="Draft", is_draft=True), Entry(content="Gone", is_deleted=True), Entry(content="A board", is_board=True)])
     session.commit()
     session.info["workspace_id"] = "default"
-    notes, chats, by_type = library_repo.totals(session)
-    assert (notes, chats, sum(by_type.values())) == (1, 0, 2)
+    before = library_repo.totals(session)[2]
+    marks = ('{"study": {"kind": "deck"}}', '{"study": {"kind": "quiz"}}', '{"study": {"kind": "plan"}}', "not json, study", '{"study": "deck"}', None)
+    session.add_all(Document(title="Set", file_type="md", properties=mark) for mark in marks)
+    session.commit()
+    notes, chats, by_type, sets = library_repo.totals(session)
+    assert (notes, chats, sum(before.values()), sum(by_type.values()), sets) == (1, 0, 2, 8, 2)

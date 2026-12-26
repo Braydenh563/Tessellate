@@ -1909,7 +1909,7 @@ TAIL_TOPICS.extend(
                 "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much you wrote: press or drag.\n"
-                "- On a wide window the day in view is beside the feed; Options can hide it.\n"
+                "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
                 "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),

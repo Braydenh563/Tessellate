@@ -1597,6 +1597,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # used to be defined inline here, but it feeds and is fed by the rest
     # of that module's update machinery, so it moved to sit next to it.
 
+    _add_changelog_route(app, locked)
+
+
+def _add_changelog_route(app: FastAPI, locked: list) -> None:
     @app.get("/changelog", tags=["system"], dependencies=locked)
     def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=60, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
