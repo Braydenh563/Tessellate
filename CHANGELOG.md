@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Starting up: the first start after an update shows its window in about half the time, and so does every other start. Packages are installed only when one is really missing or too old, git tidies up beside the start, and the window says the step that is running ("Updating your notebook, change 2 of 5") on a bar that is counted, not guessed. A start that cannot load says so at once and the next one repairs it.
+- Starting up: the first start after an update shows its window in about half the time, and so does every other start. Packages are installed only when one is really missing or too old, git tidies up beside the start, and the window says the step that is running ("Updating your notebook, change 2 of 5") on a bar that is counted, not guessed. A start that cannot load says so at once and the next one repairs it. The line about a first run installing 300 MB shows only on a first run.
 - **An ad blocker no longer leaves you at a lock screen that waits for ever.** When AdGuard, a VPN or a web shield makes this computer look like another device, the lock screen says so and what to turn off. The Forgot your password window on another device lists the steps and has a button back to sign in.
 - Sign-in: an ad blocker, VPN or web shield that marks your browsing no longer makes Tessellate take its own window or the tab its start file opens for another device. Each launch proves to itself that its page is on this computer; tunnels and other devices are judged as before.
 - Sign-in: Tessellate opened on its own computer at its network address no longer waits for that same computer to allow it, and a PIN typed there is told where it works.

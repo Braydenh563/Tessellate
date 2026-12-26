@@ -946,11 +946,13 @@ class TestTheWindowsSplash:
         assert "TotalSeconds" in self.text
         assert '$($secs)s' in self.text
 
-    def test_there_are_five_tips_and_they_rotate_every_six_seconds(self):
+    def test_a_first_run_has_five_tips_and_they_rotate_every_six_seconds(self):
         t = self.text
         block = t[t.index("$tips = @(") : t.index("$tip  ", t.index("$tips = @("))]
         quoted = re.findall(r'^\s*"[^"]+",?\s*$', block, re.M)
-        assert len(quoted) == 4, quoted  # the fifth is the data folder, below
+        assert len(quoted) == 3, quoted
+        #: The other two: the first run's own, only without a .venv (an update showed it too), and the data folder.
+        assert block.count("The first run installs about 300 MB once.") == 1
         assert "as plain files you can copy" in t
         assert "TotalSeconds -ge 6" in t
 
@@ -1035,12 +1037,18 @@ class TestOneDesignThreeSurfaces:
         html = _read(ROOT / "frontend" / "index.html")
         shared = "Your notes never leave this computer."
         assert shared in main and shared in ps1 and shared in html
-        for tip in (
-            "The command palette runs any command by name.",
-            "The first run installs about 300 MB once. Later starts take seconds.",
-        ):
-            assert tip in main, tip
-            assert tip in ps1, tip
+        tip = "The command palette runs any command by name."
+        assert tip in main and tip in ps1
+
+    def test_only_a_first_run_is_called_one(self):
+        """The splash named a first run on an update too (2026-12-26). It says so while there is no .venv, and the
+        loading page, which comes after every install, never does."""
+        first = "The first run installs about 300 MB once."
+        ps1 = _read(ROOT / "scripts" / "splash.ps1")
+        assert ps1.count(first) == 1
+        guard = ps1[:ps1.index(first)].splitlines()[-2]
+        assert '".venv"' in guard and "-not (Test-Path" in guard, guard
+        assert first not in _read(ROOT / "src" / "tessellate" / "launcher_loading.py")
 
     def test_the_loading_window_seeds_itself_from_the_launcher(self):
         main = _read(ROOT / "src" / "tessellate" / "__main__.py")

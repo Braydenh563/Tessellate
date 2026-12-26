@@ -32,6 +32,9 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(launch_proof, "_now", lambda: now["t"])
     monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
     monkeypatch.delenv(launch_proof.CARRY_ENV, raising=False)
+    #: No launcher here: with either set, /system/restart really restarts, which ends the test run.
+    for name in ("TESSELLATE_DESKTOP", "TESSELLATE_LAUNCHED"):
+        monkeypatch.delenv(name, raising=False)
     launch_proof.reset()
     yield now
     launch_proof.reset()
