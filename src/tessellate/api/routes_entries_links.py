@@ -70,10 +70,12 @@ def entry_connections(
     more = {k: max(0, len(found[k]) - limit) for k in ("outgoing", "incoming")}
     for k in more:
         found[k] = found[k][:limit]
+    names = names_in_note(session, entry)
     return {
         **found,
         #: B4: the names it says, each opening its person or project page.
-        "names": names_in_note(session, entry),
+        "names": names,
+        "same_person": entry_service.same_person_rows(session, entry, names, found),
         #: The numbers the person keeps that this note holds a reading of ("5k" 31:55), each opening its sheet.
         "numbers": kept_numbers_store.in_note(session, entry_id),
         "total": total,

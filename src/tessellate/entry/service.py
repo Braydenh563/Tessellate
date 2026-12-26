@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text
+from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text, same_person
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
@@ -385,6 +385,25 @@ def connected_files(session: Session, text: str) -> list[dict]:
             "caption": media.caption or "",
         }
         for media in rows
+    ]
+
+
+def same_person_rows(session: Session, entry: Entry, stored: list[dict], found: dict) -> list[dict]:
+    """The Connections rows for other notes naming a person this note names (`same_person`)."""
+    joined = {row["id"] for key in ("outgoing", "incoming") for row in found[key]}
+    people = [n["name"] for n in stored if n["kind"] in (None, "person")]
+    return [
+        {
+            "link_id": None,
+            "id": other.id,
+            "preview": connection_label(other),
+            "is_private": False,
+            **_connection_cue(session, other),
+            "name": name,
+            "reason": f"Also names {name}",
+            "reason_confidence": None,
+        }
+        for other, name in same_person.rows(session, entry, people, joined)
     ]
 
 

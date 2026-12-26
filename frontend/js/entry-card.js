@@ -272,7 +272,8 @@
       const label = clock
         ? `${dayLabel}, ${clock}`
         : when.precision === "month"
-          ? day.toLocaleDateString(undefined, { month: "short" })
+          //: With its year when that is another one: "Dec" for December 2027 read as this December.
+          ? clockOptions.day(day, { month: "short" })
           : when.precision === "year"
             ? String(day.getFullYear())
             : when.precision === "week"
