@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
-| world-class | 0 | 34 | 1 | 0 | 10 | 35 |
+| world-class | 0 | 32 | 1 | 0 | 10 | 33 |
 | general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 251 | 7 | 3 | 89 | 258 |
+| all | 0 | 249 | 7 | 3 | 89 | 256 |
 
 ## Dispatch
 
@@ -347,7 +347,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-world-class-977** `world-class` open, M: World-class row 19: needs a real model. From BACKLOG audit 2026-12-19, BL-world-class-plan-19, area tests-ci, impact 2. Evidence: row text names a real model; L-id not in LEDGER Can be done on GitHub runner (linux-extras): Model load and dark rows run here; Ollama pulls need the runner.
 - [ ] **L-world-class-979** `world-class` blocked-hardware, M: World-class row 21: needs the owner Windows machine. From BACKLOG audit 2026-12-19, BL-world-class-plan-21, area tests-ci, impact 2. Evidence: row text names the owner Windows machine; L-id not in LEDGER
 - [ ] **L-world-class-981** `world-class` open, M: World-class row 23: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-23, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Point the receipt at a second server and check status ring motion.
-- [ ] **L-world-class-982** `world-class` open, M: World-class row 24: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-24, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Measure the learning loop at scale.
 - [ ] **L-world-class-984** `world-class` open, M: World-class row 26: needs real phones. From BACKLOG audit 2026-12-19, BL-world-class-plan-26, area tests-ci, impact 2. Evidence: row text names real phones; L-id not in LEDGER Can be done on this machine: Bind the sweep server to the LAN address and check the notice; NVDA wording joins the J3 job.
 - [ ] **L-world-class-985** `world-class` blocked-hardware, M: World-class row 27: needs real phones. From BACKLOG audit 2026-12-19, BL-world-class-plan-27, area tests-ci, impact 2. Evidence: row text names real phones; L-id not in LEDGER
 - [ ] **L-world-class-986** `world-class` open, M: World-class row 28: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-28, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Run core/pinstore.py paths on both.
@@ -359,7 +358,6 @@ A minute or less each; the installer checks are L-general-4525. Report by row id
 - [ ] **L-world-class-997** `world-class` blocked-hardware, M: World-class row 39: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-39, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER
 - [ ] **L-world-class-998** `world-class` blocked-hardware, M: World-class row 40: needs real captions hardware. From BACKLOG audit 2026-12-19, BL-world-class-plan-40, area tests-ci, impact 2. Evidence: row text names real captions hardware; L-id not in LEDGER
 - [ ] **L-world-class-1004** `world-class` open, M: World-class row 47: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-47, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Sheet timing and real install on both.
-- [ ] **L-world-class-1005** `world-class` open, M: World-class row 48: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-48, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Open exports in LibreOffice and run pip here; Word itself is optional.
 - [ ] **L-world-class-1006** `world-class` open, M: World-class row 49: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-49, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER Can be done on GitHub runner (packaging): package-check already upgrades once a release exists; add the .bat fallbacks.
 - [ ] **L-world-class-1008** `world-class` open, M: World-class row 51: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-51, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (apple simulator): Tap Chat right after boot at 390 and check the Highlight API.
 - [ ] **L-world-class-1009** `world-class` open, M: World-class row 52: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-52, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (apple simulator): Permission help, denied state, hidden-tab firing.
