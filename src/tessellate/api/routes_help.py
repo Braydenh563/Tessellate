@@ -1,5 +1,6 @@
-"""The Help mini AI chat (ROADMAP.md item 40): app-guidance-only Q&A,
-never touching the database, see `ai/help_chat.py` for why."""
+"""The Guide's box (ROADMAP.md item 40): questions about the app from its own help,
+which never touches the database (`ai/help_chat.py`), and anything else by Chat's
+own turn (`api/onebox_guide.py`, L-general-3110)."""
 
 from __future__ import annotations
 
@@ -14,8 +15,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import chat_held, sample_seed, typed_line
+from tessellate.api import chat_held, onebox_guide, sample_seed, typed_line
 from tessellate.api.chat_agent import stop_when_gone
+from tessellate.api.chat_request import TurnFrame, Used
 from tessellate.core import activity, deps, shortcut_keys
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, sample_notebook
@@ -28,6 +30,9 @@ class HistoryTurn(BaseModel):
     content: str = Field(max_length=help_chat.MAX_HISTORY_TURN_CHARS)
     #: The conversation's held directives after an answer, echoed back (`api/chat_held.py`).
     held: chat_held.HeldList = Field(default=None, max_length=chat_directives.MAX_HELD)
+    #: What an answer drew on and what it was about, echoed back so a follow-on keeps to it (`api/onebox.py`).
+    used: Used | None = None
+    frame: TurnFrame | None = None
 
 
 class AskBody(BaseModel):
@@ -114,6 +119,11 @@ def topics(request: Request, slim: bool = False, q: str | None = Query(default=N
     return Response(content=raw, media_type="application/json", headers=headers)
 
 
+def _last_done(events) -> dict:  # noqa: ANN001
+    """A turn's closing event alone, for the route that answers in one piece."""
+    return {k: v for k, v in [e for e in events if e.get("type") == "done"][-1].items() if k != "type"}
+
+
 @router.post("/ask")
 def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
     history = [turn.model_dump(exclude_none=True) for turn in body.history]
@@ -124,7 +134,7 @@ def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
                 question,
                 deps.get_model_manager().for_feature("guide"),
                 deps.get_ollama(),
-                history=history,
+                history=onebox_guide.app_turns(history),
                 tab=body.tab,
                 context=body.context,
                 actions=body.actions,
@@ -138,7 +148,8 @@ def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
 
     #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
     with typed_line.minding(session, body.question):
-        return chat_held.guide_once(shortcut_keys.by_name(body.question), history, session, answered)
+        placed = lambda q: _last_done(onebox_guide.guide(body, q, session, lambda asked: iter([{"type": "done", **answered(asked)}])))  # noqa: E731
+        return chat_held.guide_once(shortcut_keys.by_name(body.question), history, session, placed)
 
 
 @router.post("/ask/stream")
@@ -165,15 +176,18 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
             question,
             deps.get_model_manager().for_feature("guide"),
             deps.get_ollama(),
-            history=history,
+            history=onebox_guide.app_turns(history),
             tab=body.tab,
             context=body.context,
             actions=body.actions,
         )
 
+    def placed(question: str):
+        return onebox_guide.guide(body, question, session, answered)
+
     def lines():
         #: Held directives, one hook (`api/chat_held.py`).
-        for event in typed_line.stream_minding(session, body.question, chat_held.guide(shortcut_keys.by_name(body.question), history, session, answered)):
+        for event in typed_line.stream_minding(session, body.question, chat_held.guide(shortcut_keys.by_name(body.question), history, session, placed)):
             yield json.dumps(event) + "\n"
 
     stop = activity.StopEvent()

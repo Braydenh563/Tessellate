@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 43 | 2 | 1 | 15 | 45 |
+| chat | 0 | 46 | 2 | 1 | 15 | 48 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
-| documents | 0 | 4 | 0 | 0 | 2 | 4 |
+| documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 98 | 1 | 0 | 18 | 99 |
-| all | 0 | 243 | 4 | 1 | 67 | 247 |
+| all | 0 | 247 | 4 | 1 | 67 | 251 |
 
 ## Dispatch
 
@@ -68,6 +68,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3657** `chat` open, S: Odd greeting line, an empty Evidence chip, the long raw model name shown twice (C-G). From owner, 2026-12-26. Evidence: '<name>. What is on your mind?'; answer-foot.js
 - [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
+- [ ] **L-chat-7910** `chat` open, S: A question reopened from Ask's history does not say whether it was answered from the notes or the app. From w-onebox-1226. Evidence: ask-history.js:260 draws only 'asked <time>'; ask_turns has no column for the source, Chat keeps it in the turn's record
+- [ ] **L-chat-7911** `chat` open, S: Chat's and Ask's own copy still says only the notes can be asked; w-chatquality has the greeting and that copy. From w-onebox-1226. Evidence: surfaces/chat.html placeholder 'Ask your notes anything', the no-model line 'Chat answers from your notes'; the Guide's box says 'Ask about the app or your notes'
+- [ ] **L-chat-7912** `chat` open, S: 'What should I revise first?' is answered with what is due soonest, not with the note that says what to revise first. From w-onebox-1226. Evidence: tests/fixtures/onebox_questions.json h42 and h67, model off: the seeded note says 'Revise thermodynamics first, then optics' and the reply is the due list; the source is right
 - [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
 - [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only
@@ -90,6 +93,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3255** `documents` open, M: Long documents: CodeMirror gives up measuring. From bug hunt 2026-12-22. Evidence: scroll a long document quickly: the console says 'Measure loop restarted more than 5 times'. 2026-12-23: not reproduced (live, source and read at 1440, 1024 and 390; mixed markdown, tables, math, mermaid, images, a code file; 4x slow CPU; wheel and random jumps: 0 messages); needs the document it happened in
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
+- [ ] **L-documents-7910** `documents` open, S: The code panel's question box answers about the open file alone: 'how do I change the theme' there is read as a question about the code, with no way on to the app's help. From w-onebox-1226. Evidence: documents-codekit.js docAssistAsk posts to /documents/{id}/code-assist, which reads the open file only
 - [ ] **L-documents-4202** `documents` open, M: Documents: the other '/' templates still paste plain markdown. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 184: maths, charts and links are cards; name the remaining templates first, then build
 
 ## mindmap
