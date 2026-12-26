@@ -813,7 +813,7 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
         return {"line": f"“{item}” is already open on your {name} note."}
     body = (note.content or "").rstrip()
     last = next((x for x in reversed(body.split("\n")) if x.strip()), "")
-    content = act_steps.appended(body, item) if re.match(r"\s*[-*+]\s+\[[ xX]\]", last) else f"{body}\n\n- [ ] {item}"
+    content = act_steps.appended(body, item) if task_line.TASK.match(last) else f"{body}\n\n- [ ] {item}"
     label = f"Add “{item}” to your {name} note"
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 

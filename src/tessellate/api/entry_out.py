@@ -237,7 +237,7 @@ def _lighten(row: EntryOut, links: int, offer: bool) -> None:
         row.links_total, row.trimmed = links, True
 
 
-_TASK_OPEN = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]", re.M)
+_TASK_OPEN = task_line.OPEN_TASK
 
 
 _TASK_DONE = task_line.DONE_TASK
@@ -275,8 +275,9 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
     for row in rows:
         #: The numbers a list draws from the whole text (the dashboard's words and open tasks), counted before the cut.
         row.word_count = cjk.word_count(row.content)
-        row.tasks_open = len(_TASK_OPEN.findall(row.content))
-        row.tasks_done = len(_TASK_DONE.findall(row.content))
+        boxed = "]" in row.content  # most notes have no box, and the search for one is not free
+        row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
+        row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0
         row.wiki_linked = bool(_WIKI_LINK.search(row.content))
         row.heading_count = _heading_count(row.content)
         row.gist = "" if row.is_private else composer_gist.gist(row.content)

@@ -289,13 +289,6 @@ async function renderBookmarksWidget(body) {
   body.appendChild(ul);
 }
 
-//: A markdown task line: `- [ ]` / `* [x]` / `1. [ ]`, with the loose leading
-//: whitespace real notes actually contain. Deliberately anchored per line
-//: with `m` rather than scanning the whole body, so an indented sub-task
-//: counts and a literal "[ ]" mid-sentence does not.
-const DASH_OPEN_TASK = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]/gm;
-const DASH_DONE_TASK = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[xX]\]/gm;
-
 async function renderUnfinishedWidget(body) {
   const entries = await dashEntries();
   const withTasks = [];
@@ -303,13 +296,10 @@ async function renderUnfinishedWidget(body) {
     //: A list row holds a note's first 300 characters (INBOX 1525), so the server's counts of the whole text come first.
     const content = entry.content || "";
     if (entry.tasks_open == null && !content.includes("[")) continue; // cheap reject before two regexes
-    // `lastIndex` is shared state on a `g` regex, so these must be reset per
-    // note or every second note silently scores zero, the classic one.
-    DASH_OPEN_TASK.lastIndex = 0;
-    DASH_DONE_TASK.lastIndex = 0;
-    const open = entry.tasks_open ?? (content.match(DASH_OPEN_TASK) || []).length;
+    const marks = entry.tasks_open == null ? content.split("\n").map((line) => mdList.task(line)?.[1]) : [];
+    const open = entry.tasks_open ?? marks.filter((mark) => mark === " ").length;
     if (!open) continue;
-    const done = entry.tasks_done ?? (content.match(DASH_DONE_TASK) || []).length;
+    const done = entry.tasks_done ?? marks.filter((mark) => mark === "x" || mark === "X").length;
     withTasks.push({ entry, open, done });
   }
   if (!withTasks.length) {

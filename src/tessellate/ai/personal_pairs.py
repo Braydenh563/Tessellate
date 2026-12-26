@@ -26,7 +26,7 @@ _DONE = {
     "win": re.compile(r"\b(?:won|win|winner|prize)\b", re.I),
 }
 #: An unticked box or a bare instruction ("Book the vet") is a plan, not a record that it was done.
-_TO_DO = re.compile(rf"^\s*(?:{task_line.BULLET}\s*\[ \]|(?:book|buy|order|win|reserve)\b)", re.I)
+_TO_DO = re.compile(rf"{task_line.head(task_line.OPEN)}|^\s*(?:book|buy|order|win|reserve)\b", re.I)
 _GAVE = re.compile(r"\b(?:gave|got|granted|received|approved)\b", re.I)
 
 

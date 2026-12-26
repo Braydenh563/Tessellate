@@ -27,6 +27,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
@@ -424,7 +425,7 @@ def _note_offer_sentence(lines: list[str]) -> str | None:
     notes' words the text no longer holds, so they stay the button's."""
     last = lines[-1] if lines else ""
     if _CHECKLIST_OFFER.match(last):
-        items = [m.group(1).strip() for ln in lines if (m := re.match(r"^-\s*\[ \]\s+(.+)$", ln))]
+        items = [m.group(2).strip() for ln in lines if (m := re.match(task_line.named(task_line.OPEN), ln)) and ln.startswith("-")]
         if not items:
             return None
         what = _OPENING_COUNT.match(lines[0])

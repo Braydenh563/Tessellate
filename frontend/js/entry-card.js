@@ -105,8 +105,9 @@
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
     if (sections.decisions.length) rows.push({ label: "Decisions", text: `${sections.decisions.length}: ${plain(sections.decisions[0])}` });
-    const open = sections.actions.filter((line) => mdList.task(line)?.[1] === " ");
-    const done = sections.actions.filter((line) => /\[[xX]\]/.test(line)).length;
+    const marks = sections.actions.map((line) => mdList.task(line)?.[1]);
+    const open = sections.actions.filter((_line, at) => marks[at] === " ");
+    const done = marks.filter((mark) => mark === "x" || mark === "X").length;
     if (open.length) rows.push({ label: "Open actions", text: `${open.length}: ${plain(open[0])}` });
     else if (done) rows.push({ label: "Actions", text: `all ${done} done` });
     return rows.length > framed ? rows : [...rows, { label: "", text: "Nothing written yet." }];
