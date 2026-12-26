@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with a model: "ask me whether to continue" draws the question. When the model offered one choice the question was dropped and it answered for you; a second choice (No, or Something else) is added now.
 - Chat: "open https://..." opens or reads the page, or says what is needed for it; it was answered "I found no note called https://...". In a box that reads notes only the reply says so, and no longer sends you to a web search switch that is already on. With a small model, "on the page you have open, find ..." looks in that page.
 - Personas: Draft with Atlas keeps a voice the model wrote without its label; half the drafts of a 7B model were set aside for one built from your words alone.
 - Chat with a model: a message that lists its jobs ("do three things: ...", "first ..., then ...") is planned as you listed them, at once. A model was asked to write the plan, took up to a minute, and could drop a job or make one up.

@@ -280,18 +280,22 @@ def _tidied_arguments(name: str, arguments: dict, messages: list[dict]) -> dict:
     searched for nothing)."""
     if not isinstance(arguments, dict):
         return arguments
-    from tessellate.ai import question_noise
+    from tessellate.ai import question_noise, toolwords
 
     out = {
         k: question_noise.strip_strays(v) if isinstance(v, str) and "\n" not in v else v
         for k, v in arguments.items()
     }
     if name == "search_notes" and not str(out.get("query") or "").strip():
-        asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
-        out["query"] = question_noise.topic_of(asked if isinstance(asked, str) else "") or out.get(
-            "query", ""
-        )
+        out["query"] = question_noise.topic_of(_last_request(messages)) or out.get("query", "")
+    if name == "ask_user" and toolwords.named_move(_last_request(messages)) == "ask_user":
+        out["options"] = tools.with_a_way_out(out.get("options"))
     return out
+
+
+def _last_request(messages: list[dict]) -> str:
+    asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
+    return asked.rpartition("My request: ")[2] if isinstance(asked, str) else ""
 
 
 #: Told to the model when it asks with one choice (INBOX 808, the owner's

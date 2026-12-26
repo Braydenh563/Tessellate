@@ -213,6 +213,20 @@ def test_a_malformed_question_is_recoverable_not_fatal(ai_client, fake_ollama):
     assert any(e["type"] == "answer" for e in events), "the turn should continue"
 
 
+@pytest.mark.parametrize("asked, sent, drawn", [
+    ("Ask me whether to continue. The only option is Yes.", ["Yes"], ["Yes", "No"]),
+    ("Ask me which category to file the beans note under.", ["Work"], ["Work", "Something else"]),
+    ("Ask me which category to file the beans note under.", ["Work", "Home"], ["Work", "Home"]),
+])
+def test_asked_to_ask_first_a_one_choice_question_is_drawn_not_answered_for_them(ai_client, fake_ollama, asked, sent, drawn):
+    """L-chat-7735: a 7B's one-choice question was dropped and it was told to act, so it consented for the person."""
+    ai_client.post("/entries", json={"content": "a note about beans"})
+    fake_ollama.tool_script = [[{"name": "ask_user", "arguments": {"question": "Which?", "options": sent}}]]
+    events = _events(ai_client, asked, use_tools=True)
+    assert [e["options"] for e in events if e["type"] == "ask"] == [drawn]
+    assert not any(e["type"] == "answer" for e in events)
+
+
 def test_the_hallucinated_write_warning_does_not_fire_on_a_question(
     ai_client, fake_ollama
 ):

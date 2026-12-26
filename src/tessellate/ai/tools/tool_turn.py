@@ -47,6 +47,28 @@ def _ask_user(session: Session, args: dict) -> dict:
     )
 
 
+_YES = frozenset({"yes", "ok", "okay", "continue", "go ahead", "yes, continue"})
+
+
+def _option_list(raw: object) -> list[str]:
+    """The options as sent: a list, a comma-separated string ("yes, no"), or {"label": ...} rows, each once."""
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    said = [item.get("label") if isinstance(item, dict) else item for item in (raw if isinstance(raw, list) else [])]
+    return list(dict.fromkeys(filter(None, (str(text or "").strip()[:MAX_ASK_OPTION] for text in said))))
+
+
+def with_a_way_out(raw: object) -> object:
+    """The choices of a question the person asked to be asked, with a second one when only one was sent.
+
+    A one-choice question is dropped and the model told to act (INBOX 808). Asked in so many words to be asked first,
+    that let a 7B consent for the person: "I'll go ahead and confirm that you want to continue" (L-chat-7735)."""
+    options = _option_list(raw)
+    if len(options) != 1:
+        return raw
+    return [*options, "No" if options[0].lower().rstrip(".!") in _YES else "Something else"]
+
+
 def validate_ask(arguments: dict) -> tuple[str, list[str]]:
     """The question and its choices, or a ToolError explaining what's wrong.
 
@@ -60,20 +82,11 @@ def validate_ask(arguments: dict) -> tuple[str, list[str]]:
     if not question:
         raise ToolError("ask_user needs a question to ask.")
     raw = arguments.get("options")
-    if isinstance(raw, str):
-        # A model that sent "yes, no" instead of ["yes", "no"]. Recovering is
-        # free and the alternative is a dead card.
-        raw = [part.strip() for part in raw.split(",")]
-    if not isinstance(raw, list):
+    # "yes, no" and {"label": ...} are read too: recovering is free, and the
+    # alternative is a dead card.
+    if not isinstance(raw, (str, list)):
         raise ToolError("ask_user needs a list of options to choose from.")
-    options: list[str] = []
-    for item in raw:
-        # Accept {"label": ...} too: it is the shape several models reach for,
-        # and rejecting it would fail a call that meant the right thing.
-        text = item.get("label") if isinstance(item, dict) else item
-        text = str(text or "").strip()[:MAX_ASK_OPTION]
-        if text and text not in options:
-            options.append(text)
+    options = _option_list(raw)
     if len(options) < MIN_ASK_OPTIONS:
         raise OneOptionAsk(
             f"ask_user needs at least {MIN_ASK_OPTIONS} different options: "
