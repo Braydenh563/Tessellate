@@ -16848,7 +16848,7 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .doc-ref-list, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18274,4 +18274,83 @@ button.library-image-text:is(:hover, :focus-visible) {
 .cite-preview p {
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
+}
+
+/* References (documents-refs-view.js): a caption under or over what it names, a reference that reads where it points,
+   and the lists of figures, tables and the index in the quiet panel the contents use. */
+.doc-caption,
+.cm-md-caption {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.doc-caption-label {
+  font-weight: 600;
+  margin-inline-end: 0.4em;
+}
+.cm-md-caption .doc-caption-label {
+  margin-inline-end: 0;
+}
+.doc-xref,
+.doc-ref-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.doc-xref.is-missing {
+  color: var(--muted);
+  font-style: italic;
+  text-decoration-style: dotted;
+}
+.doc-ref-list {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--inner);
+}
+.doc-ref-head {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.doc-ref-rows,
+.doc-ref-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-ref-rows li {
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+.doc-ref-rows ul {
+  padding-inline-start: var(--space-5);
+}
+.doc-ref-rows .doc-ref-link {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
+.doc-index-letter {
+  font-weight: 600;
+  color: var(--muted);
+}
+.doc-ref-none {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.doc-ref-at {
+  scroll-margin-block: var(--space-9);
+}
+@media (pointer: coarse) {
+  .doc-ref-rows .doc-ref-link {
+    min-height: var(--target-min);
+    align-content: center;
+  }
 }

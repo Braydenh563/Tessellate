@@ -96,17 +96,26 @@ def _listed(stack: list[list], found: re.Match[str]) -> str:
         stack.pop()
     top = stack[-1] if stack else None
     near = top is not None and indent <= top[0] + 1
-    kind = found.group(2) or "1"
-    if found.group(4):
-        kind = top[1] if near and top[1] in ("a", "i") else ("i" if found.group(4) == "i" else "a")
+    kind = _kind(found, top[1] if near else "")
     if near and top[1] == kind:
         top[2] += 1
     else:
         if near:
             stack.pop()
         stack.append([indent, kind, int(found.group(3)) if found.group(3) else 1])
-    if found.group(2):
-        return ""
+    return "" if found.group(2) else _label(stack)
+
+
+def _kind(found: re.Match[str], beside: str) -> str:
+    """A bullet's mark, "1", or a lettered or roman kind; `beside` is the kind of the list this line continues."""
+    if not found.group(4):
+        return found.group(2) or "1"
+    if beside in ("a", "i"):
+        return beside
+    return "i" if found.group(4) == "i" else "a"
+
+
+def _label(stack: list[list]) -> str:
     return ".".join(chr(96 + n) if k == "a" else _roman(n) if k == "i" else str(n) for _, k, n in stack if k not in "-*+")
 
 
@@ -119,35 +128,45 @@ def _scan(lines: list[str], hidden: list[str]) -> _Found:
         if not line.strip():
             continue
         raw = lines[index]
-        at_end = _AT_END.search(line)
-        ident = at_end.group(1) if at_end else ""
-        reads: str | None = None
         item = _ITEM.match(line)
+        label = None
         if item and not _RULE.match(line):
-            reads = _listed(stack, item) or None
+            label = _listed(stack, item) or None
         elif not stack or line[0] not in " \t":
             stack.clear()
         heading = _HEADING.match(line)
         if heading:
             section = _words(re.sub(r"\s+#+[ \t]*$", "", _AT_END.sub("", raw[heading.end() :])))
             out.headings.append((len(heading.group(1)), section))
-            reads = section
-        elif caption := _CAPTION.match(line):
-            count[caption.group(1)] += 1
-            number = count[caption.group(1)]
-            out.captions[index] = (caption.group(1), number, _words(raw[caption.end() :]))
-            reads = f"{caption.group(1)} {number}"
-        elif listing := _LIST.match(line):
-            name, _, keys = listing.group(1).partition(":")
-            kept = [re.sub(r"^\[?@|\]$", "", key.strip()) for key in keys.split(",")]
-            out.lists[index] = (name.lower(), [key for key in kept if key])
-        if ident:
-            out.ids.setdefault(ident, reads)
-        for mark in _MARK.finditer(line):
-            term, _, sub = mark.group(1).partition(",")
-            if term.strip():
-                out.marks.append((term.strip(), sub.strip(), section))
+            reads: str | None = section
+        else:
+            reads = _other(out, index, line, raw, count) or label
+        at_end = _AT_END.search(line)
+        if at_end:
+            out.ids.setdefault(at_end.group(1), reads)
+        _marked(out, line, section)
     return out
+
+
+def _other(out: _Found, index: int, line: str, raw: str, count: dict[str, int]) -> str | None:
+    """A caption or a list line into `out`; what a caption reads, else nothing."""
+    if caption := _CAPTION.match(line):
+        count[caption.group(1)] += 1
+        number = count[caption.group(1)]
+        out.captions[index] = (caption.group(1), number, _words(raw[caption.end() :]))
+        return f"{caption.group(1)} {number}"
+    if listing := _LIST.match(line):
+        name, _, keys = listing.group(1).partition(":")
+        kept = [re.sub(r"^\[?@|\]$", "", key.strip()) for key in keys.split(",")]
+        out.lists[index] = (name.lower(), [key for key in kept if key])
+    return None
+
+
+def _marked(out: _Found, line: str, section: str) -> None:
+    for mark in _MARK.finditer(line):
+        term, _, sub = mark.group(1).partition(",")
+        if term.strip():
+            out.marks.append((term.strip(), sub.strip(), section))
 
 
 def _folded(text: str) -> str:

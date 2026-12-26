@@ -166,6 +166,7 @@ TOPIC_LEADS: dict[str, str] = {
     "document-subpages": "Put a document under another one and find it again in the Library's tree.",
     "document-board": "Show a whiteboard or a mind map in a document, live to read or in a panel to edit.",
     "web-page": "Save notes as one page with a search that anybody can open in a browser.",
+    "document-references": "Number figures and tables, point at them by name, and draw lists and an index.",
     "print-lists": "Put your calendar, tasks or reminders on paper, with the pages shown first.",
     "document-print": "See a document's real pages, choose how they look, then print them or save a PDF.",
     "document-reading": "Tick boxes, fold sections, run code and pick up where you left off in a document.",

@@ -21,6 +21,9 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 def _js(expr: str, **given: object) -> object:
     sources = "".join((ROOT / "frontend" / "js" / name).read_text(encoding="utf-8") for name in ("cite-engine.js", "documents-refs.js"))
+    #: The page's one reader of a note link, which the engine takes its shape from.
+    links = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    sources = links[links.index("const wikiLinks = {") : links.index("\n};", links.index("const wikiLinks = {")) + 3] + sources
     script = (
         "global.window = {};\n"
         + sources
@@ -82,3 +85,34 @@ def test_an_index_mark_is_no_remark_on_the_page() -> None:
     assert bodies == ["old"]
     assert "index" not in stripped and "old" not in stripped
     assert noted.count("[^c") == 2 and "%%index: owls%%" in noted
+
+
+DRAWN = (
+    "# Guide [[#^a]]\n## Birds ^birds\nFigure: Tiles ^a\nTable: Costs\n1. Wash ^w\nSee [[#^birds]], [[#^w|the wash]] and [[#^gone]].\n"
+    "An owl %%index: owls%% sat. `[[#^a]]`\n```\nFigure: no\n```\n[Index]\n[TOC]"
+)
+
+
+@node
+def test_drawing_keeps_every_line_and_leaves_code_alone() -> None:
+    """The renderer maps what it draws back to the text by line number, so the pass before it may add none."""
+    view = (ROOT / "frontend" / "js" / "documents-refs-view.js").read_text(encoding="utf-8")
+    got = _js(f"(()=>{{ {view}\n const out = window.docRefs.forPage(given.text).text; return [out, window.docRefs.alone(out.split('\\n')[2])]; }})()", text=DRAWN)
+    lines, asked = got[0].split("\n"), got[1]
+    assert len(lines) == len(DRAWN.split("\n")) and asked
+    assert "[[#^birds]]" not in lines[5] and "[[#^gone]]" not in lines[5] and "[[#^w|the wash]]" in lines[5]
+    assert "%%" not in lines[6] and "`[[#^a]]`" in lines[6]
+    assert lines[8] == "Figure: no" and lines[11] == "[TOC]"
+    assert "Figure:" not in lines[2] and "Table:" not in lines[3] and "[Index]" not in lines[10]
+
+
+@node
+def test_a_document_with_none_of_it_is_handed_back_untouched() -> None:
+    view = (ROOT / "frontend" / "js" / "documents-refs-view.js").read_text(encoding="utf-8")
+    plain = "# A\n\nSome [link](x) and a [[Note]].\n"
+    assert _js(f"(()=>{{ {view}\n return window.docRefs.forPage(given.text).text; }})()", text=plain) == plain
+
+
+def test_the_editor_contents_read_headings_without_their_ids_or_marks() -> None:
+    cm = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
+    assert "mdTocEntries(docCommentStrip(docBlockStripIds(docStr(doc))))" in cm
