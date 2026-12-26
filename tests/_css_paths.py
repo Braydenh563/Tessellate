@@ -251,6 +251,9 @@ CSS_FILES = [
     CSS_DIR / "capture-card-lazy.css",
     #: The in-place equation field (lazy-entries.js `mathField` and `mathEditor`, a9a01e5).
     CSS_DIR / "math-field-lazy.css",
+    CSS_DIR / "still-open-lazy.css",
+    CSS_DIR / "board-floats-lazy.css",
+    CSS_DIR / "wheel-shield-lazy.css",
 ]
 
 

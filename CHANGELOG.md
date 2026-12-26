@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: each letter typed in the Notes search draws what fits the window first and the rest after it (longest frame at 4x CPU 155 ms from 265), and so does Notes opened again (138 ms held from 168).
+- Speed: turning the wheel over notes no longer lights up every card that slides under the pointer, which was two thirds of the work (3,000 notes, 20 notches at 4x CPU: 640 ms from 2,300); the Library's lists too.
+- Speed: scrolling a long list costs half the style work (3,000 notes at 4x CPU, 12 wheel ticks: 553 ms from 1,160), since a scroll no longer works out the look of every row.
+- Speed: spelling suggestions for a badly mistyped word come in about 40% less time, and Find in a document walks the text once for each search, not twice.
+- Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
+- Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
 - Plan a day: a day left open past midnight offers a time still to come, a time offered for tomorrow keeps clear of tomorrow's meetings, and a late reminder says when it was due, today's by its hour.
 - Mind map: opening a map you laid out never moves it (one with nothing left on its left side was laid out again), and topics copied together with their parent paste as the same branch.
 - A background job (Housekeeping, an import) no longer opens the Activity panel over the page you are on: the status bar names it while it runs, and a press there opens the panel.

@@ -6748,6 +6748,22 @@ select {
   content: none;
 }
 
+/* **A note's hit areas are there once a mouse is on its card.** Each is a positioned box over a positioned chip, about 20
+   to a card, and every frame of a scroll walked them for the 40 cards built: half its work (3,000 notes, 12 notches). A
+   press on a chip is always over its card first; a finger's are always there. */
+@media (hover: hover) and (pointer: fine) {
+  #entry-list > li:not(:hover, :focus-within) .chip,
+  #entry-list > li:not(:hover, :focus-within) .suggested-tag-take,
+  #entry-list > li:not(:hover, :focus-within) .entry-more {
+    position: static;
+  }
+  #entry-list > li:not(:hover, :focus-within) .chip::after,
+  #entry-list > li:not(:hover, :focus-within) .suggested-tag-take::after,
+  #entry-list > li:not(:hover, :focus-within) .entry-more::after {
+    content: none;
+  }
+}
+
 /* In the rows view the date keeps its corner and the metadata lane beside
    the title starts under it (the owner at release: "the date clashes with
    the metadata below, needs to be a vertical gap"); the lane was centred on
