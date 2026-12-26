@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
-| general | 0 | 63 | 3 | 0 | 21 | 66 |
-| all | 0 | 159 | 10 | 1 | 106 | 169 |
+| general | 0 | 62 | 3 | 0 | 21 | 65 |
+| all | 0 | 158 | 10 | 1 | 106 | 168 |
 
 ## Dispatch
 
@@ -204,7 +204,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
 - [ ] **L-general-8500** `general` open, L: Companions: Atlas better and richer, and far more a custom avatar can be. From owner, 2026-12-26. Evidence: Owner: "I want to see what improvements you can make to the generated companions and avatars. Can you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars??" Look first: atlas*.js, avatars*.js, companion-settings.js, core/persona_* and the drafting from words. Improve the drawing, the moods and the acts of Atlas; add parts, bodies, faces, hair, clothes, held things and kinds of figure to the builder, Shuffle that makes figures that go together, and drafting that uses the new parts. Stays: calm by default, the emblem, no gold ring, star or navy, every figure already saved draws as it did. Idle cost not above today's (L-general-3500), lazy files, both themes, 24 to 200 px, reduced motion.
-- [ ] **L-general-6700** `general` open, M: A note's date chip leaves out the date ahead: 'due December 2027' beside 'today', and one day said twice as 'Jun, Jun 9'. From free roam 2026-12-26. Evidence: Two made-up notes at 1440: 'Boiler serviced today by Dan. ... Next service due December 2027.' shows only 'Mentions Dec 26'; 'come back in six months. Next check-up is 9 June' shows 'Mentions Jun, Jun 9'. ai/recognise.py date_mentions, the card's date chip
 - [ ] **L-general-8450** `general` open, M: A paste over the note limit offers Save as a document instead. From roam 1226. Evidence: capture box, 5.4M character paste: only 'over the 500,000 limit. Shorten it or split it in two.'; documents take far more
 - [ ] **L-general-8512** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
 - [ ] **L-general-8504** `general` open, M: A calendar series from a zone whose clocks change on other days than yours comes in once; a reminder that keeps its zone would repeat it. From roam review 2026-12-26. Evidence: core/ics_series.py
