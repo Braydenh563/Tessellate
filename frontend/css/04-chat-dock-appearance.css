@@ -196,6 +196,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* The resize handle covers the first 16px (page-aside.js); the words start after it. */
+  padding-inline-start: 1rem;
 }
 
 #notes-rail[hidden]:not(.page-staying) {

@@ -233,6 +233,8 @@ const INSTALL = ([joinedList, rowList]) => {
             if (b.top >= a.top ? a.cuts.b || b.cuts.t : b.cuts.b || a.cuts.t) continue;
             if (rowOf(a.el) >= 0 && rowOf(a.el) === rowOf(b.el)) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
+            //: Two runs of one paragraph with a link between them: each run's box spans the lines it wraps over.
+            if (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && /^(block|list-item|inline)$/.test(cssOf(a.el.parentNode).display)) continue;
             add('touching', 'v', dy, a.el, b.el, el);
           } else if (dx > -0.3 * wide && dy < 0) {
             if (-dy < 0.3 * tall) continue;
