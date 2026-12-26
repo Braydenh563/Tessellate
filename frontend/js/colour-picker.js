@@ -159,6 +159,69 @@
   //: The popover standing open, or null: one at a time, however many fields there are.
   let session = null;
 
+  const onPhone = () => matchMedia("(max-width: 599.98px)").matches;
+
+  //: **A phone's sheet is a step Back can take.** Opening it pushes a history entry (the router's state kept), so Back
+  //: closes the picker alone, not Settings or the sheet under it; closing it any other way steps back off. The router
+  //: asks here first (router-overlays.js) and does nothing with a step this answers true to.
+  let swallowPop = false;
+  function tookBack() {
+    const ours = swallowPop || Boolean(session?.entry);
+    swallowPop = false;
+    if (session) session.entry = false;
+    return ours;
+  }
+
+  //: A tap above the sheet lands on its backdrop, whose events are the popover's own: it closes the picker alone.
+  function onOutside(e) {
+    if (e.target !== e.currentTarget) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeActionMenus();
+  }
+
+  //: Tab goes round inside: the page under an open picker is not somewhere to walk to.
+  function onTab(e) {
+    e.stopPropagation();
+    const stops = [...session.menu.querySelectorAll('button, input, select, a[href], [tabindex="0"]')]
+      .filter((n) => n.tabIndex >= 0 && !n.disabled && n.checkVisibility({ visibilityProperty: true }));
+    if (document.activeElement !== (e.shiftKey ? stops[0] : stops.at(-1))) return;
+    e.preventDefault();
+    (e.shiftKey ? stops.at(-1) : stops[0]).focus();
+  }
+
+  //: The foot: the line about reading, and on a phone (the stylesheet hides them elsewhere) Cancel and Done.
+  function footOf(warn, named) {
+    const foot = el("div", "colour-foot");
+    const ends = el("div", "colour-ends");
+    const end = (words, className, run) => {
+      const b = el("button", className, words);
+      b.type = "button";
+      b.addEventListener("click", run);
+      ends.append(b);
+    };
+    end("Cancel", "ghost small colour-cancel", () => {
+      session?.revert();
+      closeActionMenus();
+    });
+    //: Named swatches alone choose on the press: there is nothing left for Done to keep.
+    if (!named) end("Done", "small colour-done", () => closeActionMenus());
+    foot.append(...[warn, ends].filter(Boolean));
+    return foot;
+  }
+
+  //: On a phone the sheet leaves what is being coloured in view where the page can scroll to it.
+  function clearOf(menu, opener) {
+    if (!opener) return;
+    const room = menu.getBoundingClientRect().top - 8;
+    const under = opener.getBoundingClientRect().bottom - room;
+    if (under <= 0) return;
+    for (let box = opener.parentElement; box; box = box.parentElement) {
+      if (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+      box.scrollTop += under;
+      return;
+    }
+  }
+
   function shell(id) {
     let menu = document.getElementById(id);
     if (menu) return menu;
@@ -168,6 +231,7 @@
     //: In the top layer, so it stands over a modal sheet and no ancestor's transform or clip can move it.
     menu.popover = "manual";
     menu.addEventListener("keydown", onKey);
+    menu.addEventListener("click", onOutside);
     //: Hidden by anything (a pick, outside, Escape, another menu): settle and put it away.
     new MutationObserver(() => {
       if (menu.classList.contains("hidden")) end(menu);
@@ -177,6 +241,7 @@
 
   function onKey(e) {
     if (!session) return;
+    if (e.key === "Tab") return onTab(e);
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -195,6 +260,10 @@
     session = null;
     was.settle();
     if (menu.matches(":popover-open")) menu.hidePopover();
+    if (was.entry) {
+      swallowPop = true;
+      history.back();
+    }
     was.opener?.classList.remove("colour-open");
     if (was.opener && was.opener.type === "color") was.opener.removeAttribute("aria-expanded");
     was.opts.onClose?.();
@@ -203,7 +272,7 @@
   function place() {
     if (!session) return;
     const { menu, opener, keepAt } = session;
-    if (matchMedia("(max-width: 599.98px)").matches) return;
+    if (onPhone()) return;
     if (keepAt) {
       //: The same corner, pulled back inside the window if the rows made the panel taller.
       const box = menu.getBoundingClientRect();
@@ -461,6 +530,9 @@
     menu.classList.add("action-menu-escaped");
     menu.classList.remove("hidden");
     menu.showPopover();
+    //: A sheet is not anchored: scrolling what is under it closes nothing (menus.js).
+    menu._inSheet = onPhone();
+    if (menu._inSheet) clearOf(menu, opener);
     opener?.classList.add("colour-open");
     if (opener && opener.type !== "color") opener.setAttribute("aria-expanded", "true");
   }
@@ -471,8 +543,13 @@
   //: settles (a drag, a key held, a box, a swatch): one Undo step, one write.
   async function open(opener, opts) {
     if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) return null;
+    //: The Back hook is in that bundle, which boot only loads a few seconds in.
+    if (onPhone()) await ensureModule("quickNote");
     const id = opts.id || "colour-picker";
+    //: One picker taking another's place keeps its history entry.
+    let entry = Boolean(session?.entry);
     if (session) {
+      session.entry = false;
       const old = session.menu;
       end(old);
       old.classList.add("hidden");
@@ -515,10 +592,14 @@
     };
 
     const rows = [head, ...(extras.top || []), ...named.rows, section("Custom"), area, hue, boxes.fields,
-      toolsOf(at, extras.tools), ...(extras.bottom || []), reading.warn];
-    menu.replaceChildren(...(opts.only ? [head, named.colours] : rows.filter(Boolean)));
+      toolsOf(at, extras.tools), ...(extras.bottom || []), footOf(reading.warn)];
+    menu.replaceChildren(...(opts.only ? [head, named.colours, footOf(null, true)] : rows.filter(Boolean)));
     reveal(menu, opener);
-    session = { menu, opener, opts, settle: at.settle, revert: at.revert, keepAt: opts.keepAt || null };
+    if (!entry && menu._inSheet) {
+      history.pushState({ ...history.state, colour: 1 }, "");
+      entry = true;
+    }
+    session = { menu, opener, opts, entry, settle: at.settle, revert: at.revert, keepAt: opts.keepAt || null };
     at.paint();
     place();
     (named.colours.querySelector('[tabindex="0"]') || area).focus({ preventScroll: true });
@@ -547,5 +628,5 @@
     });
   }
 
-  window.ColourPicker = { open, forField, place, SWATCHES, parse, hexOf, judged, recent, remember, toHsv, fromHsv, button };
+  window.ColourPicker = { open, forField, place, tookBack, SWATCHES, parse, hexOf, judged, recent, remember, toHsv, fromHsv, button };
 })();

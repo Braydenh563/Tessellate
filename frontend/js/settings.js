@@ -681,7 +681,7 @@ function applyEffectiveAccent() {
   //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
   const tab = prefs.get("activeTab", null);
   const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
-  const custom = (typeof own === "string" && hexRgb(own) ? own : null) || prefs.get("accent-custom", null);
+  const custom = [own, prefs.get("accent-custom", null)].find((v) => v && hexRgb(v));
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -944,72 +944,40 @@ const THEME_PRESETS = {
     label: "Rosewood",
     values: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
   },
-  //: The six flat ones: each a ground of its own, one accent, and the shape that goes with it.
+  //: The twelve flat ones; what each sets is in theme-boot.js, which paints it first.
   fjord: {
-    label: "Fjord",
-    values: { palette: "fjord", glass: "off", radius: "10" },
-  },
+    label: "Fjord", values: LOOK.themes.fjord },
   moss: {
-    label: "Moss Garden",
-    values: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
-  },
+    label: "Moss Garden", values: LOOK.themes.moss },
   pine: {
-    label: "Pine Forest",
-    values: { palette: "pine", glass: "on", radius: "16" },
-  },
+    label: "Pine Forest", values: LOOK.themes.pine },
   dusk: {
-    label: "Dusk",
-    values: { palette: "dusk", glass: "on", radius: "14" },
-  },
+    label: "Dusk", values: LOOK.themes.dusk },
   cocoa: {
-    label: "Cocoa",
-    values: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
-  },
+    label: "Cocoa", values: LOOK.themes.cocoa },
   onyx: {
-    label: "Onyx",
-    values: { palette: "onyx", glass: "off", radius: "3" },
-  },
+    label: "Onyx", values: LOOK.themes.onyx },
   blossom: {
-    label: "Blossom",
-    values: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
-  },
+    label: "Blossom", values: LOOK.themes.blossom },
   heather: {
-    label: "Heather",
-    values: { palette: "heather", font: "literata", glass: "off", radius: "8" },
-  },
+    label: "Heather", values: LOOK.themes.heather },
   clay: {
-    label: "Clay",
-    values: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
-  },
+    label: "Clay", values: LOOK.themes.clay },
   newsprint: {
-    label: "Newsprint",
-    values: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
-  },
+    label: "Newsprint", values: LOOK.themes.newsprint },
   seaglass: {
-    label: "Seaglass",
-    values: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
-  },
+    label: "Seaglass", values: LOOK.themes.seaglass },
   aurora: {
-    label: "Aurora",
-    values: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
-  },
+    label: "Aurora", values: LOOK.themes.aurora },
   //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
   ice: {
-    label: "Ice",
-    values: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
-  },
+    label: "Ice", values: LOOK.themes.ice },
   smoke: {
-    label: "Smoke",
-    values: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
-  },
+    label: "Smoke", values: LOOK.themes.smoke },
   dew: {
-    label: "Dew",
-    values: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
-  },
+    label: "Dew", values: LOOK.themes.dew },
   opal: {
-    label: "Opal",
-    values: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
-  },
+    label: "Opal", values: LOOK.themes.opal },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -1187,7 +1155,7 @@ function applyCustomAccent(hex) {
 
 function applyPageBackground(hex) {
   const root = document.documentElement;
-  if (hex) root.style.setProperty("--page", hex);
+  if (hex && CSS.supports("color", hex)) root.style.setProperty("--page", hex);
   else root.style.removeProperty("--page");
 }
 

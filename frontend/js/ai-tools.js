@@ -818,14 +818,9 @@ const OVERRIDABLE_KEYS = [
 const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
 
 function applyPalette(id, remember = true) {
-  const root = document.documentElement;
-  // "default" means "no palette overrides", leave the attribute off rather
-  // than shipping a block that restates the base :root values.
-  if (id && id !== "default") root.dataset.palette = id;
-  else delete root.dataset.palette;
+  // "default" means "no palette overrides": the attribute is left off (`LOOK.put`).
   if (remember) prefs.set("palette", id || "default");
-  LOOK.wear(id || "default", prefs.get("lookCss", ""));
-  if (LOOK.lazy.test(id || "default")) LOOK.fetch(id);
+  LOOK.show(id || "default");
   // The generative background paints from the accent, so it has to be rebuilt, 
   // and so does the dashboard constellation, for the same reason.
   if (bgArtOn()) startBgArt();

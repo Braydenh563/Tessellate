@@ -87,6 +87,11 @@ const LOOK = {
     newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
     seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
     aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+    //: One look per kind of glass.
+    ice: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
+    smoke: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
+    dew: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
+    opal: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
   },
   //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
@@ -95,13 +100,20 @@ const LOOK = {
     const root = document.documentElement.dataset;
     if (flat) root.flat = "";
     else delete root.flat;
+    if (palette !== "default") root.palette = palette;
+    else delete root.palette;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
   },
-  //: The rules of a palette that is not boot CSS: the lazy sheet's, or your own made from its seed. Kept for the
-  //: next first paint (`wear`) and worn now.
-  async fetch(id) {
+  //: A look from `applyPalette`: one whose rules are not kept yet leaves the look showing until they are here
+  //: (never a frame of `data-palette` with nothing behind it). Then the rules of a palette that is not boot CSS, the
+  //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
+  async show(id) {
+    LOOK.id = id;
+    const kept = prefs.get("lookCss", "");
+    if (!LOOK.lazy.test(id)) return LOOK.wear(id, kept);
+    if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
     let css = "";
     if (id === "own") {
       await ensureModule("ownPalette");
@@ -111,7 +123,7 @@ const LOOK = {
       css = await LOOK.text;
       if (!css) LOOK.text = null;
     }
-    if (!css || document.documentElement.dataset.palette !== id) return;
+    if (!css || LOOK.id !== id) return;
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
     LOOK.wear(id, css);
     if (bgArtOn()) startBgArt();
@@ -148,10 +160,6 @@ const LOOK = {
     rosewood: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
     ...LOOK.themes,
     //: One look per kind of glass (css/glass-material-lazy.css).
-    ice: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
-    smoke: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
-    dew: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
-    opal: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
@@ -177,7 +185,6 @@ const LOOK = {
 
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = pref("palette", "default");
-  if (palette && palette !== "default") _r.dataset.palette = palette;
   LOOK.wear(palette, pref("lookCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
@@ -213,5 +220,5 @@ const LOOK = {
   _r.style.setProperty("--glass-blur", pref("glass-blur", "14") + "px");
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
-  if (page) _r.style.setProperty("--page", page);
+  if (CSS.supports("color", page)) _r.style.setProperty("--page", page);
 })();

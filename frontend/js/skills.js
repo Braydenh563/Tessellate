@@ -31,23 +31,6 @@ function skillEditor(step, arg) {
   return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
 }
 
-// Run a skill. The server owns what a skill is, so this sends its name and
-// the values it asked for, not a prompt assembled here. The mode a skill runs
-// in is settled in `startSkill`, which both entry points go through.
-function runSkill(skill) {
-  //: The menu greys these rows, but the dashboard chip, the Library card and a
-  //: nudge reach here too (L-chat-184), so the gate is on the run itself.
-  if (aiIsOff() && !skill.composer) return toast(runSkill.why, "info");
-  if ((skill.inputs || []).length) {
-    //: The inputs dialog is in the chat turn's bundle (chat-turn.js): only a press reaches it.
-    ensureModule("chatTurn").then(() => askSkillInputs(skill, (values) => startSkill(skill, values)));
-    return;
-  }
-  startSkill(skill, {});
-}
-runSkill.why = SKILL_NEEDS_MODEL;
-
-//: Here since L-ui-modernisation-8501 (only a skill's start calls it); the keys it writes are the dashboard's.
 function noteSkillRun(name) {
   // **Refuse a nameless run rather than storing it.** This guard exists
   // because the absence of it cost the whole dashboard, and the failure is
@@ -92,6 +75,22 @@ function noteSkillRun(name) {
   }
   prefs.set(SKILL_RUN_TIMES_KEY, JSON.stringify(times));
 }
+
+// Run a skill. The server owns what a skill is, so this sends its name and
+// the values it asked for, not a prompt assembled here. The mode a skill runs
+// in is settled in `startSkill`, which both entry points go through.
+function runSkill(skill) {
+  //: The menu greys these rows, but the dashboard chip, the Library card and a
+  //: nudge reach here too (L-chat-184), so the gate is on the run itself.
+  if (aiIsOff() && !skill.composer) return toast(runSkill.why, "info");
+  if ((skill.inputs || []).length) {
+    //: The inputs dialog is in the chat turn's bundle (chat-turn.js): only a press reaches it.
+    ensureModule("chatTurn").then(() => askSkillInputs(skill, (values) => startSkill(skill, values)));
+    return;
+  }
+  startSkill(skill, {});
+}
+runSkill.why = SKILL_NEEDS_MODEL;
 
 async function startSkill(skill, values) {
   // Both entry points land here, the Skill dropdown and a run the agent started

@@ -1555,6 +1555,7 @@ MORE_TOPICS.append({
         "- From screen takes a colour you can see, where the browser has a screen dropper.\n"
         "- It says when words or a mark would be hard to read, and offers the nearest shade that reads.\n"
         "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
+        "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
         "## In lists of swatches\n"
         "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
     ),

@@ -1,4 +1,4 @@
-"""Source text: two tables of look rows, one read before first paint; wearing them needs a browser.
+"""Source text: one table of look rows, read before first paint; wearing them needs a browser.
 
 Four glass looks, one per kind of glass: Ice (frosted), Smoke (thick), Dew (clear) and Opal (light, pearl rim)."""
 
@@ -18,11 +18,12 @@ LOOKS = {"ice": ("ocean", "70", "24"), "smoke": ("carbon", "100", "14"), "dew": 
 @pytest.mark.parametrize("name", sorted(LOOKS))
 def test_each_glass_theme_wears_its_kind_before_the_first_paint(name):
     palette, opacity, blur = LOOKS[name]
-    for source in (BOOT, SETTINGS[SETTINGS.index("const THEME_PRESETS = {") :]):
-        row = source[source.index(f"  {name}: ") :]
-        row = row[: row.index("\n  },") if row.startswith(f"  {name}: {{\n") else row.index("\n")]
-        for part in (f'palette: "{palette}"', 'glass: "on"', f'"glass-opacity": "{opacity}"', f'"glass-blur": "{blur}"', '"glass-controls": "on"'):
-            assert part in row, f"{name}: {part}"
+    # One table: the row the boot paints from is the row Settings names (`LOOK.themes`).
+    row = BOOT[BOOT.index(f"    {name}: {{") :]
+    row = row[: row.index("\n")]
+    for part in (f'palette: "{palette}"', 'glass: "on"', f'"glass-opacity": "{opacity}"', f'"glass-blur": "{blur}"', '"glass-controls": "on"'):
+        assert part in row, f"{name}: {part}"
+    assert f"values: LOOK.themes.{name} }}" in SETTINGS
 
 
 def test_opal_has_a_rim_of_two_hues_by_position():

@@ -72,3 +72,13 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
   wrap.append(opener, menu);
   return wrap;
 }
+
+// An edited answer is labelled, always. A transcript that silently presents
+// your words as the model's is worse than no transcript.
+function editedMarker() {
+  const tag = document.createElement("span");
+  tag.className = "edited-marker muted";
+  tag.textContent = "edited by you";
+  tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
+  return tag;
+}

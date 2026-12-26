@@ -662,7 +662,7 @@
     const kind = kindOf(text);
     ensureModule("mermaid");
     const early = Promise.all([ensureModule("diagramKindbar"), ...(kind === "flowchart" ? [ensureModule("diagramBar"), ensureModule("diagramSteps"), ensureModule("diagramOutline"), ensureModule("diagramStyle")] : [])]);
-    await Promise.all(["/css/objmove-lazy.css", "/js/obj-ref.js", "/js/obj-drag.js", "/js/diagram-picture.js", "/js/diagram-library.js", "/js/diagram-pointer.js", "/js/diagram-ops.js"].map((file) => lazyScript(file)));
+    await Promise.all(["/css/objmove-lazy.css", "/js/chat-attach-late.js", "/js/obj-ref.js", "/js/obj-drag.js", "/js/diagram-picture.js", "/js/diagram-library.js", "/js/diagram-pointer.js", "/js/diagram-ops.js"].map((file) => lazyScript(file)));
     diagramOps = helpers.ops = diagramModel.ops;
     Object.assign(SHAPE_LABEL, diagramOps.LABEL);
     Object.assign(SHAPE_TEXT, diagramOps.TEXT);

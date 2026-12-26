@@ -1,8 +1,8 @@
 //: The reminder edit form, split out of shell-reminders.js (the boot-script
 //: gzip budget): only the one row being edited needs it. `reminderItem`
 //: loads this file with `lazyScript` and swaps the form in; the Save and
-//: Cancel handlers use the always-loaded `editingReminderId`, `reminderPutUndoably`
-//: and `loadReminders`.
+//: Cancel handlers use the always-loaded `editingReminderId` and `loadReminders`,
+//: and `reminderPutUndoably` (reminder-follow.js).
 
 // A <select> from [value, label] pairs, with one option preselected.
 (() => {
@@ -207,6 +207,7 @@
         }
         editingReminderId = null;
         try {
+          await lazyScript("/js/reminder-follow.js"); // `reminderPutUndoably`
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
           forms.delete(reminder.id);
           if (wrap.leave) wrap.leave(); else backToEdit(reminder.id);
@@ -543,6 +544,7 @@
     const before = { due_at: reminder.due_at, done: reminder.done };
     //: A repeating one rolls on to its next time instead (`roll`).
     if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return loadReminders.roll(reminder, before);
+    await lazyScript("/js/reminder-follow.js");
     if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {

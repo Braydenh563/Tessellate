@@ -201,7 +201,8 @@ def test_every_theme_names_a_palette_that_exists():
     """A theme selecting a palette with no CSS silently renders as default."""
     # THEME_PRESETS moved to settings.js with the rest of appearance (§88.3
     # item 4): read from there now.
-    app = (INDEX.parent / "js" / "settings.js").read_text(encoding="utf-8")
+    # The flat looks' values are in theme-boot.js (`LOOK.themes`).
+    app = "".join((INDEX.parent / "js" / f).read_text(encoding="utf-8") for f in ("settings.js", "theme-boot.js"))
     css = css_text()
 
     used = set(re.findall(r'palette: "(\w+)"', app))

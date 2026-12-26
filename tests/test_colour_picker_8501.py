@@ -1,4 +1,4 @@
-"""Source text: the delegated listener and bundle row are wiring; opening the picker needs a browser.
+"""Source text: the wiring from each field to the picker shows only in a browser (ui-sweeps/colourpicks.js drives it); the arithmetic runs in node.
 
 L-ui-modernisation-8501, first half: one colour control for the whole app
 (`js/colour-picker.js`, the `colourPicker` bundle). Every `input[type="color"]`

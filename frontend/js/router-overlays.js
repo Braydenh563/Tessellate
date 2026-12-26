@@ -119,6 +119,8 @@ function routerCloseTopOverlay() {
 //: browser already took is taken back with `history.go`, whose own popstate is
 //: swallowed.
 function routerBackHook(event) {
+  //: The colour sheet's own history entry (colour-picker.js): that step is spent on it alone.
+  if (window.ColourPicker?.tookBack()) return true;
   if (routerBack.swallow) {
     routerBack.swallow = 0;
     window.clearTimeout(routerBack.timer);
@@ -217,4 +219,11 @@ async function overlayGo(entry) {
   }
   paintTabHistory();
   return true;
+}
+
+//: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load, here
+//: because this file arrives right after the start and start-up bytes are capped. Readers check before they paint.
+for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
+  const held = prefs.get(key, null);
+  if (held !== null && !CSS.supports("color", held)) prefs.remove(key);
 }
