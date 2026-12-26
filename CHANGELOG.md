@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Lag log: a row for a busy frame loop says who asked for the frames and whether anyone was using the page ("asked by gcFrameEnd, no input for 12 s"), so a pan no longer reads like a page redrawing by itself (L-general-6359).
 - Companions other than Atlas: getting its faces ready no longer holds up the page. Parts two expressions share are one picture to the browser (30 loaded where 94 were), each holds only the colours it uses, and a face is drawn in one idle moment and cut up in the next: eleven blocks of 123 to 145 ms at 4x CPU are gone, and the blocked time of a page start fell from 857 to 1,609 ms to 210 to 344. Every face looks the same, pixel for pixel (L-general-6460).
 - Desktop companion: the figure that stands still is drawn from about 60 strips a tick instead of 103, and nothing that does not move is warped again; a tick is 3.6 ms on average where it was 4.8 (slowest hundredth 6.9, was 8.2; 2560x1504, measured on Linux), and a leaning body no longer steps half a pixel from strip to strip (L-general-3604).
 - Speed: the Graph paints a big map once when it opens, with its names in place, where a slow computer painted it two or three times and the names hopped

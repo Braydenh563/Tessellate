@@ -163,7 +163,22 @@ def test_a_loop_over_budget_for_three_seconds_is_reported_once():
         return seen; })()""",
         ("diag-report.js", "lag-watch.js"),
     )
-    assert out == [["raf", "a.js tick 60 calls/s, 3.3ms each (200ms of every second)"]]
+    assert out == [["raf", "a.js tick 60 calls/s, 3.3ms each (200ms of every second), in use"]]
+
+
+def test_a_loops_row_says_who_asked_for_its_frames_and_that_nobody_was_there():
+    """L-general-6359: "gcRequestDraw 42 calls/s" was read as an idle map redrawing; the row is written for a pan too."""
+    stack = "Error\n    at lagRafOwner (http://h/js/lag-watch.js:5:5)\n    at window.requestAnimationFrame (http://h/js/lag-watch.js:9:5)\n    at gcRequestDraw (http://h/js/graph.js:30:3)\n    at {} (http://h/js/graph.js:40:3)"
+    frames = json.dumps([stack.format("Object.gcFrameEnd"), stack.format("HTMLCanvasElement.onMove"), stack.format("gcFrameEnd")])
+    out = run(
+        f"""(() => {{ const seen = []; globalThis.lagNote = (k, ms, c) => seen.push(c);
+        LAG_IDLE.inputAt = Date.now() - 12500;
+        for (const st of {frames}) lagAsked("graph.js gcRequestDraw", st);
+        for (let s = 0; s < 3; s++) {{ LAG_RAF.bucket.set("graph.js gcRequestDraw", {{ n: 40, ms: 200 }}); lagRafClose(s * 1000); }}
+        return [seen, LAG_RAF.asked.size]; }})()""",
+        ("diag-report.js", "lag-watch.js"),
+    )
+    assert out == [["graph.js gcRequestDraw 40 calls/s, 5.0ms each (200ms of every second), asked by gcFrameEnd, no input for 12 s"], 0]
 
 
 def test_bare_stalls_merge_into_one_counted_report():
