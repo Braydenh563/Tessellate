@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import re
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -65,6 +66,9 @@ def _private(session) -> None:
     first = session.query(Entry).filter(Entry.is_private.is_(False)).first()
     session.add_all([
         Reminder(text=f"{SECRET} due", due_at=nb.NOW, entry_id=note.id), Reminder(text=f"{SECRET} read", due_at=nb.NOW, document_id=page.id),
+        Reminder(text=f"{SECRET} late", due_at=nb.NOW - timedelta(days=2), entry_id=note.id), Reminder(text=f"{SECRET} next", due_at=nb.NOW + timedelta(days=1), document_id=page.id),
+        *(Reminder(text=f"{SECRET} done", due_at=nb.NOW, done=True, done_at=nb.NOW - timedelta(hours=1), created_at=nb.NOW, **on) for on in ({"entry_id": note.id}, {"document_id": page.id})),
+        Reminder(text=f"{SECRET} meeting", kind="event", location=f"{SECRET} hall", due_at=nb.NOW, entry_id=note.id),
         EntryLink(source_entry_id=first.id, target_entry_id=note.id, reason=f"{SECRET} why"),
     ])
     session.commit()
@@ -80,6 +84,7 @@ def test_nothing_private_is_in_any_kinds_rows(book, unlocked_vault):
 @pytest.mark.parametrize("question", [
     f"notes about {SECRET}", f"how many notes mention {SECRET}", "my reminders", "how many reminders do I have today", "my newest note", "my boards",
     f"notes tagged {SECRET}tag", "which spaces do I have", "links with a reason", f"when did I write the {SECRET} plan note", "list my documents", "my tags",
+    "recap this week", "recap today", "what have I been up to lately", "what did I finish this week", "brief me", "what is overdue", "what is coming up", "/due", "/due week", "what is due today",
 ])
 def test_no_answer_tells_of_a_private_thing(client, book, unlocked_vault, question):
     _private(book)
@@ -90,6 +95,21 @@ def test_no_answer_tells_of_a_private_thing(client, book, unlocked_vault, questi
         assert SECRET not in re.sub(rf"{SECRET}(?:tag| plan)?", "", said.lower()) if SECRET in question else SECRET not in said.lower()
         if SECRET in question:
             assert not re.search(rf"{SECRET} (?:words|text|due|read|board|page|why)|\b(?:\d+|one) notes? (?:mentions?|about|tagged) (?:.{{0,3}}){SECRET}", said.lower()), said
+
+
+def test_no_lister_of_reminders_says_the_words_of_one_on_a_private_thing(book, unlocked_vault):
+    from tessellate.ai import activity, briefing, day_digest, persona_jobs, review_digest, slash_more
+    from tessellate.ai.tools import looking_back, tool_events, tool_write
+
+    _private(book)
+    told = [
+        review_digest.week(book, nb.NOW), review_digest.day(book, nb.NOW), review_digest.reminder_note(book, nb.NOW), day_digest.compose(book, nb.NOW), day_digest._empty(book, nb.NOW),
+        briefing._lines(book, nb.NOW.replace(tzinfo=None), nb.NOW.replace(tzinfo=None) - timedelta(days=1)), slash_more._due(book, "week", nb.NOW), persona_jobs.next_step(book, f"{SECRET} next", [], nb.NOW),
+        tool_events._list_events(book, {"include_past": True}), tool_write._list_reminders(book, {"include_done": True}), looking_back._month_figures(book, {"month": "this month"}),
+        activity.answer(book, "what did I finish this week", nb.NOW) if hasattr(activity, "answer") else "",
+    ]
+    for one in told:
+        assert SECRET not in repr(one).lower(), one
 
 
 def test_a_plan_said_back_reads_as_the_same_plan(book):

@@ -277,12 +277,17 @@ for q, right in [
     ask("missing", q, right)
 
 # ---- dates and ranges
+def due_in(first: str, last: str) -> list[str]:
+    """Open and due in those days, or daily and begun by then: a reminder that repeats is due on each of its days."""
+    return texts([r for r in OPEN if first <= r.due.date().isoformat() <= last or r.recurring == "daily" and r.due.date().isoformat() <= last])
+
+
 for q, right in [
     ("notes from yesterday", Names("note", N("2026-10-13"))), ("what did i write yesterday", Names("note", N("2026-10-13"))), ("how many notes this week", Num(size(N(*WEEK)))), ("notes from last week", Names("note", N(*LAST_WEEK))),
     ("notes i made in september", Names("note", N("2026-09-01", "2026-09-30"))), ("how many notes did I write in 2025", Num(size(N("2025-01-01", "2025-12-31")))), ("notes between march and may 2026", Names("note", N("2026-03-01", "2026-05-31"))),
     ("notes from june 14 to july 9", Names("note", N("2026-06-14", "2026-07-09"))), ("notes before 2026", Names("note", N("2025-01-01", "2025-12-31"))), ("notes since 1 october", Names("note", N("2026-10-01", "2026-10-14"))), ("work notes since august", Names("note", N("2026-08-01", "2026-10-14", category="Work"))),
-    ("reminders due this week", Names("reminder", texts([r for r in OPEN if WEEK[0] <= r.due.date().isoformat() <= WEEK[1]]))), ("whats due tomorrow", Names("reminder", ["Ring the plumber"])), ("what is due today?", Names("reminder", ["Water the balcony"])),
-    ("reminders due next week", Names("reminder", ["Dentist check-up", "Team dinner"])), ("what's due in november", Names("reminder", ["Pay the rego"])), ("reminders I finished in july", Names("reminder", ["Book the Lisbon flights"])), ("documents made this year", Names("document", titles(nb.DOCUMENTS + nb.CODE))),
+    ("reminders due this week", Names("reminder", due_in(*WEEK))), ("whats due tomorrow", Names("reminder", due_in("2026-10-15", "2026-10-15"))), ("what is due today?", Names("reminder", due_in("2026-10-14", "2026-10-14"))),
+    ("reminders due next week", Names("reminder", due_in("2026-10-19", "2026-10-25"))), ("what's due in november", Names("reminder", due_in("2026-11-01", "2026-11-30"))), ("reminders I finished in july", Names("reminder", ["Book the Lisbon flights"])), ("documents made this year", Names("document", titles(nb.DOCUMENTS + nb.CODE))),
     ("boards made in october", Names("board", ["Kitchen sketch"])), ("files added in june", Names("file", [f for f in nb.FILES if f.at.month == 6])), ("bookmarks saved this month", Names("bookmark", ["Sintra day trip"])), ("recordings from august", Names("recording", ["Birdsong in the garden"])),
     ("chats from last month", Names("chat", ["Taper advice"])), ("goals due this month", Names("goal", titles([g for g in nb.GOALS if g.target.startswith("2026-10")]))), ("how many notes in the last 30 days", Num({size(N("2026-09-14", "2026-10-14")), size(N("2026-09-15", "2026-10-14"))})),
     ("how many garden notes in the first half of 2026", Num(size(N("2026-01-01", "2026-06-30", category="Garden")))), ("whose birthday is in november", Names("contact", ["Priya Raman"])),

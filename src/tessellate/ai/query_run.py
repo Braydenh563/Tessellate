@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from statistics import median
 
+from tessellate.ai import recognise_rules
 from tessellate.ai.query_kinds import Book
 from tessellate.ai.query_read import Cond, Plan
 
@@ -72,6 +73,17 @@ def _measured(held: object, c: Cond) -> bool:
     return {"over": got > want, "under": got < want, "least": got >= want, "most": got <= want, "exactly": got == want}[c.op]
 
 
+def _comes_due(rule: str, at: datetime, first: date, last: date) -> bool:
+    """Whether a repeating reminder falls in the days asked, now or on a later turn: a daily one is due tomorrow too."""
+    for _ in range(4000):
+        if at.date() > last or recognise_rules.past_end(rule, at.date()):
+            return False
+        if at.date() >= first:
+            return True
+        at = recognise_rules.next_occurrence(rule, at, at.day)
+    return False
+
+
 def _dated(held: object, c: Cond) -> bool:
     first, last = c.value  # type: ignore[misc]
     if c.op == "month":
@@ -112,6 +124,8 @@ def met(row: dict, c: Cond, now: datetime) -> bool:
     if c.op in ("starts", "ends"):
         name = str(held or "").lower().strip(" .?!\"\u201c\u201d\u2026")
         return name.startswith(str(c.value)) if c.op == "starts" else name.endswith(str(c.value))
+    if c.key == "due_at" and c.op == "within" and row.get("recurring") and not row.get("done") and isinstance(held, datetime):
+        return _comes_due(str(row["recurring"]), held, *c.value)  # type: ignore[misc]
     if c.op in ("within", "month"):
         return _dated(held, c)
     return _is(held, c) if c.op in ("is", "any", "not") else _measured(held, c)
@@ -121,6 +135,9 @@ def kept(plan: Plan, book: Book) -> list[dict]:
     rows = book.rows(plan.kind)
     if plan.part:
         rows = [r for r in rows if r.get(plan.part.key) == plan.part.value]
+    if any(c.key == "updated_at" and c.op in ("within", "after") for c in plan.conds):
+        #: "What did I edit lately" is what was changed after it was made: writing a note is no edit of it.
+        rows = [r for r in rows if not r.get("created_at") or not r.get("updated_at") or r["updated_at"] - r["created_at"] > timedelta(minutes=1)]
     return [r for r in rows if all(met(r, c, book.now) for c in plan.conds)]
 
 
@@ -182,6 +199,10 @@ def _grouped(rows: list[dict], plan: Plan, book: Book) -> list[tuple[str, float,
 
 
 def _figure(rows: list[dict], plan: Plan) -> float:
+    if plan.agg == "days":
+        from tessellate.ai.query_kinds import KINDS
+
+        return float(len({_day(r.get(KINDS[plan.kind].when)) for r in rows} - {None}))
     if plan.agg not in ("sum", "average", "median") or not plan.measure:
         return float(len(rows))
     sized = [size_of(r.get(plan.measure)) or 0.0 for r in rows]
@@ -203,7 +224,7 @@ def run(plan: Plan, book: Book) -> Found:
             figure /= 2  # a link joins two notes, and is one link
         return Found(plan, ordered(rows, usual_order(plan), True), len(rows), figure)
     if not plan.sort:
-        return Found(plan, ordered(rows, usual_order(plan), plan.kind not in ("reminder", "goal")), len(rows))
+        return Found(plan, ordered(rows, usual_order(plan), plan.kind not in ("reminder", "goal") or usual_order(plan) == "done_at"), len(rows))
     if plan.sort == "next_birthday":
         rows = [{**r, "next_birthday": _comes_round(str(r["birthday"]), book.now.date())} for r in rows if r.get("birthday")]
     rows = ordered(rows, plan.sort, plan.down)
@@ -228,6 +249,8 @@ def usual_order(plan: Plan) -> str:
     from tessellate.ai.query_kinds import KINDS
 
     kind = KINDS[plan.kind]
+    if kind.key in ("reminder", "goal") and any(c.key == "done" and c.op == "true" for c in plan.conds):
+        return "done_at"
     return "target_date" if plan.kind == "goal" else kind.size if plan.kind in ("tag", "category", "space") else kind.when
 
 

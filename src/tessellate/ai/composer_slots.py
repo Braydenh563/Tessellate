@@ -1040,6 +1040,12 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
     return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
 
 
+#: A when with no day in it: a season, a part of the day, a habit.
+_LOOSE_WHEN = lazy_compile(
+    r"\b(?:(?:in|until|till|before|after|by|from|during|over|every|each|early|late)\s+(?:the\s+|early\s+|late\s+|second\s+|other\s+)*(?:spring|summer|autumn|fall|winter|frost|mornings?|evenings?|nights?|days?|weeks?|months?|years?|weekends?)"
+    r"|(?:once|twice|daily|weekly|monthly|yearly)(?:\s+an?\s+(?:day|week|month|year))?)\b", re.I)
+
+
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
     if missing == "time":
@@ -1054,6 +1060,13 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     subject = composer_slot_words.thing(flat, written)
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
+        return True
+    if missing == "date" and (loose := [n for n in near if _LOOSE_WHEN.search(n[3].text)]):
+        #: "Leave the cherry until summer", "feed it every day": the answer to when, though it names no day.
+        _score_, _rank, view, s = max(loose, key=lambda n: n[:2])
+        line = f"{s.text.strip().rstrip('.')}, from your {composer_lists._title(view)} note."  # noqa: SLF001
+        out.lines.append(line)
+        composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
     line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001

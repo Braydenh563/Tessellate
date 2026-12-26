@@ -134,7 +134,7 @@ def _counted(session: Session, question: str):
     said = stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
     #: The ask box says a figure from the notebook's tables where it can, so the model is handed that sentence too.
     tabled = query_answer.answer(question, session, user_now(config).replace(tzinfo=None)) if said else None
-    return replace(said, text=tabled.plain) if isinstance(tabled, query_answer.Said) and tabled.plan.agg in query_answer.FIGURES else said
+    return replace(said, text=tabled.plain) if isinstance(tabled, query_answer.Said) and tabled.plan.agg in query_answer.FIGURES and tabled.value else said
 
 
 def _activity(session: Session, question: str):
@@ -282,6 +282,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         # prompt simply ignores it.
         "id": entry.id,
         "content": content,
+        "draft": bool(entry.is_draft),
         #: How many pictures the note holds: the prompt says so, because the
         #: answer shows them beside this note's citation (INBOX 502).
         "pictures": len(set(_MEDIA_REF.findall(entry.content or ""))),

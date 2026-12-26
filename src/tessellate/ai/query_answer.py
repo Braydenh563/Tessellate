@@ -8,13 +8,13 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import query_kinds, query_read, query_say
+from tessellate.ai import query_kinds, query_read, query_run, query_say
 from tessellate.ai.query_read import Plan, Unread
 from tessellate.ai.query_say import Said
 
 
 #: What a plan answers with one figure.
-FIGURES = frozenset({"count", "sum", "average", "median"})
+FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
 def plan_of(earlier: Iterable[str], book: query_kinds.Book) -> Plan | None:
@@ -67,3 +67,12 @@ def on_cards(said: Said) -> bool:
     """Whether the notes of a list are better drawn as their cards: nothing was asked of them that a card leaves out."""
     plan, found = said.plan, said.found
     return bool(found and plan.kind == "note" and not plan.agg and not plan.group and len(found.rows) > 1 and {k for k in (plan.sort, *plan.tells, *(c.key for c in plan.conds if c.op != "lacks")) if k} <= _ON_A_CARD)
+
+
+def these(phrase: str, session: Session, now: datetime) -> tuple[list[int], str] | None:
+    """The ids of the notes a phrase describes by their fields ("untagged notes") and how that is said ("with no tag"), None where it
+    names them by their words alone, which the search reads better."""
+    plan, book = read(phrase, session, now)
+    if not isinstance(plan, Plan) or plan.kind != "note" or plan.agg or plan.group or not plan.conds or any(c.op in ("says", "silent") or c.key == "tags" and c.op == "is" for c in plan.conds):
+        return None
+    return [row["id"] for row in query_run.run(plan, book).rows], " and ".join(c.said for c in plan.conds)

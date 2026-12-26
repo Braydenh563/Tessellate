@@ -68,9 +68,11 @@ class Unread:
     key: str = ""
 
 
+_TOUCHED = "touched|changed|edited|updated|opened|read|looked at|viewed"
 _SAME = ((r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b", "i have"), (r"\b(what|who|which|when|where|how)(?:'?s|'re)\b", r"\1 is"), (r"\bwats\b", "what is"),
          (r"\b(have|has|had|are|is|was|were|do|does|did)n'?t\b", r"\1 not"), (r"\bi'?m\b", "i am"), (r"\bcant\b|\bcan't\b", "can not"), (r"\ba(?:in|i)n?'?t\b(?=\s+(?:tagged|in))", "are not"), (r"\bthat'?s\b", "that is"), (r"\bthere'?s\b", "there is"),
-         (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
+         (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(?:an?|one) (week|month|year)\b", r"not \1\2 in the last \3"),
+         (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(\w+ (?:day|week|month|year)s)\b", r"not \1\2 in the last \3"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\b(?:what|which) (?:different )?(\w+) are (?:all )?(?:my |the )?(\w+) in(?=\W*$)", r"\2 by \1"), (r"\bdo i (?:open|read|look at)(?: the)? (most|least)\b", r"is \1 opened"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
 _MONTHS = "|".join(m.lower() for m in month_name[1:])
 _NUM = r"(?:\d[\d,]*(?:\.\d+)?|" + "|".join(sorted(map(re.escape, recognise_windows.spoken_counts()), key=len, reverse=True)) + r")"
 
@@ -87,7 +89,7 @@ _FILLER = frozenset(
 _NOT_FILLER = frozenset("work type new kind sort no more most".split())
 _FILLER = _FILLER - _NOT_FILLER
 
-_COUNT = re.compile(r"\bhow many(?! (?:times|words|minutes|hours))\b|\b(?:total )?(?:number|count|amount) of\b|\b(?:what is|give me) (?:my|the) (?:\w+ )?count\b|\bcount(?: up)?\b|\b(?:\w+ )?count\b(?=\W*$)|\btally\b|\btotal\b(?= (?:notes|reminders|documents|files)\b)")
+_COUNT = re.compile(r"\bhow many(?! (?:times|words|minutes|hours))\b|\b(?:total )?(?:number|count|amount)(?: of\b|(?=\s*\|))|\b(?:what is|give me) (?:my|the) (?:\w+ )?count\b|\bcount(?: up)?\b|\b(?:\w+ )?count\b(?=\W*$)|\btally\b|\btotal\b(?= (?:notes|reminders|documents|files)\b)")
 _AVERAGE = re.compile(r"\b(?:on |the |an )?(?:average|avg|(?<!do you )(?<!you )(?<!i )mean|typical(?:ly)?|usual(?:ly)?)\b")
 _SUM = re.compile(r"\b(?:in total|altogether|combined|put together|added? up|adds? up|sum(?: up)?(?: of)?|total(?:led)?|all together|overall)\b|\bhow (?:many|much)\b")
 _OPEN_PART = r"\b(?:do|does|did|are|is|have|has) not\b"
@@ -100,11 +102,11 @@ _UNITS = {"gb": ("bytes", 1e9), "gigabytes": ("bytes", 1e9), "mb": ("bytes", 1e6
 #: The end of an order: (words, which end, what they measure). "" measures the kind's own size, "when" its date.
 _ENDS = (
     (r"longest|biggest|largest|heaviest|wordiest|fullest|greatest|highest", True, ""), (r"shortest|smallest|tiniest|lightest|briefest|lowest", False, ""),
-    (r"newest|latest|most recent(?:ly)?|last|recent", True, "when"), (r"oldest|earliest|first|very first", False, "when"), (r"most|top|commonest|main", True, "count"), (r"least|fewest|rarest|bottom", False, "count"),
+    (r"newest|latest|most recent(?:ly)?|last|recent", True, "when"), (r"oldest|earliest|first|very first", False, "when"), (r"most(?: common| popular| frequent)?|top|commonest|main", True, "count"), (r"least(?: common| popular)?|fewest|rarest|bottom", False, "count"),
 )
 _FLAGS: tuple[tuple[str, str, str, bool], ...] = (
     #: (words, the field it needs, what is said, said before the noun)
-    (r"still to do|to do still|left to do|outstanding|unfinished|incomplete|not (?:yet )?(?:done|finished|completed|complete|achieved|ticked off|reached)|still open|open|active|in progress|(?:am i |i am )?working on|working towards|pending|current", "done:no", "open", True),
+    (r"still to do|to do still|left to do|outstanding|unfinished|incomplete|not (?:yet )?(?:done|finished|completed|complete|achieved|ticked off|reached)|still open|open|active|in progress|(?:am i |i am )?working on|working towards|pending|current|left(?=\W*$)", "done:no", "open", True),
     (r"finished|completed|complete|done|achieved|ticked off|reached|accomplished|(?:already )?hit", "done:yes", "finished", True),
     (r"overdue|past due|late|behind|gone past", "due:late", "overdue", True),
     (r"coming up|upcoming|ahead|still to come|in the future", "due:ahead", "coming up", False),
@@ -117,13 +119,15 @@ _UN = (
     (r"untagged|un tagged|(?:have |are )?not (?:been )?tagged|tagless|never tagged", "tags"), (r"uncategori[sz]ed|unfiled|(?:have |are )?not (?:been )?(?:filed|categori[sz]ed)(?: yet)?|unsorted", "category"),
     (r"untitled|unnamed|nameless|(?:have |are )?not (?:been )?(?:titled|named)", "title"), (r"unlinked|un linked|orphan(?:ed|s)?|unconnected|isolated|lonely|standalone|(?:are |have )?not (?:been )?(?:linked|connected|joined)(?: (?:to|with) (?:anything|any(?: other)? notes?|other notes?|another note))?|linked to nothing", "links"),
     (r"uncaptioned|(?:have |are )?not (?:been )?captioned", "caption"), (r"ungrouped|(?:have |are )?not (?:been )?grouped", "group_name"),
-    (r"(?:which |that )?never (?:been )?opened|unopened|(?:have |are )?not (?:been )?(?:opened|looked at|viewed)", "access_count"), (r"unused|never used|(?:are )?not used", "notes"),
+    (r"(?:which |that )?never (?:been )?opened|unopened|(?:have |are )?not (?:been )?(?:opened|looked at|viewed)(?! (?:in|for|since)\b)", "access_count"), (r"unused|never used|(?:are )?not used", "notes"),
 )
 _EMPTY = re.compile(r"\bwith nothing in (?:them|it) (?:but|except) an? (?:title|heading|name)\b|\b(?:is |are |that are |which are )?(?:completely |totally )?(?:empty|blank|bare)\b|\bwith (?:absolutely )?nothing (?:in|on|inside)(?: (?:them|it))?\b|\bnothing (?:in|on) (?:them|it)\b|\b(?:that are |which are )?(?:just|only) (?:have )?(?:an? |the )?(?:titles?|headings?)(?: only)?\b|\btitle[- ]only\b|\bwith no (?:text|body|content|words)\b|\bhas nothing (?:in|on) it\b|\bwithout (?:any )?(?:text|body|content)\b")
 _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 1, "one time": 1}
 _TIMES = r"(?P<n>once|twice|(?:one|two|three|four|five|\d+) times?)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
+#: What is done to a kind to make one, where "made" is not said of it.
+_MADE = {"contact": "added", "file": "added", "bookmark": "saved", "chat": "started", "recording": "recorded"}
 _VERBS = {"created_at": r"made|created|wrote|written|write|added|saved|bookmarked|recorded|uploaded|attached|started|begun|captured|jotted|dated|from|new", "due": r"due|falling due|to be done|deadline|expected|happening|scheduled|on|for", "done_at": r"finished|completed|ticked off|done|achieved|reached",
           "updated_at": r"changed|edited|updated|modified|touched", "last_opened_at": r"opened|read|looked at|viewed", "used_on": r"used?|using"}
 _DAYS = {**{name: (n,) for n, name in enumerate("monday tuesday wednesday thursday friday saturday sunday".split())}, "weekend": (5, 6), "weekday": (0, 1, 2, 3, 4)}
@@ -196,7 +200,7 @@ class _Reading:
     """One question read as being about one kind."""
 
     def __init__(self, text: str, kind: Kind, book: Book, before: Plan | None = None) -> None:
-        self.words, self.kind, self.book, self.before = _Words(text), kind, book, before
+        self.asked, self.words, self.kind, self.book, self.before = text, _Words(text), kind, book, before
         self.fields = book.fields(kind.key)
         self.conds: list[Cond] = []
         self.plan = Plan(kind.key)
@@ -259,6 +263,8 @@ class _Reading:
         found = self._value_run(start, "tags") or self._value_run(r"(?P<not>)(?=#)", "tags")
         if found:
             self._valued_as("tags", found["what"], bool(found["not"].strip()), "tagged")
+            if other := re.search(r"\| +(?:or|and) (?!with|in\b|from|about|that|not\b|the\b|on\b|at\b|made|written)([\w'-]+)\W*$", self.words.text):
+                self.unknown = ("tags", other[1])
         elif missed := re.search(r"\b(?:tagged(?: with| as)?|with the (?:tag|label)|#)\s*#?(?!with\b|as\b|in\b|yet\b|only\b|and\b|or\b|but\b|once\b|twice\b|with\w*\b|from\b|this\b|last\b)(?P<what>[\w'-]+)", self.words.text):
             if not re.search(r"\bnot (?:been )?$", self.words.text[: missed.start()]):
                 self.unknown = ("tags", missed["what"])
@@ -305,7 +311,9 @@ class _Reading:
         called = self._called()
         names = _any_of(called)
         own = _any_of(self.kind.called)
-        while found := self.words.take(rf"(?P<how>{_LACK}|{_OPEN_PART}(?: been)?(?: filed| kept| put)? (?:in|on|part of|attached to|linked to|under|given)(?: an?| any| the)?|not (?:filed |kept |put )?(?:in|on|part of|attached to|under)(?: an?| any)?|(?:outside|out of) (?:an?|any)) (?:own )?(?P<what>{names})(?: (?:at all|yet|attached|set|on (?:them|it)|attached to (?:them|it)))?(?! {own}\b)(?P<and>(?: or| and) (?:an? )?{names})?"):
+        if "note" in self.fields and self.words.take(r"(?:that |which )?(?:are |is )?(?:not (?:attached|linked|connected) to (?:anything|any notes?)|unattached)"):
+            self._lacks("note")
+        while found := self.words.take(rf"(?P<how>{_LACK}|{_OPEN_PART}(?: been)?(?: filed| kept| put)? (?:in|on|part of|attached to|linked to|under|given)(?: an?| any| the)?|not (?:filed |kept |put )?(?:in|on|part of|attached to|under)(?: an?| any)?|(?:outside|out of) (?:an?|any)) (?:own )?(?P<what>{names})(?! (?:in the last|since) )(?: (?:at all|yet|attached|set|on (?:them|it)|attached to (?:them|it)))?(?! {own}\b)(?P<and>(?: or| and) (?:an? )?{names})?"):
             for said in (found["what"], re.sub(r"^ (?:or|and) (?:an? )?", "", found["and"] or "")):
                 if said:
                     self._lacks(called[said].key)
@@ -313,7 +321,7 @@ class _Reading:
     def _compared(self) -> None:
         """"longer than 25 words", "over 2mb", "3 or more tags", "between 10 and 20 words"."""
         measures = self._called("number", "bytes", "ms", "names")
-        unit = rf"(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{_any_of(measures)}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
+        unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{_any_of(measures)}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
         lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{_any_of(measures)}) (?:of |is |are )?)?"
         shapes = (
             (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
@@ -336,6 +344,9 @@ class _Reading:
         n = _amount(found["n"])
         if one is None or n is None or unit and one.type != unit[0]:
             return False
+        if n == 0 and op == "exactly" and one.type == "names":
+            self._lacks(one.key)
+            return True
         n *= unit[1] if unit else 1
         of = one.called[0] if one.type in ("number", "names") else ""
         of = of[:-1] if (n == 1) and op != "between" and of.endswith("s") else of
@@ -357,7 +368,7 @@ class _Reading:
         if found := self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?<!\bby )(?<!\bper )(?<!\bwhich )(?<!\bwhat )(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)"):
             days = _DAYS[found["day"]]
             if found["day"].startswith("week") and not re.search(r"\b(?:this|last|next|the)\s+weekend$", typed[: found.end()]) or found["many"] or re.search(r"\ban? \w+\s*$", found.group(0)):
-                self.add(self.kind.when, "weekday", days, f"{'due' if self.kind.when == self._due() else 'made'} on {'weekends' if len(days) == 2 else 'weekdays' if len(days) == 5 else found['day'].capitalize() + 's'}")
+                self.add(self.kind.when, "weekday", days, f"{'due' if self.kind.when == self._due() else _MADE.get(self.kind.key, 'made')} on {'weekends' if len(days) == 2 else 'weekdays' if len(days) == 5 else found['day'].capitalize() + 's'}")
             else:
                 self.words.text = typed
         if found := self.words.take(rf"{lead}(?:late )?(?:(?:in|during) the (?P<part>morning|afternoon|evening|night)s?|at (?P<night>night)(?:time)?|(?P<after>after|before|past) (?P<hour>\d{{1,2}}) ?(?P<half>am|pm))"):
@@ -365,7 +376,7 @@ class _Reading:
             hour = int(found["hour"] or 0) % 12 + (12 if found["half"] == "pm" else 0)
             hours = _HOURS[part] if part else (0, hour) if found["after"] == "before" else (hour, 24)
             told = "at night" if part == "night" else f"in the {part}" if part else f"{found['after']} {found['hour']}{found['half']}"
-            self.add(self.kind.when, "hours", hours, f"{'due' if self.kind.when == self._due() else 'made'} {told}")
+            self.add(self.kind.when, "hours", hours, f"{'due' if self.kind.when == self._due() else _MADE.get(self.kind.key, 'made')} {told}")
 
     def _spelt(self) -> None:
         """"Whose title starts with L", "ending in s"."""
@@ -400,7 +411,7 @@ class _Reading:
             if key == "birthday":
                 self.add(key, "month", (span[0], span[1]), f"with a birthday {said}")
                 continue
-            told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, "made ")
+            told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, _MADE.get(self.kind.key, "made") + " ")
             self.add(key, "within", (span[0], span[1]), told + said)
 
     def _verbs(self, key: str) -> str:
@@ -484,6 +495,10 @@ class _Reading:
     def _says(self) -> None:
         if not any(k in self.fields for k in ("words", "title", "description", "url")) and self.kind.key != "reminder":
             return
+        if "url" in self.fields and (site := self.words.take(r"(?:saved )?(?:from|on|at) (?P<what>[\w-]+(?:\.[\w-]+)+)")):
+            self.add("", "says", site["what"], f"from {site['what']}")
+        if self.kind.key == "contact" and (place := self.words.take(r"(?:who |that )?work(?:s|ing)? (?:at|for|with|in|on) (?P<what>[\w'-]+(?: [\w'-]+)?)\W*$")):
+            self.add("", "says", place["what"], f"at {place['what'].capitalize()}")
         if found := _SAYS.search(self.words.text):
             what = re.split(r"\s*\||\s+(?:with|in|from|that|which|and which|did i|do i|have i|i have|i wrote|made|written|by month|by category|per)\b", found["what"])[0].strip(" ,'\"")
             what = re.sub(r"^(?:the|my|a|an)\s+|\s+(?:did|do|does|have|has|had|was|were|is|are)$", "", what)
@@ -551,6 +566,10 @@ class _Reading:
         if not found:
             return None
         one = called[found["what"]]
+        if one.type == "bytes":  # "how much space do my files take up"
+            self.words.take(r"(?:tak(?:e|es|ing)|us(?:e|es|ing)|occup(?:y|ies|ying))(?: up)?")
+        elif one.key == "messages":
+            self.words.take(r"(?:have |did )?(?:i )?sen[dt]")
         self.words.take(_any_of(w for w in one.called if w not in own))  # "how many times have I opened": one measure, said twice
         return one
 
@@ -573,7 +592,14 @@ class _Reading:
                 self.plan = replace(self.plan, sort=self.kind.when if not self._due() else "created_at", down=True, limit=1)
                 self.words.take(_VERBS["created_at"])
                 return
+        if self.words.take(r"(?:(?:sort(?:ed)?|order(?:ed)?|listed)(?: them)? )?by date(?: (?:made|written|created))?(?: ascending)?(?=\W*$)|in (?:date|chronological) order"):
+            self.plan = replace(self.plan, sort="created_at", down=False)
+            return
         due = self._due()
+        #: "Which reminder did I make first" is of the day it was made, not of the day it is due.
+        if due and (found := self.words.take(rf"(?:did i |i )?(?:{_VERBS['created_at']}|make|create|add|set)(?: up)? (?P<end>first|last)")):
+            self.plan = replace(self.plan, sort="created_at", down=found["end"] == "last", limit=1)
+            return
         if due and self.words.take(r"(?:is |are )?(?:the )?(?:closest|nearest) to (?:its |the |their |being )?(?:deadline|due(?: date)?|end(?: date)?|finish(?:ing)?|target(?: date)?)|(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
             self.plan = replace(self.plan, sort=due, down=False, limit=1)
             if not self.conds:
@@ -616,6 +642,9 @@ class _Reading:
             if key not in self.fields or any(c.key == key for c in self.conds):
                 continue
             known = {k: v for k, v in self.book.values(self.kind.key, key).items() if len(k) > 1 and (k not in _FILLER or key == "category")}
+            #: "Tagged running or health" with no tag health: the second is no place to be in as well as the first.
+            if known and self.conds and re.search(rf"\bor (?:the )?(?:{_any_of(known)})", self.words.text):
+                continue
             if known and (found := self._value_run("", key)):
                 self._valued_as(key, found["what"], False, {"tags": "tagged", "file_type": "of type", "mime": "of type", "location": "at"}.get(key, "in"))
         if "file_type" in self.fields and self.kind.key == "document" and not any(c.key == "file_type" for c in self.conds):
@@ -629,12 +658,20 @@ class _Reading:
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
+        if self.words.take(r"(?:on )?how many (?:different |separate |distinct )?days(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?") and re.search(rf"\b(?:{_VERBS['created_at']})\b", self.asked):
+            self.plan = replace(plan, agg="days")
+            return
         many = _COUNT.search(self.words.text)
         if plan.agg in ("average", "median"):
             one = self._measured()
             self.words.take(r"(?:length|size)")
             self.words.take(r"(?:number of|how many|how much|how long|how big)")
             self.plan = replace(plan, measure=one.key if one else self.kind.size)
+            return
+        if not plan.sort and re.search(rf"\bhow (?:long|big|large) (?:is|was) (?:the|my|that) (?:{_any_of(w for w in self.kind.called if not w.endswith('s'))})\W*$", self.asked) and self.kind.size:
+            self.words.take(r"how (?:long|big|large)")  # one of them, and which was not said: each with its own length
+            return
+        if plan.sort and self.words.take(r"how (?:long|big|large)"):
             return
         if re.search(r"\bhow (?:long|big|large)\b", self.words.text) and self.kind.size:
             self.words.take(r"how (?:long|big|large)")
@@ -644,6 +681,8 @@ class _Reading:
         adds = _SUM.search(self.words.text) or many
         if adds and (not plan.sort or plan.group) and (one := self._measured()) is not None:
             self.plan = replace(plan, agg="sum", measure=one.key)
+        elif self.kind.size and self.fields[self.kind.size].type in ("bytes", "ms") and re.search(r"\bhow much\b", self.words.text) and not plan.sort:
+            self.plan = replace(plan, agg="sum", measure=self.kind.size)  # "how much audio have I recorded"
         elif many and not plan.sort:
             self.plan = replace(plan, agg="count")
         elif many and plan.group:
@@ -718,7 +757,14 @@ def _best(text: str, book: Book, keys: Iterable[str], before: Plan | None = None
     return None, tried
 
 
-_SHAPED = re.compile(r"\bhow many\b|\bhow much\b|\baverage\b|\bavg\b|\bnumber of\b|\b(?:list|show(?: me)?|which|what|any)\b.*\b(?:with(?:out)?|no|missing|lacking|most|least|tagged|have|has|over|under|more than|fewer than)\b|^(?:\w+ ){0,2}(?:notes|files|bookmarks|reminders|documents) (?:by|per|with|without|tagged|in|over|under)\b|\b(?:longest|shortest|biggest|smallest|oldest|newest)\b")
+_SHAPED = re.compile(r"\bhow many\b|\bhow much\b|\baverage\b|\bavg\b|\bnumber of\b|\b(?:list|show(?: me)?|which|what|any)\b.*\b(?:with(?:out)?|no|never|not|missing|lacking|most|least|tagged|have|has|over|under|more than|fewer than)\b|^(?:\w+ ){0,2}(?:notes|files|bookmarks|reminders|documents|docs|boards|recordings|contacts|goals|chats) (?:i (?:have )?)?(?:never|not|by|per|with|without|tagged|in|over|under)\b|\b(?:longest|shortest|biggest|smallest|oldest|newest)\b")
+
+
+_NOT_ROWS = re.compile(r"^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
+
+
+#: The thing on the screen, which the caller knows and this reader does not.
+_THE_OPEN_ONE = re.compile(r"\b(?:in|on|about|of|is) (?:this|that) (?:note|page|document|doc|board|map|one)\b")
 
 
 #: A question to be told yes or no first: "any lacking tags", "do i have files over 5 mb".
@@ -729,6 +775,9 @@ def read(question: str, book: Book, before: Plan | None = None) -> Plan | Unread
     """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
     text = plain(question)
     #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
+    #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
+    if _NOT_ROWS.search(text) or before is None and _THE_OPEN_ONE.search(text):
+        return None
     if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
         return None
     for tried in dict.fromkeys((text, _respelled(text, book))):
@@ -791,17 +840,17 @@ def _enough(one: _Reading, text: str, said: bool) -> bool:
     """A question in which no kind was named says something only one of these kinds has: "whats overdue", "any untitled"."""
     plan = one.plan
     #: "Who am I going with" names no contact and asks nothing of one.
-    if one.kind.key == "contact" and not one.named and (not (plan.agg or plan.sort or plan.group or plan.conds) or re.search(r"\b(?:write|wrote|written|mention\w*)\b", text)):
+    if one.kind.key == "contact" and not one.named and (not (plan.agg or plan.sort or plan.group or plan.conds) or re.search(r"\b(?:write|wrote|written|mention\w*)\b", text) or plan.conds and all(c.op == "within" for c in plan.conds) and not re.search(rf"\b(?:{_VERBS['created_at']}|birthdays?)\b", text)):
         return False
     if said:
-        return bool(plan.conds or plan.agg or plan.sort or plan.group or plan.part or re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where)\b", text) or len(text.split()) <= 3)
+        return bool(plan.conds or plan.agg or plan.sort or plan.group or plan.part or re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where|how long|how big)\b", text) or len(text.split()) <= 3)
     return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or bool(plan.measure and plan.agg)
 
 
 def _settled(one: _Reading, text: str) -> Plan:
     """The plan as asked, with what goes unsaid: a list of reminders or goals is of the open ones."""
     plan = one.plan
-    if one.kind.key in ("reminder", "goal") and (not plan.agg or plan.group and not _COUNT.search(text)) and not any(c.key in ("done", "done_at") or c.op == "late" for c in plan.conds) and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text):
+    if one.kind.key in ("reminder", "goal") and (not plan.agg or plan.group and not _COUNT.search(text)) and plan.sort != "created_at" and not any(c.key in ("done", "done_at") or c.op == "late" for c in plan.conds) and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text):
         plan = replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
     #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.
     if one.kind.key == "reminder" and plan.agg == "count" and not plan.group and re.search(r"\b(?:do i have|have i got|are there)\b", text) and any(c.op == "within" and c.key == "due_at" for c in plan.conds) and not any(c.key == "done" for c in plan.conds):

@@ -14,9 +14,11 @@ from tessellate.ai.query_read import Cond, Plan
 
 _CUE = re.compile(r"\b(?:compare[ds]?|comparison|versus|vs|more|fewer|less|against|longer|bigger|larger|shorter|smaller|which (?:is|has|do i have)|difference between|better)\b")
 _JOINS = re.compile(r" (?:compare[ds]? (?:to|with|against)|versus|vs|against|or|than|and|with|to) ")
-_ASIDE = re.compile(r"^(?:how (?:does|do|did) |compare[ds]? |(?:do|did|have|are|is|has) (?:i|there|we) (?:have |got |write |wrote |written |made |make )?|the (?:number|count) of |number of |the difference between |which (?:is|has|do i have) (?:the )?(?:more|most|longer|bigger|larger|shorter|smaller|less|fewer)?|what is (?:the )?(?:more|longer|bigger|larger|shorter|smaller|difference between)|(?:more|fewer|less|longer|bigger|larger|shorter|smaller) |(?:of |in |for |,|\|) ?)+")
+_ASIDE = re.compile(r"^(?:how (?:does|do|did) |compare[ds]? |(?:do|did|have|are|is|has) (?:i|there|we) (?:have |got |write |wrote |written |made |make )?|(?:what is )?(?:the )?(?:number|count) of |(?:what is )?(?:the )?difference (?:between|in) |which (?:is|has|do i have) (?:the )?(?:more|most|longer|bigger|larger|shorter|smaller|less|fewer)?|what is (?:the )?(?:more|longer|bigger|larger|shorter|smaller|difference between)|(?:more|fewer|less|longer|bigger|larger|shorter|smaller) |(?:of |in |for |,|\|) ?)+")
 #: What the kinds of place a thing can be in are: a new one said takes the place of the last.
 _PLACES = frozenset({"about", "category", "tags", "space", "group_name", "folder", "", "file_type", "mime", "priority"})
+_BY_WORDS = re.compile(r"\b(?:more|fewer|less|the most|(?:how many|(?:total )?(?:number|amount) of)) words\b|\b(?:the )?word ?counts?(?: of| for| in)?\b")
+_BIGGER = re.compile(r"^(?:is|are) (?:my |the )|\b(?:bigger|larger|smaller|longer|shorter)(?= than\b)")
 _THOSE = re.compile(r"\b(?:those|them|these|of which|which of|ones? (?:that|with|in|from)|only|just the|out of)\b")
 _INSTEAD = re.compile(r"^\W*(?:and |ok |sorry |actually |no[, ]+)*(?:what about|how about|and|no\b|i (?:meant|mean)|sorry|actually|now)\b|\binstead\b")
 _SPLIT = re.compile(r"^\W*(?:and |now |then |ok )*(?:(?:split|group|break|sort)(?:ed)?(?: (?:it|them|that|those))?(?: up| down)? )?(?:by|per) \w+(?: \w+)?$")
@@ -27,13 +29,13 @@ def _names_two(text: str, book: Book) -> Plan | None:
     """"Which is longer, Deep Work or Atomic Habits": two things by name, measured by their own size."""
     from tessellate.ai import query_tell
 
-    found = {row["_open"]: (kind, row, text.find(title)) for kind, row, title in _all_whole(text, book, query_tell)}
+    found = {row["_open"]: (kind, row, text.find(title), title) for kind, row, title in _all_whole(text, book, query_tell)}
     if len(found) != 2:
         return None
-    (a, one, at), (b, two, then) = found.values()
+    (a, one, at, first), (b, two, then, second) = found.values()
     words = qr._Words(text)
-    for title in (one["_title"], two["_title"]):
-        words.take(re.compile(re.escape(str(title).lower().strip(" .?!"))))
+    for title in (first, second):
+        words.take(re.compile(re.escape(title)))
     words.take(r"which (?:one )?is|what is")
     words.take(r"longer|bigger|larger|shorter|smaller|the longest|the biggest|heavier")
     sizes = KINDS[a].size, KINDS[b].size
@@ -66,7 +68,7 @@ def _side(text: str, book: Book, kind: str) -> tuple[Plan, bool] | None:
 
 
 #: "Which space has more notes, Studio or Personal": the two are places the things are in.
-_WHICH_HOLDS = re.compile(r"\bwhich (?:one |space|categor(?:y|ies)|tag|folder|group)s? ?(?:has|have|holds?|got) (?:got )?(?:the )?(?P<more>more|most|fewer|fewest|less|least) (?P<what>\w+)[ ,:]+(?P<a>[^,]+?),? or (?P<b>.+)$")
+_WHICH_HOLDS = re.compile(r"\bwhich (?:one |space|categor(?:y|ies)|tag|folder|group)s? ?(?:(?:has|have|holds?|got) (?:got )?(?:the )?(?P<more>more|most|fewer|fewest|less|least) (?P<what>\w+)|is (?:the )?(?:bigger|larger|smaller|fuller)(?: one)?)[ ,:]+(?P<a>[^,]+?),? or (?P<b>.+)$")
 
 
 def against(text: str, book: Book, before: Plan | None) -> Plan | None:
@@ -79,9 +81,12 @@ def against(text: str, book: Book, before: Plan | None) -> Plan | None:
         return named
     if cue and re.search(r"\b(?:more|fewer|less|longer|bigger|larger|shorter|smaller) than (?:\w+ )?(?:\d|a |an |one|two|three)", text):
         return None
-    body = _ASIDE.sub("", text).strip()
+    #: What is compared, said once for both sides: "more words in", "the word count of".
+    words = bool(_BY_WORDS.search(text))
+    body = _ASIDE.sub("", _BIGGER.sub(" ", _BY_WORDS.sub(" ", text) if words else text).strip()).strip()
     if named := _WHICH_HOLDS.search(body):
-        body = f"{named['what']} in {named['a']} or {named['what']} in {named['b']}"
+        what = named["what"] or "notes"
+        body = f"{what} in {named['a']} or {what} in {named['b']}"
     body = re.sub(r"\b(?:did i (?:write|make) (?:more|fewer|less)|write more|the most|more often|total number of|how many|(?:do|did) i have|are there)\b", " ", body)
     for joint in _JOINS.finditer(body):
         if joint.group(0).strip() in ("and", "with", "to") and cue and not re.search(r"\bcompare|difference|comparison|better", text):
@@ -96,7 +101,7 @@ def against(text: str, book: Book, before: Plan | None) -> Plan | None:
             return Plan(a.kind, agg="both", sides=(replace(a, agg="count"), replace(b, agg="count")))
         if (a.kind, a.part, a.conds) != (b.kind, b.part, b.conds):
             least = bool(re.search(r"\b(?:fewer|less)\b", text))
-            measure = "words" if re.search(r"\bmore words|longer\b", text) and a.kind == b.kind and "words" in book.fields(a.kind) else ""
+            measure = "words" if (words or re.search(r"\blonger\b", text)) and a.kind == b.kind and "words" in book.fields(a.kind) else ""
             agg = "sum" if measure else "count"
             return Plan(a.kind, agg="against", sides=(replace(a, agg=agg, measure=measure, sort="", limit=None), replace(b, agg=agg, measure=measure, sort="", limit=None)), down=not least)
     return None
@@ -105,7 +110,7 @@ def against(text: str, book: Book, before: Plan | None) -> Plan | None:
 def _both_sides(left: str, right: str, book: Book) -> tuple[Plan, Plan] | None:
     """Each side read, the kind and the place said once going for both: "notes in Kitchen" and "Reading"."""
     said = [key for _, key in qr._kinds_said(f"{left} | {right}")]
-    kind = said[0] if said else "note"
+    kind = next((k for k in said if k not in ("tag", "category", "space")), "note")
     a, b = _side(left, book, kind), _side(right, book, kind)
     if a is None or b is None:
         return None

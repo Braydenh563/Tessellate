@@ -8,10 +8,10 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time
 
-from tessellate.ai import clock_words, realise
+from tessellate.ai import clock_words, realise, recognise_repeats
 from tessellate.ai.query_kinds import KINDS, Book, Field
 from tessellate.ai.query_read import Cond, Plan, Unread
-from tessellate.ai.query_run import Found, kept, run, size_of
+from tessellate.ai.query_run import Found, kept, met, run, size_of
 from tessellate.ai.stats_phrase import size as bytes_said
 
 #: How many things one answer names; the rest are counted.
@@ -48,7 +48,8 @@ def _long(ms: float) -> str:
 
 def _day(value: object, today: date, *, clock: bool = False) -> str:
     if isinstance(value, datetime):
-        said = realise.say_day(value.date(), today, weekday=clock)
+        near = {0: "today", 1: "tomorrow", -1: "yesterday"}.get((value.date() - today).days, "") if clock else ""
+        said = near or realise.say_day(value.date(), today, weekday=clock)
         return f"{said} at {clock_words.clock_time(value)}" if clock and value.time() != time.min else said
     return realise.say_day(value, today, weekday=False) if isinstance(value, date) else str(value)
 
@@ -81,6 +82,8 @@ def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
         return ""
     if one.key == "birthday":
         return _birthday(str(value))
+    if one.key == "recurring":
+        return recognise_repeats.rule_words(str(value))
     if one.type == "date":
         lead = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "last_used": "last used "}.get(one.key, "")
         return lead + _day(value, today, clock=one.key == "due_at")
@@ -132,7 +135,7 @@ class _Teller:
         first = [c.said for c in plan.conds if c.first and c is not but]
         after = [c.said for c in plan.conds if not c.first and c.said and c is not but]
         out = " ".join([*first, self.noun(n, plan), realise.join_items(after) if len(after) > 2 else " and ".join(after)]).strip()
-        return re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", out).replace("after they were due", "after it was due") if n == 1 else out
+        return re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", out).replace("after they were due", "after it was due").replace("nothing in them", "nothing in it") if n == 1 else out
 
     # -- answers
     def say(self) -> tuple[str, float | None]:
@@ -143,6 +146,9 @@ class _Teller:
             return self.nothing(), 0
         if plan.group:
             return self.groups(), None
+        if plan.agg == "days":
+            days = self.found.value or 0
+            return f"On {_number(days)} {'day' if days == 1 else 'days'}, with {_number(self.found.total)} {self.scope(self.found.total)}.", days
         if plan.agg == "count":
             return self.count(), self.found.value
         if plan.agg in ("sum", "average", "median"):
@@ -162,7 +168,7 @@ class _Teller:
         if self.plan.kind in ("reminder", "goal") and not any(c.key in ("done", "done_at") or c.op == "late" for c in self.plan.conds):
             still = sum(not r.get("done") for r in self.found.rows)
             lead += f" {_number(still)} {'is' if still == 1 else 'are'} open and {_number(n - still)} finished." if 0 < still < n else ""
-        elif self.plan.conds and n:
+        elif self.plan.kind != "reminder" and self.plan.conds and n:
             some = self.found.rows[:3]
             named = realise.join_items([self.name(r) for r in some])
             lead += f" {'It is' if n == 1 else 'They are' if n <= 3 else 'The newest are' if self.plan.kind == 'note' else 'Among them are'} {named}."
@@ -174,6 +180,8 @@ class _Teller:
         one, n, value = self.fields.get(self.plan.measure), self.found.total, self.found.value or 0
         if one is None:
             return self.count()
+        if not n:
+            return self.nothing()
         where = self.scope(n)
         if self.plan.agg == "median":
             said = measured(one, value) if one.type in ("bytes", "ms") else f"{_number(value)} {one.called[0]}"
@@ -226,7 +234,7 @@ class _Teller:
         total, rows, plan = self.found.total, self.found.rows[:LISTED], self.plan
         order = self.order()
         if plan.limit and len(rows) < total:
-            lead = f"Your {_number(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
+            lead = f"Your {realise.count_word(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
         else:
             lead = f"You have {_number(total)} {self.scope(total)}{order if total > 1 else ''}"
             if total > len(rows):
@@ -244,6 +252,8 @@ class _Teller:
         if plan.sort:
             pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z")}.get(plan.sort, ("most first", "fewest first"))
             return f", {pair[0 if plan.down else 1]}"
+        if any(c.key == "done" and c.op == "true" for c in plan.conds):
+            return ", latest first"
         return {"reminder": ", soonest first", "goal": "", "tag": ", most used first", "category": ", biggest first", "contact": "", "space": ""}.get(plan.kind, ", newest first")
 
     def groups(self) -> str:
@@ -258,7 +268,7 @@ class _Teller:
         if groups and not any(name for name, *_ in groups):
             return f"None of your {self.scope()} {'has' if self.found.total == 1 else 'have'} a {by}."
         shown = groups[:LISTED * 2]
-        lines = [f"- {name or none}: {(measured(one, n) if one.type in ('bytes', 'ms') else _number(n)) if one else _number(n)}" for name, n, _ in shown]
+        lines = [f"- {name or none}: {measured(one, n) if one.type in ('bytes', 'ms') else _number(n)}" if one else f"- {name or none} ({_number(n)})" for name, n, _ in shown]
         if len(groups) > len(shown):
             lines.append(f"- and {_number(len(groups) - len(shown))} more")
         order = "" if grain and not plan.sort else ", " + ("fewest first" if plan.sort and not plan.down else "most first")
@@ -287,6 +297,12 @@ class _Teller:
         if not self.plan.tells:
             lines = [f"- {f.called[0].capitalize()}: {said}" for f in self.fields.values() if (said := self.value(row, f))]
             return f"{self.name(row)}, a {self.noun(1)}:\n\n" + "\n".join(lines)
+        if self.plan.tells == ("late",):
+            due = next(k for k in ("due_at", "target_date") if k in self.fields)
+            if row.get("done"):
+                return f"No, {self.name(row)} is finished."
+            late = met(row, Cond(due, "late"), self.book.now)
+            return f"{'Yes' if late else 'No'}, {self.name(row)} {'was' if late else 'is'} due {self.value(row, self.fields[due])}." if row.get(due) else f"No, {self.name(row)} has no due date."
         return " ".join(self.fact(row, self.fields[key]) for key in self.plan.tells)
 
     def value(self, row: dict, one: Field) -> str:
@@ -298,6 +314,8 @@ class _Teller:
         if one.type == "flag":
             return "yes"
         if one.type == "date":
+            if one.key == "created_at" and self.plan.tells == ("created_at",) and isinstance(value, datetime):
+                return realise.say_day(value.date(), self.today, weekday=True)
             return _day(value, self.today, clock=one.key in ("due_at", "end_at"))
         if one.key == "birthday":
             return _birthday(str(value))
@@ -318,6 +336,8 @@ class _Teller:
                 return f"{name} has no {what}."
             verb = "is linked to" if one.key == "links" else "has"
             return f"{name} {verb} {_number(len(value))} {'note' if one.key == 'links' and len(value) == 1 else 'notes' if one.key == 'links' else _noun(one, len(value))}: {said}."
+        if one.key == "done_at" and not value:
+            return f"No, {name} is not finished."
         if value in (None, "") or one.key == "priority" and value == "normal":
             return f"{name} has no {what}." if one.key != "priority" else f"{name} is normal priority."
         if one.type == "date":
@@ -359,8 +379,14 @@ class _Teller:
         if lacks and (n := len(kept(rest, self.book))):
             one = self.fields.get(lacks[0].key)
             thing = one.called[0] if one else "that"
-            has = {"links": "a link", "files": "a file", "tags": "a tag"}.get(one.key if one else "", f"{'an' if thing[0] in 'aeiou' else 'a'} {thing.removesuffix('s') if one and one.type == 'names' else thing}")
+            if one and one.key in ("note", "space"):
+                return f"None. All your {self.scope(n, rest)} are {'on' if one.key == 'note' else 'in'} a {one.key}." if n > 1 else f"None. Your one {self.scope(1, rest)} is {'on' if one.key == 'note' else 'in'} a {one.key}."
+            has = {"links": "a link", "files": "a file", "tags": "a tag", "messages": "messages in them" if n > 1 else "messages in it", "words": "words in them" if n > 1 else "words in it"}.get(one.key if one else "", f"{'an' if thing[0] in 'aeiou' else 'a'} {thing.removesuffix('s') if one and one.type == 'names' else thing}")
             return f"None. All your {self.scope(n, rest)} have {has}." if n > 1 else f"None. Your one {self.scope(1, rest)} has {has}."
+        nots = [c for c in plan.conds if c.op == "not"]
+        rest = replace(plan, conds=tuple(c for c in plan.conds if c not in nots))
+        if len(nots) == 1 and (n := len(kept(rest, self.book))) > 1:
+            return f"None. All your {self.scope(n, rest)} are {nots[0].said.removeprefix('not ')}."
         return f"No, you have no {self.scope(0)}." if plan.asks_any else f"You have no {self.scope(0)}."
 
 
@@ -387,7 +413,8 @@ def _against(plan: Plan, book: Book, linked: bool) -> tuple[str, float | None]:
         return f"The same: {said[0]} and {said[1]}.", figures[0]
     lead = 0 if (figures[0] > figures[1]) == plan.down else 1
     by = f" That is {_number(abs(figures[0] - figures[1]))} {'more' if plan.down else 'fewer'}." if not one else ""
-    return f"{'More' if plan.down else 'Fewer'} {tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.{by}", figures[lead]
+    of = f"{one.called[0]} in your " if one else ""
+    return f"{'More' if plan.down else 'Fewer'} {of}{tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.{by}", figures[lead]
 
 
 # --- the question in full words, which the reader reads back
@@ -403,12 +430,14 @@ def question(plan: Plan, book: Book) -> str:
     teller = _Teller(Found(plan), book, False)
     if plan.agg == "tell":
         row = run(plan, book).rows[0]
+        if plan.tells == ("late",):
+            return f"Is {row['_title']} overdue"
         if plan.tells and book.fields(plan.kind)[plan.tells[0]].type == "flag":
             return f"Is {row['_title']} {book.fields(plan.kind)[plan.tells[0]].called[0]}"
         return (f"What is the {book.fields(plan.kind)[plan.tells[0]].called[0]} of the {row['_title']} {teller.noun(1)}" if plan.tells else f"Details of the {row['_title']} {teller.noun(1)}")
     scope, fields = teller.scope(), book.fields(plan.kind)
     measure = fields[plan.measure].called[0] if plan.measure in fields else ""
-    lead = {"count": "How many ", "sum": f"Total {measure} in ", "average": f"Average {'number of ' if plan.measure in fields and fields[plan.measure].type == 'names' else ''}{measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
+    lead = {"count": "How many ", "days": "How many days have I made ", "sum": f"Total {measure} in ", "average": f"Average {'number of ' if plan.measure in fields and fields[plan.measure].type == 'names' else ''}{measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
     out = f"{lead}{scope}"
     if plan.group:
         grain = plan.group.partition(":")[0] if ":" in plan.group else ""

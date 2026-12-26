@@ -13,6 +13,7 @@ from tessellate.ai.query_read import _FILLER, Plan, _any_of, _word, _Words
 _DETAILS = re.compile(r"\b(?:all |the |full |more )*(?:details|specs?|info(?:rmation)?|stats|facts|properties|metadata|particulars)(?: (?:of|on|about|for))?\b|\bdescribe\b")
 #: A field asked for by the shape of the question and not by its name: (words, the fields it may be, in order).
 _ASKED: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (r"what (?:did i|have i|is|was|are) (?:attach(?:ed)?)(?: to)?", ("files",)),
     (r"how many (?:pages|times (?:have i |did i )?(?:opened?|read|looked at|viewed))|how often (?:have i |do i )?open(?:ed)?", ("access_count",)),
     (r"how (?:long|big|large|heavy)(?: is| are| was)?|what size(?: is)?", ("size", "duration_ms", "words", "messages", "steps", "things", "notes")),
     (r"when (?:did i|was|were|is|are)? ?(?:last )?(?:edit(?:ed)?|chang(?:ed)?|updated?|modif(?:y|ied))|last (?:edited|changed|updated|modified)", ("updated_at", "edited_at")),
@@ -41,7 +42,9 @@ def _titles(book: Book) -> list[tuple[str, str, dict]]:
                 if len(title) > 2:
                     out.append((title, key, row))
                     if key == "file" and "." in title:
-                        out.append((title.rsplit(".", 1)[0], key, row))
+                        bare = title.rsplit(".", 1)[0]
+                        #: A file is asked for as it is read out: "the brake invoice" is brake-invoice.pdf.
+                        out.extend((said, key, row) for said in dict.fromkeys((bare, re.sub(r"[-_]+", " ", bare))) if len(said) > 2)
         return sorted(out, key=lambda t: -len(t[0]))
 
     return book.once("names", made)  # type: ignore[return-value]
@@ -66,6 +69,8 @@ def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
     fields = book.fields(kind)
     if words.take(_DETAILS):
         return []
+    if any(k in fields for k in ("due_at", "target_date")) and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
+        return ["late"]
     out: list[str] = []
     called: dict[str, Field] = {name: f for f in reversed(list(fields.values())) for name in f.called}
     own = set(KINDS[kind].called)
@@ -80,6 +85,9 @@ def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
         #: "How many words", "when is it due", "what is its phone number": the name beats what "when" alone was taken for.
         if one not in out:
             out = [one] if len(out) < 2 else [*out, one]
+    #: "When is the exam" is asked of what the note says, not of the day it was written.
+    if kind == "note" and out == ["created_at"] and not re.search(r"\b(?:notes?|entry|wr[io]te|written|made?|make|create[d]?|add(?:ed)?|saved?|start(?:ed)?)\b", " ".join([words.text, *words.taken])):
+        return None
     return out or None
 
 
@@ -144,7 +152,7 @@ def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | 
         return None
     #: "What's left on the harbor checklist" is asked of a note as readily as of a goal.
     ticked = bool(re.search(r"\b(?:what is left|left to do|still to do|checklist|unticked)\b", text))
-    for kind in dict.fromkeys([*said, *(["note"] if ticked else []), "contact", "reminder", "goal"]):
+    for kind in dict.fromkeys([*said, *(["note"] if ticked else []), "contact", "reminder", "goal", "bookmark"]):
         if who and kind != "contact" or kind in ("tag", "category", "space") or kind == "note" and "note" not in said and not ticked:
             continue
         #: "The notes tagged bread" is of several: one thing is not asked for in the plural.

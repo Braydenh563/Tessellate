@@ -349,10 +349,13 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
     #: (INBOX 1561 d).
-    if kind == "prose" and _dependent_fragment(text):
+    if kind == "prose" and (_dependent_fragment(text) or view.titled and _AN_ADDRESS.fullmatch(text)):
         return None
     return Sentence(view.id, view.rank, start, end, text, words, kind, done)
 
+
+#: A bookmark's address on its own line is where it leads, not what it says ("Https://example.org/knee, from your ...").
+_AN_ADDRESS = re.compile(r"https?://\S+", re.I)
 
 #: A rating or a verdict is the whole review in a book or film note: "9/10",
 #: "Loved it" (audit 1030 Z11: "did I like Piranesi" never saw either).
@@ -361,6 +364,10 @@ _SHORT_VERDICT = lazy_compile(
     r"|(?:so\s+|really\s+|not\s+)?(?:good|great|boring|amazing|brilliant|terrible|awful|meh))[.!]?$",
     re.I,
 )
+
+
+#: "Donella Meadows.": a name on a line of its own is who the note is by or about.
+_A_NAME = re.compile(r"[A-Z][a-z]+(?: [A-Z][a-z]+| [A-Z]\.){1,2}\.?")
 
 
 def _short_fact(text: str) -> bool:
@@ -375,7 +382,7 @@ def _short_fact(text: str) -> bool:
     if len(parts) == 2 and re.fullmatch(r"[A-Za-z]{4,}ed", parts[0]) and re.fullmatch(r"[a-z]{6,}", parts[1]):
         return True
     #: "Email amy.chen@uni.example": a label and an address is a property line (L-chat-338).
-    return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
+    return any(ch.isdigit() for ch in text) or bool(_A_NAME.fullmatch(text)) or ":" in parts[0] or "@" in parts[-1]
 
 
 _PICTURE_TEXT_LEAD = 'text in it: "'

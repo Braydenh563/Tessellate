@@ -87,10 +87,10 @@ _CALLED = {
     "updated_at": ("changed", "updated", "edited", "modified", "last edited", "last changed"),
     "edited_at": ("changed", "edited"), "last_opened_at": ("last opened", "last read", "last looked at", "last viewed"),
     "opened_at": ("opened", "last opened", "visited"), "due_at": ("due date", "due", "deadline", "date", "when", "time"), "end_at": ("end", "end time", "ends", "finishes"),
-    "done_at": ("finished", "completed", "ticked off", "achieved", "done"), "access_count": ("times opened", "opens", "open", "views", "opened", "viewed", "times", "read"),
+    "done_at": ("finished", "completed", "ticked off", "achieved", "done"), "access_count": ("times opened", "opens", "views", "opened", "viewed", "times", "read"),
     "source_url": ("source", "url", "source url", "link to the web", "web address", "web page", "website"), "size_bytes": ("size", "file size", "space", "storage"), "size": ("size", "file size", "space", "storage"),
-    "duration_ms": ("length", "duration", "long", "time", "minutes"), "colour": ("colour", "color", "colours", "colors"), "is_read": ("read",), "group_name": ("group", "groups", "folder", "folders"), "mime": ("type", "file type", "format", "kind"),
-    "file_type": ("type", "file type", "format", "language", "kind"), "caption": ("caption", "captions", "description"), "ocr_text": ("text in it", "text", "words in it"), "url": ("address", "url", "link", "web address"),
+    "duration_ms": ("length", "duration", "long", "time", "minutes", "hours"), "colour": ("colour", "color", "colours", "colors"), "is_read": ("read",), "group_name": ("group", "groups", "folder", "folders"), "mime": ("type", "file type", "format", "kind"),
+    "file_type": ("type", "file type", "format", "language", "kind"), "caption": ("caption", "captions", "description"), "ocr_text": ("text in it", "text", "words in it"), "url": ("address", "link", "url", "link", "web address"),
     "location": ("place", "location", "address", "venue"), "recurring": ("repeat", "repeats", "recurring", "repeating"), "alert_minutes": ("alert", "alerts", "early alert"), "target_date": ("deadline", "due", "target date", "target", "due date", "end date", "date"),
     "description": ("description", "about", "job", "role", "details"), "birthday": ("birthday", "birthdays", "birth date", "date of birth"), "note": ("note", "comment"), "folder": ("folder", "folders"), "date_taken": ("taken", "date taken"),
     "properties": ("properties", "property"), "reason": ("reason", "reasons"), "link_type": ("type", "kind"), "term": ("term",), "pinned": ("pinned", "favourite", "favourites", "favorite", "favorites", "starred", "a favourite"), "rating": ("rating", "stars", "rated"), "priority": ("priority", "priorities"),
@@ -248,7 +248,7 @@ def _placed(book: Book, row: dict) -> dict:
     return row
 
 
-def _title(content: str) -> str:
+def _heading(content: str) -> str:
     """A title, or nothing: an untitled note is called by its first words, and is still untitled."""
     first = next(iter((content or "").strip().splitlines()), "")
     return first.lstrip("#").strip() if first.startswith("#") and first.lstrip("#").startswith((" ", "\t")) else ""
@@ -261,7 +261,7 @@ def _notes(book: Book) -> list[dict]:
     joined: dict[int, list[str]] = defaultdict(list)
     for row in rows:
         content = row["content"]
-        row["title"] = _title(content)
+        row["title"] = _heading(content)
         row["_title"] = composer_frame.short_name({"content": content}) or "Untitled"
         row["words"] = composer_frame.note_words(content)
         row["left"] = [line.strip()[5:].strip() for line in content.splitlines() if line.strip().startswith(("- [ ]", "* [ ]"))]
@@ -453,7 +453,7 @@ _KINDS = [
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
                  _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "checkboxes", "checklist", "left to do")), shows=("words", "category", "created_at")),
-    Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "priority", "location"),
+    Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
          worked=(_NOTE, _SPACE), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS), parts=(Part("code file", "code files", ("code files", "code file", "scripts", "script"), "code", True),)),
@@ -463,7 +463,7 @@ _KINDS = [
     Kind("file", Attachment, "file", "files", ("files", "file", "attachments", "attachment", "uploads"), _files, size="size", shows=("size", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE), parts=(Part("image", "images", _TYPED, "mime", "image"), Part("PDF", "PDFs", ("pdfs", "pdf", "pdf files"), "mime", "PDF"),
                                                       Part("video", "videos", ("videos", "video"), "mime", "video"))),
-    Kind("recording", Recording, "recording", "recordings", ("recordings", "recording", "voice notes", "voice memos", "voice memo", "voice note"), _recordings, size="duration_ms", shows=("duration_ms", "created_at", "note"),
+    Kind("recording", Recording, "recording", "recordings", ("recordings", "recording", "voice notes", "voice memos", "voice memo", "voice note", "audio"), _recordings, size="duration_ms", shows=("duration_ms", "created_at", "note"),
          worked=(_NOTE, _TAGS, _CATEGORY, _SPACE)),
     Kind("contact", Contact, "contact", "contacts", ("contacts", "contact", "address book"), _contacts, shows=("description", "phone", "email"),
          worked=(_of("phone", "phone number", "phone", "phone numbers", "number", "mobile", "mobile number", "cell"), _of("email", "email", "email address", "emails", "e-mail", "mail", "email addresses"),

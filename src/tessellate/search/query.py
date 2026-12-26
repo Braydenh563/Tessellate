@@ -770,6 +770,9 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
+_PARTICLES = frozenset({"up", "out"})
+
+
 def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
@@ -797,4 +800,6 @@ def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     #: "what do I know about Lisbon": "about" introduces the subject and is not
     #: part of it, so it matched every note that merely says "about" (audit
     #: 1030 Z41). Alone, it is still a word to look for.
-    return [w for w in terms if w != "about"] if len(terms) > 1 and "about" in terms else terms
+    #: "Where do I pick up the bib": "up" is the verb's, and matched every "check-up" and "set up" in the notebook.
+    told = [w for at, w in enumerate(terms) if w != "about" and not (w in _PARTICLES and at)]
+    return told or terms

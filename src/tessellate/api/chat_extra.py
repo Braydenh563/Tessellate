@@ -90,7 +90,7 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
 
 #: A change asked for that no act parses ("please edit board item for me") is the model's tool to park, never a
 #: records query for boards "about me" (tests/test_harness_l565.py).
-_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
+_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag|tag (?:my|the|this|that))\b", re.I)
 
 
 def _figures_first(session: Session, question: str, *, now: datetime, bare: str) -> list[dict] | None:
@@ -125,9 +125,9 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
         #: A tag that is not there is said, and so is a field nothing here has where a figure was asked for: the older
         #: readers count something else then ("how many characters are in my longest note": "You have 37 notes").
-        if isinstance(said, query_answer.Unread) and (said.why == "value" or said.why == "field" and _A_FIGURE.match(question)):
+        if isinstance(said, query_answer.Unread) and (said.why == "value" or said.why == "field" and _no_such_figure(question, said)):
             return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-        if not isinstance(said, query_say.Said) or _left_to_the_composer(said.plan, question):
+        if not isinstance(said, query_say.Said) or _left_to_the_composer(said, question):
             return None
         result = query_answer.result(said, book)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -143,8 +143,41 @@ _SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
 
 
-def _left_to_the_composer(plan: query_answer.Plan, question: str) -> bool:
-    """"What did I write yesterday": the day's own recap, documents and all. And "My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
+def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
+    """The word not read is the thing to be counted: "how many characters are in it", and not "how many old notes"."""
+    what = re.escape(unread.words[0]) if unread.words else ""
+    return bool(what and _A_FIGURE.match(question) and re.search(rf"\b(?:how many|average|mean|median|total|sum of) (?:number of )?{what}\b(?! (?:notes?|entries)\b)|\b(?:have|has|with|without|no) (?:an? |the |any )?{what}\b", question, re.I))
+
+
+#: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
+_SUBJECT = frozenset({"tags", "category", "space"})
+
+
+def _left_to_the_composer(said: query_say.Said, question: str) -> bool:
+    """The questions the composer answers better than a table does. A subject's notes ("my baking notes", "the two newest
+    about baking") are found by what they say as well as by their tag, and none of them tagged is not none. A day's plan
+    ("what's due tomorrow") is of the dates in the notes and not only of reminders. "What did I write yesterday": the day's own recap, documents and all. And "My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
+    plan = said.plan
+    kind = query_answer.query_kinds.KINDS[plan.kind]
+    if plan.agg == "tell":
+        #: A board's words and boxes, and what a note has left to do, are read by the readers that know a card from a drawing.
+        return kind.key == "board" and plan.tells == ("cards",) and not said.found.rows[0].get("cards") or kind.key == "note" and plan.tells == ("left",)
+    named = re.search("|".join(rf"\b{re.escape(w)}\b" for w in (*kind.called, *(w for p in kind.parts for w in p.called))), question, re.I)
+    if kind.key == "reminder" and re.search(r"\bdue\b|\boverdue\b", question, re.I) and not named and not re.search(r"\b(?:of|which|only|just) (?:those|these|them)\b", question, re.I):
+        return True
+    #: Every open reminder, which the composer leads with the late ones; and nothing found of goals or meetings, which the notes may hold.
+    if kind.key == "reminder" and not (plan.agg or plan.sort or plan.group or plan.part or plan.limit) and all(c.key == "done" and c.op == "false" for c in plan.conds):
+        return True
+    if kind.key in ("goal", "reminder") and said.found and not said.found.total and (kind.key == "goal" and not plan.group and all(c.key == "done" for c in plan.conds) or plan.part is not None and all(c.key == "done" for c in plan.conds)):
+        return True
+    if kind.key == "recording" and plan.agg == "sum" and not said.value and plan.conds:
+        return True
+    if plan.kind == "note" and not (plan.group or plan.agg) and (plan.limit or 0) > 1 and plan.sort == "created_at" and all(c.op == "says" for c in plan.conds):
+        return True
+    if plan.kind == "note" and not plan.group and len(plan.conds) == 1 and plan.conds[0].key in _SUBJECT and plan.conds[0].op == "is":
+        if plan.agg == "count" or not said.found.total:
+            return not said.value
+        return plan.conds[0].key != "space" and not plan.agg and (not plan.sort or plan.sort == "created_at" and not re.search(r"\b(?:in|under|from) \w+\W*$", question, re.I))
     if plan.kind != "note" or plan.agg or plan.sort or plan.group or not plan.conds:
         return False
     return all(c.op == "within" for c in plan.conds) and bool(_RECAP.search(question)) and not _NOTES_SAID.search(question) or all(c.op == "says" for c in plan.conds)
