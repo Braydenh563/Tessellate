@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Two new animated backgrounds: Contour lines, a map of hills that slowly move, and Raked sand, a stone garden that is always being raked.
+- A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
 - A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains.
 - Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a river of dust and more stars, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.
 - Night hill: the northern lights lean and have soft rays, and after the computer takes the drawing away nothing is drawn until all of it is back.

@@ -54,6 +54,7 @@ in `frontend/vendor/PROVENANCE.json`, written from this table by
 | docx | `docx/` | 9.10.0 (`dist/index.iife.js` minified) | MIT (`docx/LICENSE`) | https://github.com/dolanmiu/docx | writing a document as .docx (Download as Word), loaded on demand by `documents-word.js` |
 | Spelling second opinion | `spelling/` | nspell, the en_AU and en_GB-ise Hunspell dictionaries, SCOWL frequency lists; see `spelling/build.sh` | nspell MIT, dictionaries and lists SCOWL (`spelling/LICENSE`, section below) | https://github.com/wooorm/nspell | the second opinion on Harper's word lints (INBOX 1731) |
 | English word list | `wordlist/` | built by `wordlist/build.sh` | the English Speller Database licence (`wordlist/LICENSE`) | https://wordlist.aspell.net | the documents editor's spelling check |
+| Natural Earth | `natural-earth/` | 5.2.0-pre (December 2026), built by `natural-earth/build.py` | public domain (`natural-earth/LICENSE`) | https://www.naturalearthdata.com | the coasts, ground, shallows and city lights of the Above the Earth screensaver |
 | Python standard library table | `python-stdlib/` | built by `scripts/gen_python_completions.py` | PSF License Agreement (`python-stdlib/LICENSE`) | https://docs.python.org/3/license.html | a Python document's completions after `module.` and its hover card |
 
 ## Spelling second opinion (`frontend/vendor/spelling/`)

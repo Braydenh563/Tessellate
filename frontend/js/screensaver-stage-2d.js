@@ -21,6 +21,7 @@
       return Object.assign(into || {}, { source, width: source.width, height: source.height, lit: null });
     }
     drop() {}
+    round(made) { return made; }
     async glimpse(width, height) {
       const small = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
       small.drawImage(this.canvas, 0, 0, width, height);
@@ -56,6 +57,11 @@
     }
     low(name, size, draw) { draw(); }
     held(name, at, draw) { draw(); }
+    turns(name, parts, start, strip, last) {
+      start();
+      strip();
+      last();
+    }
     copy(picture, box, { tone = [1, 1, 1, 1], flip = 0, skew = 0, add = 0 } = {}) {
       const { ctx } = this;
       ctx.save();
