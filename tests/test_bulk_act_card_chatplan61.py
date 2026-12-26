@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tests._app_js import frontend_text
 
+from tessellate.core.limits import CHANGE_MAX
 from tessellate.ai import commands
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,4 +28,4 @@ def test_the_card_draws_the_first_five_and_a_show_all():
 def test_the_partial_failure_line_names_what_was_left():
     line = commands.summarise_done(["Tagged note 1", "Tagged note 2"], [{"id": 4, "reason": "private"}])
     assert line == "Done: Tagged note 1; Tagged note 2. Not done: note 4 (it is private)."
-    assert commands._MAX_NOTES == 50
+    assert CHANGE_MAX == 50

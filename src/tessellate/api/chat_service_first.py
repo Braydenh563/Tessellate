@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
+from tessellate.ai import composer_chat, composer_dialogue, composer_phrases, composer_study, composer_talk, said_where, setting_asks
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
@@ -85,7 +85,8 @@ def _no_forecast(req: _StreamRequest) -> list | None:
     if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
         return None
     req.drew.add("neither")
-    return [{"type": "answer", "delta": personal.general_reply(False)}, *_web_chip(req)]
+    said = f"{composer_phrases.PHRASES['utility_weather']} Turn on web search in [Settings](#/settings/websearch) if you want that."
+    return [{"type": "answer", "delta": said}, *_web_chip(req)]
 
 
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:

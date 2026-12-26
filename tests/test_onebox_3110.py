@@ -116,7 +116,7 @@ def test_no_model_is_asked_to_make_up_the_weather(modelled):
     """A 1.5B model answered "partly cloudy, around 18 degrees" with no note and no web to read it from."""
     client, prompts = modelled
     said = box.chat(client, "what is the weather tomorrow?")
-    assert "general knowledge rather than something in your notes" in said["text"] and said["used"] == "neither"
+    assert "The weather is not something this app knows" in said["text"] and said["used"] == "neither"
     assert not prompts
 
 

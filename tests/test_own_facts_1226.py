@@ -9,6 +9,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import own_facts
+from tests._clock import SUITE_NOW, pin_clock
 from tests.test_chat_general_1226 import SURFACES, _events, _said, notebook  # noqa: F401  # the fixture
 
 TODAY = date(2026, 12, 26)
@@ -58,8 +59,9 @@ def test_an_honest_or_a_read_answer_stands(question, answer, read):
 
 
 @pytest.mark.parametrize("surface", ["chat", "agent"])
-def test_the_app_puts_its_own_line_in_place_of_it(notebook, fake_ollama, surface):  # noqa: F811
-    fake_ollama.librarian_reply = f"Your passport is due for renewal on {date.today():%-d %B %Y}."
+def test_the_app_puts_its_own_line_in_place_of_it(notebook, fake_ollama, monkeypatch, surface):  # noqa: F811
+    pin_clock(monkeypatch, SUITE_NOW)
+    fake_ollama.librarian_reply = f"Your passport is due for renewal on {SUITE_NOW.day} {SUITE_NOW:%B %Y}."
     said = _said(_events(notebook, "when is my passport due for renewal", **SURFACES[surface]))
     assert "is due for renewal" not in said
     assert "couldn't find any" in said

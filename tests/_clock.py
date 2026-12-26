@@ -59,6 +59,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.adapt_feeds", "user_now"),
     ("tessellate.ai.adapt_sources", "user_now"),
     ("tessellate.api.chat_form", "user_now"),
+    ("tessellate.api.chat_general", "user_now"),
     ("tessellate.entry.capture", "user_now"),
     ("tests.test_adapt_answers_use", "utcnow"),
     ("tests.test_turn_cpu", "utcnow"),
