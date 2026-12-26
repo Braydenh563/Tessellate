@@ -208,7 +208,7 @@ MID_LATE_TOPICS.extend(
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
-                "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
+                "- An import adds what is missing, links too, and has Undo. Export saves all but private ones.\n"
                 "- Press a phone number or email to call or write; the pencil beside it changes it.\n"
                 "## What happened\n- Write what happened and press Enter: it is kept under today. Another day has the day, and Link a note joins notes.\n"
                 "- Linked contacts: pick a kind, then Link a contact.\n"

@@ -493,7 +493,16 @@
 }
 /* A contact's page (contact-page.js, L-general-8508): the person, one sentence, then rows of words with a line between, no
    boxes. What they wrote is in the serif while no other font is chosen; nothing here is under --text-md. */
-:root[data-font="system"] :is([data-sheet="contact"] .sheet-title, .contact-pane-head > h3, .contact-pane-head .contact-line-words, .contact-says, .contact-story-name, .contact-log-text, .contact-owed > .contact-story-what > .linklike, .contact-point, .contact-brief .contact-story-what, .contact-words) {
+:root[data-font="system"] [data-sheet="contact"] .sheet-title,
+:root[data-font="system"] .contact-pane-head > h3,
+:root[data-font="system"] .contact-pane-head .contact-line-words,
+:root[data-font="system"] .contact-says,
+:root[data-font="system"] .contact-story-name,
+:root[data-font="system"] .contact-log-text,
+:root[data-font="system"] .contact-owed > .contact-story-what > .linklike,
+:root[data-font="system"] .contact-point,
+:root[data-font="system"] .contact-brief .contact-story-what,
+:root[data-font="system"] .contact-words {
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
 .contact-page-body,
@@ -579,7 +588,7 @@
   color: var(--text);
   text-decoration-color: transparent;
 
-  &:is(:hover, :focus-visible) {
+  &.linklike:is(:hover, :focus-visible) {
     text-decoration-color: currentColor;
   }
 }
@@ -636,7 +645,7 @@
   gap: var(--space-2);
   margin: var(--space-1) 0 var(--space-2);
 
-  & > * {
+  & > button {
     margin: 0;
   }
   & > .prop-value {
@@ -673,7 +682,7 @@
   overflow-wrap: anywhere;
 
   @media (hover: hover) {
-    &:is(:hover, :focus-within) {
+    &.contact-line-words:is(:hover, :focus-within) {
       background: var(--row-hover-bg);
     }
   }
@@ -687,7 +696,7 @@
   min-width: 0;
   margin: var(--space-1) 0 var(--space-2);
 
-  & > * {
+  & > button {
     margin: 0;
   }
   & > .prop-value {

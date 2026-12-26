@@ -208,7 +208,7 @@
   margin-top: var(--space-3);
 }
 .contact-page-body {
-  & > * {
+  & > div {
     min-width: 0;
   }
   & .file-pane-acts {
