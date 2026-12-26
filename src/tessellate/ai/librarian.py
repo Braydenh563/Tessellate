@@ -1473,13 +1473,13 @@ def filing_corrections(session, categories: list[str], content: str) -> list[dic
 
     Only the ones that read like it (L-world-class-1026); none when the corrections runner is off.
     """
-    from tessellate.ai import learning
+    from tessellate.ai import filing_examples
     from tessellate.ai.facts import runner_enabled
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
     if not wanted or not runner_enabled("corrections"):
         return []
-    moves = learning.related_moves(session, content, CORRECTIONS_REMEMBERED * 20)
+    moves = filing_examples.related_moves(session, content, CORRECTIONS_REMEMBERED * 20)
     return [
         {"from": (move.from_value or "").strip(), "to": move.to_value.strip(), "excerpt": (move.excerpt or "").strip()}
         for move in moves
@@ -1541,7 +1541,7 @@ def evidence_note(session, content: str, exclude_entry_id: int | None = None) ->
     already filed that read like this one, with their categories. "" when there
     is none, or when the corrections runner is switched off, the same switch
     `excluded_categories` obeys. The moves are `corrections_note`'s."""
-    from tessellate.ai import learning
+    from tessellate.ai import filing_examples
     from tessellate.ai.facts import runner_enabled
 
     if not runner_enabled("corrections"):
@@ -1550,7 +1550,7 @@ def evidence_note(session, content: str, exclude_entry_id: int | None = None) ->
 
     known = verdicts.known(session)
     lines: list[str] = []
-    for item in learning.filing_evidence(
+    for item in filing_examples.filing_evidence(
         session, content, limit=FILING_EVIDENCE_ROWS, exclude_entry_id=exclude_entry_id
     ):
         if item["kind"] != "neighbour":

@@ -15,7 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import commands, composer_frame, consent, follow_dates, frame_refs, recognise
+from tessellate.ai import commands, consent, follow_dates, frame_refs, recognise, study
 
 _LEAD = r"^(?:please )?(?:(?:can|could) you )?"
 #: "and the wifi one too", "same for the wifi note": another note for the same act.
@@ -82,7 +82,7 @@ def _day_before(session: Session, question: str, history: list[dict], note_id: i
     if len(ahead) != 1:
         return None
     thing = _THING.match(text)
-    title = composer_frame.note_title(text)
+    title = study.note_title(text)
     turn = {**history[-1], "answer": "", "frame": {"dates": [next(iter(ahead)).isoformat()]}}
     named = re.sub(r"^remind me", f"remind me about {thing['x'][0].lower() + thing['x'][1:] if thing else f'the {title} note'}", re.sub(rf"{_LEAD}", "", question, flags=re.I), flags=re.I)
     return follow_dates.read(named, [*history[:-1], turn], now, None)[0]
