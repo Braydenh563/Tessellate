@@ -17,6 +17,7 @@ const NOW = 1.7e12;
 function told(n) {
   return notes(n).map((note, i) => ({ ...note, links: i % 5 ? note.links + 1 : 0, words: 10 + ((i * 37) % 600), at2: NOW - ((i * 29) % 400) * DAY }));
 }
+const clockOptions = () => ({});
 const make = (kind, list, pairs = []) => S[kind](list, pairs, NOW);
 const y = (scene, i) => scene.at[i * 3 + 1];
 """
@@ -90,7 +91,7 @@ def test_the_picker_and_the_map_name_the_same_scenes_apart_from_the_layouts():
     page = index_html_text()
     group = page[page.index('<optgroup label="Scenes"') :]
     offered = re.findall(r'<option value="(\w+)"', group[: group.index("</optgroup>")])
-    known = re.search(r"const GRAPH_SCENES = (\[.*?\]);", (JS / "graph-layout.js").read_text(encoding="utf-8")).group(1)
+    known = re.search(r"graphLayout\.scenes = (\[.*?\]);", (JS / "graph-layout.js").read_text(encoding="utf-8")).group(1)
     assert offered == json.loads(known) == ["galaxy", "brain", *SCENES]
 
 

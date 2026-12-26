@@ -244,7 +244,7 @@ def test_the_views_are_chosen_beside_the_others_and_load_only_then():
     #: No other bundle and no script tag fetches them, so a person who never opens one never pays for it.
     assert lazy.count("graph-3d") == len(files)
     assert "graph-3d" not in page
-    assert 'if (GRAPH_SCENES.includes(graphLayout())) await ensureModule("graph3d");' in _source("graph-render.js")
+    assert 'if (graphLayout.scenes.includes(graphLayout())) await ensureModule("graph3d");' in _source("graph-render.js")
 
 
 def test_the_graphics_memory_goes_with_the_layout_and_the_tab():

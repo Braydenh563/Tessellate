@@ -15,6 +15,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable
 
+from tessellate.core import task_line
 from tessellate.entry.cleantext import is_blank, strip_invisible
 
 #: A tag is a label. 50,000 characters was once accepted as one, which is a
@@ -80,7 +81,7 @@ _HEX_COLOUR = re.compile(r"^(?=[0-9a-fA-F]*\d)(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}
 
 
 #: `#someday` on a tick box parks that one task (`entry/task_lines.py`). As the note's own tag it parks every task in it.
-_PARKED_BOX = re.compile(r"^([ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\][^\n]*?)(?<=\s)#someday\b", re.MULTILINE | re.IGNORECASE)
+_PARKED_BOX = re.compile(rf"^([ \t]*{task_line.BULLET}[ \t]+\[{task_line.EITHER}\][^\n]*?)(?<=\s)#someday\b", re.MULTILINE | re.IGNORECASE)
 
 
 def inline_tags(text: str | None) -> list[str]:

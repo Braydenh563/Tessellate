@@ -156,8 +156,8 @@
     if (busy || !(found.cards.length + found.topics.length)) return;
     let over = null;
     busy = { stop: false, done: new Promise((resolve) => { over = resolve; }) };
-    const join = $("wb-map-loose-join");
-    setBusy(join, true, "Joining");
+    const button = $("wb-map-loose-join");
+    setBusy(button, true, "Joining");
     const name = nameOf(found);
     try {
       const count = await wbRecordGesture(() => join(found, name));
@@ -169,7 +169,7 @@
     } finally {
       busy = null;
       over();
-      setBusy(join, false);
+      setBusy(button, false);
       renderWhiteboardNow();
       sync();
     }

@@ -27,7 +27,7 @@ def _rules(css: str):
 
 
 def _body(css: str, selector: str) -> str:
-    return "\n".join(b for s, b in _rules(css) if selector in [x.strip() for x in s.split(",")])
+    return "\n".join(b for s, b in _rules(css) if selector in [s, *(x.strip() for x in s.split(","))])
 
 
 def test_1_reminder_time_is_its_own_phone_line():
@@ -304,7 +304,7 @@ def test_25_failure_copy_has_one_contraction_and_names_its_object():
 def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
     """18x18 and no click event at all (a disabled box swallows it); switches and the star chip are not targets."""
     css = _css("01-forms-settings.css")
-    body = _body(css, '.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled')
+    body = _body(css, ':is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled')
     assert "pointer-events: none" in body
     js = frontend_text("notes-list.js")
     assert 'item.title = "Open the note to tick this off";' in js and "box.title" not in js

@@ -149,10 +149,10 @@ function noteThumb(entry) {
 // text, indistinguishable from a note with nothing attached. Reported
 // directly: "files dont render in the widgets and other areas notes are
 // shown."
-function noteRowFile(entry) {
+noteRowImage.file = function noteRowFile(entry) {
   const attached = (entry.attachments || []).find((file) => !file.is_image);
   return attached ? { name: attached.filename || "", url: `/files/${attached.id}` } : null;
-}
+};
 
 //: Whether a note's text has words of its own besides its name, pictures and embeds: with none, a small preview
 //: says what the note holds instead (`entry.holds`, the server's sentence).
@@ -195,7 +195,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
       thumb.className = "dash-list-thumb";
       li.appendChild(thumb);
     }
-    const file = !image && !entry.is_private && noteRowFile(entry);
+    const file = !image && !entry.is_private && noteRowImage.file(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
     if (whenOf) {

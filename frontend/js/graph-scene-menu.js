@@ -83,7 +83,7 @@
 
   //: The working layout a scene was opened from, for the way back on the scene's key (graph-3d-key.js).
   const picker = document.getElementById("graph-layout");
-  const flat = () => (GRAPH_SCENES.includes(picker.value) ? null : picker.value);
+  const flat = () => (graphLayout.scenes.includes(picker.value) ? null : picker.value);
   let before = flat() || "force";
   const seen = () => (before = flat() || before);
   picker.addEventListener("change", seen);

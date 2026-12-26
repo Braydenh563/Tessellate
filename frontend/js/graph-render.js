@@ -173,7 +173,7 @@
     const first = !canvas.dataset.revealed;
     if (first) canvas.classList.add("graph-entering");
     try {
-      if (GRAPH_SCENES.includes(graphLayout())) await ensureModule("graph3d");
+      if (graphLayout.scenes.includes(graphLayout())) await ensureModule("graph3d");
       renderGraphCanvas.visit = visit;
       return await renderGraphCanvas();
     } finally {

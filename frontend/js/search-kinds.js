@@ -96,8 +96,8 @@
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
     let own = hit.snippet || "";
-    //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing.
-    const cut = hit.title && own.startsWith(hit.title) && /^\S{1,11}$/.test(own.slice(hit.title.length));
+    //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing; "He purrs." is a line.
+    const cut = hit.title && own.startsWith(hit.title) && /^[\s.:]*[a-z\W][^\n]{0,10}$/.test(own.slice(hit.title.length)) && !own.includes("\n");
     //: A one-line note is its own title: nothing is quoted again.
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
     //: A note with no words of its own says what it holds (`holds`, on the list's row).

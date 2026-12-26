@@ -821,7 +821,7 @@
     /^\s*#/, /^\s*@\w[\w.]*(?:\(.*\))?$/, /^\s*(?:return|yield|raise|assert|pass|break|continue|del|global|await)\b[^.]*(?:\.\w[^.]*)*$/,
     /^\s*[\w.[\]"', ]+\s*(?::\s*[\w.[\], |]+)?\s*(?:[-+*/%]|\*\*|\/\/)?=\s*\S/, /^\s*[\w.]+\(.*\)?,?$/, /^\s*[)\]}]+[,:)\]}.\w()]*$/, /^\s+[^\s].*[,([{]$/, /^\s+["'\w].*["')\]}]$/,
   ];
-  const PY_NOT = [/^\s*(?:const|let|var|function|public|private|#include|package|fn|func)\b/, /[;{]\s*$/, /^\s*(?:```|~~~|\||>|[-*+] |\[[ xX]\] )/];
+  const PY_NOT = [/^\s*(?:const|let|var|function|public|private|#include|package|fn|func)\b/, /[;{]\s*$/, /^\s*(?:```|~~~|\||>|[-*+] )/];
 
   //: Whether the whole text is a Python file: two lines or more, one that only Python writes, and nine lines in
   //: ten that fit. A page of prose with one fenced block is prose, and so is a list. The first 200 lines answer.

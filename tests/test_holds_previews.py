@@ -98,7 +98,7 @@ console.log(JSON.stringify([card({ holds: "A sketch" }).Holds, "Holds" in card({
 
 
 def _timeline(row: dict) -> dict:
-    script = _base() + _fn("navigation-tabs.js", "stripMarkdownPreview") + _fn("timeline.js", "timelineSnippet") + _fn("timeline.js", "timelineRow") + f"""
+    script = _base() + _fn("navigation-tabs.js", "stripMarkdownPreview") + _fn("timeline.js", "timelineRow") + _grab("timeline.js", r"^timelineRow\.snippet = .*?^\};\n") + f"""
 const mapBoardById = () => null, timelineRowMoment = () => null, timelineEvent = {{ facts: () => ({{}}) }};
 const row = timelineRow({json.dumps(row)});
 console.log(JSON.stringify([row.title, row.snippet]));
@@ -135,7 +135,7 @@ def test_a_found_row_with_no_words_says_what_it_holds():
 
 
 def _widget(entry: dict) -> dict:
-    script = _base() + _pictures() + _fn("dashboard-cards.js", "noteRowFile") + _grab("dashboard-cards.js", r"^noteSays\.held = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
+    script = _base() + _pictures() + _grab("dashboard-cards.js", r"^noteRowImage\.file = .*?^\};\n") + _grab("dashboard-cards.js", r"^noteSays\.held = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
 const renderInlineMarkdown = (into, text) => (into.textContent = text), safeMdSlice = (text) => ({{ text, truncated: false }});
 const fileChip = (name) => {{ const chip = el("chip"); chip.textContent = name; return chip; }};
 const dashActionRow = () => {{}}, openEntry = () => {{}}, flashEntry = () => {{}};

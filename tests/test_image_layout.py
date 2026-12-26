@@ -83,8 +83,8 @@ def test_the_live_editor_hands_the_shared_control_its_own_write():
 
 def test_the_center_and_right_rules_exist_for_a_picture_read_in_a_card():
     css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
-    assert ".cm-md-figure.cm-md-figure-center > :is(.md-picture, .thumb-wrap)" in css
-    assert ".cm-md-figure.cm-md-figure-right > :is(.md-picture, .thumb-wrap)" in css
+    assert ".cm-md-figure.cm-md-figure-center > .md-picture,\n.cm-md-figure.cm-md-figure-center > .thumb-wrap {" in css
+    assert ".cm-md-figure.cm-md-figure-right > .md-picture,\n.cm-md-figure.cm-md-figure-right > .thumb-wrap {" in css
 
 
 def test_the_control_exists_before_the_pointer_does():

@@ -40,7 +40,7 @@ class El {
 const menu = new El("div"), body = new El("body");
 body.children = [menu];
 globalThis.window = globalThis;
-globalThis.GRAPH_SCENES = ["galaxy", "brain", "islands", "city", "spiral", "ocean"];
+globalThis.graphLayout = { scenes: ["galaxy", "brain", "islands", "city", "spiral", "ocean"] };
 const picker = new El("select");
 picker.value = "city";
 globalThis.document = {

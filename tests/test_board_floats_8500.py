@@ -96,6 +96,7 @@ globalThis.apiJson = async (path, { method, body }) => {
 };
 globalThis.wbDeleteNode = async (card) => { if (card.id !== stuck) wbState.nodes = wbState.nodes.filter((n) => n !== card); };
 globalThis.wbDeleteObject = async (topic) => { wbState.objects = wbState.objects.filter((o) => o !== topic); };
+globalThis.setBusy = () => {};
 globalThis.nounCount = (n, word) => n + " " + word;
 globalThis.toastAction = (text) => said.push(text);
 globalThis.toast = (text) => said.push("bad: " + text);
