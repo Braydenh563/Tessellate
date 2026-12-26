@@ -219,12 +219,16 @@ def proper_title(place: str) -> str:
 
 
 def _city_days(place: str, days: int, seen: dict, ask: Ask) -> str:
-    """The city's own sights, two a day and the best first; a day out of town once there are four."""
+    """The city's own sights, two a day and the best first; a day out of town once there are four, and a last one short enough to leave on."""
     see, rows = list(seen["see"]), []
+    away = min(4, days - 1) if days > 3 else 0
     evenings = (f"Dinner: try {seen['eat']}", "A walk past the lit-up middle of town, then dinner", "A show, live music or a quiet bar", "Dinner where you liked the look of it")
     for n in range(1, days + 1):
-        if n == 4 or not see:
-            rows.append((n, seen["out"] if n == 4 else "Back to the place you liked best", "Out all day" if n == 4 else "Shops, a cafe and no plan", evenings[(n - 1) % 4]))
+        if n == days > 3:
+            rows.append((f"{n}, leave", see.pop(0) if see else "Back to the place you liked best", "Pack, and one last coffee", "Head home"))
+            continue
+        if n == away or not see:
+            rows.append((n, seen["out"] if n == away else "Back to the place you liked best", "Out all day" if n == away else "Shops, a cafe and no plan", evenings[(n - 1) % 4]))
             continue
         rows.append((n, see.pop(0), see.pop(0) if see else "A slow lunch and a wander", evenings[(n - 1) % 4]))
     cold = ask.has(r"\b(?:december|january|february|november|winter)\b")

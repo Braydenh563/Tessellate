@@ -138,3 +138,16 @@ def test_git_is_no_slip_for_gift(session):
 
     asked = "write me a git command to undo changes to one file"
     assert typed_line.read(asked, session).line == asked
+
+
+def test_a_hello_with_a_question_gets_both(session):
+    from tessellate.ai import composer_smalltalk
+
+    for asked, hello in (("morning! how are you", "Morning. "), ("hey, how are you", "Hey. "), ("good evening, how are you?", "Good evening. ")):
+        assert composer_smalltalk.social(asked).startswith(hello)
+
+
+def test_the_days_of_their_week_are_theirs():
+    from tessellate.ai import composer_general
+
+    assert composer_general.answer("help me plan my week", TODAY, "") is None and "Sunday" in said("how do i plan my week")

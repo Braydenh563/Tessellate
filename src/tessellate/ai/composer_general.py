@@ -194,7 +194,7 @@ def _drafted(request: Request, today: datetime.date) -> General | None:
         return None
     made = composer_draft.draft(request, today)
     if made and (goal := _A_FRAME.match(made)) and (known := _steps_for(goal[1])):
-        return General(_credited(f"{goal[0]}\n\n{known['answer']}\n\n*Tell me the day it is for and I'll set reminders for the steps.*"), "advice", goal[1], loose=True)
+        return General(_credited(f"{goal[0]}\n\n{known['answer']}\n\n*Tell me the day it is for and I'll set reminders for the steps.*"), "draft")
     if made and _TO_SEND.match(request.raw.strip()):
         made += "\n\nI can't send it from here, so copy it into your own mail or messages."
     if made and (theirs := _PRESENT.match(request.low)):
@@ -580,9 +580,13 @@ _ONLY_NEAR = frozenset({"near", "article"})
 _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?:told|gave|sent|recommended|lent|suggested|said)\b.*\b(?:me|us)\b|\bmy notes?\b|\b(?:i|we) (?:wrote|saved|said|put|noted|bought|booked|paid|promised|agreed)\b", re.I)
 
 
+#: "plan my week" is laid out from what they have saved; "how do I plan my week" asks how it is done.
+_THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$", re.I)
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
-    if composer_figures_said.calculators(question):
+    if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
     made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
