@@ -978,7 +978,7 @@
         stars: () => (view ? view.within(particles) : particles),
         clusters: () => clusters,
         zoom: camera.zoom,
-        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width: camera.open[0] }),
+        place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width: camera.open[0], height: camera.open[1] }),
         held: () => held,
         focused: () => camera.focused,
         focus: (name) => p.focus(name),

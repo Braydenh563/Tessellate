@@ -135,8 +135,14 @@
       .sort((a, b) => a.far - b.far)
       .slice(0, NEAR_MOST)
       .map(({ star, far }) => ({ star, part: 1 - far ** 3 }));
-    //: With a note being read the rest of the sky keeps quiet.
-    if (read) return pointer ? [...picks, ...near] : picks;
+    //: With a note being read the rest of the sky keeps quiet, but for the notes of its category, said softly: one with
+    //: no links stood alone among dots nobody could tell apart.
+    if (read) {
+      const named = new Set(linked);
+      if (pointer) for (const { star } of near) named.add(star);
+      const beside = still.read.resting(there.filter((star) => star.cat === read.cat && !named.has(star)));
+      return [...picks, ...(pointer ? near : []), ...beside.map((pick) => ({ ...pick, over: false, part: 1 }))];
+    }
     const said = new Set([...first, ...near.map(({ star }) => star)]);
     return [...picks, ...near, ...artQuiet(sky, state).filter(({ star }) => star !== held && !said.has(star))];
   }
@@ -552,5 +558,5 @@
     });
   }
 
-  still.view = Object.assign(open, { recolour: () => up && artMount(up), days: artDays });
+  still.view = Object.assign(open, { recolour: () => up && artMount(up), days: artDays, named: artNamed });
 })();

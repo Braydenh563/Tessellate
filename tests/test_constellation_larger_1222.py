@@ -315,3 +315,34 @@ all.find((x) => x.className === "art-holder").fire("focusin"); run(17); out.jump
 def test_the_name_card_is_over_the_larger_sky_not_under_it():
     css = (JS.parent / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
     assert ".art-view > .art-holder > canvas" not in css, "a positioned canvas, added after the card, is painted over it"
+
+
+def test_the_name_card_stands_where_it_hides_the_fewest_stars_and_inside_the_sky():
+    out = _run(
+        """
+const at = { x: 180, y: 160, width: 360, height: 320 };
+const cover = dashArtStill.tipAt;
+out.alone = cover(at, 160, 60, []);
+out.above = cover(at, 160, 60, [{ x: 150, y: 110 }, { x: 200, y: 120 }]);
+out.corner = cover({ ...at, x: 4, y: 4 }, 160, 60, []);
+out.short = cover({ x: 60, y: 30, width: 120, height: 60 }, 110, 58, []);
+"""
+    )
+    assert out["alone"] == [100, 86], "above its star when nothing is hidden there"
+    assert out["above"] == [100, 174], "under it when stars stand above"
+    assert out["corner"][0] >= 6 and out["corner"][1] >= 6
+    assert out["short"][0] >= 6 and out["short"][1] >= 6
+
+
+def test_a_note_with_no_links_is_read_among_the_names_of_its_category():
+    out = _run(
+        """
+const star = (name, cat) => ({ note: { title: name, created_at: ago(1) }, cat, near: [], size: 1, x: 1, y: 1, fresh: 0 });
+const stars = [star("a", "Home"), star("b", "Home"), star("c", "Work")];
+const sky = { stars, camera: { sx: (x) => x, sy: (y) => y, zoom: () => 2, open: [100, 100] }, held: null };
+const state = { days: { at: null, born: () => 1 }, finder: { on: false }, reader: { star: stars[0], near: () => [] } };
+out.named = dashArtStill.view.named(sky, null, state).map(({ star: s }) => s.note.title);
+""",
+        view=True,
+    )
+    assert out["named"] == ["a", "b"], "its own category is named round it, the rest of the sky is quiet"
