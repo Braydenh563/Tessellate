@@ -395,7 +395,7 @@
       h("div", { class: "sp-style", id: "sp-style", "data-sp": "style" }, colour.buildPalette(), colour.buildStroke()),
       buildActions());
     const file = h("input", { type: "file", accept: "image/png, image/jpeg, image/gif, image/webp", class: "sp-hidden", "data-sp": "picture-file", "aria-label": "Choose a picture to put on the page", onchange: onPicture });
-    root.append(buildHead(), bar, h("div", { class: "sp-body", "data-sp": "body" }, buildTools(), buildStage()), buildFoot(), colour.buildPicker(), page.buildPanel(), file);
+    root.append(buildHead(), bar, h("div", { class: "sp-body", "data-sp": "body" }, buildTools(), buildStage()), buildFoot(), page.buildPanel(), file);
     S.el = {};
     S.zoomField = null;
     for (const node of root.querySelectorAll("[data-sp]")) S.el[camel(node.dataset.sp)] = node;
@@ -406,7 +406,7 @@
     S.tight = 0;
     S.host.scrollRow?.(S.el.colourRow);
     S.shown = { doc: null, ops: null };
-    for (const [opener, panel] of [[S.el.add, S.el.picker], [S.el.page, S.el.pagePanel], [S.el.styleToggle, S.el.style]]) opener.setAttribute("aria-controls", panel.id);
+    for (const [opener, panel] of [[S.el.page, S.el.pagePanel], [S.el.styleToggle, S.el.style]]) opener.setAttribute("aria-controls", panel.id);
     wireHelp();
     root.addEventListener("focusin", onRoveFocus);
     S.unresize?.();
@@ -466,7 +466,6 @@
       pop.stack.push({ opener, panel });
       panel.classList.add("open");
       opener.setAttribute("aria-expanded", "true");
-      if (panel === S.el.picker) colour.sync();
       pop.place();
       refreshRove();
       (first || panel.querySelector("button.active, button[tabindex='0'], button"))?.focus({ preventScroll: true });
@@ -1380,6 +1379,7 @@
     //: app's help popover) holds the focus outside it, and a "b" there
     //: changed the tool behind the dialog.
     if (e.target !== document.body && !S.root.contains(e.target)) return;
+    if (e.target.closest?.(".colour-picker")) return;
     if (e.key === "Escape") {
       onEscape(e);
       return;
@@ -1410,7 +1410,7 @@
   //: being drawn, a polygon, an open panel, a selection. Only an Escape with
   //: nothing in hand reaches the page, which closes the pad.
   function onEscape(e) {
-    if (e.target.closest?.("[role='menu'], .sp-help:not(.hidden)")) return;
+    if (e.target.closest?.("[role='menu'], .colour-picker, .sp-help:not(.hidden)")) return;
     const spent = cancelDrag() || cancelPolygon() || placeTextInHand() || pop.close(true) || select.land() || closeOwnHelp();
     if (!spent) return;
     e.preventDefault();

@@ -457,15 +457,6 @@ function editorSurfaceGone(surface) {
   return Boolean(surface?.el) && !surface.el.isConnected;
 }
 
-function editorCloseOrphans() {
-  if (editorSurfaceGone(selectionBarState.textarea)) selectionBarHide();
-  if (editorMenuState.open && editorSurfaceGone(editorMenuState.textarea)) editorCloseMenu();
-  if (typeof selectionPopupField !== "undefined" && selectionPopupField?.el && !selectionPopupField.el.isConnected) {
-    selectionPopupField = null;
-    hideSelectionPopup();
-  }
-}
-
 //: `selectionchange` is the one event that fires for *every* way a selection
 //: can change, drag, shift+arrow, double-click, select-all, undo, where
 //: mouseup/keyup each miss several. It fires on `document`, not the element.

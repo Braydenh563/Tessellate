@@ -44,10 +44,18 @@ def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
 
 
 def _told_of_one(said: query_say.Said) -> bool:
-    """A board's words and boxes, and what a note has left to do, are read by the readers that know a card from a drawing."""
+    """A board's words and boxes, what a note has left to do and what links to it, are read by the readers that know a card from a drawing."""
     if said.plan.kind == "board":
         return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
-    return said.plan.kind == "note" and said.plan.tells == ("left",)
+    return said.plan.kind == "note" and said.plan.tells in (("left",), ("links",))
+
+
+_TITLE = re.compile(r"\b(?:titled?|called|headings?)\b", re.I)
+
+
+def _a_name_it_holds(said: query_say.Said, question: str) -> bool:
+    """ "What is the vet's name": the name the note holds, and not what the note is called."""
+    return bool({"title", "name"} & set(said.plan.tells)) and not _TITLE.search(question)
 
 
 def _kind_is_named(kind: query_answer.query_kinds.Kind, question: str) -> bool:
@@ -231,13 +239,20 @@ def _drawn_with_its_shares(said: query_say.Said, _question: str) -> bool:
     return plan.kind in ("tag", "category") and not (plan.group or plan.agg or plan.conds) and plan.sort in (None, "", "notes")
 
 
+def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
+    """No note says the word, or none of those days does: the composer looks by meaning, and names the last one there was."""
+    plan = said.plan
+    found = bool(said.found and said.found.total)
+    return plan.kind == "note" and not (found or plan.agg == "count" and not plan.group or plan.sort) and "says" in {c.op for c in plan.conds} <= {"says", "within"}
+
+
 def _changes_counted(_said: query_say.Said, question: str) -> bool:
     """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row."""
     return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat|open)\w*", question, re.I))
 
 
 _LIBRARY = frozenset({"document", "file", "image"})
-_BETTER_TOLD = (_a_board_by_its_own_reader, _a_library_kind_by_its_own_reader, _drawn_with_its_shares, _the_newest, _the_list_itself, _notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
+_BETTER_TOLD = (_a_board_by_its_own_reader, _a_library_kind_by_its_own_reader, _drawn_with_its_shares, _none_of_it_then, _the_newest, _the_list_itself, _notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
                 _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about)
 
 
@@ -295,7 +310,7 @@ def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = Fal
     if ask and _SHOWN.match(question) and _shown_in_ask(said):
         return False
     if said.plan.agg == "tell":
-        return _told_of_one(said) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
+        return _told_of_one(said) or _a_name_it_holds(said, question) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):
         return True
     on_a_subject = _notes_on_a_subject(said, question)

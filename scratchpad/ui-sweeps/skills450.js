@@ -36,31 +36,6 @@ const W = +(process.env.W || 1440);
   };
   await m('cards', grid);
 
-  // The facts row of the first card with steps and tools: each fact's height,
-  // top and text baseline (the text's own box), and how many lines it takes.
-  const facts = () => {
-    const card = [...document.querySelectorAll('.skill-card')].find((c) => c.querySelectorAll('.skill-fact-expand, .skill-fact-toggle').length >= 2);
-    if (!card) return '-';
-    const row = card.querySelector('.skill-card-facts');
-    const items = [...row.children].filter((e) => e.getClientRects().length);
-    const box = (e) => { const t = e.matches('details') ? e.querySelector('summary') : e; const r = t.getBoundingClientRect(); const text = [...t.querySelectorAll('*')].find((k) => !k.children.length && k.textContent.trim() && !k.classList.contains('ph')) || t; const tr = text.getBoundingClientRect(); return `${t.textContent.trim().slice(0, 14)}:${Math.round(r.height)}@${Math.round(r.top)}/txt${Math.round(tr.bottom)}`; };
-    const tops = [...new Set(items.map((e) => Math.round((e.matches('details') ? e.querySelector('summary') : e).getBoundingClientRect().top)))];
-    return `rowH=${Math.round(row.getBoundingClientRect().height)} lines=${tops.length} ` + items.map(box).join(' ');
-  };
-  await m('facts', facts);
-  // Open "N steps" on that card and read the row again.
-  await page.evaluate(() => { const card = [...document.querySelectorAll('.skill-card')].find((c) => c.querySelectorAll('.skill-fact-expand, .skill-fact-toggle').length >= 2); (card.querySelector('.skill-fact-expand > summary') || card.querySelector('.skill-fact-toggle'))?.click(); });
-  await page.waitForTimeout(500);
-  await m('facts open', facts);
-  await m('cards open', grid);
-  await m('tool names', () => {
-    const card = [...document.querySelectorAll('.skill-card')].find((c) => c.querySelectorAll('.skill-fact-expand, .skill-fact-toggle').length >= 2);
-    const t = card.querySelectorAll('.skill-fact-expand > summary, .skill-fact-toggle')[1]; if (!t) return '-';
-    t.click();
-    const host = t.matches('summary') ? t.parentElement : document.getElementById(t.getAttribute('aria-controls'));
-    const items = [...host.querySelectorAll('li, code')].filter((e) => e.getClientRects().length);
-    return items.slice(0, 6).map((e) => { const c = getComputedStyle(e); return `${e.tagName.toLowerCase()}.${e.className}:${Math.round(e.getBoundingClientRect().left)},${Math.round(e.getBoundingClientRect().height)} ${c.fontFamily.split(',')[0]}`; }).join(' ');
-  });
   console.log(`== ${W} ${process.env.THEME || 'light'}`);
   console.log(lines.join('\n'));
   await browser.close();

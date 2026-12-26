@@ -10,6 +10,7 @@ from sqlalchemy import LargeBinary, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+from tessellate.search.query_habits import read_shouted
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.
 _LITERAL_TERM = re.compile(r'(-?)"([^"]+)"|(\S+)')
@@ -78,6 +79,7 @@ def match_ids(session: Session, q: str) -> list[int] | None:
     here (the list matches them on their own text). None when `q` names no
     term, so the caller keeps its own answer.
     """
+    q, any_word = read_shouted(q)
     wanted, unwanted = _literal_terms(q)
     if not (wanted or unwanted):
         return None
@@ -88,11 +90,12 @@ def match_ids(session: Session, q: str) -> list[int] | None:
         Entry.archived_at.is_(None),
     )
     #: SQLite's LIKE folds ASCII case only, so it narrows by the ASCII terms and `_fold` decides.
-    for term in (t for t in wanted if t.isascii()):
+    for term in (t for t in wanted if t.isascii() and not any_word):
         query = query.where(or_(_may_hold(Entry.content, term), _may_hold(Entry.tags, term)))
     found = []
     for entry_id, content, tags in session.execute(query):
         held = _fold(f"{content or ''} {_tag_text(tags)}")
-        if all(term in held for term in wanted) and not any(term in held for term in unwanted):
+        holds = any if any_word and wanted else all
+        if holds(term in held for term in wanted) and not any(term in held for term in unwanted):
             found.append(entry_id)
     return sorted(found)

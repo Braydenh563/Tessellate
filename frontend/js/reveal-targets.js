@@ -502,6 +502,7 @@
     studio: { open: () => openStudio(), sel: '[data-sheet="studio"] .sheet-card', built: "openStudio", flash: false },
     "contact-new": { open: () => openContactEditor(), sel: '[data-sheet="contact-edit"] .sheet-card', built: "openContactEditor", flash: false },
     "meeting-new": { open: () => openNewMeeting(), sel: '[data-sheet="new-meeting"] .sheet-card', built: "openNewMeeting", flash: false },
+    "plan-today": { open: () => { switchTab("timeline"); return timelineCalendarCall("timelineCalendarPlan"); }, sel: "#timeline-calendar", built: "timelineCalendarPlan", flash: false },
     "meeting-wrap": { open: () => ensureModule("meetings").then(() => openLastMeeting()), sel: '[data-sheet="meeting"] .sheet-card', built: "openLastMeeting", flash: false },
     //: KG3: the kinds of link, the built-ins and a person's own.
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },
@@ -517,6 +518,7 @@
     //: Print is the calendar's own, so the calendar is what opens.
     "timeline-print": { tab: "timeline", open: () => { $("timeline-view-calendar").click(); revealDetails("timeline-options-menu"); }, el: "timeline-print" },
     "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
+    "still-open": { tab: "reminders", open: () => loadReminders.view("open"), el: "still-open", flash: false },
     "reminders-import-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-import-ics" },
     "reminders-export-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-export-ics" },
     "export-notes": { settings: "data", el: "export-md" },

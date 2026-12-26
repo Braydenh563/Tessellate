@@ -1208,8 +1208,60 @@
   display: block;
 }
 
-.graph-options .graph-options-fold > :nth-child(n + 3) {
+/* Every row under the head but its help card (named, not counted: `tests/test_css_invalidation.py`). */
+.graph-options .graph-options-fold > :not(summary, .help-body) {
   margin-top: var(--space-1);
+}
+
+/* --- the graph's options panel -----------------------------------------------
+   Owner, with a screenshot: "the arrows in this graph dropdown are right
+   against the edge of the rows and the text box is a different height to
+   the button next to it." Measured: every fold's summary had 0px of inline
+   padding, so its disclosure triangle sat on the row's edge (and on the
+   open fold's filled ground, flush against its left side); the Groups row
+   centred a 36px input beside a taller button. The summary gets the same
+   inset as the rows under it, and the row stretches its two controls to
+   one height. */
+#graph-options .graph-options-fold > summary {
+  border-radius: var(--radius-sm);
+}
+
+/* --- Graph options: one section-head style --- */
+/* Measured: the panel's four section heads wore three styles. Physics 12px
+   600 muted, Show and Time 12px 400 muted, Groups 16px 600 ink (its summary
+   had no label span, so it took the body size). Four heads of one rank now
+   read as one: the small 600 label in ink, the utilitarian look's label
+   grammar (see the sentence case block above). */
+#graph-options .dock-menu-label,
+#graph-options .graph-options-fold > summary {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* **One head for every section** (INBOX 621). The fold's chevron led its
+   name, so Physics, Display, Filter, Groups and Minimap began 20px right of
+   View, Show and Time: two left edges for one rank of head. The chevron
+   goes to the far end, where a disclosure's state reads without moving the
+   word, and the summary gives its inset back so every name stands on the
+   section's own edge: as a margin that takes out what the padding puts in,
+   so the hover fill reaches past the word and the chevron instead of
+   stopping on them (owner, 2026-12-26). */
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border: 0;
+}
+
+#graph-options .graph-options-fold > summary::before {
+  order: 1;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
+#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
 }
 
 /* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
@@ -1364,4 +1416,144 @@
   .dock[data-dock-name="graph"] > .dock-find {
     flex-basis: 8rem;
   }
+}
+
+
+/* --- the Layout picker's scenes (graph-scene-menu.js) -----------------------
+   A choice among pictures: the group's label over a grid of the select's own
+   option rows, three across where they fit and two in a narrower menu, each a
+   picture of this notebook in that scene with its name under it. The menu is
+   moved to <body> while open, so nothing here hangs from the tab. */
+.select-menu .select-group.scene-grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  width: 20rem;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  padding: 0 var(--space-3) var(--space-2);
+}
+.select-menu .scene-grid > .select-group-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) 0;
+  border: 0;
+}
+.select-menu .scene-grid > .select-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+/* The quiet surface is the box's own, so it holds the picture's exact size
+   before there is one, and when there is none. */
+.scene-picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene-name {
+  line-height: 1.3;
+}
+/* Which one is chosen: a tick and a heavier edge on its picture, not colour alone. */
+.scene-mark {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--modal-bg-opaque);
+  color: var(--accent-text);
+}
+.scene-grid > .is-chosen > .scene-mark {
+  display: block;
+}
+.scene-grid > .is-chosen > .scene-picture {
+  border: 2px solid var(--accent-text);
+}
+
+/* A map that could not be loaded again keeps the last one up: what went wrong stands on a plate over it. */
+#graph-empty.is-failed {
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+}
+/* --- what a scene shows (graph-3d-key.js) ------------------------------------
+   The panel shell of the column it stands in, no wider than its words, and in
+   the corner the scenes leave empty: it floats, so no scene is made smaller
+   for it, and names keep out from under it. */
+.graph-overlay .graph-scene-key {
+  align-self: flex-start;
+  position: relative;
+  width: max-content;
+  max-width: min(100%, 36rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+  font-size: var(--text-sm);
+}
+.graph-scene-key.folded > .graph-scene-key-more {
+  display: none;
+}
+.graph-scene-key > .graph-scene-key-home {
+  margin-left: auto;
+}
+.graph-scene-key > button.icon-only[aria-expanded] {
+  background: none;
+}
+.graph-scene-key-more {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.graph-scene-key p {
+  margin: 0 0 var(--space-1);
+}
+.graph-scene-key-acts {
+  display: flex;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-2) * -1);
+}
+.graph-scene-key-acts > button {
+  flex: none;
+  white-space: nowrap;
+}
+/* Only the finding gives way: its words are cut short before a button is. */
+.graph-scene-key-acts > button:has(> .graph-scene-key-found) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.graph-scene-key-found {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.graph-touring .graph-scene-key {
+  display: none;
 }

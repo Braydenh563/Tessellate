@@ -1,0 +1,33 @@
+/* The dialog every reset asks through (reset-ask.js): one row a thing, the tick first, what it goes back to under
+   its name. A long list scrolls inside the card, so Cancel and Reset are always on screen. */
+.confirm-card.reset-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--space-6));
+}
+
+.reset-sections {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.reset-sections > .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min); /* 44 under a finger */
+  margin: 0;
+}
+
+.reset-words {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reset-sections > .reset-every {
+  border-bottom: 1px solid var(--border);
+}
