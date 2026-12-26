@@ -30,6 +30,7 @@ docs: async (p) => { await tab('library')(p); await p.evaluate(() => document.qu
   week: async (p) => { await tab('timeline')(p); await p.evaluate(() => document.querySelector('#timeline-view-calendar').click()); await wait(p, 2000); },
   room: async (p) => { await tab('notes')(p); await p.evaluate(() => blend.subject('Travel')); await wait(p, 2500); },
   roomopen: async (p) => { await tab('notes')(p); await p.evaluate(() => blend.subject('Travel')); await wait(p, 2500); await p.evaluate(() => document.querySelectorAll('.blend-room details').forEach((d, i) => { d.open = i < 3; })); await wait(p, 400); },
+  named: async (p) => { await tab('notes')(p); await p.evaluate(() => openEntityPage(1)); await wait(p, 1800); },
   roomwork: async (p) => { await tab('notes')(p); await p.evaluate(() => blend.subject('Work')); await wait(p, 2500); },
   weekmonth: async (p) => { await STEPS.week(p); await p.evaluate(() => document.querySelectorAll(".timeline-cal-span button")[0].click()); await wait(p, 1500); },
   hours: async (p) => { await STEPS.week(p); await p.evaluate(() => [...document.querySelectorAll('.timeline-cal-span button')][1].click()); await wait(p, 1500); },

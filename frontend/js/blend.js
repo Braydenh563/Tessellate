@@ -1264,10 +1264,21 @@ blend.timeline = async () => {
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
+//: A name's page leads with what there is. The parts with nothing in them are said in one line at its foot, not in five.
+blend.named = (sheet) => {
+  const parts = [...sheet.querySelectorAll(".entity-section")];
+  const bare = parts.filter((part) => part.children.length === 2 && part.lastElementChild.classList.contains("inbox-empty"));
+  if (!bare.length) return;
+  const names = bare.map((part) => part.firstElementChild.textContent.toLowerCase());
+  for (const part of bare) part.hidden = true;
+  const list = new Intl.ListFormat("en", { type: "disjunction" }).format(names);
+  parts.at(-1).after(blend.el("p", "blend-none", `Its notes hold nothing yet for ${list}.`));
+};
 blend.body = new MutationObserver(async (changes) => {
   if (changes.some((c) => c.type === "attributes")) blend.arrive();
   const added = changes.flatMap((c) => [...c.addedNodes]);
   added.filter((n) => n.dataset?.sheet === "contact").forEach(blend.person);
+  added.filter((n) => n.dataset?.sheet === "entity").forEach(blend.named);
   const sheet = added.find((n) => n.dataset?.sheet === "note");
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
